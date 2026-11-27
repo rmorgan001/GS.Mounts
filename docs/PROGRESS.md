@@ -10,7 +10,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
-- [ ] 6. LocalServer — 6a to 6c committed 2026-11-27
+- [ ] 6. LocalServer — 6a to 6d committed 2026-11-27
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
@@ -262,7 +262,7 @@ registration for tests, removed after each run.
 | 6a. State service: poll loop, snapshots, projection, stale data, slower polling on a degraded link | Committed 2026-11-27 |
 | 6b. `MountSession`, `SlotManager`, connection registry | Committed 2026-11-27 |
 | 6c. COM hosting: GUIDs, registration, class factories, lifetime | Committed 2026-11-27 |
-| 6d. The six telescope classes | Not started |
+| 6d. The six telescope classes | Committed 2026-11-27 |
 | 6e. The six mount API classes and the simulator API | Not started |
 | 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Not started |
 | 6g. Conform Universal and GS.TestHarness against simulator slots | Not started |
@@ -317,6 +317,21 @@ failure. Not code reviewed.
 - Monitor settings changes are applied while running.
 - Not yet: the language argument is read but unused; the Chooser description is written at registration only
   (a save updates it in step 7); crash and sign-out handlers are 6f.
+
+6d (`TelescopeComBase`, `Rates`, `ActionList`, `AscomErrors`). Release build with no warnings; 1,214 tests,
+three runs without a failure. `tests/Test-Com.ps1` passed with a VBScript client, 64-bit and 32-bit, operating a
+simulated slot. Not code reviewed. Conform has not run (6g), and no .NET client has operated a telescope through
+COM yet.
+- All of `ITelescopeV4` is answered. Not implemented: `SetupDialog` (step 7), the `Command*` methods, actions
+  (the list is empty), aperture, focal length, `DoesRefraction`, and setting `UTCDate` or the site (the time is
+  the computer's; the site is changed on the setup page).
+- Reads come from the snapshot. Positions are refused when stale; `AtPark`, `Tracking` and the rates are not.
+- A failed motion makes `Slewing` throw a driver exception until the next motion command, including after a
+  synchronous slew that already threw.
+- Under API control, motion commands are refused. `AbortSlew`, targets and the settle time are allowed.
+- `SlewSettleTime` is new on the layer (0 to 100 s) and is not saved.
+- In VBScript the first tracking rate is `TrackingRates.Item(1)`; `TrackingRates(1)` fails. Whether other drivers
+  accept the short form was not checked.
 
 ## Step 3: Core and Abstractions
 

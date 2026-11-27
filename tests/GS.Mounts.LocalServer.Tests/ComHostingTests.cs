@@ -33,7 +33,7 @@ public sealed class ComHostingTests : IDisposable
     public ComHostingTests()
     {
         _lifetime = new ServerLifetime(_h.Clock, true, () => false, () => null, () => { });
-        _context = new ComContext(_lifetime, _h.Slots, _h.Monitor);
+        _context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
     }
 
     public void Dispose()

@@ -2,7 +2,8 @@
 <#
 .SYNOPSIS
     Checks COM hosting on this machine: registers the built server for the current user, creates telescopes
-    from 64-bit and 32-bit clients, waits for the server to exit, and removes the registration.
+    from 64-bit and 32-bit clients, operates a simulated slot from VBScript, waits for the server to exit, and
+    removes the registration.
 .NOTES
     Needs the ASCOM Platform and a Release build. It writes to HKCU and the ASCOM Profile and removes both.
     It refuses to run if the server is already registered or running, so that it removes nothing it did not add.
@@ -47,6 +48,19 @@ Start-Sleep -Seconds SECONDS
 '@
 
 try {
+    # A simulated mount in slot 1, but never over settings that were here before.
+    if (-not $hadData) {
+        New-Item -ItemType Directory $data | Out-Null
+        @{
+            schemaVersion = 1
+            slots = @(@{
+                    slot = 1; driverId = 'Simulator'
+                    site = @{ latitudeDegrees = 51.5; longitudeDegrees = 0; elevationMetres = 0 }
+                    limits = @{ minimumAltitudeDegrees = -90; hourAngleLimitEastDegrees = 20; hourAngleLimitWestDegrees = 20 }
+                })
+        } | ConvertTo-Json -Depth 5 | Set-Content "$data\settings.json"
+    }
+
     (Start-Process $Server /registeruser -Wait -PassThru).ExitCode | ForEach-Object { Check 'registers' ($_ -eq 0) }
     Check 'six ProgIDs and Chooser entries' ((Get-Registration).Count -eq 12)
 
@@ -65,6 +79,19 @@ try {
     $output = $first | Wait-Job -Timeout 60 | Receive-Job
     Check 'the 64-bit client created a telescope' ($output -contains 'created 64-bit')
     Remove-Job $first -Force
+
+    if ($hadData) {
+        Write-Host 'skip  operating a telescope: settings already exist and are not touched'
+    }
+    else {
+        foreach ($system in 'System32', 'SysWOW64') {
+            Write-Host "--- VBScript from $system"
+            $lines = & "$env:SystemRoot\$system\cscript.exe" //nologo "$PSScriptRoot\com\telescope.vbs" 2>&1
+            $lines | ForEach-Object { Write-Host $_ }
+            $failed = @($lines | Where-Object { "$_" -match '^FAIL|error' -and "$_" -notmatch '^pass' })
+            Check "$system script" ($LASTEXITCODE -eq 0 -and $failed.Count -eq 0 -and "$($lines[-1])" -eq 'pass  disconnected')
+        }
+    }
 
     # Released objects are noticed by the next collection, at most about ten seconds later.
     $deadline = (Get-Date).AddSeconds(60)

@@ -14,10 +14,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Com;
 
 /// <summary>What every served object is given. COM objects hold nothing else but who they are (ADR rule 6).</summary>
-public sealed record ComContext(ServerLifetime Lifetime, SlotManager Slots, IMonitor Monitor);
+public sealed record ComContext(
+    ServerLifetime Lifetime, SlotManager Slots, IMonitor Monitor, ISettingsService Settings, IMountClock Clock);

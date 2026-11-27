@@ -1,0 +1,503 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using ASCOM;
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.LocalServer.Sessions;
+using PierSide = ASCOM.DeviceInterface.PierSide;
+
+namespace GS.Mounts.LocalServer.Com;
+
+/// <summary>
+/// ITelescopeV4 for one slot (spec section 11.7). It holds no state of the mount: reads come from the latest
+/// snapshot and commands go through the session to the pointing layer.
+/// </summary>
+[ComVisible(true), ClassInterface(ClassInterfaceType.None)]
+public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposable
+{
+    private static readonly string Version =
+        typeof(TelescopeComBase).Assembly.GetName().Version?.ToString(2) ?? "0.1";
+
+    // The last Connect or Disconnect, so that its failure can be reported by Connecting.
+    private Task? _transition;
+
+    private protected TelescopeComBase(ComContext context, int slot) : base(context, slot)
+    {
+    }
+
+    private MountSession Session => Context.Slots[Slot];
+
+    private ActiveMount Mount => Session.IsConnected(InstanceId)
+        ? Session.Mount
+        : throw new MountNotConnectedException($"Mount {Slot} is not connected");
+
+    private MountCapabilities Can => Mount.Driver.Capabilities.Mount;
+
+    private PointingLayer Layer => Mount.Layer;
+
+    // Flags, which stay true to the mount however old the position is.
+    private MountSnapshot Flags => Mount.State.Current;
+
+    // The position, which is refused once stale.
+    private MountSnapshot Position => Mount.State.Read();
+
+    // ---- Connection --------------------------------------------------------------------------------------
+
+    public bool Connected
+    {
+        get => Get(nameof(Connected), () => Session.IsConnected(InstanceId));
+        set => Set(nameof(Connected), value, () =>
+        {
+            if (value) Session.Connect(InstanceId);
+            else Session.Disconnect(InstanceId);
+        });
+    }
+
+    public bool Connecting => Get(nameof(Connecting), () =>
+    {
+        var transition = Volatile.Read(ref _transition);
+        if (transition is null) return false;
+        if (!transition.IsCompleted) return true;
+        // A failure is reported to one reader, once.
+        if (Interlocked.CompareExchange(ref _transition, null, transition) == transition && transition.IsFaulted)
+            transition.GetAwaiter().GetResult();
+        return false;
+    });
+
+    public void Connect() => Invoke(nameof(Connect), "",
+        () => Volatile.Write(ref _transition, Session.ConnectAsync(InstanceId)));
+
+    public void Disconnect() => Invoke(nameof(Disconnect), "",
+        () => Volatile.Write(ref _transition, Session.DisconnectAsync(InstanceId)));
+
+    public void Dispose() => Invoke(nameof(Dispose), "", () =>
+    {
+        try
+        {
+            if (Session.IsConnected(InstanceId)) Session.Disconnect(InstanceId);
+        }
+        catch (ObjectDisposedException)
+        {
+            // The server is closing, which disconnects everyone.
+        }
+    });
+
+    // ---- Identity ----------------------------------------------------------------------------------------
+
+    public string Name => Get(nameof(Name), () => $"GreenSwamp Mounts {Slot}");
+
+    public string Description => Get(nameof(Description), () => $"GreenSwamp Mounts telescope driver, mount {Slot}");
+
+    public string DriverInfo => Get(nameof(DriverInfo), () => $"GreenSwamp Mounts {Version}, GPL v3");
+
+    public string DriverVersion => Get(nameof(DriverVersion), () => Version);
+
+    public short InterfaceVersion => Get(nameof(InterfaceVersion), () => (short)4);
+
+    public ArrayList SupportedActions => Get(nameof(SupportedActions), () => (ArrayList)new DispatchArrayList());
+
+    public string Action(string ActionName, string ActionParameters) => Call(MemberKind.Method, nameof(Action),
+        ActionName, string () => throw new ActionNotImplementedException(ActionName));
+
+    public void SetupDialog() => Invoke(nameof(SetupDialog), "",
+        () => throw new MethodNotImplementedException(nameof(SetupDialog)));
+
+    public void CommandBlind(string Command, bool Raw) => RawCommand(nameof(CommandBlind), Command);
+
+    public bool CommandBool(string Command, bool Raw)
+    {
+        RawCommand(nameof(CommandBool), Command);
+        return false;
+    }
+
+    public string CommandString(string Command, bool Raw)
+    {
+        RawCommand(nameof(CommandString), Command);
+        return "";
+    }
+
+    private void RawCommand(string member, string command) => Invoke(member, command, () =>
+    {
+        _ = Mount;
+        throw new MethodNotImplementedException(member);
+    });
+
+    // ---- State -------------------------------------------------------------------------------------------
+
+    public IStateValueCollection DeviceState => Get(nameof(DeviceState), () =>
+    {
+        var mount = Mount;
+        var snapshot = mount.State.Current;
+        MountSnapshot? position = null;
+        try
+        {
+            position = snapshot = mount.State.Read();
+        }
+        catch (PositionStaleException)
+        {
+            // The values that depend on the position are left out, as their properties refuse them.
+        }
+        var values = new List<IStateValue>
+        {
+            new StateValue(nameof(AtPark), snapshot.AtPark),
+            new StateValue(nameof(IsPulseGuiding), snapshot.IsPulseGuidingRa || snapshot.IsPulseGuidingDec),
+            new StateValue(nameof(SiderealTime), mount.Layer.SiderealTimeHours),
+            new StateValue(nameof(Tracking), snapshot.Tracking),
+            new StateValue(nameof(UTCDate), Context.Clock.ToUtc(Context.Clock.GetTimestamp())),
+            new StateValue("TimeStamp", DateTime.Now)
+        };
+        var slewing = snapshot.Slew != SlewState.None;
+        if (slewing || mount.Layer.LastError is null) values.Add(new StateValue(nameof(Slewing), slewing));
+        if (position is not null)
+        {
+            values.Add(new StateValue(nameof(Altitude), position.AltAz.AltitudeDegrees));
+            values.Add(new StateValue(nameof(AtHome), position.AtHome));
+            values.Add(new StateValue(nameof(Azimuth), position.AltAz.AzimuthDegrees));
+            values.Add(new StateValue(nameof(Declination), position.RaDec.DeclinationDegrees));
+            values.Add(new StateValue(nameof(RightAscension), position.RaDec.RightAscensionHours));
+            values.Add(new StateValue(nameof(SideOfPier), (PierSide)(int)position.SideOfPier));
+        }
+        return (IStateValueCollection)new StateValueCollection(values);
+    });
+
+    public double RightAscension => Get(nameof(RightAscension), () => Position.RaDec.RightAscensionHours);
+
+    public double Declination => Get(nameof(Declination), () => Position.RaDec.DeclinationDegrees);
+
+    public double Altitude => Get(nameof(Altitude), () => Position.AltAz.AltitudeDegrees);
+
+    public double Azimuth => Get(nameof(Azimuth), () => Position.AltAz.AzimuthDegrees);
+
+    public bool AtHome => Get(nameof(AtHome), () => Position.AtHome);
+
+    public bool AtPark => Get(nameof(AtPark), () => Flags.AtPark);
+
+    public bool Slewing => Get(nameof(Slewing), () =>
+    {
+        var mount = Mount;
+        if (mount.State.Current.Slew != SlewState.None) return true;
+        // An asynchronous motion that failed says so here.
+        if (mount.Layer.LastError is { } failure) throw new DriverException(failure.Message, failure);
+        return false;
+    });
+
+    public bool IsPulseGuiding => Get(nameof(IsPulseGuiding), () =>
+    {
+        if (!Can.CanPulseGuide) throw new PropertyNotImplementedException(nameof(IsPulseGuiding), false);
+        var flags = Flags;
+        return flags.IsPulseGuidingRa || flags.IsPulseGuidingDec;
+    });
+
+    public double SiderealTime => Get(nameof(SiderealTime), () => Layer.SiderealTimeHours);
+
+    public DateTime UTCDate
+    {
+        get => Get(nameof(UTCDate), () =>
+        {
+            _ = Mount;
+            return Context.Clock.ToUtc(Context.Clock.GetTimestamp());
+        });
+        // The time comes from this computer's clock.
+        set => Unsettable(nameof(UTCDate), value);
+    }
+
+    // ---- The mount and site ------------------------------------------------------------------------------
+
+    public AlignmentModes AlignmentMode =>
+        Get(nameof(AlignmentMode), () => (AlignmentModes)(int)Mount.Options.Geometry.Mode);
+
+    public EquatorialCoordinateType EquatorialSystem =>
+        Get(nameof(EquatorialSystem), () => (EquatorialCoordinateType)(int)Mount.Options.EquatorialSystem);
+
+    public double SiteLatitude
+    {
+        get => Get(nameof(SiteLatitude), () => Mount.Options.Site.LatitudeDegrees);
+        // The site is changed on the setup page.
+        set => Unsettable(nameof(SiteLatitude), value);
+    }
+
+    public double SiteLongitude
+    {
+        get => Get(nameof(SiteLongitude), () => Mount.Options.Site.LongitudeDegrees);
+        set => Unsettable(nameof(SiteLongitude), value);
+    }
+
+    public double SiteElevation
+    {
+        get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
+        set => Unsettable(nameof(SiteElevation), value);
+    }
+
+    public double ApertureArea => Absent<double>(nameof(ApertureArea));
+
+    public double ApertureDiameter => Absent<double>(nameof(ApertureDiameter));
+
+    public double FocalLength => Absent<double>(nameof(FocalLength));
+
+    public bool DoesRefraction
+    {
+        get => Absent<bool>(nameof(DoesRefraction));
+        set => Unsettable(nameof(DoesRefraction), value);
+    }
+
+    // ---- Capabilities ------------------------------------------------------------------------------------
+
+    public bool CanFindHome => Get(nameof(CanFindHome), () => Can.CanFindHome);
+    public bool CanPark => Get(nameof(CanPark), () => Can.CanPark);
+    public bool CanUnpark => Get(nameof(CanUnpark), () => Can.CanUnpark);
+    public bool CanSetPark => Get(nameof(CanSetPark), () => Can.CanSetPark);
+    public bool CanPulseGuide => Get(nameof(CanPulseGuide), () => Can.CanPulseGuide);
+    public bool CanSetGuideRates => Get(nameof(CanSetGuideRates), () => Can.CanSetGuideRates);
+    public bool CanSetTracking => Get(nameof(CanSetTracking), () => Can.CanSetTracking);
+    public bool CanSetRightAscensionRate =>
+        Get(nameof(CanSetRightAscensionRate), () => Can.CanSetRightAscensionRate);
+    public bool CanSetDeclinationRate => Get(nameof(CanSetDeclinationRate), () => Can.CanSetDeclinationRate);
+    public bool CanSetPierSide => Get(nameof(CanSetPierSide), () => Can.CanSetPierSide);
+    public bool CanSlew => Get(nameof(CanSlew), () => Can.CanSlew);
+    public bool CanSlewAsync => Get(nameof(CanSlewAsync), () => Can.CanSlewAsync);
+    public bool CanSlewAltAz => Get(nameof(CanSlewAltAz), () => Can.CanSlewAltAz);
+    public bool CanSlewAltAzAsync => Get(nameof(CanSlewAltAzAsync), () => Can.CanSlewAltAzAsync);
+    public bool CanSync => Get(nameof(CanSync), () => Can.CanSync);
+    public bool CanSyncAltAz => Get(nameof(CanSyncAltAz), () => Can.CanSyncAltAz);
+
+    public bool CanMoveAxis(TelescopeAxes Axis) =>
+        Call(MemberKind.Method, nameof(CanMoveAxis), $"{Axis}", () => Movable(Axis));
+
+    private bool Movable(TelescopeAxes axis)
+    {
+        var can = Can;
+        return axis switch
+        {
+            TelescopeAxes.axisPrimary => can.CanMoveAxis1,
+            TelescopeAxes.axisSecondary => can.CanMoveAxis2,
+            TelescopeAxes.axisTertiary => false,
+            _ => throw new InvalidValueException($"Unknown axis {axis}")
+        };
+    }
+
+    public IAxisRates AxisRates(TelescopeAxes Axis) => Call(MemberKind.Method, nameof(AxisRates), $"{Axis}",
+        () => (IAxisRates)(Movable(Axis)
+            ? new AxisRates(new Rate(0, Mount.Options.MaximumAxisRate))
+            : new AxisRates()));
+
+    public ITrackingRates TrackingRates => Get(nameof(TrackingRates), () =>
+    {
+        _ = Mount;
+        return (ITrackingRates)new TrackingRates();
+    });
+
+    // ---- Tracking and guiding ----------------------------------------------------------------------------
+
+    public bool Tracking
+    {
+        get => Get(nameof(Tracking), () => Flags.Tracking);
+        set => Set(nameof(Tracking), value, () => Move(layer => layer.Tracking = value));
+    }
+
+    public DriveRates TrackingRate
+    {
+        get => Get(nameof(TrackingRate), () => (DriveRates)(int)Flags.TrackingRate);
+        set => Set(nameof(TrackingRate), value, () => Move(layer => layer.TrackingRate = (TrackingRate)(int)value));
+    }
+
+    public double RightAscensionRate
+    {
+        get => Get(nameof(RightAscensionRate), () => Flags.RaRateOffset);
+        set => Set(nameof(RightAscensionRate), value, () => Move(layer => layer.RightAscensionRate = value));
+    }
+
+    public double DeclinationRate
+    {
+        get => Get(nameof(DeclinationRate), () => Flags.DecRateOffset);
+        set => Set(nameof(DeclinationRate), value, () => Move(layer => layer.DeclinationRate = value));
+    }
+
+    public double GuideRateRightAscension
+    {
+        get => Get(nameof(GuideRateRightAscension), () => Layer.GuideRateRightAscension);
+        set => Set(nameof(GuideRateRightAscension), value,
+            () => Move(layer => layer.GuideRateRightAscension = value));
+    }
+
+    public double GuideRateDeclination
+    {
+        get => Get(nameof(GuideRateDeclination), () => Layer.GuideRateDeclination);
+        set => Set(nameof(GuideRateDeclination), value, () => Move(layer => layer.GuideRateDeclination = value));
+    }
+
+    public void PulseGuide(GuideDirections Direction, int Duration) => Motion(nameof(PulseGuide),
+        Text($"{Direction}, {Duration}"),
+        layer => layer.PulseGuide((GuideDirection)(int)Direction, Duration));
+
+    // ---- Pier side ---------------------------------------------------------------------------------------
+
+    public PierSide SideOfPier
+    {
+        get => Get(nameof(SideOfPier), () => (PierSide)(int)Position.SideOfPier);
+        set => Set(nameof(SideOfPier), value,
+            () => Move(layer => layer.SideOfPier = (Core.Domain.PierSide)(int)value));
+    }
+
+    public PierSide DestinationSideOfPier(double RightAscension, double Declination) => Call(MemberKind.Method,
+        nameof(DestinationSideOfPier), Text($"{RightAscension}, {Declination}"),
+        () => (PierSide)(int)Layer.DestinationSideOfPier(new(RightAscension, Declination)));
+
+    // ---- Targets and slews -------------------------------------------------------------------------------
+
+    public double TargetRightAscension
+    {
+        get => Get(nameof(TargetRightAscension), () => Layer.TargetRightAscension);
+        set => Set(nameof(TargetRightAscension), value,
+            () => Session.Command(Checked(layer => layer.TargetRightAscension = value)));
+    }
+
+    public double TargetDeclination
+    {
+        get => Get(nameof(TargetDeclination), () => Layer.TargetDeclination);
+        set => Set(nameof(TargetDeclination), value,
+            () => Session.Command(Checked(layer => layer.TargetDeclination = value)));
+    }
+
+    public short SlewSettleTime
+    {
+        get => Get(nameof(SlewSettleTime), () => (short)Layer.SlewSettleTime.TotalSeconds);
+        set => Set(nameof(SlewSettleTime), value,
+            () => Session.Command(Checked(layer => layer.SlewSettleTime = TimeSpan.FromSeconds(value))));
+    }
+
+    public void SlewToCoordinates(double RightAscension, double Declination) => Motion(nameof(SlewToCoordinates),
+        Text($"{RightAscension}, {Declination}"),
+        layer => layer.SlewToCoordinates(new(RightAscension, Declination)));
+
+    public void SlewToCoordinatesAsync(double RightAscension, double Declination) => Motion(
+        nameof(SlewToCoordinatesAsync), Text($"{RightAscension}, {Declination}"),
+        layer => _ = layer.SlewToCoordinatesAsync(new(RightAscension, Declination)));
+
+    public void SlewToTarget() => Motion(nameof(SlewToTarget), "", layer => layer.SlewToTarget());
+
+    public void SlewToTargetAsync() => Motion(nameof(SlewToTargetAsync), "", layer => _ = layer.SlewToTargetAsync());
+
+    public void SlewToAltAz(double Azimuth, double Altitude) => Motion(nameof(SlewToAltAz),
+        Text($"{Azimuth}, {Altitude}"), layer => layer.SlewToAltAz(new(Azimuth, Altitude)));
+
+    public void SlewToAltAzAsync(double Azimuth, double Altitude) => Motion(nameof(SlewToAltAzAsync),
+        Text($"{Azimuth}, {Altitude}"), layer => _ = layer.SlewToAltAzAsync(new(Azimuth, Altitude)));
+
+    public void SyncToCoordinates(double RightAscension, double Declination) => Motion(nameof(SyncToCoordinates),
+        Text($"{RightAscension}, {Declination}"),
+        layer => layer.SyncToCoordinates(new(RightAscension, Declination)));
+
+    public void SyncToTarget() => Motion(nameof(SyncToTarget), "", layer => layer.SyncToTarget());
+
+    public void SyncToAltAz(double Azimuth, double Altitude) => Motion(nameof(SyncToAltAz),
+        Text($"{Azimuth}, {Altitude}"), layer => layer.SyncToAltAz(new(Azimuth, Altitude)));
+
+    // Allowed whoever has control: stopping is always welcome.
+    public void AbortSlew() => Invoke(nameof(AbortSlew), "",
+        () => Session.Command(Checked(layer => layer.AbortSlew())));
+
+    public void MoveAxis(TelescopeAxes Axis, double Rate) => Invoke(nameof(MoveAxis), Text($"{Axis}, {Rate}"), () =>
+    {
+        if (!Movable(Axis)) throw new MethodNotImplementedException($"{nameof(MoveAxis)} {Axis}");
+        Move(layer => layer.MoveAxis((Axis)(int)Axis, Rate));
+    });
+
+    public void FindHome() => Motion(nameof(FindHome), "", layer => _ = layer.FindHome());
+
+    public void Park() => Motion(nameof(Park), "", layer => _ = layer.Park());
+
+    public void Unpark() => Motion(nameof(Unpark), "", layer => layer.Unpark());
+
+    public void SetPark() => Motion(nameof(SetPark), "", layer => layer.SetPark());
+
+    // ---- Calls -------------------------------------------------------------------------------------------
+
+    // A command from this client, which must be connected.
+    private Action<PointingLayer> Checked(Action<PointingLayer> command)
+    {
+        _ = Mount;
+        return command;
+    }
+
+    // A command that moves the mount or changes how it moves, refused while the mount API has control.
+    private void Move(Action<PointingLayer> command)
+    {
+        var checkedCommand = Checked(command);
+        if (Context.Settings.GetSlot(Slot).ControlMode == ControlMode.ApiExclusive)
+            throw new System.InvalidOperationException($"Mount {Slot} is under API control");
+        Session.Command(checkedCommand);
+    }
+
+    private void Motion(string method, string arguments, Action<PointingLayer> command) =>
+        Invoke(method, arguments, () => Move(command));
+
+    private T Get<T>(string property, Func<T> read) => Call(MemberKind.Get, property, "", read);
+
+    private void Set<T>(string property, T value, Action write) => Call(MemberKind.Set, property, Text($"{value}"), () =>
+    {
+        write();
+        return "";
+    });
+
+    private void Invoke(string method, string arguments, Action action) => Call(MemberKind.Method, method, arguments,
+        () =>
+        {
+            action();
+            return "";
+        });
+
+    private T Absent<T>(string property) =>
+        Get<T>(property, () => throw new PropertyNotImplementedException(property, false));
+
+    private void Unsettable<T>(string property, T value) =>
+        Set(property, value, () => throw new PropertyNotImplementedException(property, true));
+
+    // Every COM call: translated errors and a debug entry with its result and duration (spec section 11.7).
+    private T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
+    {
+        var start = Context.Clock.GetTimestamp();
+        try
+        {
+            var result = body();
+            Log(member, arguments, result, start);
+            return result;
+        }
+        catch (Exception e)
+        {
+            var translated = AscomErrors.Translate(e, member, kind);
+            Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
+            throw translated;
+        }
+    }
+
+    private void Log(string member, string arguments, object? result, long start)
+    {
+        if (!Context.Monitor.Wants(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug)) return;
+        var now = Context.Clock.GetTimestamp();
+        var milliseconds = Context.Clock.GetElapsedTime(start, now).TotalMilliseconds;
+        Context.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug, Slot,
+            Text($"COM|{InstanceId}|{member}|{arguments}|{result}|{milliseconds:F3} ms"), member);
+    }
+
+    private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+}

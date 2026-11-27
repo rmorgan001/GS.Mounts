@@ -28,7 +28,8 @@ using GS.Mounts.Infrastructure.State;
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>A connected mount.</summary>
-public sealed record ActiveMount(IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer);
+public sealed record ActiveMount(
+    IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer, PointingOptions Options);
 
 /// <summary>
 /// Everything that exists only while a slot's mount is connected, built in order and taken down in reverse.
@@ -149,7 +150,7 @@ internal sealed class MountConnection : IDisposable
         if (!state.PollOnce())
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
         state.Start();
-        _mount = new ActiveMount(driver, link, state, layer);
+        _mount = new ActiveMount(driver, link, state, layer, options);
     }
 
     /// <summary>Stops the mount and closes everything.</summary>

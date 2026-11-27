@@ -1,0 +1,519 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using ASCOM;
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+using Shouldly;
+using AscomInvalidOperation = ASCOM.InvalidOperationException;
+using AscomNotConnected = ASCOM.NotConnectedException;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>ITelescopeV4 on a simulated slot (spec section 11.7).</summary>
+public sealed class TelescopeTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly ServerLifetime _lifetime;
+    private readonly ComContext _context;
+
+    public TelescopeTests()
+    {
+        _lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        _context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _h.Dispose();
+    }
+
+    private ITelescopeV4 Create() => new Telescope1(_context);
+
+    private ITelescopeV4 Connected(Func<SlotSettings, SlotSettings>? settings = null)
+    {
+        if (settings is not null) _h.Configure(1, settings);
+        var telescope = Create();
+        telescope.Connected = true;
+        return telescope;
+    }
+
+    /// <summary>A slot whose simulator is told something.</summary>
+    private ITelescopeV4 Simulating(string key, System.Text.Json.Nodes.JsonNode value) =>
+        Connected(s => s with { DriverSettings = new() { [key] = value } });
+
+    private static void Wait(Func<bool> condition, string what) => SessionHarness.Until(condition, what, 30);
+
+    /// <summary>Hour angle in hours, west positive, and declination to coordinates.</summary>
+    private static (double Ra, double Dec) At(ITelescopeV4 telescope, double hourAngle, double declination) =>
+        (Angles.Normalize24(telescope.SiderealTime - hourAngle), declination);
+
+    // The ASCOM collections offer an enumerator without being .NET enumerables.
+    private static List<T> Items<T>(System.Collections.IEnumerator enumerator)
+    {
+        var items = new List<T>();
+        while (enumerator.MoveNext()) items.Add((T)enumerator.Current!);
+        return items;
+    }
+
+    // ---- Connection ------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Describes_itself_without_being_connected()
+    {
+        var telescope = Create();
+
+        telescope.InterfaceVersion.ShouldBe((short)4);
+        telescope.Name.ShouldBe("GreenSwamp Mounts 1");
+        telescope.Description.ShouldContain("mount 1");
+        telescope.DriverInfo.ShouldContain("GreenSwamp");
+        telescope.DriverVersion.ShouldNotBeNullOrWhiteSpace();
+        telescope.SupportedActions.Count.ShouldBe(0);
+        telescope.Connected.ShouldBeFalse();
+        telescope.Connecting.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Everything_else_needs_a_connection()
+    {
+        var telescope = Create();
+        Action[] members =
+        [
+            () => _ = telescope.RightAscension, () => _ = telescope.Declination, () => _ = telescope.Altitude,
+            () => _ = telescope.Azimuth, () => _ = telescope.AtHome, () => _ = telescope.AtPark,
+            () => _ = telescope.Slewing, () => _ = telescope.Tracking, () => telescope.Tracking = true,
+            () => _ = telescope.SiderealTime, () => _ = telescope.UTCDate, () => _ = telescope.CanSlew,
+            () => _ = telescope.AlignmentMode, () => _ = telescope.SideOfPier, () => _ = telescope.DeviceState,
+            () => _ = telescope.TrackingRates, () => telescope.CanMoveAxis(TelescopeAxes.axisPrimary),
+            () => telescope.AxisRates(TelescopeAxes.axisPrimary), () => telescope.AbortSlew(),
+            () => telescope.Park(), () => telescope.MoveAxis(TelescopeAxes.axisPrimary, 1),
+            () => telescope.CommandBlind("x", false), () => _ = telescope.SiteLatitude
+        ];
+
+        foreach (var member in members) Should.Throw<AscomNotConnected>(member);
+    }
+
+    [Fact]
+    public void Connects_and_disconnects_only_itself()
+    {
+        var first = Connected();
+        var second = Create();
+        second.Connected.ShouldBeFalse();
+        second.Connected = true;
+
+        first.Connected = false;
+
+        first.Connected.ShouldBeFalse();
+        second.Connected.ShouldBeTrue();
+        second.AtHome.ShouldBeTrue();
+        Should.Throw<AscomNotConnected>(() => _ = first.AtHome);
+    }
+
+    [Fact]
+    public void Connects_asynchronously()
+    {
+        var telescope = Create();
+
+        telescope.Connect();
+        Wait(() => !telescope.Connecting, "the connection");
+        telescope.Connected.ShouldBeTrue();
+
+        telescope.Disconnect();
+        Wait(() => !telescope.Connecting, "the disconnection");
+        telescope.Connected.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_unconfigured_slot_refuses_to_connect()
+    {
+        var telescope = new Telescope2(_context);
+
+        Should.Throw<AscomNotConnected>(() => ((ITelescopeV4)telescope).Connected = true)
+            .Message.ShouldBe("Slot 2 is not configured — open Setup");
+    }
+
+    // Platform 7: a connection that failed in the background is reported when Connecting is read.
+    [Fact]
+    public void A_failed_asynchronous_connection_is_reported_once()
+    {
+        ITelescopeV4 telescope = new Telescope2(_context);
+        telescope.Connect();
+        Exception? reported = null;
+
+        Wait(() =>
+        {
+            try
+            {
+                return !telescope.Connecting && reported is not null;
+            }
+            catch (Exception e)
+            {
+                reported = e;
+                return false;
+            }
+        }, "the failure");
+
+        reported.ShouldBeOfType<AscomNotConnected>();
+        telescope.Connected.ShouldBeFalse();
+        telescope.Connecting.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Disposing_disconnects()
+    {
+        var telescope = Connected();
+
+        ((IDisposable)telescope).Dispose();
+
+        _h.Session().IsOpen.ShouldBeFalse();
+    }
+
+    // ---- Facts about the mount -------------------------------------------------------------------------
+
+    [Fact]
+    public void Reports_the_mount_and_site()
+    {
+        var telescope = Connected(s => s with { Site = new(-33, 150, 40), EquatorialSystem = Core.Domain.EquatorialSystem.J2000 });
+
+        telescope.AlignmentMode.ShouldBe(AlignmentModes.algGermanPolar);
+        telescope.EquatorialSystem.ShouldBe(EquatorialCoordinateType.equJ2000);
+        telescope.SiteLatitude.ShouldBe(-33);
+        telescope.SiteLongitude.ShouldBe(150);
+        telescope.SiteElevation.ShouldBe(40);
+        Math.Abs((telescope.UTCDate - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(2);
+        telescope.TrackingRates.Count.ShouldBe(4);
+        Items<DriveRates>(telescope.TrackingRates.GetEnumerator()).ShouldBe(
+            [DriveRates.driveSidereal, DriveRates.driveLunar, DriveRates.driveSolar, DriveRates.driveKing]);
+        telescope.TrackingRates[1].ShouldBe(DriveRates.driveSidereal);
+        Should.Throw<InvalidValueException>(() => _ = telescope.TrackingRates[5]);
+    }
+
+    [Fact]
+    public void Every_capability_follows_the_driver()
+    {
+        var all = Connected();
+        bool[] On(ITelescopeV4 t) =>
+        [
+            t.CanFindHome, t.CanPark, t.CanUnpark, t.CanSetPark, t.CanPulseGuide, t.CanSetGuideRates,
+            t.CanSetTracking, t.CanSetRightAscensionRate, t.CanSetDeclinationRate, t.CanSetPierSide, t.CanSlew,
+            t.CanSlewAsync, t.CanSlewAltAz, t.CanSlewAltAzAsync, t.CanSync, t.CanSyncAltAz,
+            t.CanMoveAxis(TelescopeAxes.axisPrimary), t.CanMoveAxis(TelescopeAxes.axisSecondary)
+        ];
+        On(all).ShouldAllBe(can => can);
+        all.CanMoveAxis(TelescopeAxes.axisTertiary).ShouldBeFalse();
+        all.Connected = false;
+        var off = new System.Text.Json.Nodes.JsonObject();
+        foreach (var property in typeof(Core.Domain.MountCapabilities).GetProperties()
+                     .Where(p => p.PropertyType == typeof(bool)))
+            off[char.ToLowerInvariant(property.Name[0]) + property.Name[1..]] = false;
+
+        On(Simulating("capabilities", off)).ShouldAllBe(can => !can);
+    }
+
+    [Fact]
+    public void Unsupported_members_are_not_implemented()
+    {
+        var telescope = Connected();
+
+        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.ApertureArea);
+        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.ApertureDiameter);
+        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.FocalLength);
+        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.DoesRefraction);
+        Should.Throw<PropertyNotImplementedException>(() => telescope.DoesRefraction = true);
+        Should.Throw<PropertyNotImplementedException>(() => telescope.UTCDate = DateTime.UtcNow);
+        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteLatitude = 1);
+        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteLongitude = 1);
+        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteElevation = 1);
+        Should.Throw<MethodNotImplementedException>(() => telescope.CommandBlind("x", false));
+        Should.Throw<MethodNotImplementedException>(() => telescope.CommandBool("x", false));
+        Should.Throw<MethodNotImplementedException>(() => telescope.CommandString("x", false));
+        Should.Throw<MethodNotImplementedException>(() => telescope.SetupDialog());
+        Should.Throw<ActionNotImplementedException>(() => telescope.Action("Anything", ""));
+    }
+
+    [Fact]
+    public void A_switched_off_capability_is_not_implemented()
+    {
+        var telescope = Simulating("capabilities", new System.Text.Json.Nodes.JsonObject
+        {
+            ["canPark"] = false, ["canSetTracking"] = false, ["canPulseGuide"] = false, ["canMoveAxis1"] = false
+        });
+
+        Should.Throw<MethodNotImplementedException>(() => telescope.Park());
+        Should.Throw<PropertyNotImplementedException>(() => telescope.Tracking = true);
+        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.IsPulseGuiding);
+        Should.Throw<MethodNotImplementedException>(() => telescope.PulseGuide(GuideDirections.guideNorth, 1));
+        Should.Throw<MethodNotImplementedException>(() => telescope.MoveAxis(TelescopeAxes.axisPrimary, 1));
+        telescope.AxisRates(TelescopeAxes.axisPrimary).Count.ShouldBe(0);
+    }
+
+    // ---- Motion ----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Slews_asynchronously_to_coordinates()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+        var (ra, dec) = At(telescope, 6, 86);
+
+        telescope.SlewToCoordinatesAsync(ra, dec);
+
+        telescope.Slewing.ShouldBeTrue();
+        telescope.TargetRightAscension.ShouldBe(ra);
+        Wait(() => !telescope.Slewing, "the slew");
+        telescope.Tracking.ShouldBeTrue();
+        telescope.RightAscension.ShouldBe(ra, 0.001);
+        telescope.Declination.ShouldBe(dec, 0.005);
+        telescope.AtHome.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Slews_and_syncs_to_the_target()
+    {
+        var telescope = Connected();
+        Should.Throw<ValueNotSetException>(() => _ = telescope.TargetRightAscension);
+        Should.Throw<ValueNotSetException>(() => _ = telescope.TargetDeclination);
+        telescope.Tracking = true;
+        (telescope.TargetRightAscension, telescope.TargetDeclination) = At(telescope, 6, 87);
+
+        telescope.SlewToTarget();
+
+        telescope.Declination.ShouldBe(87, 0.005);
+        telescope.TargetDeclination = 86;
+        telescope.SyncToTarget();
+        telescope.Declination.ShouldBe(86, 0.005);
+    }
+
+    [Fact]
+    public void Values_out_of_range_are_invalid()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+
+        Should.Throw<InvalidValueException>(() => telescope.SlewToCoordinatesAsync(25, 0));
+        Should.Throw<InvalidValueException>(() => telescope.TargetDeclination = 91);
+        Should.Throw<InvalidValueException>(() => telescope.MoveAxis(TelescopeAxes.axisPrimary, 100));
+        Should.Throw<InvalidValueException>(() => telescope.PulseGuide(GuideDirections.guideNorth, -1));
+        Should.Throw<InvalidValueException>(() => telescope.TrackingRate = (DriveRates)9);
+        Should.Throw<InvalidValueException>(() => telescope.SlewSettleTime = -1);
+        Should.Throw<InvalidValueException>(() => telescope.CanMoveAxis((TelescopeAxes)9));
+        Should.Throw<InvalidValueException>(() => telescope.DestinationSideOfPier(-1, 0));
+        // Below the slot's horizon limit.
+        _h.Session().Disconnect(((TelescopeComBase)telescope).InstanceId);
+        var limited = Connected(s => s with { Limits = new LimitSettings(0, 20, 20) });
+        limited.Tracking = true;
+        var (ra, dec) = At(limited, 1, -60);
+        Should.Throw<InvalidValueException>(() => limited.SlewToCoordinatesAsync(ra, dec));
+    }
+
+    [Fact]
+    public void Calls_in_the_wrong_state_are_invalid_operations()
+    {
+        var telescope = Connected();
+
+        Should.Throw<AscomInvalidOperation>(() => telescope.SlewToCoordinatesAsync(1, 20)); // not tracking
+        Should.Throw<AscomInvalidOperation>(() => telescope.PulseGuide(GuideDirections.guideNorth, 100));
+        telescope.TrackingRate = DriveRates.driveLunar;
+        Should.Throw<AscomInvalidOperation>(() => telescope.RightAscensionRate = 0.1);
+    }
+
+    [Fact]
+    public void A_parked_mount_raises_the_parked_exception()
+    {
+        var telescope = Connected();
+        telescope.Park();
+        Wait(() => !telescope.Slewing, "the park");
+        telescope.AtPark.ShouldBeTrue();
+
+        Should.Throw<ParkedException>(() => telescope.MoveAxis(TelescopeAxes.axisPrimary, 1));
+        Should.Throw<ParkedException>(() => telescope.Tracking = true);
+        Should.Throw<ParkedException>(() => telescope.AbortSlew());
+        telescope.Park(); // returns at once
+        telescope.Slewing.ShouldBeFalse();
+
+        telescope.Unpark();
+        telescope.AtPark.ShouldBeFalse();
+        telescope.Tracking.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Move_axis_slews_until_zero_within_its_rates()
+    {
+        var telescope = Connected();
+        var rates = telescope.AxisRates(TelescopeAxes.axisSecondary);
+        rates.Count.ShouldBe(1);
+        rates[1].Minimum.ShouldBe(0);
+        rates[1].Maximum.ShouldBe(4);
+        Items<IRate>(rates.GetEnumerator()).Single().Maximum.ShouldBe(4);
+        Should.Throw<InvalidValueException>(() => _ = rates[2]);
+
+        telescope.MoveAxis(TelescopeAxes.axisSecondary, -1);
+        telescope.Slewing.ShouldBeTrue();
+        telescope.MoveAxis(TelescopeAxes.axisSecondary, 0);
+        telescope.Slewing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Finds_home_asynchronously()
+    {
+        var telescope = Connected();
+        telescope.MoveAxis(TelescopeAxes.axisSecondary, -2);
+        Thread.Sleep(500);
+        telescope.MoveAxis(TelescopeAxes.axisSecondary, 0);
+        telescope.AtHome.ShouldBeFalse();
+
+        telescope.FindHome();
+
+        Wait(() => !telescope.Slewing, "home");
+        telescope.AtHome.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Abort_ends_a_slew()
+    {
+        var telescope = Connected();
+        telescope.SlewToAltAzAsync(150, 40);
+        telescope.Slewing.ShouldBeTrue();
+
+        telescope.AbortSlew();
+
+        telescope.Slewing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Guides_with_a_pulse()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+        telescope.GuideRateDeclination = 0.002;
+        telescope.GuideRateDeclination.ShouldBe(0.002);
+
+        telescope.PulseGuide(GuideDirections.guideNorth, 500);
+
+        telescope.IsPulseGuiding.ShouldBeTrue();
+        Wait(() => !telescope.IsPulseGuiding, "the pulse");
+    }
+
+    [Fact]
+    public void Tracking_and_its_rates_read_back()
+    {
+        var telescope = Connected();
+
+        telescope.Tracking = true;
+        telescope.RightAscensionRate = 0.1;
+        telescope.DeclinationRate = 0.5;
+
+        telescope.Tracking.ShouldBeTrue();
+        telescope.RightAscensionRate.ShouldBe(0.1);
+        telescope.DeclinationRate.ShouldBe(0.5);
+        telescope.TrackingRate = DriveRates.driveSolar;
+        telescope.TrackingRate.ShouldBe(DriveRates.driveSolar);
+    }
+
+    [Fact]
+    public void The_settle_time_is_added_to_a_slew()
+    {
+        var telescope = Connected();
+        telescope.SlewSettleTime.ShouldBe((short)0);
+        telescope.SlewSettleTime = 2;
+        telescope.Tracking = true;
+        var (ra, dec) = At(telescope, 6, 89);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        telescope.SlewToCoordinates(ra, dec);
+
+        watch.Elapsed.TotalSeconds.ShouldBeGreaterThan(2);
+        telescope.SlewSettleTime.ShouldBe((short)2);
+    }
+
+    [Fact]
+    public void Destination_side_of_pier_and_side_of_pier_agree_after_a_slew()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+        var (ra, dec) = At(telescope, -5.8, 86);
+        var expected = telescope.DestinationSideOfPier(ra, dec);
+
+        telescope.SlewToCoordinates(ra, dec);
+
+        telescope.SideOfPier.ShouldBe(expected);
+    }
+
+    // The failure of an asynchronous slew reaches the client when it asks whether the mount is still slewing.
+    [Fact]
+    public void A_failed_slew_is_reported_by_slewing()
+    {
+        var telescope = Connected();
+        // The silence begins during the slew and the planner gives up.
+        telescope.Tracking = true;
+        var (ra, dec) = At(telescope, 4, 60);
+        telescope.SlewToCoordinatesAsync(ra, dec);
+        var faults = _h.Simulator.Faults(1);
+        faults.ErrorPercent = 100;
+        Thread.Sleep(500);
+        faults.ErrorPercent = 0;
+
+        Should.Throw<DriverException>(() => Wait(() => !telescope.Slewing, "the failure"));
+    }
+
+    [Fact]
+    public void Under_API_control_motion_is_refused_but_reads_and_abort_work()
+    {
+        var telescope = Connected(s => s with { ControlMode = ControlMode.ApiExclusive });
+
+        Should.Throw<AscomInvalidOperation>(() => telescope.Tracking = true).Message.ShouldContain("API control");
+        Should.Throw<AscomInvalidOperation>(() => telescope.Park());
+        Should.Throw<AscomInvalidOperation>(() => telescope.MoveAxis(TelescopeAxes.axisPrimary, 1));
+        telescope.AtHome.ShouldBeTrue();
+        telescope.AbortSlew();
+    }
+
+    // ---- State and logging -----------------------------------------------------------------------------
+
+    [Fact]
+    public void Device_state_lists_the_operational_properties()
+    {
+        var telescope = Connected();
+
+        var state = Items<IStateValue>(telescope.DeviceState.GetEnumerator()).ToDictionary(v => v.Name, v => v.Value);
+
+        state.Keys.ShouldBe(
+        [
+            "Altitude", "AtHome", "AtPark", "Azimuth", "Declination", "IsPulseGuiding", "RightAscension",
+            "SideOfPier", "SiderealTime", "Slewing", "Tracking", "UTCDate", "TimeStamp"
+        ], ignoreOrder: true);
+        state["AtHome"].ShouldBe(true);
+    }
+
+    [Fact]
+    public void Calls_are_logged_at_debug_level()
+    {
+        var telescope = Connected();
+        var id = ((TelescopeComBase)telescope).InstanceId;
+
+        _ = telescope.AtHome;
+        Should.Throw<InvalidValueException>(() => telescope.SlewToCoordinatesAsync(25, 0));
+
+        var debug = _h.Monitor.Entries.Where(e => e.Type == MonitorType.Debug && e.Slot == 1)
+            .Select(e => e.Message).ToArray();
+        debug.ShouldContain(m => m.Contains($"|{id}|AtHome|") && m.Contains("True") && m.Contains(" ms"));
+        debug.ShouldContain(m => m.Contains("SlewToCoordinatesAsync|25, 0") && m.Contains("InvalidValueException"));
+    }
+}

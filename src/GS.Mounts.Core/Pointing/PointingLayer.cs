@@ -95,6 +95,7 @@ public sealed class PointingLayer : IDisposable
     private long _refreshedAt;
     private long _positionsChangedAt = long.MinValue;
     private volatile bool _closed;
+    private TimeSpan _settleTime;
     private TimeSpan _refreshAfter;
     private LimitExcess _moveExcess;
 
@@ -469,6 +470,13 @@ public sealed class PointingLayer : IDisposable
 
     private EquatorialCoordinates Target => new(TargetRightAscension, TargetDeclination);
 
+    /// <summary>ASCOM SlewSettleTime: how long a slew waits after arriving, 0 to 100 seconds.</summary>
+    public TimeSpan SlewSettleTime
+    {
+        get => _settleTime;
+        set => _settleTime = TimeSpan.FromSeconds(InRange(value.TotalSeconds, 0, 100, nameof(SlewSettleTime)));
+    }
+
     /// <summary>Slews to equatorial coordinates and returns when there, or when aborted.</summary>
     public void SlewToCoordinates(EquatorialCoordinates target)
     {
@@ -564,6 +572,7 @@ public sealed class PointingLayer : IDisposable
         {
             if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
                 throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
+            if (_settleTime > TimeSpan.Zero && !_pause(_settleTime, token)) throw new OperationCanceledException(token);
         });
         Task.WaitAny(started.Task, task);
         if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();

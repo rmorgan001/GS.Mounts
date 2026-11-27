@@ -9,6 +9,10 @@
     <PublishSingleFile>false</PublishSingleFile>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="ASCOM.DeviceInterfaces" />
+    <PackageReference Include="ASCOM.Exception.Library" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="GS.Mounts.LocalServer.Tests" />
   </ItemGroup>
   <ItemGroup>

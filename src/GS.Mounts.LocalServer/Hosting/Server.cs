@@ -65,7 +65,7 @@ internal static class Server
                 // Generation 2, where long-lived wrappers end up.
                 () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
 
-            using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor)))
+            using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor, settings, clock)))
             {
                 lifetime.Start();
                 ClassFactory.Resume();
