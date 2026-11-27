@@ -13,15 +13,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
+
 namespace GS.Mounts.Abstractions.Settings;
 
-/// <summary>Logging choices.</summary>
-public sealed record LoggingSettings
+/// <summary>The monitor's switches (spec section 14.2).</summary>
+public sealed record MonitorSettings
 {
-    /// <summary>Lowest level written.</summary>
-    public string MinimumLevel { get; init; } = "Information";
+    /// <summary>Devices shown by the running monitor.</summary>
+    public IReadOnlyList<MonitorDevice> Devices { get; init; } = [MonitorDevice.Server, MonitorDevice.Telescope];
 
-    /// <summary>Include position polls in raw traffic logging.</summary>
+    /// <summary>Categories shown by the running monitor.</summary>
+    public IReadOnlyList<MonitorCategory> Categories { get; init; } =
+        [MonitorCategory.Server, MonitorCategory.Driver, MonitorCategory.Mount];
+
+    /// <summary>Types shown by the running monitor.</summary>
+    public IReadOnlyList<MonitorType> Types { get; init; } =
+        [MonitorType.Information, MonitorType.Warning, MonitorType.Error];
+
+    /// <summary>The live monitor is running.</summary>
+    public bool StartMonitor { get; init; }
+
+    /// <summary>What the running monitor shows is also written to the monitor log.</summary>
+    public bool LogMonitor { get; init; }
+
+    /// <summary>Information, warnings and errors are written to the session log.</summary>
+    public bool LogSession { get; init; } = true;
+
+    /// <summary>Include successful position polls in mount traffic.</summary>
     public bool LogPolls { get; init; }
 }
 
@@ -40,6 +59,6 @@ public sealed record ServerSettings
     /// <summary>Hash of the access code for network access.</summary>
     public string? AccessCodeHash { get; init; }
 
-    /// <summary>Logging choices.</summary>
-    public LoggingSettings Logging { get; init; } = new();
+    /// <summary>Monitor switches.</summary>
+    public MonitorSettings Logging { get; init; } = new();
 }

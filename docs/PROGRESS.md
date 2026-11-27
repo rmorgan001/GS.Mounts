@@ -8,8 +8,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 1. COM spike — closed 2026-11-27; the CI activation check moves to step 8 (see below)
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
-- [x] 4. Infrastructure — committed 2026-11-27; logging is to be restructured (see Next)
-- [ ] 5. Simulator — **part 1 (simulator and pulse workers) built, awaiting review**; pointing layer not started
+- [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
+- [ ] 5. Simulator — part 1 (simulator and pulse workers) committed 2026-11-27; pointing layer not started
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -20,8 +20,17 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ### 18.3 Phase 1b, 18.4 Phase 2
 - [ ] Not started
 
+## Logging (decision 2026-11-27: option A) — **built, awaiting review**
+- Serilog removed. `MountMonitor` follows the GSServer Monitor; spec sections 3, 4, 5, 13.1 and 14.2 updated.
+- Differences from GSServer: a slot column; UTC to microseconds; one writer thread with files kept open;
+  no Focuser device or Notes category; old logs aged by last write.
+- Defaults: session log on, monitor stopped, devices Server and Telescope, categories Server, Driver and
+  Mount, types Information, Warning and Error.
+- To wire up in step 6: monitor settings changes (`Apply`), startup information, and pulse records from
+  `PulseWorker` to `IMonitor.Pulse`.
+
 ## Next
-- Restructure logging around the GSServer Monitor (requested 2026-11-27): design to be agreed first.
+- Step 5, part 2: the pointing layer.
 
 ## References (read-only)
 - GSServer, GreenSwampAlpaca (no Alpaca-specific code), GS.Point3DWeb (Babylon.js).
@@ -58,7 +67,7 @@ measured at parse time; the state service should use sample times (step 6).
   `ScriptedTransport` on a fake clock. Removing the drain, the stale-byte check, express priority or the
   motion no-retry rule each makes a test fail.
 - `SettingsService` and validation, including one connection per slot.
-- Hot-path log writer, Serilog file and ring buffer, startup information.
+- Logging (replaced, see above) and startup information.
 - J2000 conversion (decision 2026-11-27: ASCOM library). `ICelestialTransform` is in Core,
   `AscomCelestialTransform` in Infrastructure; spec section 4 is updated.
 

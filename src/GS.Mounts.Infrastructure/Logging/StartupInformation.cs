@@ -15,6 +15,7 @@
  */
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using GS.Mounts.Abstractions.Monitoring;
 using Microsoft.Win32;
 
 namespace GS.Mounts.Infrastructure.Logging;
@@ -22,6 +23,13 @@ namespace GS.Mounts.Infrastructure.Logging;
 /// <summary>What the log records at startup (spec section 14.2).</summary>
 public static class StartupInformation
 {
+    /// <summary>Logs each fact as a server entry.</summary>
+    public static void Log(IMonitor monitor, IReadOnlyList<string> arguments)
+    {
+        foreach (var line in Lines(arguments))
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line);
+    }
+
     /// <summary>One line per fact.</summary>
     public static IReadOnlyList<string> Lines(IReadOnlyList<string> arguments)
     {

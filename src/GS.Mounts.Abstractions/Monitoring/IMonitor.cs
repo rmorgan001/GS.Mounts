@@ -13,29 +13,20 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using Serilog.Core;
-using Serilog.Events;
+using System.Runtime.CompilerServices;
 
-namespace GS.Mounts.Infrastructure.Logging;
+namespace GS.Mounts.Abstractions.Monitoring;
 
-/// <summary>Keeps the newest events in memory for the Logs page.</summary>
-public sealed class RingBufferSink(int capacity) : ILogEventSink
+/// <summary>Where everything is logged. Calls never block and never write on the caller's thread.</summary>
+public interface IMonitor
 {
-    private readonly Queue<LogEvent> _events = new(capacity);
+    /// <summary>False if such an entry would be thrown away, so the caller need not build its message.</summary>
+    bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type);
 
-    /// <inheritdoc />
-    public void Emit(LogEvent logEvent)
-    {
-        lock (_events)
-        {
-            if (_events.Count == capacity) _events.Dequeue();
-            _events.Enqueue(logEvent);
-        }
-    }
+    /// <summary>Logs an entry.</summary>
+    void Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
+        [CallerMemberName] string method = "");
 
-    /// <summary>The stored events, oldest first.</summary>
-    public IReadOnlyList<LogEvent> Snapshot()
-    {
-        lock (_events) return [.. _events];
-    }
+    /// <summary>Records a guide pulse for the chart.</summary>
+    void Pulse(PulseEntry pulse);
 }

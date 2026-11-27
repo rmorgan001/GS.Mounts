@@ -59,6 +59,8 @@ public static class SettingsValidator
     {
         Require(Languages.Contains(server.Language), $"{server.Language} is not a supported language");
         Require(server.KestrelPort is >= 1 and <= 65535, "The web port must be 1 to 65535");
+        Require(server.Logging is { Devices: not null, Categories: not null, Types: not null },
+            "The monitor switches are incomplete");
         Require(!server.LanEnabled || !string.IsNullOrEmpty(server.AccessCodeHash),
             "Network access needs an access code");
     }

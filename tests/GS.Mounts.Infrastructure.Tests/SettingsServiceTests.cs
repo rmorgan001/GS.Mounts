@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Settings;
@@ -109,6 +110,38 @@ public sealed class SettingsServiceTests : IDisposable
         announced.ShouldBe(1);
         Open().Server.Language.ShouldBe("de-DE");
         Open().Server.KestrelPort.ShouldBe(6000);
+    }
+
+    [Fact]
+    public void Monitor_switches_are_saved_by_name()
+    {
+        var logging = new MonitorSettings
+        {
+            Devices = [MonitorDevice.Ui], Categories = [MonitorCategory.Alignment], Types = [MonitorType.Data],
+            StartMonitor = true, LogMonitor = true, LogSession = false, LogPolls = true
+        };
+        Open().SaveServer(new ServerSettings { KestrelPort = 5000, Logging = logging });
+
+        var read = Open().Server.Logging;
+
+        read.Devices.ShouldBe(logging.Devices);
+        read.Categories.ShouldBe(logging.Categories);
+        read.Types.ShouldBe(logging.Types);
+        (read with { Devices = [], Categories = [], Types = [] })
+            .ShouldBe(logging with { Devices = [], Categories = [], Types = [] });
+        File.ReadAllText(FilePath).ShouldContain("\"alignment\"");
+    }
+
+    [Fact]
+    public void Missing_monitor_lists_set_the_file_aside()
+    {
+        File.WriteAllText(FilePath,
+            """{ "schemaVersion": 1, "server": { "kestrelPort": 6000, "logging": { "types": null } } }""");
+
+        var settings = Open();
+
+        settings.LoadWarning.ShouldNotBeNull();
+        settings.Server.Logging.Types.ShouldNotBeNull();
     }
 
     [Fact]

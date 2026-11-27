@@ -56,6 +56,8 @@ public sealed class ContractTests
         server.Language.ShouldBe("en-US");
         server.LanEnabled.ShouldBeFalse();
         server.Logging.LogPolls.ShouldBeFalse();
+        server.Logging.LogSession.ShouldBeTrue();
+        server.Logging.StartMonitor.ShouldBeFalse();
     }
 
     [Fact] // section 7.2: the link thread must never run a waiter's continuation
