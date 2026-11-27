@@ -189,6 +189,18 @@ It must:
 
 It needs a position reader. The state service is step 6, so take it as a delegate.
 
+**Simulator gaps, to be planned alongside 2f (requested 2026-11-27).** The simulator is the benchmark: common
+code and logic are proven on it before any real mount (spec sections 18.1 and 18.2).
+- Home sensors (`homesensor`, `homesensorreset`) and auto-home. See GSServer `GS.Server/AutoHome` and
+  GreenSwampAlpaca `MountControl/AutoHome/AutohomeSim.cs`.
+- Switchable capabilities (section 9.3), so unsupported paths can be tested, including in Conform.
+- German equatorial, fork and altazimuth mount types as a simulator setting that drives `GeometryOptions`.
+- Also still unported, if the above need them: `capabilities`, `spw`, `factorsteps`, `hc`, `gotorate`,
+  `snapport`.
+
+Sky-Watcher behaviour is not covered by the simulator; its benchmark is the emulator and session replay of
+Phase 1b (section 17).
+
 Open for the owner: the express-wait criterion of Milestone 1 (see step 5, part 1), and whether to keep the
 monitor's unused Alignment category.
 
