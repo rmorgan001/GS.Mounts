@@ -1,0 +1,102 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Abstractions.Settings;
+
+/// <summary>Who may command a slot (spec section 12).</summary>
+public enum ControlMode
+{
+    /// <summary>ASCOM clients and the mount API may both command.</summary>
+    Shared,
+    /// <summary>Only the mount API may command; ASCOM clients can still read.</summary>
+    ApiExclusive,
+    /// <summary>The mount API is read-only.</summary>
+    AscomOnly
+}
+
+/// <summary>A named park position.</summary>
+/// <param name="Name">Name shown to users.</param>
+/// <param name="Position">Axis angles.</param>
+public sealed record ParkPosition(string Name, AxisPosition Position);
+
+/// <summary>Limits enforced by the pointing layer.</summary>
+/// <param name="MinimumAltitudeDegrees">Horizon limit.</param>
+/// <param name="MeridianLimitDegrees">Furthest tracking past the meridian on the west side of the pier.</param>
+public sealed record LimitSettings(double MinimumAltitudeDegrees, double MeridianLimitDegrees);
+
+/// <summary>Guide rates.</summary>
+/// <param name="RightAscensionDegreesPerSecond">RA guide rate.</param>
+/// <param name="DeclinationDegreesPerSecond">Declination guide rate.</param>
+public sealed record GuideRateSettings(double RightAscensionDegreesPerSecond, double DeclinationDegreesPerSecond);
+
+/// <summary>The settings of one slot (spec section 14.1).</summary>
+public sealed record SlotSettings
+{
+    /// <summary>Number of slots; each has its own COM registration.</summary>
+    public const int SlotCount = 6;
+
+    private readonly int _slot;
+
+    /// <summary>Slot number, 1 to <see cref="SlotCount"/>.</summary>
+    public required int Slot
+    {
+        get => _slot;
+        init => _slot = value is >= 1 and <= SlotCount
+            ? value
+            : throw new ArgumentOutOfRangeException(nameof(Slot), value, $"Slots are numbered 1 to {SlotCount}");
+    }
+
+    /// <summary>Driver, or null while the slot is not configured.</summary>
+    public string? DriverId { get; init; }
+
+    /// <summary>A driver has been chosen.</summary>
+    public bool IsConfigured => !string.IsNullOrEmpty(DriverId);
+
+    /// <summary>Name shown to users.</summary>
+    public string DisplayName { get; init; } = "";
+
+    /// <summary>Connection to the mount.</summary>
+    public TransportSettings? Transport { get; init; }
+
+    /// <summary>Poll interval while slewing, guiding or moving an axis.</summary>
+    public int PollIntervalActiveMs { get; init; } = 50;
+
+    /// <summary>Poll interval while idle or tracking.</summary>
+    public int PollIntervalIdleMs { get; init; } = 250;
+
+    /// <summary>Observing site.</summary>
+    public ObservingSite? Site { get; init; }
+
+    /// <summary>Park positions.</summary>
+    public IReadOnlyList<ParkPosition> ParkPositions { get; init; } = [];
+
+    /// <summary>Limits, or null for the driver's defaults.</summary>
+    public LimitSettings? Limits { get; init; }
+
+    /// <summary>Guide rates, or null for the driver's defaults.</summary>
+    public GuideRateSettings? GuideRates { get; init; }
+
+    /// <summary>The mount API may send raw commands.</summary>
+    public bool AllowRawCommands { get; init; }
+
+    /// <summary>Who may command the slot.</summary>
+    public ControlMode ControlMode { get; init; } = ControlMode.Shared;
+
+    /// <summary>Settings owned and validated by the driver.</summary>
+    public JsonObject DriverSettings { get; init; } = [];
+}

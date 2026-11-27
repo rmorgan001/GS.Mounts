@@ -45,7 +45,7 @@ public sealed class SolutionLayoutTests
 
     private static readonly Dictionary<string, string[]> Tests = new()
     {
-        ["Core.Tests"] = [],
+        ["Core.Tests"] = ["Core"],
         ["Infrastructure.Tests"] = ["Infrastructure"],
         ["Drivers.Tests"] = ["Drivers.Celestron", "Drivers.Simulator", "Drivers.SkyWatcher"]
     };
@@ -57,7 +57,6 @@ public sealed class SolutionLayoutTests
     public void Source_project_references_exactly_what_the_spec_allows(string name) =>
         ProjectReferences("src", name).ShouldBe(Sources[name]);
 
-    // Core.Tests also holds these layout tests, so it needs no reference until step 3 adds Core tests.
     [Theory, MemberData(nameof(TestNames))]
     public void Test_project_references_the_projects_it_covers(string name) =>
         ProjectReferences("tests", name).ShouldBe(Tests[name]);
@@ -68,6 +67,12 @@ public sealed class SolutionLayoutTests
     public void Core_layers_stay_free_of_hosting_serial_and_logging(string name) =>
         Dependencies(name).ShouldNotContain(d =>
             d.StartsWith("Microsoft.AspNetCore") || d.StartsWith("System.IO.Ports") || d.StartsWith("Serilog"));
+
+    [Theory]
+    [InlineData("Core")]
+    [InlineData("Abstractions")]
+    public void Public_types_must_carry_XML_documentation(string name) =>
+        Load("src", name).Descendants("GenerateDocumentationFile").Select(e => e.Value).ShouldBe(["true"]);
 
     [Fact]
     public void WebUI_stays_free_of_serial_ports() =>

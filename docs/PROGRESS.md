@@ -6,8 +6,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 ### 18.1 Phase 1a
 - [x] 1. COM spike — closed 2026-11-27; the CI activation check moves to step 8 (see below)
-- [ ] 2. Solution skeleton — **built, awaiting review**; the CI workflow has never run (no remote)
-- [ ] 3. Core + Abstractions
+- [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
+- [ ] 3. Core + Abstractions — **built, awaiting review**
 - [ ] 4. Infrastructure
 - [ ] 5. Simulator
 - [ ] 6. LocalServer
@@ -20,6 +20,31 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ### 18.3 Phase 1b, 18.4 Phase 2
 - [ ] Not started
 
+## Step 3: Core and Abstractions
+
+- Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,
+  refraction, coordinate conversion, tracking rates, pier side, and horizon and meridian limits.
+- Abstractions: link, transport, clock, driver, state, settings and setup contracts. XML documentation is
+  required in both projects.
+- Astronomy tests use the worked examples in Meeus, *Astronomical Algorithms*.
+
+Differences from the spec text, to confirm:
+- `IMountActuator` (Core) holds `Stop` and `EmergencyStopAll`. `IMountDriver`, `IAxisActuator` and
+  `IRaDecActuator` extend it, so the calls are not ambiguous on a driver. Section 9.1 declares them on
+  `IMountDriver`.
+- `IMountLink` adds `SubmitGroup`, `ReserveExpress` and `EmergencyShutdown` for the rules in sections 8
+  and 15, which name no signatures.
+- `ITransport`, the settings records and the setup records have shapes chosen here.
+
+Limits of the astronomy:
+- Precession converts between J2000 and *mean* coordinates of date. Nutation, aberration and proper motion
+  of coordinates are not applied (tens of arcseconds). Decide before step 5 how J2000 targets are handled.
+- UTC is used as UT1 (error under 0.9 s of time, about 14 arcseconds of hour angle).
+- Refraction returns 0 below -1 degree altitude.
+- Pier side and the meridian limit are the simple hour-angle rules. Flip decisions belong to the pointing
+  layer (step 5).
+- `GreenSwampAlpaca` `Time.Lst` passes degrees to `Math.Sin` in its nutation term. That code was not ported.
+
 ## Step 2: solution skeleton
 
 - 10 source and 3 test projects (section 4). `SolutionLayoutTests` fails the build if references or
@@ -28,7 +53,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
   `.editorconfig` (file-scoped namespaces), `LICENSE` (GPL v3, copied from GSServer).
 - Not yet created: `installer/GreenSwampMountsSetup.iss` (step 8) and `Com/ComIds.cs` (step 6). Take the
   GUIDs from `spike/com` or generate new ones before the first release.
-- `Infrastructure.Tests` and `Drivers.Tests` have no tests yet.
+- `Drivers.Tests` has no tests yet.
 
 ## COM spike results
 
