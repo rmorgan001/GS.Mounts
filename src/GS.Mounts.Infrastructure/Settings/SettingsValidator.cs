@@ -42,6 +42,13 @@ public static class SettingsValidator
             Require(limits.HourAngleLimitWestDegrees is >= 0 and <= 90,
                 "The west hour angle limit must be 0 to 90 degrees");
         }
+        if (slot.AxisTravel is { } travel)
+        {
+            Require(travel.Axis1Degrees is > 0 and <= 360, "Axis 1 travel must be above 0 and at most 360 degrees");
+            Require(travel.Axis2LowerDegrees >= -90 && travel.Axis2UpperDegrees <= 180
+                    && travel.Axis2LowerDegrees < travel.Axis2UpperDegrees,
+                "Axis 2 travel must run upwards within -90 to 180 degrees");
+        }
         if (slot.GuideRates is { } rates)
             Require(rates is { RightAscensionDegreesPerSecond: > 0, DeclinationDegreesPerSecond: > 0 },
                 "Guide rates must be above zero");

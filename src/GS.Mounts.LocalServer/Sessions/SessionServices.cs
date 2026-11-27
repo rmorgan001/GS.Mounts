@@ -37,4 +37,7 @@ public sealed record SessionServices
     public required ILinkLog LinkLog { get; init; }
     public required TransportClaims Claims { get; init; }
     public required IReadOnlyList<IMountDriverFactory> Drivers { get; init; }
+
+    /// <summary>Held while a mount is connected; null leaves the computer's sleep alone, as tests do.</summary>
+    public IKeepAwake? KeepAwake { get; init; }
 }

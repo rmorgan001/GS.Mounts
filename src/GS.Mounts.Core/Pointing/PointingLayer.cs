@@ -42,6 +42,8 @@ public sealed class PointingLayer : IDisposable
     // An altazimuth pulse is aimed over at least this long, so that a very short one does not ask for a high rate.
     private static readonly TimeSpan ShortestAim = TimeSpan.FromMilliseconds(200);
     private static readonly Axis[] BothAxes = [Axis.Axis1, Axis.Axis2];
+    // Time an altazimuth mount is given to close on its target after a slew, before it counts as arrived.
+    private static readonly TimeSpan AltAzSettle = TimeSpan.FromSeconds(1);
 
     /// <summary>One long motion.</summary>
     private sealed class Motion(SlewState state, EquatorialCoordinates? target = null)
@@ -95,6 +97,7 @@ public sealed class PointingLayer : IDisposable
     private long _refreshedAt;
     private long _positionsChangedAt = long.MinValue;
     private volatile bool _closed;
+    private long _settledAt = long.MinValue;
     private TimeSpan _settleTime;
     private TimeSpan _refreshAfter;
     private LimitExcess _moveExcess;
@@ -186,6 +189,14 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public Exception? LastError => _lastError;
 
+    /// <summary>
+    /// When a motion last ended. A position measured before then may be of a mount still on its way, so it must
+    /// not be reported as where the mount arrived.
+    /// </summary>
+    public long SettledTimestamp => Interlocked.Read(ref _settledAt);
+
+    private void MarkSettled() => Interlocked.Exchange(ref _settledAt, _time.GetTimestamp());
+
     // ---- Start, update and stop --------------------------------------------------------------------------
 
     /// <summary>
@@ -228,13 +239,13 @@ public sealed class PointingLayer : IDisposable
         lock (_apply)
         {
             if (sentTimestamp <= _positionsChangedAt) return;
-            fault = UpdateAt(polled);
+            fault = UpdateAt(polled, sentTimestamp);
         }
         Report(fault);
     }
 
     // Called with _apply held. Returns the message of a fault to report.
-    private string? UpdateAt(AxisPosition? polled)
+    private string? UpdateAt(AxisPosition? polled, long sentTimestamp = 0)
     {
         string? fault = null;
         if (_parking.AtPark || _motion is not null) return null;
@@ -252,7 +263,7 @@ public sealed class PointingLayer : IDisposable
         if (fault is null)
         {
             if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
-                Refresh(polled: polled);
+                Refresh(polled: polled, sentTimestamp: sentTimestamp);
             else
                 foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
         }
@@ -293,6 +304,7 @@ public sealed class PointingLayer : IDisposable
             lock (_apply) ClearMotionState();
             // Again, in case the motion just ended had sent a command after the first stop.
             _mount.EmergencyStopAll();
+            MarkSettled();
         }
     }
 
@@ -414,7 +426,8 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Works out the tracking rates and sends each axis what it should be doing. Called with _apply held.
-    private void Refresh(TimeSpan? aim = null, bool arriving = false, AxisPosition? polled = null)
+    private void Refresh(
+        TimeSpan? aim = null, bool arriving = false, AxisPosition? polled = null, long sentTimestamp = 0)
     {
         var idle = arriving || _motion is null;
         var rates = default(AxisRates);
@@ -424,7 +437,9 @@ public sealed class PointingLayer : IDisposable
             {
                 var interval = aim ?? _options.AltAzInterval;
                 if (_tracker is null) NewTracker(null);
-                rates = _tracker!.Rates(Now(), polled ?? _position(), interval);
+                // Aimed from where the axes were when they were measured: a polled sample is older than now.
+                var measured = polled is null ? Now() : Now() - _time.GetElapsedTime(sentTimestamp);
+                rates = _tracker!.Rates(measured, polled ?? _position(), interval);
                 _refreshedAt = _time.GetTimestamp();
                 _refreshAfter = interval;
             }
@@ -572,11 +587,25 @@ public sealed class PointingLayer : IDisposable
         {
             if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
                 throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
+            if (AltAz && target is { } follow) CloseOn(follow, token);
             if (_settleTime > TimeSpan.Zero && !_pause(_settleTime, token)) throw new OperationCanceledException(token);
         });
         Task.WaitAny(started.Task, task);
         if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();
         return task;
+    }
+
+    // A slew ends within its precision. An altazimuth mount takes up what is left by tracking the target, and
+    // that movement belongs to the slew.
+    private void CloseOn(EquatorialCoordinates target, CancellationToken token)
+    {
+        lock (_apply)
+        {
+            if (!_tracking || token.IsCancellationRequested) return;
+            NewTracker(target);
+            Refresh(AltAzSettle, arriving: true);
+        }
+        if (!_pause(AltAzSettle, token)) throw new OperationCanceledException(token);
     }
 
     private static void Complete(Task motion)
@@ -650,6 +679,7 @@ public sealed class PointingLayer : IDisposable
             }
             Halt(BothAxes, () => _tracker = null);
             lock (_apply) Refresh();
+            MarkSettled();
         }
     }
 
@@ -678,6 +708,7 @@ public sealed class PointingLayer : IDisposable
                     _tracker = null;
                 });
                 lock (_apply) Refresh();
+                MarkSettled();
                 return;
             }
             lock (_apply)
@@ -713,6 +744,7 @@ public sealed class PointingLayer : IDisposable
                 _tracker = null;
             }, instant);
             lock (_apply) Refresh();
+            MarkSettled();
         }
     }
 
@@ -1062,6 +1094,8 @@ public sealed class PointingLayer : IDisposable
             }
             finally
             {
+                // Before the mount stops counting as slewing.
+                MarkSettled();
                 _motion = null;
             }
         }

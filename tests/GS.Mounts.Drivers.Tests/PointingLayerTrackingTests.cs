@@ -88,6 +88,47 @@ public sealed class PointingLayerTrackingTests
         h.Faults.ShouldBeEmpty();
     }
 
+    // A slew ends within its precision, not exactly on target. The correction an altazimuth mount then makes is
+    // part of the slew: once it has stopped slewing, what it reports must not still be moving to the target.
+    [Theory]
+    [MemberData(nameof(Mounts))]
+    public void Nothing_moves_across_the_sky_after_a_slew_has_ended(AlignmentMode mode, double latitude)
+    {
+        using var h = new LayerHarness(mode, latitude, options: o => o with
+        {
+            Slew = o.Slew with { PrecisionDegrees = 0.02 }
+        });
+        var target = Easy(h);
+        h.SlewTo(target);
+        var arrived = h.Pointing();
+
+        h.Elapse(10);
+
+        h.ErrorArcseconds(arrived).ShouldBeLessThan(1);
+        if (mode == AlignmentMode.AltAz) h.ErrorArcseconds(target).ShouldBeLessThan(2);
+    }
+
+    // Altazimuth rates are aimed from where the axes were when measured, whenever that was.
+    [Fact]
+    public void An_older_sample_does_not_bias_altazimuth_tracking()
+    {
+        using var h = new LayerHarness(AlignmentMode.AltAz);
+        var target = Easy(h);
+        h.SlewTo(target);
+
+        for (var i = 0; i < 40; i++)
+        {
+            var sent = h.Clock.GetTimestamp() + 1;
+            h.Clock.Advance(0.001);
+            var position = h.Position();
+            h.Clock.Advance(2.5); // acted on long after it was measured
+            h.Layer.Update(position, sent);
+        }
+        h.Clock.Advance(1);
+
+        h.ErrorArcseconds(target).ShouldBeLessThan(2);
+    }
+
     [Theory]
     [MemberData(nameof(Mounts))]
     public void Switching_tracking_off_stops_the_axes(AlignmentMode mode, double latitude)

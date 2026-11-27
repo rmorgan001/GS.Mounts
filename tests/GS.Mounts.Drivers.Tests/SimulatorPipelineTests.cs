@@ -84,6 +84,19 @@ public sealed class SimulatorPipelineTests : IDisposable
         requests.Select(r => r.Seq).Distinct().Count().ShouldBe(4);
     }
 
+    // Rounding to whole steps of 0.1 arcsecond is more than Conform allows when it measures slow rates.
+    [Fact]
+    public void A_poll_reports_positions_finer_than_a_step()
+    {
+        _driver.SetAxisRate(Axis.Axis1, 0.001 / 3600); // a thousandth of an arcsecond a second
+        _clock.Advance(40);
+
+        var (axis1, _) = Poll();
+
+        (axis1.Degrees * 3600).ShouldBe(0.04, 0.002);
+        axis1.Steps.ShouldBe(0);
+    }
+
     [Fact]
     public void Slews_to_a_step_position_and_polls_it()
     {

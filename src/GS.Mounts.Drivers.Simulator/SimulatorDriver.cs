@@ -96,7 +96,8 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
 
     /// <inheritdoc />
     public IReadOnlyList<MountRequest> BuildPoll() =>
-        new[] { "steps|1", "steps|2", "axisstatus|1", "axisstatus|2" }
+        // Degrees, which are exact: rounding to whole steps would add an error of up to 0.1 arcsecond.
+        new[] { "degrees|1", "degrees|2", "axisstatus|1", "axisstatus|2" }
             .Select(c => Request(c, Lane.Normal, RequestKind.Poll, RetryPolicy.None)).ToArray();
 
     /// <inheritdoc />
@@ -104,10 +105,10 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
     {
         if (responses.Count != 4) throw new ArgumentException("A poll has four replies", nameof(responses));
         var text = responses.Select(Value).ToArray();
-        var steps1 = long.Parse(text[0], CultureInfo.InvariantCulture);
-        var steps2 = long.Parse(text[1], CultureInfo.InvariantCulture);
-        var degrees1 = Degrees(steps1);
-        var degrees2 = Degrees(steps2);
+        var degrees1 = double.Parse(text[0], CultureInfo.InvariantCulture);
+        var degrees2 = double.Parse(text[1], CultureInfo.InvariantCulture);
+        var steps1 = Steps(degrees1);
+        var steps2 = Steps(degrees2);
 
         // The rate comes from consecutive polls.
         var now = _clock!.GetTimestamp();
@@ -207,6 +208,8 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
     }
 
     private double Degrees(long steps) => steps * 360.0 / StepsPerRevolution(Axis.Axis1);
+
+    private long Steps(double degrees) => (long)Math.Round(degrees / 360 * StepsPerRevolution(Axis.Axis1));
 
     private static int Number(Axis axis) => (int)axis + 1;
 

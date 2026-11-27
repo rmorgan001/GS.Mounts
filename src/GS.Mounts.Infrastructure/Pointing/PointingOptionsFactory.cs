@@ -33,7 +33,7 @@ public static class PointingOptionsFactory
         {
             HourAngleLimitEastDegrees = slot.Limits?.HourAngleLimitEastDegrees ?? 0,
             HourAngleLimitWestDegrees = slot.Limits?.HourAngleLimitWestDegrees ?? 0
-        });
+        }, slot.AxisTravel);
         var axes = new AxisGeometry(geometry);
         var options = new PointingOptions
         {
@@ -58,8 +58,20 @@ public static class PointingOptionsFactory
             : options;
     }
 
-    // Slots do not save axis travel yet, so each mount type has GSServer's profile values.
-    private static GeometryOptions Travel(GeometryOptions geometry) => geometry.Mode == AlignmentMode.Polar
-        ? geometry with { AxisLimitXDegrees = 115, LowerLimitYDegrees = -90, UpperLimitYDegrees = 90 }
-        : geometry;
+    // A slot that saves no axis travel has GSServer's profile values for its mount type.
+    private static GeometryOptions Travel(GeometryOptions geometry, AxisTravelSettings? saved)
+    {
+        if (saved is not null)
+        {
+            return geometry with
+            {
+                AxisLimitXDegrees = saved.Axis1Degrees,
+                LowerLimitYDegrees = saved.Axis2LowerDegrees,
+                UpperLimitYDegrees = saved.Axis2UpperDegrees
+            };
+        }
+        return geometry.Mode == AlignmentMode.Polar
+            ? geometry with { AxisLimitXDegrees = 115, LowerLimitYDegrees = -90, UpperLimitYDegrees = 90 }
+            : geometry;
+    }
 }

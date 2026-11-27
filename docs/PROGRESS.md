@@ -265,7 +265,7 @@ registration for tests, removed after each run.
 | 6d. The six telescope classes | Committed 2026-11-27 |
 | 6e. The six mount API classes and the simulator API | Committed 2026-11-27 |
 | 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Committed 2026-11-27 |
-| 6g. Conform Universal and GS.TestHarness against simulator slots | Not started |
+| 6g. Conform Universal and GS.TestHarness against simulator slots | Conform committed 2026-11-27; GS.TestHarness next |
 
 6a (`MountStateService`, Infrastructure). Release build with no warnings; 1,115 tests, three runs without a
 failure. Not code reviewed.
@@ -362,8 +362,35 @@ three runs without a failure. `Test-Com.ps1` passed with the tray running. Not c
 - The tray has STOP ALL and Exit, in English. "Open UI" and the setup entries come with step 7, as does
   localisation. The icon is the Windows application icon.
 
+Added 2026-11-27 after the PC slept during a Conform run: while any mount is connected the server holds a
+Windows power request, so the computer does not sleep through inactivity (GSServer does the same; the spec does
+not mention it). That run also showed the sleep handler working for real: the server logged the sleep, stopped
+the mount and refused commands. Waking with a mount connected has still not been seen.
+
 Working practice from 2026-11-27 (owner): each finished piece is committed without waiting, and work carries on
 without stopping for review.
+
+6g, Conform Universal 4.6.0-rc.1 against slot 1 as a simulator, per-user registration
+(`tests/Test-Conform.ps1`, output in `out/conform`). Release build with no warnings; 1,273 tests.
+
+| Mount type | Errors | Issues |
+| --- | --- | --- |
+| German equatorial | 0 | 0 |
+| Fork (axis 1 travel set to 180 degrees) | 0 | 0 |
+| Altazimuth | 0 | 10: slow tracking rates off by up to 1 arcsecond in 10 s |
+
+Found by Conform and fixed, each with a test seen to fail:
+- A position measured before a motion ended could be reported as not slewing. Such a sample now reads as
+  settling.
+- The simulator driver rounded positions to whole steps. It now polls `degrees`.
+- An altazimuth mount was still correcting towards its target after a slew had ended. It now closes on the
+  target for a second as part of the slew.
+- Altazimuth rates worked out from a polled position took no account of its age.
+- Slots now save fork and altazimuth axis travel (`AxisTravel`), as Conform's targets at hour angles of 9 hours
+  are beyond a fork's default travel.
+
+The remaining altazimuth issues are not a Milestone 1 criterion (slot 1 as shipped is German equatorial, with no
+errors). The hour angle limits for these runs were 20 degrees; with the default of 0 Conform has not been run.
 
 ## Step 3: Core and Abstractions
 

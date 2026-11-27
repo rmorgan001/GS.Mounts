@@ -42,6 +42,12 @@ public sealed record ParkPosition(string Name, AxisPosition Position);
 public sealed record LimitSettings(
     double MinimumAltitudeDegrees, double HourAngleLimitEastDegrees, double HourAngleLimitWestDegrees);
 
+/// <summary>How far the axes of a fork or altazimuth mount can turn, in mount angles.</summary>
+/// <param name="Axis1Degrees">Axis 1 travel either side of zero.</param>
+/// <param name="Axis2LowerDegrees">Lowest axis 2 angle.</param>
+/// <param name="Axis2UpperDegrees">Highest axis 2 angle.</param>
+public sealed record AxisTravelSettings(double Axis1Degrees, double Axis2LowerDegrees, double Axis2UpperDegrees);
+
 /// <summary>Guide rates.</summary>
 /// <param name="RightAscensionDegreesPerSecond">RA guide rate.</param>
 /// <param name="DeclinationDegreesPerSecond">Declination guide rate.</param>
@@ -109,6 +115,9 @@ public sealed record SlotSettings
 
     /// <summary>Limits, or null for the driver's defaults.</summary>
     public LimitSettings? Limits { get; init; }
+
+    /// <summary>Axis travel of a fork or altazimuth mount, or null for the defaults of its type.</summary>
+    public AxisTravelSettings? AxisTravel { get; init; }
 
     /// <summary>Guide rates, or null for the driver's defaults.</summary>
     public GuideRateSettings? GuideRates { get; init; }

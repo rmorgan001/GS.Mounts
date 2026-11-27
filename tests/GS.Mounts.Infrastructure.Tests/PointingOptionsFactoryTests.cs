@@ -90,6 +90,28 @@ public sealed class PointingOptionsFactoryTests
         geometry.UpperLimitYDegrees.ShouldBe(upper);
     }
 
+    [Theory]
+    [InlineData(AlignmentMode.Polar)]
+    [InlineData(AlignmentMode.AltAz)]
+    public void Saved_axis_travel_replaces_the_profile(AlignmentMode mode)
+    {
+        var geometry = From(Slot with { AxisTravel = new AxisTravelSettings(180, -20, 95) }, mode).Geometry;
+
+        geometry.AxisLimitXDegrees.ShouldBe(180);
+        geometry.LowerLimitYDegrees.ShouldBe(-20);
+        geometry.UpperLimitYDegrees.ShouldBe(95);
+    }
+
+    [Theory]
+    [InlineData(0, -90, 90)]
+    [InlineData(361, -90, 90)]
+    [InlineData(180, 50, 40)]
+    [InlineData(180, -91, 90)]
+    [InlineData(180, -90, 181)]
+    public void Impossible_axis_travel_is_refused(double axis1, double lower, double upper) =>
+        Should.Throw<SettingsException>(() => SettingsValidator.Validate(
+            Slot with { AxisTravel = new AxisTravelSettings(axis1, lower, upper) }));
+
     [Fact]
     public void A_missing_park_name_gives_the_default_park()
     {

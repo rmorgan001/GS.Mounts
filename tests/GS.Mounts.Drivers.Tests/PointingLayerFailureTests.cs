@@ -138,7 +138,7 @@ public sealed class PointingLayerFailureTests
         h.SlewTo(h.At(1, 20));
         h.Layer.MoveAxis(Axis.Axis1, 1);
         // The position cannot be read once the axis has stopped.
-        h.Link.Alter = Refusing("steps|");
+        h.Link.Alter = Refusing("degrees|");
 
         Should.Throw<MountException>(() => h.Layer.MoveAxis(Axis.Axis1, 0));
         h.Link.Alter = null;

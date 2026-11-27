@@ -73,7 +73,7 @@ internal static class Server
                 Settings = settings, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
-                Drivers = [new SimulatorDriverFactory()]
+                Drivers = [new SimulatorDriverFactory()], KeepAwake = new WindowsKeepAwake()
             });
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive, () => null,
                 // Generation 2, where long-lived wrappers end up.

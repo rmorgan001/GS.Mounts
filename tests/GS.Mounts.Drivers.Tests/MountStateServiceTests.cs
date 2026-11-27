@@ -212,7 +212,7 @@ public sealed class MountStateServiceTests : IDisposable
         state.PollOnce();
         var first = state.Current;
         _h.Layer.Tracking = true;
-        _h.Link.Alter = command => command.StartsWith("steps") ? "refused" : command;
+        _h.Link.Alter = command => command.StartsWith("degrees") ? "refused" : command;
 
         state.PollOnce().ShouldBeFalse();
 
@@ -292,6 +292,38 @@ public sealed class MountStateServiceTests : IDisposable
 
         count.ShouldBeInRange(12, 27); // at most one poll each 40 ms
         state.Current.Version.ShouldBe(after);
+    }
+
+    // A position measured while the mount was still arriving must not be offered as the position it arrived at.
+    [Fact]
+    public async Task A_sample_taken_before_a_motion_ended_still_reads_as_slewing()
+    {
+        var state = Create();
+        _h.Layer.Tracking = true;
+        _h.Run.Reset();
+        var slew = _h.Layer.SlewToCoordinatesAsync(_h.At(1, 20));
+        // The slew finishes after the last command of the poll has reached the mount.
+        var poller = 0;
+        _h.Link.Sending = command =>
+        {
+            if (command != "axisstatus|2" || Environment.CurrentManagedThreadId != poller) return;
+            _h.Link.Sending = null;
+            _h.Run.Set();
+            slew.Wait(TimeSpan.FromSeconds(10));
+        };
+
+        await Task.Run(() =>
+        {
+            poller = Environment.CurrentManagedThreadId;
+            state.PollOnce();
+        });
+
+        _h.Layer.Slewing.ShouldBeFalse();
+        state.Current.Slew.ShouldBe(SlewState.Settling);
+
+        _h.Clock.Advance(0.05);
+        state.PollOnce();
+        state.Current.Slew.ShouldBe(SlewState.None);
     }
 
     [Fact]

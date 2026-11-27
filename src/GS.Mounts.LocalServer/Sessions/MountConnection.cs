@@ -151,6 +151,12 @@ internal sealed class MountConnection : IDisposable
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
         state.Start();
         _mount = new ActiveMount(driver, link, state, layer, options);
+        // An idle computer going to sleep would end a night's tracking.
+        Attempt("keeping the computer awake", () =>
+        {
+            if (_services.KeepAwake?.Hold($"GreenSwamp Mounts: mount {_slot} is connected") is { } held)
+                _teardown.Push(held.Dispose);
+        });
     }
 
     /// <summary>Stops the mount and closes everything.</summary>
