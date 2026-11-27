@@ -25,7 +25,11 @@ namespace GS.Mounts.Drivers.Simulator;
 public sealed class VirtualController(IMountClock clock, SimulatorSettings settings)
 {
     private readonly Lock _gate = new();
-    private readonly VirtualAxis[] _axes = [new(), new()];
+    private readonly VirtualAxis[] _axes =
+    [
+        new(settings.SensorPosition.Axis1Degrees, (settings.PowerOnPosition ?? settings.SensorPosition).Axis1Degrees),
+        new(settings.SensorPosition.Axis2Degrees, (settings.PowerOnPosition ?? settings.SensorPosition).Axis2Degrees)
+    ];
     private long _time = clock.GetTimestamp();
 
     /// <summary>
@@ -44,6 +48,14 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
                 "mountversion" => "=0100",
                 "getrevsteps" or "spr" => $"={settings.StepsPerRevolution}",
                 "initialize" or "shutdown" => "=ok",
+                // GSServer's list; only the home sensors can be switched.
+                "capabilities" => $"=False|False|False|False|{settings.HomeSensor}|False|False|False|SimScope|0100",
+                "homesensor" when settings.HomeSensor => Axis(parts, HomeSensor),
+                "homesensorreset" when settings.HomeSensor => Axis(parts, a =>
+                {
+                    a.ResetSensor();
+                    return "=ok";
+                }),
                 "steps" => Axis(parts, a => $"={(long)Math.Round(a.Position * settings.StepsPerRevolution / 360)}"),
                 "degrees" => Axis(parts, a => "=" + a.Position.ToString("R", CultureInfo.InvariantCulture)),
                 "axisstatus" => Axis(parts, a => $"={a.Slewing}|{a.Stopped}|{a.Forward}"),
@@ -64,6 +76,11 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
             };
         }
     }
+
+    // As GSServer: the counter at a trip, else the largest or smallest number for the direction of the sensor.
+    private string HomeSensor(VirtualAxis axis) => "=" + (axis.Trip is { } trip
+        ? (long)Math.Round(trip * settings.StepsPerRevolution / 360)
+        : axis.SensorAhead ? int.MaxValue : int.MinValue).ToString(CultureInfo.InvariantCulture);
 
     private void Advance(long to)
     {

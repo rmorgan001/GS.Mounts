@@ -86,6 +86,12 @@ public sealed record SlotSettings
     /// <summary>Observing site.</summary>
     public ObservingSite? Site { get; init; }
 
+    /// <summary>Home position in axis angles, or null for the default.</summary>
+    public AxisPosition? HomePosition { get; init; }
+
+    /// <summary>Equinox of the coordinates clients use.</summary>
+    public EquatorialSystem EquatorialSystem { get; init; } = EquatorialSystem.Topocentric;
+
     /// <summary>Park positions.</summary>
     public IReadOnlyList<ParkPosition> ParkPositions { get; init; } = [];
 

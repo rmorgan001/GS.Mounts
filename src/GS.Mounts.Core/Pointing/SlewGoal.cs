@@ -40,6 +40,19 @@ public sealed class SlewGoal
     /// <summary>Fixed mount angles, as for park and home.</summary>
     public static SlewGoal Axes(AxisPosition mount) => FromFunction((_, _) => mount);
 
+    /// <summary>A fixed altitude and azimuth.</summary>
+    /// <param name="geometry">Axis geometry.</param>
+    /// <param name="target">Where to point.</param>
+    /// <param name="forceFlip">Take the farther of two solutions.</param>
+    public static SlewGoal Horizontal(AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip)
+    {
+        AxisPosition? Solve(AxisPosition current, bool flip) =>
+            geometry.SlewTarget(geometry.PrimaryFromHorizontal(target), current, flip);
+
+        // The flip is chosen once, as for an equatorial goal.
+        return new SlewGoal((_, current) => Solve(current, forceFlip), (_, current) => Solve(current, false));
+    }
+
     /// <summary>A position on the sky, which moves across the mount as time passes.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="target">Topocentric coordinates.</param>

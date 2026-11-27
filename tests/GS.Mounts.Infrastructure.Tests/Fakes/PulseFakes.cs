@@ -96,6 +96,7 @@ public sealed class FakePulseMount(FakeClock clock) : IAxisMountDriver, IMountLi
     public MountMetadata Metadata => throw new NotSupportedException();
     public DriverCapabilities Capabilities => throw new NotSupportedException();
     public object? Extension => null;
+    public AlignmentMode Alignment => throw new NotSupportedException();
     public void Attach(IMountLink link, SlotSettings settings, IMountClock mountClock) => throw new NotSupportedException();
     public void Initialize(CancellationToken cancellationToken) => throw new NotSupportedException();
     public IReadOnlyList<MountRequest> BuildPoll() => throw new NotSupportedException();

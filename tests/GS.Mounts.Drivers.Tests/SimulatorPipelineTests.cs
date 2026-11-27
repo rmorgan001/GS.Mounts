@@ -69,7 +69,7 @@ public sealed class SimulatorPipelineTests : IDisposable
     public void Describes_itself_and_reads_the_resolution()
     {
         _driver.Metadata.DriverId.ShouldBe("Simulator");
-        _driver.Capabilities.CanPulseGuide.ShouldBeTrue();
+        _driver.Capabilities.Mount.CanPulseGuide.ShouldBeTrue();
         _driver.StepsPerRevolution(Axis.Axis1).ShouldBe(12_960_000);
         _driver.StepsPerRevolution(Axis.Axis2).ShouldBe(12_960_000);
     }

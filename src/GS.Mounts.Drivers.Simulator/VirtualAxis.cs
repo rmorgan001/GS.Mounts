@@ -17,9 +17,12 @@ namespace GS.Mounts.Drivers.Simulator;
 
 /// <summary>
 /// One simulated axis. Rates are constant between commands and a slew follows a trapezoidal speed profile,
-/// so the position at any time follows from the elapsed time alone.
+/// so the position at any time follows from the elapsed time alone. The position counter can be redefined;
+/// the true angle of the axis, which the home sensor sees, cannot.
 /// </summary>
-internal sealed class VirtualAxis
+/// <param name="sensor">True angle of the home sensor.</param>
+/// <param name="powerOn">True angle of the axis when the counter reads zero.</param>
+internal sealed class VirtualAxis(double sensor, double powerOn)
 {
     /// <summary>A planned move: accelerate from <c>Speed</c>, hold the peak, brake to rest.</summary>
     private sealed record Move(double Start, double Direction, double Speed, double Peak, double Acceleration,
@@ -55,6 +58,9 @@ internal sealed class VirtualAxis
     }
 
     private double _position;
+    // True angle less the counter.
+    private double _offset = powerOn;
+    private double? _trip;
     private Move? _move;
     private double _moveElapsed;
     private bool _forward = true;
@@ -69,6 +75,14 @@ internal sealed class VirtualAxis
     public bool Slewing => _move is not null || MoveRate != 0 || SlewRate != 0;
     public bool Stopped => _move is null && Rate == 0;
     public bool Forward => _forward;
+
+    /// <summary>The counter where the sensor was last passed, or null since the last reset.</summary>
+    public double? Trip => _trip;
+
+    /// <summary>The sensor lies in the positive direction.</summary>
+    public bool SensorAhead => _position + _offset <= sensor;
+
+    public void ResetSensor() => _trip = null;
 
     // Move-axis replaces tracking and its offset, as in the GSServer simulator.
     private double Rate => (MoveRate != 0 ? MoveRate : Tracking + OffsetRate) + SlewRate + Pulse;
@@ -105,6 +119,7 @@ internal sealed class VirtualAxis
 
     public void Redefine(double position)
     {
+        _offset += _position - position;
         _position = position;
         _move = null;
     }
@@ -112,6 +127,7 @@ internal sealed class VirtualAxis
     private void SetPosition(double position)
     {
         if (position != _position) _forward = position > _position;
+        if (_position + _offset < sensor != position + _offset < sensor) _trip = sensor - _offset;
         _position = position;
     }
 }

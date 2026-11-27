@@ -14,7 +14,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.Drivers.Simulator;
 
@@ -49,6 +52,30 @@ public sealed class SimulatorFaults
 /// <summary>Settings of one simulated mount (spec section 9.3).</summary>
 public sealed record SimulatorSettings
 {
+    /// <summary>Mechanical arrangement.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<AlignmentMode>))]
+    public AlignmentMode MountType { get; init; } = AlignmentMode.GermanPolar;
+
+    /// <summary>Features offered; switch one off to exercise the unsupported path.</summary>
+    public MountCapabilities Capabilities { get; init; } = new();
+
+    /// <summary>The mount has home sensors.</summary>
+    public bool HomeSensor { get; init; } = true;
+
+    /// <summary>Where the sensors are, as true axis angles; null puts them at the home position.</summary>
+    public AxisPosition? HomeSensorPosition { get; init; }
+
+    /// <summary>Where the axes really are when the mount is switched on; null is at the sensors.</summary>
+    public AxisPosition? PowerOnPosition { get; init; }
+
+    /// <summary>Site latitude, which a fork's home position depends on. Taken from the slot.</summary>
+    public double LatitudeDegrees { get; init; } = 51.5;
+
+    /// <summary>Where the sensors are.</summary>
+    [JsonIgnore]
+    public AxisPosition SensorPosition => HomeSensorPosition
+        ?? DefaultPositions.Home(new AxisGeometry(new GeometryOptions(MountType, LatitudeDegrees)));
+
     /// <summary>Steps for one turn of either axis; the GSServer simulator's value.</summary>
     public long StepsPerRevolution { get; init; } = 12_960_000;
 
@@ -77,6 +104,7 @@ public sealed record SimulatorSettings
     public static SimulatorSettings From(SlotSettings slot)
     {
         var settings = slot.DriverSettings.Deserialize<SimulatorSettings>(JsonSerializerOptions.Web)!;
+        if (slot.Site is { } site) settings = settings with { LatitudeDegrees = site.LatitudeDegrees };
         return slot.Transport is { } transport ? settings with { BaudRate = transport.BaudRate } : settings;
     }
 }

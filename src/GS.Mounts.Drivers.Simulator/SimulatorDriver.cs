@@ -19,12 +19,13 @@ using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Drivers.Simulator;
 
 /// <summary>The driver of the simulated mount. Like every driver it speaks only through its link.</summary>
-public sealed class SimulatorDriver : IAxisMountDriver
+public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
 {
     private static readonly ResponseSpec Reply = new("=!"u8.ToArray(), (byte)'\r', ErrorPrefix: (byte)'!');
     private static readonly TimeSpan FirstByte = TimeSpan.FromMilliseconds(200);
@@ -42,9 +43,28 @@ public sealed class SimulatorDriver : IAxisMountDriver
         ["Base_Mesh", "RA_Axis", "Dec_Axis", "Saddle_Mesh"]);
 
     /// <inheritdoc />
-    public DriverCapabilities Capabilities { get; } = new(DriverTier.Axis,
-        CanPulseGuide: true, CanPark: true, CanFindHome: true, CanSync: true, CanAltAz: true,
-        CanSetTracking: true, CanSetGuideRates: true, CanSetPierSide: true, CanSetTrackingOffsets: true);
+    public DriverCapabilities Capabilities { get; private set; } = new(DriverTier.Axis, new MountCapabilities());
+
+    /// <inheritdoc />
+    public AlignmentMode Alignment { get; private set; } = AlignmentMode.GermanPolar;
+
+    /// <inheritdoc />
+    public bool HasHomeSensor { get; private set; }
+
+    /// <inheritdoc />
+    public HomeSensorReading ReadHomeSensor(Axis axis)
+    {
+        var value = long.Parse(Ask($"homesensor|{Number(axis)}", RequestKind.Query), CultureInfo.InvariantCulture);
+        return value switch
+        {
+            int.MaxValue => new(HomeSensorState.AheadOfAxis),
+            int.MinValue => new(HomeSensorState.BehindAxis),
+            _ => new(HomeSensorState.Tripped, value)
+        };
+    }
+
+    /// <inheritdoc />
+    public void ResetHomeSensor(Axis axis) => Ask($"homesensorreset|{Number(axis)}", RequestKind.Set);
 
     /// <inheritdoc />
     public object? Extension => null;
@@ -56,12 +76,18 @@ public sealed class SimulatorDriver : IAxisMountDriver
     {
         _link = link;
         _clock = clock;
+        var simulator = SimulatorSettings.From(settings);
+        Alignment = simulator.MountType;
+        Capabilities = Capabilities with { Mount = simulator.Capabilities };
     }
 
     /// <inheritdoc />
-    public void Initialize(CancellationToken cancellationToken) =>
+    public void Initialize(CancellationToken cancellationToken)
+    {
         _stepsPerRevolution = long.Parse(
             Ask("getrevsteps", RequestKind.Query, cancellationToken), CultureInfo.InvariantCulture);
+        HasHomeSensor = bool.Parse(Ask("capabilities", RequestKind.Query, cancellationToken).Split('|')[4]);
+    }
 
     /// <inheritdoc />
     public long StepsPerRevolution(Axis axis) => _stepsPerRevolution > 0

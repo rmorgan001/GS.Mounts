@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer): 2a to 2e committed, 2f next
+- [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -38,7 +38,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 | 2c. Tracking: rates and offsets, alt-az rates | Committed 2026-11-27 |
 | 2d. Park, unpark, home | Committed 2026-11-27 |
 | 2e. Sync (no alignment model) | Committed 2026-11-27 |
-| 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
+| 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Committed 2026-11-27 |
+| Simulator gaps: mount type, switchable capabilities, home sensors, auto-home | Committed 2026-11-27 |
 
 Separate east and west hour angle limits (requested 2026-11-27) — committed:
 - Replace GSServer's single hour angle limit in the geometry, and the single meridian limit in the
@@ -131,9 +132,8 @@ Differences from the spec text, to confirm:
 - A zero-length pulse sends nothing. A failed start is reported to the caller after a restore is sent.
 - `Drivers.Tests` also references `Infrastructure`.
 
-Not ported yet: home sensor commands, `capabilities`, `spw`, `factorsteps`, `hc`, `gotorate`, `snapport`,
-switchable capabilities, mount type (GEM/fork/alt-az), and `ISimulatorApi` (step 6). Axis rate in a poll is
-measured at parse time; the state service should use sample times (step 6).
+Not ported: `spw`, `factorsteps`, `hc`, `gotorate`, `snapport` (nothing needs them yet), and `ISimulatorApi`
+(step 6). Axis rate in a poll is measured at parse time; the state service should use sample times (step 6).
 
 ## Step 4: Infrastructure
 
@@ -169,37 +169,80 @@ Not in this step:
 - `ASCOM.AstrometryTools` brings `ASCOM.Common.Components` and `ASCOM.Exception.Library` 7.1.2 into the
   server, the same exception package the spike used.
 
-## Starting 2f (handoff)
+## Pointing layer 2f and the simulator gaps
 
-Spec: https://claude.ai/artifact/WJvGS5myqu1f7gZhwCecJg (Claude Docs). Read sections 8 to 11 first.
+Committed 2026-11-27. Release build with no warnings; 1,096 tests, three runs without a
+failure. Three of them run the whole chain on the real clock (all three mount types) and take about 50 s.
+Conform has not run: it needs COM access (step 6). One automated code review (below); none of the earlier steps.
 
-2f is `PointingLayer`, one per slot session, over `IAxisActuator` (Core cannot reference Abstractions).
-It must:
-- build `GeometryOptions`, home and park positions and limits from the slot settings, including the east and
-  west hour angle limits and the sync limit;
-- run slews through `SlewPlanner` off the caller's thread, restart tracking afterwards, and cancel on abort;
-- apply `Tracking.EquatorialRates` and repeat `AltAzTracker` updates; share the desired rate with the
-  `PulseWorker`s, so a restore uses the rate wanted at that moment;
-- stop tracking and raise a fault when `Tracking.IsPastHourAngleLimit` or the horizon limit is passed, and
-  after a slew timeout (section 15);
-- apply the ASCOM state rules: refuse motion while parked or parking, settle the open `Unpark` during a park
-  question, include parking in `Slewing`, let `AbortSlew` cancel a park, make `FindHome` asynchronous;
-- save the parked state on `MountParking.ParkedChanged`;
-- convert J2000 targets with `ICelestialTransform` where needed, and pass smart drivers through.
+What is there:
+- `PointingLayer` (Core): slews, abort, move axis, pier side, tracking, limits and faults, park, unpark, set
+  park, asynchronous find home, auto-home, sync, guide pulses, J2000 targets.
+- `PointingOptionsFactory` and `PulseControl` (Infrastructure). Slots now save a home position and the
+  equatorial system.
+- Simulator: mount type, every ASCOM `Can*` switchable (`MountCapabilities` replaces the old driver flags),
+  `homesensor`, `homesensorreset`, `capabilities`, and `IHomeSensor` in Core.
 
-It needs a position reader. The state service is step 6, so take it as a delegate.
+Decisions by the owner (2026-11-27):
+- `Unpark` during a park is refused; `AbortSlew` is the way to cancel.
+- Altazimuth guide pulses are supported.
+- Smart drivers are deferred to Phase 2, when one exists to test with.
 
-**Simulator gaps, to be planned alongside 2f (requested 2026-11-27).** The simulator is the benchmark: common
-code and logic are proven on it before any real mount (spec sections 18.1 and 18.2).
-- Home sensors (`homesensor`, `homesensorreset`) and auto-home. See GSServer `GS.Server/AutoHome` and
-  GreenSwampAlpaca `MountControl/AutoHome/AutohomeSim.cs`.
-- Switchable capabilities (section 9.3), so unsupported paths can be tested, including in Conform.
-- German equatorial, fork and altazimuth mount types as a simulator setting that drives `GeometryOptions`.
-- Also still unported, if the above need them: `capabilities`, `spw`, `factorsteps`, `hc`, `gotorate`,
-  `snapport`.
+Differences from GSServer or the spec, and choices made here, to confirm:
+- Home sensors: the simulator keeps the true axis angle apart from the position counter, so a sync does not
+  move the sensor. The sensors are at the home position unless set otherwise.
+- Auto-home is GSServer's simulator search. It checks no limits while searching. A search that ends without a
+  trip fails; GSServer can go on to a stale trip position. It is separate from ASCOM `FindHome`.
+- GSServer's declination offset for side saddles is an argument of `AutoHome`: German equatorial only, -90 to
+  90 degrees (GSServer's dialog offers 0, -90 and 90). It is not saved; the caller passes it (steps 6 and 7).
+- On connecting, the position is set only if the mount is parked or both counters read about zero.
+- An altazimuth guide pulse moves the tracked target and aims the axes at it over the pulse length (at least
+  200 ms). GSServer slews to it.
+- A new slew replaces the one running.
+- A limit hit stops tracking and both axes. A move-axis command is stopped only when it goes further past a
+  limit, so a mount can be moved back.
+- Horizon limit: as GSServer, a German mount tracking on the west side of the pier ignores it. GSServer's
+  separate switches for slewing and tracking, and "park at limit", are not ported.
+- A slot with no saved limits has hour angle limits of 0, so a German mount stops tracking at the meridian and
+  cannot be moved past it. Conform's move-axis tests may meet this in step 6.
+- Slots do not save axis travel. Forks use GSServer's Polar profile (axis 1 +/-115, axis 2 -90 to 90): with the
+  geometry's defaults the fork home position was out of reach. Altazimuth uses +/-210 and -10 to 80.
+- A slew that misses its target is reported in `LastError` without a fault.
+- `MoveAxis(axis, 0)` returns when the axis has stopped.
+- ADR rule 1: the layer holds its own per-session locks while a driver waits for replies. The transport has no
+  lock. Emergency stop and abort send their stops before taking them. Confirm this reading of the rule.
 
-Sky-Watcher behaviour is not covered by the simulator; its benchmark is the emulator and session replay of
-Phase 1b (section 17).
+Code review (2026-11-27, one automated pass over these changes, findings not separately verified by it). Fixed,
+each with a test seen to fail:
+- A move-axis command that ended an altazimuth slew went on tracking the target from before the slew.
+- A guide pulse that would not end left a stop, a fault stop or tracking off half done.
+- A pulse fault during a slew, park or home stopped the axes but the motion carried on. It now ends the motion.
+- Auto-home took a missed move for arrival. It now fails without setting the counters.
+- If tracking could not be resumed after a motion, an axis could be left turning with no limit checks.
+- A stop that failed could leave an altazimuth mount tracking an out of date target.
+- Find home left tracking on when already at home. Tracking is now refused while finding home.
+
+Left as it is: auto-home gives up with too many restarts after a change of sensor direction without a trip,
+without searching the new way. GSServer's `AutohomeSim` does the same. The simulator cannot produce the case.
+
+Not covered by a test: the locking around the start of a guide pulse.
+
+## Starting step 6 (handoff)
+
+Each `MountSession` must:
+- build the options with `PointingOptionsFactory`, two `PulseWorker`s whose desired rate is
+  `PointingLayer.DesiredRate`, and a `PulseControl`; send `PulseControl.Faulted` to `ReportPulseFault`;
+- call `Start` after the driver initialises, and `Update` after every poll. Altazimuth rates are aimed over
+  2.5 s, so updates further apart than that overshoot;
+- give a position reader that never returns a sample older than the last command: sync, connect and slew
+  starts read it straight after commanding the mount (the tests poll the mount on every read);
+- save the parked state on `ParkedChanged` and the park position on `ParkPositionChanged`. Guide rates and
+  the tracking rate have no event and are not saved;
+- map exceptions: `CapabilityException` to not implemented, `MountParkedException` to parked,
+  `TargetNotSetException` to value not set, `ArgumentOutOfRangeException` to invalid value, other
+  `InvalidOperationException` to invalid operation; report `LastError` when `Slewing` is read.
+
+Disposing the layer stops the mount, tracking included.
 
 Open for the owner: the express-wait criterion of Milestone 1 (see step 5, part 1), and whether to keep the
 monitor's unused Alignment category.
@@ -207,7 +250,7 @@ monitor's unused Alignment category.
 Working practice so far: tests first and seen to fail; clean Release build with no warnings and all tests
 before reporting; each piece reviewed by the owner and committed only when asked; no Claude co-author line;
 GSServer, GreenSwampAlpaca, GS.Point3DWeb and GS.TestHarness are read-only; differences from the spec or
-GSServer are listed here. No independent code review has been done on any step.
+GSServer are listed here.
 
 ## Step 3: Core and Abstractions
 

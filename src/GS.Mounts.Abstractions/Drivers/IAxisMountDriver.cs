@@ -22,6 +22,9 @@ namespace GS.Mounts.Abstractions.Drivers;
 /// <summary>A driver for a mount controlled in axis steps and rates.</summary>
 public interface IAxisMountDriver : IMountDriver, IAxisActuator
 {
+    /// <summary>Mechanical arrangement of the mount.</summary>
+    AlignmentMode Alignment { get; }
+
     /// <summary>
     /// Submits the express requests that begin a pulse and returns them without waiting, so that the
     /// caller can time the pulse. The first request is the one whose arrival starts it.

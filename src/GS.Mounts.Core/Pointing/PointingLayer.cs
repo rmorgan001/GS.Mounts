@@ -1,0 +1,1135 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Core.Pointing;
+
+/// <summary>
+/// ITelescopeV4 motion for one axis-level mount (spec section 9.2): slews, tracking, park, home, sync, guiding,
+/// limits and the state rules between them. One instance per slot session.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A long motion (slew, park, home) runs on a thread of its own, and there is at most one. Commands are carried
+/// out one at a time; a new slew replaces the motion running, except that only <see cref="AbortSlew"/> and
+/// <see cref="EmergencyStop"/> end a park.
+/// </para>
+/// <para>
+/// The owner calls <see cref="Update"/> after each poll. Limits are checked and altazimuth rates refreshed there.
+/// </para>
+/// </remarks>
+public sealed class PointingLayer : IDisposable
+{
+    private const double InitialisedWithin = 0.1;  // degrees; GSServer's test for a mount just switched on
+    private const int MaximumPulseMilliseconds = 30_000;
+    private static readonly TimeSpan StopPoll = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
+    // An altazimuth pulse is aimed over at least this long, so that a very short one does not ask for a high rate.
+    private static readonly TimeSpan ShortestAim = TimeSpan.FromMilliseconds(200);
+    private static readonly Axis[] BothAxes = [Axis.Axis1, Axis.Axis2];
+
+    /// <summary>One long motion.</summary>
+    private sealed class Motion(SlewState state, EquatorialCoordinates? target = null)
+    {
+        public SlewState State { get; } = state;
+        /// <summary>What an altazimuth mount tracks once there.</summary>
+        public EquatorialCoordinates? Target { get; } = target;
+        // Never disposed: a stop may cancel it at any time.
+        public CancellationTokenSource Cancel { get; } = new();
+        public Task Task { get; set; } = Task.CompletedTask;
+    }
+
+    private readonly PointingOptions _options;
+    private readonly IAxisActuator _mount;
+    private readonly Func<AxisPosition> _position;
+    private readonly TimeProvider _time;
+    private readonly Func<TimeSpan, CancellationToken, bool> _pause;
+    private readonly IPulseControl _pulses;
+    private readonly ICelestialTransform _celestial;
+    private readonly IHomeSensor? _homeSensor;
+    private readonly AxisGeometry _geometry;
+    private readonly SlewPlanner _planner;
+    private readonly MountParking _parking;
+    private readonly MountSync _sync;
+
+    // _commands serialises public commands and is held while a motion is ended. _apply guards the writing of
+    // tracking rates and the end of a motion; a motion's own thread takes only _apply, so ending one cannot
+    // deadlock.
+    private readonly Lock _commands = new();
+    private readonly Lock _apply = new();
+
+    private volatile Motion? _motion;
+    private volatile bool _tracking;
+    private volatile string? _fault;
+    private volatile Exception? _lastError;
+    private readonly double[] _moveRates = new double[2];
+    private readonly double[] _trackingRates = new double[2];
+    private readonly bool[] _unsent = new bool[2];
+    private readonly bool[] _halting = new bool[2];
+    private readonly long[] _altAzPulseStart = new long[2];
+    private readonly TimeSpan[] _altAzPulseLength = new TimeSpan[2];
+    private TrackingRate _rate = TrackingRate.Sidereal;
+    private double _raOffset;
+    private double _decOffset;
+    private double _guideRateRa;
+    private double _guideRateDec;
+    private double? _targetRa;
+    private double? _targetDec;
+    private AxisPosition _parkPosition;
+    private AltAzTracker? _tracker;
+    private long _refreshedAt;
+    private TimeSpan _refreshAfter;
+    private LimitExcess _moveExcess;
+
+    /// <summary>Creates the layer. Call <see cref="Start"/> once the mount answers.</summary>
+    /// <param name="options">The mount and its owner's choices.</param>
+    /// <param name="mount">Axis motion.</param>
+    /// <param name="position">Reads the present mount angles.</param>
+    /// <param name="time">Clock.</param>
+    /// <param name="pause">Waits for a time; returns false if cancelled first.</param>
+    /// <param name="pulses">Guide pulses of an equatorial mount.</param>
+    /// <param name="celestial">J2000 conversion.</param>
+    /// <param name="homeSensor">Home sensors, if the driver has them.</param>
+    public PointingLayer(
+        PointingOptions options, IAxisActuator mount, Func<AxisPosition> position, TimeProvider time,
+        Func<TimeSpan, CancellationToken, bool> pause, IPulseControl pulses, ICelestialTransform celestial,
+        IHomeSensor? homeSensor = null)
+    {
+        _options = options;
+        _mount = mount;
+        _position = position;
+        _time = time;
+        _pause = pause;
+        _pulses = pulses;
+        _celestial = celestial;
+        _homeSensor = homeSensor;
+        _geometry = new AxisGeometry(options.Geometry);
+        _planner = new SlewPlanner(mount, position, time, pause, options.Slew);
+        _parking = new MountParking(_geometry, position, (goal, token) => _planner.Run(goal, token),
+            () => ApplyTracking(false), options.AtPark);
+        _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
+        _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
+            options.SyncLimitDegrees);
+        _parkPosition = options.ParkPosition;
+        _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
+        _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
+    }
+
+    /// <summary>The mount parked or unparked; the owner saves the state.</summary>
+    public event EventHandler<bool>? ParkedChanged;
+
+    /// <summary>A new park position was set; the owner saves it.</summary>
+    public event EventHandler<AxisPosition>? ParkPositionChanged;
+
+    /// <summary>Motion was stopped by a limit or a failure. The argument describes it.</summary>
+    public event EventHandler<string>? Faulted;
+
+    private bool AltAz => _options.Geometry.Mode == AlignmentMode.AltAz;
+
+    private MountCapabilities Can => _options.Capabilities;
+
+    private bool MovingByCommand => _moveRates[0] != 0 || _moveRates[1] != 0;
+
+    // ---- State -------------------------------------------------------------------------------------------
+
+    /// <summary>Parked.</summary>
+    public bool AtPark => _parking.AtPark;
+
+    /// <summary>At the home position.</summary>
+    public bool AtHome => _parking.IsAtHome(_options.HomePosition);
+
+    /// <summary>A slew, park, home or move-axis motion is in progress.</summary>
+    public bool Slewing => _motion is not null || _parking.Slewing || MovingByCommand;
+
+    /// <summary>What kind of motion is in progress.</summary>
+    public SlewState SlewState => _motion?.State ?? (MovingByCommand ? SlewState.MoveAxis : SlewState.None);
+
+    /// <summary>A guide pulse is in progress on either axis.</summary>
+    public bool IsPulseGuiding => BothAxes.Any(a => _pulses.IsPulsing(a) || AltAzPulsing(a));
+
+    /// <summary>Local apparent sidereal time now.</summary>
+    public double SiderealTimeHours => Lst(Now());
+
+    /// <summary>Why motion was last stopped by a limit or failure, until the next motion command.</summary>
+    public string? Fault => _fault;
+
+    /// <summary>
+    /// Why the last motion failed, or null. An asynchronous slew returns before it finishes, so this is how a
+    /// failure reaches a client watching <see cref="Slewing"/>.
+    /// </summary>
+    public Exception? LastError => _lastError;
+
+    // ---- Start, update and stop --------------------------------------------------------------------------
+
+    /// <summary>
+    /// Takes over a mount just connected: stops it, and sets its position if it is parked or has just been
+    /// switched on (both counters near zero), as GSServer does.
+    /// </summary>
+    public void Start()
+    {
+        lock (_commands)
+        {
+            Halt(BothAxes);
+            if (_parking.AtPark)
+            {
+                SetPosition(_parkPosition);
+                return;
+            }
+            var at = _position();
+            if (Math.Abs(at.Axis1Degrees) <= InitialisedWithin && Math.Abs(at.Axis2Degrees) <= InitialisedWithin)
+                SetPosition(_options.HomePosition);
+        }
+    }
+
+    /// <summary>Checks the limits and keeps the tracking rates current. Called after each poll.</summary>
+    public void Update()
+    {
+        string? fault = null;
+        lock (_apply)
+        {
+            if (_parking.AtPark || _motion is not null) return;
+            var moving = MovingByCommand;
+            if (moving || _tracking)
+            {
+                var excess = Measure(_position(), tracking: !moving);
+                // A mount past a limit may be moved back, but not further.
+                var passed = moving ? excess.WorseThan(_moveExcess) : excess.Passed;
+                if (passed is not null)
+                    fault = StopWithFault($"The {passed} limit was passed; the mount was stopped");
+                else
+                    _moveExcess = excess;
+            }
+            if (fault is null)
+            {
+                if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
+                    Refresh();
+                else
+                    foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
+            }
+        }
+        Report(fault);
+    }
+
+    /// <summary>The rate an axis should be turning at now, which a guide pulse restores when it ends.</summary>
+    public double DesiredRate(Axis axis)
+    {
+        var move = Volatile.Read(ref _moveRates[(int)axis]);
+        return move != 0 ? move : Volatile.Read(ref _trackingRates[(int)axis]);
+    }
+
+    /// <summary>
+    /// A guide pulse could not be ended and its axis was stopped. Any motion ends and tracking stops.
+    /// </summary>
+    public void ReportPulseFault(string message)
+    {
+        string fault;
+        _motion?.Cancel.Cancel();
+        lock (_commands)
+        {
+            EndMotion();
+            lock (_apply) fault = StopWithFault(message);
+        }
+        Report(fault);
+    }
+
+    /// <summary>Stops everything at once, tracking included.</summary>
+    public void EmergencyStop()
+    {
+        _motion?.Cancel.Cancel();
+        _mount.EmergencyStopAll();
+        lock (_commands)
+        {
+            EndMotion();
+            lock (_apply) ClearMotionState();
+            // Again, in case the motion just ended had sent a command after the first stop.
+            _mount.EmergencyStopAll();
+        }
+    }
+
+    /// <summary>Ends any motion and stops both axes.</summary>
+    public void Dispose()
+    {
+        _motion?.Cancel.Cancel();
+        lock (_commands)
+        {
+            EndMotion();
+            lock (_apply) ClearMotionState();
+            TryStopBoth();
+        }
+    }
+
+    // ---- Tracking ----------------------------------------------------------------------------------------
+
+    /// <summary>Tracking is on. Reads true during an equatorial slew, as in GSServer.</summary>
+    public bool Tracking
+    {
+        get => _tracking || _motion?.State == SlewState.RaDec;
+        set
+        {
+            Require(Can.CanSetTracking, nameof(Tracking));
+            lock (_commands)
+            {
+                if (value == _tracking) return;
+                if (value)
+                {
+                    RequireIdle(nameof(Tracking));
+                    if (_motion?.State == SlewState.Home)
+                        throw new InvalidOperationException("Tracking cannot be switched on while finding home");
+                    ClearFault();
+                }
+                ApplyTracking(value);
+            }
+        }
+    }
+
+    /// <summary>The base tracking rate.</summary>
+    public TrackingRate TrackingRate
+    {
+        get => _rate;
+        set
+        {
+            if (!Enum.IsDefined(value))
+                throw new ArgumentOutOfRangeException(nameof(TrackingRate), value, "Unknown tracking rate");
+            ChangeRates(() => _rate = value);
+        }
+    }
+
+    /// <summary>ASCOM RightAscensionRate: seconds of right ascension per sidereal second.</summary>
+    public double RightAscensionRate
+    {
+        get => _raOffset;
+        set
+        {
+            Require(Can.CanSetRightAscensionRate, nameof(RightAscensionRate));
+            RequireOffset(value, nameof(RightAscensionRate));
+            ChangeRates(() => _raOffset = value);
+        }
+    }
+
+    /// <summary>ASCOM DeclinationRate: arcseconds per second.</summary>
+    public double DeclinationRate
+    {
+        get => _decOffset;
+        set
+        {
+            Require(Can.CanSetDeclinationRate, nameof(DeclinationRate));
+            RequireOffset(value, nameof(DeclinationRate));
+            ChangeRates(() => _decOffset = value);
+        }
+    }
+
+    private void RequireOffset(double value, string name)
+    {
+        if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(name, value, $"{name} must be a number");
+        if (_rate != TrackingRate.Sidereal)
+            throw new InvalidOperationException($"{name} can only be set at the sidereal tracking rate");
+    }
+
+    private void ChangeRates(Action change)
+    {
+        lock (_commands)
+        {
+            lock (_apply)
+            {
+                // An altazimuth target carries on from where the old rates had taken it.
+                var target = _tracker?.TargetAt(Now());
+                change();
+                if (!_tracking) return;
+                if (AltAz && _motion is null) NewTracker(target);
+                Refresh();
+            }
+        }
+    }
+
+    private TrackingState State => new(_tracking, _rate, _raOffset, _decOffset);
+
+    private void ApplyTracking(bool on)
+    {
+        lock (_apply)
+        {
+            _tracking = on;
+            if (!on) TryCancelPulses();
+            if (on && AltAz && _motion is null) NewTracker(null);
+            Refresh();
+        }
+    }
+
+    // Altazimuth tracking follows a target: the one given, or wherever the mount points now.
+    private void NewTracker(EquatorialCoordinates? target)
+    {
+        var now = Now();
+        var follow = target ?? _geometry.ToEquatorial(_geometry.MountToApp(_position()), Lst(now));
+        _tracker = new AltAzTracker(_geometry, follow, now, State, Lst);
+    }
+
+    // Works out the tracking rates and sends each axis what it should be doing. Called with _apply held.
+    private void Refresh(TimeSpan? aim = null, bool arriving = false)
+    {
+        var idle = arriving || _motion is null;
+        var rates = default(AxisRates);
+        if (_tracking && idle)
+        {
+            if (AltAz)
+            {
+                var interval = aim ?? _options.AltAzInterval;
+                if (_tracker is null) NewTracker(null);
+                rates = _tracker!.Rates(Now(), _position(), interval);
+                _refreshedAt = _time.GetTimestamp();
+                _refreshAfter = interval;
+            }
+            else
+            {
+                rates = Pointing.Tracking.EquatorialRates(_geometry, _position(), State);
+            }
+        }
+        Volatile.Write(ref _trackingRates[0], rates.Axis1DegreesPerSecond);
+        Volatile.Write(ref _trackingRates[1], rates.Axis2DegreesPerSecond);
+        // A motion drives the axes itself.
+        if (!idle) return;
+        foreach (var axis in BothAxes) Send(axis);
+    }
+
+    private void Send(Axis axis)
+    {
+        // An axis being brought to rest is left alone; whoever stops it sends its rate afterwards.
+        if (_halting[(int)axis]) return;
+        // A pulse in progress picks the new rate up when it ends. It is also sent again afterwards, in case
+        // the pulse had already read the old one.
+        _unsent[(int)axis] = _pulses.IsPulsing(axis);
+        if (!_unsent[(int)axis]) _mount.SetAxisRate(axis, DesiredRate(axis));
+    }
+
+    // ---- Slews -------------------------------------------------------------------------------------------
+
+    /// <summary>The target right ascension, in the client's equatorial system.</summary>
+    /// <exception cref="TargetNotSetException">Not yet set.</exception>
+    public double TargetRightAscension
+    {
+        get => _targetRa ?? throw new TargetNotSetException(nameof(TargetRightAscension));
+        set => _targetRa = InRange(value, 0, 24, nameof(TargetRightAscension));
+    }
+
+    /// <summary>The target declination.</summary>
+    /// <exception cref="TargetNotSetException">Not yet set.</exception>
+    public double TargetDeclination
+    {
+        get => _targetDec ?? throw new TargetNotSetException(nameof(TargetDeclination));
+        set => _targetDec = InRange(value, -90, 90, nameof(TargetDeclination));
+    }
+
+    private EquatorialCoordinates Target => new(TargetRightAscension, TargetDeclination);
+
+    /// <summary>Slews to equatorial coordinates and returns when there, or when aborted.</summary>
+    public void SlewToCoordinates(EquatorialCoordinates target)
+    {
+        Require(Can.CanSlew, nameof(SlewToCoordinates));
+        Complete(StartEquatorial(target, nameof(SlewToCoordinates)));
+    }
+
+    /// <summary>Starts a slew to equatorial coordinates and returns once the mount is moving.</summary>
+    public Task SlewToCoordinatesAsync(EquatorialCoordinates target)
+    {
+        Require(Can.CanSlewAsync, nameof(SlewToCoordinatesAsync));
+        return StartEquatorial(target, nameof(SlewToCoordinatesAsync));
+    }
+
+    /// <summary>Slews to the target and returns when there, or when aborted.</summary>
+    public void SlewToTarget()
+    {
+        Require(Can.CanSlew, nameof(SlewToTarget));
+        RequireIdle(nameof(SlewToTarget));
+        Complete(StartEquatorial(Target, nameof(SlewToTarget)));
+    }
+
+    /// <summary>Starts a slew to the target.</summary>
+    public Task SlewToTargetAsync()
+    {
+        Require(Can.CanSlewAsync, nameof(SlewToTargetAsync));
+        RequireIdle(nameof(SlewToTargetAsync));
+        return StartEquatorial(Target, nameof(SlewToTargetAsync));
+    }
+
+    /// <summary>Slews to horizontal coordinates and returns when there, or when aborted.</summary>
+    public void SlewToAltAz(HorizontalCoordinates target)
+    {
+        Require(Can.CanSlewAltAz, nameof(SlewToAltAz));
+        Complete(StartHorizontal(target, nameof(SlewToAltAz)));
+    }
+
+    /// <summary>Starts a slew to horizontal coordinates.</summary>
+    public Task SlewToAltAzAsync(HorizontalCoordinates target)
+    {
+        Require(Can.CanSlewAltAzAsync, nameof(SlewToAltAzAsync));
+        return StartHorizontal(target, nameof(SlewToAltAzAsync));
+    }
+
+    private Task StartEquatorial(EquatorialCoordinates target, string name)
+    {
+        InRange(target.RightAscensionHours, 0, 24, "RightAscension");
+        InRange(target.DeclinationDegrees, -90, 90, "Declination");
+        lock (_commands)
+        {
+            RequireIdle(name);
+            if (!_tracking) throw new InvalidOperationException($"{name} needs tracking to be on");
+            (_targetRa, _targetDec) = (target.RightAscensionHours, target.DeclinationDegrees);
+            var topocentric = ToTopocentric(target);
+            var goal = SlewGoal.Equatorial(
+                _geometry, topocentric, Lst, _options.MinimumAltitudeDegrees, forceFlip: false);
+            RequireReachable(goal);
+            return Slew(SlewState.RaDec, goal, topocentric);
+        }
+    }
+
+    private Task StartHorizontal(HorizontalCoordinates target, string name)
+    {
+        InRange(target.AzimuthDegrees, 0, 360, "Azimuth");
+        InRange(target.AltitudeDegrees, -90, 90, "Altitude");
+        lock (_commands)
+        {
+            RequireIdle(name);
+            if (_tracking) throw new InvalidOperationException($"{name} needs tracking to be off");
+            if (_options.MinimumAltitudeDegrees is { } minimum && Limits.IsBelowHorizonLimit(target, minimum))
+                throw Unreachable();
+            var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false);
+            RequireReachable(goal);
+            return Slew(SlewState.AltAz, goal, null);
+        }
+    }
+
+    private static SlewException Unreachable() =>
+        new(SlewFailure.Unreachable, "The target is outside the limits of the mount");
+
+    private void RequireReachable(SlewGoal goal)
+    {
+        var target = goal.At(Now(), _position(), first: true) ?? throw Unreachable();
+        // An altazimuth solution is not limited by the geometry, so its travel is checked here.
+        if (AltAz && !_geometry.IsWithinAxisLimits(target)) throw Unreachable();
+    }
+
+    // Called with _commands held. Returns once the mount is moving.
+    private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target)
+    {
+        var started = new TaskCompletionSource();
+        var task = Begin(new Motion(state, target), token =>
+        {
+            if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
+                throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
+        });
+        Task.WaitAny(started.Task, task);
+        if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();
+        return task;
+    }
+
+    private static void Complete(Task motion)
+    {
+        try
+        {
+            motion.GetAwaiter().GetResult();
+        }
+        catch (OperationCanceledException)
+        {
+            // Aborted: a synchronous slew just returns.
+        }
+    }
+
+    /// <summary>The pier side a slew to these coordinates would end on.</summary>
+    public PierSide DestinationSideOfPier(EquatorialCoordinates target)
+    {
+        InRange(target.RightAscensionHours, 0, 24, "RightAscension");
+        InRange(target.DeclinationDegrees, -90, 90, "Declination");
+        var topocentric = ToTopocentric(target);
+        return _geometry.DestinationSideOfPier(
+            SiderealTime.HourAngleHours(SiderealTimeHours, topocentric.RightAscensionHours),
+            topocentric.DeclinationDegrees, _position());
+    }
+
+    /// <summary>The pointing state. Setting it flips the mount onto the same position, within the limits.</summary>
+    public PierSide SideOfPier
+    {
+        get => _geometry.SideOfPier(_geometry.MountToApp(_position()));
+        set
+        {
+            Require(Can.CanSetPierSide, nameof(SideOfPier));
+            if (value is not (PierSide.East or PierSide.West))
+                throw new ArgumentOutOfRangeException(nameof(SideOfPier), value, "The side must be east or west");
+            lock (_commands)
+            {
+                RequireIdle(nameof(SideOfPier));
+                var current = _position();
+                var app = _geometry.MountToApp(current);
+                if (_geometry.SideOfPier(app) == value) return;
+                if (!_geometry.IsWithinFlipLimits(current))
+                    throw new InvalidOperationException($"SideOfPier: {value} is outside the limits of the mount");
+
+                var pointing = _geometry.ToEquatorial(app, SiderealTimeHours);
+                var goal = _tracking
+                    ? SlewGoal.Equatorial(_geometry, pointing, Lst, null, forceFlip: true)
+                    : SlewGoal.Horizontal(_geometry, _geometry.ToHorizontal(app), forceFlip: true);
+                var flipped = goal.At(Now(), current, first: true);
+                if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
+                    throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
+                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null);
+            }
+        }
+    }
+
+    /// <summary>Stops a slew, park, home or move-axis motion, and resumes tracking if it was on.</summary>
+    /// <exception cref="MountParkedException">The mount is parked.</exception>
+    public void AbortSlew()
+    {
+        _parking.RequireUnparked(nameof(AbortSlew));
+        // Stop before waiting for any command in progress.
+        _motion?.Cancel.Cancel();
+        StopBoth();
+        lock (_commands)
+        {
+            EndMotion();
+            lock (_apply)
+            {
+                TryCancelPulses();
+                ClearMoves();
+            }
+            Halt(BothAxes, () => _tracker = null);
+            lock (_apply) Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Moves an axis at a rate until set to zero, replacing tracking on that axis. A slew in progress ends.
+    /// </summary>
+    public void MoveAxis(Axis axis, double degreesPerSecond)
+    {
+        Require(axis == Axis.Axis1 ? Can.CanMoveAxis1 : Can.CanMoveAxis2, nameof(MoveAxis));
+        if (!(Math.Abs(degreesPerSecond) <= _options.MaximumAxisRate))
+            throw new ArgumentOutOfRangeException(nameof(degreesPerSecond), degreesPerSecond,
+                $"The rate must be within {_options.MaximumAxisRate} degrees per second");
+        lock (_commands)
+        {
+            RequireIdle(nameof(MoveAxis));
+            var index = (int)axis;
+            if (degreesPerSecond == _moveRates[index]) return;
+            ClearFault();
+            if (EndMotion()) Halt(BothAxes, () => _tracker = null);
+            lock (_apply) CancelPulses();
+            if (degreesPerSecond == 0)
+            {
+                Halt([axis], () =>
+                {
+                    Volatile.Write(ref _moveRates[index], 0);
+                    _tracker = null;
+                });
+                lock (_apply) Refresh();
+                return;
+            }
+            lock (_apply)
+            {
+                if (!MovingByCommand) _moveExcess = Measure(_position(), tracking: false);
+                Volatile.Write(ref _moveRates[index], degreesPerSecond);
+                Refresh();
+            }
+        }
+    }
+
+    // ---- Park and home -----------------------------------------------------------------------------------
+
+    /// <summary>Starts parking and returns at once. A parked mount returns a finished task.</summary>
+    public Task Park()
+    {
+        Require(Can.CanPark, nameof(Park));
+        lock (_commands)
+        {
+            if (_parking.Slewing && _motion is { State: SlewState.Park } running) return running.Task;
+            if (_parking.AtPark) return Task.CompletedTask;
+            var motion = new Motion(SlewState.Park);
+            Prepare(motion);
+            return motion.Task = Finishing(motion, _parking.Park(_parkPosition, motion.Cancel.Token));
+        }
+    }
+
+    /// <summary>Unparks, and starts tracking if the slot asks for it. Refused during a park.</summary>
+    public void Unpark()
+    {
+        Require(Can.CanUnpark, nameof(Unpark));
+        lock (_commands)
+        {
+            RequireNotParking(nameof(Unpark));
+            if (!_parking.AtPark) return;
+            ClearFault();
+            if (_parking.Unpark(_options.TrackAfterUnpark)) ApplyTracking(true);
+        }
+    }
+
+    /// <summary>Makes the present position the park position.</summary>
+    public void SetPark()
+    {
+        Require(Can.CanSetPark, nameof(SetPark));
+        lock (_commands)
+        {
+            RequireNotParking(nameof(SetPark));
+            _parkPosition = _position();
+            ParkPositionChanged?.Invoke(this, _parkPosition);
+        }
+    }
+
+    /// <summary>Starts a slew to the home position and returns at once. Tracking is left off.</summary>
+    public Task FindHome()
+    {
+        Require(Can.CanFindHome, nameof(FindHome));
+        lock (_commands)
+        {
+            RequireIdle(nameof(FindHome));
+            // Even when the mount is already there.
+            ApplyTracking(false);
+            return Begin(new Motion(SlewState.Home),
+                token => _parking.FindHome(_options.HomePosition, token));
+        }
+    }
+
+    /// <summary>
+    /// Searches for the home sensors, one axis at a time, and sets the position counters to the home position
+    /// there. Returns at once.
+    /// </summary>
+    /// <param name="maximumDegrees">How far to search on each axis; below 20 means 100.</param>
+    /// <param name="declinationOffsetDegrees">
+    /// For a German equatorial mount whose home is not at its sensor, such as one with a side saddle: how far
+    /// axis 2 turns from the sensor to reach home, -90 to 90.
+    /// </param>
+    public Task AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0)
+    {
+        if (!Can.CanFindHome || _homeSensor is not { HasHomeSensor: true } sensor)
+            throw new CapabilityException(nameof(AutoHome));
+        var limit = maximumDegrees < 20 ? 100 : maximumDegrees;
+        var offsetLimit = _options.Geometry.Mode == AlignmentMode.GermanPolar ? 90 : 0;
+        InRange(declinationOffsetDegrees, -offsetLimit, offsetLimit, nameof(declinationOffsetDegrees));
+        lock (_commands)
+        {
+            RequireIdle(nameof(AutoHome));
+            ApplyTracking(false);
+            return Begin(new Motion(SlewState.Home), token =>
+            {
+                void Move(AxisPosition to)
+                {
+                    // The counters are set from where the axes end, so a miss must not pass for arrival.
+                    if (!_planner.Run(SlewGoal.Axes(to), token).OnTarget)
+                        throw new SlewException(SlewFailure.Missed, "Auto home did not reach a position");
+                }
+                var search = new AutoHomeSearch(_mount, sensor, _position, Move);
+                foreach (var axis in BothAxes) search.Run(axis, limit, token);
+                if (declinationOffsetDegrees != 0)
+                {
+                    // From the sensor to home. The counter then takes the home value there, as in GSServer.
+                    var at = _position();
+                    Move(at with { Axis2Degrees = at.Axis2Degrees + declinationOffsetDegrees });
+                }
+                token.ThrowIfCancellationRequested();
+                SetPosition(_options.HomePosition);
+            });
+        }
+    }
+
+    // ---- Sync --------------------------------------------------------------------------------------------
+
+    /// <summary>Syncs to equatorial coordinates. Tracking must be on.</summary>
+    public void SyncToCoordinates(EquatorialCoordinates position)
+    {
+        Require(Can.CanSync, nameof(SyncToCoordinates));
+        Sync(position, nameof(SyncToCoordinates));
+    }
+
+    /// <summary>Syncs to the target. Tracking must be on.</summary>
+    public void SyncToTarget()
+    {
+        Require(Can.CanSync, nameof(SyncToTarget));
+        RequireIdle(nameof(SyncToTarget));
+        Sync(Target, nameof(SyncToTarget));
+    }
+
+    /// <summary>Syncs to horizontal coordinates. Tracking must be off.</summary>
+    public void SyncToAltAz(HorizontalCoordinates position)
+    {
+        Require(Can.CanSyncAltAz, nameof(SyncToAltAz));
+        lock (_commands)
+        {
+            RequireStill(nameof(SyncToAltAz));
+            _sync.ToHorizontal(position);
+            ClearFault();
+        }
+    }
+
+    private void Sync(EquatorialCoordinates position, string name)
+    {
+        InRange(position.RightAscensionHours, 0, 24, "RightAscension");
+        InRange(position.DeclinationDegrees, -90, 90, "Declination");
+        lock (_commands)
+        {
+            RequireStill(name);
+            _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours);
+            (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
+            ClearFault();
+        }
+    }
+
+    // ---- Guiding -----------------------------------------------------------------------------------------
+
+    /// <summary>RA guide rate in degrees per second.</summary>
+    public double GuideRateRightAscension
+    {
+        get => _guideRateRa;
+        set => _guideRateRa = GuideRate(value, nameof(GuideRateRightAscension));
+    }
+
+    /// <summary>Declination guide rate in degrees per second.</summary>
+    public double GuideRateDeclination
+    {
+        get => _guideRateDec;
+        set => _guideRateDec = GuideRate(value, nameof(GuideRateDeclination));
+    }
+
+    private double GuideRate(double value, string name)
+    {
+        Require(Can.CanSetGuideRates, name);
+        return value > 0 && value <= _options.MaximumAxisRate
+            ? value
+            : throw new ArgumentOutOfRangeException(name, value, $"{name} must be above zero");
+    }
+
+    /// <summary>
+    /// Guides for a time. Returns once the pulse has started. An equatorial mount pulses an axis; an
+    /// altazimuth mount moves the target it tracks by the same amount.
+    /// </summary>
+    public void PulseGuide(GuideDirection direction, int milliseconds)
+    {
+        Require(Can.CanPulseGuide, nameof(PulseGuide));
+        if (!Enum.IsDefined(direction))
+            throw new ArgumentOutOfRangeException(nameof(direction), direction, "Unknown guide direction");
+        InRange(milliseconds, 0, MaximumPulseMilliseconds, "Duration");
+        lock (_commands)
+        {
+            RequireStill(nameof(PulseGuide));
+            if (!_tracking) throw new InvalidOperationException("PulseGuide needs tracking to be on");
+            if (milliseconds == 0) return;
+
+            var declination = direction is GuideDirection.North or GuideDirection.South;
+            var axis = declination ? Axis.Axis2 : Axis.Axis1;
+            var rate = declination ? _guideRateDec : _guideRateRa;
+            // North and east are the directions in which declination and right ascension increase.
+            var positive = direction is GuideDirection.North or GuideDirection.East;
+            if (AltAz)
+            {
+                PulseTarget(axis, positive ? rate : -rate, TimeSpan.FromMilliseconds(milliseconds));
+            }
+            else
+            {
+                var signed = AxisSign(axis, positive) * rate;
+                // So that Update cannot send a tracking rate while the pulse is starting.
+                lock (_apply) _pulses.Pulse(axis, signed, milliseconds);
+            }
+        }
+    }
+
+    // Which way an equatorial axis turns to go north or east (as GSServer PulseGuide).
+    private int AxisSign(Axis axis, bool positive)
+    {
+        var south = _options.Geometry.LatitudeDegrees < 0;
+        // Right ascension increases as the hour angle falls.
+        if (axis == Axis.Axis1) return positive != south ? -1 : 1;
+        var eastSide = SideOfPier == PierSide.East;
+        var north = eastSide != south ? 1 : -1;
+        return positive ? north : -north;
+    }
+
+    private void PulseTarget(Axis axis, double rate, TimeSpan duration)
+    {
+        lock (_apply)
+        {
+            if (AltAzPulsing(axis)) throw new InvalidOperationException($"A pulse is already active on {axis}");
+            if (_tracker is null) NewTracker(null);
+            var amount = rate * duration.TotalSeconds;
+            var target = _tracker!.TargetAt(Now());
+            NewTracker(axis == Axis.Axis1
+                ? target with { RightAscensionHours = Angles.Normalize24(target.RightAscensionHours + amount / 15) }
+                : target with { DeclinationDegrees = Math.Clamp(target.DeclinationDegrees + amount, -90, 90) });
+            _altAzPulseStart[(int)axis] = _time.GetTimestamp();
+            _altAzPulseLength[(int)axis] = duration;
+            Refresh(duration > ShortestAim ? duration : ShortestAim);
+        }
+    }
+
+    private bool AltAzPulsing(Axis axis) =>
+        _altAzPulseLength[(int)axis] > TimeSpan.Zero
+        && _time.GetElapsedTime(_altAzPulseStart[(int)axis]) < _altAzPulseLength[(int)axis];
+
+    // ---- Motion ------------------------------------------------------------------------------------------
+
+    // Ends whatever is moving and makes this the motion in progress. Called with _commands held.
+    private void Prepare(Motion motion)
+    {
+        EndMotion();
+        lock (_apply)
+        {
+            ClearMoves();
+            ClearFault();
+            // First, so that a pulse that will not end leaves no motion that never started.
+            CancelPulses();
+            _motion = motion;
+        }
+    }
+
+    private Task Begin(Motion motion, Action<CancellationToken> body)
+    {
+        Prepare(motion);
+        // A motion blocks its thread for as long as it lasts, so it gets one of its own.
+        var run = Task.Factory.StartNew(() => body(motion.Cancel.Token), CancellationToken.None,
+            TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        return motion.Task = Finishing(motion, run);
+    }
+
+    private async Task Finishing(Motion motion, Task run)
+    {
+        try
+        {
+            await run.ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            Finish(motion, e);
+            throw;
+        }
+        Finish(motion, null);
+    }
+
+    // Restores tracking before Slewing turns false. A cancelled motion is left to whoever cancelled it.
+    private void Finish(Motion motion, Exception? error)
+    {
+        string? fault = null;
+        lock (_apply)
+        {
+            if (_motion != motion || motion.Cancel.IsCancellationRequested) return;
+            try
+            {
+                if (error is not null) _lastError = error;
+                // A missed or lost target leaves a working mount; anything else is a fault.
+                if (error is not null and not SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable })
+                {
+                    fault = StopWithFault(error.Message);
+                }
+                else
+                {
+                    if (_tracking && AltAz) NewTracker(error is null ? motion.Target : null);
+                    // Until the rates are sent, the mount still counts as slewing.
+                    Refresh(arriving: true);
+                }
+            }
+            catch (Exception e)
+            {
+                // Tracking could not be resumed, perhaps on one axis only.
+                _lastError ??= e;
+                fault = StopWithFault(e.Message);
+            }
+            finally
+            {
+                _motion = null;
+            }
+        }
+        Report(fault);
+    }
+
+    // Cancels the motion in progress and waits for it to end. Called with _commands held and _apply not held.
+    private bool EndMotion()
+    {
+        if (_motion is not { } motion) return false;
+        motion.Cancel.Cancel();
+        try
+        {
+            motion.Task.Wait();
+        }
+        catch (AggregateException)
+        {
+            // Its failure has been recorded, or it was cancelled.
+        }
+        lock (_apply)
+        {
+            if (_motion == motion) _motion = null;
+        }
+        return true;
+    }
+
+    // Called with _apply held.
+    private void ClearMoves()
+    {
+        Volatile.Write(ref _moveRates[0], 0);
+        Volatile.Write(ref _moveRates[1], 0);
+    }
+
+    // Everything is off. Called with _apply held.
+    private void ClearMotionState()
+    {
+        _tracking = false;
+        ClearMoves();
+        foreach (var axis in BothAxes) Volatile.Write(ref _trackingRates[(int)axis], 0);
+        TryCancelPulses();
+        Array.Clear(_unsent);
+    }
+
+    private void CancelPulses()
+    {
+        _pulses.Cancel();
+        Array.Clear(_altAzPulseLength);
+    }
+
+    // For stopping, which goes on whatever a pulse does.
+    private void TryCancelPulses()
+    {
+        try
+        {
+            CancelPulses();
+        }
+        catch (Exception e)
+        {
+            Array.Clear(_altAzPulseLength);
+            System.Diagnostics.Trace.TraceError("Ending guide pulses: {0}", e.Message);
+        }
+    }
+
+    // Stops tracking and moving, and returns the message to report. Called with _apply held.
+    private string StopWithFault(string message)
+    {
+        ClearMotionState();
+        TryStopBoth();
+        _fault = message;
+        return message;
+    }
+
+    // Raised outside the locks.
+    private void Report(string? fault)
+    {
+        if (fault is not null) Faulted?.Invoke(this, fault);
+    }
+
+    private void ClearFault()
+    {
+        _fault = null;
+        _lastError = null;
+    }
+
+    private void StopBoth()
+    {
+        foreach (var axis in BothAxes) _mount.Stop(axis, instant: false);
+    }
+
+    // Each axis is tried whatever happens to the other.
+    private void TryStopBoth()
+    {
+        foreach (var axis in BothAxes)
+        {
+            try
+            {
+                _mount.Stop(axis, instant: false);
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Stopping {0}: {1}", axis, e.Message);
+            }
+        }
+    }
+
+    // Stops axes and waits until they are at rest, keeping the poll loop from setting them moving meanwhile.
+    // "then" runs before the poll loop may command them again. Called with _commands held and _apply not held.
+    private void Halt(Axis[] axes, Action? then = null)
+    {
+        lock (_apply)
+        {
+            foreach (var axis in axes) _halting[(int)axis] = true;
+        }
+        try
+        {
+            foreach (var axis in axes) _mount.Stop(axis, instant: false);
+            WaitForStop(axes);
+        }
+        finally
+        {
+            lock (_apply)
+            {
+                then?.Invoke();
+                foreach (var axis in axes) _halting[(int)axis] = false;
+            }
+        }
+    }
+
+    private void WaitForStop(Axis[] axes)
+    {
+        var start = _time.GetTimestamp();
+        while (!axes.All(a => _mount.GetAxisStatus(a).FullStop))
+        {
+            if (_time.GetElapsedTime(start) >= StopTimeout)
+                throw new SlewException(SlewFailure.TimedOut, "The axes did not stop");
+            if (!_pause(StopPoll, CancellationToken.None)) throw new OperationCanceledException();
+        }
+    }
+
+    private void SetPosition(AxisPosition at)
+    {
+        _mount.SetAxisPosition(Axis.Axis1, Steps(Axis.Axis1, at.Axis1Degrees));
+        _mount.SetAxisPosition(Axis.Axis2, Steps(Axis.Axis2, at.Axis2Degrees));
+    }
+
+    private long Steps(Axis axis, double degrees) =>
+        (long)Math.Round(degrees / 360 * _mount.StepsPerRevolution(axis));
+
+    // ---- Rules and conversions ---------------------------------------------------------------------------
+
+    private static void Require(bool capability, string member)
+    {
+        if (!capability) throw new CapabilityException(member);
+    }
+
+    private void RequireNotParking(string name)
+    {
+        if (_parking.Slewing) throw new InvalidOperationException($"{name}: the mount is parking");
+    }
+
+    private void RequireIdle(string name)
+    {
+        _parking.RequireUnparked(name);
+        RequireNotParking(name);
+    }
+
+    private void RequireStill(string name)
+    {
+        RequireIdle(name);
+        if (Slewing) throw new InvalidOperationException($"{name} is refused while the mount is slewing");
+    }
+
+    private static double InRange(double value, double minimum, double maximum, string name) =>
+        value >= minimum && value <= maximum
+            ? value
+            : throw new ArgumentOutOfRangeException(name, value, $"{name} must be {minimum} to {maximum}");
+
+    private LimitExcess Measure(AxisPosition at, bool tracking) =>
+        LimitExcess.Measure(_geometry, at, SiderealTimeHours, _options.MinimumAltitudeDegrees, tracking);
+
+    private EquatorialCoordinates ToTopocentric(EquatorialCoordinates client) =>
+        _options.EquatorialSystem == EquatorialSystem.J2000
+            ? _celestial.J2000ToTopocentric(client, _options.Site, Now())
+            : client;
+
+    private DateTime Now() => _time.GetUtcNow().UtcDateTime;
+
+    private double Lst(DateTime utc) =>
+        SiderealTime.LocalApparentHours(JulianDate.FromUtc(utc), _options.Site.LongitudeDegrees);
+}

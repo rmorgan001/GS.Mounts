@@ -62,7 +62,9 @@ public enum SlewFailure
     /// <summary>The target is outside the mount's limits; nothing moved.</summary>
     Unreachable,
     /// <summary>The axes did not arrive in time and were stopped.</summary>
-    TimedOut
+    TimedOut,
+    /// <summary>The corrections ran out before the mount reached the precision asked for.</summary>
+    Missed
 }
 
 /// <summary>A slew that could not be done.</summary>

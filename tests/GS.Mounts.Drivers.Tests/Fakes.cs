@@ -23,6 +23,9 @@ public sealed class FakeClock : IMountClock, IHighResolutionWaiter
     private readonly FakeTimeProvider _time = new();
     private readonly Lock _gate = new();
 
+    /// <summary>The same time as a TimeProvider, for the Core classes.</summary>
+    public TimeProvider Time => _time;
+
     public long TimestampFrequency => _time.TimestampFrequency;
     public long GetTimestamp() { lock (_gate) return _time.GetTimestamp(); }
     public TimeSpan GetElapsedTime(long start, long end) => _time.GetElapsedTime(start, end);

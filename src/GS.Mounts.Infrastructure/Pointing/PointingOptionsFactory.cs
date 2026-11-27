@@ -1,0 +1,65 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Settings;
+
+namespace GS.Mounts.Infrastructure.Pointing;
+
+/// <summary>Builds what a pointing layer works from out of a slot's settings.</summary>
+public static class PointingOptionsFactory
+{
+    /// <summary>The options of a slot for a mount of a type and capabilities, which come from its driver.</summary>
+    /// <exception cref="SettingsException">The slot has no observing site.</exception>
+    public static PointingOptions From(SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities)
+    {
+        var site = slot.Site
+                   ?? throw new SettingsException($"Mount {slot.Slot} has no observing site \u2014 open Setup");
+        var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
+        {
+            HourAngleLimitEastDegrees = slot.Limits?.HourAngleLimitEastDegrees ?? 0,
+            HourAngleLimitWestDegrees = slot.Limits?.HourAngleLimitWestDegrees ?? 0
+        });
+        var axes = new AxisGeometry(geometry);
+        var options = new PointingOptions
+        {
+            Geometry = geometry,
+            Site = site,
+            Capabilities = capabilities,
+            HomePosition = slot.HomePosition ?? DefaultPositions.Home(axes),
+            ParkPosition = slot.ParkPositions.FirstOrDefault(p => p.Name == slot.ParkName)?.Position
+                           ?? DefaultPositions.Park(axes),
+            AtPark = slot.AtPark,
+            TrackAfterUnpark = slot.TrackAfterUnpark,
+            SyncLimitDegrees = slot.SyncLimitDegrees,
+            MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees,
+            EquatorialSystem = slot.EquatorialSystem
+        };
+        return slot.GuideRates is { } rates
+            ? options with
+            {
+                GuideRateRightAscensionDegreesPerSecond = rates.RightAscensionDegreesPerSecond,
+                GuideRateDeclinationDegreesPerSecond = rates.DeclinationDegreesPerSecond
+            }
+            : options;
+    }
+
+    // Slots do not save axis travel yet, so each mount type has GSServer's profile values.
+    private static GeometryOptions Travel(GeometryOptions geometry) => geometry.Mode == AlignmentMode.Polar
+        ? geometry with { AxisLimitXDegrees = 115, LowerLimitYDegrees = -90, UpperLimitYDegrees = 90 }
+        : geometry;
+}

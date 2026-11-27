@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Domain;
+
 namespace GS.Mounts.Abstractions.Drivers;
 
 /// <summary>How a driver controls its mount.</summary>
@@ -39,23 +41,5 @@ public sealed record MountMetadata(
 
 /// <summary>What a driver's mount can do.</summary>
 /// <param name="Tier">Control style.</param>
-/// <param name="CanPulseGuide">Accepts guide pulses.</param>
-/// <param name="CanPark">Can park.</param>
-/// <param name="CanFindHome">Can find its home position.</param>
-/// <param name="CanSync">Can be synchronised.</param>
-/// <param name="CanAltAz">Supports altitude-azimuth operation.</param>
-/// <param name="CanSetTracking">Tracking can be switched.</param>
-/// <param name="CanSetGuideRates">Guide rates can be changed.</param>
-/// <param name="CanSetPierSide">A pier side can be requested.</param>
-/// <param name="CanSetTrackingOffsets">RA and declination rate offsets are supported.</param>
-public sealed record DriverCapabilities(
-    DriverTier Tier,
-    bool CanPulseGuide,
-    bool CanPark,
-    bool CanFindHome,
-    bool CanSync,
-    bool CanAltAz,
-    bool CanSetTracking,
-    bool CanSetGuideRates,
-    bool CanSetPierSide,
-    bool CanSetTrackingOffsets);
+/// <param name="Mount">The features ITelescopeV4 reports.</param>
+public sealed record DriverCapabilities(DriverTier Tier, MountCapabilities Mount);
