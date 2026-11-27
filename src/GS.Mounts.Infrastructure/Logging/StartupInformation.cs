@@ -1,0 +1,43 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using Microsoft.Win32;
+
+namespace GS.Mounts.Infrastructure.Logging;
+
+/// <summary>What the log records at startup (spec section 14.2).</summary>
+public static class StartupInformation
+{
+    /// <summary>One line per fact.</summary>
+    public static IReadOnlyList<string> Lines(IReadOnlyList<string> arguments)
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        var elevated = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+        using var ascom = machine.OpenSubKey(@"SOFTWARE\ASCOM");
+        return
+        [
+            $"OS: {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})",
+            $".NET: {RuntimeInformation.FrameworkDescription}",
+            $"Process: {(Environment.Is64BitProcess ? 64 : 32)}-bit, id {Environment.ProcessId}",
+            $"User: {identity.Name}",
+            $"Elevated: {elevated}",
+            $"Arguments: {string.Join(' ', arguments)}",
+            $"ASCOM Platform: {ascom?.GetValue("PlatformVersion") ?? "not found"}"
+        ];
+    }
+}

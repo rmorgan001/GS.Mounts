@@ -7,8 +7,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ### 18.1 Phase 1a
 - [x] 1. COM spike — closed 2026-11-27; the CI activation check moves to step 8 (see below)
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
-- [ ] 3. Core + Abstractions — **built, awaiting review**
-- [ ] 4. Infrastructure
+- [x] 3. Core + Abstractions — committed 2026-11-27
+- [ ] 4. Infrastructure — **built, awaiting review**
 - [ ] 5. Simulator
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
@@ -19,6 +19,40 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 ### 18.3 Phase 1b, 18.4 Phase 2
 - [ ] Not started
+
+## Step 4: Infrastructure
+
+- `MountClock`, `HighResolutionWaiter`, throttling opt-out.
+- `MountLink` (section 7, with the section 8 hold-off and the section 15 emergency path), tested against
+  `ScriptedTransport` on a fake clock. Removing the drain, the stale-byte check, express priority or the
+  motion no-retry rule each makes a test fail.
+- `SettingsService` and validation, including one connection per slot.
+- Hot-path log writer, Serilog file and ring buffer, startup information.
+- J2000 conversion (decision 2026-11-27: ASCOM library). `ICelestialTransform` is in Core,
+  `AscomCelestialTransform` in Infrastructure; spec section 4 is updated.
+
+Differences from the spec text, to confirm:
+- `ITransport.ExclusiveKey` identifies a device for the connect-time duplicate check; `TransportClaims`
+  holds the claims.
+- `MountResponse.Flagged` marks a read accepted without its terminator.
+- Retries apply to Query, Set and Stop only. Pulse and Raw requests are sent once, like Poll and Motion.
+- A failed request abandons the rest of its group.
+- During an emergency shutdown only Stop requests are written. If the link thread is stuck past half the
+  deadline, the stops are written anyway.
+- The default web port is 5050; the spec names none.
+- A damaged settings file is copied aside and defaults used; a bad slot does not discard the others; a file
+  from a newer version stops startup and is not changed.
+
+Not in this step:
+- Serial and UDP transports and `UsbPortResolver` (Phase 1b). The duplicate check therefore compares stored
+  adapter and port names, not the port an adapter resolves to.
+- The 7.6 slow-polling response to a degraded link belongs to the poll loop (step 6).
+- The clock-source display of section 6 belongs to the WebUI (step 7).
+- The hold-off estimates a normal exchange as 1.5 times the average round trip. Check this against the
+  +/-2 ms pulse target in step 5.
+- Throttling opt-out is confirmed set; its effect with no window open is a Milestone 1 check.
+- `ASCOM.AstrometryTools` brings `ASCOM.Common.Components` and `ASCOM.Exception.Library` 7.1.2 into the
+  server, the same exception package the spike used.
 
 ## Step 3: Core and Abstractions
 
@@ -37,8 +71,8 @@ Differences from the spec text, to confirm:
 - `ITransport`, the settings records and the setup records have shapes chosen here.
 
 Limits of the astronomy:
-- Precession converts between J2000 and *mean* coordinates of date. Nutation, aberration and proper motion
-  of coordinates are not applied (tens of arcseconds). Decide before step 5 how J2000 targets are handled.
+- `Precession` converts between J2000 and *mean* coordinates of date only. Use `ICelestialTransform` for
+  J2000 targets (step 4).
 - UTC is used as UT1 (error under 0.9 s of time, about 14 arcseconds of hour angle).
 - Refraction returns 0 below -1 degree altitude.
 - Pier side and the meridian limit are the simple hour-angle rules. Flip decisions belong to the pointing

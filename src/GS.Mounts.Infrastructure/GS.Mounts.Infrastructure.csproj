@@ -1,6 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- source-generated P/Invoke -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GS.Mounts.Infrastructure.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GS.Mounts.Abstractions\GS.Mounts.Abstractions.csproj" />
     <ProjectReference Include="..\GS.Mounts.Core\GS.Mounts.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ASCOM.AstrometryTools" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.Async" />
+    <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
 </Project>

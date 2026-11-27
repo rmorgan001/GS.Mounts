@@ -1,0 +1,424 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections.Concurrent;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Infrastructure.Link;
+
+/// <summary>
+/// The command pipeline of one slot (spec section 7): one thread owns the transport, serves two
+/// first-in, first-out lanes, runs one exchange at a time and checks every reply.
+/// </summary>
+public sealed class MountLink : IMountLink, IDisposable
+{
+    private readonly int _slot;
+    private readonly ITransport _transport;
+    private readonly IMountClock _clock;
+    private readonly ILinkLog _log;
+    private readonly TransportClaims _claims;
+    private readonly MountLinkOptions _options;
+    private readonly ReplyReader _reader;
+    private readonly ConcurrentQueue<MountRequest[]> _express = new();
+    private readonly ConcurrentQueue<MountRequest[]> _normal = new();
+    private readonly LaneRecorder _expressStatistics = new();
+    private readonly LaneRecorder _normalStatistics = new();
+    private readonly List<Reservation> _reservations = [];
+    private readonly AutoResetEvent _wake = new(false);
+    // Serialises "is the link accepting work" with queuing, so nothing is queued after the final drain.
+    private readonly Lock _intake = new();
+    private readonly byte[] _drainBuffer = new byte[256];
+
+    private Thread? _thread;
+    private IDisposable? _claim;
+    private volatile bool _stopping;
+    private volatile bool _emergency;
+    private volatile LinkState _state = LinkState.Disconnected;
+    private int _failures;
+    private bool _expressSlow, _normalSlow;
+    private (long Seq, RequestKind Kind, long Ticks) _lastTimedOut;
+
+    /// <summary>Creates a link. Nothing is opened until <see cref="Start"/>.</summary>
+    public MountLink(
+        int slot, ITransport transport, IMountClock clock, ILinkLog log, TransportClaims claims,
+        MountLinkOptions? options = null)
+    {
+        _slot = slot;
+        _transport = transport;
+        _clock = clock;
+        _log = log;
+        _claims = claims;
+        _options = options ?? new MountLinkOptions();
+        _reader = new ReplyReader(transport, clock, _options.MaximumDataLength);
+    }
+
+    /// <summary>Raised on the link thread, or the starting thread, when <see cref="State"/> changes.</summary>
+    public event EventHandler<LinkState>? StateChanged;
+
+    /// <inheritdoc />
+    public LinkState State => _state;
+
+    /// <inheritdoc />
+    public LinkStatistics Statistics => new(_expressStatistics.Snapshot(), _normalStatistics.Snapshot());
+
+    /// <summary>Claims and opens the transport and starts the link thread.</summary>
+    public void Start()
+    {
+        if (_thread is not null) throw new InvalidOperationException("The link has already started");
+        if (_transport.ExclusiveKey is { } key) _claim = _claims.Claim(key, _slot);
+        try
+        {
+            _transport.Open();
+        }
+        catch
+        {
+            _claim?.Dispose();
+            _claim = null;
+            throw;
+        }
+        SetState(LinkState.Connected);
+        _thread = new Thread(Run) { IsBackground = true, Name = $"Link-{_slot}", Priority = ThreadPriority.AboveNormal };
+        _thread.Start();
+    }
+
+    /// <inheritdoc />
+    public void Submit(MountRequest request) => SubmitGroup([request]);
+
+    /// <inheritdoc />
+    public void SubmitGroup(IReadOnlyList<MountRequest> requests)
+    {
+        if (requests.Count == 0) return;
+        var lane = requests[0].Lane;
+        if (requests.Any(r => r.Lane != lane))
+            throw new ArgumentException("A group must use one lane", nameof(requests));
+
+        var group = requests.ToArray();
+        foreach (var request in group) request.QueuedTicks = _clock.GetTimestamp();
+
+        if (_emergency)
+        {
+            foreach (var request in group)
+            {
+                if (request.Kind == RequestKind.Stop) WriteEmergency(request);
+                else Fail(request, "link shut down");
+            }
+            return;
+        }
+        lock (_intake)
+        {
+            if (!_stopping && _state != LinkState.Disconnected)
+            {
+                (lane == Lane.Express ? _express : _normal).Enqueue(group);
+                _wake.Set();
+                return;
+            }
+        }
+        foreach (var request in group) Fail(request, "not connected");
+    }
+
+    /// <inheritdoc />
+    public IDisposable ReserveExpress(long dueTimestamp)
+    {
+        var reservation = new Reservation(this, dueTimestamp);
+        lock (_reservations) _reservations.Add(reservation);
+        return reservation;
+    }
+
+    /// <inheritdoc />
+    public void EmergencyShutdown(Action submitStops, TimeSpan deadline)
+    {
+        lock (_intake) _stopping = true;
+        _wake.Set();
+        // If the thread is stuck in the transport past half the deadline, the stops are written anyway:
+        // a garbled line is a lesser risk than a mount left moving.
+        if (_thread is not null && _thread != Thread.CurrentThread) _thread.Join(deadline / 2);
+        FailQueued("link shut down");
+        _emergency = true;
+        try
+        {
+            submitStops();
+        }
+        finally
+        {
+            SetState(LinkState.Disconnected);
+        }
+    }
+
+    /// <summary>Stops the thread, fails queued requests and closes the transport.</summary>
+    public void Dispose()
+    {
+        lock (_intake) _stopping = true;
+        _wake.Set();
+        if (_thread is not null && _thread != Thread.CurrentThread) _thread.Join(TimeSpan.FromSeconds(5));
+        FailQueued("link closed");
+        if (_transport.IsOpen) _transport.Close();
+        _claim?.Dispose();
+        _claim = null;
+        SetState(LinkState.Disconnected);
+    }
+
+    private void Run()
+    {
+        while (!_stopping)
+        {
+            if (_express.TryDequeue(out var group) || TryTakeNormal(out group))
+            {
+                Process(group);
+                if (_failures >= _options.FaultAfter && !_stopping) Recover();
+                continue;
+            }
+            // A held normal request is re-examined every millisecond; otherwise wait for work.
+            _wake.WaitOne(_normal.IsEmpty ? 100 : 1);
+        }
+    }
+
+    private bool TryTakeNormal(out MountRequest[] group)
+    {
+        group = [];
+        if (!_normal.TryPeek(out var next)) return false;
+        var expected = (_normalStatistics.AverageRoundTrip * 1.5 ?? _options.InitialRoundTrip) * next.Length;
+        var now = _clock.GetTimestamp();
+        lock (_reservations)
+        {
+            _reservations.RemoveAll(r => _clock.GetElapsedTime(r.Due, now) > _options.ReservationExpiry);
+            if (_reservations.Exists(r => _clock.GetElapsedTime(now, r.Due) < expected)) return false;
+        }
+        return _normal.TryDequeue(out group!);
+    }
+
+    private void Process(MountRequest[] group)
+    {
+        for (var i = 0; i < group.Length; i++)
+        {
+            if (_stopping)
+            {
+                for (; i < group.Length; i++) Fail(group[i], "link shut down");
+                return;
+            }
+            if (Execute(group[i])) continue;
+            for (i++; i < group.Length; i++) Fail(group[i], "abandoned after an earlier failure in its group");
+        }
+    }
+
+    /// <summary>Runs one request, with its retries. True when the mount gave a valid answer.</summary>
+    private bool Execute(MountRequest request)
+    {
+        var statistics = Recorder(request.Lane);
+        var wait = _clock.GetElapsedTime(request.QueuedTicks, _clock.GetTimestamp());
+        statistics.QueueWait(wait);
+        ReportLaneHealth(request, wait);
+        var retries = request.Kind is RequestKind.Query or RequestKind.Set or RequestKind.Stop
+            ? request.Retry.MaxRetries
+            : 0;
+
+        for (var attempt = 0; ; attempt++)
+        {
+            var response = Exchange(request, statistics);
+            var answered = response.Status is ReplyStatus.Ok or ReplyStatus.DeviceError;
+            if (answered || attempt >= retries || _stopping)
+            {
+                // A flagged reply is usable, but the line still needed recovery.
+                request.CompleteTicks = _clock.GetTimestamp();
+                var trip = _clock.GetElapsedTime(request.SendStartTicks, request.CompleteTicks);
+                if (answered) statistics.RoundTrip(trip);
+                CountFailure(answered);
+                _log.Add(new LinkLogEntry(_slot, LinkEvent.Completed, request.Seq, request.Kind, response.Status,
+                    request.CompleteTicks, trip, response.Data));
+                request.Done.TrySetResult(response);
+                return answered;
+            }
+            statistics.Retry();
+        }
+    }
+
+    private MountResponse Exchange(MountRequest request, LaneRecorder statistics)
+    {
+        try
+        {
+            DrainLateReply(statistics);
+            request.FirstByteTicks = 0;
+            request.SendStartTicks = _clock.GetTimestamp();
+            _log.Add(new LinkLogEntry(_slot, LinkEvent.Sent, request.Seq, request.Kind, ReplyStatus.Ok,
+                request.SendStartTicks, TimeSpan.Zero, request.Payload));
+            _transport.Write(request.Payload);
+            request.SendEndTicks = _clock.GetTimestamp();
+
+            var reply = _reader.Read(request);
+            if (reply.Status is ReplyStatus.NoReply or ReplyStatus.Partial)
+            {
+                statistics.Timeout();
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks);
+            }
+            if (reply.Status is not (ReplyStatus.Ok or ReplyStatus.DeviceError) || reply.Flagged)
+            {
+                statistics.Resync();
+                Drain(Min(request.GapTimeout * 2, _options.MaximumQuiet));
+            }
+            var data = reply.Status is ReplyStatus.Ok or ReplyStatus.DeviceError ? reply.Data : reply.Raw;
+            return new MountResponse(request.Seq, reply.Status, data) { Flagged = reply.Flagged };
+        }
+        catch (Exception e)
+        {
+            // Transports and their drivers throw many types; none may end the link thread.
+            statistics.Resync();
+            return new MountResponse(request.Seq, ReplyStatus.NoReply, [], e.Message);
+        }
+    }
+
+    private void DrainLateReply(LaneRecorder statistics)
+    {
+        if (_transport.BytesToRead <= 0) return;
+        var bytes = Drain(TimeSpan.Zero);
+        var now = _clock.GetTimestamp();
+        var (seq, kind, ticks) = _lastTimedOut;
+        statistics.Resync();
+        if (seq != 0) statistics.LateReply();
+        _log.Add(new LinkLogEntry(_slot, seq == 0 ? LinkEvent.Drained : LinkEvent.LateReply, seq, kind,
+            ReplyStatus.NoReply, now, seq == 0 ? TimeSpan.Zero : _clock.GetElapsedTime(ticks, now), bytes));
+        _lastTimedOut = default;
+    }
+
+    /// <summary>Reads and discards until the line has been silent for <paramref name="quiet"/>.</summary>
+    private byte[] Drain(TimeSpan quiet)
+    {
+        var discarded = new List<byte>();
+        var start = _clock.GetTimestamp();
+        while (_clock.GetElapsedTime(start, _clock.GetTimestamp()) < _options.MaximumDrain)
+        {
+            if (quiet == TimeSpan.Zero && _transport.BytesToRead <= 0) break;
+            var count = _transport.Read(_drainBuffer, quiet);
+            if (count == 0) break;
+            discarded.AddRange(_drainBuffer.AsSpan(0, count));
+        }
+        return [.. discarded];
+    }
+
+    private void CountFailure(bool answered)
+    {
+        if (answered)
+        {
+            _failures = 0;
+            if (_state == LinkState.Degraded) SetState(LinkState.Connected);
+            return;
+        }
+        _failures++;
+        if (_state == LinkState.Connected && _failures >= _options.DegradedAfter) SetState(LinkState.Degraded);
+    }
+
+    /// <summary>Logs a change between a healthy and a slow lane (spec section 7.7).</summary>
+    private void ReportLaneHealth(MountRequest request, TimeSpan wait)
+    {
+        var express = request.Lane == Lane.Express;
+        var slow = (express ? _express : _normal).Count > 10 || wait > TimeSpan.FromMilliseconds(100);
+        ref var current = ref express ? ref _expressSlow : ref _normalSlow;
+        if (slow == current) return;
+        current = slow;
+        _log.Add(new LinkLogEntry(_slot, slow ? LinkEvent.LaneSlow : LinkEvent.LaneRecovered, request.Seq,
+            request.Kind, ReplyStatus.Ok, _clock.GetTimestamp(), wait, []));
+    }
+
+    /// <summary>Stops the mount, reopens the transport and resumes (spec section 7.6).</summary>
+    private void Recover()
+    {
+        SetState(LinkState.SerialFault);
+        try
+        {
+            _options.EmergencyStop?.Invoke();
+            // The stops are sent once; a failure here does not stop the reopen.
+            while (_express.TryDequeue(out var group)) Process(group);
+            _transport.Close();
+            _transport.Open();
+            _failures = 0;
+            SetState(LinkState.Connected);
+        }
+        catch (Exception e)
+        {
+            // Any failure here, whatever its type, must end in a disconnected slot rather than a dead thread.
+            lock (_intake) SetState(LinkState.Disconnected);
+            _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
+                _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
+            FailQueued("not connected: " + e.Message);
+            _claim?.Dispose();
+            _claim = null;
+        }
+    }
+
+    private void WriteEmergency(MountRequest request)
+    {
+        try
+        {
+            request.SendStartTicks = _clock.GetTimestamp();
+            _transport.Write(request.Payload);
+            request.SendEndTicks = _clock.GetTimestamp();
+            _log.Add(new LinkLogEntry(_slot, LinkEvent.Sent, request.Seq, request.Kind, ReplyStatus.Ok,
+                request.SendStartTicks, TimeSpan.Zero, request.Payload));
+            // No reply is read: the process is ending.
+            request.Done.TrySetResult(new MountResponse(request.Seq, ReplyStatus.NoReply, [], "sent during shutdown"));
+        }
+        catch (Exception e)
+        {
+            // One failed stop must not prevent the next.
+            Fail(request, e.Message);
+        }
+    }
+
+    private void FailQueued(string reason)
+    {
+        while (_express.TryDequeue(out var group) || _normal.TryDequeue(out group))
+            foreach (var request in group) Fail(request, reason);
+    }
+
+    private void Fail(MountRequest request, string reason)
+    {
+        request.CompleteTicks = _clock.GetTimestamp();
+        request.Done.TrySetResult(new MountResponse(request.Seq, ReplyStatus.NoReply, [], reason));
+    }
+
+    private void SetState(LinkState state)
+    {
+        if (_state == state) return;
+        _state = state;
+        foreach (EventHandler<LinkState> listener in StateChanged?.GetInvocationList() ?? [])
+        {
+            try
+            {
+                listener(this, state);
+            }
+            catch (Exception e)
+            {
+                // A listener's fault is its own; the link keeps running.
+                _log.Add(new LinkLogEntry(_slot, LinkEvent.ListenerFailed, 0, RequestKind.Query, ReplyStatus.Ok,
+                    _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
+            }
+        }
+    }
+
+    private LaneRecorder Recorder(Lane lane) => lane == Lane.Express ? _expressStatistics : _normalStatistics;
+
+    private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
+
+    private sealed class Reservation(MountLink link, long due) : IDisposable
+    {
+        public long Due { get; } = due;
+
+        public void Dispose()
+        {
+            lock (link._reservations) link._reservations.Remove(this);
+            link._wake.Set();
+        }
+    }
+}

@@ -24,6 +24,12 @@ public interface ITransport : IDisposable
     /// <summary>Name for logs and messages.</summary>
     string Description { get; }
 
+    /// <summary>
+    /// Identity of the device or address that only one slot may use, or null if it can be shared, as the
+    /// simulator can (spec section 14.1).
+    /// </summary>
+    string? ExclusiveKey { get; }
+
     /// <summary>Bytes received and not yet read.</summary>
     int BytesToRead { get; }
 

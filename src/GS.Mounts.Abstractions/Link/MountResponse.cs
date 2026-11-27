@@ -22,6 +22,9 @@ namespace GS.Mounts.Abstractions.Link;
 /// <param name="Message">Detail for a failure.</param>
 public sealed record MountResponse(long Seq, ReplyStatus Status, byte[] Data, string? Message = null)
 {
+    /// <summary>The data was accepted although the frame was imperfect (a read without its terminator).</summary>
+    public bool Flagged { get; init; }
+
     /// <summary>True when a valid frame arrived.</summary>
     public bool IsOk => Status == ReplyStatus.Ok;
 }

@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Abstractions.Settings;
@@ -65,6 +66,7 @@ public sealed record SlotSettings
     public string? DriverId { get; init; }
 
     /// <summary>A driver has been chosen.</summary>
+    [JsonIgnore]
     public bool IsConfigured => !string.IsNullOrEmpty(DriverId);
 
     /// <summary>Name shown to users.</summary>
