@@ -184,6 +184,26 @@ public sealed class PointingLayerTrackingTests
         Should.Throw<InvalidOperationException>(() => h.Layer.DeclinationRate = 0.1);
     }
 
+    // ITelescopeV4: the offsets apply to the sidereal rate only, and read zero at any other.
+    [Theory]
+    [InlineData(TrackingRate.Lunar)]
+    [InlineData(TrackingRate.Solar)]
+    [InlineData(TrackingRate.King)]
+    public void Leaving_the_sidereal_rate_clears_the_rate_offsets(TrackingRate rate)
+    {
+        using var h = new LayerHarness();
+        h.Layer.RightAscensionRate = 0.1;
+        h.Layer.DeclinationRate = 0.5;
+
+        h.Layer.TrackingRate = rate;
+
+        h.Layer.RightAscensionRate.ShouldBe(0);
+        h.Layer.DeclinationRate.ShouldBe(0);
+        h.Layer.TrackingRate = TrackingRate.Sidereal;
+        h.Layer.RightAscensionRate.ShouldBe(0);
+        h.Layer.DeclinationRate.ShouldBe(0);
+    }
+
     [Fact]
     public void An_unknown_tracking_rate_is_refused()
     {

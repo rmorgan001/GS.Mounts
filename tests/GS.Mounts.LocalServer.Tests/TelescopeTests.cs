@@ -227,6 +227,16 @@ public sealed class TelescopeTests : IDisposable
         On(Simulating("capabilities", off)).ShouldAllBe(can => !can);
     }
 
+    // Coordinates are passed through without allowing for refraction, which the client can read.
+    [Fact]
+    public void Says_it_does_not_correct_for_refraction()
+    {
+        var telescope = Connected();
+
+        telescope.DoesRefraction.ShouldBeFalse();
+        Should.Throw<PropertyNotImplementedException>(() => telescope.DoesRefraction = true);
+    }
+
     [Fact]
     public void Unsupported_members_are_not_implemented()
     {
@@ -235,7 +245,6 @@ public sealed class TelescopeTests : IDisposable
         Should.Throw<PropertyNotImplementedException>(() => _ = telescope.ApertureArea);
         Should.Throw<PropertyNotImplementedException>(() => _ = telescope.ApertureDiameter);
         Should.Throw<PropertyNotImplementedException>(() => _ = telescope.FocalLength);
-        Should.Throw<PropertyNotImplementedException>(() => _ = telescope.DoesRefraction);
         Should.Throw<PropertyNotImplementedException>(() => telescope.DoesRefraction = true);
         Should.Throw<PropertyNotImplementedException>(() => telescope.UTCDate = DateTime.UtcNow);
         Should.Throw<PropertyNotImplementedException>(() => telescope.SiteLatitude = 1);

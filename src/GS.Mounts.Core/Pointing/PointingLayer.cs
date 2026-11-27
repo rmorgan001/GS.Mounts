@@ -353,7 +353,12 @@ public sealed class PointingLayer : IDisposable
         {
             if (!Enum.IsDefined(value))
                 throw new ArgumentOutOfRangeException(nameof(TrackingRate), value, "Unknown tracking rate");
-            ChangeRates(() => _rate = value);
+            ChangeRates(() =>
+            {
+                _rate = value;
+                // The offsets belong to the sidereal rate and read zero at any other.
+                if (value != TrackingRate.Sidereal) (_raOffset, _decOffset) = (0, 0);
+            });
         }
     }
 

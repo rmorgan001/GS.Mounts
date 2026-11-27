@@ -254,7 +254,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     public bool DoesRefraction
     {
-        get => Absent<bool>(nameof(DoesRefraction));
+        // Coordinates are not corrected for refraction.
+        get => Get(nameof(DoesRefraction), () =>
+        {
+            _ = Mount;
+            return false;
+        });
         set => Unsettable(nameof(DoesRefraction), value);
     }
 
