@@ -23,10 +23,13 @@ namespace GS.Mounts.Core.Pointing;
 public sealed record GeometryOptions(AlignmentMode Mode, double LatitudeDegrees)
 {
     /// <summary>
-    /// How far a German equatorial mount may be from either meridian position and still choose between its
-    /// two solutions.
+    /// Hour angle limit east of the meridian, in degrees: how far east of either meridian position a German
+    /// equatorial mount may be and still choose between its two solutions.
     /// </summary>
-    public double HourAngleLimitDegrees { get; init; }
+    public double HourAngleLimitEastDegrees { get; init; }
+
+    /// <summary>The same limit west of the meridian.</summary>
+    public double HourAngleLimitWestDegrees { get; init; }
 
     /// <summary>Axis 1 travel either side of zero, for fork and altazimuth mounts.</summary>
     public double AxisLimitXDegrees { get; init; } = 210;

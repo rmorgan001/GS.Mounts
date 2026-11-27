@@ -98,13 +98,17 @@ public sealed class TransformAndRuleTests
     public void Horizon_limit(double altitude, double minimum, bool below) =>
         Limits.IsBelowHorizonLimit(new HorizontalCoordinates(0, altitude), minimum).ShouldBe(below);
 
+    // East limit 5 degrees, west limit 15 degrees.
     [Theory]
-    [InlineData(PierSide.West, -1.0, 15, false)]
-    [InlineData(PierSide.West, 0.9, 15, false)]
-    [InlineData(PierSide.West, 1.1, 15, true)]
-    [InlineData(PierSide.East, 5.0, 15, false)]
-    public void Meridian_limit(PierSide side, double hourAngle, double limitDegrees, bool past) =>
-        Limits.IsPastMeridianLimit(side, hourAngle, limitDegrees).ShouldBe(past);
+    [InlineData(PierSide.West, -3.0, false)]  // looking east: normal for this pointing state
+    [InlineData(PierSide.West, 0.9, false)]   // 13.5 degrees past the meridian
+    [InlineData(PierSide.West, 1.1, true)]    // 16.5 degrees past
+    [InlineData(PierSide.East, 3.0, false)]   // looking west: normal
+    [InlineData(PierSide.East, -0.3, false)]  // 4.5 degrees east of the meridian
+    [InlineData(PierSide.East, -0.4, true)]   // 6 degrees east
+    [InlineData(PierSide.Unknown, 5.0, false)]
+    public void Meridian_limits_east_and_west(PierSide side, double hourAngle, bool past) =>
+        Limits.IsPastMeridianLimit(side, hourAngle, 5, 15).ShouldBe(past);
 
     [Theory]
     [InlineData(Axis.Axis1, 2304000, 90)]

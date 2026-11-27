@@ -28,10 +28,11 @@ public sealed class AxisGeometryTests
 {
     private static AxisGeometry Geometry(
         AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5, double hourAngleLimit = 15,
-        double axisLimitX = 210, double lowerY = -10, double upperY = 190) =>
+        double axisLimitX = 210, double lowerY = -10, double upperY = 190, double? westLimit = null) =>
         new(new GeometryOptions(mode, latitude)
         {
-            HourAngleLimitDegrees = hourAngleLimit, AxisLimitXDegrees = axisLimitX,
+            HourAngleLimitEastDegrees = hourAngleLimit, HourAngleLimitWestDegrees = westLimit ?? hourAngleLimit,
+            AxisLimitXDegrees = axisLimitX,
             LowerLimitYDegrees = lowerY, UpperLimitYDegrees = upperY
         });
 
@@ -46,7 +47,8 @@ public sealed class AxisGeometryTests
     {
         var options = new GeometryOptions(AlignmentMode.GermanPolar, 50);
 
-        options.HourAngleLimitDegrees.ShouldBe(0);
+        options.HourAngleLimitEastDegrees.ShouldBe(0);
+        options.HourAngleLimitWestDegrees.ShouldBe(0);
         options.AxisLimitXDegrees.ShouldBe(210);
         options.LowerLimitYDegrees.ShouldBe(-10);
         options.UpperLimitYDegrees.ShouldBe(80);
@@ -149,6 +151,40 @@ public sealed class AxisGeometryTests
     [InlineData(195.1, false)]
     public void Flip_limits_surround_both_meridian_positions(double x, bool within) =>
         Geometry().IsWithinFlipLimits(new AxisPosition(x, 0)).ShouldBe(within);
+
+    // East limit 5 degrees, west limit 20 degrees. One hour of hour angle is 15 degrees.
+    [Theory]
+    [InlineData(51.5, -0.3, true)]    // 4.5 degrees east
+    [InlineData(51.5, -0.4, false)]   // 6 degrees east
+    [InlineData(51.5, 1.3, true)]     // 19.5 degrees west
+    [InlineData(51.5, 1.4, false)]    // 21 degrees west
+    [InlineData(51.5, 0.0, true)]
+    [InlineData(-33.0, -0.3, true)]   // the same sides of the meridian in the southern hemisphere
+    [InlineData(-33.0, -0.4, false)]
+    [InlineData(-33.0, 1.3, true)]
+    [InlineData(-33.0, 1.4, false)]
+    public void Each_side_of_the_meridian_has_its_own_hour_angle_limit(double latitude, double ha, bool choice)
+    {
+        var geometry = Geometry(latitude: latitude, hourAngleLimit: 5, westLimit: 20);
+        var primary = geometry.PrimaryFromHourAngle(ha, latitude > 0 ? 20 : -20);
+
+        geometry.IsWithinFlipLimits(primary).ShouldBe(choice);
+        geometry.IsWithinFlipLimits(geometry.Alternate(primary)).ShouldBe(choice);
+        var forced = geometry.SlewTarget(primary, primary, forceFlip: true)!.Value;
+        (forced != primary).ShouldBe(choice);
+    }
+
+    [Theory]
+    [InlineData(0, 10, -0.2, false)]  // an east limit of 0 closes the east side only
+    [InlineData(0, 10, 0.2, true)]
+    [InlineData(10, 0, -0.2, true)]   // a west limit of 0 closes the west side only
+    [InlineData(10, 0, 0.2, false)]
+    public void A_zero_limit_closes_only_its_own_side(double east, double west, double ha, bool within)
+    {
+        var geometry = Geometry(hourAngleLimit: east, westLimit: west);
+
+        geometry.IsWithinFlipLimits(geometry.PrimaryFromHourAngle(ha, 20)).ShouldBe(within);
+    }
 
     [Fact]
     public void Away_from_the_flip_zone_a_slew_uses_the_primary_solution()

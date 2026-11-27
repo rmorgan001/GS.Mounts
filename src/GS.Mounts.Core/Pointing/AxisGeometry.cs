@@ -128,13 +128,23 @@ public sealed class AxisGeometry(GeometryOptions options)
     public bool IsWithinFlipLimits(AxisPosition mount)
     {
         var x = Math.Abs(mount.Axis1Degrees);
-        var limit = options.HourAngleLimitDegrees;
         return options.Mode switch
         {
             AlignmentMode.AltAz => x <= options.AxisLimitXDegrees && x >= 360 - options.AxisLimitXDegrees,
             AlignmentMode.Polar => x >= 180 - options.AxisLimitXDegrees && x <= options.AxisLimitXDegrees,
-            _ => x < limit || (x > 180 - limit && x < 180 + limit)
+            _ => IsWithinHourAngleLimits(mount.Axis1Degrees)
         };
+    }
+
+    // Axis 1 of a German mount is on the meridian at 0 and 180 degrees. Its signed distance from the nearer
+    // of those is the same for both solutions, and positive towards the west (reversed in the south).
+    private bool IsWithinHourAngleLimits(double axis1Degrees)
+    {
+        var west = Angles.Normalize360(axis1Degrees + 90) % 180 - 90;
+        if (South) west = -west;
+        return west >= 0
+            ? west < options.HourAngleLimitWestDegrees
+            : -west < options.HourAngleLimitEastDegrees;
     }
 
     /// <summary>True when mount angles are within the travel of a fork mount.</summary>

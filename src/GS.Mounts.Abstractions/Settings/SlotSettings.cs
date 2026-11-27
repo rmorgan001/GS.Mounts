@@ -37,8 +37,10 @@ public sealed record ParkPosition(string Name, AxisPosition Position);
 
 /// <summary>Limits enforced by the pointing layer.</summary>
 /// <param name="MinimumAltitudeDegrees">Horizon limit.</param>
-/// <param name="MeridianLimitDegrees">Furthest tracking past the meridian on the west side of the pier.</param>
-public sealed record LimitSettings(double MinimumAltitudeDegrees, double MeridianLimitDegrees);
+/// <param name="HourAngleLimitEastDegrees">Hour angle limit east of the meridian.</param>
+/// <param name="HourAngleLimitWestDegrees">Hour angle limit west of the meridian.</param>
+public sealed record LimitSettings(
+    double MinimumAltitudeDegrees, double HourAngleLimitEastDegrees, double HourAngleLimitWestDegrees);
 
 /// <summary>Guide rates.</summary>
 /// <param name="RightAscensionDegreesPerSecond">RA guide rate.</param>

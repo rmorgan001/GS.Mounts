@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress, 2a built
+- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a committed, 2b built
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -33,16 +33,32 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 | Piece | Status |
 | --- | --- |
-| 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | **Built, awaiting review** |
-| 2b. Slew planning: limits checks, coarse slew and fine correction | Not started |
+| 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | Committed 2026-11-27 |
+| 2b. Slew planning: limits checks, coarse slew and fine correction | **Built, awaiting review** |
 | 2c. Tracking: rates and offsets, alt-az rates | Not started |
 | 2d. Park, unpark, home | Not started |
 | 2e. Sync and alignment offsets | Not started |
 | 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
 
+Separate east and west hour angle limits (requested 2026-11-27) — **built, awaiting review**:
+- Replace GSServer's single hour angle limit in the geometry, and the single meridian limit in the
+  tracking test and slot settings. Spec section 9.2 updated.
+- East and west are by the sky, in both hemispheres. Near the lower meridian the same axis angles apply, so
+  there the sides are mirrored in hour angle.
+- Range 0 to 90 degrees each. With equal values the flip zone matches GSServer's.
+- Not yet connected: the slot's settings to `GeometryOptions`, and the tracking test to tracking (2c, 2f).
+
+2b (`SlewPlanner`, `SlewGoal`) follows GSServer's goto and precision goto.
+- Real-clock simulator slew of about 3 degrees: one correction, error 0.3 arcsec in RA, 0.0 in declination.
+- One planner serves both mount types; Sky-Watcher's correction overshoot is an option (0.25 and 0.1).
+- The slew timeout is section 15's (twice expected plus 10 s), replacing GSServer's fixed 120 s.
+- A missed target after five corrections is reported in the result; GSServer reports success.
+- The planner does not restart tracking, raise the slot fault or monitor the meridian limit while tracking:
+  those belong to 2c and 2f. It needs a position reader, which the state service provides (step 6).
+
 2a (`GS.Mounts.Core.Pointing.AxisGeometry`) is ported from GSServer `Axes.cs` and `SkyServer`.
 - Only the simulator's axis convention. The Sky-Watcher conventions and fork "left" mode are Phase 1b.
-- Defaults are GSServer's: hour angle limit 0 (so a German mount never has a choice until set), axis 1 limit
+- Defaults are GSServer's: hour angle limits 0 (so a German mount never has a choice until set), axis 1 limit
   210, axis 2 limits -10 to 80.
 - Differences: a forced flip with no second solution returns nothing (GSServer then slews to the first
   solution); the "flip on next goto" request is an argument, not shared state.

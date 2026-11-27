@@ -36,7 +36,10 @@ public static class SettingsValidator
         if (slot.Limits is { } limits)
         {
             Require(limits.MinimumAltitudeDegrees is >= -90 and <= 90, "The horizon limit must be between -90 and 90 degrees");
-            Require(limits.MeridianLimitDegrees >= 0, "The meridian limit cannot be negative");
+            Require(limits.HourAngleLimitEastDegrees is >= 0 and <= 90,
+                "The east hour angle limit must be 0 to 90 degrees");
+            Require(limits.HourAngleLimitWestDegrees is >= 0 and <= 90,
+                "The west hour angle limit must be 0 to 90 degrees");
         }
         if (slot.GuideRates is { } rates)
             Require(rates is { RightAscensionDegreesPerSecond: > 0, DeclinationDegreesPerSecond: > 0 },

@@ -24,7 +24,19 @@ public static class Limits
     public static bool IsBelowHorizonLimit(HorizontalCoordinates position, double minimumAltitudeDegrees) =>
         position.AltitudeDegrees < minimumAltitudeDegrees;
 
-    /// <summary>True when a mount on the west side of the pier has tracked further past the meridian than allowed.</summary>
-    public static bool IsPastMeridianLimit(PierSide side, double hourAngleHours, double limitDegrees) =>
-        side == PierSide.West && Angles.Normalize12(hourAngleHours) * 15 > limitDegrees;
+    /// <summary>
+    /// True when a German equatorial mount is further across the meridian than allowed: on the west side of
+    /// the pier, past the west limit; on the east side of the pier, east of the meridian past the east limit.
+    /// </summary>
+    public static bool IsPastMeridianLimit(
+        PierSide side, double hourAngleHours, double eastLimitDegrees, double westLimitDegrees)
+    {
+        var west = Angles.Normalize12(hourAngleHours) * 15;
+        return side switch
+        {
+            PierSide.West => west > westLimitDegrees,
+            PierSide.East => -west > eastLimitDegrees,
+            _ => false
+        };
+    }
 }
