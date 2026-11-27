@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 (simulator and pulse workers) committed 2026-11-27; pointing layer not started
+- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress, 2a built
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -20,7 +20,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ### 18.3 Phase 1b, 18.4 Phase 2
 - [ ] Not started
 
-## Logging (decision 2026-11-27: option A) — **built, awaiting review**
+## Logging (decision 2026-11-27: option A) — committed 2026-11-27
 - Serilog removed. `MountMonitor` follows the GSServer Monitor; spec sections 3, 4, 5, 13.1 and 14.2 updated.
 - Differences from GSServer: a slot column; UTC to microseconds; one writer thread with files kept open;
   no Focuser device or Notes category; old logs aged by last write.
@@ -29,8 +29,26 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - To wire up in step 6: monitor settings changes (`Apply`), startup information, and pulse records from
   `PulseWorker` to `IMonitor.Pulse`.
 
-## Next
-- Step 5, part 2: the pointing layer.
+## Step 5, part 2: pointing layer
+
+| Piece | Status |
+| --- | --- |
+| 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | **Built, awaiting review** |
+| 2b. Slew planning: limits checks, coarse slew and fine correction | Not started |
+| 2c. Tracking: rates and offsets, alt-az rates | Not started |
+| 2d. Park, unpark, home | Not started |
+| 2e. Sync and alignment offsets | Not started |
+| 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
+
+2a (`GS.Mounts.Core.Pointing.AxisGeometry`) is ported from GSServer `Axes.cs` and `SkyServer`.
+- Only the simulator's axis convention. The Sky-Watcher conventions and fork "left" mode are Phase 1b.
+- Defaults are GSServer's: hour angle limit 0 (so a German mount never has a choice until set), axis 1 limit
+  210, axis 2 limits -10 to 80.
+- Differences: a forced flip with no second solution returns nothing (GSServer then slews to the first
+  solution); the "flip on next goto" request is an argument, not shared state.
+- GSServer `Axes.RaDecToAxesXy` replaces a supplied sidereal time with zero; the port takes an hour angle.
+- Tests check every solution points back at its target in both hemispheres, and hand-worked axis values.
+  They have not been compared against a running GSServer.
 
 ## References (read-only)
 - GSServer, GreenSwampAlpaca (no Alpaca-specific code), GS.Point3DWeb (Babylon.js).

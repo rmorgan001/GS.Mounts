@@ -1,0 +1,216 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Core.Pointing;
+
+/// <summary>
+/// Conversion between sky positions and axis angles, ported from GSServer Axes.cs and SkyServer with the
+/// simulator's axis convention. "Mount" angles are what the axes are driven to; "application" angles are the
+/// form the sky formulae use. In the southern hemisphere the two conversions between them are not inverses
+/// of each other: they may return the other solution for the same sky position.
+/// </summary>
+public sealed class AxisGeometry(GeometryOptions options)
+{
+    // Tolerance of the pole tests, as in GSServer, and of the axis limits (one arcsecond).
+    private const double PoleEdge = 90.0000000001;
+    private const double LimitTolerance = 1.0 / 3600;
+
+    private bool South => options.LatitudeDegrees < 0;
+
+    /// <summary>The settings in use.</summary>
+    public GeometryOptions Options => options;
+
+    /// <summary>Application angles to mount angles.</summary>
+    public AxisPosition AppToMount(AxisPosition app) => (options.Mode, South) switch
+    {
+        (AlignmentMode.GermanPolar, true) => new(180 - app.Axis1Degrees, app.Axis2Degrees),
+        (AlignmentMode.Polar, true) => new(-app.Axis1Degrees, app.Axis2Degrees),
+        _ => app
+    };
+
+    /// <summary>Mount angles to application angles.</summary>
+    public AxisPosition MountToApp(AxisPosition mount) => (options.Mode, South) switch
+    {
+        (AlignmentMode.GermanPolar, true) => new(-mount.Axis1Degrees, 180 - mount.Axis2Degrees),
+        (AlignmentMode.Polar, true) => new(-mount.Axis1Degrees, mount.Axis2Degrees),
+        _ => mount
+    };
+
+    /// <summary>The other way of reaching the same position.</summary>
+    public AxisPosition Alternate(AxisPosition position)
+    {
+        var (x, y) = (position.Axis1Degrees, position.Axis2Degrees);
+        return options.Mode == AlignmentMode.AltAz
+            ? new(x > 0 ? x - 360 : x + 360, y)
+            : new(x > 90 ? x - 180 : x + 180, 180 - y);
+    }
+
+    /// <summary>
+    /// The first mount solution for an hour angle and declination, before any choice between solutions.
+    /// </summary>
+    public AxisPosition PrimaryFromHourAngle(double hourAngleHours, double declinationDegrees)
+    {
+        if (options.Mode == AlignmentMode.AltAz)
+            return PrimaryFromHorizontal(CoordinateTransforms.ToHorizontal(
+                hourAngleHours, declinationDegrees, options.LatitudeDegrees));
+
+        var x = Angles.Normalize360(hourAngleHours * 15);
+        var y = South ? -declinationDegrees : declinationDegrees;
+        if (x > 180)
+        {
+            // Reach the eastern half of the sky through the pole.
+            x += 180;
+            y = 180 - y;
+        }
+        return AppToMount(new(Angles.Normalize360(x), Range270(y)));
+    }
+
+    /// <summary>The first mount solution for a horizontal position.</summary>
+    public AxisPosition PrimaryFromHorizontal(HorizontalCoordinates position)
+    {
+        if (options.Mode == AlignmentMode.AltAz)
+            return new(Range180(position.AzimuthDegrees), position.AltitudeDegrees);
+
+        var (hourAngle, declination) = CoordinateTransforms.ToHourAngle(position, options.LatitudeDegrees);
+        return PrimaryFromHourAngle(hourAngle, declination);
+    }
+
+    /// <summary>The equatorial position that application angles point at.</summary>
+    public EquatorialCoordinates ToEquatorial(AxisPosition app, double localSiderealHours)
+    {
+        if (options.Mode == AlignmentMode.AltAz)
+        {
+            var (hourAngle, declination) = CoordinateTransforms.ToHourAngle(
+                ToHorizontal(app), options.LatitudeDegrees);
+            return new(Angles.Normalize24(localSiderealHours - hourAngle), declination);
+        }
+        var (angle, dec) = Unfold(app);
+        return new(Angles.Normalize24(localSiderealHours - angle / 15), dec);
+    }
+
+    /// <summary>The horizontal position that application angles point at.</summary>
+    public HorizontalCoordinates ToHorizontal(AxisPosition app)
+    {
+        if (options.Mode == AlignmentMode.AltAz)
+            return new(Angles.Normalize360(app.Axis1Degrees), app.Axis2Degrees);
+
+        var (angle, dec) = Unfold(app);
+        return CoordinateTransforms.ToHorizontal(angle / 15, dec, options.LatitudeDegrees);
+    }
+
+    /// <summary>The pointing state of application angles.</summary>
+    public PierSide SideOfPier(AxisPosition app)
+    {
+        if (options.Mode == AlignmentMode.AltAz)
+            return app.Axis1Degrees >= 0 ? PierSide.East : PierSide.West;
+
+        var beforePole = app.Axis2Degrees is < PoleEdge and > -PoleEdge;
+        var flipped = options.Mode == AlignmentMode.GermanPolar && South;
+        return beforePole != flipped ? PierSide.East : PierSide.West;
+    }
+
+    /// <summary>True when mount angles lie where the mount may take either solution.</summary>
+    public bool IsWithinFlipLimits(AxisPosition mount)
+    {
+        var x = Math.Abs(mount.Axis1Degrees);
+        var limit = options.HourAngleLimitDegrees;
+        return options.Mode switch
+        {
+            AlignmentMode.AltAz => x <= options.AxisLimitXDegrees && x >= 360 - options.AxisLimitXDegrees,
+            AlignmentMode.Polar => x >= 180 - options.AxisLimitXDegrees && x <= options.AxisLimitXDegrees,
+            _ => x < limit || (x > 180 - limit && x < 180 + limit)
+        };
+    }
+
+    /// <summary>True when mount angles are within the travel of a fork mount.</summary>
+    public bool IsWithinAxisLimits(AxisPosition mount) =>
+        Math.Abs(mount.Axis1Degrees) <= options.AxisLimitXDegrees + LimitTolerance
+        && mount.Axis2Degrees >= options.LowerLimitYDegrees
+        && mount.Axis2Degrees <= options.UpperLimitYDegrees;
+
+    /// <summary>
+    /// The mount angles a slew should go to: normally the solution nearest the present position, or the
+    /// farther one for a forced flip. Null when a fork mount has no solution within its limits, or a forced
+    /// flip has no second solution to go to.
+    /// </summary>
+    public AxisPosition? SlewTarget(AxisPosition primary, AxisPosition current, bool forceFlip = false) =>
+        options.Mode == AlignmentMode.Polar
+            ? ForkTarget(primary, current, forceFlip)
+            : WrapTarget(primary, current, forceFlip);
+
+    /// <summary>The pier side a slew to this target would end on.</summary>
+    public PierSide DestinationSideOfPier(double hourAngleHours, double declinationDegrees, AxisPosition current)
+    {
+        if (options.Mode == AlignmentMode.AltAz) return PierSide.Unknown;
+        var target = SlewTarget(PrimaryFromHourAngle(hourAngleHours, declinationDegrees), current);
+        return target is { } mount ? SideOfPier(MountToApp(mount)) : PierSide.Unknown;
+    }
+
+    // German equatorial and altazimuth: a choice exists only inside the flip limits, and axis 1 decides.
+    private AxisPosition WrapTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    {
+        if (!IsWithinFlipLimits(primary)) return primary;
+        var other = Alternate(primary);
+        if (options.Mode == AlignmentMode.GermanPolar && !IsWithinFlipLimits(other)) return primary;
+
+        var otherIsNearer = Math.Abs(other.Axis1Degrees - current.Axis1Degrees)
+                            < Math.Abs(primary.Axis1Degrees - current.Axis1Degrees);
+        return otherIsNearer != forceFlip ? other : primary;
+    }
+
+    private AxisPosition? ForkTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    {
+        var app = MountToApp(primary);
+        var second = AppToMount(Alternate(app));
+        second = second with { Axis1Degrees = Range180(second.Axis1Degrees) };
+        var primaryThroughPole = Math.Abs(Range180(app.Axis2Degrees)) > PoleEdge;
+        var (normal, throughPole) = primaryThroughPole ? (second, primary) : (primary, second);
+
+        AxisPosition? a = IsWithinAxisLimits(normal) ? normal : null;
+        AxisPosition? b = IsWithinAxisLimits(throughPole) ? throughPole : null;
+        if (a is null || b is null)
+            return forceFlip ? null : a ?? b; // with one solution there is nothing to flip to
+
+        double Distance(AxisPosition p) => Math.Max(
+            Math.Abs(p.Axis1Degrees - current.Axis1Degrees), Math.Abs(p.Axis2Degrees - current.Axis2Degrees));
+        var nearest = Distance(a.Value) <= Distance(b.Value) ? a : b;
+        return forceFlip ? (nearest == a ? b : a) : nearest;
+    }
+
+    /// <summary>Application angles of an equatorial mount as an hour angle in degrees and a declination.</summary>
+    private (double HourAngleDegrees, double DeclinationDegrees) Unfold(AxisPosition app)
+    {
+        var (x, y) = (app.Axis1Degrees, app.Axis2Degrees);
+        // Bring axis 2 into [-90, 270) so that the through-pole test below is complete.
+        y = Range270(y);
+        if (y > 90)
+        {
+            x += 180;
+            y = 180 - y;
+        }
+        return (Angles.Normalize360(x), South ? -y : y);
+    }
+
+    private static double Range180(double degrees)
+    {
+        var wrapped = Angles.Normalize360(degrees);
+        return wrapped > 180 ? wrapped - 360 : wrapped;
+    }
+
+    private static double Range270(double degrees) => Angles.Normalize360(degrees + 90) - 90;
+}
