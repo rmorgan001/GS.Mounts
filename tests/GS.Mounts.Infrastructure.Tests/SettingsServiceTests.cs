@@ -73,6 +73,7 @@ public sealed class SettingsServiceTests : IDisposable
             AtPark = true,
             ParkName = "Home",
             TrackAfterUnpark = false,
+            SyncLimitDegrees = null,
             ControlMode = ControlMode.ApiExclusive,
             DriverSettings = new JsonObject { ["pPec"] = true }
         };
@@ -204,6 +205,8 @@ public sealed class SettingsServiceTests : IDisposable
         new SlotSettings { Slot = 1, Limits = new LimitSettings(0, 90.1, 0) },
         new SlotSettings { Slot = 1, Limits = new LimitSettings(0, 0, 90.1) },
         new SlotSettings { Slot = 1, GuideRates = new GuideRateSettings(0, 0.002) },
+        new SlotSettings { Slot = 1, SyncLimitDegrees = 0 },
+        new SlotSettings { Slot = 1, SyncLimitDegrees = 181 },
         Serial(1),
         Udp(1, "", 11880),
         Udp(1, "192.168.4.1", 70000)

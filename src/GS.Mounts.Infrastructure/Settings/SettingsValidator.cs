@@ -28,6 +28,7 @@ public static class SettingsValidator
     {
         Require(slot.PollIntervalActiveMs is >= 10 and <= 500, "The active poll interval must be 10 to 500 ms");
         Require(slot.PollIntervalIdleMs is >= 10 and <= 500, "The idle poll interval must be 10 to 500 ms");
+        Require(slot.SyncLimitDegrees is null or > 0 and <= 180, "The sync limit must be above 0 and at most 180 degrees");
         if (slot.Site is { } site)
         {
             Require(site.LatitudeDegrees is >= -90 and <= 90, "Latitude must be between -90 and 90 degrees");

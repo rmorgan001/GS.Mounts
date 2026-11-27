@@ -33,6 +33,7 @@ public sealed class ContractTests
         slot.AllowRawCommands.ShouldBeFalse();
         slot.AtPark.ShouldBeFalse();
         slot.TrackAfterUnpark.ShouldBeTrue();
+        slot.SyncLimitDegrees.ShouldBe(30);
         slot.ControlMode.ShouldBe(ControlMode.Shared);
         slot.DriverSettings.Count.ShouldBe(0);
     }

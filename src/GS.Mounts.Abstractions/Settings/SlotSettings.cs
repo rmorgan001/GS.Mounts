@@ -98,6 +98,9 @@ public sealed record SlotSettings
     /// <summary>Start tracking when an equatorial mount is unparked.</summary>
     public bool TrackAfterUnpark { get; init; } = true;
 
+    /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
+    public double? SyncLimitDegrees { get; init; } = 30;
+
     /// <summary>Limits, or null for the driver's defaults.</summary>
     public LimitSettings? Limits { get; init; }
 

@@ -1,0 +1,123 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Core.Pointing;
+
+/// <summary>A sync that was refused; nothing was changed.</summary>
+public sealed class SyncRefusedException(string message) : InvalidOperationException(message);
+
+/// <summary>
+/// Sync: tells the mount that it points somewhere else by redefining its axis positions (GSServer's sync
+/// without an alignment model).
+/// </summary>
+/// <param name="geometry">Axis geometry.</param>
+/// <param name="mount">Axis motion.</param>
+/// <param name="position">Reads the present mount angles.</param>
+/// <param name="requireUnparked">Throws if the mount is parked.</param>
+/// <param name="isTracking">Reads whether tracking is on.</param>
+/// <param name="setTracking">Switches tracking.</param>
+/// <param name="pause">Waits for a time; returns false if cancelled first.</param>
+/// <param name="limitDegrees">Largest change allowed on either axis, or null for no limit.</param>
+/// <param name="stopTimeout">Longest wait for the axes to stop.</param>
+public sealed class MountSync(
+    AxisGeometry geometry, IAxisActuator mount, Func<AxisPosition> position, Action<string> requireUnparked,
+    Func<bool> isTracking, Action<bool> setTracking, Func<TimeSpan, CancellationToken, bool> pause,
+    double? limitDegrees, TimeSpan? stopTimeout = null)
+{
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
+    private readonly TimeSpan _stopTimeout = stopTimeout ?? TimeSpan.FromSeconds(5);
+
+    /// <summary>Syncs to topocentric equatorial coordinates. Tracking must be on.</summary>
+    public void ToEquatorial(EquatorialCoordinates target, double localSiderealHours)
+    {
+        Require(target.RightAscensionHours, 0, 24, "Right ascension");
+        Require(target.DeclinationDegrees, -90, 90, "Declination");
+        requireUnparked("SyncToCoordinates");
+        if (!isTracking()) throw new SyncRefusedException("A sync to coordinates needs tracking to be on");
+
+        var hourAngle = SiderealTime.HourAngleHours(localSiderealHours, target.RightAscensionHours);
+        Apply(geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), restoreTracking: true);
+    }
+
+    /// <summary>Syncs to horizontal coordinates. Tracking must be off.</summary>
+    public void ToHorizontal(HorizontalCoordinates target)
+    {
+        Require(target.AzimuthDegrees, 0, 360, "Azimuth");
+        Require(target.AltitudeDegrees, -90, 90, "Altitude");
+        requireUnparked("SyncToAltAz");
+        if (isTracking()) throw new SyncRefusedException("A sync to altitude and azimuth needs tracking to be off");
+
+        Apply(geometry.PrimaryFromHorizontal(target), restoreTracking: false);
+    }
+
+    private void Apply(AxisPosition primary, bool restoreTracking)
+    {
+        var current = position();
+        var target = geometry.SlewTarget(primary, current)
+                     ?? throw new SyncRefusedException("The position is outside the limits of the mount");
+        if (limitDegrees is { } limit)
+        {
+            var from = geometry.MountToApp(current);
+            var to = geometry.MountToApp(target);
+            if (Apart(to.Axis1Degrees, from.Axis1Degrees) > limit || Apart(to.Axis2Degrees, from.Axis2Degrees) > limit)
+                throw new SyncRefusedException($"The position is more than {limit} degrees from where the mount points");
+        }
+
+        if (restoreTracking) setTracking(false);
+        StopAxes();
+        // Read again: the mount may have moved while it was stopping, and this is what an undo returns to.
+        var stopped = position();
+        Set(Axis.Axis1, target.Axis1Degrees);
+        try
+        {
+            Set(Axis.Axis2, target.Axis2Degrees);
+        }
+        catch
+        {
+            // One axis redefined and the other not would point nowhere real.
+            Set(Axis.Axis1, stopped.Axis1Degrees);
+            throw;
+        }
+        if (restoreTracking) setTracking(true);
+    }
+
+    private void StopAxes()
+    {
+        mount.Stop(Axis.Axis1, instant: false);
+        mount.Stop(Axis.Axis2, instant: false);
+        for (var waited = TimeSpan.Zero; ; waited += PollInterval)
+        {
+            if (mount.GetAxisStatus(Axis.Axis1).FullStop && mount.GetAxisStatus(Axis.Axis2).FullStop) return;
+            if (waited >= _stopTimeout)
+                throw new SlewException(SlewFailure.TimedOut, "The axes did not stop for the sync");
+            if (!pause(PollInterval, CancellationToken.None)) throw new OperationCanceledException();
+        }
+    }
+
+    private void Set(Axis axis, double degrees) =>
+        mount.SetAxisPosition(axis, (long)Math.Round(degrees / 360 * mount.StepsPerRevolution(axis)));
+
+    private static double Apart(double a, double b) => Math.Abs(Angles.Normalize360(a - b + 180) - 180);
+
+    private static void Require(double value, double minimum, double maximum, string name)
+    {
+        if (!(value >= minimum && value <= maximum))
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be {minimum} to {maximum}");
+    }
+}
