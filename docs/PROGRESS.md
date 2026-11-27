@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a committed, 2b built
+- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a and 2b committed, 2c built
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -34,19 +34,30 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 | Piece | Status |
 | --- | --- |
 | 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | Committed 2026-11-27 |
-| 2b. Slew planning: limits checks, coarse slew and fine correction | **Built, awaiting review** |
-| 2c. Tracking: rates and offsets, alt-az rates | Not started |
+| 2b. Slew planning: limits checks, coarse slew and fine correction | Committed 2026-11-27 |
+| 2c. Tracking: rates and offsets, alt-az rates | **Built, awaiting review** |
 | 2d. Park, unpark, home | Not started |
 | 2e. Sync and alignment offsets | Not started |
 | 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
 
-Separate east and west hour angle limits (requested 2026-11-27) — **built, awaiting review**:
+Separate east and west hour angle limits (requested 2026-11-27) — committed:
 - Replace GSServer's single hour angle limit in the geometry, and the single meridian limit in the
   tracking test and slot settings. Spec section 9.2 updated.
 - East and west are by the sky, in both hemispheres. Near the lower meridian the same axis angles apply, so
   there the sides are mirrored in hour angle.
 - Range 0 to 90 degrees each. With equal values the flip zone matches GSServer's.
 - Not yet connected: the slot's settings to `GeometryOptions`, and the tracking test to tracking (2c, 2f).
+
+2c (`Tracking`, `AltAzTracker`) follows GSServer's `SetTracking`, rate direction rules and predictor.
+- Tests drive the axes at the computed rates and check the pointing: equatorial mounts hold position and
+  move by the offsets in both hemispheres and on both pier sides; altazimuth tracking stays within 0.1 arcsec
+  over ten minutes of updates every 2.5 s (ideal axes, no mount delays).
+- Differences: tracking off gives no motion even with rate offsets set; offsets use the same sidereal
+  constant as tracking (GSServer multiplies by a slightly different factor, 1.0027304323); altazimuth rates
+  are capped at 4 degrees per second near the zenith.
+- Not ported: PEC, custom gearing offsets, and altazimuth guide pulses.
+- These are calculations only. Applying rates to a mount, repeating altazimuth updates, restarting tracking
+  after a slew and acting on the hour angle limit belong to 2f.
 
 2b (`SlewPlanner`, `SlewGoal`) follows GSServer's goto and precision goto.
 - Real-clock simulator slew of about 3 degrees: one correction, error 0.3 arcsec in RA, 0.0 in declination.
