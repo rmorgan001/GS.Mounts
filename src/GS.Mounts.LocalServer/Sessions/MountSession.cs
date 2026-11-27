@@ -38,6 +38,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The mount is connected.</summary>
     public bool IsOpen => _connection is not null;
 
+    /// <summary>A guide pulse is being carried out.</summary>
+    public bool IsPulseGuiding => _connection?.Mount.Layer.IsPulseGuiding ?? false;
+
     /// <summary>The connected mount.</summary>
     /// <exception cref="MountNotConnectedException">No client is connected.</exception>
     public ActiveMount Mount => _connection?.Mount

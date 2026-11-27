@@ -1,0 +1,83 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Astrometry;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Timing;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Sessions;
+
+namespace GS.Mounts.LocalServer.Hosting;
+
+/// <summary>The running server: builds the services, serves COM, and takes everything down in order.</summary>
+internal static class Server
+{
+    /// <summary>Where settings and logs live (spec section 14).</summary>
+    public static string DataFolder { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "GreenSwampMounts");
+
+    public static void Run(CommandLine line, IReadOnlyList<string> arguments)
+    {
+        using var clock = new MountClock();
+        var settings = new SettingsService(DataFolder);
+        using var monitor = new MountMonitor(Path.Combine(DataFolder, "Logs"), clock, settings.Server.Logging);
+        void Log(MonitorType type, string message) =>
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
+        try
+        {
+            StartupInformation.Log(monitor, arguments);
+            if (settings.LoadWarning is { } warning) Log(MonitorType.Warning, warning);
+            settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
+            try
+            {
+                PowerThrottling.OptOut();
+            }
+            catch (Exception e)
+            {
+                Log(MonitorType.Warning, $"Windows may slow this process: {e.Message}");
+            }
+
+            using var waiter = new HighResolutionWaiter(clock);
+            using var slots = new SlotManager(new SessionServices
+            {
+                Settings = settings, Clock = clock, Time = clock, Waiter = waiter,
+                Celestial = new AscomCelestialTransform(), Monitor = monitor,
+                LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
+                Drivers = [new SimulatorDriverFactory()]
+            });
+            using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive, () => null,
+                // Generation 2, where long-lived wrappers end up.
+                () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
+
+            using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor)))
+            {
+                lifetime.Start();
+                ClassFactory.Resume();
+                Log(MonitorType.Information, "Serving");
+                lifetime.ShutdownRequested.Wait();
+                Log(MonitorType.Information, "Shutting down");
+            }
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"The server failed: {e}");
+            throw;
+        }
+    }
+}

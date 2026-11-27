@@ -13,11 +13,79 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Diagnostics;
+using System.Security.Principal;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+
 namespace GS.Mounts.LocalServer;
 
 internal static class Program
 {
-    /// <summary>Skeleton entry point. COM hosting arrives in Phase 1a step 6.</summary>
+    // Named in the installer too, which will not run while the server holds it.
+    private const string Mutex = @"Global\GreenSwampMounts.LocalServer";
+
     [MTAThread]
-    private static int Main() => 0;
+    private static int Main(string[] arguments)
+    {
+        try
+        {
+            var line = CommandLine.Parse(arguments);
+            switch (line.Action)
+            {
+                case ServerAction.Register or ServerAction.Unregister when !IsElevated:
+                    return RunElevated(arguments);
+                case ServerAction.Register:
+                    Register(machineWide: true);
+                    return 0;
+                case ServerAction.RegisterUser:
+                    Register(machineWide: false);
+                    return 0;
+                case ServerAction.Unregister:
+                    ComRegistration.Unregister(machineWide: true, line.Unprofile ? new AscomProfile() : null);
+                    return 0;
+                case ServerAction.UnregisterUser:
+                    ComRegistration.Unregister(machineWide: false, new AscomProfile());
+                    return 0;
+                default:
+                    using (new Mutex(true, Mutex, out var first))
+                    {
+                        if (first) Server.Run(line, arguments);
+                    }
+                    return 0;
+            }
+        }
+        catch (Exception e)
+        {
+            // There is no window; the exit code and the debugger are what remain.
+            Trace.TraceError(e.ToString());
+            Console.Error.WriteLine(e.Message);
+            return 1;
+        }
+    }
+
+    private static void Register(bool machineWide)
+    {
+        var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The program path is unknown");
+        var settings = new SettingsService(Server.DataFolder);
+        ComRegistration.Register(exe, machineWide, new AscomProfile(), settings.GetSlot);
+    }
+
+    private static bool IsElevated
+    {
+        get
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+    }
+
+    private static int RunElevated(string[] arguments)
+    {
+        var start = new ProcessStartInfo(Environment.ProcessPath!, arguments) { UseShellExecute = true, Verb = "runas" };
+        using var process = Process.Start(start)!;
+        process.WaitForExit();
+        return process.ExitCode;
+    }
 }

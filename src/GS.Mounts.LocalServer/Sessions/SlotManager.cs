@@ -34,6 +34,9 @@ public sealed class SlotManager : IDisposable
         ? _sessions[slot - 1]
         : throw new ArgumentOutOfRangeException(nameof(slot), slot, $"Slots are numbered 1 to {SlotSettings.SlotCount}");
 
+    /// <summary>A guide pulse is being carried out on some slot.</summary>
+    public bool AnyPulseActive => _sessions.Any(session => session.IsPulseGuiding);
+
     /// <summary>STOP ALL: every slot at once, so that none waits for another.</summary>
     public void EmergencyStopAll() => Parallel.ForEach(_sessions, session => session.EmergencyStop());
 

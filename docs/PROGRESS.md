@@ -10,7 +10,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
-- [ ] 6. LocalServer — 6a and 6b committed 2026-11-27
+- [ ] 6. LocalServer — 6a to 6c committed 2026-11-27
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
@@ -261,7 +261,7 @@ registration for tests, removed after each run.
 | --- | --- |
 | 6a. State service: poll loop, snapshots, projection, stale data, slower polling on a degraded link | Committed 2026-11-27 |
 | 6b. `MountSession`, `SlotManager`, connection registry | Committed 2026-11-27 |
-| 6c. COM hosting: GUIDs, registration, class factories, lifetime | Not started |
+| 6c. COM hosting: GUIDs, registration, class factories, lifetime | Committed 2026-11-27 |
 | 6d. The six telescope classes | Not started |
 | 6e. The six mount API classes and the simulator API | Not started |
 | 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Not started |
@@ -301,6 +301,22 @@ For 6c to 6e:
   `SlotNotConfiguredException`) to not connected, `PositionStaleException` to driver exception,
   `ObjectDisposedException` to not connected.
 - Control mode, and applying changed settings to a connected slot, are not done.
+
+6c (`LocalServer/Com` and `Hosting`). Release build with no warnings; 1,187 tests, three runs without a
+failure. Not code reviewed.
+- `tests/Test-Com.ps1` passed on this PC with per-user registration: 64-bit and 32-bit clients created
+  telescopes in one process, the server exited after the last release, and nothing stayed registered. It writes
+  to HKCU and the ASCOM Profile, so it refuses to run where the server is already registered.
+- Not tested: machine-wide registration, self-elevation, and elevated with non-elevated clients.
+- New GUIDs are in `Com/ComIds.cs`; the installer needs its own in step 8. The API classes are added in 6e.
+- The telescope classes have no interface yet (6d), so late-bound script clients cannot create them.
+- Added `/registeruser` and `/unregisteruser`, for tests. An unknown argument is refused.
+- A server that COM starts and never uses exits after 30 s.
+- Spec 11.4 asks for the generic host here. The services are built by hand in `Hosting/Server.cs`; the host
+  comes with Kestrel in step 7. `MonitorLoggerProvider` is wired up then too.
+- Monitor settings changes are applied while running.
+- Not yet: the language argument is read but unused; the Chooser description is written at registration only
+  (a save updates it in step 7); crash and sign-out handlers are 6f.
 
 ## Step 3: Core and Abstractions
 

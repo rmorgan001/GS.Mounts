@@ -66,6 +66,18 @@ public sealed class SlotManagerTests : IDisposable
     }
 
     [Fact]
+    public void It_is_known_when_a_slot_is_guiding()
+    {
+        _h.Slots[1].Connect(1);
+        _h.Slots[1].Command(layer => layer.Tracking = true);
+        _h.Slots.AnyPulseActive.ShouldBeFalse();
+
+        _h.Slots[1].Command(layer => layer.PulseGuide(GuideDirection.North, 2000));
+
+        _h.Slots.AnyPulseActive.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Closing_the_manager_closes_every_mount()
     {
         _h.Slots[1].Connect(1);
