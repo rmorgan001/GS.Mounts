@@ -30,7 +30,7 @@ namespace GS.Mounts.Core.Pointing;
 /// <see cref="EmergencyStop"/> end a park.
 /// </para>
 /// <para>
-/// The owner calls <see cref="Update"/> after each poll. Limits are checked and altazimuth rates refreshed there.
+/// The owner calls <see cref="Update()"/> after each poll. Limits are checked and altazimuth rates refreshed there.
 /// </para>
 /// </remarks>
 public sealed class PointingLayer : IDisposable
@@ -93,6 +93,8 @@ public sealed class PointingLayer : IDisposable
     private AxisPosition _parkPosition;
     private AltAzTracker? _tracker;
     private long _refreshedAt;
+    private long _positionsChangedAt = long.MinValue;
+    private volatile bool _closed;
     private TimeSpan _refreshAfter;
     private LimitExcess _moveExcess;
 
@@ -153,6 +155,15 @@ public sealed class PointingLayer : IDisposable
     /// <summary>At the home position.</summary>
     public bool AtHome => _parking.IsAtHome(_options.HomePosition);
 
+    /// <summary>Whether mount angles are the home position, for a position already read.</summary>
+    public bool IsAtHome(AxisPosition at) => DefaultPositions.IsAtHome(_geometry, at, _options.HomePosition);
+
+    /// <summary>The pointing state of a position already read.</summary>
+    public PierSide SideOfPierAt(AxisPosition at) => _geometry.SideOfPier(_geometry.MountToApp(at));
+
+    /// <summary>A guide pulse is in progress on an axis.</summary>
+    public bool IsPulsing(Axis axis) => _pulses.IsPulsing(axis) || AltAzPulsing(axis);
+
     /// <summary>A slew, park, home or move-axis motion is in progress.</summary>
     public bool Slewing => _motion is not null || _parking.Slewing || MovingByCommand;
 
@@ -160,7 +171,7 @@ public sealed class PointingLayer : IDisposable
     public SlewState SlewState => _motion?.State ?? (MovingByCommand ? SlewState.MoveAxis : SlewState.None);
 
     /// <summary>A guide pulse is in progress on either axis.</summary>
-    public bool IsPulseGuiding => BothAxes.Any(a => _pulses.IsPulsing(a) || AltAzPulsing(a));
+    public bool IsPulseGuiding => BothAxes.Any(IsPulsing);
 
     /// <summary>Local apparent sidereal time now.</summary>
     public double SiderealTimeHours => Lst(Now());
@@ -196,33 +207,55 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    /// <summary>Checks the limits and keeps the tracking rates current. Called after each poll.</summary>
+    /// <summary>Checks the limits and keeps the tracking rates current, reading the position if it needs it.</summary>
     public void Update()
     {
-        string? fault = null;
+        string? fault;
+        lock (_apply) fault = UpdateAt(null);
+        Report(fault);
+    }
+
+    /// <summary>
+    /// The same from a position a poll has just measured, so that the mount is not asked twice. A poll sent
+    /// before the position counters were last changed describes somewhere else, and is ignored.
+    /// </summary>
+    /// <param name="polled">Mount angles.</param>
+    /// <param name="sentTimestamp">When the poll was sent.</param>
+    public void Update(AxisPosition polled, long sentTimestamp)
+    {
+        string? fault;
         lock (_apply)
         {
-            if (_parking.AtPark || _motion is not null) return;
-            var moving = MovingByCommand;
-            if (moving || _tracking)
-            {
-                var excess = Measure(_position(), tracking: !moving);
-                // A mount past a limit may be moved back, but not further.
-                var passed = moving ? excess.WorseThan(_moveExcess) : excess.Passed;
-                if (passed is not null)
-                    fault = StopWithFault($"The {passed} limit was passed; the mount was stopped");
-                else
-                    _moveExcess = excess;
-            }
-            if (fault is null)
-            {
-                if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
-                    Refresh();
-                else
-                    foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
-            }
+            if (sentTimestamp <= _positionsChangedAt) return;
+            fault = UpdateAt(polled);
         }
         Report(fault);
+    }
+
+    // Called with _apply held. Returns the message of a fault to report.
+    private string? UpdateAt(AxisPosition? polled)
+    {
+        string? fault = null;
+        if (_parking.AtPark || _motion is not null) return null;
+        var moving = MovingByCommand;
+        if (moving || _tracking)
+        {
+            var excess = Measure(polled ?? _position(), tracking: !moving);
+            // A mount past a limit may be moved back, but not further.
+            var passed = moving ? excess.WorseThan(_moveExcess) : excess.Passed;
+            if (passed is not null)
+                fault = StopWithFault($"The {passed} limit was passed; the mount was stopped");
+            else
+                _moveExcess = excess;
+        }
+        if (fault is null)
+        {
+            if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
+                Refresh(polled: polled);
+            else
+                foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
+        }
+        return fault;
     }
 
     /// <summary>The rate an axis should be turning at now, which a guide pulse restores when it ends.</summary>
@@ -233,9 +266,10 @@ public sealed class PointingLayer : IDisposable
     }
 
     /// <summary>
-    /// A guide pulse could not be ended and its axis was stopped. Any motion ends and tracking stops.
+    /// Something outside the layer failed, such as a guide pulse that could not be ended or the serial link. Any
+    /// motion ends, tracking stops and the message becomes the fault.
     /// </summary>
-    public void ReportPulseFault(string message)
+    public void ReportFault(string message)
     {
         string fault;
         _motion?.Cancel.Cancel();
@@ -267,6 +301,7 @@ public sealed class PointingLayer : IDisposable
         _motion?.Cancel.Cancel();
         lock (_commands)
         {
+            _closed = true;
             EndMotion();
             lock (_apply) ClearMotionState();
             TryStopBoth();
@@ -378,7 +413,7 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Works out the tracking rates and sends each axis what it should be doing. Called with _apply held.
-    private void Refresh(TimeSpan? aim = null, bool arriving = false)
+    private void Refresh(TimeSpan? aim = null, bool arriving = false, AxisPosition? polled = null)
     {
         var idle = arriving || _motion is null;
         var rates = default(AxisRates);
@@ -388,7 +423,7 @@ public sealed class PointingLayer : IDisposable
             {
                 var interval = aim ?? _options.AltAzInterval;
                 if (_tracker is null) NewTracker(null);
-                rates = _tracker!.Rates(Now(), _position(), interval);
+                rates = _tracker!.Rates(Now(), polled ?? _position(), interval);
                 _refreshedAt = _time.GetTimestamp();
                 _refreshAfter = interval;
             }
@@ -653,6 +688,7 @@ public sealed class PointingLayer : IDisposable
         Require(Can.CanPark, nameof(Park));
         lock (_commands)
         {
+            RequireOpen();
             if (_parking.Slewing && _motion is { State: SlewState.Park } running) return running.Task;
             if (_parking.AtPark) return Task.CompletedTask;
             var motion = new Motion(SlewState.Park);
@@ -767,6 +803,7 @@ public sealed class PointingLayer : IDisposable
         {
             RequireStill(nameof(SyncToAltAz));
             _sync.ToHorizontal(position);
+            PositionsChanged();
             ClearFault();
         }
     }
@@ -779,6 +816,7 @@ public sealed class PointingLayer : IDisposable
         {
             RequireStill(name);
             _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours);
+            PositionsChanged();
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
             ClearFault();
         }
@@ -1086,6 +1124,12 @@ public sealed class PointingLayer : IDisposable
     {
         _mount.SetAxisPosition(Axis.Axis1, Steps(Axis.Axis1, at.Axis1Degrees));
         _mount.SetAxisPosition(Axis.Axis2, Steps(Axis.Axis2, at.Axis2Degrees));
+        PositionsChanged();
+    }
+
+    private void PositionsChanged()
+    {
+        lock (_apply) _positionsChangedAt = _time.GetTimestamp();
     }
 
     private long Steps(Axis axis, double degrees) =>
@@ -1098,16 +1142,21 @@ public sealed class PointingLayer : IDisposable
         if (!capability) throw new CapabilityException(member);
     }
 
+    // Every command that could move the mount or change its state comes through here, holding _commands.
     private void RequireNotParking(string name)
     {
+        RequireOpen();
         if (_parking.Slewing) throw new InvalidOperationException($"{name}: the mount is parking");
     }
 
     private void RequireIdle(string name)
     {
+        RequireOpen();
         _parking.RequireUnparked(name);
         RequireNotParking(name);
     }
+
+    private void RequireOpen() => ObjectDisposedException.ThrowIf(_closed, this);
 
     private void RequireStill(string name)
     {

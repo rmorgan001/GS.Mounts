@@ -1,0 +1,108 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Timing;
+using GS.Mounts.LocalServer.Sessions;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+public sealed class RecordingMonitor : IMonitor
+{
+    public ConcurrentQueue<(MonitorType Type, int Slot, string Message)> Entries { get; } = new();
+    public ConcurrentQueue<PulseEntry> Pulses { get; } = new();
+
+    public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
+
+    public void Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
+        [CallerMemberName] string method = "") => Entries.Enqueue((type, slot, message));
+
+    public void Pulse(PulseEntry pulse) => Pulses.Enqueue(pulse);
+}
+
+public sealed class SameCoordinates : ICelestialTransform
+{
+    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc) => j2000;
+
+    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc) =>
+        topocentric;
+}
+
+public sealed class NoLinkLog : ILinkLog
+{
+    public void Add(in LinkLogEntry entry) { }
+}
+
+/// <summary>Real settings, clock, link and simulator; settings in a folder of their own.</summary>
+public sealed class SessionHarness : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gsm-session-" + Guid.NewGuid().ToString("N"));
+    private readonly HighResolutionWaiter _waiter;
+
+    public MountClock Clock { get; } = new();
+    public SettingsService Settings { get; }
+    public RecordingMonitor Monitor { get; } = new();
+    public SimulatorDriverFactory Simulator { get; } = new();
+    public SessionServices Services { get; }
+    public SlotManager Slots { get; }
+
+    public SessionHarness()
+    {
+        _waiter = new HighResolutionWaiter(Clock);
+        Settings = new SettingsService(_folder);
+        Services = new SessionServices
+        {
+            Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
+            Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator]
+        };
+        Slots = new SlotManager(Services);
+        Configure(1);
+    }
+
+    public static SlotSettings Simulated(int slot) => new()
+    {
+        Slot = slot, DriverId = "Simulator", Site = new ObservingSite(51.5, 0, 0),
+        Limits = new LimitSettings(-90, 20, 20), PollIntervalActiveMs = 20, PollIntervalIdleMs = 50,
+        DriverSettings = new JsonObject()
+    };
+
+    public void Configure(int slot, Func<SlotSettings, SlotSettings>? change = null) =>
+        Settings.SaveSlot(change?.Invoke(Simulated(slot)) ?? Simulated(slot));
+
+    public MountSession Session(int slot = 1) => Slots[slot];
+
+    public static void Until(Func<bool> condition, string what, int seconds = 10)
+    {
+        if (!SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(seconds)))
+            throw new TimeoutException($"Waited for {what}");
+    }
+
+    public void Dispose()
+    {
+        Slots.Dispose();
+        _waiter.Dispose();
+        Clock.Dispose();
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+}

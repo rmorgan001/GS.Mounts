@@ -1,0 +1,188 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Pointing;
+using GS.Mounts.Infrastructure.Pulse;
+using GS.Mounts.Infrastructure.State;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>A connected mount.</summary>
+public sealed record ActiveMount(IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer);
+
+/// <summary>
+/// Everything that exists only while a slot's mount is connected, built in order and taken down in reverse.
+/// </summary>
+internal sealed class MountConnection : IDisposable
+{
+    private static readonly TimeSpan InitializeTimeout = TimeSpan.FromSeconds(20);
+
+    private readonly int _slot;
+    private readonly SessionServices _services;
+    // Disposed last first.
+    private readonly Stack<Action> _teardown = new();
+    private ActiveMount? _mount;
+    private volatile bool _closing;
+
+    private MountConnection(int slot, SessionServices services)
+    {
+        _slot = slot;
+        _services = services;
+    }
+
+    public ActiveMount Mount => _mount!;
+
+    /// <summary>Connects to the mount a slot's settings describe.</summary>
+    /// <param name="slot">Slot number.</param>
+    /// <param name="services">Shared services.</param>
+    /// <param name="lost">Called on a pool thread if the link gives the mount up.</param>
+    public static MountConnection Open(int slot, SessionServices services, Action<MountConnection> lost)
+    {
+        var connection = new MountConnection(slot, services);
+        try
+        {
+            connection.Build(lost);
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
+    }
+
+    private void Build(Action<MountConnection> lost)
+    {
+        var settings = _services.Settings.GetSlot(_slot);
+        if (!settings.IsConfigured)
+            throw new SlotNotConfiguredException($"Slot {_slot} is not configured \u2014 open Setup");
+        var factory = _services.Drivers.FirstOrDefault(d => d.DriverId == settings.DriverId)
+                      ?? throw new SlotNotConfiguredException(
+                          $"Slot {_slot} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
+
+        var device = factory.Create(settings, _services.Clock, _services.Waiter);
+        var driver = device.Driver as IAxisMountDriver
+                     ?? throw new NotSupportedException("Mounts that take coordinates are not supported yet");
+        _teardown.Push(() => driver.DisposeAsync().AsTask().Wait());
+
+        var link = new MountLink(_slot, device.Transport, _services.Clock, _services.LinkLog, _services.Claims,
+            new MountLinkOptions { EmergencyStop = driver.EmergencyStopAll });
+        _teardown.Push(link.Dispose);
+        link.Start();
+        driver.Attach(link, settings, _services.Clock);
+        using (var timeout = new CancellationTokenSource(InitializeTimeout)) driver.Initialize(timeout.Token);
+        // Stops are only queued: a request answered after them shows that they have gone.
+        _teardown.Push(() => Attempt("sending the last stops", () => driver.GetAxisStatus(Axis.Axis1)));
+
+        var state = new MountStateService(driver, link, _services.Clock, _services.Waiter, _services.Celestial,
+            new MountStateOptions
+            {
+                ActiveInterval = TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
+                IdleInterval = TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs),
+                WireTime = device.WireTime,
+                ControllerDelay = device.ControllerDelay
+            });
+        var options = PointingOptionsFactory.From(settings, driver.Alignment, driver.Capabilities.Mount);
+
+        PointingLayer? layer = null;
+        PulseWorker Worker(Axis axis)
+        {
+            var worker = new PulseWorker(axis, driver, link, _services.Clock, _services.Waiter, device.WireTime,
+                () => layer!.DesiredRate(axis));
+            // Raised on the pulse thread; the monitor only queues.
+            worker.Completed += (_, pulse) => _services.Monitor.Pulse(new PulseEntry(
+                _slot, pulse.Axis, _services.Time.GetUtcNow().UtcDateTime
+                    .AddMilliseconds(-pulse.ActualMilliseconds),
+                pulse.RequestedMilliseconds, pulse.ActualMilliseconds, pulse.GuideRateDegreesPerSecond,
+                pulse.Rejected));
+            return worker;
+        }
+        var pulses = new PulseControl(Worker(Axis.Axis1), Worker(Axis.Axis2));
+        _teardown.Push(pulses.Dispose);
+
+        layer = new PointingLayer(options, driver, state.ReadFreshPosition, _services.Time,
+            (delay, token) => !token.WaitHandle.WaitOne(delay), pulses, _services.Celestial, driver as IHomeSensor);
+        _teardown.Push(layer.Dispose);
+        _teardown.Push(state.Dispose);
+        state.Attach(layer, options);
+
+        layer.Faulted += (_, message) => Log(MonitorType.Error, message);
+        layer.ParkedChanged += (_, parked) => Save(slot => slot with { AtPark = parked });
+        layer.ParkPositionChanged += (_, position) => Save(slot => WithPark(slot, position));
+        pulses.Faulted += (_, message) => Attempt("reporting a pulse fault", () => layer.ReportFault(message));
+        link.StateChanged += (_, now) =>
+        {
+            // On the link thread, which must not be made to wait for itself.
+            // Closing disconnects the link, which is not news.
+            if (_closing) return;
+            ThreadPool.QueueUserWorkItem(_ => Attempt("following the link", () =>
+            {
+                Log(now is LinkState.Connected ? MonitorType.Information : MonitorType.Warning, $"Link {now}");
+                if (now == LinkState.SerialFault)
+                    layer.ReportFault("Serial fault: the mount was stopped and the connection reopened");
+                else if (now == LinkState.Disconnected)
+                    lost(this);
+            }));
+        };
+
+        layer.Start();
+        if (!state.PollOnce())
+            throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
+        state.Start();
+        _mount = new ActiveMount(driver, link, state, layer);
+    }
+
+    /// <summary>Stops the mount and closes everything.</summary>
+    public void Dispose()
+    {
+        _closing = true;
+        while (_teardown.TryPop(out var step)) Attempt("disconnecting", step);
+    }
+
+    private static SlotSettings WithPark(SlotSettings slot, AxisPosition position)
+    {
+        var name = slot.ParkName ?? "Default";
+        var park = new ParkPosition(name, position);
+        var others = slot.ParkPositions.Where(p => p.Name != name);
+        return slot with { ParkName = name, ParkPositions = [.. others, park] };
+    }
+
+    // A failure to save must not fail the motion that raised it.
+    private void Save(Func<SlotSettings, SlotSettings> change) => Attempt("saving the slot",
+        () => _services.Settings.SaveSlot(change(_services.Settings.GetSlot(_slot))));
+
+    private void Attempt(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"Error {what}: {e.Message}");
+        }
+    }
+
+    private void Log(MonitorType type, string message) =>
+        _services.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, type, _slot, message);
+}

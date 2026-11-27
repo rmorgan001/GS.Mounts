@@ -164,6 +164,26 @@ public sealed class PointingLayerStateTests
         h.ParkChanges.ShouldBe([true, false]);
     }
 
+    // A poll sent before a sync describes a position that no longer exists.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_update_from_a_poll_older_than_a_sync_is_ignored(bool older)
+    {
+        using var h = new LayerHarness(AlignmentMode.AltAz);
+        h.SlewTo(h.At(1, 20));
+        var sent = h.Clock.GetTimestamp();
+        var before = h.Position();
+        h.Clock.Advance(3);
+        h.Layer.SyncToCoordinates(h.At(1.5, 25));
+        h.Clock.Advance(3);
+        h.Link.Sent.Clear();
+
+        h.Layer.Update(before, older ? sent : h.Clock.GetTimestamp());
+
+        h.Link.Sent.Any(c => c.StartsWith("tracking")).ShouldBe(!older);
+    }
+
     [Fact]
     public async Task Set_park_saves_the_present_position()
     {

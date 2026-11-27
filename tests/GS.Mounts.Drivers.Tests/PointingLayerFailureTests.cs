@@ -63,7 +63,7 @@ public sealed class PointingLayerFailureTests
         switch (stop)
         {
             case "emergency stop": h.Layer.EmergencyStop(); break;
-            case "pulse fault": h.Layer.ReportPulseFault("lost"); break;
+            case "pulse fault": h.Layer.ReportFault("lost"); break;
             default: h.Layer.Tracking = false; break;
         }
         h.Pulses.CancelFails = false;
@@ -83,7 +83,7 @@ public sealed class PointingLayerFailureTests
         var slew = h.Layer.SlewToCoordinatesAsync(h.At(3, 20));
         h.Clock.Advance(3);
 
-        await h.Interrupt(slew, () => h.Layer.ReportPulseFault("lost"));
+        await h.Interrupt(slew, () => h.Layer.ReportFault("lost"));
 
         h.Layer.Slewing.ShouldBeFalse();
         h.Layer.Tracking.ShouldBeFalse();
@@ -148,6 +148,32 @@ public sealed class PointingLayerFailureTests
         h.Link.Sent.ShouldContain(c => c.StartsWith("tracking|1|"));
         h.Layer.Slewing.ShouldBeFalse();
         Math.Abs(h.Layer.DesiredRate(Axis.Axis1)).ShouldBeLessThan(0.02);
+    }
+
+    // A command may arrive while the slot is closing. It must not set the mount moving after it was stopped.
+    [Fact]
+    public void A_closed_layer_commands_nothing()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Dispose();
+        h.Link.Sent.Clear();
+        Action[] commands =
+        [
+            () => h.Layer.Tracking = true,
+            () => h.Layer.SlewToAltAz(new(150, 40)),
+            () => h.Layer.MoveAxis(Axis.Axis1, 1),
+            () => h.Layer.Park(),
+            () => h.Layer.Unpark(),
+            () => h.Layer.SetPark(),
+            () => h.Layer.FindHome(),
+            () => h.Layer.AutoHome(),
+            () => h.Layer.SyncToAltAz(new(150, 40)),
+            () => h.Layer.PulseGuide(GuideDirection.North, 100)
+        ];
+
+        foreach (var command in commands) Should.Throw<ObjectDisposedException>(command);
+
+        h.Link.Sent.ShouldBeEmpty();
     }
 
     [Fact]

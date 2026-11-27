@@ -82,7 +82,7 @@ public sealed class PointingLayerRealClockTests
             (delay, token) => !token.WaitHandle.WaitOne(delay), pulses, new ShiftingTransform(), driver);
         var faults = new List<string>();
         pointing.Faulted += (_, message) => faults.Add(message);
-        pulses.Faulted += (_, message) => pointing.ReportPulseFault(message);
+        pulses.Faulted += (_, message) => pointing.ReportFault(message);
         pointing.Start();
 
         using var stop = new CancellationTokenSource();

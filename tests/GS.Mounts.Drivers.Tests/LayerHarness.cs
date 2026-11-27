@@ -39,12 +39,13 @@ public sealed class DirectLink(VirtualController controller, FakeClock clock) : 
     /// <summary>Every command sent, in order.</summary>
     public List<string> Sent { get; } = [];
 
-    public LinkState State => LinkState.Connected;
+    public LinkState State { get; set; } = LinkState.Connected;
     public LinkStatistics Statistics => throw new NotSupportedException();
 
     public void Submit(MountRequest request)
     {
         var command = Encoding.ASCII.GetString(request.Payload).TrimEnd('\r');
+        request.SendStartTicks = request.SendEndTicks = clock.GetTimestamp();
         string reply;
         lock (_gate)
         {

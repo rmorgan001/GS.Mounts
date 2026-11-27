@@ -1,0 +1,303 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+
+namespace GS.Mounts.Infrastructure.State;
+
+/// <summary>How a slot is polled.</summary>
+public sealed record MountStateOptions
+{
+    /// <summary>Interval while slewing, guiding or moving an axis.</summary>
+    public TimeSpan ActiveInterval { get; init; }
+
+    /// <summary>Interval while idle or tracking.</summary>
+    public TimeSpan IdleInterval { get; init; }
+
+    /// <summary>Time a number of bytes takes to reach the mount.</summary>
+    public required Func<int, TimeSpan> WireTime { get; init; }
+
+    /// <summary>Time the controller takes to read its position.</summary>
+    public TimeSpan ControllerDelay { get; init; }
+}
+
+/// <summary>
+/// One slot's state: polls the mount on a thread of its own, hands each position to the pointing layer, and
+/// publishes an immutable snapshot that is read without touching the hardware (spec section 10).
+/// </summary>
+public sealed class MountStateService : IMountStateService, IDisposable
+{
+    private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan ShortestStale = TimeSpan.FromSeconds(2);
+    // Samples closer together than this say nothing about the rate.
+    private static readonly TimeSpan ShortestRateBase = TimeSpan.FromMilliseconds(5);
+
+    private sealed record Sample(AxisSample Axis1, AxisSample Axis2, long Ticks, double UncertaintyMs, long SentTicks)
+    {
+        public AxisPosition Position => new(Axis1.Degrees, Axis2.Degrees);
+    }
+
+    private readonly IAxisMountDriver _driver;
+    private readonly IMountLink _link;
+    private readonly IMountClock _clock;
+    private readonly IHighResolutionWaiter _waiter;
+    private readonly ICelestialTransform _celestial;
+    private readonly MountStateOptions _options;
+    private readonly Lock _parse = new();
+    private readonly Lock _publish = new();
+    private readonly CancellationTokenSource _stop = new();
+
+    private PointingLayer? _layer;
+    private PointingOptions? _pointing;
+    private AxisGeometry? _geometry;
+    private Sample? _sample;
+    private volatile MountSnapshot? _current;
+    private long _version;
+    private Thread? _thread;
+
+    /// <summary>Creates the service. <see cref="Attach"/> the pointing layer before polling.</summary>
+    public MountStateService(
+        IAxisMountDriver driver, IMountLink link, IMountClock clock, IHighResolutionWaiter waiter,
+        ICelestialTransform celestial, MountStateOptions options)
+    {
+        _driver = driver;
+        _link = link;
+        _clock = clock;
+        _waiter = waiter;
+        _celestial = celestial;
+        _options = options;
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="PositionStaleException">The mount has not been polled yet.</exception>
+    public MountSnapshot Current => _current ?? throw new PositionStaleException();
+
+    /// <inheritdoc />
+    public event EventHandler<MountSnapshot>? Changed;
+
+    private PointingLayer Layer => _layer ?? throw new InvalidOperationException("No pointing layer is attached");
+
+    /// <summary>
+    /// Gives the service the layer it serves. The layer reads positions through
+    /// <see cref="ReadFreshPosition"/>, so it is created after the service.
+    /// </summary>
+    public void Attach(PointingLayer layer, PointingOptions pointing)
+    {
+        _layer = layer;
+        _pointing = pointing;
+        _geometry = new AxisGeometry(pointing.Geometry);
+    }
+
+    /// <summary>Time to leave between the starts of polls, as things stand.</summary>
+    public TimeSpan NextInterval =>
+        _link.State != LinkState.Degraded && (Layer.Slewing || Layer.IsPulseGuiding)
+            ? _options.ActiveInterval
+            : _options.IdleInterval;
+
+    /// <summary>Starts the poll thread.</summary>
+    public void Start()
+    {
+        if (_thread is not null) throw new InvalidOperationException("Polling has already started");
+        _thread = new Thread(Run) { IsBackground = true, Name = "Poll" };
+        _thread.Start();
+    }
+
+    /// <summary>One poll: measure, let the pointing layer act on it, publish. False if the mount did not answer.</summary>
+    public bool PollOnce()
+    {
+        var sample = TrySample();
+        if (sample is not null)
+        {
+            try
+            {
+                Layer.Update(sample.Position, sample.SentTicks);
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Updating the pointing layer: {0}", e.Message);
+            }
+        }
+        Publish(sample);
+        return sample is not null;
+    }
+
+    /// <summary>Measures and publishes at once, so that the effect of a command can be read straight after it.</summary>
+    public void Refresh() => Publish(TrySample());
+
+    /// <summary>
+    /// Asks the mount where it is now. For the pointing layer, which must not act on a position measured before
+    /// its last command.
+    /// </summary>
+    /// <exception cref="MountException">The mount did not answer.</exception>
+    public AxisPosition ReadFreshPosition() => TrySample()?.Position
+        ?? throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
+
+    /// <summary>
+    /// The state to report now: the latest snapshot, or the position projected forward from it if it is older
+    /// than a poll interval.
+    /// </summary>
+    /// <exception cref="PositionStaleException">The latest sample is too old to project from.</exception>
+    public MountSnapshot Read()
+    {
+        var snapshot = Current;
+        var now = _clock.GetTimestamp();
+        var age = _clock.GetElapsedTime(snapshot.SampleTicks, now);
+        var interval = NextInterval;
+        var limit = interval * 5 > ShortestStale ? interval * 5 : ShortestStale;
+        if (age > limit) throw new PositionStaleException();
+        if (age <= interval) return snapshot;
+
+        AxisSample Forward(AxisSample axis) =>
+            axis with { Degrees = axis.Degrees + axis.RateDegreesPerSecond * age.TotalSeconds };
+        var (axis1, axis2) = (Forward(snapshot.Axis1), Forward(snapshot.Axis2));
+        return Placed(snapshot with { Axis1 = axis1, Axis2 = axis2, SampleTicks = now });
+    }
+
+    /// <summary>Stops polling.</summary>
+    public void Dispose()
+    {
+        if (_stop.IsCancellationRequested) return;
+        _stop.Cancel();
+        _thread?.Join(ReplyTimeout + ReplyTimeout);
+    }
+
+    private void Run()
+    {
+        while (!_stop.IsCancellationRequested)
+        {
+            var start = _clock.GetTimestamp();
+            try
+            {
+                PollOnce();
+                // A target minimum: a slow poll is followed at once, and missed turns are not made up.
+                var next = start + (long)(NextInterval.TotalSeconds * _clock.TimestampFrequency);
+                _waiter.WaitUntil(next, _stop.Token);
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Polling: {0}", e.Message);
+                _stop.Token.WaitHandle.WaitOne(_options.IdleInterval);
+            }
+        }
+    }
+
+    private Sample? TrySample()
+    {
+        try
+        {
+            var requests = _driver.BuildPoll();
+            foreach (var request in requests) _link.Submit(request);
+            var responses = new MountResponse[requests.Count];
+            for (var i = 0; i < requests.Count; i++)
+            {
+                if (!requests[i].Done.Task.Wait(ReplyTimeout)) return null;
+                responses[i] = requests[i].Done.Task.Result;
+                if (!responses[i].IsOk) return null;
+            }
+            PollResult result;
+            lock (_parse) result = _driver.ParsePoll(responses);
+
+            // The first request asks for a position; the mount measured it when it had read the command.
+            var first = requests[0];
+            var delay = _options.WireTime(first.Payload.Length) + _options.ControllerDelay;
+            var ticks = first.SendEndTicks + (long)(delay.TotalSeconds * _clock.TimestampFrequency);
+            var uncertainty = first.FirstByteTicks > first.SendEndTicks
+                ? _clock.GetElapsedTime(first.SendEndTicks, first.FirstByteTicks).TotalMilliseconds
+                : 0;
+            return new Sample(result.Axis1, result.Axis2, ticks, uncertainty, first.SendStartTicks);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("A poll failed: {0}", e.Message);
+            return null;
+        }
+    }
+
+    // Publishes a new sample, or the present state of the layer and link around the last one.
+    private void Publish(Sample? sample)
+    {
+        MountSnapshot snapshot;
+        lock (_publish)
+        {
+            // A sample overtaken by a newer one is dropped.
+            if (sample is not null && (_sample is null || sample.SentTicks >= _sample.SentTicks))
+                _sample = WithRates(sample, _sample);
+            if (_sample is null) return;
+            snapshot = Compose(_sample, ++_version);
+            _current = snapshot;
+        }
+        Changed?.Invoke(this, snapshot);
+    }
+
+    // Rates come from the times the mount measured, not the times the replies were read.
+    private Sample WithRates(Sample sample, Sample? previous)
+    {
+        if (previous is null) return Rated(sample, 0, 0);
+        var between = _clock.GetElapsedTime(previous.Ticks, sample.Ticks);
+        if (between < ShortestRateBase)
+            return Rated(sample, previous.Axis1.RateDegreesPerSecond, previous.Axis2.RateDegreesPerSecond);
+        return Rated(sample,
+            (sample.Axis1.Degrees - previous.Axis1.Degrees) / between.TotalSeconds,
+            (sample.Axis2.Degrees - previous.Axis2.Degrees) / between.TotalSeconds);
+    }
+
+    private static Sample Rated(Sample sample, double rate1, double rate2) => sample with
+    {
+        Axis1 = sample.Axis1 with { RateDegreesPerSecond = rate1 },
+        Axis2 = sample.Axis2 with { RateDegreesPerSecond = rate2 }
+    };
+
+    private MountSnapshot Compose(Sample sample, long version)
+    {
+        var layer = Layer;
+        // Slewing is read before parked: a park is marked done before it stops counting as a slew.
+        var slew = layer.Slewing
+            ? layer.SlewState is var state && state != SlewState.None ? state : SlewState.Park
+            : SlewState.None;
+        return Placed(new MountSnapshot(
+            version, sample.Ticks, sample.UncertaintyMs, default, sample.Axis1, sample.Axis2, default, default, 0,
+            PierSide.Unknown, layer.Tracking, layer.TrackingRate, layer.RightAscensionRate, layer.DeclinationRate,
+            slew, layer.AtPark, false, layer.IsPulsing(Axis.Axis1), layer.IsPulsing(Axis.Axis2), _link.State,
+            layer.Fault));
+    }
+
+    // Everything that follows from the axis angles and the time.
+    private MountSnapshot Placed(MountSnapshot snapshot)
+    {
+        var pointing = _pointing!;
+        var utc = _clock.ToUtc(snapshot.SampleTicks);
+        var sidereal = SiderealTime.LocalApparentHours(JulianDate.FromUtc(utc), pointing.Site.LongitudeDegrees);
+        var position = new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);
+        var app = _geometry!.MountToApp(position);
+        var equatorial = _geometry.ToEquatorial(app, sidereal);
+        if (pointing.EquatorialSystem == EquatorialSystem.J2000)
+            equatorial = _celestial.TopocentricToJ2000(equatorial, pointing.Site, utc);
+        return snapshot with
+        {
+            SampleUtc = utc,
+            RaDec = equatorial,
+            AltAz = _geometry.ToHorizontal(app),
+            SiderealTimeHours = sidereal,
+            SideOfPier = Layer.SideOfPierAt(position),
+            AtHome = Layer.IsAtHome(position)
+        };
+    }
+}

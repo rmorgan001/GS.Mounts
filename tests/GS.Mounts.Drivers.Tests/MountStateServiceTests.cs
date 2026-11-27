@@ -1,0 +1,309 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Pointing;
+using GS.Mounts.Infrastructure.State;
+using GS.Mounts.Infrastructure.Timing;
+using Shouldly;
+
+namespace GS.Mounts.Drivers.Tests;
+
+/// <summary>Polling, the snapshot, projection and staleness (spec sections 6 and 10).</summary>
+public sealed class MountStateServiceTests : IDisposable
+{
+    private static readonly TimeSpan Wire = TimeSpan.FromMilliseconds(1);
+    private static readonly TimeSpan ControllerDelay = TimeSpan.FromMilliseconds(2);
+
+    private LayerHarness _h = null!;
+    private MountStateService _state = null!;
+
+    private MountStateService Create(Func<SlotSettings, SlotSettings>? slot = null)
+    {
+        _h = new LayerHarness(slot: slot);
+        _state = new MountStateService(_h.Driver, _h.Link, _h.Clock, _h.Clock, new ShiftingTransform(),
+            new MountStateOptions
+            {
+                ActiveInterval = TimeSpan.FromMilliseconds(50),
+                IdleInterval = TimeSpan.FromMilliseconds(250),
+                WireTime = _ => Wire,
+                ControllerDelay = ControllerDelay
+            });
+        _state.Attach(_h.Layer, _h.Options);
+        return _state;
+    }
+
+    public void Dispose()
+    {
+        _state?.Dispose();
+        _h?.Dispose();
+    }
+
+    [Fact]
+    public void A_poll_publishes_the_whole_state()
+    {
+        var state = Create();
+
+        state.PollOnce().ShouldBeTrue();
+
+        var s = state.Current;
+        s.Version.ShouldBe(1);
+        s.Axis1.Degrees.ShouldBe(90, 1e-6);
+        s.Axis2.Degrees.ShouldBe(90, 1e-6);
+        var pointing = _h.Geometry.ToEquatorial(
+            _h.Geometry.MountToApp(new(90, 90)), s.SiderealTimeHours);
+        s.RaDec.RightAscensionHours.ShouldBe(pointing.RightAscensionHours, 1e-9);
+        s.RaDec.DeclinationDegrees.ShouldBe(90, 1e-6);
+        s.AltAz.AltitudeDegrees.ShouldBe(51.5, 1e-6);
+        s.SideOfPier.ShouldBe(PierSide.East);
+        s.AtHome.ShouldBeTrue();
+        s.AtPark.ShouldBeFalse();
+        s.Tracking.ShouldBeFalse();
+        s.Slew.ShouldBe(SlewState.None);
+        s.Link.ShouldBe(LinkState.Connected);
+        s.FaultMessage.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_sample_time_allows_for_the_wire_and_the_controller()
+    {
+        var state = Create();
+
+        state.PollOnce();
+
+        // The fake clock does not move while a command is sent.
+        var expected = _h.Clock.GetTimestamp()
+                       + (long)((Wire + ControllerDelay).TotalSeconds * _h.Clock.TimestampFrequency);
+        state.Current.SampleTicks.ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Rates_come_from_the_sample_times()
+    {
+        var state = Create();
+        _h.Layer.MoveAxis(Axis.Axis2, -0.5);
+        state.PollOnce();
+
+        _h.Clock.Advance(2);
+        state.PollOnce();
+
+        state.Current.Axis2.RateDegreesPerSecond.ShouldBe(-0.5, 1e-6);
+        state.Current.Axis1.RateDegreesPerSecond.ShouldBe(0, 1e-9);
+    }
+
+    [Fact]
+    public void A_command_shows_at_once()
+    {
+        var state = Create();
+        state.PollOnce();
+
+        _h.Layer.Tracking = true;
+        _h.Layer.TrackingRate = TrackingRate.Lunar;
+        state.Refresh();
+
+        state.Current.Tracking.ShouldBeTrue();
+        state.Current.TrackingRate.ShouldBe(TrackingRate.Lunar);
+        state.Current.Version.ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_sync_shows_at_once()
+    {
+        var state = Create();
+        _h.SlewTo(_h.At(1, 20));
+        state.PollOnce();
+        var synced = _h.At(1.1, 22);
+
+        _h.Layer.SyncToCoordinates(synced);
+        state.Refresh();
+
+        state.Current.RaDec.DeclinationDegrees.ShouldBe(22, 1e-3);
+    }
+
+    [Fact]
+    public void A_J2000_slot_reports_J2000_coordinates()
+    {
+        var state = Create(s => s with { EquatorialSystem = EquatorialSystem.J2000 });
+
+        state.PollOnce();
+
+        var topocentric = _h.Geometry.ToEquatorial(
+            _h.Geometry.MountToApp(new(90, 90)), state.Current.SiderealTimeHours);
+        // The test transform subtracts an hour going to J2000.
+        state.Current.RaDec.RightAscensionHours.ShouldBe(
+            Angles.Normalize24(topocentric.RightAscensionHours - 1), 1e-9);
+    }
+
+    [Fact]
+    public void A_recent_sample_is_returned_as_it_is()
+    {
+        var state = Create();
+        state.PollOnce();
+        _h.Clock.Advance(0.1);
+
+        state.Read().ShouldBeSameAs(state.Current);
+    }
+
+    [Fact]
+    public void An_older_sample_is_projected_forward()
+    {
+        var state = Create();
+        _h.Layer.MoveAxis(Axis.Axis2, -0.5);
+        state.PollOnce();
+        _h.Clock.Advance(1);
+        state.PollOnce();
+
+        _h.Clock.Advance(1);
+        var read = state.Read();
+
+        read.Axis2.Degrees.ShouldBe(_h.Position().Axis2Degrees, 0.002);
+        var pointing = _h.Geometry.ToEquatorial(_h.Geometry.MountToApp(_h.Position()), _h.Lst());
+        read.RaDec.DeclinationDegrees.ShouldBe(pointing.DeclinationDegrees, 0.002);
+        read.SiderealTimeHours.ShouldBe(_h.Lst(), 2.0 / 3600);
+    }
+
+    // Stale means older than five polls or two seconds, whichever is longer.
+    [Theory]
+    [InlineData(1.9, false)]
+    [InlineData(2.1, true)]
+    public void A_stale_position_is_refused(double age, bool stale)
+    {
+        var state = Create();
+        state.PollOnce();
+        _h.Clock.Advance(age);
+
+        if (stale)
+            Should.Throw<PositionStaleException>(() => state.Read()).Message.ShouldContain("stale");
+        else
+            Should.NotThrow(() => state.Read());
+    }
+
+    [Fact]
+    public void Nothing_can_be_read_before_the_first_poll()
+    {
+        var state = Create();
+
+        Should.Throw<PositionStaleException>(() => state.Read());
+    }
+
+    [Fact]
+    public void A_failed_poll_keeps_the_last_sample_and_the_state_follows()
+    {
+        var state = Create();
+        state.PollOnce();
+        var first = state.Current;
+        _h.Layer.Tracking = true;
+        _h.Link.Alter = command => command.StartsWith("steps") ? "refused" : command;
+
+        state.PollOnce().ShouldBeFalse();
+
+        state.Current.SampleTicks.ShouldBe(first.SampleTicks);
+        state.Current.Tracking.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_poll_checks_the_limits()
+    {
+        var state = Create(s => s with { Limits = new LimitSettings(30, 20, 20) });
+        _h.SlewTo(_h.At(2.5, 20));
+        _h.Clock.Advance(2 * 3600);
+
+        state.PollOnce();
+
+        state.Current.Tracking.ShouldBeFalse();
+        state.Current.FaultMessage.ShouldNotBeNull().ShouldContain("horizon");
+    }
+
+    [Fact]
+    public void The_layer_reads_a_position_taken_after_its_last_command()
+    {
+        var state = Create();
+        state.PollOnce();
+        _h.Driver.SetAxisPosition(Axis.Axis1, 36_000 * 40);
+
+        state.ReadFreshPosition().Axis1Degrees.ShouldBe(40, 1e-6);
+    }
+
+    [Fact]
+    public void Polling_is_faster_while_the_mount_moves_and_slows_on_a_poor_link()
+    {
+        var state = Create();
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(250));
+
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(50));
+
+        _h.Link.State = LinkState.Degraded;
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(250));
+    }
+
+    [Fact]
+    public void The_poll_thread_keeps_the_snapshot_current_on_the_real_clock()
+    {
+        using var clock = new MountClock();
+        using var waiter = new HighResolutionWaiter(clock);
+        var settings = new SimulatorSettings();
+        var transport = new SimulatedTransport(
+            new VirtualController(clock, settings), settings, clock, waiter, seed: 1);
+        var driver = new SimulatorDriver();
+        using var link = new MountLink(1, transport, clock, new NoLinkLog(), new TransportClaims());
+        link.Start();
+        var slot = new SlotSettings { Slot = 1, DriverId = "Simulator", Site = new ObservingSite(51.5, 0, 0) };
+        driver.Attach(link, slot, clock);
+        driver.Initialize(CancellationToken.None);
+        using var state = new MountStateService(driver, link, clock, waiter, new ShiftingTransform(),
+            new MountStateOptions
+            {
+                ActiveInterval = TimeSpan.FromMilliseconds(20), IdleInterval = TimeSpan.FromMilliseconds(40),
+                WireTime = settings.WireTime
+            });
+        var options = PointingOptionsFactory.From(slot, driver.Alignment, driver.Capabilities.Mount);
+        using var layer = new PointingLayer(options, driver, state.ReadFreshPosition, clock,
+            (delay, token) => !token.WaitHandle.WaitOne(delay), new FakePulses(), new ShiftingTransform(), driver);
+        state.Attach(layer, options);
+        layer.Start();
+
+        state.Start();
+        Thread.Sleep(1000);
+        var count = state.Current.Version;
+        Should.NotThrow(() => state.Read());
+        state.Dispose();
+        var after = state.Current.Version;
+        Thread.Sleep(200);
+
+        count.ShouldBeInRange(12, 27); // at most one poll each 40 ms
+        state.Current.Version.ShouldBe(after);
+    }
+
+    [Fact]
+    public void Each_publication_is_announced()
+    {
+        var state = Create();
+        var seen = new List<long>();
+        state.Changed += (_, snapshot) => seen.Add(snapshot.Version);
+
+        state.PollOnce();
+        state.Refresh();
+
+        seen.ShouldBe([1, 2]);
+    }
+}

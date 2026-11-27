@@ -244,7 +244,7 @@ public sealed class PointingLayerTrackingTests
         using var h = new LayerHarness();
         h.SlewTo(Easy(h));
 
-        h.Layer.ReportPulseFault("The Axis1 pulse could not be ended");
+        h.Layer.ReportFault("The Axis1 pulse could not be ended");
 
         h.Layer.Tracking.ShouldBeFalse();
         h.Layer.Fault.ShouldBe("The Axis1 pulse could not be ended");

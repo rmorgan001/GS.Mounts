@@ -94,6 +94,12 @@ public sealed class PulseWorker : IDisposable
     /// <summary>Set while no pulse is pending or active.</summary>
     public ManualResetEventSlim Idle { get; } = new(true);
 
+    /// <summary>
+    /// Raised on the pulse thread when a pulse has finished, after <see cref="LastPulse"/> is set. A handler
+    /// must not block.
+    /// </summary>
+    public event EventHandler<PulseRecord>? Completed;
+
     /// <summary>The most recent finished pulse.</summary>
     public PulseRecord? LastPulse { get; private set; }
 
@@ -202,13 +208,22 @@ public sealed class PulseWorker : IDisposable
         }
         finally
         {
-            LastPulse = new PulseRecord(_axis, job.Milliseconds, actual, job.Rate, rejected);
+            var record = new PulseRecord(_axis, job.Milliseconds, actual, job.Rate, rejected);
+            LastPulse = record;
             lock (_gate)
             {
                 _job = null;
                 Idle.Set();
             }
             job.Started.Set();
+            try
+            {
+                Completed?.Invoke(this, record);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "A pulse record was not delivered");
+            }
         }
     }
 

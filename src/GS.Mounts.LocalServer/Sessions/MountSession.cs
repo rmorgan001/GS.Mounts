@@ -1,0 +1,194 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Core.Pointing;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>
+/// One slot (spec section 5): who is connected, and the mount while anyone is. Connections and disconnections
+/// are carried out one at a time, in the order asked.
+/// </summary>
+public sealed class MountSession(int slot, SessionServices services) : IDisposable
+{
+    private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly ConnectionRegistry _clients = new();
+    private readonly Lock _gate = new();
+    private readonly Dictionary<long, int> _pending = [];
+    private Task _last = Task.CompletedTask;
+    private volatile MountConnection? _connection;
+    private bool _disposed;
+
+    public int Slot => slot;
+
+    /// <summary>The mount is connected.</summary>
+    public bool IsOpen => _connection is not null;
+
+    /// <summary>The connected mount.</summary>
+    /// <exception cref="MountNotConnectedException">No client is connected.</exception>
+    public ActiveMount Mount => _connection?.Mount
+                                ?? throw new MountNotConnectedException($"Mount {slot} is not connected");
+
+    /// <summary>This client is connected, and the mount with it.</summary>
+    public bool IsConnected(long client) => _connection is not null && _clients.Contains(client);
+
+    /// <summary>A connection or disconnection this client asked for has not finished.</summary>
+    public bool IsConnecting(long client)
+    {
+        lock (_gate) return _pending.ContainsKey(client);
+    }
+
+    /// <summary>Connects a client, opening the mount if it is the first, and waits for it.</summary>
+    public void Connect(long client) => Wait(ConnectAsync(client), "connect");
+
+    /// <summary>The same without waiting.</summary>
+    public Task ConnectAsync(long client) => Enqueue(client, () =>
+    {
+        if (_connection is null)
+        {
+            _connection = MountConnection.Open(slot, services, Lost);
+            Log($"Connected {_connection.Mount.Driver.Metadata.DisplayName}");
+        }
+        _clients.Add(client);
+    });
+
+    /// <summary>Disconnects a client, closing the mount if it was the last, and waits for it.</summary>
+    public void Disconnect(long client) => Wait(DisconnectAsync(client), "disconnect");
+
+    /// <summary>The same without waiting.</summary>
+    public Task DisconnectAsync(long client) => Enqueue(client, () =>
+    {
+        _clients.Remove(client);
+        if (_clients.Count == 0) Close();
+    });
+
+    /// <summary>A client has gone without disconnecting. Does not wait, as it is called from a finalizer.</summary>
+    public void Release(long client)
+    {
+        // Held across both, as an exception on the finalizer thread would end the process.
+        lock (_gate)
+        {
+            if (!_disposed) DisconnectAsync(client);
+        }
+    }
+
+    /// <summary>Gives the mount a command, then measures it so that the effect can be read at once.</summary>
+    public void Command(Action<PointingLayer> command) => Command(layer =>
+    {
+        command(layer);
+        return true;
+    });
+
+    /// <summary>The same for a command with a result.</summary>
+    public T Command<T>(Func<PointingLayer, T> command)
+    {
+        var mount = Mount;
+        try
+        {
+            return command(mount.Layer);
+        }
+        finally
+        {
+            mount.State.Refresh();
+        }
+    }
+
+    /// <summary>Stops the mount at once, if there is one.</summary>
+    public void EmergencyStop()
+    {
+        if (_connection is not { } connection) return;
+        connection.Mount.Layer.EmergencyStop();
+        connection.Mount.State.Refresh();
+    }
+
+    /// <summary>Disconnects everyone and closes the mount.</summary>
+    public void Dispose()
+    {
+        Task closing;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            closing = _last = _last.ContinueWith(_ =>
+            {
+                _clients.Clear();
+                Close();
+            }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+        }
+        closing.Wait(ConnectTimeout);
+    }
+
+    // The link could not reopen: the slot is disconnected and clients find it so.
+    private void Lost(MountConnection connection)
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _last = _last.ContinueWith(_ =>
+            {
+                if (_connection != connection) return;
+                _clients.Clear();
+                Close();
+            }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+        }
+    }
+
+    private void Close()
+    {
+        if (_connection is not { } connection) return;
+        _connection = null;
+        connection.Dispose();
+        Log("Disconnected");
+    }
+
+    private Task Enqueue(long client, Action work)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            _pending[client] = _pending.GetValueOrDefault(client) + 1;
+            var task = _last.ContinueWith(_ =>
+            {
+                try
+                {
+                    work();
+                }
+                finally
+                {
+                    // Before the task completes, so that whoever waited for it no longer sees it pending.
+                    lock (_gate)
+                    {
+                        if (--_pending[client] == 0) _pending.Remove(client);
+                    }
+                }
+            }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+            _last = task;
+            return task;
+        }
+    }
+
+    private void Wait(Task task, string what)
+    {
+        // WaitAny does not throw, so that the failure can be rethrown as itself.
+        if (Task.WaitAny([task], ConnectTimeout) < 0)
+            throw new TimeoutException($"Mount {slot} did not {what} in time");
+        task.GetAwaiter().GetResult();
+    }
+
+    private void Log(string message) => services.Monitor.Log(
+        MonitorDevice.Telescope, MonitorCategory.Server, MonitorType.Information, slot, message);
+}

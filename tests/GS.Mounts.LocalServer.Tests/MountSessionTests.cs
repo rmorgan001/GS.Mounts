@@ -1,0 +1,292 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.LocalServer.Sessions;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>A slot's session: connecting, sharing, commands and what is saved (spec sections 5 and 11.6).</summary>
+public sealed class MountSessionTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private MountSession Connected(long client = 1)
+    {
+        var session = _h.Session();
+        session.Connect(client);
+        return session;
+    }
+
+    [Fact]
+    public void An_unconfigured_slot_says_so()
+    {
+        var session = _h.Session(2);
+
+        var refused = Should.Throw<SlotNotConfiguredException>(() => session.Connect(1));
+
+        refused.Message.ShouldBe("Slot 2 is not configured \u2014 open Setup");
+        session.IsConnected(1).ShouldBeFalse();
+        session.IsConnecting(1).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Connecting_gives_a_state_that_can_be_read_at_once()
+    {
+        var session = Connected();
+
+        session.IsConnected(1).ShouldBeTrue();
+        var state = session.Mount.State.Read();
+        state.AtHome.ShouldBeTrue();
+        state.Link.ShouldBe(LinkState.Connected);
+    }
+
+    [Fact]
+    public void Nothing_can_be_commanded_before_connecting()
+    {
+        var session = _h.Session();
+
+        Should.Throw<MountNotConnectedException>(() => _ = session.Mount);
+        Should.Throw<MountNotConnectedException>(() => session.Command(layer => layer.Tracking = true));
+    }
+
+    [Fact]
+    public void A_second_client_shares_the_mount_and_only_the_last_to_leave_closes_it()
+    {
+        var session = Connected(1);
+        var mount = session.Mount;
+
+        session.Connect(2);
+        session.Mount.ShouldBeSameAs(mount);
+        session.Disconnect(1);
+
+        session.IsConnected(1).ShouldBeFalse();
+        session.IsConnected(2).ShouldBeTrue();
+        session.Mount.ShouldBeSameAs(mount);
+
+        session.Disconnect(2);
+
+        Should.Throw<MountNotConnectedException>(() => _ = session.Mount);
+    }
+
+    [Fact]
+    public void A_client_that_never_connected_cannot_close_the_mount()
+    {
+        var session = Connected(1);
+
+        session.Disconnect(2);
+
+        session.IsConnected(1).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Releasing_a_client_disconnects_it()
+    {
+        var session = Connected(1);
+
+        session.Release(1);
+
+        SessionHarness.Until(() => !session.IsOpen, "the mount to close");
+    }
+
+    [Fact]
+    public async Task Connecting_is_reported_while_it_happens()
+    {
+        _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = 100 } });
+        var session = _h.Session();
+
+        var connecting = session.ConnectAsync(1);
+
+        session.IsConnecting(1).ShouldBeTrue();
+        session.IsConnected(1).ShouldBeFalse();
+        await connecting;
+        session.IsConnecting(1).ShouldBeFalse();
+        session.IsConnected(1).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Connect_and_disconnect_happen_in_the_order_asked()
+    {
+        var session = _h.Session();
+
+        var first = session.ConnectAsync(1);
+        var second = session.DisconnectAsync(1);
+        var third = session.ConnectAsync(2);
+        await Task.WhenAll(first, second, third);
+
+        session.IsConnected(1).ShouldBeFalse();
+        session.IsConnected(2).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_failed_connection_leaves_nothing_behind()
+    {
+        _h.Configure(1, s => s with { Site = null });
+        var session = _h.Session();
+
+        Should.Throw<SettingsException>(() => session.Connect(1));
+        session.IsConnected(1).ShouldBeFalse();
+        session.IsOpen.ShouldBeFalse();
+
+        _h.Configure(1);
+        session.Connect(1);
+        session.IsConnected(1).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void An_unknown_driver_is_named()
+    {
+        _h.Configure(1, s => s with { DriverId = "Nonesuch" });
+
+        Should.Throw<SlotNotConfiguredException>(() => _h.Session().Connect(1)).Message.ShouldContain("Nonesuch");
+    }
+
+    [Fact]
+    public void The_effect_of_a_command_can_be_read_straight_after_it()
+    {
+        var session = Connected();
+
+        session.Command(layer => layer.Tracking = true);
+
+        session.Mount.State.Read().Tracking.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_refused_command_throws_and_the_state_is_still_current()
+    {
+        var session = Connected();
+        var before = session.Mount.State.Current.Version;
+
+        Should.Throw<InvalidOperationException>(
+            () => session.Command(layer => layer.SlewToCoordinates(new(1, 20))));
+
+        session.Mount.State.Current.Version.ShouldBeGreaterThan(before);
+    }
+
+    [Fact]
+    public async Task Parking_is_saved_and_survives_a_reconnection()
+    {
+        var session = Connected();
+
+        await session.Command(layer => layer.Park());
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).AtPark, "the park to be saved");
+        session.Disconnect(1);
+        session.Connect(1);
+
+        session.Mount.State.Read().AtPark.ShouldBeTrue();
+        session.Command(layer => layer.Unpark());
+        _h.Settings.GetSlot(1).AtPark.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(null, "Default")]
+    [InlineData("Roof", "Roof")]
+    public void A_new_park_position_is_saved_under_the_selected_name(string? selected, string saved)
+    {
+        _h.Configure(1, s => s with
+        {
+            ParkName = selected,
+            ParkPositions = [new ParkPosition("Wall", new(1, 2)), new ParkPosition("Roof", new(3, 4))]
+        });
+        var session = Connected();
+        session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        Thread.Sleep(300);
+        session.Command(layer => layer.MoveAxis(Axis.Axis2, 0));
+        var here = session.Mount.State.Current.Axis2.Degrees;
+
+        session.Command(layer => layer.SetPark());
+
+        var slot = _h.Settings.GetSlot(1);
+        slot.ParkName.ShouldBe(saved);
+        slot.ParkPositions.Single(p => p.Name == saved).Position.Axis2Degrees.ShouldBe(here, 0.01);
+        slot.ParkPositions.Single(p => p.Name == "Wall").Position.ShouldBe(new AxisPosition(1, 2));
+    }
+
+    // Disconnecting must leave the mount still, and a reconnected simulator is where it was left.
+    // On a slow connection the stops are still queued when the link is about to close.
+    [Theory]
+    [InlineData(2)]
+    [InlineData(120)]
+    public void Disconnecting_stops_the_mount(double latency)
+    {
+        _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = latency } });
+        var session = Connected();
+        session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        Thread.Sleep(300);
+
+        var leaving = session.Mount.State.ReadFreshPosition().Axis2Degrees;
+        session.Disconnect(1);
+        // Long enough to tell: connecting stops a mount too, so it must not have moved in between.
+        Thread.Sleep(3000);
+        session.Connect(1);
+        var first = session.Mount.State.Current.Axis2.Degrees;
+        Thread.Sleep(300);
+
+        leaving.ShouldBeLessThan(89.9);
+        first.ShouldBe(leaving, 1.2);
+        session.Mount.State.Current.Axis2.Degrees.ShouldBe(first, 1e-4);
+    }
+
+    [Fact]
+    public void A_serial_fault_stops_tracking_and_says_why()
+    {
+        var session = Connected();
+        session.Command(layer => layer.Tracking = true);
+
+        // Silence long enough for ten requests to fail.
+        var faults = _h.Simulator.Faults(1);
+        faults.DropSeconds = 3;
+        faults.DropPercent = 100;
+        Thread.Sleep(100);
+        faults.DropPercent = 0;
+
+        SessionHarness.Until(() => session.IsOpen && session.Mount.Layer.Fault is not null, "the fault", 20);
+        session.Mount.Layer.Tracking.ShouldBeFalse();
+        session.Mount.Layer.Fault.ShouldNotBeNull().ShouldContain("Serial fault");
+        _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Error && e.Slot == 1);
+    }
+
+    [Fact]
+    public void Guide_pulses_reach_the_monitor()
+    {
+        var session = Connected();
+        session.Command(layer => layer.Tracking = true);
+
+        session.Command(layer => layer.PulseGuide(GuideDirection.North, 100));
+
+        SessionHarness.Until(() => !_h.Monitor.Pulses.IsEmpty, "the pulse record");
+        _h.Monitor.Pulses.TryPeek(out var pulse);
+        pulse!.Slot.ShouldBe(1);
+        pulse.Axis.ShouldBe(Axis.Axis2);
+        pulse.RequestedMilliseconds.ShouldBe(100);
+        pulse.ActualMilliseconds.ShouldBe(100, 10);
+        pulse.Rejected.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Connections_are_logged()
+    {
+        Connected().Disconnect(1);
+
+        _h.Monitor.Entries.ShouldContain(e => e.Slot == 1 && e.Message.Contains("Connected"));
+        _h.Monitor.Entries.ShouldContain(e => e.Slot == 1 && e.Message.Contains("Disconnected"));
+    }
+}

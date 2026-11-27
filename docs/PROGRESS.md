@@ -10,7 +10,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
-- [ ] 6. LocalServer
+- [ ] 6. LocalServer — 6a and 6b committed 2026-11-27
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
@@ -231,7 +231,7 @@ Not covered by a test: the locking around the start of a guide pulse.
 
 Each `MountSession` must:
 - build the options with `PointingOptionsFactory`, two `PulseWorker`s whose desired rate is
-  `PointingLayer.DesiredRate`, and a `PulseControl`; send `PulseControl.Faulted` to `ReportPulseFault`;
+  `PointingLayer.DesiredRate`, and a `PulseControl`; send `PulseControl.Faulted` to `ReportFault`;
 - call `Start` after the driver initialises, and `Update` after every poll. Altazimuth rates are aimed over
   2.5 s, so updates further apart than that overshoot;
 - give a position reader that never returns a sample older than the last command: sync, connect and slew
@@ -251,6 +251,56 @@ Working practice so far: tests first and seen to fail; clean Release build with 
 before reporting; each piece reviewed by the owner and committed only when asked; no Claude co-author line;
 GSServer, GreenSwampAlpaca, GS.Point3DWeb and GS.TestHarness are read-only; differences from the spec or
 GSServer are listed here.
+
+## Step 6: LocalServer
+
+Plan approved 2026-11-27, with a fourth test project (`GS.Mounts.LocalServer.Tests`, from 6b) and per-user COM
+registration for tests, removed after each run.
+
+| Piece | Status |
+| --- | --- |
+| 6a. State service: poll loop, snapshots, projection, stale data, slower polling on a degraded link | Committed 2026-11-27 |
+| 6b. `MountSession`, `SlotManager`, connection registry | Committed 2026-11-27 |
+| 6c. COM hosting: GUIDs, registration, class factories, lifetime | Not started |
+| 6d. The six telescope classes | Not started |
+| 6e. The six mount API classes and the simulator API | Not started |
+| 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Not started |
+| 6g. Conform Universal and GS.TestHarness against simulator slots | Not started |
+
+6a (`MountStateService`, Infrastructure). Release build with no warnings; 1,115 tests, three runs without a
+failure. Not code reviewed.
+- Changed from the approved plan: the layer's position reader asks the mount directly (`ReadFreshPosition`)
+  instead of waiting for the next poll, which could deadlock against the poll thread. Each such read is one
+  more poll's worth of traffic.
+- Each poll hands its position to `PointingLayer.Update(position, sentTimestamp)`, so limits and altazimuth
+  rates need no second read. A poll sent before a sync or other change of the counters is ignored.
+- Rates are worked out from sample times. Projection moves the axis angles at those rates; GSServer's
+  `SkyPredictor` is not ported.
+- Stale means older than five times the present poll interval, or 2 s if longer.
+- For 6b: call `Refresh` after every command so that it can be read at once; `Current` and `Read` throw
+  `PositionStaleException` before the first poll.
+
+6b (`LocalServer/Sessions`). Release build with no warnings; 1,147 tests, three runs without a failure. Not code
+reviewed. Ten of its tests take real time (a serial fault, a lost link, disconnecting a moving mount).
+- `IMountDriverFactory` (Abstractions) creates a slot's driver and transport; `SimulatorDriverFactory` keeps
+  each slot's controller so that a simulated mount keeps its position between connections.
+- `MountSession` connects and disconnects in the order asked, opening the mount for the first client and closing
+  it after the last. `MountConnection` builds and takes down the link, state service, pulse workers and layer.
+- Disconnecting waits for the queued stops to be sent before closing the link; without that, a slow link
+  dropped them and the mount kept moving.
+- A serial fault stops tracking and raises a slot fault (spec 7.6 says "resume"; polling resumes, tracking does
+  not). A port that cannot be reopened disconnects every client.
+- A closed pointing layer refuses every command that could move the mount (`ObjectDisposedException`).
+- `PulseWorker.Completed` sends each pulse to the monitor. `ReportPulseFault` is now `ReportFault`.
+- The fourth test project is not in spec section 17 or section 4; the layout test lists it.
+
+For 6c to 6e:
+- Build `SessionServices` with one `MountClock` (as both clock and time provider) and call `Release` from COM
+  finalizers. `Command` runs a layer command and measures afterwards.
+- Exceptions to map as well as the layer's: `MountNotConnectedException` (and its
+  `SlotNotConfiguredException`) to not connected, `PositionStaleException` to driver exception,
+  `ObjectDisposedException` to not connected.
+- Control mode, and applying changed settings to a connected slot, are not done.
 
 ## Step 3: Core and Abstractions
 
