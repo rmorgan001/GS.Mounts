@@ -2,4 +2,7 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GS.Mounts.Core.Tests" />
+  </ItemGroup>
 </Project>

@@ -70,6 +70,9 @@ public sealed class SettingsServiceTests : IDisposable
             Limits = new LimitSettings(10, 5, 15),
             GuideRates = new GuideRateSettings(0.002, 0.002),
             AllowRawCommands = true,
+            AtPark = true,
+            ParkName = "Home",
+            TrackAfterUnpark = false,
             ControlMode = ControlMode.ApiExclusive,
             DriverSettings = new JsonObject { ["pPec"] = true }
         };

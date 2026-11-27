@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a and 2b committed, 2c built
+- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a to 2c committed, 2d built
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -35,8 +35,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 | --- | --- |
 | 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | Committed 2026-11-27 |
 | 2b. Slew planning: limits checks, coarse slew and fine correction | Committed 2026-11-27 |
-| 2c. Tracking: rates and offsets, alt-az rates | **Built, awaiting review** |
-| 2d. Park, unpark, home | Not started |
+| 2c. Tracking: rates and offsets, alt-az rates | Committed 2026-11-27 |
+| 2d. Park, unpark, home | **Built, awaiting review** |
 | 2e. Sync and alignment offsets | Not started |
 | 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
 
@@ -47,6 +47,18 @@ Separate east and west hour angle limits (requested 2026-11-27) — committed:
   there the sides are mirrored in hour angle.
 - Range 0 to 90 degrees each. With equal values the flip zone matches GSServer's.
 - Not yet connected: the slot's settings to `GeometryOptions`, and the tracking test to tracking (2c, 2f).
+
+2d (`MountParking`, `DefaultPositions`) follows GSServer's park, unpark and home.
+- Default home and park: German (90, 90); altazimuth (0, 0); fork facing the equator at altitude 5 (home)
+  and 0 (park). At home is GSServer's circle of about 0.119 degrees.
+- Slots now save the parked state, the selected park name and "track after unpark" (default on).
+- Park positions are stored as mount axis angles. GSServer stores a different form (and altitude/azimuth for
+  forks), so the Phase 1b settings import must convert them.
+- Difference: the mount is marked parked only if the slew ends on target; GSServer marks it parked when the
+  slew completes.
+- Not included: home sensors and auto-home, and refusing other motion while parked. 2f calls
+  `RequireUnparked` for that, saves the state on `ParkedChanged`, and builds the home and park positions from
+  slot settings.
 
 2c (`Tracking`, `AltAzTracker`) follows GSServer's `SetTracking`, rate direction rules and predictor.
 - Tests drive the axes at the computed rates and check the pointing: equatorial mounts hold position and

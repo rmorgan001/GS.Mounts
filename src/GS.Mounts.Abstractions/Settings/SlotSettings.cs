@@ -89,6 +89,15 @@ public sealed record SlotSettings
     /// <summary>Park positions.</summary>
     public IReadOnlyList<ParkPosition> ParkPositions { get; init; } = [];
 
+    /// <summary>The mount is parked. Kept so that it stays parked across restarts.</summary>
+    public bool AtPark { get; init; }
+
+    /// <summary>Name of the selected park position, or null for the default.</summary>
+    public string? ParkName { get; init; }
+
+    /// <summary>Start tracking when an equatorial mount is unparked.</summary>
+    public bool TrackAfterUnpark { get; init; } = true;
+
     /// <summary>Limits, or null for the driver's defaults.</summary>
     public LimitSettings? Limits { get; init; }
 
