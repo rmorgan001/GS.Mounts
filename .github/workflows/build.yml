@@ -1,0 +1,18 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build GreenSwampMounts.sln -c Release
+      - run: dotnet test GreenSwampMounts.sln -c Release --no-build
+      - run: dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server

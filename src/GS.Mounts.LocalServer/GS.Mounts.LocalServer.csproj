@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishAot>false</PublishAot>
+    <PublishSingleFile>false</PublishSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GS.Mounts.Abstractions\GS.Mounts.Abstractions.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Api.Contracts\GS.Mounts.Api.Contracts.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Core\GS.Mounts.Core.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Drivers.Celestron\GS.Mounts.Drivers.Celestron.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Drivers.Simulator\GS.Mounts.Drivers.Simulator.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Drivers.SkyWatcher\GS.Mounts.Drivers.SkyWatcher.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Infrastructure\GS.Mounts.Infrastructure.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Localization\GS.Mounts.Localization.csproj" />
+    <ProjectReference Include="..\GS.Mounts.WebUI\GS.Mounts.WebUI.csproj" />
+  </ItemGroup>
+</Project>

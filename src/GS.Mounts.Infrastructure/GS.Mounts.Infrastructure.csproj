@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\GS.Mounts.Abstractions\GS.Mounts.Abstractions.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Core\GS.Mounts.Core.csproj" />
+  </ItemGroup>
+</Project>

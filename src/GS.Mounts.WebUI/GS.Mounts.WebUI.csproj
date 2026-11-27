@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <ProjectReference Include="..\GS.Mounts.Abstractions\GS.Mounts.Abstractions.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Core\GS.Mounts.Core.csproj" />
+    <ProjectReference Include="..\GS.Mounts.Localization\GS.Mounts.Localization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

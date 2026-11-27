@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GS.Mounts.Drivers.Celestron\GS.Mounts.Drivers.Celestron.csproj" />
+    <ProjectReference Include="..\..\src\GS.Mounts.Drivers.Simulator\GS.Mounts.Drivers.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\GS.Mounts.Drivers.SkyWatcher\GS.Mounts.Drivers.SkyWatcher.csproj" />
+  </ItemGroup>
+</Project>

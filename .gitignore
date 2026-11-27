@@ -1,0 +1,7 @@
+[Bb]in/
+[Oo]bj/
+out/
+TestResults/
+*.user
+.vs/
+*.log
