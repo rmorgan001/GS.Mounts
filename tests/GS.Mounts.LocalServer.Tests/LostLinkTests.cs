@@ -26,40 +26,6 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>A port that cannot be reopened after a serial fault (spec section 7.6).</summary>
 public sealed class LostLinkTests : IDisposable
 {
-    /// <summary>The simulator over a port that opens once and then, when unplugged, not again.</summary>
-    private sealed class Unplugged(SessionHarness h) : IMountDriverFactory
-    {
-        public bool Gone { get; set; }
-
-        public string DriverId => "Simulator";
-
-        public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter)
-        {
-            var device = h.Simulator.Create(slot, clock, waiter);
-            return device with { Transport = new Port(device.Transport, this) };
-        }
-
-        private sealed class Port(ITransport port, Unplugged owner) : ITransport
-        {
-            public bool IsOpen => port.IsOpen;
-            public string Description => port.Description;
-            public string? ExclusiveKey => port.ExclusiveKey;
-            public int BytesToRead => port.BytesToRead;
-
-            public void Open()
-            {
-                if (owner.Gone) throw new IOException("The port is not there");
-                port.Open();
-            }
-
-            public void Close() => port.Close();
-            public void Write(ReadOnlySpan<byte> data) => port.Write(data);
-            public int Read(Span<byte> buffer, TimeSpan timeout) => port.Read(buffer, timeout);
-            public void DiscardInput() => port.DiscardInput();
-            public void Dispose() => port.Dispose();
-        }
-    }
-
     private readonly SessionHarness _h = new();
 
     public void Dispose() => _h.Dispose();

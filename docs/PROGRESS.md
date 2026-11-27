@@ -10,7 +10,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
-- [ ] 6. LocalServer — 6a to 6e committed 2026-11-27
+- [ ] 6. LocalServer — 6a to 6f committed 2026-11-27
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
@@ -264,7 +264,7 @@ registration for tests, removed after each run.
 | 6c. COM hosting: GUIDs, registration, class factories, lifetime | Committed 2026-11-27 |
 | 6d. The six telescope classes | Committed 2026-11-27 |
 | 6e. The six mount API classes and the simulator API | Committed 2026-11-27 |
-| 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Not started |
+| 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Committed 2026-11-27 |
 | 6g. Conform Universal and GS.TestHarness against simulator slots | Not started |
 
 6a (`MountStateService`, Infrastructure). Release build with no warnings; 1,115 tests, three runs without a
@@ -351,6 +351,19 @@ Choices made here, where the spec names members but not behaviour, to confirm:
 - Errors are the same ASCOM exceptions the telescopes raise.
 - Not all GUIDs are in `ComIds.cs` as spec section 1 asks: the contract interfaces' are in `Api.Contracts` and
   `SimulatorApi`'s in the simulator project, which cannot refer to the server.
+
+6f (`SafetyHandlers`, `WindowsEvents`, `TrayMenu`, `TrayIcon`). Release build with no warnings; 1,253 tests,
+three runs without a failure. `Test-Com.ps1` passed with the tray running. Not code reviewed.
+- **Not tried for real:** sleep and wake, sign-out, shutdown, console signals, a crash, and clicking the tray
+  menu. The handlers are tested with events raised by the tests.
+- Ending the process stops every mount through the link's emergency path (500 ms), each slot on its own thread.
+- Sleep stops the mounts and refuses commands, stop commands included; waking reconnects, keeps the clients,
+  and leaves tracking off. A slot that cannot reconnect disconnects its clients.
+- The tray has STOP ALL and Exit, in English. "Open UI" and the setup entries come with step 7, as does
+  localisation. The icon is the Windows application icon.
+
+Working practice from 2026-11-27 (owner): each finished piece is committed without waiting, and work carries on
+without stopping for review.
 
 ## Step 3: Core and Abstractions
 

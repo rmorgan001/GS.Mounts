@@ -43,6 +43,16 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
                 : throw new InvalidOperationException($"Slot {slot} has no simulated mount yet");
     }
 
+    /// <summary>The simulated controller of a slot, which is the mount itself.</summary>
+    /// <exception cref="InvalidOperationException">The slot has not been connected.</exception>
+    public VirtualController Controller(int slot)
+    {
+        lock (_mounts)
+            return _mounts.TryGetValue(slot, out var mount)
+                ? mount.Controller
+                : throw new InvalidOperationException($"Slot {slot} has no simulated mount yet");
+    }
+
     /// <inheritdoc />
     public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter)
     {

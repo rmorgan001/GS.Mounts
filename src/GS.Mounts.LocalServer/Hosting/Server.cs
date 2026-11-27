@@ -32,6 +32,20 @@ internal static class Server
     public static string DataFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "GreenSwampMounts");
 
+    // The server works without its icon, as on a machine with nobody signed in.
+    private static TrayIcon? ShowTray(SlotManager slots, ServerLifetime lifetime, Action<MonitorType, string> log)
+    {
+        try
+        {
+            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm));
+        }
+        catch (Exception e)
+        {
+            log(MonitorType.Warning, $"No tray icon: {e.Message} {e.InnerException?.Message}");
+            return null;
+        }
+    }
+
     public static void Run(CommandLine line, IReadOnlyList<string> arguments)
     {
         using var clock = new MountClock();
@@ -64,6 +78,12 @@ internal static class Server
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive, () => null,
                 // Generation 2, where long-lived wrappers end up.
                 () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
+
+            // Listening before anything can be commanded.
+            using var events = new WindowsEvents();
+            using var safety = new SafetyHandlers(events, slots, lifetime, monitor);
+            events.Start();
+            using var tray = ShowTray(slots, lifetime, Log);
 
             using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor, settings, clock)))
             {

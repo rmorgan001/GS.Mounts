@@ -14,6 +14,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
@@ -32,8 +34,73 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private Task _last = Task.CompletedTask;
     private volatile MountConnection? _connection;
     private bool _disposed;
+    private volatile string? _held;
 
     public int Slot => slot;
+
+    /// <summary>Commands are refused while the computer sleeps or the server is ending.</summary>
+    public bool IsSuspended => _held is not null;
+
+    public int ClientCount => _clients.Count;
+
+    /// <summary>The computer is about to sleep: stop the mount and take no commands until woken.</summary>
+    public void Suspend()
+    {
+        _held = $"Mount {slot} takes no commands while the computer sleeps";
+        if (_connection is not { } connection) return;
+        try
+        {
+            connection.Mount.Layer.EmergencyStop();
+            // Stops are only queued: an answer to a later request shows that they have gone.
+            ((IAxisActuator)connection.Mount.Driver).GetAxisStatus(Axis.Axis1);
+            connection.Mount.State.Refresh();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"Stopping before sleep: {e.Message}");
+        }
+    }
+
+    /// <summary>
+    /// The computer has woken: reconnect, keeping the clients, then take commands again. Tracking stays off until
+    /// a client asks for it.
+    /// </summary>
+    public Task ResumeAsync()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return Task.CompletedTask;
+            return _last = _last.ContinueWith(_ =>
+            {
+                try
+                {
+                    if (_connection is null) return;
+                    Close();
+                    _connection = MountConnection.Open(slot, services, Lost);
+                    Log("Reconnected after sleep");
+                }
+                catch (Exception e)
+                {
+                    _clients.Clear();
+                    Log(MonitorType.Error, $"Mount {slot} could not reconnect after sleep: {e.Message}");
+                }
+                finally
+                {
+                    _held = null;
+                }
+            }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
+        }
+    }
+
+    /// <summary>
+    /// The process is ending: the link stops the mount itself, within the deadline, even if an exchange is stuck.
+    /// </summary>
+    public void EmergencyShutdown(TimeSpan deadline)
+    {
+        _held = $"Mount {slot} takes no commands: the server is ending";
+        if (_connection is not { } connection) return;
+        connection.Mount.Link.EmergencyShutdown(connection.Mount.Driver.EmergencyStopAll, deadline);
+    }
 
     /// <summary>The mount is connected.</summary>
     public bool IsOpen => _connection is not null;
@@ -100,6 +167,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public T Command<T>(Func<PointingLayer, T> command)
     {
         var mount = Mount;
+        if (_held is { } reason) throw new MountSuspendedException(reason);
         try
         {
             return command(mount.Layer);
@@ -192,6 +260,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         task.GetAwaiter().GetResult();
     }
 
-    private void Log(string message) => services.Monitor.Log(
-        MonitorDevice.Telescope, MonitorCategory.Server, MonitorType.Information, slot, message);
+    private void Log(string message) => Log(MonitorType.Information, message);
+
+    private void Log(MonitorType type, string message) =>
+        services.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Server, type, slot, message);
 }

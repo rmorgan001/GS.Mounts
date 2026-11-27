@@ -1,0 +1,80 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Windows.Forms;
+
+namespace GS.Mounts.LocalServer.Hosting;
+
+/// <summary>
+/// The notification area icon, on an STA thread of its own that runs nothing but its message loop (spec section
+/// 5). The web interface's entries arrive with it.
+/// </summary>
+internal sealed class TrayIcon : IDisposable
+{
+    private readonly Thread _thread;
+    private readonly ManualResetEventSlim _ready = new();
+    private SynchronizationContext? _context;
+    private Exception? _failure;
+
+    public TrayIcon(Func<Func<string, bool>, TrayMenu> menu)
+    {
+        _thread = new Thread(() => Run(menu)) { IsBackground = true, Name = "Tray" };
+        _thread.SetApartmentState(ApartmentState.STA);
+        _thread.Start();
+        _ready.Wait(TimeSpan.FromSeconds(10));
+        if (_failure is not null) throw new InvalidOperationException("The tray icon could not be shown", _failure);
+    }
+
+    public void Dispose()
+    {
+        _context?.Post(_ => Application.ExitThread(), null);
+        _thread.Join(TimeSpan.FromSeconds(5));
+    }
+
+    private void Run(Func<Func<string, bool>, TrayMenu> menu)
+    {
+        try
+        {
+            using var strip = new ContextMenuStrip();
+            var actions = menu(question => MessageBox.Show(question, "GreenSwamp Mounts", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes);
+            // Stop first and in red: it is the entry wanted in a hurry.
+            var stop = new ToolStripMenuItem("STOP ALL") { ForeColor = System.Drawing.Color.Red };
+            stop.Click += (_, _) => actions.StopAll();
+            var exit = new ToolStripMenuItem("Exit");
+            exit.Click += (_, _) => actions.Exit();
+            strip.Items.AddRange([stop, new ToolStripSeparator(), exit]);
+
+            using var icon = new NotifyIcon
+            {
+                Icon = System.Drawing.SystemIcons.Application, Text = "GreenSwamp Mounts", ContextMenuStrip = strip,
+                Visible = true
+            };
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            _context = SynchronizationContext.Current;
+            _ready.Set();
+            Application.Run();
+            icon.Visible = false;
+        }
+        catch (Exception e)
+        {
+            _failure = e;
+        }
+        finally
+        {
+            _ready.Set();
+        }
+    }
+}

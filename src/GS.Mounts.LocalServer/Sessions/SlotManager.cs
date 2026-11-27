@@ -40,5 +40,40 @@ public sealed class SlotManager : IDisposable
     /// <summary>STOP ALL: every slot at once, so that none waits for another.</summary>
     public void EmergencyStopAll() => Parallel.ForEach(_sessions, session => session.EmergencyStop());
 
+    /// <summary>Every slot at once stops its mount and stops taking commands.</summary>
+    public void SuspendAll() => Parallel.ForEach(_sessions, session => session.Suspend());
+
+    /// <summary>Begins reconnecting every slot after sleep, without waiting.</summary>
+    public void ResumeAll()
+    {
+        foreach (var session in _sessions) session.ResumeAsync();
+    }
+
+    /// <summary>
+    /// Stops every mount as the process ends. Each slot has a thread of its own, so that none waits for another
+    /// and nothing depends on the thread pool.
+    /// </summary>
+    public void EmergencyShutdownAll(TimeSpan deadline)
+    {
+        var threads = _sessions.Where(s => s.IsOpen).Select(session => new Thread(() =>
+        {
+            try
+            {
+                session.EmergencyShutdown(deadline);
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Stopping mount {0}: {1}", session.Slot, e.Message);
+            }
+        }) { IsBackground = true }).ToArray();
+        foreach (var thread in threads) thread.Start();
+        var limit = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var thread in threads)
+        {
+            var left = deadline * 2 - limit.Elapsed;
+            if (left > TimeSpan.Zero) thread.Join(left);
+        }
+    }
+
     public void Dispose() => Parallel.ForEach(_sessions, session => session.Dispose());
 }

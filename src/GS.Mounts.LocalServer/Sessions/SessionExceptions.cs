@@ -18,5 +18,8 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <summary>A command or read that needs a connected mount.</summary>
 public class MountNotConnectedException(string message) : InvalidOperationException(message);
 
+/// <summary>A command while the computer sleeps or the server is ending.</summary>
+public sealed class MountSuspendedException(string message) : InvalidOperationException(message);
+
 /// <summary>A slot that has no usable driver.</summary>
 public sealed class SlotNotConfiguredException(string message) : MountNotConnectedException(message);
