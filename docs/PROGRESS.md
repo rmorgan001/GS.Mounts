@@ -5,7 +5,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ## Section 18 checklist
 
 ### 18.1 Phase 1a
-- [ ] 1. COM spike — **open: elevated and CI items untested**
+- [ ] 1. COM spike — **open: only the CI activation item is untested**
 - [ ] 2. Solution skeleton
 - [ ] 3. Core + Abstractions
 - [ ] 4. Infrastructure
@@ -23,19 +23,20 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 ## COM spike results
 
 Machine: Windows 11, .NET 10.0.15 (self-contained publish), ASCOM Platform 7.1, ConformU 4.6.0-rc.1.
-Registration used: per-user (`/registeruser`, HKCU, not elevated). It was removed afterwards.
+Registration used: per-user (`/registeruser`, HKCU, not elevated), then machine-wide (`/register`, HKLM,
+elevated). Both were removed afterwards.
 
 | Item | Result | Evidence |
 | --- | --- | --- |
-| Create by ProgID, 64-bit and 32-bit clients | Pass (per-user registration) | `spike/latebound.vbs` under both `cscript.exe` |
+| Create by ProgID, 64-bit and 32-bit clients | Pass (per-user and machine-wide) | `spike/latebound.vbs` under both `cscript.exe` |
 | IDispatch late binding without a type library | Pass with fix B | See problem 1 |
 | Calls on MTA threads; blocked slot does not stall another | Pass | Slot 2 answered in 1 ms while slot 1 blocked 5 s |
 | Object counting, GC timer, ExitIf | Pass | Server exited 5–10 s after last release; also after a 55 s Conform session |
 | ASCOM Profile registration from .NET 10 | Pass | Late-bound `ASCOM.Utilities.Profile`, not elevated |
 | Conform can connect | Pass through a settings file | See problem 2 |
-| One process for elevated + non-elevated clients | **Not tested** | Needs HKLM registration (elevation) |
+| One process for elevated + non-elevated clients (`RunAs = Interactive User`) | Pass, whichever client starts it; the server runs non-elevated | `spike/Test-Elevated.ps1` |
+| HKLM registration and removal (`/register`, `/unregister /unprofile`) | Pass: self-elevates, writes both registry views, leaves no keys or Profile entries | Registry checked |
 | Activation on a CI runner with no interactive logon | **Not tested** | Needs a runner |
-| HKLM registration (`/register`) | **Not tested** | Needs elevation |
 
 Conform result with fix A or B: 0 errors, 2 issues. `SiderealTime` and `DestinationSideOfPier` come from the spike's fixed values and stubs.
 
@@ -83,9 +84,10 @@ Decision (2026-11-27): ProgIDs are `ASCOM.GS.Mounts.Telescope1` to `...Telescope
 also counts issues. The spike implements slots 1 and 2.
 
 ## Notes
-- A server stayed running about 6 minutes after one client test run, then exited. One object was released
-  only then, most likely COM cleaning up after a client that ended without releasing it. Which client was
-  not identified.
+- The server often stays running after `spike/Test-Clients.ps1`. Once it was left alone it exited after
+  about 6 minutes, when its last object was released; the other times it was stopped by hand. The likely
+  cause is COM cleaning up after a client that ended without releasing the driver. Not confirmed, and the
+  client is not identified.
 - `GreenSwampAlpaca` (`C:\Users\Robert\source\repos\GreenSwampAlpaca`) is a second read-only reference,
   already on .NET 10. Do not use its Alpaca-specific code.
 
@@ -97,4 +99,9 @@ pwsh -File spike/Test-Spike.ps1
 pwsh -File spike/Test-Clients.ps1    # the two .NET Framework early-bound runs are expected to fail
 pwsh -File spike/Test-Conform.ps1
 Start-Process out/server/GS.Mounts.LocalServer.exe /unregisteruser -Wait
+
+# Machine-wide (permission prompts)
+Start-Process out/server/GS.Mounts.LocalServer.exe /register -Wait
+pwsh -File spike/Test-Elevated.ps1
+Start-Process out/server/GS.Mounts.LocalServer.exe /unregister,/unprofile -Wait
 ```
