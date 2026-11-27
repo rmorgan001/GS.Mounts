@@ -43,6 +43,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     public int ClientCount => _clients.Count;
 
+    /// <summary>The connected mount, or null. For readers that must not fail as a slot closes.</summary>
+    public ActiveMount? ActiveOrNull => _connection?.Mount;
+
     /// <summary>The computer is about to sleep: stop the mount and take no commands until woken.</summary>
     public void Suspend()
     {

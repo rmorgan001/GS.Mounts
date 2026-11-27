@@ -1,0 +1,22 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inherits LayoutComponentBase
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+
+<div class="shell">
+    <nav>
+        <h1>@Text["AppName"]</h1>
+        <NavLink href="" Match="NavLinkMatch.All">@Text["Overview"]</NavLink>
+        @foreach (var slot in Directory.Overview())
+        {
+            <span class="slot">@Text["Mount", slot.Slot] <small>@slot.DisplayName</small></span>
+        }
+    </nav>
+    <div class="page">
+        <header>
+            <button type="button" class="stop" @onclick="Directory.StopAll">@Text["StopAll"]</button>
+            <button type="button" onclick="gsmToggleNight()">@Text["Night"]</button>
+        </header>
+        <main>@Body</main>
+    </div>
+</div>

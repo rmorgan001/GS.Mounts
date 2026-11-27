@@ -21,8 +21,19 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <param name="slots">The slots.</param>
 /// <param name="lifetime">Asked to shut the server down.</param>
 /// <param name="confirm">Asks the user a yes-or-no question.</param>
-public sealed class TrayMenu(SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm)
+/// <param name="open">Opens a web address in the user's browser.</param>
+/// <param name="ui">Address of the user interface, or null if it could not start.</param>
+public sealed class TrayMenu(
+    SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm, Action<string> open, Uri? ui)
 {
+    /// <summary>There is a user interface to open.</summary>
+    public bool HasUi => ui is not null;
+
+    public void OpenUi()
+    {
+        if (ui is not null) open(ui.ToString());
+    }
+
     /// <summary>Exits, first asking if any client is connected (spec section 11.5).</summary>
     public void Exit()
     {

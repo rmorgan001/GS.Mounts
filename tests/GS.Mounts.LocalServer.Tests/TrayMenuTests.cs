@@ -35,11 +35,13 @@ public sealed class TrayMenuTests : IDisposable
         _h.Dispose();
     }
 
+    private readonly List<string> _opened = [];
+
     private TrayMenu Menu() => new(_h.Slots, _lifetime, question =>
     {
         _asked.Add(question);
         return _answer;
-    });
+    }, _opened.Add, new Uri("http://127.0.0.1:5050/"));
 
     [Fact]
     public void Exit_with_nobody_connected_needs_no_confirmation()
@@ -79,6 +81,14 @@ public sealed class TrayMenuTests : IDisposable
 
         _h.Slots[1].Mount.Layer.Slewing.ShouldBeFalse();
         _lifetime.ShutdownRequested.IsSet.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Open_UI_opens_the_overview()
+    {
+        Menu().OpenUi();
+
+        _opened.ShouldBe(["http://127.0.0.1:5050/"]);
     }
 
     [Fact]

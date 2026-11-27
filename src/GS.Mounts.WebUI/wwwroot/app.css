@@ -1,0 +1,22 @@
+:root { --back: #f6f7f8; --panel: #ffffff; --text: #1c2430; --faint: #6b7686; --line: #d9dde3; --accent: #1f6f4a; --stop: #c62828; }
+:root.night { --back: #0b0000; --panel: #150000; --text: #ff5a4a; --faint: #a23a30; --line: #3a0d08; --accent: #ff7a60; --stop: #8e0000; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+.shell { display: flex; min-height: 100vh; }
+nav { width: 230px; padding: 16px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+nav h1 { font-size: 17px; margin: 0 0 12px; color: var(--accent); }
+nav a { color: var(--text); text-decoration: none; }
+nav a.active { color: var(--accent); font-weight: 600; }
+nav .slot small { color: var(--faint); }
+.page { flex: 1; min-width: 0; }
+header { display: flex; gap: 12px; justify-content: flex-end; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+main { padding: 8px 20px 24px; overflow-x: auto; }
+button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+button.stop { background: var(--stop); border-color: var(--stop); color: #fff; font-weight: 700; letter-spacing: .05em; }
+:root.night button.stop { color: #ffd0c8; }
+table { border-collapse: collapse; width: 100%; background: var(--panel); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { color: var(--faint); font-weight: 600; }
+tr.unused td { color: var(--faint); }
+td.fault, td.link-SerialFault, td.link-Degraded { color: var(--stop); }
+:root.night td.fault, :root.night td.link-SerialFault, :root.night td.link-Degraded { color: #ffb0a0; }

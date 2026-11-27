@@ -1,0 +1,74 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/"
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+
+<PageTitle>@Text["Overview"] - @Text["AppName"]</PageTitle>
+<h2>@Text["Overview"]</h2>
+<table>
+    <thead>
+        <tr>
+            <th>#</th><th>@Text["Name"]</th><th>@Text["Driver"]</th><th>@Text["Port"]</th><th>@Text["Link"]</th>
+            <th>@Text["Clients"]</th><th>@Text["PollRate"]</th><th>@Text["Control"]</th><th>@Text["Fault"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var slot in _view!.Slots)
+        {
+            <tr class="@(slot.DriverId is null ? "unused" : "")">
+                <td>@slot.Slot</td>
+                <td>@slot.DisplayName</td>
+                <td>@(slot.DriverId ?? Text["NotConfigured"].Value)</td>
+                <td>@slot.Port</td>
+                <td class="link-@slot.Link">@Text["Link" + slot.Link]</td>
+                <td>@slot.Clients</td>
+                <td>@slot.PollsPerSecond?.ToString("F1")</td>
+                <td>@Text["Control" + slot.ControlMode]</td>
+                <td class="fault">@slot.Fault</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    // Once a second is as fast as anyone reads a table.
+    private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
+
+    private readonly CancellationTokenSource _closed = new();
+    private OverviewViewModel? _view;
+
+    protected override void OnInitialized()
+    {
+        _view = new OverviewViewModel(Directory);
+        _view.Refresh();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _ = KeepCurrent();
+    }
+
+    private async Task KeepCurrent()
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+            {
+                _view!.Refresh();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+}

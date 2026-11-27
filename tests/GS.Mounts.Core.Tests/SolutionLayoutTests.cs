@@ -88,7 +88,8 @@ public sealed class SolutionLayoutTests
     public void Server_is_published_as_the_spec_requires()
     {
         var project = Load("src", "LocalServer");
-        string Property(string name) => project.Descendants(name).Single().Value;
+        // The project's own properties; a build step may set one for a moment.
+        string Property(string name) => project.Root!.Elements("PropertyGroup").Elements(name).Single().Value;
 
         Property("OutputType").ShouldBe("WinExe");
         Property("RuntimeIdentifier").ShouldBe("win-x64");

@@ -11,7 +11,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
 - [x] 6. LocalServer — committed 2026-11-27; 6a to 6g have had no code review
-- [ ] 7. WebUI
+- [ ] 7. WebUI — 7a committed 2026-11-27
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
 ### 18.2 Milestone 1
@@ -398,6 +398,29 @@ errors and no issues. Release build with no warnings; 1,277 tests. The harness's
 fixed:
 - Rate offsets still read non-zero at the lunar, solar and King rates. Leaving the sidereal rate now clears them.
 - `DoesRefraction` was not implemented. It reads false; setting it is not implemented.
+
+## Step 7: WebUI
+
+Built in pieces, each committed when finished (owner, 2026-11-27).
+
+| Piece | Status |
+| --- | --- |
+| 7a. Web server, layout, overview, STOP ALL, night theme, tray "Open UI" | Committed 2026-11-27 |
+| 7b. Mount dashboard | Not started |
+| 7c. Slot setup, `SetupDialog`, Chooser description | Not started |
+| 7d. Server settings | Not started |
+| 7e. Logs | Not started |
+| 7f. The five languages | Not started |
+
+7a. Release build with no warnings. Not code reviewed, and not looked at in a browser by a person.
+- The server project now uses the web SDK. Blazor's script is only collected for `Exe` projects, so a build step
+  calls the server `Exe` while that happens; a test checks the program built is still windowed.
+- Kestrel listens on 127.0.0.1 only. If the port is in use the mounts are still served and the error logged.
+- An open browser keeps a COM-started server alive (spec 11.5). `MonitorLoggerProvider` is now wired up.
+- The web host is separate from the rest of the server, which is still built by hand rather than on the generic
+  host.
+- Strings are in `Localization/Strings.resx`, English only until 7f. The tray menu is not localised yet.
+- The side bar lists the slots without links until their pages exist.
 
 ## Step 3: Core and Abstractions
 

@@ -22,6 +22,7 @@ using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Timing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
 
 namespace GS.Mounts.LocalServer.Hosting;
 
@@ -32,12 +33,32 @@ internal static class Server
     public static string DataFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "GreenSwampMounts");
 
-    // The server works without its icon, as on a machine with nobody signed in.
-    private static TrayIcon? ShowTray(SlotManager slots, ServerLifetime lifetime, Action<MonitorType, string> log)
+    // The mounts are served whether or not the user interface can start.
+    private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
+        Action<MonitorType, string> log)
     {
         try
         {
-            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm));
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits).GetAwaiter().GetResult();
+            log(MonitorType.Information, $"The user interface is at {host.Address}");
+            return host;
+        }
+        catch (Exception e)
+        {
+            log(MonitorType.Error, $"The user interface could not start on port {port}: {e.Message}");
+            return null;
+        }
+    }
+
+    // The server works without its icon, as on a machine with nobody signed in.
+    private static TrayIcon? ShowTray(
+        SlotManager slots, ServerLifetime lifetime, Uri? ui, Action<MonitorType, string> log)
+    {
+        try
+        {
+            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm,
+                address => System.Diagnostics.Process.Start(
+                    new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(), ui));
         }
         catch (Exception e)
         {
@@ -75,7 +96,9 @@ internal static class Server
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
                 Drivers = [new SimulatorDriverFactory()], KeepAwake = new WindowsKeepAwake()
             });
-            using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive, () => null,
+            var circuits = new CircuitTracker(clock);
+            using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive,
+                () => circuits.LastActivity,
                 // Generation 2, where long-lived wrappers end up.
                 () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
 
@@ -83,7 +106,8 @@ internal static class Server
             using var events = new WindowsEvents();
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor);
             events.Start();
-            using var tray = ShowTray(slots, lifetime, Log);
+            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings), monitor, circuits, Log);
+            using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 
             using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor, settings, clock)))
             {
@@ -93,6 +117,7 @@ internal static class Server
                 lifetime.ShutdownRequested.Wait();
                 Log(MonitorType.Information, "Shutting down");
             }
+            ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
         catch (Exception e)
         {

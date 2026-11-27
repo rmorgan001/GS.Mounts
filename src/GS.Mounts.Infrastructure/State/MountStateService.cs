@@ -45,6 +45,7 @@ public sealed record MountStateOptions
 /// </summary>
 public sealed class MountStateService : IMountStateService, IDisposable
 {
+    private const int RatePolls = 20;
     private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan ShortestStale = TimeSpan.FromSeconds(2);
     // Samples closer together than this say nothing about the rate.
@@ -72,6 +73,8 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private volatile MountSnapshot? _current;
     private long _version;
     private Thread? _thread;
+    // When the latest polls were sent, for the rate achieved.
+    private readonly Queue<long> _polls = new();
 
     /// <summary>Creates the service. <see cref="Attach"/> the pointing layer before polling.</summary>
     public MountStateService(
@@ -112,6 +115,21 @@ public sealed class MountStateService : IMountStateService, IDisposable
             ? _options.ActiveInterval
             : _options.IdleInterval;
 
+    /// <summary>Polls a second over the latest few, or null before there are enough or after polling stops.</summary>
+    public double? PollsPerSecond
+    {
+        get
+        {
+            lock (_polls)
+            {
+                if (_polls.Count < 2) return null;
+                var span = _clock.GetElapsedTime(_polls.Peek(), _polls.Last());
+                var quiet = _clock.GetElapsedTime(_polls.Last(), _clock.GetTimestamp());
+                return span > TimeSpan.Zero && quiet < ShortestStale ? (_polls.Count - 1) / span.TotalSeconds : null;
+            }
+        }
+    }
+
     /// <summary>Starts the poll thread.</summary>
     public void Start()
     {
@@ -126,6 +144,11 @@ public sealed class MountStateService : IMountStateService, IDisposable
         var sample = TrySample();
         if (sample is not null)
         {
+            lock (_polls)
+            {
+                _polls.Enqueue(sample.SentTicks);
+                if (_polls.Count > RatePolls) _polls.Dequeue();
+            }
             try
             {
                 Layer.Update(sample.Position, sample.SentTicks);

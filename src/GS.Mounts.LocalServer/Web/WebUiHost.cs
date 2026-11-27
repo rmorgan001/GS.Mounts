@@ -1,0 +1,84 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.WebUI;
+using Microsoft.AspNetCore.Components.Server.Circuits;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Hosting.StaticWebAssets;
+
+namespace GS.Mounts.LocalServer.Web;
+
+/// <summary>The embedded web server with the user interface. It listens on this computer only.</summary>
+public sealed class WebUiHost : IAsyncDisposable
+{
+    private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
+
+    private readonly WebApplication _app;
+
+    private WebUiHost(WebApplication app, Uri address)
+    {
+        _app = app;
+        Address = address;
+    }
+
+    public Uri Address { get; }
+
+    /// <exception cref="IOException">The port is in use.</exception>
+    public static async Task<WebUiHost> StartAsync(
+        int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits)
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(WebUiHost).Assembly.GetName().Name,
+            ContentRootPath = AppContext.BaseDirectory
+        });
+        // A build that has not been published finds the pages' files through a manifest.
+        StaticWebAssetsLoader.UseStaticWebAssets(builder.Environment, builder.Configuration);
+        builder.Logging.ClearProviders();
+        builder.Logging.AddProvider(new MonitorLoggerProvider(monitor));
+        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
+        builder.Services.AddSingleton(slots);
+        builder.Services.AddSingleton<CircuitHandler>(circuits);
+        builder.Services.AddMountWebUi();
+
+        var app = builder.Build();
+        app.MapMountWebUi();
+        try
+        {
+            await app.StartAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+            await app.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+        var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!
+            .Addresses.First();
+        return new WebUiHost(app, new Uri(address));
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // An open browser must not hold up the server's exit.
+        using var timeout = new CancellationTokenSource(StopTimeout);
+        await _app.StopAsync(timeout.Token).ConfigureAwait(false);
+        await _app.DisposeAsync().ConfigureAwait(false);
+    }
+}

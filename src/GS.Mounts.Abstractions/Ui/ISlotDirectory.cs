@@ -1,0 +1,43 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Abstractions.Ui;
+
+/// <summary>One slot at a glance (spec section 13.1).</summary>
+/// <param name="Slot">Slot number.</param>
+/// <param name="DisplayName">Name given to the slot.</param>
+/// <param name="DriverId">Driver, or null if the slot is not configured.</param>
+/// <param name="Port">Serial port or network address, if the mount has one.</param>
+/// <param name="Link">Connection health.</param>
+/// <param name="Clients">Connected ASCOM and API clients.</param>
+/// <param name="PollsPerSecond">Polls achieved, or null when not connected.</param>
+/// <param name="Fault">The present fault, if any.</param>
+/// <param name="ControlMode">Who may command the slot.</param>
+public sealed record SlotOverview(
+    int Slot, string DisplayName, string? DriverId, string? Port, LinkState Link, int Clients,
+    double? PollsPerSecond, string? Fault, ControlMode ControlMode);
+
+/// <summary>What the user interface knows of the slots. Reading it causes no hardware traffic.</summary>
+public interface ISlotDirectory
+{
+    /// <summary>Every slot.</summary>
+    IReadOnlyList<SlotOverview> Overview();
+
+    /// <summary>STOP ALL: an emergency stop on every slot.</summary>
+    void StopAll();
+}

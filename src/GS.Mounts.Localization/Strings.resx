@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
+  <data name="Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="StopAll" xml:space="preserve"><value>STOP ALL</value></data>
+  <data name="Night" xml:space="preserve"><value>Night</value></data>
+  <data name="Mount" xml:space="preserve"><value>Mount {0}</value></data>
+  <data name="Driver" xml:space="preserve"><value>Driver</value></data>
+  <data name="Port" xml:space="preserve"><value>Port</value></data>
+  <data name="Link" xml:space="preserve"><value>Link</value></data>
+  <data name="Clients" xml:space="preserve"><value>Clients</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Polls/s</value></data>
+  <data name="Control" xml:space="preserve"><value>Control</value></data>
+  <data name="Fault" xml:space="preserve"><value>Fault</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="NotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="Stopped" xml:space="preserve"><value>All mounts were told to stop</value></data>
+  <data name="LinkDisconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="LinkConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="LinkDegraded" xml:space="preserve"><value>Degraded</value></data>
+  <data name="LinkSerialFault" xml:space="preserve"><value>Serial fault</value></data>
+  <data name="ControlShared" xml:space="preserve"><value>Shared</value></data>
+  <data name="ControlApiExclusive" xml:space="preserve"><value>API only</value></data>
+  <data name="ControlAscomOnly" xml:space="preserve"><value>ASCOM only</value></data>
+</root>
