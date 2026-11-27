@@ -80,12 +80,19 @@ public sealed class ParkingTests
         public MountParking Parking { get; }
         public List<bool> Changes { get; } = [];
 
+        /// <summary>The slew waits here, so a test can look at the mount while it is moving.</summary>
+        public ManualResetEventSlim Arrive { get; } = new(true);
+
+        public ManualResetEventSlim Moving { get; } = new();
+
         public Fixture(bool parked = false, AlignmentMode mode = AlignmentMode.GermanPolar)
         {
             Geometry = ParkingTests.Geometry(mode);
             Parking = new MountParking(Geometry, () => Position, (goal, _) =>
             {
                 Calls.Add("slew");
+                Moving.Set();
+                Arrive.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
                 if (Fault is not null) throw Fault;
                 var target = goal.At(DateTime.UtcNow, Position, first: true)!.Value;
                 if (Arrives) Position = target;
@@ -96,48 +103,127 @@ public sealed class ParkingTests
     }
 
     [Fact]
-    public void Parking_stops_tracking_slews_and_then_is_parked()
+    public async Task Parking_stops_tracking_slews_and_then_is_parked()
     {
         var f = new Fixture();
 
-        f.Parking.Park(new(45, 30), CancellationToken.None);
+        await f.Parking.Park(new(45, 30), CancellationToken.None);
 
         f.Calls.ShouldBe(["stop tracking", "slew"]);
         f.Position.ShouldBe(new AxisPosition(45, 30));
         f.Parking.AtPark.ShouldBeTrue();
+        f.Parking.Slewing.ShouldBeFalse();
         f.Changes.ShouldBe([true]);
     }
 
+    [Fact] // ITelescopeV4: Park returns at once, slewing and not yet parked
+    public async Task Park_returns_while_the_mount_is_still_moving()
+    {
+        var f = new Fixture();
+        f.Arrive.Reset();
+
+        var parking = f.Parking.Park(new(45, 30), CancellationToken.None);
+
+        f.Parking.Slewing.ShouldBeTrue();
+        f.Parking.AtPark.ShouldBeFalse();
+        parking.IsCompleted.ShouldBeFalse();
+        f.Moving.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        f.Parking.Slewing.ShouldBeTrue();
+        f.Parking.AtPark.ShouldBeFalse();
+        f.Arrive.Set();
+        await parking;
+    }
+
+    [Fact] // ITelescopeV4: AtPark becomes true before Slewing becomes false
+    public async Task The_mount_is_parked_before_it_stops_reporting_a_slew()
+    {
+        var f = new Fixture();
+        var whenParked = new List<(bool AtPark, bool Slewing)>();
+        f.Parking.ParkedChanged += (_, _) => whenParked.Add((f.Parking.AtPark, f.Parking.Slewing));
+
+        await f.Parking.Park(new(45, 30), CancellationToken.None);
+
+        whenParked.ShouldBe([(true, true)]);
+        f.Parking.Slewing.ShouldBeFalse();
+    }
+
     [Fact]
-    public void Parking_a_parked_mount_does_nothing()
+    public void Parking_a_parked_mount_returns_at_once_and_does_nothing()
     {
         var f = new Fixture(parked: true);
 
-        f.Parking.Park(new(45, 30), CancellationToken.None);
+        var parking = f.Parking.Park(new(45, 30), CancellationToken.None);
 
+        parking.IsCompletedSuccessfully.ShouldBeTrue();
+        f.Parking.Slewing.ShouldBeFalse();
+        f.Parking.AtPark.ShouldBeTrue();
         f.Calls.ShouldBeEmpty();
         f.Changes.ShouldBeEmpty();
     }
 
     [Fact]
-    public void A_mount_that_misses_the_park_position_is_not_parked()
+    public async Task Parking_again_while_parking_joins_the_slew_in_progress()
     {
-        var f = new Fixture { Arrives = false };
+        var f = new Fixture();
+        f.Arrive.Reset();
+        var first = f.Parking.Park(new(45, 30), CancellationToken.None);
 
-        Should.Throw<SlewException>(() => f.Parking.Park(new(45, 30), CancellationToken.None))
-            .Reason.ShouldBe(SlewFailure.TimedOut);
+        var second = f.Parking.Park(new(45, 30), CancellationToken.None);
 
-        f.Parking.AtPark.ShouldBeFalse();
+        second.ShouldBeSameAs(first);
+        f.Arrive.Set();
+        await second;
+        f.Calls.ShouldBe(["stop tracking", "slew"]);
     }
 
     [Fact]
-    public void An_aborted_park_leaves_the_mount_unparked()
+    public async Task A_mount_that_misses_the_park_position_is_not_parked()
+    {
+        var f = new Fixture { Arrives = false };
+
+        (await Should.ThrowAsync<SlewException>(() => f.Parking.Park(new(45, 30), CancellationToken.None)))
+            .Reason.ShouldBe(SlewFailure.TimedOut);
+
+        f.Parking.AtPark.ShouldBeFalse();
+        f.Parking.Slewing.ShouldBeFalse();
+        f.Parking.LastParkError.ShouldBeOfType<SlewException>();
+    }
+
+    [Fact]
+    public async Task An_aborted_park_leaves_the_mount_unparked_and_still()
     {
         var f = new Fixture { Fault = new OperationCanceledException() };
 
-        Should.Throw<OperationCanceledException>(() => f.Parking.Park(new(45, 30), CancellationToken.None));
+        await Should.ThrowAsync<OperationCanceledException>(() => f.Parking.Park(new(45, 30), CancellationToken.None));
 
         f.Parking.AtPark.ShouldBeFalse();
+        f.Parking.Slewing.ShouldBeFalse();
+        f.Parking.LastParkError.ShouldBeNull(); // an abort was asked for; it is not a failure
+    }
+
+    [Fact]
+    public async Task A_new_park_clears_the_earlier_failure_and_can_succeed()
+    {
+        var f = new Fixture { Arrives = false };
+        await Should.ThrowAsync<SlewException>(() => f.Parking.Park(new(45, 30), CancellationToken.None));
+        f.Arrives = true;
+
+        await f.Parking.Park(new(45, 30), CancellationToken.None);
+
+        f.Parking.LastParkError.ShouldBeNull();
+        f.Parking.AtPark.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_failure_to_save_the_parked_state_does_not_leave_the_mount_slewing()
+    {
+        var f = new Fixture();
+        f.Parking.ParkedChanged += (_, _) => throw new IOException("disk full");
+
+        await Should.ThrowAsync<IOException>(() => f.Parking.Park(new(45, 30), CancellationToken.None));
+
+        f.Parking.Slewing.ShouldBeFalse();
+        f.Parking.AtPark.ShouldBeTrue(); // it is at the park position
     }
 
     [Theory]

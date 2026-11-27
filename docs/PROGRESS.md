@@ -9,7 +9,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
-- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer) in progress: 2a to 2c committed, 2d built
+- [ ] 5. Simulator — part 1 committed 2026-11-27; part 2 (pointing layer): 2a to 2e committed, 2f next
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -36,8 +36,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 | 2a. Axis geometry: sky to axis angles, two solutions, flip choice, pier side, destination pier side, fork limits | Committed 2026-11-27 |
 | 2b. Slew planning: limits checks, coarse slew and fine correction | Committed 2026-11-27 |
 | 2c. Tracking: rates and offsets, alt-az rates | Committed 2026-11-27 |
-| 2d. Park, unpark, home | **Built, awaiting review** |
-| 2e. Sync and alignment offsets | Not started |
+| 2d. Park, unpark, home | Committed 2026-11-27 |
+| 2e. Sync (no alignment model) | Committed 2026-11-27 |
 | 2f. `PointingLayer` and its ASCOM state rules, over the actuator interfaces | Not started |
 
 Separate east and west hour angle limits (requested 2026-11-27) — committed:
@@ -47,6 +47,24 @@ Separate east and west hour angle limits (requested 2026-11-27) — committed:
   there the sides are mirrored in hour angle.
 - Range 0 to 90 degrees each. With equal values the flip zone matches GSServer's.
 - Not yet connected: the slot's settings to `GeometryOptions`, and the tracking test to tracking (2c, 2f).
+
+ITelescopeV4 parking (2026-11-27, spec section 11.7) — committed:
+- `MountParking.Park` returns at once with `Slewing` true and `AtPark` false, and sets `AtPark` before
+  clearing `Slewing`. A parked mount returns a finished task; a second call joins the running park.
+- A failed park is kept in `LastParkError`, for the COM layer to report when the client reads `Slewing`
+  (step 6). An abort is not recorded as a failure.
+- For 2f: `Slewing` on the telescope must include this; refuse motion and `Unpark` during a park, or abort
+  the park first (today `Unpark` during a park does nothing and the park completes); have `AbortSlew` cancel
+  it; treat `FindHome` the same asynchronous way.
+
+2e (`MountSync`) follows GSServer's sync without an alignment model. **Decision 2026-11-27: no alignment
+model.** Spec sections 9.2 and 19 say so.
+- Sync redefines the axis positions, choosing the solution a slew would take. Slots save a sync limit,
+  default 30 degrees, or none.
+- Equatorial sync needs tracking on; altazimuth sync needs it off. Parked mounts refuse.
+- Differences: if the second axis cannot be set, the first is put back and tracking stays off. GSServer's
+  "no sync past meridian" option, which refuses every sync while a limit is on, is not ported.
+- The monitor still has GSServer's Alignment category, which nothing uses.
 
 2d (`MountParking`, `DefaultPositions`) follows GSServer's park, unpark and home.
 - Default home and park: German (90, 90); altazimuth (0, 0); fork facing the equator at altitude 5 (home)
@@ -150,6 +168,34 @@ Not in this step:
 - Throttling opt-out is confirmed set; its effect with no window open is a Milestone 1 check.
 - `ASCOM.AstrometryTools` brings `ASCOM.Common.Components` and `ASCOM.Exception.Library` 7.1.2 into the
   server, the same exception package the spike used.
+
+## Starting 2f (handoff)
+
+Spec: https://claude.ai/artifact/WJvGS5myqu1f7gZhwCecJg (Claude Docs). Read sections 8 to 11 first.
+
+2f is `PointingLayer`, one per slot session, over `IAxisActuator` (Core cannot reference Abstractions).
+It must:
+- build `GeometryOptions`, home and park positions and limits from the slot settings, including the east and
+  west hour angle limits and the sync limit;
+- run slews through `SlewPlanner` off the caller's thread, restart tracking afterwards, and cancel on abort;
+- apply `Tracking.EquatorialRates` and repeat `AltAzTracker` updates; share the desired rate with the
+  `PulseWorker`s, so a restore uses the rate wanted at that moment;
+- stop tracking and raise a fault when `Tracking.IsPastHourAngleLimit` or the horizon limit is passed, and
+  after a slew timeout (section 15);
+- apply the ASCOM state rules: refuse motion while parked or parking, settle the open `Unpark` during a park
+  question, include parking in `Slewing`, let `AbortSlew` cancel a park, make `FindHome` asynchronous;
+- save the parked state on `MountParking.ParkedChanged`;
+- convert J2000 targets with `ICelestialTransform` where needed, and pass smart drivers through.
+
+It needs a position reader. The state service is step 6, so take it as a delegate.
+
+Open for the owner: the express-wait criterion of Milestone 1 (see step 5, part 1), and whether to keep the
+monitor's unused Alignment category.
+
+Working practice so far: tests first and seen to fail; clean Release build with no warnings and all tests
+before reporting; each piece reviewed by the owner and committed only when asked; no Claude co-author line;
+GSServer, GreenSwampAlpaca, GS.Point3DWeb and GS.TestHarness are read-only; differences from the spec or
+GSServer are listed here. No independent code review has been done on any step.
 
 ## Step 3: Core and Abstractions
 

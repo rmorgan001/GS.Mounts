@@ -33,13 +33,26 @@ public sealed class MountParking(
     AxisGeometry geometry, Func<AxisPosition> position, Func<SlewGoal, CancellationToken, SlewResult> slew,
     Action stopTracking, bool parked)
 {
+    private readonly Lock _gate = new();
     private volatile bool _parked = parked;
+    private volatile bool _slewing;
+    private volatile Exception? _lastError;
+    private Task? _parking;
 
     /// <summary>Raised with the new state when the mount parks or unparks.</summary>
     public event EventHandler<bool>? ParkedChanged;
 
     /// <summary>The mount is parked.</summary>
     public bool AtPark => _parked;
+
+    /// <summary>A park is in progress. <see cref="AtPark"/> is already true when this turns false.</summary>
+    public bool Slewing => _slewing;
+
+    /// <summary>
+    /// Why the last park failed, or null. Park returns before it finishes, so this is how a failure reaches
+    /// a client that is watching <see cref="Slewing"/>.
+    /// </summary>
+    public Exception? LastParkError => _lastError;
 
     /// <summary>The present position, for saving as a park position.</summary>
     public AxisPosition CurrentPosition() => position();
@@ -54,12 +67,42 @@ public sealed class MountParking(
         if (_parked) throw new MountParkedException(operation);
     }
 
-    /// <summary>Slews to a park position and, only if it arrives there, marks the mount parked.</summary>
-    public void Park(AxisPosition parkPosition, CancellationToken cancellationToken)
+    /// <summary>
+    /// Starts parking and returns at once, as ITelescopeV4 requires: <see cref="Slewing"/> is true and
+    /// <see cref="AtPark"/> false until the mount arrives. The mount is marked parked only if it arrives.
+    /// A parked mount returns a finished task; a call during a park returns the park already running.
+    /// </summary>
+    public Task Park(AxisPosition parkPosition, CancellationToken cancellationToken)
     {
-        if (_parked) return;
-        Go(parkPosition, "park", cancellationToken);
-        Set(true);
+        lock (_gate)
+        {
+            if (_slewing) return _parking!;
+            if (_parked) return Task.CompletedTask;
+            _lastError = null;
+            _slewing = true;
+            // A slew blocks its thread for as long as it lasts, so it gets one of its own.
+            return _parking = Task.Factory.StartNew(
+                () => RunPark(parkPosition, cancellationToken), CancellationToken.None,
+                TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+    }
+
+    private void RunPark(AxisPosition parkPosition, CancellationToken cancellationToken)
+    {
+        try
+        {
+            Go(parkPosition, "park", cancellationToken);
+            Set(true); // before Slewing is cleared
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _lastError = e;
+            throw;
+        }
+        finally
+        {
+            lock (_gate) _slewing = false;
+        }
     }
 
     /// <summary>
