@@ -38,6 +38,9 @@ public sealed record SessionServices
     public required TransportClaims Claims { get; init; }
     public required IReadOnlyList<IMountDriverFactory> Drivers { get; init; }
 
+    /// <summary>Keeps recent guide pulses for the user interface.</summary>
+    public Web.PulseHistory? Pulses { get; init; }
+
     /// <summary>Held while a mount is connected; null leaves the computer's sleep alone, as tests do.</summary>
     public IKeepAwake? KeepAwake { get; init; }
 }

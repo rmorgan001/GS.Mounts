@@ -144,6 +144,18 @@ public sealed class WebUiTests : IDisposable
         host.Address.ShouldBe(new Uri($"http://127.0.0.1:{port}/"));
     }
 
+    // A page asks for many files; the log is for what happens to the mounts.
+    [Fact]
+    public async Task Ordinary_web_requests_are_not_logged()
+    {
+        await using var host = await Start(FreePort());
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        await client.GetStringAsync("/");
+
+        _h.Monitor.Entries.ShouldNotContain(e => e.Message.Contains("Request starting"));
+    }
+
     [Fact]
     public async Task A_port_in_use_is_reported()
     {

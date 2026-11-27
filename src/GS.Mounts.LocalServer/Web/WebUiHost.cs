@@ -53,6 +53,8 @@ public sealed class WebUiHost : IAsyncDisposable
         StaticWebAssetsLoader.UseStaticWebAssets(builder.Environment, builder.Configuration);
         builder.Logging.ClearProviders();
         builder.Logging.AddProvider(new MonitorLoggerProvider(monitor));
+        // Otherwise every file a page asks for is logged.
+        builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
         builder.Services.AddSingleton(slots);
         builder.Services.AddSingleton<CircuitHandler>(circuits);

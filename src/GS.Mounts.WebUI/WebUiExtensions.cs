@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GS.Mounts.WebUI;
@@ -25,6 +26,9 @@ public static class WebUiExtensions
     {
         services.AddLocalization();
         services.AddRazorComponents().AddInteractiveServerComponents();
+        // One per browser tab, and the same object whether asked for as a handler or by a page.
+        services.AddScoped<ConnectionWatch>();
+        services.AddScoped<CircuitHandler>(scope => scope.GetRequiredService<ConnectionWatch>());
         return services;
     }
 

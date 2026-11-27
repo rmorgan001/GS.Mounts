@@ -26,4 +26,70 @@
   <data name="ControlShared" xml:space="preserve"><value>Shared</value></data>
   <data name="ControlApiExclusive" xml:space="preserve"><value>API only</value></data>
   <data name="ControlAscomOnly" xml:space="preserve"><value>ASCOM only</value></data>
+  <data name="NoSuchMount" xml:space="preserve"><value>There is no such mount</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connect</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="Stale" xml:space="preserve"><value>The position is out of date: the connection to the mount is poor</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="RightAscension" xml:space="preserve"><value>Right ascension</value></data>
+  <data name="Declination" xml:space="preserve"><value>Declination</value></data>
+  <data name="Azimuth" xml:space="preserve"><value>Azimuth</value></data>
+  <data name="Altitude" xml:space="preserve"><value>Altitude</value></data>
+  <data name="SiderealTime" xml:space="preserve"><value>Sidereal time</value></data>
+  <data name="Axis1" xml:space="preserve"><value>Axis 1</value></data>
+  <data name="Axis2" xml:space="preserve"><value>Axis 2</value></data>
+  <data name="PierSide" xml:space="preserve"><value>Pier side</value></data>
+  <data name="PierEast" xml:space="preserve"><value>East</value></data>
+  <data name="PierWest" xml:space="preserve"><value>West</value></data>
+  <data name="PierUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Motion" xml:space="preserve"><value>Motion</value></data>
+  <data name="SlewNone" xml:space="preserve"><value>Still</value></data>
+  <data name="SlewSettling" xml:space="preserve"><value>Settling</value></data>
+  <data name="SlewMoveAxis" xml:space="preserve"><value>Moving an axis</value></data>
+  <data name="SlewRaDec" xml:space="preserve"><value>Slewing</value></data>
+  <data name="SlewAltAz" xml:space="preserve"><value>Slewing</value></data>
+  <data name="SlewPark" xml:space="preserve"><value>Parking</value></data>
+  <data name="SlewHome" xml:space="preserve"><value>Finding home</value></data>
+  <data name="SlewHandPad" xml:space="preserve"><value>Hand control</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Parked" xml:space="preserve"><value>Parked</value></data>
+  <data name="AtHome" xml:space="preserve"><value>At home</value></data>
+  <data name="Guiding" xml:space="preserve"><value>Guiding</value></data>
+  <data name="Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="TrackingOn" xml:space="preserve"><value>Tracking on</value></data>
+  <data name="TrackingOff" xml:space="preserve"><value>Tracking off</value></data>
+  <data name="TrackingRate" xml:space="preserve"><value>Tracking rate</value></data>
+  <data name="RateSidereal" xml:space="preserve"><value>Sidereal</value></data>
+  <data name="RateLunar" xml:space="preserve"><value>Lunar</value></data>
+  <data name="RateSolar" xml:space="preserve"><value>Solar</value></data>
+  <data name="RateKing" xml:space="preserve"><value>King</value></data>
+  <data name="Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Slew" xml:space="preserve"><value>Slew</value></data>
+  <data name="Sync" xml:space="preserve"><value>Sync</value></data>
+  <data name="Abort" xml:space="preserve"><value>Stop</value></data>
+  <data name="Park" xml:space="preserve"><value>Park</value></data>
+  <data name="Unpark" xml:space="preserve"><value>Unpark</value></data>
+  <data name="SetPark" xml:space="preserve"><value>Set park here</value></data>
+  <data name="FindHome" xml:space="preserve"><value>Find home</value></data>
+  <data name="AutoHome" xml:space="preserve"><value>Auto home</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
+  <data name="MoveRate" xml:space="preserve"><value>Rate</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guide pulse (0.5 s)</value></data>
+  <data name="GuideNorth" xml:space="preserve"><value>North</value></data>
+  <data name="GuideSouth" xml:space="preserve"><value>South</value></data>
+  <data name="GuideEast" xml:space="preserve"><value>East</value></data>
+  <data name="GuideWest" xml:space="preserve"><value>West</value></data>
+  <data name="PulseChart" xml:space="preserve"><value>Guide pulse timing</value></data>
+  <data name="NoPulses" xml:space="preserve"><value>No guide pulses yet</value></data>
+  <data name="PulseScale" xml:space="preserve"><value>Actual less requested length, full scale {0} ms</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>Link statistics</value></data>
+  <data name="QueueWait" xml:space="preserve"><value>Queue wait ms</value></data>
+  <data name="RoundTrip" xml:space="preserve"><value>Round trip ms</value></data>
+  <data name="Maximum" xml:space="preserve"><value>Maximum ms</value></data>
+  <data name="Timeouts" xml:space="preserve"><value>Timeouts</value></data>
+  <data name="Resyncs" xml:space="preserve"><value>Resyncs</value></data>
+  <data name="Retries" xml:space="preserve"><value>Retries</value></data>
+  <data name="Late" xml:space="preserve"><value>Late replies</value></data>
+  <data name="Express" xml:space="preserve"><value>Express</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normal</value></data>
 </root>

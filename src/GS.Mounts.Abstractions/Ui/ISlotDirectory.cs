@@ -38,6 +38,10 @@ public interface ISlotDirectory
     /// <summary>Every slot.</summary>
     IReadOnlyList<SlotOverview> Overview();
 
+    /// <summary>The dashboard of one slot, numbered from 1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">There is no such slot.</exception>
+    IMountPanel Panel(int slot);
+
     /// <summary>STOP ALL: an emergency stop on every slot.</summary>
     void StopAll();
 }

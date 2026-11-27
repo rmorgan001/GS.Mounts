@@ -9,7 +9,7 @@
         <NavLink href="" Match="NavLinkMatch.All">@Text["Overview"]</NavLink>
         @foreach (var slot in Directory.Overview())
         {
-            <span class="slot">@Text["Mount", slot.Slot] <small>@slot.DisplayName</small></span>
+            <NavLink class="slot" href="@($"mount/{slot.Slot}")">@Text["Mount", slot.Slot] <small>@slot.DisplayName</small></NavLink>
         }
     </nav>
     <div class="page">

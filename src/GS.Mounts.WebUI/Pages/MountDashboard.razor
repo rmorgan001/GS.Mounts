@@ -1,0 +1,266 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}"
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+
+<PageTitle>@Text["Mount", Slot] - @Text["AppName"]</PageTitle>
+
+@if (_view is null)
+{
+    <h2>@Text["NoSuchMount"]</h2>
+}
+else
+{
+    var state = _view.State;
+    var s = state.Snapshot;
+    <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+
+    <div class="bar">
+        @if (state.ConnectedHere)
+        {
+            <button type="button" @onclick="() => _view.DisconnectCommand.Execute(null)">@Text["Disconnect"]</button>
+        }
+        else
+        {
+            <button type="button" @onclick="() => _view.ConnectCommand.Execute(null)">@Text["Connect"]</button>
+        }
+        <span>@Text["Clients"]: @state.Clients</span>
+        <span>@Text["Control"]: @Text["Control" + state.ControlMode]</span>
+    </div>
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="message" role="alert">@error</p>
+    }
+    @if (state.Failure is { } failure)
+    {
+        <p class="message">@failure</p>
+    }
+    @if (s?.FaultMessage is { } fault)
+    {
+        <p class="message">@fault</p>
+    }
+    @if (state.Stale)
+    {
+        <p class="message">@Text["Stale"]</p>
+    }
+
+    @if (s is not null && state.Capabilities is { } can)
+    {
+        <div class="cards">
+            <section>
+                <h3>@Text["Position"]</h3>
+                <dl class="@(state.Stale ? "stale" : "")">
+                    <dt>@Text["RightAscension"]</dt><dd>@Sexagesimal(s.RaDec.RightAscensionHours, "h")</dd>
+                    <dt>@Text["Declination"]</dt><dd>@Sexagesimal(s.RaDec.DeclinationDegrees, "°")</dd>
+                    <dt>@Text["Azimuth"]</dt><dd>@s.AltAz.AzimuthDegrees.ToString("F3")°</dd>
+                    <dt>@Text["Altitude"]</dt><dd>@s.AltAz.AltitudeDegrees.ToString("F3")°</dd>
+                    <dt>@Text["SiderealTime"]</dt><dd>@Sexagesimal(s.SiderealTimeHours, "h")</dd>
+                    <dt>@Text["Axis1"]</dt><dd>@s.Axis1.Degrees.ToString("F4")°</dd>
+                    <dt>@Text["Axis2"]</dt><dd>@s.Axis2.Degrees.ToString("F4")°</dd>
+                    <dt>@Text["PierSide"]</dt><dd>@Text["Pier" + s.SideOfPier]</dd>
+                    <dt>@Text["Motion"]</dt><dd>@Text["Slew" + s.Slew]</dd>
+                    <dt>@Text["Status"]</dt>
+                    <dd>@string.Join(", ", Flags(s))</dd>
+                </dl>
+            </section>
+
+            <section>
+                <h3>@Text["Tracking"]</h3>
+                <div class="row">
+                    <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
+                            @onclick="() => _view.ToggleTrackingCommand.Execute(null)">
+                        @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
+                    </button>
+                    <select value="@s.TrackingRate" @onchange="RateChosen" aria-label="@Text["TrackingRate"]">
+                        @foreach (var rate in Enum.GetValues<TrackingRate>())
+                        {
+                            <option value="@rate">@Text["Rate" + rate]</option>
+                        }
+                    </select>
+                </div>
+                <h3>@Text["Target"]</h3>
+                <div class="row">
+                    <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
+                    <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
+                </div>
+                <div class="row">
+                    <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => _view.SlewCommand.Execute(null)">@Text["Slew"]</button>
+                    <button type="button" disabled="@(!can.CanSync)" @onclick="() => _view.SyncCommand.Execute(null)">@Text["Sync"]</button>
+                    <button type="button" class="stop" @onclick="() => _view.AbortCommand.Execute(null)">@Text["Abort"]</button>
+                </div>
+                <div class="row">
+                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => _view.ParkCommand.Execute(null)">@Text["Park"]</button>
+                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => _view.UnparkCommand.Execute(null)">@Text["Unpark"]</button>
+                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => _view.SetParkCommand.Execute(null)">@Text["SetPark"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => _view.FindHomeCommand.Execute(null)">@Text["FindHome"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => _view.AutoHomeCommand.Execute(null)">@Text["AutoHome"]</button>
+                </div>
+            </section>
+
+            <section>
+                <h3>@Text["Move"]</h3>
+                <div class="pad">
+                    @foreach (var (label, axis, sign, place) in Pad)
+                    {
+                        <button type="button" class="@place"
+                                disabled="@(!(axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
+                                @onpointerdown="() => _view.StartMove(axis, sign)"
+                                @onpointerup="() => _view.StopMove(axis)"
+                                @onpointerleave="() => _view.StopMove(axis)"
+                                @onpointercancel="() => _view.StopMove(axis)">@label</button>
+                    }
+                </div>
+                <label>@Text["MoveRate"]
+                    <select @bind="_view.MoveRate">
+                        @foreach (var rate in MoveRates)
+                        {
+                            <option value="@rate">@rate °/s</option>
+                        }
+                    </select>
+                </label>
+                <h3>@Text["Guide"]</h3>
+                <div class="row">
+                    @foreach (var direction in Enum.GetValues<GuideDirection>())
+                    {
+                        <button type="button" disabled="@(!can.CanPulseGuide)"
+                                @onclick="() => _view.Pulse(direction, PulseMilliseconds)">@Text["Guide" + direction]</button>
+                    }
+                </div>
+            </section>
+
+            <section class="wide">
+                <h3>@Text["PulseChart"]</h3>
+                @if (state.Pulses.Count == 0)
+                {
+                    <p>@Text["NoPulses"]</p>
+                }
+                else
+                {
+                    var worst = Math.Max(2, state.Pulses.Max(p => Math.Abs(p.ActualMilliseconds - p.RequestedMilliseconds)));
+                    <svg viewBox="0 0 @(PulseHistoryWidth) 100" preserveAspectRatio="none" class="chart" role="img"
+                         aria-label="@Text["PulseChart"]">
+                        <line x1="0" y1="50" x2="@PulseHistoryWidth" y2="50" />
+                        @for (var i = 0; i < state.Pulses.Count; i++)
+                        {
+                            var pulse = state.Pulses[i];
+                            var off = pulse.ActualMilliseconds - pulse.RequestedMilliseconds;
+                            var height = Math.Abs(off) / worst * 48;
+                            <rect class="@(pulse.Rejected ? "rejected" : pulse.Axis.ToString())" x="@i" width="0.8"
+                                  y="@Invariant(off >= 0 ? 50 - height : 50)" height="@Invariant(Math.Max(height, 0.5))" />
+                        }
+                    </svg>
+                    <p><small>@Text["PulseScale", worst.ToString("F1")]</small></p>
+                }
+            </section>
+
+            @if (state.Link is { } link)
+            {
+                <section class="wide">
+                    <h3>@Text["LinkStatistics"]</h3>
+                    <table>
+                        <thead>
+                            <tr><th></th><th>@Text["QueueWait"]</th><th>@Text["RoundTrip"]</th><th>95%</th><th>@Text["Maximum"]</th><th>@Text["Timeouts"]</th><th>@Text["Resyncs"]</th><th>@Text["Retries"]</th><th>@Text["Late"]</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var (lane, n) in new[] { ("Express", link.Express), ("Normal", link.Normal) })
+                            {
+                                <tr><th>@Text[lane]</th><td>@Ms(n.AverageQueueWait)</td><td>@Ms(n.AverageRoundTrip)</td><td>@Ms(n.Percentile95RoundTrip)</td><td>@Ms(n.MaximumRoundTrip)</td><td>@n.Timeouts</td><td>@n.Resyncs</td><td>@n.Retries</td><td>@n.LateReplies</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+            }
+        </div>
+    }
+}
+
+@code {
+    // Within the ten updates a second a page may have (spec section 10).
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
+    private const int PulseMilliseconds = 500;
+    private const int PulseHistoryWidth = 100;
+    private static readonly double[] MoveRates = [0.01, 0.1, 0.5, 1, 2, 4];
+
+    // North and south drive axis 2; east and west drive axis 1.
+    private static readonly (string Label, Axis Axis, int Sign, string Place)[] Pad =
+    [
+        ("▲", Axis.Axis2, 1, "up"), ("◀", Axis.Axis1, 1, "left"), ("▶", Axis.Axis1, -1, "right"), ("▼", Axis.Axis2, -1, "down")
+    ];
+
+    private CancellationTokenSource? _closed;
+    private MountDashboardViewModel? _view;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
+
+    private void ReleaseMoves() => _view?.ReleaseMoves();
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _closed = new CancellationTokenSource();
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    private void RateChosen(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<TrackingRate>(e.Value?.ToString(), out var rate)) _view!.SetTrackingRate(rate);
+    }
+
+    private IEnumerable<string> Flags(MountSnapshot s)
+    {
+        if (s.AtPark) yield return Text["Parked"];
+        if (s.AtHome) yield return Text["AtHome"];
+        if (s.Tracking) yield return Text["TrackingOn"];
+        if (s.IsPulseGuidingRa || s.IsPulseGuidingDec) yield return Text["Guiding"];
+        yield return Text["Link" + s.Link];
+    }
+
+    private static string Sexagesimal(double value, string unit)
+    {
+        var total = (long)Math.Round(Math.Abs(value) * 36000);
+        return $"{(value < 0 ? "-" : "")}{total / 36000}{unit} {total / 600 % 60:00}m {total % 600 / 10.0:00.0}s";
+    }
+
+    private static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString("F2");
+
+    private static string Invariant(double value) => value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+
+    public void Dispose()
+    {
+        Browser.Lost -= ReleaseMoves;
+        _closed?.Cancel();
+        _view?.Dispose();
+    }
+}

@@ -21,8 +21,13 @@ using GS.Mounts.LocalServer.Sessions;
 namespace GS.Mounts.LocalServer.Web;
 
 /// <summary>The slots as the user interface sees them, from settings and the latest snapshots.</summary>
-public sealed class SlotDirectory(SlotManager slots, ISettingsService settings) : ISlotDirectory
+public sealed class SlotDirectory(SlotManager slots, ISettingsService settings, PulseHistory? pulses = null)
+    : ISlotDirectory
 {
+    private readonly PulseHistory _pulses = pulses ?? new PulseHistory();
+
+    public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses);
+
     public IReadOnlyList<SlotOverview> Overview() => [.. slots.Sessions.Select(Row)];
 
     public void StopAll() => slots.EmergencyStopAll();

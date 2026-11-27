@@ -1,0 +1,152 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.WebUI.ViewModels;
+
+/// <summary>One mount's telemetry and controls.</summary>
+public sealed partial class MountDashboardViewModel : ObservableObject, IDisposable
+{
+    private readonly IMountPanel _panel;
+    // Axes this page set moving and has not stopped.
+    private readonly HashSet<Axis> _held = [];
+    private MountPanelState _state;
+    private string? _error;
+
+    public MountDashboardViewModel(IMountPanel panel)
+    {
+        _panel = panel;
+        _state = panel.Read();
+    }
+
+    public MountPanelState State
+    {
+        get => _state;
+        private set => SetProperty(ref _state, value);
+    }
+
+    /// <summary>Why the last command was refused, or null.</summary>
+    public string? ErrorMessage
+    {
+        get => _error;
+        private set => SetProperty(ref _error, value);
+    }
+
+    public string TargetRightAscension { get; set; } = "";
+
+    public string TargetDeclination { get; set; } = "";
+
+    /// <summary>Degrees per second for the direction buttons.</summary>
+    public double MoveRate { get; set; } = 1;
+
+    public void Refresh() => State = _panel.Read();
+
+    [RelayCommand]
+    private void Connect() => Try(_panel.Connect);
+
+    [RelayCommand]
+    private void Disconnect() => Try(_panel.Disconnect);
+
+    [RelayCommand]
+    private void ToggleTracking() => Try(() => _panel.SetTracking(!(State.Snapshot?.Tracking ?? false)));
+
+    public void SetTrackingRate(TrackingRate rate) => Try(() => _panel.SetTrackingRate(rate));
+
+    [RelayCommand]
+    private void Slew() => Try(() => _panel.Slew(Target()));
+
+    [RelayCommand]
+    private void Sync() => Try(() => _panel.Sync(Target()));
+
+    [RelayCommand]
+    private void Abort() => Try(() =>
+    {
+        _held.Clear();
+        _panel.Abort();
+    });
+
+    [RelayCommand]
+    private void Park() => Try(_panel.Park);
+
+    [RelayCommand]
+    private void Unpark() => Try(_panel.Unpark);
+
+    [RelayCommand]
+    private void SetPark() => Try(_panel.SetPark);
+
+    [RelayCommand]
+    private void FindHome() => Try(_panel.FindHome);
+
+    [RelayCommand]
+    private void AutoHome() => Try(_panel.AutoHome);
+
+    public void Pulse(GuideDirection direction, int milliseconds) =>
+        Try(() => _panel.PulseGuide(direction, milliseconds));
+
+    /// <summary>A direction button has gone down.</summary>
+    public void StartMove(Axis axis, int sign) => Try(() =>
+    {
+        _panel.MoveAxis(axis, sign * MoveRate);
+        _held.Add(axis);
+    });
+
+    /// <summary>A direction button has come up, or the pointer has left it.</summary>
+    public void StopMove(Axis axis)
+    {
+        if (!_held.Contains(axis)) return;
+        Try(() =>
+        {
+            _panel.MoveAxis(axis, 0);
+            _held.Remove(axis);
+        });
+    }
+
+    /// <summary>Stops whatever this page set moving and has not stopped.</summary>
+    public void ReleaseMoves()
+    {
+        foreach (var axis in _held.ToArray()) StopMove(axis);
+    }
+
+    /// <summary>The page is closing, perhaps with a button down.</summary>
+    public void Dispose() => ReleaseMoves();
+
+    private EquatorialCoordinates Target() => new(
+        Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
+
+    private static double Number(string text, string name) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
+            ? value
+            : throw new FormatException($"{name} must be a number");
+
+    private void Try(Action action)
+    {
+        try
+        {
+            action();
+            ErrorMessage = null;
+        }
+        catch (Exception e)
+        {
+            // Whatever refused the command, the message is for the person who gave it.
+            ErrorMessage = e.Message;
+        }
+        Refresh();
+    }
+}

@@ -1,0 +1,92 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Abstractions.Ui;
+
+/// <summary>One slot as its dashboard shows it. Reading causes no hardware traffic.</summary>
+/// <param name="Slot">Slot number.</param>
+/// <param name="DisplayName">Name given to the slot.</param>
+/// <param name="Connected">The mount is connected.</param>
+/// <param name="ConnectedHere">The user interface is one of its clients.</param>
+/// <param name="Clients">Connected clients.</param>
+/// <param name="ControlMode">Who may command the slot.</param>
+/// <param name="Snapshot">The latest state, or null when not connected.</param>
+/// <param name="Stale">The position in the snapshot is too old to trust.</param>
+/// <param name="Failure">Why the last motion failed, if it did.</param>
+/// <param name="Capabilities">What the mount offers, or null when not connected.</param>
+/// <param name="Mode">Mechanical arrangement, or null when not connected.</param>
+/// <param name="Link">Link counters, or null when not connected.</param>
+/// <param name="Pulses">The latest guide pulses, oldest first.</param>
+public sealed record MountPanelState(
+    int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
+    MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
+    LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses);
+
+/// <summary>
+/// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
+/// ASCOM and API clients. Refusals are thrown, with a message fit to show.
+/// </summary>
+public interface IMountPanel
+{
+    /// <summary>The slot now.</summary>
+    MountPanelState Read();
+
+    /// <summary>Joins the slot's clients, connecting the mount if need be.</summary>
+    void Connect();
+
+    /// <summary>Leaves them.</summary>
+    void Disconnect();
+
+    /// <summary>Switches tracking.</summary>
+    void SetTracking(bool on);
+
+    /// <summary>Chooses the tracking rate.</summary>
+    void SetTrackingRate(TrackingRate rate);
+
+    /// <summary>Starts a slew to coordinates in the slot's equatorial system.</summary>
+    void Slew(EquatorialCoordinates target);
+
+    /// <summary>Syncs to coordinates.</summary>
+    void Sync(EquatorialCoordinates position);
+
+    /// <summary>Moves an axis until set to zero.</summary>
+    void MoveAxis(Axis axis, double degreesPerSecond);
+
+    /// <summary>Ends any motion.</summary>
+    void Abort();
+
+    /// <summary>Starts parking.</summary>
+    void Park();
+
+    /// <summary>Unparks.</summary>
+    void Unpark();
+
+    /// <summary>Makes the present position the park position.</summary>
+    void SetPark();
+
+    /// <summary>Slews to the home position.</summary>
+    void FindHome();
+
+    /// <summary>Searches for the home sensors.</summary>
+    void AutoHome();
+
+    /// <summary>Sends a guide pulse.</summary>
+    void PulseGuide(GuideDirection direction, int milliseconds);
+}

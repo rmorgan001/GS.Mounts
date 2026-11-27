@@ -11,7 +11,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
 - [x] 6. LocalServer — committed 2026-11-27; 6a to 6g have had no code review
-- [ ] 7. WebUI — 7a committed 2026-11-27
+- [ ] 7. WebUI — 7a and 7b committed 2026-11-27
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
 ### 18.2 Milestone 1
@@ -406,7 +406,7 @@ Built in pieces, each committed when finished (owner, 2026-11-27).
 | Piece | Status |
 | --- | --- |
 | 7a. Web server, layout, overview, STOP ALL, night theme, tray "Open UI" | Committed 2026-11-27 |
-| 7b. Mount dashboard | Not started |
+| 7b. Mount dashboard | Committed 2026-11-27 |
 | 7c. Slot setup, `SetupDialog`, Chooser description | Not started |
 | 7d. Server settings | Not started |
 | 7e. Logs | Not started |
@@ -421,6 +421,18 @@ Built in pieces, each committed when finished (owner, 2026-11-27).
   host.
 - Strings are in `Localization/Strings.resx`, English only until 7f. The tray menu is not localised yet.
 - The side bar lists the slots without links until their pages exist.
+
+7b (`/mount/{slot}`). Release build with no warnings; 1,311 tests. A headless browser connected a simulator,
+switched tracking, held and released a direction button, closed its tab with the button down, pressed STOP ALL
+and disconnected, all as expected. Not code reviewed; its tests were written first but could not run until the
+code existed, so only the two faults found afterwards had tests seen to fail.
+- The interface is one client of a slot, shared by all browsers. It may command in any control mode.
+- A held direction button is released when the page closes or the browser's connection drops: Blazor keeps a
+  page whose browser has gone for some minutes. A network that fails silently takes about 30 s to be noticed,
+  which matters once LAN access exists (Phase 2).
+- Targets are typed as decimal hours and degrees. The guide buttons send 0.5 s pulses.
+- Spec 13.1 puts the control mode on the dashboard: it is shown there and set on the setup page (7c).
+- ASP.NET messages below Warning are no longer logged.
 
 ## Step 3: Core and Abstractions
 

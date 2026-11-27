@@ -89,8 +89,10 @@ internal static class Server
             }
 
             using var waiter = new HighResolutionWaiter(clock);
+            var pulses = new PulseHistory();
             using var slots = new SlotManager(new SessionServices
             {
+                Pulses = pulses,
                 Settings = settings, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
@@ -106,7 +108,7 @@ internal static class Server
             using var events = new WindowsEvents();
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor);
             events.Start();
-            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings), monitor, circuits, Log);
+            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits, Log);
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 
             using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor, settings, clock)))

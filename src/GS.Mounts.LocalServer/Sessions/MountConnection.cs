@@ -111,11 +111,16 @@ internal sealed class MountConnection : IDisposable
             var worker = new PulseWorker(axis, driver, link, _services.Clock, _services.Waiter, device.WireTime,
                 () => layer!.DesiredRate(axis));
             // Raised on the pulse thread; the monitor only queues.
-            worker.Completed += (_, pulse) => _services.Monitor.Pulse(new PulseEntry(
-                _slot, pulse.Axis, _services.Time.GetUtcNow().UtcDateTime
-                    .AddMilliseconds(-pulse.ActualMilliseconds),
-                pulse.RequestedMilliseconds, pulse.ActualMilliseconds, pulse.GuideRateDegreesPerSecond,
-                pulse.Rejected));
+            worker.Completed += (_, pulse) =>
+            {
+                var entry = new PulseEntry(
+                    _slot, pulse.Axis,
+                    _services.Time.GetUtcNow().UtcDateTime.AddMilliseconds(-pulse.ActualMilliseconds),
+                    pulse.RequestedMilliseconds, pulse.ActualMilliseconds, pulse.GuideRateDegreesPerSecond,
+                    pulse.Rejected);
+                _services.Pulses?.Add(entry);
+                _services.Monitor.Pulse(entry);
+            };
             return worker;
         }
         var pulses = new PulseControl(Worker(Axis.Axis1), Worker(Axis.Axis2));
