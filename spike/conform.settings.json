@@ -1,0 +1,7 @@
+{
+  "SettingsCompatibilityVersion": 1,
+  "DeviceTechnology": "COM",
+  "DeviceType": "Telescope",
+  "DeviceName": "GS Mounts 1",
+  "ComDevice": { "DisplayName": "GS Mounts 1", "ProgId": "ASCOM.GS.Mounts.Telescope1" }
+}
