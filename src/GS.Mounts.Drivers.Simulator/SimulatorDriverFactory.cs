@@ -55,7 +55,8 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
                 _mounts[slot.Slot] = mount = new Mount(key, settings, new VirtualController(clock, settings));
         }
         return new MountDevice(
-            new SimulatorDriver(), new SimulatedTransport(mount.Controller, mount.Settings, clock, waiter),
+            new SimulatorDriver { Extension = new SimulatorApi(mount.Settings) },
+            new SimulatedTransport(mount.Controller, mount.Settings, clock, waiter),
             mount.Settings.WireTime, TimeSpan.Zero);
     }
 }

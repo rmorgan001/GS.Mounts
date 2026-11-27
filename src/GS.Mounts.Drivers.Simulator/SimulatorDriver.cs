@@ -67,7 +67,7 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
     public void ResetHomeSensor(Axis axis) => Ask($"homesensorreset|{Number(axis)}", RequestKind.Set);
 
     /// <inheritdoc />
-    public object? Extension => null;
+    public object? Extension { get; init; }
 
     private IMountLink Link => _link ?? throw new InvalidOperationException("The driver is not attached");
 

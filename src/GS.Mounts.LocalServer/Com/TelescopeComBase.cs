@@ -14,11 +14,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Collections;
-using System.Globalization;
 using System.Runtime.InteropServices;
 using ASCOM;
 using ASCOM.DeviceInterface;
-using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Core.Domain;
@@ -451,53 +449,9 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     private void Motion(string method, string arguments, Action<PointingLayer> command) =>
         Invoke(method, arguments, () => Move(command));
 
-    private T Get<T>(string property, Func<T> read) => Call(MemberKind.Get, property, "", read);
-
-    private void Set<T>(string property, T value, Action write) => Call(MemberKind.Set, property, Text($"{value}"), () =>
-    {
-        write();
-        return "";
-    });
-
-    private void Invoke(string method, string arguments, Action action) => Call(MemberKind.Method, method, arguments,
-        () =>
-        {
-            action();
-            return "";
-        });
-
     private T Absent<T>(string property) =>
         Get<T>(property, () => throw new PropertyNotImplementedException(property, false));
 
     private void Unsettable<T>(string property, T value) =>
         Set(property, value, () => throw new PropertyNotImplementedException(property, true));
-
-    // Every COM call: translated errors and a debug entry with its result and duration (spec section 11.7).
-    private T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
-    {
-        var start = Context.Clock.GetTimestamp();
-        try
-        {
-            var result = body();
-            Log(member, arguments, result, start);
-            return result;
-        }
-        catch (Exception e)
-        {
-            var translated = AscomErrors.Translate(e, member, kind);
-            Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
-            throw translated;
-        }
-    }
-
-    private void Log(string member, string arguments, object? result, long start)
-    {
-        if (!Context.Monitor.Wants(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug)) return;
-        var now = Context.Clock.GetTimestamp();
-        var milliseconds = Context.Clock.GetElapsedTime(start, now).TotalMilliseconds;
-        Context.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug, Slot,
-            Text($"COM|{InstanceId}|{member}|{arguments}|{result}|{milliseconds:F3} ms"), member);
-    }
-
-    private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 }

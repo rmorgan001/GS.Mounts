@@ -24,10 +24,15 @@ public static class ComClasses
     private static ComClass Telescope<T>(int slot, Func<ComContext, T> create) where T : TelescopeComBase =>
         new(typeof(T), $"ASCOM.GS.Mounts.Telescope{slot}", slot, true, create);
 
+    private static ComClass Api<T>(int slot, Func<ComContext, T> create) where T : MountApiComBase =>
+        new(typeof(T), $"GS.Mounts.MountApi{slot}", slot, false, create);
+
     public static IReadOnlyList<ComClass> All { get; } =
     [
         Telescope(1, c => new Telescope1(c)), Telescope(2, c => new Telescope2(c)),
         Telescope(3, c => new Telescope3(c)), Telescope(4, c => new Telescope4(c)),
-        Telescope(5, c => new Telescope5(c)), Telescope(6, c => new Telescope6(c))
+        Telescope(5, c => new Telescope5(c)), Telescope(6, c => new Telescope6(c)),
+        Api(1, c => new MountApi1(c)), Api(2, c => new MountApi2(c)), Api(3, c => new MountApi3(c)),
+        Api(4, c => new MountApi4(c)), Api(5, c => new MountApi5(c)), Api(6, c => new MountApi6(c))
     ];
 }

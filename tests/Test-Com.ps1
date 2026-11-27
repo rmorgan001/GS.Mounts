@@ -2,8 +2,8 @@
 <#
 .SYNOPSIS
     Checks COM hosting on this machine: registers the built server for the current user, creates telescopes
-    from 64-bit and 32-bit clients, operates a simulated slot from VBScript, waits for the server to exit, and
-    removes the registration.
+    from 64-bit and 32-bit clients, operates a simulated slot and its mount API from VBScript, waits for the
+    server to exit, and removes the registration.
 .NOTES
     Needs the ASCOM Platform and a Release build. It writes to HKCU and the ASCOM Profile and removes both.
     It refuses to run if the server is already registered or running, so that it removes nothing it did not add.
@@ -15,6 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Server = (Resolve-Path $Server).Path
 $progIds = 1..6 | ForEach-Object { "ASCOM.GS.Mounts.Telescope$_" }
+$apiIds = 1..6 | ForEach-Object { "GS.Mounts.MountApi$_" }
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
 $hadData = Test-Path $data
@@ -27,7 +28,7 @@ function Check([string]$what, [bool]$ok) {
 
 function Get-Registration {
     $found = @()
-    foreach ($id in $progIds) {
+    foreach ($id in $progIds + $apiIds) {
         if (Test-Path "HKCU:\Software\Classes\$id") { $found += "HKCU $id" }
         if (Test-Path "HKLM:\SOFTWARE\Classes\$id") { $found += "HKLM $id" }
         if (Test-Path "HKLM:\SOFTWARE\WOW6432Node\ASCOM\Telescope Drivers\$id") { $found += "Profile $id" }
@@ -62,7 +63,7 @@ try {
     }
 
     (Start-Process $Server /registeruser -Wait -PassThru).ExitCode | ForEach-Object { Check 'registers' ($_ -eq 0) }
-    Check 'six ProgIDs and Chooser entries' ((Get-Registration).Count -eq 12)
+    Check 'six telescopes with Chooser entries and six mount APIs' ((Get-Registration).Count -eq 18)
 
     $first = Start-Job -ScriptBlock ([scriptblock]::Create($client.Replace('PROGID', $progIds[0]).Replace('SECONDS', '8')))
     $deadline = (Get-Date).AddSeconds(30)
@@ -90,6 +91,11 @@ try {
             $lines | ForEach-Object { Write-Host $_ }
             $failed = @($lines | Where-Object { "$_" -match '^FAIL|error' -and "$_" -notmatch '^pass' })
             Check "$system script" ($LASTEXITCODE -eq 0 -and $failed.Count -eq 0 -and "$($lines[-1])" -eq 'pass  disconnected')
+
+            Write-Host "--- mount API sample from $system"
+            $lines = & "$env:SystemRoot\$system\cscript.exe" //nologo "$PSScriptRoot\..\samples\scripts\MountApi.vbs" 1 2>&1
+            $lines | ForEach-Object { Write-Host $_ }
+            Check "$system mount API sample" ($LASTEXITCODE -eq 0 -and "$($lines[-1])" -eq 'done')
         }
     }
 

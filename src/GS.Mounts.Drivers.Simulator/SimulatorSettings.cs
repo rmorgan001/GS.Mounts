@@ -80,19 +80,19 @@ public sealed record SimulatorSettings
     public long StepsPerRevolution { get; init; } = 12_960_000;
 
     /// <summary>Fastest axis rate in degrees per second.</summary>
-    public double MaximumRate { get; init; } = 4;
+    public double MaximumRate { get; set; } = 4;
 
     /// <summary>Acceleration of a slew in degrees per second squared.</summary>
-    public double Acceleration { get; init; } = 2;
+    public double Acceleration { get; set; } = 2;
 
     /// <summary>Simulated serial speed.</summary>
     public int BaudRate { get; init; } = 115200;
 
     /// <summary>Time the controller takes to answer.</summary>
-    public double LatencyMilliseconds { get; init; } = 2;
+    public double LatencyMilliseconds { get; set; } = 2;
 
     /// <summary>Random variation of that time, either way.</summary>
-    public double JitterMilliseconds { get; init; } = 1;
+    public double JitterMilliseconds { get; set; } = 1;
 
     /// <summary>Injected faults.</summary>
     public SimulatorFaults Faults { get; init; } = new();

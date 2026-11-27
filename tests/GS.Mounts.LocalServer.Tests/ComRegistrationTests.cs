@@ -139,6 +139,7 @@ public sealed class ComRegistrationTests : IDisposable
         ComRegistration.RegisterProfiles(profile, Slot);
 
         profile.Registered.Count.ShouldBe(6);
+        profile.Registered.Keys.ShouldAllBe(id => id.StartsWith("ASCOM."));
         profile.Registered["ASCOM.GS.Mounts.Telescope1"].ShouldBe("GreenSwamp Mounts 1 \u2013 Simulator");
         profile.Registered["ASCOM.GS.Mounts.Telescope2"].ShouldBe("GreenSwamp Mounts 2 \u2013 EQ6-R (COM5)");
         profile.Registered["ASCOM.GS.Mounts.Telescope3"].ShouldBe("GreenSwamp Mounts 3 \u2013 (not configured)");

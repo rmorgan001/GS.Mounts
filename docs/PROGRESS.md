@@ -10,7 +10,7 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 3. Core + Abstractions — committed 2026-11-27
 - [x] 4. Infrastructure — committed 2026-11-27; logging since replaced (see Logging)
 - [x] 5. Simulator — part 1, pointing layer and the simulator gaps committed 2026-11-27
-- [ ] 6. LocalServer — 6a to 6d committed 2026-11-27
+- [ ] 6. LocalServer — 6a to 6e committed 2026-11-27
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
 
@@ -263,7 +263,7 @@ registration for tests, removed after each run.
 | 6b. `MountSession`, `SlotManager`, connection registry | Committed 2026-11-27 |
 | 6c. COM hosting: GUIDs, registration, class factories, lifetime | Committed 2026-11-27 |
 | 6d. The six telescope classes | Committed 2026-11-27 |
-| 6e. The six mount API classes and the simulator API | Not started |
+| 6e. The six mount API classes and the simulator API | Committed 2026-11-27 |
 | 6f. Tray icon; stopping the mounts on crash, sign-out and sleep | Not started |
 | 6g. Conform Universal and GS.TestHarness against simulator slots | Not started |
 
@@ -332,6 +332,25 @@ COM yet.
 - `SlewSettleTime` is new on the layer (0 to 100 s) and is not saved.
 - In VBScript the first tracking rate is `TrackingRates.Item(1)`; `TrackingRates(1)` fails. Whether other drivers
   accept the short form was not checked.
+
+6e (`Api.Contracts`, `MountApis`, `SimulatorApi`). Release build with no warnings; 1,240 tests, three runs without
+a failure. `tests/Test-Com.ps1` passed: the sample `samples/scripts/MountApi.vbs` ran against a simulated slot from
+64-bit and 32-bit VBScript. Not code reviewed. No typed .NET client of the contracts has been tried through COM.
+
+Choices made here, where the spec names members but not behaviour, to confirm:
+- Axes are numbered 1 and 2. Angles are mount angles. Step counts are 32-bit, as VBScript cannot take 64-bit ones.
+- `AxisStop` ends any slew, park or home and switches tracking off; another axis moving by command goes on.
+  Stopping is allowed in every control mode.
+- `AxisGoTo` and `AxisMoveSteps` switch tracking off, return once moving, and are refused if the end is past a
+  limit. The path there is not checked.
+- `AxisPulse` adds a rate to an axis; it is refused if it would end further past a limit.
+- Raw commands send the text as given and are not subject to limits. They are logged with their own sequence
+  numbers, from 1,000,000,000.
+- Under ASCOM-only control the API cannot move, send raw commands or reach the driver's extension.
+- The simulator API changes the running mount until the slot's settings change.
+- Errors are the same ASCOM exceptions the telescopes raise.
+- Not all GUIDs are in `ComIds.cs` as spec section 1 asks: the contract interfaces' are in `Api.Contracts` and
+  `SimulatorApi`'s in the simulator project, which cannot refer to the server.
 
 ## Step 3: Core and Abstractions
 

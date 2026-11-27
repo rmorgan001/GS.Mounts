@@ -13,6 +13,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
+using GS.Mounts.Abstractions.Monitoring;
+
 namespace GS.Mounts.LocalServer.Com;
 
 /// <summary>
@@ -36,6 +39,50 @@ public abstract class ComObjectBase
     public long InstanceId { get; }
 
     private protected ComContext Context => _context;
+
+    private protected T Get<T>(string property, Func<T> read) => Call(MemberKind.Get, property, "", read);
+
+    private protected void Set<T>(string property, T value, Action write) => Call(MemberKind.Set, property,
+        Text($"{value}"), () =>
+        {
+            write();
+            return "";
+        });
+
+    private protected void Invoke(string method, string arguments, Action action) => Call(MemberKind.Method, method,
+        arguments, () =>
+        {
+            action();
+            return "";
+        });
+
+    // Every COM call: translated errors and a debug entry with its result and duration (spec section 11.7).
+    private protected T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
+    {
+        var start = _context.Clock.GetTimestamp();
+        try
+        {
+            var result = body();
+            Log(member, arguments, result, start);
+            return result;
+        }
+        catch (Exception e)
+        {
+            var translated = AscomErrors.Translate(e, member, kind);
+            Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
+            throw translated;
+        }
+    }
+
+    private void Log(string member, string arguments, object? result, long start)
+    {
+        if (!_context.Monitor.Wants(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug)) return;
+        var milliseconds = _context.Clock.GetElapsedTime(start, _context.Clock.GetTimestamp()).TotalMilliseconds;
+        _context.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Debug, Slot,
+            Text($"COM|{InstanceId}|{member}|{arguments}|{result}|{milliseconds:F3} ms"), member);
+    }
+
+    private protected static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
 
     ~ComObjectBase()
     {

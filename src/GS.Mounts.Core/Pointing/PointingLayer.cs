@@ -689,6 +689,78 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Stops one axis. Any slew, park or home ends, and tracking goes off; another axis moving by command goes on.
+    /// Allowed whatever the state of the mount.
+    /// </summary>
+    public void StopAxis(Axis axis, bool instant)
+    {
+        // Stop before waiting for any command in progress.
+        _motion?.Cancel.Cancel();
+        _mount.Stop(axis, instant);
+        lock (_commands)
+        {
+            // A slew or park drives both axes.
+            if (EndMotion()) Halt(BothAxes, () => _tracker = null);
+            lock (_apply)
+            {
+                TryCancelPulses();
+                _tracking = false;
+            }
+            Halt([axis], () =>
+            {
+                Volatile.Write(ref _moveRates[(int)axis], 0);
+                _tracker = null;
+            }, instant);
+            lock (_apply) Refresh();
+        }
+    }
+
+    /// <summary>
+    /// Starts a move of one axis to a mount angle and returns once it is moving. Tracking goes off. Refused if
+    /// the angle is past a limit; the way there is not checked.
+    /// </summary>
+    public Task MoveAxisTo(Axis axis, double degrees)
+    {
+        if (!double.IsFinite(degrees))
+            throw new ArgumentOutOfRangeException(nameof(degrees), degrees, "The angle must be a number");
+        lock (_commands)
+        {
+            RequireIdle(nameof(MoveAxisTo));
+            var current = _position();
+            var target = With(current, axis, degrees);
+            if ((_options.Geometry.Mode != AlignmentMode.GermanPolar && !_geometry.IsWithinAxisLimits(target))
+                || Measure(target, tracking: false).WorseThan(Measure(current, tracking: false)) is not null)
+                throw Unreachable();
+            ApplyTracking(false);
+            return Slew(SlewState.MoveAxis, SlewGoal.Axes(target), null);
+        }
+    }
+
+    /// <summary>
+    /// Adds a rate to one equatorial or altazimuth axis for a time. Refused if it would end further past a limit.
+    /// </summary>
+    public void PulseAxis(Axis axis, double degreesPerSecond, int milliseconds)
+    {
+        InRange(degreesPerSecond, -_options.MaximumAxisRate, _options.MaximumAxisRate, "Rate");
+        InRange(milliseconds, 0, MaximumPulseMilliseconds, "Duration");
+        lock (_commands)
+        {
+            RequireStill(nameof(PulseAxis));
+            if (milliseconds == 0) return;
+            var current = _position();
+            var degrees = axis == Axis.Axis1 ? current.Axis1Degrees : current.Axis2Degrees;
+            var end = With(current, axis, degrees + degreesPerSecond * milliseconds / 1000);
+            if (Measure(end, tracking: false).WorseThan(Measure(current, tracking: false)) is { } limit)
+                throw new InvalidOperationException($"The pulse would pass the {limit} limit");
+            lock (_apply) _pulses.Pulse(axis, degreesPerSecond, milliseconds);
+        }
+    }
+
+    private static AxisPosition With(AxisPosition position, Axis axis, double degrees) => axis == Axis.Axis1
+        ? position with { Axis1Degrees = degrees }
+        : position with { Axis2Degrees = degrees };
+
     // ---- Park and home -----------------------------------------------------------------------------------
 
     /// <summary>Starts parking and returns at once. A parked mount returns a finished task.</summary>
@@ -1097,7 +1169,7 @@ public sealed class PointingLayer : IDisposable
 
     // Stops axes and waits until they are at rest, keeping the poll loop from setting them moving meanwhile.
     // "then" runs before the poll loop may command them again. Called with _commands held and _apply not held.
-    private void Halt(Axis[] axes, Action? then = null)
+    private void Halt(Axis[] axes, Action? then = null, bool instant = false)
     {
         lock (_apply)
         {
@@ -1105,7 +1177,7 @@ public sealed class PointingLayer : IDisposable
         }
         try
         {
-            foreach (var axis in axes) _mount.Stop(axis, instant: false);
+            foreach (var axis in axes) _mount.Stop(axis, instant);
             WaitForStop(axes);
         }
         finally
