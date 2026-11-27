@@ -1,0 +1,188 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Text;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Drivers.Simulator;
+
+/// <summary>The driver of the simulated mount. Like every driver it speaks only through its link.</summary>
+public sealed class SimulatorDriver : IAxisMountDriver
+{
+    private static readonly ResponseSpec Reply = new("=!"u8.ToArray(), (byte)'\r', ErrorPrefix: (byte)'!');
+    private static readonly TimeSpan FirstByte = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan Gap = TimeSpan.FromMilliseconds(20);
+    private static readonly TimeSpan Answer = TimeSpan.FromSeconds(5);
+
+    private IMountLink? _link;
+    private IMountClock? _clock;
+    private long _stepsPerRevolution;
+    private long _seq;
+    private (long Ticks, double Axis1, double Axis2)? _previous;
+
+    /// <inheritdoc />
+    public MountMetadata Metadata { get; } = new("Simulator", "Simulator", "Green Swamp", null,
+        ["Base_Mesh", "RA_Axis", "Dec_Axis", "Saddle_Mesh"]);
+
+    /// <inheritdoc />
+    public DriverCapabilities Capabilities { get; } = new(DriverTier.Axis,
+        CanPulseGuide: true, CanPark: true, CanFindHome: true, CanSync: true, CanAltAz: true,
+        CanSetTracking: true, CanSetGuideRates: true, CanSetPierSide: true, CanSetTrackingOffsets: true);
+
+    /// <inheritdoc />
+    public object? Extension => null;
+
+    private IMountLink Link => _link ?? throw new InvalidOperationException("The driver is not attached");
+
+    /// <inheritdoc />
+    public void Attach(IMountLink link, SlotSettings settings, IMountClock clock)
+    {
+        _link = link;
+        _clock = clock;
+    }
+
+    /// <inheritdoc />
+    public void Initialize(CancellationToken cancellationToken) =>
+        _stepsPerRevolution = long.Parse(
+            Ask("getrevsteps", RequestKind.Query, cancellationToken), CultureInfo.InvariantCulture);
+
+    /// <inheritdoc />
+    public long StepsPerRevolution(Axis axis) => _stepsPerRevolution > 0
+        ? _stepsPerRevolution
+        : throw new InvalidOperationException("The driver is not initialised");
+
+    /// <inheritdoc />
+    public IReadOnlyList<MountRequest> BuildPoll() =>
+        new[] { "steps|1", "steps|2", "axisstatus|1", "axisstatus|2" }
+            .Select(c => Request(c, Lane.Normal, RequestKind.Poll, RetryPolicy.None)).ToArray();
+
+    /// <inheritdoc />
+    public PollResult ParsePoll(IReadOnlyList<MountResponse> responses)
+    {
+        if (responses.Count != 4) throw new ArgumentException("A poll has four replies", nameof(responses));
+        var text = responses.Select(Value).ToArray();
+        var steps1 = long.Parse(text[0], CultureInfo.InvariantCulture);
+        var steps2 = long.Parse(text[1], CultureInfo.InvariantCulture);
+        var degrees1 = Degrees(steps1);
+        var degrees2 = Degrees(steps2);
+
+        // The rate comes from consecutive polls.
+        var now = _clock!.GetTimestamp();
+        double rate1 = 0, rate2 = 0;
+        if (_previous is { } last && now > last.Ticks)
+        {
+            var seconds = _clock.GetElapsedTime(last.Ticks, now).TotalSeconds;
+            rate1 = (degrees1 - last.Axis1) / seconds;
+            rate2 = (degrees2 - last.Axis2) / seconds;
+        }
+        _previous = (now, degrees1, degrees2);
+
+        return new PollResult(
+            new AxisSample(steps1, degrees1, rate1, Status(text[2])),
+            new AxisSample(steps2, degrees2, rate2, Status(text[3])));
+    }
+
+    /// <inheritdoc />
+    public void SetAxisRate(Axis axis, double degreesPerSecond) =>
+        Ask($"tracking|{Number(axis)}|{Format(degreesPerSecond)}", RequestKind.Motion);
+
+    /// <inheritdoc />
+    public void MoveSteps(Axis axis, long steps)
+    {
+        var current = long.Parse(Ask($"steps|{Number(axis)}", RequestKind.Query), CultureInfo.InvariantCulture);
+        GoToSteps(axis, current + steps);
+    }
+
+    /// <inheritdoc />
+    public void GoToSteps(Axis axis, long target) =>
+        Ask($"gototarget|{Number(axis)}|{Format(Degrees(target))}", RequestKind.Motion);
+
+    /// <inheritdoc />
+    public void SetAxisPosition(Axis axis, long steps) =>
+        Ask($"setdegrees|{Number(axis)}|{Format(Degrees(steps))}", RequestKind.Set);
+
+    /// <inheritdoc />
+    public AxisStatus GetAxisStatus(Axis axis) => Status(Ask($"axisstatus|{Number(axis)}", RequestKind.Query));
+
+    // Stops are submitted without waiting: they are also sent from the link's own thread and during shutdown.
+
+    /// <inheritdoc />
+    public void Stop(Axis axis, bool instant) => Link.Submit(StopRequest(axis, instant));
+
+    /// <inheritdoc />
+    public void EmergencyStopAll()
+    {
+        // Separate submissions, so that a failure on one axis does not abandon the other.
+        Stop(Axis.Axis1, instant: true);
+        Stop(Axis.Axis2, instant: true);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRateDegreesPerSecond) =>
+        SubmitExpress($"pulse|{Number(axis)}|{Format(guideRateDegreesPerSecond)}");
+
+    /// <inheritdoc />
+    public IReadOnlyList<MountRequest> PulseRestore(Axis axis, double trackingRateDegreesPerSecond) =>
+        SubmitExpress($"pulse|{Number(axis)}|0", $"tracking|{Number(axis)}|{Format(trackingRateDegreesPerSecond)}");
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private IReadOnlyList<MountRequest> SubmitExpress(params string[] commands)
+    {
+        var requests = commands.Select(c => Request(c, Lane.Express, RequestKind.Pulse, RetryPolicy.None)).ToArray();
+        Link.SubmitGroup(requests);
+        return requests;
+    }
+
+    private MountRequest StopRequest(Axis axis, bool instant) =>
+        Request($"stop|{Number(axis)}|{instant}", Lane.Express, RequestKind.Stop, new RetryPolicy(2));
+
+    private MountRequest Request(string command, Lane lane, RequestKind kind, RetryPolicy retry) => new(
+        Interlocked.Increment(ref _seq), lane, Encoding.ASCII.GetBytes(command + "\r"), Reply, retry,
+        FirstByte, Gap, kind);
+
+    private string Ask(string command, RequestKind kind, CancellationToken cancellationToken = default)
+    {
+        var retry = kind is RequestKind.Query or RequestKind.Set ? new RetryPolicy(2) : RetryPolicy.None;
+        var request = Request(command, Lane.Normal, kind, retry);
+        Link.Submit(request);
+        if (!request.Done.Task.Wait((int)Answer.TotalMilliseconds, cancellationToken))
+            throw new MountException($"No answer to {command}", ReplyStatus.NoReply);
+        return Value(request.Done.Task.Result);
+    }
+
+    private static string Value(MountResponse response) => response.IsOk
+        ? Encoding.ASCII.GetString(response.Data)
+        : throw new MountException(
+            $"Request {response.Seq} failed: {response.Message ?? response.Status.ToString()}", response.Status);
+
+    private static AxisStatus Status(string text)
+    {
+        var parts = text.Split('|');
+        return new AxisStatus(bool.Parse(parts[0]), bool.Parse(parts[1]), bool.Parse(parts[2]));
+    }
+
+    private double Degrees(long steps) => steps * 360.0 / StepsPerRevolution(Axis.Axis1);
+
+    private static int Number(Axis axis) => (int)axis + 1;
+
+    private static string Format(double value) => value.ToString("R", CultureInfo.InvariantCulture);
+}

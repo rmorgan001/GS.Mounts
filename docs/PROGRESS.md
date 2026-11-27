@@ -8,8 +8,8 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 - [x] 1. COM spike — closed 2026-11-27; the CI activation check moves to step 8 (see below)
 - [x] 2. Solution skeleton — committed 2026-11-27; the CI workflow has never run (no remote)
 - [x] 3. Core + Abstractions — committed 2026-11-27
-- [ ] 4. Infrastructure — **built, awaiting review**
-- [ ] 5. Simulator
+- [x] 4. Infrastructure — committed 2026-11-27; logging is to be restructured (see Next)
+- [ ] 5. Simulator — **part 1 (simulator and pulse workers) built, awaiting review**; pointing layer not started
 - [ ] 6. LocalServer
 - [ ] 7. WebUI
 - [ ] 8. Installer + CI with Conform, including COM activation with no interactive logon
@@ -19,6 +19,37 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 ### 18.3 Phase 1b, 18.4 Phase 2
 - [ ] Not started
+
+## Next
+- Restructure logging around the GSServer Monitor (requested 2026-11-27): design to be agreed first.
+
+## References (read-only)
+- GSServer, GreenSwampAlpaca (no Alpaca-specific code), GS.Point3DWeb (Babylon.js).
+- GS.TestHarness: sample code for ASCOM compliance tests (spec section 17). Use it from step 6, when a slot
+  can be reached through COM.
+
+## Step 5, part 1: simulator and pulse guiding
+
+- `VirtualController`, `SimulatedTransport`, `SimulatorDriver`, `PulseWorker`.
+- Real-clock test (115200 baud, continuous polling, both axes pulsed together, 5 runs on this PC):
+  pulse length error median 0.29-0.31 ms, worst 0.33 ms. Target is +/-2 ms.
+- **Express wait misses the Milestone 1 target:** average 2.3-2.4 ms, maximum 5.5-5.6 ms; the target is an
+  average under 1 ms. This load is heavier than 10 ms polling, but a second axis pulsed at the same moment
+  waits for the first axis's exchange whatever the poll rate. Decide: relax the criterion, or measure it
+  against polls only.
+- Removing wire-time compensation, restoring tracking on shutdown, or capturing the tracking rate at pulse
+  start each makes a test fail.
+
+Differences from the spec text, to confirm:
+- `PulseStart` and `PulseRestore` return the requests they submit, so the worker can time and check them.
+- A poll is four exchanges (two positions, two statuses), as a real mount needs.
+- Acceleration applies to slews to a target and to braking them; rate commands change speed at once.
+- A zero-length pulse sends nothing. A failed start is reported to the caller after a restore is sent.
+- `Drivers.Tests` also references `Infrastructure`.
+
+Not ported yet: home sensor commands, `capabilities`, `spw`, `factorsteps`, `hc`, `gotorate`, `snapport`,
+switchable capabilities, mount type (GEM/fork/alt-az), and `ISimulatorApi` (step 6). Axis rate in a poll is
+measured at parse time; the state service should use sample times (step 6).
 
 ## Step 4: Infrastructure
 

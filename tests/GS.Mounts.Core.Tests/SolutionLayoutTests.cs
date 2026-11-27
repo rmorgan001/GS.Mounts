@@ -47,7 +47,7 @@ public sealed class SolutionLayoutTests
     {
         ["Core.Tests"] = ["Core"],
         ["Infrastructure.Tests"] = ["Infrastructure"],
-        ["Drivers.Tests"] = ["Drivers.Celestron", "Drivers.Simulator", "Drivers.SkyWatcher"]
+        ["Drivers.Tests"] = ["Drivers.Celestron", "Drivers.Simulator", "Drivers.SkyWatcher", "Infrastructure"]
     };
 
     public static TheoryData<string> SourceNames => new(Sources.Keys);

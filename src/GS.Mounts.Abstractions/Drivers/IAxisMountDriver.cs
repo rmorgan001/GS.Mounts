@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 
@@ -21,9 +22,15 @@ namespace GS.Mounts.Abstractions.Drivers;
 /// <summary>A driver for a mount controlled in axis steps and rates.</summary>
 public interface IAxisMountDriver : IMountDriver, IAxisActuator
 {
-    /// <summary>Applies the guide rate that begins a pulse.</summary>
-    void PulseStart(Axis axis, double guideRateDegreesPerSecond);
+    /// <summary>
+    /// Submits the express requests that begin a pulse and returns them without waiting, so that the
+    /// caller can time the pulse. The first request is the one whose arrival starts it.
+    /// </summary>
+    IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRateDegreesPerSecond);
 
-    /// <summary>Restores the desired tracking rate that ends a pulse.</summary>
-    void PulseRestore(Axis axis, double trackingRateDegreesPerSecond);
+    /// <summary>
+    /// Submits the express requests that end a pulse and restore the desired tracking rate. The first
+    /// request is the one whose arrival ends it.
+    /// </summary>
+    IReadOnlyList<MountRequest> PulseRestore(Axis axis, double trackingRateDegreesPerSecond);
 }

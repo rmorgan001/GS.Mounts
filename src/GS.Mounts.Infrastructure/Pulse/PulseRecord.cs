@@ -1,0 +1,36 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Infrastructure.Pulse;
+
+/// <summary>One pulse, for the chart and the log (spec section 8).</summary>
+/// <param name="Axis">Axis pulsed.</param>
+/// <param name="RequestedMilliseconds">Length asked for.</param>
+/// <param name="ActualMilliseconds">Time between the start and the restore reaching the mount.</param>
+/// <param name="GuideRateDegreesPerSecond">Signed guide rate.</param>
+/// <param name="Rejected">The pulse did not run as requested.</param>
+public sealed record PulseRecord(
+    Axis Axis, int RequestedMilliseconds, double ActualMilliseconds, double GuideRateDegreesPerSecond, bool Rejected);
+
+/// <summary>How a cancelled pulse ends.</summary>
+public enum PulseEnd
+{
+    /// <summary>Restore the tracking rate: an abort or a disconnect.</summary>
+    Restore,
+    /// <summary>Stop the axis and do not restart tracking: shutdown, suspend or emergency stop.</summary>
+    StopAxis
+}
