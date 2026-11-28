@@ -200,13 +200,24 @@ else
 
         <section>
             <h3>@Text["PulseRates"]</h3>
-            <div class="rates">
-                @for (var i = 0; i < _view.PulseRates.Count; i++)
-                {
-                    var n = i;
-                    <label>@Text["PulseRateNumber", n + 1] <input @bind="_view.PulseRates[n]" inputmode="decimal" /></label>
-                }
-            </div>
+            <table class="pulse-chart">
+                <thead>
+                    <tr><th></th><th>@Text["RateHeading"]</th><th>@Text["DurationHeading"]</th><th>@Text["IntervalHeading"]</th></tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < _view.PulseRows.Count; i++)
+                    {
+                        var row = _view.PulseRows[i];
+                        var name = Text["PulseRateNumber", i + 1].Value;
+                        <tr>
+                            <th scope="row">@name</th>
+                            <td><input @bind="row.Rate" inputmode="decimal" aria-label="@name @Text["RateHeading"]" /></td>
+                            <td><input @bind="row.Duration" inputmode="numeric" aria-label="@name @Text["DurationHeading"]" /></td>
+                            <td><input @bind="row.Interval" inputmode="numeric" aria-label="@name @Text["IntervalHeading"]" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </section>
 
         @if (_view.DriverFields.Count > 0)

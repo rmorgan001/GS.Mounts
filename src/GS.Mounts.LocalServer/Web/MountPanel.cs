@@ -58,7 +58,7 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Driver.Capabilities.Mount,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates, slot.PulseRates);
+            slot.MoveRates, slot.GuidePulses);
     }
 
     public void Connect() => session.Connect(Client);

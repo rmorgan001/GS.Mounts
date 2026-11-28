@@ -122,19 +122,24 @@ else
                 </label>
                 <h3>@Text["Guide"]</h3>
                 <label>@Text["MoveRate"]
-                    <select class="pulse-rate" @bind="_view.PulseRate" disabled="@(!can.CanSetGuideRates)">
+                    <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
                         <option value="0">@Text["MountSetting"]</option>
-                        @foreach (var rate in _view.PulseRates)
+                        @for (var i = 0; i < _view.GuidePulses.Count; i++)
                         {
-                            <option value="@rate">@rate %</option>
+                            <option value="@(i + 1)">@_view.GuidePulses[i].DegreesPerSecond °/s</option>
                         }
                     </select>
                 </label>
+                <p class="pulse-timing">@Text["PulseTiming", _view.PulseTiming.DurationMs, _view.PulseTiming.IntervalMs]</p>
                 <div class="pad guide">
                     @foreach (var direction in Enum.GetValues<GuideDirection>())
                     {
                         <button type="button" class="@Place(direction)" disabled="@(!can.CanPulseGuide)"
-                                @onclick="() => Off(() => _view.Pulse(direction, PulseMilliseconds))">@Text["Guide" + direction]</button>
+                                @onpointerdown="e => { if (e.Button == 0) _ = _view.StartPulses(direction); }"
+                                @onpointerup="() => _view.StopPulses(direction)"
+                                @onpointerleave="() => _view.StopPulses(direction)"
+                                @onpointercancel="() => _view.StopPulses(direction)"
+                                @onclick="e => PulseFromKeys(e, direction)">@Text["Guide" + direction]</button>
                     }
                 </div>
             </section>
@@ -203,7 +208,6 @@ else
 @code {
     // Within the ten updates a second a page may have (spec section 10).
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
-    private const int PulseMilliseconds = 500;
     private const int PulseHistoryWidth = 100;
 
     // North and south drive axis 2; east and west drive axis 1.
@@ -230,6 +234,10 @@ else
     };
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
+
+    // A pointer's click has already pulsed as it went down; one from the keyboard counts no clicks.
+    private Task PulseFromKeys(Microsoft.AspNetCore.Components.Web.MouseEventArgs e, GuideDirection direction) =>
+        e.Detail == 0 ? Off(() => _view!.PulseOnce(direction)) : Task.CompletedTask;
 
     // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
     private Task Off(Action command) => Task.Run(command);

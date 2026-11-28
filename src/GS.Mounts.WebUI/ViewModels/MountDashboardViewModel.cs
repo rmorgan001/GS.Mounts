@@ -18,7 +18,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
-using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.WebUI.ViewModels;
@@ -37,7 +36,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private MountPanelState _state;
     private string? _error;
     private double _chosen = 1;
-    private double _pulseChosen;
+    private const int UsualPulseMs = 1000;
+    // The guide buttons that are down.
+    private readonly Dictionary<GuideDirection, CancellationTokenSource> _pulsing = [];
 
     public MountDashboardViewModel(IMountPanel panel)
     {
@@ -62,17 +63,83 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
-    /// <summary>The mount's rates for guide pulses, in percent of the sidereal rate.</summary>
-    public IReadOnlyList<double> PulseRates => State.PulseRates ?? SlotSettings.DefaultPulseRates;
+    /// <summary>The mount's guide pulses to choose from.</summary>
+    public IReadOnlyList<GuidePulse> GuidePulses => State.GuidePulses ?? SlotSettings.DefaultGuidePulses;
 
     /// <summary>
-    /// The percentage for this page's guide pulses: of the mount's pulse rates, the nearest to the one last
-    /// chosen. Zero is the mount's own guide rate.
+    /// The pulse the guide buttons send: 1 to 10 for one of <see cref="GuidePulses"/>, or 0 for the mount's own
+    /// guide rate.
     /// </summary>
-    public double PulseRate
+    public int PulseChoice { get; set; }
+
+    /// <summary>How long a pulse lasts and the pause before the next, in milliseconds.</summary>
+    public (int DurationMs, int IntervalMs) PulseTiming =>
+        Chosen is { } pulse ? (pulse.DurationMs, pulse.IntervalMs) : (UsualPulseMs, UsualPulseMs);
+
+    private GuidePulse? Chosen =>
+        PulseChoice >= 1 && PulseChoice <= GuidePulses.Count ? GuidePulses[PulseChoice - 1] : null;
+
+    /// <summary>Sends the chosen pulse once.</summary>
+    public void PulseOnce(GuideDirection direction) =>
+        Pulse(direction, PulseTiming.DurationMs, Chosen?.DegreesPerSecond);
+
+    /// <summary>
+    /// A guide button has gone down: sends the chosen pulse, and another after each pulse and its interval until
+    /// <see cref="StopPulses"/>. Ends by itself if a pulse is refused.
+    /// </summary>
+    public Task StartPulses(GuideDirection direction)
     {
-        get => _pulseChosen == 0 ? 0 : PulseRates.MinBy(rate => Math.Abs(rate - _pulseChosen));
-        set => _pulseChosen = value;
+        var (duration, interval) = PulseTiming;
+        var speed = Chosen?.DegreesPerSecond;
+        var released = new CancellationTokenSource();
+        lock (_gate)
+        {
+            if (_pulsing.Remove(direction, out var before)) before.Cancel();
+            _pulsing[direction] = released;
+        }
+        return Task.Run(() => Repeat(direction, duration, interval, speed, released.Token));
+    }
+
+    /// <summary>A guide button has come up. The pulse under way finishes.</summary>
+    public void StopPulses(GuideDirection direction)
+    {
+        lock (_gate)
+        {
+            if (_pulsing.Remove(direction, out var released)) released.Cancel();
+        }
+    }
+
+    private void StopAllPulses()
+    {
+        foreach (var direction in Enum.GetValues<GuideDirection>()) StopPulses(direction);
+    }
+
+    private async Task Repeat(
+        GuideDirection direction, int duration, int interval, double? speed, CancellationToken released)
+    {
+        try
+        {
+            // The first goes even if the button is already up again: that was a click.
+            while (Pulse(direction, duration, speed))
+            {
+                await Task.Delay(duration + interval, released);
+                // A pulse may run a little long, and the next one on its axis would be refused.
+                for (var waited = 0; waited < 100 && Pulsing(direction); waited++) await Task.Delay(10, released);
+                released.ThrowIfCancellationRequested();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Let go.
+        }
+    }
+
+    private bool Pulsing(GuideDirection direction)
+    {
+        var snapshot = _panel.Read().Snapshot;
+        return direction is GuideDirection.North or GuideDirection.South
+            ? snapshot?.IsPulseGuidingDec == true
+            : snapshot?.IsPulseGuidingRa == true;
     }
 
     /// <summary>The mount's rates to choose from.</summary>
@@ -109,6 +176,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void Abort() => Try(() =>
     {
+        StopAllPulses();
         lock (_gate) _held.Clear();
         _panel.Abort();
     });
@@ -128,12 +196,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void AutoHome() => Try(_panel.AutoHome);
 
-    public void Pulse(GuideDirection direction, int milliseconds)
-    {
-        var sidereal = TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
-        double? speed = PulseRate == 0 ? null : PulseRate / 100 * sidereal;
-        Try(() => _panel.PulseGuide(direction, milliseconds, speed));
-    }
+    /// <summary>One pulse, at the mount's guide rate unless a speed is given. False if it was refused.</summary>
+    public bool Pulse(GuideDirection direction, int milliseconds, double? degreesPerSecond = null) =>
+        Try(() => _panel.PulseGuide(direction, milliseconds, degreesPerSecond));
 
     /// <summary>
     /// A direction button has gone down. Returns at once, as a page does one thing at a time and STOP ALL must
@@ -178,13 +243,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// </summary>
     public void Stop() => Try(() =>
     {
+        StopAllPulses();
         lock (_gate) _held.Clear();
         _panel.EmergencyStop();
     });
 
-    /// <summary>Stops whatever this page set moving and has not stopped.</summary>
+    /// <summary>Stops whatever this page set moving and has not stopped, and its repeating pulses.</summary>
     public Task ReleaseMoves()
     {
+        StopAllPulses();
         Axis[] held;
         lock (_gate) held = [.. _held];
         return Task.WhenAll(held.Select(StopMove));
@@ -207,12 +274,14 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : throw new FormatException($"{name} must be a number");
 
     // A stop that follows by itself leaves any message where the user can read it.
-    private void Try(Action action, bool keepMessage = false)
+    private bool Try(Action action, bool keepMessage = false)
     {
         try
         {
             action();
             if (!keepMessage) ErrorMessage = null;
+            Refresh();
+            return true;
         }
         catch (Exception e)
         {
@@ -220,5 +289,6 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             ErrorMessage = e.Message;
         }
         Refresh();
+        return false;
     }
 }

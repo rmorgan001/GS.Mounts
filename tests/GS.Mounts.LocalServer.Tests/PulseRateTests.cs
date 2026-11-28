@@ -16,20 +16,23 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The Move card's guide pulses have ten rates of their own, apart from the mount's guide rate.</summary>
+/// <summary>
+/// The Move card's guide pulses: ten per mount, each a rate in degrees a second with a duration and an interval.
+/// A held button repeats the pulse.
+/// </summary>
 public sealed class PulseRateTests : IDisposable
 {
-    private static readonly double[] Defaults = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-
     private static readonly double Sidereal = TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
 
     private readonly SessionHarness _h = new();
@@ -40,9 +43,16 @@ public sealed class PulseRateTests : IDisposable
 
     private SlotSetupViewModel Setup() => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
 
-    private MountDashboardViewModel Tracking()
+    private static GuidePulse[] Rows(Func<int, GuidePulse, GuidePulse> change) =>
+        [.. SlotSettings.DefaultGuidePulses.Select((row, i) => change(i, row))];
+
+    // A connected, tracking mount whose first pulse row is short enough to watch.
+    private MountDashboardViewModel Tracking(int duration = 100, int interval = 100)
     {
-        _h.Configure(1);
+        _h.Configure(1, s => s with
+        {
+            GuidePulses = Rows((i, row) => i == 0 ? new GuidePulse(0.01, duration, interval) : row)
+        });
         var view = new MountDashboardViewModel(Directory.Panel(1));
         view.ConnectCommand.Execute(null);
         view.ToggleTrackingCommand.Execute(null);
@@ -50,87 +60,203 @@ public sealed class PulseRateTests : IDisposable
         return view;
     }
 
-    private double PulsedAt(MountDashboardViewModel view)
+    private PulseEntry[] Sent => [.. _h.Monitor.Pulses];
+
+    private PulseEntry[] Wait(int count)
     {
-        view.Pulse(GuideDirection.North, 100);
-        view.ErrorMessage.ShouldBeNull();
-        SessionHarness.Until(() => !_h.Monitor.Pulses.IsEmpty, "the pulse to be recorded");
-        return Math.Abs(_h.Monitor.Pulses.Last().RateDegreesPerSecond);
+        SessionHarness.Until(() => Sent.Length >= count, $"{count} pulses");
+        return Sent;
     }
+
+    // ---- The settings ----------------------------------------------------------------------------------
 
     [Fact]
-    public void A_mount_starts_with_ten_pulse_rates() =>
-        new SlotSettings { Slot = 1 }.PulseRates.ShouldBe(Defaults);
+    public void A_mount_starts_with_the_move_rates_each_for_a_second_a_second_apart() =>
+        new SlotSettings { Slot = 1 }.GuidePulses.ShouldBe(
+            SlotSettings.DefaultMoveRates.Select(rate => new GuidePulse(rate, 1000, 1000)));
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(100.1)]
-    [InlineData(double.NaN)]
-    public void A_rate_outside_the_sidereal_rate_is_refused(double bad)
-    {
-        double[] rates = [.. Defaults[..9], bad];
-
-        Should.Throw<SettingsException>(() => _h.Configure(1, s => s with { PulseRates = rates }))
-            .Message.ShouldBe("Pulse rates must be above 0 and at most 100 % of the sidereal rate");
-    }
+    [InlineData(0, 1000, 1000, "Pulse rates must be above 0 and at most 20 degrees a second")]
+    [InlineData(20.1, 1000, 1000, "Pulse rates must be above 0 and at most 20 degrees a second")]
+    [InlineData(1, 0, 1000, "A pulse lasts 1 to 30000 ms")]
+    [InlineData(1, 30001, 1000, "A pulse lasts 1 to 30000 ms")]
+    [InlineData(1, 1000, -1, "The interval between pulses is 0 to 60000 ms")]
+    [InlineData(1, 1000, 60001, "The interval between pulses is 0 to 60000 ms")]
+    public void A_row_that_cannot_be_used_is_refused(double rate, int duration, int interval, string message) =>
+        Should.Throw<SettingsException>(() => _h.Configure(1, s => s with
+        {
+            GuidePulses = Rows((i, row) => i == 3 ? new GuidePulse(rate, duration, interval) : row)
+        })).Message.ShouldBe(message);
 
     [Fact]
     public void There_are_ten() =>
-        Should.Throw<SettingsException>(() => _h.Configure(1, s => s with { PulseRates = Defaults[..9] }))
-            .Message.ShouldBe("Ten pulse rates are needed");
+        Should.Throw<SettingsException>(() => _h.Configure(1, s => s with
+        {
+            GuidePulses = [.. SlotSettings.DefaultGuidePulses.Take(9)]
+        })).Message.ShouldBe("Ten guide pulses are needed");
 
     [Fact]
-    public void Setup_shows_the_ten_and_saves_changes()
+    public void They_are_kept_in_the_file()
+    {
+        var rows = Rows((i, _) => new GuidePulse(0.001 * (i + 1), 100 + i, 200 + i));
+        var folder = Path.Combine(Path.GetTempPath(), "gsm-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            new SettingsService(folder, _h.Services.Drivers).UpdateSlot(2, s => s with { GuidePulses = rows });
+
+            new SettingsService(folder, _h.Services.Drivers).GetSlot(2).GuidePulses.ShouldBe(rows);
+        }
+        finally
+        {
+            System.IO.Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // ---- The setup page --------------------------------------------------------------------------------
+
+    [Fact]
+    public void Setup_shows_ten_rows_and_saves_changes()
     {
         var view = Setup();
-        view.PulseRates.Count.ShouldBe(10);
-        view.PulseRates[4].ShouldBe("50");
+        view.PulseRows.Count.ShouldBe(10);
+        (view.PulseRows[6].Rate, view.PulseRows[6].Duration, view.PulseRows[6].Interval)
+            .ShouldBe(("1", "1000", "1000"));
 
-        view.PulseRates[0] = "5";
+        view.PulseRows[0].Rate = "5";
+        view.PulseRows[0].Duration = "250";
+        view.PulseRows[0].Interval = "0";
 
         view.Save().ShouldBeTrue(view.ErrorMessage);
-        _h.Settings.GetSlot(1).PulseRates[0].ShouldBe(5);
+        _h.Settings.GetSlot(1).GuidePulses[0].ShouldBe(new GuidePulse(5, 250, 0));
         _h.Settings.GetSlot(1).MoveRates.ShouldBe(SlotSettings.DefaultMoveRates);
     }
 
+    [Theory]
+    [InlineData("", "1000", "1000")]
+    [InlineData("1", "1.5", "1000")]
+    [InlineData("1", "1000", "soon")]
+    public void Setup_refuses_a_box_that_is_not_a_number(string rate, string duration, string interval)
+    {
+        var view = Setup();
+        (view.PulseRows[2].Rate, view.PulseRows[2].Duration, view.PulseRows[2].Interval) =
+            (rate, duration, interval);
+
+        view.Save().ShouldBeFalse();
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("3");
+        _h.Settings.GetSlot(1).GuidePulses.ShouldBe(SlotSettings.DefaultGuidePulses);
+    }
+
+    // ---- One pulse -------------------------------------------------------------------------------------
+
     [Fact]
-    public void Unless_one_is_chosen_a_pulse_goes_at_the_mounts_guide_rate()
+    public void Unless_a_row_is_chosen_a_pulse_is_a_second_at_the_mounts_guide_rate()
     {
         var view = Tracking();
+        view.PulseChoice.ShouldBe(0);
+        view.PulseTiming.ShouldBe((1000, 1000));
 
-        view.PulseRate.ShouldBe(0);
-        PulsedAt(view).ShouldBe(Sidereal / 2, 1e-9);
+        view.PulseOnce(GuideDirection.North);
+
+        var pulse = Wait(1)[0];
+        pulse.RequestedMilliseconds.ShouldBe(1000);
+        Math.Abs(pulse.RateDegreesPerSecond).ShouldBe(Sidereal / 2, 1e-9);
     }
 
     [Fact]
-    public void A_chosen_rate_is_used_for_the_pulse_and_leaves_the_guide_rate_alone()
+    public void A_chosen_row_gives_the_rate_and_duration_and_leaves_the_guide_rate_alone()
     {
-        var view = Tracking();
-        view.PulseRate = 90;
+        var view = Tracking(duration: 150, interval: 70);
+        view.PulseChoice = 1;
+        view.PulseTiming.ShouldBe((150, 70));
 
-        PulsedAt(view).ShouldBe(Sidereal * 0.9, 1e-9);
+        view.PulseOnce(GuideDirection.North);
 
+        var pulse = Wait(1)[0];
+        pulse.RequestedMilliseconds.ShouldBe(150);
+        Math.Abs(pulse.RateDegreesPerSecond).ShouldBe(0.01, 1e-9);
         // What ASCOM clients guide at.
         _h.Slots[1].Mount.Layer.GuideRateDeclination.ShouldBe(Sidereal / 2, 1e-9);
     }
 
+    // ---- A held button ---------------------------------------------------------------------------------
+
     [Fact]
-    public void The_choice_follows_a_change_of_the_list()
+    public async Task A_press_let_go_at_once_sends_one_pulse()
     {
-        var view = new MountDashboardViewModel(Directory.Panel(1));
-        view.PulseRate = 90;
+        var view = Tracking();
+        view.PulseChoice = 1;
 
-        _h.Configure(1, s => s with { PulseRates = [1, 2, 3, 4, 5, 6, 7, 8, 9, 85] });
-        view.Refresh();
+        var repeating = view.StartPulses(GuideDirection.North);
+        view.StopPulses(GuideDirection.North);
+        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        Wait(1);
+        await Task.Delay(500);
 
-        view.PulseRates[^1].ShouldBe(85);
-        view.PulseRate.ShouldBe(85);
-        view.PulseRate = 0;
-        view.PulseRate.ShouldBe(0);
+        Sent.Length.ShouldBe(1);
     }
 
     [Fact]
-    public async Task The_move_card_has_a_list_for_pulses()
+    public async Task A_held_button_repeats_after_each_pulse_and_its_interval_until_let_go()
+    {
+        var view = Tracking(duration: 100, interval: 200);
+        view.PulseChoice = 1;
+
+        var repeating = view.StartPulses(GuideDirection.East);
+        var pulses = Wait(3);
+        view.StopPulses(GuideDirection.East);
+        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        await Task.Delay(200);
+        var count = Sent.Length;
+        await Task.Delay(700);
+
+        Sent.Length.ShouldBe(count);
+        view.ErrorMessage.ShouldBeNull();
+        for (var i = 1; i < 3; i++)
+            (pulses[i].Utc - pulses[i - 1].Utc).TotalMilliseconds.ShouldBeGreaterThan(270);
+    }
+
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("abort")]
+    [InlineData("leave")]
+    public async Task Stopping_or_leaving_the_page_ends_the_repeating(string how)
+    {
+        var view = Tracking();
+        view.PulseChoice = 1;
+        var repeating = view.StartPulses(GuideDirection.North);
+        Wait(2);
+
+        if (how == "stop") view.Stop();
+        else if (how == "abort") view.AbortCommand.Execute(null);
+        else await view.ReleaseMoves();
+
+        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        await Task.Delay(200);
+        var count = Sent.Length;
+        await Task.Delay(500);
+        Sent.Length.ShouldBe(count);
+    }
+
+    // STOP ALL and the like turn tracking off, so the next pulse is refused.
+    [Fact]
+    public async Task A_refused_pulse_ends_the_repeating_and_says_why()
+    {
+        var view = Tracking();
+        view.PulseChoice = 1;
+        var repeating = view.StartPulses(GuideDirection.North);
+        Wait(1);
+
+        _h.Slots[1].EmergencyStop();
+
+        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("tracking");
+    }
+
+    // ---- The pages -------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task The_move_card_lists_degrees_and_setup_has_the_chart()
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
@@ -150,8 +276,16 @@ public sealed class PulseRateTests : IDisposable
             RegexOptions.Singleline).Groups[1].Value;
         Regex.Matches(list, "<option").Count.ShouldBe(11);
         list.ShouldContain("Mount setting");
-        list.ShouldContain("100 %");
-        setup.ShouldContain("Pulse rates (% of sidereal)");
-        Regex.Matches(setup, "Pulse \\d+ <input").Count.ShouldBe(10);
+        list.ShouldContain("4 °/s");
+        list.ShouldNotContain("%");
+        dashboard.ShouldContain("1000 ms, 1000 ms apart");
+        dashboard.ShouldNotContain("(0.5 s)");
+
+        var chart = Regex.Match(setup, "<table class=\"pulse-chart\">(.*?)</table>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        foreach (var heading in new[] { "Rate (°/s)", "Duration (ms)", "Interval (ms)" })
+            chart.ShouldContain(heading);
+        Regex.Matches(chart, "<input").Count.ShouldBe(30);
+        setup.ShouldNotContain("% of sidereal");
     }
 }

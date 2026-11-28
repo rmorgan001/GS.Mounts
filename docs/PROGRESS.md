@@ -600,6 +600,23 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Guide pulses in degrees, timed, repeating (owner, 2026-11-28)
+
+Replaces the percent-of-sidereal pulse list of earlier the same day.
+
+- Each mount has ten guide pulses (`guidePulses`): rate in °/s (above 0 to 20), duration (1 to 30000 ms) and interval
+  (0 to 60000 ms), edited as a chart on the setup page. Defaults: the move-rate defaults, each 1000 ms and 1000 ms.
+- The Move card lists them by rate, after "Mount setting" (the guide rate, 1000 ms, 1000 ms), which is the default.
+  The 500 ms pulse is gone.
+- Owner's choices: the timing is per row; a click sends one pulse and a held button repeats after pulse plus interval.
+- Repeating ends on release, the pointer leaving, Stop, STOP MOUNT, leaving the page, a lost browser connection, or a
+  refused pulse (STOP ALL turns tracking off, so the next one is refused). The pulse under way finishes unless a stop
+  ends it. From the keyboard a button sends one pulse.
+- **Note:** the larger defaults are far above any guiding speed (up to 4 °/s for a second is 4°). They are what was
+  asked; a mount refuses one above its own maximum.
+- A `pulseRates` list saved by the earlier build is ignored and left in the file.
+- New words to translate later: `RateHeading`, `DurationHeading`, `IntervalHeading`, `PulseTiming`.
+
 ## State in the status bar (owner, 2026-11-28)
 
 The state flags, side of pier and UTC moved from under the coordinates to the status bar, above the axis positions.

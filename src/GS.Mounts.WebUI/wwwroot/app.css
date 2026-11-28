@@ -272,6 +272,15 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cards .rates label:not(.check) > input { width: 5rem; }
 .cards .rates label { white-space: nowrap; }
 
+/* ===== Guide pulses ===== */
+.cards p.pulse-timing { text-align: center; margin: -2px 0 10px; font-size: .8rem; color: var(--mare); }
+.cards .pad.guide button { touch-action: none; user-select: none; }
+table.pulse-chart { border: 0; background: transparent; }
+table.pulse-chart th, table.pulse-chart td { padding: 3px 4px; border: 0; background: transparent; text-align: left; }
+table.pulse-chart thead th { white-space: normal; }
+table.pulse-chart tbody th { white-space: nowrap; font-weight: 500; }
+table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; }
+
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .confirm { min-width: min(22rem, 100%); padding: 1.1rem 1.4rem; background: var(--panel); border: 1px solid var(--red); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); }

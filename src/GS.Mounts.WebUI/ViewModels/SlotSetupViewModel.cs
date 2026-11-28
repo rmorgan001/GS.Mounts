@@ -147,8 +147,20 @@ public sealed class SlotSetupViewModel : ObservableObject
     public IReadOnlyList<string> ActiveIntervalChoices => Choices(50, 250, ActiveIntervalMs, step: 10);
 
     public string GuideRateDecDegrees => Degrees(GuideRateDec);
-    /// <summary>The rates for the dashboard's guide pulses, in percent of the sidereal rate.</summary>
-    public List<string> PulseRates { get; } = [.. Enumerable.Repeat("", 10)];
+    /// <summary>One guide pulse as typed.</summary>
+    public sealed class PulseRow
+    {
+        /// <summary>Degrees a second.</summary>
+        public string Rate { get; set; } = "";
+        /// <summary>Milliseconds.</summary>
+        public string Duration { get; set; } = "";
+        /// <summary>Milliseconds.</summary>
+        public string Interval { get; set; } = "";
+    }
+
+    /// <summary>The pulses for the dashboard's guide buttons.</summary>
+    public IReadOnlyList<PulseRow> PulseRows { get; } =
+        [.. Enumerable.Range(0, SlotSettings.MoveRateCount).Select(_ => new PulseRow())];
 
     /// <summary>The rates for the dashboard's direction buttons, in degrees a second.</summary>
     public List<string> MoveRates { get; } = [.. Enumerable.Repeat("", SlotSettings.MoveRateCount)];
@@ -190,7 +202,12 @@ public sealed class SlotSetupViewModel : ObservableObject
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
         for (var i = 0; i < MoveRates.Count; i++) MoveRates[i] = Text(s.MoveRates[i]);
-        for (var i = 0; i < PulseRates.Count; i++) PulseRates[i] = Text(s.PulseRates[i]);
+        for (var i = 0; i < PulseRows.Count; i++)
+        {
+            var pulse = s.GuidePulses[i];
+            (PulseRows[i].Rate, PulseRows[i].Duration, PulseRows[i].Interval) =
+                (Text(pulse.DegreesPerSecond), Text(pulse.DurationMs), Text(pulse.IntervalMs));
+        }
         ParkName = _shownPark = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
@@ -305,7 +322,12 @@ public sealed class SlotSetupViewModel : ObservableObject
             ControlMode = ControlMode,
             AllowRawCommands = AllowRawCommands,
             MoveRates = [.. MoveRates.Select((text, i) => Number(text, $"Move rate {i + 1}"))],
-            PulseRates = [.. PulseRates.Select((text, i) => Number(text, $"Pulse rate {i + 1}"))],
+            GuidePulses =
+            [
+                .. PulseRows.Select((row, i) => new GuidePulse(
+                    Number(row.Rate, $"Pulse {i + 1} rate"), Whole(row.Duration, $"Pulse {i + 1} duration"),
+                    Whole(row.Interval, $"Pulse {i + 1} interval")))
+            ],
             // Another driver's settings mean nothing to this one.
             DriverSettings = DriverValues(latest.DriverId == DriverId ? latest.DriverSettings : [])
         };

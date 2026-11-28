@@ -109,8 +109,10 @@
             <dt>Guide rates</dt>
             <dd>A percentage of the sidereal rate, 50 % unless changed. The degrees a second are shown beneath.</dd>
             <dt>Pulse rates</dt>
-            <dd>Ten percentages of the sidereal rate offered for the guide pulse buttons on the mount's page. They are
-                apart from the guide rates above, which applications guide at.</dd>
+            <dd>Ten pulses offered for the guide buttons on the mount's page, each with a rate in degrees a second (above
+                0, at most 20), a duration (1 to 30000 ms) and an interval (0 to 60000 ms). To start with they have the
+                move rates, 1000 ms long and 1000 ms apart. They are separate from the guide rates above, which
+                applications guide at.</dd>
             <dt>Park position</dt>
             <dd><strong>Set park here</strong> on the mount's page saves the present position.</dd>
             <dt>Move rates</dt>
@@ -141,9 +143,10 @@
             <dt>Move</dt>
             <dd>The axis moves while a button is held, at the chosen rate. The rates are set on the mount's setup page.</dd>
             <dt>Guide pulse</dt>
-            <dd>A half-second pulse north, south, east or west, at the mount's guide rate or at a pulse rate chosen
-                above the buttons. Tracking must be on. The chart shows how far each pulse's
-                length was from what was asked.</dd>
+            <dd>North, south, east or west. Choose one of the mount's pulses by its rate, or <strong>Mount
+                setting</strong> for a 1000 ms pulse at the mount's guide rate. A click sends one pulse; holding a
+                button sends another after each pulse and its interval, until you let go. Tracking must be on. The chart
+                shows how far each pulse's length was from what was asked.</dd>
         </dl>
     </section>
 

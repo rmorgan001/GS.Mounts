@@ -69,6 +69,12 @@ public sealed record AxisTravelSettings(double Axis1Degrees, double Axis2LowerDe
 /// <param name="DeclinationDegreesPerSecond">Declination guide rate.</param>
 public sealed record GuideRateSettings(double RightAscensionDegreesPerSecond, double DeclinationDegreesPerSecond);
 
+/// <summary>One of the guide pulses a dashboard offers.</summary>
+/// <param name="DegreesPerSecond">How fast the pulse guides.</param>
+/// <param name="DurationMs">How long it lasts.</param>
+/// <param name="IntervalMs">The pause before the next one while a button is held.</param>
+public sealed record GuidePulse(double DegreesPerSecond, int DurationMs = 1000, int IntervalMs = 1000);
+
 /// <summary>The settings of one slot (spec section 14.1).</summary>
 public sealed record SlotSettings
 {
@@ -78,13 +84,13 @@ public sealed record SlotSettings
     /// <summary>How many move rates a slot has.</summary>
     public const int MoveRateCount = 10;
 
-    /// <summary>The pulse rates of a slot whose user has chosen none.</summary>
-    public static IReadOnlyList<double> DefaultPulseRates { get; } =
-        Array.AsReadOnly(new double[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 });
-
     /// <summary>The move rates of a slot whose user has chosen none.</summary>
     public static IReadOnlyList<double> DefaultMoveRates { get; } =
         Array.AsReadOnly(new[] { 0.004, 0.01, 0.03, 0.1, 0.25, 0.5, 1, 2, 3, 4 });
+
+    /// <summary>The guide pulses of a slot whose user has chosen none: the usual move rates, each timed alike.</summary>
+    public static IReadOnlyList<GuidePulse> DefaultGuidePulses { get; } =
+        Array.AsReadOnly(DefaultMoveRates.Select(rate => new GuidePulse(rate)).ToArray());
 
     private readonly int _slot;
 
@@ -147,10 +153,10 @@ public sealed record SlotSettings
     public bool AllowRawCommands { get; init; }
 
     /// <summary>
-    /// The percentages of the sidereal rate offered for the dashboard's guide pulses, apart from
-    /// <see cref="GuideRates"/>, which ASCOM clients guide at.
+    /// The pulses offered for the dashboard's guide buttons, apart from <see cref="GuideRates"/>, which ASCOM
+    /// clients guide at.
     /// </summary>
-    public IReadOnlyList<double> PulseRates { get; init; } = DefaultPulseRates;
+    public IReadOnlyList<GuidePulse> GuidePulses { get; init; } = DefaultGuidePulses;
 
     /// <summary>The degrees a second offered for the dashboard's direction buttons.</summary>
     public IReadOnlyList<double> MoveRates { get; init; } = DefaultMoveRates;

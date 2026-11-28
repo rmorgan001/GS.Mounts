@@ -74,7 +74,7 @@
   <data name="AutoHome" xml:space="preserve"><value>Auto home</value></data>
   <data name="Move" xml:space="preserve"><value>Move</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Rate</value></data>
-  <data name="Guide" xml:space="preserve"><value>Guide pulse (0.5 s)</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guide pulse</value></data>
   <data name="GuideNorth" xml:space="preserve"><value>North</value></data>
   <data name="GuideSouth" xml:space="preserve"><value>South</value></data>
   <data name="GuideEast" xml:space="preserve"><value>East</value></data>
@@ -265,6 +265,10 @@ Stop the mounts and exit?</value></data>
   <data name="MoveRateNumber" xml:space="preserve"><value>Rate {0}</value></data>
   <data name="Actions" xml:space="preserve"><value>Actions</value></data>
   <data name="MountSetting" xml:space="preserve"><value>Mount setting</value></data>
-  <data name="PulseRates" xml:space="preserve"><value>Pulse rates (% of sidereal)</value></data>
+  <data name="PulseRates" xml:space="preserve"><value>Pulse rates</value></data>
   <data name="PulseRateNumber" xml:space="preserve"><value>Pulse {0}</value></data>
+  <data name="RateHeading" xml:space="preserve"><value>Rate (°/s)</value></data>
+  <data name="DurationHeading" xml:space="preserve"><value>Duration (ms)</value></data>
+  <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
+  <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
 </root>
