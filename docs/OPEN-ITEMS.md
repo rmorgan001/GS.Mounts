@@ -24,7 +24,8 @@ All 25 findings were changed in code. These remain:
 |---|---|
 | Sleep and wake | The new power registration is accepted by Windows, but the computer has **not been slept or woken** with it, attended or by a timer. |
 | Serial fault | A mount that does not confirm its stop after the line reopens is now **disconnected** rather than resumed. Proven with stand-in transports only. |
-| Fix review | These fixes and the screen changes made with them have not been reviewed. |
+| Second review | Reviewed at `711559b`: 16 findings, 15 fixed with tests. Those fixes have not been reviewed. |
+| Old voice choice | A voice and volume chosen server-wide by an earlier build are not carried over to the mounts (left on the owner's word). |
 
 ## Safety choices to revisit
 

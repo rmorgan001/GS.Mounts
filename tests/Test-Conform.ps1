@@ -44,8 +44,8 @@ Remove-Item "$out\*" -Recurse -Force -ErrorAction SilentlyContinue
     SettingsCompatibilityVersion = 1
     DeviceTechnology = 'COM'
     DeviceType = 'Telescope'
-    DeviceName = 'GS Mounts 1'
-    ComDevice = @{ DisplayName = 'GS Mounts 1'; ProgId = $progId }
+    DeviceName = 'GS Mount 1'
+    ComDevice = @{ DisplayName = 'GS Mount 1'; ProgId = $progId }
 } | ConvertTo-Json | Set-Content "$out\conform.settings"
 
 try {

@@ -151,9 +151,11 @@
 
     private async Task Register()
     {
-        var chosen = _view!.Chosen;
+        // Taken here, on the page's own thread, so that the dialog is gone before the work begins.
+        var chosen = _view!.TakeChoice();
+        if (chosen == RegistrationNeed.Nothing) return;
         _waiting = chosen == RegistrationNeed.Server;
-        if (await Away(_view.Register))
+        if (await Away(() => _view.Run(chosen)))
             _done = chosen == RegistrationNeed.Server ? "ServerRegistered" : "NamesRegistered";
         _waiting = false;
     }

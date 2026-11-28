@@ -40,6 +40,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private volatile bool _opening;
     private bool _disposed;
     private volatile string? _held;
+    // How many times the computer has been about to sleep.
+    private int _sleeps;
 
     public int Slot => slot;
 
@@ -54,6 +56,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The computer is about to sleep: stop the mount and take no commands until woken.</summary>
     public void Suspend()
     {
+        Interlocked.Increment(ref _sleeps);
         _held = $"{SlotLabel.ChooserName(slot)} takes no commands while the computer sleeps";
         if (_connection is not { } connection) return;
         try
@@ -82,6 +85,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             {
                 // Windows may say it twice, and a mount already taken up again is left alone.
                 if (_held is null) return;
+                var woken = Volatile.Read(ref _sleeps);
                 try
                 {
                     if (_connection is null) return;
@@ -96,7 +100,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 }
                 finally
                 {
-                    _held = null;
+                    // A sleep that began meanwhile holds the slot until its own wake.
+                    if (Volatile.Read(ref _sleeps) == woken) _held = null;
                 }
             }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
         }

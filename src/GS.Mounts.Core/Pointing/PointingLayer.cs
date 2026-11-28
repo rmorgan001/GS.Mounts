@@ -88,8 +88,10 @@ public sealed class PointingLayer : IDisposable
     private readonly double[] _trackingRates = new double[2];
     private readonly bool[] _unsent = new bool[2];
     private readonly bool[] _halting = new bool[2];
-    // When an axis was told to stop, until it reports being at rest; and whether it has failed to.
-    private readonly long?[] _stopSent = new long?[2];
+    // When an axis was told to stop, until it reports being at rest (0 otherwise); when that was last repeated;
+    // and whether it has failed to stop. The first is written without a lock: a stop must wait for nothing.
+    private readonly long[] _stopSent = new long[2];
+    private readonly long[] _stopRepeated = new long[2];
     private readonly bool[] _stopFailed = new bool[2];
     private readonly long[] _altAzPulseStart = new long[2];
     private readonly TimeSpan[] _altAzPulseLength = new TimeSpan[2];
@@ -333,7 +335,8 @@ public sealed class PointingLayer : IDisposable
         foreach (var axis in BothAxes)
         {
             var index = (int)axis;
-            if (_stopSent[index] is not { } sent || _halting[index]) continue;
+            var sent = Interlocked.Read(ref _stopSent[index]);
+            if (sent == 0 || _halting[index]) continue;
             try
             {
                 if (_mount.GetAxisStatus(axis).FullStop)
@@ -342,7 +345,9 @@ public sealed class PointingLayer : IDisposable
                     continue;
                 }
                 var waited = _time.GetElapsedTime(sent);
-                if (waited < StopAgainAfter) continue;
+                var last = Math.Max(sent, _stopRepeated[index]);
+                if (_time.GetElapsedTime(last) < StopAgainAfter) continue;
+                _stopRepeated[index] = _time.GetTimestamp();
                 _mount.Stop(axis, instant: false);
                 if (_stopFailed[index] || waited < StopTimeout) continue;
                 if (!NotStopping) _fault = fault = DidNotStop;
@@ -356,17 +361,16 @@ public sealed class PointingLayer : IDisposable
         return fault;
     }
 
-    private void StopSent(Axis axis)
-    {
-        lock (_apply) _stopSent[(int)axis] ??= _time.GetTimestamp();
-    }
+    private void StopSent(Axis axis) =>
+        Interlocked.CompareExchange(ref _stopSent[(int)axis], Math.Max(1, _time.GetTimestamp()), 0);
 
     // The axis is at rest, or has since been told to move.
     private void Superseded(Axis axis)
     {
         lock (_apply)
         {
-            _stopSent[(int)axis] = null;
+            Interlocked.Exchange(ref _stopSent[(int)axis], 0);
+            _stopRepeated[(int)axis] = 0;
             Volatile.Write(ref _stopFailed[(int)axis], false);
         }
     }
@@ -1154,7 +1158,19 @@ public sealed class PointingLayer : IDisposable
         lock (_commands)
         {
             RequireStill(name);
-            _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours);
+            var wasTracking = _tracking;
+            try
+            {
+                _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours);
+            }
+            catch (Exception e) when (wasTracking && !_tracking)
+            {
+                // Tracking stays off, as the counters may not say where the mount points; it must not go unnoticed.
+                string fault;
+                lock (_apply) fault = StopWithFault($"A sync failed and tracking was left off: {e.Message}");
+                Report(fault);
+                throw;
+            }
             PositionsChanged();
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
             ClearFault();
@@ -1465,11 +1481,9 @@ public sealed class PointingLayer : IDisposable
 
     private void StopBoth()
     {
-        foreach (var axis in BothAxes)
-        {
-            _mount.Stop(axis, instant: false);
-            StopSent(axis);
-        }
+        // Both are told before anything else is done.
+        foreach (var axis in BothAxes) _mount.Stop(axis, instant: false);
+        foreach (var axis in BothAxes) StopSent(axis);
     }
 
     // Each axis is tried whatever happens to the other.

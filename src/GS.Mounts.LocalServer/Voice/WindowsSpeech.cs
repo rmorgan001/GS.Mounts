@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Security;
 using System.Speech.Synthesis;
 using GS.Mounts.Abstractions.Ui;
 
@@ -54,16 +55,27 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
             var synthesizer = Synthesizer;
             var installed = Installed(synthesizer);
             var chosen = Choose(voice, installed, _usual);
-            if (chosen.Length > 0 && synthesizer.Voice.Name != chosen) synthesizer.SelectVoice(chosen);
-            synthesizer.Volume = Math.Clamp(volume, 0, 100);
+            var culture = synthesizer.GetInstalledVoices()
+                .FirstOrDefault(v => v.VoiceInfo.Name == chosen)?.VoiceInfo.Culture?.Name ?? "en-US";
             if (Volatile.Read(ref _waiting) >= MostWaiting)
             {
                 synthesizer.SpeakAsyncCancelAll();
                 Volatile.Write(ref _waiting, 0);
             }
             Interlocked.Increment(ref _waiting);
-            synthesizer.SpeakAsync(text);
+            // The synthesiser is one for all mounts: what belongs to one announcement is written into it.
+            synthesizer.SpeakSsmlAsync(Ssml(text, chosen, culture, volume));
         }
+    }
+
+    /// <summary>Words as speech markup, carrying their own voice and volume (0 to 100).</summary>
+    internal static string Ssml(string text, string voice, string culture, int volume)
+    {
+        var said = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"<prosody volume=\"{Math.Clamp(volume, 0, 100)}\">{SecurityElement.Escape(text)}</prosody>");
+        if (voice.Length > 0) said = $"<voice name=\"{SecurityElement.Escape(voice)}\">{said}</voice>";
+        return "<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" "
+               + $"xml:lang=\"{culture}\">{said}</speak>";
     }
 
     /// <summary>The voice to speak with: the one wanted if it is there, otherwise the computer's usual one.</summary>

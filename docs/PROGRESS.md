@@ -607,6 +607,15 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Second review of the whole codebase (owner, 2026-11-28)
+
+`/code-review xhigh` over the working tree before `711559b` gave 16 findings; all but the old voice choice are fixed.
+Among them: a mount left tracking when disconnected during a serial fault (questions now wait out the recovery, and
+closing does too); an abort that waited between its two axes; a one-click move losing its hold; a refused spiral command
+leaving tracking on; a second sleep during a wake; one mount's volume applied to another's announcement (each is now
+speech markup with its own voice and volume). A half-done equatorial sync still leaves tracking off, as designed, and now
+raises a fault saying so. **Register server** removes this user's own registration once the one for all has worked.
+
 ## Review of the whole codebase and screen changes (owner, 2026-11-28)
 
 `/code-review xhigh 4b825dc..b342a1e` gave 25 findings, 13 important; all were changed in code. The main changes of

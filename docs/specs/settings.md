@@ -25,7 +25,7 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Running sessions apply safe fields live on SlotChanged (site, limits, poll intervals, guide rates, control mode,
   raw-commands switch). Kestrel port and LAN mode need restart (UI says so).
 - ~~Saving a slot also updates its ASCOM Profile description shown in the Chooser.~~ Replaced 2026-11-28: the
-  description is fixed at registration ("GS Mounts N") and a save never changes it.
+  description is fixed at registration ("GS Mount N") and a save never changes it.
 - Invalid values: reset that value to its default, log old -> new, keep the rest. Never crash on bad settings.
 - Missing file: all slots unconfigured, server defaults.
 

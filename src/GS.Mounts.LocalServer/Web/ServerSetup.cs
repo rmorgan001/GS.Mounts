@@ -33,10 +33,14 @@ namespace GS.Mounts.LocalServer.Web;
 /// <param name="administrator">Whether there are administrator rights; asked of Windows if not given.</param>
 /// <param name="run">Starts a program, waits for it and returns its exit code; a real process if not given.</param>
 /// <param name="slots">The slots, to know which mounts are connected; none are if not given.</param>
+/// <param name="removeUserRegistration">
+/// Removes this user's own registration; the real one if not given and processes are real.
+/// </param>
 public sealed class ServerSetup(
     ISettingsService settings, IMountClock clock, int listeningPort, IAscomProfile? profile = null,
     RegistrationCheck? check = null, Func<bool>? administrator = null,
-    Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null) : IServerSetup
+    Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null,
+    Action? removeUserRegistration = null) : IServerSetup
 {
     public IReadOnlyList<string> ConnectedMounts =>
         slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
@@ -70,6 +74,9 @@ public sealed class ServerSetup(
         }
         if (code != 0)
             throw new InvalidOperationException($"The server was not registered: /register ended with exit code {code}");
+        // One made for this user alone would go on being used in place of the one just made for all.
+        (removeUserRegistration
+         ?? (run is null ? () => ComRegistration.Unregister(machineWide: false, profile: null) : () => { }))();
     }
 
     private static int Run(ProcessStartInfo start)

@@ -57,8 +57,10 @@
     // The first box has the keyboard as the dialog opens.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var opened = View.GoToOpen && !_wasOpen;
-        _wasOpen = View.GoToOpen;
+        // Only a dialog that was drawn has a box to take the keyboard.
+        var drawn = View.GoToOpen && View.State.Capabilities is not null;
+        var opened = drawn && !_wasOpen;
+        _wasOpen = drawn;
         if (opened) await _goToFirst.FocusAsync();
     }
 }

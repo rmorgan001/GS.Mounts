@@ -69,14 +69,20 @@ public sealed class SafetyHandlers : IDisposable
         _lifetime.RequestShutdown();
     }
 
+    // A sleep not yet woken from.
+    private int _asleep;
+
     private void OnSuspending(object? sender, EventArgs e)
     {
+        Interlocked.Exchange(ref _asleep, 1);
         _slots.SuspendAll();
         Log(MonitorType.Warning, "The computer is going to sleep; the mounts were stopped");
     }
 
     private void OnResumed(object? sender, EventArgs e)
     {
+        // Windows sends two for a wake by a person.
+        if (Interlocked.Exchange(ref _asleep, 0) == 0) return;
         Log(MonitorType.Information, "The computer has woken; reconnecting. Tracking stays off until asked for");
         _slots.ResumeAll();
     }

@@ -54,6 +54,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     // The stops counted when it was clicked, and whether its move has been seen under way.
     private long _latchedStops;
     private bool _latchedMoving;
+    // Which click latched, and the latest whose move has been sent: before that, nothing seen is this move.
+    private int _latchNumber;
+    private int _latchSent;
     private readonly Lock _spiralGate = new();
     private readonly Lock _spiralCommands = new();
     private SpiralSearch? _spiral;
@@ -227,19 +230,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public void Refresh()
     {
+        // Read first, so that a state older than the command is never taken to follow it.
+        bool sent;
+        lock (_gate) sent = _latchSent == _latchNumber;
         State = _panel.Read();
-        DropEndedLatch();
+        DropEndedLatch(sent);
     }
 
     // Something else may have stopped the mount: another page, STOP ALL, the tray or a limit.
-    private void DropEndedLatch()
+    private void DropEndedLatch(bool sent)
     {
         var stops = _panel.Stops;
         lock (_gate)
         {
             if (_latched is not { } latched || State.Snapshot is not { } now) return;
-            var moving = now.Slew == SlewState.MoveAxis;
-            if (_latchedStops == stops && (moving || !_latchedMoving))
+            var moving = sent && now.Slew == SlewState.MoveAxis;
+            if (_latchedStops == stops && (!sent || moving || !_latchedMoving))
             {
                 _latchedMoving |= moving;
                 return;
@@ -346,7 +352,11 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         if (!OneClick) return StartMoves(turned);
         if (Unlatch() is { } moving) return StopMoves(moving);
         var stops = _panel.Stops;
-        lock (_gate) (_latched, _latchedStops, _latchedMoving) = (moves, stops, false);
+        lock (_gate)
+        {
+            (_latched, _latchedStops, _latchedMoving) = (moves, stops, false);
+            _latchNumber++;
+        }
         return StartMoves(turned);
     }
 
@@ -417,7 +427,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var stops = _panel.Stops;
         Try(() =>
         {
-            lock (_spiralCommands) Lay(Current(), stops);
+            lock (_spiralCommands)
+            {
+                // A new search tracks from the start, once it is known that it can be laid.
+                var now = Current();
+                Lay(now);
+                Tracked(now, stops);
+            }
         });
     }
 
@@ -455,8 +471,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             {
                 var search = Search().Spiral
                              ?? throw new InvalidOperationException("There is no spiral yet: choose New");
-                var now = Current();
-                GoToPoint(search, index, now, Tracked(now, stops), stops);
+                GoToPoint(search, index, Current(), stops);
             }
         });
     }
@@ -496,11 +511,10 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     // Called with _spiralCommands held.
-    private SpiralSearch Lay(MountSnapshot now, long stops)
+    private SpiralSearch Lay(MountSnapshot now)
     {
         if (SpiralWidthArcseconds is < 1 or > 36000 || SpiralHeightArcseconds is < 1 or > 36000)
             throw new InvalidOperationException("A spiral step is 1 to 36000 arc seconds");
-        Tracked(now, stops);
         var search = new SpiralSearch(now.RaDec, SpiralWidthArcseconds / 3600.0, SpiralHeightArcseconds / 3600.0);
         lock (_spiralGate)
         {
@@ -512,12 +526,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     // Called with _spiralCommands held.
-    private void GoToPoint(SpiralSearch search, int index, MountSnapshot now, bool wasTracking, long stops)
+    private void GoToPoint(SpiralSearch search, int index, MountSnapshot now, long stops)
     {
         var target = search.At(index);
         if (SpiralLimits && _panel.WouldFlip(target))
             throw new InvalidOperationException("That point of the spiral needs a meridian flip");
-        UnlessStopped(stops, wasTracking, () => _panel.Slew(target));
+        // Tracking goes on only for a point that has passed every check, and off again if the mount refuses it.
+        var wasTracking = Tracked(now, stops);
+        try
+        {
+            UnlessStopped(stops, wasTracking, () => _panel.Slew(target));
+        }
+        catch when (!wasTracking && _panel.Stops == stops)
+        {
+            _panel.SetTracking(false);
+            throw;
+        }
         lock (_spiralGate)
         {
             // Cleared while the slew was being sent.
@@ -569,16 +593,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             var now = Current();
             var (search, at) = Search();
-            // Turned on once, whether by a new search here or by the move to its point.
-            var tracking = now.Tracking;
             if (search is null
                 || (SpiralLimits && SpiralSearch.Separation(now.RaDec, search.Centre) > search.ReachDegrees))
-                (search, at) = (Lay(now, stops), 0);
-            else Tracked(now, stops);
+                (search, at) = (Lay(now), 0);
             var next = at + step;
             if (next < 0) throw new InvalidOperationException("This is the centre of the spiral");
             if (next > SpiralSearch.Last) throw new InvalidOperationException("This is the end of the spiral");
-            GoToPoint(search, next, now, tracking, stops);
+            GoToPoint(search, next, now, stops);
         }
     }
 
@@ -603,7 +624,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
                 _held.Add(axis);
                 _starts[(int)axis]++;
             }
-            return Send(() => Move(moves, rate, stops));
+            var latch = _latchNumber;
+            return Send(() =>
+            {
+                Move(moves, rate, stops);
+                lock (_gate) _latchSent = latch;
+            });
         }
     }
 

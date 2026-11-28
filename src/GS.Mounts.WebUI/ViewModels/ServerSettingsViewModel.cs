@@ -135,12 +135,26 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// Does what is chosen, once, and closes the dialog. With nothing chosen the dialog stays. False, with a
     /// message, if registering failed.
     /// </summary>
-    public bool Register()
+    public bool Register() => Run(TakeChoice());
+
+    /// <summary>
+    /// Takes the choice and closes the dialog, once. Nothing, with the dialog left as it is, if it is closed or
+    /// nothing is chosen.
+    /// </summary>
+    public RegistrationNeed TakeChoice()
     {
-        if (!RegisterOpen || Chosen == RegistrationNeed.Nothing) return true;
+        if (!RegisterOpen || Chosen == RegistrationNeed.Nothing) return RegistrationNeed.Nothing;
         RegisterOpen = false;
-        return Chosen == RegistrationNeed.Names ? RegisterChooserNames() : RegisterServer();
+        return Chosen;
     }
+
+    /// <summary>Registers what was taken. False if there was nothing to do or, with a message, if it failed.</summary>
+    public bool Run(RegistrationNeed what) => what switch
+    {
+        RegistrationNeed.Names => RegisterChooserNames(),
+        RegistrationNeed.Server => RegisterServer(),
+        _ => false
+    };
 
     /// <summary>The dialog showing what ASCOM and Windows have recorded is open.</summary>
     public bool ReportShown { get; private set; }

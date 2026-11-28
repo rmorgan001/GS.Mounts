@@ -27,6 +27,7 @@ public sealed class MonitorTraceListener(IMonitor monitor, IMountClock clock) : 
 {
     private static readonly TimeSpan Again = TimeSpan.FromMinutes(1);
     private const int MostRemembered = 200;
+    private static readonly System.Text.RegularExpressions.Regex RequestNumber = new(@"\bRequest \d+\b");
     private readonly Dictionary<string, long> _passed = [];
 
     public override void TraceEvent(
@@ -51,11 +52,13 @@ public sealed class MonitorTraceListener(IMonitor monitor, IMountClock clock) : 
         // The monitor's own failures would come straight back to it.
         if (message.StartsWith("Monitor: ", StringComparison.Ordinal)) return;
         var now = clock.GetTimestamp();
+        // A mount's failure names its request, which differs every time.
+        var same = RequestNumber.Replace(message, "Request #");
         lock (_passed)
         {
-            if (_passed.TryGetValue(message, out var last) && clock.GetElapsedTime(last, now) < Again) return;
+            if (_passed.TryGetValue(same, out var last) && clock.GetElapsedTime(last, now) < Again) return;
             if (_passed.Count >= MostRemembered) _passed.Clear();
-            _passed[message] = now;
+            _passed[same] = now;
         }
         monitor.Log(MonitorDevice.Server, MonitorCategory.Server,
             type == TraceEventType.Warning ? MonitorType.Warning : MonitorType.Error, 0, message);

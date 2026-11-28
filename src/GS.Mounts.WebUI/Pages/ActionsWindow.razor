@@ -28,6 +28,10 @@ else
         {
             <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
         }
+        @if (state.Failure is { } failure)
+        {
+            <Notice About="@(failure)">@failure</Notice>
+        }
         @if (state.Snapshot?.FaultMessage is { } fault)
         {
             <Notice About="@(fault)">@fault</Notice>

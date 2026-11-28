@@ -51,6 +51,9 @@ public sealed class MountLink : IMountLink, IDisposable
     private volatile bool _emergency;
     private volatile LinkState _state = LinkState.Disconnected;
     private int _failures;
+    private static readonly TimeSpan LongestRecovery = TimeSpan.FromSeconds(10);
+    // Set except while the link is recovering.
+    private readonly ManualResetEventSlim _recovered = new(true);
     private bool _expressSlow, _normalSlow;
     private (long Seq, RequestKind Kind, long Ticks) _lastTimedOut;
 
@@ -125,8 +128,10 @@ public sealed class MountLink : IMountLink, IDisposable
         {
             if (!_stopping && _state != LinkState.Disconnected)
             {
-                // While recovering only stops are taken: anything else would move the mount after it was stopped.
-                if (_state != LinkState.SerialFault || group.All(r => r.Kind == RequestKind.Stop))
+                // While recovering only stops and questions are taken: anything else would move the mount after it
+                // was stopped. A question waits its turn, so its answer shows that the stops have gone.
+                if (_state != LinkState.SerialFault
+                    || group.All(r => r.Kind is RequestKind.Stop or RequestKind.Query))
                 {
                     (lane == Lane.Express ? _express : _normal).Enqueue(group);
                     _wake.Set();
@@ -169,6 +174,8 @@ public sealed class MountLink : IMountLink, IDisposable
     /// <summary>Stops the thread, fails queued requests and closes the transport.</summary>
     public void Dispose()
     {
+        // A mount being stopped over a line being reopened is not abandoned half way.
+        if (_thread != Thread.CurrentThread) _recovered.Wait(LongestRecovery);
         lock (_intake) _stopping = true;
         _wake.Set();
         if (_thread is not null && _thread != Thread.CurrentThread) _thread.Join(TimeSpan.FromSeconds(5));
@@ -347,14 +354,30 @@ public sealed class MountLink : IMountLink, IDisposable
     /// </summary>
     private void Recover()
     {
+        _recovered.Reset();
+        try
+        {
+            RecoverLine();
+        }
+        finally
+        {
+            _recovered.Set();
+        }
+    }
+
+    private void RecoverLine()
+    {
         SetState(LinkState.SerialFault);
         // Waits for a submission that saw the old state: after this nothing but a stop is queued.
         lock (_intake) { }
         try
         {
-            // What was waiting was meant for a mount not yet stopped.
-            while (_normal.TryDequeue(out var waiting))
-                foreach (var request in waiting) Fail(request, SerialFault);
+            // What was waiting was meant for a mount not yet stopped; questions go on waiting.
+            for (var left = _normal.Count; left > 0 && _normal.TryDequeue(out var waiting); left--)
+            {
+                if (waiting.All(r => r.Kind == RequestKind.Query)) _normal.Enqueue(waiting);
+                else foreach (var request in waiting) Fail(request, SerialFault);
+            }
             // These go over the faulty line, so a failure here does not stop the reopen.
             SendStops();
             _transport.Close();
@@ -380,12 +403,13 @@ public sealed class MountLink : IMountLink, IDisposable
     private bool SendStops()
     {
         _options.EmergencyStop?.Invoke();
-        var stopped = true;
+        // A driver that should have sent stops and sent none has stopped nothing.
+        var stopped = _options.EmergencyStop is null || !_express.IsEmpty;
         while (_express.TryDequeue(out var group))
         {
             foreach (var request in group)
             {
-                if (request.Kind != RequestKind.Stop || _stopping) Fail(request, SerialFault);
+                if (request.Kind != RequestKind.Stop) Fail(request, SerialFault);
                 else stopped &= Execute(request) && request.Done.Task.Result.IsOk;
             }
         }
