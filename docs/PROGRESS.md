@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Status bar on one line (owner, 2026-11-28)
+
+State and axis positions share one line. The text shrinks with the window; in a very narrow window the line scrolls
+sideways instead of wrapping (this replaces the wrapping asked for earlier).
+
 ## Hand control (owner, 2026-11-28)
 
 The Move card is headed "Hand control" and its move rate sits above the arrows. The German, French, Italian and Chinese

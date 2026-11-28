@@ -192,15 +192,17 @@ else
     @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
     <SectionContent SectionName="@MainLayout.StatusBar">
         <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Status"]">
-            @if (s is not null)
-            {
-                <MountStateBar Snapshot="s" />
-            }
-            <dl>
-                <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
-                <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
-                <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
-            </dl>
+            <div class="status-line">
+                @if (s is not null)
+                {
+                    <MountStateBar Snapshot="s" />
+                }
+                <dl>
+                    <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
+                    <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
+                    <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
+                </dl>
+            </div>
         </footer>
     </SectionContent>
 }

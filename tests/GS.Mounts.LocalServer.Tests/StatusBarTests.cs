@@ -63,6 +63,19 @@ public sealed class StatusBarTests : IDisposable
     }
 
     [Fact]
+    public async Task The_state_and_the_positions_share_one_line()
+    {
+        _h.Slots[1].Connect(1);
+
+        var bar = Bar(await Page("/mount/1"));
+
+        var line = Regex.Match(bar.Trim(), "^<div class=\"status-line\">(.*)</div>$", RegexOptions.Singleline);
+        line.Success.ShouldBeTrue(bar);
+        line.Groups[1].Value.ShouldContain("class=\"cp-state\"");
+        line.Groups[1].Value.ShouldContain("<dt>Axis 1</dt>");
+    }
+
+    [Fact]
     public async Task Without_a_connection_the_bar_shows_dashes()
     {
         var bar = Bar(await Page("/mount/1"));

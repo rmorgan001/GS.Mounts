@@ -242,12 +242,18 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-meta b { margin-right: .3rem; font-family: var(--font); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ===== Status bar: stays at the foot of the window and wraps as it narrows ===== */
-.status-bar { position: sticky; bottom: 0; z-index: 45; margin-top: auto; padding: .35rem 1.5rem; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.status-bar dl { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem 2.5rem; margin: 0; }
-.status-bar dl div { display: flex; align-items: baseline; gap: .5rem; }
-.status-bar dt { font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
-.status-bar dd { margin: 0; min-width: 6.5rem; font-family: var(--font-code); color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* ===== Status bar: one line at the foot of the window, its text sized to the window's width ===== */
+.status-bar { position: sticky; bottom: 0; z-index: 45; margin-top: auto; container-type: inline-size; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* Below the smallest size that can be read, the line scrolls sideways. "safe" keeps its start reachable. */
+.status-line { display: flex; align-items: center; justify-content: safe center; gap: 1.4em; padding: .35rem .75rem; overflow-x: auto; white-space: nowrap; font-size: clamp(.62rem, .98cqi, .84rem); }
+.status-bar .cp-state { display: flex; flex: none; flex-wrap: nowrap; gap: .35em; padding: 0; font-size: 1em; }
+.status-bar .cp-state .flag { gap: .3em; padding: .05em .5em; }
+.status-bar .cp-meta { margin-left: .6em; }
+.status-bar .cp-meta b { font-size: .85em; }
+.status-bar dl { display: flex; flex: none; gap: 1.2em; margin: 0; }
+.status-bar dl div { display: flex; align-items: baseline; gap: .4em; }
+.status-bar dt { font-size: .85em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.status-bar dd { margin: 0; min-width: 5.6em; font-family: var(--font-code); color: var(--moon); font-variant-numeric: tabular-nums; }
 .status-bar.stale dd { opacity: .45; }
 
 /* ===== The dashboard's cards: Move is only as wide as its buttons ===== */
