@@ -1,0 +1,106 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/hand"
+@layout HelpLayout
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+
+<PageTitle>@Text["Move"] - @Text["Mount", Slot]</PageTitle>
+
+@if (_view is null)
+{
+    <h2>@Text["NoSuchMount"]</h2>
+}
+else
+{
+    var state = _view.State;
+    <div class="mount-page hand-window">
+        <div class="dash-name">
+            <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+            @* This window has no other stop. *@
+            <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
+                           Confirmed="() => Off(_view.Stop)" />
+        </div>
+        @if (_view.ErrorMessage is { } error)
+        {
+            <p class="message" role="alert">@error</p>
+        }
+        @if (state.Snapshot?.FaultMessage is { } fault)
+        {
+            <p class="message">@fault</p>
+        }
+        @if (state.Stale)
+        {
+            <p class="message">@Text["Stale"]</p>
+        }
+        @if (state.Snapshot is not null && state.Capabilities is { } can)
+        {
+            <div class="cards dash">
+                <HandControl View="_view" Slot="Slot" Can="can" />
+            </div>
+        }
+        else
+        {
+            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+        }
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
+
+    private CancellationTokenSource? _closed;
+    private MountDashboardViewModel? _view;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    // Closing the window with a button down, or with one click moving, stops the mount.
+    protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
+
+    private void ReleaseMoves() => _view?.ReleaseMoves();
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _closed = new CancellationTokenSource();
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The window has closed.
+        }
+    }
+
+    public void Dispose()
+    {
+        Browser.Lost -= ReleaseMoves;
+        _closed?.Cancel();
+        _view?.Dispose();
+    }
+}

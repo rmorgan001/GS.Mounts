@@ -600,6 +600,12 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Hand control window (owner, 2026-11-28)
+
+An icon at the top of the Hand control card opens `/mount/n/hand`: the hand control, the mount's stop button and, when
+not connected, Connect. The card is now one component used by both. Each window keeps its own one-click state; the
+switches are read when it opens. `OpenHandWindow` waits for translation.
+
 ## Translations wait (owner, 2026-11-28)
 
 The owner: "do the translations later". The words added since the header work are English in every language. They are

@@ -4,9 +4,7 @@
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.WebUI.Layout
-@using Microsoft.JSInterop
 @using GS.Mounts.Core.Pointing
-@inject IJSRuntime Page
 @using Microsoft.AspNetCore.Components.Sections
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
 
@@ -95,55 +93,7 @@ else
                     </div>
                 </section>
 
-                <section class="move">
-                    <h3>@Text["Move"]</h3>
-                    <label>@Text["MoveRate"]
-                        <select @bind="_view.MoveRate">
-                            @foreach (var rate in _view.MoveRates)
-                            {
-                                <option value="@rate">@rate °/s</option>
-                            }
-                        </select>
-                    </label>
-                    <div class="pad">
-                        @foreach (var (label, place, moves) in Pad)
-                        {
-                            <button type="button" class="@(_view.IsLatched(moves) ? place + " on" : place)"
-                                    disabled="@(!moves.All(m => m.Axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
-                                    @onpointerdown="e => { if (e.Button == 0) _ = _view.Press(moves); }"
-                                    @onpointerup="() => _view.Release(moves)"
-                                    @onpointerleave="() => _view.Release(moves)"
-                                    @onpointercancel="() => _view.Release(moves)">@label</button>
-                        }
-                    </div>
-                    <div class="switches">
-                        <label class="check"><input type="checkbox" checked="@_view.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>
-                        <label class="check"><input type="checkbox" checked="@_view.FlipEastWest" @onchange="e => Switch(FlipEwKey, e)" /> @Text["FlipEastWest"]</label>
-                        <label class="check"><input type="checkbox" checked="@_view.FlipNorthSouth" @onchange="e => Switch(FlipNsKey, e)" /> @Text["FlipNorthSouth"]</label>
-                    </div>
-                    <h3>@Text["Guide"]</h3>
-                    <label>@Text["MoveRate"]
-                        <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
-                            <option value="0">@Text["MountSetting"]</option>
-                            @for (var i = 0; i < _view.GuidePulses.Count; i++)
-                            {
-                                <option value="@(i + 1)">@_view.GuidePulses[i].DegreesPerSecond °/s</option>
-                            }
-                        </select>
-                    </label>
-                    <p class="pulse-timing">@Text["PulseTiming", _view.PulseTiming.DurationMs, _view.PulseTiming.IntervalMs]</p>
-                    <div class="pad guide">
-                        @foreach (var direction in Enum.GetValues<GuideDirection>())
-                        {
-                            <button type="button" class="@Place(direction)" disabled="@(!can.CanPulseGuide)"
-                                    @onpointerdown="e => { if (e.Button == 0) _ = _view.StartPulses(direction); }"
-                                    @onpointerup="() => _view.StopPulses(direction)"
-                                    @onpointerleave="() => _view.StopPulses(direction)"
-                                    @onpointercancel="() => _view.StopPulses(direction)"
-                                    @onclick="e => PulseFromKeys(e, direction)">@Text["Guide" + direction]</button>
-                        }
-                    </div>
-                </section>
+                <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
 
                 <section class="pulses">
                     <h3>@Text["PulseChart"]</h3>
@@ -236,26 +186,10 @@ else
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
     private const int PulseHistoryWidth = 100;
 
-    // North and south drive axis 2; east and west drive axis 1; a diagonal drives both.
-    private static readonly (string Label, string Place, (Axis Axis, int Sign)[] Moves)[] Pad =
-    [
-        ("◤", "up-left", [(Axis.Axis1, 1), (Axis.Axis2, 1)]),
-        ("▲", "up", [(Axis.Axis2, 1)]),
-        ("◥", "up-right", [(Axis.Axis1, -1), (Axis.Axis2, 1)]),
-        ("◀", "left", [(Axis.Axis1, 1)]),
-        ("▶", "right", [(Axis.Axis1, -1)]),
-        ("◣", "down-left", [(Axis.Axis1, 1), (Axis.Axis2, -1)]),
-        ("▼", "down", [(Axis.Axis2, -1)]),
-        ("◢", "down-right", [(Axis.Axis1, -1), (Axis.Axis2, -1)])
-    ];
 
     private CancellationTokenSource? _closed;
     private bool _spiralShown;
 
-    // Each browser remembers each mount's switches.
-    private string OneClickKey => $"gsm-hc-{Slot}-oneclick";
-    private string FlipEwKey => $"gsm-hc-{Slot}-flipew";
-    private string FlipNsKey => $"gsm-hc-{Slot}-flipns";
     private ElementReference _goToFirst;
     private bool _focusGoTo;
     private MountDashboardViewModel? _view;
@@ -265,33 +199,8 @@ else
 
     protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
 
-    // North at the top, as the buttons are read: a compass.
-    private static string Place(GuideDirection direction) => direction switch
-    {
-        GuideDirection.North => "up",
-        GuideDirection.South => "down",
-        GuideDirection.East => "right",
-        _ => "left"
-    };
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
-
-    private async Task Switch(string key, ChangeEventArgs e)
-    {
-        var on = e.Value is true;
-        if (key == OneClickKey) _view!.OneClick = on;
-        else if (key == FlipEwKey) _view!.FlipEastWest = on;
-        else _view!.FlipNorthSouth = on;
-        await Page.InvokeVoidAsync("gsmWindow.keep", key, on);
-    }
-
-    private async Task Recall()
-    {
-        if (_view is null) return;
-        _view.OneClick = await Page.InvokeAsync<bool>("gsmWindow.kept", OneClickKey);
-        _view.FlipEastWest = await Page.InvokeAsync<bool>("gsmWindow.kept", FlipEwKey);
-        _view.FlipNorthSouth = await Page.InvokeAsync<bool>("gsmWindow.kept", FlipNsKey);
-    }
 
     private void OpenGoTo()
     {
@@ -305,9 +214,6 @@ else
         if (e.Key == "Escape") _view!.CloseGoTo();
     }
 
-    // A pointer's click has already pulsed as it went down; one from the keyboard counts no clicks.
-    private Task PulseFromKeys(Microsoft.AspNetCore.Components.Web.MouseEventArgs e, GuideDirection direction) =>
-        e.Detail == 0 ? Off(() => _view!.PulseOnce(direction)) : Task.CompletedTask;
 
     // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
     private Task Off(Action command) => Task.Run(command);
@@ -327,14 +233,6 @@ else
             await _goToFirst.FocusAsync();
         }
         if (!firstRender) return;
-        try
-        {
-            await Recall();
-        }
-        catch (Microsoft.JSInterop.JSDisconnectedException)
-        {
-            return; // The page has gone.
-        }
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }

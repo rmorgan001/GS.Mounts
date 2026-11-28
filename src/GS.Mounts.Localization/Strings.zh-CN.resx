@@ -295,4 +295,5 @@
   <data name="Eyepiece" xml:space="preserve"><value>Eyepiece</value></data>
   <data name="Camera" xml:space="preserve"><value>Camera</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="OpenHandWindow" xml:space="preserve"><value>Open in its own window</value></data>
 </root>
