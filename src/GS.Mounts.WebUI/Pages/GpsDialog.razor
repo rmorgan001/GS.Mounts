@@ -1,0 +1,89 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.WebUI.Layout
+
+@* GSServer's GPS dialog: read a receiver, look at what it says, accept it. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm gps-dialog" role="dialog" aria-modal="true" aria-label="GPS">
+        <h3>GPS</h3>
+        <label>@Text["Port"]
+            <select @bind="View.Port" disabled="@View.Busy">
+                @foreach (var port in View.Ports)
+                {
+                    <option value="@port">@port</option>
+                }
+            </select>
+        </label>
+        <label>@Text["Baud"]
+            <select @bind="View.Baud" disabled="@View.Busy">
+                @foreach (var baud in Speeds)
+                {
+                    <option value="@baud">@baud</option>
+                }
+            </select>
+        </label>
+        <label>@Text["GpsTimeout"] <input type="number" min="1" max="120" @bind="View.TimeoutSeconds" disabled="@View.Busy" /></label>
+        <div class="row">
+            <label class="check"><input type="checkbox" @bind="View.Gga" disabled="@View.Busy" /> GGA</label>
+            <label class="check"><input type="checkbox" @bind="View.Rmc" disabled="@View.Busy" /> RMC</label>
+            <button type="button" disabled="@View.Busy" @onclick="Retrieve">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
+        </div>
+        @if (View.ErrorMessage is { } refused)
+        {
+            <Notice Role="alert" Dismissed="View.ClearError" About="@(refused)">@refused</Notice>
+        }
+        @if (View.Fix is { } fix)
+        {
+            <dl>
+                <dt>NMEA</dt><dd>@fix.Tag</dd>
+                <dt>@Text["Latitude"]</dt><dd>@fix.LatitudeDeg.ToString("0.#####", CultureInfo.CurrentCulture)</dd>
+                <dt>@Text["Longitude"]</dt><dd>@fix.LongitudeDeg.ToString("0.#####", CultureInfo.CurrentCulture)</dd>
+                <dt>@Text["Elevation"]</dt><dd>@(fix.ElevationM?.ToString("0.#", CultureInfo.CurrentCulture) ?? "--")</dd>
+                <dt>@Text["GpsPcTime"]</dt><dd>@fix.PcUtc.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) UTC</dd>
+                <dt>@Text["GpsTime"]</dt><dd>@fix.Utc.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) UTC</dd>
+                <dt>@Text["GpsDifference"]</dt><dd>@((fix.Utc - fix.PcUtc).TotalSeconds.ToString("0.000", CultureInfo.CurrentCulture)) s</dd>
+            </dl>
+        }
+        <div class="row">
+            <button type="button" class="go" disabled="@(View.Fix is null)" @onclick="Accept">@Text["Accept"]</button>
+            <button type="button" @onclick="Close">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly int[] Speeds = [4800, 9600, 19200, 38400, 57600, 115200];
+
+    [Parameter, EditorRequired]
+    public GpsViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<GS.Mounts.Core.Domain.GpsFix> Accepted { get; set; }
+
+    [Parameter]
+    public EventCallback Closed { get; set; }
+
+    private async Task Retrieve()
+    {
+        var reading = View.RetrieveAsync();
+        StateHasChanged(); // shows that it is reading
+        await reading;
+    }
+
+    private async Task Accept()
+    {
+        if (View.Fix is not { } fix) return;
+        View.Close();
+        await Accepted.InvokeAsync(fix);
+    }
+
+    private Task Close()
+    {
+        View.Close();
+        return Closed.InvokeAsync();
+    }
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Close() : Task.CompletedTask;
+}

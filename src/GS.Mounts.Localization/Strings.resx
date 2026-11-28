@@ -308,4 +308,11 @@ Stop the mounts and exit?</value></data>
   <data name="SyncLimitOn" xml:space="preserve"><value>Sync limit on</value></data>
   <data name="BaseRates" xml:space="preserve"><value>Tracking rates (″/s)</value></data>
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Baud" xml:space="preserve"><value>Baud</value></data>
+  <data name="GpsTimeout" xml:space="preserve"><value>Wait (seconds)</value></data>
+  <data name="GpsRetrieve" xml:space="preserve"><value>Retrieve</value></data>
+  <data name="GpsReading" xml:space="preserve"><value>Reading…</value></data>
+  <data name="GpsPcTime" xml:space="preserve"><value>PC time</value></data>
+  <data name="GpsTime" xml:space="preserve"><value>GPS time</value></data>
+  <data name="GpsDifference" xml:space="preserve"><value>Difference</value></data>
 </root>

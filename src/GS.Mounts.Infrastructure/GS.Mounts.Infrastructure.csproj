@@ -13,5 +13,6 @@
   <ItemGroup>
     <PackageReference Include="ASCOM.AstrometryTools" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="System.IO.Ports" />
   </ItemGroup>
 </Project>

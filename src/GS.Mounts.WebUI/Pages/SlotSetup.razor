@@ -72,6 +72,10 @@ else
 
             <section>
                 <h3>@Text["Site"]</h3>
+                @if (_gps is not null)
+                {
+                    <div class="row"><button type="button" @onclick="_gps.Open">GPS</button></div>
+                }
                 <label>@Text["SavedSite"]
                     <select @bind="_view.SiteChoice">
                         <option value="">@Text["CustomSite"]</option>
@@ -289,6 +293,12 @@ else
             <GsImport View="_import" Imported="Reload" />
         }
 
+        @if (_gps is { IsOpen: true })
+        {
+            <GpsDialog View="_gps" Accepted="@((GS.Mounts.Core.Domain.GpsFix fix) => _view.UsePlace(fix))"
+                       Closed="@(() => { })" />
+        }
+
         <div class="row actions sticky">
             <button type="button" @onclick="Save">@Text["Save"]</button>
             @if (_asked is not null && !_answered)
@@ -335,6 +345,7 @@ else
     private SlotSetupViewModel? _view;
     private GsImportViewModel? _import;
     private ParkViewModel? _parks;
+    private GpsViewModel? _gps;
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
@@ -362,6 +373,9 @@ else
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) is
             GS.Mounts.Abstractions.Ui.ISlotDirectory directory)
             _parks = new ParkViewModel(directory.Panel(Slot));
+        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGpsReader)) is
+            GS.Mounts.Abstractions.Ui.IGpsReader reader)
+            _gps = new GpsViewModel(reader);
         _asked = Guid.TryParse(Session, out var id) ? id : null;
     }
 
@@ -440,6 +454,7 @@ else
 
     public void Dispose()
     {
+        _gps?.Close();
         Browser.Lost -= Lost;
         Browser.Back -= Returned;
         Lost();

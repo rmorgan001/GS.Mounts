@@ -46,6 +46,7 @@ public sealed class LanguageTests : IDisposable
     private static readonly HashSet<string> AwaitingTranslation =
     [
         "BaseRates", "Refraction", "RefractionNote", "Reset", "SyncLimitOn", "Temperature", "TemperatureUnit",
+        "Baud", "GpsDifference", "GpsPcTime", "GpsReading", "GpsRetrieve", "GpsTime", "GpsTimeout",
         "MoreSettings", "AbortShort", "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "UseCurrent",
         "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
         "RaUnitsNote", "StateYes", "StateNo", "ConfirmStopAll",

@@ -283,6 +283,18 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Puts a GPS position in the slot's own site, to be saved with the page. Its temperature and name stay, and so
+    /// does the elevation if the receiver gave none.
+    /// </summary>
+    public void UsePlace(GpsFix fix)
+    {
+        SiteChoice = "";
+        Latitude = Text(fix.LatitudeDeg);
+        Longitude = Text(fix.LongitudeDeg);
+        if (fix.ElevationM is { } elevation) Elevation = Text(elevation);
+    }
+
     /// <summary>Reads the saved settings, discarding edits.</summary>
     public void Load()
     {

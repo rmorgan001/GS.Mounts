@@ -42,7 +42,8 @@ internal static class Server
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites, new WindowPin()).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites, new WindowPin(),
+                    gps: new GS.Mounts.Infrastructure.Gps.SerialGpsReader()).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }

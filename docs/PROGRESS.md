@@ -607,6 +607,13 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## GPS (owner, 2026-11-28)
+
+A GPS button on the observing site reads a serial NMEA receiver (ported from GSServer GpsHardware; package
+System.IO.Ports added). Differences: a sentence with no fix is ignored, a line is bounded, RMC leaves the elevation,
+and **GSServer's option to set the computer's clock is not ported**. The serial port code has not been run against a
+receiver.
+
 ## Site temperature, refraction, tracking rates, sync switch (owner, 2026-11-28)
 
 - Sites and a slot's own site have a temperature (default 20 °C as GSServer, -50 to 60), shown in °C or °F; the unit is

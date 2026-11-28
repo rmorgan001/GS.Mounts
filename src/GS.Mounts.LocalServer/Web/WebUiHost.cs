@@ -47,7 +47,7 @@ public sealed class WebUiHost : IAsyncDisposable
         int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits, ISlotSetup? setup = null,
         ISetupCoordinator? coordinator = null, IGsServerImport? import = null, IServerSetup? server = null,
         ILogSource? logs = null, Func<string>? language = null,
-        Abstractions.Sites.ISiteManager? sites = null, IWindowPin? pin = null)
+        Abstractions.Sites.ISiteManager? sites = null, IWindowPin? pin = null, IGpsReader? gps = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -71,6 +71,7 @@ public sealed class WebUiHost : IAsyncDisposable
         if (logs is not null) builder.Services.AddSingleton(logs);
         if (sites is not null) builder.Services.AddSingleton(sites);
         if (pin is not null) builder.Services.AddSingleton(pin);
+        if (gps is not null) builder.Services.AddSingleton(gps);
         builder.Services.AddSingleton(coordinator ?? new SetupCoordinator((_, _) => { }, TimeSpan.FromSeconds(10)));
         builder.Services.AddSingleton<CircuitHandler>(circuits);
         builder.Services.AddMountWebUi();
