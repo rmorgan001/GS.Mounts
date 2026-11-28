@@ -505,8 +505,10 @@ tracking rate; `HourAngleLimit` is degrees.
 
 20 tests, seen to fail first, on fixture configs in `tests/GS.Mounts.Infrastructure.Tests/GsServerFixtures` that the
 tests arrange into folder trees. GSServer's own `App.config`, copied, was read without a rejected value and the page
-was checked in headless Edge. **No GSServer settings exist on the owner's PC, so a real `user.config` has not been
-read.**
+was checked in headless Edge. **Correction:** this first said that no GSServer settings existed on the owner's PC; the search that found none
+was faulty. The server's session log shows the owner importing from a real GSServer `user.config` on 2026-11-28
+(UTC): site, park positions, guide rates, connection and limits. Those park positions have not been checked against
+the mount.
 
 Choices and limits:
 - Values are looked for in: the current mount type's section; that type's profile in the program config; the
