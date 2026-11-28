@@ -117,7 +117,6 @@
   <data name="HourAngleWest" xml:space="preserve"><value>Angle de retournement à l’ouest du méridien (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Synchronisation maximale (°)</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Vitesses de guidage</value></data>
-  <data name="DriverSettings" xml:space="preserve"><value>Réglages du pilote</value></data>
   <data name="Default" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
@@ -209,4 +208,19 @@
 Arrêter les montures et quitter ?</value></data>
   <data name="NoLimit" xml:space="preserve"><value>Aucune limite</value></data>
   <data name="GuideRateNote" xml:space="preserve"><value>Pourcentage de la vitesse sidérale.</value></data>
+  <data name="Sites" xml:space="preserve"><value>Sites</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>Coordonnées</value></data>
+  <data name="UsedBy" xml:space="preserve"><value>Utilisé par</value></data>
+  <data name="AddSite" xml:space="preserve"><value>Ajouter un site</value></data>
+  <data name="EditSite" xml:space="preserve"><value>Modifier</value></data>
+  <data name="DeleteSite" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="DetachAndDelete" xml:space="preserve"><value>Donner une copie à ces montures et supprimer</value></data>
+  <data name="SavedSite" xml:space="preserve"><value>Site enregistré</value></data>
+  <data name="CustomSite" xml:space="preserve"><value>Personnalisé</value></data>
+  <data name="SiteGone" xml:space="preserve"><value>Site {0} (n’existe plus)</value></data>
+  <data name="SiteName" xml:space="preserve"><value>Nom du site</value></data>
+  <data name="SaveAsNewSite" xml:space="preserve"><value>Enregistrer comme nouveau site</value></data>
+  <data name="AllowClientSite" xml:space="preserve"><value>Laisser les applications modifier le site</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>Site modifié par {0} ; maintenant personnalisé</value></data>
+  <data name="DriverSettingsFor" xml:space="preserve"><value>Réglages du pilote {0}</value></data>
 </root>

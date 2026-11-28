@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Sites;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Astrometry;
 using GS.Mounts.Infrastructure.Link;
@@ -37,11 +38,11 @@ internal static class Server
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
-        LogSource logs, Func<string> language, Action<MonitorType, string> log)
+        LogSource logs, Func<string> language, SiteManager sites, Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -98,6 +99,8 @@ internal static class Server
             // For the tray, whose thread starts later. Numbers on the pages are set request by request.
             System.Globalization.CultureInfo.DefaultThreadCurrentUICulture =
                 System.Globalization.CultureInfo.GetCultureInfo(Language());
+            var sites = new SiteManager(DataFolder, settings, clock);
+            foreach (var message in sites.LoadMessages) Log(MonitorType.Warning, "Sites: " + message);
             foreach (var message in settings.LoadMessages) Log(MonitorType.Warning, "Settings: " + message);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
             try
@@ -114,7 +117,7 @@ internal static class Server
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,
-                Settings = settings, Clock = clock, Time = clock, Waiter = waiter,
+                Settings = settings, Sites = sites, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
                 Drivers = drivers, KeepAwake = new WindowsKeepAwake()
@@ -136,16 +139,16 @@ internal static class Server
             var coordinator = new SetupCoordinator(
                 (slot, session) => OpenBrowser(new Uri(address!, $"mount/{slot}/setup?session={session}").ToString()),
                 TimeSpan.FromSeconds(10));
-            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits,
+            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites), monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort),
-                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, Log);
+                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, sites, Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 
             var context = new ComContext(lifetime, slots, monitor, settings, clock)
             {
-                Setup = ui is null ? null : coordinator
+                Sites = sites, Setup = ui is null ? null : coordinator
             };
             using (ClassFactory.RegisterAll(context))
             {

@@ -18,6 +18,8 @@ using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 
+using GS.Mounts.Abstractions.Settings;
+
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>
@@ -129,7 +131,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public bool IsRunning => _opening || _connection is not null;
 
     /// <summary>Takes up saved settings that can change under a connected mount.</summary>
-    public void ApplySettings() => _connection?.Apply();
+    public void ApplySettings()
+    {
+        // A link chosen again ends the notice that a client took it away.
+        if (services.Settings.GetSlot(slot).Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
+        _connection?.Apply();
+    }
+
+    /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
+    public string? SiteChangedBy { get; set; }
 
     /// <summary>A guide pulse is being carried out.</summary>
     public bool IsPulseGuiding => _connection?.Mount.Layer.IsPulseGuiding ?? false;

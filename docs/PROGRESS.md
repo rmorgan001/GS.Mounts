@@ -576,6 +576,26 @@ one. Tests seen to fail first.
   can be typed. (The owner had the decimal figure removed from the line under the box.)
 - Settings are schema version 2: a slot's site is a link or its own values (`docs/specs/sites.md`).
 
+## Observing sites manager, as the owner specified it (2026-11-27)
+
+Instructions: `docs/specs/sites.md`. Built, with the tests seen to fail first. Settings are schema version 2;
+`JsonStore<T>` now carries both files.
+
+Choices and differences:
+- Coordinates are entered in decimal degrees and shown in degrees, minutes and seconds below, as the owner asked
+  later. Degrees, minutes and seconds typed into a box are still read and turned into decimal degrees.
+- Writing a site property with the value already in force changes nothing, so an application that writes the site as
+  it connects leaves a linked slot linked.
+- ASCOM gives no client name: the dashboard notice says "ASCOM client n". The notice lasts until the slot is linked
+  again or the server restarts.
+- A client's elevation must be within -500 to 9000 m, the range of a site.
+- A change across the equator waits for the mount's next connection, as for any site, so a client that writes one
+  reads the old value until then.
+- A sites entry that cannot be used stays in the file, and no id in the file or linked by a slot is given out again.
+- The driver settings heading names the driver.
+
+Not done: the GSServer import still gives the slot its own values; linking to or creating a saved site is next.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

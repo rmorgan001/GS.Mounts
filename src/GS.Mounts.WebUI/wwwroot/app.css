@@ -68,3 +68,5 @@ table.log td { white-space: nowrap; vertical-align: top; }
 table.log td.text { white-space: normal; word-break: break-word; font-family: Consolas, monospace; }
 tr.level-Error td, tr.level-Warning td { color: var(--danger, #c62828); }
 .cards p.equals { text-align: right; margin: -4px 0 8px; font-size: 0.85em; opacity: 0.75; }
+.cards p.fault { color: var(--danger, #c62828); text-align: right; margin: -4px 0 8px; }
+.cards p.fault:empty, .cards p.equals:empty { display: none; }

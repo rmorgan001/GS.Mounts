@@ -66,14 +66,16 @@ public sealed class SessionHarness : IDisposable
     public SimulatorDriverFactory Simulator { get; } = new();
     public SessionServices Services { get; }
     public SlotManager Slots { get; }
+    public Infrastructure.Sites.SiteManager Sites { get; }
 
     public SessionHarness()
     {
         _waiter = new HighResolutionWaiter(Clock);
         Settings = new SettingsService(_folder, [Simulator]);
+        Sites = new Infrastructure.Sites.SiteManager(_folder, Settings);
         Services = new SessionServices
         {
-            Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
+            Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator]
         };
         Slots = new SlotManager(Services);

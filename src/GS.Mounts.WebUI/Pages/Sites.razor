@@ -1,0 +1,88 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/sites"
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Sites
+
+<PageTitle>@Text["Sites"] - @Text["AppName"]</PageTitle>
+<h2>@Text["Sites"]</h2>
+@if (_view is not null)
+{
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="message" role="alert">@error</p>
+    }
+    @if (_view.InUse is { } used)
+    {
+        <div class="message" role="alert">
+            <p>@used.Message</p>
+            <div class="row">
+                <button type="button" @onclick="_view.DetachAndDelete">@Text["DetachAndDelete"]</button>
+                <button type="button" @onclick="_view.CancelDelete">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+    <table>
+        <thead>
+            <tr><th>#</th><th>@Text["Name"]</th><th>@Text["Coordinates"]</th><th>@Text["Elevation"]</th><th>@Text["UsedBy"]</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var site in _view.Rows)
+            {
+                <tr>
+                    <td>@site.Id</td>
+                    <td>@site.Name</td>
+                    <td>@site.Decimal<br /><small>@site.Dms</small></td>
+                    <td>@site.Elevation</td>
+                    <td>@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
+                    <td>
+                        <div class="row">
+                            <button type="button" @onclick="() => _view.Edit(site.Id)">@Text["EditSite"]</button>
+                            <button type="button" @onclick="() => _view.Delete(site.Id)">@Text["DeleteSite"]</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (!_view.Editing)
+    {
+        <div class="row actions"><button type="button" @onclick="_view.Add">@Text["AddSite"]</button></div>
+    }
+    else
+    {
+        <div class="cards actions">
+            <section>
+                <label>@Text["Name"] <input @bind="_view.Name" maxlength="64" /></label>
+                <p class="fault">@Fault(nameof(SiteInput.Name))</p>
+                <label>@Text["Latitude"]
+                    <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                           inputmode="decimal" placeholder="51.5" /></label>
+                <p class="equals">@_view.LatitudeAlso</p>
+                <p class="fault">@Fault(nameof(SiteInput.LatitudeDeg))</p>
+                <label>@Text["Longitude"]
+                    <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                           inputmode="decimal" placeholder="-1.5" /></label>
+                <p class="equals">@_view.LongitudeAlso</p>
+                <p class="fault">@Fault(nameof(SiteInput.LongitudeDeg))</p>
+                <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                <p class="fault">@Fault(nameof(SiteInput.ElevationM))</p>
+                <div class="row">
+                    <button type="button" @onclick="() => _view.Save()">@Text["Save"]</button>
+                    <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>
+                </div>
+            </section>
+        </div>
+    }
+}
+
+@code {
+    private SitesViewModel? _view;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(ISiteManager)) is ISiteManager sites) _view = new SitesViewModel(sites);
+    }
+
+    private string? Fault(string field) => _view!.FieldErrors.GetValueOrDefault(field);
+}

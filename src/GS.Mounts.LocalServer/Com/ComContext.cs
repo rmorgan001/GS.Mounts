@@ -26,6 +26,9 @@ namespace GS.Mounts.LocalServer.Com;
 public sealed record ComContext(
     ServerLifetime Lifetime, SlotManager Slots, IMonitor Monitor, ISettingsService Settings, IMountClock Clock)
 {
+    /// <summary>The saved observing sites, or null if there are none to link to.</summary>
+    public Abstractions.Sites.ISiteManager? Sites { get; init; }
+
     /// <summary>Opens setup pages, or null if there is no user interface to show them.</summary>
     public ISetupCoordinator? Setup { get; init; }
 }

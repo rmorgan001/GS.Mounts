@@ -13,36 +13,230 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Settings;
 
 namespace GS.Mounts.Infrastructure.Sites;
 
-/// <summary>Stub.</summary>
+/// <summary>
+/// The observing sites in sites.json (docs/specs/sites.md). Changes are made one at a time. Reading takes no lock,
+/// so that a slot can look its site up while a change is being passed on.
+/// </summary>
 public sealed class SiteManager : ISiteManager
 {
+    /// <summary>The schema version this build writes.</summary>
     public const int CurrentVersion = 1;
 
+    private const int LongestName = 64;
+
+    // The sites in order of id, the next id to give out, and entries of the file that could not be used.
+    private sealed record Data(int NextId, IReadOnlyList<Site> Sites, IReadOnlyList<JsonNode?> Unusable);
+
+    private readonly Lock _changes = new();
+    private readonly ISettingsService _settings;
+    private readonly TimeProvider _time;
+    private readonly JsonStore<Data> _store;
+
+    /// <summary>Loads the sites in a folder, which is created if needed.</summary>
+    /// <param name="directory">The folder of sites.json.</param>
+    /// <param name="settings">The slots, which may link to sites.</param>
+    /// <param name="time">The clock for the times of creation and change.</param>
     public SiteManager(string directory, ISettingsService settings, TimeProvider? time = null)
         : this(directory, settings, time, CurrentVersion, [])
     {
     }
 
+    /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SiteManager(
         string directory, ISettingsService settings, TimeProvider? time, int version,
-        IReadOnlyList<ISettingsMigration> steps) =>
-        LoadMessages = [$"{directory}{settings}{time}{version}{steps}"];
+        IReadOnlyList<ISettingsMigration> steps)
+    {
+        _settings = settings;
+        _time = time ?? TimeProvider.System;
+        _store = new JsonStore<Data>(directory, "sites", version, steps, new Data(Following(1, [], []), [], []),
+            Read, Write);
+    }
 
-    public IReadOnlyList<string> LoadMessages { get; }
-    public bool IsReadOnly => false;
-    public string? Warning => null;
-    public event EventHandler<SiteChange>? Changed { add { } remove { } }
-    public IReadOnlyList<Site> GetAll() => throw new NotImplementedException();
-    public Site? Get(int id) => throw new NotImplementedException();
-    public Site Create(SiteInput input) => throw new NotImplementedException();
-    public Site Update(int id, SiteInput input) => throw new NotImplementedException();
-    public void Delete(int id, SiteDeleteMode mode = SiteDeleteMode.RefuseIfInUse) => throw new NotImplementedException();
-    public IReadOnlyList<int> SlotsUsing(int id) => throw new NotImplementedException();
-    public ObservingSite? Resolve(SlotSite? setting) => setting?.Custom?.ToObservingSite();
+    /// <summary>What loading changed or could not do, for the log.</summary>
+    public IReadOnlyList<string> LoadMessages => _store.Messages;
+
+    /// <summary>Changes are kept in memory only.</summary>
+    public bool IsReadOnly => _store.IsReadOnly;
+
+    /// <inheritdoc />
+    public string? Warning => _store.Warning;
+
+    /// <inheritdoc />
+    public event EventHandler<SiteChange>? Changed;
+
+    /// <inheritdoc />
+    public IReadOnlyList<Site> GetAll() =>
+        [.. _store.Value.Sites.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <inheritdoc />
+    public Site? Get(int id) => _store.Value.Sites.FirstOrDefault(s => s.Id == id);
+
+    /// <inheritdoc />
+    public ObservingSite? Resolve(SlotSite? setting) => setting switch
+    {
+        { Mode: SiteMode.Linked, SiteId: { } id } => Get(id)?.ToObservingSite(),
+        { Mode: SiteMode.Custom, Custom: { } own } => own.ToObservingSite(),
+        _ => null
+    };
+
+    /// <inheritdoc />
+    public IReadOnlyList<int> SlotsUsing(int id) =>
+    [
+        .. Enumerable.Range(1, SlotSettings.SlotCount)
+            .Where(slot => _settings.GetSlot(slot).Site is { Mode: SiteMode.Linked } site && site.SiteId == id)
+    ];
+
+    /// <inheritdoc />
+    public Site Create(SiteInput input)
+    {
+        Site made;
+        lock (_changes)
+        {
+            var data = _store.Value;
+            var valid = Valid(input, data, except: null);
+            var id = Following(data.NextId, data.Sites, data.Unusable);
+            var now = _time.GetUtcNow().UtcDateTime;
+            made = new Site(id, valid.Name, valid.LatitudeDeg, valid.LongitudeDeg, valid.ElevationM, now, now);
+            _store.Save(data with { NextId = id + 1, Sites = [.. data.Sites, made] });
+        }
+        Changed?.Invoke(this, new SiteChange(SiteChangeKind.Created, made.Id));
+        return made;
+    }
+
+    /// <inheritdoc />
+    public Site Update(int id, SiteInput input)
+    {
+        Site changed;
+        lock (_changes)
+        {
+            var data = _store.Value;
+            var old = Existing(id);
+            var valid = Valid(input, data, except: id);
+            changed = old with
+            {
+                Name = valid.Name, LatitudeDeg = valid.LatitudeDeg, LongitudeDeg = valid.LongitudeDeg,
+                ElevationM = valid.ElevationM, ModifiedUtc = _time.GetUtcNow().UtcDateTime
+            };
+            _store.Save(data with { Sites = [.. data.Sites.Select(s => s.Id == id ? changed : s)] });
+        }
+        // Outside the lock: a listener may read, change, or wait for a thread that is changing.
+        Changed?.Invoke(this, new SiteChange(SiteChangeKind.Updated, id));
+        return changed;
+    }
+
+    /// <inheritdoc />
+    public void Delete(int id, SiteDeleteMode mode = SiteDeleteMode.RefuseIfInUse)
+    {
+        lock (_changes)
+        {
+            var site = Existing(id);
+            var users = SlotsUsing(id);
+            if (users.Count > 0 && mode == SiteDeleteMode.RefuseIfInUse) throw new SiteInUseException(users);
+            var copy = SlotSite.Of(CustomSite.From(site.ToObservingSite(), site.Name));
+            // The slots first: if the site then cannot be removed, they stand where they stood.
+            foreach (var slot in users)
+                _settings.UpdateSlot(slot, s => s.Site == SlotSite.LinkedTo(id) ? s with { Site = copy } : s);
+            var data = _store.Value;
+            _store.Save(data with { Sites = [.. data.Sites.Where(s => s.Id != id)] });
+        }
+        Changed?.Invoke(this, new SiteChange(SiteChangeKind.Deleted, id));
+    }
+
+    private Site Existing(int id) => Get(id) ?? throw new SettingsException($"There is no site {id}");
+
+    // The input as it will be saved, or every fault in it.
+    private static SiteInput Valid(SiteInput input, Data data, int? except)
+    {
+        var name = input.Name?.Trim() ?? "";
+        var errors = new List<SiteFieldError>();
+        if (name.Length is 0 or > LongestName)
+            errors.Add(new(nameof(SiteInput.Name), $"A name of 1 to {LongestName} characters is needed"));
+        else if (data.Sites.Any(s => s.Id != except && s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            errors.Add(new(nameof(SiteInput.Name), $"There is already a site with the name {name}"));
+        if (input.LatitudeDeg is not (>= -90 and <= 90))
+            errors.Add(new(nameof(SiteInput.LatitudeDeg), "Latitude must be between -90 and 90 degrees"));
+        if (input.LongitudeDeg is not (>= -180 and <= 180))
+            errors.Add(new(nameof(SiteInput.LongitudeDeg), "Longitude must be between -180 and 180 degrees"));
+        if (input.ElevationM is not (>= -500 and <= 9000))
+            errors.Add(new(nameof(SiteInput.ElevationM), "Elevation must be -500 to 9000 metres"));
+        return errors.Count > 0
+            ? throw new SiteValidationException(errors)
+            : input with { Name = name, LongitudeDeg = input.LongitudeDeg == 180 ? -180 : input.LongitudeDeg };
+    }
+
+    // An id no site has had: past the stored next one, every entry in the file and every link a slot holds.
+    private int Following(int stored, IEnumerable<Site> sites, IEnumerable<JsonNode?> unusable)
+    {
+        var used = sites.Select(s => s.Id)
+            .Concat(unusable.Select(Id).OfType<int>())
+            .Concat(Enumerable.Range(1, SlotSettings.SlotCount)
+                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>());
+        return Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1);
+    }
+
+    private static int? Id(JsonNode? entry) =>
+        (entry as JsonObject)?["id"] is JsonValue value && value.TryGetValue(out int id) ? id : null;
+
+    // ---- The file ---------------------------------------------------------------------------------------
+
+    private StoreContent<Data> Read(JsonObject root)
+    {
+        var messages = new List<string>();
+        var sites = new List<Site>();
+        var unusable = new List<JsonNode?>();
+        var list = root["sites"] as JsonArray ?? [];
+        foreach (var entry in list)
+        {
+            try
+            {
+                var site = entry.Deserialize<Site>(SettingsJson.Options)
+                           ?? throw new SettingsException("The entry is empty");
+                if (site.Id < 1 || sites.Any(s => s.Id == site.Id))
+                    throw new SettingsException("The site's number is missing or used twice");
+                // Two of one name can only come from editing the file; the later one is told apart.
+                var name = Unused(site.Name?.Trim() ?? "", sites);
+                if (name != site.Name?.Trim()) messages.Add($"sites: {site.Name} is now called {name}");
+                var valid = Valid(new SiteInput(name, site.LatitudeDeg, site.LongitudeDeg, site.ElevationM),
+                    new Data(1, sites, []), except: null);
+                sites.Add(site with { Name = valid.Name, LongitudeDeg = valid.LongitudeDeg });
+            }
+            catch (Exception e) when (e is JsonException or SettingsException or InvalidOperationException)
+            {
+                messages.Add($"sites: an entry cannot be used and is left in the file. {e.Message} "
+                             + SettingsJson.Show(entry));
+                unusable.Add(entry?.DeepClone());
+            }
+        }
+        var stored = root["nextId"] is JsonValue number && number.TryGetValue(out int next) ? next : 1;
+        return new StoreContent<Data>(new Data(Following(stored, sites, unusable), sites, unusable), messages);
+    }
+
+    private static string Unused(string name, List<Site> sites)
+    {
+        if (name.Length == 0) return name;
+        var candidate = name;
+        for (var i = 2; sites.Any(s => s.Name.Equals(candidate, StringComparison.OrdinalIgnoreCase)); i++)
+            candidate = $"{name} ({i})";
+        return candidate;
+    }
+
+    private static JsonObject Write(JsonObject file, Data data)
+    {
+        var before = file["sites"] as JsonArray;
+        var entries = data.Sites.Select(site => SettingsJson.Merge(
+                before?.FirstOrDefault(b => Id(b) == site.Id), SettingsJson.ToNode(site)))
+            .Concat(data.Unusable.Select(u => u?.DeepClone()));
+        file["nextId"] = data.NextId;
+        file["sites"] = new JsonArray([.. entries]);
+        return file;
+    }
 }

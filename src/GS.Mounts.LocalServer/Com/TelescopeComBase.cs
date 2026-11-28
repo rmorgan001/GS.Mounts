@@ -238,20 +238,22 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     public double SiteLatitude
     {
         get => Get(nameof(SiteLatitude), () => Mount.Options.Site.LatitudeDegrees);
-        // The site is changed on the setup page.
-        set => Unsettable(nameof(SiteLatitude), value);
+        set => Set(nameof(SiteLatitude), value,
+            () => ChangeSite(value is >= -90 and <= 90, site => site with { LatitudeDeg = value }));
     }
 
     public double SiteLongitude
     {
         get => Get(nameof(SiteLongitude), () => Mount.Options.Site.LongitudeDegrees);
-        set => Unsettable(nameof(SiteLongitude), value);
+        set => Set(nameof(SiteLongitude), value,
+            () => ChangeSite(value is >= -180 and <= 180, site => site with { LongitudeDeg = value }));
     }
 
     public double SiteElevation
     {
         get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
-        set => Unsettable(nameof(SiteElevation), value);
+        set => Set(nameof(SiteElevation), value,
+            () => ChangeSite(value is >= -500 and <= 9000, site => site with { ElevationM = value }));
     }
 
     public double ApertureArea => Absent<double>(nameof(ApertureArea));
@@ -464,6 +466,29 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     private T Absent<T>(string property) =>
         Get<T>(property, () => throw new PropertyNotImplementedException(property, false));
+
+    // A client changes the slot's own copy of its site, never a saved site that others share.
+    private void ChangeSite(bool inRange, Func<CustomSite, CustomSite> change)
+    {
+        var mount = Mount;
+        if (!inRange) throw new InvalidValueException("The value is outside the range of a site");
+        var slot = Context.Settings.GetSlot(Slot);
+        if (!slot.AllowClientSiteChanges)
+            throw new ASCOM.InvalidOperationException($"Mount {Slot} does not let clients change its site");
+        var present = Context.Sites?.Resolve(slot.Site) ?? mount.Options.Site;
+        var name = slot.Site switch
+        {
+            { Mode: SiteMode.Linked, SiteId: { } id } => Context.Sites?.Get(id)?.Name,
+            { Custom: { } own } => own.Name,
+            _ => null
+        };
+        var before = CustomSite.From(present, name);
+        var after = change(before);
+        // Applications often write the site as they connect; what is there already changes nothing.
+        if (after == before) return;
+        Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(after) });
+        if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";
+    }
 
     private void Unsettable<T>(string property, T value) =>
         Set(property, value, () => throw new PropertyNotImplementedException(property, true));

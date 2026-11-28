@@ -42,6 +42,10 @@ else
     {
         <p class="message">@fault</p>
     }
+    @if (state.SiteChangedBy is { } changer)
+    {
+        <p class="message">@Text["SiteChangedBy", changer]</p>
+    }
     @if (state.Stale)
     {
         <p class="message">@Text["Stale"]</p>

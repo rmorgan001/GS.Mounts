@@ -8,6 +8,7 @@
 @using GS.Mounts.Abstractions.Drivers
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.Abstractions.Setup
+@using GS.Mounts.Core.Domain
 
 <PageTitle>@Text["Setup"] @Slot - @Text["AppName"]</PageTitle>
 
@@ -70,13 +71,46 @@ else
 
         <section>
             <h3>@Text["Site"]</h3>
-            <label>@Text["Latitude"]
-                <input @bind="_view.Latitude" @bind:event="oninput" placeholder="51:30:00 N" /></label>
-            <p class="equals">@_view.LatitudeAlso</p>
-            <label>@Text["Longitude"]
-                <input @bind="_view.Longitude" @bind:event="oninput" placeholder="1:30:00 W" /></label>
-            <p class="equals">@_view.LongitudeAlso</p>
-            <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+            <label>@Text["SavedSite"]
+                <select @bind="_view.SiteChoice">
+                    <option value="">@Text["CustomSite"]</option>
+                    @foreach (var site in _view.Sites)
+                    {
+                        <option value="@site.Id">@site.Name</option>
+                    }
+                    @if (_view.SiteMissing)
+                    {
+                        <option value="@_view.SiteChoice">@Text["SiteGone", _view.SiteChoice]</option>
+                    }
+                </select>
+            </label>
+            @if (_view.IsLinked)
+            {
+                @if (_view.Chosen is { } linked)
+                {
+                    var culture = System.Globalization.CultureInfo.CurrentCulture;
+                    <label>@Text["Latitude"] <input value="@linked.LatitudeDeg.ToString("0.######", culture)" disabled /></label>
+                    <p class="equals">@CoordinateText.Dms(linked.LatitudeDeg, CoordinateAxis.Latitude, culture)</p>
+                    <label>@Text["Longitude"] <input value="@linked.LongitudeDeg.ToString("0.######", culture)" disabled /></label>
+                    <p class="equals">@CoordinateText.Dms(linked.LongitudeDeg, CoordinateAxis.Longitude, culture)</p>
+                    <label>@Text["Elevation"] <input value="@linked.ElevationM.ToString("0.######", culture)" disabled /></label>
+                }
+            }
+            else
+            {
+                <label>@Text["Latitude"]
+                    <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                           inputmode="decimal" placeholder="51.5" /></label>
+                <p class="equals">@_view.LatitudeAlso</p>
+                <label>@Text["Longitude"]
+                    <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                           inputmode="decimal" placeholder="-1.5" /></label>
+                <p class="equals">@_view.LongitudeAlso</p>
+                <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                <label>@Text["SiteName"] <input @bind="_view.SiteName" maxlength="64" /></label>
+                <div class="row"><button type="button" @onclick="SaveAsNewSite">@Text["SaveAsNewSite"]</button></div>
+            }
+            <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
             <label>@Text["EquatorialSystem"]
                 <select @bind="_view.EquatorialSystem">
                     @foreach (var system in Enum.GetValues<EquatorialSystem>())
@@ -156,7 +190,7 @@ else
         @if (_view.DriverFields.Count > 0)
         {
             <section class="wide">
-                <h3>@Text["DriverSettings"]</h3>
+                <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
                 <div class="fields">
                     @foreach (var field in _view.DriverFields)
                     {
@@ -225,7 +259,9 @@ else
     {
         if (Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup && Slot is >= 1 and <= SlotSettings.SlotCount)
         {
-            _view = new SlotSetupViewModel(setup, Slot);
+            _view = new SlotSetupViewModel(setup, Slot,
+                Services.GetService(typeof(GS.Mounts.Abstractions.Sites.ISiteManager)) as
+                    GS.Mounts.Abstractions.Sites.ISiteManager);
             if (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGsServerImport)) is
                 GS.Mounts.Abstractions.Ui.IGsServerImport import)
                 _import = new GsImportViewModel(import, Slot);
@@ -264,6 +300,13 @@ else
     }
 
     private void Cancel() => Answer(SetupResult.Cancelled);
+
+    // Saving as a new site saves the slot too.
+    private void SaveAsNewSite()
+    {
+        _saved = _view!.SaveAsNewSite();
+        if (_saved) Answer(SetupResult.Saved);
+    }
 
     private void Reload()
     {

@@ -15,6 +15,8 @@
  */
 using GS.Mounts.Abstractions.Settings;
 
+using GS.Mounts.Abstractions.Sites;
+
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>The six sessions. They share nothing that one slot could hold up another with.</summary>
@@ -23,6 +25,7 @@ public sealed class SlotManager : IDisposable
     private readonly MountSession[] _sessions;
 
     private readonly ISettingsService _settings;
+    private readonly ISiteManager _sites;
 
     public SlotManager(SessionServices services)
     {
@@ -33,9 +36,16 @@ public sealed class SlotManager : IDisposable
         _settings = services.Settings;
         _settings.WatchSessions(slot => this[slot].IsRunning);
         _settings.SlotChanged += OnSlotChanged;
+        _sites = services.Sites;
+        _sites.Changed += OnSiteChanged;
     }
 
     private void OnSlotChanged(object? sender, int slot) => this[slot].ApplySettings();
+
+    private void OnSiteChanged(object? sender, SiteChange change)
+    {
+        foreach (var slot in _sites.SlotsUsing(change.Id)) this[slot].ApplySettings();
+    }
 
     public IReadOnlyList<MountSession> Sessions => _sessions;
 
@@ -88,6 +98,7 @@ public sealed class SlotManager : IDisposable
     public void Dispose()
     {
         _settings.SlotChanged -= OnSlotChanged;
+        _sites.Changed -= OnSiteChanged;
         Parallel.ForEach(_sessions, session => session.Dispose());
     }
 }

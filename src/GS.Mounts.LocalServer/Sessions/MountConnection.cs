@@ -84,6 +84,9 @@ internal sealed class MountConnection : IDisposable
         var settings = _services.Settings.GetSlot(_slot);
         if (!settings.IsConfigured)
             throw new SlotNotConfiguredException($"Slot {_slot} is not configured \u2014 open Setup");
+        if (settings.Site is not null) settings = Resolved(settings)
+            ?? throw new SlotNotConfiguredException(
+                $"Mount {_slot}'s site no longer exists \u2014 choose a site in Setup");
         var factory = _services.Drivers.FirstOrDefault(d => d.DriverId == settings.DriverId)
                       ?? throw new SlotNotConfiguredException(
                           $"Slot {_slot} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
@@ -183,11 +186,12 @@ internal sealed class MountConnection : IDisposable
             var settings = _services.Settings.GetSlot(_slot);
             Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
-            if (settings.Site?.Custom is null)
+            if (Resolved(settings) is not { } resolved)
             {
                 Log(MonitorType.Warning, "The site has been removed; the mount keeps the one it connected with");
                 return;
             }
+            settings = resolved;
             var now = _requested!;
             var saved = PointingOptionsFactory.From(settings, now.Geometry.Mode, now.Capabilities);
             var site = saved.Site;
@@ -217,6 +221,10 @@ internal sealed class MountConnection : IDisposable
             Mount.Layer.Reconfigure(next);
         }
     });
+
+    // The settings with the site's present values in place of a link, or null if there is no site to be had.
+    private SlotSettings? Resolved(SlotSettings settings) =>
+        _services.Sites.Resolve(settings.Site) is { } site ? settings with { Site = site } : null;
 
     /// <summary>Stops the mount and closes everything.</summary>
     public void Dispose()

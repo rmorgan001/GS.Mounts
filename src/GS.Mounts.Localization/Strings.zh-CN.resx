@@ -117,7 +117,6 @@
   <data name="HourAngleWest" xml:space="preserve"><value>子午线以西翻转角（°）</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>最大同步量（°）</value></data>
   <data name="GuideRates" xml:space="preserve"><value>导星速率</value></data>
-  <data name="DriverSettings" xml:space="preserve"><value>驱动设置</value></data>
   <data name="Default" xml:space="preserve"><value>默认</value></data>
   <data name="Save" xml:space="preserve"><value>保存</value></data>
   <data name="Cancel" xml:space="preserve"><value>取消</value></data>
@@ -209,4 +208,19 @@
 停止赤道仪并退出？</value></data>
   <data name="NoLimit" xml:space="preserve"><value>不限制</value></data>
   <data name="GuideRateNote" xml:space="preserve"><value>恒星速率的百分比。</value></data>
+  <data name="Sites" xml:space="preserve"><value>观测地点</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>坐标</value></data>
+  <data name="UsedBy" xml:space="preserve"><value>使用中</value></data>
+  <data name="AddSite" xml:space="preserve"><value>添加地点</value></data>
+  <data name="EditSite" xml:space="preserve"><value>编辑</value></data>
+  <data name="DeleteSite" xml:space="preserve"><value>删除</value></data>
+  <data name="DetachAndDelete" xml:space="preserve"><value>为这些赤道仪保留副本并删除</value></data>
+  <data name="SavedSite" xml:space="preserve"><value>已保存地点</value></data>
+  <data name="CustomSite" xml:space="preserve"><value>自定义</value></data>
+  <data name="SiteGone" xml:space="preserve"><value>地点 {0}（已不存在）</value></data>
+  <data name="SiteName" xml:space="preserve"><value>地点名称</value></data>
+  <data name="SaveAsNewSite" xml:space="preserve"><value>保存为新地点</value></data>
+  <data name="AllowClientSite" xml:space="preserve"><value>允许应用程序更改地点</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为自定义</value></data>
+  <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
 </root>

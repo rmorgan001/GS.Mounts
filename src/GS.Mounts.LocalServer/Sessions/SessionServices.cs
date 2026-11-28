@@ -26,6 +26,7 @@ namespace GS.Mounts.LocalServer.Sessions;
 public sealed record SessionServices
 {
     public required ISettingsService Settings { get; init; }
+    public required Abstractions.Sites.ISiteManager Sites { get; init; }
     public required IMountClock Clock { get; init; }
 
     /// <summary>The same clock as <see cref="Clock"/>, for Core.</summary>

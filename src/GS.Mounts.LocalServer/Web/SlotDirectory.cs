@@ -21,14 +21,27 @@ using GS.Mounts.LocalServer.Sessions;
 namespace GS.Mounts.LocalServer.Web;
 
 /// <summary>The slots as the user interface sees them, from settings and the latest snapshots.</summary>
-public sealed class SlotDirectory(SlotManager slots, ISettingsService settings, PulseHistory? pulses = null)
-    : ISlotDirectory
+public sealed class SlotDirectory(
+    SlotManager slots, ISettingsService settings, PulseHistory? pulses = null,
+    Abstractions.Sites.ISiteManager? sites = null) : ISlotDirectory
 {
     private readonly PulseHistory _pulses = pulses ?? new PulseHistory();
 
     public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses);
 
-    public string? Warning => settings.Warning;
+    public string? Warning
+    {
+        get
+        {
+            var gone = sites is null
+                ? []
+                : slots.Sessions.Select(s => settings.GetSlot(s.Slot))
+                    .Where(s => s.Site is { Mode: SiteMode.Linked } && sites.Resolve(s.Site) is null)
+                    .Select(s => $"Mount {s.Slot}'s site no longer exists; choose a site in its setup.");
+            var all = new[] { settings.Warning, sites?.Warning }.OfType<string>().Concat(gone).ToList();
+            return all.Count == 0 ? null : string.Join(" ", all);
+        }
+    }
 
     public IReadOnlyList<SlotOverview> Overview() => [.. slots.Sessions.Select(Row)];
 

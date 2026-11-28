@@ -18,6 +18,7 @@ using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
@@ -31,6 +32,8 @@ namespace GS.Mounts.WebUI.ViewModels;
 public sealed class SlotSetupViewModel : ObservableObject
 {
     private readonly ISlotSetup _setup;
+    private readonly ISiteManager? _sites;
+    private string _choice = "";
     private string? _error;
     private const string NewSlotDriver = "Simulator";
     private const double NoAltitudeLimit = -90;
@@ -40,20 +43,53 @@ public sealed class SlotSetupViewModel : ObservableObject
     private string _shownRa = "";
     private string _shownDec = "";
 
-    public SlotSetupViewModel(ISlotSetup setup, int slot)
+    public SlotSetupViewModel(ISlotSetup setup, int slot, ISiteManager? sites = null)
     {
         _setup = setup;
+        _sites = sites;
         Slot = slot;
         Load();
     }
 
     public int Slot { get; }
 
+    /// <summary>The saved sites a slot can link to.</summary>
+    public IReadOnlyList<Site> Sites => _sites?.GetAll() ?? [];
+
+    /// <summary>A saved site's id as text, or empty for values of the slot's own.</summary>
+    public string SiteChoice
+    {
+        get => _choice;
+        set
+        {
+            // Leaving a saved site starts the slot's own values from the site's.
+            if (value.Length == 0 && Chosen is { } site) Show(site.ToObservingSite(), site.Name);
+            _choice = value;
+        }
+    }
+
+    /// <summary>A saved site is chosen, present or not.</summary>
+    public bool IsLinked => _choice.Length > 0;
+
+    /// <summary>The chosen saved site is no longer there.</summary>
+    public bool SiteMissing => IsLinked && Chosen is null;
+
+    /// <summary>The chosen saved site, if it is there.</summary>
+    public Site? Chosen => int.TryParse(_choice, CultureInfo.InvariantCulture, out var id) ? _sites?.Get(id) : null;
+
+    /// <summary>The name of the slot's own site.</summary>
+    public string SiteName { get; set; } = "";
+
+    public bool AllowClientSiteChanges { get; set; }
+
     public IReadOnlyList<DriverChoice> Drivers => _setup.Drivers;
 
     /// <summary>The chosen driver's own fields.</summary>
     public IReadOnlyList<DriverSettingField> DriverFields =>
         Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.Fields ?? [];
+
+    /// <summary>The chosen driver's name, for the heading over its settings.</summary>
+    public string DriverName => Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.DisplayName ?? DriverId;
 
     public bool Connected { get; private set; }
 
@@ -70,10 +106,17 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string Latitude { get; set; } = "";
     public string Longitude { get; set; } = "";
 
-    /// <summary>The latitude in degrees, minutes and seconds, or empty if it cannot be read.</summary>
-    public string LatitudeAlso => Also(Latitude, CoordinateAxis.Latitude);
+    /// <summary>Turns coordinates typed in another form into decimal degrees.</summary>
+    public void TidyCoordinates()
+    {
+        Latitude = Coordinates.Tidy(Latitude, CoordinateAxis.Latitude);
+        Longitude = Coordinates.Tidy(Longitude, CoordinateAxis.Longitude);
+    }
 
-    public string LongitudeAlso => Also(Longitude, CoordinateAxis.Longitude);
+    /// <summary>The latitude in degrees, minutes and seconds, or empty if it cannot be read.</summary>
+    public string LatitudeAlso => Coordinates.Dms(Latitude, CoordinateAxis.Latitude);
+
+    public string LongitudeAlso => Coordinates.Dms(Longitude, CoordinateAxis.Longitude);
     public string Elevation { get; set; } = "";
     public EquatorialSystem EquatorialSystem { get; set; }
     public string MinimumAltitude { get; set; } = "";
@@ -121,9 +164,11 @@ public sealed class SlotSetupViewModel : ObservableObject
         DisplayName = s.DisplayName.Length > 0 ? s.DisplayName : $"Mount {Slot}";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
-        Latitude = Text(s.Site?.Custom?.LatitudeDeg);
-        Longitude = Text(s.Site?.Custom?.LongitudeDeg);
-        Elevation = Text(s.Site?.Custom?.ElevationM);
+        _choice = s.Site is { Mode: SiteMode.Linked, SiteId: { } linked }
+            ? linked.ToString(CultureInfo.InvariantCulture)
+            : "";
+        Show(s.Site?.Custom?.ToObservingSite(), s.Site?.Custom?.Name);
+        AllowClientSiteChanges = s.AllowClientSiteChanges;
         EquatorialSystem = s.EquatorialSystem;
         var limits = s.Limits ?? new LimitSettings();
         // -90 degrees is no horizon limit, shown as none chosen.
@@ -150,6 +195,31 @@ public sealed class SlotSetupViewModel : ObservableObject
         ErrorMessage = null;
     }
 
+    /// <summary>Saves the slot's own values as a new saved site, and links the slot to it.</summary>
+    public bool SaveAsNewSite()
+    {
+        try
+        {
+            if (_sites is null) throw new InvalidOperationException("There are no saved sites here");
+            var own = OwnSite() ?? throw new FormatException("A latitude and longitude are needed");
+            var made = _sites.Create(new SiteInput(SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM));
+            _choice = made.Id.ToString(CultureInfo.InvariantCulture);
+            if (Save()) return true;
+            // The slot would not take it, so there is nothing to keep it for.
+            var refusal = ErrorMessage;
+            _sites.Delete(made.Id);
+            _choice = "";
+            ErrorMessage = refusal;
+            return false;
+        }
+        catch (Exception e)
+        {
+            // Whatever refused it, the message is for the person who typed.
+            ErrorMessage = e.Message;
+            return false;
+        }
+    }
+
     /// <summary>Saves the slot. False, with a message, if a value cannot be used.</summary>
     public bool Save()
     {
@@ -169,14 +239,9 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     private SlotSettings Edited()
     {
-        var latitude = Coordinate(Latitude, CoordinateAxis.Latitude, "Latitude");
-        var longitude = Coordinate(Longitude, CoordinateAxis.Longitude, "Longitude");
-        SlotSite? site = latitude is null && longitude is null
-            ? null
-            : (SlotSite)new ObservingSite(
-                latitude ?? throw new FormatException("Latitude is needed with longitude"),
-                longitude ?? throw new FormatException("Longitude is needed with latitude"),
-                Optional(Elevation, "Elevation") ?? 0);
+        SlotSite? site = IsLinked
+            ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
+            : OwnSite() is { } own ? SlotSite.Of(own) : null;
 
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
@@ -215,6 +280,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
             PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),
             Site = site,
+            AllowClientSiteChanges = AllowClientSiteChanges,
             EquatorialSystem = EquatorialSystem,
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
@@ -284,17 +350,36 @@ public sealed class SlotSetupViewModel : ObservableObject
         };
     }
 
+    // The values in the boxes, or null if the place is left empty.
+    private CustomSite? OwnSite()
+    {
+        var latitude = Coordinate(Latitude, CoordinateAxis.Latitude, "Latitude");
+        var longitude = Coordinate(Longitude, CoordinateAxis.Longitude, "Longitude");
+        if (latitude is null && longitude is null) return null;
+        var name = SiteName.Trim();
+        return new CustomSite
+        {
+            Name = name.Length == 0 ? null : name,
+            LatitudeDeg = latitude ?? throw new FormatException("Latitude is needed with longitude"),
+            LongitudeDeg = longitude ?? throw new FormatException("Longitude is needed with latitude"),
+            ElevationM = Optional(Elevation, "Elevation") ?? 0
+        };
+    }
+
+    private void Show(ObservingSite? site, string? name)
+    {
+        Latitude = Text(site?.LatitudeDegrees);
+        Longitude = Text(site?.LongitudeDegrees);
+        Elevation = Text(site?.ElevationMetres);
+        SiteName = name ?? "";
+    }
+
     private static double? Coordinate(string text, CoordinateAxis axis, string name) =>
         string.IsNullOrWhiteSpace(text)
             ? null
             : CoordinateText.TryParse(text, axis, CultureInfo.CurrentCulture, out var degrees)
                 ? degrees
-                : throw new FormatException($"{name} must be degrees, or degrees:minutes:seconds");
-
-    private static string Also(string text, CoordinateAxis axis) =>
-        CoordinateText.TryParse(text, axis, CultureInfo.CurrentCulture, out var degrees)
-            ? CoordinateText.Dms(degrees, axis, CultureInfo.CurrentCulture)
-            : "";
+                : throw new FormatException($"{name} must be a number of degrees");
 
     private static IReadOnlyList<string> Choices(int from, int to, string current, int step = 1)
     {
