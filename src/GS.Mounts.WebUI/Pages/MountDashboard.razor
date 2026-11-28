@@ -4,6 +4,7 @@
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.WebUI.Layout
+@using Microsoft.AspNetCore.Components.Sections
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
 
 <PageTitle>@Text["Mount", Slot] - @Text["AppName"]</PageTitle>
@@ -17,11 +18,13 @@ else
     var state = _view.State;
     var s = state.Snapshot;
     <div class="dash-head">
-        <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+        <div class="dash-name">
+            <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+            @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+            <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
+                               Confirmed="() => Off(_view.Stop)" />
+        </div>
         <CoordinateBar Snapshot="s" Stale="state.Stale" />
-        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-        <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
-                       Confirmed="() => Off(_view.Stop)" />
     </div>
 
     <div class="bar toolbar">
@@ -61,15 +64,6 @@ else
     @if (s is not null && state.Capabilities is { } can)
     {
         <div class="cards">
-            <section>
-                <h3>@Text["Position"]</h3>
-                <dl class="@(state.Stale ? "stale" : "")">
-                    <dt>@Text["Axis1"]</dt><dd>@s.Axis1.Degrees.ToString("F4")°</dd>
-                    <dt>@Text["Axis2"]</dt><dd>@s.Axis2.Degrees.ToString("F4")°</dd>
-                    <dt>@Text["Motion"]</dt><dd>@Text["Slew" + s.Slew]</dd>
-                </dl>
-            </section>
-
             <section>
                 <h3>@Text["Tracking"]</h3>
                 <div class="row">
@@ -179,6 +173,17 @@ else
             }
         </div>
     }
+
+    @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
+    <SectionContent SectionName="@MainLayout.StatusBar">
+        <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Position"]">
+            <dl>
+                <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
+                <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
+                <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
+            </dl>
+        </footer>
+    </SectionContent>
 }
 
 @code {

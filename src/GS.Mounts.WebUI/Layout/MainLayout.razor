@@ -2,6 +2,7 @@
 @inherits LayoutComponentBase
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
+@using Microsoft.AspNetCore.Components.Sections
 
 <div class="shell">
     <nav>
@@ -52,10 +53,14 @@
             </a>
         </header>
         <main>@Body</main>
+        <SectionOutlet SectionName="@StatusBar" />
     </div>
 </div>
 
 @code {
+    /// <summary>Where a page puts what lies along the foot of the window.</summary>
+    public const string StatusBar = "status-bar";
+
     private static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
 
     private Task StopAll() => Task.Run(Directory.StopAll);

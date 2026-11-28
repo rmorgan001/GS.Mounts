@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Status bar (owner, 2026-11-28)
+
+A mount's page has a bar along the bottom of the window with Axis 1, Axis 2 and Motion; it replaces the Position card.
+It stays there while the page scrolls and wraps as the window narrows.
+
 ## Stops ask first (owner, 2026-11-28)
 
 STOP ALL (pages and tray), STOP MOUNT n and the dashboard's Stop ask before acting. Stop has the keyboard, so Enter
