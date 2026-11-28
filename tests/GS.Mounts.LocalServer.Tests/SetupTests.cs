@@ -165,7 +165,6 @@ public sealed class SetupTests : IDisposable
     public void An_unconfigured_slot_can_be_set_up_and_then_connected()
     {
         var view = new SlotSetupViewModel(Setup, 3);
-        view.DriverId.ShouldBe("");
         view.Drivers.Select(d => d.DriverId).ShouldBe(["Simulator"]);
 
         view.DriverId = "Simulator";

@@ -32,6 +32,7 @@ public sealed class SlotSetupViewModel : ObservableObject
 {
     private readonly ISlotSetup _setup;
     private string? _error;
+    private const string NewSlotDriver = "Simulator";
     private const double NoAltitudeLimit = -90;
     private string _shownAltitude = "";
     private string _shownEast = "";
@@ -115,8 +116,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         var s = _setup.Get(Slot);
         Connected = _setup.IsConnected(Slot);
-        DriverId = s.DriverId ?? "";
-        DisplayName = s.DisplayName;
+        // A slot not yet set up is offered the simulator and a name; neither is saved until asked.
+        DriverId = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
+        DisplayName = s.DisplayName.Length > 0 ? s.DisplayName : $"Mount {Slot}";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
         Latitude = Text(s.Site?.Custom?.LatitudeDeg);
