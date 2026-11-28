@@ -604,6 +604,15 @@ The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon bes
 the icons, with the names as tooltips; each browser remembers the choice. A mount shows no "Mount n" text, which is
 its tooltip; a name the owner gave it shows beside the icon.
 
+## The Green Swamp look (owner, 2026-11-27)
+
+The header carries the colour switch of GS Point3D Web, Day, Dark, Dusk, Night and Custom, with its palettes, its
+Barlow fonts (served by this server, SIL Open Font License in `wwwroot/fonts/OFL.txt`) and its style of cards, tables
+and buttons. Dark is now the default. Each browser keeps its choice; an earlier "Night" choice carries over.
+
+Differences from GS Point3D Web: the night theme's reds have no green or blue at all; the own-colours panel has five
+pickers and "Start from", without export and import.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

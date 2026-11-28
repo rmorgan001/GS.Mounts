@@ -8,6 +8,7 @@
         <div class="brand">
             <button type="button" class="fold" onclick="gsmToggleMenu()" title="@Text["ToggleMenu"]"
                     aria-label="@Text["ToggleMenu"]"><MenuIcon Name="menu" /></button>
+            <span class="brand-mark" aria-hidden="true"></span>
             <h1 class="label">@Text["MenuTitle"]</h1>
         </div>
         <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
@@ -38,8 +39,8 @@
     </nav>
     <div class="page">
         <header>
+            <ThemeSwitch />
             <button type="button" class="stop" @onclick="StopAll">@Text["StopAll"]</button>
-            <button type="button" onclick="gsmToggleNight()">@Text["Night"]</button>
         </header>
         <main>@Body</main>
     </div>

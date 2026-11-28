@@ -225,4 +225,22 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Einstellungen des Treibers {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Menü ein- oder ausklappen</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
+  <data name="Day" xml:space="preserve"><value>Tag</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
+  <data name="Dusk" xml:space="preserve"><value>Dämmerung</value></data>
+  <data name="Custom" xml:space="preserve"><value>Eigene</value></data>
+  <data name="DayNote" xml:space="preserve"><value>Hell, für den Tag</value></data>
+  <data name="DarkNote" xml:space="preserve"><value>Das dunkle Standardaussehen</value></data>
+  <data name="DuskNote" xml:space="preserve"><value>Gedämpftes Bernstein, während sich die Augen anpassen</value></data>
+  <data name="NightNote" xml:space="preserve"><value>Nur Rot, um die Nachtsicht zu erhalten</value></data>
+  <data name="CustomNote" xml:space="preserve"><value>Ihre eigenen Farben</value></data>
+  <data name="ColourTheme" xml:space="preserve"><value>Farbschema</value></data>
+  <data name="OwnColours" xml:space="preserve"><value>Ihre eigenen Farben</value></data>
+  <data name="StartFrom" xml:space="preserve"><value>Ausgehend von</value></data>
+  <data name="ColourBackground" xml:space="preserve"><value>Hintergrund</value></data>
+  <data name="ColourText" xml:space="preserve"><value>Text</value></data>
+  <data name="ColourAccent" xml:space="preserve"><value>Akzent</value></data>
+  <data name="ColourWarning" xml:space="preserve"><value>Titel und Warnungen</value></data>
+  <data name="ColourFail" xml:space="preserve"><value>Störungen und Stopp</value></data>
+  <data name="Done" xml:space="preserve"><value>Fertig</value></data>
 </root>

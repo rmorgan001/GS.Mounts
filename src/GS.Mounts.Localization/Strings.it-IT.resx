@@ -225,4 +225,22 @@ Fermare le montature e uscire?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Comprimi o espandi il menu</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
+  <data name="Day" xml:space="preserve"><value>Giorno</value></data>
+  <data name="Dark" xml:space="preserve"><value>Scuro</value></data>
+  <data name="Dusk" xml:space="preserve"><value>Crepuscolo</value></data>
+  <data name="Custom" xml:space="preserve"><value>Personale</value></data>
+  <data name="DayNote" xml:space="preserve"><value>Chiaro, per il giorno</value></data>
+  <data name="DarkNote" xml:space="preserve"><value>L’aspetto scuro predefinito</value></data>
+  <data name="DuskNote" xml:space="preserve"><value>Ambra tenue, mentre gli occhi si adattano</value></data>
+  <data name="NightNote" xml:space="preserve"><value>Solo rosso, per conservare la visione notturna</value></data>
+  <data name="CustomNote" xml:space="preserve"><value>I tuoi colori</value></data>
+  <data name="ColourTheme" xml:space="preserve"><value>Tema colori</value></data>
+  <data name="OwnColours" xml:space="preserve"><value>I tuoi colori</value></data>
+  <data name="StartFrom" xml:space="preserve"><value>Parti da</value></data>
+  <data name="ColourBackground" xml:space="preserve"><value>Sfondo</value></data>
+  <data name="ColourText" xml:space="preserve"><value>Testo</value></data>
+  <data name="ColourAccent" xml:space="preserve"><value>Colore principale</value></data>
+  <data name="ColourWarning" xml:space="preserve"><value>Titoli e avvisi</value></data>
+  <data name="ColourFail" xml:space="preserve"><value>Guasti e arresto</value></data>
+  <data name="Done" xml:space="preserve"><value>Fatto</value></data>
 </root>

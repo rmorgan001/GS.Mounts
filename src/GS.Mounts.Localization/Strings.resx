@@ -225,4 +225,22 @@ Stop the mounts and exit?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Collapse or expand the menu</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
+  <data name="Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Dusk" xml:space="preserve"><value>Dusk</value></data>
+  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="DayNote" xml:space="preserve"><value>Light, for daylight</value></data>
+  <data name="DarkNote" xml:space="preserve"><value>The default dark look</value></data>
+  <data name="DuskNote" xml:space="preserve"><value>Dim amber, while your eyes adapt</value></data>
+  <data name="NightNote" xml:space="preserve"><value>Red only, to keep your night vision</value></data>
+  <data name="CustomNote" xml:space="preserve"><value>Your own colours</value></data>
+  <data name="ColourTheme" xml:space="preserve"><value>Colour theme</value></data>
+  <data name="OwnColours" xml:space="preserve"><value>Your own colours</value></data>
+  <data name="StartFrom" xml:space="preserve"><value>Start from</value></data>
+  <data name="ColourBackground" xml:space="preserve"><value>Background</value></data>
+  <data name="ColourText" xml:space="preserve"><value>Text</value></data>
+  <data name="ColourAccent" xml:space="preserve"><value>Accent</value></data>
+  <data name="ColourWarning" xml:space="preserve"><value>Titles and warnings</value></data>
+  <data name="ColourFail" xml:space="preserve"><value>Faults and stop</value></data>
+  <data name="Done" xml:space="preserve"><value>Done</value></data>
 </root>

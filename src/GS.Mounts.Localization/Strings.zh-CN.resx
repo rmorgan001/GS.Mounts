@@ -225,4 +225,22 @@
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
+  <data name="Day" xml:space="preserve"><value>日间</value></data>
+  <data name="Dark" xml:space="preserve"><value>深色</value></data>
+  <data name="Dusk" xml:space="preserve"><value>黄昏</value></data>
+  <data name="Custom" xml:space="preserve"><value>自定义</value></data>
+  <data name="DayNote" xml:space="preserve"><value>浅色，日间使用</value></data>
+  <data name="DarkNote" xml:space="preserve"><value>默认深色外观</value></data>
+  <data name="DuskNote" xml:space="preserve"><value>暗琥珀色，用于眼睛适应期</value></data>
+  <data name="NightNote" xml:space="preserve"><value>仅红色，保护夜视能力</value></data>
+  <data name="CustomNote" xml:space="preserve"><value>自己的配色</value></data>
+  <data name="ColourTheme" xml:space="preserve"><value>配色主题</value></data>
+  <data name="OwnColours" xml:space="preserve"><value>自己的配色</value></data>
+  <data name="StartFrom" xml:space="preserve"><value>基于</value></data>
+  <data name="ColourBackground" xml:space="preserve"><value>背景</value></data>
+  <data name="ColourText" xml:space="preserve"><value>文字</value></data>
+  <data name="ColourAccent" xml:space="preserve"><value>强调色</value></data>
+  <data name="ColourWarning" xml:space="preserve"><value>标题与警告</value></data>
+  <data name="ColourFail" xml:space="preserve"><value>故障与停止</value></data>
+  <data name="Done" xml:space="preserve"><value>完成</value></data>
 </root>
