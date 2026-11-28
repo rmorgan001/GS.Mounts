@@ -153,6 +153,22 @@ public sealed class MountStateServiceTests : IDisposable
             Angles.Normalize24(topocentric.RightAscensionHours - 1), 1e-9);
     }
 
+    // The counters jump at a sync; the axes do not.
+    [Fact]
+    public void A_sync_is_not_taken_for_movement()
+    {
+        var state = Create();
+        _h.SlewTo(_h.At(1, 20));
+        state.PollOnce();
+        _h.Clock.Advance(0.1);
+
+        _h.Layer.SyncToCoordinates(_h.At(1.1, 22));
+        state.Refresh();
+
+        Math.Abs(state.Current.Axis1.RateDegreesPerSecond).ShouldBeLessThan(0.01);
+        Math.Abs(state.Current.Axis2.RateDegreesPerSecond).ShouldBeLessThan(0.01);
+    }
+
     [Fact]
     public void A_recent_sample_is_returned_as_it_is()
     {

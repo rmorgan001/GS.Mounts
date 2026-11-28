@@ -100,7 +100,8 @@ internal static class Server
             });
             var circuits = new CircuitTracker(clock);
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive,
-                () => circuits.LastActivity,
+                // The slots exist by now, and the lambda reads them only when asked.
+                UiActivity.Of(slots, circuits, clock),
                 // Generation 2, where long-lived wrappers end up.
                 () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
 

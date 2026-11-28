@@ -26,8 +26,8 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>One slot's dashboard. All browsers share one place among the slot's clients.</summary>
 public sealed class MountPanel(MountSession session, ISettingsService settings, PulseHistory pulses) : IMountPanel
 {
-    // COM instance ids count up from one.
-    private const long Client = -1;
+    /// <summary>The interface's client id; COM instance ids count up from one.</summary>
+    public const long Client = -1;
 
     public MountPanelState Read()
     {

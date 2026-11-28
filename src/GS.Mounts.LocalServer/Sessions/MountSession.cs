@@ -170,15 +170,25 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public T Command<T>(Func<PointingLayer, T> command)
     {
         var mount = Mount;
-        if (_held is { } reason) throw new MountSuspendedException(reason);
+        RequireNotHeld();
         try
         {
-            return command(mount.Layer);
+            var result = command(mount.Layer);
+            // Sleep or shutdown may have begun while the command was on its way, after the mount was stopped.
+            if (_held is not null) mount.Layer.EmergencyStop();
+            return result;
         }
         finally
         {
             mount.State.Refresh();
         }
+    }
+
+    /// <summary>For what reaches the mount without going through <see cref="Command(Action{PointingLayer})"/>.</summary>
+    /// <exception cref="MountSuspendedException">The slot is taking no commands.</exception>
+    public void RequireNotHeld()
+    {
+        if (_held is { } reason) throw new MountSuspendedException(reason);
     }
 
     /// <summary>Stops the mount at once, if there is one.</summary>

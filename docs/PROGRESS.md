@@ -434,6 +434,22 @@ code existed, so only the two faults found afterwards had tests seen to fail.
 - Spec 13.1 puts the control mode on the dashboard: it is shown there and set on the setup page (7c).
 - ASP.NET messages below Warning are no longer logged.
 
+Code review of 6a to 7b (2026-11-27, one automated pass). Ten findings, all confirmed and fixed, each with a
+test seen to fail. Release build with no warnings; 1,329 tests.
+- The mount stood untracked for the settle time after a slew.
+- A German axis could be sent turns away by the mount API. A move now goes at most a half turn, within one turn of
+  zero.
+- A COM-started server could exit while the dashboard held a tracking mount.
+- STOP ALL could wait behind a command from the same page. Page commands now run off its dispatcher, and button
+  moves are sent in order.
+- Raw commands got through while the computer was going to sleep, and a command overtaken by sleep could leave the
+  mount moving.
+- A web page elsewhere could reach the interface by giving its own name this computer's address. Only localhost
+  names are served.
+- A server started while the last was closing exited at once. An embedded start now waits up to 30 s.
+- `Slewing` read false while axes were still braking after a stop.
+- A sync showed as a huge axis rate.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

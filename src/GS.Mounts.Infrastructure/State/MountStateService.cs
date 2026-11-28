@@ -274,6 +274,9 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private Sample WithRates(Sample sample, Sample? previous)
     {
         if (previous is null) return Rated(sample, 0, 0);
+        // Across a sync the difference is the counters being redefined, not the axes turning.
+        var changed = Layer.PositionsChangedTimestamp;
+        if (previous.SentTicks < changed && sample.SentTicks >= changed) return Rated(sample, 0, 0);
         var between = _clock.GetElapsedTime(previous.Ticks, sample.Ticks);
         if (between < ShortestRateBase)
             return Rated(sample, previous.Axis1.RateDegreesPerSecond, previous.Axis2.RateDegreesPerSecond);

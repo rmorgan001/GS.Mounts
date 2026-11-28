@@ -200,24 +200,24 @@ public sealed class DashboardTests : IDisposable
     [Theory]
     [InlineData(Axis.Axis1, 1)]
     [InlineData(Axis.Axis2, -1)]
-    public void A_direction_button_moves_while_held(Axis axis, int sign)
+    public async Task A_direction_button_moves_while_held(Axis axis, int sign)
     {
         var view = Connected();
         view.MoveRate = 2;
 
-        view.StartMove(axis, sign);
+        await view.StartMove(axis, sign);
         _slots[1].Mount.Layer.DesiredRate(axis).ShouldBe(2 * sign);
-        view.StopMove(axis);
+        await view.StopMove(axis);
 
         _slots[1].Mount.Layer.Slewing.ShouldBeFalse();
     }
 
     // A browser that closes or loses the server while a button is down never reports the button coming up.
     [Fact]
-    public void Closing_the_page_stops_a_held_move()
+    public async Task Closing_the_page_stops_a_held_move()
     {
         var view = Connected();
-        view.StartMove(Axis.Axis1, 1);
+        await view.StartMove(Axis.Axis1, 1);
 
         view.Dispose();
 
@@ -230,21 +230,23 @@ public sealed class DashboardTests : IDisposable
     {
         var view = Connected();
         var watch = new ConnectionWatch();
-        watch.Lost += view.ReleaseMoves;
-        view.StartMove(Axis.Axis1, 1);
+        var released = Task.CompletedTask;
+        watch.Lost += () => released = view.ReleaseMoves();
+        await view.StartMove(Axis.Axis1, 1);
 
         await watch.OnConnectionDownAsync(null!, CancellationToken.None);
+        await released;
 
         _slots[1].Mount.Layer.Slewing.ShouldBeFalse();
     }
 
     [Fact]
-    public void Closing_the_page_leaves_a_slew_alone()
+    public async Task Closing_the_page_leaves_a_slew_alone()
     {
         var view = Connected();
         view.FindHomeCommand.Execute(null);
-        view.StartMove(Axis.Axis2, -1);
-        view.StopMove(Axis.Axis2);
+        await view.StartMove(Axis.Axis2, -1);
+        await view.StopMove(Axis.Axis2);
         view.ParkCommand.Execute(null);
 
         view.Dispose();
@@ -253,10 +255,10 @@ public sealed class DashboardTests : IDisposable
     }
 
     [Fact]
-    public void Abort_and_stop_end_motion()
+    public async Task Abort_and_stop_end_motion()
     {
         var view = Connected();
-        view.StartMove(Axis.Axis1, 1);
+        await view.StartMove(Axis.Axis1, 1);
 
         view.AbortCommand.Execute(null);
 

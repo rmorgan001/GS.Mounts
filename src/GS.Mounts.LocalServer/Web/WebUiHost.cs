@@ -55,6 +55,8 @@ public sealed class WebUiHost : IAsyncDisposable
         builder.Logging.AddProvider(new MonitorLoggerProvider(monitor));
         // Otherwise every file a page asks for is logged.
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        // Listening on this computer is not enough: a page elsewhere can give its own name this address.
+        builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1;[::1]";
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
         builder.Services.AddSingleton(slots);
         builder.Services.AddSingleton<CircuitHandler>(circuits);

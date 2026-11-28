@@ -26,6 +26,8 @@ internal static class Program
     // Named in the installer too, which will not run while the server holds it.
     private const string Mutex = @"Global\GreenSwampMounts.LocalServer";
 
+    private static readonly TimeSpan ClosingServer = TimeSpan.FromSeconds(30);
+
     [MTAThread]
     private static int Main(string[] arguments)
     {
@@ -49,9 +51,10 @@ internal static class Program
                     ComRegistration.Unregister(machineWide: false, new AscomProfile());
                     return 0;
                 default:
-                    using (new Mutex(true, Mutex, out var first))
+                    // COM may start a server while the last one is still closing its mounts.
+                    using (var only = SingleInstance.TryEnter(Mutex, line.Embedding ? ClosingServer : TimeSpan.Zero))
                     {
-                        if (first) Server.Run(line, arguments);
+                        if (only is not null) Server.Run(line, arguments);
                     }
                     return 0;
             }

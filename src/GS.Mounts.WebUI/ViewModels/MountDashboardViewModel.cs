@@ -27,6 +27,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private readonly IMountPanel _panel;
     // Axes this page set moving and has not stopped.
     private readonly HashSet<Axis> _held = [];
+    private readonly Lock _gate = new();
+    // The last move command sent, so that a stop never overtakes the start it answers.
+    private Task _moves = Task.CompletedTask;
     private MountPanelState _state;
     private string? _error;
 
@@ -78,7 +81,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void Abort() => Try(() =>
     {
-        _held.Clear();
+        lock (_gate) _held.Clear();
         _panel.Abort();
     });
 
@@ -100,32 +103,40 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public void Pulse(GuideDirection direction, int milliseconds) =>
         Try(() => _panel.PulseGuide(direction, milliseconds));
 
-    /// <summary>A direction button has gone down.</summary>
-    public void StartMove(Axis axis, int sign) => Try(() =>
+    /// <summary>
+    /// A direction button has gone down. Returns at once, as a page does one thing at a time and STOP ALL must
+    /// not wait for the mount.
+    /// </summary>
+    public Task StartMove(Axis axis, int sign)
     {
-        _panel.MoveAxis(axis, sign * MoveRate);
-        _held.Add(axis);
-    });
+        var rate = sign * MoveRate;
+        lock (_gate)
+        {
+            _held.Add(axis);
+            return Send(() => _panel.MoveAxis(axis, rate));
+        }
+    }
 
     /// <summary>A direction button has come up, or the pointer has left it.</summary>
-    public void StopMove(Axis axis)
+    public Task StopMove(Axis axis)
     {
-        if (!_held.Contains(axis)) return;
-        Try(() =>
-        {
-            _panel.MoveAxis(axis, 0);
-            _held.Remove(axis);
-        });
+        lock (_gate) return _held.Remove(axis) ? Send(() => _panel.MoveAxis(axis, 0)) : Task.CompletedTask;
     }
 
     /// <summary>Stops whatever this page set moving and has not stopped.</summary>
-    public void ReleaseMoves()
+    public Task ReleaseMoves()
     {
-        foreach (var axis in _held.ToArray()) StopMove(axis);
+        Axis[] held;
+        lock (_gate) held = [.. _held];
+        return Task.WhenAll(held.Select(StopMove));
     }
 
     /// <summary>The page is closing, perhaps with a button down.</summary>
-    public void Dispose() => ReleaseMoves();
+    public void Dispose() => ReleaseMoves().Wait(TimeSpan.FromSeconds(15));
+
+    // Called with _gate held.
+    private Task Send(Action command) => _moves = _moves.ContinueWith(
+        _ => Try(command), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
 
     private EquatorialCoordinates Target() => new(
         Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));

@@ -154,6 +154,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
         {
             var mount = Mount;
             RequireWritable();
+            Session.RequireNotHeld();
             if (!Settings.AllowRawCommands)
                 throw new InvalidOperationException($"Raw commands are not allowed on mount {Slot}");
             if (string.IsNullOrEmpty(payload)) throw new ArgumentException("There is nothing to send");

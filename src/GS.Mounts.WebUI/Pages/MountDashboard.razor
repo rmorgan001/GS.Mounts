@@ -20,11 +20,11 @@ else
     <div class="bar">
         @if (state.ConnectedHere)
         {
-            <button type="button" @onclick="() => _view.DisconnectCommand.Execute(null)">@Text["Disconnect"]</button>
+            <button type="button" @onclick="() => Off(() => _view.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
         }
         else
         {
-            <button type="button" @onclick="() => _view.ConnectCommand.Execute(null)">@Text["Connect"]</button>
+            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
         }
         <span>@Text["Clients"]: @state.Clients</span>
         <span>@Text["Control"]: @Text["Control" + state.ControlMode]</span>
@@ -70,7 +70,7 @@ else
                 <h3>@Text["Tracking"]</h3>
                 <div class="row">
                     <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
-                            @onclick="() => _view.ToggleTrackingCommand.Execute(null)">
+                            @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
                         @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
                     </button>
                     <select value="@s.TrackingRate" @onchange="RateChosen" aria-label="@Text["TrackingRate"]">
@@ -86,16 +86,16 @@ else
                     <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
                 </div>
                 <div class="row">
-                    <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => _view.SlewCommand.Execute(null)">@Text["Slew"]</button>
-                    <button type="button" disabled="@(!can.CanSync)" @onclick="() => _view.SyncCommand.Execute(null)">@Text["Sync"]</button>
-                    <button type="button" class="stop" @onclick="() => _view.AbortCommand.Execute(null)">@Text["Abort"]</button>
+                    <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
+                    <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
+                    <button type="button" class="stop" @onclick="() => Off(() => _view.AbortCommand.Execute(null))">@Text["Abort"]</button>
                 </div>
                 <div class="row">
-                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => _view.ParkCommand.Execute(null)">@Text["Park"]</button>
-                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => _view.UnparkCommand.Execute(null)">@Text["Unpark"]</button>
-                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => _view.SetParkCommand.Execute(null)">@Text["SetPark"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => _view.FindHomeCommand.Execute(null)">@Text["FindHome"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => _view.AutoHomeCommand.Execute(null)">@Text["AutoHome"]</button>
+                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
+                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
+                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
                 </div>
             </section>
 
@@ -125,7 +125,7 @@ else
                     @foreach (var direction in Enum.GetValues<GuideDirection>())
                     {
                         <button type="button" disabled="@(!can.CanPulseGuide)"
-                                @onclick="() => _view.Pulse(direction, PulseMilliseconds)">@Text["Guide" + direction]</button>
+                                @onclick="() => Off(() => _view.Pulse(direction, PulseMilliseconds))">@Text["Guide" + direction]</button>
                     }
                 </div>
             </section>
@@ -199,6 +199,9 @@ else
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
 
+    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private Task Off(Action command) => Task.Run(command);
+
     protected override void OnParametersSet()
     {
         if (_view?.State.Slot == Slot) return;
@@ -235,7 +238,7 @@ else
 
     private void RateChosen(ChangeEventArgs e)
     {
-        if (Enum.TryParse<TrackingRate>(e.Value?.ToString(), out var rate)) _view!.SetTrackingRate(rate);
+        if (Enum.TryParse<TrackingRate>(e.Value?.ToString(), out var rate)) _ = Off(() => _view!.SetTrackingRate(rate));
     }
 
     private IEnumerable<string> Flags(MountSnapshot s)

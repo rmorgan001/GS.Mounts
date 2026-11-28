@@ -14,9 +14,13 @@
     </nav>
     <div class="page">
         <header>
-            <button type="button" class="stop" @onclick="Directory.StopAll">@Text["StopAll"]</button>
+            <button type="button" class="stop" @onclick="StopAll">@Text["StopAll"]</button>
             <button type="button" onclick="gsmToggleNight()">@Text["Night"]</button>
         </header>
         <main>@Body</main>
     </div>
 </div>
+
+@code {
+    private Task StopAll() => Task.Run(Directory.StopAll);
+}

@@ -98,6 +98,8 @@ public sealed class PointingLayer : IDisposable
     private long _positionsChangedAt = long.MinValue;
     private volatile bool _closed;
     private long _settledAt = long.MinValue;
+    // Stops that are still waiting for the axes to come to rest.
+    private int _stopping;
     private TimeSpan _settleTime;
     private TimeSpan _refreshAfter;
     private LimitExcess _moveExcess;
@@ -169,10 +171,13 @@ public sealed class PointingLayer : IDisposable
     public bool IsPulsing(Axis axis) => _pulses.IsPulsing(axis) || AltAzPulsing(axis);
 
     /// <summary>A slew, park, home or move-axis motion is in progress.</summary>
-    public bool Slewing => _motion is not null || _parking.Slewing || MovingByCommand;
+    public bool Slewing =>
+        _motion is not null || _parking.Slewing || MovingByCommand || Volatile.Read(ref _stopping) > 0;
 
     /// <summary>What kind of motion is in progress.</summary>
-    public SlewState SlewState => _motion?.State ?? (MovingByCommand ? SlewState.MoveAxis : SlewState.None);
+    public SlewState SlewState => _motion?.State
+        ?? (MovingByCommand ? SlewState.MoveAxis
+            : Volatile.Read(ref _stopping) > 0 ? SlewState.Settling : SlewState.None);
 
     /// <summary>A guide pulse is in progress on either axis.</summary>
     public bool IsPulseGuiding => BothAxes.Any(IsPulsing);
@@ -188,6 +193,9 @@ public sealed class PointingLayer : IDisposable
     /// failure reaches a client watching <see cref="Slewing"/>.
     /// </summary>
     public Exception? LastError => _lastError;
+
+    /// <summary>When the position counters were last redefined, by a sync, a connection or auto-home.</summary>
+    public long PositionsChangedTimestamp => Interlocked.Read(ref _positionsChangedAt);
 
     /// <summary>
     /// When a motion last ended. A position measured before then may be of a mount still on its way, so it must
@@ -593,7 +601,7 @@ public sealed class PointingLayer : IDisposable
             if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
                 throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
             if (AltAz && target is { } follow) CloseOn(follow, token);
-            if (_settleTime > TimeSpan.Zero && !_pause(_settleTime, token)) throw new OperationCanceledException(token);
+            if (_settleTime > TimeSpan.Zero) Settle(target, token);
         });
         Task.WaitAny(started.Task, task);
         if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();
@@ -611,6 +619,25 @@ public sealed class PointingLayer : IDisposable
             Refresh(AltAzSettle, arriving: true);
         }
         if (!_pause(AltAzSettle, token)) throw new OperationCanceledException(token);
+    }
+
+    // The settle time still counts as slewing, but the mount must not stand while the sky moves on.
+    private void Settle(EquatorialCoordinates? target, CancellationToken token)
+    {
+        lock (_apply)
+        {
+            if (AltAz && _tracking && target is { } follow) NewTracker(follow);
+        }
+        for (var left = _settleTime; left > TimeSpan.Zero; left -= _options.AltAzInterval)
+        {
+            lock (_apply)
+            {
+                if (token.IsCancellationRequested) break;
+                if (_tracking) Refresh(arriving: true);
+            }
+            var step = left < _options.AltAzInterval ? left : _options.AltAzInterval;
+            if (!_pause(step, token)) throw new OperationCanceledException(token);
+        }
     }
 
     private static void Complete(Task motion)
@@ -671,20 +698,29 @@ public sealed class PointingLayer : IDisposable
     public void AbortSlew()
     {
         _parking.RequireUnparked(nameof(AbortSlew));
-        // Stop before waiting for any command in progress.
-        _motion?.Cancel.Cancel();
-        StopBoth();
-        lock (_commands)
+        // Counted before anything stops, so that Slewing never reads false while an axis is still braking.
+        Interlocked.Increment(ref _stopping);
+        try
         {
-            EndMotion();
-            lock (_apply)
+            // Stop before waiting for any command in progress.
+            _motion?.Cancel.Cancel();
+            StopBoth();
+            lock (_commands)
             {
-                TryCancelPulses();
-                ClearMoves();
+                EndMotion();
+                lock (_apply)
+                {
+                    TryCancelPulses();
+                    ClearMoves();
+                }
+                Halt(BothAxes, () => _tracker = null);
+                lock (_apply) Refresh();
+                MarkSettled();
             }
-            Halt(BothAxes, () => _tracker = null);
-            lock (_apply) Refresh();
-            MarkSettled();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _stopping);
         }
     }
 
@@ -731,25 +767,33 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public void StopAxis(Axis axis, bool instant)
     {
-        // Stop before waiting for any command in progress.
-        _motion?.Cancel.Cancel();
-        _mount.Stop(axis, instant);
-        lock (_commands)
+        Interlocked.Increment(ref _stopping);
+        try
         {
-            // A slew or park drives both axes.
-            if (EndMotion()) Halt(BothAxes, () => _tracker = null);
-            lock (_apply)
+            // Stop before waiting for any command in progress.
+            _motion?.Cancel.Cancel();
+            _mount.Stop(axis, instant);
+            lock (_commands)
             {
-                TryCancelPulses();
-                _tracking = false;
+                // A slew or park drives both axes.
+                if (EndMotion()) Halt(BothAxes, () => _tracker = null);
+                lock (_apply)
+                {
+                    TryCancelPulses();
+                    _tracking = false;
+                }
+                Halt([axis], () =>
+                {
+                    Volatile.Write(ref _moveRates[(int)axis], 0);
+                    _tracker = null;
+                }, instant);
+                lock (_apply) Refresh();
+                MarkSettled();
             }
-            Halt([axis], () =>
-            {
-                Volatile.Write(ref _moveRates[(int)axis], 0);
-                _tracker = null;
-            }, instant);
-            lock (_apply) Refresh();
-            MarkSettled();
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _stopping);
         }
     }
 
@@ -766,7 +810,12 @@ public sealed class PointingLayer : IDisposable
             RequireIdle(nameof(MoveAxisTo));
             var current = _position();
             var target = With(current, axis, degrees);
-            if ((_options.Geometry.Mode != AlignmentMode.GermanPolar && !_geometry.IsWithinAxisLimits(target))
+            var from = axis == Axis.Axis1 ? current.Axis1Degrees : current.Axis2Degrees;
+            // The sky formulae repeat every turn, so they cannot tell a German mount from one wound round and round.
+            var wound = _options.Geometry.Mode == AlignmentMode.GermanPolar
+                        && (Math.Abs(degrees - from) > 180 || Math.Abs(degrees) > 360);
+            if (wound
+                || (_options.Geometry.Mode != AlignmentMode.GermanPolar && !_geometry.IsWithinAxisLimits(target))
                 || Measure(target, tracking: false).WorseThan(Measure(current, tracking: false)) is not null)
                 throw Unreachable();
             ApplyTracking(false);
@@ -1170,6 +1219,7 @@ public sealed class PointingLayer : IDisposable
         ClearMotionState();
         TryStopBoth();
         _fault = message;
+        MarkSettled();
         return message;
     }
 
@@ -1249,7 +1299,7 @@ public sealed class PointingLayer : IDisposable
 
     private void PositionsChanged()
     {
-        lock (_apply) _positionsChangedAt = _time.GetTimestamp();
+        lock (_apply) Interlocked.Exchange(ref _positionsChangedAt, _time.GetTimestamp());
     }
 
     private long Steps(Axis axis, double degrees) =>
