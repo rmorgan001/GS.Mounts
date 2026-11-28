@@ -39,6 +39,7 @@ public enum SettingFieldType
 /// <param name="Choices">Values of a choice field.</param>
 /// <param name="LockedWhileConnected">It cannot change while the slot's mount is connected.</param>
 /// <param name="Default">What the driver uses when the slot saves nothing, as the editor shows it.</param>
+/// <param name="Advanced">Seldom needed, so the editor folds it away.</param>
 public sealed record DriverSettingField(
     string Key,
     SettingFieldType Type,
@@ -47,7 +48,8 @@ public sealed record DriverSettingField(
     double? Maximum = null,
     IReadOnlyList<string>? Choices = null,
     bool LockedWhileConnected = true,
-    string? Default = null);
+    string? Default = null,
+    bool Advanced = false);
 
 /// <summary>Describes a driver's setup fields so that one generic editor can render them.</summary>
 public interface IDriverSettingsDescriptor

@@ -192,31 +192,23 @@ else
             <section class="wide">
                 <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
                 <div class="fields">
-                    @foreach (var field in _view.DriverFields)
+                    @foreach (var field in _view.DriverFields.Where(f => !f.Advanced))
                     {
-                        <label>@Text[field.LabelResourceKey]
-                            @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
-                            {
-                                <select value="@_view.Fields[field.Key]" disabled="@(_view.Connected && field.LockedWhileConnected)"
-                                        @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
-                                    @if (field.Default is null)
-                                    {
-                                        <option value="">@Text["Default"]</option>
-                                    }
-                                    @foreach (var choice in field.Type == SettingFieldType.Boolean ? YesNo : field.Choices!)
-                                    {
-                                        <option value="@choice">@choice</option>
-                                    }
-                                </select>
-                            }
-                            else
-                            {
-                                <input value="@_view.Fields[field.Key]" disabled="@(_view.Connected && field.LockedWhileConnected)"
-                                       @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty" />
-                            }
-                        </label>
+                        @Editor(field)
                     }
                 </div>
+                @if (_view.DriverFields.Any(f => f.Advanced))
+                {
+                    <details class="advanced">
+                        <summary>@Text["Advanced"]</summary>
+                        <div class="fields">
+                            @foreach (var field in _view.DriverFields.Where(f => f.Advanced))
+                            {
+                                @Editor(field)
+                            }
+                        </div>
+                    </details>
+                }
             </section>
         }
     </div>
@@ -240,6 +232,32 @@ else
 }
 
 @code {
+    private RenderFragment Editor(DriverSettingField field) => __builder =>
+    {
+        var view = _view!;
+            <label>@Text[field.LabelResourceKey]
+                @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
+                {
+                    <select value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
+                            @onchange="e => view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
+                        @if (field.Default is null)
+                        {
+                            <option value="">@Text["Default"]</option>
+                        }
+                        @foreach (var choice in field.Type == SettingFieldType.Boolean ? YesNo : field.Choices!)
+                        {
+                            <option value="@choice">@choice</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
+                           @onchange="e => view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty" />
+                }
+            </label>
+    };
+
     private static readonly string[] YesNo = ["True", "False"];
 
     private SlotSetupViewModel? _view;

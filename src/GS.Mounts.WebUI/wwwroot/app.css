@@ -158,6 +158,8 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 }
 
 /* ===== Arrangement ===== */
+details.advanced { margin-top: 8px; }
+details.advanced summary { cursor: pointer; padding: 6px 0; color: var(--yellow); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* In a card every box is one width, so that they stand in a column. */
 .cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: none; }

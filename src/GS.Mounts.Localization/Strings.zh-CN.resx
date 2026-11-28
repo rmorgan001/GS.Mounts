@@ -243,4 +243,5 @@
   <data name="ColourWarning" xml:space="preserve"><value>标题与警告</value></data>
   <data name="ColourFail" xml:space="preserve"><value>故障与停止</value></data>
   <data name="Done" xml:space="preserve"><value>完成</value></data>
+  <data name="Advanced" xml:space="preserve"><value>高级</value></data>
 </root>

@@ -243,4 +243,5 @@ Stop the mounts and exit?</value></data>
   <data name="ColourWarning" xml:space="preserve"><value>Titles and warnings</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Faults and stop</value></data>
   <data name="Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Advanced" xml:space="preserve"><value>Advanced</value></data>
 </root>

@@ -31,10 +31,10 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
     [
         new("mountType", SettingFieldType.Choice, "SimulatorMountType",
             Choices: Enum.GetNames<AlignmentMode>()),
-        new("maximumRate", SettingFieldType.Number, "SimulatorMaximumRate", 0.1, 20),
-        new("acceleration", SettingFieldType.Number, "SimulatorAcceleration", 0.1, 20),
-        new("latencyMilliseconds", SettingFieldType.Number, "SimulatorLatency", 0, 150),
-        new("jitterMilliseconds", SettingFieldType.Number, "SimulatorJitter", 0, 50),
+        new("maximumRate", SettingFieldType.Number, "SimulatorMaximumRate", 0.1, 20, Advanced: true),
+        new("acceleration", SettingFieldType.Number, "SimulatorAcceleration", 0.1, 20, Advanced: true),
+        new("latencyMilliseconds", SettingFieldType.Number, "SimulatorLatency", 0, 150, Advanced: true),
+        new("jitterMilliseconds", SettingFieldType.Number, "SimulatorJitter", 0, 50, Advanced: true),
         .. typeof(MountCapabilities).GetProperties()
             .Where(p => p.PropertyType == typeof(bool))
             .Select(p => new DriverSettingField(

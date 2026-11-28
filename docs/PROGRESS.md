@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Advanced driver settings (owner, 2026-11-28)
+
+A driver marks the settings that are seldom needed; the setup page folds them under "Advanced", closed to begin with.
+For the simulator: fastest rate, acceleration, controller latency and latency jitter.
+
 ## Menu (owner, 2026-11-27)
 
 The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon beside its name; a mount's carries its number. A button folds the menu to

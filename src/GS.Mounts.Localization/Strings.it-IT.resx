@@ -243,4 +243,5 @@ Fermare le montature e uscire?</value></data>
   <data name="ColourWarning" xml:space="preserve"><value>Titoli e avvisi</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Guasti e arresto</value></data>
   <data name="Done" xml:space="preserve"><value>Fatto</value></data>
+  <data name="Advanced" xml:space="preserve"><value>Avanzate</value></data>
 </root>
