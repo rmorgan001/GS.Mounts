@@ -23,8 +23,10 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <param name="confirm">Asks the user a yes-or-no question.</param>
 /// <param name="open">Opens a web address in the user's browser.</param>
 /// <param name="ui">Address of the user interface, or null if it could not start.</param>
+/// <param name="confirmStop">Asks about a stop, with yes ready to hand; the same as confirm if not given.</param>
 public sealed class TrayMenu(
-    SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm, Action<string> open, Uri? ui)
+    SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm, Action<string> open, Uri? ui,
+    Func<string, bool>? confirmStop = null)
 {
     /// <summary>There is a user interface to open.</summary>
     public bool HasUi => ui is not null;
@@ -48,11 +50,14 @@ public sealed class TrayMenu(
         if (connected.Length > 0)
         {
             if (!confirm(TrayText.Question(string.Join('\n', connected)))) return;
-            StopAll();
+            slots.EmergencyStopAll();
         }
         lifetime.RequestShutdown();
     }
 
-    /// <summary>STOP ALL: an emergency stop on every slot.</summary>
-    public void StopAll() => slots.EmergencyStopAll();
+    /// <summary>STOP ALL: an emergency stop on every slot, once confirmed.</summary>
+    public void StopAll()
+    {
+        if ((confirmStop ?? confirm)(TrayText.ConfirmStopAll)) slots.EmergencyStopAll();
+    }
 }

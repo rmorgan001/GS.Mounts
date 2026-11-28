@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
 
 <PageTitle>@Text["Mount", Slot] - @Text["AppName"]</PageTitle>
@@ -19,7 +20,8 @@ else
         <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
         <CoordinateBar Snapshot="s" Stale="state.Stale" />
         @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-        <button type="button" class="stop stop-one" @onclick="() => Off(_view.Stop)">@Text["StopMount", Slot]</button>
+        <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
+                       Confirmed="() => Off(_view.Stop)" />
     </div>
 
     <div class="bar toolbar">
@@ -90,7 +92,8 @@ else
                 <div class="buttons">
                     <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
                     <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
-                    <button type="button" class="stop" @onclick="() => Off(() => _view.AbortCommand.Execute(null))">@Text["Abort"]</button>
+                    <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
+                                   Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
                 </div>
                 <div class="buttons">
                     <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>

@@ -44,7 +44,7 @@
             <OnTop />
             <ThemeSwitch />
             <LanguageMenu />
-            <button type="button" class="stop" @onclick="StopAll">@Text["StopAll"]</button>
+            <ConfirmButton Label="@Text["StopAll"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" />
             @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
             <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
                onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">

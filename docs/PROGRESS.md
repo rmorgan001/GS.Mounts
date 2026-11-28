@@ -600,6 +600,13 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Stops ask first (owner, 2026-11-28)
+
+STOP ALL (pages and tray), STOP MOUNT n and the dashboard's Stop ask before acting. Stop has the keyboard, so Enter
+confirms. **This puts a step between an emergency and the stop**, which spec 13.1 does not have. Not asked: releasing a
+direction button; the stops the server makes itself (sleep, exit, sign-out, limits); ASCOM and mount API aborts. Exit
+asks once, as before. New words to translate later: `ConfirmStopAll`, `ConfirmStopMount`, `ConfirmStopMotion`.
+
 ## One mount's stop button (owner, 2026-11-28)
 
 Each mount's page has "STOP MOUNT n" at the top: the emergency stop STOP ALL sends, to that slot only. It stops

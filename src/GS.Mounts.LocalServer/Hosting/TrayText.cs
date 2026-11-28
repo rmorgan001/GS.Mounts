@@ -37,6 +37,8 @@ public static class TrayText
 
     public static string Exit => Get("TrayExit");
 
+    public static string ConfirmStopAll => Get("ConfirmStopAll");
+
     public static string Setup(int slot) => Format("TraySetup", slot);
 
     public static string Clients(int slot, int count) => Format(count == 1 ? "TrayClient" : "TrayClients", slot, count);

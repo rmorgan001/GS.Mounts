@@ -241,6 +241,13 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-meta b { margin-right: .3rem; font-family: var(--font); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* ===== Confirming a stop ===== */
+.confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.confirm { min-width: min(22rem, 100%); padding: 1.1rem 1.4rem; background: var(--panel); border: 1px solid var(--red); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); }
+.confirm p { margin: 0 0 1rem; font-size: 1.2rem; font-weight: 600; }
+.confirm .row { justify-content: flex-end; margin: 0; }
+.confirm button { min-width: 7rem; }
+
 /* ===== Arrangement ===== */
 details.advanced { margin-top: 8px; }
 details.advanced summary { cursor: pointer; padding: 6px 0; color: var(--yellow); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }

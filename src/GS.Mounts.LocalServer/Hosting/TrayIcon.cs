@@ -28,7 +28,7 @@ internal sealed class TrayIcon : IDisposable
     private SynchronizationContext? _context;
     private Exception? _failure;
 
-    public TrayIcon(Func<Func<string, bool>, TrayMenu> menu)
+    public TrayIcon(Func<Func<string, bool>, Func<string, bool>, TrayMenu> menu)
     {
         _thread = new Thread(() => Run(menu)) { IsBackground = true, Name = "Tray" };
         _thread.SetApartmentState(ApartmentState.STA);
@@ -43,13 +43,16 @@ internal sealed class TrayIcon : IDisposable
         _thread.Join(TimeSpan.FromSeconds(5));
     }
 
-    private void Run(Func<Func<string, bool>, TrayMenu> menu)
+    private void Run(Func<Func<string, bool>, Func<string, bool>, TrayMenu> menu)
     {
         try
         {
             using var strip = new ContextMenuStrip();
-            var actions = menu(question => MessageBox.Show(question, TrayText.AppName, MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes);
+            // Exiting waits for a deliberate yes; stopping takes Enter.
+            static bool Ask(string question, MessageBoxDefaultButton ready) => MessageBox.Show(question,
+                TrayText.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning, ready) == DialogResult.Yes;
+            var actions = menu(question => Ask(question, MessageBoxDefaultButton.Button2),
+                question => Ask(question, MessageBoxDefaultButton.Button1));
             // Stop first and in red: it is the entry wanted in a hurry.
             var stop = new ToolStripMenuItem(TrayText.StopAll) { ForeColor = System.Drawing.Color.Red };
             stop.Click += (_, _) => actions.StopAll();

@@ -1,0 +1,57 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+<button type="button" class="@Class" @onclick="Ask">@Label</button>
+@if (_view.Asking)
+{
+    @* Drawn by the page, not the browser, so that it keeps the night theme. *@
+    <div class="confirm-backdrop" @onkeydown="Key">
+        <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Question">
+            <p>@Question</p>
+            <div class="row">
+                <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync">@Text["Abort"]</button>
+                <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private ConfirmViewModel _view = default!;
+    private ElementReference _yes;
+    private bool _focus;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Question { get; set; } = "";
+
+    [Parameter]
+    public string Class { get; set; } = "stop";
+
+    /// <summary>What yes does.</summary>
+    [Parameter, EditorRequired]
+    public Func<Task> Confirmed { get; set; } = default!;
+
+    protected override void OnInitialized() => _view = new ConfirmViewModel(() => Confirmed());
+
+    private void Ask()
+    {
+        _view.Ask();
+        _focus = true;
+    }
+
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _view.Cancel();
+    }
+
+    // The answer wanted in a hurry has the keyboard: Enter stops.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focus || !_view.Asking) return;
+        _focus = false;
+        await _yes.FocusAsync();
+    }
+}

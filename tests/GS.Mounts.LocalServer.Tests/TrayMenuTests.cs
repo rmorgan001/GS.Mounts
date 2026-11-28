@@ -104,6 +104,7 @@ public sealed class TrayMenuTests : IDisposable
     {
         _h.Slots[1].Connect(1);
         _h.Slots[1].Command(layer => layer.MoveAxis(Axis.Axis1, 1));
+        _answer = true;
 
         Menu().StopAll();
 

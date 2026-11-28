@@ -74,7 +74,8 @@ internal static class Server
     {
         try
         {
-            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm, OpenBrowser, ui));
+            return new TrayIcon((confirm, confirmStop) =>
+                new TrayMenu(slots, lifetime, confirm, OpenBrowser, ui, confirmStop));
         }
         catch (Exception e)
         {
