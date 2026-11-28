@@ -123,7 +123,6 @@
   <data name="Cancel" xml:space="preserve"><value>取消</value></data>
   <data name="Discard" xml:space="preserve"><value>放弃更改</value></data>
   <data name="SimulatorMountType" xml:space="preserve"><value>赤道仪类型</value></data>
-  <data name="SimulatorHomeSensor" xml:space="preserve"><value>原点传感器</value></data>
   <data name="SimulatorMaximumRate" xml:space="preserve"><value>最大速率（°/s）</value></data>
   <data name="SimulatorAcceleration" xml:space="preserve"><value>加速度（°/s²）</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>控制器延迟（毫秒）</value></data>

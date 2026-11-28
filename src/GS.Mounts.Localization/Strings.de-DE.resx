@@ -123,7 +123,6 @@
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Discard" xml:space="preserve"><value>Änderungen verwerfen</value></data>
   <data name="SimulatorMountType" xml:space="preserve"><value>Montierungstyp</value></data>
-  <data name="SimulatorHomeSensor" xml:space="preserve"><value>Referenzsensoren</value></data>
   <data name="SimulatorMaximumRate" xml:space="preserve"><value>Höchstgeschwindigkeit (°/s)</value></data>
   <data name="SimulatorAcceleration" xml:space="preserve"><value>Beschleunigung (°/s²)</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>Latenz der Steuerung (ms)</value></data>

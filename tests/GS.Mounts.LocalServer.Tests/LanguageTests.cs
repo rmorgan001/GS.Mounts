@@ -121,15 +121,15 @@ public sealed class LanguageTests : IDisposable
             {
                 DriverSettings = new JsonObject
                 {
-                    ["maximumRate"] = 3.5, ["homeSensor"] = false, ["mountType"] = "polar",
-                    ["capabilities"] = new JsonObject { ["canPark"] = true }
+                    ["maximumRate"] = 3.5, ["mountType"] = "polar",
+                    ["capabilities"] = new JsonObject { ["canPark"] = true, ["canSync"] = false }
                 }
             });
             var view = new SlotSetupViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
 
             view.Fields["maximumRate"].ShouldBe(shown);
-            view.Fields["homeSensor"].ShouldBe("False");
             view.Fields["capabilities.canPark"].ShouldBe("True");
+            view.Fields["capabilities.canSync"].ShouldBe("False");
             view.Fields["mountType"].ShouldBe("Polar");
             view.Save().ShouldBeTrue(view.ErrorMessage);
 

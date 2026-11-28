@@ -123,7 +123,6 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Discard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="SimulatorMountType" xml:space="preserve"><value>Mount type</value></data>
-  <data name="SimulatorHomeSensor" xml:space="preserve"><value>Home sensors</value></data>
   <data name="SimulatorMaximumRate" xml:space="preserve"><value>Fastest rate (°/s)</value></data>
   <data name="SimulatorAcceleration" xml:space="preserve"><value>Acceleration (°/s²)</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>Controller latency (ms)</value></data>

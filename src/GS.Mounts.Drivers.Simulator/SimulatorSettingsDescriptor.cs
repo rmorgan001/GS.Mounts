@@ -31,7 +31,6 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
     [
         new("mountType", SettingFieldType.Choice, "SimulatorMountType",
             Choices: Enum.GetNames<AlignmentMode>()),
-        new("homeSensor", SettingFieldType.Boolean, "SimulatorHomeSensor"),
         new("maximumRate", SettingFieldType.Number, "SimulatorMaximumRate", 0.1, 20),
         new("acceleration", SettingFieldType.Number, "SimulatorAcceleration", 0.1, 20),
         new("latencyMilliseconds", SettingFieldType.Number, "SimulatorLatency", 0, 150),
@@ -42,10 +41,12 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
                 "capabilities." + JsonNamingPolicy.CamelCase.ConvertName(p.Name), SettingFieldType.Boolean, p.Name))
     ]);
 
-    // Switches show what they do when nothing is saved.
+    // Switches and lists show what they do when nothing is saved.
     private static IReadOnlyList<DriverSettingField> Described(DriverSettingField[] fields) =>
     [
-        .. fields.Select(f => f.Type == SettingFieldType.Boolean ? f with { Default = Default(f.Key) } : f)
+        .. fields.Select(f => f.Type is SettingFieldType.Boolean or SettingFieldType.Choice
+            ? f with { Default = Default(f.Key) }
+            : f)
     ];
 
     /// <summary>The value a field has when a slot saves none.</summary>

@@ -564,6 +564,9 @@ one. Tests seen to fail first.
   Milestone 1 runs six slots at 10 ms; a saved value outside the list is shown in it.
 - A new slot's control mode is "ASCOM only" (it was shared): the mount API can read it and not command it until the
   mode is changed. Slots already saved keep theirs.
+- The simulator's mount type shows German polar where nothing is saved.
+- Home sensors are no longer on the setup page: the server asks the mount, as before. The simulated mount still reads
+  `homeSensor` from its driver settings, true unless the file says otherwise, so tests can build a mount without.
 - The setup page offers a slot with no driver the Simulator, and a slot with no name "Mount n". Neither is saved
   until Save is pressed, so a slot stays "not configured" until then.
 - Guide rates are chosen from lists of 0 to 100 %, showing 50 where nothing is saved. The file accepts 0 to the
