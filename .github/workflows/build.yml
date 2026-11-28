@@ -31,8 +31,8 @@ jobs:
             if ($run.ExitCode -ne 0) { throw "$setup ended with $($run.ExitCode)" }
           }
 
-      - run: dotnet build GreenSwampMounts.sln -c Release
-      - run: dotnet test GreenSwampMounts.sln -c Release --no-build --blame-hang-timeout 5m
+      - run: dotnet build GS.Mounts.sln -c Release
+      - run: dotnet test GS.Mounts.sln -c Release --no-build --blame-hang-timeout 5m
 
       - name: Fault injection for ten minutes
         env:

@@ -102,7 +102,7 @@ public sealed class SolutionLayoutTests
     [Fact]
     public void Solution_lists_every_project()
     {
-        var solution = File.ReadAllText(Path.Combine(Root, "GreenSwampMounts.sln"));
+        var solution = File.ReadAllText(Path.Combine(Root, "GS.Mounts.sln"));
 
         foreach (var name in Sources.Keys.Concat(Tests.Keys))
             solution.ShouldContain($"{Prefix}{name}.csproj");

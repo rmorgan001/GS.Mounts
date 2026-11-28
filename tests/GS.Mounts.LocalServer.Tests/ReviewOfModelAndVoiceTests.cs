@@ -104,7 +104,7 @@ public sealed class ReviewOfModelAndVoiceTests : IDisposable
     private static string Source(params string[] path)
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder!.FullName, "GreenSwampMounts.sln"))) folder = folder.Parent;
+        while (!File.Exists(Path.Combine(folder!.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
         return File.ReadAllText(Path.Combine([folder.FullName, .. path]));
     }
 

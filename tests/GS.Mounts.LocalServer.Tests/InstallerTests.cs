@@ -27,7 +27,7 @@ public sealed class InstallerTests
         get
         {
             var folder = new DirectoryInfo(AppContext.BaseDirectory);
-            while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GreenSwampMounts.sln")))
+            while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GS.Mounts.sln")))
                 folder = folder.Parent;
             return folder.ShouldNotBeNull().FullName;
         }

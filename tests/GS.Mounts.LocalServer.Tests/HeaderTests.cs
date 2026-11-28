@@ -58,7 +58,7 @@ public sealed class HeaderTests : IDisposable
 
         shown.ShouldNotBeEmpty();
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder!.FullName, "GreenSwampMounts.sln"))) folder = folder.Parent;
+        while (!File.Exists(Path.Combine(folder!.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
         var script = File.ReadAllText(Path.Combine(folder.FullName, "installer", "GreenSwampMountsSetup.iss"));
         shown.ShouldBe(Regex.Match(script, "#define MyAppVersion \"([\\d.]+)\"").Groups[1].Value);
     }

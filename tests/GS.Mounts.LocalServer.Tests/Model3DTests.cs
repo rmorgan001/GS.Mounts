@@ -128,7 +128,7 @@ public sealed class Model3DTests : IDisposable
     public void Every_file_named_is_there()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(folder!.FullName, "GreenSwampMounts.sln"))) folder = folder.Parent;
+        while (!File.Exists(Path.Combine(folder!.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
         var root = Path.Combine(folder.FullName, "src", "GS.Mounts.WebUI", "wwwroot");
 
         var urls =
