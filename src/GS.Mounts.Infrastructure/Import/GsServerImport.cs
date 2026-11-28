@@ -1,0 +1,185 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Infrastructure.Import;
+
+/// <summary>Import from GSServer (docs/specs/gsserver-import.md).</summary>
+/// <param name="settings">Where the slot is saved.</param>
+/// <param name="monitor">The log.</param>
+/// <param name="isRunning">Whether a slot's mount is connected.</param>
+/// <param name="localAppData">The user's local application data folder, where GSServer keeps its settings.</param>
+/// <param name="installFolders">Where GSServer may be installed, for the values the user never changed.</param>
+/// <param name="drivers">The installed drivers, for the options they can take.</param>
+public sealed class GsServerImport(
+    ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
+    IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null) : IGsServerImport
+{
+    private const string Properties = "GS.Server.Properties.";
+    private const string Sky = Properties + "SkyTelescope";
+    private const string ProgramConfig = "GS.Server.exe.config";
+
+    private sealed class Mapped(
+        int slot, ImportSource source, IReadOnlyList<ImportGroupPreview> groups, ImportReport report,
+        IReadOnlyList<ImportItem> items) : IImportPreview
+    {
+        public int Slot => slot;
+        public ImportSource Source => source;
+        public IReadOnlyList<ImportGroupPreview> Groups => groups;
+        public ImportReport Report => report;
+        public IReadOnlyList<ImportItem> Items => items;
+    }
+
+    public IReadOnlyList<ImportSource> Find() => GsServerConfig.Find(localAppData);
+
+    public IImportPreview Preview(int slot, ImportSource source) =>
+        Map(slot, source, GsServerConfig.Load(source.Path));
+
+    public IImportPreview PreviewContent(int slot, string name, string content) =>
+        Map(slot, new ImportSource(name, "unknown", DateTime.UtcNow), GsServerConfig.Parse(name, content));
+
+    private IImportPreview Map(int number, ImportSource source, GsServerConfig user)
+    {
+        if (!user.User.Keys.Any(k => k.StartsWith(Properties, StringComparison.Ordinal)))
+            throw new SettingsException($"{source.Path} holds no GSServer settings, so nothing is imported");
+        var notes = new List<string>();
+        var program = GsServerConfig.Empty;
+        var installed = installFolders.Select(f => Path.Combine(f, ProgramConfig)).FirstOrDefault(File.Exists);
+        if (installed is null)
+            notes.Add($"{ProgramConfig} was not found, so only values saved by the user are imported");
+        else
+            program = GsServerConfig.Load(installed);
+
+        var current = Find(user, Properties + "Profile", "Current") ?? Find(user, Sky, "AlignmentMode");
+        if (string.IsNullOrEmpty(current)) current = "algGermanPolar";
+        var mode = current switch
+        {
+            "algAltAz" => AlignmentMode.AltAz,
+            "algPolar" => AlignmentMode.Polar,
+            _ => AlignmentMode.GermanPolar
+        };
+        // GSServer keeps one section for each kind of mount; versions before that kept one for all.
+        var own = user.User.GetValueOrDefault($"{Sky}.{current}") ?? user.User.GetValueOrDefault(Sky) ?? [];
+        var values = new GsServerValues(
+        [
+            own,
+            program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
+            program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
+            program.User.GetValueOrDefault(Sky) ?? []
+        ], mode);
+
+        var slot = settings.GetSlot(number);
+        var driver = drivers?.FirstOrDefault(d => d.DriverId == slot.DriverId);
+        var items = new List<ImportItem>();
+        var rejected = new List<string>();
+        var withSite = slot;
+        foreach (var entry in GsServerSettingsMap.For(driver))
+        {
+            try
+            {
+                if (entry(values) is not { } item) continue;
+                var changed = item.Apply(withSite);
+                var before = SettingsValidator.Check(withSite).Select(p => p.Message).ToHashSet();
+                if (SettingsValidator.Check(changed).FirstOrDefault(p => !before.Contains(p.Message)) is { } problem)
+                {
+                    rejected.Add($"{item.Fields[0].Field} {item.Fields[0].Show(changed)}: {problem.Message}");
+                    continue;
+                }
+                items.Add(item);
+                // The positions that follow are turned for the site that comes with them.
+                if (item.Group == ImportGroup.Site) withSite = changed;
+            }
+            catch (RejectedValueException e)
+            {
+                rejected.Add(e.Message);
+            }
+        }
+
+        var groups = items.GroupBy(i => i.Group).OrderBy(g => g.Key).Select(group =>
+        {
+            var after = group.Aggregate(group.Key == ImportGroup.Site ? slot : withSite, (s, i) => i.Apply(s));
+            var changes = group.SelectMany(i => i.Fields)
+                .Select(f => new ImportChange(f.Field, f.Show(slot), f.Show(after))).ToList();
+            return new ImportGroupPreview(group.Key, changes, Blocked(group.Key, slot, driver, mode));
+        }).ToList();
+
+        var unmapped = user.User
+            .Where(s => s.Key != Properties + "Profile" && !s.Key.StartsWith(Sky, StringComparison.Ordinal))
+            .SelectMany(s => s.Value.Keys.Select(name => $"{Short(s.Key)}.{name}"))
+            .Concat(own.Keys.Where(k => !values.Used.Contains(k) && k != "AlignmentMode")
+                .Select(name => $"SkyTelescope.{name}"))
+            .Order(StringComparer.Ordinal).ToList();
+        if (user.User.Keys.Count(k => k.StartsWith(Sky + ".", StringComparison.Ordinal)) > 1)
+            notes.Add($"Only the settings of GSServer's current mount type, {mode}, were read");
+        return new Mapped(number, source, groups, new ImportReport(unmapped, rejected, notes), items);
+    }
+
+    private static string? Find(GsServerConfig config, string section, string name) =>
+        config.User.GetValueOrDefault(section)?.GetValueOrDefault(name);
+
+    private static string Short(string section)
+    {
+        var at = section.LastIndexOf("Properties.", StringComparison.Ordinal);
+        return at < 0 ? section : section[(at + "Properties.".Length)..];
+    }
+
+    private string? Blocked(ImportGroup group, SlotSettings slot, IDriverSettingsSchema? driver, AlignmentMode mode)
+    {
+        if (group == ImportGroup.Connection && isRunning(slot.Slot))
+            return $"Disconnect Mount {slot.Slot} to change its connection";
+        if (group is not (ImportGroup.Park or ImportGroup.Limits) || !slot.IsConfigured) return null;
+        // A mount that reports its own type is not known until it connects.
+        var type = slot.DriverSettings["mountType"]?.ToString()
+                   ?? (driver?.Settings.Fields.Any(f => f.Key == "mountType") == true
+                       ? nameof(AlignmentMode.GermanPolar) : null);
+        return type is null || type.Equals(mode.ToString(), StringComparison.OrdinalIgnoreCase)
+            ? null
+            : $"GSServer's settings are for a {mode} mount; this slot is {type}";
+    }
+
+    public void Apply(IImportPreview preview, IReadOnlyCollection<ImportGroup> groups)
+    {
+        var read = (Mapped)preview;
+        // A connection blocked by a connected mount stays in, so that the save is refused rather than part done.
+        var chosen = read.Groups
+            .Where(g => groups.Contains(g.Group) && (g.Blocked is null || g.Group == ImportGroup.Connection))
+            .Select(g => g.Group).ToHashSet();
+        if (chosen.Count == 0) return;
+        var items = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group).ToList();
+        var before = settings.GetSlot(read.Slot);
+        var after = settings.UpdateSlot(read.Slot, slot => items.Aggregate(slot, (s, i) => i.Apply(s)));
+
+        Log(read.Slot, string.Format(CultureInfo.InvariantCulture,
+            "Imported from GSServer: {0}, version {1}; groups {2}", read.Source.Path, read.Source.Version,
+            string.Join(", ", chosen.Order())));
+        foreach (var field in items.SelectMany(i => i.Fields))
+        {
+            var (was, now) = (field.Show(before), field.Show(after));
+            if (was != now) Log(read.Slot, $"Imported {field.Field}: {was} -> {now}");
+        }
+        if (read.Report.Unmapped.Count > 0)
+            Log(read.Slot, "GSServer settings not imported: " + string.Join(", ", read.Report.Unmapped));
+        foreach (var rejected in read.Report.Rejected) Log(read.Slot, "GSServer value not imported: " + rejected);
+    }
+
+    private void Log(int slot, string message) => monitor.Log(
+        MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, slot, message);
+}

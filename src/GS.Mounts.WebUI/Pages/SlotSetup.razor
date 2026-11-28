@@ -130,6 +130,11 @@ else
         }
     </div>
 
+    @if (_import is not null)
+    {
+        <GsImport View="_import" Imported="Reload" />
+    }
+
     <div class="row actions">
         <button type="button" @onclick="Save">@Text["Save"]</button>
         @if (_asked is not null && !_answered)
@@ -147,6 +152,7 @@ else
     private static readonly string[] YesNo = ["True", "False"];
 
     private SlotSetupViewModel? _view;
+    private GsImportViewModel? _import;
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
@@ -161,7 +167,12 @@ else
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup && Slot is >= 1 and <= SlotSettings.SlotCount)
+        {
             _view = new SlotSetupViewModel(setup, Slot);
+            if (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGsServerImport)) is
+                GS.Mounts.Abstractions.Ui.IGsServerImport import)
+                _import = new GsImportViewModel(import, Slot);
+        }
         _asked = Guid.TryParse(Session, out var id) ? id : null;
     }
 

@@ -52,3 +52,8 @@ button.on { border-color: var(--accent); color: var(--accent); font-weight: 600;
 .message.ok { border-color: var(--accent); }
 .actions { margin-top: 16px; }
 a { color: var(--accent); }
+.import { margin-top: 16px; }
+.import section { margin-top: 10px; }
+.import table { margin-bottom: 12px; }
+.import label.check { display: flex; gap: 8px; justify-content: flex-start; align-items: center; margin: 10px 0 4px; }
+.import label.check input { width: auto; }

@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Astrometry;
 using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Logging;
@@ -35,11 +36,11 @@ internal static class Server
 
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
-        SlotSetup setup, SetupCoordinator coordinator, Action<MonitorType, string> log)
+        SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -52,6 +53,15 @@ internal static class Server
 
     private static void OpenBrowser(string address) => System.Diagnostics.Process.Start(
         new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
+
+    // The server runs as the person using it, so their folder is where their GSServer saved its settings.
+    private static GsServerImport GsServer(SettingsService settings, MountMonitor monitor, SlotManager slots,
+        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers) => new(
+        settings, monitor, slot => slots[slot].IsRunning,
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
+            .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
+        drivers);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
@@ -121,7 +131,7 @@ internal static class Server
                 (slot, session) => OpenBrowser(new Uri(address!, $"mount/{slot}/setup?session={session}").ToString()),
                 TimeSpan.FromSeconds(10));
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits,
-                new SlotSetup(slots, settings, drivers), coordinator, Log);
+                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers), Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 

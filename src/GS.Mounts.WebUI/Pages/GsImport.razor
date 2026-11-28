@@ -1,0 +1,132 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using Microsoft.AspNetCore.Components.Forms
+
+<div class="import">
+    <button type="button" @onclick="View.Start">@Text["ImportFromGsServer"]</button>
+    @if (View.Open)
+    {
+        <section>
+            <h3>@Text["ImportFromGsServer"]</h3>
+            @if (View.ErrorMessage is { } error)
+            {
+                <p class="message" role="alert">@error</p>
+            }
+            @if (View.NothingFound)
+            {
+                <p>@Text["ImportNothingFound"]</p>
+            }
+            @if (View.Sources.Count > 0 && View.Preview is null)
+            {
+                <p>@Text["ImportChooseOne"]</p>
+                <table>
+                    <thead><tr><th>@Text["ImportPath"]</th><th>@Text["ImportVersion"]</th><th>@Text["ImportWritten"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var source in View.Sources)
+                        {
+                            <tr>
+                                <td>@source.Path</td>
+                                <td>@source.Version</td>
+                                <td>@source.LastWritten.ToLocalTime().ToString("g")</td>
+                                <td><button type="button" @onclick="() => View.Pick(source)">@Text["ImportChoose"]</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (View.Preview is null)
+            {
+                <label>@Text["ImportBrowse"] <InputFile OnChange="Chosen" accept=".config" /></label>
+            }
+            else
+            {
+                <p><small>@View.Preview.Source.Path (@View.Preview.Source.Version)</small></p>
+                @foreach (var group in View.Preview.Groups)
+                {
+                    <label class="check">
+                        <input type="checkbox" checked="@View.IsChosen(group.Group)"
+                               disabled="@(group.Blocked is not null || View.Applied)"
+                               @onchange="e => View.Choose(group.Group, e.Value is true)" />
+                        <strong>@Text["Import" + group.Group]</strong>
+                    </label>
+                    @if (group.Blocked is { } blocked)
+                    {
+                        <p class="message">@blocked</p>
+                    }
+                    <table>
+                        <tbody>
+                            @foreach (var change in group.Changes)
+                            {
+                                <tr class="@(change.Current == change.Imported ? "unused" : "")">
+                                    <td>@change.Field</td><td>@change.Current</td><td>&rarr;</td><td>@change.Imported</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                @foreach (var note in View.Preview.Report.Notes)
+                {
+                    <p>@note</p>
+                }
+                @if (View.Preview.Report.Rejected.Count > 0)
+                {
+                    <h4>@Text["ImportRejected"]</h4>
+                    <ul>
+                        @foreach (var rejected in View.Preview.Report.Rejected)
+                        {
+                            <li>@rejected</li>
+                        }
+                    </ul>
+                }
+                @if (View.Preview.Report.Unmapped.Count > 0)
+                {
+                    <details>
+                        <summary>@Text["ImportUnmapped", View.Preview.Report.Unmapped.Count]</summary>
+                        <p><small>@string.Join(", ", View.Preview.Report.Unmapped)</small></p>
+                    </details>
+                }
+                @if (View.Applied)
+                {
+                    <p class="message ok">@Text["ImportDone"]</p>
+                }
+            }
+            <div class="row actions">
+                @if (View.Preview is not null && !View.Applied)
+                {
+                    <button type="button" @onclick="Apply">@Text["ImportApply"]</button>
+                }
+                <button type="button" @onclick="View.Close">@Text["ImportClose"]</button>
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    // A user.config is a few tens of kilobytes.
+    private const long LargestFile = 2 * 1024 * 1024;
+
+    [Parameter, EditorRequired]
+    public GsImportViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback Imported { get; set; }
+
+    private async Task Chosen(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestFile));
+            View.Read(chosen.File.Name, await reader.ReadToEndAsync());
+        }
+        catch (IOException e)
+        {
+            View.Refuse(e.Message);
+        }
+    }
+
+    private async Task Apply()
+    {
+        if (View.Apply()) await Imported.InvokeAsync();
+    }
+}

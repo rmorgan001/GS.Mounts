@@ -18,6 +18,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="SettingsFixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="GsServerFixtures\*.config" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\GS.Mounts.Infrastructure\GS.Mounts.Infrastructure.csproj" />

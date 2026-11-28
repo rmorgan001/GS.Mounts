@@ -146,4 +146,23 @@
   <data name="CanSyncAltAz" xml:space="preserve"><value>Can sync Alt/Az</value></data>
   <data name="CanMoveAxis1" xml:space="preserve"><value>Can move axis 1</value></data>
   <data name="CanMoveAxis2" xml:space="preserve"><value>Can move axis 2</value></data>
+  <data name="ImportFromGsServer" xml:space="preserve"><value>Import from GSServer</value></data>
+  <data name="ImportNothingFound" xml:space="preserve"><value>No GSServer settings were found for this user.</value></data>
+  <data name="ImportChooseOne" xml:space="preserve"><value>Several GSServer installations have saved settings. Choose one.</value></data>
+  <data name="ImportPath" xml:space="preserve"><value>File</value></data>
+  <data name="ImportVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="ImportWritten" xml:space="preserve"><value>Last written</value></data>
+  <data name="ImportChoose" xml:space="preserve"><value>Use</value></data>
+  <data name="ImportBrowse" xml:space="preserve"><value>Browse for user.config</value></data>
+  <data name="ImportSite" xml:space="preserve"><value>Site</value></data>
+  <data name="ImportPark" xml:space="preserve"><value>Park</value></data>
+  <data name="ImportGuiding" xml:space="preserve"><value>Guiding</value></data>
+  <data name="ImportConnection" xml:space="preserve"><value>Connection</value></data>
+  <data name="ImportLimits" xml:space="preserve"><value>Limits</value></data>
+  <data name="ImportDriver" xml:space="preserve"><value>Driver options</value></data>
+  <data name="ImportRejected" xml:space="preserve"><value>Values that cannot be used</value></data>
+  <data name="ImportUnmapped" xml:space="preserve"><value>{0} GSServer settings are not imported</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Imported.</value></data>
+  <data name="ImportApply" xml:space="preserve"><value>Apply selected</value></data>
+  <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
 </root>

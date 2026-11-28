@@ -471,7 +471,57 @@ Instructions: `docs/specs/settings.md`. Built, with the tests seen to fail first
   the unchecked "remove settings" task is chosen.
 - `/settings` (server section, with the restart notice for port and LAN) is step 7d.
 
-Not done: the GSServer import (`docs/specs/gsserver-import.md`), next.
+The GSServer import that was to follow is recorded below.
+
+## Import from GSServer, as the owner specified it (2026-11-27)
+
+Instructions: `docs/specs/gsserver-import.md`.
+
+### GSServer's settings stores (read from its source)
+
+All are .NET Framework `ApplicationSettingsBase` classes, saved by `GSServer.SaveAllAppSettings`. User-scope values
+go to `%LocalAppData%\<company>\GS.Server.exe_Url_<hash>\<version>\user.config`, as
+`configuration/userSettings/<section>/setting[@name]/value`; defaults are in `GS.Server.exe.config` beside the
+program.
+
+| Saved by | Section | Settings |
+|---|---|---|
+| `Properties.Server` | `GS.Server.Properties.Server` | 45, user |
+| `Properties.SkyTelescope` | `GS.Server.Properties.SkyTelescope.<SettingsKey>`; the key is the mount type, `algGermanPolar`, `algPolar` or `algAltAz`. Older versions had no key | 149, user |
+| `Properties.Gamepad` | `GS.Server.Properties.Gamepad` | 31, user |
+| `Properties.Alignment` | `GS.Server.Properties.Alignment` | 8, user |
+| `Settings.Settings.Save` | saves `Properties.Server` again | |
+| `Shared.Settings.Save` | `GS.Shared.Properties.Monitor` | 21, user |
+| (not in `SaveAllAppSettings`) | `GS.Server.Properties.Profile`: `Current` is the mount type in use | 3, user |
+| (also) | `GS.Server.Properties.Focuser` | 6, user |
+| Mount type defaults | `applicationSettings/GS.Server.Properties.Profiles.AltAz`, `.Polar`, `.GermanPolar` in the program config | 24 each, application |
+
+Formats: numbers invariant; `BaudRate` is an enum name such as `ps9600`; `Port` is `COMn` or `address:port`;
+`ParkPositions` is JSON `[{"Name","X","Y"}]`, in application axis angles for German and altazimuth mounts and as
+azimuth and altitude (negative azimuth: through the pole) for a fork; `GuideRateOffsetX/Y` are fractions of the
+tracking rate; `HourAngleLimit` is degrees.
+
+### What was built
+
+20 tests, seen to fail first, on fixture configs in `tests/GS.Mounts.Infrastructure.Tests/GsServerFixtures` that the
+tests arrange into folder trees. GSServer's own `App.config`, copied, was read without a rejected value and the page
+was checked in headless Edge. **No GSServer settings exist on the owner's PC, so a real `user.config` has not been
+read.**
+
+Choices and limits:
+- Values are looked for in: the current mount type's section; that type's profile in the program config; the
+  program config's user defaults. Other mount types' sections are not read, and the report says so.
+- Imported: site; park positions and the selected one (turned into this server's axis angles for the slot's
+  hemisphere); guide rates (sidereal fraction to degrees a second); port or address and speed; meridian limit
+  (German), horizon, sync limit, axis travel (fork and altazimuth).
+- No field here yet, so reported as not imported: minimum pulse durations, backlash, declination pulse as GoTo, home
+  position (not asked for). pPEC, encoders and the advanced command set import only into a driver with fields
+  `pPec`, `encoders`, `advancedCommandSet`; the simulator has none.
+- A USB adapter is not identified: there is no adapter picker until a serial driver exists. The COM port is saved as
+  `fallbackPort`.
+- Park and limits are blocked when the slot is set to a different mount type from GSServer's.
+- "Browse for user.config" is the browser's file chooser, so such a file has no known path or version in the log.
+
 
 ## Step 3: Core and Abstractions
 

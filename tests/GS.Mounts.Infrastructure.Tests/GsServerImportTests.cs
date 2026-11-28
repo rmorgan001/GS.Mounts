@@ -1,0 +1,359 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Import;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>Import from GSServer (docs/specs/gsserver-import.md).</summary>
+public sealed class GsServerImportTests : IDisposable
+{
+    private const double Sidereal = 15.0410671787 / 3600;
+
+    private readonly TempDirectory _folder = new();
+    private readonly SettingsService _settings;
+    private readonly Log _log = new();
+    private bool _running;
+
+    public GsServerImportTests()
+    {
+        _settings = new SettingsService(_folder.File("data"));
+        _settings.WatchSessions(_ => _running);
+        Directory.CreateDirectory(Local);
+        Directory.CreateDirectory(Install);
+        File.Copy(Fixture("GS.Server.exe.config"), Path.Combine(Install, "GS.Server.exe.config"));
+    }
+
+    public void Dispose() => _folder.Dispose();
+
+    private sealed class Log : IMonitor
+    {
+        public List<string> Lines { get; } = [];
+        public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
+        void IMonitor.Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
+            string method) => Lines.Add(message);
+        public void Pulse(PulseEntry pulse) { }
+    }
+
+    private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "GsServerFixtures", name);
+
+    private string Local => _folder.File("local");
+    private string Install => _folder.File("install");
+
+    private GsServerImport Import => new(_settings, _log, _ => _running, Local, [Install]);
+
+    // Puts a user.config where .NET Framework would.
+    private string Put(string version, string url = "aaaa", string company = "GS_Server", int daysOld = 1,
+        Func<string, string>? change = null)
+    {
+        var folder = Path.Combine(Local, company, "GS.Server.exe_Url_" + url, version);
+        Directory.CreateDirectory(folder);
+        var file = Path.Combine(folder, "user.config");
+        var text = File.ReadAllText(Fixture("user.config"));
+        File.WriteAllText(file, change?.Invoke(text) ?? text);
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-daysOld));
+        return file;
+    }
+
+    private IImportPreview Preview(Func<string, string>? change = null, int slot = 1)
+    {
+        Put("1.0.0.0", change: change);
+        return Import.Preview(slot, Import.Find().Single());
+    }
+
+    private static IReadOnlyCollection<ImportGroup> All => Enum.GetValues<ImportGroup>();
+
+    private static ImportGroupPreview Group(IImportPreview preview, ImportGroup group) =>
+        preview.Groups.Single(g => g.Group == group);
+
+    private static string Without(string text, string setting)
+    {
+        var start = text.IndexOf($"<setting name=\"{setting}\"", StringComparison.Ordinal);
+        var end = text.IndexOf("</setting>", start, StringComparison.Ordinal) + "</setting>".Length;
+        return text.Remove(start, end - start);
+    }
+
+    private static string With(string text, string setting, string value)
+    {
+        var start = text.IndexOf($"<setting name=\"{setting}\"", StringComparison.Ordinal);
+        var from = text.IndexOf("<value>", start, StringComparison.Ordinal) + "<value>".Length;
+        var to = text.IndexOf("</value>", from, StringComparison.Ordinal);
+        return text[..from] + value + text[to..];
+    }
+
+    // ---- Finding the file ----------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_highest_version_is_picked()
+    {
+        Put("1.9.0.0", daysOld: 1);
+        var newest = Put("1.10.0.0", daysOld: 9);
+        Put("1.0.0.0", daysOld: 0);
+        Directory.CreateDirectory(Path.Combine(Local, "GS_Server", "GS.Server.exe_Url_aaaa", "2.0.0.0")); // empty
+
+        var found = Import.Find().ShouldHaveSingleItem();
+
+        found.Path.ShouldBe(newest);
+        found.Version.ShouldBe("1.10.0.0");
+    }
+
+    [Fact]
+    public void Each_install_is_offered_newest_first()
+    {
+        var older = Put("2.0.0.0", "aaaa", daysOld: 30);
+        var newer = Put("1.0.0.0", "bbbb", company: "Someone_Else", daysOld: 2);
+
+        Import.Find().Select(s => s.Path).ShouldBe([newer, older]);
+    }
+
+    [Fact]
+    public void Nothing_is_found_where_there_is_nothing()
+    {
+        Directory.CreateDirectory(Path.Combine(Local, "GS_Server", "Another.exe_Url_x", "1.0.0.0"));
+
+        Import.Find().ShouldBeEmpty();
+    }
+
+    // ---- Reading -------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_current_profiles_values_are_previewed_against_the_slot()
+    {
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, Site = new ObservingSite(1, 2, 3) });
+
+        var preview = Preview();
+
+        var site = Group(preview, ImportGroup.Site).Changes;
+        site.ShouldContain(new ImportChange("Latitude", "1", "-33.5"));
+        site.ShouldContain(new ImportChange("Longitude", "2", "151.25"));
+        site.ShouldContain(new ImportChange("Elevation", "3", "42.5"));
+    }
+
+    [Fact]
+    public void Values_the_user_never_changed_come_from_the_program_config()
+    {
+        var preview = Preview(text => Without(Without(text, "Longitude"), "Port"));
+
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1 });
+        Import.Apply(preview, All);
+
+        var slot = _settings.GetSlot(1);
+        slot.Site!.Value.LongitudeDegrees.ShouldBe(-5.85);
+        slot.Transport!.FallbackPort.ShouldBe("COM1");
+    }
+
+    [Fact]
+    public void A_file_that_is_not_xml_imports_nothing()
+    {
+        Put("1.0.0.0", change: _ => "<configuration><userSettings>");
+
+        Should.Throw<SettingsException>(() => Import.Preview(1, Import.Find().Single()));
+
+        _settings.GetSlot(1).Site.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_chosen_file_is_read_the_same_way()
+    {
+        var preview = Import.PreviewContent(1, "user.config", File.ReadAllText(Fixture("user.config")));
+
+        Group(preview, ImportGroup.Site).Changes.ShouldNotBeEmpty();
+        Should.Throw<SettingsException>(() => Import.PreviewContent(1, "user.config", "<oops"));
+    }
+
+    [Fact]
+    public void GSServers_files_are_left_as_they_were()
+    {
+        var file = Put("1.0.0.0");
+        var before = (File.ReadAllText(file), File.GetLastWriteTimeUtc(file));
+
+        Import.Apply(Import.Preview(1, Import.Find().Single()), All);
+
+        (File.ReadAllText(file), File.GetLastWriteTimeUtc(file)).ShouldBe(before);
+    }
+
+    // ---- Mapping and applying ------------------------------------------------------------------------------
+
+    [Fact]
+    public void Every_group_is_applied_in_one_save()
+    {
+        var preview = Preview();
+        var saves = 0;
+        _settings.SlotChanged += (_, _) => saves++;
+
+        Import.Apply(preview, All);
+
+        saves.ShouldBe(1);
+        var slot = _settings.GetSlot(1);
+        slot.Site.ShouldBe(new ObservingSite(-33.5, 151.25, 42.5));
+        // South of the equator a German mount's first axis runs the other way round.
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Default", new AxisPosition(90, 90)), ("Roof", new AxisPosition(120, 70))]);
+        slot.Park.Name.ShouldBe("Roof");
+        slot.Park.AtPark.ShouldBeFalse();
+        slot.GuideRates!.RightAscensionDegreesPerSecond.ShouldBe(0.5 * Sidereal, 1e-12);
+        slot.GuideRates.DeclinationDegreesPerSecond.ShouldBe(0.9 * Sidereal, 1e-12);
+        slot.Transport.ShouldBe(new TransportSettings
+        {
+            Kind = TransportKind.Serial, FallbackPort = "COM7", Baud = 115200
+        });
+        slot.Limits.ShouldBe(new LimitSettings(8, 12, 12));
+        slot.SyncLimitDegrees.ShouldBe(20);
+        slot.AxisTravel.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Only_the_chosen_groups_are_applied()
+    {
+        Import.Apply(Preview(), [ImportGroup.Guiding]);
+
+        var slot = _settings.GetSlot(1);
+        slot.GuideRates.ShouldNotBeNull();
+        slot.Site.ShouldBeNull();
+        slot.Transport.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Limits_switched_off_are_imported_as_none()
+    {
+        Import.Apply(Preview(t => With(With(t, "HzLimitTracking", "False"), "SyncLimitOn", "False")), All);
+
+        _settings.GetSlot(1).Limits!.MinimumAltitudeDegrees.ShouldBe(-90);
+        _settings.GetSlot(1).SyncLimitDegrees.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(51.5)]
+    [InlineData(-33.5)]
+    public void A_forks_park_positions_are_turned_from_the_sky_into_axis_angles(double latitude)
+    {
+        // The Polar profile's own positions: looking towards the equator, level and five degrees up.
+        var preview = Preview(t => Regex.Replace(
+            With(t, "Current", "algPolar"),
+            "(SkyTelescope[.]algPolar>[^/]*?<value>)10<",
+            FormattableString.Invariant($"${{1}}{latitude}<")));
+
+        Import.Apply(preview, [ImportGroup.Site, ImportGroup.Park, ImportGroup.Limits]);
+
+        var slot = _settings.GetSlot(1);
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, slot.Site!.Value.LatitudeDegrees));
+        var expected = DefaultPositions.Park(geometry);
+        var level = slot.Park.Positions.Single(p => p.Name == "Default").Position;
+        level.Axis1Degrees.ShouldBe(expected.Axis1Degrees > 180
+            ? expected.Axis1Degrees - 360 : expected.Axis1Degrees, 1e-6);
+        level.Axis2Degrees.ShouldBe(expected.Axis2Degrees, 1e-6);
+        slot.AxisTravel.ShouldBe(new AxisTravelSettings(115, -90, 90));
+    }
+
+    [Theory]
+    [InlineData("192.168.4.1:11880", "192.168.4.1", 11880)]
+    [InlineData("mount.local:12000", "mount.local", 12000)]
+    public void A_network_address_becomes_a_network_connection(string port, string address, int number)
+    {
+        Import.Apply(Preview(t => With(t, "Port", port)), [ImportGroup.Connection]);
+
+        _settings.GetSlot(1).Transport!.Udp.ShouldBe(new UdpEndpoint(address, number));
+    }
+
+    [Fact]
+    public void The_connection_is_refused_while_the_slot_is_connected()
+    {
+        _running = true;
+        var preview = Preview();
+
+        Group(preview, ImportGroup.Connection).Blocked.ShouldNotBeNull().ShouldContain("Disconnect Mount 1");
+        Group(preview, ImportGroup.Site).Blocked.ShouldBeNull();
+        Should.Throw<SettingsException>(() => Import.Apply(preview, All));
+        _settings.GetSlot(1).Site.ShouldBeNull();
+
+        Import.Apply(preview, [ImportGroup.Site]);
+        _settings.GetSlot(1).Site.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Settings_for_another_kind_of_mount_leave_positions_and_travel_alone()
+    {
+        _settings.UpdateSlot(1, new SlotSettings
+        {
+            Slot = 1, DriverId = "Simulator", DriverSettings = new JsonObject { ["mountType"] = "AltAz" }
+        });
+
+        var preview = Preview();
+
+        Group(preview, ImportGroup.Park).Blocked.ShouldNotBeNull();
+        Group(preview, ImportGroup.Limits).Blocked.ShouldNotBeNull();
+        Group(preview, ImportGroup.Site).Blocked.ShouldBeNull();
+        Import.Apply(preview, All.Where(g => g != ImportGroup.Connection).ToList());
+        _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+        _settings.GetSlot(1).Limits.ShouldBeNull();
+    }
+
+    // ---- Reporting -----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Settings_with_nowhere_to_go_are_reported()
+    {
+        var report = Preview().Report;
+
+        foreach (var name in new[]
+                 {
+                     "SkyTelescope.MinPulseRa", "SkyTelescope.RaBacklash", "SkyTelescope.DecPulseToGoTo",
+                     "SkyTelescope.PpecOn", "SkyTelescope.FocalLength", "Server.StartOnTop"
+                 })
+            report.Unmapped.ShouldContain(name);
+        report.Unmapped.ShouldNotContain("SkyTelescope.Latitude");
+    }
+
+    [Fact]
+    public void A_value_that_cannot_be_used_is_reported_and_left_out()
+    {
+        var preview = Preview(t => With(With(t, "Latitude", "95"), "HourAngleLimit", "wide"));
+
+        preview.Report.Rejected.ShouldContain(r => r.Contains("Latitude"));
+        preview.Report.Rejected.ShouldContain(r => r.Contains("HourAngleLimit"));
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Site);
+
+        Import.Apply(preview, All);
+
+        _settings.GetSlot(1).Site.ShouldBeNull();
+        _settings.GetSlot(1).GuideRates.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void The_import_is_logged()
+    {
+        var preview = Preview();
+
+        Import.Apply(preview, [ImportGroup.Site]);
+
+        var log = string.Join("\n", _log.Lines);
+        log.ShouldContain(preview.Source.Path);
+        log.ShouldContain("1.0.0.0");
+        log.ShouldContain("Site");
+        log.ShouldContain("Latitude: not set -> -33.5");
+        log.ShouldContain("SkyTelescope.FocalLength");
+    }
+}
