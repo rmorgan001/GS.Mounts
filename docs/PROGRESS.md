@@ -549,6 +549,16 @@ one. Tests seen to fail first.
 - Fixed on the way: a driver number saved as 3.5 showed as such and saved as 35 where the comma is the decimal
   point, and saved switches did not show in their lists.
 
+## Owner's changes while the sites manager was begun (2026-11-27)
+
+- A driver switch left to its default shows True and offers no "Default"; nothing is saved for it.
+- The meridian limits are labelled "Flip Angle East of meridian" and "Flip Angle West of meridian".
+- Guide rates are entered as a percentage of sidereal, with the degrees a second shown beside it. The file and ASCOM
+  still use degrees a second. The GSServer import preview shows both.
+- The largest sync is 20 to 60 degrees, 30 unless chosen. An empty box still means no limit, as GSServer's switch
+  does; a saved value outside the range returns to 30 and is logged.
+- Settings are schema version 2: a slot's site is a link or its own values (`docs/specs/sites.md`).
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

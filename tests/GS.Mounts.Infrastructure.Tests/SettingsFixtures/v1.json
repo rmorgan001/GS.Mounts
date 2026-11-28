@@ -35,7 +35,7 @@
         "atPark": true,
         "trackAfterUnpark": false
       },
-      "syncLimitDegrees": 15,
+      "syncLimitDegrees": 25,
       "limits": { "minimumAltitudeDegrees": 5, "hourAngleLimitEastDegrees": 10, "hourAngleLimitWestDegrees": 15 },
       "axisTravel": { "axis1Degrees": 120, "axis2LowerDegrees": -80, "axis2UpperDegrees": 170 },
       "guideRates": { "rightAscensionDegreesPerSecond": 0.001, "declinationDegreesPerSecond": 0.002 },

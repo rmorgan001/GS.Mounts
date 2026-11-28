@@ -90,6 +90,24 @@ public sealed class SettingsSpecTests : IDisposable
         settings.UpdateServer(settings.Server);
 
         var expected = JsonNode.Parse(original)!.AsObject();
+        // Version 2 moved a slot's site into values of the slot's own, under new names.
+        if (expected["schemaVersion"]!.GetValue<int>() == 1)
+        {
+            foreach (var slot in expected["slots"]!.AsArray().OfType<JsonObject>())
+            {
+                if (slot["site"] is not JsonObject old) continue;
+                slot["site"] = new JsonObject
+                {
+                    ["mode"] = "Custom",
+                    ["custom"] = new JsonObject
+                    {
+                        ["latitudeDeg"] = old["latitudeDegrees"]!.DeepClone(),
+                        ["longitudeDeg"] = old["longitudeDegrees"]!.DeepClone(),
+                        ["elevationM"] = old["elevationMetres"]!.DeepClone()
+                    }
+                };
+            }
+        }
         expected["schemaVersion"] = SettingsService.CurrentVersion;
         Survives(expected, Saved, "$");
     }
@@ -161,11 +179,12 @@ public sealed class SettingsSpecTests : IDisposable
     public void Unknown_fields_are_kept()
     {
         Content("""
-            { "schemaVersion": 1, "future": { "a": 1 }, "server": { "kestrelPort": 6000, "theme": "dark",
+            { "schemaVersion": 2, "future": { "a": 1 }, "server": { "kestrelPort": 6000, "theme": "dark",
               "logging": { "colour": "red" } },
               "slots": [ { "slot": 1, "driverId": "SkyWatcher", "nickname": "n",
                 "transport": { "kind": "serial", "usb": { "vid": 1, "pid": 2, "serial": "S", "hub": 3 }, "dtr": true },
-                "site": { "latitudeDegrees": 1, "longitudeDegrees": 2, "elevationMetres": 3, "name": "home" },
+                "site": { "mode": "Custom", "extra": 1,
+                  "custom": { "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3, "note": "n" } },
                 "park": { "positions": [ { "name": "Roof", "position": { "axis1Degrees": 1, "axis2Degrees": 2 },
                   "icon": "r" } ], "note": "p" } } ] }
             """);

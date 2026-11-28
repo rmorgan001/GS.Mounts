@@ -113,8 +113,8 @@
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
   <data name="Limits" xml:space="preserve"><value>Limits</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Lowest altitude (°)</value></data>
-  <data name="HourAngleEast" xml:space="preserve"><value>East of meridian (°)</value></data>
-  <data name="HourAngleWest" xml:space="preserve"><value>West of meridian (°)</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>Flip Angle East of meridian (°)</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>Flip Angle West of meridian (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Largest sync (°)</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Guide rates</value></data>
   <data name="DriverSettings" xml:space="preserve"><value>Driver settings</value></data>
@@ -208,4 +208,6 @@
 {0}
 
 Stop the mounts and exit?</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Percentage of the sidereal rate. Empty: 50 %.</value></data>
+  <data name="SyncNote" xml:space="preserve"><value>20 to 60, normally 30. Empty: no limit.</value></data>
 </root>

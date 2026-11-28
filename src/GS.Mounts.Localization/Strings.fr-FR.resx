@@ -113,8 +113,8 @@
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Suivre après déparquage</value></data>
   <data name="Limits" xml:space="preserve"><value>Limites</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Hauteur minimale (°)</value></data>
-  <data name="HourAngleEast" xml:space="preserve"><value>À l’est du méridien (°)</value></data>
-  <data name="HourAngleWest" xml:space="preserve"><value>À l’ouest du méridien (°)</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>Angle de retournement à l’est du méridien (°)</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>Angle de retournement à l’ouest du méridien (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Synchronisation maximale (°)</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Vitesses de guidage</value></data>
   <data name="DriverSettings" xml:space="preserve"><value>Réglages du pilote</value></data>
@@ -208,4 +208,6 @@
 {0}
 
 Arrêter les montures et quitter ?</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Pourcentage de la vitesse sidérale. Vide : 50 %.</value></data>
+  <data name="SyncNote" xml:space="preserve"><value>De 20 à 60, normalement 30. Vide : aucune limite.</value></data>
 </root>

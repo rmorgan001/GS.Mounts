@@ -94,9 +94,15 @@ else
             <label>@Text["HourAngleEast"] <input @bind="_view.HourAngleEast" /></label>
             <label>@Text["HourAngleWest"] <input @bind="_view.HourAngleWest" /></label>
             <label>@Text["SyncLimit"] <input @bind="_view.SyncLimit" /></label>
+            <p><small>@Text["SyncNote"]</small></p>
             <h3>@Text["GuideRates"]</h3>
-            <label>@Text["RightAscension"] (°/s) <input @bind="_view.GuideRateRa" /></label>
-            <label>@Text["Declination"] (°/s) <input @bind="_view.GuideRateDec" /></label>
+            <label>@Text["RightAscension"] (%)
+                <input @bind="_view.GuideRateRa" @bind:event="oninput" placeholder="50" /></label>
+            <p class="equals">@(_view.GuideRateRaDegrees.Length > 0 ? $"= {_view.GuideRateRaDegrees} °/s" : "")</p>
+            <label>@Text["Declination"] (%)
+                <input @bind="_view.GuideRateDec" @bind:event="oninput" placeholder="50" /></label>
+            <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"= {_view.GuideRateDecDegrees} °/s" : "")</p>
+            <p><small>@Text["GuideRateNote"]</small></p>
         </section>
 
         @if (_view.DriverFields.Count > 0)

@@ -183,7 +183,7 @@ internal sealed class MountConnection : IDisposable
             var settings = _services.Settings.GetSlot(_slot);
             Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
-            if (settings.Site is null)
+            if (settings.Site?.Custom is null)
             {
                 Log(MonitorType.Warning, "The site has been removed; the mount keeps the one it connected with");
                 return;

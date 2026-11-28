@@ -180,7 +180,7 @@ public sealed class SetupTests : IDisposable
         view.ErrorMessage.ShouldBeNull();
         var slot = _h.Settings.GetSlot(3);
         slot.DisplayName.ShouldBe("Bench");
-        slot.Site!.Value.LatitudeDegrees.ShouldBe(-33);
+        slot.Site!.Custom!.LatitudeDeg.ShouldBe(-33);
         _h.Slots[3].Connect(1);
         _h.Slots[3].Mount.Options.Geometry.Mode.ShouldBe(AlignmentMode.Polar);
         _h.Slots[3].Mount.Driver.Capabilities.Mount.CanPark.ShouldBeFalse();
@@ -206,7 +206,7 @@ public sealed class SetupTests : IDisposable
         view.MinimumAltitude.ShouldBe(Text(5));
         view.HourAngleEast.ShouldBe(Text(10));
         view.HourAngleWest.ShouldBe(Text(15));
-        view.GuideRateRa.ShouldBe(Text(0.001));
+        view.GuideRateRa.ShouldBe((0.001 / (15.0410671787 / 3600) * 100).ToString("0.####", CultureInfo.CurrentCulture));
         view.ControlMode.ShouldBe(ControlMode.AscomOnly);
         view.ParkNames.ShouldBe(["Roof"]);
         view.ParkName.ShouldBe("Roof");

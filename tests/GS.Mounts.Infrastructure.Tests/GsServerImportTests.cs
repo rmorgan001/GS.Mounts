@@ -153,6 +153,15 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void Guide_rates_are_previewed_as_percentages_with_degrees()
+    {
+        var rates = Group(Preview(), ImportGroup.Guiding).Changes;
+
+        rates.ShouldContain(new ImportChange("RA guide rate", "not set", "50 % (0.002089 \u00b0/s)"));
+        rates.ShouldContain(new ImportChange("Declination guide rate", "not set", "90 % (0.00376 \u00b0/s)"));
+    }
+
+    [Fact]
     public void Values_the_user_never_changed_come_from_the_program_config()
     {
         var preview = Preview(text => Without(Without(text, "Longitude"), "Port"));
@@ -161,7 +170,7 @@ public sealed class GsServerImportTests : IDisposable
         Import.Apply(preview, All);
 
         var slot = _settings.GetSlot(1);
-        slot.Site!.Value.LongitudeDegrees.ShouldBe(-5.85);
+        slot.Site!.Custom!.LongitudeDeg.ShouldBe(-5.85);
         slot.Transport!.FallbackPort.ShouldBe("COM1");
     }
 
@@ -208,7 +217,7 @@ public sealed class GsServerImportTests : IDisposable
 
         saves.ShouldBe(1);
         var slot = _settings.GetSlot(1);
-        slot.Site.ShouldBe(new ObservingSite(-33.5, 151.25, 42.5));
+        slot.Site.ShouldBe((SlotSite)new ObservingSite(-33.5, 151.25, 42.5));
         // South of the equator a German mount's first axis runs the other way round.
         slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
             [("Default", new AxisPosition(90, 90)), ("Roof", new AxisPosition(120, 70))]);
@@ -259,7 +268,7 @@ public sealed class GsServerImportTests : IDisposable
         Import.Apply(preview, [ImportGroup.Site, ImportGroup.Park, ImportGroup.Limits]);
 
         var slot = _settings.GetSlot(1);
-        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, slot.Site!.Value.LatitudeDegrees));
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, slot.Site!.Custom!.LatitudeDeg));
         var expected = DefaultPositions.Park(geometry);
         var level = slot.Park.Positions.Single(p => p.Name == "Default").Position;
         level.Axis1Degrees.ShouldBe(expected.Axis1Degrees > 180

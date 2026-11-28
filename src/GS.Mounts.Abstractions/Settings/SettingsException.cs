@@ -16,4 +16,4 @@
 namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>Settings that cannot be accepted. The message is fit to show to the user.</summary>
-public sealed class SettingsException(string message) : Exception(message);
+public class SettingsException(string message) : Exception(message);

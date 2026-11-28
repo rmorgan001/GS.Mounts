@@ -27,7 +27,7 @@ public static class PointingOptionsFactory
     /// <exception cref="SettingsException">The slot has no observing site.</exception>
     public static PointingOptions From(SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities)
     {
-        var site = slot.Site
+        var site = slot.Site?.Custom?.ToObservingSite()
                    ?? throw new SettingsException($"Mount {slot.Slot} has no observing site \u2014 open Setup");
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {

@@ -19,6 +19,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.WebUI.ViewModels;
@@ -31,6 +32,8 @@ public sealed class SlotSetupViewModel : ObservableObject
 {
     private readonly ISlotSetup _setup;
     private string? _error;
+    private string _shownRa = "";
+    private string _shownDec = "";
 
     public SlotSetupViewModel(ISlotSetup setup, int slot)
     {
@@ -69,6 +72,11 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string SyncLimit { get; set; } = "";
     public string GuideRateRa { get; set; } = "";
     public string GuideRateDec { get; set; } = "";
+
+    /// <summary>The degrees a second that the percentage shown makes, or empty if it is not a number.</summary>
+    public string GuideRateRaDegrees => Degrees(GuideRateRa);
+
+    public string GuideRateDecDegrees => Degrees(GuideRateDec);
     public string ParkName { get; set; } = "";
     public IReadOnlyList<string> ParkNames { get; private set; } = [];
     public bool TrackAfterUnpark { get; set; }
@@ -87,16 +95,16 @@ public sealed class SlotSetupViewModel : ObservableObject
         DisplayName = s.DisplayName;
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
-        Latitude = Text(s.Site?.LatitudeDegrees);
-        Longitude = Text(s.Site?.LongitudeDegrees);
-        Elevation = Text(s.Site?.ElevationMetres);
+        Latitude = Text(s.Site?.Custom?.LatitudeDeg);
+        Longitude = Text(s.Site?.Custom?.LongitudeDeg);
+        Elevation = Text(s.Site?.Custom?.ElevationM);
         EquatorialSystem = s.EquatorialSystem;
         MinimumAltitude = Text(s.Limits?.MinimumAltitudeDegrees);
         HourAngleEast = Text(s.Limits?.HourAngleLimitEastDegrees);
         HourAngleWest = Text(s.Limits?.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
-        GuideRateRa = Text(s.GuideRates?.RightAscensionDegreesPerSecond);
-        GuideRateDec = Text(s.GuideRates?.DeclinationDegreesPerSecond);
+        GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond);
+        GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond);
         ParkName = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
@@ -133,22 +141,28 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         var latitude = Optional(Latitude, "Latitude");
         var longitude = Optional(Longitude, "Longitude");
-        ObservingSite? site = latitude is null && longitude is null
+        SlotSite? site = latitude is null && longitude is null
             ? null
-            : new ObservingSite(
+            : (SlotSite)new ObservingSite(
                 latitude ?? throw new FormatException("Latitude is needed with longitude"),
                 longitude ?? throw new FormatException("Longitude is needed with latitude"),
                 Optional(Elevation, "Elevation") ?? 0);
 
         var altitude = Optional(MinimumAltitude, "Horizon limit");
-        var east = Optional(HourAngleEast, "East hour angle limit");
-        var west = Optional(HourAngleWest, "West hour angle limit");
+        var east = Optional(HourAngleEast, "Flip Angle East of meridian");
+        var west = Optional(HourAngleWest, "Flip Angle West of meridian");
         var limits = altitude is null && east is null && west is null
             ? null
             : new LimitSettings(altitude ?? -90, east ?? 0, west ?? 0);
 
-        var ra = Optional(GuideRateRa, "RA guide rate");
-        var dec = Optional(GuideRateDec, "Declination guide rate");
+        // A rate left as shown keeps its saved value, which may have more places than are shown.
+        var saved = _setup.Get(Slot).GuideRates;
+        var ra = GuideRateRa == _shownRa && saved is not null
+            ? saved.RightAscensionDegreesPerSecond
+            : FromPercent(Optional(GuideRateRa, "RA guide rate"));
+        var dec = GuideRateDec == _shownDec && saved is not null
+            ? saved.DeclinationDegreesPerSecond
+            : FromPercent(Optional(GuideRateDec, "Declination guide rate"));
         var rates = ra is null && dec is null
             ? null
             : new GuideRateSettings(
@@ -232,6 +246,18 @@ public sealed class SlotSetupViewModel : ObservableObject
             _ => saved
         };
     }
+
+    private static double Sidereal => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
+
+    private static double? FromPercent(double? percent) => percent / 100 * Sidereal;
+
+    private static string Percent(double? degreesPerSecond) =>
+        degreesPerSecond is { } rate ? (rate / Sidereal * 100).ToString("0.####", CultureInfo.CurrentCulture) : "";
+
+    private static string Degrees(string percent) =>
+        double.TryParse(percent, NumberStyles.Float, CultureInfo.CurrentCulture, out var value) && double.IsFinite(value)
+            ? (value / 100 * Sidereal).ToString("0.######", CultureInfo.CurrentCulture)
+            : "";
 
     private static string Text(double? value) => value?.ToString(CultureInfo.CurrentCulture) ?? "";
 

@@ -103,12 +103,12 @@ internal static class GsServerSettingsMap
             slot => slot with
             {
                 Site = new ObservingSite(latitude.Value, longitude.Value,
-                    elevation ?? slot.Site?.ElevationMetres ?? 0)
+                    elevation ?? slot.Site?.Custom?.ElevationM ?? 0)
             },
             [
-                ("Latitude", s => Show(s.Site?.LatitudeDegrees)),
-                ("Longitude", s => Show(s.Site?.LongitudeDegrees)),
-                ("Elevation", s => Show(s.Site?.ElevationMetres))
+                ("Latitude", s => Show(s.Site?.Custom?.LatitudeDeg)),
+                ("Longitude", s => Show(s.Site?.Custom?.LongitudeDeg)),
+                ("Elevation", s => Show(s.Site?.Custom?.ElevationM))
             ]);
     }
 
@@ -139,7 +139,7 @@ internal static class GsServerSettingsMap
         SlotSettings Apply(SlotSettings slot)
         {
             // Axis angles depend on the hemisphere the mount will be used in.
-            var geometry = new AxisGeometry(new GeometryOptions(mode, slot.Site?.LatitudeDegrees ?? latitude));
+            var geometry = new AxisGeometry(new GeometryOptions(mode, slot.Site?.Custom?.LatitudeDeg ?? latitude));
             ParkPosition[] positions =
                 [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X, p.Y)))];
             return slot with
@@ -199,10 +199,15 @@ internal static class GsServerSettingsMap
         var rates = new GuideRateSettings(ra.Value * SiderealDegreesPerSecond, dec.Value * SiderealDegreesPerSecond);
         return new ImportItem(ImportGroup.Guiding, slot => slot with { GuideRates = rates },
         [
-            ("RA guide rate (\u00b0/s)", s => Show(s.GuideRates?.RightAscensionDegreesPerSecond)),
-            ("Declination guide rate (\u00b0/s)", s => Show(s.GuideRates?.DeclinationDegreesPerSecond))
+            ("RA guide rate", s => Rate(s.GuideRates?.RightAscensionDegreesPerSecond)),
+            ("Declination guide rate", s => Rate(s.GuideRates?.DeclinationDegreesPerSecond))
         ]);
     }
+
+    private static string Rate(double? degreesPerSecond) => degreesPerSecond is { } rate
+        ? string.Create(CultureInfo.InvariantCulture,
+            $"{rate / SiderealDegreesPerSecond * 100:0.####} % ({rate:0.######} \u00b0/s)")
+        : NotSet;
 
     // Port is a COM port or an address and UDP port; BaudRate is an enumeration such as ps9600.
     private static ImportItem? Connection(GsServerValues values)
@@ -253,8 +258,8 @@ internal static class GsServerSettingsMap
                 Limits = Limits(slot) with { HourAngleLimitEastDegrees = limit, HourAngleLimitWestDegrees = limit }
             },
             [
-                ("East of meridian", s => Show(s.Limits?.HourAngleLimitEastDegrees)),
-                ("West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees))
+                ("Flip Angle East of meridian", s => Show(s.Limits?.HourAngleLimitEastDegrees)),
+                ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees))
             ]);
     }
 

@@ -113,8 +113,8 @@
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo il parcheggio</value></data>
   <data name="Limits" xml:space="preserve"><value>Limiti</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Altezza minima (°)</value></data>
-  <data name="HourAngleEast" xml:space="preserve"><value>A est del meridiano (°)</value></data>
-  <data name="HourAngleWest" xml:space="preserve"><value>A ovest del meridiano (°)</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>Angolo di inversione a est del meridiano (°)</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>Angolo di inversione a ovest del meridiano (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Sincronizzazione massima (°)</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Velocità di guida</value></data>
   <data name="DriverSettings" xml:space="preserve"><value>Impostazioni del driver</value></data>
@@ -208,4 +208,6 @@
 {0}
 
 Fermare le montature e uscire?</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Percentuale della velocità siderale. Vuoto: 50 %.</value></data>
+  <data name="SyncNote" xml:space="preserve"><value>Da 20 a 60, di norma 30. Vuoto: nessun limite.</value></data>
 </root>

@@ -113,8 +113,8 @@
   <data name="TrackAfterUnpark" xml:space="preserve"><value>解除停放后跟踪</value></data>
   <data name="Limits" xml:space="preserve"><value>限位</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>最低高度角（°）</value></data>
-  <data name="HourAngleEast" xml:space="preserve"><value>子午线以东（°）</value></data>
-  <data name="HourAngleWest" xml:space="preserve"><value>子午线以西（°）</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>子午线以东翻转角（°）</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>子午线以西翻转角（°）</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>最大同步量（°）</value></data>
   <data name="GuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="DriverSettings" xml:space="preserve"><value>驱动设置</value></data>
@@ -208,4 +208,6 @@
 {0}
 
 停止赤道仪并退出？</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>恒星速率的百分比。留空：50%。</value></data>
+  <data name="SyncNote" xml:space="preserve"><value>20 至 60，通常为 30。留空：不限制。</value></data>
 </root>

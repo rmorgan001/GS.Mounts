@@ -190,7 +190,7 @@ public sealed class TelescopeTests : IDisposable
     [Fact]
     public void Reports_the_mount_and_site()
     {
-        var telescope = Connected(s => s with { Site = new(-33, 150, 40), EquatorialSystem = Core.Domain.EquatorialSystem.J2000 });
+        var telescope = Connected(s => s with { Site = new Core.Domain.ObservingSite(-33, 150, 40), EquatorialSystem = Core.Domain.EquatorialSystem.J2000 });
 
         telescope.AlignmentMode.ShouldBe(AlignmentModes.algGermanPolar);
         telescope.EquatorialSystem.ShouldBe(EquatorialCoordinateType.equJ2000);
@@ -247,9 +247,6 @@ public sealed class TelescopeTests : IDisposable
         Should.Throw<PropertyNotImplementedException>(() => _ = telescope.FocalLength);
         Should.Throw<PropertyNotImplementedException>(() => telescope.DoesRefraction = true);
         Should.Throw<PropertyNotImplementedException>(() => telescope.UTCDate = DateTime.UtcNow);
-        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteLatitude = 1);
-        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteLongitude = 1);
-        Should.Throw<PropertyNotImplementedException>(() => telescope.SiteElevation = 1);
         Should.Throw<MethodNotImplementedException>(() => telescope.CommandBlind("x", false));
         Should.Throw<MethodNotImplementedException>(() => telescope.CommandBool("x", false));
         Should.Throw<MethodNotImplementedException>(() => telescope.CommandString("x", false));

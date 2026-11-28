@@ -106,7 +106,10 @@ public sealed record SlotSettings
     public int PollIntervalIdleMs { get; init; } = 250;
 
     /// <summary>Observing site.</summary>
-    public ObservingSite? Site { get; init; }
+    public SlotSite? Site { get; init; }
+
+    /// <summary>An ASCOM client may set the site, which gives the slot its own copy.</summary>
+    public bool AllowClientSiteChanges { get; init; } = true;
 
     /// <summary>Home position in axis angles, or null for the default.</summary>
     public AxisPosition? HomePosition { get; init; }

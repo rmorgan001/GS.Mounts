@@ -96,7 +96,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         var file = JsonNode.Parse(File.ReadAllText(FilePath))!;
 
-        file["schemaVersion"]!.GetValue<int>().ShouldBe(1);
+        file["schemaVersion"]!.GetValue<int>().ShouldBe(SettingsService.CurrentVersion);
         file["server"]!["kestrelPort"].ShouldNotBeNull();
         file["slots"]![0]!["driverId"]!.GetValue<string>().ShouldBe("Simulator");
         file["slots"]![0]!["controlMode"]!.GetValue<string>().ShouldBe("ascomOnly");

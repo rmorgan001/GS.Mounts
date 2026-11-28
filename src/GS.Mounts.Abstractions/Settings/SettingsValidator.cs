@@ -47,23 +47,33 @@ public static class SettingsValidator
             yield return new("pollIntervalActiveMs", "The active poll interval must be 10 to 500 ms");
         if (slot.PollIntervalIdleMs is < 10 or > 500)
             yield return new("pollIntervalIdleMs", "The idle poll interval must be 10 to 500 ms");
-        if (slot.SyncLimitDegrees is not (null or > 0 and <= 180))
-            yield return new("syncLimitDegrees", "The sync limit must be above 0 and at most 180 degrees");
+        if (slot.SyncLimitDegrees is not (null or >= 20 and <= 60))
+            yield return new("syncLimitDegrees", "The largest sync must be 20 to 60 degrees");
         if (slot.Site is { } site)
         {
-            if (site.LatitudeDegrees is not (>= -90 and <= 90))
+            if (site.Mode == SiteMode.Linked)
+            {
+                if (site.SiteId is not > 0) yield return new("site", "A linked site needs the site's number");
+            }
+            else if (site.Custom is not { } own)
+                yield return new("site", "The site's values are missing");
+            else if (own.LatitudeDeg is not (>= -90 and <= 90))
                 yield return new("site", "Latitude must be between -90 and 90 degrees");
-            else if (site.LongitudeDegrees is not (>= -180 and <= 180))
+            else if (own.LongitudeDeg is not (>= -180 and < 180))
                 yield return new("site", "Longitude must be between -180 and 180 degrees");
+            else if (own.ElevationM is not (>= -500 and <= 9000))
+                yield return new("site", "Elevation must be -500 to 9000 metres");
+            else if (own.Name is { Length: > 64 })
+                yield return new("site", "A site's name is at most 64 characters");
         }
         if (slot.Limits is { } limits)
         {
             if (limits.MinimumAltitudeDegrees is not (>= -90 and <= 90))
                 yield return new("limits.minimumAltitudeDegrees", "The horizon limit must be between -90 and 90 degrees");
             if (limits.HourAngleLimitEastDegrees is not (>= 0 and <= 90))
-                yield return new("limits.hourAngleLimitEastDegrees", "The east hour angle limit must be 0 to 90 degrees");
+                yield return new("limits.hourAngleLimitEastDegrees", "Flip Angle East of meridian must be 0 to 90 degrees");
             if (limits.HourAngleLimitWestDegrees is not (>= 0 and <= 90))
-                yield return new("limits.hourAngleLimitWestDegrees", "The west hour angle limit must be 0 to 90 degrees");
+                yield return new("limits.hourAngleLimitWestDegrees", "Flip Angle West of meridian must be 0 to 90 degrees");
         }
         if (slot.AxisTravel is { } travel)
         {
