@@ -609,7 +609,7 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
 
 ## Setup page size (owner, 2026-11-28)
 
-A mount's setup page is drawn at 75 %, as its mount page is. Sites, Settings, Logs and the Overview keep full size.
+A mount's setup page is drawn at 75 %, as its mount page is. The pulse chart has even columns, so values are not cut off. Sites, Settings, Logs and the Overview keep full size.
 
 ## Abort in the pad, window size, narrower menu (owner, 2026-11-28)
 

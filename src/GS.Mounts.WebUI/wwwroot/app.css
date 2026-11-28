@@ -276,11 +276,12 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 /* ===== Guide pulses ===== */
 .cards p.pulse-timing { text-align: center; margin: -2px 0 10px; font-size: .8rem; color: var(--mare); }
 .cards .pad.guide button { touch-action: none; user-select: none; }
-table.pulse-chart { border: 0; background: transparent; }
-table.pulse-chart th, table.pulse-chart td { padding: 3px 4px; border: 0; background: transparent; text-align: left; }
+table.pulse-chart { border: 0; background: transparent; table-layout: fixed; }
+table.pulse-chart th, table.pulse-chart td { padding: 3px 2px; border: 0; background: transparent; text-align: left; }
 table.pulse-chart thead th { white-space: normal; }
 table.pulse-chart tbody th { white-space: nowrap; font-weight: 500; }
-table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; }
+table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; padding-inline: .3rem; }
+table.pulse-chart thead th:first-child { width: 4.6em; }
 
 /* ===== A mount's page and its setup at three quarters size (owner). The status bar above is sized to match. ===== */
 .mount-page { zoom: .75; }
