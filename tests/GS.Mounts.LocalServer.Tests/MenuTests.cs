@@ -28,7 +28,7 @@ public sealed class MenuTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private async Task<(string Menu, string Script, string Style)> Served()
+    private async Task<(string Menu, string Script, string Style, string Header)> Served()
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
@@ -37,7 +37,8 @@ public sealed class MenuTests : IDisposable
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
         return (Regex.Match(page, "<nav.*?</nav>", RegexOptions.Singleline).Value,
             await client.GetStringAsync("/_content/GS.Mounts.WebUI/theme.js"),
-            await client.GetStringAsync("/_content/GS.Mounts.WebUI/app.css"));
+            await client.GetStringAsync("/_content/GS.Mounts.WebUI/app.css"),
+            Regex.Match(page, "<header.*?</header>", RegexOptions.Singleline).Value);
     }
 
     [Fact]
@@ -83,11 +84,11 @@ public sealed class MenuTests : IDisposable
     }
 
     [Fact]
-    public async Task The_menu_is_headed_GS_Mounts()
+    public async Task The_top_bar_is_headed_GS_Mounts()
     {
-        var menu = (await Served()).Menu;
+        var header = (await Served()).Header;
 
-        Regex.Match(menu, "<h1[^>]*>(.*?)</h1>").Groups[1].Value.ShouldBe("GS Mounts");
+        Regex.Match(header, "<h1[^>]*>(.*?)</h1>").Groups[1].Value.ShouldBe("GS Mounts");
     }
 
     // Folded, six pictures of a mount must still be told apart.
@@ -100,15 +101,50 @@ public sealed class MenuTests : IDisposable
             .ShouldBe(["1", "2", "3", "4", "5", "6"]);
     }
 
+    [Theory]
+    [InlineData("/sites")]
+    [InlineData("/settings")]
+    [InlineData("/logs")]
+    public async Task The_list_and_settings_pages_use_the_whole_window(string path)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(path));
+        var style = await client.GetStringAsync("/_content/GS.Mounts.WebUI/app.css");
+
+        Regex.IsMatch(page, "<h2[^>]*class=\"full-page\"").ShouldBeTrue();
+        style.ShouldContain("main:has(> h2.full-page) { max-width: none; }");
+    }
+
+    // As GS Test Harness heads its list: the word, then the arrows. Folded, the word goes with the names.
+    [Fact]
+    public async Task The_menu_is_headed_Menu_beside_the_arrows()
+    {
+        var menu = (await Served()).Menu;
+
+        Regex.IsMatch(menu,
+                "<div class=\"menu-head\">\\s*(<!--[^>]*-->\\s*)*<span class=\"label menu-name\">Menu</span>\\s*(<!--[^>]*-->\\s*)*<button")
+            .ShouldBeTrue(menu[..Math.Min(menu.Length, 400)]);
+    }
+
     [Fact]
     public async Task A_button_folds_the_menu_and_the_browser_remembers()
     {
-        var (menu, script, style) = await Served();
+        var (menu, script, style, _) = await Served();
 
-        menu.ShouldContain("onclick=\"gsmToggleMenu()\"");
-        menu.ShouldContain("aria-label=\"Collapse or expand the menu\"");
+        // At the head of the menu, as in GS Test Harness: arrows out of the way, or back.
+        var button = Regex.Match(menu, "<button [^>]*>(.*?)</button>", RegexOptions.Singleline);
+        button.Value.ShouldContain("onclick=\"gsmToggleMenu()\"");
+        button.Value.ShouldContain("aria-label=\"Collapse or expand the menu\"");
+        button.Index.ShouldBeLessThan(menu.IndexOf("<a ", StringComparison.Ordinal));
+        button.Groups[1].Value.ShouldContain("class=\"shut\"");
+        button.Groups[1].Value.ShouldContain("class=\"open\"");
+        style.ShouldContain(".menu-collapsed .workspace > nav .fold .open");
         script.ShouldContain("window.gsmToggleMenu");
         script.ShouldContain("gsm-menu-collapsed");
-        style.ShouldContain(".menu-collapsed .shell > nav .label");
+        style.ShouldContain(".menu-collapsed .workspace > nav .label");
     }
 }

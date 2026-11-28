@@ -35,6 +35,9 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
     public string DriverId => "Simulator";
 
     /// <inheritdoc />
+    public bool UsesPort => false;
+
+    /// <inheritdoc />
     public IDriverSettingsDescriptor Settings { get; } = new SimulatorSettingsDescriptor();
 
     /// <inheritdoc />

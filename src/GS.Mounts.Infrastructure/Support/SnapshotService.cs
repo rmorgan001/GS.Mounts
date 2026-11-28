@@ -1,0 +1,346 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.IO.Compression;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+namespace GS.Mounts.Infrastructure.Support;
+
+/// <summary>What a snapshot's manifest says of the computer.</summary>
+/// <param name="AppVersion">This program's version.</param>
+/// <param name="WindowsVersion">The Windows version.</param>
+/// <param name="DotNetVersion">The .NET version.</param>
+/// <param name="AscomPlatformVersion">Reads the ASCOM Platform's version; null if there is none.</param>
+public sealed record SnapshotEnvironment(
+    string AppVersion, string WindowsVersion, string DotNetVersion, Func<string?> AscomPlatformVersion);
+
+/// <summary>
+/// Copies of the settings and sites in the user's Documents (spec section 14.1.5), for support: the newest in
+/// <c>Latest</c> and timestamped ones in <c>Snapshots</c>. The access code's hash is never copied. A snapshot is
+/// complete or absent, and one that fails is logged and holds nothing up.
+/// </summary>
+public sealed partial class SnapshotService : IDisposable
+{
+    /// <summary>The start of the name of the file describing the computer, in the log folder.</summary>
+    public const string EnvironmentPrefix = "GSSEnvironment";
+
+    /// <summary>The newest timestamped snapshots kept.</summary>
+    public const int Kept = 20;
+
+    /// <summary>How long saving must pause before a save is snapshotted.</summary>
+    public static readonly TimeSpan UsualDebounce = TimeSpan.FromSeconds(5);
+
+    // The logs a support package takes.
+    private static readonly TimeSpan PackagedLogs = TimeSpan.FromDays(2);
+
+    private static readonly string[] Files = ["settings", "sites"];
+
+    private readonly string _data;
+    private readonly string _root;
+    private readonly SnapshotEnvironment _environment;
+    private readonly TimeProvider _time;
+    private readonly Action<bool, string> _log;
+    private readonly TimeSpan _debounce;
+    private readonly Lock _gate = new();
+    private readonly Lock _timing = new();
+    private ITimer? _timer;
+    private bool _disposed;
+
+    /// <summary>Snapshots of a data folder, written under a root.</summary>
+    /// <param name="dataFolder">The folder of settings.json and sites.json.</param>
+    /// <param name="root">GS.Mounts in the user's Documents.</param>
+    /// <param name="environment">For the manifest.</param>
+    /// <param name="log">Takes what happened; true marks a failure.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="debounce">How long saving must pause; the usual five seconds if not given.</param>
+    public SnapshotService(
+        string dataFolder, string root, SnapshotEnvironment environment, Action<bool, string> log,
+        TimeProvider? time = null, TimeSpan? debounce = null)
+    {
+        _data = dataFolder;
+        _root = root;
+        _environment = environment;
+        _log = log;
+        _time = time ?? TimeProvider.System;
+        _debounce = debounce ?? UsualDebounce;
+    }
+
+    /// <summary>The folder of the newest copy.</summary>
+    public string Latest => Path.Combine(_root, "Latest");
+
+    /// <summary>The folder of the timestamped copies.</summary>
+    public string Snapshots => Path.Combine(_root, "Snapshots");
+
+    /// <summary>The folder support packages are written to.</summary>
+    public string Root => _root;
+
+    /// <summary>Settings or sites were saved: a snapshot follows once saving has paused.</summary>
+    public void Saved()
+    {
+        lock (_timing)
+        {
+            if (_disposed) return;
+            _timer ??= _time.CreateTimer(_ => Take("save"), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            _timer.Change(_debounce, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    /// <summary>Takes a snapshot now. Returns its folder, or null if it failed, which is logged. Never throws.</summary>
+    public string? Take(string trigger)
+    {
+        lock (_gate)
+        {
+            string? temporary = null;
+            try
+            {
+                Directory.CreateDirectory(Snapshots);
+                Tidy();
+                temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(temporary);
+                Fill(temporary, trigger);
+                var made = Unused(Snapshots, $"{_time.GetLocalNow():yyyy-MM-dd_HHmmss}_{trigger}", "");
+                Directory.Move(temporary, made);
+                temporary = null;
+                Attempt("keeping the newest copy", () => ReplaceLatest(made));
+                Attempt("removing old snapshots", Prune);
+                _log(false, $"Snapshot ({trigger}) written to {made}");
+                return made;
+            }
+            catch (Exception e)
+            {
+                _log(true, $"Snapshot ({trigger}) failed: {e.Message}");
+                if (temporary is not null) Attempt("removing a part snapshot", () => Directory.Delete(temporary, true));
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Zips the newest copy, the last two days of logs and the newest account of the computer into the root. Returns
+    /// the zip's path.
+    /// </summary>
+    /// <param name="logFolder">The folder of the logs.</param>
+    /// <exception cref="IOException">There is nothing to package, or the zip cannot be written.</exception>
+    public string Package(string logFolder)
+    {
+        // So that the package holds the settings as they are now; a failure leaves the last copy to be packaged.
+        Take("support");
+        lock (_gate)
+        {
+            if (!Directory.Exists(Latest)) throw new IOException("There is no copy of the settings to package");
+            Directory.CreateDirectory(_root);
+            var path = Unused(_root, $"GS.Mounts-Support-{_time.GetLocalNow():yyyyMMdd-HHmmss}", ".zip");
+            var temporary = path + ".tmp";
+            try
+            {
+                using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Create))
+                {
+                    foreach (var file in Directory.GetFiles(Latest)) Add(zip, file, "Latest");
+                    var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
+                    if (Directory.Exists(logFolder))
+                        foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt"))
+                            if (File.GetLastWriteTimeUtc(file) >= since)
+                                Add(zip, file, "Logs");
+                    if (Directory.Exists(logFolder)
+                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.txt")
+                            .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).FirstOrDefault() is { } computer)
+                        Add(zip, computer, "Environment");
+                }
+                File.Move(temporary, path);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) Attempt("removing a part package", () => File.Delete(temporary));
+            }
+            _log(false, $"Support package written to {path}");
+            return path;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        lock (_timing)
+        {
+            _disposed = true;
+            _timer?.Dispose();
+        }
+        // One being written is finished first.
+        lock (_gate)
+        {
+        }
+    }
+
+    // A log may still be being written.
+    private static void Add(ZipArchive zip, string file, string folder)
+    {
+        using var from = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var to = zip.CreateEntry($"{folder}/{Path.GetFileName(file)}").Open();
+        from.CopyTo(to);
+    }
+
+    private void Fill(string folder, string trigger)
+    {
+        var versions = new Dictionary<string, JsonNode?>();
+        var slots = new JsonArray();
+        foreach (var name in Files)
+        {
+            var source = Path.Combine(_data, name + ".json");
+            if (!File.Exists(source)) continue;
+            JsonObject root;
+            try
+            {
+                root = JsonNode.Parse(File.ReadAllText(source)) as JsonObject
+                       ?? throw new JsonException("The file does not hold an object");
+                Strip(root);
+            }
+            catch (Exception e) when (e is JsonException or ArgumentException)
+            {
+                // A file that cannot be read cannot be cleared of the access code, so it is not copied.
+                _log(true, $"Snapshot ({trigger}): {name}.json is left out, as it cannot be read: {e.Message}");
+                continue;
+            }
+            versions[name] = root["schemaVersion"]?.DeepClone();
+            if (name == "settings")
+                foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
+                    slots.Add(new JsonObject
+                    {
+                        ["slot"] = slot["slot"]?.DeepClone(), ["driverId"] = slot["driverId"]?.DeepClone()
+                    });
+            Write(Path.Combine(folder, name + ".json"), root);
+        }
+        Write(Path.Combine(folder, "manifest.json"), new JsonObject
+        {
+            ["appVersion"] = _environment.AppVersion,
+            ["settingsSchemaVersion"] = versions.GetValueOrDefault("settings"),
+            ["sitesSchemaVersion"] = versions.GetValueOrDefault("sites"),
+            ["trigger"] = trigger,
+            ["createdUtc"] = _time.GetUtcNow().UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
+            ["windowsVersion"] = _environment.WindowsVersion,
+            ["dotNetVersion"] = _environment.DotNetVersion,
+            ["ascomPlatformVersion"] = Ascom(),
+            ["slots"] = slots
+        });
+    }
+
+    private string? Ascom()
+    {
+        try
+        {
+            return _environment.AscomPlatformVersion();
+        }
+        catch (Exception e)
+        {
+            _log(true, $"The ASCOM Platform's version could not be read: {e.Message}");
+            return null;
+        }
+    }
+
+    // Wherever it is, and however its name is typed.
+    private static void Strip(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject o:
+                foreach (var name in o.Select(p => p.Key)
+                             .Where(k => k.Equals("accessCodeHash", StringComparison.OrdinalIgnoreCase)).ToList())
+                    o.Remove(name);
+                foreach (var property in o) Strip(property.Value);
+                break;
+            case JsonArray a:
+                foreach (var item in a) Strip(item);
+                break;
+        }
+    }
+
+    private static void Write(string path, JsonObject content) =>
+        File.WriteAllText(path, content.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+
+    // Built beside the old one and swapped in by renaming, so that Latest is never part of two copies.
+    private void ReplaceLatest(string from)
+    {
+        var next = Path.Combine(_root, ".latest-" + Guid.NewGuid().ToString("N"));
+        var old = Path.Combine(_root, ".old-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(next);
+        try
+        {
+            foreach (var file in Directory.GetFiles(from))
+                File.Copy(file, Path.Combine(next, Path.GetFileName(file)));
+            if (Directory.Exists(Latest)) Directory.Move(Latest, old);
+            try
+            {
+                Directory.Move(next, Latest);
+            }
+            catch
+            {
+                // The last copy is better than none.
+                if (Directory.Exists(old)) Directory.Move(old, Latest);
+                throw;
+            }
+        }
+        finally
+        {
+            foreach (var spare in new[] { next, old })
+                if (Directory.Exists(spare))
+                    Attempt("removing a spare folder", () => Directory.Delete(spare, true));
+        }
+    }
+
+    // Only folders named as snapshots are named are counted or removed.
+    private void Prune()
+    {
+        foreach (var folder in Directory.GetDirectories(Snapshots)
+                     .Where(d => SnapshotName().IsMatch(Path.GetFileName(d)))
+                     .OrderByDescending(Directory.GetCreationTimeUtc)
+                     .ThenByDescending(Path.GetFileName, StringComparer.Ordinal)
+                     .Skip(Kept))
+            Directory.Delete(folder, true);
+    }
+
+    // What a process that ended part way left behind.
+    private void Tidy()
+    {
+        var left = Directory.GetDirectories(Snapshots, ".tmp-*")
+            .Concat(Directory.GetDirectories(_root, ".latest-*"))
+            .Concat(Directory.GetDirectories(_root, ".old-*"));
+        foreach (var folder in left) Attempt("removing a part snapshot", () => Directory.Delete(folder, true));
+    }
+
+    // Two in one second are told apart.
+    private static string Unused(string folder, string name, string extension)
+    {
+        var path = Path.Combine(folder, name + extension);
+        for (var i = 2; Path.Exists(path); i++) path = Path.Combine(folder, $"{name}_{i}{extension}");
+        return path;
+    }
+
+    private void Attempt(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            _log(true, $"Error {what}: {e.Message}");
+        }
+    }
+
+    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}_\d{6}_")]
+    private static partial Regex SnapshotName();
+}

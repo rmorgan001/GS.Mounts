@@ -1,7 +1,7 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
 
-<button type="button" class="@Class" @onclick="Ask">@Label</button>
+<button type="button" class="@Class" disabled="@Disabled" @onclick="Ask">@Label</button>
 @if (_view.Asking)
 {
     @* Drawn by the page, not the browser, so that it keeps the night theme. *@
@@ -29,6 +29,10 @@
 
     [Parameter]
     public string Class { get; set; } = "stop";
+
+    /// <summary>The button cannot be pressed.</summary>
+    [Parameter]
+    public bool Disabled { get; set; }
 
     /// <summary>The word for yes, if not Stop.</summary>
     [Parameter]

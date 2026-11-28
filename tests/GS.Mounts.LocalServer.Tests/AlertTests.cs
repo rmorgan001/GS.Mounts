@@ -1,0 +1,511 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Alerts (spec section 13.5).</summary>
+public sealed class AlertTests : IDisposable
+{
+    private sealed class Time : TimeProvider
+    {
+        public DateTimeOffset Now = new(2026, 11, 28, 12, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+        public override long GetTimestamp() => Now.UtcTicks;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+    }
+
+    private readonly SessionHarness _h = new();
+    private readonly Time _time = new();
+    private readonly AlertService _alerts;
+
+    public AlertTests() => _alerts = new AlertService(_h.Monitor, _time);
+
+    public void Dispose()
+    {
+        _alerts.Dispose();
+        _h.Dispose();
+    }
+
+    private Alert Raise(string key, AlertSeverity severity = AlertSeverity.Error, int? slot = 1, string message = "m") =>
+        _alerts.Raise(key, severity, slot, "Mount", message);
+
+    private void Later(double seconds = 1) => _time.Now += TimeSpan.FromSeconds(seconds);
+
+    // ---- The service ------------------------------------------------------------------------------------
+
+    [Fact]
+    public void An_unresolved_key_raised_again_is_counted_not_repeated()
+    {
+        var first = Raise("a", message: "once");
+        Later(5);
+
+        var again = Raise("a", message: "twice");
+
+        again.Id.ShouldBe(first.Id);
+        (again.Count, again.Message).ShouldBe((2, "twice"));
+        (again.LastUtc - again.FirstUtc).ShouldBe(TimeSpan.FromSeconds(5));
+        _alerts.All().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_resolved_alert_stays_in_history_and_stops_counting()
+    {
+        Raise("a");
+        Later();
+
+        _alerts.Resolve("a");
+
+        var alert = _alerts.All().ShouldHaveSingleItem();
+        (alert.Resolved, alert.Open, alert.ResolvedUtc).ShouldBe((true, false, _time.Now.UtcDateTime));
+        new AlertsViewModel(_alerts).Errors.ShouldBe(0);
+        Raise("a").Id.ShouldNotBe(alert.Id);
+    }
+
+    [Fact]
+    public void Acknowledging_takes_them_off_the_counts_by_one_or_by_slot()
+    {
+        var one = Raise("a", slot: 1);
+        Raise("b", AlertSeverity.Warning, slot: 2);
+        Raise("c", AlertSeverity.Critical, slot: null);
+        var view = new AlertsViewModel(_alerts);
+        (view.Errors, view.Warnings).ShouldBe((2, 1));
+
+        _alerts.Acknowledge(one.Id);
+        (view.Errors, view.Warnings).ShouldBe((1, 1));
+        _alerts.AcknowledgeAll(2);
+        (view.Errors, view.Warnings).ShouldBe((1, 0));
+        view.Slot = 0;
+        view.AcknowledgeAll();
+
+        (view.Errors, view.Warnings).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public void A_seen_alert_that_grows_worse_is_news_again()
+    {
+        var alert = Raise("a", AlertSeverity.Warning);
+        _alerts.Acknowledge(alert.Id);
+
+        Raise("a", AlertSeverity.Critical).Open.ShouldBeTrue();
+        Raise("a", AlertSeverity.Warning).Severity.ShouldBe(AlertSeverity.Critical);
+    }
+
+    [Fact]
+    public void Clear_resolved_removes_only_those()
+    {
+        Raise("a");
+        Raise("b");
+        _alerts.Resolve("a");
+
+        _alerts.ClearResolved();
+
+        _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("b");
+    }
+
+    [Fact]
+    public void The_last_five_hundred_are_kept_open_ones_before_cleared_ones()
+    {
+        var oldest = Raise("open and old");
+        Later();
+        Raise("cleared");
+        _alerts.Resolve("cleared");
+        for (var i = 0; i < AlertService.Kept; i++)
+        {
+            Later(0.01);
+            Raise($"k{i}");
+        }
+
+        var all = _alerts.All();
+
+        all.Count.ShouldBe(500);
+        all.ShouldNotContain(a => a.Key == "cleared");
+        all.ShouldNotContain(a => a.Id == oldest.Id);
+        all[0].Key.ShouldBe("k499");
+    }
+
+    [Fact]
+    public void Each_alert_is_logged_once_at_its_level()
+    {
+        Raise("a", AlertSeverity.Warning, message: "careful");
+        Raise("a", AlertSeverity.Warning, message: "careful");
+        Raise("b", AlertSeverity.Critical, message: "stopped");
+
+        _h.Monitor.Entries.Where(e => e.Message.Contains("careful")).ShouldHaveSingleItem().Type
+            .ShouldBe(MonitorType.Warning);
+        _h.Monitor.Entries.Single(e => e.Message.Contains("stopped")).Type.ShouldBe(MonitorType.Error);
+    }
+
+    [Fact]
+    public async Task Changes_are_announced_at_most_four_times_a_second_and_the_last_is_told()
+    {
+        using var alerts = new AlertService(_h.Monitor);
+        var told = 0;
+        alerts.Changed += (_, _) => Interlocked.Increment(ref told);
+
+        for (var i = 0; i < 100; i++) alerts.Raise($"k{i}", AlertSeverity.Error, 1, "c", "m");
+        Volatile.Read(ref told).ShouldBe(1);
+        await Task.Delay(600);
+
+        Volatile.Read(ref told).ShouldBe(2);
+    }
+
+    // ---- Errors from the log ----------------------------------------------------------------------------
+
+    [Fact]
+    public void An_error_logged_by_anything_else_becomes_one_alert_and_an_alert_s_own_entry_does_not()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "gsm-alert-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var monitor = new MountMonitor(folder, _h.Clock, new MonitorSettings());
+            using var alerts = new AlertService(monitor);
+            monitor.Alerted += (_, entry) => alerts.LogError(entry);
+
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Error, 2, "Request 17 failed");
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Error, 2, "Request 18 failed");
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 2, "only a warning");
+            alerts.Raise("mine", AlertSeverity.Error, 2, "Mount", "raised on purpose");
+            SessionHarness.Until(() => alerts.All().Any(a => a.Count == 2), "the errors");
+            Thread.Sleep(400);
+
+            var all = alerts.All();
+            all.Count.ShouldBe(2);
+            var logged = all.Single(a => a.Category == "Log");
+            (logged.Severity, logged.Slot, logged.Count, logged.Message)
+                .ShouldBe((AlertSeverity.Error, 2, 2, "Request 18 failed"));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // ---- Toasts -----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Critical_stays_errors_go_after_fifteen_seconds_and_warnings_are_off()
+    {
+        var toasts = new ToastsViewModel(_alerts, _time);
+        Raise("c", AlertSeverity.Critical);
+        Raise("e", AlertSeverity.Error);
+        Raise("w", AlertSeverity.Warning);
+
+        toasts.Refresh();
+        toasts.Shown.Select(t => t.Alert.Key).ShouldBe(["e", "c"]);
+        Later(14);
+        toasts.Refresh();
+        toasts.Shown.Count.ShouldBe(2);
+        Later(2);
+        toasts.Refresh();
+        toasts.Shown.ShouldHaveSingleItem().Alert.Key.ShouldBe("c");
+        Later(3600);
+        toasts.Refresh();
+        toasts.Shown.ShouldHaveSingleItem();
+        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+
+        toasts.Shown.ShouldBeEmpty();
+        _alerts.All().Count(a => a.Open).ShouldBe(3);
+    }
+
+    [Fact]
+    public void Warnings_show_when_chosen_and_what_was_there_before_the_page_does_not()
+    {
+        Raise("old", AlertSeverity.Critical);
+        var toasts = new ToastsViewModel(_alerts, _time) { Warnings = true };
+        Raise("w", AlertSeverity.Warning);
+
+        toasts.Refresh();
+
+        toasts.Shown.ShouldHaveSingleItem().Alert.Key.ShouldBe("w");
+    }
+
+    [Fact]
+    public void Three_show_with_the_rest_counted_and_a_repeat_makes_no_new_one()
+    {
+        var toasts = new ToastsViewModel(_alerts, _time);
+        for (var i = 1; i <= 5; i++) Raise($"k{i}", AlertSeverity.Critical);
+        toasts.Refresh();
+        (toasts.Shown.Count, toasts.More).ShouldBe((3, 2));
+
+        Raise("k5", AlertSeverity.Critical);
+        toasts.Refresh();
+
+        (toasts.Shown.Count, toasts.More).ShouldBe((3, 2));
+        toasts.Shown[0].Alert.Count.ShouldBe(2);
+        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+        Raise("k5", AlertSeverity.Critical);
+        toasts.Refresh();
+        toasts.Shown.ShouldNotContain(t => t.Alert.Key == "k5");
+    }
+
+    // ---- The tray ---------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_tray_follows_the_open_alerts()
+    {
+        TrayState Now() => TrayState.Of(_alerts.All());
+        Now().ShouldBe(new TrayState(TrayLevel.Normal, "GreenSwamp Mounts", 0) with { Tooltip = Now().Tooltip });
+        Raise("w1", AlertSeverity.Warning);
+        Raise("w2", AlertSeverity.Warning);
+        (Now().Level, Now().Tooltip).ShouldBe((TrayLevel.Warning, "GS Mounts - 2 warnings"));
+        var error = Raise("e");
+        (Now().Level, Now().Tooltip, Now().Open).ShouldBe((TrayLevel.Error, "GS Mounts - 1 error, 2 warnings", 3));
+
+        _alerts.Acknowledge(error.Id);
+        Now().Level.ShouldBe(TrayLevel.Warning);
+        _alerts.Resolve("w1");
+        _alerts.Resolve("w2");
+        (Now().Level, Now().Open).ShouldBe((TrayLevel.Normal, 0));
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "c", "e" })]
+    [InlineData(false, new[] { "c" })]
+    public void Windows_is_told_of_critical_always_and_errors_if_chosen(bool errors, string[] told)
+    {
+        Raise("before", AlertSeverity.Critical);
+        var notices = new TrayNotices(_alerts, () => errors);
+        Raise("c", AlertSeverity.Critical);
+        Raise("e");
+        Raise("w", AlertSeverity.Warning);
+
+        notices.New().Select(a => a.Key).ShouldBe(told);
+        Raise("c", AlertSeverity.Critical);
+        notices.New().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_menu_counts_them_and_opens_the_page()
+    {
+        Raise("a");
+        var opened = new List<string>();
+        using var lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        var menu = new TrayMenu(_h.Slots, lifetime, _ => true, opened.Add, new Uri("http://127.0.0.1:1/"),
+            alerts: _alerts);
+
+        menu.AlertsEntry.ShouldBe("Alerts (1)");
+        menu.OpenAlerts();
+
+        opened.ShouldBe(["http://127.0.0.1:1/alerts"]);
+    }
+
+    [Theory]
+    [InlineData(TrayLevel.Warning)]
+    [InlineData(TrayLevel.Error)]
+    public void Each_level_has_its_own_picture(TrayLevel level)
+    {
+        var size = new System.Drawing.Size(32, 32);
+        using var usual = TrayIcon.AlertPicture(size, TrayLevel.Normal, false).ToBitmap();
+        using var marked = TrayIcon.AlertPicture(size, level, false).ToBitmap();
+
+        marked.GetPixel(marked.Width * 3 / 4, marked.Height / 4)
+            .ShouldNotBe(usual.GetPixel(usual.Width * 3 / 4, usual.Height / 4));
+    }
+
+    // ---- The mounts -------------------------------------------------------------------------------------
+
+    private SlotManager WithAlerts() => new(_h.Services with { Alerts = _alerts });
+
+    [Fact]
+    public void A_passed_limit_is_critical_and_stays_when_the_mount_is_disconnected()
+    {
+        using var slots = WithAlerts();
+        slots[1].Connect(MountPanel.Client);
+        var panel = new MountPanel(slots[1], _h.Settings, new PulseHistory());
+        using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
+        panel.SetTracking(true);
+        var west = (panel.Read().Snapshot!.SiderealTimeHours - 4.5 + 24) % 24;
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings(30, 45, 45),
+            LimitActions = new LimitActionSettings { HorizonLimitsSlews = false }
+        });
+        slots[1].ApplySettings();
+        panel.Slew(new EquatorialCoordinates(west, 10));
+
+        SessionHarness.Until(() => _alerts.All().Any(a => a.Key == "slot1.fault.Limit"), "the limit", 90);
+        var alert = _alerts.All().Single(a => a.Key == "slot1.fault.Limit");
+        (alert.Severity, alert.Slot, alert.Resolved).ShouldBe((AlertSeverity.Critical, 1, false));
+        alert.Message.ShouldContain("horizon limit");
+        watcher.Look();
+        _alerts.All().Single(a => a.Id == alert.Id).Resolved.ShouldBeFalse();
+        // Disconnecting is no recovery.
+        panel.Disconnect();
+        watcher.Look();
+
+        _alerts.All().Single(a => a.Id == alert.Id).Resolved.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_connection_that_fails_is_an_error_until_one_succeeds()
+    {
+        _h.Settings.UpdateSlot(1, s => s with { Site = null });
+        using var slots = WithAlerts();
+        Should.Throw<Exception>(() => slots[1].Connect(MountPanel.Client));
+        _alerts.All().ShouldContain(a => a.Key == "slot1.connect" && a.Severity == AlertSeverity.Error && !a.Resolved);
+
+        _h.Configure(1);
+        slots[1].Connect(MountPanel.Client);
+
+        _alerts.All().Single(a => a.Key == "slot1.connect").Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_watcher_raises_a_lasting_condition_once_and_resolves_it()
+    {
+        var site = _h.Sites.Create(new Abstractions.Sites.SiteInput("Here", 51, 0, 10, 10));
+        using var watcher = new AlertWatcher(_h.Slots, _h.Settings, _h.Sites, _alerts);
+        _h.Settings.UpdateSlot(1, s => s with { Site = SlotSite.LinkedTo(site.Id + 99) });
+
+        watcher.Look();
+        watcher.Look();
+        var alert = _alerts.All().Single(a => a.Key == "slot1.site.missing");
+        (alert.Count, alert.Severity).ShouldBe((1, AlertSeverity.Warning));
+        _h.Settings.UpdateSlot(1, s => s with { Site = SlotSite.LinkedTo(site.Id) });
+        watcher.Look();
+
+        _alerts.All().Single(a => a.Id == alert.Id).Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_crash_stop_is_critical_and_sleep_a_warning_until_waking()
+    {
+        var events = new Events();
+        using var lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        using var safety = new SafetyHandlers(events, _h.Slots, lifetime, _h.Monitor, _alerts);
+
+        events.Sleep();
+        _alerts.All().Single(a => a.Key == "server.sleep").Severity.ShouldBe(AlertSeverity.Warning);
+        events.Wake();
+        _alerts.All().Single(a => a.Key == "server.sleep").Resolved.ShouldBeTrue();
+        events.End("unhandled exception");
+
+        _alerts.All().Single(a => a.Key == "server.emergencyStop").Severity.ShouldBe(AlertSeverity.Critical);
+    }
+
+    private sealed class Events : ISystemEvents
+    {
+        public event EventHandler<string>? Ending;
+        public event EventHandler? Suspending;
+        public event EventHandler? Resumed;
+        public void End(string why) => Ending?.Invoke(this, why);
+        public void Sleep() => Suspending?.Invoke(this, EventArgs.Empty);
+        public void Wake() => Resumed?.Invoke(this, EventArgs.Empty);
+    }
+
+    // ---- The pages --------------------------------------------------------------------------------------
+
+    private async Task<string> Page(string path)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), alerts: _alerts);
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync(path));
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/mount/1")]
+    [InlineData("/sites")]
+    [InlineData("/mount/1/charts")]
+    public async Task Every_page_has_the_badge_with_the_counts(string path)
+    {
+        Raise("e");
+        Raise("c", AlertSeverity.Critical, slot: null);
+        Raise("w", AlertSeverity.Warning);
+
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"badge red\">2</span>").ShouldBeTrue();
+        Regex.IsMatch(page, "<span class=\"badge amber\">1</span>").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task With_nothing_open_there_is_no_badge_and_no_dot()
+    {
+        var page = await Page("/");
+
+        page.ShouldNotContain("alert-badge");
+        page.ShouldNotContain("alert-dot");
+    }
+
+    [Fact]
+    public async Task A_slot_with_open_alerts_has_a_dot_in_the_menu()
+    {
+        Raise("w", AlertSeverity.Warning, slot: 2);
+
+        var page = await Page("/");
+
+        Regex.Matches(page, "class=\"alert-dot amber\"").Count.ShouldBe(1);
+        page.ShouldNotContain("class=\"alert-dot red\"");
+    }
+
+    [Fact]
+    public async Task The_alerts_page_lists_the_history_with_filters_actions_and_an_export()
+    {
+        Raise("a", slot: 3, message: "it broke");
+        _alerts.Resolve("a");
+
+        var page = await Page("/alerts");
+
+        foreach (var words in new[]
+                 {
+                     "it broke", "GS Mount 3", "Resolved", "Acknowledge all", "Clear resolved", "Export CSV",
+                     "href=\"mount/3\"", "href=\"logs?at=2026-11-28T12:00:00Z\"", "Every state"
+                 })
+            page.ShouldContain(words);
+    }
+
+    [Fact]
+    public void The_filters_and_the_export()
+    {
+        Raise("a", slot: 1, message: "=cmd, \"quoted\"");
+        Raise("b", AlertSeverity.Warning, slot: null, message: "server");
+        var view = new AlertsViewModel(_alerts) { Slot = 0 };
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        (view.Slot, view.Severity) = (null, AlertSeverity.Error);
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("a");
+
+        var lines = view.Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        lines.Length.ShouldBe(2);
+        lines[0].ShouldStartWith("Id,Severity,Slot");
+        lines[1].ShouldContain("\"GS Mount 1\"");
+        lines[1].ShouldContain("\"'=cmd, \"\"quoted\"\"\"");
+    }
+
+    [Fact]
+    public void The_settings_default_to_no_warning_toasts_and_error_notices()
+    {
+        var server = _h.Settings.Server;
+
+        (server.ToastWarnings, server.NotifyErrors).ShouldBe((false, true));
+    }
+}

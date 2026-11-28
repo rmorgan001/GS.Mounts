@@ -57,7 +57,128 @@ public enum MountAnnouncement
     /// <summary>A park position was saved.</summary>
     ParkSet,
     /// <summary>It reports a fault.</summary>
-    Error
+    Error,
+    /// <summary>The mount has been connected.</summary>
+    Connected,
+    /// <summary>The mount has been disconnected.</summary>
+    Disconnected,
+    /// <summary>A spiral search was laid.</summary>
+    SpiralNew,
+    /// <summary>The search went a point back.</summary>
+    SpiralIn,
+    /// <summary>The search went a point on.</summary>
+    SpiralOut,
+    /// <summary>The search was forgotten.</summary>
+    SpiralClear,
+    /// <summary>A park position was chosen.</summary>
+    ParkChosen,
+    /// <summary>The usual park position was chosen.</summary>
+    ParkChosenUsual,
+    /// <summary>A park position was saved.</summary>
+    ParkSaved,
+    /// <summary>A park position was deleted.</summary>
+    ParkDeleted,
+    /// <summary>A search for the home sensors was asked for.</summary>
+    AutoHome,
+    /// <summary>The up button.</summary>
+    MoveUp,
+    /// <summary>The down button.</summary>
+    MoveDown,
+    /// <summary>The left button.</summary>
+    MoveLeft,
+    /// <summary>The right button.</summary>
+    MoveRight,
+    /// <summary>The up and left button.</summary>
+    MoveUpLeft,
+    /// <summary>The up and right button.</summary>
+    MoveUpRight,
+    /// <summary>The down and left button.</summary>
+    MoveDownLeft,
+    /// <summary>The down and right button.</summary>
+    MoveDownRight,
+    /// <summary>A move rate was chosen.</summary>
+    MoveRate,
+    /// <summary>One click switched on.</summary>
+    OneClickOn,
+    /// <summary>One click switched off.</summary>
+    OneClickOff,
+    /// <summary>East and west flipped.</summary>
+    FlipEastWestOn,
+    /// <summary>East and west as usual.</summary>
+    FlipEastWestOff,
+    /// <summary>North and south flipped.</summary>
+    FlipNorthSouthOn,
+    /// <summary>North and south as usual.</summary>
+    FlipNorthSouthOff,
+    /// <summary>A guide button, north.</summary>
+    GuideNorth,
+    /// <summary>A guide button, south.</summary>
+    GuideSouth,
+    /// <summary>A guide button, east.</summary>
+    GuideEast,
+    /// <summary>A guide button, west.</summary>
+    GuideWest,
+    /// <summary>A pulse rate was chosen.</summary>
+    PulseRate,
+    /// <summary>The mount's own guide rate was chosen.</summary>
+    PulseRateUsual,
+    /// <summary>The setup page saved.</summary>
+    SettingsSaved,
+    /// <summary>Settings were imported.</summary>
+    SettingsImported,
+    /// <summary>Defaults were put back.</summary>
+    DefaultsReset,
+    /// <summary>A command from a page was refused; whatever the mount is doing goes on.</summary>
+    Refused
+}
+
+/// <summary>The groups of announcements a mount can leave unsaid.</summary>
+public enum VoiceArea
+{
+    /// <summary>Connecting and disconnecting.</summary>
+    Connection,
+    /// <summary>Slews, stops and the spiral search.</summary>
+    Slewing,
+    /// <summary>Tracking and its rate.</summary>
+    Tracking,
+    /// <summary>Parking and finding home.</summary>
+    ParkAndHome,
+    /// <summary>The direction pad and its switches.</summary>
+    HandControl,
+    /// <summary>The guide buttons.</summary>
+    GuidePulses,
+    /// <summary>Syncs and the side of the pier.</summary>
+    SyncAndPier,
+    /// <summary>Faults and refused commands.</summary>
+    Errors,
+    /// <summary>The setup page.</summary>
+    Setup
+}
+
+/// <summary>Which area each announcement belongs to.</summary>
+public static class VoiceAreas
+{
+    /// <summary>The area of an announcement.</summary>
+    public static VoiceArea Area(this MountAnnouncement what) => what switch
+    {
+        MountAnnouncement.Connected or MountAnnouncement.Disconnected => VoiceArea.Connection,
+        MountAnnouncement.SlewCoordinates or MountAnnouncement.SlewComplete or MountAnnouncement.Abort
+            or MountAnnouncement.Stop or MountAnnouncement.SpiralNew or MountAnnouncement.SpiralIn
+            or MountAnnouncement.SpiralOut or MountAnnouncement.SpiralClear => VoiceArea.Slewing,
+        MountAnnouncement.TrackingOn or MountAnnouncement.TrackingOff or MountAnnouncement.Sidereal
+            or MountAnnouncement.Lunar or MountAnnouncement.Solar or MountAnnouncement.King => VoiceArea.Tracking,
+        MountAnnouncement.Parked or MountAnnouncement.Unparked or MountAnnouncement.SlewPark
+            or MountAnnouncement.SlewHome or MountAnnouncement.Home or MountAnnouncement.ParkSet
+            or MountAnnouncement.ParkChosen or MountAnnouncement.ParkChosenUsual or MountAnnouncement.ParkSaved
+            or MountAnnouncement.ParkDeleted or MountAnnouncement.AutoHome => VoiceArea.ParkAndHome,
+        >= MountAnnouncement.MoveUp and <= MountAnnouncement.FlipNorthSouthOff => VoiceArea.HandControl,
+        >= MountAnnouncement.GuideNorth and <= MountAnnouncement.PulseRateUsual => VoiceArea.GuidePulses,
+        MountAnnouncement.Synced or MountAnnouncement.PierEast or MountAnnouncement.PierWest => VoiceArea.SyncAndPier,
+        MountAnnouncement.Error or MountAnnouncement.Refused => VoiceArea.Errors,
+        MountAnnouncement.SettingsSaved or MountAnnouncement.SettingsImported
+            or MountAnnouncement.DefaultsReset => VoiceArea.Setup,
+        _ => throw new ArgumentOutOfRangeException(nameof(what), what, "No area has been given to it")
+    };
 }
 
 /// <summary>

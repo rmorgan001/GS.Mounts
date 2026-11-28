@@ -1,0 +1,154 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.WebUI.ViewModels
+
+@* The badge, the panel it opens and the messages in the corner, on every page. *@
+@if (_view is not null)
+{
+    var errors = _view.Errors;
+    var warnings = _view.Warnings;
+    <div class="alert-centre @(Floating ? "floating" : "")" @onkeydown="Key">
+        @if (errors + warnings > 0)
+        {
+            <button type="button" class="alert-badge" aria-expanded="@(_open ? "true" : "false")"
+                    aria-label="@Text["AlertsOpen", errors, warnings]" title="@Text["AlertsOpen", errors, warnings]"
+                    @onclick="Toggle">
+                @if (errors > 0)
+                {
+                    <span class="badge red">@errors</span>
+                }
+                @if (warnings > 0)
+                {
+                    <span class="badge amber">@warnings</span>
+                }
+            </button>
+        }
+        @if (_open)
+        {
+            <aside class="alert-panel" role="dialog" aria-label="@Text["Alerts"]">
+                <header class="alert-panel-head">
+                    <h2>@Text["Alerts"]</h2>
+                    <a class="open-all" href="alerts" @onclick="Close">@Text["AlertOpenFull"]</a>
+                    <button type="button" class="close" @ref="_closer" aria-label="@Text["Close"]" @onclick="Close">✕</button>
+                </header>
+                <AlertList View="_view" Left="Close" Changed="StateHasChanged" />
+            </aside>
+        }
+        @* The panel lists what the messages say, and they would lie over it. *@
+        @if (!_open && _toasts is { Shown.Count: > 0 })
+        {
+            <div class="toasts" role="status" aria-live="polite">
+                @foreach (var toast in _toasts.Shown)
+                {
+                    <div @key="toast.Alert.Id" class="toast @toast.Alert.Severity.ToString().ToLowerInvariant()">
+                        <div>
+                            <strong>@AlertsViewModel.Label(toast.Alert.Slot)</strong>
+                            @if (toast.Alert.Count > 1)
+                            {
+                                <span class="alert-count">×@toast.Alert.Count</span>
+                            }
+                            <p>@toast.Alert.Message</p>
+                        </div>
+                        <button type="button" aria-label="@Text["Close"]" @onclick="() => _toasts.Dismiss(toast.Alert.Id)">✕</button>
+                    </div>
+                }
+                @if (_toasts.More > 0)
+                {
+                    <button type="button" class="toast-more" @onclick="Open">@Text["AlertMore", _toasts.More]</button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    // Four times a second is as often as alerts announce change; a message's time passes without one.
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
+
+    private readonly CancellationTokenSource _closed = new();
+    private IAlertService? _alerts;
+    private AlertsViewModel? _view;
+    private ToastsViewModel? _toasts;
+    private string _drawn = "";
+    private bool _open;
+    private bool _focus;
+    private ElementReference _closer;
+
+    /// <summary>Over the corner of a window without a header.</summary>
+    [Parameter]
+    public bool Floating { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
+        if (_alerts is null) return;
+        _view = new AlertsViewModel(_alerts);
+        _toasts = new ToastsViewModel(_alerts);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Into the panel as it opens, where Escape closes it.
+        if (_focus && _open)
+        {
+            _focus = false;
+            await _closer.FocusAsync();
+        }
+        if (!firstRender || _alerts is null) return;
+        _alerts.Changed += OnChanged;
+        _ = KeepCurrent();
+    }
+
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(Look);
+
+    // Drawn again only when what shows has changed.
+    private void Look()
+    {
+        if (_toasts is null || _view is null || _closed.IsCancellationRequested) return;
+        _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
+        _toasts.Refresh();
+        var now = $"{_view.Errors}|{_view.Warnings}|{_toasts.More}|"
+                  + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"))
+                  + (_open ? string.Join(',', _view.Shown.Select(a => $"{a.Id}:{a.Count}:{a.Acknowledged}:{a.Resolved}")) : "");
+        if (now == _drawn) return;
+        _drawn = now;
+        StateHasChanged();
+    }
+
+    private async Task KeepCurrent()
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token)) await InvokeAsync(Look);
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    private void Open() => _open = _focus = true;
+
+    private void Toggle()
+    {
+        if (_open) Close();
+        else Open();
+    }
+
+    private void Close() => _open = false;
+
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        if (_alerts is not null) _alerts.Changed -= OnChanged;
+    }
+}

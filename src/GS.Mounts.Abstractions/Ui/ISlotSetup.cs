@@ -41,4 +41,7 @@ public interface ISlotSetup
     /// is lost. A refusal is thrown, with a message fit to show, and nothing is saved.
     /// </summary>
     void Save(int slot, Func<SlotSettings, SlotSettings> change);
+
+    /// <summary>Says something the setup page did, as <see cref="IMountPanel.Announce"/> does.</summary>
+    void Announce(int slot, GS.Mounts.Core.Domain.MountAnnouncement what) { }
 }

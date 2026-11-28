@@ -26,4 +26,7 @@ public interface ISpeech
     /// <param name="voice">An installed voice's name, or empty for the computer's usual one.</param>
     /// <param name="volume">0 to 100.</param>
     void Say(string text, string voice, int volume);
+
+    /// <summary>The same for words that newer ones must not push aside, such as a fault or a stop.</summary>
+    void SayUrgent(string text, string voice, int volume) => Say(text, voice, volume);
 }

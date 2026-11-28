@@ -13,6 +13,7 @@
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
+        <li><a href="help#alerts">Alertes</a></li>
         <li><a href="help#safety">Sécurité</a></li>
         <li><a href="help#files">Où sont rangées les données</a></li>
         <li><a href="help#trouble">Dépannage</a></li>
@@ -74,8 +75,7 @@
             monture connectée, ou à la fin d’un pointage en cours.</p>
         <dl>
             <dt>Nom</dt>
-            <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser, et la voix
-                l’utilise.</dd>
+            <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser.</dd>
             <dt>Contrôle</dt>
             <dd><strong>ASCOM uniquement</strong> (réglage d’une nouvelle monture) : les scripts utilisant l’API de
                 monture peuvent la lire mais pas la commander. <strong>API uniquement</strong> : les applications ASCOM
@@ -84,8 +84,7 @@
             <dt>Voix</dt>
             <dd>La façon dont la monture est annoncée. Avec <strong>Annonces vocales</strong> coché (décoché au départ),
                 l’ordinateur serveur dit ce que fait cette monture : parc, suivi et sa vitesse, pointages, côté du
-                pilier, synchronisation, parc défini, abandon, arrêt et erreurs. Il appelle la monture par son nom, ou
-                par son numéro <strong>GS Mount</strong> si elle n’en a pas. Chaque monture a son propre volume et sa
+                pilier, synchronisation, parc défini, abandon, arrêt et erreurs. Il appelle la monture par son numéro, par exemple <strong>1, monture parquée</strong>. Chaque monture a son propre volume et sa
                 propre voix, choisie parmi celles installées dans Windows. <strong>Tester la voix</strong> permet de les
                 essayer avant d’enregistrer.</dd>
             <dt>Autoriser les commandes brutes</dt>
@@ -96,6 +95,18 @@
             <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Sous
                 <strong>Avancé</strong> : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
                 le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
+            <dt>Réglages de la monture</dt>
+            <dd><strong>Exporter</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer</strong> les remplace, après confirmation, par ceux d’un fichier, de cette monture ou d’une autre ; déconnectez d’abord la monture. Son état de parc reste inchangé. La page Paramètres fait de même pour les réglages du serveur, sans son code d’accès.</dd>
+            <dt>Rétablir les valeurs par défaut</dt>
+            <dd>Dans les fenêtres des vitesses de déplacement, des vitesses d’impulsion et des réglages du pilote, ce bouton met les valeurs habituelles dans les champs. Enregistrer les conserve ; Annuler laisse tout en l’état. Les champs verrouillés quand la monture est connectée ne changent pas.</dd>
+            <dt>Domaines des annonces</dt>
+            <dd>Quand les annonces vocales sont activées, les cases sous <strong>Annoncer</strong> choisissent ce qui est dit : connexion, pointage, suivi, parc et origine, raquette, impulsions de guidage, synchronisation et côté du pilier, erreurs et configuration. Toutes sont cochées au départ. Pointages, suivi et autres sont annoncés quelle que soit l’application qui les demande ; la raquette et les boutons de guidage seulement quand on les actionne sur ces pages.</dd>
+            <dt>Préfixe</dt>
+            <dd>Ce que la voix dit avant chaque annonce de la monture : son numéro au départ. Saisissez jusqu’à 20 caractères de votre choix, ou laissez le champ vide pour ne rien dire avant.</dd>
+            <dt>Cadrans</dt>
+            <dd>Sur l’onglet <strong>Principal</strong>, les quatre cadrans de GSServer : les angles des deux axes, l’azimut et la hauteur. <strong>Optique</strong> tourne le cadran du premier axe d’un demi-tour ; le navigateur s’en souvient.</dd>
+            <dt>Modèle 3D</dt>
+            <dd>Sur l’onglet <strong>Principal</strong>, à côté de la raquette, et sur l’onglet <strong>Modèle 3D</strong>, la carte dessine la monture en 3D, au rythme de ses mouvements. Faites glisser pour tourner la vue, la molette pour zoomer. Le bouton aux curseurs retourne la carte sur ses options : monture, télescope, support et taille, couleur, arrière-plan, grille au sol, cap de la boussole, lettres N E S O au loin et corrections des axes. Les choix faits sur la carte sont enregistrés aussitôt ; <strong>Enregistrer la vue actuelle</strong> garde le point de vue. Le bouton fléché ouvre la vue dans sa propre fenêtre. La face avant porte un bouton de connexion et peut aussi montrer les coordonnées : aucune (au départ), les coordonnées séparément en haut, ou le tout dans un panneau à gauche, à droite, en haut ou en bas. Au dos, cochez ce qui s’affiche et choisissez heures ou degrés pour Ra. Les choix <strong>État de la monture</strong>, désactivés au départ, affichent suivi, pointage, parc, position initiale, guidage, côté du pilier et UTC, chacun au choix, avec ou sans coordonnées ; un double-clic sur Ra les change aussi.</dd>
         </dl>
     </section>
 
@@ -126,6 +137,16 @@
             <dt>Angle de retournement à l’est du méridien, angle de retournement à l’ouest du méridien</dt>
             <dd>Jusqu’où une monture équatoriale allemande peut dépasser le méridien, 15° sauf modification. Le suivi
                 s’arrête à la limite.</dd>
+            <dt>Limites actives</dt>
+            <dd>Désactivées, une monture en suivi ou en mouvement dépasse toutes les limites. Les pointages et synchronisations restent vérifiés.</dd>
+            <dt>Limite de suivi au méridien</dt>
+            <dd>Jusqu’où une monture équatoriale allemande peut continuer le suivi au-delà de l’angle de retournement, 0° sauf modification.</dd>
+            <dt>À la limite du méridien, À la limite d’horizon</dt>
+            <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à une position enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer cette position conserve le choix, et elle ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté.</dd>
+            <dt>Appliquer la limite d’horizon aux pointages</dt>
+            <dd>Décochée, un pointage peut finir sous la hauteur minimale ; ce que fait alors le suivi est choisi ci-dessus.</dd>
+            <dt>Course des axes</dt>
+            <dd>Jusqu’où tournent les axes d’une monture à fourche ou altazimutale. Laisser les trois vides pour la course habituelle.</dd>
             <dt>Synchronisation maximale</dt>
             <dd>Une synchronisation qui déplacerait davantage la position est refusée.</dd>
             <dt>Vitesses de guidage</dt>
@@ -175,7 +196,7 @@
         <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
         <dl>
             <dt>Barre des coordonnées</dt>
-            <dd>À côté du nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
+            <dd>Sous le nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
                 sidéral, et dessous l’état de la monture, le côté du pilier et l’heure. Un double-clic sur l’ascension
                 droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise.</dd>
             <dt>Fenêtre des coordonnées</dt>
@@ -216,12 +237,29 @@
                 déduit d’une caméra ou d’un oculaire. Avec <strong>Limites actives</strong>, un point exigeant un
                 retournement au méridien est refusé, et après un déplacement loin hors de la spirale une nouvelle
                 commence. Le suivi est activé. Quitter la page oublie la recherche.</dd>
+            <dt>Retournement</dt>
+            <dd>Sur la carte Actions, comme dans GSServer : après confirmation, pointe la même position depuis l’autre côté du pied, dans les limites. Une monture à fourche affiche <strong>Passer par le pôle</strong>, une altazimutale <strong>Inverser l’azimut</strong>. Indisponible au parc ou pendant un pointage.</dd>
+            <dt>Info monture</dt>
+            <dd>Sous les boutons Actions, comme dans GSServer : ce que la monture dit d’elle-même, nom, version, pas et fonctions. Les valeurs non fournies apparaissent en --.</dd>
             <dt>Impulsion de guidage</dt>
             <dd>Nord, sud, est ou ouest. Choisissez une impulsion de la monture par sa vitesse, ou <strong>Réglage de la
                 monture</strong> pour une impulsion de 1000 ms à la vitesse de guidage. Un clic envoie une impulsion ;
                 maintenir le bouton en envoie une autre après chaque impulsion et son intervalle, jusqu’au relâchement.
-                Le suivi doit être actif. Le graphique montre l’écart entre la durée de chaque impulsion et celle
-                demandée.</dd>
+                Le suivi doit être actif.</dd>
+            <dt>Graphiques</dt>
+            <dd>L’onglet <strong>Graphiques</strong> (ou une fenêtre à part, depuis le coin de la carte) ; le dos de la carte porte toutes
+                les options. <strong>Positions</strong> trace les deux axes en secondes d’arc, degrés ou pas ;
+                <strong>Normaliser</strong> retire la vitesse de suivi de l’axe 1. <strong>Impulsions</strong> trace les
+                impulsions de guidage et les refus, l’écart de la dernière durée et, une fois connecté à PHD2, son erreur
+                de guidage. <strong>Démarrer</strong> lance la collecte ; la molette zoome et <strong>Ajuster</strong>
+                annule le zoom. La collecte n’a lieu que fenêtre ouverte. <strong>Jeu en Dec</strong> allonge de ce
+                nombre de pas une impulsion en Dec qui change de sens, d’une seconde au plus.</dd>
+            <dt>Snap</dt>
+            <dd>L’onglet <strong>Snap</strong> réunit les deux ports Snap, qui déclenchent l’obturateur ; la monture
+                doit être connectée. Chaque port s’active pendant la minuterie, se coupe, attend le délai et recommence.
+                Avec <strong>Dithering avec PHD2</strong>, PHD2 effectue un dithering entre les poses ; un échec est
+                affiché et la séquence continue. Fermer la fenêtre ne l’arrête pas ; déconnecter la monture ou mettre
+                l’ordinateur en veille, si. <strong>Tout arrêter</strong> arrête la monture, pas l’obturateur.</dd>
         </dl>
     </section>
 
@@ -272,6 +310,24 @@
             changé.</p>
     </section>
 
+    <section id="alerts">
+        <h2>Alertes</h2>
+        <p>Une alerte signale ce qui demande votre attention : un <strong>Avertissement</strong> pour un fonctionnement dégradé, une <strong>Erreur</strong> pour un échec, <strong>Critique</strong> pour un arrêt de sécurité. Une répétition est comptée, non ajoutée à la liste.</p>
+        <dl>
+            <dt>Compteur</dt>
+            <dd>En haut de chaque page : erreurs et alertes critiques en rouge, avertissements en ambre. Il n’apparaît que s’il y en a d’ouvertes et ouvre un volet des alertes. Un point dans le menu marque une monture qui en a.</dd>
+            <dt>Messages à l’écran</dt>
+            <dd>Les alertes critiques restent jusqu’à leur fermeture, les erreurs 15 secondes. Les avertissements ne s’affichent que si la case est cochée dans les <strong>Paramètres</strong>.</dd>
+            <dt>Page des alertes</dt>
+            <dd><strong>Ouvrir la liste complète</strong> dans le volet. Filtrez par monture, gravité et état ; <strong>Acquitter</strong> ou <strong>Tout acquitter</strong>, <strong>Effacer les résolues</strong>, ou <strong>Exporter en CSV</strong>. Chaque alerte mène à sa monture et aux journaux de ce moment.</dd>
+            <dt>Résolue</dt>
+            <dd>Une alerte est résolue quand sa cause a visiblement disparu. L’alerte de sécurité d’une monture exige qu’elle soit sans défaut, au repos, et en suivi ou parquée ; la déconnexion ne la résout pas.</dd>
+            <dt>Icône de notification</dt>
+            <dd>Son image et son infobulle suivent les alertes ouvertes, et <strong>Alertes</strong> dans son menu ouvre la page. Windows vous avertit des alertes critiques, et des erreurs sauf si c’est désactivé dans les <strong>Paramètres</strong>.</dd>
+        </dl>
+        <p>Le serveur garde les 500 dernières alertes tant qu’il fonctionne.</p>
+    </section>
+
     <section id="safety">
         <h2>Sécurité</h2>
         <ul>
@@ -295,9 +351,11 @@
             <li><code>sites.json</code> : les sites enregistrés.</li>
             <li><code>*.bak</code> : copies antérieures. Un fichier d’une ancienne version est sauvegardé avant sa mise à
                 jour.</li>
-            <li><code>Logs</code> : journaux de session, d’erreurs et du moniteur, gardés 7 jours.</li>
         </ul>
         <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
+        <p>Les journaux de session, d’erreurs et du moniteur sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours. La désinstallation les conserve.</p>
+        <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>Latest</code> et les 20 dernières dans <code>Snapshots</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, à l’arrêt normal et par <strong>Créer une copie d’assistance</strong>. <strong>Créer un paquet d’assistance</strong> compresse la plus récente avec deux jours de journaux. Les deux sont dans les réglages et le menu de la zone de notification ; ils contiennent vos sites, jamais le code d’accès.</p>
+        <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….txt</code>, est écrit avec les journaux à chaque démarrage (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
     </section>
 
     <section id="trouble">

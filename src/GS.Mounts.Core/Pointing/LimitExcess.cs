@@ -34,6 +34,11 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
         : Axis > before.Axis ? "axis"
         : null;
 
+    // Only what has grown since before; the rest counts as nothing.
+    public LimitExcess GrownSince(LimitExcess before) => new(
+        HourAngle > before.HourAngle ? HourAngle : 0, Horizon > before.Horizon ? Horizon : 0,
+        Axis > before.Axis ? Axis : 0);
+
     /// <summary>Measures a position against the limits.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="mount">Mount angles.</param>

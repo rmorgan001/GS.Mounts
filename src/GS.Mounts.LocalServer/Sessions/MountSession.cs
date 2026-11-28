@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
@@ -45,10 +46,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     public int Slot => slot;
 
+    /// <summary>PHD2's guide steps, for the slot's pulse chart.</summary>
+    public PhdFeed Phd { get; } = new(services.Time);
+
     /// <summary>Commands are refused while the computer sleeps or the server is ending.</summary>
     public bool IsSuspended => _held is not null;
 
     public int ClientCount => _clients.Count;
+
+    /// <summary>Connected COM clients, whose ids count up from one; the pages' own is not among them.</summary>
+    public int ComClientCount => _clients.ComCount;
 
     /// <summary>The connected mount, or null. For readers that must not fail as a slot closes.</summary>
     public ActiveMount? ActiveOrNull => _connection?.Mount;
@@ -61,7 +68,24 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (_connection is not { } connection) return;
         try
         {
+            // The mount first: ending an exposure sequence waits for answers.
             connection.Mount.Layer.EmergencyStop();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"Stopping before sleep: {e.Message}");
+        }
+        try
+        {
+            // An exposure sequence does not carry on through a sleep.
+            connection.Mount.Snap?.StopAll();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"Stopping snap before sleep: {e.Message}");
+        }
+        try
+        {
             // Stops are only queued: an answer to a later request shows that they have gone.
             ((IAxisActuator)connection.Mount.Driver).GetAxisStatus(Axis.Axis1);
             connection.Mount.State.Refresh();
@@ -89,14 +113,18 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 try
                 {
                     if (_connection is null) return;
-                    Close();
+                    Close(announce: false);
                     OpenConnection();
                     Log("Reconnected after sleep");
                 }
                 catch (Exception e)
                 {
                     _clients.Clear();
-                    Log(MonitorType.Error, $"{SlotLabel.ChooserName(slot)} could not reconnect after sleep: {e.Message}");
+                    var failed = $"{SlotLabel.ChooserName(slot)} could not reconnect after sleep: {e.Message}";
+                    if (services.Alerts is { } alerts)
+                        alerts.Raise($"slot{slot}.connect", AlertSeverity.Error, slot, "Link", failed);
+                    else Log(MonitorType.Error, failed);
+                    Announce(MountAnnouncement.Disconnected);
                 }
                 finally
                 {
@@ -114,7 +142,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         _held = $"{SlotLabel.ChooserName(slot)} takes no commands: the server is ending";
         if (_connection is not { } connection) return;
-        connection.Mount.Link.EmergencyShutdown(connection.Mount.Driver.EmergencyStopAll, deadline);
+        var driver = connection.Mount.Driver;
+        connection.Mount.Link.EmergencyShutdown(() =>
+        {
+            driver.EmergencyStopAll();
+            // After the stops: a camera's shutter is not left open either.
+            (driver as ISnapPorts)?.ReleaseSnapPorts();
+        }, deadline);
     }
 
     private void OpenConnection()
@@ -158,6 +192,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public ActiveMount Mount => _connection?.Mount
                                 ?? throw new MountNotConnectedException($"{SlotLabel.ChooserName(slot)} is not connected");
 
+    /// <summary>Says something about this mount, if its voice and that area are on.</summary>
+    public void Announce(MountAnnouncement what, string? detail = null) => services.Voice?.Say(slot, what, detail);
+
     /// <summary>This client is connected, and the mount with it.</summary>
     public bool IsConnected(long client) => _connection is not null && _clients.Contains(client);
 
@@ -175,8 +212,20 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         if (_connection is null)
         {
-            OpenConnection();
+            try
+            {
+                OpenConnection();
+            }
+            catch (Exception e)
+            {
+                services.Alerts?.Raise($"slot{slot}.connect", AlertSeverity.Error, slot, "Link",
+                    $"{SlotLabel.ChooserName(slot)} could not connect: {e.Message}");
+                throw;
+            }
+            services.Alerts?.Resolve($"slot{slot}.connect");
+            services.Alerts?.Resolve($"slot{slot}.link");
             Log($"Connected {Mount.Driver.Metadata.DisplayName}");
+            Announce(MountAnnouncement.Connected);
         }
         _clients.Add(client);
     });
@@ -256,6 +305,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             if (_disposed) return;
             _disposed = true;
+            Phd.Dispose();
             closing = _last = _last.ContinueWith(_ =>
             {
                 _clients.Clear();
@@ -280,12 +330,14 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         }
     }
 
-    private void Close()
+    // Not announced when the mount is to be opened again at once.
+    private void Close(bool announce = true)
     {
         if (_connection is not { } connection) return;
         _connection = null;
         connection.Dispose();
         Log("Disconnected");
+        if (announce) Announce(MountAnnouncement.Disconnected);
     }
 
     private Task Enqueue(long client, Action work)

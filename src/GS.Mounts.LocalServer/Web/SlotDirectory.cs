@@ -24,11 +24,12 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>The slots as the user interface sees them, from settings and the latest snapshots.</summary>
 public sealed class SlotDirectory(
     SlotManager slots, ISettingsService settings, PulseHistory? pulses = null,
-    Abstractions.Sites.ISiteManager? sites = null) : ISlotDirectory
+    Abstractions.Sites.ISiteManager? sites = null, Abstractions.Monitoring.IMonitor? monitor = null)
+    : ISlotDirectory
 {
     private readonly PulseHistory _pulses = pulses ?? new PulseHistory();
 
-    public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses);
+    public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses, sites, monitor);
 
     public string? Warning
     {
@@ -51,7 +52,7 @@ public sealed class SlotDirectory(
     private SlotOverview Row(MountSession session)
     {
         var slot = settings.GetSlot(session.Slot);
-        var port = slot.Transport?.Kind switch
+        var port = !slots.UsesPort(slot.DriverId) ? null : slot.Transport?.Kind switch
         {
             TransportKind.Serial => slot.Transport.FallbackPort,
             TransportKind.Udp => slot.Transport.Udp?.Address,

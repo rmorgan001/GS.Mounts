@@ -1,0 +1,120 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.RegularExpressions;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The Flip SoP action, and the moon behind a mount not connected.</summary>
+public sealed class FlipAndMoonTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private MountPanel Panel() => new(_h.Slots[1], _h.Settings, new PulseHistory());
+
+    private async Task<T> Served<T>(Func<HttpClient, Task<T>> get)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return await get(client);
+    }
+
+    private Task<string> Page(string path) =>
+        Served(async c => WebUtility.HtmlDecode(await c.GetStringAsync(path)));
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_actions_card_offers_Flip_SoP(string path)
+    {
+        _h.Slots[1].Connect(1);
+
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<button [^>]*class=\"flip-pier\"[^>]*>Flip SoP</button>").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<button [^>]*class=\"flip-pier\"[^>]*disabled").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_parked_mount_cannot_be_flipped()
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        Panel().Park();
+        SessionHarness.Until(() => Panel().Read().Snapshot is { AtPark: true }, "the park", 60);
+
+        Regex.IsMatch(await Page("/mount/1"), "<button [^>]*class=\"flip-pier\"[^>]*disabled").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Flipping_slews_to_the_same_place_from_the_other_side()
+    {
+        _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        var view = new MountDashboardViewModel(panel);
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+        // A little east of the meridian, within reach from either side.
+        var target = new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40);
+        panel.Slew(target);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the slew", 90);
+        var before = panel.Read().Snapshot!;
+
+        view.FlipSideOfPierCommand.Execute(null);
+
+        view.ErrorMessage.ShouldBeNull();
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None } s
+                                   && s.SideOfPier != before.SideOfPier, "the flip", 120);
+        var after = panel.Read().Snapshot!;
+        after.RaDec.RightAscensionHours.ShouldBe(before.RaDec.RightAscensionHours, 0.01);
+        after.RaDec.DeclinationDegrees.ShouldBe(before.RaDec.DeclinationDegrees, 0.1);
+        view.Dispose();
+    }
+
+    [Fact]
+    public void A_flip_outside_the_limits_says_why()
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        var view = new MountDashboardViewModel(Panel());
+
+        // At home the mount is a long way past the flip angle on the other side.
+        view.FlipSideOfPierCommand.Execute(null);
+
+        view.ErrorMessage!.ShouldContain("SideOfPier");
+        view.Dispose();
+    }
+
+    [Fact]
+    public async Task A_mount_not_connected_shows_the_moon_and_a_connected_one_does_not()
+    {
+        (await Page("/mount/1")).ShouldContain("cards dash tab-main offline");
+        var picture = await Served(c => c.GetByteArrayAsync("/_content/GS.Mounts.WebUI/images/moon.jpg"));
+        picture.Length.ShouldBeGreaterThan(10_000);
+        (await Served(c => c.GetStringAsync("/_content/GS.Mounts.WebUI/app.css"))).ShouldContain("images/moon.jpg");
+
+        _h.Slots[1].Connect(1);
+
+        (await Page("/mount/1")).ShouldNotContain(" offline\"");
+    }
+}

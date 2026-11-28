@@ -15,6 +15,7 @@
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
+        <li><a href="help#alerts">Alerts</a></li>
         <li><a href="help#safety">Safety</a></li>
         <li><a href="help#files">Where things are stored</a></li>
         <li><a href="help#trouble">Troubleshooting</a></li>
@@ -71,7 +72,7 @@
             apply to a connected mount straight away, or when a slew in progress ends.</p>
         <dl>
             <dt>Name</dt>
-            <dd>At the top of the mount's first card. It shows under the mount's Chooser name, and the voice uses it.</dd>
+            <dd>At the top of the mount's first card. It shows under the mount's Chooser name.</dd>
             <dt>Control</dt>
             <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
@@ -79,8 +80,7 @@
             <dt>Voice</dt>
             <dd>How the mount is announced. With <strong>Voice announcements</strong>
                 ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
-                rate, slews, pier side, sync, park set, abort, stop and errors. It calls the mount by its name, or by
-                <strong>GS Mount</strong> number if it has none. Each mount has
+                rate, slews, pier side, sync, park set, abort, stop and errors. It calls the mount by its number, such as <strong>1, parked</strong>. Each mount has
                 its own volume and its own voice, chosen from those installed in Windows. <strong>Test voice</strong> tries
                 them before you save.</dd>
             <dt>Allow raw commands</dt>
@@ -91,6 +91,18 @@
             <dd>The kind of mount (German equatorial, fork or altazimuth) and which features it offers. Under
                 <strong>Advanced</strong>: the fastest slew rate and acceleration of the simulated axes, and the delay
                 and variation of its replies. Home sensors are reported by the mount.</dd>
+            <dt>Mount Settings</dt>
+            <dd><strong>Export</strong> writes the mount’s saved settings to a JSON file. <strong>Import</strong> replaces them with a file’s, from this mount or another, after asking; disconnect the mount first. Whether it is parked is left as it is. The Settings page does the same for the server’s settings, less its access code.</dd>
+            <dt>Reset to defaults</dt>
+            <dd>In the Move rates, Pulse rates and driver settings windows, this puts the usual values in the boxes. Save keeps them; Cancel leaves things as they were. Boxes locked while the mount is connected are not changed.</dd>
+            <dt>Voice areas</dt>
+            <dd>With voice announcements on, the boxes under <strong>Announce</strong> choose what is spoken: connection, slewing, tracking, park and home, hand control, guide pulses, sync and pier side, errors and setup. All start ticked. Slews, tracking and the like are spoken whichever application asked for them; hand control and guide buttons only when pressed on these pages.</dd>
+            <dt>Prefix</dt>
+            <dd>What the voice says before each of the mount’s announcements: the mount’s number to start with. Type up to 20 characters of your own, or leave it blank to say nothing first.</dd>
+            <dt>Gauges</dt>
+            <dd>On the <strong>Main</strong> tab, GSServer’s four gauges: the mount’s two axis angles, and the azimuth and altitude. <strong>Optics</strong> turns the first axis gauge half way round; the browser remembers it.</dd>
+            <dt>3D Model</dt>
+            <dd>On the mount page’s <strong>Main</strong> tab, beside the hand control, and on its <strong>3D Model</strong> tab, the card draws the mount in 3D, moving as it does. Drag to turn the view and scroll to zoom. The button with the sliders turns the card over to its options: the mount, telescope, support and size, colour, background, ground grid, compass heading, distant N E S W letters and axis adjustments. Choices on the card are saved as they are made; <strong>Save current view</strong> keeps the viewpoint. The arrow button opens the view in its own window. The front has a connect button, and can also show the coordinates: none (to start with), each coordinate on its own along the top, or all in a panel on the left, right, top or bottom. On the back, tick which show and choose hours or degrees for Ra. The <strong>Mount state</strong> choices, off to start with, show tracking, slewing, parked, at home, guiding, pier side and UTC, each ticked or not, with or without coordinates; double-clicking Ra also switches them.</dd>
         </dl>
     </section>
 
@@ -119,6 +131,16 @@
             <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
             <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the
                 limit.</dd>
+            <dt>Limits On</dt>
+            <dd>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</dd>
+            <dt>Meridian tracking limit</dt>
+            <dd>How far past the flip angle a German equatorial mount may go on tracking, 0° unless changed.</dd>
+            <dt>At the meridian limit, At the horizon limit</dt>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at a saved position, which becomes the chosen park position. A stop or abort given first cancels that park; renaming that position keeps the choice, and it cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops.</dd>
+            <dt>Apply the horizon limit to slews</dt>
+            <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
+            <dt>Axis travel</dt>
+            <dd>How far the axes of a fork or altazimuth mount may turn. Leave all three empty for the usual travel.</dd>
             <dt>Largest sync</dt>
             <dd>A sync that would move the position further than this is refused.</dd>
             <dt>Guide rates</dt>
@@ -164,7 +186,7 @@
         <p>The <strong>X</strong> on a message closes it. It comes back if there is something new to say.</p>
         <dl>
             <dt>Coordinates bar</dt>
-            <dd>Beside the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
+            <dd>Beneath the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
                 and under them the mount's state, side of pier and time. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
                 connection is poor.</dd>
             <dt>Coordinates window</dt>
@@ -199,11 +221,29 @@
                 apply at the next New; <strong>Calculate</strong> finds them from a camera or an eyepiece. With
                 <strong>Limits On</strong>, a point needing a meridian flip is refused, and after a move well outside the
                 spiral a new one begins. Tracking is turned on. Leaving the page forgets the search.</dd>
+            <dt>Flip SoP</dt>
+            <dd>On the Actions card, as GSServer: after asking, slews to the same position from the other side of the pier, within the limits. A fork mount shows <strong>Flip Polar</strong> and an altazimuth one <strong>Flip Az</strong>. Not offered while parked or slewing.</dd>
+            <dt>Mount info</dt>
+            <dd>Under the Actions buttons, as GSServer’s dialog: what the mount says of itself, such as its name, version, steps and supported features. Values it does not report show as --.</dd>
             <dt>Guide pulse</dt>
             <dd>North, south, east or west. Choose one of the mount's pulses by its rate, or <strong>Mount
                 setting</strong> for a 1000 ms pulse at the mount's guide rate. A click sends one pulse; holding a
-                button sends another after each pulse and its interval, until you let go. Tracking must be on. The chart
-                shows how far each pulse's length was from what was asked.</dd>
+                button sends another after each pulse and its interval, until you let go. Tracking must be on.</dd>
+            <dt>Charts</dt>
+            <dd>The <strong>Charts</strong> tab (or its own window, from the card's corner); the card turns over to every option.
+                <strong>Plot</strong> draws the two axis positions in arc seconds, degrees or steps;
+                <strong>Normalise</strong> takes the tracking rate out of axis 1. <strong>Pulses</strong> draws guide
+                pulses and refused pulses, with how far the latest length was from what was asked, and PHD2's guiding
+                error once connected to PHD2. Press <strong>Start</strong> to gather; the mouse wheel zooms and
+                <strong>Fit</strong> undoes it. Charts gather only while their window is open. <strong>Dec
+                backlash</strong> lengthens a declination guide pulse that reverses direction by that many motor steps,
+                adding at most one second.</dd>
+            <dt>Snap</dt>
+            <dd>The <strong>Snap</strong> tab holds the two snap ports, which fire a camera's shutter; the mount must
+                be connected. Each port switches on for its timer, off, waits its delay, and repeats for its loops. With
+                <strong>Dither with PHD2</strong> it asks PHD2 to dither and settle between exposures; a dither that
+                fails is shown and the sequence goes on. Closing the window does not stop a sequence; disconnecting the
+                mount or the computer sleeping does. <strong>Stop All</strong> stops the mount, not the shutter.</dd>
         </dl>
     </section>
 
@@ -250,6 +290,24 @@
             changed.</p>
     </section>
 
+    <section id="alerts">
+        <h2>Alerts</h2>
+        <p>An alert tells you of something that needs attention: a <strong>Warning</strong> that something is degraded, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again.</p>
+        <dl>
+            <dt>Badge</dt>
+            <dd>At the top of every page: errors and critical alerts in red, warnings in amber. It shows only while some are open, and opens a panel of alerts. A dot in the menu marks a mount with open alerts.</dd>
+            <dt>Pop-up messages</dt>
+            <dd>Critical alerts stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>.</dd>
+            <dt>Alerts page</dt>
+            <dd><strong>Open full list</strong> in the panel. Filter by mount, severity and state; <strong>Acknowledge</strong> one or all, <strong>Clear resolved</strong>, or <strong>Export CSV</strong>. Each alert links to its mount and to the logs of that time.</dd>
+            <dt>Resolved</dt>
+            <dd>An alert resolves when its cause is seen to be gone. A mount's safety alert needs the mount to be without a fault, at rest, and tracking or parked; disconnecting does not resolve it.</dd>
+            <dt>Tray icon</dt>
+            <dd>Its picture and tooltip follow the open alerts, and <strong>Alerts</strong> in its menu opens the page. Windows notifies you of critical alerts, and of errors unless switched off under <strong>Settings</strong>.</dd>
+        </dl>
+        <p>The server keeps the last 500 alerts while it runs.</p>
+    </section>
+
     <section id="safety">
         <h2>Safety</h2>
         <ul>
@@ -272,9 +330,11 @@
             <li><code>settings.json</code>: the server and mount settings.</li>
             <li><code>sites.json</code>: the saved sites.</li>
             <li><code>*.bak</code>: earlier copies. A file from an older version is backed up before it is updated.</li>
-            <li><code>Logs</code>: session, error and monitor logs, kept for 7 days.</li>
         </ul>
         <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
+        <p>The session, error and monitor logs are in <code>Documents\GS.Mounts</code>, kept for 7 days. Uninstalling leaves them.</p>
+        <p>Copies of the settings and sites are kept there too: the newest in <code>Latest</code> and the last 20 in <code>Snapshots</code>, taken at start, after saves, before an upgrade, at a clean exit and from <strong>Create support copy</strong>. <strong>Create support package</strong> zips the newest with two days of logs. Both are on the Settings page and the tray menu; they hold your site locations, never the access code.</p>
+        <p>A file describing the computer, <code>GSSEnvironment….txt</code>, is written with the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 
     <section id="trouble">

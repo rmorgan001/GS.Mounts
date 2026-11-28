@@ -53,20 +53,41 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private int _dropped;
     private volatile bool _stopping;
 
-    /// <summary>Deletes old logs and starts the writer.</summary>
-    public MountMonitor(string directory, IMountClock clock, MonitorSettings settings)
+    /// <summary>Deletes old logs and starts the writer. With no folder, nothing is written to disk.</summary>
+    public MountMonitor(string? directory, IMountClock clock, MonitorSettings settings)
     {
-        Directory.CreateDirectory(directory);
-        DeleteOldLogs(directory);
+        if (directory is not null)
+        {
+            try
+            {
+                Directory.CreateDirectory(directory);
+                // Shows that the folder can be written to, which creating one that exists does not.
+                var probe = Path.Combine(directory, ".write-" + Guid.NewGuid().ToString("N"));
+                System.IO.File.WriteAllBytes(probe, []);
+                System.IO.File.Delete(probe);
+                DeleteOldLogs(directory);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
+                                          or NotSupportedException or System.Security.SecurityException)
+            {
+                // The server serves its mounts without logs rather than not at all.
+                Unusable = $"No logs are written: the log folder {directory} cannot be used. {e.Message}";
+                directory = null;
+            }
+        }
         _clock = clock;
         _settings = settings;
         var stamp = DateTime.UtcNow.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
-        _session = new LogFile(Path.Combine(directory, "GSSessionLog" + stamp));
-        _errors = new LogFile(Path.Combine(directory, "GSErrorLog" + stamp));
-        _monitor = new LogFile(Path.Combine(directory, "GSMonitorLog" + stamp));
+        string? File(string name) => directory is null ? null : Path.Combine(directory, name + stamp);
+        _session = new LogFile(File("GSSessionLog"));
+        _errors = new LogFile(File("GSErrorLog"));
+        _monitor = new LogFile(File("GSMonitorLog"));
         _writer = new Thread(Run) { IsBackground = true, Name = "LogWriter", Priority = ThreadPriority.BelowNormal };
         _writer.Start();
     }
+
+    /// <summary>Why no logs are written although a folder was given, or null.</summary>
+    public string? Unusable { get; }
 
     /// <summary>Raised on the writer thread for each entry the running monitor shows.</summary>
     public event EventHandler<MonitorEntry>? EntryAdded;
@@ -245,13 +266,14 @@ public sealed class MountMonitor : IMonitor, IDisposable
     }
 
     /// <summary>One pipe-separated log file, created when first written. Used by the writer thread only.</summary>
-    private sealed class LogFile(string path) : IDisposable
+    private sealed class LogFile(string? path) : IDisposable
     {
         private StreamWriter? _stream;
         private long _index;
 
         public void Write(MonitorEntry e)
         {
+            if (path is null) return;
             _stream ??= new StreamWriter(
                 new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(true));
             _stream.WriteLine(string.Create(CultureInfo.InvariantCulture,

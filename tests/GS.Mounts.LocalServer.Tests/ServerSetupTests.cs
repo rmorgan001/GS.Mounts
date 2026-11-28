@@ -118,19 +118,26 @@ public sealed class ServerSetupTests : IDisposable
     public async Task The_logs_page_holds_the_monitor_s_dialog_closed()
     {
         var port = TestPort.Next();
-        await using var host = await WebUiHost.StartAsync(
-            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), server: Setup,
-            logs: new LogSource(new Infrastructure.Logging.MountMonitor(
-                Path.Combine(Path.GetTempPath(), "gsm-mon-" + Guid.NewGuid().ToString("N")), _h.Clock,
-                new MonitorSettings()), Path.GetTempPath()));
-        using var client = new HttpClient { BaseAddress = host.Address };
+        var folder = Directory.CreateTempSubdirectory("gsm-mon-").FullName;
+        try
+        {
+            using var monitor = new Infrastructure.Logging.MountMonitor(folder, _h.Clock, new MonitorSettings());
+            await using var host = await WebUiHost.StartAsync(
+                port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+                server: Setup, logs: new LogSource(monitor, folder));
+            using var client = new HttpClient { BaseAddress = host.Address };
 
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/logs"));
+            var page = WebUtility.HtmlDecode(await client.GetStringAsync("/logs"));
 
-        page.ShouldContain("class=\"confirm-backdrop setup-dialog closed\"");
-        foreach (var words in new[] { "Monitor</button>", "Devices", "Categories", "Types", "Alignment" })
-            page.ShouldContain(words);
-        page.ShouldNotContain("href=\"settings\">Settings</a></div>");
+            page.ShouldContain("class=\"confirm-backdrop setup-dialog closed\"");
+            foreach (var words in new[] { "Monitor</button>", "Devices", "Categories", "Types", "Alignment" })
+                page.ShouldContain(words);
+            page.ShouldNotContain("href=\"settings\">Settings</a></div>");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Theory]

@@ -80,7 +80,9 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
         }
     }
 
-    private bool MigrateDriver(JsonObject slot, int number)
+    /// <summary>Brings the driver's settings in a slot's object up to date. True if anything changed.</summary>
+    /// <exception cref="MigrationException">They could not be brought up to date.</exception>
+    public bool MigrateDriver(JsonObject slot, int number)
     {
         if (slot["driverSettings"] is not JsonObject values || Driver(slot["driverId"]) is not { } driver) return false;
         var from = Whole(values[Version]) ?? 1;

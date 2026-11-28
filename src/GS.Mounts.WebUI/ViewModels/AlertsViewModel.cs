@@ -1,0 +1,172 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Text;
+using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Monitoring;
+
+namespace GS.Mounts.WebUI.ViewModels;
+
+/// <summary>Which alerts to show by their state.</summary>
+public enum AlertStateFilter
+{
+    /// <summary>Every one.</summary>
+    All,
+    /// <summary>Neither seen nor cleared.</summary>
+    Open,
+    /// <summary>Not cleared.</summary>
+    Unresolved,
+    /// <summary>Cleared.</summary>
+    Resolved
+}
+
+/// <summary>The alerts, filtered, newest first: the slide-over panel and the alerts page.</summary>
+public sealed class AlertsViewModel(IAlertService alerts)
+{
+    /// <summary>The slot to show, 0 for the server, or null for all.</summary>
+    public int? Slot { get; set; }
+
+    /// <summary>The severity to show, or null for all.</summary>
+    public AlertSeverity? Severity { get; set; }
+
+    /// <summary>The state to show.</summary>
+    public AlertStateFilter State { get; set; }
+
+    /// <summary>The alerts that pass the filters.</summary>
+    public IReadOnlyList<Alert> Shown => [.. alerts.All().Where(Passes)];
+
+    /// <summary>Open errors and critical alerts: the red badge.</summary>
+    public int Errors => alerts.All().Count(a => a.Open && a.Severity >= AlertSeverity.Error);
+
+    /// <summary>Open warnings: the amber badge.</summary>
+    public int Warnings => alerts.All().Count(a => a.Open && a.Severity == AlertSeverity.Warning);
+
+    /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
+    public AlertSeverity? Worst(int slot) =>
+        alerts.All().Where(a => a.Open && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
+
+    /// <summary>Marks one seen.</summary>
+    public void Acknowledge(long id) => alerts.Acknowledge(id);
+
+    /// <summary>Marks seen every alert, or those of the slot chosen.</summary>
+    public void AcknowledgeAll()
+    {
+        if (Slot == 0)
+            foreach (var alert in alerts.All().Where(a => a.Slot is null))
+                alerts.Acknowledge(alert.Id);
+        else alerts.AcknowledgeAll(Slot);
+    }
+
+    /// <summary>Removes the resolved.</summary>
+    public void ClearResolved() => alerts.ClearResolved();
+
+    private bool Passes(Alert a) =>
+        (Slot is null || (a.Slot ?? 0) == Slot)
+        && (Severity is null || a.Severity == Severity)
+        && State switch
+        {
+            AlertStateFilter.Open => a.Open,
+            AlertStateFilter.Unresolved => !a.Resolved,
+            AlertStateFilter.Resolved => a.Resolved,
+            _ => true
+        };
+
+    /// <summary>The alerts shown, as comma separated values.</summary>
+    public string Csv()
+    {
+        var csv = new StringBuilder(
+            "Id,Severity,Slot,Category,Message,Details,FirstUtc,LastUtc,Count,Acknowledged,Resolved,ResolvedUtc\r\n");
+        static string Time(DateTime? t) => t?.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture) ?? "";
+        foreach (var a in Shown)
+            csv.AppendJoin(',',
+                    a.Id.ToString(CultureInfo.InvariantCulture), a.Severity.ToString(), Field(Label(a.Slot)),
+                    Field(a.Category), Field(a.Message), Field(a.Details ?? ""), Time(a.FirstUtc), Time(a.LastUtc),
+                    a.Count.ToString(CultureInfo.InvariantCulture), a.Acknowledged.ToString(), a.Resolved.ToString(),
+                    Time(a.ResolvedUtc))
+                .Append("\r\n");
+        return csv.ToString();
+    }
+
+    /// <summary>"GS Mount n", or "Server".</summary>
+    public static string Label(int? slot) => slot is { } n ? SlotLabel.ChooserName(n) : "Server";
+
+    // Quoted, and never taken by a spreadsheet for a formula.
+    private static string Field(string text)
+    {
+        if (text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r') text = "'" + text;
+        return "\"" + text.Replace("\"", "\"\"") + "\"";
+    }
+}
+
+/// <summary>A message in the corner.</summary>
+/// <param name="Alert">What it says, as the alert stands now.</param>
+/// <param name="Until">When it goes by itself, or null to stay until dismissed.</param>
+public sealed record Toast(Alert Alert, DateTime? Until);
+
+/// <summary>
+/// The messages in the corner of one page: critical alerts stay until dismissed, errors go after 15 seconds, and
+/// warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
+/// </summary>
+public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = null)
+{
+    /// <summary>How long an error shows.</summary>
+    public static readonly TimeSpan ErrorFor = TimeSpan.FromSeconds(15);
+
+    /// <summary>The most shown at once.</summary>
+    public const int Most = 3;
+
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    // How bad each alert was when last looked at: a new one, or one grown worse, is news. Those there when the page
+    // opened are not.
+    private readonly Dictionary<long, AlertSeverity> _seen = alerts.All().ToDictionary(a => a.Id, a => a.Severity);
+    private readonly List<Toast> _toasts = [];
+
+    /// <summary>Show warnings too.</summary>
+    public bool Warnings { get; set; }
+
+    /// <summary>The messages to show, newest first.</summary>
+    public IReadOnlyList<Toast> Shown => [.. Enumerable.Reverse(_toasts).Take(Most)];
+
+    /// <summary>How many more wait behind those shown.</summary>
+    public int More => Math.Max(0, _toasts.Count - Most);
+
+    /// <summary>Takes up new alerts, and drops messages whose time or reason has passed.</summary>
+    public void Refresh()
+    {
+        var now = _time.GetUtcNow().UtcDateTime;
+        var all = alerts.All();
+        for (var i = _toasts.Count - 1; i >= 0; i--)
+        {
+            var current = all.FirstOrDefault(a => a.Id == _toasts[i].Alert.Id);
+            if (current is null || current.Acknowledged || _toasts[i].Until <= now) _toasts.RemoveAt(i);
+            else _toasts[i] = _toasts[i] with { Alert = current };
+        }
+        foreach (var alert in all.OrderBy(a => a.Id))
+        {
+            var known = _seen.TryGetValue(alert.Id, out var before);
+            _seen[alert.Id] = alert.Severity;
+            if (known && alert.Severity <= before) continue;
+            if (alert.Acknowledged || (alert.Severity == AlertSeverity.Warning && !Warnings)) continue;
+            // In place of any message of it already showing. A critical alert stays; the others go by themselves.
+            _toasts.RemoveAll(t => t.Alert.Id == alert.Id);
+            _toasts.Add(new Toast(alert, alert.Severity == AlertSeverity.Critical ? null : now + ErrorFor));
+        }
+        foreach (var gone in _seen.Keys.Except(all.Select(a => a.Id)).ToList()) _seen.Remove(gone);
+    }
+
+    /// <summary>Takes one down; the alert itself is not marked seen.</summary>
+    public void Dismiss(long id) => _toasts.RemoveAll(t => t.Alert.Id == id);
+}

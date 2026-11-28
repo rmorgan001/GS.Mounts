@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- The server under test is x64 only. -->
+    <PlatformTarget>x64</PlatformTarget>
     <!-- The server is a self-contained executable; its tests run on the installed runtime. -->
     <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>

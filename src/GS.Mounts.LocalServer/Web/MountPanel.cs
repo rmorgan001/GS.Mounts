@@ -14,10 +14,13 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
@@ -25,7 +28,9 @@ using GS.Mounts.LocalServer.Sessions;
 namespace GS.Mounts.LocalServer.Web;
 
 /// <summary>One slot's dashboard. All browsers share one place among the slot's clients.</summary>
-public sealed class MountPanel(MountSession session, ISettingsService settings, PulseHistory pulses) : IMountPanel
+public sealed class MountPanel(
+    MountSession session, ISettingsService settings, PulseHistory pulses, ISiteManager? sites = null,
+    IMonitor? monitor = null) : IMountPanel
 {
     /// <summary>The interface's client id; COM instance ids count up from one.</summary>
     public const long Client = -1;
@@ -61,8 +66,50 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Driver.Capabilities.Mount,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates, slot.GuidePulses, slot.Park);
+            slot.MoveRates, slot.GuidePulses, slot.Park,
+            mount?.Options.Geometry.LatitudeDegrees
+            ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
+            mount?.Snap?.Read(), mount is null ? null : Scales(mount));
     }
+
+    private static ChartScales Scales(ActiveMount mount)
+    {
+        var axes = (IAxisActuator)mount.Driver;
+        return new ChartScales(
+            axes.StepsPerRevolution(Axis.Axis1), axes.StepsPerRevolution(Axis.Axis2),
+            mount.Layer.GuideRateRightAscension, mount.Layer.GuideRateDeclination, mount.Options.BaseRates);
+    }
+
+    public void StartSnap(int port)
+    {
+        var mount = session.Mount;
+        session.RequireNotHeld();
+        var snap = mount.Snap ?? throw new NotSupportedException("This mount has no snap ports");
+        snap.Start(port, settings.GetSlot(session.Slot).Snap);
+        // Sleep or shutdown may have begun while the start was on its way, after the sequences were ended.
+        if (!session.IsSuspended) return;
+        snap.Stop(port);
+        session.RequireNotHeld();
+    }
+
+    public void PauseSnap(int port) => session.ActiveOrNull?.Snap?.Pause(port);
+
+    public void StopSnap(int port) => session.ActiveOrNull?.Snap?.Stop(port);
+
+    public PhdState ReadPhd() => session.Phd.Read();
+
+    public void ConnectPhd() => _ = session.Phd.Connect(settings.GetSlot(session.Slot).Phd);
+
+    public void DisconnectPhd() => session.Phd.Disconnect();
+
+    public void LogChart(string chart, IReadOnlyList<string> points)
+    {
+        foreach (var point in points)
+            monitor?.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Data, session.Slot,
+                $"Chart|{chart}|{point}");
+    }
+
+    public void Announce(MountAnnouncement what, string? detail = null) => session.Announce(what, detail);
 
     public void Connect() => session.Connect(Client);
 
@@ -78,6 +125,8 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
             if (name is not null) Existing(park, name);
             return park with { Name = name };
         });
+        if (name is null) Announce(MountAnnouncement.ParkChosenUsual);
+        else Announce(MountAnnouncement.ParkChosen, name);
     }
 
     public void SaveParkPosition(string? previous, ParkPosition park)
@@ -106,27 +155,41 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
                 Positions = positions,
                 Name = previous is not null && settings.Name == previous ? name : settings.Name
             };
-        });
+        }, previous is null ? null : (previous, name));
+        Announce(MountAnnouncement.ParkSaved, name);
     }
 
-    public void DeleteParkPosition(string name) => Change(park =>
+    public void DeleteParkPosition(string name)
     {
-        Existing(park, name);
-        return park with
+        Change(park =>
         {
-            Positions = [.. park.Positions.Where(p => p.Name != name)],
-            Name = park.Name == name ? null : park.Name
-        };
-    });
+            Existing(park, name);
+            return park with
+            {
+                Positions = [.. park.Positions.Where(p => p.Name != name)],
+                Name = park.Name == name ? null : park.Name
+            };
+        });
+        Announce(MountAnnouncement.ParkDeleted, name);
+    }
 
     // The settings refuse a change to the position a parked mount stands at; one being parked at is refused here,
     // or the mount would arrive at the old place and be saved as parked at the new.
-    private void Change(Func<ParkSettings, ParkSettings> change) => settings.UpdateSlot(session.Slot, slot =>
-    {
-        var changed = change(slot.Park);
-        ParkGuard.RequireStill(session, slot.Park, changed);
-        return slot with { Park = changed };
-    });
+    private void Change(Func<ParkSettings, ParkSettings> change, (string From, string To)? renamed = null) =>
+        settings.UpdateSlot(session.Slot, slot =>
+        {
+            var changed = change(slot.Park);
+            ParkGuard.RequireStill(session, slot.Park, changed);
+            // The limits that park at a position follow its new name.
+            var actions = slot.LimitActions;
+            if (renamed is var (from, to))
+                actions = actions with
+                {
+                    MeridianPark = actions.MeridianPark == from ? to : actions.MeridianPark,
+                    HorizonPark = actions.HorizonPark == from ? to : actions.HorizonPark
+                };
+            return slot with { Park = changed, LimitActions = actions };
+        });
 
     private static void Existing(ParkSettings park, string name)
     {
@@ -161,6 +224,20 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public long Stops => session.Stops;
 
+    public void FlipSideOfPier() => Command(layer =>
+        layer.SideOfPier = layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East);
+
+    public MountInformation ReadMountInformation()
+    {
+        var mount = session.Mount;
+        if (mount.Driver is IMountInformation driver) return driver.ReadMountInformation();
+        // What any mount that moves by steps can say.
+        var axes = (IAxisActuator)mount.Driver;
+        return new MountInformation(
+            mount.Driver.Metadata.DisplayName, null, axes.StepsPerRevolution(Axis.Axis1),
+            axes.StepsPerRevolution(Axis.Axis2));
+    }
+
     public void Park() => Command(layer => _ = layer.Park());
 
     public void Unpark() => Command(layer => layer.Unpark());
@@ -174,7 +251,11 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public void FindHome() => Command(layer => _ = layer.FindHome());
 
-    public void AutoHome() => Command(layer => _ = layer.AutoHome());
+    public void AutoHome()
+    {
+        Command(layer => _ = layer.AutoHome());
+        Announce(MountAnnouncement.AutoHome);
+    }
 
     public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) =>
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond));

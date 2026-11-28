@@ -13,8 +13,10 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.Infrastructure.Settings;
@@ -32,11 +34,21 @@ internal sealed record StoreContent<T>(T Value, IReadOnlyList<string> Messages, 
 /// One versioned JSON file: loaded and migrated at start, recovered if damaged, never overwritten when a newer
 /// version wrote it, and written whole and atomically with the previous file kept. Fields this build does not know
 /// stay in the file. Not safe for use by several threads: the owner serialises its calls.
+/// <para>
+/// Two kinds of backup are kept (spec section 14.1.2): <c>name.json.bak</c> is the file as it was before the last
+/// save, and is what a damaged file is recovered from; <c>name.vN.bak</c> is the file as it was before an upgrade
+/// from version N, written once for that upgrade and never by a save. The last three of those are kept.
+/// </para>
 /// </summary>
 /// <typeparam name="T">The content as the program holds it.</typeparam>
 internal sealed class JsonStore<T> where T : class
 {
+    /// <summary>The upgrade backups kept.</summary>
+    public const int KeptUpgrades = 3;
+
     private readonly string _folder;
+    private readonly bool _memoryOnly;
+    private readonly Action? _upgrading;
     private readonly string _name;
     private readonly string _path;
     private readonly int _version;
@@ -48,32 +60,40 @@ internal sealed class JsonStore<T> where T : class
     private JsonObject _root = [];
 
     /// <summary>Loads the file, if there is one.</summary>
-    /// <param name="folder">Its folder, created if needed.</param>
+    /// <param name="folder">Its folder, created if needed; null reads nothing and writes nothing.</param>
     /// <param name="name">Its name without the <c>.json</c>.</param>
     /// <param name="version">The schema version this build writes.</param>
     /// <param name="migrations">The steps from older versions.</param>
     /// <param name="empty">The content when there is no usable file.</param>
     /// <param name="read">Makes content of a file's object, which is at the current version or newer.</param>
     /// <param name="write">Lays content over a file's object, giving the object to write.</param>
+    /// <param name="upgrading">Called before an upgrade changes anything.</param>
+    /// <param name="memoryOnly">The files are read and never created, changed or moved.</param>
     public JsonStore(
-        string folder, string name, int version, IReadOnlyList<ISettingsMigration> migrations, T empty,
-        Func<JsonObject, StoreContent<T>> read, Func<JsonObject, T, JsonObject> write)
+        string? folder, string name, int version, IReadOnlyList<ISettingsMigration> migrations, T empty,
+        Func<JsonObject, StoreContent<T>> read, Func<JsonObject, T, JsonObject> write, Action? upgrading = null,
+        bool memoryOnly = false)
     {
-        _folder = folder;
+        _folder = folder ?? "";
+        _memoryOnly = memoryOnly || folder is null;
+        _upgrading = upgrading;
+        IsReadOnly = _memoryOnly;
         _name = name;
-        _path = Path.Combine(folder, name + ".json");
+        _path = Path.Combine(_folder, name + ".json");
         _version = version;
         _migrations = migrations;
         _read = read;
         _write = write;
         Value = empty;
+        if (folder is null) return;
         try
         {
-            Directory.CreateDirectory(folder);
+            if (!_memoryOnly) Directory.CreateDirectory(folder);
             Load();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Failed = true;
             Abandon($"{_name}.json could not be read, so defaults are used and changes won't be saved. {e.Message}");
         }
     }
@@ -82,6 +102,9 @@ internal sealed class JsonStore<T> where T : class
 
     /// <summary>What the user should know about the file, or null.</summary>
     public string? Warning { get; private set; }
+
+    /// <summary>The warning is of something that failed: a damaged file, an unreadable one or a failed upgrade.</summary>
+    public bool Failed { get; private set; }
 
     /// <summary>Changes are kept in memory only.</summary>
     public bool IsReadOnly { get; private set; }
@@ -142,20 +165,49 @@ internal sealed class JsonStore<T> where T : class
             Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved.");
             return;
         }
-        var original = Path.Combine(_folder, $"{_name}.v{version}.bak");
         try
         {
-            if (version < _version) File.Copy(_path, original, overwrite: true);
-            if (!Adopt(root, version)) return;
-            File.Copy(_path, original, overwrite: true);
+            var older = version < _version;
+            if (older) KeepBeforeUpgrade(version);
+            if (!Adopt(root, version) || _memoryOnly) return;
+            // A driver's own settings can be brought up to date within a version of the file.
+            if (!older) KeepBeforeUpgrade(version);
             TrySave();
         }
         catch (MigrationException e)
         {
             var source = FromBackup();
+            Failed = true;
             Abandon($"{_name}.json could not be brought up to date. {e.Message}. "
                     + (source is null ? "Defaults are used" : $"The contents of {source} are used")
                     + ", and changes won't be saved.");
+        }
+    }
+
+    // The file as it stands, kept apart from the backups saving makes.
+    private void KeepBeforeUpgrade(int version)
+    {
+        if (_memoryOnly) return;
+        _upgrading?.Invoke();
+        var kept = Path.Combine(_folder, $"{_name}.v{version}.bak");
+        File.Copy(_path, kept, overwrite: true);
+        var pattern = new Regex($"^{Regex.Escape(_name)}\\.v(\\d{{1,9}})\\.bak$", RegexOptions.IgnoreCase);
+        // The one just made, whatever its number, and the highest of the others.
+        var old = new DirectoryInfo(_folder).GetFiles(_name + ".v*.bak")
+            .Select(f => (File: f, Match: pattern.Match(f.Name)))
+            .Where(f => f.Match.Success && !f.File.FullName.Equals(Path.GetFullPath(kept), StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(f => int.Parse(f.Match.Groups[1].Value, CultureInfo.InvariantCulture))
+            .Skip(KeptUpgrades - 1);
+        foreach (var (file, _) in old)
+        {
+            try
+            {
+                file.Delete();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                _messages.Add($"{file.Name} could not be removed: {e.Message}");
+            }
         }
     }
 
@@ -205,9 +257,10 @@ internal sealed class JsonStore<T> where T : class
     private void Recover(string problem)
     {
         var kept = Path.Combine(_folder, $"{_name}.corrupt-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
-        File.Move(_path, kept, overwrite: true);
+        if (!_memoryOnly) File.Move(_path, kept, overwrite: true);
         var source = FromBackup();
-        Warn($"{_name}.json was damaged and is now {Path.GetFileName(kept)} ({problem}). "
+        Failed = true;
+        Warn($"{_name}.json was damaged{(_memoryOnly ? "" : $" and is now {Path.GetFileName(kept)}")} ({problem}). "
              + (source is null ? "Defaults are used." : $"The contents come from {source}."));
         // Written now: a restart would otherwise find no file and start afresh.
         if (source is not null) TrySave();
@@ -216,7 +269,10 @@ internal sealed class JsonStore<T> where T : class
     // Takes the newest usable backup; returns its name, or null.
     private string? FromBackup()
     {
-        var backups = new DirectoryInfo(_folder).GetFiles(_name + "*.bak").OrderByDescending(f => f.LastWriteTimeUtc);
+        // The previous save first, then the upgrade backups, newest first.
+        var backups = new DirectoryInfo(_folder).GetFiles(_name + "*.bak")
+            .OrderByDescending(f => f.Name.Equals(_name + ".json.bak", StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(f => f.LastWriteTimeUtc);
         foreach (var backup in backups)
         {
             try
@@ -236,6 +292,7 @@ internal sealed class JsonStore<T> where T : class
 
     private void TrySave()
     {
+        if (_memoryOnly) return;
         try
         {
             Save(Value);

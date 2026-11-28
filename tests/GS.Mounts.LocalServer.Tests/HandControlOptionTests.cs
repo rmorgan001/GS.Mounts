@@ -270,6 +270,26 @@ public sealed class HandControlOptionTests : IDisposable
         var west = new EquatorialCoordinates((lst + 22) % 24, 40);
 
         (panel.WouldFlip(east) ^ panel.WouldFlip(west)).ShouldBeTrue();
+
+        // Half an hour past the meridian, with steps wide enough to reach well across it.
+        view.TargetRightAscension = ((lst + 23.5) % 24).ToString(System.Globalization.CultureInfo.CurrentCulture);
+        view.TargetDeclination = 40.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        view.OpenGoTo();
+        view.ConfirmSlew();
+        view.ErrorMessage.ShouldBeNull();
+        Arrive();
+        view.Refresh();
+        view.SpiralWidthArcseconds = view.SpiralHeightArcseconds = 36000;
+        view.SpiralNew();
+        view.ErrorMessage.ShouldBeNull();
+        var across = Enumerable.Range(1, 48)
+            .First(i => view.SpiralPoint(i) is { } point && panel.WouldFlip(point));
+
+        view.SpiralGoTo(across);
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("meridian flip");
+        view.SpiralIndex.ShouldBe(0);
+        Slewing.ShouldBeFalse();
     }
 
     [Fact]

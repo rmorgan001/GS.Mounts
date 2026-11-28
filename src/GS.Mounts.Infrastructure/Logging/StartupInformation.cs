@@ -30,6 +30,14 @@ public static class StartupInformation
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line);
     }
 
+    /// <summary>The installed ASCOM Platform's version, or null.</summary>
+    public static string? AscomPlatformVersion()
+    {
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+        using var ascom = machine.OpenSubKey(@"SOFTWARE\ASCOM");
+        return ascom?.GetValue("PlatformVersion")?.ToString();
+    }
+
     /// <summary>One line per fact.</summary>
     public static IReadOnlyList<string> Lines(IReadOnlyList<string> arguments)
     {

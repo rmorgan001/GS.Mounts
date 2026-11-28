@@ -1,0 +1,17 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Ui
+
+@* On every page while the server runs on something other than this computer's own data and mounts. *@
+@if (Services.GetService(typeof(ISupport)) is ISupport support)
+{
+    @if (support.SupportDataPath is { } path)
+    {
+        <div class="data-banner" role="status">@Text["SupportData", path]</div>
+    }
+    @if (support.SimulatingAll)
+    {
+        <div class="data-banner" role="status">@Text["SimulatingAll"]</div>
+    }
+}

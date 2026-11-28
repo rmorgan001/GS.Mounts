@@ -48,7 +48,8 @@ public sealed class WebUiHost : IAsyncDisposable
         ISetupCoordinator? coordinator = null, IGsServerImport? import = null, IServerSetup? server = null,
         ILogSource? logs = null, Func<string>? language = null,
         Abstractions.Sites.ISiteManager? sites = null, IWindowPin? pin = null, IGpsReader? gps = null,
-        ISpeech? speech = null)
+        ISpeech? speech = null, ISettingsFiles? files = null, ISupport? support = null,
+        IAlertService? alerts = null, AlertPreferences? alertPreferences = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -74,6 +75,10 @@ public sealed class WebUiHost : IAsyncDisposable
         if (pin is not null) builder.Services.AddSingleton(pin);
         if (gps is not null) builder.Services.AddSingleton(gps);
         if (speech is not null) builder.Services.AddSingleton(speech);
+        if (files is not null) builder.Services.AddSingleton(files);
+        if (support is not null) builder.Services.AddSingleton(support);
+        if (alerts is not null) builder.Services.AddSingleton(alerts);
+        if (alertPreferences is not null) builder.Services.AddSingleton(alertPreferences);
         builder.Services.AddSingleton(coordinator ?? new SetupCoordinator((_, _) => { }, TimeSpan.FromSeconds(10)));
         builder.Services.AddSingleton<CircuitHandler>(circuits);
         builder.Services.AddMountWebUi();

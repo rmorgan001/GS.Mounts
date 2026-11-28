@@ -54,7 +54,8 @@ public sealed class RegisterNeededTests : IDisposable
     public void Dispose()
     {
         _root.Dispose();
-        Registry.CurrentUser.DeleteSubKeyTree(_path, throwOnMissingSubKey: false);
+        // The whole of this class's key, so that no empty parent is left behind.
+        Registry.CurrentUser.DeleteSubKeyTree(@"Software\GreenSwampMountsNeed", throwOnMissingSubKey: false);
         _h.Dispose();
     }
 

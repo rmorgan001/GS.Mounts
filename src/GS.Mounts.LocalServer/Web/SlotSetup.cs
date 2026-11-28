@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Web;
@@ -30,6 +31,8 @@ public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IRea
     public SlotSettings Get(int slot) => settings.GetSlot(slot);
 
     public bool IsConnected(int slot) => slots[slot].IsRunning;
+
+    public void Announce(int slot, MountAnnouncement what) => slots[slot].Announce(what);
 
     public void Save(int slot, Func<SlotSettings, SlotSettings> change) => settings.UpdateSlot(slot, latest =>
     {

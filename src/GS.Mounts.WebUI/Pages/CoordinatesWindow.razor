@@ -20,7 +20,7 @@ else
     var state = _view.State;
     <div class="mount-page hand-window coord-window">
         <div class="dash-name">
-            <h2><SlotName Slot="Slot" Row="Row" /></h2>
+            <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
         </div>
         @if (_view.ErrorMessage is { } error)
         {
@@ -47,8 +47,6 @@ else
     [Parameter]
     public int Slot { get; set; }
 
-    private GS.Mounts.Abstractions.Ui.SlotOverview? Row => Directory.Overview().FirstOrDefault(o => o.Slot == Slot);
-
     protected override void OnParametersSet()
     {
         if (_view?.State.Slot == Slot) return;
@@ -61,8 +59,8 @@ else
         if (!firstRender) return;
         try
         {
-            // The window takes the size of what is in it, and follows it.
-            await Page.InvokeVoidAsync("gsmWindow.fit", ".hand-window");
+            // The bar is as wide as the window, which the person sets; the height follows what is in it.
+            await Page.InvokeVoidAsync("gsmWindow.fit", ".hand-window", true);
         }
         catch (JSDisconnectedException)
         {

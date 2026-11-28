@@ -101,6 +101,18 @@ public sealed class LayoutRequestTests : IDisposable
         bar.ShouldNotContain("mount/1/coordinates");
     }
 
+    // Name, ProgId and details on one line, above the coordinates.
+    [Theory]
+    [InlineData("/mount/1")]
+    public async Task The_slot_s_label_is_one_line_above_the_coordinates_bar(string path)
+    {
+        var page = await Page(path);
+
+        var heading = Regex.Match(page, "<h2[^>]*>(.*?)</h2>", RegexOptions.Singleline);
+        heading.Groups[1].Value.ShouldContain("class=\"slot-label line\"");
+        heading.Index.ShouldBeLessThan(page.IndexOf("<aside class=\"coord-panel", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task The_window_holds_the_Actions_card_and_nothing_to_break_out_again()
     {

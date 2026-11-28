@@ -30,6 +30,49 @@ public sealed record SettingsProblem(string Path, string Message);
 /// </summary>
 public static class SettingsValidator
 {
+    private static bool CanBeDrawn(Model3DSettings? view) =>
+        view is not null && Enum.IsDefined(view.Mount) && Enum.IsDefined(view.Ota) && Enum.IsDefined(view.Support)
+        && Enum.IsDefined(view.ForkSide) && Enum.IsDefined(view.LetterSize)
+        && Enum.IsDefined(view.Coordinates) && Enum.IsDefined(view.GridSide)
+        && Model3DSettings.OtaSizes.Contains(view.OtaSize) && Model3DSettings.Backgrounds.Contains(view.Background)
+        && view.Color is { Length: 7 } color && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit)
+        && Math.Abs((long)view.RaAdjust) <= Model3DSettings.LargestAdjustment
+        && Math.Abs((long)view.DecAdjust) <= Model3DSettings.LargestAdjustment
+        && (view.Camera is not { } c || new[] { c.Alpha, c.Beta, c.Radius, c.TargetX, c.TargetY, c.TargetZ }
+            .All(double.IsFinite));
+
+    private static bool IsColor(string? color) =>
+        color is { Length: 7 } && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit);
+
+    private static bool CanBeDrawn(ChartSeries? line) =>
+        line is not null && IsColor(line.Color) && Enum.IsDefined(line.Style)
+        && line.PointSize is >= 0 and <= ChartSeries.LargestPoint;
+
+    private static bool CanBeDrawn(ChartSettings? charts) =>
+        charts is { Plot: { } plot, Pulses: { } pulses } && Enum.IsDefined(charts.Showing)
+        && Enum.IsDefined(plot.Scale) && Enum.IsDefined(plot.Zoom)
+        && plot.MaxPoints is >= PlotSettings.FewestPoints and <= PlotSettings.MostPoints
+        && plot.Seconds is >= PulseChartSettings.FewestSeconds and <= PulseChartSettings.MostSeconds
+        && CanBeDrawn(plot.Axis1) && CanBeDrawn(plot.Axis2)
+        && Enum.IsDefined(pulses.Scale) && Enum.IsDefined(pulses.Zoom)
+        && pulses.MaxPoints is >= PlotSettings.FewestPoints and <= PulseChartSettings.MostPoints
+        && pulses.Seconds is >= PulseChartSettings.FewestSeconds and <= PulseChartSettings.MostSeconds
+        && new[]
+        {
+            pulses.RaDuration, pulses.RaRejected, pulses.RaPhd, pulses.DecDuration, pulses.DecRejected, pulses.DecPhd
+        }.All(CanBeDrawn);
+
+    private static bool CanRun(SnapPortSettings? port) =>
+        port is not null && port.TimerSeconds is > 0 and <= SnapPortSettings.LongestSeconds
+        && port.DelaySeconds is >= 0 and <= SnapPortSettings.LongestSeconds
+        && port.Loops is >= 1 and <= SnapPortSettings.MostLoops
+        && port.DitherEvery is >= 1 and <= SnapPortSettings.MostLoops;
+
+    private static bool CanRun(SnapSettings? snap) =>
+        snap is not null && CanRun(snap.Port1) && CanRun(snap.Port2)
+        && snap.DitherPixels is > 0 and <= 100 && snap.SettlePixels is > 0 and <= 100
+        && snap.SettleSeconds is >= 0 and <= 600 && snap.TimeoutSeconds is > 0 and <= 600;
+
     /// <summary>The languages of the user interface.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["en-US", "de-DE", "fr-FR", "it-IT", "zh-CN"];
 
@@ -107,6 +150,43 @@ public static class SettingsValidator
                 yield return new("axisTravel", "Axis 2 travel must run upwards within -90 to 180 degrees");
         }
         if (slot.VoiceName is null) yield return new("voiceName", "The voice's name is missing");
+        if (!CanBeDrawn(slot.Model3D)) yield return new("model3d", "The 3D view's choices cannot be used");
+        if (slot.LimitActions is not { } actions || !Enum.IsDefined(actions.Meridian)
+                                                  || !Enum.IsDefined(actions.Horizon))
+            yield return new("limitActions", "The limit actions cannot be used");
+        else
+        {
+            if (actions.TrackingLimitDegrees is not (>= 0 and <= LimitActionSettings.LargestTrackingLimit))
+                yield return new("limitActions.trackingLimitDegrees", "The tracking limit must be 0 to 15 degrees");
+            if (actions.Meridian == LimitAction.Park && string.IsNullOrWhiteSpace(actions.MeridianPark))
+                yield return new("limitActions.meridianPark", "Choose where to park at the meridian limit");
+            if (actions.Horizon == LimitAction.Park && string.IsNullOrWhiteSpace(actions.HorizonPark))
+                yield return new("limitActions.horizonPark", "Choose where to park at the horizon limit");
+            // A name that matches no position would leave the mount only stopping, with nothing said.
+            bool Missing(LimitAction action, string? name) =>
+                action == LimitAction.Park && !string.IsNullOrWhiteSpace(name)
+                && slot.Park?.Positions is { } saved && saved.All(p => p?.Name != name);
+            if (Missing(actions.Meridian, actions.MeridianPark))
+                yield return new("limitActions.meridianPark",
+                    $"The meridian limit parks at {actions.MeridianPark}, which is not a saved park position");
+            if (Missing(actions.Horizon, actions.HorizonPark))
+                yield return new("limitActions.horizonPark",
+                    $"The horizon limit parks at {actions.HorizonPark}, which is not a saved park position");
+        }
+        if (!CanBeDrawn(slot.Charts)) yield return new("charts", "The chart choices cannot be used");
+        if (!CanRun(slot.Snap))
+            yield return new("snap",
+                "Snap needs a timer above 0, a delay of 0 or more, at least 1 loop and sensible dither figures");
+        if (slot.Phd is not { Port: >= 1 and <= 65535 } phd || string.IsNullOrWhiteSpace(phd.Host))
+            yield return new("phd", "PHD2 needs a host and a port from 1 to 65535");
+        if (slot.DecBacklashSteps is < 0 or > SlotSettings.LargestBacklashSteps)
+            yield return new("decBacklashSteps",
+                $"Declination backlash must be 0 to {SlotSettings.LargestBacklashSteps} steps");
+        if (slot.VoicePrefix is { Length: > SlotSettings.LongestVoicePrefix })
+            yield return new("voicePrefix",
+                $"The voice prefix must be at most {SlotSettings.LongestVoicePrefix} characters");
+        if (slot.VoiceMuted is null || !slot.VoiceMuted.All(Enum.IsDefined))
+            yield return new("voiceMuted", "The voice areas cannot be used");
         if (slot.VoiceVolume is < 0 or > 100)
             yield return new("voiceVolume", "The voice volume must be 0 to 100");
         if (slot.GuideRates is { } rates

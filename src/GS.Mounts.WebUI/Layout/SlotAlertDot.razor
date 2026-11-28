@@ -1,0 +1,47 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.WebUI.ViewModels
+
+@* A mount's dot in the menu while it has open alerts. *@
+@if (_worst is { } worst)
+{
+    <span class="alert-dot @(worst == AlertSeverity.Warning ? "amber" : "red")" role="img"
+          aria-label="@Text["AlertDot"]" title="@Text["AlertDot"]"></span>
+}
+
+@code {
+    private IAlertService? _alerts;
+    private AlertSeverity? _worst;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    protected override void OnInitialized() => _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
+
+    protected override void OnParametersSet() => _worst = Worst();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender || _alerts is null) return;
+        _alerts.Changed += OnChanged;
+        OnChanged(this, EventArgs.Empty);
+    }
+
+    private AlertSeverity? Worst() => _alerts is null ? null : new AlertsViewModel(_alerts).Worst(Slot);
+
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    {
+        var now = Worst();
+        if (now == _worst) return;
+        _worst = now;
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_alerts is not null) _alerts.Changed -= OnChanged;
+    }
+}

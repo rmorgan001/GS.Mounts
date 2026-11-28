@@ -39,6 +39,9 @@ public sealed record SessionServices
     public required TransportClaims Claims { get; init; }
     public required IReadOnlyList<IMountDriverFactory> Drivers { get; init; }
 
+    /// <summary>Where conditions the owner should know of are raised; null only logs them.</summary>
+    public IAlertService? Alerts { get; init; }
+
     /// <summary>Keeps recent guide pulses for the user interface.</summary>
     public Web.PulseHistory? Pulses { get; init; }
 

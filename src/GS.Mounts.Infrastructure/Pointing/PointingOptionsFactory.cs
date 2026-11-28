@@ -71,6 +71,22 @@ public static class PointingOptionsFactory
                 }
             };
         }
+        var actions = slot.LimitActions;
+        // A position deleted since it was chosen leaves the mount only stopping, as GSServer does.
+        LimitPark? Park(string? name) => slot.Park.Positions.FirstOrDefault(p => p.Name == name) is { } at
+            ? new LimitPark(at.Name, at.Position)
+            : null;
+        options = options with
+        {
+            DecBacklashSteps = slot.DecBacklashSteps,
+            LimitsOn = actions.On,
+            TrackingLimitDegrees = actions.TrackingLimitDegrees,
+            MeridianAction = actions.Meridian,
+            MeridianPark = Park(actions.MeridianPark),
+            HorizonAction = actions.Horizon,
+            HorizonPark = Park(actions.HorizonPark),
+            HorizonLimitsSlews = actions.HorizonLimitsSlews
+        };
         return slot.GuideRates is { } rates
             ? options with
             {

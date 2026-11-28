@@ -7,7 +7,7 @@
 @using GS.Mounts.WebUI.Layout
 
 <PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
-<h2>@Text["Settings"]</h2>
+<h2 class="full-page">@Text["Settings"]</h2>
 @if (_view is not null)
 {
     @if (_view.ErrorMessage is { } error)
@@ -38,12 +38,17 @@
             <p><small>@Text["PortNote"]</small></p>
             <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
             <p><small>@Text["LanNote"]</small></p>
+            <h3>@Text["Alerts"]</h3>
+            <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
+            <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
             <h3>@Text["Clock"]</h3>
             <dl>
                 <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
                 <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
             </dl>
         </section>
+
+        <SupportCard />
 
         <section>
             <h3>@Text["AscomChooser"]</h3>
@@ -72,6 +77,11 @@
                 <Notice Class="message ok" Dismissed="@(() => _done = null)">@Text[done]</Notice>
             }
         </section>
+
+        @if (_file is not null)
+        {
+            <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard" />
+        }
     </div>
 
     @if (_view.RegisterOpen)
@@ -91,6 +101,7 @@
 
 @code {
     private ServerSettingsViewModel? _view;
+    private SettingsFileViewModel? _file;
     private bool _saved;
     // Mounts connect and disconnect while the page is open.
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
@@ -105,6 +116,8 @@
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup);
+        if (Services.GetService(typeof(ISettingsFiles)) is ISettingsFiles files)
+            _file = new SettingsFileViewModel(files, null);
     }
 
     protected override void OnAfterRender(bool firstRender)

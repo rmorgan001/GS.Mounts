@@ -1,0 +1,82 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+namespace GS.Mounts.Abstractions.Monitoring;
+
+/// <summary>How serious an alert is (spec section 13.5).</summary>
+public enum AlertSeverity
+{
+    /// <summary>Degraded but working.</summary>
+    Warning,
+    /// <summary>Something failed.</summary>
+    Error,
+    /// <summary>A safety stop: a limit, a slew timed out, a pulse not restored, a stop as the process failed.</summary>
+    Critical
+}
+
+/// <summary>One thing the owner should know of.</summary>
+/// <param name="Id">Its number, counting up.</param>
+/// <param name="Key">Names the condition: while an alert of a key is unresolved, raising it again counts it.</param>
+/// <param name="Severity">How serious it is.</param>
+/// <param name="Slot">The mount's slot, or null for the server.</param>
+/// <param name="Category">What part of the program it concerns.</param>
+/// <param name="Message">Said to the owner.</param>
+/// <param name="Details">More, for support.</param>
+/// <param name="FirstUtc">When it was first raised.</param>
+/// <param name="LastUtc">When it was last raised.</param>
+/// <param name="Count">How many times.</param>
+/// <param name="Acknowledged">The owner has seen it.</param>
+/// <param name="Resolved">The condition has cleared.</param>
+/// <param name="ResolvedUtc">When it cleared.</param>
+public sealed record Alert(
+    long Id, string Key, AlertSeverity Severity, int? Slot, string Category, string Message, string? Details,
+    DateTime FirstUtc, DateTime LastUtc, int Count = 1, bool Acknowledged = false, bool Resolved = false,
+    DateTime? ResolvedUtc = null)
+{
+    /// <summary>Neither seen nor cleared: what badges, dots and the tray count.</summary>
+    public bool Open => !Acknowledged && !Resolved;
+}
+
+/// <summary>What the owner has chosen about alerts, as the pages need it.</summary>
+/// <param name="ToastWarnings">Warnings show as messages in the corner.</param>
+public sealed record AlertPreferences(Func<bool> ToastWarnings);
+
+/// <summary>The alerts of this run.</summary>
+public interface IAlertService
+{
+    /// <summary>
+    /// Raises a condition. If an alert of the key is unresolved it is brought up to date and counted; otherwise a
+    /// new one is made, and logged at its level.
+    /// </summary>
+    Alert Raise(string key, AlertSeverity severity, int? slot, string category, string message, string? details = null);
+
+    /// <summary>The condition has cleared: its alert stops counting and stays in the history.</summary>
+    void Resolve(string key);
+
+    /// <summary>The owner has seen an alert.</summary>
+    void Acknowledge(long id);
+
+    /// <summary>The owner has seen every alert, or every one of a slot.</summary>
+    void AcknowledgeAll(int? slot = null);
+
+    /// <summary>Removes the resolved alerts.</summary>
+    void ClearResolved();
+
+    /// <summary>The alerts, newest first.</summary>
+    IReadOnlyList<Alert> All();
+
+    /// <summary>Something changed. Raised at most four times a second, and the last change is never left untold.</summary>
+    event EventHandler? Changed;
+}

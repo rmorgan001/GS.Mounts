@@ -22,6 +22,7 @@ using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.Infrastructure.Pointing;
 using GS.Mounts.Infrastructure.Pulse;
 using GS.Mounts.Infrastructure.State;
@@ -34,6 +35,9 @@ public sealed record ActiveMount(
 {
     /// <summary>The site, limits and other choices in use.</summary>
     public PointingOptions Options => Layer.Options;
+
+    /// <summary>The snap port sequences, or null for a mount without snap ports.</summary>
+    public SnapSequencer? Snap { get; init; }
 }
 
 /// <summary>
@@ -145,21 +149,37 @@ internal sealed class MountConnection : IDisposable
         state.Attach(layer);
         _requested = options;
 
-        layer.Faulted += (_, message) => Log(MonitorType.Error, message);
+        layer.Faulted += (_, message) =>
+        {
+            var kind = layer.FaultKind;
+            // The safety stops are critical; anything else is something that failed.
+            Alert(AlertWatcher.FaultKey(_slot, kind.ToString()),
+                // As the specification has them: a serial fault is an error, as is anything unforeseen.
+                kind is FaultKind.Other or FaultKind.Link ? AlertSeverity.Error : AlertSeverity.Critical,
+                kind == FaultKind.Link ? "Link" : "Mount", message);
+        };
         layer.ParkedChanged += (_, parked) => Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
         layer.ParkPositionChanged += (_, position) =>
         {
             // Only what was saved is announced.
             if (Save(slot => WithPark(slot, position))) _services.Voice?.Say(_slot, MountAnnouncement.ParkSet);
         };
+        // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
+        layer.ParkingAtLimit += (_, name) =>
+        {
+            Alert(AlertWatcher.FaultKey(_slot, "Park"), AlertSeverity.Critical, "Safety",
+                $"A limit was reached; parking at {name}");
+            Save(slot => slot with { Park = slot.Park with { Name = name } });
+        };
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.Error);
         layer.SlewFailed += (_, message) =>
         {
-            Log(MonitorType.Warning, message);
+            Alert($"slot{_slot}.slew", AlertSeverity.Error, "Mount", message);
             _services.Voice?.Say(_slot, MountAnnouncement.Error);
         };
-        pulses.Faulted += (_, message) => Attempt("reporting a pulse fault", () => layer.ReportFault(message));
+        pulses.Faulted += (_, message) =>
+            Attempt("reporting a pulse fault", () => layer.ReportFault(message, FaultKind.Pulse));
         link.StateChanged += (_, now) =>
         {
             // On the link thread, which must not be made to wait for itself.
@@ -169,9 +189,22 @@ internal sealed class MountConnection : IDisposable
             {
                 Log(now is LinkState.Connected ? MonitorType.Information : MonitorType.Warning, $"Link {now}");
                 if (now == LinkState.SerialFault)
-                    layer.ReportFault("Serial fault: the mount was stopped and the connection reopened");
+                    layer.ReportFault("Serial fault: the mount was stopped and the connection reopened",
+                        FaultKind.Link);
+                else if (now == LinkState.Degraded)
+                    _services.Alerts?.Raise($"slot{_slot}.link.degraded", AlertSeverity.Warning, _slot, "Link",
+                        $"The link to {SlotLabel.ChooserName(_slot)} is poor");
+                else if (now == LinkState.Connected)
+                {
+                    _services.Alerts?.Resolve($"slot{_slot}.link");
+                    _services.Alerts?.Resolve($"slot{_slot}.link.degraded");
+                }
                 else if (now == LinkState.Disconnected)
+                {
+                    _services.Alerts?.Raise($"slot{_slot}.link", AlertSeverity.Error, _slot, "Link",
+                        $"The connection to {SlotLabel.ChooserName(_slot)} was lost");
                     lost(this);
+                }
             }));
         };
 
@@ -179,13 +212,29 @@ internal sealed class MountConnection : IDisposable
         if (!state.PollOnce())
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
         state.Start();
-        _mount = new ActiveMount(driver, link, state, layer);
+        SnapSequencer? snap = null;
+        if (driver is ISnapPorts ports)
+        {
+            snap = new SnapSequencer(ports.SetSnapPort, Dither, _services.Time, Log);
+            // Taken down first, while the link can still switch the ports off.
+            _teardown.Push(snap.Dispose);
+        }
+        _mount = new ActiveMount(driver, link, state, layer) { Snap = snap };
         // An idle computer going to sleep would end a night's tracking.
         Attempt("keeping the computer awake", () =>
         {
             if (_services.KeepAwake?.Hold($"GreenSwamp Mounts: {SlotLabel.ChooserName(_slot)} is connected") is { } held)
                 _teardown.Push(held.Dispose);
         });
+    }
+
+    // Each dither has a connection of its own, as GSServer's Snap tab has.
+    private async Task Dither(SnapSettings snap, CancellationToken cancellationToken)
+    {
+        var phd = _services.Settings.GetSlot(_slot).Phd;
+        using var client = await Phd2Client.ConnectAsync(phd.Host, phd.Port, cancellationToken: cancellationToken);
+        await client.DitherAsync(snap.DitherPixels, snap.SettlePixels, snap.SettleSeconds, snap.TimeoutSeconds,
+            cancellationToken);
     }
 
     /// <summary>
@@ -237,6 +286,14 @@ internal sealed class MountConnection : IDisposable
                 MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
                 SyncLimitDegrees = saved.SyncLimitDegrees,
                 Refraction = saved.Refraction,
+                DecBacklashSteps = saved.DecBacklashSteps,
+                LimitsOn = saved.LimitsOn,
+                TrackingLimitDegrees = saved.TrackingLimitDegrees,
+                MeridianAction = saved.MeridianAction,
+                MeridianPark = saved.MeridianPark,
+                HorizonAction = saved.HorizonAction,
+                HorizonPark = saved.HorizonPark,
+                HorizonLimitsSlews = saved.HorizonLimitsSlews,
                 BaseRates = saved.BaseRates,
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
                 GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
@@ -255,6 +312,8 @@ internal sealed class MountConnection : IDisposable
     public void Dispose()
     {
         _closing = true;
+        // A poor link is no longer a condition once there is none.
+        _services.Alerts?.Resolve($"slot{_slot}.link.degraded");
         while (_teardown.TryPop(out var step)) Attempt("disconnecting", step);
     }
 
@@ -292,6 +351,13 @@ internal sealed class MountConnection : IDisposable
         {
             Log(MonitorType.Error, $"Error {what}: {e.Message}");
         }
+    }
+
+    // An alert logs itself; with no alerts, only the log hears.
+    private void Alert(string key, AlertSeverity severity, string category, string message)
+    {
+        if (_services.Alerts is { } alerts) alerts.Raise(key, severity, _slot, category, message);
+        else Log(severity == AlertSeverity.Warning ? MonitorType.Warning : MonitorType.Error, message);
     }
 
     private void Log(MonitorType type, string message) =>

@@ -1,0 +1,58 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.ViewModels
+
+@* The connect bar of a mount's pages: connecting, who else is connected, and the pages' tabs. *@
+<div class="bar toolbar">
+    @if (View.State.ConnectedHere)
+    {
+        <button type="button" @onclick="() => Off(() => View.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
+    }
+    else
+    {
+        <button type="button" @onclick="() => Off(() => View.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+    }
+    <span class="chip @(View.State.Clients > 0 ? "live" : "")">@Text["Clients"]: @View.State.Clients</span>
+    <nav class="mount-tabs" aria-label="@Text["Mount", Slot]">
+        @* Until the mount is connected there is only its setup to see. *@
+        @foreach (var (tab, key) in Tabs.Where(t => t.Tab == Setup || View.State.Connected))
+        {
+            var address = tab switch
+            {
+                Main => $"mount/{Slot}",
+                Setup => $"mount/{Slot}/setup",
+                _ => $"mount/{Slot}?tab={tab}"
+            };
+            <a class="@(Selected == tab ? "selected" : null)" aria-current="@(Selected == tab ? "page" : null)" href="@address">@Text[key]</a>
+        }
+    </nav>
+</div>
+
+@code {
+    public const string Main = "main";
+    public const string Charts = "charts";
+    public const string Snap = "snap";
+    public const string Model = "model";
+    public const string Setup = "setup";
+    public const string Stats = "stats";
+
+    // Each tab's address word and name, in the order shown.
+    private static readonly (string Tab, string Key)[] Tabs =
+    [
+        (Main, "TabMain"), (Charts, "Charts"), (Snap, "Snap"), (Model, "Model3D"), (Setup, "Setup"),
+        (Stats, "TabStats")
+    ];
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    /// <summary>The tab being shown.</summary>
+    [Parameter, EditorRequired]
+    public string Selected { get; set; } = Main;
+
+    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private static Task Off(Action command) => Task.Run(command);
+}

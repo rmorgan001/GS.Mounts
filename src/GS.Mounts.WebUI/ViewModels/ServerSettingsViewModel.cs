@@ -35,6 +35,12 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public IReadOnlyList<string> Languages => SettingsValidator.Languages;
 
     public string Language { get; set; } = "";
+
+    /// <summary>Warnings show as messages in the corner.</summary>
+    public bool ToastWarnings { get; set; }
+
+    /// <summary>Windows is told of errors.</summary>
+    public bool NotifyErrors { get; set; } = true;
     public string Port { get; set; } = "";
 
     /// <summary>The refusal has been read.</summary>
@@ -185,6 +191,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
     {
         var saved = _setup.Get();
         Language = saved.Language;
+        (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
         ErrorMessage = null;
     }
@@ -203,6 +210,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
             _setup.Save(_setup.Get() with
             {
                 Language = Language,
+                ToastWarnings = ToastWarnings,
+                NotifyErrors = NotifyErrors,
                 KestrelPort = port
             });
             Load();

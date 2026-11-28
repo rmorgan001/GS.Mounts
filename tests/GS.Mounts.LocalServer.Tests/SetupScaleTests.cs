@@ -41,7 +41,7 @@ public sealed class SetupScaleTests : IDisposable
 
         var main = Regex.Match(page, "<main>(.*?)</main>", RegexOptions.Singleline).Groups[1].Value.Trim();
         // Everything, the heading and the Save bar too, inside the one scaled block.
-        Regex.IsMatch(main, "^(<!--.*?-->\\s*)*<div class=\"mount-page setup-page\">\\s*<h2",
+        Regex.IsMatch(main, "^(<!--.*?-->\\s*)*<div class=\"mount-page setup-page\">\\s*(<!--.*?-->\\s*)*<div class=\"dash-head\">",
             RegexOptions.Singleline).ShouldBeTrue(main[..Math.Min(200, main.Length)]);
         main.ShouldContain("actions sticky");
         Regex.Replace(main, "<!--.*?-->", "", RegexOptions.Singleline).Trim().ShouldEndWith("</div>");

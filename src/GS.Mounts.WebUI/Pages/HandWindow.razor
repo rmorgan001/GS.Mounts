@@ -21,7 +21,7 @@ else
     var state = _view.State;
     <div class="mount-page hand-window">
         <div class="dash-name">
-            <h2><SlotName Slot="Slot" Row="Row" /></h2>
+            <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
         </div>
         @if (_view.ErrorMessage is { } error)
         {
@@ -61,7 +61,6 @@ else
     [Parameter]
     public int Slot { get; set; }
 
-    private GS.Mounts.Abstractions.Ui.SlotOverview? Row => Directory.Overview().FirstOrDefault(o => o.Slot == Slot);
 
     // Closing the window with a button down, or with one click moving, stops the mount.
     protected override void OnInitialized() => Browser.Lost += ReleaseMoves;

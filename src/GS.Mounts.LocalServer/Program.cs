@@ -51,10 +51,14 @@ internal static class Program
                     return 0;
                 default:
                     // COM may start a server while the last one is still closing its mounts.
+                    var again = false;
                     using (var only = SingleInstance.TryEnter(Mutex, line.Embedding ? ClosingServer : TimeSpan.Zero))
                     {
-                        if (only is not null) Server.Run(line, arguments);
+                        if (only is not null) again = Server.Run(line, arguments);
                     }
+                    // Once the mounts are closed and the next server may take the name.
+                    if (again)
+                        Process.Start(new ProcessStartInfo(Environment.ProcessPath!, line.ForRestart()))?.Dispose();
                     return 0;
             }
         }

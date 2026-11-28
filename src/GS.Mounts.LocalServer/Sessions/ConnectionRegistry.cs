@@ -28,6 +28,12 @@ public sealed class ConnectionRegistry
         get { lock (_clients) return _clients.Count; }
     }
 
+    /// <summary>Clients with a COM instance id.</summary>
+    public int ComCount
+    {
+        get { lock (_clients) return _clients.Count(id => id > 0); }
+    }
+
     public bool Contains(long client)
     {
         lock (_clients) return _clients.Contains(client);

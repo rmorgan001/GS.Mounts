@@ -80,9 +80,6 @@
   <data name="GuideSouth" xml:space="preserve"><value>南</value></data>
   <data name="GuideEast" xml:space="preserve"><value>东</value></data>
   <data name="GuideWest" xml:space="preserve"><value>西</value></data>
-  <data name="PulseChart" xml:space="preserve"><value>导星脉冲时序</value></data>
-  <data name="NoPulses" xml:space="preserve"><value>尚无导星脉冲</value></data>
-  <data name="PulseScale" xml:space="preserve"><value>实际时长减请求时长，满量程 {0} 毫秒</value></data>
   <data name="LinkStatistics" xml:space="preserve"><value>通信统计</value></data>
   <data name="QueueWait" xml:space="preserve"><value>排队时间 ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>往返时间 ms</value></data>
@@ -225,6 +222,7 @@
   <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为自定义</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
+  <data name="Menu" xml:space="preserve"><value>菜单</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>日间</value></data>
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
@@ -269,6 +267,100 @@
   <data name="AscomChooser" xml:space="preserve"><value>ASCOM 与 Windows 注册</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>“注册”会显示需要处理的项目，并让您选择注册内容。赤道仪设置不会改变。注册前必须断开所有赤道仪。</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>六个名称已注册到 ASCOM Chooser。</value></data>
+  <data name="SettingsFile" xml:space="preserve"><value>设置文件</value></data>
+  <data name="Model3D" xml:space="preserve"><value>3D 模型</value></data>
+  <data name="Model3DOptions" xml:space="preserve"><value>3D 视图选项</value></data>
+  <data name="Model3DBack" xml:space="preserve"><value>返回模型</value></data>
+  <data name="Model3DOpenWindow" xml:space="preserve"><value>在单独窗口中打开 3D 视图</value></data>
+  <data name="Model3DLoading" xml:space="preserve"><value>正在加载模型…</value></data>
+  <data name="Model3DFailed" xml:space="preserve"><value>无法显示 3D 视图：{0}</value></data>
+  <data name="Model3DOffline" xml:space="preserve"><value>未连接：模型不会移动。</value></data>
+  <data name="Model3DCamera" xml:space="preserve"><value>相机</value></data>
+  <data name="Model3DSavedView" xml:space="preserve"><value>已保存的视角</value></data>
+  <data name="Model3DRotation" xml:space="preserve"><value>旋转</value></data>
+  <data name="Model3DTilt" xml:space="preserve"><value>倾斜</value></data>
+  <data name="Model3DZoom" xml:space="preserve"><value>缩放</value></data>
+  <data name="Model3DPan" xml:space="preserve"><value>平移</value></data>
+  <data name="Model3DCentred" xml:space="preserve"><value>居中</value></data>
+  <data name="Model3DNoSavedView" xml:space="preserve"><value>没有已保存的视角；使用默认视角。</value></data>
+  <data name="Model3DResetViewTip" xml:space="preserve"><value>将相机移回已保存视角（若未保存则为默认视角）</value></data>
+  <data name="Model3DClearView" xml:space="preserve"><value>清除已保存视角</value></data>
+  <data name="Model3DClearViewTip" xml:space="preserve"><value>丢弃已保存视角并使用默认视角</value></data>
+  <data name="Model3DCameraHint" xml:space="preserve"><value>在正面拖动、滚动或平移模型以设定视角，然后在此保存。打开时将使用已保存的视角。</value></data>
+  <data name="Model3DSaveView" xml:space="preserve"><value>保存当前视角</value></data>
+  <data name="Model3DResetView" xml:space="preserve"><value>恢复到已保存视角</value></data>
+  <data name="Model3DViewSaved" xml:space="preserve"><value>已于 {0} 保存。</value></data>
+  <data name="Model3DMount" xml:space="preserve"><value>支架</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>望远镜</value></data>
+  <data name="Model3DSupport" xml:space="preserve"><value>支撑</value></data>
+  <data name="Model3DOtaSize" xml:space="preserve"><value>镜筒大小</value></data>
+  <data name="Model3DMountNote" xml:space="preserve"><value>每种支架只在真实支架支持的模式中显示；否则显示镜筒的常规模型。</value></data>
+  <data name="Model3DForkSide" xml:space="preserve"><value>极轴（叉式）支架上镜筒所在的一侧</value></data>
+  <data name="Model3DSideLeft" xml:space="preserve"><value>左</value></data>
+  <data name="Model3DSideRight" xml:space="preserve"><value>右</value></data>
+  <data name="Model3DColor" xml:space="preserve"><value>模型颜色</value></data>
+  <data name="Model3DColorGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="Model3DColorYellow" xml:space="preserve"><value>黄色</value></data>
+  <data name="Model3DColorMoon" xml:space="preserve"><value>月白色</value></data>
+  <data name="Model3DColorRed" xml:space="preserve"><value>红色</value></data>
+  <data name="Model3DColorBlue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="Model3DColorOrange" xml:space="preserve"><value>橙色</value></data>
+  <data name="Model3DColorSlate" xml:space="preserve"><value>石板灰</value></data>
+  <data name="Model3DBackground" xml:space="preserve"><value>背景</value></data>
+  <data name="Model3DSkyNorthAmerica" xml:space="preserve"><value>北美洲星云</value></data>
+  <data name="Model3DSkyHeart" xml:space="preserve"><value>心状星云</value></data>
+  <data name="Model3DSkyRosette" xml:space="preserve"><value>玫瑰星云</value></data>
+  <data name="Model3DSkyM51" xml:space="preserve"><value>涡状星系 (M51)</value></data>
+  <data name="Model3DSkyM33" xml:space="preserve"><value>三角座星系 (M33)</value></data>
+  <data name="Model3DSkyStars" xml:space="preserve"><value>星空</value></data>
+  <data name="Model3DSkyNone" xml:space="preserve"><value>纯暗色天空</value></data>
+  <data name="Model3DGrid" xml:space="preserve"><value>地面网格</value></data>
+  <data name="Model3DHeading" xml:space="preserve"><value>罗盘方位</value></data>
+  <data name="Model3DHeadingTip" xml:space="preserve"><value>相机朝向（罗盘方位角）；红色指针尖指向北方。点击可将视图转向北方（南半球则转向南方）。</value></data>
+  <data name="Model3DCardinals" xml:space="preserve"><value>远处的东南西北</value></data>
+  <data name="Model3DLetterSize" xml:space="preserve"><value>远处东南西北字母的大小</value></data>
+  <data name="Model3DLettersSmall" xml:space="preserve"><value>小</value></data>
+  <data name="Model3DLettersMedium" xml:space="preserve"><value>中</value></data>
+  <data name="Model3DLettersLarge" xml:space="preserve"><value>大</value></data>
+  <data name="Model3DLettersXLarge" xml:space="preserve"><value>特大</value></data>
+  <data name="Model3DCoordinates" xml:space="preserve"><value>正面显示的坐标</value></data>
+  <data name="Model3DShowAs" xml:space="preserve"><value>显示方式</value></data>
+  <data name="Model3DIndividual" xml:space="preserve"><value>分开显示</value></data>
+  <data name="Model3DTop" xml:space="preserve"><value>上</value></data>
+  <data name="Model3DBottom" xml:space="preserve"><value>下</value></data>
+  <data name="Model3DButtonOnly" xml:space="preserve"><value>仅按钮</value></data>
+  <data name="Model3DIndividualTip" xml:space="preserve"><value>各坐标单独显示在场景顶部</value></data>
+  <data name="Model3DGridTip" xml:space="preserve"><value>所有坐标和赤道仪状态显示在场景边缘的一个面板中</value></data>
+  <data name="Model3DButtonOnlyNote" xml:space="preserve"><value>正面不显示坐标，仅显示连接/断开按钮和所选的赤道仪状态。</value></data>
+  <data name="Model3DMountState" xml:space="preserve"><value>赤道仪状态（跟踪、停放…）</value></data>
+  <data name="Model3DRaShownIn" xml:space="preserve"><value>Ra 显示单位</value></data>
+  <data name="Model3DHours" xml:space="preserve"><value>小时</value></data>
+  <data name="Model3DDegrees" xml:space="preserve"><value>度</value></data>
+  <data name="Model3DLstNote" xml:space="preserve"><value>Lst 始终以小时显示。</value></data>
+  <data name="Model3DRaAdjust" xml:space="preserve"><value>RA 调整（°）</value></data>
+  <data name="Model3DDecAdjust" xml:space="preserve"><value>Dec 调整（°）</value></data>
+  <data name="Model3DFork" xml:space="preserve"><value>叉式支架</value></data>
+  <data name="Model3DOtaRefractor" xml:space="preserve"><value>折射镜</value></data>
+  <data name="Model3DOtaReflector" xml:space="preserve"><value>反射镜</value></data>
+  <data name="Model3DOtaSchmidtCassegrain" xml:space="preserve"><value>施密特-卡塞格林</value></data>
+  <data name="Model3DOtaRitcheyChretien" xml:space="preserve"><value>RC 反射镜</value></data>
+  <data name="Model3DOtaRitcheyChretienTruss" xml:space="preserve"><value>RC 桁架镜</value></data>
+  <data name="Model3DOtaNewtonian" xml:space="preserve"><value>牛顿式</value></data>
+  <data name="Model3DOtaMaksutovCassegrain" xml:space="preserve"><value>马克苏托夫-卡塞格林</value></data>
+  <data name="Model3DSmallTripod" xml:space="preserve"><value>小三脚架</value></data>
+  <data name="Model3DMediumTripod" xml:space="preserve"><value>中三脚架</value></data>
+  <data name="Model3DLargeTripod" xml:space="preserve"><value>大三脚架</value></data>
+  <data name="Model3DSmallPier" xml:space="preserve"><value>小立柱</value></data>
+  <data name="Model3DMediumPier" xml:space="preserve"><value>中立柱</value></data>
+  <data name="Model3DLargePier" xml:space="preserve"><value>大立柱</value></data>
+  <data name="MountSettings" xml:space="preserve"><value>赤道仪设置</value></data>
+  <data name="ResetToDefaults" xml:space="preserve"><value>恢复默认值</value></data>
+  <data name="SettingsFileNote" xml:space="preserve"><value>“导出”将已保存的设置写入 JSON 文件。“导入”用文件中的设置替换它们。</value></data>
+  <data name="Export" xml:space="preserve"><value>导出</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>导入</value></data>
+  <data name="ConfirmImportFile" xml:space="preserve"><value>用 {0} 中的设置替换当前设置？本页面尚未保存的更改将丢失。</value></data>
+  <data name="SettingsImported" xml:space="preserve"><value>设置已导入。</value></data>
+  <data name="DisconnectToImport" xml:space="preserve"><value>请先断开 GS Mount {0} 再导入。</value></data>
   <data name="DisconnectToRegister" xml:space="preserve"><value>请先断开 {0} 再注册。</value></data>
   <data name="ChooseNames" xml:space="preserve"><value>仅 ASCOM Chooser 名称</value></data>
   <data name="ChooseServer" xml:space="preserve"><value>Windows（COM）与 ASCOM Chooser</value></data>
@@ -349,13 +441,14 @@
   <data name="GpsPcTime" xml:space="preserve"><value>电脑时间</value></data>
   <data name="GpsTime" xml:space="preserve"><value>GPS 时间</value></data>
   <data name="GpsDifference" xml:space="preserve"><value>差值</value></data>
+  <data name="NoSerialPorts" xml:space="preserve"><value>未找到串行端口</value></data>
   <data name="Voice" xml:space="preserve"><value>语音</value></data>
   <data name="Volume" xml:space="preserve"><value>音量</value></data>
   <data name="TestVoice" xml:space="preserve"><value>试听语音</value></data>
   <data name="VoiceNote" xml:space="preserve"><value>语音在运行服务器的电脑上播放。</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>语音播报</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>语音已启用</value></data>
-  <data name="SayOfMount" xml:space="preserve"><value>GS Mount {0}，{1}</value></data>
+  <data name="SayOfMount" xml:space="preserve"><value>{0}，{1}</value></data>
   <data name="SayParked" xml:space="preserve"><value>已停放</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>已解除停放</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
@@ -376,4 +469,241 @@
   <data name="SaySynced" xml:space="preserve"><value>已同步</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>停放位置已设定</value></data>
   <data name="SayError" xml:space="preserve"><value>错误</value></data>
+  <data name="SayRefused" xml:space="preserve"><value>错误</value></data>
+  <data name="SayConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="SayDisconnected" xml:space="preserve"><value>已断开</value></data>
+  <data name="SaySpiralNew" xml:space="preserve"><value>新的螺旋搜索</value></data>
+  <data name="SaySpiralIn" xml:space="preserve"><value>螺旋向内</value></data>
+  <data name="SaySpiralOut" xml:space="preserve"><value>螺旋向外</value></data>
+  <data name="SaySpiralClear" xml:space="preserve"><value>螺旋搜索已清除</value></data>
+  <data name="SayParkChosen" xml:space="preserve"><value>已选择停放位置 {0}</value></data>
+  <data name="SayParkChosenUsual" xml:space="preserve"><value>已选择默认停放位置</value></data>
+  <data name="SayParkSaved" xml:space="preserve"><value>已保存停放位置 {0}</value></data>
+  <data name="SayParkDeleted" xml:space="preserve"><value>已删除停放位置 {0}</value></data>
+  <data name="SayAutoHome" xml:space="preserve"><value>自动归位</value></data>
+  <data name="SayMoveUp" xml:space="preserve"><value>向上移动</value></data>
+  <data name="SayMoveDown" xml:space="preserve"><value>向下移动</value></data>
+  <data name="SayMoveLeft" xml:space="preserve"><value>向左移动</value></data>
+  <data name="SayMoveRight" xml:space="preserve"><value>向右移动</value></data>
+  <data name="SayMoveUpLeft" xml:space="preserve"><value>向左上移动</value></data>
+  <data name="SayMoveUpRight" xml:space="preserve"><value>向右上移动</value></data>
+  <data name="SayMoveDownLeft" xml:space="preserve"><value>向左下移动</value></data>
+  <data name="SayMoveDownRight" xml:space="preserve"><value>向右下移动</value></data>
+  <data name="SayMoveRate" xml:space="preserve"><value>移动速率每秒 {0} 度</value></data>
+  <data name="SayOneClickOn" xml:space="preserve"><value>单击模式开启</value></data>
+  <data name="SayOneClickOff" xml:space="preserve"><value>单击模式关闭</value></data>
+  <data name="SayFlipEastWestOn" xml:space="preserve"><value>东西翻转开启</value></data>
+  <data name="SayFlipEastWestOff" xml:space="preserve"><value>东西翻转关闭</value></data>
+  <data name="SayFlipNorthSouthOn" xml:space="preserve"><value>南北翻转开启</value></data>
+  <data name="SayFlipNorthSouthOff" xml:space="preserve"><value>南北翻转关闭</value></data>
+  <data name="SayGuideNorth" xml:space="preserve"><value>向北导星</value></data>
+  <data name="SayGuideSouth" xml:space="preserve"><value>向南导星</value></data>
+  <data name="SayGuideEast" xml:space="preserve"><value>向东导星</value></data>
+  <data name="SayGuideWest" xml:space="preserve"><value>向西导星</value></data>
+  <data name="SayPulseRate" xml:space="preserve"><value>脉冲速率每秒 {0} 度</value></data>
+  <data name="SayPulseRateUsual" xml:space="preserve"><value>脉冲速率使用赤道仪设置</value></data>
+  <data name="SaySettingsSaved" xml:space="preserve"><value>设置已保存</value></data>
+  <data name="SaySettingsImported" xml:space="preserve"><value>设置已导入</value></data>
+  <data name="SayDefaultsReset" xml:space="preserve"><value>已恢复默认值</value></data>
+  <data name="VoicePrefix" xml:space="preserve"><value>前缀</value></data>
+  <data name="VoiceAreas" xml:space="preserve"><value>播报内容</value></data>
+  <data name="VoiceAreaConnection" xml:space="preserve"><value>连接</value></data>
+  <data name="VoiceAreaSlewing" xml:space="preserve"><value>指向</value></data>
+  <data name="VoiceAreaTracking" xml:space="preserve"><value>跟踪</value></data>
+  <data name="VoiceAreaParkAndHome" xml:space="preserve"><value>停放与归位</value></data>
+  <data name="VoiceAreaHandControl" xml:space="preserve"><value>手控器</value></data>
+  <data name="VoiceAreaGuidePulses" xml:space="preserve"><value>导星脉冲</value></data>
+  <data name="VoiceAreaSyncAndPier" xml:space="preserve"><value>同步与墩侧</value></data>
+  <data name="VoiceAreaErrors" xml:space="preserve"><value>错误</value></data>
+  <data name="VoiceAreaSetup" xml:space="preserve"><value>设置页面</value></data>
+  <data name="Charts" xml:space="preserve"><value>图表</value></data>
+  <data name="ChartsOpenWindow" xml:space="preserve"><value>在单独窗口中打开图表</value></data>
+  <data name="ChartsOptions" xml:space="preserve"><value>图表选项</value></data>
+  <data name="ChartsBack" xml:space="preserve"><value>返回图表</value></data>
+  <data name="ChartPlot" xml:space="preserve"><value>位置图</value></data>
+  <data name="ChartPulses" xml:space="preserve"><value>脉冲图</value></data>
+  <data name="Start" xml:space="preserve"><value>开始</value></data>
+  <data name="Pause" xml:space="preserve"><value>暂停</value></data>
+  <data name="Resume" xml:space="preserve"><value>继续</value></data>
+  <data name="Clear" xml:space="preserve"><value>清除</value></data>
+  <data name="ChartFit" xml:space="preserve"><value>适应</value></data>
+  <data name="ChartFitTip" xml:space="preserve"><value>显示所选秒数和全部数值</value></data>
+  <data name="ChartZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="ChartZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="ChartScale" xml:space="preserve"><value>单位</value></data>
+  <data name="ChartArcseconds" xml:space="preserve"><value>角秒</value></data>
+  <data name="ChartDegrees" xml:space="preserve"><value>度</value></data>
+  <data name="ChartSteps" xml:space="preserve"><value>步</value></data>
+  <data name="ChartMilliseconds" xml:space="preserve"><value>毫秒</value></data>
+  <data name="ChartZeroBased" xml:space="preserve"><value>以零为基准（从 90° 起）</value></data>
+  <data name="ChartNormalise" xml:space="preserve"><value>归一化</value></data>
+  <data name="ChartNormaliseTip" xml:space="preserve"><value>以角秒为单位时，从轴 1 中扣除跟踪速率</value></data>
+  <data name="ChartSeconds" xml:space="preserve"><value>显示秒数</value></data>
+  <data name="ChartMaxPoints" xml:space="preserve"><value>最多点数</value></data>
+  <data name="ChartZoom" xml:space="preserve"><value>缩放方向</value></data>
+  <data name="ChartZoomX" xml:space="preserve"><value>时间</value></data>
+  <data name="ChartZoomY" xml:space="preserve"><value>数值</value></data>
+  <data name="ChartZoomBoth" xml:space="preserve"><value>两者</value></data>
+  <data name="ChartLogging" xml:space="preserve"><value>将数据点写入日志</value></data>
+  <data name="ChartColor" xml:space="preserve"><value>颜色</value></data>
+  <data name="ChartStyle" xml:space="preserve"><value>样式</value></data>
+  <data name="ChartStyleLine" xml:space="preserve"><value>折线</value></data>
+  <data name="ChartStyleColumn" xml:space="preserve"><value>柱状</value></data>
+  <data name="ChartStyleStep" xml:space="preserve"><value>阶梯</value></data>
+  <data name="ChartStyleScatter" xml:space="preserve"><value>散点</value></data>
+  <data name="ChartPointSize" xml:space="preserve"><value>点大小</value></data>
+  <data name="ChartInvert" xml:space="preserve"><value>反转</value></data>
+  <data name="ChartRaDuration" xml:space="preserve"><value>Ra 时长</value></data>
+  <data name="ChartRaRejected" xml:space="preserve"><value>Ra 拒绝</value></data>
+  <data name="ChartRaPhd" xml:space="preserve"><value>Ra PHD2</value></data>
+  <data name="ChartDecDuration" xml:space="preserve"><value>Dec 时长</value></data>
+  <data name="ChartDecRejected" xml:space="preserve"><value>Dec 拒绝</value></data>
+  <data name="ChartDecPhd" xml:space="preserve"><value>Dec PHD2</value></data>
+  <data name="ChartBacklash" xml:space="preserve"><value>Dec 回差</value></data>
+  <data name="ChartBacklashSteps" xml:space="preserve"><value>步数</value></data>
+  <data name="ChartBacklashNote" xml:space="preserve"><value>反向的 Dec 导星脉冲会按此电机步数延长，最多延长一秒。0 表示不延长。</value></data>
+  <data name="PhdHost" xml:space="preserve"><value>PHD2 主机</value></data>
+  <data name="PhdPort" xml:space="preserve"><value>PHD2 端口</value></data>
+  <data name="PhdOff" xml:space="preserve"><value>未连接</value></data>
+  <data name="PhdConnecting" xml:space="preserve"><value>正在连接</value></data>
+  <data name="PhdConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="PhdFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="Snap" xml:space="preserve"><value>快门</value></data>
+  <data name="SnapOpenWindow" xml:space="preserve"><value>在单独窗口中打开快门端口</value></data>
+  <data name="SnapOptions" xml:space="preserve"><value>快门设置</value></data>
+  <data name="SnapBack" xml:space="preserve"><value>返回快门端口</value></data>
+  <data name="SnapOffline" xml:space="preserve"><value>未连接：请先连接赤道仪以使用快门端口。</value></data>
+  <data name="SnapUnsupported" xml:space="preserve"><value>此赤道仪没有快门端口。</value></data>
+  <data name="SnapPort" xml:space="preserve"><value>快门端口 {0}</value></data>
+  <data name="SnapPlan" xml:space="preserve"><value>{0} 秒 × {1}，间隔 {2} 秒</value></data>
+  <data name="SnapDitherEvery" xml:space="preserve"><value>每 {0} 次抖动</value></data>
+  <data name="SnapTaken" xml:space="preserve"><value>已拍 {0} / {1}</value></data>
+  <data name="SnapIdle" xml:space="preserve"><value>空闲</value></data>
+  <data name="SnapExposing" xml:space="preserve"><value>曝光中</value></data>
+  <data name="SnapWaiting" xml:space="preserve"><value>等待中</value></data>
+  <data name="SnapDithering" xml:space="preserve"><value>抖动</value></data>
+  <data name="SnapPaused" xml:space="preserve"><value>已暂停</value></data>
+  <data name="SnapTimer" xml:space="preserve"><value>曝光时间（秒）</value></data>
+  <data name="SnapLoops" xml:space="preserve"><value>次数</value></data>
+  <data name="SnapDelay" xml:space="preserve"><value>间隔（秒）</value></data>
+  <data name="SnapDither" xml:space="preserve"><value>使用 PHD2 抖动</value></data>
+  <data name="SnapEvery" xml:space="preserve"><value>抖动间隔（次）</value></data>
+  <data name="SnapDitherPixels" xml:space="preserve"><value>抖动像素</value></data>
+  <data name="SnapSettlePixels" xml:space="preserve"><value>稳定像素</value></data>
+  <data name="SnapSettleSeconds" xml:space="preserve"><value>稳定秒数</value></data>
+  <data name="SnapTimeoutSeconds" xml:space="preserve"><value>超时秒数</value></data>
+  <data name="SnapNote" xml:space="preserve"><value>正在运行的序列沿用启动时的设置。关闭窗口不会停止它，断开赤道仪才会停止。</value></data>
+  <data name="LimitsOffWarning" xml:space="preserve"><value>已关闭：跟踪或移动中的赤道仪会越过所有限制。</value></data>
+  <data name="TrackingLimit" xml:space="preserve"><value>中天跟踪限制</value></data>
+  <data name="TrackingLimitNote" xml:space="preserve"><value>德式赤道仪超过时角限制后可继续跟踪的角度</value></data>
+  <data name="MeridianAction" xml:space="preserve"><value>到达中天限制时</value></data>
+  <data name="HorizonAction" xml:space="preserve"><value>到达地平限制时</value></data>
+  <data name="LimitNothing" xml:space="preserve"><value>不处理</value></data>
+  <data name="LimitStopTracking" xml:space="preserve"><value>停止跟踪</value></data>
+  <data name="LimitPark" xml:space="preserve"><value>归位停放</value></data>
+  <data name="LimitParkAt" xml:space="preserve"><value>停放位置</value></data>
+  <data name="LimitChoosePark" xml:space="preserve"><value>请选择位置</value></data>
+  <data name="LimitNothingWarning" xml:space="preserve"><value>赤道仪将越过此限制继续跟踪。</value></data>
+  <data name="HorizonLimitsSlews" xml:space="preserve"><value>地平限制同时用于转向</value></data>
+  <data name="AxisTravel" xml:space="preserve"><value>轴行程</value></data>
+  <data name="Axis1Travel" xml:space="preserve"><value>轴 1 单向 (°)</value></data>
+  <data name="Axis2Lower" xml:space="preserve"><value>轴 2 下限 (°)</value></data>
+  <data name="Axis2Upper" xml:space="preserve"><value>轴 2 上限 (°)</value></data>
+  <data name="AxisTravelNote" xml:space="preserve"><value>仅用于叉式和经纬仪式赤道仪。三项留空使用默认行程。</value></data>
+  <data name="TabMain" xml:space="preserve"><value>主页</value></data>
+  <data name="TabStats" xml:space="preserve"><value>统计</value></data>
+  <data name="Model3DShowState" xml:space="preserve"><value>在正面显示</value></data>
+  <data name="Gauges" xml:space="preserve"><value>仪表</value></data>
+  <data name="GaugeOptics" xml:space="preserve"><value>光学镜</value></data>
+  <data name="GaugeOpticsTip" xml:space="preserve"><value>将第一轴仪表旋转半圈</value></data>
+  <data name="GaugeRaAxis" xml:space="preserve"><value>赤经/方位轴</value></data>
+  <data name="GaugeDecAxis" xml:space="preserve"><value>赤纬/高度轴</value></data>
+  <data name="GaugeAz" xml:space="preserve"><value>方位角</value></data>
+  <data name="GaugeAlt" xml:space="preserve"><value>高度角</value></data>
+  <data name="FlipSop" xml:space="preserve"><value>翻转镜筒偏向</value></data>
+  <data name="FlipSopTip" xml:space="preserve"><value>翻转镜筒偏向</value></data>
+  <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
+  <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>
+  <data name="FlipAzTip" xml:space="preserve"><value>翻转方位角转动方向</value></data>
+  <data name="FlipAzAsk" xml:space="preserve"><value>确认切换方位角方向。赤道仪将转动 360 度</value></data>
+  <data name="FlipPolar" xml:space="preserve"><value>翻越极点</value></data>
+  <data name="FlipPolarTip" xml:space="preserve"><value>让赤道仪经极点翻转</value></data>
+  <data name="FlipPolarAsk" xml:space="preserve"><value>确认翻转轴。赤道仪将越过极点转动</value></data>
+  <data name="FlipYes" xml:space="preserve"><value>翻转</value></data>
+  <data name="SupportData" xml:space="preserve"><value>正在使用来自 {0} 的支持数据</value></data>
+  <data name="SimulatingAll" xml:space="preserve"><value>所有赤道仪均为模拟，更改不会保存</value></data>
+  <data name="Support" xml:space="preserve"><value>技术支持</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>副本包含设置和观测地点位置，绝不包含访问码。支持包另含最近两天的日志。</value></data>
+  <data name="SupportCopy" xml:space="preserve"><value>创建支持副本（含观测地点）</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>创建支持包（含观测地点）</value></data>
+  <data name="SupportCopyMade" xml:space="preserve"><value>支持副本已写入 {0}</value></data>
+  <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
+  <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
+  <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
+  <data name="ShowDeveloperNote" xml:space="preserve"><value>在托盘“技术支持”菜单中加入：使用支持数据、模拟全部赤道仪、恢复自己的数据。</value></data>
+  <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
+  <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
+  <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
+  <data name="TrayUseOwnData" xml:space="preserve"><value>使用自己的数据</value></data>
+  <data name="TrayNoSettings" xml:space="preserve"><value>此文件夹中没有 settings.json</value></data>
+  <data name="TrayOwnFolder" xml:space="preserve"><value>这是服务器自己的数据文件夹</value></data>
+  <data name="TrayRestart" xml:space="preserve"><value>现在重新启动吗？选择“否”则在下次启动时生效。</value></data>
+  <data name="TrayRestartClients" xml:space="preserve"><value>以下客户端已连接，将被断开：
+{0}</value></data>
+  <data name="MountInfo" xml:space="preserve"><value>赤道仪信息</value></data>
+  <data name="InfoMount" xml:space="preserve"><value>赤道仪</value></data>
+  <data name="InfoVersion" xml:space="preserve"><value>版本</value></data>
+  <data name="InfoStepsRa" xml:space="preserve"><value>赤经步数</value></data>
+  <data name="InfoStepsDec" xml:space="preserve"><value>赤纬步数</value></data>
+  <data name="InfoWormStepsRa" xml:space="preserve"><value>赤经蜗杆步数</value></data>
+  <data name="InfoWormStepsDec" xml:space="preserve"><value>赤纬蜗杆步数</value></data>
+  <data name="InfoFrequencyRa" xml:space="preserve"><value>赤经频率</value></data>
+  <data name="InfoFrequencyDec" xml:space="preserve"><value>赤纬频率</value></data>
+  <data name="InfoCustomOffsetRa" xml:space="preserve"><value>赤经自定义偏移</value></data>
+  <data name="InfoCustomOffsetDec" xml:space="preserve"><value>赤纬自定义偏移</value></data>
+  <data name="InfoStepsArcsecRa" xml:space="preserve"><value>赤经步/角秒</value></data>
+  <data name="InfoStepsArcsecDec" xml:space="preserve"><value>赤纬步/角秒</value></data>
+  <data name="InfoCapabilities" xml:space="preserve"><value>功能</value></data>
+  <data name="InfoPPec" xml:space="preserve"><value>PPEC</value></data>
+  <data name="InfoPolarLed" xml:space="preserve"><value>极轴镜 LED</value></data>
+  <data name="InfoHomeSensor" xml:space="preserve"><value>归位传感器</value></data>
+  <data name="InfoVoltageError" xml:space="preserve"><value>低电压错误</value></data>
+  <data name="InfoVoltage" xml:space="preserve"><value>控制器电压</value></data>
+  <data name="InfoAdvanced" xml:space="preserve"><value>高级指令集</value></data>
+  <data name="InfoVersionX" xml:space="preserve"><value>版本 X</value></data>
+  <data name="InfoVersionY" xml:space="preserve"><value>版本 Y</value></data>
+  <data name="Supported" xml:space="preserve"><value>支持</value></data>
+  <data name="NotSupported" xml:space="preserve"><value>不支持</value></data>
+  <data name="Ok" xml:space="preserve"><value>确定</value></data>
+  <data name="Alerts" xml:space="preserve"><value>警报</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>未处理警报：错误 {0}，警告 {1}</value></data>
+  <data name="AlertSeverity" xml:space="preserve"><value>严重程度</value></data>
+  <data name="AlertWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="AlertError" xml:space="preserve"><value>错误</value></data>
+  <data name="AlertCritical" xml:space="preserve"><value>严重</value></data>
+  <data name="AlertState" xml:space="preserve"><value>状态</value></data>
+  <data name="AlertStateAll" xml:space="preserve"><value>全部状态</value></data>
+  <data name="AlertStateOpen" xml:space="preserve"><value>未处理</value></data>
+  <data name="AlertStateUnresolved" xml:space="preserve"><value>未解决</value></data>
+  <data name="AlertStateResolved" xml:space="preserve"><value>已解决</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>已解决</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>确认</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>全部确认</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>清除已解决</value></data>
+  <data name="AlertGoTo" xml:space="preserve"><value>转到 {0}</value></data>
+  <data name="AlertGoToLogs" xml:space="preserve"><value>查看当时日志</value></data>
+  <data name="AlertOpenFull" xml:space="preserve"><value>打开完整列表</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>没有警报</value></data>
+  <data name="AlertMore" xml:space="preserve"><value>另有 {0} 条</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>有未处理警报</value></data>
+  <data name="AlertExport" xml:space="preserve"><value>导出 CSV</value></data>
+  <data name="AlertToastWarnings" xml:space="preserve"><value>以弹出消息显示警告</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重警报总是通知）</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>{0} UTC 前后五分钟内的记录</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>警报（{0}）</value></data>
+  <data name="TrayError" xml:space="preserve"><value>{0} 个错误</value></data>
+  <data name="TrayErrors" xml:space="preserve"><value>{0} 个错误</value></data>
+  <data name="TrayWarning" xml:space="preserve"><value>{0} 个警告</value></data>
+  <data name="TrayWarnings" xml:space="preserve"><value>{0} 个警告</value></data>
+  <data name="Stop" xml:space="preserve"><value>停止</value></data>
 </root>

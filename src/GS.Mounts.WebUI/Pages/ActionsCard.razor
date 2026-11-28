@@ -36,6 +36,20 @@
                     <option value="@rate">@Text["Rate" + rate]</option>
                 }
             </select>
+            @{
+                // As GSServer, named for how the mount is built.
+                var flip = View.State.Mode switch
+                {
+                    AlignmentMode.AltAz => "FlipAz",
+                    AlignmentMode.Polar => "FlipPolar",
+                    _ => "FlipSop"
+                };
+                var cannotFlip = !Can.CanSetPierSide || snapshot.AtPark || snapshot.Slew != SlewState.None;
+            }
+            <span class="flip-sop" title="@Text[flip + "Tip"]">
+                <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
+                               Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />
+            </span>
             <select class="park-name" @bind:get="View.ParkName" @bind:set="ParkChosen" disabled="@snapshot.AtPark" aria-label="@Text["ParkPosition"]"
                     title="@Text["ParkPosition"]">
                 <option value="">@Text["DefaultPark"]</option>
@@ -48,6 +62,7 @@
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
             <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
             <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
+            <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))">@Text["MountInfo"]</button>
         </div>
     </section>
 }

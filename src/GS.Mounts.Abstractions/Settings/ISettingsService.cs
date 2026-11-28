@@ -48,6 +48,9 @@ public interface ISettingsService
     /// <summary>What the user should know about the file as it was read, or null.</summary>
     string? Warning { get; }
 
+    /// <summary>The warning is of something that failed, not only of something limited.</summary>
+    bool WarningIsError => false;
+
     /// <summary>Changes are kept only until the server closes: the file is not this build's to write.</summary>
     bool IsReadOnly { get; }
 

@@ -109,6 +109,18 @@ public sealed class ServerLifetime(
         if (!pulseActive()) collect();
     }
 
+    /// <summary>The shutdown asked for is to be followed by a new start.</summary>
+    public bool RestartRequested { get; private set; }
+
+    public void RequestRestart()
+    {
+        lock (_gate)
+        {
+            RestartRequested = true;
+            RequestShutdown();
+        }
+    }
+
     public void RequestShutdown()
     {
         lock (_gate)

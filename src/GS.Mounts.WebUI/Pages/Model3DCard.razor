@@ -1,0 +1,432 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IAsyncDisposable
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@inject IJSRuntime Page
+@using Microsoft.JSInterop
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.Model3D
+@using GS.Mounts.WebUI.ViewModels
+
+@* The mount drawn in 3D as it stands, on the mount's page and in a window of its own. The card turns over to its
+   options. The page redraws it as the mount moves; what has changed is then passed on to the viewer. *@
+<section class="model3d-card @(_turned ? "turned" : null)">
+    <h3>@Text["Model3D"]</h3>
+    <div class="tools">
+        @if (_setup is not null)
+        {
+            <button type="button" class="turn" @onclick="() => _turned = !_turned" aria-pressed="@(_turned ? "true" : "false")"
+                    title="@Text[_turned ? "Model3DBack" : "Model3DOptions"]"
+                    aria-label="@Text[_turned ? "Model3DBack" : "Model3DOptions"]">
+                <MenuIcon Name="@(_turned ? "mount" : "settings")" />
+            </button>
+        }
+        @if (Breakout)
+        {
+            var address = $"mount/{Slot}/model";
+            <a class="breakout" href="@address" target="@($"gs-mounts-model-{Slot}")" title="@Text["Model3DOpenWindow"]"
+               aria-label="@Text["Model3DOpenWindow"]"
+               onclick="window.open(this.href, this.target, 'popup,width=720,height=640'); return false;">
+                <MenuIcon Name="popout" />
+            </a>
+        }
+    </div>
+    @if (_error is { } error)
+    {
+        <Notice Role="alert" Dismissed="@(() => _error = null)" About="@(error)">@error</Notice>
+    }
+    <div class="flip">
+        <div class="face front" inert="@_turned">
+            <canvas @ref="_canvas" class="model3d-canvas" aria-label="@Text["Model3D"]"></canvas>
+            @if (Settings.Coordinates == CoordinatesLayout.Grid)
+            {
+                @* Everything in one panel on an edge; the viewer moves the model into the room beside it. *@
+                <aside class="coord-grid @PanelPlace @(State.Stale ? "stale" : "")"
+                       @ref="_panel" aria-label="@Text["Coordinates"]">
+                    <header class="grid-head">
+                        <span class="cp-live @(State.Snapshot?.Link == LinkState.Connected ? "on" : "")">
+                            <span class="dot" aria-hidden="true"></span>@LinkText
+                        </span>
+                        @ConnectButton
+                    </header>
+                    <dl class="grid-rows">
+                        @foreach (var item in Shown)
+                        {
+                            <div class="grid-row @(item.IsRa ? "ra" : "")" title="@(item.IsRa ? Text["RaUnitsNote"].Value : null)"
+                                 @ondblclick="() => SwitchUnits(item)">
+                                <dt>@item.Label</dt><dd>@item.Value</dd>
+                            </div>
+                        }
+                    </dl>
+                    @if (Settings.ShowMountState && State.Snapshot is { } shown)
+                    {
+                        <div class="grid-state" role="group" aria-label="@Text["Status"]">
+                            @Flags(shown)
+                        </div>
+                    }
+                </aside>
+            }
+            else
+            {
+                <div class="coords">
+                    @if (Settings.Coordinates == CoordinatesLayout.Individual)
+                    {
+                        @foreach (var item in Shown)
+                        {
+                            <span class="coord @(item.IsRa ? "ra" : "") @(State.Stale ? "stale" : "")"
+                                  title="@(item.IsRa ? Text["RaUnitsNote"].Value : null)" @ondblclick="() => SwitchUnits(item)">
+                                <span class="label">@item.Label</span><span class="value">@item.Value</span>
+                            </span>
+                        }
+                    }
+                    @ConnectButton
+                </div>
+                @if (Settings.ShowMountState && State.Snapshot is { } now)
+                {
+                    <div class="mount-state @(Settings.Heading ? "beside-heading" : "") @(State.Stale ? "stale" : "")"
+                         role="group" aria-label="@Text["Status"]">
+                        @Flags(now)
+                    </div>
+                }
+            }
+            @* The viewer turns the needle and writes the bearing as the camera moves; a click faces north. *@
+            <button type="button" class="heading @Compass" @ref="_heading" hidden="@(!Settings.Heading)"
+                    title="@Text["Model3DHeadingTip"]" aria-label="@Text["Model3DHeadingTip"]">
+                <span class="heading-dial" aria-hidden="true"><span class="heading-needle"></span></span>
+                <span class="heading-value"></span>
+            </button>
+            @if (!Loaded && Failure is null)
+            {
+                <p class="model3d-wait">@Text["Model3DLoading"]</p>
+            }
+            @if (Failure is { } why)
+            {
+                <p class="model3d-wait fault">@Text["Model3DFailed", why]</p>
+            }
+        </div>
+        <div class="face back" inert="@(!_turned)">
+            @if (_setup is not null)
+            {
+                <Model3DOptions Settings="Settings" Changed="Change">
+                    <fieldset class="camera-view">
+                        <legend>@Text["Model3DCamera"]</legend>
+                        @if (Settings.Camera is { } camera)
+                        {
+                            <span>@Text["Model3DSavedView"]</span>
+                            <dl class="camera-values">
+                                <div><dt>@Text["Model3DRotation"]</dt><dd>@(Figure(camera.Alpha))°</dd></div>
+                                <div><dt>@Text["Model3DTilt"]</dt><dd>@(Figure(camera.Beta))°</dd></div>
+                                <div><dt>@Text["Model3DZoom"]</dt><dd>@Figure(camera.Radius)</dd></div>
+                                <div><dt>@Text["Model3DPan"]</dt><dd>@Pan(camera)</dd></div>
+                            </dl>
+                        }
+                        else
+                        {
+                            <p>@Text["Model3DNoSavedView"]</p>
+                        }
+                        <div class="row">
+                            <button type="button" class="go" @onclick="SaveView">@Text["Model3DSaveView"]</button>
+                            <button type="button" title="@Text["Model3DResetViewTip"]" @onclick="ResetView">@Text["Model3DResetView"]</button>
+                            <button type="button" title="@Text["Model3DClearViewTip"]" disabled="@(Settings.Camera is null)"
+                                    @onclick="ClearView">@Text["Model3DClearView"]</button>
+                        </div>
+                        <p><small>@Text["Model3DCameraHint"]</small></p>
+                        @if (_savedAt is { } at)
+                        {
+                            <Notice Class="message ok" Dismissed="@(() => _savedAt = null)" About="@(at)">@Text["Model3DViewSaved", at]</Notice>
+                        }
+                    </fieldset>
+                </Model3DOptions>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly TimeSpan LoadTimeout = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(10);
+
+    private ISlotSetup? _setup;
+    private ElementReference _canvas;
+    private ElementReference _heading;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _viewer;
+    private Model3DSync? _sync;
+    private ElementReference _panel;
+    private bool _turned;
+    // When the view was last saved, for its confirmation.
+    private string? _savedAt;
+    // Why the viewer could not be made; what goes wrong afterwards is the sync's to say.
+    private string? _failed;
+    private DateTime _failedAt;
+    private string? _error;
+    private bool _disposed;
+    private bool _syncing;
+
+    private bool Loaded => _sync?.Loaded == true;
+
+    private string? Failure => _failed ?? _sync?.Failure;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>The page's view of the mount.</summary>
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    private MountPanelState State => View.State;
+
+    private string LinkText => State.Snapshot switch
+    {
+        null => Text["Offline"],
+        { Link: LinkState.Connected } => Text["Live"],
+        var s => Text["Link" + s.Link]
+    };
+
+    // As the page's coordinates bar writes them, less those unticked.
+    private IEnumerable<CoordinateItem> Shown =>
+        new CoordinateBarViewModel { RaInDegrees = Settings.RaInDegrees }.Coordinates(State.Snapshot)
+            .Where(item => item.Label switch
+            {
+                "Ra" => Settings.ShowRa,
+                "Dec" => Settings.ShowDec,
+                "Az" => Settings.ShowAz,
+                "Alt" => Settings.ShowAlt,
+                "Lha" => Settings.ShowLha,
+                _ => Settings.ShowLst
+            });
+
+    // The panel's edge; across the top or bottom its items run in a row.
+    private string PanelPlace => "pos-" + Settings.GridSide.ToString().ToLowerInvariant()
+        + (Settings.GridSide is GridPosition.Top or GridPosition.Bottom ? " horizontal" : "");
+
+    // The compass stays clear of a panel on its edge.
+    private string Compass => Settings.Coordinates != CoordinatesLayout.Grid ? "at-bottom-right" : Settings.GridSide switch
+    {
+        GridPosition.Right => "at-bottom-left",
+        GridPosition.Bottom => "at-top-right",
+        _ => "at-bottom-right"
+    };
+
+    private void SwitchUnits(CoordinateItem item)
+    {
+        if (item.IsRa && _setup is not null) Change(s => s with { RaInDegrees = !s.RaInDegrees });
+    }
+
+    private RenderFragment ConnectButton => __builder =>
+    {
+        var here = State.ConnectedHere;
+        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="ToggleConnection">@Text[here ? "Disconnect" : "Connect"]</button>
+    };
+
+    // Waits for the mount, so it runs away from the dispatcher that handles the page's clicks.
+    private Task ToggleConnection() => Task.Run(() =>
+    {
+        if (State.ConnectedHere) View.DisconnectCommand.Execute(null);
+        else View.ConnectCommand.Execute(null);
+    });
+
+    private RenderFragment Flags(MountSnapshot snapshot) => __builder =>
+    {
+        foreach (var flag in CoordinateBarViewModel.Flags(snapshot).Where(f => Wanted(f.Key)))
+        {
+            <span class="m3-chip flag @(flag.On ? flag.Busy ? "busy" : "on" : "")">
+                <span class="dot" aria-hidden="true"></span><span aria-hidden="true">@Text[flag.Key]</span>
+                <span class="visually-hidden">@Text[flag.On ? "StateYes" : "StateNo", Text[flag.Key].Value]</span>
+            </span>
+        }
+        @if (Settings.ShowPierSide)
+        {
+            <span class="m3-chip pier"><span class="label">@Text["PierSide"]</span><span class="value">@Text["Pier" + snapshot.SideOfPier]</span></span>
+        }
+        @if (Settings.ShowUtc)
+        {
+            <span class="m3-chip utc"><span class="label">UTC</span><span class="value">@snapshot.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)</span></span>
+        }
+    };
+
+    private bool Wanted(string flag) => flag switch
+    {
+        "Tracking" => Settings.ShowTracking,
+        "Slewing" => Settings.ShowSlewing,
+        "Parked" => Settings.ShowParked,
+        "AtHome" => Settings.ShowAtHome,
+        _ => Settings.ShowGuiding
+    };
+
+    /// <summary>Offer the window of its own.</summary>
+    [Parameter]
+    public bool Breakout { get; set; }
+
+    private Model3DSettings Settings { get; set; } = new();
+
+    private AxisPosition? _home;
+
+    // A mount not connected has not said how it is built; most are German equatorial.
+    private AlignmentMode Mode => State.Mode ?? AlignmentMode.GermanPolar;
+
+    private double Latitude => State.Latitude ?? 0;
+
+    protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+
+    // Read each time: the setup page, or this card in another window, may have changed them.
+    protected override void OnParametersSet()
+    {
+        var saved = _setup?.Get(Slot);
+        Settings = saved?.Model3D ?? new Model3DSettings();
+        _home = saved?.HomePosition;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_syncing || _disposed) return;
+        _syncing = true;
+        var before = (Loaded, Failure);
+        try
+        {
+            if (_sync is null)
+            {
+                if (_failed is not null && DateTime.UtcNow - _failedAt < RetryAfter) return;
+                _module ??= await Page.InvokeAsync<IJSObjectReference>("import", "." + Model3DScene.Folder + "model3d.js");
+                var (settings, mode, latitude) = (Settings, Mode, Latitude);
+                _viewer = await _module.InvokeAsync<IJSObjectReference>(
+                    "create", _canvas, Model3DScene.Options(settings, mode, latitude, Slot));
+                _sync = new Model3DSync(new Browser(_module, _viewer), settings, mode, latitude, () => DateTime.UtcNow);
+                _failed = null;
+            }
+            await _sync.Apply(Settings, Mode, Latitude,
+                State.Snapshot is { } now
+                    ? (new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SideOfPier)
+                    : null,
+                _home, _heading, _panel);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+        catch (Exception e) when (e is JSException or OperationCanceledException or ObjectDisposedException)
+        {
+            if (_sync is not null) _sync.Fail(e.Message);
+            else (_failed, _failedAt) = (e.Message, DateTime.UtcNow);
+        }
+        finally
+        {
+            _syncing = false;
+            // Removed while the viewer was being made.
+            if (_disposed) await TearDown();
+        }
+        if (before != (Loaded, Failure) && !_disposed) StateHasChanged();
+    }
+
+    private sealed class Browser(IJSObjectReference module, IJSObjectReference viewer) : IModel3DViewer
+    {
+        public async Task Call(string function, object? argument) =>
+            await module.InvokeVoidAsync(function, viewer, argument);
+
+        public async Task<string> Load(string url, object mount) =>
+            await module.InvokeAsync<string>("loadModel", LoadTimeout, [viewer, url, mount]);
+
+        public async Task Pose(double x, double y, double z, double yCentre) =>
+            await module.InvokeVoidAsync("setPose", viewer, x, y, z, yCentre);
+
+        public async Task Inset(object? element, string side) =>
+            await module.InvokeVoidAsync("setInset", viewer, element, side);
+    }
+
+    // Saved as it is chosen: the card has no Save of its own.
+    private void Change(Func<Model3DSettings, Model3DSettings> change)
+    {
+        try
+        {
+            _setup!.Save(Slot, slot => slot with { Model3D = change(slot.Model3D) });
+            Settings = _setup.Get(Slot).Model3D;
+            _error = null;
+        }
+        catch (Exception e)
+        {
+            // Whatever refused it, the message is for the person who chose.
+            _error = e.Message;
+        }
+    }
+
+    private async Task SaveView()
+    {
+        if (_module is null || _viewer is null) return;
+        try
+        {
+            var camera = await _module.InvokeAsync<Model3DCamera>("getCamera", _viewer);
+            Change(s => s with { Camera = camera });
+            // The viewer is already there. Not so noted if refused, or it would be sent back to the old view.
+            if (_error is null) _sync?.ViewIs(camera);
+            _savedAt = _error is null ? DateTime.Now.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) : null;
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException e)
+        {
+            _error = e.Message;
+        }
+    }
+
+    // Back to the saved view, or to the usual one if none is saved.
+    private Task ResetView() => Look(Settings.Camera);
+
+    private Task ClearView()
+    {
+        Change(s => s with { Camera = null });
+        _savedAt = null;
+        return _error is null ? Look(null) : Task.CompletedTask;
+    }
+
+    private async Task Look(Model3DCamera? from)
+    {
+        if (_module is null || _viewer is null) return;
+        try
+        {
+            await _module.InvokeVoidAsync("setCamera", _viewer, from);
+            _sync?.ViewIs(from);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        catch (JSException e)
+        {
+            _error = e.Message;
+        }
+    }
+
+    private static string Figure(double value) =>
+        value.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture);
+
+    // The viewer starts looking at (0, 6, 0): anywhere else has been panned to.
+    private string Pan(Model3DCamera camera) => camera is { TargetX: 0, TargetY: 6, TargetZ: 0 }
+        ? Text["Model3DCentred"]
+        : $"{Figure(camera.TargetX)}, {Figure(camera.TargetY)}, {Figure(camera.TargetZ)}";
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (!_syncing) await TearDown();
+    }
+
+    private async Task TearDown()
+    {
+        var (module, viewer) = (_module, _viewer);
+        (_module, _viewer) = (null, null);
+        try
+        {
+            if (module is not null && viewer is not null) await module.InvokeVoidAsync("dispose", viewer);
+            if (viewer is not null) await viewer.DisposeAsync();
+            if (module is not null) await module.DisposeAsync();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or ObjectDisposedException
+                                      or OperationCanceledException)
+        {
+            // The browser has gone, or the viewer with it.
+        }
+    }
+}

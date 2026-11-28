@@ -36,6 +36,33 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
 
     public MonitorType? Level { get; set; }
 
+    /// <summary>Only the entries around this time, five minutes either side, or null for all.</summary>
+    public DateTime? Around { get; set; }
+
+    /// <summary>How far either side of <see cref="Around"/> is shown.</summary>
+    public static readonly TimeSpan Window = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Looks at a time: the live monitor if it holds entries from then, else the newest session log that does.
+    /// </summary>
+    public void LookAt(DateTime utc)
+    {
+        Around = utc;
+        File = "";
+        bool Holds(IEnumerable<MonitorEntry> entries) => entries.Any(e => (e.Utc - utc).Duration() <= Window);
+        try
+        {
+            if (!Holds(source.Live()))
+                File = source.Files().OrderBy(f => !f.StartsWith("GSSessionLog", StringComparison.Ordinal))
+                    .FirstOrDefault(f => Holds(source.Read(f))) ?? "";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The refresh that follows says what cannot be read.
+        }
+        Refresh();
+    }
+
     /// <summary>Only what went to and from the mounts.</summary>
     public bool TrafficOnly { get; set; }
 
@@ -75,7 +102,8 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     }
 
     private bool Passes(MonitorEntry e) =>
-        (Slot is null || e.Slot == Slot)
+        (Around is not { } at || (e.Utc - at).Duration() <= Window)
+        && (Slot is null || e.Slot == Slot)
         && (Category is null || e.Category == Category)
         && (Level is null || e.Type == Level)
         && (!TrafficOnly || (e is { Device: MonitorDevice.Telescope, Category: MonitorCategory.Mount }

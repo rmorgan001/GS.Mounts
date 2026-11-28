@@ -24,6 +24,11 @@
     </div>
 }
 
+@if (View.MountInfo is { } info)
+{
+    <MountInfoDialog Slot="Slot" Info="info" Closed="View.CloseMountInfo" />
+}
+
 @if (SpiralShown && View.State.Capabilities is { CanSlewAsync: true })
 {
     <SpiralDialog View="View" Slot="Slot" Closed="SpiralClosed"

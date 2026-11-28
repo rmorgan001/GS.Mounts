@@ -39,6 +39,46 @@ public static class TrayText
 
     public static string ConfirmStopAll => Get("ConfirmStopAll");
 
+    public static string AlertsEntry(int open) => Format("TrayAlerts", open);
+
+    /// <summary>"GS Mounts - 1 error, 2 warnings", or the program's name with nothing open.</summary>
+    public static string Tooltip(int errors, int warnings)
+    {
+        var parts = new List<string>();
+        if (errors > 0) parts.Add(Format(errors == 1 ? "TrayError" : "TrayErrors", errors));
+        if (warnings > 0) parts.Add(Format(warnings == 1 ? "TrayWarning" : "TrayWarnings", warnings));
+        return parts.Count == 0 ? AppName : "GS Mounts - " + string.Join(", ", parts);
+    }
+
+    public static string Support => Get("Support");
+
+    public static string UseSupportData => Get("TrayUseSupportData");
+
+    public static string RecentFolders => Get("TrayRecentFolders");
+
+    public static string SimulateAll => Get("TraySimulateAll");
+
+    public static string UseOwnData => Get("TrayUseOwnData");
+
+    public static string NoSettings => Get("TrayNoSettings");
+
+    public static string OwnFolder => Get("TrayOwnFolder");
+
+    /// <summary>The question after a change, with the COM clients a restart would disconnect, if any.</summary>
+    public static string Restart(string clients) => clients.Length == 0
+        ? Get("TrayRestart")
+        : Format("TrayRestartClients", clients) + "\n\n" + Get("TrayRestart");
+
+    public static string SupportCopy => Get("SupportCopy");
+
+    public static string SupportPackage => Get("SupportPackage");
+
+    public static string CopyUnavailable => Get("SupportUnavailable");
+
+    public static string CopyMade(string path) => Format("SupportCopyMade", path);
+
+    public static string PackageMade(string path) => Format("SupportPackageMade", path);
+
     public static string Setup(int slot) => Format("TraySetup", slot);
 
     public static string Clients(int slot, int count) => Format(count == 1 ? "TrayClient" : "TrayClients", slot, count);

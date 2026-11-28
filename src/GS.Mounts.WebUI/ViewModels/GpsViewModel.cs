@@ -26,6 +26,9 @@ public sealed class GpsViewModel(IGpsReader reader)
     public bool IsOpen { get; private set; }
     public IReadOnlyList<string> Ports { get; private set; } = [];
     public string Port { get; set; } = "";
+
+    /// <summary>The computer was asked for its serial ports and has none.</summary>
+    public bool NoPorts { get; private set; }
     public int Baud { get; set; } = 4800;
     public int TimeoutSeconds { get; set; } = 10;
     public bool Gga { get; set; } = true;
@@ -46,9 +49,11 @@ public sealed class GpsViewModel(IGpsReader reader)
         IsOpen = true;
         Fix = null;
         ErrorMessage = null;
+        NoPorts = false;
         try
         {
             Ports = reader.Ports();
+            NoPorts = Ports.Count == 0;
         }
         catch (Exception e)
         {

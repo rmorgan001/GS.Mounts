@@ -1,0 +1,381 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.IO.Compression;
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>Support snapshots (spec section 14.1.5) and the settings backups (14.1.2).</summary>
+public sealed class SnapshotAndBackupTests : IDisposable
+{
+    private sealed class Step(int from) : ISettingsMigration
+    {
+        public int From => from;
+        public void Apply(JsonObject root) { }
+    }
+
+    private readonly TempDirectory _data = new();
+    private readonly TempDirectory _root = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 28, 10, 0, 0, TimeSpan.Zero));
+    private readonly List<(bool Failed, string Message)> _log = [];
+
+    public void Dispose()
+    {
+        _data.Dispose();
+        _root.Dispose();
+    }
+
+    private SnapshotService Service(Func<string?>? ascom = null) => new(
+        _data.Path, _root.Path,
+        new SnapshotEnvironment("1.2.3", "Windows test", ".NET test", ascom ?? (() => "7.1")),
+        (failed, message) =>
+        {
+            lock (_log) _log.Add((failed, message));
+        }, _time);
+
+    private void Data(string settings = """
+        { "schemaVersion": 2, "server": { "kestrelPort": 5050, "accessCodeHash": "SECRET" },
+          "slots": [ { "slot": 1, "driverId": "Simulator", "site": { "latitudeDeg": 51.5 } },
+                     { "slot": 3, "driverId": "SkyWatcher", "extra": { "AccessCodeHash": "SECRET2" } } ] }
+        """, string sites = """{ "schemaVersion": 1, "sites": [ { "id": 1, "latitudeDeg": -33.9 } ] }""")
+    {
+        File.WriteAllText(_data.File("settings.json"), settings);
+        File.WriteAllText(_data.File("sites.json"), sites);
+    }
+
+    private static JsonNode Json(string folder, string name) =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(folder, name)))!;
+
+    private string[] Taken() => [.. Directory.GetDirectories(Path.Combine(_root.Path, "Snapshots"))
+        .Select(d => Path.GetFileName(d)!).Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [InlineData("startup")]
+    [InlineData("save")]
+    [InlineData("migration")]
+    [InlineData("shutdown")]
+    [InlineData("support")]
+    public void A_snapshot_holds_the_files_and_a_manifest_and_is_copied_to_Latest(string trigger)
+    {
+        Data();
+        using var service = Service();
+
+        var made = service.Take(trigger)!;
+
+        var stamp = _time.GetLocalNow().ToString("yyyy-MM-dd_HHmmss");
+        Path.GetFileName(made).ShouldBe($"{stamp}_{trigger}");
+        foreach (var folder in new[] { made, service.Latest })
+        {
+            Directory.GetFiles(folder).Select(Path.GetFileName).Order()
+                .ShouldBe(["manifest.json", "settings.json", "sites.json"]);
+            var manifest = Json(folder, "manifest.json");
+            manifest["appVersion"]!.GetValue<string>().ShouldBe("1.2.3");
+            manifest["settingsSchemaVersion"]!.GetValue<int>().ShouldBe(2);
+            manifest["sitesSchemaVersion"]!.GetValue<int>().ShouldBe(1);
+            manifest["trigger"]!.GetValue<string>().ShouldBe(trigger);
+            manifest["createdUtc"]!.GetValue<string>().ShouldStartWith("2026-11-28T10:00:00");
+            manifest["windowsVersion"]!.GetValue<string>().ShouldBe("Windows test");
+            manifest["dotNetVersion"]!.GetValue<string>().ShouldBe(".NET test");
+            manifest["ascomPlatformVersion"]!.GetValue<string>().ShouldBe("7.1");
+            manifest["slots"]!.AsArray().Select(s => $"{s!["slot"]}:{s["driverId"]}")
+                .ShouldBe(["1:Simulator", "3:SkyWatcher"]);
+        }
+    }
+
+    [Fact]
+    public void The_access_code_hash_is_never_copied_and_site_coordinates_are()
+    {
+        Data();
+        var before = File.ReadAllText(_data.File("settings.json"));
+        using var service = Service();
+
+        var made = service.Take("support")!;
+
+        foreach (var file in Directory.GetFiles(_root.Path, "*", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(file);
+            text.ShouldNotContain("SECRET", Case.Sensitive, file);
+            text.ShouldNotContain("accessCodeHash", Case.Insensitive, file);
+        }
+        Json(made, "settings.json")["slots"]![0]!["site"]!["latitudeDeg"]!.GetValue<double>().ShouldBe(51.5);
+        Json(made, "sites.json")["sites"]![0]!["latitudeDeg"]!.GetValue<double>().ShouldBe(-33.9);
+        File.ReadAllText(_data.File("settings.json")).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_cleared_of_the_code_is_left_out()
+    {
+        Data(settings: """{ "server": { "accessCodeHash": "SECRET" """);
+        using var service = Service();
+
+        var made = service.Take("startup")!;
+
+        File.Exists(Path.Combine(made, "settings.json")).ShouldBeFalse();
+        File.Exists(Path.Combine(made, "sites.json")).ShouldBeTrue();
+        _log.ShouldContain(e => e.Failed && e.Message.Contains("settings.json is left out"));
+    }
+
+    [Fact]
+    public void Saves_are_snapshotted_once_when_they_pause_for_five_seconds()
+    {
+        Data();
+        using var service = Service();
+
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(4));
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(4));
+        Directory.Exists(service.Snapshots).ShouldBeFalse();
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        Taken().ShouldHaveSingleItem().ShouldEndWith("_save");
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Taken().Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Nothing_is_taken_for_a_save_once_disposed()
+    {
+        Data();
+        var service = Service();
+        service.Saved();
+
+        service.Dispose();
+        service.Saved();
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        Directory.Exists(service.Snapshots).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_last_twenty_are_kept_and_other_folders_are_left()
+    {
+        Data();
+        using var service = Service();
+        var other = Directory.CreateDirectory(Path.Combine(service.Snapshots, "my own notes")).FullName;
+
+        for (var i = 0; i < SnapshotService.Kept + 3; i++)
+        {
+            service.Take("save").ShouldNotBeNull();
+            _time.Advance(TimeSpan.FromSeconds(1));
+        }
+
+        var kept = Taken().Where(n => n.EndsWith("_save")).ToArray();
+        kept.Length.ShouldBe(20);
+        kept[0].ShouldContain(_time.GetLocalNow().AddSeconds(-20).ToString("HHmmss"));
+        Directory.Exists(other).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Two_in_one_second_are_both_kept()
+    {
+        Data();
+        using var service = Service();
+
+        service.Take("save");
+        service.Take("save");
+
+        Taken().Length.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Latest_is_replaced_whole()
+    {
+        Data();
+        using var service = Service();
+        service.Take("startup");
+        File.WriteAllText(Path.Combine(service.Latest, "stale.txt"), "from before");
+        File.Delete(_data.File("sites.json"));
+
+        service.Take("save");
+
+        Directory.GetFiles(service.Latest).Select(Path.GetFileName).Order()
+            .ShouldBe(["manifest.json", "settings.json"]);
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).Order().ShouldBe(["Latest", "Snapshots"]);
+    }
+
+    [Fact]
+    public void A_Latest_that_cannot_be_replaced_stays_as_it_was_and_the_snapshot_stands()
+    {
+        Data();
+        using var service = Service();
+        service.Take("startup");
+        var before = File.ReadAllText(Path.Combine(service.Latest, "manifest.json"));
+
+        using (File.Open(Path.Combine(service.Latest, "manifest.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            service.Take("save").ShouldNotBeNull();
+
+        File.ReadAllText(Path.Combine(service.Latest, "manifest.json")).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed && e.Message.Contains("newest copy"));
+    }
+
+    [Fact]
+    public void A_snapshot_that_fails_is_logged_leaves_nothing_and_throws_nothing()
+    {
+        Data();
+        using var service = Service();
+        using (File.Open(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            service.Take("save").ShouldBeNull();
+
+        Taken().ShouldBeEmpty();
+        _log.ShouldContain(e => e.Failed && e.Message.StartsWith("Snapshot (save) failed"));
+    }
+
+    [Fact]
+    public void An_ASCOM_version_that_cannot_be_read_does_not_stop_the_snapshot()
+    {
+        Data();
+        using var service = Service(() => throw new UnauthorizedAccessException("no"));
+
+        var made = service.Take("startup")!;
+
+        Json(made, "manifest.json")["ascomPlatformVersion"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_package_holds_Latest_and_two_days_of_logs()
+    {
+        Data();
+        using var service = Service();
+        using var logs = new TempDirectory();
+        void Log(string name, double daysOld)
+        {
+            File.WriteAllText(logs.File(name), name);
+            File.SetLastWriteTimeUtc(logs.File(name), _time.GetUtcNow().UtcDateTime.AddDays(-daysOld));
+        }
+        Log("GSSessionLog2026-11-28-10.txt", 0);
+        Log("GSErrorLog2026-11-27-09.txt", 1.5);
+        Log("GSMonitorLog2026-11-25-09.txt", 3);
+        Log("notes.txt", 0);
+
+        string path;
+        // The log of this run is still being written.
+        using (new FileStream(logs.File("GSSessionLog2026-11-28-10.txt"), FileMode.Append, FileAccess.Write,
+                   FileShare.Read))
+            path = service.Package(logs.Path);
+
+        Path.GetDirectoryName(path).ShouldBe(_root.Path);
+        Path.GetFileName(path)
+            .ShouldBe($"GS.Mounts-Support-{_time.GetLocalNow():yyyyMMdd-HHmmss}.zip");
+        using var zip = ZipFile.OpenRead(path);
+        zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ShouldBe(
+        [
+            "Latest/manifest.json", "Latest/settings.json", "Latest/sites.json",
+            "Logs/GSErrorLog2026-11-27-09.txt", "Logs/GSSessionLog2026-11-28-10.txt"
+        ]);
+        using var reader = new StreamReader(zip.GetEntry("Latest/settings.json")!.Open());
+        reader.ReadToEnd().ShouldNotContain("SECRET");
+    }
+
+    // ---- Backups ----------------------------------------------------------------------------------------
+
+    private SettingsService Upgraded(int to, Action? upgrading = null) => new(
+        _data.Path, [], to, [.. Enumerable.Range(1, to - 1).Select(v => (ISettingsMigration)new Step(v))], upgrading);
+
+    private string[] Backups() => [.. Directory.GetFiles(_data.Path, "*.bak").Select(f => Path.GetFileName(f)!)
+        .Order(StringComparer.Ordinal)];
+
+    [Fact]
+    public void The_json_bak_is_the_previous_save_and_a_save_leaves_the_upgrade_copy_alone()
+    {
+        File.WriteAllText(_data.File("settings.json"), """{ "schemaVersion": 1, "mark": "old" }""");
+        var settings = Upgraded(2);
+        var upgrade = File.ReadAllText(_data.File("settings.v1.bak"));
+
+        settings.Save(new SlotSettings { Slot = 1, DisplayName = "first" });
+        var first = File.ReadAllText(_data.File("settings.json"));
+        settings.Save(new SlotSettings { Slot = 1, DisplayName = "second" });
+
+        File.ReadAllText(_data.File("settings.json.bak")).ShouldBe(first);
+        File.ReadAllText(_data.File("settings.v1.bak")).ShouldBe(upgrade);
+        upgrade.ShouldContain("\"schemaVersion\": 1");
+    }
+
+    [Fact]
+    public void An_upgrade_is_announced_before_the_file_changes()
+    {
+        const string old = """{ "schemaVersion": 1 }""";
+        File.WriteAllText(_data.File("settings.json"), old);
+        var seen = new List<string>();
+
+        Upgraded(2, () => seen.Add(File.ReadAllText(_data.File("settings.json"))));
+        Upgraded(2, () => seen.Add("again"));
+
+        seen.ShouldBe([old]);
+    }
+
+    [Fact]
+    public void Only_the_last_three_upgrade_copies_are_kept()
+    {
+        File.WriteAllText(_data.File("settings.json"), """{ "schemaVersion": 1 }""");
+
+        for (var version = 2; version <= 6; version++) Upgraded(version);
+
+        Backups().Where(n => n.StartsWith("settings.v"))
+            .ShouldBe(["settings.v3.bak", "settings.v4.bak", "settings.v5.bak"]);
+        Backups().ShouldContain("settings.json.bak");
+    }
+
+    [Fact]
+    public void The_copy_just_made_is_kept_even_if_older_ones_have_higher_numbers()
+    {
+        foreach (var n in new[] { 7, 8, 9 }) File.WriteAllText(_data.File($"settings.v{n}.bak"), "{}");
+        File.WriteAllText(_data.File("settings.json"), """{ "schemaVersion": 1 }""");
+
+        Upgraded(2);
+
+        Backups().Where(n => n.StartsWith("settings.v"))
+            .ShouldBe(["settings.v1.bak", "settings.v8.bak", "settings.v9.bak"]);
+    }
+
+    [Fact]
+    public void A_damaged_file_is_recovered_from_the_previous_save_before_any_upgrade_copy()
+    {
+        File.WriteAllText(_data.File("settings.json.bak"),
+            """{ "schemaVersion": 2, "slots": [ { "slot": 1, "displayName": "previous" } ] }""");
+        File.SetLastWriteTimeUtc(_data.File("settings.json.bak"), DateTime.UtcNow.AddDays(-5));
+        File.WriteAllText(_data.File("settings.v1.bak"),
+            """{ "schemaVersion": 2, "slots": [ { "slot": 1, "displayName": "upgrade" } ] }""");
+        File.WriteAllText(_data.File("settings.json"), "damaged");
+
+        new SettingsService(_data.Path).GetSlot(1).DisplayName.ShouldBe("previous");
+    }
+
+    [Fact]
+    public void Held_in_memory_nothing_in_the_folder_changes()
+    {
+        File.WriteAllText(_data.File("settings.json"), """{ "schemaVersion": 1 }""");
+        File.WriteAllText(_data.File("sites.json"), "damaged");
+        string[] Contents() => [.. Directory.GetFileSystemEntries(_data.Path).Order()
+            .Select(f => $"{Path.GetFileName(f)}:{File.ReadAllText(f)}")];
+        var before = Contents();
+
+        var settings = new SettingsService(_data.Path, [], null, memoryOnly: true);
+        var sites = new Sites.SiteManager(_data.Path, settings, memoryOnly: true);
+        settings.Save(new SlotSettings { Slot = 1, DisplayName = "changed" });
+        sites.Create(new Abstractions.Sites.SiteInput("Here", 51, 0, 10, 10));
+
+        settings.GetSlot(1).DisplayName.ShouldBe("changed");
+        sites.GetAll().ShouldHaveSingleItem();
+        Contents().ShouldBe(before);
+    }
+}

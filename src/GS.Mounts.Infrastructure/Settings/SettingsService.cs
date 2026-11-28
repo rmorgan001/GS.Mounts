@@ -39,24 +39,52 @@ public sealed class SettingsService : ISettingsService
     private Func<int, bool> _isRunning = _ => false;
 
     /// <summary>Loads the settings in a folder, which is created if needed.</summary>
-    public SettingsService(string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null)
-        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2()])
+    /// <param name="directory">The folder.</param>
+    /// <param name="drivers">The installed drivers' settings.</param>
+    /// <param name="upgrading">Called before an upgrade changes the file.</param>
+    /// <param name="memoryOnly">The file is read and never changed; changes are held until the server closes.</param>
+    public SettingsService(
+        string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null, Action? upgrading = null,
+        bool memoryOnly = false)
+        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2()], upgrading, memoryOnly)
     {
+    }
+
+    /// <summary>Default settings that no file is read for or written to, with what the user should know.</summary>
+    public static SettingsService InMemory(IReadOnlyList<IDriverSettingsSchema>? drivers = null, string? warning = null)
+        => new(null, drivers ?? [], CurrentVersion, [new V1ToV2()]) { _notice = warning };
+
+    private string? _notice;
+
+    /// <summary>Changes every slot of settings held only in memory, without the checks of a save.</summary>
+    /// <exception cref="InvalidOperationException">The settings are written to a file.</exception>
+    public void ChangeInMemory(Func<SlotSettings, SlotSettings> change)
+    {
+        lock (_gate)
+        {
+            if (!_store.IsReadOnly) throw new InvalidOperationException("These settings are saved to a file");
+            var slots = new SortedDictionary<int, SlotSettings>(
+                _store.Value.Slots.ToDictionary(s => s.Key, s => change(SettingsJson.Copy(s.Value))));
+            _store.Save(_store.Value with { Slots = slots });
+        }
     }
 
     /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SettingsService(
-        string directory, IReadOnlyList<IDriverSettingsSchema> drivers, int currentVersion,
-        IReadOnlyList<ISettingsMigration> steps)
+        string? directory, IReadOnlyList<IDriverSettingsSchema> drivers, int currentVersion,
+        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false)
     {
         _drivers = drivers;
         _store = new JsonStore<SettingsData>(
             directory, "settings", currentVersion, steps, new SettingsData(new ServerSettings(), []),
-            new SettingsReader(drivers).Read, Write);
+            new SettingsReader(drivers).Read, Write, upgrading, memoryOnly);
     }
 
     /// <inheritdoc />
-    public string? Warning => _store.Warning;
+    public string? Warning => _notice ?? _store.Warning;
+
+    /// <inheritdoc />
+    public bool WarningIsError => _notice is not null || _store.Failed;
 
     /// <inheritdoc />
     public bool IsReadOnly => _store.IsReadOnly;

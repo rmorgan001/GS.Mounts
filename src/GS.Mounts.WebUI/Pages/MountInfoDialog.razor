@@ -1,0 +1,78 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Drivers
+
+@* GSServer's Mount Info dialog: what the mount says of itself, as it was when asked. *@
+<div class="confirm-backdrop" @onkeydown="Key" @onkeydown:stopPropagation="true">
+    <div class="confirm info-dialog" role="dialog" aria-modal="true" aria-label="@Text["MountInfo"]">
+        <h3>@Text["MountInfo"] <small>@Text["Mount", Slot]</small></h3>
+        <div class="info-columns">
+            <dl>
+                @Row("InfoMount", Info.Name)
+                @Row("InfoVersion", Info.Version)
+                @Row("InfoStepsRa", Number(Info.StepsAxis1))
+                @Row("InfoStepsDec", Number(Info.StepsAxis2))
+                @Row("InfoWormStepsRa", Number(Info.WormStepsAxis1))
+                @Row("InfoWormStepsDec", Number(Info.WormStepsAxis2))
+                @Row("InfoFrequencyRa", Number(Info.FrequencyAxis1))
+                @Row("InfoFrequencyDec", Number(Info.FrequencyAxis2))
+                @Row("InfoCustomOffsetRa", Number(Info.CustomOffsetAxis1))
+                @Row("InfoCustomOffsetDec", Number(Info.CustomOffsetAxis2))
+                @Row("InfoStepsArcsecRa", PerArcsecond(Info.StepsAxis1))
+                @Row("InfoStepsArcsecDec", PerArcsecond(Info.StepsAxis2))
+            </dl>
+            <dl>
+                @Row("InfoCapabilities", Info.Capabilities)
+                @Row("InfoPPec", Supported(Info.CanPPec))
+                @Row("InfoPolarLed", Supported(Info.CanPolarLed))
+                @Row("InfoHomeSensor", Supported(Info.CanHomeSensor))
+                @Row("InfoVoltageError", Info.LowVoltageError?.ToString())
+                @Row("InfoVoltage", Info.ControllerVoltage is { } volts ? volts.ToString("F2", CultureInfo.CurrentCulture) + " V" : null)
+                @Row("InfoAdvanced", Supported(Info.CanAdvancedCommandSet))
+                @Row("InfoVersionX", Info.Axis1Version)
+                @Row("InfoVersionY", Info.Axis2Version)
+            </dl>
+        </div>
+        <div class="row">
+            <button type="button" class="go" @ref="_ok" @onclick="Closed">@Text["Ok"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _ok;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountInformation Info { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EventCallback Closed { get; set; }
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _ok.FocusAsync();
+    }
+
+    private RenderFragment Row(string key, string? value) => __builder =>
+    {
+        <div><dt>@Text[key]</dt><dd>@(string.IsNullOrEmpty(value) ? "--" : value)</dd></div>
+    };
+
+    private string? Supported(bool? can) => can is { } yes ? Text[yes ? "Supported" : "NotSupported"].Value : null;
+
+    private static string? Number<T>(T? value) where T : struct, IFormattable =>
+        value?.ToString(null, CultureInfo.CurrentCulture);
+
+    private static string Number(long value) => value.ToString(CultureInfo.CurrentCulture);
+
+    // As GSServer: steps a turn over the arc seconds in a turn, to two places.
+    private static string PerArcsecond(long steps) =>
+        Math.Round(steps / 360.0 / 3600, 2).ToString(CultureInfo.CurrentCulture);
+}

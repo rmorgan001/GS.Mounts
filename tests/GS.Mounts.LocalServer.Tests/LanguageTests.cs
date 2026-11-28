@@ -44,7 +44,14 @@ public sealed class LanguageTests : IDisposable
 
     // Words that are the same in a language as in English, by name or by chance.
     private static readonly HashSet<string> SameInEveryLanguage =
-        ["AppName", "Mount", "MenuTitle", "RateKing", "EquatorialJ2000", "GoTo"];
+    [
+        "AppName", "Mount", "MenuTitle", "RateKing", "EquatorialJ2000", "GoTo",
+        // Telescope designs are called after their makers.
+        "Model3DOtaSchmidtCassegrain", "Model3DOtaRitcheyChretien", "Model3DOtaMaksutovCassegrain", "Model3DZoom",
+        // Product and borrowed words.
+        "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "InfoVersion", "InfoVersionX",
+        "InfoVersionY", "Ok"
+    ];
 
     [Theory]
     [InlineData("de-DE")]

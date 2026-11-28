@@ -47,6 +47,8 @@
         document.querySelectorAll('.theme-switch button[data-theme]').forEach(function (b) {
             b.setAttribute('aria-pressed', b.dataset.theme === name);
         });
+        // For what draws in the theme's colours itself, such as the 3D view.
+        window.dispatchEvent(new Event('gsthemechange'));
     }
 
     function set(name) {
@@ -114,7 +116,7 @@
         },
         // Sizes a window opened by a page to one element, now and as that changes, as with the text size. A
         // browser ignores this for an ordinary tab, and holds a window to its own smallest size and the screen's.
-        fit: function (selector) {
+        fit: function (selector, heightOnly) {
             var element = document.querySelector(selector);
             if (!element) return;
             var tries = 0, next = 0;
@@ -122,7 +124,7 @@
             // what is still wrong is corrected until nothing is, or the browser will go no further.
             var step = function () {
                 var box = element.getBoundingClientRect();
-                var wide = Math.ceil(box.width) - window.innerWidth;
+                var wide = heightOnly ? 0 : Math.ceil(box.width) - window.innerWidth;
                 var tall = Math.ceil(box.height) - window.innerHeight;
                 if ((Math.abs(wide) > 1 || Math.abs(tall) > 1) && tries++ < 12) {
                     window.resizeBy(wide, tall);
@@ -211,6 +213,23 @@
     }
 
     fold(stored(menuKey) === 'true');
+
+    // The menu begins where the top bar ends, however many lines the bar takes.
+    var bar = null;
+    var barSize = window.ResizeObserver && new ResizeObserver(function () {
+        if (bar && bar.isConnected) root.style.setProperty('--header-now', bar.offsetHeight + 'px');
+    });
+
+    function watchBar() {
+        if (!barSize || (bar && bar.isConnected)) return;
+        barSize.disconnect();
+        bar = document.querySelector('.shell > header');
+        if (bar) barSize.observe(bar, { box: 'border-box' });
+    }
+
+    // The bar may be drawn after this script, and drawn again as the page comes to life.
+    new MutationObserver(watchBar).observe(root, { childList: true, subtree: true });
+    watchBar();
 
     window.gsmToggleMenu = function () {
         var folded = !root.classList.contains('menu-collapsed');

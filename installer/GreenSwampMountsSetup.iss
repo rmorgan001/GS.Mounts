@@ -81,9 +81,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "removesettings"; Description: "{cm:RemoveSettings}"; Flags: unchecked
 
 [Dirs]
-; The server's settings and logs. Never removed by the uninstaller itself.
+; The server's settings. Never removed by the uninstaller itself. Logs go to each user's Documents\GS.Mounts.
 Name: "{commonappdata}\GreenSwampMounts"; Permissions: users-modify; Flags: uninsneveruninstall
-Name: "{commonappdata}\GreenSwampMounts\Logs"; Permissions: users-modify; Flags: uninsneveruninstall
 
 [Files]
 Source: "..\out\server\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -25,7 +25,7 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.Drivers.Simulator;
 
 /// <summary>The driver of the simulated mount. Like every driver it speaks only through its link.</summary>
-public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
+public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation
 {
     private static readonly ResponseSpec Reply = new("=!"u8.ToArray(), (byte)'\r', ErrorPrefix: (byte)'!');
     private static readonly TimeSpan FirstByte = TimeSpan.FromMilliseconds(200);
@@ -65,6 +65,37 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
 
     /// <inheritdoc />
     public void ResetHomeSensor(Axis axis) => Ask($"homesensorreset|{Number(axis)}", RequestKind.Set);
+
+    /// <inheritdoc />
+    public void SetSnapPort(int port, bool on)
+    {
+        if (port is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(port), port, "Snap ports are 1 and 2");
+        Ask(SnapCommand(port, on), on ? RequestKind.Set : RequestKind.Stop);
+    }
+
+    /// <inheritdoc />
+    public void ReleaseSnapPorts()
+    {
+        foreach (var port in new[] { 1, 2 })
+            Link.Submit(Request(SnapCommand(port, false), Lane.Normal, RequestKind.Stop, new RetryPolicy(2)));
+    }
+
+    private static string SnapCommand(int port, bool on) => $"snapport|{port}|{on}";
+
+    /// <inheritdoc />
+    public MountInformation ReadMountInformation()
+    {
+        string Read(string command) => Ask(command, RequestKind.Query);
+        var turn = long.Parse(Read("getrevsteps"), CultureInfo.InvariantCulture);
+        var worm = double.Parse(Read("spw"), CultureInfo.InvariantCulture);
+        var features = Read("capabilities").Split('|');
+        // What GSServer shows for its simulator: it has no timer, voltage or axis versions of its own.
+        return new MountInformation(
+            Read("mountname"), Read("mountversion"), turn, turn, worm, worm, FrequencyAxis1: 0, FrequencyAxis2: 0,
+            CustomOffsetAxis1: 0, CustomOffsetAxis2: 0, Capabilities: "N/A", CanPPec: bool.Parse(features[6]),
+            CanPolarLed: bool.Parse(features[5]), CanHomeSensor: bool.Parse(features[4]),
+            CanAdvancedCommandSet: false, LowVoltageError: false, ControllerVoltage: 0);
+    }
 
     /// <inheritdoc />
     public object? Extension { get; init; }
@@ -192,7 +223,9 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
 
     private string Ask(string command, RequestKind kind, CancellationToken cancellationToken = default)
     {
-        var retry = kind is RequestKind.Query or RequestKind.Set ? new RetryPolicy(2) : RetryPolicy.None;
+        var retry = kind is RequestKind.Query or RequestKind.Set or RequestKind.Stop
+            ? new RetryPolicy(2)
+            : RetryPolicy.None;
         var request = Request(command, Lane.Normal, kind, retry);
         Link.Submit(request);
         if (!request.Done.Task.Wait((int)Answer.TotalMilliseconds, cancellationToken))

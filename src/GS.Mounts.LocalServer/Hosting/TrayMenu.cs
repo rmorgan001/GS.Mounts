@@ -26,7 +26,8 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <param name="confirmStop">Asks about a stop, with yes ready to hand; the same as confirm if not given.</param>
 public sealed class TrayMenu(
     SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm, Action<string> open, Uri? ui,
-    Func<string, bool>? confirmStop = null)
+    Func<string, bool>? confirmStop = null, Abstractions.Ui.ISupport? support = null,
+    DeveloperMenu? developer = null, Abstractions.Monitoring.IAlertService? alerts = null)
 {
     /// <summary>There is a user interface to open.</summary>
     public bool HasUi => ui is not null;
@@ -53,6 +54,108 @@ public sealed class TrayMenu(
             slots.EmergencyStopAll();
         }
         lifetime.RequestShutdown();
+    }
+
+    /// <summary>The menu's words for the alerts, with how many are open.</summary>
+    public string AlertsEntry => TrayText.AlertsEntry(alerts?.All().Count(a => a.Open) ?? 0);
+
+    /// <summary>Opens the alerts page.</summary>
+    public void OpenAlerts()
+    {
+        if (ui is not null) open(new Uri(ui, "alerts").ToString());
+    }
+
+    /// <summary>Support copies can be made.</summary>
+    public bool CanCopy => support?.CanCopy == true;
+
+    /// <summary>Support data is in use.</summary>
+    public bool UsingSupportData => support?.SupportDataPath is not null;
+
+    /// <summary>Writes a support copy. Returns what to tell the user.</summary>
+    public string CreateSupportCopy() => Tell(() => TrayText.CopyMade(support!.CreateCopy()));
+
+    /// <summary>Writes a support package and shows its folder. Returns what to tell the user.</summary>
+    public string CreateSupportPackage() => Tell(() => TrayText.PackageMade(support!.CreatePackage()));
+
+    private string Tell(Func<string> work)
+    {
+        if (!CanCopy) return TrayText.CopyUnavailable;
+        try
+        {
+            return work();
+        }
+        catch (Exception e)
+        {
+            // Whatever refused it, the message is for the person who asked.
+            return e.Message;
+        }
+    }
+
+    /// <summary>The developer entries show. Read each time, as it is changed on the settings page.</summary>
+    public bool ShowDeveloperOptions => developer?.Choices.ShowDeveloperOptions == true;
+
+    /// <summary>Support folders last used.</summary>
+    public IReadOnlyList<string> RecentFolders => developer?.Choices.Recent ?? [];
+
+    /// <summary>The next start is to simulate every mount.</summary>
+    public bool SimulateAllChosen => developer?.Choices.Requested?.SimulateAll == true;
+
+    /// <summary>An override is in force now, or waiting for the next start.</summary>
+    public bool OverrideActive =>
+        developer is { } menu && (menu.Overridden || menu.Choices.Requested is { Path.Length: > 0 });
+
+    /// <summary>Takes up a support folder. Returns what to tell the user if it cannot be used, else null.</summary>
+    public string? UseSupportData(string folder) => Choose(choices => choices.Use(folder) switch
+    {
+        FolderProblem.NoSettings => TrayText.NoSettings,
+        FolderProblem.OwnFolder => TrayText.OwnFolder,
+        _ => null
+    });
+
+    /// <summary>Turns simulating every mount on or off from the next start.</summary>
+    public string? ToggleSimulateAll()
+    {
+        var on = !SimulateAllChosen;
+        return Choose(choices =>
+        {
+            choices.SetSimulateAll(on);
+            return null;
+        });
+    }
+
+    /// <summary>Goes back to the usual data from the next start.</summary>
+    public string? UseOwnData() => Choose(choices =>
+    {
+        choices.UseOwnData();
+        return null;
+    });
+
+    // A change, then the question whether to restart for it. A problem is returned and nothing is asked.
+    private string? Choose(Func<SupportChoices, string?> change)
+    {
+        if (developer is null) return null;
+        try
+        {
+            if (change(developer.Choices) is { } problem) return problem;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return e.Message;
+        }
+        AskToRestart();
+        return null;
+    }
+
+    private void AskToRestart()
+    {
+        var connected = slots.Sessions.Where(s => s.ComClientCount > 0)
+            .Select(s => TrayText.Clients(s.Slot, s.ComClientCount))
+            .ToArray();
+        // No answers later: the change is in the file and applies on the next start.
+        if (!confirm(TrayText.Restart(string.Join('\n', connected)))) return;
+        // The axes are stopped first; closing the mounts follows.
+        slots.EmergencyStopAll();
+        lifetime.RequestRestart();
     }
 
     /// <summary>STOP ALL: an emergency stop on every slot, once confirmed.</summary>

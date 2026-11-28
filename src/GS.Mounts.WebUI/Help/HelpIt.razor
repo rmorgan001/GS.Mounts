@@ -13,6 +13,7 @@
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
+        <li><a href="help#alerts">Avvisi</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
         <li><a href="help#files">Dove sono conservati i dati</a></li>
         <li><a href="help#trouble">Risoluzione dei problemi</a></li>
@@ -72,7 +73,7 @@
             corso.</p>
         <dl>
             <dt>Nome</dt>
-            <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser ed è usato dalla voce.</dd>
+            <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser.</dd>
             <dt>Controllo</dt>
             <dd><strong>Solo ASCOM</strong> (impostazione di una montatura nuova): gli script che usano l’API della
                 montatura possono leggerla ma non comandarla. <strong>Solo API</strong>: le applicazioni ASCOM non
@@ -82,7 +83,7 @@
             <dd>Come viene annunciata la montatura. Con <strong>Annunci vocali</strong> selezionato (disattivato
                 all’inizio) il computer del server dice cosa fa la montatura: parcheggio, inseguimento e velocità,
                 puntamenti, lato del pilastro, sincronizzazione, parcheggio impostato, interruzione, arresto ed errori.
-                La chiama per nome, o con il numero <strong>GS Mount</strong> se non ne ha. Ogni montatura ha il proprio
+                La chiama con il suo numero, per esempio <strong>1, parcheggiata</strong>. Ogni montatura ha il proprio
                 volume e la propria voce, scelta tra quelle installate in Windows. <strong>Prova la voce</strong>
                 permette di ascoltarle prima di salvare.</dd>
             <dt>Consenti comandi grezzi</dt>
@@ -94,6 +95,18 @@
                 <strong>Avanzate</strong>: la massima velocità di puntamento e l’accelerazione degli assi simulati, il
                 ritardo e la variazione delle risposte. I sensori di posizione iniziale sono segnalati dalla
                 montatura.</dd>
+            <dt>Impostazioni della montatura</dt>
+            <dd><strong>Esporta</strong> scrive le impostazioni salvate della montatura in un file JSON. <strong>Importa</strong> le sostituisce, dopo conferma, con quelle di un file, di questa o di un’altra montatura; disconnettere prima la montatura. Lo stato di parcheggio resta com’è. La pagina Impostazioni fa lo stesso per le impostazioni del server, senza il codice di accesso.</dd>
+            <dt>Ripristina i valori predefiniti</dt>
+            <dd>Nelle finestre delle velocità di movimento, delle velocità degli impulsi e delle impostazioni del driver, mette nei campi i valori abituali. Salva li conserva; Annulla lascia tutto com’era. I campi bloccati con la montatura connessa non cambiano.</dd>
+            <dt>Aree degli annunci</dt>
+            <dd>Con gli annunci vocali attivi, le caselle sotto <strong>Annuncia</strong> scelgono che cosa viene detto: connessione, puntamento, inseguimento, parcheggio e posizione iniziale, pulsantiera, impulsi di guida, sincronizzazione e lato del pilastro, errori e configurazione. All’inizio sono tutte selezionate. Puntamenti, inseguimento e simili vengono annunciati qualunque applicazione li richieda; pulsantiera e tasti di guida solo quando premuti in queste pagine.</dd>
+            <dt>Prefisso</dt>
+            <dd>Ciò che la voce dice prima di ogni annuncio della montatura: all’inizio il suo numero. Digitare fino a 20 caratteri a piacere, oppure lasciare vuoto per non dire nulla prima.</dd>
+            <dt>Strumenti</dt>
+            <dd>Nella scheda <strong>Principale</strong> i quattro strumenti di GSServer: gli angoli dei due assi, l’azimut e l’altezza. <strong>Ottica</strong> ruota di mezzo giro lo strumento del primo asse; il browser lo ricorda.</dd>
+            <dt>Modello 3D</dt>
+            <dd>Nella scheda <strong>Principale</strong>, accanto alla pulsantiera, e nella scheda <strong>Modello 3D</strong>, il riquadro disegna la montatura in 3D mentre si muove. Trascinare per ruotare la vista, scorrere per ingrandire. Il tasto con i cursori gira la scheda sulle opzioni: montatura, telescopio, supporto e dimensione, colore, sfondo, griglia a terra, direzione della bussola, lettere N E S O in lontananza e correzioni degli assi. Le scelte fatte sulla scheda sono salvate subito; <strong>Salva la vista attuale</strong> conserva il punto di vista. Il tasto con la freccia apre la vista in una finestra propria. Il fronte ha un pulsante di connessione e può mostrare anche le coordinate: all’inizio nessuna, oppure le coordinate singole in alto, o tutto in un pannello a sinistra, a destra, in alto o in basso. Sul retro si sceglie che cosa mostrare e ore o gradi per Ra. Le scelte <strong>Stato montatura</strong>, disattivate all’inizio, mostrano inseguimento, puntamento, parcheggio, posizione iniziale, guida, lato del pilastro e UTC, ognuno a scelta, con o senza coordinate; anche il doppio clic su Ra li cambia.</dd>
         </dl>
     </section>
 
@@ -124,6 +137,16 @@
             <dt>Angolo di inversione a est del meridiano, angolo di inversione a ovest del meridiano</dt>
             <dd>Quanto una montatura equatoriale tedesca può oltrepassare il meridiano, 15° se non cambiato.
                 L’inseguimento si ferma al limite.</dd>
+            <dt>Limiti attivi</dt>
+            <dd>Disattivati, una montatura in inseguimento o in movimento supera ogni limite. Puntamenti e sincronizzazioni restano controllati.</dd>
+            <dt>Limite di inseguimento al meridiano</dt>
+            <dd>Di quanto una montatura equatoriale tedesca può continuare a inseguire oltre l’angolo di inversione, 0° se non cambiato.</dd>
+            <dt>Al limite del meridiano, Al limite dell’orizzonte</dt>
+            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in una posizione salvata, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando la posizione la scelta resta, e finché è scelta qui non si può eliminare. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato.</dd>
+            <dt>Applica il limite dell’orizzonte ai puntamenti</dt>
+            <dd>Senza spunta, un puntamento può finire sotto l’altezza minima; che cosa fa lì l’inseguimento si sceglie sopra.</dd>
+            <dt>Corsa degli assi</dt>
+            <dd>Di quanto possono ruotare gli assi di una montatura a forcella o altazimutale. Lasciare vuoti i tre campi per la corsa consueta.</dd>
             <dt>Sincronizzazione massima</dt>
             <dd>Una sincronizzazione che sposterebbe di più la posizione viene rifiutata.</dd>
             <dt>Velocità di guida</dt>
@@ -173,7 +196,7 @@
         <p>La <strong>X</strong> su un messaggio lo chiude. Ritorna se c’è qualcosa di nuovo da dire.</p>
         <dl>
             <dt>Barra delle coordinate</dt>
-            <dd>Accanto al nome della montatura: ascensione retta, declinazione, azimut, altezza, angolo orario e tempo
+            <dd>Sotto il nome della montatura: ascensione retta, declinazione, azimut, altezza, angolo orario e tempo
                 siderale, e sotto lo stato della montatura, il lato del pilastro e l’ora. Un doppio clic sull’ascensione
                 retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa.</dd>
             <dt>Finestra delle coordinate</dt>
@@ -212,12 +235,29 @@
                 fotocamera o da un oculare. Con <strong>Limiti attivi</strong> un punto che richiede l’inversione al
                 meridiano è rifiutato, e dopo un movimento molto fuori dalla spirale ne comincia una nuova.
                 L’inseguimento viene attivato. Uscendo dalla pagina la ricerca è dimenticata.</dd>
+            <dt>Inv. meridiano</dt>
+            <dd>Nella scheda Azioni, come in GSServer: dopo conferma punta la stessa posizione dall’altro lato del pilastro, entro i limiti. Una montatura a forcella mostra <strong>Passa dal polo</strong>, un’altazimutale <strong>Inv. lato Az</strong>. Non disponibile se parcheggiata o in puntamento.</dd>
+            <dt>Info montatura</dt>
+            <dd>Sotto i pulsanti Azioni, come in GSServer: ciò che la montatura dice di sé, nome, versione, passi e funzioni. I valori non riportati appaiono come --.</dd>
             <dt>Impulso di guida</dt>
             <dd>Nord, sud, est o ovest. Scegliere un impulso della montatura in base alla velocità, oppure
                 <strong>Impostazione della montatura</strong> per un impulso di 1000 ms alla velocità di guida. Un clic
                 invia un impulso; tenendo premuto ne segue un altro dopo ogni impulso e il suo intervallo, fino al
-                rilascio. L’inseguimento deve essere attivo. Il grafico mostra quanto la durata di ogni impulso si è
-                discostata da quella richiesta.</dd>
+                rilascio. L’inseguimento deve essere attivo.</dd>
+            <dt>Grafici</dt>
+            <dd>La scheda <strong>Grafici</strong> (o una finestra propria, dall’angolo del riquadro); sul retro della scheda ci sono tutte
+                le opzioni. <strong>Posizioni</strong> disegna i due assi in secondi d’arco, gradi o passi;
+                <strong>Normalizza</strong> toglie la velocità di inseguimento dall’asse 1. <strong>Impulsi</strong>
+                disegna gli impulsi di guida e quelli rifiutati, lo scarto dell’ultima durata e, collegato a PHD2, il suo
+                errore di guida. <strong>Avvia</strong> inizia la raccolta; la rotellina ingrandisce e
+                <strong>Adatta</strong> annulla. La raccolta avviene solo a finestra aperta. <strong>Gioco in Dec</strong>
+                allunga di quei passi un impulso in Dec che inverte direzione, al massimo di un secondo.</dd>
+            <dt>Snap</dt>
+            <dd>La scheda <strong>Snap</strong> contiene le due porte Snap, che fanno scattare l’otturatore; la montatura
+                deve essere collegata. Ogni porta resta attiva per il timer, si spegne, attende e ripete. Con
+                <strong>Dithering con PHD2</strong> PHD2 esegue il dithering tra le pose; un errore è mostrato e la
+                sequenza continua. Chiudere la finestra non la ferma; scollegare la montatura o la sospensione del
+                computer sì. <strong>Ferma tutto</strong> ferma la montatura, non l’otturatore.</dd>
         </dl>
     </section>
 
@@ -268,6 +308,24 @@
             non è stata cambiata.</p>
     </section>
 
+    <section id="alerts">
+        <h2>Avvisi</h2>
+        <p>Un avviso segnala qualcosa che richiede attenzione: un <strong>Avvertimento</strong> per un funzionamento ridotto, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo.</p>
+        <dl>
+            <dt>Contatore</dt>
+            <dd>In cima a ogni pagina: errori e avvisi critici in rosso, avvertimenti in ambra. Compare solo se ce ne sono di aperti e apre un pannello degli avvisi. Un punto nel menu indica una montatura con avvisi aperti.</dd>
+            <dt>Messaggi a comparsa</dt>
+            <dd>Gli avvisi critici restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>.</dd>
+            <dt>Pagina degli avvisi</dt>
+            <dd><strong>Apri l’elenco completo</strong> nel pannello. Filtrare per montatura, gravità e stato; <strong>Conferma</strong> o <strong>Conferma tutti</strong>, <strong>Cancella risolti</strong> o <strong>Esporta CSV</strong>. Ogni avviso porta alla sua montatura e ai log di quel momento.</dd>
+            <dt>Risolto</dt>
+            <dd>Un avviso è risolto quando si vede che la causa è scomparsa. L’avviso di sicurezza di una montatura richiede che sia senza guasti, ferma, e in inseguimento o parcheggiata; la disconnessione non lo risolve.</dd>
+            <dt>Icona di notifica</dt>
+            <dd>Immagine e descrizione seguono gli avvisi aperti, e <strong>Avvisi</strong> nel suo menu apre la pagina. Windows notifica gli avvisi critici e, se non disattivato nelle <strong>Impostazioni</strong>, anche gli errori.</dd>
+        </dl>
+        <p>Il server conserva gli ultimi 500 avvisi finché è in esecuzione.</p>
+    </section>
+
     <section id="safety">
         <h2>Sicurezza</h2>
         <ul>
@@ -292,9 +350,11 @@
             <li><code>sites.json</code>: i siti salvati.</li>
             <li><code>*.bak</code>: copie precedenti. Un file di una versione più vecchia viene copiato prima
                 dell’aggiornamento.</li>
-            <li><code>Logs</code>: log di sessione, degli errori e del monitor, conservati 7 giorni.</li>
         </ul>
         <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
+        <p>I log di sessione, degli errori e del monitor sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni. La disinstallazione li lascia.</p>
+        <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>Latest</code> e le ultime 20 in <code>Snapshots</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, alla chiusura regolare e con <strong>Crea copia di assistenza</strong>. <strong>Crea pacchetto di assistenza</strong> comprime la più recente con due giorni di log. Entrambi sono nelle impostazioni e nel menu dell’area di notifica; contengono i siti, mai il codice di accesso.</p>
+        <p>Un file che descrive il computer, <code>GSSEnvironment….txt</code>, viene scritto con i log a ogni avvio (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
     </section>
 
     <section id="trouble">

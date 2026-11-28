@@ -63,6 +63,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private int _spiralAt;
     private readonly HashSet<int> _visited = [];
     private const int UsualPulseMs = 1000;
+    private int _pulseChoice;
     // The guide buttons that are down.
     private readonly Dictionary<GuideDirection, CancellationTokenSource> _pulsing = [];
 
@@ -136,7 +137,19 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// The pulse the guide buttons send: 1 to 10 for one of <see cref="GuidePulses"/>, or 0 for the mount's own
     /// guide rate.
     /// </summary>
-    public int PulseChoice { get; set; }
+    public int PulseChoice
+    {
+        get => _pulseChoice;
+        set
+        {
+            if (value == _pulseChoice) return;
+            _pulseChoice = value;
+            if (Chosen is { } pulse) _panel.Announce(MountAnnouncement.PulseRate, Figure(pulse.DegreesPerSecond));
+            else _panel.Announce(MountAnnouncement.PulseRateUsual);
+        }
+    }
+
+    private static string Figure(double value) => value.ToString(CultureInfo.CurrentCulture);
 
     /// <summary>How long a pulse lasts and the pause before the next, in milliseconds.</summary>
     public (int DurationMs, int IntervalMs) PulseTiming =>
@@ -146,8 +159,20 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         PulseChoice >= 1 && PulseChoice <= GuidePulses.Count ? GuidePulses[PulseChoice - 1] : null;
 
     /// <summary>Sends the chosen pulse once.</summary>
-    public void PulseOnce(GuideDirection direction) =>
+    public void PulseOnce(GuideDirection direction)
+    {
+        AnnounceGuide(direction);
         Pulse(direction, PulseTiming.DurationMs, Chosen?.DegreesPerSecond);
+    }
+
+    // Once for each press, however many pulses it sends.
+    private void AnnounceGuide(GuideDirection direction) => _panel.Announce(direction switch
+    {
+        GuideDirection.North => MountAnnouncement.GuideNorth,
+        GuideDirection.South => MountAnnouncement.GuideSouth,
+        GuideDirection.East => MountAnnouncement.GuideEast,
+        _ => MountAnnouncement.GuideWest
+    });
 
     /// <summary>
     /// A guide button has gone down: sends the chosen pulse, and another after each pulse and its interval until
@@ -159,6 +184,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var speed = Chosen?.DegreesPerSecond;
         var released = new CancellationTokenSource();
         var stops = _panel.Stops;
+        AnnounceGuide(direction);
         lock (_gate)
         {
             if (_pulsing.Remove(direction, out var before)) before.Cancel();
@@ -225,7 +251,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public double MoveRate
     {
         get => MoveRates.MinBy(rate => Math.Abs(rate - _chosen));
-        set => _chosen = value;
+        set
+        {
+            var before = MoveRate;
+            _chosen = value;
+            if (MoveRate != before) _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
+        }
     }
 
     public void Refresh()
@@ -298,6 +329,18 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     [RelayCommand]
+    private void FlipSideOfPier() => Try(_panel.FlipSideOfPier);
+
+    /// <summary>What the mount said of itself when last asked, while its dialog is open.</summary>
+    public GS.Mounts.Abstractions.Drivers.MountInformation? MountInfo { get; private set; }
+
+    [RelayCommand]
+    private void OpenMountInfo() => Try(() => MountInfo = _panel.ReadMountInformation(), announce: false);
+
+    /// <summary>Closes the mount information dialog.</summary>
+    public void CloseMountInfo() => MountInfo = null;
+
+    [RelayCommand]
     private void Park() => Try(_panel.Park);
 
     [RelayCommand]
@@ -336,6 +379,43 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         }
     }
 
+    /// <summary>A person switches One click, which is said; setting the property is not.</summary>
+    public void ChooseOneClick(bool on)
+    {
+        OneClick = on;
+        _panel.Announce(on ? MountAnnouncement.OneClickOn : MountAnnouncement.OneClickOff);
+    }
+
+    public void ChooseFlipEastWest(bool on)
+    {
+        FlipEastWest = on;
+        _panel.Announce(on ? MountAnnouncement.FlipEastWestOn : MountAnnouncement.FlipEastWestOff);
+    }
+
+    public void ChooseFlipNorthSouth(bool on)
+    {
+        FlipNorthSouth = on;
+        _panel.Announce(on ? MountAnnouncement.FlipNorthSouthOn : MountAnnouncement.FlipNorthSouthOff);
+    }
+
+    // The button as it is drawn on the pad, before any flip.
+    private static MountAnnouncement Direction(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        var across = moves.Where(m => m.Axis == Axis.Axis1).Select(m => m.Sign).FirstOrDefault();
+        var upward = moves.Where(m => m.Axis == Axis.Axis2).Select(m => m.Sign).FirstOrDefault();
+        return (Math.Sign(upward), Math.Sign(across)) switch
+        {
+            (1, 1) => MountAnnouncement.MoveUpLeft,
+            (1, -1) => MountAnnouncement.MoveUpRight,
+            (-1, 1) => MountAnnouncement.MoveDownLeft,
+            (-1, -1) => MountAnnouncement.MoveDownRight,
+            (1, _) => MountAnnouncement.MoveUp,
+            (-1, _) => MountAnnouncement.MoveDown,
+            (_, 1) => MountAnnouncement.MoveLeft,
+            _ => MountAnnouncement.MoveRight
+        };
+    }
+
     /// <summary>This button's move was started by a click and goes on.</summary>
     public bool IsLatched(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
@@ -349,8 +429,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         [
             .. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))
         ];
-        if (!OneClick) return StartMoves(turned);
+        if (!OneClick)
+        {
+            _panel.Announce(Direction(moves));
+            return StartMoves(turned);
+        }
         if (Unlatch() is { } moving) return StopMoves(moving);
+        _panel.Announce(Direction(moves));
         var stops = _panel.Stops;
         lock (_gate)
         {
@@ -433,6 +518,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
                 var now = Current();
                 Lay(now);
                 Tracked(now, stops);
+                _panel.Announce(MountAnnouncement.SpiralNew);
             }
         });
     }
@@ -440,6 +526,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Forgets the search.</summary>
     public void SpiralClear()
     {
+        _panel.Announce(MountAnnouncement.SpiralClear);
         lock (_spiralGate)
         {
             _spiral = null;
@@ -458,7 +545,11 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private void Move(int step)
     {
         var stops = _panel.Stops;
-        Try(() => SpiralMove(step, stops));
+        Try(() =>
+        {
+            SpiralMove(step, stops);
+            _panel.Announce(step > 0 ? MountAnnouncement.SpiralOut : MountAnnouncement.SpiralIn);
+        });
     }
 
     /// <summary>Slews to any point of the search.</summary>
@@ -577,6 +668,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         (SpiralWidthArcseconds, SpiralHeightArcseconds) = (CalculatedWidth, CalculatedHeight);
     }
 
+    // A sum, not a command to the mount: a figure missing from it is shown, and the mount's voice says nothing.
     private void Calculate(Func<(int Width, int Height)> sum) => Try(() =>
     {
         (CalculatedWidth, CalculatedHeight) = (0, 0);
@@ -584,7 +676,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var (width, height) = sum();
         if (width <= 0 || height <= 0) throw new InvalidOperationException("The sizes in millimetres are needed");
         (CalculatedWidth, CalculatedHeight) = (width, height);
-    });
+    }, announce: false);
 
     // As GSServer SpiralMove, with its limits.
     private void SpiralMove(int step, long stops)
@@ -722,7 +814,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : throw new FormatException($"{name} must be a number");
 
     // A stop that follows by itself leaves any message where the user can read it.
-    private bool Try(Action action, bool keepMessage = false)
+    private bool Try(Action action, bool keepMessage = false, bool announce = true)
     {
         try
         {
@@ -735,6 +827,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             // Whatever refused the command, the message is for the person who gave it.
             ErrorMessage = e.Message;
+            if (announce) _panel.Announce(MountAnnouncement.Refused);
         }
         Refresh();
         return false;

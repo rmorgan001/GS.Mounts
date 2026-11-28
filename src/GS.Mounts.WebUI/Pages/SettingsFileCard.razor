@@ -1,0 +1,98 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using Microsoft.AspNetCore.Components.Forms
+
+@* Export and import of a mount's settings, or the server's, as a JSON file. Import asks first. *@
+<section class="settings-file">
+    <h3>@Text[Title]</h3>
+    <p><small>@Text["SettingsFileNote"]</small></p>
+    <div class="row"><a class="button" href="@ExportAddress" download>@Text["Export"]</a></div>
+    @if (Blocked is not null)
+    {
+        <p><small>@Blocked</small></p>
+    }
+    @* A new box after each file, so that the same file may be chosen again. *@
+    <label class="file">@Text["ImportFile"]
+        <InputFile @key="_choices" OnChange="Chosen" accept=".json" disabled="@(Blocked is not null)" />
+    </label>
+    @if (View.ErrorMessage is { } error)
+    {
+        <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(error)">@error</Notice>
+    }
+    @if (View.Imported)
+    {
+        <Notice Class="message ok" Dismissed="@(View.ClearImported)">@Text["SettingsImported"]</Notice>
+    }
+    @if (View.Waiting is { } name)
+    {
+        <div class="confirm-backdrop" @onkeydown="Key">
+            <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Text["ImportFile"]">
+                <p>@Text["ConfirmImportFile", name]</p>
+                <div class="row">
+                    <button type="button" class="stop" @onclick="Confirm">@Text["ImportFile"]</button>
+                    <button type="button" @ref="_cancel" @onclick="View.Cancel">@Text["Cancel"]</button>
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+@code {
+    // A settings file is a few kilobytes.
+    private const long LargestFile = 1024 * 1024;
+
+    private ElementReference _cancel;
+    private bool _focus;
+    private int _choices;
+
+    [Parameter, EditorRequired]
+    public SettingsFileViewModel View { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string ExportAddress { get; set; } = "";
+
+    /// <summary>The resource key of the section's name.</summary>
+    [Parameter]
+    public string Title { get; set; } = "SettingsFile";
+
+    /// <summary>Why nothing can be imported now, or null.</summary>
+    [Parameter]
+    public string? Blocked { get; set; }
+
+    /// <summary>The settings have been replaced.</summary>
+    [Parameter]
+    public EventCallback Imported { get; set; }
+
+    private async Task Chosen(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestFile));
+            View.Choose(chosen.File.Name, await reader.ReadToEndAsync());
+            _focus = true;
+        }
+        catch (IOException e)
+        {
+            View.Refuse(e.Message);
+        }
+        _choices++;
+    }
+
+    private async Task Confirm()
+    {
+        if (View.Confirm()) await Imported.InvokeAsync();
+    }
+
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") View.Cancel();
+    }
+
+    // Settings are about to be replaced, so the keyboard starts on the way out.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focus || View.Waiting is null) return;
+        _focus = false;
+        await _cancel.FocusAsync();
+    }
+}

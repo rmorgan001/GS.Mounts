@@ -1,0 +1,23 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+
+@* Where PHD2 listens: the same for the charts and for dithering. *@
+<label>@Text["PhdHost"]
+    <input type="text" name="PhdHost" value="@Phd.Host"
+           @onchange="e => Changed(s => s with { Phd = s.Phd with { Host = e.Value?.ToString()?.Trim() ?? s.Phd.Host } })" />
+</label>
+<label>@Text["PhdPort"]
+    <input type="number" name="PhdPort" min="1" max="65535" value="@Phd.Port"
+           @onchange="e => { if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var port)) Changed(s => s with { Phd = s.Phd with { Port = port } }); }" />
+</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public PhdSettings Phd { get; set; } = default!;
+
+    /// <summary>Saves a change to the slot.</summary>
+    [Parameter, EditorRequired]
+    public Action<Func<SlotSettings, SlotSettings>> Changed { get; set; } = default!;
+}

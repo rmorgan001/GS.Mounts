@@ -97,6 +97,9 @@ public interface ISiteManager
     /// <summary>What the user should know about the sites file, or null.</summary>
     string? Warning { get; }
 
+    /// <summary>The warning is of something that failed, not only of something limited.</summary>
+    bool WarningIsError => false;
+
     /// <summary>The place a slot's setting stands for, or null if it has none or its site is gone.</summary>
     ObservingSite? Resolve(SlotSite? setting);
 }

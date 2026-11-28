@@ -1,0 +1,114 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Sites;
+using GS.Mounts.Infrastructure.Support;
+
+namespace GS.Mounts.LocalServer.Hosting;
+
+/// <summary>The settings and sites of one run, and the snapshots taken of them.</summary>
+public sealed class ServerData : IDisposable
+{
+    private ServerData(SettingsService settings, SiteManager sites, SnapshotService? snapshots)
+    {
+        Settings = settings;
+        Sites = sites;
+        Snapshots = snapshots;
+    }
+
+    public SettingsService Settings { get; }
+    public SiteManager Sites { get; }
+
+    /// <summary>Null with an override or with every mount simulated, when none are taken.</summary>
+    public SnapshotService? Snapshots { get; }
+
+    /// <summary>Loads the data of a run.</summary>
+    /// <param name="location">Where to read and write, and whether to simulate every mount.</param>
+    /// <param name="drivers">The installed drivers.</param>
+    /// <param name="snapshots">Makes the snapshot service; asked only when snapshots are taken.</param>
+    /// <param name="time">The clock for sites.</param>
+    public static ServerData Open(
+        DataLocation location, IReadOnlyList<IMountDriverFactory> drivers,
+        Func<string, SnapshotService>? snapshots = null, TimeProvider? time = null)
+    {
+        var simulateAll = location.SimulateAll;
+        var taking = location is { DataFolder: { } own, Overridden: false } && !simulateAll
+            ? snapshots?.Invoke(own)
+            : null;
+        Action? upgrading = taking is null ? null : () => taking.Take("migration");
+        var settings = location.DataFolder is { } folder
+            ? new SettingsService(folder, drivers, upgrading, memoryOnly: simulateAll)
+            : SettingsService.InMemory(drivers, location.Error);
+        var sites = location.DataFolder is { } at
+            ? new SiteManager(at, settings, time, upgrading, memoryOnly: simulateAll)
+            : SiteManager.InMemory(settings);
+        if (simulateAll) settings.ChangeInMemory(Simulated);
+        if (taking is not null)
+        {
+            settings.SlotChanged += (_, _) => taking.Saved();
+            settings.ServerChanged += (_, _) => taking.Saved();
+            sites.Changed += (_, _) => taking.Saved();
+        }
+        return new ServerData(settings, sites, taking);
+    }
+
+    /// <summary>
+    /// A configured slot as run on the simulator: its site, park, limits, guide rates, poll intervals and control
+    /// mode stay, as does its mount type, with the steps of a turn from the original driver's settings if they give
+    /// them.
+    /// </summary>
+    public static SlotSettings Simulated(SlotSettings slot)
+    {
+        if (!slot.IsConfigured) return slot;
+        var simulator = new SimulatorDriverFactory().DriverId;
+        // A simulated slot keeps all its own settings.
+        if (slot.DriverId == simulator) return slot with { Transport = null };
+        var values = new JsonObject();
+        var original = slot.DriverSettings;
+        if (original["mountType"] is JsonValue type && type.TryGetValue(out string? name)
+            && Enum.TryParse<AlignmentMode>(name, ignoreCase: true, out var mode) && Enum.IsDefined(mode))
+            values["mountType"] = mode.ToString();
+        if (original["stepsPerRevolution"] is JsonValue turn && turn.TryGetValue(out long steps) && steps > 0)
+            values["stepsPerRevolution"] = steps;
+        return slot with { DriverId = simulator, Transport = null, DriverSettings = values };
+    }
+
+    /// <summary>
+    /// Raises a warning for each thing loading had to change or leave out, such as a value reset to its default. What
+    /// is wrong with a whole file is the watcher's to raise.
+    /// </summary>
+    public void RaiseLoadWarnings(IAlertService alerts)
+    {
+        foreach (var (file, messages, whole) in new[]
+                 {
+                     ("settings", Settings.LoadMessages, Settings.Warning),
+                     ("sites", Sites.LoadMessages, Sites.Warning)
+                 })
+        {
+            var number = 0;
+            foreach (var message in messages.Where(m => m != whole))
+                alerts.Raise($"{file}.load.{++number}", AlertSeverity.Warning, null, "Settings", message);
+        }
+    }
+
+    public void Dispose() => Snapshots?.Dispose();
+}

@@ -28,7 +28,9 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
 
     private readonly Lock _gate = new();
     private SpeechSynthesizer? _synthesizer;
-    private int _waiting;
+    private bool _disposed;
+    // What is being said or waits to be, oldest first; locked on itself, as the synthesiser reports from elsewhere.
+    private readonly List<(Prompt Prompt, bool Urgent)> _waiting = [];
     private string _usual = "";
     private long _failedAt = long.MinValue / 2;
 
@@ -48,24 +50,46 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
     ];
 
     /// <inheritdoc />
-    public void Say(string text, string voice, int volume)
+    public void Say(string text, string voice, int volume) => Speak(text, voice, volume, urgent: false);
+
+    /// <inheritdoc />
+    public void SayUrgent(string text, string voice, int volume) => Speak(text, voice, volume, urgent: true);
+
+    private void Speak(string text, string voice, int volume, bool urgent)
     {
         lock (_gate)
         {
+            // A synthesiser made now would never be closed.
+            if (_disposed) return;
             var synthesizer = Synthesizer;
             var installed = Installed(synthesizer);
             var chosen = Choose(voice, installed, _usual);
             var culture = synthesizer.GetInstalledVoices()
                 .FirstOrDefault(v => v.VoiceInfo.Name == chosen)?.VoiceInfo.Culture?.Name ?? "en-US";
-            if (Volatile.Read(ref _waiting) >= MostWaiting)
-            {
-                synthesizer.SpeakAsyncCancelAll();
-                Volatile.Write(ref _waiting, 0);
-            }
-            Interlocked.Increment(ref _waiting);
             // The synthesiser is one for all mounts: what belongs to one announcement is written into it.
-            synthesizer.SpeakSsmlAsync(Ssml(text, chosen, culture, volume));
+            var prompt = new Prompt(Ssml(text, chosen, culture, volume), SynthesisTextFormat.Ssml);
+            Prompt[] old = [];
+            lock (_waiting)
+            {
+                if (_waiting.Count >= MostWaiting)
+                {
+                    old = [.. Dropped(_waiting)];
+                    _waiting.RemoveAll(w => old.Contains(w.Prompt));
+                }
+                _waiting.Add((prompt, urgent));
+            }
+            foreach (var dropped in old) synthesizer.SpeakAsyncCancel(dropped);
+            synthesizer.SpeakAsync(prompt);
         }
+    }
+
+    /// <summary>
+    /// What gives way when too much waits: everything that is not urgent, or the oldest if all of it is.
+    /// </summary>
+    internal static IReadOnlyList<T> Dropped<T>(IReadOnlyList<(T Item, bool Urgent)> waiting)
+    {
+        var usual = waiting.Where(w => !w.Urgent).Select(w => w.Item).ToList();
+        return usual.Count > 0 || waiting.Count == 0 ? usual : [waiting[0].Item];
     }
 
     /// <summary>Words as speech markup, carrying their own voice and volume (0 to 100).</summary>
@@ -86,6 +110,7 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
     {
         lock (_gate)
         {
+            _disposed = true;
             _synthesizer?.Dispose();
             _synthesizer = null;
         }
@@ -114,8 +139,8 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
             }
             made.SpeakCompleted += (_, e) =>
             {
-                // Those cancelled were taken off the count when they were cancelled.
-                if (!e.Cancelled && Interlocked.Decrement(ref _waiting) < 0) Volatile.Write(ref _waiting, 0);
+                // Those cancelled were taken off the list when they were cancelled.
+                lock (_waiting) _waiting.RemoveAll(w => w.Prompt == e.Prompt);
             };
             return _synthesizer = made;
         }

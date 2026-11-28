@@ -13,6 +13,7 @@
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
+        <li><a href="help#alerts">Meldungen</a></li>
         <li><a href="help#safety">Sicherheit</a></li>
         <li><a href="help#files">Wo alles gespeichert wird</a></li>
         <li><a href="help#trouble">Fehlerbehebung</a></li>
@@ -74,8 +75,7 @@
             Schwenks.</p>
         <dl>
             <dt>Name</dt>
-            <dd>Oben in der ersten Karte der Montierung. Er steht unter dem Chooser-Namen, und die Sprachausgabe
-                verwendet ihn.</dd>
+            <dd>Oben in der ersten Karte der Montierung. Er steht unter dem Chooser-Namen.</dd>
             <dt>Steuerung</dt>
             <dd><strong>Nur ASCOM</strong> (Voreinstellung einer neuen Montierung): Skripte über die Montierungs-API
                 dürfen die Montierung lesen, aber nicht steuern. <strong>Nur API</strong>: ASCOM-Anwendungen können sie
@@ -84,8 +84,7 @@
             <dt>Stimme</dt>
             <dd>Wie die Montierung angesagt wird. Ist <strong>Sprachansagen</strong> angehakt (anfangs aus), sagt der
                 Servercomputer, was diese Montierung tut: Parken, Nachführung und deren Rate, Schwenks, Säulenseite,
-                Synchronisation, Parkposition gesetzt, Abbruch, Stopp und Fehler. Er nennt die Montierung bei ihrem
-                Namen oder, wenn sie keinen hat, bei ihrer <strong>GS Mount</strong>-Nummer. Jede Montierung hat ihre
+                Synchronisation, Parkposition gesetzt, Abbruch, Stopp und Fehler. Er nennt die Montierung bei ihrer Nummer, etwa <strong>1, geparkt</strong>. Jede Montierung hat ihre
                 eigene Lautstärke und ihre eigene Stimme, gewählt unter den in Windows installierten. Mit
                 <strong>Stimme testen</strong> hören Sie sie vor dem Speichern.</dd>
             <dt>Rohbefehle erlauben</dt>
@@ -97,6 +96,18 @@
             <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Unter
                 <strong>Erweitert</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
                 Verzögerung und Streuung der Antworten. Referenzsensoren meldet die Montierung.</dd>
+            <dt>Montierungseinstellungen</dt>
+            <dd><strong>Exportieren</strong> schreibt die gespeicherten Einstellungen der Montierung in eine JSON-Datei. <strong>Importieren</strong> ersetzt sie nach Rückfrage durch die einer Datei, von dieser oder einer anderen Montierung; trennen Sie die Montierung zuerst. Ob sie geparkt ist, bleibt unverändert. Die Seite Einstellungen tut dasselbe für die Einstellungen des Servers, ohne dessen Zugangscode.</dd>
+            <dt>Auf Standardwerte zurücksetzen</dt>
+            <dd>In den Fenstern für Bewegungsraten, Pulsraten und Treibereinstellungen setzt dies die üblichen Werte in die Felder. Speichern übernimmt sie; Abbrechen lässt alles, wie es war. Bei verbundener Montierung gesperrte Felder werden nicht geändert.</dd>
+            <dt>Ansagebereiche</dt>
+            <dd>Bei eingeschalteten Sprachansagen wählen die Kästchen unter <strong>Ansagen zu</strong>, was gesprochen wird: Verbindung, Schwenken, Nachführung, Parken und Home, Handsteuerung, Führungspulse, Synchronisieren und Säulenseite, Fehler und Einrichtung. Anfangs sind alle angekreuzt. Schwenks, Nachführung und Ähnliches werden angesagt, welche Anwendung sie auch verlangt hat; Handsteuerung und Führungstasten nur, wenn sie auf diesen Seiten gedrückt werden.</dd>
+            <dt>Präfix</dt>
+            <dd>Was die Stimme vor jeder Ansage der Montierung sagt: anfangs ihre Nummer. Geben Sie bis zu 20 eigene Zeichen ein, oder lassen Sie das Feld leer, damit nichts vorangestellt wird.</dd>
+            <dt>Anzeigen</dt>
+            <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich.</dd>
+            <dt>3D-Modell</dt>
+            <dd>Auf der Registerkarte <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Teleskop, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite hat eine Verbinden-Taste und kann außerdem Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Grundstellung, Korrektur, Pierseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
         </dl>
     </section>
 
@@ -126,6 +137,16 @@
             <dt>Wendewinkel östlich des Meridians, Wendewinkel westlich des Meridians</dt>
             <dd>Wie weit eine deutsche Montierung über den Meridian hinaus darf, 15°, falls nicht geändert. Die
                 Nachführung hält an der Grenze an.</dd>
+            <dt>Grenzen aktiv</dt>
+            <dd>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiterhin geprüft.</dd>
+            <dt>Nachführgrenze am Meridian</dt>
+            <dd>Wie weit eine deutsche Montierung über den Wendewinkel hinaus nachführen darf, 0°, falls nicht geändert.</dd>
+            <dt>An der Meridiangrenze, An der Horizontgrenze</dt>
+            <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf einer gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen der Position bleibt die Wahl erhalten, und solange sie hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten.</dd>
+            <dt>Horizontgrenze auch beim Schwenken</dt>
+            <dd>Ohne Haken darf ein Schwenk unter der kleinsten Höhe enden; was die Nachführung dort tut, wird oben gewählt.</dd>
+            <dt>Achsbereich</dt>
+            <dd>Wie weit sich die Achsen einer Gabel- oder azimutalen Montierung drehen dürfen. Alle drei leer lassen für den üblichen Bereich.</dd>
             <dt>Größte Synchronisation</dt>
             <dd>Eine Synchronisation, die die Position weiter verschieben würde, wird abgelehnt.</dd>
             <dt>Korrekturraten</dt>
@@ -175,7 +196,7 @@
         <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
         <dl>
             <dt>Koordinatenleiste</dt>
-            <dd>Neben dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
+            <dd>Unter dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
                 darunter Zustand, Säulenseite und Uhrzeit. Ein Doppelklick auf die Rektaszension wechselt zwischen
                 Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht.</dd>
             <dt>Koordinatenfenster</dt>
@@ -217,12 +238,31 @@
                 ein Punkt, der einen Meridiandurchgang verlangt, abgelehnt, und nach einer Bewegung weit außerhalb
                 beginnt eine neue Spirale. Die Nachführung wird eingeschaltet. Beim Verlassen der Seite wird die Suche
                 verworfen.</dd>
+            <dt>SdP umkehren</dt>
+            <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Pierseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken.</dd>
+            <dt>Montierungsinfos</dt>
+            <dd>Unter den Aktionstasten, wie der Dialog von GSServer: was die Montierung über sich meldet, etwa Name, Version, Schritte und Funktionen. Nicht Gemeldetes erscheint als --.</dd>
             <dt>Korrekturimpuls</dt>
             <dd>Nord, Süd, Ost oder West. Wählen Sie einen Impuls der Montierung nach seiner Rate oder
                 <strong>Einstellung der Montierung</strong> für einen Impuls von 1000 ms mit der Korrekturrate. Ein
                 Klick sendet einen Impuls; gedrückt gehalten folgt nach jedem Impuls und seiner Pause der nächste, bis
-                Sie loslassen. Die Nachführung muss an sein. Das Diagramm zeigt, wie weit die Dauer jedes Impulses von
-                der verlangten abwich.</dd>
+                Sie loslassen. Die Nachführung muss an sein.</dd>
+            <dt>Diagramme</dt>
+            <dd>Die Registerkarte <strong>Diagramme</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
+                stehen alle Optionen. <strong>Positionen</strong> zeigt beide Achspositionen in Bogensekunden, Grad oder
+                Schritten; <strong>Normalisieren</strong> rechnet die Nachführrate aus Achse 1 heraus.
+                <strong>Impulse</strong> zeigt gesendete und abgelehnte Korrekturimpulse, die Abweichung der letzten
+                Dauer und, mit PHD2 verbunden, dessen Nachführfehler. <strong>Starten</strong> beginnt die Aufzeichnung,
+                das Mausrad zoomt, <strong>Einpassen</strong> hebt den Zoom auf. Aufgezeichnet wird nur bei offenem
+                Fenster. <strong>Dec-Getriebespiel</strong> verlängert einen Dec-Impuls mit Richtungswechsel um so viele
+                Motorschritte, höchstens aber um eine Sekunde.</dd>
+            <dt>Snap</dt>
+            <dd>Die Registerkarte <strong>Snap</strong> enthält die beiden Snap-Anschlüsse, die den Kameraverschluss auslösen;
+                die Montierung muss verbunden sein. Jeder Anschluss ist für die Belichtungszeit an, dann aus, wartet die
+                Pause und wiederholt sich. Mit <strong>Mit PHD2 dithern</strong> dithert PHD2 zwischen den Aufnahmen; ein
+                Fehler wird angezeigt und die Folge läuft weiter. Das Schließen des Fensters beendet sie nicht, das
+                Trennen der Montierung oder der Ruhezustand schon. <strong>Alle stoppen</strong> hält die Montierung an,
+                nicht den Verschluss.</dd>
         </dl>
     </section>
 
@@ -273,6 +313,24 @@
             nicht geändert wurde.</p>
     </section>
 
+    <section id="alerts">
+        <h2>Meldungen</h2>
+        <p>Eine Meldung weist auf etwas hin, das Aufmerksamkeit braucht: eine <strong>Warnung</strong> auf eine Einschränkung, ein <strong>Fehler</strong> auf eine gescheiterte Funktion, <strong>Kritisch</strong> auf einen Sicherheitsstopp. Wiederholungen werden gezählt, nicht erneut aufgeführt.</p>
+        <dl>
+            <dt>Zähler</dt>
+            <dd>Oben auf jeder Seite: Fehler und kritische Meldungen rot, Warnungen gelb. Er erscheint nur, solange welche offen sind, und öffnet eine Seitenleiste mit den Meldungen. Ein Punkt im Menü kennzeichnet eine Montierung mit offenen Meldungen.</dd>
+            <dt>Einblendungen</dt>
+            <dd>Kritische Meldungen bleiben bis zum Schließen, Fehler 15 Sekunden. Warnungen erscheinen nur, wenn unter <strong>Einstellungen</strong> angehakt.</dd>
+            <dt>Meldungsseite</dt>
+            <dd><strong>Ganze Liste öffnen</strong> in der Seitenleiste. Nach Montierung, Schweregrad und Zustand filtern; einzeln <strong>Bestätigen</strong> oder <strong>Alle bestätigen</strong>, <strong>Behobene entfernen</strong> oder <strong>Als CSV exportieren</strong>. Jede Meldung führt zu ihrer Montierung und zu den Protokollen jener Zeit.</dd>
+            <dt>Behoben</dt>
+            <dd>Eine Meldung gilt als behoben, wenn ihre Ursache erkennbar beseitigt ist. Die Sicherheitsmeldung einer Montierung verlangt, dass diese fehlerfrei und in Ruhe ist und nachführt oder geparkt ist; Trennen behebt sie nicht.</dd>
+            <dt>Symbol im Infobereich</dt>
+            <dd>Bild und Kurzinfo folgen den offenen Meldungen; <strong>Meldungen</strong> im Menü öffnet die Seite. Windows meldet kritische Meldungen und, sofern unter <strong>Einstellungen</strong> nicht abgeschaltet, auch Fehler.</dd>
+        </dl>
+        <p>Der Server behält die letzten 500 Meldungen, solange er läuft.</p>
+    </section>
+
     <section id="safety">
         <h2>Sicherheit</h2>
         <ul>
@@ -296,9 +354,11 @@
             <li><code>sites.json</code>: die gespeicherten Standorte.</li>
             <li><code>*.bak</code>: frühere Kopien. Eine Datei einer älteren Version wird vor dem Aktualisieren
                 gesichert.</li>
-            <li><code>Logs</code>: Sitzungs-, Fehler- und Monitorprotokolle, 7 Tage lang aufbewahrt.</li>
         </ul>
         <p>Die Deinstallation behält diesen Ordner, außer Sie wählen, Ihre Einstellungen zu entfernen.</p>
+        <p>Sitzungs-, Fehler- und Monitorprotokolle liegen in <code>Dokumente\GS.Mounts</code> und werden 7 Tage aufbewahrt. Die Deinstallation lässt sie liegen.</p>
+        <p>Dort liegen auch Kopien der Einstellungen und Standorte: die neueste in <code>Latest</code>, die letzten 20 in <code>Snapshots</code>, angelegt beim Start, nach dem Speichern, vor einer Aktualisierung, beim geordneten Beenden und über <strong>Supportkopie erstellen</strong>. <strong>Supportpaket erstellen</strong> packt die neueste mit den Protokollen zweier Tage. Beides finden Sie in den Einstellungen und im Infobereich; enthalten sind Ihre Standorte, nie der Zugangscode.</p>
+        <p>Eine Datei zur Beschreibung des Computers, <code>GSSEnvironment….txt</code>, wird bei jedem Start zu den Protokollen geschrieben (Namen verdeckt, die letzten drei bleiben) und kommt ins Supportpaket. Mit <strong>Entwickleroptionen anzeigen</strong> kann das <strong>Support</strong>-Menü im Infobereich den Server mit einem anderen Ordner voller Supportdaten starten oder alle Montierungen simulieren; solange zeigt ein Banner darauf hin.</p>
     </section>
 
     <section id="trouble">

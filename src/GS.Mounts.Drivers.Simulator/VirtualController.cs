@@ -31,6 +31,13 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
         new(settings.SensorPosition.Axis2Degrees, (settings.PowerOnPosition ?? settings.SensorPosition).Axis2Degrees)
     ];
     private long _time = clock.GetTimestamp();
+    private readonly bool[] _snapPorts = new bool[2];
+
+    /// <summary>Whether snap port 1 or 2 is on.</summary>
+    public bool SnapPort(int port)
+    {
+        lock (_gate) return _snapPorts[port - 1];
+    }
 
     /// <summary>
     /// Runs one command as received at a clock timestamp and returns its reply without a terminator:
@@ -47,6 +54,8 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
                 "mountname" => "=SimScope",
                 "mountversion" => "=0100",
                 "getrevsteps" or "spr" => $"={settings.StepsPerRevolution}",
+                // GSServer's simulator's worm.
+                "spw" => "=64800",
                 "initialize" or "shutdown" => "=ok",
                 // GSServer's list; only the home sensors can be switched.
                 "capabilities" => $"=False|False|False|False|{settings.HomeSensor}|False|False|False|SimScope|0100",
@@ -64,6 +73,7 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
                 "moveaxisrate" => Value(parts, (a, v) => a.MoveRate = Limit(v)),
                 "slew" => Value(parts, (a, v) => a.SlewRate = Limit(v)),
                 "radecrate" => Value(parts, (a, v) => a.OffsetRate = Limit(v)),
+                "snapport" => Snap(parts),
                 "setdegrees" => Value(parts, (a, v) => a.Redefine(v)),
                 "gototarget" => Value(parts, (a, v) => a.GoTo(v, settings.MaximumRate, settings.Acceleration)),
                 "stop" => Axis(parts, a =>
@@ -88,6 +98,14 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
         var seconds = clock.GetElapsedTime(_time, to).TotalSeconds;
         foreach (var axis in _axes) axis.Advance(seconds);
         _time = to;
+    }
+
+    // As GSServer's simulator: snapport|port|on.
+    private string Snap(string[] parts)
+    {
+        if (parts.Length < 3 || parts[1] is not ("1" or "2") || !bool.TryParse(parts[2], out var on)) return "!1";
+        _snapPorts[parts[1][0] - '1'] = on;
+        return "=ok";
     }
 
     private double Limit(double rate) => Math.Clamp(rate, -settings.MaximumRate, settings.MaximumRate);

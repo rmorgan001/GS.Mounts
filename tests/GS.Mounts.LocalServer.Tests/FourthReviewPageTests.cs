@@ -164,28 +164,6 @@ public sealed class FourthReviewPageTests : IDisposable
         _h.Slots[1].Mount.Layer.Slewing.ShouldBeTrue();
     }
 
-    // ---- The pulse chart -------------------------------------------------------------------------------
-
-    private static PulseEntry Pulse(int requested, double actual, bool rejected = false) =>
-        new(1, Axis.Axis1, DateTime.UtcNow, requested, actual, 0.002, rejected);
-
-    [Fact]
-    public void A_rejected_pulse_does_not_set_the_chart_s_scale()
-    {
-        PulseEntry[] pulses = [Pulse(100, 103), Pulse(1000, 0, rejected: true), Pulse(100, 95)];
-
-        var scale = PulseScale.Of(pulses);
-
-        scale.ShouldBe(5);
-        PulseScale.Height(pulses[0], scale).ShouldBe(3.0 / 5 * 48, 1e-9);
-        // Its bar fills the chart and goes no further.
-        PulseScale.Height(pulses[1], scale).ShouldBe(48);
-    }
-
-    [Fact]
-    public void An_empty_or_exact_history_still_has_a_scale() =>
-        PulseScale.Of([Pulse(100, 100)]).ShouldBe(2);
-
     // ---- Traffic only ----------------------------------------------------------------------------------
 
     [Fact]

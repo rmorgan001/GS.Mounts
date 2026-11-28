@@ -1,0 +1,184 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Layout
+
+@* The two snap ports' exposure sequences. The card turns over to their settings. *@
+<section class="snap-card flip-card @(_turned ? "turned" : null)">
+    <h3>@Text["Snap"]</h3>
+    <div class="tools">
+        @if (_setup is not null)
+        {
+            <button type="button" class="turn" @onclick="() => _turned = !_turned" aria-pressed="@(_turned ? "true" : "false")"
+                    title="@Text[_turned ? "SnapBack" : "SnapOptions"]" aria-label="@Text[_turned ? "SnapBack" : "SnapOptions"]">
+                <MenuIcon Name="@(_turned ? "mount" : "settings")" />
+            </button>
+        }
+        @if (Breakout)
+        {
+            var address = $"mount/{Slot}/snap";
+            <a class="breakout" href="@address" target="@($"gs-mounts-snap-{Slot}")" title="@Text["SnapOpenWindow"]"
+               aria-label="@Text["SnapOpenWindow"]"
+               onclick="window.open(this.href, this.target, 'popup,width=560,height=680'); return false;">
+                <MenuIcon Name="popout" />
+            </a>
+        }
+    </div>
+    @if (_error is { } error)
+    {
+        <Notice Role="alert" Dismissed="@(() => _error = null)" About="@(error)">@error</Notice>
+    }
+    <div class="flip">
+        <div class="face front" inert="@_turned">
+            @if (!State.Connected)
+            {
+                <p class="snap-note">@Text["SnapOffline"]</p>
+            }
+            else if (State.Snap is null)
+            {
+                <p class="snap-note">@Text["SnapUnsupported"]</p>
+            }
+            @foreach (var port in new[] { 1, 2 })
+            {
+                var status = (port == 1 ? State.Snap?.Port1 : State.Snap?.Port2) ?? new SnapPortStatus();
+                var wanted = _slot.Snap.Port(port);
+                // A sequence that took exposures is counted against what it was asked for, even after it has ended.
+                var loops = status.Running || status.Taken > 0 ? status.Loops : wanted.Loops;
+                <div class="snap-port" role="group" aria-label="@Text["SnapPort", port]">
+                    <h4>@Text["SnapPort", port]</h4>
+                    <p class="snap-plan">@Text["SnapPlan", Figure(wanted.TimerSeconds), wanted.Loops, Figure(wanted.DelaySeconds)]@(wanted.Dither ? " · " + Text["SnapDitherEvery", wanted.DitherEvery] : "")</p>
+                    <div class="row">
+                        @if (status.Running)
+                        {
+                            <button type="button" class="stop-snap" @onclick="() => Act(() => Panel.StopSnap(port))">@Text["Stop"]</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="go start-snap" disabled="@(State.Snap is null)"
+                                    @onclick="() => Act(() => Panel.StartSnap(port))">@Text["Start"]</button>
+                        }
+                        <button type="button" class="pause-snap @(status.PauseWanted ? "on" : "")" disabled="@(!status.Running)"
+                                @onclick="() => Act(() => Panel.PauseSnap(port))">@Text[status.PauseWanted ? "Resume" : "Pause"]</button>
+                        <span class="chip @(status.Running ? "live" : "")">@Text["Snap" + status.Phase]</span>
+                    </div>
+                    <progress max="@Math.Max(loops, 1)" value="@status.Taken" aria-label="@Text["SnapTaken", status.Taken, loops]"></progress>
+                    <p class="snap-count">@Text["SnapTaken", status.Taken, loops]</p>
+                    @if (status.Error is { } why)
+                    {
+                        <p class="fault">@why</p>
+                    }
+                </div>
+            }
+        </div>
+        <div class="face back" inert="@(!_turned)">
+            @if (_setup is not null)
+            {
+                <div class="card-options snap-options" @key="_refusals">
+                    @foreach (var port in new[] { 1, 2 })
+                    {
+                        var set = _slot.Snap.Port(port);
+                        <fieldset class="snap-choices">
+                            <legend>@Text["SnapPort", port]</legend>
+                            @Number($"SnapTimer{port}", "SnapTimer", set.TimerSeconds, 0.001, v => Port(port, p => p with { TimerSeconds = v }))
+                            @Number($"SnapLoops{port}", "SnapLoops", set.Loops, 1, v => Port(port, p => p with { Loops = Whole(v) }))
+                            @Number($"SnapDelay{port}", "SnapDelay", set.DelaySeconds, 0, v => Port(port, p => p with { DelaySeconds = v }))
+                            <label class="check"><input type="checkbox" name="SnapDither@(port)" checked="@set.Dither" @onchange="e => Port(port, p => p with { Dither = e.Value is true })" /> @Text["SnapDither"]</label>
+                            @Number($"SnapEvery{port}", "SnapEvery", set.DitherEvery, 1, v => Port(port, p => p with { DitherEvery = Whole(v) }))
+                        </fieldset>
+                    }
+                    <fieldset class="dither-choices">
+                        <legend>@Text["SnapDithering"]</legend>
+                        <PhdAddress Phd="_slot.Phd" Changed="Save" />
+                        @Number("DitherPixels", "SnapDitherPixels", _slot.Snap.DitherPixels, 0.1, v => Snap(s => s with { DitherPixels = v }))
+                        @Number("SettlePixels", "SnapSettlePixels", _slot.Snap.SettlePixels, 0.1, v => Snap(s => s with { SettlePixels = v }))
+                        @Number("SettleSeconds", "SnapSettleSeconds", _slot.Snap.SettleSeconds, 0, v => Snap(s => s with { SettleSeconds = v }))
+                        @Number("TimeoutSeconds", "SnapTimeoutSeconds", _slot.Snap.TimeoutSeconds, 1, v => Snap(s => s with { TimeoutSeconds = v }))
+                    </fieldset>
+                    <p><small>@Text["SnapNote"]</small></p>
+                    <div class="row">
+                        <button type="button" @onclick="() => Save(s => s with { Snap = new SnapSettings(), Phd = new PhdSettings() })">@Text["ResetToDefaults"]</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private ISlotSetup? _setup;
+    private SlotSettings _slot = new() { Slot = 1 };
+    private bool _turned;
+    private string? _error;
+    // Changes draw the options afresh, so that a box shows what is saved and not what was refused.
+    private int _refusals;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>Offer the window of its own.</summary>
+    [Parameter]
+    public bool Breakout { get; set; }
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+
+    // Read each time: this card in another window may have changed them.
+    protected override void OnParametersSet() => _slot = _setup?.Get(Slot) ?? new SlotSettings { Slot = Slot };
+
+    // Switching a port waits for the mount, so it runs away from the dispatcher that handles the page's clicks.
+    private async Task Act(Action command)
+    {
+        _error = null;
+        try
+        {
+            await Task.Run(command);
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+    }
+
+    // Saved as it is chosen: the card has no Save of its own. A sequence already running keeps what it began with.
+    private void Save(Func<SlotSettings, SlotSettings> change)
+    {
+        if (_setup is null) return;
+        try
+        {
+            _setup.Save(Slot, change);
+            _error = null;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            _refusals++;
+        }
+        _slot = _setup.Get(Slot);
+    }
+
+    private void Snap(Func<SnapSettings, SnapSettings> change) => Save(s => s with { Snap = change(s.Snap) });
+
+    private void Port(int port, Func<SnapPortSettings, SnapPortSettings> change) => Snap(s =>
+        port == 1 ? s with { Port1 = change(s.Port1) } : s with { Port2 = change(s.Port2) });
+
+    // A fraction or an absurd figure is left for the settings to refuse.
+    private static int Whole(double value) => value == Math.Floor(value) && Math.Abs(value) <= int.MaxValue ? (int)value : -1;
+
+    private RenderFragment Number(string name, string key, double value, double least, Action<double> chosen) => __builder =>
+    {
+        <label>@Text[key]
+            <input type="number" name="@name" min="@Figure(least)" step="any" value="@Figure(value)"
+                   @onchange="e => { if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) chosen(v); }" />
+        </label>
+    };
+
+    private static string Figure(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

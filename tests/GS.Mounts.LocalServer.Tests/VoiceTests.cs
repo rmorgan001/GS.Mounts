@@ -96,7 +96,7 @@ public sealed class VoiceTests : IDisposable
 
         _slots[2].Command(layer => layer.Tracking = true);
 
-        Hear("GS Mount 2, tracking on");
+        Hear("2, tracking on");
         var said = _speaker.Said.Last();
         (said.Voice, said.Volume).ShouldBe(("", 50));
     }
@@ -110,8 +110,8 @@ public sealed class VoiceTests : IDisposable
         _slots[1].Command(layer => layer.Tracking = true);
         _slots[3].Command(layer => layer.Tracking = true);
 
-        Hear("GS Mount 3, tracking on");
-        Said.ShouldAllBe(s => !s.StartsWith("GS Mount 1", StringComparison.Ordinal));
+        Hear("3, tracking on");
+        Said.ShouldAllBe(s => !s.StartsWith("1", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -122,13 +122,13 @@ public sealed class VoiceTests : IDisposable
         var here = _slots[1].Mount.State.Read().RaDec;
 
         _slots[1].Command(layer => layer.SyncToCoordinates(here));
-        Hear("GS Mount 1, synced");
+        Hear("1, synced");
         _slots[1].Command(layer => layer.SetPark());
-        Hear("GS Mount 1, park set");
+        Hear("1, park set");
         _slots[1].Command(layer => layer.AbortSlew());
-        Hear("GS Mount 1, abort");
+        Hear("1, abort");
         _slots[1].EmergencyStop();
-        Hear("GS Mount 1, stop");
+        Hear("1, stop");
     }
 
     [Fact]
@@ -142,26 +142,26 @@ public sealed class VoiceTests : IDisposable
         _slots[1].Command(layer => layer.Tracking = true);
         _slots[2].Command(layer => layer.Tracking = true);
 
-        Hear("GS Mount 1, tracking on");
-        Hear("GS Mount 2, tracking on");
-        var one = _speaker.Said.Last(s => s.Text.StartsWith("GS Mount 1", StringComparison.Ordinal));
+        Hear("1, tracking on");
+        Hear("2, tracking on");
+        var one = _speaker.Said.Last(s => s.Text.StartsWith("1", StringComparison.Ordinal));
         (one.Voice, one.Volume).ShouldBe(("George", 80));
-        var two = _speaker.Said.Last(s => s.Text.StartsWith("GS Mount 2", StringComparison.Ordinal));
+        var two = _speaker.Said.Last(s => s.Text.StartsWith("2", StringComparison.Ordinal));
         (two.Voice, two.Volume).ShouldBe(("Anna", 20));
     }
 
     [Theory]
-    [InlineData("EQ6-R", "EQ6-R, tracking on")]
-    [InlineData("", "GS Mount 3, tracking on")]
-    [InlineData("Mount 3", "Mount 3, tracking on")]
-    public void A_mount_is_called_by_its_name_if_it_has_one(string name, string heard)
+    [InlineData("EQ6-R")]
+    [InlineData("")]
+    public void A_mount_is_called_by_its_number_whatever_its_name(string name)
     {
         Connect(3);
         _h.Settings.UpdateSlot(3, s => s with { DisplayName = name });
 
         _slots[3].Command(layer => layer.Tracking = true);
 
-        Hear(heard);
+        Hear("3, tracking on");
+        Said.ShouldAllBe(s => !s.Contains("EQ6-R", StringComparison.Ordinal));
     }
 
     // Speech must never get in the way of a mount.
@@ -196,6 +196,57 @@ public sealed class VoiceTests : IDisposable
         speech.Voices().ShouldBeUnique();
     }
 
+    // ---- What gives way --------------------------------------------------------------------------------
+
+    // A speaker that answers nothing until released, as a stuck sound system does.
+    private sealed class Stuck : ISpeech
+    {
+        public ManualResetEventSlim Release { get; } = new();
+        public ConcurrentQueue<(string Text, bool Urgent)> Said { get; } = new();
+
+        public IReadOnlyList<string> Voices() => [];
+
+        public void Say(string text, string voice, int volume) => Take(text, urgent: false);
+
+        public void SayUrgent(string text, string voice, int volume) => Take(text, urgent: true);
+
+        private void Take(string text, bool urgent)
+        {
+            Release.Wait(TimeSpan.FromSeconds(20));
+            Said.Enqueue((text, urgent));
+        }
+    }
+
+    [Theory]
+    [InlineData(MountAnnouncement.Error, "error")]
+    [InlineData(MountAnnouncement.Stop, "stop")]
+    [InlineData(MountAnnouncement.Abort, "abort")]
+    public void A_fault_or_a_stop_has_room_after_button_presses_have_filled_the_queue(
+        MountAnnouncement what, string words)
+    {
+        _h.Configure(1, s => s with { Voice = true });
+        var stuck = new Stuck();
+        var voice = new VoiceAnnouncer(_h.Settings, stuck, _h.Monitor);
+
+        for (var i = 0; i < 30; i++) voice.Say(1, MountAnnouncement.GuideNorth);
+        voice.Say(1, what);
+        stuck.Release.Set();
+
+        SessionHarness.Until(() => stuck.Said.Count == 13, "twelve presses and what followed them");
+        stuck.Said.Last().ShouldBe(($"1, {words}", true));
+        stuck.Said.Take(12).ShouldAllBe(s => !s.Urgent);
+    }
+
+    // When Windows' speech has too much waiting, what is old gives way, but not a fault or a stop.
+    [Fact]
+    public void Newer_words_do_not_push_aside_what_is_urgent()
+    {
+        WindowsSpeech.Dropped<string>([("moving up", false), ("error", true), ("moving down", false)])
+            .ShouldBe(["moving up", "moving down"]);
+        WindowsSpeech.Dropped<string>([("error", true), ("stop", true)]).ShouldBe(["error"]);
+        WindowsSpeech.Dropped<string>([]).ShouldBeEmpty();
+    }
+
     // ---- The pages -------------------------------------------------------------------------------------
 
     [Fact]
@@ -220,8 +271,8 @@ public sealed class VoiceTests : IDisposable
         (view.VoiceName, view.VoiceVolume).ShouldBe(("", 50));
 
         (view.DisplayName, view.VoiceName, view.VoiceVolume) = ("EQ6-R", "Anna", 30);
-        view.TryVoice("voice active");
-        _speaker.Said.Last().ShouldBe(("EQ6-R, voice active", "Anna", 30));
+        view.TryVoice("4, voice active");
+        _speaker.Said.Last().ShouldBe(("4, voice active", "Anna", 30));
         _h.Settings.GetSlot(4).VoiceName.ShouldBeEmpty();
         view.Save().ShouldBeTrue(view.ErrorMessage);
 

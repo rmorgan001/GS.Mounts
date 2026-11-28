@@ -74,6 +74,7 @@ public sealed class SettingsServiceTests : IDisposable
             Limits = new LimitSettings(10, 5, 15),
             GuideRates = new GuideRateSettings(0.002, 0.002),
             AllowRawCommands = true,
+            VoiceMuted = [VoiceArea.Errors],
             SyncLimitDegrees = null,
             ControlMode = ControlMode.ApiExclusive,
             DriverSettings = new JsonObject { ["pPec"] = true }
@@ -87,8 +88,9 @@ public sealed class SettingsServiceTests : IDisposable
         (read with
         {
             Park = saved.Park, DriverSettings = saved.DriverSettings, MoveRates = saved.MoveRates,
-            GuidePulses = saved.GuidePulses
+            GuidePulses = saved.GuidePulses, VoiceMuted = saved.VoiceMuted
         }).ShouldBe(saved);
+        read.VoiceMuted.ShouldBe(saved.VoiceMuted);
         read.Park.Positions.ShouldBe(saved.Park.Positions);
         (read.Park with { Positions = saved.Park.Positions }).ShouldBe(saved.Park);
         read.DriverSettings.ToJsonString().ShouldBe(saved.DriverSettings.ToJsonString());

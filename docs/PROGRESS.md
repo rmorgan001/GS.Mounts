@@ -201,8 +201,8 @@ Differences from GSServer or the spec, and choices made here, to confirm:
 - A new slew replaces the one running.
 - A limit hit stops tracking and both axes. A move-axis command is stopped only when it goes further past a
   limit, so a mount can be moved back.
-- Horizon limit: as GSServer, a German mount tracking on the west side of the pier ignores it. GSServer's
-  separate switches for slewing and tracking, and "park at limit", are not ported.
+- Horizon limit: as GSServer, a German mount tracking on the west side of the pier ignores it. GSServer's limit
+  options were brought across on 2026-11-28 (see "Limit options").
 - A slot with no saved limits has hour angle limits of 0, so a German mount stops tracking at the meridian and
   cannot be moved past it. Conform's move-axis tests may meet this in step 6.
 - Slots do not save axis travel. Forks use GSServer's Polar profile (axis 1 +/-115, axis 2 -90 to 90): with the
@@ -606,6 +606,163 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   are removed. **No button now stops one mount's tracking at one press**: Actions' Stop and the pad's Abort end motion
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
+
+## Settings files (owner, 2026-11-28)
+
+Each mount's setup page and the Settings page export their saved settings as JSON and import such a file, after asking.
+A mount's file goes into any slot; it is refused while that mount is connected, and does not say whether the mount is
+parked. A saved site travels as its values and name, and is linked again where one of that name has the same values. The
+server's file leaves out the access code; the code and LAN access are never taken from a file. The section is headed
+**Mount Settings** on a setup page and **Settings file** on the Settings page.
+
+## Coordinates on the 3D view (owner, 2026-11-28)
+
+As GS Point3D Web: Individual, a panel Left, Right, Top or Bottom, or Button only (the default), with each coordinate
+(ticked by default) tickable, the mount state (unticked) chosen apart from the layout with each of its parts
+tickable, and Ra in hours (default) or degrees; double-click Ra
+switches. A Connect / Disconnect button is part of every layout. Figures are formatted by the page's own `CoordinateBarViewModel`.
+The back also has its **Camera** section: the saved view's rotation, tilt, zoom and pan, with Save current view, Reset
+to saved view and Clear saved view.
+
+## Alerts (owner, 2026-11-28; spec 13.5)
+
+`AlertService` (last 500 in memory, each new one logged; every other Error entry of the monitor becomes one, as there
+is no Serilog), `AlertWatcher` for lasting conditions, header badge and panel, `/alerts` with CSV, messages in the
+corner, menu dots, tray picture, tooltip, notifications and menu entry. A mount's fault alerts resolve only on seen
+recovery (no fault, at rest, tracking or parked; the link's once it answers), never on disconnect, so one can stay
+until acknowledged. A crash stop is Critical; sleep and sign-out are Warnings.
+
+## Review fixes (2026-11-28)
+
+A limit's park is dropped if any stop overlaps or follows it, axis stops included; a hand move answers only for what
+its own axis does, tracking on the other keeping its allowance and actions; limits that park at a position follow its
+rename, and a name that matches none is refused; the monitor runs without logs if its folder cannot be used.
+
+## Support snapshots and data folder override (owner, 2026-11-28; spec 14.1.5, 14.1.2, 11.2)
+
+- `SnapshotService`: `Documents\GS.Mounts\Latest` and `Snapshots\{stamp}_{trigger}` (20 kept), triggers startup,
+  save (5 s debounce), migration, shutdown, support; access code hash stripped. `Create support package` takes a
+  support snapshot, then zips Latest and two days of logs.
+- `/datadir "<path>"`, or `datadir.override` for a COM-started run (`DataLocation`): everything, logs in
+  `<path>\Logs`. A bad override runs on defaults and writes nothing. No snapshots with an override.
+- `/simulate-all` (`ServerData.Simulated`): no settings or sites file is written, and no snapshots are taken.
+- Tray **Support** submenu: copy and package, and with **Show developer options** (`support.json` in the usual
+  folder, off by default): use support data, recent folders (5), simulate all (line 2 of `datadir.override`), use my
+  own data; then Restart now? (clean shutdown, started again with only the language argument).
+  **Differs from the first support spec, to confirm:** `datadir.override` is now read by every run, not only
+  COM-started ones, since the restart is not `-Embedding` and "Later" must apply on the next start. The command line
+  still comes first.
+- `EnvironmentFile`: `GSSEnvironment{date}_{time}.txt` in the log folder at each start, GSServer's sections (WPF
+  replaced by the screens, an ASCOM line added), names masked, three kept; the newest goes into a support package.
+- Backups: `name.json.bak` is the previous save (used first for recovery); `name.vN.bak` before an upgrade, three kept.
+
+## Log folder (owner, 2026-11-28)
+
+All logs go to `Documents\GS.Mounts` of the person running the server (`Server.LogFolder`), no longer
+`%ProgramData%\GreenSwampMounts\Logs`; settings and sites stay in ProgramData. Old logs are not moved.
+
+## Limit options (owner, 2026-11-28)
+
+`LimitActionSettings` on the slot, in Setup's Limits section: limits on, meridian tracking limit (0 to 15 degrees),
+what tracking does at the meridian (or axis) and horizon limits (stop, nothing, park at a saved position), whether the
+horizon limit applies to slews, and axis travel. The defaults behave as before. Actions apply to tracking; a move by
+command into a limit always stops unless limits are off. A park started by a limit is dropped if a stop or abort
+arrives first, and its position becomes the chosen one. Not done: the GSServer import does not yet bring these across
+(it still folds the two horizon switches into the lowest altitude).
+
+## Charts and Snap (owner, 2026-11-28)
+
+**Charts** and **Snap** are flip cards with every option on the back, each on a tab of the connect bar and able to
+open in a window of its own. They replace the mount page's guide pulse card. The bar (`MountBar`, also on the setup
+tab, unless an application is waiting for it) is Connect, the clients, then Main, Charts, Snap, 3D Model, Setup and
+Stats; the control mode is no longer shown there. Main has Actions, Hand control, Gauges (GSServer's RaDec and AltAz gauges, `Gauges` and `GaugesCard`) and the 3D model; Stats the
+communications statistics. The tab is in the address (`?tab=`); Setup keeps `mount/{slot}/setup`, which applications are sent to, but is a tab of the mount page (`SlotSetup` is drawn by `MountDashboard`), so charts go on gathering behind it. While the mount is not connected, by anyone, only the Setup tab is offered, over Green Swamp's moon (`wwwroot/images/moon.jpg`, from greenswamp.org). The Actions card has **Mount info** (GSServer's dialog; `IMountInformation` on a driver). It also has **Flip SoP** (Flip Polar, Flip Az), as GSServer, which asks first and sets the side of pier.
+
+- **Charts** is GSServer's Plot and Pulses tabs: `ChartsViewModel` gathers while the window is open, keeps what was
+  measured (so a change of scale redraws it) and `ChartDrawing` writes SVG; no charting library. Left out: GSServer's
+  quality, animation and smoothing settings, and its chart-file replay logs; logged points go to the monitor as Data.
+- **PHD2**: `Phd2Client` (guide steps, pixel scale, dither and settle), `PhdFeed` per slot.
+- **Dec backlash** (`DecBacklashSteps`, 0 by default): a declination guide pulse that reverses is lengthened, in the
+  pointing layer. Not applied to altazimuth mounts, as GSServer.
+- **Snap**: `ISnapPorts` on a driver, `SnapSequencer` owned by the connection, so sequences end on disconnect and sleep
+  but not when the window closes, and not on Stop All. Simulator only so far: the Sky-Watcher driver, when written,
+  needs GSServer's `:O` command (`:X` on the advanced set). The ASCOM raw command `:O` is not offered.
+
+## Windows broken out (owner, 2026-11-28)
+
+The Actions, hand control, coordinates and 3D windows are headed by the Chooser name alone ("GS Mount 1"),
+without the ProgId and details.
+
+## Review of the 3D view, voice and settings files (2026-11-28)
+
+All 8 findings fixed: the 3D view follows a change of theme; a failed model or change is retried and its message
+clears (`Model3DSync`); a mount not connected is drawn at home; a refused command says "error" without ending a slew's
+announcements; waking says nothing unless the reconnection fails; the setup page
+notices connections made elsewhere; an imported site keeps its name.
+
+## 3D view, from GS Point3D Web (owner, 2026-11-28)
+
+A **3D Model** card beside the hand control on a mount's page, and in a window of its own (`/mount/n/model`). The viewer,
+Babylon.js bundle (Apache 2.0), models, compass pictures and backgrounds are copies in `WebUI/wwwroot/model3d`; the
+choice of model and the pose (`WebUI/Model3D/Model3DScene.cs`) are ported from its `Model3D.cs` and `Axes.cs`.
+Choices are per mount (`model3d` in the settings), on the back of the card, saved as made, with the viewpoint.
+The owner chose this over a section on the setup page, which was removed (2026-11-28).
+Not ported: coordinates over the model (the page has its bar), a picture of one's own as background.
+A mount not connected is drawn as German equatorial and does not move.
+
+## Top bar across the window (owner, 2026-11-28)
+
+As in GS Test Harness, the top bar spans the window, with the name and version at its left; the menu and page are
+beneath it. The menu is headed **Menu**, with arrows beside it that collapse it. Sites, Settings and
+Logs take the window's whole width. `theme.js` measures the bar so that the menu stays just under it.
+
+## Voice prefix (owner, 2026-11-28)
+
+The Voice card has **Prefix**, said before each announcement and by Test voice. `voicePrefix` is null for the usual
+(the slot's number), empty for nothing, or up to 20 characters.
+
+## Voice names the mount by number (owner, 2026-11-28)
+
+Every announcement, and **Test voice**, begins with the bare number ("1, connected"); the mount's own name is no longer spoken.
+
+## Tray icon (owner, 2026-11-28)
+
+The notification area shows GSServer's Green Swamp icon (`LocalServer/Resources/greenswamp.ico`), not Windows' blank one.
+
+## Voice areas (owner, 2026-11-28)
+
+Spoken announcements now cover the pages' buttons, in nine areas ticked under **Announce** in a mount's Voice card
+(`voiceMuted` lists the unticked ones; empty by default, so all are spoken). The master switch is still off by default.
+
+| Area | Spoken |
+|---|---|
+| Connection | the mount opening and closing (not a further client joining) |
+| Slewing | slews, completion, abort, stop, spiral new, in, out, clear |
+| Tracking | on, off, rate |
+| Park and home | parked, unparked, park set, chosen, saved, deleted, home, auto home |
+| Hand control | direction, move rate, one click, flips: page buttons only |
+| Guide pulses | guide buttons (once a press) and pulse rate: page buttons only |
+| Sync and pier side | synced, pier east and west |
+| Errors | faults, failed slews and commands refused on the mount's pages |
+| Setup | saved, imported, reset to defaults |
+
+Silent: theme, text size, breakout, help, dialog openers and Cancel, Sites, Logs, Settings page, STOP ALL's button itself
+(each mount still says "stop").
+
+## GPS with no serial port (owner, 2026-11-28)
+
+The GPS dialog says **No serial ports found** when Windows reports none. The list is read each time the dialog opens.
+
+## Reset to defaults (owner, 2026-11-28)
+
+The Move rates, Pulse rates and driver settings dialogs have **Reset to defaults**. It fills the boxes only: Save keeps
+the values and Cancel undoes it. Driver fields locked while connected are left alone.
+
+## Coordinates bar and slot label (owner, 2026-11-28)
+
+On a mount's page and in the coordinates window the Chooser name, ProgId and details are on one line above the
+coordinates bar, all in one size of the monospace face with the name bold, close under the top bar; the bar is as wide as the window. The window now follows its content's height only.
+The simulator talks through no port, so none is shown for it; a port left in its settings is kept.
 
 ## Second review of the whole codebase (owner, 2026-11-28)
 

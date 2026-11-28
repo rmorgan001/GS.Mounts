@@ -80,9 +80,6 @@
   <data name="GuideSouth" xml:space="preserve"><value>Sud</value></data>
   <data name="GuideEast" xml:space="preserve"><value>Est</value></data>
   <data name="GuideWest" xml:space="preserve"><value>Ovest</value></data>
-  <data name="PulseChart" xml:space="preserve"><value>Temporizzazione degli impulsi di guida</value></data>
-  <data name="NoPulses" xml:space="preserve"><value>Ancora nessun impulso di guida</value></data>
-  <data name="PulseScale" xml:space="preserve"><value>Durata effettiva meno richiesta, fondo scala {0} ms</value></data>
   <data name="LinkStatistics" xml:space="preserve"><value>Statistiche di comunicazione</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Attesa in coda ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>Andata e ritorno ms</value></data>
@@ -225,6 +222,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora personalizzato</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Comprimi o espandi il menu</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Giorno</value></data>
   <data name="Dark" xml:space="preserve"><value>Scuro</value></data>
@@ -269,6 +267,100 @@ Fermare le montature e uscire?</value></data>
   <data name="AscomChooser" xml:space="preserve"><value>Registrazioni ASCOM e Windows</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>Registra mostra cosa serve e consente di scegliere cosa registrare. Le impostazioni delle montature non cambiano. Prima di qualsiasi registrazione tutte le montature devono essere disconnesse.</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>I sei nomi sono stati registrati nel Chooser ASCOM.</value></data>
+  <data name="SettingsFile" xml:space="preserve"><value>File delle impostazioni</value></data>
+  <data name="Model3D" xml:space="preserve"><value>Modello 3D</value></data>
+  <data name="Model3DOptions" xml:space="preserve"><value>Opzioni della vista 3D</value></data>
+  <data name="Model3DBack" xml:space="preserve"><value>Torna al modello</value></data>
+  <data name="Model3DOpenWindow" xml:space="preserve"><value>Apri la vista 3D in una finestra</value></data>
+  <data name="Model3DLoading" xml:space="preserve"><value>Caricamento del modello…</value></data>
+  <data name="Model3DFailed" xml:space="preserve"><value>Impossibile mostrare la vista 3D: {0}</value></data>
+  <data name="Model3DOffline" xml:space="preserve"><value>Non connessa: il modello non si muove.</value></data>
+  <data name="Model3DCamera" xml:space="preserve"><value>Visuale</value></data>
+  <data name="Model3DSavedView" xml:space="preserve"><value>Vista salvata</value></data>
+  <data name="Model3DRotation" xml:space="preserve"><value>Rotazione</value></data>
+  <data name="Model3DTilt" xml:space="preserve"><value>Inclinazione</value></data>
+  <data name="Model3DZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="Model3DPan" xml:space="preserve"><value>Spostamento</value></data>
+  <data name="Model3DCentred" xml:space="preserve"><value>centrata</value></data>
+  <data name="Model3DNoSavedView" xml:space="preserve"><value>Nessuna vista salvata; si usa quella predefinita.</value></data>
+  <data name="Model3DResetViewTip" xml:space="preserve"><value>Riporta la visuale alla vista salvata (o a quella predefinita)</value></data>
+  <data name="Model3DClearView" xml:space="preserve"><value>Cancella la vista salvata</value></data>
+  <data name="Model3DClearViewTip" xml:space="preserve"><value>Dimentica la vista salvata e usa quella predefinita</value></data>
+  <data name="Model3DCameraHint" xml:space="preserve"><value>Trascinare, scorrere o spostare il modello sul fronte, poi salvare la vista qui. La vista si apre così.</value></data>
+  <data name="Model3DSaveView" xml:space="preserve"><value>Salva la vista attuale</value></data>
+  <data name="Model3DResetView" xml:space="preserve"><value>Torna alla vista salvata</value></data>
+  <data name="Model3DViewSaved" xml:space="preserve"><value>Salvata alle {0}.</value></data>
+  <data name="Model3DMount" xml:space="preserve"><value>Montatura</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>Telescopio</value></data>
+  <data name="Model3DSupport" xml:space="preserve"><value>Supporto</value></data>
+  <data name="Model3DOtaSize" xml:space="preserve"><value>Dimensione del tubo</value></data>
+  <data name="Model3DMountNote" xml:space="preserve"><value>Ogni montatura appare nelle modalità in cui funziona quella vera; altrimenti appare il modello consueto del tubo.</value></data>
+  <data name="Model3DForkSide" xml:space="preserve"><value>Lato del tubo ottico su una montatura polare (a forcella)</value></data>
+  <data name="Model3DSideLeft" xml:space="preserve"><value>Sinistra</value></data>
+  <data name="Model3DSideRight" xml:space="preserve"><value>Destra</value></data>
+  <data name="Model3DColor" xml:space="preserve"><value>Colore del modello</value></data>
+  <data name="Model3DColorGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="Model3DColorYellow" xml:space="preserve"><value>Giallo</value></data>
+  <data name="Model3DColorMoon" xml:space="preserve"><value>Luna</value></data>
+  <data name="Model3DColorRed" xml:space="preserve"><value>Rosso</value></data>
+  <data name="Model3DColorBlue" xml:space="preserve"><value>Blu</value></data>
+  <data name="Model3DColorOrange" xml:space="preserve"><value>Arancione</value></data>
+  <data name="Model3DColorSlate" xml:space="preserve"><value>Ardesia</value></data>
+  <data name="Model3DBackground" xml:space="preserve"><value>Sfondo</value></data>
+  <data name="Model3DSkyNorthAmerica" xml:space="preserve"><value>Nebulosa Nord America</value></data>
+  <data name="Model3DSkyHeart" xml:space="preserve"><value>Nebulosa Cuore</value></data>
+  <data name="Model3DSkyRosette" xml:space="preserve"><value>Nebulosa Rosetta</value></data>
+  <data name="Model3DSkyM51" xml:space="preserve"><value>Galassia Vortice (M51)</value></data>
+  <data name="Model3DSkyM33" xml:space="preserve"><value>Galassia del Triangolo (M33)</value></data>
+  <data name="Model3DSkyStars" xml:space="preserve"><value>Campo di stelle</value></data>
+  <data name="Model3DSkyNone" xml:space="preserve"><value>Cielo scuro uniforme</value></data>
+  <data name="Model3DGrid" xml:space="preserve"><value>Griglia del terreno</value></data>
+  <data name="Model3DHeading" xml:space="preserve"><value>Direzione bussola</value></data>
+  <data name="Model3DHeadingTip" xml:space="preserve"><value>Dove è rivolta la fotocamera (rilevamento bussola); la punta rossa indica il nord. Fai clic per ruotare la vista verso nord (verso sud nell'emisfero sud).</value></data>
+  <data name="Model3DCardinals" xml:space="preserve"><value>N E S O in lontananza</value></data>
+  <data name="Model3DLetterSize" xml:space="preserve"><value>Dimensione delle lettere N E S O in lontananza</value></data>
+  <data name="Model3DLettersSmall" xml:space="preserve"><value>Piccole</value></data>
+  <data name="Model3DLettersMedium" xml:space="preserve"><value>Medie</value></data>
+  <data name="Model3DLettersLarge" xml:space="preserve"><value>Grandi</value></data>
+  <data name="Model3DLettersXLarge" xml:space="preserve"><value>Molto grandi</value></data>
+  <data name="Model3DCoordinates" xml:space="preserve"><value>Coordinate sul fronte</value></data>
+  <data name="Model3DShowAs" xml:space="preserve"><value>Mostra come</value></data>
+  <data name="Model3DIndividual" xml:space="preserve"><value>Singole</value></data>
+  <data name="Model3DTop" xml:space="preserve"><value>In alto</value></data>
+  <data name="Model3DBottom" xml:space="preserve"><value>In basso</value></data>
+  <data name="Model3DButtonOnly" xml:space="preserve"><value>Solo pulsante</value></data>
+  <data name="Model3DIndividualTip" xml:space="preserve"><value>Ogni coordinata a sé nella parte alta della scena</value></data>
+  <data name="Model3DGridTip" xml:space="preserve"><value>Tutte le coordinate e lo stato della montatura in un pannello al bordo della scena</value></data>
+  <data name="Model3DButtonOnlyNote" xml:space="preserve"><value>Sul fronte non compaiono coordinate, solo il pulsante per connettere o disconnettere e lo stato della montatura scelto.</value></data>
+  <data name="Model3DMountState" xml:space="preserve"><value>Stato della montatura (inseguimento, parcheggio…)</value></data>
+  <data name="Model3DRaShownIn" xml:space="preserve"><value>Ra mostrata in</value></data>
+  <data name="Model3DHours" xml:space="preserve"><value>Ore</value></data>
+  <data name="Model3DDegrees" xml:space="preserve"><value>Gradi</value></data>
+  <data name="Model3DLstNote" xml:space="preserve"><value>Lst è sempre in ore.</value></data>
+  <data name="Model3DRaAdjust" xml:space="preserve"><value>Regolazione RA (°)</value></data>
+  <data name="Model3DDecAdjust" xml:space="preserve"><value>Regolazione Dec (°)</value></data>
+  <data name="Model3DFork" xml:space="preserve"><value>Montatura a forcella</value></data>
+  <data name="Model3DOtaRefractor" xml:space="preserve"><value>Rifrattore</value></data>
+  <data name="Model3DOtaReflector" xml:space="preserve"><value>Riflettore</value></data>
+  <data name="Model3DOtaSchmidtCassegrain" xml:space="preserve"><value>Schmidt-Cassegrain</value></data>
+  <data name="Model3DOtaRitcheyChretien" xml:space="preserve"><value>Ritchey-Chrétien</value></data>
+  <data name="Model3DOtaRitcheyChretienTruss" xml:space="preserve"><value>Ritchey-Chrétien a traliccio</value></data>
+  <data name="Model3DOtaNewtonian" xml:space="preserve"><value>Newtoniano</value></data>
+  <data name="Model3DOtaMaksutovCassegrain" xml:space="preserve"><value>Maksutov-Cassegrain</value></data>
+  <data name="Model3DSmallTripod" xml:space="preserve"><value>Treppiede piccolo</value></data>
+  <data name="Model3DMediumTripod" xml:space="preserve"><value>Treppiede medio</value></data>
+  <data name="Model3DLargeTripod" xml:space="preserve"><value>Treppiede grande</value></data>
+  <data name="Model3DSmallPier" xml:space="preserve"><value>Colonna piccola</value></data>
+  <data name="Model3DMediumPier" xml:space="preserve"><value>Colonna media</value></data>
+  <data name="Model3DLargePier" xml:space="preserve"><value>Colonna grande</value></data>
+  <data name="MountSettings" xml:space="preserve"><value>Impostazioni della montatura</value></data>
+  <data name="ResetToDefaults" xml:space="preserve"><value>Ripristina i valori predefiniti</value></data>
+  <data name="SettingsFileNote" xml:space="preserve"><value>Esporta scrive le impostazioni salvate in un file JSON. Importa le sostituisce con quelle di un file.</value></data>
+  <data name="Export" xml:space="preserve"><value>Esporta</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Importa</value></data>
+  <data name="ConfirmImportFile" xml:space="preserve"><value>Sostituire le impostazioni con quelle di {0}? Le modifiche non salvate di questa pagina andranno perse.</value></data>
+  <data name="SettingsImported" xml:space="preserve"><value>Le impostazioni sono state importate.</value></data>
+  <data name="DisconnectToImport" xml:space="preserve"><value>Disconnetti GS Mount {0} per importare.</value></data>
   <data name="DisconnectToRegister" xml:space="preserve"><value>Disconnetti {0} per registrare.</value></data>
   <data name="ChooseNames" xml:space="preserve"><value>Solo i nomi del Chooser ASCOM</value></data>
   <data name="ChooseServer" xml:space="preserve"><value>Windows (COM) e il Chooser ASCOM</value></data>
@@ -349,13 +441,14 @@ Fermare le montature e uscire?</value></data>
   <data name="GpsPcTime" xml:space="preserve"><value>Ora del PC</value></data>
   <data name="GpsTime" xml:space="preserve"><value>Ora GPS</value></data>
   <data name="GpsDifference" xml:space="preserve"><value>Differenza</value></data>
+  <data name="NoSerialPorts" xml:space="preserve"><value>Nessuna porta seriale trovata</value></data>
   <data name="Voice" xml:space="preserve"><value>Voce</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume audio</value></data>
   <data name="TestVoice" xml:space="preserve"><value>Prova la voce</value></data>
   <data name="VoiceNote" xml:space="preserve"><value>Gli annunci vengono riprodotti sul computer del server.</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Annunci vocali</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>voce attiva</value></data>
-  <data name="SayOfMount" xml:space="preserve"><value>GS Mount {0}, {1}</value></data>
+  <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="SayParked" xml:space="preserve"><value>parcheggiata</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>tolta dal parcheggio</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>inseguimento attivato</value></data>
@@ -376,4 +469,241 @@ Fermare le montature e uscire?</value></data>
   <data name="SaySynced" xml:space="preserve"><value>sincronizzata</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio impostata</value></data>
   <data name="SayError" xml:space="preserve"><value>errore</value></data>
+  <data name="SayRefused" xml:space="preserve"><value>errore</value></data>
+  <data name="SayConnected" xml:space="preserve"><value>connessa</value></data>
+  <data name="SayDisconnected" xml:space="preserve"><value>disconnessa</value></data>
+  <data name="SaySpiralNew" xml:space="preserve"><value>nuova ricerca a spirale</value></data>
+  <data name="SaySpiralIn" xml:space="preserve"><value>spirale verso l’interno</value></data>
+  <data name="SaySpiralOut" xml:space="preserve"><value>spirale verso l’esterno</value></data>
+  <data name="SaySpiralClear" xml:space="preserve"><value>ricerca a spirale cancellata</value></data>
+  <data name="SayParkChosen" xml:space="preserve"><value>posizione di parcheggio {0} scelta</value></data>
+  <data name="SayParkChosenUsual" xml:space="preserve"><value>posizione di parcheggio predefinita scelta</value></data>
+  <data name="SayParkSaved" xml:space="preserve"><value>posizione di parcheggio {0} salvata</value></data>
+  <data name="SayParkDeleted" xml:space="preserve"><value>posizione di parcheggio {0} eliminata</value></data>
+  <data name="SayAutoHome" xml:space="preserve"><value>ricerca automatica della posizione iniziale</value></data>
+  <data name="SayMoveUp" xml:space="preserve"><value>movimento in alto</value></data>
+  <data name="SayMoveDown" xml:space="preserve"><value>movimento in basso</value></data>
+  <data name="SayMoveLeft" xml:space="preserve"><value>movimento a sinistra</value></data>
+  <data name="SayMoveRight" xml:space="preserve"><value>movimento a destra</value></data>
+  <data name="SayMoveUpLeft" xml:space="preserve"><value>movimento in alto a sinistra</value></data>
+  <data name="SayMoveUpRight" xml:space="preserve"><value>movimento in alto a destra</value></data>
+  <data name="SayMoveDownLeft" xml:space="preserve"><value>movimento in basso a sinistra</value></data>
+  <data name="SayMoveDownRight" xml:space="preserve"><value>movimento in basso a destra</value></data>
+  <data name="SayMoveRate" xml:space="preserve"><value>velocità di movimento {0} gradi al secondo</value></data>
+  <data name="SayOneClickOn" xml:space="preserve"><value>un clic attivato</value></data>
+  <data name="SayOneClickOff" xml:space="preserve"><value>un clic disattivato</value></data>
+  <data name="SayFlipEastWestOn" xml:space="preserve"><value>inversione est-ovest attivata</value></data>
+  <data name="SayFlipEastWestOff" xml:space="preserve"><value>inversione est-ovest disattivata</value></data>
+  <data name="SayFlipNorthSouthOn" xml:space="preserve"><value>inversione nord-sud attivata</value></data>
+  <data name="SayFlipNorthSouthOff" xml:space="preserve"><value>inversione nord-sud disattivata</value></data>
+  <data name="SayGuideNorth" xml:space="preserve"><value>guida nord</value></data>
+  <data name="SayGuideSouth" xml:space="preserve"><value>guida sud</value></data>
+  <data name="SayGuideEast" xml:space="preserve"><value>guida est</value></data>
+  <data name="SayGuideWest" xml:space="preserve"><value>guida ovest</value></data>
+  <data name="SayPulseRate" xml:space="preserve"><value>velocità dell’impulso {0} gradi al secondo</value></data>
+  <data name="SayPulseRateUsual" xml:space="preserve"><value>velocità dell’impulso dall’impostazione della montatura</value></data>
+  <data name="SaySettingsSaved" xml:space="preserve"><value>impostazioni salvate</value></data>
+  <data name="SaySettingsImported" xml:space="preserve"><value>impostazioni importate</value></data>
+  <data name="SayDefaultsReset" xml:space="preserve"><value>valori predefiniti ripristinati</value></data>
+  <data name="VoicePrefix" xml:space="preserve"><value>Prefisso</value></data>
+  <data name="VoiceAreas" xml:space="preserve"><value>Annuncia</value></data>
+  <data name="VoiceAreaConnection" xml:space="preserve"><value>Connessione</value></data>
+  <data name="VoiceAreaSlewing" xml:space="preserve"><value>Puntamento</value></data>
+  <data name="VoiceAreaTracking" xml:space="preserve"><value>Inseguimento</value></data>
+  <data name="VoiceAreaParkAndHome" xml:space="preserve"><value>Parcheggio e posizione iniziale</value></data>
+  <data name="VoiceAreaHandControl" xml:space="preserve"><value>Pulsantiera</value></data>
+  <data name="VoiceAreaGuidePulses" xml:space="preserve"><value>Impulsi di guida</value></data>
+  <data name="VoiceAreaSyncAndPier" xml:space="preserve"><value>Sincronizzazione e lato del pilastro</value></data>
+  <data name="VoiceAreaErrors" xml:space="preserve"><value>Errori</value></data>
+  <data name="VoiceAreaSetup" xml:space="preserve"><value>Configurazione</value></data>
+  <data name="Charts" xml:space="preserve"><value>Grafici</value></data>
+  <data name="ChartsOpenWindow" xml:space="preserve"><value>Apri i grafici in una finestra propria</value></data>
+  <data name="ChartsOptions" xml:space="preserve"><value>Opzioni dei grafici</value></data>
+  <data name="ChartsBack" xml:space="preserve"><value>Torna ai grafici</value></data>
+  <data name="ChartPlot" xml:space="preserve"><value>Posizioni</value></data>
+  <data name="ChartPulses" xml:space="preserve"><value>Impulsi</value></data>
+  <data name="Start" xml:space="preserve"><value>Avvia</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="Resume" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="Clear" xml:space="preserve"><value>Cancella</value></data>
+  <data name="ChartFit" xml:space="preserve"><value>Adatta</value></data>
+  <data name="ChartFitTip" xml:space="preserve"><value>Mostra i secondi scelti e tutti i valori</value></data>
+  <data name="ChartZoomIn" xml:space="preserve"><value>Ingrandisci</value></data>
+  <data name="ChartZoomOut" xml:space="preserve"><value>Riduci</value></data>
+  <data name="ChartScale" xml:space="preserve"><value>Unità</value></data>
+  <data name="ChartArcseconds" xml:space="preserve"><value>Secondi d’arco</value></data>
+  <data name="ChartDegrees" xml:space="preserve"><value>Gradi</value></data>
+  <data name="ChartSteps" xml:space="preserve"><value>Passi</value></data>
+  <data name="ChartMilliseconds" xml:space="preserve"><value>Millisecondi</value></data>
+  <data name="ChartZeroBased" xml:space="preserve"><value>Base zero (da 90°)</value></data>
+  <data name="ChartNormalise" xml:space="preserve"><value>Normalizza</value></data>
+  <data name="ChartNormaliseTip" xml:space="preserve"><value>In secondi d’arco, toglie la velocità di inseguimento dall’asse 1</value></data>
+  <data name="ChartSeconds" xml:space="preserve"><value>Secondi mostrati</value></data>
+  <data name="ChartMaxPoints" xml:space="preserve"><value>Numero massimo di punti</value></data>
+  <data name="ChartZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="ChartZoomX" xml:space="preserve"><value>Tempo</value></data>
+  <data name="ChartZoomY" xml:space="preserve"><value>Valore</value></data>
+  <data name="ChartZoomBoth" xml:space="preserve"><value>Entrambi</value></data>
+  <data name="ChartLogging" xml:space="preserve"><value>Scrivi i punti nel registro</value></data>
+  <data name="ChartColor" xml:space="preserve"><value>Colore</value></data>
+  <data name="ChartStyle" xml:space="preserve"><value>Disegnata come</value></data>
+  <data name="ChartStyleLine" xml:space="preserve"><value>Linea</value></data>
+  <data name="ChartStyleColumn" xml:space="preserve"><value>Colonne</value></data>
+  <data name="ChartStyleStep" xml:space="preserve"><value>A gradini</value></data>
+  <data name="ChartStyleScatter" xml:space="preserve"><value>Punti</value></data>
+  <data name="ChartPointSize" xml:space="preserve"><value>Dimensione dei punti</value></data>
+  <data name="ChartInvert" xml:space="preserve"><value>Inverti</value></data>
+  <data name="ChartRaDuration" xml:space="preserve"><value>Durata Ra</value></data>
+  <data name="ChartRaRejected" xml:space="preserve"><value>Ra rifiutati</value></data>
+  <data name="ChartRaPhd" xml:space="preserve"><value>Ra PHD2</value></data>
+  <data name="ChartDecDuration" xml:space="preserve"><value>Durata Dec</value></data>
+  <data name="ChartDecRejected" xml:space="preserve"><value>Dec rifiutati</value></data>
+  <data name="ChartDecPhd" xml:space="preserve"><value>Dec PHD2</value></data>
+  <data name="ChartBacklash" xml:space="preserve"><value>Gioco in Dec</value></data>
+  <data name="ChartBacklashSteps" xml:space="preserve"><value>Passi</value></data>
+  <data name="ChartBacklashNote" xml:space="preserve"><value>Un impulso di guida in Dec che inverte direzione viene allungato di questi passi motore, al massimo di un secondo. 0 non aggiunge nulla.</value></data>
+  <data name="PhdHost" xml:space="preserve"><value>Host PHD2</value></data>
+  <data name="PhdPort" xml:space="preserve"><value>Porta PHD2</value></data>
+  <data name="PhdOff" xml:space="preserve"><value>Non connesso</value></data>
+  <data name="PhdConnecting" xml:space="preserve"><value>Connessione</value></data>
+  <data name="PhdConnected" xml:space="preserve"><value>Connesso</value></data>
+  <data name="PhdFailed" xml:space="preserve"><value>Non riuscita</value></data>
+  <data name="Snap" xml:space="preserve"><value>Snap</value></data>
+  <data name="SnapOpenWindow" xml:space="preserve"><value>Apri le porte Snap in una finestra propria</value></data>
+  <data name="SnapOptions" xml:space="preserve"><value>Impostazioni Snap</value></data>
+  <data name="SnapBack" xml:space="preserve"><value>Torna alle porte Snap</value></data>
+  <data name="SnapOffline" xml:space="preserve"><value>Non connesso: collega la montatura per usare le porte Snap.</value></data>
+  <data name="SnapUnsupported" xml:space="preserve"><value>Questa montatura non ha porte Snap.</value></data>
+  <data name="SnapPort" xml:space="preserve"><value>Porta Snap {0}</value></data>
+  <data name="SnapPlan" xml:space="preserve"><value>{0} s × {1}, attesa {2} s</value></data>
+  <data name="SnapDitherEvery" xml:space="preserve"><value>dithering ogni {0}</value></data>
+  <data name="SnapTaken" xml:space="preserve"><value>{0} di {1} scattate</value></data>
+  <data name="SnapIdle" xml:space="preserve"><value>Inattiva</value></data>
+  <data name="SnapExposing" xml:space="preserve"><value>Esposizione</value></data>
+  <data name="SnapWaiting" xml:space="preserve"><value>Attesa</value></data>
+  <data name="SnapDithering" xml:space="preserve"><value>Dithering</value></data>
+  <data name="SnapPaused" xml:space="preserve"><value>In pausa</value></data>
+  <data name="SnapTimer" xml:space="preserve"><value>Timer (secondi)</value></data>
+  <data name="SnapLoops" xml:space="preserve"><value>Ripetizioni</value></data>
+  <data name="SnapDelay" xml:space="preserve"><value>Attesa (secondi)</value></data>
+  <data name="SnapDither" xml:space="preserve"><value>Dithering con PHD2</value></data>
+  <data name="SnapEvery" xml:space="preserve"><value>Dithering ogni (scatti)</value></data>
+  <data name="SnapDitherPixels" xml:space="preserve"><value>Pixel di dithering</value></data>
+  <data name="SnapSettlePixels" xml:space="preserve"><value>Pixel di assestamento</value></data>
+  <data name="SnapSettleSeconds" xml:space="preserve"><value>Secondi di assestamento</value></data>
+  <data name="SnapTimeoutSeconds" xml:space="preserve"><value>Tempo massimo (s)</value></data>
+  <data name="SnapNote" xml:space="preserve"><value>Una sequenza in corso mantiene le impostazioni di partenza. Chiudere la finestra non la ferma; scollegare la montatura sì.</value></data>
+  <data name="LimitsOffWarning" xml:space="preserve"><value>Disattivati: una montatura in inseguimento o in movimento supera ogni limite.</value></data>
+  <data name="TrackingLimit" xml:space="preserve"><value>Limite di inseguimento al meridiano</value></data>
+  <data name="TrackingLimitNote" xml:space="preserve"><value>Di quanto una montatura tedesca può continuare a inseguire oltre il limite di angolo orario</value></data>
+  <data name="MeridianAction" xml:space="preserve"><value>Al limite del meridiano</value></data>
+  <data name="HorizonAction" xml:space="preserve"><value>Al limite dell’orizzonte</value></data>
+  <data name="LimitNothing" xml:space="preserve"><value>Nessuna azione</value></data>
+  <data name="LimitStopTracking" xml:space="preserve"><value>Ferma l’inseguimento</value></data>
+  <data name="LimitPark" xml:space="preserve"><value>Parcheggia</value></data>
+  <data name="LimitParkAt" xml:space="preserve"><value>Parcheggia in</value></data>
+  <data name="LimitChoosePark" xml:space="preserve"><value>Scegli una posizione</value></data>
+  <data name="LimitNothingWarning" xml:space="preserve"><value>La montatura continua a inseguire oltre questo limite.</value></data>
+  <data name="HorizonLimitsSlews" xml:space="preserve"><value>Applica il limite dell’orizzonte ai puntamenti</value></data>
+  <data name="AxisTravel" xml:space="preserve"><value>Corsa degli assi</value></data>
+  <data name="Axis1Travel" xml:space="preserve"><value>Asse 1, per lato (°)</value></data>
+  <data name="Axis2Lower" xml:space="preserve"><value>Asse 2 inferiore (°)</value></data>
+  <data name="Axis2Upper" xml:space="preserve"><value>Asse 2 superiore (°)</value></data>
+  <data name="AxisTravelNote" xml:space="preserve"><value>Solo montature a forcella e altazimutali. Lasciare vuoti i tre campi per la corsa consueta.</value></data>
+  <data name="TabMain" xml:space="preserve"><value>Principale</value></data>
+  <data name="TabStats" xml:space="preserve"><value>Statistiche</value></data>
+  <data name="Model3DShowState" xml:space="preserve"><value>Mostra sul fronte</value></data>
+  <data name="Gauges" xml:space="preserve"><value>Strumenti</value></data>
+  <data name="GaugeOptics" xml:space="preserve"><value>Ottica</value></data>
+  <data name="GaugeOpticsTip" xml:space="preserve"><value>Ruota di mezzo giro lo strumento del primo asse</value></data>
+  <data name="GaugeRaAxis" xml:space="preserve"><value>Asse Ra/Az</value></data>
+  <data name="GaugeDecAxis" xml:space="preserve"><value>Asse Dec/Alt</value></data>
+  <data name="GaugeAz" xml:space="preserve"><value>Azimut</value></data>
+  <data name="GaugeAlt" xml:space="preserve"><value>Altezza</value></data>
+  <data name="FlipSop" xml:space="preserve"><value>Inv. meridiano</value></data>
+  <data name="FlipSopTip" xml:space="preserve"><value>Inversione al meridiano</value></data>
+  <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
+  <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>
+  <data name="FlipAzTip" xml:space="preserve"><value>Inverti la direzione di rotazione dell’azimut</value></data>
+  <data name="FlipAzAsk" xml:space="preserve"><value>Accetta lo scambio del lato in azimut. La montatura ruoterà di 360 gradi</value></data>
+  <data name="FlipPolar" xml:space="preserve"><value>Passa dal polo</value></data>
+  <data name="FlipPolarTip" xml:space="preserve"><value>Fai passare la montatura dal polo</value></data>
+  <data name="FlipPolarAsk" xml:space="preserve"><value>Accetta l’inversione degli assi. La montatura passerà sopra il polo</value></data>
+  <data name="FlipYes" xml:space="preserve"><value>Inverti</value></data>
+  <data name="SupportData" xml:space="preserve"><value>In uso i dati di assistenza da {0}</value></data>
+  <data name="SimulatingAll" xml:space="preserve"><value>Tutte le montature sono simulate e nulla viene salvato</value></data>
+  <data name="Support" xml:space="preserve"><value>Assistenza</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>Una copia contiene le impostazioni e le posizioni dei siti di osservazione, mai il codice di accesso. Un pacchetto aggiunge i log degli ultimi due giorni.</value></data>
+  <data name="SupportCopy" xml:space="preserve"><value>Crea copia di assistenza (con i siti)</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>Crea pacchetto di assistenza (con i siti)</value></data>
+  <data name="SupportCopyMade" xml:space="preserve"><value>Copia di assistenza scritta in {0}</value></data>
+  <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
+  <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
+  <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
+  <data name="ShowDeveloperNote" xml:space="preserve"><value>Aggiunge al menu Assistenza nell’area di notifica: usare i dati di assistenza, simulare tutte le montature e tornare ai propri dati.</value></data>
+  <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
+  <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
+  <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
+  <data name="TrayUseOwnData" xml:space="preserve"><value>Usa i miei dati</value></data>
+  <data name="TrayNoSettings" xml:space="preserve"><value>Nessun settings.json in questa cartella</value></data>
+  <data name="TrayOwnFolder" xml:space="preserve"><value>È la cartella dati del server</value></data>
+  <data name="TrayRestart" xml:space="preserve"><value>Riavviare ora? Con No la modifica vale dal prossimo avvio.</value></data>
+  <data name="TrayRestartClients" xml:space="preserve"><value>Questi client sono collegati e verranno scollegati:
+{0}</value></data>
+  <data name="MountInfo" xml:space="preserve"><value>Info montatura</value></data>
+  <data name="InfoMount" xml:space="preserve"><value>Montatura</value></data>
+  <data name="InfoVersion" xml:space="preserve"><value>Versione</value></data>
+  <data name="InfoStepsRa" xml:space="preserve"><value>Passi Ra</value></data>
+  <data name="InfoStepsDec" xml:space="preserve"><value>Passi Dec</value></data>
+  <data name="InfoWormStepsRa" xml:space="preserve"><value>Passi vite Ra</value></data>
+  <data name="InfoWormStepsDec" xml:space="preserve"><value>Passi vite Dec</value></data>
+  <data name="InfoFrequencyRa" xml:space="preserve"><value>Frequenza Ra</value></data>
+  <data name="InfoFrequencyDec" xml:space="preserve"><value>Frequenza Dec</value></data>
+  <data name="InfoCustomOffsetRa" xml:space="preserve"><value>Offset personalizzato Ra</value></data>
+  <data name="InfoCustomOffsetDec" xml:space="preserve"><value>Offset personalizzato Dec</value></data>
+  <data name="InfoStepsArcsecRa" xml:space="preserve"><value>Passi Ra/secondo d’arco</value></data>
+  <data name="InfoStepsArcsecDec" xml:space="preserve"><value>Passi Dec/secondo d’arco</value></data>
+  <data name="InfoCapabilities" xml:space="preserve"><value>Capacità</value></data>
+  <data name="InfoPPec" xml:space="preserve"><value>PPEC</value></data>
+  <data name="InfoPolarLed" xml:space="preserve"><value>LED polare</value></data>
+  <data name="InfoHomeSensor" xml:space="preserve"><value>Sensore di home</value></data>
+  <data name="InfoVoltageError" xml:space="preserve"><value>Errore di bassa tensione</value></data>
+  <data name="InfoVoltage" xml:space="preserve"><value>Tensione del controller</value></data>
+  <data name="InfoAdvanced" xml:space="preserve"><value>Set avanzato</value></data>
+  <data name="InfoVersionX" xml:space="preserve"><value>Versione X</value></data>
+  <data name="InfoVersionY" xml:space="preserve"><value>Versione Y</value></data>
+  <data name="Supported" xml:space="preserve"><value>Supportato</value></data>
+  <data name="NotSupported" xml:space="preserve"><value>Non supportato</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Avvisi</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Avvisi aperti: {0} errori, {1} avvertimenti</value></data>
+  <data name="AlertSeverity" xml:space="preserve"><value>Gravità</value></data>
+  <data name="AlertWarning" xml:space="preserve"><value>Avvertimento</value></data>
+  <data name="AlertError" xml:space="preserve"><value>Errore</value></data>
+  <data name="AlertCritical" xml:space="preserve"><value>Critico</value></data>
+  <data name="AlertState" xml:space="preserve"><value>Stato</value></data>
+  <data name="AlertStateAll" xml:space="preserve"><value>Tutti gli stati</value></data>
+  <data name="AlertStateOpen" xml:space="preserve"><value>Aperti</value></data>
+  <data name="AlertStateUnresolved" xml:space="preserve"><value>Non risolti</value></data>
+  <data name="AlertStateResolved" xml:space="preserve"><value>Risolti</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>Risolto</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>Conferma</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Conferma tutti</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella risolti</value></data>
+  <data name="AlertGoTo" xml:space="preserve"><value>Vai a {0}</value></data>
+  <data name="AlertGoToLogs" xml:space="preserve"><value>Log di quel momento</value></data>
+  <data name="AlertOpenFull" xml:space="preserve"><value>Apri l’elenco completo</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>Nessun avviso</value></data>
+  <data name="AlertMore" xml:space="preserve"><value>+{0} altri</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>Avvisi aperti</value></data>
+  <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
+  <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (i critici sempre)</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0} UTC</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>Avvisi ({0})</value></data>
+  <data name="TrayError" xml:space="preserve"><value>{0} errore</value></data>
+  <data name="TrayErrors" xml:space="preserve"><value>{0} errori</value></data>
+  <data name="TrayWarning" xml:space="preserve"><value>{0} avvertimento</value></data>
+  <data name="TrayWarnings" xml:space="preserve"><value>{0} avvertimenti</value></data>
+  <data name="Stop" xml:space="preserve"><value>Ferma</value></data>
 </root>

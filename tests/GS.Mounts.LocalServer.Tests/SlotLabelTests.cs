@@ -72,8 +72,6 @@ public sealed class SlotLabelTests : IDisposable
     [Theory]
     [InlineData("/mount/1", true)]
     [InlineData("/mount/1/setup", true)]
-    [InlineData("/mount/1/hand", false)]
-    [InlineData("/mount/1/actions", false)]
     public async Task A_mount_s_pages_are_headed_by_its_three_lines(string path, bool copy)
     {
         var page = await Page(path);
@@ -84,6 +82,20 @@ public sealed class SlotLabelTests : IDisposable
         head.ShouldContain("EQ6-R · Simulator");
         if (copy) head.ShouldContain("data-copy=\"ASCOM.GS.Mounts.Telescope1\"");
         Regex.IsMatch(page, @"(?<!GS )\b(Mount|Slot) 1\b").ShouldBeFalse(path);
+    }
+
+    // A window broken out is small, and its mount already known: the name alone (owner).
+    [Theory]
+    [InlineData("/mount/1/hand")]
+    [InlineData("/mount/1/actions")]
+    [InlineData("/mount/1/coordinates")]
+    [InlineData("/mount/1/model")]
+    public async Task A_window_broken_out_is_headed_by_the_mount_s_name_alone(string path)
+    {
+        var page = await Page(path);
+
+        System.Net.WebUtility.HtmlDecode(Regex.Replace(Between(page, "h2"), "<[^>]*>|<!--.*?-->", "")).Trim()
+            .ShouldBe("GS Mount 1");
     }
 
     [Theory]

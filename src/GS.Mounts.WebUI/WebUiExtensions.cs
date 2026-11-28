@@ -13,7 +13,10 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +40,18 @@ public static class WebUiExtensions
         app.UseAntiforgery();
         app.MapStaticAssets();
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+        // Downloads of the settings files; there are none without the service that writes them.
+        app.MapGet("/export/server", (IServiceProvider services) =>
+            services.GetService<ISettingsFiles>() is { } files
+                ? Download(files.ExportServer(), "gs-mounts-server-settings.json")
+                : Results.NotFound());
+        app.MapGet("/export/mount/{slot:int}", (int slot, IServiceProvider services) =>
+            services.GetService<ISettingsFiles>() is { } files && slot is >= 1 and <= SlotSettings.SlotCount
+                ? Download(files.ExportSlot(slot), $"gs-mount-{slot}-settings.json")
+                : Results.NotFound());
         return app;
     }
+
+    private static IResult Download(string json, string name) =>
+        Results.File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", name);
 }

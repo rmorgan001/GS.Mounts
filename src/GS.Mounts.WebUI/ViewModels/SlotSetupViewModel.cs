@@ -88,13 +88,12 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public int VoiceVolume { get; set; }
 
-    /// <summary>Names the mount with the voice and volume chosen, saved or not.</summary>
+    /// <summary>Says something with the voice and volume chosen, saved or not.</summary>
     public void TryVoice(string words)
     {
-        var name = SlotLabel.OwnName(Slot, DisplayName) ?? SlotLabel.ChooserName(Slot);
         try
         {
-            _speech?.Say($"{name}, {words}", VoiceName, VoiceVolume);
+            _speech?.Say(words, VoiceName, VoiceVolume);
             ErrorMessage = null;
         }
         catch (Exception e)
@@ -144,6 +143,17 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string DriverName => Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.DisplayName ?? DriverId;
 
     public bool Connected { get; private set; }
+
+    /// <summary>
+    /// Looks again whether the mount is connected, leaving what is typed. True if that has changed.
+    /// </summary>
+    public bool RefreshConnected()
+    {
+        var now = _setup.IsConnected(Slot);
+        if (now == Connected) return false;
+        Connected = now;
+        return true;
+    }
 
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
@@ -202,13 +212,43 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; set; }
 
+    /// <summary>What is said before each announcement; the slot's number unless changed, and blank for nothing.</summary>
+    public string VoicePrefix { get; set; } = "";
+
+    private string UsualPrefix => Slot.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Words as an announcement would say them with the prefix in the box.</summary>
+    /// <param name="pattern">How a prefix, <c>{0}</c>, and the words, <c>{1}</c>, are put together.</param>
+    /// <param name="words">The words.</param>
+    public string Spoken(string pattern, string words) => VoicePrefix.Trim() is { Length: > 0 } prefix
+        ? string.Format(CultureInfo.CurrentCulture, pattern, prefix, words)
+        : words;
+
+    private readonly HashSet<VoiceArea> _muted = [];
+
+    /// <summary>This area is announced when voice is on.</summary>
+    public bool Speaks(VoiceArea area) => !_muted.Contains(area);
+
+    public void SetSpeaks(VoiceArea area, bool on)
+    {
+        if (on) _muted.Remove(area);
+        else _muted.Add(area);
+    }
+
+    /// <summary>Settings from elsewhere have been taken in.</summary>
+    public void AnnounceImported() => _setup.Announce(Slot, MountAnnouncement.SettingsImported);
+
     public string SiderealRate { get; set; } = "";
     public string SolarRate { get; set; } = "";
     public string LunarRate { get; set; } = "";
     public string KingRate { get; set; } = "";
 
     /// <summary>Puts the usual tracking rates in the boxes.</summary>
-    public void ResetRates() => Show(new BaseTrackingRates());
+    public void ResetRates()
+    {
+        Show(new BaseTrackingRates());
+        _setup.Announce(Slot, MountAnnouncement.DefaultsReset);
+    }
 
     private void Show(BaseTrackingRates rates) =>
         (SiderealRate, SolarRate, LunarRate, KingRate) =
@@ -234,6 +274,30 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string HourAngleEast { get; set; } = "";
     public string HourAngleWest { get; set; } = "";
     public string SyncLimit { get; set; } = "";
+
+    /// <summary>A tracking or moving mount is watched for limits.</summary>
+    public bool LimitsOn { get; set; } = true;
+    /// <summary>Degrees of tracking past the hour angle limit.</summary>
+    public string TrackingLimit { get; set; } = "0";
+    /// <summary>At the meridian limit.</summary>
+    public LimitAction MeridianAction { get; set; }
+    /// <summary>The park position for it, or empty.</summary>
+    public string MeridianPark { get; set; } = "";
+    /// <summary>At the horizon limit.</summary>
+    public LimitAction HorizonAction { get; set; }
+    /// <summary>The park position for it, or empty.</summary>
+    public string HorizonPark { get; set; } = "";
+    /// <summary>Slews below the horizon limit are refused.</summary>
+    public bool HorizonLimitsSlews { get; set; } = true;
+    /// <summary>Axis 1 travel each way; the three travel boxes are filled together or left empty.</summary>
+    public string Axis1Travel { get; set; } = "";
+    /// <summary>The lower end of axis 2's travel.</summary>
+    public string Axis2Lower { get; set; } = "";
+    /// <summary>The upper end of axis 2's travel.</summary>
+    public string Axis2Upper { get; set; } = "";
+
+    /// <summary>The whole degrees tracking may pass the limit by, with the saved figure if between them.</summary>
+    public IReadOnlyList<string> TrackingLimitChoices => Choices(0, 15, TrackingLimit);
     public string GuideRateRa { get; set; } = "";
     public string GuideRateDec { get; set; } = "";
 
@@ -282,8 +346,14 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// </summary>
     public void RefreshParks()
     {
-        var park = _setup.Get(Slot).Park;
+        var latest = _setup.Get(Slot);
+        var park = latest.Park;
         ParkNames = [.. park.Positions.Select(p => p.Name)];
+        // A position renamed or deleted: the limit's choice is as saved, which a rename has carried over.
+        if (MeridianPark.Length > 0 && !ParkNames.Contains(MeridianPark))
+            MeridianPark = latest.LimitActions.MeridianPark ?? "";
+        if (HorizonPark.Length > 0 && !ParkNames.Contains(HorizonPark))
+            HorizonPark = latest.LimitActions.HorizonPark ?? "";
         var saved = park.Name ?? "";
         if (ParkName == _shownPark || (ParkName.Length > 0 && !ParkNames.Contains(ParkName))) ParkName = saved;
         _shownPark = saved;
@@ -325,6 +395,39 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
+    /// <summary>Puts a dialog's defaults in its boxes, to be saved or cancelled like anything typed.</summary>
+    public void ResetPart(SetupPart part)
+    {
+        var unchosen = new SlotSettings { Slot = Slot };
+        switch (part)
+        {
+            case SetupPart.MoveRates:
+                Show(unchosen.MoveRates);
+                break;
+            case SetupPart.PulseRates:
+                Show(unchosen.GuidePulses);
+                break;
+            default:
+                // A box locked while connected is left alone.
+                foreach (var field in DriverFields.Where(f => !(Connected && f.LockedWhileConnected)))
+                    Fields[field.Key] = ShownDefault(field);
+                break;
+        }
+        _setup.Announce(Slot, MountAnnouncement.DefaultsReset);
+    }
+
+    private void Show(IReadOnlyList<double> rates)
+    {
+        for (var i = 0; i < MoveRates.Count; i++) MoveRates[i] = Text(rates[i]);
+    }
+
+    private void Show(IReadOnlyList<GuidePulse> pulses)
+    {
+        for (var i = 0; i < PulseRows.Count; i++)
+            (PulseRows[i].Rate, PulseRows[i].Duration, PulseRows[i].Interval) =
+                (Text(pulses[i].DegreesPerSecond), Text(pulses[i].DurationMs), Text(pulses[i].IntervalMs));
+    }
+
     /// <summary>
     /// Puts a GPS position in the slot's own site, to be saved with the page. Its temperature and name stay, and so
     /// does the elevation if the receiver gave none.
@@ -362,20 +465,27 @@ public sealed class SlotSetupViewModel : ObservableObject
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
+        var actions = s.LimitActions;
+        LimitsOn = actions.On;
+        TrackingLimit = Text(actions.TrackingLimitDegrees);
+        (MeridianAction, MeridianPark) = (actions.Meridian, actions.MeridianPark ?? "");
+        (HorizonAction, HorizonPark) = (actions.Horizon, actions.HorizonPark ?? "");
+        HorizonLimitsSlews = actions.HorizonLimitsSlews;
+        Axis1Travel = Text(s.AxisTravel?.Axis1Degrees);
+        Axis2Lower = Text(s.AxisTravel?.Axis2LowerDegrees);
+        Axis2Upper = Text(s.AxisTravel?.Axis2UpperDegrees);
         Refraction = s.Refraction;
         Voice = s.Voice;
+        VoicePrefix = s.VoicePrefix ?? UsualPrefix;
+        _muted.Clear();
+        _muted.UnionWith(s.VoiceMuted);
         (VoiceName, VoiceVolume) = (s.VoiceName, s.VoiceVolume);
         Show(s.BaseRates);
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
-        for (var i = 0; i < MoveRates.Count; i++) MoveRates[i] = Text(s.MoveRates[i]);
-        for (var i = 0; i < PulseRows.Count; i++)
-        {
-            var pulse = s.GuidePulses[i];
-            (PulseRows[i].Rate, PulseRows[i].Duration, PulseRows[i].Interval) =
-                (Text(pulse.DegreesPerSecond), Text(pulse.DurationMs), Text(pulse.IntervalMs));
-        }
+        Show(s.MoveRates);
+        Show(s.GuidePulses);
         ParkName = _shownPark = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
@@ -424,6 +534,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             _setup.Save(Slot, Edited);
             Load();
+            _setup.Announce(Slot, MountAnnouncement.SettingsSaved);
             return true;
         }
         catch (Exception e)
@@ -453,6 +564,16 @@ public sealed class SlotSetupViewModel : ObservableObject
             : new LimitSettings(altitude ?? NoAltitudeLimit, east ?? unchosen.HourAngleLimitEastDegrees,
                 west ?? unchosen.HourAngleLimitWestDegrees);
 
+        var one = Optional(Axis1Travel, "Axis 1 travel");
+        var low = Optional(Axis2Lower, "Axis 2 lower travel");
+        var high = Optional(Axis2Upper, "Axis 2 upper travel");
+        const string together = "All three axis travel figures are needed, or none";
+        var travel = one is null && low is null && high is null
+            ? null
+            : new AxisTravelSettings(
+                one ?? throw new FormatException(together), low ?? throw new FormatException(together),
+                high ?? throw new FormatException(together));
+
         // A rate left as shown keeps its saved value, which may have more places than are shown.
         var saved = latest.GuideRates;
         var ra = GuideRateRa == _shownRa && saved is not null
@@ -480,6 +601,9 @@ public sealed class SlotSetupViewModel : ObservableObject
             AllowClientSiteChanges = AllowClientSiteChanges,
             Refraction = Refraction,
             Voice = Voice,
+            VoiceMuted = [.. _muted.Order()],
+            // The number left on show is not a choice.
+            VoicePrefix = VoicePrefix.Trim() == UsualPrefix ? null : VoicePrefix.Trim(),
             VoiceName = VoiceName,
             VoiceVolume = VoiceVolume,
             BaseRates = new BaseTrackingRates(
@@ -488,6 +612,17 @@ public sealed class SlotSetupViewModel : ObservableObject
             EquatorialSystem = EquatorialSystem,
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
+            LimitActions = new LimitActionSettings
+            {
+                On = LimitsOn,
+                TrackingLimitDegrees = Number(TrackingLimit, "Tracking limit"),
+                Meridian = MeridianAction,
+                MeridianPark = MeridianPark.Length == 0 ? null : MeridianPark,
+                Horizon = HorizonAction,
+                HorizonPark = HorizonPark.Length == 0 ? null : HorizonPark,
+                HorizonLimitsSlews = HorizonLimitsSlews
+            },
+            AxisTravel = travel,
             GuideRates = rates,
             Park = latest.Park with
             {

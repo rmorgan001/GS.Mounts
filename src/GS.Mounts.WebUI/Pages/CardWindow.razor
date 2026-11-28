@@ -1,0 +1,90 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+
+@* One card of a mount in a window of its own, kept current. *@
+@if (_view is null)
+{
+    <h2>@Text["NoSuchMount"]</h2>
+}
+else
+{
+    var state = _view.State;
+    <div class="mount-page hand-window card-window @Kind" @key="Slot">
+        <div class="dash-name">
+            <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
+        </div>
+        @if (_view.ErrorMessage is { } error)
+        {
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
+        }
+        @if (state.Stale)
+        {
+            <Notice>@Text["Stale"]</Notice>
+        }
+        <div class="cards dash">
+            @ChildContent(_view)
+        </div>
+    </div>
+}
+
+@code {
+    // Within the ten updates a second a page may have (spec section 10).
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
+
+    private CancellationTokenSource? _closed;
+    private MountDashboardViewModel? _view;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>The window's class.</summary>
+    [Parameter, EditorRequired]
+    public string Kind { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public RenderFragment<MountDashboardViewModel> ChildContent { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _closed = new CancellationTokenSource();
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The window has closed.
+        }
+    }
+
+    public void Dispose()
+    {
+        _closed?.Cancel();
+        _view?.Dispose();
+    }
+}

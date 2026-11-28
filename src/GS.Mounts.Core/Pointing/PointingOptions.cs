@@ -62,6 +62,30 @@ public sealed record PointingOptions
     /// <summary>Declination guide rate.</summary>
     public double GuideRateDeclinationDegreesPerSecond { get; init; } = HalfSidereal;
 
+    /// <summary>A tracking or moving mount is watched for limits.</summary>
+    public bool LimitsOn { get; init; } = true;
+
+    /// <summary>How far past the hour angle limit a German mount may go on tracking, in degrees.</summary>
+    public double TrackingLimitDegrees { get; init; }
+
+    /// <summary>What a tracking mount does at its meridian or axis limit.</summary>
+    public LimitAction MeridianAction { get; init; }
+
+    /// <summary>Where it parks, if that is the action; null only stops.</summary>
+    public LimitPark? MeridianPark { get; init; }
+
+    /// <summary>What a tracking mount does at the horizon limit.</summary>
+    public LimitAction HorizonAction { get; init; }
+
+    /// <summary>Where it parks, if that is the action; null only stops.</summary>
+    public LimitPark? HorizonPark { get; init; }
+
+    /// <summary>Slews below the horizon limit are refused.</summary>
+    public bool HorizonLimitsSlews { get; init; } = true;
+
+    /// <summary>Extra declination steps for a guide pulse that reverses direction; 0 adds none.</summary>
+    public int DecBacklashSteps { get; init; }
+
     /// <summary>Fastest rate of a move-axis command.</summary>
     public double MaximumAxisRate { get; init; } = 4;
 

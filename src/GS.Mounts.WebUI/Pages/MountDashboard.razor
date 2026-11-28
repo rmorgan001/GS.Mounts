@@ -1,12 +1,15 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @page "/mount/{Slot:int}"
+@page "/mount/{Slot:int}/setup"
 @implements IDisposable
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
 @using GS.Mounts.Core.Pointing
 @using Microsoft.AspNetCore.Components.Sections
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject NavigationManager Address
 
 <PageTitle>@Text["Mount", Slot] - @Text["AppName"]</PageTitle>
 
@@ -19,27 +22,20 @@ else
     var state = _view.State;
     var s = state.Snapshot;
     @* Another mount is another page: nothing of the last one is kept in what is drawn. *@
-    <div class="mount-page" @key="Slot">
+    var setup = OnSetup;
+    <div class="@(setup ? "mount-page setup-page" : "mount-page")" @key="Slot">
         <div class="dash-head">
             <div class="dash-name">
-                <h2><SlotName Slot="Slot" Row="Row" Copy="true" /></h2>
+                <h2><SlotName Slot="Slot" Row="Row" Copy="true" Line="true" /></h2>
             </div>
             <CoordinateBar Snapshot="s" Stale="state.Stale" BreakoutSlot="Slot" />
         </div>
 
-        <div class="bar toolbar">
-            @if (state.ConnectedHere)
-            {
-                <button type="button" @onclick="() => Off(() => _view.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
-            }
-            else
-            {
-                <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
-            }
-            <span class="chip @(state.Clients > 0 ? "live" : "")">@Text["Clients"]: @state.Clients</span>
-            <span class="chip">@Text["Control"]: @Text["Control" + state.ControlMode]</span>
-            <a class="end" href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
-        </div>
+        @* Not while an application waits for the setup page: leaving it would answer for the user. *@
+        @if (!setup || !Guid.TryParse(Session, out _))
+        {
+            <MountBar Slot="Slot" View="_view" Selected="@(setup ? MountBar.Setup : Shown)" />
+        }
         @if (_view.ErrorMessage is { } error)
         {
             <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
@@ -61,42 +57,47 @@ else
             <Notice>@Text["Stale"]</Notice>
         }
 
-        @if (s is not null && state.Capabilities is { } can)
-        {
-            <div class="cards dash">
+        @{
+            var can = s is null ? null : state.Capabilities;
+            // Here and not when the address changes: the mount may connect while its charts are asked for.
+            if (Shown == MountBar.Charts) _charts ??= new ChartsViewModel();
+        }
+        @* Put out of sight on the Setup tab, not taken away, so that charts once opened go on gathering. *@
+        <div class="@(setup ? "kept-tabs" : $"cards dash tab-{Shown}{(state.Connected ? "" : " offline")}")" hidden="@setup">
+            @if (!setup && Shown == MountBar.Main && can is not null)
+            {
                 <ActionsCard View="_view" Slot="Slot" Can="can" Breakout="true" SpiralWanted="() => _spiralShown = true" />
 
                 <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
 
-                <section class="pulses">
-                    <h3>@Text["PulseChart"]</h3>
-                    @if (state.Pulses.Count == 0)
-                    {
-                        <p>@Text["NoPulses"]</p>
-                    }
-                    else
-                    {
-                        var worst = PulseScale.Of(state.Pulses);
-                        <svg viewBox="0 0 @(PulseHistoryWidth) 100" preserveAspectRatio="none" class="chart" role="img"
-                             aria-label="@Text["PulseChart"]">
-                            <line x1="0" y1="50" x2="@PulseHistoryWidth" y2="50" />
-                            @for (var i = 0; i < state.Pulses.Count; i++)
-                            {
-                                var pulse = state.Pulses[i];
-                                var off = pulse.ActualMilliseconds - pulse.RequestedMilliseconds;
-                                var height = PulseScale.Height(pulse, worst);
-                                <rect class="@(pulse.Rejected ? "rejected" : pulse.Axis.ToString())" x="@i" width="0.8"
-                                      y="@Invariant(off >= 0 ? 50 - height : 50)" height="@Invariant(Math.Max(height, 0.5))" />
-                            }
-                        </svg>
-                        <p><small>@Text["PulseScale", worst.ToString("F1")]</small></p>
-                    }
-                </section>
+                <GaugesCard Slot="Slot" State="state" />
+            }
 
-                @if (state.Link is { } link)
-                {
-                    <section class="wide">
-                        <h3>@Text["LinkStatistics"]</h3>
+            @* One viewer for both tabs that show it, so that it is not loaded again in going between them. *@
+            @if (!setup && (Shown == MountBar.Model || (Shown == MountBar.Main && can is not null)))
+            {
+                <Model3DCard Slot="Slot" View="_view" Breakout="true" />
+            }
+
+            @* Once opened it stays, out of sight on other tabs, so that its charts go on gathering. *@
+            @if (_charts is not null)
+            {
+                <div class="tab-keep" hidden="@(Shown != MountBar.Charts)">
+                    <ChartsCard Slot="Slot" Panel="_panel!" State="state" Data="_charts" Breakout="true" />
+                </div>
+            }
+
+            @if (Shown == MountBar.Snap)
+            {
+                <SnapCard Slot="Slot" Panel="_panel!" State="state" Breakout="true" />
+            }
+
+            @if (Shown == MountBar.Stats)
+            {
+                <section class="wide statistics">
+                    <h3>@Text["LinkStatistics"]</h3>
+                    @if (state.Link is { } link)
+                    {
                         <table>
                             <thead>
                                 <tr><th></th><th>@Text["QueueWait"]</th><th>@Text["RoundTrip"]</th><th>95%</th><th>@Text["Maximum"]</th><th>@Text["Timeouts"]</th><th>@Text["Resyncs"]</th><th>@Text["Retries"]</th><th>@Text["Late"]</th></tr>
@@ -108,62 +109,102 @@ else
                                 }
                             </tbody>
                         </table>
-                    </section>
-                }
-            </div>
+                    }
+                </section>
+            }
+        </div>
+        @if (setup)
+        {
+            <SlotSetup @key="Slot" Slot="Slot" Session="@Session" />
         }
         <ActionDialogs View="_view" Slot="Slot" SpiralShown="_spiralShown" SpiralClosed="() => _spiralShown = false" />
 
     </div>
 
-    @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
-    <SectionContent SectionName="@MainLayout.StatusBar">
-        <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Status"]">
-            <div class="status-line">
-                <dl>
-                    <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
-                    <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
-                    <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
-                </dl>
-            </div>
-        </footer>
-    </SectionContent>
+    if (!setup)
+    {
+        @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
+        <SectionContent SectionName="@MainLayout.StatusBar">
+            <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Status"]">
+                <div class="status-line">
+                    <dl>
+                        <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
+                        <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
+                        <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
+                    </dl>
+                </div>
+            </footer>
+        </SectionContent>
+    }
 }
 
 @code {
     // Within the ten updates a second a page may have (spec section 10).
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
-    private const int PulseHistoryWidth = 100;
-
 
     private CancellationTokenSource? _closed;
     private bool _spiralShown;
 
     private MountDashboardViewModel? _view;
+    private GS.Mounts.Abstractions.Ui.IMountPanel? _panel;
+    private ChartsViewModel? _charts;
 
     [Parameter]
     public int Slot { get; set; }
 
+    [SupplyParameterFromQuery(Name = "tab")]
+    public string? Tab { get; set; }
+
+    [SupplyParameterFromQuery(Name = "session")]
+    public string? Session { get; set; }
+
+    // The setup tab has an address of its own, which applications are sent to.
+    private bool OnSetup => new Uri(Address.Uri).AbsolutePath.TrimEnd('/').EndsWith("/setup", StringComparison.Ordinal);
+
+    // The tab asked for, or Main for none, one there is not, or while the mount is not connected.
+    private string Shown => _view?.State.Connected == true
+                            && Tab is MountBar.Charts or MountBar.Snap or MountBar.Model or MountBar.Stats
+        ? Tab
+        : MountBar.Main;
+
     private GS.Mounts.Abstractions.Ui.SlotOverview? Row => Directory.Overview().FirstOrDefault(o => o.Slot == Slot);
 
-    protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
+    protected override void OnInitialized()
+    {
+        Browser.Lost += ReleaseMoves;
+        Address.LocationChanged += Moved;
+    }
+
+    // Between this page and its setup tab nothing else may say that there is something new to draw.
+    private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        _ = InvokeAsync(StateHasChanged);
 
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
 
 
-    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
-    private Task Off(Action command) => Task.Run(command);
-
     protected override void OnParametersSet()
     {
-        if (_view?.State.Slot == Slot) return;
-        _view?.Dispose();
-        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+        if (_view?.State.Slot != Slot)
+        {
+            _view?.Dispose();
+            _panel = Directory.Overview().Any(o => o.Slot == Slot) ? Directory.Panel(Slot) : null;
+            _view = _panel is null ? null : new MountDashboardViewModel(_panel);
+            // Another mount's charts start empty.
+            _charts = null;
+        }
     }
+
+    // The hand control was on screen at the last drawing.
+    private bool _handShown;
 
     protected override void OnAfterRender(bool firstRender)
     {
+        // Going to another tab takes the hand control away, so what it set moving stops, as on leaving the page.
+        var connected = _view?.State.Connected == true;
+        var hand = connected && !OnSetup && Shown == MountBar.Main;
+        if (_handShown && !hand && connected) _ = _view!.ReleaseMoves();
+        _handShown = hand;
         if (!firstRender) return;
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
@@ -191,11 +232,10 @@ else
 
     private static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString("F2");
 
-    private static string Invariant(double value) => value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
-
     public void Dispose()
     {
         Browser.Lost -= ReleaseMoves;
+        Address.LocationChanged -= Moved;
         _closed?.Cancel();
         _view?.Dispose();
     }

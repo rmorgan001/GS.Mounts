@@ -1,5 +1,4 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
-@page "/mount/{Slot:int}/setup"
 @implements IDisposable
 @inject IServiceProvider Services
 @inject GS.Mounts.Abstractions.Setup.ISetupCoordinator Coordinator
@@ -18,10 +17,7 @@
 }
 else
 {
-    <div class="mount-page setup-page">
-        <h2><GS.Mounts.WebUI.Layout.SlotName Slot="Slot" Copy="true"
-                Row="(Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) as GS.Mounts.Abstractions.Ui.ISlotDirectory)?.Overview().FirstOrDefault(o => o.Slot == Slot)" />
-            <small>@Text["Setup"]</small></h2>
+    @* The Setup tab of the mount's page, which supplies the name, coordinates and connect bar above. *@
         @if (_asked is not null)
         {
             <Notice Class="banner" About="@(_answered)">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</Notice>
@@ -137,6 +133,20 @@ else
             <section>
                 <h3>@Text["Voice"]</h3>
                 <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
+                <label>@Text["VoicePrefix"]
+                    <input @bind="_view.VoicePrefix" maxlength="@GS.Mounts.Abstractions.Settings.SlotSettings.LongestVoicePrefix" />
+                </label>
+                <fieldset class="voice-areas" disabled="@(!_view.Voice)">
+                    <legend>@Text["VoiceAreas"]</legend>
+                    @foreach (var area in Enum.GetValues<GS.Mounts.Core.Domain.VoiceArea>())
+                    {
+                        <label class="check">
+                            <input type="checkbox" checked="@_view.Speaks(area)"
+                                   @onchange="e => _view.SetSpeaks(area, e.Value is true)" />
+                            @Text["VoiceArea" + area]
+                        </label>
+                    }
+                </fieldset>
                 @if (_view.CanSpeak)
                 {
                     <label>@Text["Voice"]
@@ -162,7 +172,7 @@ else
                     </label>
                     <p><small>@Text["VoiceNote"]</small></p>
                     <div class="row">
-                        <button type="button" @onclick='() => _view.TryVoice(Text["SayVoiceActive"])'>@Text["TestVoice"]</button>
+                        <button type="button" @onclick='() => _view.TryVoice(_view.Spoken(Text["SayOfMount"].Value, Text["SayVoiceActive"].Value))'>@Text["TestVoice"]</button>
                     </div>
                 }
             </section>
@@ -209,6 +219,29 @@ else
                         }
                     </select>
                 </label>
+                <label class="check"><input type="checkbox" name="LimitsOn" @bind="_view.LimitsOn" /> @Text["LimitsOn"]</label>
+                @if (!_view.LimitsOn)
+                {
+                    <p class="limit-warning">@Text["LimitsOffWarning"]</p>
+                }
+                <label title="@Text["TrackingLimitNote"]">@Text["TrackingLimit"]
+                    <select name="TrackingLimit" @bind="_view.TrackingLimit">
+                        @foreach (var degrees in _view.TrackingLimitChoices)
+                        {
+                            <option value="@degrees">@degrees°</option>
+                        }
+                    </select>
+                </label>
+                @AtLimit("MeridianAction", _view.MeridianAction, v => _view.MeridianAction = v, _view.MeridianPark, v => _view.MeridianPark = v)
+                @AtLimit("HorizonAction", _view.HorizonAction, v => _view.HorizonAction = v, _view.HorizonPark, v => _view.HorizonPark = v)
+                <label class="check"><input type="checkbox" name="HorizonLimitsSlews" @bind="_view.HorizonLimitsSlews" /> @Text["HorizonLimitsSlews"]</label>
+                <fieldset class="axis-travel">
+                    <legend>@Text["AxisTravel"]</legend>
+                    <label>@Text["Axis1Travel"] <input name="Axis1Travel" inputmode="decimal" @bind="_view.Axis1Travel" /></label>
+                    <label>@Text["Axis2Lower"] <input name="Axis2Lower" inputmode="decimal" @bind="_view.Axis2Lower" /></label>
+                    <label>@Text["Axis2Upper"] <input name="Axis2Upper" inputmode="decimal" @bind="_view.Axis2Upper" /></label>
+                    <p><small>@Text["AxisTravelNote"]</small></p>
+                </fieldset>
             </section>
 
             <section>
@@ -251,9 +284,15 @@ else
                     }
                 </div>
             </section>
+            @if (_file is not null)
+            {
+                <SettingsFileCard View="_file" Title="MountSettings" ExportAddress="@($"export/mount/{Slot}")" Imported="Imported"
+                                  Blocked="@(_view.Connected ? Text["DisconnectToImport", Slot].Value : null)" />
+            }
         </div>
 
         <SetupPartDialog Open="@(_dialog == SetupPart.MoveRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Reset="@(() => _view.ResetPart(SetupPart.MoveRates))"
                          Cancelled="CancelDialog" Dismissed="_view.ClearError">
             <div class="cards">
                 <section>
@@ -270,6 +309,7 @@ else
         </SetupPartDialog>
 
         <SetupPartDialog Open="@(_dialog == SetupPart.PulseRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Reset="@(() => _view.ResetPart(SetupPart.PulseRates))"
                          Cancelled="CancelDialog" Dismissed="_view.ClearError">
             <div class="cards">
                 <section>
@@ -297,6 +337,7 @@ else
         </SetupPartDialog>
 
         <SetupPartDialog Open="@(_dialog == SetupPart.Driver)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Reset="@(() => _view.ResetPart(SetupPart.Driver))"
                          Cancelled="CancelDialog" Dismissed="_view.ClearError">
             <div class="cards driver">
                 @if (_view.DriverFields.Count > 0)
@@ -328,7 +369,7 @@ else
 
         @if (_import is not null)
         {
-            <GsImport View="_import" Imported="Reload" />
+            <GsImport View="_import" Imported="Imported" />
         }
 
         @if (_gps is { IsOpen: true })
@@ -348,10 +389,40 @@ else
                 <button type="button" @onclick="Reload">@Text["Discard"]</button>
             }
         </div>
-    </div>
 }
 
 @code {
+    // What happens at one limit, and where the mount parks if that is chosen.
+    private RenderFragment AtLimit(
+        string key, LimitAction action, Action<LimitAction> chosen, string park, Action<string> parkChosen) => __builder =>
+    {
+        <label>@Text[key]
+            <select name="@key" value="@action"
+                    @onchange="e => { if (Enum.TryParse<LimitAction>(e.Value?.ToString(), out var v)) chosen(v); }">
+                @foreach (var choice in new[] { LimitAction.Nothing, LimitAction.StopTracking, LimitAction.Park })
+                {
+                    <option value="@choice">@Text["Limit" + choice]</option>
+                }
+            </select>
+        </label>
+        @if (action == LimitAction.Park)
+        {
+            <label>@Text["LimitParkAt"]
+                <select name="@(key)Park" value="@park" @onchange="e => parkChosen(e.Value?.ToString() ?? string.Empty)">
+                    <option value="">@Text["LimitChoosePark"]</option>
+                    @foreach (var name in _view!.ParkNames)
+                    {
+                        <option value="@name">@name</option>
+                    }
+                </select>
+            </label>
+        }
+        @if (action == LimitAction.Nothing)
+        {
+            <p class="limit-warning">@Text["LimitNothingWarning"]</p>
+        }
+    };
+
     private RenderFragment Editor(DriverSettingField field) => __builder =>
     {
         var view = _view!;
@@ -384,17 +455,21 @@ else
     private GsImportViewModel? _import;
     private ParkViewModel? _parks;
     private GpsViewModel? _gps;
+    private SettingsFileViewModel? _file;
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
     private SetupPart? _dialog;
     private Action? _restore;
     private bool _watching;
+    private readonly CancellationTokenSource _closed = new();
 
     [Parameter]
     public int Slot { get; set; }
 
-    [SupplyParameterFromQuery(Name = "session")]
+    /// <summary>The setup an application is waiting for, from the page's address.</summary>
+    // Handed down by the page: Blazor fails if a component reading the address itself appears as the address changes.
+    [Parameter]
     public string? Session { get; set; }
 
     protected override void OnInitialized()
@@ -416,13 +491,38 @@ else
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGpsReader)) is
             GS.Mounts.Abstractions.Ui.IGpsReader reader)
             _gps = new GpsViewModel(reader);
+        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISettingsFiles)) is
+            GS.Mounts.Abstractions.Ui.ISettingsFiles files)
+            _file = new SettingsFileViewModel(files, Slot);
         _asked = Guid.TryParse(Session, out var id) ? id : null;
+    }
+
+    // Another page, or an application, may connect or disconnect the mount while this one is open.
+    private async Task Watch(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    if (_view?.RefreshConnected() == true) StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
     }
 
     // Only a page in a browser counts; the one drawn on the server first never closes properly.
     protected override void OnAfterRender(bool firstRender)
     {
-        if (!firstRender || _asked is not { } id) return;
+        if (!firstRender) return;
+        _ = Watch(_closed.Token);
+        if (_asked is not { } id) return;
         _watching = true;
         Coordinator.PageOpened(Slot, id);
         Browser.Lost += Lost;
@@ -486,6 +586,12 @@ else
         _saved = false;
     }
 
+    private void Imported()
+    {
+        Reload();
+        _view!.AnnounceImported();
+    }
+
     private void Answer(SetupResult result)
     {
         if (_asked is not { } id || _answered) return;
@@ -495,6 +601,7 @@ else
 
     public void Dispose()
     {
+        _closed.Cancel();
         _gps?.Close();
         Browser.Lost -= Lost;
         Browser.Back -= Returned;

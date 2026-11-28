@@ -59,6 +59,37 @@ public sealed record ParkSettings
 public sealed record LimitSettings(
     double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 15, double HourAngleLimitWestDegrees = 15);
 
+/// <summary>
+/// What happens at a limit, as GSServer's limit settings. The defaults stop the mount at the horizon and hour angle
+/// limits.
+/// </summary>
+public sealed record LimitActionSettings
+{
+    /// <summary>The furthest past the hour angle limit that tracking may be allowed.</summary>
+    public const double LargestTrackingLimit = 15;
+
+    /// <summary>A tracking or moving mount is watched; false lets it pass every limit.</summary>
+    public bool On { get; init; } = true;
+
+    /// <summary>How far past the hour angle limit a German equatorial mount may go on tracking, in degrees.</summary>
+    public double TrackingLimitDegrees { get; init; }
+
+    /// <summary>At the meridian limit, or a fork or altazimuth mount's axis limit.</summary>
+    public LimitAction Meridian { get; init; }
+
+    /// <summary>The park position for the meridian limit.</summary>
+    public string? MeridianPark { get; init; }
+
+    /// <summary>At the horizon limit.</summary>
+    public LimitAction Horizon { get; init; }
+
+    /// <summary>The park position for the horizon limit.</summary>
+    public string? HorizonPark { get; init; }
+
+    /// <summary>Slews below the horizon limit are refused.</summary>
+    public bool HorizonLimitsSlews { get; init; } = true;
+}
+
 /// <summary>How far the axes of a fork or altazimuth mount can turn, in mount angles.</summary>
 /// <param name="Axis1Degrees">Axis 1 travel either side of zero.</param>
 /// <param name="Axis2LowerDegrees">Lowest axis 2 angle.</param>
@@ -150,6 +181,9 @@ public sealed record SlotSettings
     /// <summary>Guide rates, or null for the driver's defaults.</summary>
     public GuideRateSettings? GuideRates { get; init; }
 
+    /// <summary>What happens at a limit.</summary>
+    public LimitActionSettings LimitActions { get; init; } = new();
+
     /// <summary>The mount API may send raw commands.</summary>
     public bool AllowRawCommands { get; init; }
 
@@ -170,6 +204,38 @@ public sealed record SlotSettings
 
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; init; }
+
+    /// <summary>How the mount's 3D view looks.</summary>
+    public Model3DSettings Model3D { get; init; } = new();
+
+    /// <summary>The Charts card.</summary>
+    public ChartSettings Charts { get; init; } = new();
+
+    /// <summary>The Snap card.</summary>
+    public SnapSettings Snap { get; init; } = new();
+
+    /// <summary>Where PHD2 listens, for the pulse chart and for dithering.</summary>
+    public PhdSettings Phd { get; init; } = new();
+
+    /// <summary>
+    /// Motor steps of extra declination travel given to a guide pulse that reverses direction, to take up the
+    /// gears' backlash; 0 adds none.
+    /// </summary>
+    public int DecBacklashSteps { get; init; }
+
+    /// <summary>The most steps of backlash that may be set.</summary>
+    public const int LargestBacklashSteps = 100000;
+
+    /// <summary>The longest <see cref="VoicePrefix"/>.</summary>
+    public const int LongestVoicePrefix = 20;
+
+    /// <summary>
+    /// What is said at the start of each announcement. Null, the usual, is the slot's number; blank is nothing.
+    /// </summary>
+    public string? VoicePrefix { get; init; }
+
+    /// <summary>The areas left unsaid when <see cref="Voice"/> is on; all are said unless listed.</summary>
+    public IReadOnlyList<VoiceArea> VoiceMuted { get; init; } = [];
 
     /// <summary>The installed voice for its announcements, or empty for the computer's usual one.</summary>
     public string VoiceName { get; init; } = "";

@@ -45,20 +45,27 @@ public sealed class SiteManager : ISiteManager
     /// <param name="directory">The folder of sites.json.</param>
     /// <param name="settings">The slots, which may link to sites.</param>
     /// <param name="time">The clock for the times of creation and change.</param>
-    public SiteManager(string directory, ISettingsService settings, TimeProvider? time = null)
-        : this(directory, settings, time, CurrentVersion, [])
+    /// <param name="upgrading">Called before an upgrade changes the file.</param>
+    /// <param name="memoryOnly">The file is read and never changed.</param>
+    public SiteManager(
+        string directory, ISettingsService settings, TimeProvider? time = null, Action? upgrading = null,
+        bool memoryOnly = false)
+        : this(directory, settings, time, CurrentVersion, [], upgrading, memoryOnly)
     {
     }
 
+    /// <summary>No sites, and no file read for them or written.</summary>
+    public static SiteManager InMemory(ISettingsService settings) => new(null, settings, null, CurrentVersion, []);
+
     /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SiteManager(
-        string directory, ISettingsService settings, TimeProvider? time, int version,
-        IReadOnlyList<ISettingsMigration> steps)
+        string? directory, ISettingsService settings, TimeProvider? time, int version,
+        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false)
     {
         _settings = settings;
         _time = time ?? TimeProvider.System;
         _store = new JsonStore<Data>(directory, "sites", version, steps, new Data(Following(1, [], []), [], []),
-            Read, Write);
+            Read, Write, upgrading, memoryOnly);
     }
 
     /// <summary>What loading changed or could not do, for the log.</summary>
@@ -69,6 +76,9 @@ public sealed class SiteManager : ISiteManager
 
     /// <inheritdoc />
     public string? Warning => _store.Warning;
+
+    /// <inheritdoc />
+    public bool WarningIsError => _store.Failed;
 
     /// <inheritdoc />
     public event EventHandler<SiteChange>? Changed;

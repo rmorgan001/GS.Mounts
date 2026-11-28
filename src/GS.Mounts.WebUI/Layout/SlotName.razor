@@ -3,7 +3,7 @@
 @using GS.Mounts.Abstractions
 
 @* A slot as it is named everywhere: the Chooser's name, the ProgId, then the mount's name, driver and port. *@
-<span class="slot-label">
+<span class="slot-label@(Line ? " line" : "")">
     <span class="slot-name">@SlotLabel.ChooserName(Slot)</span>
     <span class="slot-progid">
         <code>@SlotLabel.ProgId(Slot)</code>
@@ -23,6 +23,10 @@
     /// <summary>The slot's row of the overview, from which the third line is made.</summary>
     [Parameter]
     public SlotOverview? Row { get; set; }
+
+    /// <summary>The three on one line, rather than one under another.</summary>
+    [Parameter]
+    public bool Line { get; set; }
 
     /// <summary>Offer to copy the ProgId.</summary>
     [Parameter]

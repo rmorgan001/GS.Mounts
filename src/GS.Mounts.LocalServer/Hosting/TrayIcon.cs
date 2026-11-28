@@ -28,13 +28,107 @@ internal sealed class TrayIcon : IDisposable
     private SynchronizationContext? _context;
     private Exception? _failure;
 
-    public TrayIcon(Func<Func<string, bool>, Func<string, bool>, TrayMenu> menu)
+    private readonly bool _support;
+    private readonly TrayNotices? _notices;
+    private readonly Abstractions.Monitoring.IAlertService? _alerts;
+
+    /// <param name="menu">What the menu does.</param>
+    /// <param name="supportData">Support data is in use, which the icon shows.</param>
+    /// <param name="notices">What Windows is to be told of, or null.</param>
+    /// <param name="alerts">Followed for the icon, the tooltip and the menu.</param>
+    public TrayIcon(Func<Func<string, bool>, Func<string, bool>, TrayMenu> menu, bool supportData = false,
+        TrayNotices? notices = null, Abstractions.Monitoring.IAlertService? alerts = null)
     {
+        _support = supportData;
+        _notices = notices;
+        _alerts = alerts;
         _thread = new Thread(() => Run(menu)) { IsBackground = true, Name = "Tray" };
         _thread.SetApartmentState(ApartmentState.STA);
         _thread.Start();
         _ready.Wait(TimeSpan.FromSeconds(10));
         if (_failure is not null) throw new InvalidOperationException("The tray icon could not be shown", _failure);
+    }
+
+    /// <summary>The Green Swamp icon, GSServer's, nearest to a size.</summary>
+    internal static System.Drawing.Icon Picture(System.Drawing.Size size)
+    {
+        using var file = typeof(TrayIcon).Assembly.GetManifestResourceStream("GreenSwamp.ico")
+                         ?? throw new InvalidOperationException("The program holds no icon");
+        return new System.Drawing.Icon(file, size);
+    }
+
+    /// <summary>The icon with an orange spot, for a server running on support data.</summary>
+    internal static System.Drawing.Icon SupportPicture(System.Drawing.Size size)
+    {
+        using var plain = Picture(size);
+        using var drawn = plain.ToBitmap();
+        using (var pen = System.Drawing.Graphics.FromImage(drawn))
+        {
+            pen.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var spot = drawn.Width * 0.6f;
+            pen.FillEllipse(System.Drawing.Brushes.OrangeRed, drawn.Width - spot, drawn.Height - spot, spot - 1, spot - 1);
+        }
+        // The handle lasts as long as the process, which is as long as the icon is wanted.
+        return System.Drawing.Icon.FromHandle(drawn.GetHicon());
+    }
+
+    // Beneath a separator, shown only with developer options on; what they say is read each time the menu opens.
+    private static void Developer(ToolStripMenuItem support, TrayMenu actions)
+    {
+        static void Report(string? problem)
+        {
+            if (problem is not null)
+                MessageBox.Show(problem, TrayText.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        var line = new ToolStripSeparator();
+        var use = new ToolStripMenuItem(TrayText.UseSupportData);
+        use.Click += (_, _) =>
+        {
+            using var dialog = new FolderBrowserDialog { Description = TrayText.UseSupportData, UseDescriptionForTitle = true };
+            if (dialog.ShowDialog() == DialogResult.OK) Report(actions.UseSupportData(dialog.SelectedPath));
+        };
+        var recent = new ToolStripMenuItem(TrayText.RecentFolders);
+        var simulate = new ToolStripMenuItem(TrayText.SimulateAll);
+        simulate.Click += (_, _) => Report(actions.ToggleSimulateAll());
+        var own = new ToolStripMenuItem(TrayText.UseOwnData);
+        own.Click += (_, _) => Report(actions.UseOwnData());
+        ToolStripItem[] entries = [line, use, recent, simulate, own];
+        support.DropDownItems.AddRange(entries);
+        support.DropDownOpening += (_, _) =>
+        {
+            var shown = actions.ShowDeveloperOptions;
+            foreach (var entry in entries) entry.Available = shown;
+            if (!shown) return;
+            own.Available = actions.OverrideActive;
+            simulate.Checked = actions.SimulateAllChosen;
+            recent.DropDownItems.Clear();
+            foreach (var folder in actions.RecentFolders)
+            {
+                // An ampersand in a path is not a shortcut key.
+                var item = new ToolStripMenuItem(folder.Replace("&", "&&"));
+                item.Click += (_, _) => Report(actions.UseSupportData(folder));
+                recent.DropDownItems.Add(item);
+            }
+            recent.Enabled = recent.DropDownItems.Count > 0;
+        };
+    }
+
+    /// <summary>A picture with a spot at the top for open warnings, amber, or errors, red.</summary>
+    internal static System.Drawing.Icon AlertPicture(System.Drawing.Size size, TrayLevel level, bool supportData)
+    {
+        using var plain = supportData ? SupportPicture(size) : Picture(size);
+        if (level == TrayLevel.Normal) return (System.Drawing.Icon)plain.Clone();
+        using var drawn = plain.ToBitmap();
+        using (var pen = System.Drawing.Graphics.FromImage(drawn))
+        {
+            pen.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var spot = drawn.Width * 0.6f;
+            pen.FillEllipse(
+                level == TrayLevel.Error ? System.Drawing.Brushes.Red : System.Drawing.Brushes.Gold,
+                drawn.Width - spot, 0, spot - 1, spot - 1);
+        }
+        return System.Drawing.Icon.FromHandle(drawn.GetHicon());
     }
 
     public void Dispose()
@@ -60,7 +154,10 @@ internal sealed class TrayIcon : IDisposable
             exit.Click += (_, _) => actions.Exit();
             var open = new ToolStripMenuItem(TrayText.Open) { Enabled = actions.HasUi };
             open.Click += (_, _) => actions.OpenUi();
-            strip.Items.AddRange([stop, new ToolStripSeparator(), open]);
+            var alertsEntry = new ToolStripMenuItem(actions.AlertsEntry) { Enabled = actions.HasUi };
+            alertsEntry.Click += (_, _) => actions.OpenAlerts();
+            strip.Opening += (_, _) => alertsEntry.Text = actions.AlertsEntry;
+            strip.Items.AddRange([stop, new ToolStripSeparator(), open, alertsEntry]);
             for (var number = 1; number <= Abstractions.Settings.SlotSettings.SlotCount; number++)
             {
                 var slot = number;
@@ -68,13 +165,58 @@ internal sealed class TrayIcon : IDisposable
                 setup.Click += (_, _) => actions.OpenSetup(slot);
                 strip.Items.Add(setup);
             }
-            strip.Items.AddRange([new ToolStripSeparator(), exit]);
+            var support = new ToolStripMenuItem(TrayText.Support);
+            var copy = new ToolStripMenuItem(TrayText.SupportCopy) { Enabled = actions.CanCopy };
+            var package = new ToolStripMenuItem(TrayText.SupportPackage) { Enabled = actions.CanCopy };
+            support.DropDownItems.AddRange([copy, package]);
+            Developer(support, actions);
+            strip.Items.AddRange([new ToolStripSeparator(), support, new ToolStripSeparator(), exit]);
 
+            // Drawn once each, and kept for as long as the icon shows.
+            var pictures = Enum.GetValues<TrayLevel>().ToDictionary(
+                level => level, level => AlertPicture(SystemInformation.SmallIconSize, level, _support));
+            var usual = _support ? TrayText.AppName + " *" : TrayText.AppName;
             using var icon = new NotifyIcon
             {
-                Icon = System.Drawing.SystemIcons.Application, Text = TrayText.AppName, ContextMenuStrip = strip,
-                Visible = true
+                Icon = pictures[TrayLevel.Normal], Text = usual, ContextMenuStrip = strip, Visible = true
             };
+            // A click on a notification about an alert opens the alerts; other notices lead nowhere.
+            var aboutAlert = false;
+            icon.BalloonTipClicked += (_, _) =>
+            {
+                if (aboutAlert) actions.OpenAlerts();
+            };
+            void Follow()
+            {
+                if (_alerts is null) return;
+                var state = TrayState.Of(_alerts.All());
+                icon.Icon = pictures[state.Level];
+                var text = state.Open == 0 ? usual : state.Tooltip;
+                // Windows takes no more.
+                icon.Text = text.Length > 127 ? text[..127] : text;
+                foreach (var alert in _notices?.New() ?? [])
+                {
+                    aboutAlert = true;
+                    icon.ShowBalloonTip(10000, GS.Mounts.WebUI.ViewModels.AlertsViewModel.Label(alert.Slot), alert.Message,
+                        alert.Severity == Abstractions.Monitoring.AlertSeverity.Warning
+                            ? ToolTipIcon.Warning
+                            : ToolTipIcon.Error);
+                }
+            }
+            copy.Click += (_, _) =>
+            {
+                aboutAlert = false;
+                icon.ShowBalloonTip(5000, TrayText.AppName, actions.CreateSupportCopy(), ToolTipIcon.Info);
+            };
+            package.Click += (_, _) =>
+            {
+                aboutAlert = false;
+                icon.ShowBalloonTip(5000, TrayText.AppName, actions.CreateSupportPackage(), ToolTipIcon.Info);
+            };
+            // Looked at on the tray's own thread: announcements of change arrive on others.
+            using var watch = new System.Windows.Forms.Timer { Interval = 500 };
+            watch.Tick += (_, _) => Follow();
+            watch.Start();
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             _context = SynchronizationContext.Current;
             _ready.Set();

@@ -1,0 +1,83 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Browser
+@using System.Globalization
+@using Microsoft.JSInterop
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* GSServer's gauges: the mount's two axes, and where it points in azimuth and altitude. *@
+<section class="gauges-card">
+    <h3>@Text["Gauges"]</h3>
+    <label class="check" title="@Text["GaugeOpticsTip"]"><input type="checkbox" checked="@_flipped" @onchange="Flip" /> @Text["GaugeOptics"]</label>
+    <div class="gauges">
+        @foreach (var gauge in Gauges.Of(State.Snapshot, State.Mode ?? AlignmentMode.GermanPolar, State.Latitude ?? 0, _flipped))
+        {
+            var name = Text["Gauge" + gauge.Key].Value;
+            <figure class="gauge @(State.Stale ? "stale" : "")" data-gauge="@gauge.Key">
+                <svg viewBox="-50 -50 100 100" role="img" aria-label="@($"{name} {gauge.Value}")">
+                    @if (gauge.Half)
+                    {
+                        <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
+                    }
+                    else
+                    {
+                        <circle class="dial" r="40" />
+                    }
+                    <path class="ticks" d="M0 -46V-34M46 0H34M-46 0H-34@(gauge.Half ? "" : "M0 46V34")" />
+                    <text class="side" x="-30" y="3" text-anchor="start">@Word(gauge.Left)</text>
+                    <text class="side" x="30" y="3" text-anchor="end">@Word(gauge.Right)</text>
+                    @if (gauge.Needle is { } needle)
+                    {
+                        <path class="needle" d="M-2.5 0L0 -38L2.5 0Z" transform="rotate(@needle.ToString("0.##", CultureInfo.InvariantCulture))" />
+                    }
+                    <circle class="hub" r="3.5" />
+                    <text class="figure" y="20" text-anchor="middle">@gauge.Value</text>
+                </svg>
+                <figcaption>@name</figcaption>
+            </figure>
+        }
+    </div>
+</section>
+
+@code {
+    private bool _flipped;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    // Each browser remembers it for each mount.
+    private string Kept => $"gsm-gauge-{Slot}-optics";
+
+    // The sides are words to translate, or figures as they are.
+    private string Word(string side) => side.Length == 0 || char.IsDigit(side[0]) ? side : Text["Guide" + side];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            _flipped = await Browser.InvokeAsync<bool>("gsmWindow.kept", Kept);
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+
+    private async Task Flip(ChangeEventArgs e)
+    {
+        _flipped = e.Value is true;
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.keep", Kept, _flipped);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

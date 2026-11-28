@@ -100,7 +100,7 @@ public sealed class InstallerTests
             Section(section).ShouldNotContain("{commonappdata}", Case.Insensitive, section);
         }
         var folders = Regex.Matches(Section("Dirs"), "^.*\\{commonappdata\\}.*$", RegexOptions.Multiline);
-        folders.Count.ShouldBe(2);
+        folders.Count.ShouldBe(1); // logs are in each user's Documents, which setup leaves alone
         foreach (Match folder in folders)
         {
             folder.Value.ShouldContain("Permissions: users-modify");

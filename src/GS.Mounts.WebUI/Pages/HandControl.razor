@@ -97,9 +97,9 @@
     private async Task Switch(string key, ChangeEventArgs e)
     {
         var on = e.Value is true;
-        if (key == OneClickKey) View.OneClick = on;
-        else if (key == FlipEwKey) View.FlipEastWest = on;
-        else View.FlipNorthSouth = on;
+        if (key == OneClickKey) View.ChooseOneClick(on);
+        else if (key == FlipEwKey) View.ChooseFlipEastWest(on);
+        else View.ChooseFlipNorthSouth(on);
         await Page.InvokeVoidAsync("gsmWindow.keep", key, on);
     }
 

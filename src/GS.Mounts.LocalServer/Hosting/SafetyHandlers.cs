@@ -43,8 +43,12 @@ public sealed class SafetyHandlers : IDisposable
     private readonly ServerLifetime _lifetime;
     private readonly IMonitor _monitor;
 
-    public SafetyHandlers(ISystemEvents events, SlotManager slots, ServerLifetime lifetime, IMonitor monitor)
+    private readonly IAlertService? _alerts;
+
+    public SafetyHandlers(ISystemEvents events, SlotManager slots, ServerLifetime lifetime, IMonitor monitor,
+        IAlertService? alerts = null)
     {
+        _alerts = alerts;
         _events = events;
         _slots = slots;
         _lifetime = lifetime;
@@ -66,6 +70,12 @@ public sealed class SafetyHandlers : IDisposable
         // The stops first: logging can wait, the mounts cannot.
         _slots.EmergencyShutdownAll(Deadline);
         Log(MonitorType.Warning, $"The process is ending ({reason}); the mounts were stopped");
+        // A sign-out or shutdown asked for by someone is not a failure; a crash is.
+        _alerts?.Raise("server.emergencyStop",
+            reason.Contains("exception", StringComparison.OrdinalIgnoreCase)
+                ? AlertSeverity.Critical
+                : AlertSeverity.Warning,
+            null, "Safety", $"The process is ending ({reason}); the mounts were stopped");
         _lifetime.RequestShutdown();
     }
 
@@ -76,7 +86,10 @@ public sealed class SafetyHandlers : IDisposable
     {
         Interlocked.Exchange(ref _asleep, 1);
         _slots.SuspendAll();
-        Log(MonitorType.Warning, "The computer is going to sleep; the mounts were stopped");
+        if (_alerts is null) Log(MonitorType.Warning, "The computer is going to sleep; the mounts were stopped");
+        else
+            _alerts.Raise("server.sleep", AlertSeverity.Warning, null, "Safety",
+                "The computer is going to sleep; the mounts were stopped");
     }
 
     private void OnResumed(object? sender, EventArgs e)
@@ -84,6 +97,7 @@ public sealed class SafetyHandlers : IDisposable
         // Windows sends two for a wake by a person.
         if (Interlocked.Exchange(ref _asleep, 0) == 0) return;
         Log(MonitorType.Information, "The computer has woken; reconnecting. Tracking stays off until asked for");
+        _alerts?.Resolve("server.sleep");
         _slots.ResumeAll();
     }
 

@@ -32,6 +32,7 @@ public sealed class SlotManager : IDisposable
 
     private readonly ISettingsService _settings;
     private readonly ISiteManager _sites;
+    private readonly SessionServices _services;
 
     public SlotManager(SessionServices services)
     {
@@ -39,6 +40,7 @@ public sealed class SlotManager : IDisposable
         [
             .. Enumerable.Range(1, SlotSettings.SlotCount).Select(slot => new MountSession(slot, services))
         ];
+        _services = services;
         _monitor = services.Monitor;
         _settings = services.Settings;
         _settings.WatchSessions(slot => this[slot].IsRunning);
@@ -55,6 +57,10 @@ public sealed class SlotManager : IDisposable
     }
 
     public IReadOnlyList<MountSession> Sessions => _sessions;
+
+    /// <summary>Whether a driver's mount is reached through a port; one not installed is taken to be.</summary>
+    public bool UsesPort(string? driverId) =>
+        _services.Drivers.FirstOrDefault(d => d.DriverId == driverId)?.UsesPort ?? true;
 
     /// <summary>The session of a slot, numbered from 1.</summary>
     public MountSession this[int slot] => slot is >= 1 and <= SlotSettings.SlotCount

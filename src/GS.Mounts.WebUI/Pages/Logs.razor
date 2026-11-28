@@ -8,9 +8,16 @@
 @using GS.Mounts.Abstractions.Settings
 
 <PageTitle>@Text["Logs"] - @Text["AppName"]</PageTitle>
-<h2>@Text["Logs"]</h2>
+<h2 class="full-page">@Text["Logs"]</h2>
 @if (_view is not null)
 {
+    @if (_view.Around is { } around)
+    {
+        <Notice>
+            @Text["LogsAround", around.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
+            <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)">@Text["All"]</button>
+        </Notice>
+    }
     <div class="row filters">
         <label>@Text["Source"]
             <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
@@ -153,6 +160,21 @@
     private LogsViewModel? _view;
     private MonitorSettingsViewModel? _monitor;
     private bool _monitorShown;
+
+    /// <summary>A time to look at, as an alert's link gives.</summary>
+    [SupplyParameterFromQuery(Name = "at")]
+    public string? At { get; set; }
+
+    private string? _looked;
+
+    protected override void OnParametersSet()
+    {
+        if (_view is null || At == _looked) return;
+        _looked = At;
+        if (DateTime.TryParse(At, CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var utc))
+            _view.LookAt(utc);
+    }
 
     protected override void OnInitialized()
     {

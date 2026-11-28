@@ -61,4 +61,10 @@ public sealed record ServerSettings
 
     /// <summary>Monitor switches.</summary>
     public MonitorSettings Logging { get; init; } = new();
+
+    /// <summary>Warnings show as messages in the corner of the pages, as errors always do.</summary>
+    public bool ToastWarnings { get; init; }
+
+    /// <summary>Windows is told of errors, as it always is of critical alerts.</summary>
+    public bool NotifyErrors { get; init; } = true;
 }

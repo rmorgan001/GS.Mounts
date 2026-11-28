@@ -48,20 +48,33 @@ public sealed class HeaderTests : IDisposable
     // ---- Version ---------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task The_version_shows_at_the_bottom_of_the_menu_and_is_the_installers()
+    public async Task The_version_shows_beside_the_name_and_is_the_installers()
     {
-        var menu = Regex.Match(await Page(), "<nav.*?</nav>", RegexOptions.Singleline).Value;
+        var header = Header(await Page());
 
-        // After everything else in the menu.
-        menu.IndexOf("brand-version", StringComparison.Ordinal)
-            .ShouldBeGreaterThan(menu.LastIndexOf("</a>", StringComparison.Ordinal));
-        var shown = Regex.Match(menu, "<span class=\"brand-version label\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
+        header.IndexOf("brand-version", StringComparison.Ordinal)
+            .ShouldBeGreaterThan(header.IndexOf("</h1>", StringComparison.Ordinal));
+        var shown = Regex.Match(header, "<span class=\"brand-version\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
 
         shown.ShouldNotBeEmpty();
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder!.FullName, "GreenSwampMounts.sln"))) folder = folder.Parent;
         var script = File.ReadAllText(Path.Combine(folder.FullName, "installer", "GreenSwampMountsSetup.iss"));
         shown.ShouldBe(Regex.Match(script, "#define MyAppVersion \"([\\d.]+)\"").Groups[1].Value);
+    }
+
+    // As in GS Test Harness: the bar across the whole window, the menu and the page side by side beneath it.
+    [Fact]
+    public async Task The_top_bar_comes_first_with_the_menu_and_page_beneath_it()
+    {
+        var page = await Page();
+
+        Regex.IsMatch(page, "<div class=\"shell\">\\s*(<!--[^>]*-->\\s*)*<header").ShouldBeTrue("the header is not first");
+        Regex.IsMatch(page, "</header>\\s*(<!--[^>]*-->\\s*)*<div class=\"workspace\">\\s*(<!--[^>]*-->\\s*)*<nav")
+            .ShouldBeTrue("the menu is not beneath the header");
+        var menu = Regex.Match(page, "<nav.*?</nav>", RegexOptions.Singleline).Value;
+        menu.ShouldNotContain("brand");
+        Header(page).ShouldNotContain("gsmToggleMenu");
     }
 
     // ---- Clients ---------------------------------------------------------------------------------------

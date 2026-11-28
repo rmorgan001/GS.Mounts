@@ -6,52 +6,65 @@
 @using GS.Mounts.Abstractions
 
 <div class="shell">
-    <nav>
+    <DataBanner />
+    <header>
         <div class="brand">
-            <button type="button" class="fold" onclick="gsmToggleMenu()" title="@Text["ToggleMenu"]"
-                    aria-label="@Text["ToggleMenu"]"><MenuIcon Name="menu" /></button>
             <span class="brand-mark" aria-hidden="true"></span>
-            <h1 class="label">@Text["MenuTitle"]</h1>
+            <h1>@Text["MenuTitle"]</h1>
+            <span class="brand-version" title="@Text["Version", Version]">v@(Version)</span>
         </div>
-        <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
-            <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
-        </NavLink>
-        @foreach (var slot in Directory.Overview())
-        {
-            var mount = Text["Mount", slot.Slot].Value;
-            var title = SlotLabel.OwnName(slot.Slot, slot.DisplayName) is { } named ? $"{mount}: {named}" : mount;
-            <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
-                <span class="picture"><MenuIcon Name="mount" /><b class="number">@slot.Slot</b></span>
-                <span class="label"><SlotName Slot="slot.Slot" Row="slot" /></span>
+        <ClientCount />
+        <AlertCentre />
+        <OnTop />
+        <TextSize />
+        <ThemeSwitch />
+        <LanguageMenu />
+        <ConfirmButton Label="@Text["StopAllMounts"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" />
+        @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
+        <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
+           onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">
+            <MenuIcon Name="help" />
+        </a>
+    </header>
+
+    @* As in GS Test Harness: the bar across the whole window, the menu and the page beneath it. *@
+    <div class="workspace">
+        <nav>
+            <div class="menu-head">
+                <span class="label menu-name">@Text["Menu"]</span>
+                @* Arrows that put the menu away to its pictures, and bring it back. *@
+                <button type="button" class="fold" onclick="gsmToggleMenu()" title="@Text["ToggleMenu"]"
+                        aria-label="@Text["ToggleMenu"]">
+                    <span class="shut"><MenuIcon Name="collapse" /></span>
+                    <span class="open"><MenuIcon Name="expand" /></span>
+                </button>
+            </div>
+            <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
+                <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
             </NavLink>
-        }
-        <NavLink class="more" href="sites" title="@Text["Sites"]">
-            <MenuIcon Name="sites" /><span class="label">@Text["Sites"]</span>
-        </NavLink>
-        <NavLink href="settings" title="@Text["Settings"]">
-            <MenuIcon Name="settings" /><span class="label">@Text["Settings"]</span>
-        </NavLink>
-        <NavLink href="logs" title="@Text["Logs"]">
-            <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
-        </NavLink>
-        <span class="brand-version label" title="@Text["Version", Version]">v@(Version)</span>
-    </nav>
-    <div class="page">
-        <header>
-            <ClientCount />
-            <OnTop />
-            <TextSize />
-            <ThemeSwitch />
-            <LanguageMenu />
-            <ConfirmButton Label="@Text["StopAllMounts"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" />
-            @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
-            <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
-               onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">
-                <MenuIcon Name="help" />
-            </a>
-        </header>
-        <main>@Body</main>
-        <SectionOutlet SectionName="@StatusBar" />
+            @foreach (var slot in Directory.Overview())
+            {
+                var mount = Text["Mount", slot.Slot].Value;
+                var title = SlotLabel.OwnName(slot.Slot, slot.DisplayName) is { } named ? $"{mount}: {named}" : mount;
+                <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
+                    <span class="picture"><MenuIcon Name="mount" /><b class="number">@slot.Slot</b><SlotAlertDot Slot="slot.Slot" /></span>
+                    <span class="label"><SlotName Slot="slot.Slot" Row="slot" /></span>
+                </NavLink>
+            }
+            <NavLink class="more" href="sites" title="@Text["Sites"]">
+                <MenuIcon Name="sites" /><span class="label">@Text["Sites"]</span>
+            </NavLink>
+            <NavLink href="settings" title="@Text["Settings"]">
+                <MenuIcon Name="settings" /><span class="label">@Text["Settings"]</span>
+            </NavLink>
+            <NavLink href="logs" title="@Text["Logs"]">
+                <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
+            </NavLink>
+        </nav>
+        <div class="page">
+            <main>@Body</main>
+            <SectionOutlet SectionName="@StatusBar" />
+        </div>
     </div>
 </div>
 

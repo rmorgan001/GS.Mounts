@@ -474,22 +474,24 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         var slot = Context.Settings.GetSlot(Slot);
         if (!slot.AllowClientSiteChanges)
             throw new ASCOM.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} does not let clients change its site");
-        var present = Context.Sites?.Resolve(slot.Site) ?? mount.Options.Site;
-        var name = slot.Site switch
-        {
-            { Mode: SiteMode.Linked, SiteId: { } id } => Context.Sites?.Get(id)?.Name,
-            { Custom: { } own } => own.Name,
-            _ => null
-        };
-        var before = CustomSite.From(present, name);
-        var after = change(before);
+        var before = Present(slot);
         // Applications often write the site as they connect; what is there already changes nothing.
-        if (after == before) return;
+        if (change(before) == before) return;
         if (slot.ControlMode == ControlMode.ApiExclusive)
             throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
         Session.RequireNotHeld();
-        Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(after) });
+        // Laid over the site as it is when saved, so that another value written meanwhile stays.
+        Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(change(Present(s))) });
         if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";
+
+        CustomSite Present(SlotSettings of) => CustomSite.From(
+            Context.Sites?.Resolve(of.Site) ?? mount.Options.Site,
+            of.Site switch
+            {
+                { Mode: SiteMode.Linked, SiteId: { } id } => Context.Sites?.Get(id)?.Name,
+                { Custom: { } own } => own.Name,
+                _ => null
+            });
     }
 
     private void Unsettable<T>(string property, T value) =>

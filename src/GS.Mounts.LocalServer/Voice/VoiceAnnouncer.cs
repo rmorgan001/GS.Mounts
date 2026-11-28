@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using GS.Mounts.Abstractions;
 using System.Globalization;
 using System.Resources;
 using GS.Mounts.Abstractions.Monitoring;
@@ -27,7 +26,7 @@ using GS.Mounts.Localization;
 namespace GS.Mounts.LocalServer.Voice;
 
 /// <summary>
-/// Says what the mounts that have voice turned on are doing, naming the mount, in the server's language. Nothing
+/// Says what the mounts that have voice turned on are doing, giving the mount's number, in the server's language. Nothing
 /// here may fail or hold up a mount.
 /// </summary>
 public sealed class VoiceAnnouncer
@@ -102,8 +101,14 @@ public sealed class VoiceAnnouncer
         }
     }
 
-    /// <summary>Says one thing about a mount, if its voice is on. Returns at once and never fails.</summary>
-    public void Say(int slot, MountAnnouncement what)
+    /// <summary>
+    /// Says one thing about a mount, if its voice is on and the thing's area is not turned off. Returns at once and
+    /// never fails.
+    /// </summary>
+    /// <param name="slot">The slot.</param>
+    /// <param name="what">What to say.</param>
+    /// <param name="detail">A name or figure the words have a place for.</param>
+    public void Say(int slot, MountAnnouncement what, string? detail = null)
     {
         try
         {
@@ -112,13 +117,15 @@ public sealed class VoiceAnnouncer
             // After any of these, the slew under way has not completed.
             if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error)
                 _narrators[slot - 1].Interrupted();
+            if (mount.VoiceMuted.Contains(what.Area())) return;
             var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
             var said = Word("Say" + what, culture);
-            // By its name if it has one of its own, and by its number otherwise.
-            var text = SlotLabel.OwnName(slot, mount.DisplayName) is { } name
-                ? $"{name}, {said}"
-                : string.Format(culture, Word("SayOfMount", culture), slot, said);
-            Queue(slot, text, mount.VoiceName, mount.VoiceVolume);
+            if (detail is not null) said = string.Format(culture, said, detail);
+            // The mount's prefix, its number unless changed; a blank one leaves the words alone.
+            var prefix = (mount.VoicePrefix ?? slot.ToString(culture)).Trim();
+            var text = prefix.Length == 0 ? said : string.Format(culture, Word("SayOfMount", culture), prefix, said);
+            var urgent = what is MountAnnouncement.Error or MountAnnouncement.Stop or MountAnnouncement.Abort;
+            Queue(slot, text, mount.VoiceName, mount.VoiceVolume, urgent);
         }
         catch (Exception e)
         {
@@ -126,18 +133,20 @@ public sealed class VoiceAnnouncer
         }
     }
 
-    private void Queue(int slot, string text, string voice, int volume)
+    private void Queue(int slot, string text, string voice, int volume, bool urgent)
     {
         lock (_queue)
         {
-            // A sound system that has stopped answering must not gather an endless backlog.
-            if (_waiting >= MostWaiting) return;
+            // A sound system that has stopped answering must not gather an endless backlog. A fault or a stop has
+            // room of its own, so that a run of button presses cannot crowd it out.
+            if (_waiting >= (urgent ? MostWaiting * 2 : MostWaiting)) return;
             _waiting++;
             _saying = _saying.ContinueWith(_ =>
             {
                 try
                 {
-                    _speech.Say(text, voice, volume);
+                    if (urgent) _speech.SayUrgent(text, voice, volume);
+                    else _speech.Say(text, voice, volume);
                 }
                 catch (Exception e)
                 {

@@ -1,0 +1,162 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>
+/// Raises the alerts for conditions that last, as they begin, and resolves them as they end; and resolves a mount's
+/// fault alerts once the fault is cleared. Looks once a second.
+/// </summary>
+public sealed class AlertWatcher : IDisposable
+{
+    private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
+
+    private sealed record Condition(AlertSeverity Severity, int? Slot, string Category, string Message);
+
+    private readonly SlotManager _slots;
+    private readonly ISettingsService _settings;
+    private readonly ISiteManager? _sites;
+    private readonly IAlertService _alerts;
+    private readonly Lock _gate = new();
+    private Dictionary<string, Condition> _present = [];
+    private Timer? _timer;
+
+    public AlertWatcher(SlotManager slots, ISettingsService settings, ISiteManager? sites, IAlertService alerts)
+    {
+        (_slots, _settings, _sites, _alerts) = (slots, settings, sites, alerts);
+    }
+
+    /// <summary>The key of a mount's fault of a kind.</summary>
+    public static string FaultKey(int slot, string kind) => $"slot{slot}.fault.{kind}";
+
+    /// <summary>Begins looking.</summary>
+    public AlertWatcher Start()
+    {
+        _timer = new Timer(_ => Look(), null, TimeSpan.Zero, Every);
+        return this;
+    }
+
+    /// <summary>Looks once.</summary>
+    public void Look()
+    {
+        // A look still running is not joined by another.
+        if (!_gate.TryEnter()) return;
+        try
+        {
+            var now = new Dictionary<string, Condition>();
+            Server(now);
+            foreach (var session in _slots.Sessions)
+            {
+                try
+                {
+                    Slot(session, now);
+                }
+                catch (Exception e)
+                {
+                    // A mount closing under the look is looked at again next time.
+                    System.Diagnostics.Trace.TraceWarning("Looking for alerts: {0}", e.Message);
+                }
+            }
+            foreach (var (key, condition) in now)
+                if (!_present.TryGetValue(key, out var before) || before != condition)
+                    _alerts.Raise(key, condition.Severity, condition.Slot, condition.Category, condition.Message);
+            foreach (var key in _present.Keys.Where(k => !now.ContainsKey(k)))
+                _alerts.Resolve(key);
+            _present = now;
+        }
+        finally
+        {
+            _gate.Exit();
+        }
+    }
+
+    public void Dispose() => _timer?.Dispose();
+
+    private void Server(Dictionary<string, Condition> now)
+    {
+        if (_settings.Warning is { } settings)
+            now["settings.file"] = new(
+                _settings.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", settings);
+        if (_sites?.Warning is { } sites)
+            now["sites.file"] = new(
+                _sites.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", sites);
+    }
+
+    // A mount's fault alerts clear only when it is seen to have recovered: the link's own once it answers again, and
+    // the others once the mount has no fault and is at rest where it was told to be, tracking or parked. A park a
+    // limit starts is therefore watched to its end.
+    private void ResolveFaults(int slot, ActiveMount mount)
+    {
+        if (mount.Layer.Fault is not null || mount.Layer.Slewing) return;
+        var recovered = mount.Layer.Tracking || mount.Layer.AtPark;
+        var linked = mount.Link.State == LinkState.Connected;
+        var prefix = $"slot{slot}.fault.";
+        foreach (var alert in _alerts.All().Where(a => a.Slot == slot && !a.Resolved
+                                                       && a.Key.StartsWith(prefix, StringComparison.Ordinal)))
+            if (alert.Key == FaultKey(slot, nameof(FaultKind.Link)) ? linked : recovered)
+                _alerts.Resolve(alert.Key);
+    }
+
+    private void Slot(MountSession session, Dictionary<string, Condition> now)
+    {
+        var slot = session.Slot;
+        var name = SlotLabel.ChooserName(slot);
+        var saved = _settings.GetSlot(slot);
+        if (_sites is not null && saved.Site is { Mode: SiteMode.Linked } site && _sites.Resolve(site) is null)
+            now[$"slot{slot}.site.missing"] = new(AlertSeverity.Warning, slot, "Settings",
+                $"{name}'s site no longer exists; choose a site in its setup.");
+        if (session.SiteChangedBy is { } changer)
+            now[$"slot{slot}.site.changed"] = new(AlertSeverity.Warning, slot, "Settings",
+                $"{name}'s site was changed by {changer}, which gave it a copy of its own.");
+
+        var phd = session.Phd.Read();
+        if (phd.Link == PhdLink.Failed)
+            now[$"slot{slot}.phd"] = new(AlertSeverity.Warning, slot, "PHD2", phd.Message ?? "PHD2 is not connected");
+
+        var mount = session.ActiveOrNull;
+        // A slew that failed is over once the mount is gone, or has since done as asked.
+        if (mount is null || (mount.Layer.LastError is null && !mount.Layer.Slewing))
+            _alerts.Resolve($"slot{slot}.slew");
+        // Disconnecting clears nothing of a safety stop: the mount may not have stopped.
+        if (mount is null) return;
+        ResolveFaults(slot, mount);
+
+        try
+        {
+            mount.State.Read();
+        }
+        catch (PositionStaleException)
+        {
+            now[$"slot{slot}.stale"] = new(AlertSeverity.Warning, slot, "Link",
+                "The position is out of date: the connection to the mount is poor");
+        }
+
+        if (mount.Snap?.Read() is not { } snap) return;
+        foreach (var (port, status) in new[] { (1, snap.Port1), (2, snap.Port2) })
+            if (status.Error is { } error)
+                // A dither that failed leaves its sequence running.
+                now[$"slot{slot}.snap{port}"] = new(
+                    status.Running ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Snap",
+                    $"Snap port {port}: {error}");
+    }
+}

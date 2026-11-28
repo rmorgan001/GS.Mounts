@@ -28,12 +28,25 @@ public sealed record CommandLine(ServerAction Action)
 
     public string? Language { get; init; }
 
+    /// <summary>The folder given by /datadir, empty if none followed it, or null without it.</summary>
+    public string? DataDirectory { get; init; }
+
+    /// <summary>Run every configured slot on the simulator, changing no file.</summary>
+    public bool SimulateAll { get; init; }
+
+    /// <summary>
+    /// The arguments to start again with: started by hand, not by COM, and with the data choices left to
+    /// datadir.override, which has just been changed. Only the language is carried over.
+    /// </summary>
+    public IReadOnlyList<string> ForRestart() => Language is { } language ? ["/" + language[..2]] : [];
+
     /// <exception cref="ArgumentException">An argument is unknown, or two actions were asked for.</exception>
     public static CommandLine Parse(IReadOnlyList<string> arguments)
     {
         var line = new CommandLine(ServerAction.Run);
-        foreach (var argument in arguments)
+        for (var i = 0; i < arguments.Count; i++)
         {
+            var argument = arguments[i];
             var name = argument.Length > 1 && argument[0] is '-' or '/' ? argument[1..].ToLowerInvariant() : "";
             ServerAction? action = name switch
             {
@@ -49,8 +62,17 @@ public sealed record CommandLine(ServerAction Action)
                 line = line with { Action = asked };
                 continue;
             }
+            if (name == "datadir")
+            {
+                // A missing folder is not refused here: the server starts, says so, and writes nothing.
+                var follows = i + 1 < arguments.Count && !arguments[i + 1].StartsWith('-')
+                                                      && !arguments[i + 1].StartsWith('/');
+                line = line with { DataDirectory = follows ? arguments[++i] : "" };
+                continue;
+            }
             line = name switch
             {
+                "simulate-all" => line with { SimulateAll = true },
                 "embedding" => line with { Embedding = true },
                 "unprofile" => line with { Unprofile = true },
                 "en" => line with { Language = "en-US" },

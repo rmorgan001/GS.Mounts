@@ -77,10 +77,24 @@ public sealed class WebUiTests : IDisposable
     {
         _h.Configure(1, s => s with
         {
+            DriverId = "OnAWire",
             Transport = new TransportSettings { Kind = kind, FallbackPort = port, Udp = new UdpEndpoint(address ?? "", 11880) }
         });
 
         Directory.Overview()[0].Port.ShouldBe(shown);
+    }
+
+    // A port can be left in the settings, as an import from GSServer leaves one; the simulator talks through none.
+    [Fact]
+    public void The_simulator_shows_no_port()
+    {
+        _h.Configure(1, s => s with
+        {
+            Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM3" }
+        });
+
+        Directory.Overview()[0].Port.ShouldBeNull();
+        _h.Settings.GetSlot(1).Transport!.FallbackPort.ShouldBe("COM3");
     }
 
     [Fact]

@@ -38,12 +38,15 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
 /// <param name="GuidePulses">The slot's guide pulses.</param>
 /// <param name="Parking">The slot's park positions, the one chosen, and whether it is parked there.</param>
+/// <param name="Latitude">The latitude in use, or the saved site's when not connected; null if there is none.</param>
+/// <param name="Snap">The snap ports, or null when not connected or the mount has none.</param>
+/// <param name="Scales">What the charts need of a connected mount, or null when not connected.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
     LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
     IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
-    ParkSettings? Parking = null);
+    ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
@@ -53,6 +56,11 @@ public interface IMountPanel
 {
     /// <summary>The slot now.</summary>
     MountPanelState Read();
+
+    /// <summary>
+    /// Says something a button on a page did, if the mount's voice and that area are on. Never fails.
+    /// </summary>
+    void Announce(MountAnnouncement what, string? detail = null) { }
 
     /// <summary>Joins the slot's clients, connecting the mount if need be.</summary>
     void Connect();
@@ -117,6 +125,37 @@ public interface IMountPanel
     /// <summary>Searches for the home sensors.</summary>
     void AutoHome();
 
+    /// <summary>
+    /// Slews to the same position from the other side of the pier, or for other mounts the other way round, within
+    /// the limits.
+    /// </summary>
+    void FlipSideOfPier() => throw new NotSupportedException("This mount cannot change its side of the pier");
+
+    /// <summary>Asks the connected mount about itself.</summary>
+    GS.Mounts.Abstractions.Drivers.MountInformation ReadMountInformation() =>
+        throw new NotSupportedException("This mount gives no information");
+
     /// <summary>Sends a guide pulse.</summary>
     void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond);
+
+    /// <summary>Starts the exposure sequence of snap port 1 or 2 with the saved settings.</summary>
+    void StartSnap(int port) => throw new NotSupportedException("This mount has no snap ports");
+
+    /// <summary>Pauses a port's sequence before its next exposure, or goes on.</summary>
+    void PauseSnap(int port) { }
+
+    /// <summary>Ends a port's sequence and switches the port off.</summary>
+    void StopSnap(int port) { }
+
+    /// <summary>PHD2's connection and guide steps for this slot.</summary>
+    PhdState ReadPhd() => PhdState.Off;
+
+    /// <summary>Starts connecting to PHD2 at the saved address.</summary>
+    void ConnectPhd() { }
+
+    /// <summary>Disconnects from PHD2.</summary>
+    void DisconnectPhd() { }
+
+    /// <summary>Writes points of a chart to the log.</summary>
+    void LogChart(string chart, IReadOnlyList<string> points) { }
 }

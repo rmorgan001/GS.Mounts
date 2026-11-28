@@ -24,7 +24,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The bar of coordinates and mount state beside the mount's name, as in GS Point3D Web.</summary>
+/// <summary>The bar of coordinates and mount state beneath the mount's name, as in GS Point3D Web.</summary>
 public sealed class CoordinateBarTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -120,7 +120,7 @@ public sealed class CoordinateBarTests : IDisposable
     }
 
     [Fact]
-    public async Task The_bar_stands_beside_the_name_with_the_state_under_the_coordinates()
+    public async Task The_bar_stands_under_the_name_with_the_state_under_the_coordinates()
     {
         _h.Slots[1].Connect(1);
 
