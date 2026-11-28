@@ -141,6 +141,10 @@ public sealed class SetupListTests : IDisposable
         var lists = Regex.Matches(page, "<select[^>]*>(.*?)</select>", RegexOptions.Singleline)
             .Select(m => m.Groups[1].Value).ToList();
         lists.Count(l => l.Contains(">100 %<") && l.Contains(">0 %<")).ShouldBe(2);
+        // The degrees stand on their own under each list.
+        page.ShouldContain(">0.002089 \u00b0/s<");
+        page.ShouldNotContain("= 0.002089");
+        page.ShouldNotContain("Percentage of the sidereal rate");
         lists.Count(l => l.Contains(">20°<") && l.Contains(">60°<") && l.Contains("No limit")).ShouldBe(1);
     }
 }

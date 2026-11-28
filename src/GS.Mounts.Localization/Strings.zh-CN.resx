@@ -207,6 +207,5 @@
 {0}
 
 停止赤道仪并退出？</value></data>
-  <data name="GuideRateNote" xml:space="preserve"><value>恒星速率的百分比。</value></data>
   <data name="NoLimit" xml:space="preserve"><value>不限制</value></data>
 </root>
