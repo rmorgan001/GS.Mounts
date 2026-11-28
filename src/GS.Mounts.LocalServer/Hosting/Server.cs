@@ -42,7 +42,7 @@ internal static class Server
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites, new WindowPin()).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }

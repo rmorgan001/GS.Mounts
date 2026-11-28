@@ -1,0 +1,39 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+
+@if (_view is not null)
+{
+    <details class="lang-menu">
+        <summary aria-label="@Text["Language"]">
+            <MenuIcon Name="globe" />
+            <span class="lang-current">@_view.ShortCode</span>
+        </summary>
+        <ul>
+            @foreach (var language in _view.Languages)
+            {
+                <li>
+                    <button type="button" class="@(language == _view.Current ? "current" : "")" lang="@language"
+                            @onclick="() => Choose(language)">@LanguageMenuViewModel.NameOf(language)</button>
+                </li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    private LanguageMenuViewModel? _view;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup) _view = new LanguageMenuViewModel(setup);
+    }
+
+    private void Choose(string language)
+    {
+        // A page keeps the language it was loaded in.
+        if (_view!.Choose(language)) Navigation.Refresh(forceReload: true);
+    }
+}

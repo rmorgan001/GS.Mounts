@@ -600,6 +600,16 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Header, as in GS Point3D Web (owner, 2026-11-28)
+
+- The version shows beside "GS Mounts" at the top left. The program is now 0.1.0, the installer's number.
+- The header totals the clients of all mounts, these pages' own connections among them.
+- "On top" keeps the browser window above others while its tab is showing; it works only for a browser on the
+  server's computer. It has not been tried on a real browser window (tests use a stand-in for Windows).
+- A language menu saves the server's language and reloads the page.
+- **To translate (owner: later):** `ClientsNote`, `OnTop`, `OnTopNote`, `OnTopFailed`, `Version`, and the help
+  guide, which are English in every language.
+
 ## Help (owner, 2026-11-28)
 
 A help button at the far right of the header opens `/help` in its own window, laid out as in GS Point3D Web: contents

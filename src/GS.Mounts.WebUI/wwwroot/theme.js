@@ -92,6 +92,42 @@
     apply(themes.indexOf(chosen) < 0 ? 'dark' : chosen);
     document.addEventListener('DOMContentLoaded', function () { apply(root.dataset.theme); });
 
+    // What "On top" needs of the browser: a title to find the window by, and to know when this tab is showing.
+    var watcher = null;
+
+    document.addEventListener('visibilitychange', function () {
+        if (watcher) watcher.invokeMethodAsync('Visible', document.visibilityState === 'visible').catch(function () { });
+    });
+
+    window.gsmWindow = {
+        watch: function (page) {
+            watcher = page;
+            return document.visibilityState === 'visible';
+        },
+        setTitle: function (title) {
+            var previous = document.title;
+            document.title = title;
+            return previous;
+        },
+        remembered: function (key) {
+            try { return sessionStorage.getItem(key) === 'true'; } catch (e) { return false; }
+        },
+        remember: function (key, value) {
+            try { sessionStorage.setItem(key, value); } catch (e) { /* not remembered */ }
+        }
+    };
+
+    // The language menu closes on a click elsewhere, or Escape, as a list would.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) {
+            if (!menu.contains(e.target)) menu.open = false;
+        });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) { menu.open = false; });
+    });
+
     // The menu folded to its pictures.
     var menuKey = 'gsm-menu-collapsed';
 

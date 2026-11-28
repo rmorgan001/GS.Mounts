@@ -246,4 +246,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Help" xml:space="preserve"><value>Hilfe</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Hilfe in einem eigenen Fenster öffnen</value></data>
+  <data name="ClientsNote" xml:space="preserve"><value>Connections to all mounts, these pages among them</value></data>
+  <data name="OnTop" xml:space="preserve"><value>On top</value></data>
+  <data name="OnTopNote" xml:space="preserve"><value>Keep this browser window on top of all other windows</value></data>
+  <data name="OnTopFailed" xml:space="preserve"><value>This works only in a browser on the computer running the server.</value></data>
+  <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
 </root>

@@ -1,0 +1,87 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+@inject IJSRuntime Browser
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using Microsoft.JSInterop
+
+@if (_view is not null)
+{
+    <label class="pin-toggle @(_view.OnTop ? "on" : "")" title="@(_view.Failed ? Text["OnTopFailed"] : Text["OnTopNote"])">
+        <input type="checkbox" checked="@_view.OnTop" disabled="@_busy" @onchange="e => Set(e.Value is true)" />
+        <MenuIcon Name="pin" />
+        <span>@Text["OnTop"]</span>
+        @if (_view.Failed)
+        {
+            <span class="pin-warn" aria-hidden="true">!</span>
+        }
+    </label>
+}
+
+@code {
+    private const string Remembered = "gsm-on-top";
+
+    private OnTopViewModel? _view;
+    private DotNetObjectReference<OnTop>? _self;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(IWindowPin)) is IWindowPin { IsSupported: true } pin)
+            _view = new OnTopViewModel(pin, title => Browser.InvokeAsync<string>("gsmWindow.setTitle", title).AsTask());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _view is null) return;
+        try
+        {
+            _self = DotNetObjectReference.Create(this);
+            await _view.VisibleAsync(await Browser.InvokeAsync<bool>("gsmWindow.watch", _self));
+            // The choice lasts as long as the tab.
+            if (await Browser.InvokeAsync<bool>("gsmWindow.remembered", Remembered)) await Set(true);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+
+    [JSInvokable]
+    public async Task Visible(bool visible)
+    {
+        try
+        {
+            await _view!.VisibleAsync(visible);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private async Task Set(bool on)
+    {
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            await _view!.SetAsync(on);
+            await Browser.InvokeVoidAsync("gsmWindow.remember", Remembered, _view.OnTop);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_view is not null) await _view.ReleaseAsync();
+        _self?.Dispose();
+    }
+}

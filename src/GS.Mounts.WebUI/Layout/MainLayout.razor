@@ -10,6 +10,7 @@
                     aria-label="@Text["ToggleMenu"]"><MenuIcon Name="menu" /></button>
             <span class="brand-mark" aria-hidden="true"></span>
             <h1 class="label">@Text["MenuTitle"]</h1>
+            <span class="brand-version label" title="@Text["Version", Version]">v@(Version)</span>
         </div>
         <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
             <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
@@ -39,7 +40,10 @@
     </nav>
     <div class="page">
         <header>
+            <ClientCount />
+            <OnTop />
             <ThemeSwitch />
+            <LanguageMenu />
             <button type="button" class="stop" @onclick="StopAll">@Text["StopAll"]</button>
             @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
             <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
@@ -52,5 +56,7 @@
 </div>
 
 @code {
+    private static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
+
     private Task StopAll() => Task.Run(Directory.StopAll);
 }
