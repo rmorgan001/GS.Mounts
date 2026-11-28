@@ -271,4 +271,5 @@ Fermare le montature e uscire?</value></data>
   <data name="DurationHeading" xml:space="preserve"><value>Duration (ms)</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
+  <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
 </root>

@@ -261,9 +261,6 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cards.dash > section { flex: 0 1 24rem; min-width: 0; box-sizing: border-box; }
 .cards.dash > section.move { flex: 0 0 15.5rem; padding-left: 16px; padding-right: 16px; }
 .cards.dash > section.card-actions { flex: 0 0 12.5rem; padding-left: 16px; padding-right: 16px; }
-.cards.dash > section.card-target { flex: 0 1 21rem; }
-.cards.dash > section.card-target .buttons { grid-template-columns: repeat(2, 1fr); }
-.cards.dash > section.card-target label:not(.check) > input { width: 9rem; }
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .stack > * { width: 100%; box-sizing: border-box; }
 .cards.dash > section.move .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); }
@@ -291,6 +288,15 @@ table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; }
 .mount-page { zoom: .5; }
 /* A question about stopping stays full size. */
 .mount-page .confirm-backdrop { zoom: 2; }
+
+/* ===== The GoTo dialog: framed in the accent, not the red of a stop ===== */
+.confirm.goto-dialog { border-color: var(--green); }
+.goto-dialog h3 { margin: 0 0 .8rem; }
+.goto-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.goto-dialog label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.goto-dialog input { width: 11rem; }
+.goto-dialog .row { margin-top: .8rem; }
+.goto-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

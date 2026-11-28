@@ -70,6 +70,7 @@ else
                     <div class="stack">
                         <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
                                        Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
+                        <button type="button" disabled="@(!can.CanSlewAsync && !can.CanSync)" @onclick="OpenGoTo">@Text["GoTo"]</button>
                         <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
                                 @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
                             @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
@@ -85,18 +86,6 @@ else
                         <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
                         <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
                         <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
-                    </div>
-                </section>
-
-                <section class="card-target">
-                    <h3>@Text["Target"]</h3>
-                    <div class="target">
-                        <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
-                        <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
-                    </div>
-                    <div class="buttons">
-                        <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
-                        <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
                     </div>
                 </section>
 
@@ -189,6 +178,26 @@ else
                 }
             </div>
         }
+        @if (_view.GoToOpen && state.Capabilities is { } may)
+        {
+            <div class="confirm-backdrop" @onkeydown="GoToKey">
+                <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
+                    <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
+                    <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="_view.TargetRightAscension" /></label>
+                    <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
+                    @if (_view.ErrorMessage is { } refused)
+                    {
+                        <p class="message" role="alert">@refused</p>
+                    }
+                    <div class="row">
+                        <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(_view.ConfirmSlew)">@Text["Slew"]</button>
+                        <button type="button" disabled="@(!may.CanSync)" @onclick="() => Off(_view.ConfirmSync)">@Text["Sync"]</button>
+                        <button type="button" @onclick="_view.CloseGoTo">@Text["Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+        }
+
     </div>
 
     @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
@@ -221,6 +230,8 @@ else
     ];
 
     private CancellationTokenSource? _closed;
+    private ElementReference _goToFirst;
+    private bool _focusGoTo;
     private MountDashboardViewModel? _view;
 
     [Parameter]
@@ -239,6 +250,18 @@ else
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
 
+    private void OpenGoTo()
+    {
+        _view!.OpenGoTo();
+        _focusGoTo = true;
+    }
+
+    // Enter does not slew: the mount moves only when a button says so.
+    private void GoToKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _view!.CloseGoTo();
+    }
+
     // A pointer's click has already pulsed as it went down; one from the keyboard counts no clicks.
     private Task PulseFromKeys(Microsoft.AspNetCore.Components.Web.MouseEventArgs e, GuideDirection direction) =>
         e.Detail == 0 ? Off(() => _view!.PulseOnce(direction)) : Task.CompletedTask;
@@ -253,8 +276,13 @@ else
         _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_focusGoTo && _view?.GoToOpen == true)
+        {
+            _focusGoTo = false;
+            await _goToFirst.FocusAsync();
+        }
         if (!firstRender) return;
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);

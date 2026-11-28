@@ -21,7 +21,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The dashboard's Actions card, and the target in a card of its own.</summary>
+/// <summary>The dashboard's Actions card.</summary>
 public sealed class ActionCardTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -56,7 +56,7 @@ public sealed class ActionCardTests : IDisposable
 
         card.ShouldContain("<h3>Actions</h3>");
         var list = Regex.Match(card, "<div class=\"stack\">(.*)</div>", RegexOptions.Singleline).Groups[1].Value;
-        Buttons(list).ShouldBe(["Stop", "Tracking off", "Park", "Unpark", "Set park here", "Find home", "Auto home"]);
+        Buttons(list).ShouldBe(["Stop", "GoTo", "Tracking off", "Park", "Unpark", "Set park here", "Find home", "Auto home"]);
         list.ShouldContain("<select");
         Regex.Matches(card, "<h3>").Count.ShouldBe(1);
         card.ShouldNotContain("<input");
@@ -64,15 +64,15 @@ public sealed class ActionCardTests : IDisposable
         list.ShouldNotContain("<div");
     }
 
+    // The target is asked for in the GoTo dialog, which is not on the page until wanted.
     [Fact]
-    public async Task The_target_has_a_card_of_its_own()
+    public async Task There_is_no_target_card()
     {
         var page = await Dashboard();
-        var card = Card(page, "card-target");
 
-        card.ShouldContain("<h3>Target</h3>");
-        Regex.Matches(card, "<input").Count.ShouldBe(2);
-        Buttons(card).ShouldBe(["Slew", "Sync"]);
+        page.ShouldNotContain("card-target");
+        page.ShouldNotContain("<h3>Target</h3>");
+        page.ShouldNotContain("goto-dialog");
         page.ShouldNotContain("<h3>Tracking</h3>");
     }
 }

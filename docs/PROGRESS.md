@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## GoTo dialog (owner, 2026-11-28)
+
+The Target card is gone. Actions has a GoTo button that opens a dialog with the target and Slew, Sync and Cancel. It
+closes when a command is accepted and stays open with the reason when refused. Enter does not slew.
+
 ## Mount page at half size (owner, 2026-11-28)
 
 Everything on a mount's page, its status bar included, is drawn at 50 %. The header, the menu, other pages and the stop

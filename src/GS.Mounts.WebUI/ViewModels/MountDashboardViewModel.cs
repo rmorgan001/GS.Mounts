@@ -63,6 +63,34 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
+    /// <summary>The GoTo dialog, which asks for the target, is showing.</summary>
+    public bool GoToOpen { get; private set; }
+
+    public void OpenGoTo()
+    {
+        ErrorMessage = null;
+        GoToOpen = true;
+    }
+
+    public void CloseGoTo() => GoToOpen = false;
+
+    /// <summary>Slews to the target typed in the dialog.</summary>
+    public void ConfirmSlew() => Confirm(() => _panel.Slew(Target()));
+
+    /// <summary>Syncs the mount to the target typed in the dialog.</summary>
+    public void ConfirmSync() => Confirm(() => _panel.Sync(Target()));
+
+    // Closed first, so that a second click finds nothing to confirm; open again, with the reason, if refused.
+    private void Confirm(Action command)
+    {
+        lock (_gate)
+        {
+            if (!GoToOpen) return;
+            GoToOpen = false;
+        }
+        if (!Try(command)) GoToOpen = true;
+    }
+
     /// <summary>The mount's guide pulses to choose from.</summary>
     public IReadOnlyList<GuidePulse> GuidePulses => State.GuidePulses ?? SlotSettings.DefaultGuidePulses;
 

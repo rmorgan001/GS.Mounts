@@ -69,8 +69,8 @@ public sealed class LayoutTests : IDisposable
         var page = await Page("/mount/1");
 
         Regex.Matches(page, "<span class=\"chip[^\"]*\">").Count.ShouldBe(2);
-        Regex.Matches(page, "<div class=\"buttons\">").Count.ShouldBe(1);
+        Regex.Matches(page, "<div class=\"buttons\">").Count.ShouldBe(0);
         Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(1);
-        page.ShouldContain("<div class=\"target\">");
+
     }
 }
