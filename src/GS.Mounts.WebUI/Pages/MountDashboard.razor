@@ -101,6 +101,14 @@ else
 
             <section class="move">
                 <h3>@Text["Move"]</h3>
+                <label>@Text["MoveRate"]
+                    <select @bind="_view.MoveRate">
+                        @foreach (var rate in _view.MoveRates)
+                        {
+                            <option value="@rate">@rate °/s</option>
+                        }
+                    </select>
+                </label>
                 <div class="pad">
                     @foreach (var (label, axis, sign, place) in Pad)
                     {
@@ -112,14 +120,6 @@ else
                                 @onpointercancel="() => _view.StopMove(axis)">@label</button>
                     }
                 </div>
-                <label>@Text["MoveRate"]
-                    <select @bind="_view.MoveRate">
-                        @foreach (var rate in _view.MoveRates)
-                        {
-                            <option value="@rate">@rate °/s</option>
-                        }
-                    </select>
-                </label>
                 <h3>@Text["Guide"]</h3>
                 <label>@Text["MoveRate"]
                     <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">

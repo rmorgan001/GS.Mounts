@@ -72,7 +72,7 @@
   <data name="SetPark" xml:space="preserve"><value>Définir le parc ici</value></data>
   <data name="FindHome" xml:space="preserve"><value>Chercher l’origine</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Origine automatique</value></data>
-  <data name="Move" xml:space="preserve"><value>Déplacer</value></data>
+  <data name="Move" xml:space="preserve"><value>Raquette de commande</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Vitesse</value></data>
   <data name="Guide" xml:space="preserve"><value>Impulsion de guidage</value></data>
   <data name="GuideNorth" xml:space="preserve"><value>Nord</value></data>

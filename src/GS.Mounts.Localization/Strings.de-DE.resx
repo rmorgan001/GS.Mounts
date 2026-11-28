@@ -72,7 +72,7 @@
   <data name="SetPark" xml:space="preserve"><value>Parkposition hier setzen</value></data>
   <data name="FindHome" xml:space="preserve"><value>Ausgangsposition suchen</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Automatische Referenzfahrt</value></data>
-  <data name="Move" xml:space="preserve"><value>Bewegen</value></data>
+  <data name="Move" xml:space="preserve"><value>Handsteuerung</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="Guide" xml:space="preserve"><value>Korrekturimpuls</value></data>
   <data name="GuideNorth" xml:space="preserve"><value>Nord</value></data>

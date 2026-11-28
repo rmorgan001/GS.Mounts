@@ -72,7 +72,7 @@
   <data name="SetPark" xml:space="preserve"><value>将此处设为停放位</value></data>
   <data name="FindHome" xml:space="preserve"><value>寻找原点</value></data>
   <data name="AutoHome" xml:space="preserve"><value>自动归位</value></data>
-  <data name="Move" xml:space="preserve"><value>移动</value></data>
+  <data name="Move" xml:space="preserve"><value>手控器</value></data>
   <data name="MoveRate" xml:space="preserve"><value>速率</value></data>
   <data name="Guide" xml:space="preserve"><value>导星脉冲</value></data>
   <data name="GuideNorth" xml:space="preserve"><value>北</value></data>

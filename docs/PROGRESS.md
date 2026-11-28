@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Hand control (owner, 2026-11-28)
+
+The Move card is headed "Hand control" and its move rate sits above the arrows. The German, French, Italian and Chinese
+words want the native review with the other translations.
+
 ## Guide pulses in degrees, timed, repeating (owner, 2026-11-28)
 
 Replaces the percent-of-sidereal pulse list of earlier the same day.
