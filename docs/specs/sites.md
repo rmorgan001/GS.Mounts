@@ -1,0 +1,56 @@
+# Observing sites manager (extends SPEC.md section 14.1.4)
+
+Owner's instructions, 2026-11-27. Implement as follows.
+
+## Site record (GS.Mounts.Core)
+- Id: int, assigned by the manager, starts at 1, increments, NEVER reused (file stores nextId).
+- Name: common name, required, 1-64 chars trimmed, unique case-insensitive.
+- LatitudeDeg: -90..+90, north positive.
+- LongitudeDeg: -180..+180, east positive (same as ASCOM SiteLongitude); +180 stored as -180.
+- ElevationM: -500..9000 metres.
+- CreatedUtc, ModifiedUtc: set by the manager.
+
+## Storage
+- %ProgramData%\GreenSwampMounts\sites.json: { "schemaVersion": 1, "nextId": N, "sites": [...] }.
+- Same machinery as settings.json: atomic write + .bak, versioned migrations, downgrade no-save, corrupt-file
+  recovery, unknown fields preserved. Implement one shared JsonStore<T> used by both files.
+
+## ISiteManager (interface in GS.Mounts.Abstractions, implementation in Infrastructure)
+- GetAll() sorted by Name; Get(id); Create(SiteInput) assigns Id; Update(id, SiteInput) keeps Id;
+  Delete(id, SiteDeleteMode { RefuseIfInUse, DetachSlotsToCustom }); SlotsUsing(id);
+  event Changed (Created | Updated | Deleted + Id).
+- SiteInput(Name, LatitudeDeg, LongitudeDeg, ElevationM). Calls processed one at a time; validation returns
+  field-level errors.
+
+## Slot site setting (replaces plain slot "site" object)
+- { "mode": "Linked", "siteId": 2 }  or  { "mode": "Custom", "custom": { name?, latitudeDeg, longitudeDeg,
+  elevationM } }.
+- Linked: slot uses the site's current values; site updates apply live to every linked slot (after any slew in
+  progress).
+- Custom: own values, same validation.
+- Linked -> Custom pre-fills from the site. "Save as new site" creates a site from custom values and links the slot.
+- siteId not found: warning on Overview; slot cannot connect until a site is chosen.
+
+## Delete a site in use
+- RefuseIfInUse (default): fail and list slots. DetachSlotsToCustom: copy values into each linked slot as Custom,
+  then delete. UI offers both.
+
+## ASCOM SiteLatitude / SiteLongitude / SiteElevation setters
+- Per-slot setting allowClientSiteChanges (default true).
+- Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
+  a client; dashboard shows "Site changed by <client>; now custom".
+- allowClientSiteChanges false: setters throw InvalidOperationException.
+
+## UI
+- /sites page (SitesViewModel): table Id, Name, coordinates, elevation, slots using it; Add, Edit, Delete.
+- Coordinate input: decimal degrees or D:M:S with N/S/E/W; stored decimal; displayed both ways.
+- Slot setup: site picker (list + "Custom"), custom fields, "Save as new site".
+
+## GSServer import (14.1.3)
+- Site group: link to an existing site matching within 0.000001 deg and 1 m, else create "Imported from GSServer"
+  (numbered if the name exists).
+
+## Tests
+- CRUD with validation errors; ids not reused after delete; unique names; +180 longitude normalized; linked slot
+  updates on site change; delete refused when in use; detach copies values; ASCOM setter on Linked slot converts to
+  Custom; missing siteId handled; sites.json atomic write, migration, corrupt-file recovery.
