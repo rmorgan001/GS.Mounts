@@ -607,6 +607,11 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Setup dialogs (owner, 2026-11-28)
+
+Move rates, pulse rates and the driver settings are dialogs opened from a "Rates and driver" card. A dialog's Save saves
+the page and closes if accepted; Cancel puts its own boxes back.
+
 ## An X on notifications (owner, 2026-11-28)
 
 Every message box on every page and dialog has an X. A closed refusal or "Saved" is forgotten, so the next one shows.

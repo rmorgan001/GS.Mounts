@@ -1,0 +1,42 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+@* Part of the setup page in a dialog. Always in the page, shown when asked for, so that its boxes keep what is
+   typed. *@
+<div class="confirm-backdrop setup-dialog @(Open ? "" : "closed")" @onkeydown="Key">
+    <div class="confirm setup-box" role="dialog" aria-modal="true">
+        @ChildContent
+        @if (Open && Error is { } refused)
+        {
+            <Notice Role="alert" Dismissed="Dismissed" About="@(refused)">@refused</Notice>
+        }
+        <div class="row">
+            <button type="button" class="go" @onclick="Saved">@Text["Save"]</button>
+            <button type="button" @onclick="Cancelled">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public bool Open { get; set; }
+
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public EventCallback Saved { get; set; }
+
+    [Parameter]
+    public EventCallback Cancelled { get; set; }
+
+    [Parameter]
+    public EventCallback Dismissed { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Cancelled.InvokeAsync() : Task.CompletedTask;
+}

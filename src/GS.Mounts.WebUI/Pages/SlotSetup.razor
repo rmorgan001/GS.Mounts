@@ -183,66 +183,90 @@ else
             </section>
 
             <section>
-                <h3>@Text["MoveRates"]</h3>
-                <div class="rates">
-                    @for (var i = 0; i < _view.MoveRates.Count; i++)
+                <h3>@Text["MoreSettings"]</h3>
+                <div class="stack">
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)">@Text["PulseRates"]</button>
+                    @if (_view.DriverFields.Count > 0)
                     {
-                        var n = i;
-                        <label>@Text["MoveRateNumber", n + 1] <input @bind="_view.MoveRates[n]" inputmode="decimal" /></label>
+                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
                     }
                 </div>
             </section>
-
-            <section>
-                <h3>@Text["PulseRates"]</h3>
-                <table class="pulse-chart">
-                    <thead>
-                        <tr><th></th><th>@Text["RateHeading"]</th><th>@Text["DurationHeading"]</th><th>@Text["IntervalHeading"]</th></tr>
-                    </thead>
-                    <tbody>
-                        @for (var i = 0; i < _view.PulseRows.Count; i++)
-                        {
-                            var row = _view.PulseRows[i];
-                            var name = Text["PulseRateNumber", i + 1].Value;
-                            <tr>
-                                <th scope="row">@name</th>
-                                <td><input @bind="row.Rate" inputmode="decimal" aria-label="@name @Text["RateHeading"]" /></td>
-                                <td><input @bind="row.Duration" inputmode="numeric" aria-label="@name @Text["DurationHeading"]" /></td>
-                                <td><input @bind="row.Interval" inputmode="numeric" aria-label="@name @Text["IntervalHeading"]" /></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </section>
         </div>
 
-        @* In a grid of its own, so that its height does not set the others'. *@
-        <div class="cards driver">
-            @if (_view.DriverFields.Count > 0)
-            {
-                <section class="wide">
-                    <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
-                    <div class="fields">
-                        @foreach (var field in _view.DriverFields.Where(f => !f.Advanced))
+        <SetupPartDialog Open="@(_dialog == SetupPart.MoveRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Cancelled="CancelDialog" Dismissed="_view.ClearError">
+            <div class="cards">
+                <section>
+                    <h3>@Text["MoveRates"]</h3>
+                    <div class="rates">
+                        @for (var i = 0; i < _view.MoveRates.Count; i++)
                         {
-                            @Editor(field)
+                            var n = i;
+                            <label>@Text["MoveRateNumber", n + 1] <input @bind="_view.MoveRates[n]" inputmode="decimal" /></label>
                         }
                     </div>
-                    @if (_view.DriverFields.Any(f => f.Advanced))
-                    {
-                        <details class="advanced">
-                            <summary>@Text["Advanced"]</summary>
-                            <div class="fields">
-                                @foreach (var field in _view.DriverFields.Where(f => f.Advanced))
-                                {
-                                    @Editor(field)
-                                }
-                            </div>
-                        </details>
-                    }
                 </section>
-            }
-        </div>
+            </div>
+        </SetupPartDialog>
+
+        <SetupPartDialog Open="@(_dialog == SetupPart.PulseRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Cancelled="CancelDialog" Dismissed="_view.ClearError">
+            <div class="cards">
+                <section>
+                    <h3>@Text["PulseRates"]</h3>
+                    <table class="pulse-chart">
+                        <thead>
+                            <tr><th></th><th>@Text["RateHeading"]</th><th>@Text["DurationHeading"]</th><th>@Text["IntervalHeading"]</th></tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < _view.PulseRows.Count; i++)
+                            {
+                                var row = _view.PulseRows[i];
+                                var name = Text["PulseRateNumber", i + 1].Value;
+                                <tr>
+                                    <th scope="row">@name</th>
+                                    <td><input @bind="row.Rate" inputmode="decimal" aria-label="@name @Text["RateHeading"]" /></td>
+                                    <td><input @bind="row.Duration" inputmode="numeric" aria-label="@name @Text["DurationHeading"]" /></td>
+                                    <td><input @bind="row.Interval" inputmode="numeric" aria-label="@name @Text["IntervalHeading"]" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </SetupPartDialog>
+
+        <SetupPartDialog Open="@(_dialog == SetupPart.Driver)" Error="@_view.ErrorMessage" Saved="SaveDialog"
+                         Cancelled="CancelDialog" Dismissed="_view.ClearError">
+            <div class="cards driver">
+                @if (_view.DriverFields.Count > 0)
+                {
+                    <section class="wide">
+                        <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
+                        <div class="fields">
+                            @foreach (var field in _view.DriverFields.Where(f => !f.Advanced))
+                            {
+                                @Editor(field)
+                            }
+                        </div>
+                        @if (_view.DriverFields.Any(f => f.Advanced))
+                        {
+                            <details class="advanced">
+                                <summary>@Text["Advanced"]</summary>
+                                <div class="fields">
+                                    @foreach (var field in _view.DriverFields.Where(f => f.Advanced))
+                                    {
+                                        @Editor(field)
+                                    }
+                                </div>
+                            </details>
+                        }
+                    </section>
+                }
+            </div>
+        </SetupPartDialog>
 
         @if (_import is not null)
         {
@@ -298,6 +322,8 @@ else
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
+    private SetupPart? _dialog;
+    private Action? _restore;
     private bool _watching;
 
     [Parameter]
@@ -354,6 +380,27 @@ else
     }
 
     private void Cancel() => Answer(SetupResult.Cancelled);
+
+    private void OpenDialog(SetupPart part)
+    {
+        _view!.ClearError();
+        _restore = _view.Remember(part);
+        _dialog = part;
+    }
+
+    // A dialog's Save saves the page; it stays open if that is refused.
+    private void SaveDialog()
+    {
+        Save();
+        if (_saved) _dialog = null;
+    }
+
+    private void CancelDialog()
+    {
+        _restore?.Invoke();
+        _view!.ClearError();
+        _dialog = null;
+    }
 
     // Saving as a new site saves the slot too.
     private void SaveAsNewSite()

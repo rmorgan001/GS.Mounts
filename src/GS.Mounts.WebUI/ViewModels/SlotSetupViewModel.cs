@@ -25,6 +25,14 @@ using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
+/// <summary>A part of the setup page that has a dialog of its own.</summary>
+public enum SetupPart
+{
+    MoveRates,
+    PulseRates,
+    Driver
+}
+
 /// <summary>
 /// One slot's settings as text a person edits. Numbers are in the language of the interface; an empty box means
 /// none, where a setting may be absent.
@@ -189,6 +197,35 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     /// <summary>The driver's fields by key, as text; empty leaves the driver's default.</summary>
     public Dictionary<string, string> Fields { get; } = [];
+
+    /// <summary>
+    /// Notes a part of the page as it stands, and returns what puts it back: for a dialog's Cancel.
+    /// </summary>
+    public Action Remember(SetupPart part)
+    {
+        switch (part)
+        {
+            case SetupPart.MoveRates:
+                var rates = MoveRates.ToArray();
+                return () =>
+                {
+                    for (var i = 0; i < rates.Length; i++) MoveRates[i] = rates[i];
+                };
+            case SetupPart.PulseRates:
+                var rows = PulseRows.Select(r => (r.Rate, r.Duration, r.Interval)).ToArray();
+                return () =>
+                {
+                    for (var i = 0; i < rows.Length; i++)
+                        (PulseRows[i].Rate, PulseRows[i].Duration, PulseRows[i].Interval) = rows[i];
+                };
+            default:
+                var fields = Fields.ToArray();
+                return () =>
+                {
+                    foreach (var (key, value) in fields) Fields[key] = value;
+                };
+        }
+    }
 
     /// <summary>Reads the saved settings, discarding edits.</summary>
     public void Load()

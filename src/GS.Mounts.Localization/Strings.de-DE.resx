@@ -300,4 +300,5 @@ Montierungen anhalten und beenden?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Use current position</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
+  <data name="MoreSettings" xml:space="preserve"><value>Rates and driver</value></data>
 </root>
