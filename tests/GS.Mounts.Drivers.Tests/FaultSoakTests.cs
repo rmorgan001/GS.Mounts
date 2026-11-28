@@ -29,6 +29,7 @@ namespace GS.Mounts.Drivers.Tests;
 /// Faults in one reply in twenty, on the real clock, for as long as GSM_FAULT_SECONDS says: CI runs ten minutes
 /// (spec section 17), a developer's run a few seconds. No reply may reach a request that did not ask for it.
 /// </summary>
+[Collection(RealClockCollection.Name)]
 public sealed class FaultSoakTests
 {
     private sealed class NoLog : ILinkLog

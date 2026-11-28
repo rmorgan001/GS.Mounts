@@ -34,6 +34,8 @@ public sealed class SlotSetupViewModel : ObservableObject
     private readonly ISlotSetup _setup;
     private readonly ISiteManager? _sites;
     private string _choice = "";
+    private string _shownPark = "";
+    private (string, string, string, string, string) _shownSite;
     private string? _error;
     private const string NewSlotDriver = "Simulator";
     private const double NoAltitudeLimit = -90;
@@ -169,6 +171,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             : "";
         Show(s.Site?.Custom?.ToObservingSite(), s.Site?.Custom?.Name);
         AllowClientSiteChanges = s.AllowClientSiteChanges;
+        _shownSite = SiteBoxes;
         EquatorialSystem = s.EquatorialSystem;
         var limits = s.Limits ?? new LimitSettings();
         // -90 degrees is no horizon limit, shown as none chosen.
@@ -180,7 +183,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
-        ParkName = s.Park.Name ?? "";
+        ParkName = _shownPark = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
         ControlMode = s.ControlMode;
@@ -279,7 +282,8 @@ public sealed class SlotSetupViewModel : ObservableObject
             DisplayName = DisplayName.Trim(),
             PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
             PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),
-            Site = site,
+            // Left as they were shown, these keep what a client or the mount has saved since.
+            Site = SiteBoxes == _shownSite ? latest.Site : site,
             AllowClientSiteChanges = AllowClientSiteChanges,
             EquatorialSystem = EquatorialSystem,
             Limits = limits,
@@ -287,7 +291,8 @@ public sealed class SlotSetupViewModel : ObservableObject
             GuideRates = rates,
             Park = latest.Park with
             {
-                Name = ParkName.Length == 0 ? null : ParkName, TrackAfterUnpark = TrackAfterUnpark
+                Name = ParkName == _shownPark ? latest.Park.Name : ParkName.Length == 0 ? null : ParkName,
+                TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,
             AllowRawCommands = AllowRawCommands,
@@ -353,6 +358,9 @@ public sealed class SlotSetupViewModel : ObservableObject
             _ => saved
         };
     }
+
+    private (string, string, string, string, string) SiteBoxes =>
+        (_choice, Latitude, Longitude, Elevation, SiteName);
 
     // The values in the boxes, or null if the place is left empty.
     private CustomSite? OwnSite()

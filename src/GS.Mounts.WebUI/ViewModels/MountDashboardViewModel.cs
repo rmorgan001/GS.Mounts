@@ -28,6 +28,8 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     // Axes this page set moving and has not stopped.
     private readonly HashSet<Axis> _held = [];
     private readonly Lock _gate = new();
+    // How often each axis's button has gone down.
+    private readonly int[] _starts = new int[2];
     // The last move command sent, so that a stop never overtakes the start it answers.
     private Task _moves = Task.CompletedTask;
     private MountPanelState _state;
@@ -113,14 +115,31 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         lock (_gate)
         {
             _held.Add(axis);
+            _starts[(int)axis]++;
             return Send(() => _panel.MoveAxis(axis, rate));
         }
     }
 
-    /// <summary>A direction button has come up, or the pointer has left it.</summary>
+    /// <summary>
+    /// A direction button has come up, or the pointer has left it. The axis stays held until a stop gets through,
+    /// so that leaving the page tries again.
+    /// </summary>
     public Task StopMove(Axis axis)
     {
-        lock (_gate) return _held.Remove(axis) ? Send(() => _panel.MoveAxis(axis, 0)) : Task.CompletedTask;
+        lock (_gate)
+        {
+            if (!_held.Contains(axis)) return Task.CompletedTask;
+            var start = _starts[(int)axis];
+            return Send(() =>
+            {
+                _panel.MoveAxis(axis, 0);
+                lock (_gate)
+                {
+                    // Not if the button has gone down again meanwhile.
+                    if (_starts[(int)axis] == start) _held.Remove(axis);
+                }
+            }, stopping: true);
+        }
     }
 
     /// <summary>Stops whatever this page set moving and has not stopped.</summary>
@@ -135,8 +154,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public void Dispose() => ReleaseMoves().Wait(TimeSpan.FromSeconds(15));
 
     // Called with _gate held.
-    private Task Send(Action command) => _moves = _moves.ContinueWith(
-        _ => Try(command), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+    private Task Send(Action command, bool stopping = false) => _moves = _moves.ContinueWith(
+        _ => Try(command, keepMessage: stopping), CancellationToken.None, TaskContinuationOptions.None,
+        TaskScheduler.Default);
 
     private EquatorialCoordinates Target() => new(
         Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
@@ -146,12 +166,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             ? value
             : throw new FormatException($"{name} must be a number");
 
-    private void Try(Action action)
+    // A stop that follows by itself leaves any message where the user can read it.
+    private void Try(Action action, bool keepMessage = false)
     {
         try
         {
             action();
-            ErrorMessage = null;
+            if (!keepMessage) ErrorMessage = null;
         }
         catch (Exception e)
         {

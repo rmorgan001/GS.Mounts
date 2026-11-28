@@ -600,6 +600,25 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Code review of everything after 7b (2026-11-28)
+
+One automated pass over `66ab09d..b248a11`. Nine findings, all confirmed in the code and fixed with tests seen to fail
+(the sleep case of the third was already refused by another route).
+1. A parked mount's park position could be changed, and the next connection would then take the axes to be there.
+   Refused until unparked.
+2. A failed button stop was never sent again. The axis stays held until a stop gets through.
+3. An ASCOM client could change the site of a mount under API control.
+4. Park position, "track after unpark" and axis travel saved under a connected mount were ignored. They apply now; the
+   coordinate system and mount type still wait for the next connection.
+5. A settings or sites file repeating a name stopped the server. It is treated as damaged.
+6. An old setup page undid a site or park name chosen since. Unchanged boxes keep the saved values.
+7. Limits were not watched during a slew's settle time.
+8. `SiteElevation` accepted -500 to -300 m, which ASCOM refuses. Now -300 to 9000: **ASCOM allows 10000 and a saved
+   site ends at 9000, for the owner to decide.**
+9. Releasing a button cleared the reason its move was refused.
+
+Conform has not run since the site properties became writable.
+
 ## Header, as in GS Point3D Web (owner, 2026-11-28)
 
 - The version shows beside "GS Mounts" at the top left. The program is now 0.1.0, the installer's number.

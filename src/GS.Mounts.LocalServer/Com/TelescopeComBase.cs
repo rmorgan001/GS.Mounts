@@ -253,7 +253,8 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
         set => Set(nameof(SiteElevation), value,
-            () => ChangeSite(value is >= -500 and <= 9000, site => site with { ElevationM = value }));
+            // ASCOM's range starts at -300 and a saved site's ends at 9000.
+            () => ChangeSite(value is >= -300 and <= 9000, site => site with { ElevationM = value }));
     }
 
     public double ApertureArea => Absent<double>(nameof(ApertureArea));
@@ -486,6 +487,9 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         var after = change(before);
         // Applications often write the site as they connect; what is there already changes nothing.
         if (after == before) return;
+        if (slot.ControlMode == ControlMode.ApiExclusive)
+            throw new System.InvalidOperationException($"Mount {Slot} is under API control");
+        Session.RequireNotHeld();
         Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(after) });
         if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";
     }

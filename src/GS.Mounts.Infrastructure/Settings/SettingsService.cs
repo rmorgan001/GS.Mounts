@@ -139,6 +139,8 @@ public sealed class SettingsService : ISettingsService
         }
         if (_isRunning(settings.Slot) && ConnectionDiffers(saved, settings, driver))
             throw new SettingsException($"Disconnect Mount {settings.Slot} to change its driver or connection");
+        if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
+            throw new SettingsException($"Unpark Mount {settings.Slot} to change its park position");
         SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values);
         var slots = new SortedDictionary<int, SlotSettings>(_store.Value.Slots)
         {
@@ -146,6 +148,10 @@ public sealed class SettingsService : ISettingsService
         };
         _store.Save(_store.Value with { Slots = slots });
     }
+
+    // The park position in force: the chosen name, and the angles saved under it.
+    private static (string? Name, ParkPosition? Position) Selected(ParkSettings park) =>
+        (park.Name, park.Positions.FirstOrDefault(p => p.Name == park.Name));
 
     private static bool ConnectionDiffers(SlotSettings saved, SlotSettings next, IDriverSettingsSchema? driver) =>
         saved.DriverId != next.DriverId

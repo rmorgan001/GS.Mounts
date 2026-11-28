@@ -166,8 +166,22 @@ internal sealed class JsonStore<T> where T : class
         var version = root["schemaVersion"]?.GetValue<int>() ?? 0;
         if (version < 1) throw new JsonException($"Unknown schema version {version}");
         // Objects are examined only when read: a repeated name shows itself now, not later.
-        _ = root.ToJsonString();
+        Examine(root);
         return (root, version);
+    }
+
+    // Looks into every object and array, which throws for an object that holds a name twice.
+    private static void Examine(JsonNode? node)
+    {
+        switch (node)
+        {
+            case JsonObject o:
+                foreach (var property in o) Examine(property.Value);
+                break;
+            case JsonArray a:
+                foreach (var item in a) Examine(item);
+                break;
+        }
     }
 
     // Takes a parsed file as the content. True if it was brought up to date.

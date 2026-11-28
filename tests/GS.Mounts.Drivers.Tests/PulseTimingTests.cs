@@ -29,6 +29,7 @@ namespace GS.Mounts.Drivers.Tests;
 /// The Milestone 1 pulse target on the real clock: +/-2 ms at 115200 baud while the mount is polled.
 /// The median is held to the target; single pulses get room for a loaded build machine.
 /// </summary>
+[Collection(RealClockCollection.Name)]
 public sealed class PulseTimingTests(ITestOutputHelper output)
 {
     private sealed class NoLog : ILinkLog

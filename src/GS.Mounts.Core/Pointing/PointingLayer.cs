@@ -176,6 +176,7 @@ public sealed class PointingLayer : IDisposable
                 _options = next;
                 _geometry.Use(next.Geometry);
                 _sync.LimitDegrees = next.SyncLimitDegrees;
+                if (next.ParkPosition != old.ParkPosition) _parkPosition = next.ParkPosition;
                 // A rate a client has set stays, unless the saved one has changed.
                 if (next.GuideRateRightAscensionDegreesPerSecond != old.GuideRateRightAscensionDegreesPerSecond)
                     _guideRateRa = next.GuideRateRightAscensionDegreesPerSecond;
@@ -680,7 +681,13 @@ public sealed class PointingLayer : IDisposable
             lock (_apply)
             {
                 if (token.IsCancellationRequested) break;
-                if (_tracking) Refresh(arriving: true);
+                if (_tracking)
+                {
+                    // The poll leaves limits to the motion in progress, so settling has to watch them.
+                    if (Measure(_position(), tracking: true).Passed is { } passed)
+                        throw new InvalidOperationException($"The {passed} limit was passed; the mount was stopped");
+                    Refresh(arriving: true);
+                }
             }
             var step = left < _options.AltAzInterval ? left : _options.AltAzInterval;
             if (!_pause(step, token)) throw new OperationCanceledException(token);

@@ -176,8 +176,9 @@ internal sealed class MountConnection : IDisposable
     }
 
     /// <summary>
-    /// Takes up what can change under a connected mount: site, limits, guide rates and poll intervals. The control
-    /// mode and the raw-commands switch are read from the settings each time they matter.
+    /// Takes up what can change under a connected mount: site, limits and axis travel, park position, guide rates
+    /// and poll intervals. The control mode and the raw-commands switch are read from the settings each time they
+    /// matter. The coordinate system and mount type wait for the next connection.
     /// </summary>
     public void Apply() => Attempt("applying the settings", () =>
     {
@@ -209,8 +210,13 @@ internal sealed class MountConnection : IDisposable
                 {
                     LatitudeDegrees = site.LatitudeDegrees,
                     HourAngleLimitEastDegrees = saved.Geometry.HourAngleLimitEastDegrees,
-                    HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees
+                    HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees,
+                    AxisLimitXDegrees = saved.Geometry.AxisLimitXDegrees,
+                    LowerLimitYDegrees = saved.Geometry.LowerLimitYDegrees,
+                    UpperLimitYDegrees = saved.Geometry.UpperLimitYDegrees
                 },
+                ParkPosition = saved.ParkPosition,
+                TrackAfterUnpark = saved.TrackAfterUnpark,
                 MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
                 SyncLimitDegrees = saved.SyncLimitDegrees,
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
