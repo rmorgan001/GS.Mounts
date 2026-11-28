@@ -27,8 +27,6 @@ public sealed class ComRegistrationTests : IDisposable
     {
         public Dictionary<string, string> Registered { get; } = [];
 
-        public bool IsRegistered(string progId) => Registered.ContainsKey(progId);
-
         public void Register(string progId, string description) => Registered[progId] = description;
 
         public void Unregister(string progId) => Registered.Remove(progId);
@@ -123,28 +121,15 @@ public sealed class ComRegistrationTests : IDisposable
         }
     }
 
+    // The name is the slot's number and nothing else, so that it never changes under an application that knows it.
     [Fact]
-    public void The_chooser_describes_each_slot()
+    public void The_chooser_names_all_six_slots_by_number()
     {
         var profile = new RecordingProfile();
-        SlotSettings Slot(int number) => number switch
-        {
-            1 => new SlotSettings { Slot = 1, DriverId = "Simulator" },
-            2 => new SlotSettings
-            {
-                Slot = 2, DriverId = "SkyWatcher", DisplayName = "EQ6-R",
-                Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM5" }
-            },
-            _ => new SlotSettings { Slot = number }
-        };
+        ComRegistration.RegisterProfiles(profile);
 
-        ComRegistration.RegisterProfiles(profile, Slot);
-
-        profile.Registered.Count.ShouldBe(6);
-        profile.Registered.Keys.ShouldAllBe(id => id.StartsWith("ASCOM."));
-        profile.Registered["ASCOM.GS.Mounts.Telescope1"].ShouldBe("GreenSwamp Mounts 1 \u2013 Simulator");
-        profile.Registered["ASCOM.GS.Mounts.Telescope2"].ShouldBe("GreenSwamp Mounts 2 \u2013 EQ6-R (COM5)");
-        profile.Registered["ASCOM.GS.Mounts.Telescope3"].ShouldBe("GreenSwamp Mounts 3 \u2013 (not configured)");
+        profile.Registered.OrderBy(p => p.Key).Select(p => (p.Key, p.Value)).ShouldBe(
+            Enumerable.Range(1, 6).Select(n => ($"ASCOM.GS.Mounts.Telescope{n}", $"GS Mounts {n}")));
 
         ComRegistration.UnregisterProfiles(profile);
         profile.Registered.ShouldBeEmpty();

@@ -600,6 +600,13 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Chooser names (owner, 2026-11-28, spec 11.3)
+
+`/register` gives all six telescopes to the ASCOM Profile as "GS Mounts 1" to "GS Mounts 6", set up or not. Saving
+setup no longer touches the Profile; the updater is removed. **This replaces** spec 13.3's description with the mount's
+name and port, and the line of `docs/specs/settings.md` that has a save update it. Already registered PCs show the new
+names after registering again. The telescope's ASCOM `Name` property is still "GreenSwamp Mounts n".
+
 ## Coordinates bar (owner, 2026-11-28)
 
 Beside the mount's name, after GS Point3D Web: Ra, Dec, Az, Alt, Lha and Lst, with the state under them (tracking,

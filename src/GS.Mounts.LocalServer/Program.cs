@@ -15,7 +15,6 @@
  */
 using System.Diagnostics;
 using System.Security.Principal;
-using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 
@@ -71,8 +70,7 @@ internal static class Program
     private static void Register(bool machineWide)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The program path is unknown");
-        var settings = new SettingsService(Server.DataFolder, Server.Drivers());
-        ComRegistration.Register(exe, machineWide, new AscomProfile(), settings.GetSlot);
+        ComRegistration.Register(exe, machineWide, new AscomProfile());
     }
 
     private static bool IsElevated

@@ -29,7 +29,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>Slot setup, SetupDialog and the Chooser description (spec section 13.3).</summary>
+/// <summary>Slot setup and SetupDialog (spec section 13.3).</summary>
 public sealed class SetupTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -272,28 +272,6 @@ public sealed class SetupTests : IDisposable
         view.DisplayName = "While connected";
         view.Save().ShouldBeTrue();
         _h.Settings.GetSlot(1).DisplayName.ShouldBe("While connected");
-    }
-
-    [Fact]
-    public void The_chooser_description_follows_a_save_only_where_registered()
-    {
-        var profile = new RecordingProfile();
-        profile.Registered["ASCOM.GS.Mounts.Telescope1"] = "old";
-        using var chooser = new ChooserUpdater(profile, _h.Settings, _h.Monitor);
-
-        _h.Configure(1, s => s with { DisplayName = "EQ6" });
-        _h.Configure(2, s => s with { DisplayName = "Spare" });
-
-        profile.Registered.ShouldHaveSingleItem()
-            .Value.ShouldBe("GreenSwamp Mounts 1 – EQ6");
-    }
-
-    private sealed class RecordingProfile : IAscomProfile
-    {
-        public Dictionary<string, string> Registered { get; } = [];
-        public bool IsRegistered(string progId) => Registered.ContainsKey(progId);
-        public void Register(string progId, string description) => Registered[progId] = description;
-        public void Unregister(string progId) => Registered.Remove(progId);
     }
 
     // ---- The page --------------------------------------------------------------------------------------

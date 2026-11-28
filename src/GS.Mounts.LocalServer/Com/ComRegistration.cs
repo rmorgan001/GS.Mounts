@@ -14,7 +14,6 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Reflection;
-using GS.Mounts.Abstractions.Settings;
 using Microsoft.Win32;
 
 namespace GS.Mounts.LocalServer.Com;
@@ -22,7 +21,6 @@ namespace GS.Mounts.LocalServer.Com;
 /// <summary>The ASCOM Profile, which the Chooser reads.</summary>
 public interface IAscomProfile
 {
-    bool IsRegistered(string progId);
     void Register(string progId, string description);
     void Unregister(string progId);
 }
@@ -34,15 +32,13 @@ public sealed class AscomProfile : IAscomProfile
 
     public void Unregister(string progId) => Call("Unregister", progId);
 
-    public bool IsRegistered(string progId) => (bool)Call("IsRegistered", progId)!;
-
-    private static object? Call(string method, params object[] arguments)
+    private static void Call(string method, params object[] arguments)
     {
         var type = Type.GetTypeFromProgID("ASCOM.Utilities.Profile")
                    ?? throw new InvalidOperationException("The ASCOM Platform is not installed");
         var profile = Activator.CreateInstance(type)!;
         type.InvokeMember("DeviceType", BindingFlags.SetProperty, null, profile, ["Telescope"]);
-        return type.InvokeMember(method, BindingFlags.InvokeMethod, null, profile, arguments);
+        type.InvokeMember(method, BindingFlags.InvokeMethod, null, profile, arguments);
     }
 }
 
@@ -56,14 +52,14 @@ public static class ComRegistration
     /// Registers in both registry views, and the telescopes with the Chooser. A per-user registration needs no
     /// elevation, but elevated clients do not see it.
     /// </summary>
-    public static void Register(string exePath, bool machineWide, IAscomProfile profile, Func<int, SlotSettings> slot)
+    public static void Register(string exePath, bool machineWide, IAscomProfile profile)
     {
         foreach (var view in Views)
         {
             using var root = OpenClassesRoot(machineWide, view);
             Write(root, exePath, machineWide);
         }
-        RegisterProfiles(profile, slot);
+        RegisterProfiles(profile);
     }
 
     /// <summary>Removes what <see cref="Register"/> wrote. A failure in one view does not spare the other.</summary>
@@ -119,10 +115,11 @@ public static class ComRegistration
         }
     }
 
-    public static void RegisterProfiles(IAscomProfile profile, Func<int, SlotSettings> slot)
+    /// <summary>Gives all six telescopes to the Chooser, whether or not their slots are set up.</summary>
+    public static void RegisterProfiles(IAscomProfile profile)
     {
         foreach (var served in ComClasses.All.Where(c => c.IsTelescope))
-            profile.Register(served.ProgId, Description(slot(served.Slot)));
+            profile.Register(served.ProgId, Description(served.Slot));
     }
 
     public static void UnregisterProfiles(IAscomProfile profile)
@@ -130,23 +127,11 @@ public static class ComRegistration
         foreach (var served in ComClasses.All.Where(c => c.IsTelescope)) profile.Unregister(served.ProgId);
     }
 
-    /// <summary>What the Chooser shows for a slot (spec section 13.3).</summary>
-    public static string Description(SlotSettings slot)
-    {
-        var what = "(not configured)";
-        if (slot.IsConfigured)
-        {
-            what = string.IsNullOrWhiteSpace(slot.DisplayName) ? slot.DriverId! : slot.DisplayName;
-            var port = slot.Transport?.Kind switch
-            {
-                TransportKind.Serial => slot.Transport.FallbackPort,
-                TransportKind.Udp => slot.Transport.Udp?.Address,
-                _ => null
-            };
-            if (!string.IsNullOrWhiteSpace(port)) what += $" ({port})";
-        }
-        return $"GreenSwamp Mounts {slot.Slot} \u2013 {what}";
-    }
+    /// <summary>
+    /// What the Chooser shows for a slot (spec section 11.3). Fixed: nothing the user sets changes it, and the
+    /// mount's name, driver and port show in the server's own pages.
+    /// </summary>
+    public static string Description(int slot) => $"GS Mounts {slot}";
 
     private static RegistryView[] Views => [RegistryView.Registry64, RegistryView.Registry32];
 

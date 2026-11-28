@@ -133,7 +133,6 @@ internal static class Server
             using var events = new WindowsEvents();
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor);
             events.Start();
-            using var chooser = new ChooserUpdater(new AscomProfile(), settings, monitor);
             // The address is known only once the server has started, which is before anyone can ask for setup.
             Uri? address = null;
             var coordinator = new SetupCoordinator(
