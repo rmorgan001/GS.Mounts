@@ -1,0 +1,226 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Text.Json.Nodes;
+using CommunityToolkit.Mvvm.ComponentModel;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.WebUI.ViewModels;
+
+/// <summary>
+/// One slot's settings as text a person edits. Numbers are in the language of the interface; an empty box means
+/// none, where a setting may be absent.
+/// </summary>
+public sealed class SlotSetupViewModel : ObservableObject
+{
+    private readonly ISlotSetup _setup;
+    private SlotSettings _saved = null!;
+    private string? _error;
+
+    public SlotSetupViewModel(ISlotSetup setup, int slot)
+    {
+        _setup = setup;
+        Slot = slot;
+        Load();
+    }
+
+    public int Slot { get; }
+
+    public IReadOnlyList<DriverChoice> Drivers => _setup.Drivers;
+
+    /// <summary>The chosen driver's own fields.</summary>
+    public IReadOnlyList<DriverSettingField> DriverFields =>
+        Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.Fields ?? [];
+
+    public bool Connected { get; private set; }
+
+    public string? ErrorMessage
+    {
+        get => _error;
+        private set => SetProperty(ref _error, value);
+    }
+
+    public string DriverId { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public string ActiveIntervalMs { get; set; } = "";
+    public string IdleIntervalMs { get; set; } = "";
+    public string Latitude { get; set; } = "";
+    public string Longitude { get; set; } = "";
+    public string Elevation { get; set; } = "";
+    public EquatorialSystem EquatorialSystem { get; set; }
+    public string MinimumAltitude { get; set; } = "";
+    public string HourAngleEast { get; set; } = "";
+    public string HourAngleWest { get; set; } = "";
+    public string SyncLimit { get; set; } = "";
+    public string GuideRateRa { get; set; } = "";
+    public string GuideRateDec { get; set; } = "";
+    public string ParkName { get; set; } = "";
+    public IReadOnlyList<string> ParkNames { get; private set; } = [];
+    public bool TrackAfterUnpark { get; set; }
+    public ControlMode ControlMode { get; set; }
+    public bool AllowRawCommands { get; set; }
+
+    /// <summary>The driver's fields by key, as text; empty leaves the driver's default.</summary>
+    public Dictionary<string, string> Fields { get; } = [];
+
+    /// <summary>Reads the saved settings, discarding edits.</summary>
+    public void Load()
+    {
+        var s = _saved = _setup.Get(Slot);
+        Connected = _setup.IsConnected(Slot);
+        DriverId = s.DriverId ?? "";
+        DisplayName = s.DisplayName;
+        ActiveIntervalMs = Text(s.PollIntervalActiveMs);
+        IdleIntervalMs = Text(s.PollIntervalIdleMs);
+        Latitude = Text(s.Site?.LatitudeDegrees);
+        Longitude = Text(s.Site?.LongitudeDegrees);
+        Elevation = Text(s.Site?.ElevationMetres);
+        EquatorialSystem = s.EquatorialSystem;
+        MinimumAltitude = Text(s.Limits?.MinimumAltitudeDegrees);
+        HourAngleEast = Text(s.Limits?.HourAngleLimitEastDegrees);
+        HourAngleWest = Text(s.Limits?.HourAngleLimitWestDegrees);
+        SyncLimit = Text(s.SyncLimitDegrees);
+        GuideRateRa = Text(s.GuideRates?.RightAscensionDegreesPerSecond);
+        GuideRateDec = Text(s.GuideRates?.DeclinationDegreesPerSecond);
+        ParkName = s.ParkName ?? "";
+        ParkNames = [.. s.ParkPositions.Select(p => p.Name)];
+        TrackAfterUnpark = s.TrackAfterUnpark;
+        ControlMode = s.ControlMode;
+        AllowRawCommands = s.AllowRawCommands;
+        Fields.Clear();
+        foreach (var field in Drivers.SelectMany(d => d.Fields))
+        {
+            JsonNode? node = s.DriverSettings;
+            foreach (var part in field.Key.Split('.')) node = (node as JsonObject)?[part];
+            Fields[field.Key] = node?.ToString() ?? "";
+        }
+        ErrorMessage = null;
+    }
+
+    /// <summary>Saves the slot. False, with a message, if a value cannot be used.</summary>
+    public bool Save()
+    {
+        try
+        {
+            _setup.Save(Edited());
+            Load();
+            return true;
+        }
+        catch (Exception e)
+        {
+            // Whatever refused the settings, the message is for the person who typed them.
+            ErrorMessage = e.Message;
+            return false;
+        }
+    }
+
+    private SlotSettings Edited()
+    {
+        var latitude = Optional(Latitude, "Latitude");
+        var longitude = Optional(Longitude, "Longitude");
+        ObservingSite? site = latitude is null && longitude is null
+            ? null
+            : new ObservingSite(
+                latitude ?? throw new FormatException("Latitude is needed with longitude"),
+                longitude ?? throw new FormatException("Longitude is needed with latitude"),
+                Optional(Elevation, "Elevation") ?? 0);
+
+        var altitude = Optional(MinimumAltitude, "Horizon limit");
+        var east = Optional(HourAngleEast, "East hour angle limit");
+        var west = Optional(HourAngleWest, "West hour angle limit");
+        var limits = altitude is null && east is null && west is null
+            ? null
+            : new LimitSettings(altitude ?? -90, east ?? 0, west ?? 0);
+
+        var ra = Optional(GuideRateRa, "RA guide rate");
+        var dec = Optional(GuideRateDec, "Declination guide rate");
+        var rates = ra is null && dec is null
+            ? null
+            : new GuideRateSettings(
+                ra ?? throw new FormatException("Both guide rates are needed, or neither"),
+                dec ?? throw new FormatException("Both guide rates are needed, or neither"));
+
+        return _saved with
+        {
+            DriverId = DriverId.Length == 0 ? null : DriverId,
+            DisplayName = DisplayName.Trim(),
+            PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
+            PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),
+            Site = site,
+            EquatorialSystem = EquatorialSystem,
+            Limits = limits,
+            SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
+            GuideRates = rates,
+            ParkName = ParkName.Length == 0 ? null : ParkName,
+            TrackAfterUnpark = TrackAfterUnpark,
+            ControlMode = ControlMode,
+            AllowRawCommands = AllowRawCommands,
+            DriverSettings = DriverValues()
+        };
+    }
+
+    // What is saved already, with the fields on show put in; anything else the driver saved is kept.
+    private JsonObject DriverValues()
+    {
+        var values = (JsonObject)_saved.DriverSettings.DeepClone();
+        foreach (var field in DriverFields)
+        {
+            var text = Fields.GetValueOrDefault(field.Key, "").Trim();
+            var path = field.Key.Split('.');
+            var owner = values;
+            foreach (var part in path[..^1])
+            {
+                if (owner[part] is not JsonObject inner)
+                {
+                    if (text.Length == 0) break;
+                    owner[part] = inner = [];
+                }
+                owner = inner;
+            }
+            if (text.Length == 0)
+            {
+                owner.Remove(path[^1]);
+                continue;
+            }
+            owner[path[^1]] = field.Type switch
+            {
+                SettingFieldType.Boolean => JsonValue.Create(bool.Parse(text)),
+                SettingFieldType.Integer => JsonValue.Create(Whole(text, field.Key)),
+                SettingFieldType.Number => JsonValue.Create(Number(text, field.Key)),
+                _ => JsonValue.Create(text)
+            };
+        }
+        return values;
+    }
+
+    private static string Text(double? value) => value?.ToString(CultureInfo.CurrentCulture) ?? "";
+
+    private static double? Optional(string text, string name) =>
+        string.IsNullOrWhiteSpace(text) ? null : Number(text, name);
+
+    private static double Number(string text, string name) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value) && double.IsFinite(value)
+            ? value
+            : throw new FormatException($"{name} must be a number");
+
+    private static int Whole(string text, string name) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value)
+            ? value
+            : throw new FormatException($"{name} must be a whole number");
+}

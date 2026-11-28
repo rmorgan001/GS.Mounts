@@ -28,6 +28,7 @@ else
         }
         <span>@Text["Clients"]: @state.Clients</span>
         <span>@Text["Control"]: @Text["Control" + state.ControlMode]</span>
+        <a href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
     </div>
     @if (_view.ErrorMessage is { } error)
     {

@@ -57,7 +57,15 @@ internal sealed class TrayIcon : IDisposable
             exit.Click += (_, _) => actions.Exit();
             var open = new ToolStripMenuItem("Open UI") { Enabled = actions.HasUi };
             open.Click += (_, _) => actions.OpenUi();
-            strip.Items.AddRange([stop, new ToolStripSeparator(), open, exit]);
+            strip.Items.AddRange([stop, new ToolStripSeparator(), open]);
+            for (var number = 1; number <= Abstractions.Settings.SlotSettings.SlotCount; number++)
+            {
+                var slot = number;
+                var setup = new ToolStripMenuItem($"Mount {slot} setup…") { Enabled = actions.HasUi };
+                setup.Click += (_, _) => actions.OpenSetup(slot);
+                strip.Items.Add(setup);
+            }
+            strip.Items.AddRange([new ToolStripSeparator(), exit]);
 
             using var icon = new NotifyIcon
             {

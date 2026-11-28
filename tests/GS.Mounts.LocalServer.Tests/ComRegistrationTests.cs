@@ -27,6 +27,8 @@ public sealed class ComRegistrationTests : IDisposable
     {
         public Dictionary<string, string> Registered { get; } = [];
 
+        public bool IsRegistered(string progId) => Registered.ContainsKey(progId);
+
         public void Register(string progId, string description) => Registered[progId] = description;
 
         public void Unregister(string progId) => Registered.Remove(progId);

@@ -92,4 +92,58 @@
   <data name="Late" xml:space="preserve"><value>Late replies</value></data>
   <data name="Express" xml:space="preserve"><value>Express</value></data>
   <data name="Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Setup" xml:space="preserve"><value>Setup</value></data>
+  <data name="SetupAsked" xml:space="preserve"><value>Opened by an ASCOM application — Save to return</value></data>
+  <data name="SetupAnswered" xml:space="preserve"><value>Done. You can close this page.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved. Changes apply when the mount next connects.</value></data>
+  <data name="DisconnectToChange" xml:space="preserve"><value>Disconnect Mount {0} to change its driver or connection</value></data>
+  <data name="AllowRaw" xml:space="preserve"><value>Allow raw commands</value></data>
+  <data name="ActiveInterval" xml:space="preserve"><value>Poll interval when moving (ms)</value></data>
+  <data name="IdleInterval" xml:space="preserve"><value>Poll interval when idle (ms)</value></data>
+  <data name="PollNote" xml:space="preserve"><value>A two-axis poll takes roughly 30 to 50 ms at 9600 baud; USB adapters add their latency.</value></data>
+  <data name="Site" xml:space="preserve"><value>Observing site</value></data>
+  <data name="Latitude" xml:space="preserve"><value>Latitude (°, north positive)</value></data>
+  <data name="Longitude" xml:space="preserve"><value>Longitude (°, east positive)</value></data>
+  <data name="Elevation" xml:space="preserve"><value>Elevation (m)</value></data>
+  <data name="EquatorialSystem" xml:space="preserve"><value>Coordinates</value></data>
+  <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentric</value></data>
+  <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
+  <data name="ParkPosition" xml:space="preserve"><value>Park position</value></data>
+  <data name="DefaultPark" xml:space="preserve"><value>Default</value></data>
+  <data name="TrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
+  <data name="Limits" xml:space="preserve"><value>Limits</value></data>
+  <data name="HorizonLimit" xml:space="preserve"><value>Lowest altitude (°)</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>East of meridian (°)</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>West of meridian (°)</value></data>
+  <data name="SyncLimit" xml:space="preserve"><value>Largest sync (°)</value></data>
+  <data name="GuideRates" xml:space="preserve"><value>Guide rates</value></data>
+  <data name="DriverSettings" xml:space="preserve"><value>Driver settings</value></data>
+  <data name="Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Discard" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="SimulatorMountType" xml:space="preserve"><value>Mount type</value></data>
+  <data name="SimulatorHomeSensor" xml:space="preserve"><value>Home sensors</value></data>
+  <data name="SimulatorMaximumRate" xml:space="preserve"><value>Fastest rate (°/s)</value></data>
+  <data name="SimulatorAcceleration" xml:space="preserve"><value>Acceleration (°/s²)</value></data>
+  <data name="SimulatorLatency" xml:space="preserve"><value>Controller latency (ms)</value></data>
+  <data name="SimulatorJitter" xml:space="preserve"><value>Latency jitter (ms)</value></data>
+  <data name="CanFindHome" xml:space="preserve"><value>CanFindHome</value></data>
+  <data name="CanPark" xml:space="preserve"><value>CanPark</value></data>
+  <data name="CanUnpark" xml:space="preserve"><value>CanUnpark</value></data>
+  <data name="CanSetPark" xml:space="preserve"><value>CanSetPark</value></data>
+  <data name="CanPulseGuide" xml:space="preserve"><value>CanPulseGuide</value></data>
+  <data name="CanSetGuideRates" xml:space="preserve"><value>CanSetGuideRates</value></data>
+  <data name="CanSetTracking" xml:space="preserve"><value>CanSetTracking</value></data>
+  <data name="CanSetRightAscensionRate" xml:space="preserve"><value>CanSetRightAscensionRate</value></data>
+  <data name="CanSetDeclinationRate" xml:space="preserve"><value>CanSetDeclinationRate</value></data>
+  <data name="CanSetPierSide" xml:space="preserve"><value>CanSetPierSide</value></data>
+  <data name="CanSlew" xml:space="preserve"><value>CanSlew</value></data>
+  <data name="CanSlewAsync" xml:space="preserve"><value>CanSlewAsync</value></data>
+  <data name="CanSlewAltAz" xml:space="preserve"><value>CanSlewAltAz</value></data>
+  <data name="CanSlewAltAzAsync" xml:space="preserve"><value>CanSlewAltAzAsync</value></data>
+  <data name="CanSync" xml:space="preserve"><value>CanSync</value></data>
+  <data name="CanSyncAltAz" xml:space="preserve"><value>CanSyncAltAz</value></data>
+  <data name="CanMoveAxis1" xml:space="preserve"><value>CanMoveAxis1</value></data>
+  <data name="CanMoveAxis2" xml:space="preserve"><value>CanMoveAxis2</value></data>
 </root>

@@ -25,6 +25,15 @@ public sealed class ConnectionWatch : CircuitHandler
 {
     public event Action? Lost;
 
+    /// <summary>The browser has connected, again if it was lost.</summary>
+    public event Action? Back;
+
+    public override Task OnConnectionUpAsync(Circuit circuit, CancellationToken cancellationToken)
+    {
+        Back?.Invoke();
+        return Task.CompletedTask;
+    }
+
     public override Task OnConnectionDownAsync(Circuit circuit, CancellationToken cancellationToken)
     {
         Lost?.Invoke();

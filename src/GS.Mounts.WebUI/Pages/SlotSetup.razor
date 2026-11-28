@@ -1,0 +1,219 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/setup"
+@implements IDisposable
+@inject IServiceProvider Services
+@inject GS.Mounts.Abstractions.Setup.ISetupCoordinator Coordinator
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+@using GS.Mounts.Abstractions.Drivers
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Setup
+
+<PageTitle>@Text["Setup"] @Slot - @Text["AppName"]</PageTitle>
+
+@if (_view is null)
+{
+    <h2>@Text["NoSuchMount"]</h2>
+}
+else
+{
+    <h2>@Text["Mount", Slot] <small>@Text["Setup"]</small></h2>
+    @if (_asked is not null)
+    {
+        <p class="banner">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</p>
+    }
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="message" role="alert">@error</p>
+    }
+    @if (_saved)
+    {
+        <p class="message ok">@Text["Saved"]</p>
+    }
+    @if (_view.Connected)
+    {
+        <p class="message">@Text["DisconnectToChange", Slot]</p>
+    }
+
+    <div class="cards">
+        <section>
+            <h3>@Text["Mount", Slot]</h3>
+            <label>@Text["Name"] <input @bind="_view.DisplayName" /></label>
+            <label>@Text["Driver"]
+                <select @bind="_view.DriverId" disabled="@_view.Connected">
+                    <option value="">@Text["NotConfigured"]</option>
+                    @foreach (var driver in _view.Drivers)
+                    {
+                        <option value="@driver.DriverId">@driver.DisplayName</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["Control"]
+                <select @bind="_view.ControlMode">
+                    @foreach (var mode in Enum.GetValues<ControlMode>())
+                    {
+                        <option value="@mode">@Text["Control" + mode]</option>
+                    }
+                </select>
+            </label>
+            <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
+            <label>@Text["ActiveInterval"] <input @bind="_view.ActiveIntervalMs" /></label>
+            <label>@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
+            <p><small>@Text["PollNote"]</small></p>
+        </section>
+
+        <section>
+            <h3>@Text["Site"]</h3>
+            <label>@Text["Latitude"] <input @bind="_view.Latitude" /></label>
+            <label>@Text["Longitude"] <input @bind="_view.Longitude" /></label>
+            <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+            <label>@Text["EquatorialSystem"]
+                <select @bind="_view.EquatorialSystem">
+                    @foreach (var system in Enum.GetValues<EquatorialSystem>())
+                    {
+                        <option value="@system">@Text["Equatorial" + system]</option>
+                    }
+                </select>
+            </label>
+            <h3>@Text["Park"]</h3>
+            <label>@Text["ParkPosition"]
+                <select @bind="_view.ParkName">
+                    <option value="">@Text["DefaultPark"]</option>
+                    @foreach (var name in _view.ParkNames)
+                    {
+                        <option value="@name">@name</option>
+                    }
+                </select>
+            </label>
+            <label class="check"><input type="checkbox" @bind="_view.TrackAfterUnpark" /> @Text["TrackAfterUnpark"]</label>
+        </section>
+
+        <section>
+            <h3>@Text["Limits"]</h3>
+            <label>@Text["HorizonLimit"] <input @bind="_view.MinimumAltitude" /></label>
+            <label>@Text["HourAngleEast"] <input @bind="_view.HourAngleEast" /></label>
+            <label>@Text["HourAngleWest"] <input @bind="_view.HourAngleWest" /></label>
+            <label>@Text["SyncLimit"] <input @bind="_view.SyncLimit" /></label>
+            <h3>@Text["GuideRates"]</h3>
+            <label>@Text["RightAscension"] (°/s) <input @bind="_view.GuideRateRa" /></label>
+            <label>@Text["Declination"] (°/s) <input @bind="_view.GuideRateDec" /></label>
+        </section>
+
+        @if (_view.DriverFields.Count > 0)
+        {
+            <section class="wide">
+                <h3>@Text["DriverSettings"]</h3>
+                <div class="fields">
+                    @foreach (var field in _view.DriverFields)
+                    {
+                        <label>@Text[field.LabelResourceKey]
+                            @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
+                            {
+                                <select value="@_view.Fields[field.Key]" disabled="@_view.Connected"
+                                        @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
+                                    <option value="">@Text["Default"]</option>
+                                    @foreach (var choice in field.Type == SettingFieldType.Boolean ? YesNo : field.Choices!)
+                                    {
+                                        <option value="@choice">@choice</option>
+                                    }
+                                </select>
+                            }
+                            else
+                            {
+                                <input value="@_view.Fields[field.Key]" disabled="@_view.Connected"
+                                       @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty" />
+                            }
+                        </label>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="row actions">
+        <button type="button" @onclick="Save">@Text["Save"]</button>
+        @if (_asked is not null && !_answered)
+        {
+            <button type="button" @onclick="Cancel">@Text["Cancel"]</button>
+        }
+        else
+        {
+            <button type="button" @onclick="Reload">@Text["Discard"]</button>
+        }
+    </div>
+}
+
+@code {
+    private static readonly string[] YesNo = ["True", "False"];
+
+    private SlotSetupViewModel? _view;
+    private Guid? _asked;
+    private bool _answered;
+    private bool _saved;
+    private bool _watching;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [SupplyParameterFromQuery(Name = "session")]
+    public string? Session { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup && Slot is >= 1 and <= SlotSettings.SlotCount)
+            _view = new SlotSetupViewModel(setup, Slot);
+        _asked = Guid.TryParse(Session, out var id) ? id : null;
+    }
+
+    // Only a page in a browser counts; the one drawn on the server first never closes properly.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender || _asked is not { } id) return;
+        _watching = true;
+        Coordinator.PageOpened(Slot, id);
+        Browser.Lost += Lost;
+        Browser.Back += Returned;
+    }
+
+    private void Lost()
+    {
+        if (!_watching || _answered || _asked is not { } id) return;
+        _watching = false;
+        Coordinator.PageClosed(Slot, id);
+    }
+
+    private void Returned()
+    {
+        if (_watching || _answered || _asked is not { } id) return;
+        _watching = true;
+        Coordinator.PageOpened(Slot, id);
+    }
+
+    private void Save()
+    {
+        _saved = _view!.Save();
+        if (_saved) Answer(SetupResult.Saved);
+    }
+
+    private void Cancel() => Answer(SetupResult.Cancelled);
+
+    private void Reload()
+    {
+        _view!.Load();
+        _saved = false;
+    }
+
+    private void Answer(SetupResult result)
+    {
+        if (_asked is not { } id || _answered) return;
+        Coordinator.Complete(Slot, id, result);
+        _answered = true;
+    }
+
+    public void Dispose()
+    {
+        Browser.Lost -= Lost;
+        Browser.Back -= Returned;
+        Lost();
+    }
+}

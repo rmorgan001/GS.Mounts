@@ -27,6 +27,10 @@ internal sealed class Unplugged(SessionHarness h) : IMountDriverFactory
 
     public string DriverId => "Simulator";
 
+    public IDriverSettingsDescriptor Settings => h.Simulator.Settings;
+
+    public void Validate(SlotSettings slot) => h.Simulator.Validate(slot);
+
     public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter)
     {
         var device = h.Simulator.Create(slot, clock, waiter);

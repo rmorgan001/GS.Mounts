@@ -92,6 +92,14 @@ public sealed class TrayMenuTests : IDisposable
     }
 
     [Fact]
+    public void Each_mounts_setup_can_be_opened()
+    {
+        Menu().OpenSetup(3);
+
+        _opened.ShouldBe(["http://127.0.0.1:5050/mount/3/setup"]);
+    }
+
+    [Fact]
     public void Stop_all_stops_every_mount()
     {
         _h.Slots[1].Connect(1);

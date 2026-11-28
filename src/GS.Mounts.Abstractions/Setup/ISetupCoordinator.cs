@@ -36,4 +36,13 @@ public interface ISetupCoordinator
 
     /// <summary>Ends a session. Returns false if that session is no longer open.</summary>
     bool Complete(int slot, Guid sessionId, SetupResult result);
+
+    /// <summary>A page showing the session has opened.</summary>
+    void PageOpened(int slot, Guid sessionId);
+
+    /// <summary>
+    /// A page showing the session has closed. If none comes back shortly, the session ends as closed by the
+    /// browser.
+    /// </summary>
+    void PageClosed(int slot, Guid sessionId);
 }

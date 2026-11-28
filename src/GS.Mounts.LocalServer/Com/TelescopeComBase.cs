@@ -17,6 +17,7 @@ using System.Collections;
 using System.Runtime.InteropServices;
 using ASCOM;
 using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Core.Domain;
@@ -33,6 +34,7 @@ namespace GS.Mounts.LocalServer.Com;
 [ComVisible(true), ClassInterface(ClassInterfaceType.None)]
 public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposable
 {
+    private static readonly TimeSpan SetupTimeout = TimeSpan.FromMinutes(15);
     private static readonly string Version =
         typeof(TelescopeComBase).Assembly.GetName().Version?.ToString(2) ?? "0.1";
 
@@ -117,8 +119,14 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     public string Action(string ActionName, string ActionParameters) => Call(MemberKind.Method, nameof(Action),
         ActionName, string () => throw new ActionNotImplementedException(ActionName));
 
-    public void SetupDialog() => Invoke(nameof(SetupDialog), "",
-        () => throw new MethodNotImplementedException(nameof(SetupDialog)));
+    // ASCOM's SetupDialog does not return until the user has finished.
+    public void SetupDialog() => Invoke(nameof(SetupDialog), "", () =>
+    {
+        if (Context.Setup is not { } setup) throw new MethodNotImplementedException(nameof(SetupDialog));
+        var result = setup.RequestSetup(Slot, SetupTimeout);
+        Context.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Information, Slot,
+            $"Setup ended: {result}");
+    });
 
     public void CommandBlind(string Command, bool Raw) => RawCommand(nameof(CommandBlind), Command);
 

@@ -34,6 +34,11 @@ public sealed class TrayMenu(
         if (ui is not null) open(ui.ToString());
     }
 
+    public void OpenSetup(int slot)
+    {
+        if (ui is not null) open(new Uri(ui, $"mount/{slot}/setup").ToString());
+    }
+
     /// <summary>Exits, first asking if any client is connected (spec section 11.5).</summary>
     public void Exit()
     {

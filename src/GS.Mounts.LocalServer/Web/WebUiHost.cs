@@ -15,6 +15,7 @@
  */
 using System.Net;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Setup;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.WebUI;
@@ -42,7 +43,8 @@ public sealed class WebUiHost : IAsyncDisposable
 
     /// <exception cref="IOException">The port is in use.</exception>
     public static async Task<WebUiHost> StartAsync(
-        int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits)
+        int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits, ISlotSetup? setup = null,
+        ISetupCoordinator? coordinator = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -59,6 +61,9 @@ public sealed class WebUiHost : IAsyncDisposable
         builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1;[::1]";
         builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
         builder.Services.AddSingleton(slots);
+        // A host without them serves everything but the setup pages.
+        if (setup is not null) builder.Services.AddSingleton(setup);
+        builder.Services.AddSingleton(coordinator ?? new SetupCoordinator((_, _) => { }, TimeSpan.FromSeconds(10)));
         builder.Services.AddSingleton<CircuitHandler>(circuits);
         builder.Services.AddMountWebUi();
 

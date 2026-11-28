@@ -43,3 +43,12 @@ button.on { border-color: var(--accent); color: var(--accent); font-weight: 600;
 .chart rect.Axis1 { fill: var(--accent); }
 .chart rect.Axis2 { fill: var(--faint); }
 .chart rect.rejected { fill: var(--stop); }
+.cards label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.cards .row label { margin: 0; justify-content: flex-start; }
+.cards label.check { justify-content: flex-start; }
+.cards label.check input { width: auto; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); column-gap: 28px; }
+.banner { background: var(--accent); color: var(--panel); padding: 10px 14px; border-radius: 6px; }
+.message.ok { border-color: var(--accent); }
+.actions { margin-top: 16px; }
+a { color: var(--accent); }

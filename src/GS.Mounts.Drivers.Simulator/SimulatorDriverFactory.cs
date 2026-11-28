@@ -33,6 +33,22 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
     /// <inheritdoc />
     public string DriverId => "Simulator";
 
+    /// <inheritdoc />
+    public IDriverSettingsDescriptor Settings { get; } = new SimulatorSettingsDescriptor();
+
+    /// <inheritdoc />
+    public void Validate(SlotSettings slot)
+    {
+        try
+        {
+            _ = SimulatorSettings.From(slot);
+        }
+        catch (JsonException e)
+        {
+            throw new ArgumentException("The simulator's settings cannot be read: " + e.Message, e);
+        }
+    }
+
     /// <summary>The faults of a slot's simulated connection, which can change while it runs.</summary>
     /// <exception cref="InvalidOperationException">The slot has not been connected.</exception>
     public SimulatorFaults Faults(int slot)

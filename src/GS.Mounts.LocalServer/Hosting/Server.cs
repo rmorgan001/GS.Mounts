@@ -35,11 +35,11 @@ internal static class Server
 
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
-        Action<MonitorType, string> log)
+        SlotSetup setup, SetupCoordinator coordinator, Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -50,15 +50,16 @@ internal static class Server
         }
     }
 
+    private static void OpenBrowser(string address) => System.Diagnostics.Process.Start(
+        new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
+
     // The server works without its icon, as on a machine with nobody signed in.
     private static TrayIcon? ShowTray(
         SlotManager slots, ServerLifetime lifetime, Uri? ui, Action<MonitorType, string> log)
     {
         try
         {
-            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm,
-                address => System.Diagnostics.Process.Start(
-                    new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(), ui));
+            return new TrayIcon(confirm => new TrayMenu(slots, lifetime, confirm, OpenBrowser, ui));
         }
         catch (Exception e)
         {
@@ -90,13 +91,14 @@ internal static class Server
 
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
+            IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers = [new SimulatorDriverFactory()];
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,
                 Settings = settings, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
-                Drivers = [new SimulatorDriverFactory()], KeepAwake = new WindowsKeepAwake()
+                Drivers = drivers, KeepAwake = new WindowsKeepAwake()
             });
             var circuits = new CircuitTracker(clock);
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive,
@@ -109,10 +111,22 @@ internal static class Server
             using var events = new WindowsEvents();
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor);
             events.Start();
-            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits, Log);
+            using var chooser = new ChooserUpdater(new AscomProfile(), settings, monitor);
+            // The address is known only once the server has started, which is before anyone can ask for setup.
+            Uri? address = null;
+            var coordinator = new SetupCoordinator(
+                (slot, session) => OpenBrowser(new Uri(address!, $"mount/{slot}/setup?session={session}").ToString()),
+                TimeSpan.FromSeconds(10));
+            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits,
+                new SlotSetup(slots, settings, drivers), coordinator, Log);
+            address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 
-            using (ClassFactory.RegisterAll(new ComContext(lifetime, slots, monitor, settings, clock)))
+            var context = new ComContext(lifetime, slots, monitor, settings, clock)
+            {
+                Setup = ui is null ? null : coordinator
+            };
+            using (ClassFactory.RegisterAll(context))
             {
                 lifetime.Start();
                 ClassFactory.Resume();

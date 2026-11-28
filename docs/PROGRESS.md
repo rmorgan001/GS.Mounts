@@ -407,7 +407,7 @@ Built in pieces, each committed when finished (owner, 2026-11-27).
 | --- | --- |
 | 7a. Web server, layout, overview, STOP ALL, night theme, tray "Open UI" | Committed 2026-11-27 |
 | 7b. Mount dashboard | Committed 2026-11-27 |
-| 7c. Slot setup, `SetupDialog`, Chooser description | Not started |
+| 7c. Slot setup, `SetupDialog`, Chooser description | Committed. Applying settings to a connected mount follows with the settings work. Its tests were written with the code and not seen to fail first. |
 | 7d. Server settings | Not started |
 | 7e. Logs | Not started |
 | 7f. The five languages | Not started |

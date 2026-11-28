@@ -22,6 +22,7 @@ namespace GS.Mounts.LocalServer.Com;
 /// <summary>The ASCOM Profile, which the Chooser reads.</summary>
 public interface IAscomProfile
 {
+    bool IsRegistered(string progId);
     void Register(string progId, string description);
     void Unregister(string progId);
 }
@@ -33,13 +34,15 @@ public sealed class AscomProfile : IAscomProfile
 
     public void Unregister(string progId) => Call("Unregister", progId);
 
-    private static void Call(string method, params object[] arguments)
+    public bool IsRegistered(string progId) => (bool)Call("IsRegistered", progId)!;
+
+    private static object? Call(string method, params object[] arguments)
     {
         var type = Type.GetTypeFromProgID("ASCOM.Utilities.Profile")
                    ?? throw new InvalidOperationException("The ASCOM Platform is not installed");
         var profile = Activator.CreateInstance(type)!;
         type.InvokeMember("DeviceType", BindingFlags.SetProperty, null, profile, ["Telescope"]);
-        type.InvokeMember(method, BindingFlags.InvokeMethod, null, profile, arguments);
+        return type.InvokeMember(method, BindingFlags.InvokeMethod, null, profile, arguments);
     }
 }
 

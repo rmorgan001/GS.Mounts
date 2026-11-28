@@ -33,6 +33,12 @@ public interface IMountDriverFactory
     /// <summary>The identifier slots save.</summary>
     string DriverId { get; }
 
+    /// <summary>The settings a setup page offers for this driver.</summary>
+    IDriverSettingsDescriptor Settings { get; }
+
+    /// <summary>Throws <see cref="ArgumentException"/> if the driver's saved settings cannot be used.</summary>
+    void Validate(SlotSettings slot);
+
     /// <summary>Creates a driver and transport for a connection to a slot's mount.</summary>
     MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter);
 }
