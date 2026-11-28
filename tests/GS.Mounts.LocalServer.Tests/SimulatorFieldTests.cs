@@ -15,7 +15,7 @@
  */
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
-using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Actuators;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
