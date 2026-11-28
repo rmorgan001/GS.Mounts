@@ -82,6 +82,9 @@ public interface IMountPanel
     /// </summary>
     void EmergencyStop();
 
+    /// <summary>A slew to these coordinates would change the mount's side of the pier.</summary>
+    bool WouldFlip(EquatorialCoordinates target);
+
     /// <summary>Starts parking.</summary>
     void Park();
 

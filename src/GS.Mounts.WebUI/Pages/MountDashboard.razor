@@ -4,6 +4,9 @@
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.WebUI.Layout
+@using Microsoft.JSInterop
+@using GS.Mounts.Core.Pointing
+@inject IJSRuntime Page
 @using Microsoft.AspNetCore.Components.Sections
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
 
@@ -102,14 +105,36 @@ else
                     <div class="pad">
                         @foreach (var (label, place, moves) in Pad)
                         {
-                            <button type="button" class="@place"
+                            <button type="button" class="@(_view.IsLatched(moves) ? place + " on" : place)"
                                     disabled="@(!moves.All(m => m.Axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
-                                    @onpointerdown="() => _view.StartMoves(moves)"
-                                    @onpointerup="() => _view.StopMoves(moves)"
-                                    @onpointerleave="() => _view.StopMoves(moves)"
-                                    @onpointercancel="() => _view.StopMoves(moves)">@label</button>
+                                    @onpointerdown="e => { if (e.Button == 0) _ = _view.Press(moves); }"
+                                    @onpointerup="() => _view.Release(moves)"
+                                    @onpointerleave="() => _view.Release(moves)"
+                                    @onpointercancel="() => _view.Release(moves)">@label</button>
                         }
+                        <button type="button" class="spiral" title="@Text["SpiralSearch"]" aria-label="@Text["SpiralSearch"]"
+                                aria-expanded="@(_spiralShown ? "true" : "false")" disabled="@(!can.CanSlewAsync)"
+                                @onclick="() => _spiralShown = !_spiralShown"><MenuIcon Name="spiral" /></button>
                     </div>
+                    <div class="switches">
+                        <label class="check"><input type="checkbox" checked="@_view.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>
+                        <label class="check"><input type="checkbox" checked="@_view.FlipEastWest" @onchange="e => Switch(FlipEwKey, e)" /> @Text["FlipEastWest"]</label>
+                        <label class="check"><input type="checkbox" checked="@_view.FlipNorthSouth" @onchange="e => Switch(FlipNsKey, e)" /> @Text["FlipNorthSouth"]</label>
+                    </div>
+                    @if (_spiralShown && can.CanSlewAsync)
+                    {
+                        <div class="spiral-panel">
+                            <h3>@Text["SpiralSearch"]</h3>
+                            <label>@Text["SpiralWidth"] <input type="number" min="1" max="600" @bind="_view.SpiralWidthArcminutes" /></label>
+                            <label>@Text["SpiralHeight"] <input type="number" min="1" max="600" @bind="_view.SpiralHeightArcminutes" /></label>
+                            <p class="pulse-timing">@Text["SpiralPoint", _view.SpiralIndex, SpiralSearch.Last]</p>
+                            <div class="buttons">
+                                <button type="button" @onclick="() => Off(_view.SpiralIn)">@Text["SpiralIn"]</button>
+                                <button type="button" @onclick="() => Off(_view.SpiralOut)">@Text["SpiralOut"]</button>
+                                <button type="button" @onclick="_view.SpiralNew">@Text["SpiralNew"]</button>
+                            </div>
+                        </div>
+                    }
                     <h3>@Text["Guide"]</h3>
                     <label>@Text["MoveRate"]
                         <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
@@ -237,6 +262,12 @@ else
     ];
 
     private CancellationTokenSource? _closed;
+    private bool _spiralShown;
+
+    // Each browser remembers each mount's switches.
+    private string OneClickKey => $"gsm-hc-{Slot}-oneclick";
+    private string FlipEwKey => $"gsm-hc-{Slot}-flipew";
+    private string FlipNsKey => $"gsm-hc-{Slot}-flipns";
     private ElementReference _goToFirst;
     private bool _focusGoTo;
     private MountDashboardViewModel? _view;
@@ -256,6 +287,23 @@ else
     };
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
+
+    private async Task Switch(string key, ChangeEventArgs e)
+    {
+        var on = e.Value is true;
+        if (key == OneClickKey) _view!.OneClick = on;
+        else if (key == FlipEwKey) _view!.FlipEastWest = on;
+        else _view!.FlipNorthSouth = on;
+        await Page.InvokeVoidAsync("gsmWindow.keep", key, on);
+    }
+
+    private async Task Recall()
+    {
+        if (_view is null) return;
+        _view.OneClick = await Page.InvokeAsync<bool>("gsmWindow.kept", OneClickKey);
+        _view.FlipEastWest = await Page.InvokeAsync<bool>("gsmWindow.kept", FlipEwKey);
+        _view.FlipNorthSouth = await Page.InvokeAsync<bool>("gsmWindow.kept", FlipNsKey);
+    }
 
     private void OpenGoTo()
     {
@@ -291,6 +339,14 @@ else
             await _goToFirst.FocusAsync();
         }
         if (!firstRender) return;
+        try
+        {
+            await Recall();
+        }
+        catch (Microsoft.JSInterop.JSDisconnectedException)
+        {
+            return; // The page has gone.
+        }
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }

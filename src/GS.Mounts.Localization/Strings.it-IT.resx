@@ -273,4 +273,14 @@ Fermare le montature e uscire?</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
   <data name="TotalClients" xml:space="preserve"><value>Client totali</value></data>
+  <data name="OneClick" xml:space="preserve"><value>One click</value></data>
+  <data name="FlipEastWest" xml:space="preserve"><value>Flip E/W</value></data>
+  <data name="FlipNorthSouth" xml:space="preserve"><value>Flip N/S</value></data>
+  <data name="SpiralSearch" xml:space="preserve"><value>Spiral search</value></data>
+  <data name="SpiralOut" xml:space="preserve"><value>Out</value></data>
+  <data name="SpiralIn" xml:space="preserve"><value>In</value></data>
+  <data name="SpiralNew" xml:space="preserve"><value>New</value></data>
+  <data name="SpiralWidth" xml:space="preserve"><value>Width (′)</value></data>
+  <data name="SpiralHeight" xml:space="preserve"><value>Height (′)</value></data>
+  <data name="SpiralPoint" xml:space="preserve"><value>Point {0} of {1}</value></data>
 </root>

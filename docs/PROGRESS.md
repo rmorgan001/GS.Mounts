@@ -600,6 +600,20 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## One click, direction switches, spiral search, equal heights (owner, 2026-11-28)
+
+- **One click** (GSServer "One Click Start"): a click starts, the next on any direction stops. Also ended by Stop,
+  STOP MOUNT, unticking, leaving the page, a lost connection or a refused move. **The mount keeps moving with nothing
+  held**; after a stop from elsewhere (STOP ALL, a limit) the next click only clears the button.
+- **Flip E/W, Flip N/S** (as GSServer): the pad only, not the guide buttons. All three are kept per browser per mount.
+- **Spiral search**, ported from GSServer SkyTelescopeVM: 49 points, 80' steps by default (4800"), tracking turned on,
+  no meridian flip, a new spiral once outside its reach. As GSServer, the right ascension step is not widened towards
+  the poles. Kept by the page, so leaving forgets it. GSServer's point map, go-to-point and camera calculator are not
+  ported.
+- The Actions and Hand control cards are the same height.
+- New words to translate later: `OneClick`, `FlipEastWest`, `FlipNorthSouth`, `SpiralSearch`, `SpiralOut`,
+  `SpiralIn`, `SpiralNew`, `SpiralWidth`, `SpiralHeight`, `SpiralPoint`.
+
 ## Diagonal hand control buttons (owner, 2026-11-28)
 
 The four corners of the pad move both axes at the chosen rate while held. A corner is disabled unless both axes can be

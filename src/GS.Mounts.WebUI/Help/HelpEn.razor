@@ -142,7 +142,18 @@
             <dd>In the Actions card. Enter the right ascension and declination, then confirm with <strong>Slew</strong>
                 or <strong>Sync</strong>; <strong>Cancel</strong> or Escape closes without doing either.</dd>
             <dt>Hand control</dt>
-            <dd>The axis moves while a button is held, at the chosen rate; a corner button moves both axes. The rates are set on the mount's setup page.</dd>
+            <dd>The axis moves while a button is held, at the chosen rate; a corner button moves both axes.</dd>
+            <dt>One click, Flip E/W, Flip N/S</dt>
+            <dd>With <strong>One click</strong> a click starts the move and the next click on any direction stops it;
+                a Stop button or leaving the page also stops it. <strong>Flip E/W</strong> and <strong>Flip N/S</strong>
+                switch the way the buttons turn each axis. This browser remembers them for each mount. They do not
+                change the guide pulse buttons.</dd>
+            <dt>Spiral search</dt>
+            <dd>The button in the middle of the pad. <strong>Out</strong> slews to the next point of a square spiral
+                around where the mount pointed when the search began, <strong>In</strong> to the one before, and
+                <strong>New</strong> starts afresh from the next place. The steps are in arc minutes (80 to start with).
+                Tracking is turned on. A point needing a meridian flip is refused, and after a move well outside the
+                spiral a new one begins. Leaving the page forgets the search. The rates are set on the mount's setup page.</dd>
             <dt>Guide pulse</dt>
             <dd>North, south, east or west. Choose one of the mount's pulses by its rate, or <strong>Mount
                 setting</strong> for a 1000 ms pulse at the mount's guide rate. A click sends one pulse; holding a

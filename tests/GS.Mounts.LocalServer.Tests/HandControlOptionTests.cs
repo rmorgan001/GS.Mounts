@@ -1,0 +1,359 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Net.Sockets;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The hand control's one click, its direction switches and its spiral search.</summary>
+public sealed class HandControlOptionTests : IDisposable
+{
+    private static readonly (Axis, int)[] Up = [(Axis.Axis2, -1)];
+    private static readonly (Axis, int)[] Left = [(Axis.Axis1, 1)];
+    private static readonly (Axis, int)[] Corner = [(Axis.Axis1, 1), (Axis.Axis2, -1)];
+
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private SlotDirectory Directory => new(_h.Slots, _h.Settings);
+
+    private MountDashboardViewModel Connected()
+    {
+        // A quick simulator, so that the long slews of the search tests take little time.
+        _h.Configure(1, s => s with { DriverSettings = new JsonObject { ["maximumRate"] = 20, ["acceleration"] = 20 } });
+        var view = new MountDashboardViewModel(Directory.Panel(1));
+        view.ConnectCommand.Execute(null);
+        view.ErrorMessage.ShouldBeNull();
+        return view;
+    }
+
+    private (double One, double Two) Axes(MountDashboardViewModel view)
+    {
+        view.Refresh();
+        var snapshot = view.State.Snapshot.ShouldNotBeNull();
+        return (snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);
+    }
+
+    private bool Slewing => _h.Slots[1].Mount.Layer.Slewing;
+
+    private void Still(string what = "the mount to stop") => SessionHarness.Until(() => !Slewing, what);
+
+    // ---- Switching directions --------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(false, false, 1, -1)]
+    [InlineData(true, false, -1, -1)]
+    [InlineData(false, true, 1, 1)]
+    [InlineData(true, true, -1, 1)]
+    public async Task A_switched_direction_turns_its_axis_the_other_way(bool eastWest, bool northSouth, int one, int two)
+    {
+        var view = Connected();
+        view.FlipEastWest = eastWest;
+        view.FlipNorthSouth = northSouth;
+        var before = Axes(view);
+
+        await view.Press(Corner);
+        SessionHarness.Until(() =>
+        {
+            var now = Axes(view);
+            return (now.One - before.One) * one > 0.05 && (now.Two - before.Two) * two > 0.05;
+        }, "both axes to move the expected ways");
+        await view.Release(Corner);
+
+        Still();
+    }
+
+    // ---- One click -------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task Without_it_letting_go_stops()
+    {
+        var view = Connected();
+
+        await view.Press(Up);
+        Slewing.ShouldBeTrue();
+        await view.Release(Up);
+
+        Still();
+    }
+
+    [Fact]
+    public async Task With_it_one_click_starts_and_the_next_stops()
+    {
+        var view = Connected();
+        view.OneClick = true;
+
+        await view.Press(Up);
+        await view.Release(Up);
+        await Task.Delay(200);
+        Slewing.ShouldBeTrue();
+        view.IsLatched(Up).ShouldBeTrue();
+
+        await view.Press(Up);
+        await view.Release(Up);
+
+        Still();
+        view.IsLatched(Up).ShouldBeFalse();
+    }
+
+    // As GSServer: while one is moving, any direction button only stops it.
+    [Fact]
+    public async Task Another_button_stops_the_moving_one_and_starts_nothing()
+    {
+        var view = Connected();
+        view.OneClick = true;
+        await view.Press(Up);
+
+        await view.Press(Left);
+
+        Still();
+        view.IsLatched(Up).ShouldBeFalse();
+        view.IsLatched(Left).ShouldBeFalse();
+        await Task.Delay(200);
+        Slewing.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("abort")]
+    [InlineData("leave")]
+    [InlineData("unticked")]
+    public async Task A_stop_or_leaving_the_page_ends_it(string how)
+    {
+        var view = Connected();
+        view.OneClick = true;
+        await view.Press(Up);
+
+        if (how == "stop") view.Stop();
+        else if (how == "abort") view.AbortCommand.Execute(null);
+        else if (how == "leave") await view.ReleaseMoves();
+        else view.OneClick = false;
+
+        Still();
+        view.IsLatched(Up).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_refused_move_is_not_latched()
+    {
+        var view = new MountDashboardViewModel(Directory.Panel(1)); // not connected
+        view.OneClick = true;
+
+        await view.Press(Up);
+
+        view.ErrorMessage.ShouldNotBeNull();
+        view.IsLatched(Up).ShouldBeFalse();
+    }
+
+    // ---- Spiral search ---------------------------------------------------------------------------------
+
+    private EquatorialCoordinates At(MountDashboardViewModel view)
+    {
+        view.Refresh();
+        return view.State.Snapshot.ShouldNotBeNull().RaDec;
+    }
+
+    private void Arrive()
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (Slewing)
+        {
+            waited.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(60), "the slew should have ended");
+            Thread.Sleep(20);
+        }
+    }
+
+    // A tracking mount a little off the meridian side it is on, high in the sky.
+    private MountDashboardViewModel Pointing()
+    {
+        var view = Connected();
+        view.ToggleTrackingCommand.Execute(null);
+        view.TargetRightAscension = (At(view).RightAscensionHours - 1)
+            .ToString(System.Globalization.CultureInfo.CurrentCulture);
+        view.TargetDeclination = 60.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        view.OpenGoTo();
+        view.ConfirmSlew();
+        view.ErrorMessage.ShouldBeNull();
+        Arrive();
+        return view;
+    }
+
+    [Fact]
+    public void The_steps_start_at_80_arc_minutes_each_way()
+    {
+        var view = new MountDashboardViewModel(Directory.Panel(1));
+
+        (view.SpiralWidthArcminutes, view.SpiralHeightArcminutes).ShouldBe((80, 80));
+        view.SpiralIndex.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Out_goes_one_point_further_and_in_comes_back()
+    {
+        var view = Pointing();
+        view.SpiralWidthArcminutes = view.SpiralHeightArcminutes = 60;
+        var centre = At(view);
+
+        view.SpiralOut();
+        view.ErrorMessage.ShouldBeNull();
+        view.SpiralIndex.ShouldBe(1);
+        Arrive();
+        At(view).RightAscensionHours.ShouldBe(centre.RightAscensionHours - 1.0 / 15, 0.005);
+        At(view).DeclinationDegrees.ShouldBe(centre.DeclinationDegrees, 0.1);
+
+        view.SpiralOut();
+        Arrive();
+        At(view).DeclinationDegrees.ShouldBe(centre.DeclinationDegrees + 1, 0.1);
+
+        view.SpiralIn();
+        view.SpiralIn();
+        Arrive();
+        view.SpiralIndex.ShouldBe(0);
+        At(view).RightAscensionHours.ShouldBe(centre.RightAscensionHours, 0.005);
+        At(view).DeclinationDegrees.ShouldBe(centre.DeclinationDegrees, 0.1);
+    }
+
+    [Fact]
+    public void In_at_the_centre_says_so_and_moves_nothing()
+    {
+        var view = Pointing();
+
+        view.SpiralIn();
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("centre");
+        Slewing.ShouldBeFalse();
+    }
+
+    // A search starts a new one where the mount now is if it has been moved right away.
+    [Fact]
+    public void Moved_beyond_the_spirals_reach_it_starts_again_from_there()
+    {
+        var view = Pointing();
+        view.SpiralWidthArcminutes = view.SpiralHeightArcminutes = 6;
+        view.SpiralOut();
+        Arrive();
+        view.SpiralOut();
+        Arrive();
+        view.TargetDeclination = 40.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        view.OpenGoTo();
+        view.ConfirmSlew();
+        Arrive();
+
+        view.SpiralOut();
+
+        view.SpiralIndex.ShouldBe(1);
+        Arrive();
+        At(view).DeclinationDegrees.ShouldBe(40, 0.2);
+    }
+
+    [Fact]
+    public void New_spiral_or_a_new_step_starts_from_the_centre_again()
+    {
+        var view = Pointing();
+        view.SpiralOut();
+        Arrive();
+
+        view.SpiralNew();
+        view.SpiralIndex.ShouldBe(0);
+
+        view.SpiralOut();
+        Arrive();
+        view.SpiralWidthArcminutes = 30;
+        view.SpiralIndex.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(601)]
+    public void A_step_outside_1_to_600_arc_minutes_is_refused(double step)
+    {
+        var view = Pointing();
+        view.SpiralWidthArcminutes = step;
+
+        view.SpiralOut();
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("600");
+        Slewing.ShouldBeFalse();
+    }
+
+    // GSServer's spiral limit: a point on the other side of the pier is not gone to.
+    [Fact]
+    public void A_point_that_needs_a_meridian_flip_is_not_gone_to()
+    {
+        var view = Connected();
+        var panel = Directory.Panel(1);
+        view.ToggleTrackingCommand.Execute(null);
+        view.Refresh();
+        var lst = view.State.Snapshot!.SiderealTimeHours;
+        // Two hours either side of the meridian lie on different sides of the pier.
+        var east = new EquatorialCoordinates((lst + 2) % 24, 40);
+        var west = new EquatorialCoordinates((lst + 22) % 24, 40);
+
+        (panel.WouldFlip(east) ^ panel.WouldFlip(west)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Tracking_is_turned_on_for_the_search()
+    {
+        var view = Pointing();
+        view.ToggleTrackingCommand.Execute(null);
+        view.Refresh();
+        view.State.Snapshot!.Tracking.ShouldBeFalse();
+
+        view.SpiralOut();
+
+        view.ErrorMessage.ShouldBeNull();
+        _h.Slots[1].Mount.Layer.Tracking.ShouldBeTrue();
+    }
+
+    // ---- The page --------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_card_has_the_three_switches_and_the_spiral_button(bool canSlew)
+    {
+        _h.Configure(1, s => canSlew
+            ? s
+            : s with { DriverSettings = new JsonObject { ["capabilities"] = new JsonObject { ["canSlewAsync"] = false } } });
+        _h.Slots[1].Connect(1);
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        await using var host = await WebUiHost.StartAsync(
+            port, Directory, _h.Monitor, new CircuitTracker(_h.Clock));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
+
+        var card = Regex.Match(page, "<section class=\"move\">(.*?)</section>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        foreach (var words in new[] { "One click", "Flip E/W", "Flip N/S" })
+            Regex.IsMatch(card, $"<input type=\"checkbox\"[^>]*>\\s*{words}").ShouldBeTrue(words);
+        var spiral = Regex.Match(card, "<button[^>]*class=\"spiral\"[^>]*>").Value;
+        spiral.ShouldContain("title=\"Spiral search\"");
+        spiral.Contains("disabled").ShouldBe(!canSlew);
+        card.ShouldNotContain("spiral-panel"); // shown when asked for
+    }
+}

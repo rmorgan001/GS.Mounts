@@ -19,6 +19,7 @@ using CommunityToolkit.Mvvm.Input;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
@@ -36,6 +37,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private MountPanelState _state;
     private string? _error;
     private double _chosen = 1;
+    private bool _oneClick;
+    // The pad button a click set moving.
+    private IReadOnlyList<(Axis Axis, int Sign)>? _latched;
+    private readonly Lock _spiralGate = new();
+    private SpiralSearch? _spiral;
+    private int _spiralAt;
+    // GSServer's default step: 4800 arc seconds.
+    private double _spiralWidth = 80;
+    private double _spiralHeight = 80;
     private const int UsualPulseMs = 1000;
     // The guide buttons that are down.
     private readonly Dictionary<GuideDirection, CancellationTokenSource> _pulsing = [];
@@ -205,6 +215,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private void Abort() => Try(() =>
     {
         StopAllPulses();
+        Unlatch();
         lock (_gate) _held.Clear();
         _panel.Abort();
     });
@@ -227,6 +238,126 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>One pulse, at the mount's guide rate unless a speed is given. False if it was refused.</summary>
     public bool Pulse(GuideDirection direction, int milliseconds, double? degreesPerSecond = null) =>
         Try(() => _panel.PulseGuide(direction, milliseconds, degreesPerSecond));
+
+    /// <summary>The left and right buttons move axis 1 the other way.</summary>
+    public bool FlipEastWest { get; set; }
+
+    /// <summary>The up and down buttons move axis 2 the other way.</summary>
+    public bool FlipNorthSouth { get; set; }
+
+    /// <summary>
+    /// A click starts a direction button's move and the next click, on any of them, stops it, as GSServer's
+    /// One Click Start.
+    /// </summary>
+    public bool OneClick
+    {
+        get => _oneClick;
+        set
+        {
+            _oneClick = value;
+            if (!value && Unlatch() is { } moving) _ = StopMoves(moving);
+        }
+    }
+
+    /// <summary>This button's move was started by a click and goes on.</summary>
+    public bool IsLatched(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        lock (_gate) return ReferenceEquals(_latched, moves);
+    }
+
+    /// <summary>A direction button of the pad has gone down.</summary>
+    public Task Press(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        (Axis Axis, int Sign)[] turned =
+        [
+            .. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))
+        ];
+        if (!OneClick) return StartMoves(turned);
+        if (Unlatch() is { } moving) return StopMoves(moving);
+        lock (_gate) _latched = moves;
+        return StartMoves(turned);
+    }
+
+    /// <summary>The same button has come up. With one click, that changes nothing.</summary>
+    public Task Release(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
+        OneClick ? Task.CompletedTask : StopMoves(moves);
+
+    private IReadOnlyList<(Axis Axis, int Sign)>? Unlatch()
+    {
+        lock (_gate)
+        {
+            var moving = _latched;
+            _latched = null;
+            return moving;
+        }
+    }
+
+    /// <summary>A step of the spiral search in right ascension, in minutes of arc.</summary>
+    public double SpiralWidthArcminutes
+    {
+        get => _spiralWidth;
+        set
+        {
+            if (_spiralWidth != value) SpiralNew();
+            _spiralWidth = value;
+        }
+    }
+
+    /// <summary>A step of the spiral search in declination, in minutes of arc.</summary>
+    public double SpiralHeightArcminutes
+    {
+        get => _spiralHeight;
+        set
+        {
+            if (_spiralHeight != value) SpiralNew();
+            _spiralHeight = value;
+        }
+    }
+
+    /// <summary>The point of the search last gone to; 0 is its centre.</summary>
+    public int SpiralIndex => _spiralAt;
+
+    /// <summary>Forgets the search: the next one is centred where the mount then points.</summary>
+    public void SpiralNew()
+    {
+        lock (_spiralGate)
+        {
+            _spiral = null;
+            _spiralAt = 0;
+        }
+    }
+
+    /// <summary>Slews to the next point outwards.</summary>
+    public void SpiralOut() => Try(() => SpiralMove(1));
+
+    /// <summary>Slews to the point before.</summary>
+    public void SpiralIn() => Try(() => SpiralMove(-1));
+
+    // As GSServer SpiralMove, with its limits: no meridian flip, and a new search once moved out of reach.
+    private void SpiralMove(int step)
+    {
+        lock (_spiralGate)
+        {
+            if (SpiralWidthArcminutes is not (>= 1 and <= 600) || SpiralHeightArcminutes is not (>= 1 and <= 600))
+                throw new InvalidOperationException("A spiral step is 1 to 600 arc minutes");
+            var now = _panel.Read().Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+            if (_spiral is null
+                || SpiralSearch.Separation(now.RaDec, _spiral.Centre) > _spiral.ReachDegrees)
+            {
+                _spiral = new SpiralSearch(now.RaDec, SpiralWidthArcminutes / 60, SpiralHeightArcminutes / 60);
+                _spiralAt = 0;
+            }
+            var next = _spiralAt + step;
+            if (next < 0) throw new InvalidOperationException("This is the centre of the spiral");
+            if (next > SpiralSearch.Last) throw new InvalidOperationException("This is the end of the spiral");
+            var target = _spiral.At(next);
+            if (_panel.WouldFlip(target))
+                throw new InvalidOperationException("That point of the spiral needs a meridian flip");
+            if (!now.Tracking) _panel.SetTracking(true);
+            _panel.Slew(target);
+            _spiralAt = next;
+        }
+    }
 
     /// <summary>
     /// A direction button has gone down. Returns at once, as a page does one thing at a time and STOP ALL must
@@ -269,6 +400,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         }
         catch
         {
+            Unlatch();
             // An axis that will not stop here stays held, so the button's release tries again.
             foreach (var axis in started)
             {
@@ -314,6 +446,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public void Stop() => Try(() =>
     {
         StopAllPulses();
+        Unlatch();
         lock (_gate) _held.Clear();
         _panel.EmergencyStop();
     });
@@ -322,6 +455,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public Task ReleaseMoves()
     {
         StopAllPulses();
+        Unlatch();
         Axis[] held;
         lock (_gate) held = [.. _held];
         return Task.WhenAll(held.Select(StopMove));

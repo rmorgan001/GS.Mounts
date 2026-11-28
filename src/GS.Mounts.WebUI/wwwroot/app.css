@@ -308,6 +308,17 @@ header span, header b, header .pin-toggle span, header .lang-menu summary span {
 .shell > nav a, .shell > nav .brand-version { font-size: var(--small-text); }
 .shell > nav h1 { font-size: var(--small-title); }
 
+/* ===== Hand control: Actions stands as tall; switches, and the spiral in the middle of the pad ===== */
+.cards.dash > section.card-actions, .cards.dash > section.move { align-self: stretch; }
+.cards.dash > section.move .pad button.spiral { grid-area: 2 / 2; padding: 0; color: var(--green); }
+.pad button.spiral .icon { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: square; }
+.pad button.spiral[aria-expanded="true"] { border-color: var(--green); background: var(--green-soft); }
+.switches { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-bottom: 6px; }
+.cards .switches label.check { margin: 0 0 4px; }
+.cards.dash > section.move .spiral-panel { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px; }
+.cards.dash > section.move .spiral-panel label:not(.check) > input { width: 5rem; }
+.spiral-panel .buttons button { padding-inline: .25rem; }
+
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .confirm { min-width: min(22rem, 100%); padding: 1.1rem 1.4rem; background: var(--panel); border: 1px solid var(--red); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); }

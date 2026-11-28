@@ -115,7 +115,8 @@ public sealed class DiagonalMoveTests : IDisposable
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
 
         var pad = Regex.Match(page, "<div class=\"pad\">(.*?)</div>", RegexOptions.Singleline).Groups[1].Value;
-        var buttons = Regex.Matches(pad, "<button[^>]*>").Select(m => m.Value).ToArray();
+        var buttons = Regex.Matches(pad, "<button[^>]*>").Select(m => m.Value)
+            .Where(b => !b.Contains("class=\"spiral\"")).ToArray();
         buttons.Length.ShouldBe(8);
         foreach (var place in new[] { "up-left", "up-right", "down-left", "down-right" })
             buttons.Single(b => b.Contains($"class=\"{place}\"")).Contains("disabled").ShouldBe(!secondAxis, place);

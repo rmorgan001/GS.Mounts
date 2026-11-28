@@ -67,6 +67,10 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public void EmergencyStop() => session.EmergencyStop();
 
+    public bool WouldFlip(EquatorialCoordinates target) =>
+        session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar
+        && mount.Layer.DestinationSideOfPier(target) != mount.Layer.SideOfPier;
+
     public void SetTracking(bool on) => Command(layer => layer.Tracking = on);
 
     public void SetTrackingRate(TrackingRate rate) => Command(layer => layer.TrackingRate = rate);
