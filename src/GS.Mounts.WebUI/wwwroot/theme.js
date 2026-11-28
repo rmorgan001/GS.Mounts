@@ -112,6 +112,19 @@
         remembered: function (key) {
             try { return sessionStorage.getItem(key) === 'true'; } catch (e) { return false; }
         },
+        // Sizes a window opened by a page to one element, now and as that changes. A browser ignores this for
+        // an ordinary tab.
+        fit: function (selector) {
+            var element = document.querySelector(selector);
+            if (!element) return;
+            var resize = function () {
+                var box = element.getBoundingClientRect();
+                window.resizeTo(Math.ceil(box.width) + window.outerWidth - window.innerWidth,
+                    Math.ceil(box.height) + window.outerHeight - window.innerHeight);
+            };
+            new ResizeObserver(resize).observe(element);
+            resize();
+        },
         // Kept for good, unlike what is remembered for the tab.
         kept: function (key) {
             return stored(key) === 'true';

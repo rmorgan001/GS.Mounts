@@ -301,4 +301,5 @@ Fermare le montature e uscire?</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Use current position</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
+  <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
 </root>

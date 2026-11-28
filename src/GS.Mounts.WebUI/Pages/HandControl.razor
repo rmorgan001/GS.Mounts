@@ -12,7 +12,7 @@
         var address = $"mount/{Slot}/hand";
         <a class="breakout" href="@address" target="@($"gs-mounts-hand-{Slot}")" title="@Text["OpenHandWindow"]"
            aria-label="@Text["OpenHandWindow"]"
-           onclick="window.open(this.href, this.target, 'width=380,height=760'); return false;">
+           onclick="window.open(this.href, this.target, 'popup,width=240,height=600'); return false;">
             <MenuIcon Name="popout" />
         </a>
     }
@@ -34,6 +34,9 @@
                     @onpointerleave="() => View.Release(moves)"
                     @onpointercancel="() => View.Release(moves)">@label</button>
         }
+        @* In the middle, where the hand already is. It asks first, as every stop does. *@
+        <ConfirmButton Class="stop abort" Label="@Text["AbortShort"]" Question="@Text["ConfirmStopMotion", Slot]"
+                       Confirmed="() => Off(() => View.AbortCommand.Execute(null))" />
     </div>
     <div class="switches">
         <label class="check"><input type="checkbox" checked="@View.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>

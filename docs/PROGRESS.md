@@ -600,6 +600,17 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Setup page size (owner, 2026-11-28)
+
+A mount's setup page is drawn at 75 %, as its mount page is. Sites, Settings, Logs and the Overview keep full size.
+
+## Abort in the pad, window size, narrower menu (owner, 2026-11-28)
+
+- An Abort button in the middle of the direction pad, the same stop as Actions' Stop, asking first like every stop.
+- The hand control window sizes itself to its contents (name, stop button, card) and follows them. A browser may hold a
+  window to a minimum size, and ignores this for a tab.
+- The left menu is as wide as its icons and words, up to the old 230 px; a longer mount name is cut short.
+
 ## Park positions on the setup page (owner, 2026-11-28)
 
 The park card moved from the mount page to a "Park" card on its setup page, with the park position and Track after

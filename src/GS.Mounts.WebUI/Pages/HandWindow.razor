@@ -5,6 +5,8 @@
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject IJSRuntime Page
+@using Microsoft.JSInterop
 
 <PageTitle>@Text["Move"] - @Text["Mount", Slot]</PageTitle>
 
@@ -70,9 +72,18 @@ else
         _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
+        try
+        {
+            // The window takes the size of what is in it, and follows it.
+            await Page.InvokeVoidAsync("gsmWindow.fit", ".hand-window");
+        }
+        catch (JSDisconnectedException)
+        {
+            return; // The window has gone.
+        }
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }

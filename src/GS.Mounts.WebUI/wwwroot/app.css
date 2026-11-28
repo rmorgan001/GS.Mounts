@@ -50,7 +50,7 @@ header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; 
 main { padding: 8px 1.5rem 32px; }
 
 /* ===== Menu ===== */
-.shell > nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; box-sizing: border-box; overflow-y: auto; width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.shell > nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; box-sizing: border-box; overflow-y: auto; width: max-content; max-width: 230px; flex-shrink: 0; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
 .shell > nav .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 14px; white-space: nowrap; }
 .shell > nav h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; }
 /* A crescent drawn in CSS: the lit limb of the moon, as on greenswamp.org. */
@@ -61,6 +61,8 @@ main { padding: 8px 1.5rem 32px; }
 .shell > nav a.active { border-left-color: var(--green); background: var(--green-soft); color: var(--moon); font-weight: 600; }
 .shell > nav a.active .icon { color: var(--green); }
 .shell > nav a.more { margin-top: 18px; }
+.shell > nav a { white-space: nowrap; }
+.shell > nav a .label { overflow: hidden; text-overflow: ellipsis; }
 .shell > nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .shell > nav .picture { position: relative; display: flex; }
 .shell > nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--green); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
@@ -281,7 +283,7 @@ table.pulse-chart thead th { white-space: normal; }
 table.pulse-chart tbody th { white-space: nowrap; font-weight: 500; }
 table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; }
 
-/* ===== The mount page at three quarters size (owner). The status bar above is sized to match. ===== */
+/* ===== A mount's page and its setup at three quarters size (owner). The status bar above is sized to match. ===== */
 .mount-page { zoom: .75; }
 /* Questions and the GoTo dialog stay full size. */
 .mount-page .confirm-backdrop { zoom: calc(1 / .75); }
@@ -343,11 +345,13 @@ header span, header b, header .pin-toggle span, header .lang-menu summary span {
 .move a.breakout { position: absolute; top: 10px; right: 10px; display: inline-flex; padding: 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--green); }
 .move a.breakout:hover { border-color: var(--green); }
 .move a.breakout .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.hand-window { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; }
+.hand-window { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; width: max-content; margin: 0 auto; }
+main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
+.hand-window .message { max-width: 15rem; margin: 0; }
 .hand-window .dash-name { align-items: center; }
 .hand-window h2 { margin: 0; }
 .hand-window button.stop-one { min-width: 9rem; }
-.hand-window .cards.dash { justify-content: center; width: 100%; }
+.hand-window .cards.dash { justify-content: center; }
 
 /* ===== Park positions ===== */
 .parks { list-style: none; margin: 0 0 10px; padding: 0; }
@@ -363,6 +367,10 @@ header span, header b, header .pin-toggle span, header .lang-menu summary span {
 .cards .parks li:first-child { border-top: 1px solid var(--line); }
 .park-dialog .row { margin-top: .8rem; }
 .park-dialog button.go { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
+
+/* ===== Abort in the middle of the pad ===== */
+.cards.dash > section.move .pad > button.abort { grid-area: 2 / 2; padding: 0; font-size: .8rem; letter-spacing: 0; }
+.pad .confirm button { font-size: 1rem; touch-action: auto; }
 
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

@@ -67,7 +67,7 @@ public sealed class HandWindowTests : IDisposable
         var card = Card(page);
         card.ShouldContain("<h3>Hand control</h3>");
         Regex.Matches(Regex.Match(card, "<div class=\"pad\">(.*?)</div>", RegexOptions.Singleline).Value, "<button")
-            .Count.ShouldBe(8);
+            .Count.ShouldBe(9); // eight directions and abort
         card.ShouldContain("class=\"pulse-rate\"");
         card.ShouldContain("One click");
         card.ShouldNotContain("breakout");
