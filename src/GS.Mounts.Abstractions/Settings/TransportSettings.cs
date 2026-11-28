@@ -27,10 +27,15 @@ public enum TransportKind
 }
 
 /// <summary>Identity of a USB serial adapter, which survives a change of COM port.</summary>
-/// <param name="VendorId">USB vendor id.</param>
-/// <param name="ProductId">USB product id.</param>
-/// <param name="SerialNumber">USB serial number.</param>
-public sealed record UsbAdapter(ushort VendorId, ushort ProductId, string SerialNumber);
+/// <param name="Vid">USB vendor id.</param>
+/// <param name="Pid">USB product id.</param>
+/// <param name="Serial">USB serial number.</param>
+public sealed record UsbAdapter(ushort Vid, ushort Pid, string Serial);
+
+/// <summary>A mount reached over a network.</summary>
+/// <param name="Address">Host name or IP address.</param>
+/// <param name="Port">UDP port.</param>
+public sealed record UdpEndpoint(string Address, int Port);
 
 /// <summary>How a slot reaches its mount (spec section 14.1).</summary>
 public sealed record TransportSettings
@@ -39,17 +44,14 @@ public sealed record TransportSettings
     public required TransportKind Kind { get; init; }
 
     /// <summary>USB adapter, when it has a serial number.</summary>
-    public UsbAdapter? Adapter { get; init; }
+    public UsbAdapter? Usb { get; init; }
 
     /// <summary>COM port name, used for adapters without a serial number.</summary>
-    public string? PortName { get; init; }
+    public string? FallbackPort { get; init; }
 
     /// <summary>Serial speed.</summary>
-    public int BaudRate { get; init; } = 115200;
+    public int Baud { get; init; } = 115200;
 
-    /// <summary>Network address.</summary>
-    public string? Address { get; init; }
-
-    /// <summary>Network port.</summary>
-    public int? Port { get; init; }
+    /// <summary>Network address of a UDP mount.</summary>
+    public UdpEndpoint? Udp { get; init; }
 }

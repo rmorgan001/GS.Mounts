@@ -55,9 +55,12 @@ public sealed class PointingOptionsFactoryTests
     {
         var slot = Slot with
         {
-            AtPark = true, TrackAfterUnpark = false, SyncLimitDegrees = null,
-            HomePosition = new AxisPosition(80, 70), ParkName = "Roof",
-            ParkPositions = [new ParkPosition("Wall", new(1, 2)), new ParkPosition("Roof", new(3, 4))],
+            SyncLimitDegrees = null, HomePosition = new AxisPosition(80, 70),
+            Park = new ParkSettings
+            {
+                AtPark = true, TrackAfterUnpark = false, Name = "Roof",
+                Positions = [new ParkPosition("Wall", new(1, 2)), new ParkPosition("Roof", new(3, 4))]
+            },
             Limits = new LimitSettings(10, 15, 25), GuideRates = new GuideRateSettings(0.001, 0.002),
             EquatorialSystem = EquatorialSystem.J2000
         };
@@ -115,7 +118,7 @@ public sealed class PointingOptionsFactoryTests
     [Fact]
     public void A_missing_park_name_gives_the_default_park()
     {
-        var options = From(Slot with { ParkName = "Gone", ParkPositions = [new ParkPosition("Roof", new(3, 4))] });
+        var options = From(Slot with { Park = new ParkSettings { Name = "Gone", Positions = [new ParkPosition("Roof", new(3, 4))] } });
 
         options.ParkPosition.ShouldBe(new AxisPosition(90, 90));
     }

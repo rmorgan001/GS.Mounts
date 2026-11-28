@@ -191,8 +191,8 @@ public sealed class SetupTests : IDisposable
     {
         _h.Configure(1, s => s with
         {
-            DisplayName = "Bench", PollIntervalActiveMs = 40, SyncLimitDegrees = null, AtPark = true,
-            ParkName = "Roof", ParkPositions = [new ParkPosition("Roof", new(60, 70))],
+            DisplayName = "Bench", PollIntervalActiveMs = 40, SyncLimitDegrees = null, 
+            Park = new ParkSettings { AtPark = true, Name = "Roof", Positions = [new ParkPosition("Roof", new(60, 70))] },
             Limits = new LimitSettings(5, 10, 15), GuideRates = new GuideRateSettings(0.001, 0.002),
             ControlMode = ControlMode.AscomOnly, AllowRawCommands = true,
             DriverSettings = new() { ["mountType"] = "AltAz", ["unknown"] = 7 }
@@ -215,8 +215,8 @@ public sealed class SetupTests : IDisposable
         view.Save().ShouldBeTrue();
 
         var slot = _h.Settings.GetSlot(1);
-        slot.AtPark.ShouldBeTrue();
-        slot.ParkPositions.Single().Position.ShouldBe(new AxisPosition(60, 70));
+        slot.Park.AtPark.ShouldBeTrue();
+        slot.Park.Positions.Single().Position.ShouldBe(new AxisPosition(60, 70));
         slot.DriverSettings["unknown"]!.GetValue<int>().ShouldBe(7);
         slot.Limits.ShouldBe(new LimitSettings(5, 10, 15));
         slot.SyncLimitDegrees.ShouldBeNull();

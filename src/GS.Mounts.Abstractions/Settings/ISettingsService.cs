@@ -30,9 +30,27 @@ public interface ISettingsService
     /// <summary>Settings of one slot.</summary>
     SlotSettings GetSlot(int slot);
 
-    /// <summary>Saves one slot.</summary>
-    void SaveSlot(SlotSettings settings);
+    /// <summary>
+    /// Replaces a slot's settings. Refused, with nothing changed, if a value is impossible or if it would change
+    /// the driver or connection of a slot whose mount is connected.
+    /// </summary>
+    /// <exception cref="SettingsException">The settings cannot be accepted or written.</exception>
+    void UpdateSlot(int slot, SlotSettings settings);
 
-    /// <summary>Saves the server settings.</summary>
-    void SaveServer(ServerSettings settings);
+    /// <summary>Changes a slot's settings as one step, so that no other change is lost between.</summary>
+    /// <returns>The settings saved.</returns>
+    SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change);
+
+    /// <summary>Replaces the server's settings.</summary>
+    /// <exception cref="SettingsException">The settings cannot be accepted or written.</exception>
+    void UpdateServer(ServerSettings settings);
+
+    /// <summary>What the user should know about the file as it was read, or null.</summary>
+    string? Warning { get; }
+
+    /// <summary>Changes are kept only until the server closes: the file is not this build's to write.</summary>
+    bool IsReadOnly { get; }
+
+    /// <summary>Says which slots have a mount connected or connecting.</summary>
+    void WatchSessions(Func<int, bool> isRunning);
 }

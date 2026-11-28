@@ -133,7 +133,7 @@ public sealed class ComRegistrationTests : IDisposable
             2 => new SlotSettings
             {
                 Slot = 2, DriverId = "SkyWatcher", DisplayName = "EQ6-R",
-                Transport = new TransportSettings { Kind = TransportKind.Serial, PortName = "COM5" }
+                Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM5" }
             },
             _ => new SlotSettings { Slot = number }
         };

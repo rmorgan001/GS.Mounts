@@ -50,7 +50,7 @@ public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IRea
                 throw new InvalidOperationException(
                     $"Disconnect Mount {slot.Slot} to change its driver or connection");
         }
-        settings.SaveSlot(slot);
+        settings.UpdateSlot(slot.Slot, slot);
     }
 
     private static void CheckRanges(JsonObject values, IReadOnlyList<DriverSettingField> fields)

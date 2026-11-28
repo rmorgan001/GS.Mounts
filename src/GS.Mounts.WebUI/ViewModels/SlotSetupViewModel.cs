@@ -98,9 +98,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         SyncLimit = Text(s.SyncLimitDegrees);
         GuideRateRa = Text(s.GuideRates?.RightAscensionDegreesPerSecond);
         GuideRateDec = Text(s.GuideRates?.DeclinationDegreesPerSecond);
-        ParkName = s.ParkName ?? "";
-        ParkNames = [.. s.ParkPositions.Select(p => p.Name)];
-        TrackAfterUnpark = s.TrackAfterUnpark;
+        ParkName = s.Park.Name ?? "";
+        ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
+        TrackAfterUnpark = s.Park.TrackAfterUnpark;
         ControlMode = s.ControlMode;
         AllowRawCommands = s.AllowRawCommands;
         Fields.Clear();
@@ -167,8 +167,10 @@ public sealed class SlotSetupViewModel : ObservableObject
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
             GuideRates = rates,
-            ParkName = ParkName.Length == 0 ? null : ParkName,
-            TrackAfterUnpark = TrackAfterUnpark,
+            Park = _saved.Park with
+            {
+                Name = ParkName.Length == 0 ? null : ParkName, TrackAfterUnpark = TrackAfterUnpark
+            },
             ControlMode = ControlMode,
             AllowRawCommands = AllowRawCommands,
             DriverSettings = DriverValues()

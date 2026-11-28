@@ -37,13 +37,15 @@ public enum SettingFieldType
 /// <param name="Minimum">Lowest numeric value, if limited.</param>
 /// <param name="Maximum">Highest numeric value, if limited.</param>
 /// <param name="Choices">Values of a choice field.</param>
+/// <param name="LockedWhileConnected">It cannot change while the slot's mount is connected.</param>
 public sealed record DriverSettingField(
     string Key,
     SettingFieldType Type,
     string LabelResourceKey,
     double? Minimum = null,
     double? Maximum = null,
-    IReadOnlyList<string>? Choices = null);
+    IReadOnlyList<string>? Choices = null,
+    bool LockedWhileConnected = true);
 
 /// <summary>Describes a driver's setup fields so that one generic editor can render them.</summary>
 public interface IDriverSettingsDescriptor

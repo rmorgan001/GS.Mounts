@@ -27,7 +27,7 @@ public sealed class PointingLayerStateTests
 {
     private static Func<SlotSettings, SlotSettings> ParkAt(double x, double y) => s => s with
     {
-        ParkName = "Roof", ParkPositions = [new ParkPosition("Roof", new(x, y))]
+        Park = s.Park with { Name = "Roof", Positions = [new ParkPosition("Roof", new(x, y))] }
     };
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class PointingLayerStateTests
     public async Task Unpark_starts_tracking_when_wanted_on_an_equatorial_mount(
         AlignmentMode mode, bool wanted, bool tracking)
     {
-        using var h = new LayerHarness(mode, slot: s => s with { TrackAfterUnpark = wanted });
+        using var h = new LayerHarness(mode, slot: s => s with { Park = s.Park with { TrackAfterUnpark = wanted } });
         await h.Layer.Park();
         h.WaitWhileSlewing();
 

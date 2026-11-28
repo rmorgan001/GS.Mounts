@@ -105,6 +105,6 @@ public sealed record SimulatorSettings
     {
         var settings = slot.DriverSettings.Deserialize<SimulatorSettings>(JsonSerializerOptions.Web)!;
         if (slot.Site is { } site) settings = settings with { LatitudeDegrees = site.LatitudeDegrees };
-        return slot.Transport is { } transport ? settings with { BaudRate = transport.BaudRate } : settings;
+        return slot.Transport is { } transport ? settings with { BaudRate = transport.Baud } : settings;
     }
 }

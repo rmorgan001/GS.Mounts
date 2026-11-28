@@ -35,12 +35,28 @@ public enum ControlMode
 /// <param name="Position">Axis angles.</param>
 public sealed record ParkPosition(string Name, AxisPosition Position);
 
+/// <summary>A slot's park positions and state.</summary>
+public sealed record ParkSettings
+{
+    /// <summary>Park positions.</summary>
+    public IReadOnlyList<ParkPosition> Positions { get; init; } = [];
+
+    /// <summary>Name of the selected park position, or null for the default.</summary>
+    public string? Name { get; init; }
+
+    /// <summary>The mount is parked. Kept so that it stays parked across restarts.</summary>
+    public bool AtPark { get; init; }
+
+    /// <summary>Start tracking when an equatorial mount is unparked.</summary>
+    public bool TrackAfterUnpark { get; init; } = true;
+}
+
 /// <summary>Limits enforced by the pointing layer.</summary>
 /// <param name="MinimumAltitudeDegrees">Horizon limit.</param>
 /// <param name="HourAngleLimitEastDegrees">Hour angle limit east of the meridian.</param>
 /// <param name="HourAngleLimitWestDegrees">Hour angle limit west of the meridian.</param>
 public sealed record LimitSettings(
-    double MinimumAltitudeDegrees, double HourAngleLimitEastDegrees, double HourAngleLimitWestDegrees);
+    double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 0, double HourAngleLimitWestDegrees = 0);
 
 /// <summary>How far the axes of a fork or altazimuth mount can turn, in mount angles.</summary>
 /// <param name="Axis1Degrees">Axis 1 travel either side of zero.</param>
@@ -98,17 +114,8 @@ public sealed record SlotSettings
     /// <summary>Equinox of the coordinates clients use.</summary>
     public EquatorialSystem EquatorialSystem { get; init; } = EquatorialSystem.Topocentric;
 
-    /// <summary>Park positions.</summary>
-    public IReadOnlyList<ParkPosition> ParkPositions { get; init; } = [];
-
-    /// <summary>The mount is parked. Kept so that it stays parked across restarts.</summary>
-    public bool AtPark { get; init; }
-
-    /// <summary>Name of the selected park position, or null for the default.</summary>
-    public string? ParkName { get; init; }
-
-    /// <summary>Start tracking when an equatorial mount is unparked.</summary>
-    public bool TrackAfterUnpark { get; init; } = true;
+    /// <summary>Park positions and the parked state.</summary>
+    public ParkSettings Park { get; init; } = new();
 
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     public double? SyncLimitDegrees { get; init; } = 30;

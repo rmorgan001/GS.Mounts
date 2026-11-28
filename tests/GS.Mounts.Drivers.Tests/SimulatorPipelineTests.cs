@@ -188,7 +188,7 @@ public sealed class SimulatorPipelineTests : IDisposable
         {
             Slot = 1,
             DriverSettings = new JsonObject { ["maximumRate"] = 6, ["faults"] = new JsonObject { ["latePercent"] = 5 } },
-            Transport = new TransportSettings { Kind = TransportKind.Simulated, BaudRate = 9600 }
+            Transport = new TransportSettings { Kind = TransportKind.Simulated, Baud = 9600 }
         });
         custom.MaximumRate.ShouldBe(6);
         custom.Faults.LatePercent.ShouldBe(5);

@@ -37,8 +37,8 @@ public sealed class SlotDirectory(SlotManager slots, ISettingsService settings, 
         var slot = settings.GetSlot(session.Slot);
         var port = slot.Transport?.Kind switch
         {
-            TransportKind.Serial => slot.Transport.PortName,
-            TransportKind.Udp => slot.Transport.Address,
+            TransportKind.Serial => slot.Transport.FallbackPort,
+            TransportKind.Udp => slot.Transport.Udp?.Address,
             _ => null
         };
         var mount = session.ActiveOrNull;

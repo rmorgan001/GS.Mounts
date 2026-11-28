@@ -88,7 +88,7 @@ public sealed class SessionHarness : IDisposable
     };
 
     public void Configure(int slot, Func<SlotSettings, SlotSettings>? change = null) =>
-        Settings.SaveSlot(change?.Invoke(Simulated(slot)) ?? Simulated(slot));
+        Settings.Save(change?.Invoke(Simulated(slot)) ?? Simulated(slot));
 
     public MountSession Session(int slot = 1) => Slots[slot];
 

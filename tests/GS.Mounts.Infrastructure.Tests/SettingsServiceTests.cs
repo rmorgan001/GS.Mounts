@@ -37,14 +37,14 @@ public sealed class SettingsServiceTests : IDisposable
     {
         Slot = slot,
         DriverId = "SkyWatcher",
-        Transport = new TransportSettings { Kind = TransportKind.Serial, Adapter = adapter, PortName = port }
+        Transport = new TransportSettings { Kind = TransportKind.Serial, Usb = adapter, FallbackPort = port }
     };
 
     private static SlotSettings Udp(int slot, string address, int port) => new()
     {
         Slot = slot,
         DriverId = "SkyWatcher",
-        Transport = new TransportSettings { Kind = TransportKind.Udp, Address = address, Port = port }
+        Transport = new TransportSettings { Kind = TransportKind.Udp, Udp = new UdpEndpoint(address, port) }
     };
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         settings.Server.KestrelPort.ShouldBe(SettingsService.DefaultKestrelPort);
         settings.GetSlot(3).IsConfigured.ShouldBeFalse();
-        settings.LoadWarning.ShouldBeNull();
+        settings.Warning.ShouldBeNull();
         File.Exists(FilePath).ShouldBeFalse();
     }
 
@@ -66,23 +66,25 @@ public sealed class SettingsServiceTests : IDisposable
             DisplayName = "EQ6-R",
             PollIntervalActiveMs = 20,
             Site = new ObservingSite(51.5, -0.1, 30),
-            ParkPositions = [new ParkPosition("Home", new AxisPosition(90, 90))],
+            Park = new ParkSettings
+            {
+                Positions = [new ParkPosition("Home", new AxisPosition(90, 90))], AtPark = true, Name = "Home",
+                TrackAfterUnpark = false
+            },
             Limits = new LimitSettings(10, 5, 15),
             GuideRates = new GuideRateSettings(0.002, 0.002),
             AllowRawCommands = true,
-            AtPark = true,
-            ParkName = "Home",
-            TrackAfterUnpark = false,
             SyncLimitDegrees = null,
             ControlMode = ControlMode.ApiExclusive,
             DriverSettings = new JsonObject { ["pPec"] = true }
         };
 
-        Open().SaveSlot(saved);
+        Open().Save(saved);
         var read = Open().GetSlot(2);
 
-        (read with { ParkPositions = saved.ParkPositions, DriverSettings = saved.DriverSettings }).ShouldBe(saved);
-        read.ParkPositions.ShouldBe(saved.ParkPositions);
+        (read with { Park = saved.Park, DriverSettings = saved.DriverSettings }).ShouldBe(saved);
+        read.Park.Positions.ShouldBe(saved.Park.Positions);
+        (read.Park with { Positions = saved.Park.Positions }).ShouldBe(saved.Park);
         read.DriverSettings.ToJsonString().ShouldBe(saved.DriverSettings.ToJsonString());
     }
 
@@ -90,7 +92,7 @@ public sealed class SettingsServiceTests : IDisposable
     public void The_file_has_the_specified_shape()
     {
         var settings = Open();
-        settings.SaveSlot(new SlotSettings { Slot = 1, DriverId = "Simulator", ControlMode = ControlMode.AscomOnly });
+        settings.Save(new SlotSettings { Slot = 1, DriverId = "Simulator", ControlMode = ControlMode.AscomOnly });
 
         var file = JsonNode.Parse(File.ReadAllText(FilePath))!;
 
@@ -109,7 +111,7 @@ public sealed class SettingsServiceTests : IDisposable
         var announced = 0;
         settings.ServerChanged += (_, _) => announced++;
 
-        settings.SaveServer(settings.Server with { Language = "de-DE", KestrelPort = 6000 });
+        settings.UpdateServer(settings.Server with { Language = "de-DE", KestrelPort = 6000 });
 
         announced.ShouldBe(1);
         Open().Server.Language.ShouldBe("de-DE");
@@ -124,7 +126,7 @@ public sealed class SettingsServiceTests : IDisposable
             Devices = [MonitorDevice.Ui], Categories = [MonitorCategory.Alignment], Types = [MonitorType.Data],
             StartMonitor = true, LogMonitor = true, LogSession = false, LogPolls = true
         };
-        Open().SaveServer(new ServerSettings { KestrelPort = 5000, Logging = logging });
+        Open().UpdateServer(new ServerSettings { KestrelPort = 5000, Logging = logging });
 
         var read = Open().Server.Logging;
 
@@ -144,7 +146,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         var settings = Open();
 
-        settings.LoadWarning.ShouldNotBeNull();
+        settings.Warning.ShouldNotBeNull();
         settings.Server.Logging.Types.ShouldNotBeNull();
     }
 
@@ -155,7 +157,7 @@ public sealed class SettingsServiceTests : IDisposable
         var announced = new List<int>();
         settings.SlotChanged += (_, slot) => announced.Add(slot);
 
-        settings.SaveSlot(new SlotSettings { Slot = 4 });
+        settings.Save(new SlotSettings { Slot = 4 });
 
         announced.ShouldBe([4]);
     }
@@ -164,8 +166,8 @@ public sealed class SettingsServiceTests : IDisposable
     public void Saving_replaces_the_file_and_leaves_no_temporary_file()
     {
         var settings = Open();
-        settings.SaveSlot(new SlotSettings { Slot = 1 });
-        settings.SaveSlot(new SlotSettings { Slot = 2 });
+        settings.Save(new SlotSettings { Slot = 1 });
+        settings.Save(new SlotSettings { Slot = 2 });
 
         Directory.GetFiles(_folder.Path).ShouldBe([FilePath]);
     }
@@ -175,7 +177,7 @@ public sealed class SettingsServiceTests : IDisposable
     {
         var settings = Open();
         var mine = new SlotSettings { Slot = 1, DriverSettings = new JsonObject { ["a"] = 1 } };
-        settings.SaveSlot(mine);
+        settings.Save(mine);
 
         mine.DriverSettings["a"] = 2;
         settings.GetSlot(1).DriverSettings["a"] = 3;
@@ -192,7 +194,7 @@ public sealed class SettingsServiceTests : IDisposable
     {
         var slot = new SlotSettings { Slot = 1, PollIntervalActiveMs = active, PollIntervalIdleMs = idle };
 
-        Should.Throw<SettingsException>(() => Open().SaveSlot(slot));
+        Should.Throw<SettingsException>(() => Open().Save(slot));
         File.Exists(FilePath).ShouldBeFalse();
     }
 
@@ -214,14 +216,14 @@ public sealed class SettingsServiceTests : IDisposable
 
     [Theory, MemberData(nameof(Invalid))]
     public void Impossible_values_are_refused(SlotSettings slot) =>
-        Should.Throw<SettingsException>(() => Open().SaveSlot(slot));
+        Should.Throw<SettingsException>(() => Open().Save(slot));
 
     [Theory]
     [InlineData("xx-XX", 5000, false)]
     [InlineData("en-US", 0, false)]
     [InlineData("en-US", 5000, true)] // network access without an access code
     public void Impossible_server_values_are_refused(string language, int port, bool lan) =>
-        Should.Throw<SettingsException>(() => Open().SaveServer(
+        Should.Throw<SettingsException>(() => Open().UpdateServer(
             new ServerSettings { Language = language, KestrelPort = port, LanEnabled = lan }));
 
     [Fact]
@@ -229,10 +231,10 @@ public sealed class SettingsServiceTests : IDisposable
     {
         var settings = Open();
         var adapter = new UsbAdapter(0x0403, 0x6001, "A10K3Z");
-        settings.SaveSlot(Serial(2, adapter));
+        settings.Save(Serial(2, adapter));
 
         var error = Should.Throw<SettingsException>(() =>
-            settings.SaveSlot(Serial(3, adapter with { SerialNumber = "a10k3z" })));
+            settings.Save(Serial(3, adapter with { Serial = "a10k3z" })));
 
         error.Message.ShouldBe("This adapter is already used by slot 2");
     }
@@ -241,9 +243,9 @@ public sealed class SettingsServiceTests : IDisposable
     public void A_port_used_by_another_slot_is_refused()
     {
         var settings = Open();
-        settings.SaveSlot(Serial(1, new UsbAdapter(1, 2, "X"), "COM5"));
+        settings.Save(Serial(1, new UsbAdapter(1, 2, "X"), "COM5"));
 
-        Should.Throw<SettingsException>(() => settings.SaveSlot(Serial(2, port: "com5")))
+        Should.Throw<SettingsException>(() => settings.Save(Serial(2, port: "com5")))
             .Message.ShouldContain("slot 1");
     }
 
@@ -251,10 +253,10 @@ public sealed class SettingsServiceTests : IDisposable
     public void A_network_mount_used_by_another_slot_is_refused()
     {
         var settings = Open();
-        settings.SaveSlot(Udp(1, "mount.local", 11880));
+        settings.Save(Udp(1, "mount.local", 11880));
 
-        Should.Throw<SettingsException>(() => settings.SaveSlot(Udp(2, "MOUNT.local", 11880)));
-        Should.NotThrow(() => settings.SaveSlot(Udp(2, "mount.local", 11881)));
+        Should.Throw<SettingsException>(() => settings.Save(Udp(2, "MOUNT.local", 11880)));
+        Should.NotThrow(() => settings.Save(Udp(2, "mount.local", 11881)));
     }
 
     [Fact]
@@ -262,13 +264,13 @@ public sealed class SettingsServiceTests : IDisposable
     {
         var settings = Open();
         var simulator = new TransportSettings { Kind = TransportKind.Simulated };
-        settings.SaveSlot(Serial(1, port: "COM5"));
+        settings.Save(Serial(1, port: "COM5"));
 
         Should.NotThrow(() =>
         {
-            settings.SaveSlot(Serial(1, port: "COM5"));
-            settings.SaveSlot(new SlotSettings { Slot = 2, DriverId = "Simulator", Transport = simulator });
-            settings.SaveSlot(new SlotSettings { Slot = 3, DriverId = "Simulator", Transport = simulator });
+            settings.Save(Serial(1, port: "COM5"));
+            settings.Save(new SlotSettings { Slot = 2, DriverId = "Simulator", Transport = simulator });
+            settings.Save(new SlotSettings { Slot = 3, DriverId = "Simulator", Transport = simulator });
         });
     }
 
@@ -282,7 +284,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         var settings = Open();
 
-        settings.LoadWarning.ShouldNotBeNull();
+        settings.Warning.ShouldNotBeNull();
         settings.GetSlot(1).IsConfigured.ShouldBeFalse();
         var kept = Directory.GetFiles(_folder.Path, "settings.json.invalid-*").ShouldHaveSingleItem();
         File.ReadAllText(kept).ShouldBe(content);
@@ -303,7 +305,7 @@ public sealed class SettingsServiceTests : IDisposable
         settings.Server.KestrelPort.ShouldBe(6000);
         settings.GetSlot(1).IsConfigured.ShouldBeTrue();
         settings.GetSlot(3).IsConfigured.ShouldBeFalse();
-        settings.LoadWarning.ShouldNotBeNull();
+        settings.Warning.ShouldNotBeNull();
         Directory.GetFiles(_folder.Path, "settings.json.invalid-*").ShouldHaveSingleItem();
     }
 
@@ -338,7 +340,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         Parallel.For(1, 7, slot =>
         {
-            for (var i = 0; i < 10; i++) settings.SaveSlot(new SlotSettings { Slot = slot, DisplayName = $"{slot}-{i}" });
+            for (var i = 0; i < 10; i++) settings.Save(new SlotSettings { Slot = slot, DisplayName = $"{slot}-{i}" });
         });
 
         var read = Open();

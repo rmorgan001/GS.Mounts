@@ -13,9 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using GS.Mounts.Abstractions.Settings;
 
-namespace GS.Mounts.Infrastructure.Settings;
+namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>The rules every stored setting obeys (spec section 14.1).</summary>
 public static class SettingsValidator
@@ -54,14 +53,14 @@ public static class SettingsValidator
                 "Guide rates must be above zero");
         if (slot.Transport is { Kind: TransportKind.Serial } serial)
         {
-            Require(serial.Adapter is not null || !string.IsNullOrWhiteSpace(serial.PortName),
+            Require(serial.Usb is not null || !string.IsNullOrWhiteSpace(serial.FallbackPort),
                 "A serial connection needs a USB adapter or a COM port");
-            Require(serial.BaudRate > 0, "The baud rate must be above zero");
+            Require(serial.Baud > 0, "The baud rate must be above zero");
         }
         if (slot.Transport is { Kind: TransportKind.Udp } udp)
         {
-            Require(!string.IsNullOrWhiteSpace(udp.Address), "A network connection needs an address");
-            Require(udp.Port is >= 1 and <= 65535, "The network port must be 1 to 65535");
+            Require(!string.IsNullOrWhiteSpace(udp.Udp?.Address), "A network connection needs an address");
+            Require(udp.Udp?.Port is >= 1 and <= 65535, "The network port must be 1 to 65535");
         }
     }
 
@@ -86,8 +85,8 @@ public static class SettingsValidator
             var clash = mine.Kind switch
             {
                 TransportKind.Serial =>
-                    SameAdapter(mine.Adapter, theirs.Adapter) || Same(mine.PortName, theirs.PortName),
-                TransportKind.Udp => Same(mine.Address, theirs.Address) && mine.Port == theirs.Port,
+                    SameAdapter(mine.Usb, theirs.Usb) || Same(mine.FallbackPort, theirs.FallbackPort),
+                TransportKind.Udp => Same(mine.Udp?.Address, theirs.Udp?.Address) && mine.Udp?.Port == theirs.Udp?.Port,
                 _ => false // simulators share nothing
             };
             var what = mine.Kind == TransportKind.Serial ? "adapter" : "network address";
@@ -96,8 +95,8 @@ public static class SettingsValidator
     }
 
     private static bool SameAdapter(UsbAdapter? a, UsbAdapter? b) =>
-        a is not null && b is not null && a.VendorId == b.VendorId && a.ProductId == b.ProductId
-        && Same(a.SerialNumber, b.SerialNumber);
+        a is not null && b is not null && a.Vid == b.Vid && a.Pid == b.Pid
+        && Same(a.Serial, b.Serial);
 
     private static bool Same(string? a, string? b) =>
         !string.IsNullOrWhiteSpace(a) && string.Equals(a.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);

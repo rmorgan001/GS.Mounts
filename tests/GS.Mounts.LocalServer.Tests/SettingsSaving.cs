@@ -13,7 +13,12 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-namespace GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Abstractions.Settings;
 
-/// <summary>Settings that cannot be saved or loaded. The message is fit to show a user.</summary>
-public sealed class SettingsException(string message) : Exception(message);
+namespace GS.Mounts.LocalServer.Tests;
+
+internal static class SettingsSaving
+{
+    /// <summary>Saves a slot under its own number.</summary>
+    public static void Save(this ISettingsService settings, SlotSettings slot) => settings.UpdateSlot(slot.Slot, slot);
+}

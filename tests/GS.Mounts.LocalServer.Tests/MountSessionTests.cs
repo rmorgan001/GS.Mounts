@@ -187,13 +187,13 @@ public sealed class MountSessionTests : IDisposable
         var session = Connected();
 
         await session.Command(layer => layer.Park());
-        SessionHarness.Until(() => _h.Settings.GetSlot(1).AtPark, "the park to be saved");
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.AtPark, "the park to be saved");
         session.Disconnect(1);
         session.Connect(1);
 
         session.Mount.State.Read().AtPark.ShouldBeTrue();
         session.Command(layer => layer.Unpark());
-        _h.Settings.GetSlot(1).AtPark.ShouldBeFalse();
+        _h.Settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
     }
 
     [Theory]
@@ -203,8 +203,11 @@ public sealed class MountSessionTests : IDisposable
     {
         _h.Configure(1, s => s with
         {
-            ParkName = selected,
-            ParkPositions = [new ParkPosition("Wall", new(1, 2)), new ParkPosition("Roof", new(3, 4))]
+            Park = new ParkSettings
+            {
+                Name = selected,
+                Positions = [new ParkPosition("Wall", new(1, 2)), new ParkPosition("Roof", new(3, 4))]
+            }
         });
         var session = Connected();
         session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
@@ -215,9 +218,9 @@ public sealed class MountSessionTests : IDisposable
         session.Command(layer => layer.SetPark());
 
         var slot = _h.Settings.GetSlot(1);
-        slot.ParkName.ShouldBe(saved);
-        slot.ParkPositions.Single(p => p.Name == saved).Position.Axis2Degrees.ShouldBe(here, 0.01);
-        slot.ParkPositions.Single(p => p.Name == "Wall").Position.ShouldBe(new AxisPosition(1, 2));
+        slot.Park.Name.ShouldBe(saved);
+        slot.Park.Positions.Single(p => p.Name == saved).Position.Axis2Degrees.ShouldBe(here, 0.01);
+        slot.Park.Positions.Single(p => p.Name == "Wall").Position.ShouldBe(new AxisPosition(1, 2));
     }
 
     // Disconnecting must leave the mount still, and a reconnected simulator is where it was left.

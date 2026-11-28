@@ -84,7 +84,7 @@ public sealed class WebUiTests : IDisposable
     {
         _h.Configure(1, s => s with
         {
-            Transport = new TransportSettings { Kind = kind, PortName = port, Address = address, Port = 11880 }
+            Transport = new TransportSettings { Kind = kind, FallbackPort = port, Udp = new UdpEndpoint(address ?? "", 11880) }
         });
 
         Directory.Overview()[0].Port.ShouldBe(shown);

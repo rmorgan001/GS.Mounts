@@ -31,8 +31,8 @@ public sealed class ContractTests
         slot.PollIntervalActiveMs.ShouldBe(50);
         slot.PollIntervalIdleMs.ShouldBe(250);
         slot.AllowRawCommands.ShouldBeFalse();
-        slot.AtPark.ShouldBeFalse();
-        slot.TrackAfterUnpark.ShouldBeTrue();
+        slot.Park.AtPark.ShouldBeFalse();
+        slot.Park.TrackAfterUnpark.ShouldBeTrue();
         slot.SyncLimitDegrees.ShouldBe(30);
         slot.ControlMode.ShouldBe(ControlMode.Shared);
         slot.DriverSettings.Count.ShouldBe(0);

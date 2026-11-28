@@ -78,7 +78,7 @@ internal static class Server
         try
         {
             StartupInformation.Log(monitor, arguments);
-            if (settings.LoadWarning is { } warning) Log(MonitorType.Warning, warning);
+            if (settings.Warning is { } warning) Log(MonitorType.Warning, warning);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
             try
             {

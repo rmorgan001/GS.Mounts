@@ -61,7 +61,13 @@ public sealed class SettingsService : ISettingsService
     }
 
     /// <summary>Why some or all of the file could not be used, or null.</summary>
-    public string? LoadWarning { get; private set; }
+    public string? Warning { get; private set; }
+
+    public bool IsReadOnly => false;
+
+    public IReadOnlyList<string> LoadMessages => [];
+
+    public void WatchSessions(Func<int, bool> isRunning) { }
 
     /// <inheritdoc />
     public ServerSettings Server
@@ -83,7 +89,14 @@ public sealed class SettingsService : ISettingsService
     }
 
     /// <inheritdoc />
-    public void SaveSlot(SlotSettings settings)
+    public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
+    {
+        var changed = change(GetSlot(slot));
+        UpdateSlot(slot, changed);
+        return changed;
+    }
+
+    public void UpdateSlot(int slot, SlotSettings settings)
     {
         SettingsValidator.Validate(settings);
         lock (_gate)
@@ -97,7 +110,7 @@ public sealed class SettingsService : ISettingsService
     }
 
     /// <inheritdoc />
-    public void SaveServer(ServerSettings settings)
+    public void UpdateServer(ServerSettings settings)
     {
         SettingsValidator.Validate(settings);
         lock (_gate)
@@ -163,7 +176,7 @@ public sealed class SettingsService : ISettingsService
         // Keep the original before anything can overwrite it.
         var kept = $"{_path}.invalid-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
         File.Copy(_path, kept);
-        LoadWarning = $"Some settings could not be read and defaults are used. The file was copied to {kept}. "
+        Warning = $"Some settings could not be read and defaults are used. The file was copied to {kept}. "
                       + string.Join("; ", problems);
     }
 

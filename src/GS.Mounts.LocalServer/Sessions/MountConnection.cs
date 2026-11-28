@@ -133,7 +133,7 @@ internal sealed class MountConnection : IDisposable
         state.Attach(layer, options);
 
         layer.Faulted += (_, message) => Log(MonitorType.Error, message);
-        layer.ParkedChanged += (_, parked) => Save(slot => slot with { AtPark = parked });
+        layer.ParkedChanged += (_, parked) => Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
         layer.ParkPositionChanged += (_, position) => Save(slot => WithPark(slot, position));
         pulses.Faulted += (_, message) => Attempt("reporting a pulse fault", () => layer.ReportFault(message));
         link.StateChanged += (_, now) =>
@@ -173,15 +173,15 @@ internal sealed class MountConnection : IDisposable
 
     private static SlotSettings WithPark(SlotSettings slot, AxisPosition position)
     {
-        var name = slot.ParkName ?? "Default";
+        var name = slot.Park.Name ?? "Default";
         var park = new ParkPosition(name, position);
-        var others = slot.ParkPositions.Where(p => p.Name != name);
-        return slot with { ParkName = name, ParkPositions = [.. others, park] };
+        var others = slot.Park.Positions.Where(p => p.Name != name);
+        return slot with { Park = slot.Park with { Name = name, Positions = [.. others, park] } };
     }
 
     // A failure to save must not fail the motion that raised it.
     private void Save(Func<SlotSettings, SlotSettings> change) => Attempt("saving the slot",
-        () => _services.Settings.SaveSlot(change(_services.Settings.GetSlot(_slot))));
+        () => _services.Settings.UpdateSlot(_slot, change));
 
     private void Attempt(string what, Action action)
     {

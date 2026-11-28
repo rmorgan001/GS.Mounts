@@ -64,7 +64,7 @@ public sealed class PointingLayerTrackingTests
         using var h = new LayerHarness(
             slot: s => s with
             {
-                AtPark = true, ParkName = "Roof", ParkPositions = [new ParkPosition("Roof", new(60, 70))]
+                Park = new ParkSettings { AtPark = true, Name = "Roof", Positions = [new ParkPosition("Roof", new(60, 70))] }
             },
             beforeStart: x => x.Driver.SetAxisPosition(Axis.Axis1, 36_000 * 40));
 

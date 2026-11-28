@@ -41,10 +41,10 @@ public static class PointingOptionsFactory
             Site = site,
             Capabilities = capabilities,
             HomePosition = slot.HomePosition ?? DefaultPositions.Home(axes),
-            ParkPosition = slot.ParkPositions.FirstOrDefault(p => p.Name == slot.ParkName)?.Position
+            ParkPosition = slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position
                            ?? DefaultPositions.Park(axes),
-            AtPark = slot.AtPark,
-            TrackAfterUnpark = slot.TrackAfterUnpark,
+            AtPark = slot.Park.AtPark,
+            TrackAfterUnpark = slot.Park.TrackAfterUnpark,
             SyncLimitDegrees = slot.SyncLimitDegrees,
             MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees,
             EquatorialSystem = slot.EquatorialSystem

@@ -139,8 +139,8 @@ public static class ComRegistration
             what = string.IsNullOrWhiteSpace(slot.DisplayName) ? slot.DriverId! : slot.DisplayName;
             var port = slot.Transport?.Kind switch
             {
-                TransportKind.Serial => slot.Transport.PortName,
-                TransportKind.Udp => slot.Transport.Address,
+                TransportKind.Serial => slot.Transport.FallbackPort,
+                TransportKind.Udp => slot.Transport.Udp?.Address,
                 _ => null
             };
             if (!string.IsNullOrWhiteSpace(port)) what += $" ({port})";
