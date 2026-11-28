@@ -128,6 +128,7 @@ dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; }
 dl.stale dd { opacity: .45; }
 .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 52px); gap: 6px; margin-bottom: 10px; }
 .pad button { touch-action: none; user-select: none; font-size: 18px; }
+.pad .up-left { grid-area: 1 / 1; } .pad .up-right { grid-area: 1 / 3; } .pad .down-left { grid-area: 3 / 1; } .pad .down-right { grid-area: 3 / 3; }
 .pad .up { grid-area: 1 / 2; } .pad .left { grid-area: 2 / 1; } .pad .right { grid-area: 2 / 3; } .pad .down { grid-area: 3 / 2; }
 .chart { width: 100%; height: 110px; }
 .chart line { stroke: var(--line-strong); stroke-width: .5; }

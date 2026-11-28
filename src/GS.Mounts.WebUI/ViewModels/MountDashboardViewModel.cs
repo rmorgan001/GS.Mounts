@@ -232,14 +232,56 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// A direction button has gone down. Returns at once, as a page does one thing at a time and STOP ALL must
     /// not wait for the mount.
     /// </summary>
-    public Task StartMove(Axis axis, int sign)
+    public Task StartMove(Axis axis, int sign) => StartMoves([(axis, sign)]);
+
+    /// <summary>
+    /// A button that moves along one axis or, on a diagonal, both has gone down. If either axis is refused,
+    /// neither is left moving.
+    /// </summary>
+    public Task StartMoves(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
-        var rate = sign * MoveRate;
+        var rate = MoveRate;
         lock (_gate)
         {
-            _held.Add(axis);
-            _starts[(int)axis]++;
-            return Send(() => _panel.MoveAxis(axis, rate));
+            foreach (var (axis, _) in moves)
+            {
+                _held.Add(axis);
+                _starts[(int)axis]++;
+            }
+            return Send(() => Move(moves, rate));
+        }
+    }
+
+    /// <summary>The same button has come up.</summary>
+    public Task StopMoves(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
+        Task.WhenAll(moves.Select(move => StopMove(move.Axis)));
+
+    private void Move(IReadOnlyList<(Axis Axis, int Sign)> moves, double rate)
+    {
+        var started = new List<Axis>();
+        try
+        {
+            foreach (var (axis, sign) in moves)
+            {
+                _panel.MoveAxis(axis, sign * rate);
+                started.Add(axis);
+            }
+        }
+        catch
+        {
+            // An axis that will not stop here stays held, so the button's release tries again.
+            foreach (var axis in started)
+            {
+                try
+                {
+                    _panel.MoveAxis(axis, 0);
+                }
+                catch (Exception)
+                {
+                    // The refusal that began this is the one to report.
+                }
+            }
+            throw;
         }
     }
 

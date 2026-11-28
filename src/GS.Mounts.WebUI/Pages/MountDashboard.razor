@@ -100,14 +100,14 @@ else
                         </select>
                     </label>
                     <div class="pad">
-                        @foreach (var (label, axis, sign, place) in Pad)
+                        @foreach (var (label, place, moves) in Pad)
                         {
                             <button type="button" class="@place"
-                                    disabled="@(!(axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
-                                    @onpointerdown="() => _view.StartMove(axis, sign)"
-                                    @onpointerup="() => _view.StopMove(axis)"
-                                    @onpointerleave="() => _view.StopMove(axis)"
-                                    @onpointercancel="() => _view.StopMove(axis)">@label</button>
+                                    disabled="@(!moves.All(m => m.Axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
+                                    @onpointerdown="() => _view.StartMoves(moves)"
+                                    @onpointerup="() => _view.StopMoves(moves)"
+                                    @onpointerleave="() => _view.StopMoves(moves)"
+                                    @onpointercancel="() => _view.StopMoves(moves)">@label</button>
                         }
                     </div>
                     <h3>@Text["Guide"]</h3>
@@ -223,10 +223,17 @@ else
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
     private const int PulseHistoryWidth = 100;
 
-    // North and south drive axis 2; east and west drive axis 1.
-    private static readonly (string Label, Axis Axis, int Sign, string Place)[] Pad =
+    // North and south drive axis 2; east and west drive axis 1; a diagonal drives both.
+    private static readonly (string Label, string Place, (Axis Axis, int Sign)[] Moves)[] Pad =
     [
-        ("▲", Axis.Axis2, 1, "up"), ("◀", Axis.Axis1, 1, "left"), ("▶", Axis.Axis1, -1, "right"), ("▼", Axis.Axis2, -1, "down")
+        ("◤", "up-left", [(Axis.Axis1, 1), (Axis.Axis2, 1)]),
+        ("▲", "up", [(Axis.Axis2, 1)]),
+        ("◥", "up-right", [(Axis.Axis1, -1), (Axis.Axis2, 1)]),
+        ("◀", "left", [(Axis.Axis1, 1)]),
+        ("▶", "right", [(Axis.Axis1, -1)]),
+        ("◣", "down-left", [(Axis.Axis1, 1), (Axis.Axis2, -1)]),
+        ("▼", "down", [(Axis.Axis2, -1)]),
+        ("◢", "down-right", [(Axis.Axis1, -1), (Axis.Axis2, -1)])
     ];
 
     private CancellationTokenSource? _closed;

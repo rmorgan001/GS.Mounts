@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Diagonal hand control buttons (owner, 2026-11-28)
+
+The four corners of the pad move both axes at the chosen rate while held. A corner is disabled unless both axes can be
+moved, and if either axis refuses, the other is stopped. The two commands go one after the other, not at one instant.
+
 ## Text sizes (owner, 2026-11-28)
 
 The header, left menu and status bar use the Communications Statistics' sizes: 0.7125 rem (11.4 px) for text, 0.8625 rem
