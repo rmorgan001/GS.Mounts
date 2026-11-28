@@ -17,177 +17,179 @@ else
 {
     var state = _view.State;
     var s = state.Snapshot;
-    <div class="dash-head">
-        <div class="dash-name">
-            <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
-            @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-            <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
-                               Confirmed="() => Off(_view.Stop)" />
+    <div class="mount-page">
+        <div class="dash-head">
+            <div class="dash-name">
+                <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+                @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+                <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
+                                   Confirmed="() => Off(_view.Stop)" />
+            </div>
+            <CoordinateBar Snapshot="s" Stale="state.Stale" />
         </div>
-        <CoordinateBar Snapshot="s" Stale="state.Stale" />
-    </div>
 
-    <div class="bar toolbar">
-        @if (state.ConnectedHere)
-        {
-            <button type="button" @onclick="() => Off(() => _view.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
-        }
-        else
-        {
-            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
-        }
-        <span class="chip @(state.Clients > 0 ? "live" : "")">@Text["Clients"]: @state.Clients</span>
-        <span class="chip">@Text["Control"]: @Text["Control" + state.ControlMode]</span>
-        <a class="end" href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
-    </div>
-    @if (_view.ErrorMessage is { } error)
-    {
-        <p class="message" role="alert">@error</p>
-    }
-    @if (state.Failure is { } failure)
-    {
-        <p class="message">@failure</p>
-    }
-    @if (s?.FaultMessage is { } fault)
-    {
-        <p class="message">@fault</p>
-    }
-    @if (state.SiteChangedBy is { } changer)
-    {
-        <p class="message">@Text["SiteChangedBy", changer]</p>
-    }
-    @if (state.Stale)
-    {
-        <p class="message">@Text["Stale"]</p>
-    }
-
-    @if (s is not null && state.Capabilities is { } can)
-    {
-        <div class="cards dash">
-            <section class="card-actions">
-                <h3>@Text["Actions"]</h3>
-                <div class="stack">
-                    <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
-                                   Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
-                    <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
-                            @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
-                        @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
-                    </button>
-                    <select value="@s.TrackingRate" @onchange="RateChosen" aria-label="@Text["TrackingRate"]">
-                        @foreach (var rate in Enum.GetValues<TrackingRate>())
-                        {
-                            <option value="@rate">@Text["Rate" + rate]</option>
-                        }
-                    </select>
-                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
-                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
-                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
-                </div>
-            </section>
-
-            <section class="card-target">
-                <h3>@Text["Target"]</h3>
-                <div class="target">
-                    <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
-                    <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
-                </div>
-                <div class="buttons">
-                    <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
-                    <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
-                </div>
-            </section>
-
-            <section class="move">
-                <h3>@Text["Move"]</h3>
-                <label>@Text["MoveRate"]
-                    <select @bind="_view.MoveRate">
-                        @foreach (var rate in _view.MoveRates)
-                        {
-                            <option value="@rate">@rate °/s</option>
-                        }
-                    </select>
-                </label>
-                <div class="pad">
-                    @foreach (var (label, axis, sign, place) in Pad)
-                    {
-                        <button type="button" class="@place"
-                                disabled="@(!(axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
-                                @onpointerdown="() => _view.StartMove(axis, sign)"
-                                @onpointerup="() => _view.StopMove(axis)"
-                                @onpointerleave="() => _view.StopMove(axis)"
-                                @onpointercancel="() => _view.StopMove(axis)">@label</button>
-                    }
-                </div>
-                <h3>@Text["Guide"]</h3>
-                <label>@Text["MoveRate"]
-                    <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
-                        <option value="0">@Text["MountSetting"]</option>
-                        @for (var i = 0; i < _view.GuidePulses.Count; i++)
-                        {
-                            <option value="@(i + 1)">@_view.GuidePulses[i].DegreesPerSecond °/s</option>
-                        }
-                    </select>
-                </label>
-                <p class="pulse-timing">@Text["PulseTiming", _view.PulseTiming.DurationMs, _view.PulseTiming.IntervalMs]</p>
-                <div class="pad guide">
-                    @foreach (var direction in Enum.GetValues<GuideDirection>())
-                    {
-                        <button type="button" class="@Place(direction)" disabled="@(!can.CanPulseGuide)"
-                                @onpointerdown="e => { if (e.Button == 0) _ = _view.StartPulses(direction); }"
-                                @onpointerup="() => _view.StopPulses(direction)"
-                                @onpointerleave="() => _view.StopPulses(direction)"
-                                @onpointercancel="() => _view.StopPulses(direction)"
-                                @onclick="e => PulseFromKeys(e, direction)">@Text["Guide" + direction]</button>
-                    }
-                </div>
-            </section>
-
-            <section class="pulses">
-                <h3>@Text["PulseChart"]</h3>
-                @if (state.Pulses.Count == 0)
-                {
-                    <p>@Text["NoPulses"]</p>
-                }
-                else
-                {
-                    var worst = Math.Max(2, state.Pulses.Max(p => Math.Abs(p.ActualMilliseconds - p.RequestedMilliseconds)));
-                    <svg viewBox="0 0 @(PulseHistoryWidth) 100" preserveAspectRatio="none" class="chart" role="img"
-                         aria-label="@Text["PulseChart"]">
-                        <line x1="0" y1="50" x2="@PulseHistoryWidth" y2="50" />
-                        @for (var i = 0; i < state.Pulses.Count; i++)
-                        {
-                            var pulse = state.Pulses[i];
-                            var off = pulse.ActualMilliseconds - pulse.RequestedMilliseconds;
-                            var height = Math.Abs(off) / worst * 48;
-                            <rect class="@(pulse.Rejected ? "rejected" : pulse.Axis.ToString())" x="@i" width="0.8"
-                                  y="@Invariant(off >= 0 ? 50 - height : 50)" height="@Invariant(Math.Max(height, 0.5))" />
-                        }
-                    </svg>
-                    <p><small>@Text["PulseScale", worst.ToString("F1")]</small></p>
-                }
-            </section>
-
-            @if (state.Link is { } link)
+        <div class="bar toolbar">
+            @if (state.ConnectedHere)
             {
-                <section class="wide">
-                    <h3>@Text["LinkStatistics"]</h3>
-                    <table>
-                        <thead>
-                            <tr><th></th><th>@Text["QueueWait"]</th><th>@Text["RoundTrip"]</th><th>95%</th><th>@Text["Maximum"]</th><th>@Text["Timeouts"]</th><th>@Text["Resyncs"]</th><th>@Text["Retries"]</th><th>@Text["Late"]</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var (lane, n) in new[] { ("Express", link.Express), ("Normal", link.Normal) })
-                            {
-                                <tr><th>@Text[lane]</th><td>@Ms(n.AverageQueueWait)</td><td>@Ms(n.AverageRoundTrip)</td><td>@Ms(n.Percentile95RoundTrip)</td><td>@Ms(n.MaximumRoundTrip)</td><td>@n.Timeouts</td><td>@n.Resyncs</td><td>@n.Retries</td><td>@n.LateReplies</td></tr>
-                            }
-                        </tbody>
-                    </table>
-                </section>
+                <button type="button" @onclick="() => Off(() => _view.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
             }
+            else
+            {
+                <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+            }
+            <span class="chip @(state.Clients > 0 ? "live" : "")">@Text["Clients"]: @state.Clients</span>
+            <span class="chip">@Text["Control"]: @Text["Control" + state.ControlMode]</span>
+            <a class="end" href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
         </div>
-    }
+        @if (_view.ErrorMessage is { } error)
+        {
+            <p class="message" role="alert">@error</p>
+        }
+        @if (state.Failure is { } failure)
+        {
+            <p class="message">@failure</p>
+        }
+        @if (s?.FaultMessage is { } fault)
+        {
+            <p class="message">@fault</p>
+        }
+        @if (state.SiteChangedBy is { } changer)
+        {
+            <p class="message">@Text["SiteChangedBy", changer]</p>
+        }
+        @if (state.Stale)
+        {
+            <p class="message">@Text["Stale"]</p>
+        }
+
+        @if (s is not null && state.Capabilities is { } can)
+        {
+            <div class="cards dash">
+                <section class="card-actions">
+                    <h3>@Text["Actions"]</h3>
+                    <div class="stack">
+                        <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
+                                       Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
+                        <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
+                                @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
+                            @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
+                        </button>
+                        <select value="@s.TrackingRate" @onchange="RateChosen" aria-label="@Text["TrackingRate"]">
+                            @foreach (var rate in Enum.GetValues<TrackingRate>())
+                            {
+                                <option value="@rate">@Text["Rate" + rate]</option>
+                            }
+                        </select>
+                        <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
+                        <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
+                        <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
+                        <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+                        <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
+                    </div>
+                </section>
+
+                <section class="card-target">
+                    <h3>@Text["Target"]</h3>
+                    <div class="target">
+                        <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
+                        <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
+                    </div>
+                    <div class="buttons">
+                        <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
+                        <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
+                    </div>
+                </section>
+
+                <section class="move">
+                    <h3>@Text["Move"]</h3>
+                    <label>@Text["MoveRate"]
+                        <select @bind="_view.MoveRate">
+                            @foreach (var rate in _view.MoveRates)
+                            {
+                                <option value="@rate">@rate °/s</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="pad">
+                        @foreach (var (label, axis, sign, place) in Pad)
+                        {
+                            <button type="button" class="@place"
+                                    disabled="@(!(axis == Axis.Axis1 ? can.CanMoveAxis1 : can.CanMoveAxis2))"
+                                    @onpointerdown="() => _view.StartMove(axis, sign)"
+                                    @onpointerup="() => _view.StopMove(axis)"
+                                    @onpointerleave="() => _view.StopMove(axis)"
+                                    @onpointercancel="() => _view.StopMove(axis)">@label</button>
+                        }
+                    </div>
+                    <h3>@Text["Guide"]</h3>
+                    <label>@Text["MoveRate"]
+                        <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
+                            <option value="0">@Text["MountSetting"]</option>
+                            @for (var i = 0; i < _view.GuidePulses.Count; i++)
+                            {
+                                <option value="@(i + 1)">@_view.GuidePulses[i].DegreesPerSecond °/s</option>
+                            }
+                        </select>
+                    </label>
+                    <p class="pulse-timing">@Text["PulseTiming", _view.PulseTiming.DurationMs, _view.PulseTiming.IntervalMs]</p>
+                    <div class="pad guide">
+                        @foreach (var direction in Enum.GetValues<GuideDirection>())
+                        {
+                            <button type="button" class="@Place(direction)" disabled="@(!can.CanPulseGuide)"
+                                    @onpointerdown="e => { if (e.Button == 0) _ = _view.StartPulses(direction); }"
+                                    @onpointerup="() => _view.StopPulses(direction)"
+                                    @onpointerleave="() => _view.StopPulses(direction)"
+                                    @onpointercancel="() => _view.StopPulses(direction)"
+                                    @onclick="e => PulseFromKeys(e, direction)">@Text["Guide" + direction]</button>
+                        }
+                    </div>
+                </section>
+
+                <section class="pulses">
+                    <h3>@Text["PulseChart"]</h3>
+                    @if (state.Pulses.Count == 0)
+                    {
+                        <p>@Text["NoPulses"]</p>
+                    }
+                    else
+                    {
+                        var worst = Math.Max(2, state.Pulses.Max(p => Math.Abs(p.ActualMilliseconds - p.RequestedMilliseconds)));
+                        <svg viewBox="0 0 @(PulseHistoryWidth) 100" preserveAspectRatio="none" class="chart" role="img"
+                             aria-label="@Text["PulseChart"]">
+                            <line x1="0" y1="50" x2="@PulseHistoryWidth" y2="50" />
+                            @for (var i = 0; i < state.Pulses.Count; i++)
+                            {
+                                var pulse = state.Pulses[i];
+                                var off = pulse.ActualMilliseconds - pulse.RequestedMilliseconds;
+                                var height = Math.Abs(off) / worst * 48;
+                                <rect class="@(pulse.Rejected ? "rejected" : pulse.Axis.ToString())" x="@i" width="0.8"
+                                      y="@Invariant(off >= 0 ? 50 - height : 50)" height="@Invariant(Math.Max(height, 0.5))" />
+                            }
+                        </svg>
+                        <p><small>@Text["PulseScale", worst.ToString("F1")]</small></p>
+                    }
+                </section>
+
+                @if (state.Link is { } link)
+                {
+                    <section class="wide">
+                        <h3>@Text["LinkStatistics"]</h3>
+                        <table>
+                            <thead>
+                                <tr><th></th><th>@Text["QueueWait"]</th><th>@Text["RoundTrip"]</th><th>95%</th><th>@Text["Maximum"]</th><th>@Text["Timeouts"]</th><th>@Text["Resyncs"]</th><th>@Text["Retries"]</th><th>@Text["Late"]</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var (lane, n) in new[] { ("Express", link.Express), ("Normal", link.Normal) })
+                                {
+                                    <tr><th>@Text[lane]</th><td>@Ms(n.AverageQueueWait)</td><td>@Ms(n.AverageRoundTrip)</td><td>@Ms(n.Percentile95RoundTrip)</td><td>@Ms(n.MaximumRoundTrip)</td><td>@n.Timeouts</td><td>@n.Resyncs</td><td>@n.Retries</td><td>@n.LateReplies</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </section>
+                }
+            </div>
+        }
+    </div>
 
     @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
     <SectionContent SectionName="@MainLayout.StatusBar">

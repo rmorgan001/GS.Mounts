@@ -245,7 +245,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 /* ===== Status bar: one line at the foot of the window, its text sized to the window's width ===== */
 .status-bar { position: sticky; bottom: 0; z-index: 45; margin-top: auto; container-type: inline-size; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Below the smallest size that can be read, the line scrolls sideways. "safe" keeps its start reachable. */
-.status-line { display: flex; align-items: center; justify-content: safe center; gap: 1.4em; padding: .35rem .75rem; overflow-x: auto; white-space: nowrap; font-size: clamp(.62rem, .98cqi, .84rem); }
+.status-line { display: flex; align-items: center; justify-content: safe center; gap: 1.4em; padding: .18rem .38rem; overflow-x: auto; white-space: nowrap; font-size: clamp(.31rem, .49cqi, .42rem); }
 .status-bar .cp-state { display: flex; flex: none; flex-wrap: nowrap; gap: .35em; padding: 0; font-size: 1em; }
 .status-bar .cp-state .flag { gap: .3em; padding: .05em .5em; }
 .status-bar .cp-meta { margin-left: .6em; }
@@ -286,6 +286,11 @@ table.pulse-chart th, table.pulse-chart td { padding: 3px 4px; border: 0; backgr
 table.pulse-chart thead th { white-space: normal; }
 table.pulse-chart tbody th { white-space: nowrap; font-weight: 500; }
 table.pulse-chart input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ===== The mount page at half size (owner). The status bar above is sized to match. ===== */
+.mount-page { zoom: .5; }
+/* A question about stopping stays full size. */
+.mount-page .confirm-backdrop { zoom: 2; }
 
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

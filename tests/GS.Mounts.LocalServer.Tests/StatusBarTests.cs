@@ -88,4 +88,15 @@ public sealed class StatusBarTests : IDisposable
     [Fact]
     public async Task Other_pages_have_no_status_bar() =>
         (await Page("/")).ShouldNotContain("status-bar");
+
+    [Fact]
+    public async Task The_mount_page_is_drawn_to_its_own_scale_and_no_other_page_is()
+    {
+        _h.Slots[1].Connect(1);
+
+        var mount = await Page("/mount/1");
+
+        Regex.IsMatch(mount, "<div class=\"mount-page\">\\s*<div class=\"dash-head\">").ShouldBeTrue();
+        (await Page("/")).ShouldNotContain("mount-page");
+    }
 }

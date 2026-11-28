@@ -600,6 +600,12 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Mount page at half size (owner, 2026-11-28)
+
+Everything on a mount's page, its status bar included, is drawn at 50 %. The header, the menu, other pages and the stop
+questions keep their size. The figure is `.mount-page { zoom: .5 }` in app.css, with the status line's font size.
+Text is then about 6 to 8 px.
+
 ## Status bar on one line (owner, 2026-11-28)
 
 State and axis positions share one line. The text shrinks with the window; in a very narrow window the line scrolls
