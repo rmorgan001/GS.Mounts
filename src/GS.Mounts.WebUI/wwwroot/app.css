@@ -61,3 +61,9 @@ nav a.more { margin-top: 18px; }
 .cards .row label.check { margin-right: 14px; }
 .cards .row label.check input { width: auto; margin-right: 5px; }
 .cards h4 { margin: 14px 0 6px; }
+.filters { flex-wrap: wrap; gap: 14px; }
+.filters label.check input { width: auto; margin-right: 5px; }
+table.log { font-size: 0.85em; }
+table.log td { white-space: nowrap; vertical-align: top; }
+table.log td.text { white-space: normal; word-break: break-word; font-family: Consolas, monospace; }
+tr.level-Error td, tr.level-Warning td { color: var(--danger, #c62828); }

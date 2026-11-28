@@ -79,6 +79,9 @@ public sealed class MountMonitor : IMonitor, IDisposable
 
     internal MonitorSettings Settings => Volatile.Read(ref _settings);
 
+    /// <summary>The live monitor is switched on.</summary>
+    public bool IsRunning => Settings.StartMonitor;
+
     /// <summary>Changes the switches while running.</summary>
     public void Apply(MonitorSettings settings) => Volatile.Write(ref _settings, settings);
 

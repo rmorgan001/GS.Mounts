@@ -37,11 +37,11 @@ internal static class Server
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
-        Action<MonitorType, string> log)
+        LogSource logs, Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -133,7 +133,8 @@ internal static class Server
                 TimeSpan.FromSeconds(10));
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers),
-                new ServerSetup(settings, clock, settings.Server.KestrelPort), Log);
+                new ServerSetup(settings, clock, settings.Server.KestrelPort),
+                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 

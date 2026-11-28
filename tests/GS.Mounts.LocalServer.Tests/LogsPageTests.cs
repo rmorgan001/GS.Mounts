@@ -1,0 +1,159 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Net.Sockets;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The logs page (spec section 13.1).</summary>
+public sealed class LogsPageTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gsm-logs-" + Guid.NewGuid().ToString("N"));
+    private readonly MountMonitor _monitor;
+
+    public LogsPageTests() => _monitor = new MountMonitor(_folder, _h.Clock, new MonitorSettings
+    {
+        Devices = [.. Enum.GetValues<MonitorDevice>()], Categories = [.. Enum.GetValues<MonitorCategory>()],
+        Types = [.. Enum.GetValues<MonitorType>()], StartMonitor = true, LogMonitor = true, LogSession = true
+    });
+
+    public void Dispose()
+    {
+        _monitor.Dispose();
+        _h.Dispose();
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+
+    private ILogSource Source => new LogSource(_monitor, _folder);
+
+    private void Write()
+    {
+        _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, "started", "Run");
+        _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, 1, "sent one", "Send");
+        _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Driver, MonitorType.Warning, 2, "careful | now", "Check");
+        _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Error, 1, "broken", "Fail");
+        SessionHarness.Until(() => _monitor.Recent().Count == 4, "the entries");
+    }
+
+    [Fact]
+    public void The_live_monitor_is_shown_newest_first()
+    {
+        Write();
+        var view = new LogsViewModel(Source);
+
+        view.Refresh();
+
+        view.Entries.Select(e => e.Message).ShouldBe(["broken", "careful / now", "sent one", "started"]);
+        view.MonitorRunning.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(1, null, null, false, "broken,sent one")]
+    [InlineData(0, null, null, false, "started")]
+    [InlineData(null, MonitorCategory.Driver, null, false, "careful / now")]
+    [InlineData(null, null, MonitorType.Error, false, "broken")]
+    [InlineData(1, MonitorCategory.Mount, MonitorType.Data, false, "sent one")]
+    [InlineData(null, null, null, true, "sent one")]
+    public void Entries_can_be_filtered(
+        int? slot, MonitorCategory? category, MonitorType? type, bool traffic, string expected)
+    {
+        Write();
+        var view = new LogsViewModel(Source) { Slot = slot, Category = category, Level = type, TrafficOnly = traffic };
+
+        view.Refresh();
+
+        string.Join(",", view.Entries.Select(e => e.Message)).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void A_log_file_is_read_while_it_is_being_written()
+    {
+        Write();
+        var source = Source;
+        SessionHarness.Until(() => source.Files().Count == 3, "the files");
+        var file = source.Files().Single(f => f.StartsWith("GSMonitorLog"));
+        var view = new LogsViewModel(source) { File = file };
+
+        SessionHarness.Until(() =>
+        {
+            view.Refresh();
+            return view.Entries.Count == 4;
+        }, "the lines");
+
+        var first = view.Entries[^1];
+        (first.Slot, first.Device, first.Category, first.Type, first.Method, first.Message).ShouldBe(
+            (0, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, "Run", "started"));
+        (first.Utc - DateTime.UtcNow).Duration().ShouldBeLessThan(TimeSpan.FromMinutes(1));
+        view.ErrorMessage.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Only_the_newest_entries_are_shown_and_the_rest_counted()
+    {
+        File.WriteAllLines(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"),
+            Enumerable.Range(1, 1200).Select(i =>
+                $"2026-01-01 00:{i / 60:00}:{i % 60:00}.000000|{i:00000}|0|Server|Server|Information|1|M|line {i}")
+                .Append("not a log line"));
+        var view = new LogsViewModel(Source) { File = "GSSessionLog2026-01-01-00.txt" };
+
+        view.Refresh();
+
+        view.Matching.ShouldBe(1200);
+        view.Entries.Count.ShouldBe(LogsViewModel.Shown);
+        view.Entries[0].Message.ShouldBe("line 1200");
+    }
+
+    [Theory]
+    [InlineData("..\\settings.json")]
+    [InlineData("C:\\Windows\\win.ini")]
+    [InlineData("GSSessionLog-none.txt")]
+    public void Only_the_logs_can_be_read(string name)
+    {
+        var view = new LogsViewModel(Source) { File = name };
+
+        view.Refresh();
+
+        view.Entries.ShouldBeEmpty();
+        view.ErrorMessage.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task The_page_is_served()
+    {
+        Write();
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), logs: Source);
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = await client.GetStringAsync("/logs");
+
+        page.ShouldContain("Mount traffic only");
+        page.ShouldContain("careful / now");
+        page.ShouldContain("href=\"logs\"");
+    }
+}

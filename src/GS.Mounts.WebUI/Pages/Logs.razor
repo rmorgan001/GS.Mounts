@@ -1,0 +1,145 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/logs"
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.Abstractions.Settings
+
+<PageTitle>@Text["Logs"] - @Text["AppName"]</PageTitle>
+<h2>@Text["Logs"]</h2>
+@if (_view is not null)
+{
+    <div class="row filters">
+        <label>@Text["Source"]
+            <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
+                <option value="">@Text["LiveMonitor"]</option>
+                @foreach (var file in _view.Files)
+                {
+                    <option value="@file">@file</option>
+                }
+            </select>
+        </label>
+        <label>@Text["Slot"]
+            <select @onchange="e => Show(() => _view.Slot = int.TryParse(e.Value?.ToString(), out var s) ? s : null)">
+                <option value="">@Text["All"]</option>
+                <option value="0">@Text["Server"]</option>
+                @for (var number = 1; number <= SlotSettings.SlotCount; number++)
+                {
+                    <option value="@number">@Text["Mount", number]</option>
+                }
+            </select>
+        </label>
+        <label>@Text["Category"]
+            <select @onchange="e => Show(() => _view.Category = Chosen<MonitorCategory>(e))">
+                <option value="">@Text["All"]</option>
+                @foreach (var category in Enum.GetValues<MonitorCategory>())
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </label>
+        <label>@Text["Level"]
+            <select @onchange="e => Show(() => _view.Level = Chosen<MonitorType>(e))">
+                <option value="">@Text["All"]</option>
+                @foreach (var type in Enum.GetValues<MonitorType>())
+                {
+                    <option value="@type">@type</option>
+                }
+            </select>
+        </label>
+        <label class="check">
+            <input type="checkbox" @onchange="e => Show(() => _view.TrafficOnly = e.Value is true)" />
+            @Text["TrafficOnly"]
+        </label>
+        @if (_view.File.Length > 0)
+        {
+            <button type="button" @onclick="() => _view.Refresh()">@Text["Reload"]</button>
+        }
+    </div>
+
+    @if (_view.File.Length == 0 && !_view.MonitorRunning)
+    {
+        <p class="message">@Text["MonitorStopped"] <a href="settings">@Text["Settings"]</a></p>
+    }
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="message" role="alert">@error</p>
+    }
+    <p><small>@Text["ShowingEntries", _view.Entries.Count, _view.Matching]</small></p>
+    <table class="log">
+        <thead>
+            <tr>
+                <th>UTC</th><th>@Text["Slot"]</th><th>@Text["Device"]</th><th>@Text["Category"]</th>
+                <th>@Text["Level"]</th><th>@Text["Method"]</th><th>@Text["Message"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in _view.Entries)
+            {
+                <tr class="level-@entry.Type">
+                    <td>@entry.Utc.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)</td>
+                    <td>@entry.Slot</td><td>@entry.Device</td><td>@entry.Category</td><td>@entry.Type</td>
+                    <td>@entry.Method</td><td class="text">@entry.Message</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
+
+    private readonly CancellationTokenSource _closed = new();
+    private LogsViewModel? _view;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(ILogSource)) is not ILogSource source) return;
+        _view = new LogsViewModel(source);
+        _view.Refresh();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _view is not null) _ = KeepCurrent();
+    }
+
+    // Only the live monitor moves by itself; a file is read when asked for.
+    private async Task KeepCurrent()
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+            {
+                await InvokeAsync(() =>
+                {
+                    if (_view!.File.Length > 0) return;
+                    _view.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    private void Show(Action change)
+    {
+        change();
+        _view!.Refresh();
+    }
+
+    private static T? Chosen<T>(ChangeEventArgs e) where T : struct, Enum =>
+        Enum.TryParse<T>(e.Value?.ToString(), out var value) ? value : null;
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+}

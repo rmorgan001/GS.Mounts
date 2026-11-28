@@ -184,4 +184,18 @@
   <data name="Devices" xml:space="preserve"><value>Devices</value></data>
   <data name="Categories" xml:space="preserve"><value>Categories</value></data>
   <data name="Types" xml:space="preserve"><value>Types</value></data>
+  <data name="Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>Live monitor</value></data>
+  <data name="Slot" xml:space="preserve"><value>Slot</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Level" xml:space="preserve"><value>Level</value></data>
+  <data name="TrafficOnly" xml:space="preserve"><value>Mount traffic only</value></data>
+  <data name="Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>The live monitor is switched off. It is switched on in</value></data>
+  <data name="ShowingEntries" xml:space="preserve"><value>Showing {0} of {1} entries, newest first.</value></data>
+  <data name="Method" xml:space="preserve"><value>Method</value></data>
+  <data name="Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Device" xml:space="preserve"><value>Device</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
 </root>

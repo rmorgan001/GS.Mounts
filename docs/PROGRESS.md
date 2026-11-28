@@ -529,6 +529,12 @@ Choices and limits:
 difference from the Windows clock. Network access is shown and disabled: LAN mode is Phase 2, so nothing here
 enables it. The chosen language takes effect with step 7f. Tests seen to fail first.
 
+## Step 7e: logs page (2026-11-27)
+
+`/logs`: the live monitor (sorted by the performance counter) or one log file, filtered by slot, category and level,
+with a view of mount traffic only. The newest 500 matching entries are shown and the rest counted. A file is read
+when chosen or reloaded; only the server's own logs can be read. Tests seen to fail first.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,
