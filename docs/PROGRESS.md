@@ -599,7 +599,7 @@ Not done: the GSServer import still gives the slot its own values; linking to or
 
 ## Menu (owner, 2026-11-27)
 
-Each entry of the left menu has a drawn icon beside its name; a mount's carries its number. A button folds the menu to
+The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon beside its name; a mount's carries its number. A button folds the menu to
 the icons, with the names as tooltips; each browser remembers the choice. A mount shows no "Mount n" text, which is
 its tooltip; a name the owner gave it shows beside the icon.
 

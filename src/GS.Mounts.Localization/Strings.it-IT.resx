@@ -224,4 +224,5 @@ Fermare le montature e uscire?</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora personalizzato</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Comprimi o espandi il menu</value></data>
+  <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
 </root>

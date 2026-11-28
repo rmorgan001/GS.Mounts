@@ -224,4 +224,5 @@
   <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为自定义</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
+  <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
 </root>

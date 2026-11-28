@@ -224,4 +224,5 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site modifié par {0} ; maintenant personnalisé</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Réglages du pilote {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Réduire ou développer le menu</value></data>
+  <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
 </root>

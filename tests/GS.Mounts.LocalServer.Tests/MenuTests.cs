@@ -84,6 +84,14 @@ public sealed class MenuTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task The_menu_is_headed_GS_Mounts()
+    {
+        var menu = (await Served()).Menu;
+
+        Regex.Match(menu, "<h1[^>]*>(.*?)</h1>").Groups[1].Value.ShouldBe("GS Mounts");
+    }
+
     // Folded, six pictures of a mount must still be told apart.
     [Fact]
     public async Task Each_mounts_picture_carries_its_number()
