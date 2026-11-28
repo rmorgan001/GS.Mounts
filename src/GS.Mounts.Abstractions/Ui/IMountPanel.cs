@@ -79,6 +79,12 @@ public interface IMountPanel
     void Abort();
 
     /// <summary>
+    /// An emergency stop of this mount, as STOP ALL gives every mount: it stops slewing, moving and tracking, and
+    /// needs no connection of these pages' own.
+    /// </summary>
+    void EmergencyStop();
+
+    /// <summary>
     /// How many times the mount has been told to stop from these pages or by STOP ALL. A move or pulse asked for
     /// before the latest of them must not be sent.
     /// </summary>

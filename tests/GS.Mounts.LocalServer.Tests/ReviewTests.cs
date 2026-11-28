@@ -157,6 +157,7 @@ public sealed class ReviewTests : IDisposable
         public void Slew(EquatorialCoordinates target) { }
         public void Sync(EquatorialCoordinates position) { }
         public void Abort() { }
+        public void EmergencyStop() { }
         public long Stops => 0;
         public void ChoosePark(string? name) { }
         public void SaveParkPosition(string? previous, ParkPosition park) { }

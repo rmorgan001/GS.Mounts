@@ -156,6 +156,8 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
         Command(layer => layer.AbortSlew());
     }
 
+    public void EmergencyStop() => session.EmergencyStop();
+
     public long Stops => session.Stops;
 
     public void Park() => Command(layer => _ = layer.Park());

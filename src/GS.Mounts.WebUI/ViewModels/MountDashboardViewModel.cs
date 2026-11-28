@@ -244,11 +244,27 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void Abort() => Try(() =>
     {
+        ForgetMoves();
+        _panel.Abort();
+    });
+
+    /// <summary>
+    /// The Actions card's Stop: an emergency stop of this mount alone, tracking included, whoever set it moving.
+    /// It does not wait behind the page's other commands.
+    /// </summary>
+    public void Stop() => Try(() =>
+    {
+        ForgetMoves();
+        _panel.EmergencyStop();
+    });
+
+    // Nothing the page has started may carry on, or start again, after a stop.
+    private void ForgetMoves()
+    {
         StopAllPulses();
         Unlatch();
         lock (_gate) _held.Clear();
-        _panel.Abort();
-    });
+    }
 
     [RelayCommand]
     private void Park() => Try(_panel.Park);

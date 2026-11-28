@@ -20,7 +20,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>Every stop button asks first.</summary>
+/// <summary>Every stop button but the pad's Abort asks first.</summary>
 public sealed class StopConfirmTests : IDisposable
 {
     private readonly SessionHarness _h = new();

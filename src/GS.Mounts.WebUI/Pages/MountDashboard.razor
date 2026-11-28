@@ -67,8 +67,9 @@ else
                 <section class="card-actions">
                     <h3>@Text["Actions"]</h3>
                     <div class="stack">
-                        <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
-                                       Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
+                        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+                        <ConfirmButton Class="stop stop-one" Label="@Text["StopAllOfMount"]" Yes="@Text["StopAllOfMount"]"
+                                       Question="@Text["ConfirmStopMount", Slot]" Confirmed="() => Off(_view.Stop)" />
                         <button type="button" disabled="@(!can.CanSlewAsync && !can.CanSync)" @onclick="OpenGoTo">@Text["GoTo"]</button>
                         <button type="button" class="spiral-open" disabled="@(!can.CanSlewAsync)" @onclick="() => _spiralShown = true">
                             <MenuIcon Name="spiral" />@Text["SpiralSearch"]

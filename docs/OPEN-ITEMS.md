@@ -17,8 +17,8 @@ All findings were changed in code. These remain:
 
 ## Safety choices to revisit
 
-- No single button stops one mount's tracking at one press (STOP MOUNT was removed). STOP ALL stops every mount.
 - The hand control's Abort does not ask; other stop buttons do, which adds a step to an emergency.
+- The hand control window has no button that stops tracking: its Abort leaves tracking on.
 - One click keeps the mount moving with nothing held.
 - Dialogs (GoTo, spiral search, setup dialogs, GPS) cover STOP ALL while open.
 - Typed park positions on a German mount are not checked for collisions.

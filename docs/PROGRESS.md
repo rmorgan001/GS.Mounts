@@ -607,6 +607,16 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Actions' Stop stops one mount, tracking too (owner, 2026-11-28)
+
+The Actions card's **Stop** is now an emergency stop of that mount alone: slewing, moving and tracking, whoever
+connected it. It is never disabled, parked or not. This replaces the second sentence of the first bullet above. First
+asked to act at one press, then the owner added the confirmation ("Stop Mount n, including its tracking?"). The pad's
+Abort still leaves tracking on and does not ask.
+
+The owner then had the button labelled **Stop All**, and chose that it still stops this mount only (not every mount, as
+the header's STOP ALL does). The pad's Abort stays as it is.
+
 ## Third code review (2026-11-28)
 
 The owner asked for a deep review and every recommendation fixed. `/code-review xhigh 0051bc2..HEAD` gave 27 findings;
