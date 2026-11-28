@@ -208,4 +208,5 @@
 
 Arrêter les montures et quitter ?</value></data>
   <data name="NoLimit" xml:space="preserve"><value>Aucune limite</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Pourcentage de la vitesse sidérale.</value></data>
 </root>

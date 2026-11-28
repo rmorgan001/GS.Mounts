@@ -144,7 +144,14 @@ public sealed class SetupListTests : IDisposable
         // The degrees stand on their own under each list.
         page.ShouldContain(">0.002089 \u00b0/s<");
         page.ShouldNotContain("= 0.002089");
-        page.ShouldNotContain("Percentage of the sidereal rate");
+        // Explanations wait for the pointer: both guide rates and both poll intervals carry theirs as a tooltip.
+        const string percent = "Percentage of the sidereal rate.";
+        const string poll = "A two-axis poll takes roughly 30 to 50 ms at 9600 baud; USB adapters add their latency.";
+        foreach (var note in new[] { percent, poll })
+        {
+            Regex.Matches(page, $"<label[^>]*title=\"{Regex.Escape(note)}\"").Count.ShouldBe(2, note);
+            Regex.Matches(page, Regex.Escape(note)).Count.ShouldBe(2, "shown as text as well: " + note);
+        }
         lists.Count(l => l.Contains(">20°<") && l.Contains(">60°<") && l.Contains("No limit")).ShouldBe(1);
     }
 }

@@ -208,4 +208,5 @@
 
 Montierungen anhalten und beenden?</value></data>
   <data name="NoLimit" xml:space="preserve"><value>Keine Begrenzung</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Prozent der Sterngeschwindigkeit.</value></data>
 </root>

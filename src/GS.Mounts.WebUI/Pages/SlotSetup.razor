@@ -57,7 +57,7 @@ else
                 </select>
             </label>
             <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
-            <label>@Text["ActiveInterval"]
+            <label title="@Text["PollNote"]">@Text["ActiveInterval"]
                 <select @bind="_view.ActiveIntervalMs">
                     @foreach (var interval in _view.ActiveIntervalChoices)
                     {
@@ -65,8 +65,7 @@ else
                     }
                 </select>
             </label>
-            <label>@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
-            <p><small>@Text["PollNote"]</small></p>
+            <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
         </section>
 
         <section>
@@ -136,7 +135,7 @@ else
                 </select>
             </label>
             <h3>@Text["GuideRates"]</h3>
-            <label>@Text["RightAscension"] (%)
+            <label title="@Text["GuideRateNote"]">@Text["RightAscension"] (%)
                 <select @bind="_view.GuideRateRa">
                     @foreach (var percent in _view.GuideRateChoices(_view.GuideRateRa))
                     {
@@ -144,7 +143,7 @@ else
                     }
                 </select></label>
             <p class="equals">@(_view.GuideRateRaDegrees.Length > 0 ? $"{_view.GuideRateRaDegrees} °/s" : "")</p>
-            <label>@Text["Declination"] (%)
+            <label title="@Text["GuideRateNote"]">@Text["Declination"] (%)
                 <select @bind="_view.GuideRateDec">
                     @foreach (var percent in _view.GuideRateChoices(_view.GuideRateDec))
                     {
