@@ -190,7 +190,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             JsonNode? node = s.DriverSettings;
             foreach (var part in field.Key.Split('.')) node = (node as JsonObject)?[part];
-            Fields[field.Key] = node is null ? field.Default ?? "" : AsShown(field, node);
+            Fields[field.Key] = node is null ? ShownDefault(field) : AsShown(field, node);
         }
         ErrorMessage = null;
     }
@@ -305,7 +305,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             var text = Fields.GetValueOrDefault(field.Key, "").Trim();
             var path = field.Key.Split('.');
             // A default on show is not a choice: it is saved only over something already saved.
-            if (text == field.Default && Saved(saved, path) is null) continue;
+            if (text == ShownDefault(field) && Saved(saved, path) is null) continue;
             var owner = values;
             foreach (var part in path[..^1])
             {
@@ -331,6 +331,10 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
         return values;
     }
+
+    // A descriptor writes numbers with a point; the box holds them in the page's language.
+    private static string ShownDefault(DriverSettingField field) =>
+        field.Default is { } value ? AsShown(field, JsonValue.Create(value)) : "";
 
     private static JsonNode? Saved(JsonObject values, string[] path) =>
         path.Aggregate((JsonNode?)values, (node, part) => (node as JsonObject)?[part]);

@@ -41,12 +41,10 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
                 "capabilities." + JsonNamingPolicy.CamelCase.ConvertName(p.Name), SettingFieldType.Boolean, p.Name))
     ]);
 
-    // Switches and lists show what they do when nothing is saved.
+    // Every field shows what is in use when nothing is saved.
     private static IReadOnlyList<DriverSettingField> Described(DriverSettingField[] fields) =>
     [
-        .. fields.Select(f => f.Type is SettingFieldType.Boolean or SettingFieldType.Choice
-            ? f with { Default = Default(f.Key) }
-            : f)
+        .. fields.Select(f => f with { Default = Default(f.Key) })
     ];
 
     /// <summary>The value a field has when a slot saves none.</summary>
