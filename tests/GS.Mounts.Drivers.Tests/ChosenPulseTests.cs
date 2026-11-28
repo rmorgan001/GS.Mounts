@@ -51,6 +51,25 @@ public sealed class ChosenPulseTests
         h.Pulses.Started.ShouldHaveSingleItem();
     }
 
+    // So that a slew it ends is announced as stopped, not as complete.
+    [Fact]
+    public void Stopping_one_axis_during_a_slew_is_an_abort_and_otherwise_nothing()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Tracking = true;
+        var said = new List<MountAnnouncement>();
+        h.Layer.Commanded += (_, what) => said.Add(what);
+
+        h.Layer.StopAxis(Axis.Axis1, instant: false);
+        said.ShouldBeEmpty();
+
+        h.Layer.Tracking = true; // stopping an axis ended it
+        _ = h.Layer.SlewToCoordinatesAsync(h.At(1, 20));
+        h.Layer.StopAxis(Axis.Axis1, instant: false);
+
+        said.ShouldBe([MountAnnouncement.Abort]);
+    }
+
     [Fact]
     public void A_speed_above_the_mounts_says_what_it_can_do()
     {

@@ -20,10 +20,11 @@
     @if (Parks.Positions.Count > 0)
     {
         <ul class="parks">
-            @foreach (var park in Parks.Positions)
+            @* Keyed by place and name: a file may hold one name twice, and a row's question must stay with its position. *@
+            @foreach (var (park, row) in Parks.Positions.Select((p, i) => (p, i)))
             {
                 var name = park.Name;
-                <li>
+                <li @key="@($"{row}:{name}")">
                     <span class="park-title">@name</span>
                     <span class="park-angles">@Degrees(park.Position.Axis1Degrees) / @Degrees(park.Position.Axis2Degrees)</span>
                     <span class="park-commands">

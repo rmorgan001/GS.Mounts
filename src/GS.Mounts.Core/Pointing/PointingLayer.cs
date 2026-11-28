@@ -826,6 +826,7 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public void StopAxis(Axis axis, bool instant)
     {
+        var ended = false;
         Interlocked.Increment(ref _stopping);
         try
         {
@@ -835,7 +836,8 @@ public sealed class PointingLayer : IDisposable
             lock (_commands)
             {
                 // A slew or park drives both axes.
-                if (EndMotion()) Halt(BothAxes, () => _tracker = null);
+                ended = EndMotion();
+                if (ended) Halt(BothAxes, () => _tracker = null);
                 lock (_apply)
                 {
                     TryCancelPulses();
@@ -854,6 +856,7 @@ public sealed class PointingLayer : IDisposable
         {
             Interlocked.Decrement(ref _stopping);
         }
+        if (ended) Commanded?.Invoke(this, MountAnnouncement.Abort);
     }
 
     /// <summary>
