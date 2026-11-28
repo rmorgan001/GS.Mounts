@@ -18,6 +18,8 @@ else
     <div class="dash-head">
         <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
         <CoordinateBar Snapshot="s" Stale="state.Stale" />
+        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+        <button type="button" class="stop stop-one" @onclick="() => Off(_view.Stop)">@Text["StopMount", Slot]</button>
     </div>
 
     <div class="bar toolbar">

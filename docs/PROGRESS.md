@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## One mount's stop button (owner, 2026-11-28)
+
+Each mount's page has "STOP MOUNT n" at the top: the emergency stop STOP ALL sends, to that slot only. It stops
+tracking too, is never disabled and works whoever connected the mount. `StopMount` is to translate later.
+
 ## Chooser names (owner, 2026-11-28, spec 11.3)
 
 `/register` gives all six telescopes to the ASCOM Profile as "GS Mounts 1" to "GS Mounts 6", set up or not. Saving

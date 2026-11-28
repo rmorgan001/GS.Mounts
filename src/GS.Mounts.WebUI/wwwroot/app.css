@@ -215,6 +215,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 /* ===== Coordinates bar, as in GS Point3D Web ===== */
 .dash-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 12px 0 14px; }
 .dash-head h2 { margin: 0; }
+.dash-head button.stop-one { align-self: stretch; min-width: 7.5rem; font-size: 1.05rem; }
 .coord-panel { position: relative; flex: 1 1 36rem; min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .coord-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--yellow) 70%, transparent); opacity: .85; }
 .cp-main { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .45rem .75rem .35rem; }

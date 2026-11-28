@@ -257,4 +257,5 @@ Stop the mounts and exit?</value></data>
   <data name="RaUnitsNote" xml:space="preserve"><value>Double-click to switch between hours and degrees</value></data>
   <data name="StateYes" xml:space="preserve"><value>{0}: yes</value></data>
   <data name="StateNo" xml:space="preserve"><value>{0}: no</value></data>
+  <data name="StopMount" xml:space="preserve"><value>STOP MOUNT {0}</value></data>
 </root>

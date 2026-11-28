@@ -64,6 +64,8 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public void Disconnect() => session.Disconnect(Client);
 
+    public void EmergencyStop() => session.EmergencyStop();
+
     public void SetTracking(bool on) => Command(layer => layer.Tracking = on);
 
     public void SetTrackingRate(TrackingRate rate) => Command(layer => layer.TrackingRate = rate);
