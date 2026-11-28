@@ -48,7 +48,7 @@ public sealed class MountStateServiceTests : IDisposable
                 WireTime = _ => Wire,
                 ControllerDelay = ControllerDelay
             });
-        _state.Attach(_h.Layer, _h.Options);
+        _state.Attach(_h.Layer);
         return _state;
     }
 
@@ -295,7 +295,7 @@ public sealed class MountStateServiceTests : IDisposable
         var options = PointingOptionsFactory.From(slot, driver.Alignment, driver.Capabilities.Mount);
         using var layer = new PointingLayer(options, driver, state.ReadFreshPosition, clock,
             (delay, token) => !token.WaitHandle.WaitOne(delay), new FakePulses(), new ShiftingTransform(), driver);
-        state.Attach(layer, options);
+        state.Attach(layer);
         layer.Start();
 
         state.Start();

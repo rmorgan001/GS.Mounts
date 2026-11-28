@@ -33,6 +33,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private readonly Dictionary<long, int> _pending = [];
     private Task _last = Task.CompletedTask;
     private volatile MountConnection? _connection;
+    private volatile bool _opening;
     private bool _disposed;
     private volatile string? _held;
 
@@ -79,7 +80,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 {
                     if (_connection is null) return;
                     Close();
-                    _connection = MountConnection.Open(slot, services, Lost);
+                    OpenConnection();
                     Log("Reconnected after sleep");
                 }
                 catch (Exception e)
@@ -105,8 +106,30 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         connection.Mount.Link.EmergencyShutdown(connection.Mount.Driver.EmergencyStopAll, deadline);
     }
 
+    private void OpenConnection()
+    {
+        // Set before the settings are read: a change is then either read here or refused.
+        _opening = true;
+        try
+        {
+            _connection = MountConnection.Open(slot, services, Lost);
+        }
+        finally
+        {
+            _opening = false;
+        }
+        // Whatever was saved while the mount was opening.
+        _connection.Apply();
+    }
+
     /// <summary>The mount is connected.</summary>
     public bool IsOpen => _connection is not null;
+
+    /// <summary>The mount is connected or connecting, so its connection settings must not change.</summary>
+    public bool IsRunning => _opening || _connection is not null;
+
+    /// <summary>Takes up saved settings that can change under a connected mount.</summary>
+    public void ApplySettings() => _connection?.Apply();
 
     /// <summary>A guide pulse is being carried out.</summary>
     public bool IsPulseGuiding => _connection?.Mount.Layer.IsPulseGuiding ?? false;
@@ -133,8 +156,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         if (_connection is null)
         {
-            _connection = MountConnection.Open(slot, services, Lost);
-            Log($"Connected {_connection.Mount.Driver.Metadata.DisplayName}");
+            OpenConnection();
+            Log($"Connected {Mount.Driver.Metadata.DisplayName}");
         }
         _clients.Add(client);
     });

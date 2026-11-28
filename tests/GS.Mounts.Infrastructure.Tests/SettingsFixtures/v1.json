@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "server": {
+    "language": "de-DE",
+    "kestrelPort": 6123,
+    "lanEnabled": true,
+    "accessCodeHash": "sample-hash",
+    "logging": {
+      "devices": [ "server", "ui" ],
+      "categories": [ "mount", "alignment" ],
+      "types": [ "warning", "error", "data" ],
+      "startMonitor": true,
+      "logMonitor": true,
+      "logSession": false,
+      "logPolls": true
+    }
+  },
+  "slots": [
+    {
+      "slot": 1,
+      "driverId": "Simulator",
+      "displayName": "Bench",
+      "transport": { "kind": "simulated", "baud": 9600 },
+      "pollIntervalActiveMs": 40,
+      "pollIntervalIdleMs": 300,
+      "site": { "latitudeDegrees": -33.9, "longitudeDegrees": 151.2, "elevationMetres": 58 },
+      "homePosition": { "axis1Degrees": 90, "axis2Degrees": 90 },
+      "equatorialSystem": "j2000",
+      "park": {
+        "positions": [
+          { "name": "Roof", "position": { "axis1Degrees": 60, "axis2Degrees": 70 } },
+          { "name": "Wall", "position": { "axis1Degrees": 10, "axis2Degrees": 20 } }
+        ],
+        "name": "Wall",
+        "atPark": true,
+        "trackAfterUnpark": false
+      },
+      "syncLimitDegrees": 15,
+      "limits": { "minimumAltitudeDegrees": 5, "hourAngleLimitEastDegrees": 10, "hourAngleLimitWestDegrees": 15 },
+      "axisTravel": { "axis1Degrees": 120, "axis2LowerDegrees": -80, "axis2UpperDegrees": 170 },
+      "guideRates": { "rightAscensionDegreesPerSecond": 0.001, "declinationDegreesPerSecond": 0.002 },
+      "allowRawCommands": true,
+      "controlMode": "apiExclusive",
+      "driverSettings": { "version": 1, "mountType": "Polar", "maximumRate": 3.5 }
+    },
+    {
+      "slot": 2,
+      "driverId": "SkyWatcher",
+      "displayName": "Serial",
+      "transport": {
+        "kind": "serial",
+        "usb": { "vid": 1027, "pid": 24577, "serial": "SAMPLE01" },
+        "fallbackPort": "COM5",
+        "baud": 115200
+      },
+      "driverSettings": { "version": 3, "anything": { "nested": [ 1, 2 ] } }
+    },
+    {
+      "slot": 5,
+      "driverId": "SkyWatcher",
+      "transport": { "kind": "udp", "udp": { "address": "192.168.4.1", "port": 11880 } },
+      "syncLimitDegrees": null
+    }
+  ]
+}

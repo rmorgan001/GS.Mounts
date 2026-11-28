@@ -139,18 +139,6 @@ public sealed class SettingsServiceTests : IDisposable
     }
 
     [Fact]
-    public void Missing_monitor_lists_set_the_file_aside()
-    {
-        File.WriteAllText(FilePath,
-            """{ "schemaVersion": 1, "server": { "kestrelPort": 6000, "logging": { "types": null } } }""");
-
-        var settings = Open();
-
-        settings.Warning.ShouldNotBeNull();
-        settings.Server.Logging.Types.ShouldNotBeNull();
-    }
-
-    [Fact]
     public void Saving_a_slot_announces_its_number()
     {
         var settings = Open();
@@ -169,7 +157,7 @@ public sealed class SettingsServiceTests : IDisposable
         settings.Save(new SlotSettings { Slot = 1 });
         settings.Save(new SlotSettings { Slot = 2 });
 
-        Directory.GetFiles(_folder.Path).ShouldBe([FilePath]);
+        Directory.GetFiles(_folder.Path).Order().ShouldBe([FilePath, FilePath + ".bak"]);
     }
 
     [Fact]
@@ -272,65 +260,6 @@ public sealed class SettingsServiceTests : IDisposable
             settings.Save(new SlotSettings { Slot = 2, DriverId = "Simulator", Transport = simulator });
             settings.Save(new SlotSettings { Slot = 3, DriverId = "Simulator", Transport = simulator });
         });
-    }
-
-    [Theory]
-    [InlineData("{ not json")]
-    [InlineData("[]")]
-    [InlineData("{ \"schemaVersion\": 0 }")]
-    public void A_damaged_file_is_set_aside_and_defaults_are_used(string content)
-    {
-        File.WriteAllText(FilePath, content);
-
-        var settings = Open();
-
-        settings.Warning.ShouldNotBeNull();
-        settings.GetSlot(1).IsConfigured.ShouldBeFalse();
-        var kept = Directory.GetFiles(_folder.Path, "settings.json.invalid-*").ShouldHaveSingleItem();
-        File.ReadAllText(kept).ShouldBe(content);
-    }
-
-    [Fact]
-    public void One_bad_slot_does_not_lose_the_others()
-    {
-        File.WriteAllText(FilePath, """
-            { "schemaVersion": 1, "server": { "kestrelPort": 6000 }, "slots": [
-              { "slot": 1, "driverId": "Simulator" },
-              { "slot": 9, "driverId": "Simulator" },
-              { "slot": 3, "driverId": "Simulator", "pollIntervalActiveMs": 1 } ] }
-            """);
-
-        var settings = Open();
-
-        settings.Server.KestrelPort.ShouldBe(6000);
-        settings.GetSlot(1).IsConfigured.ShouldBeTrue();
-        settings.GetSlot(3).IsConfigured.ShouldBeFalse();
-        settings.Warning.ShouldNotBeNull();
-        Directory.GetFiles(_folder.Path, "settings.json.invalid-*").ShouldHaveSingleItem();
-    }
-
-    [Fact]
-    public void A_file_from_a_newer_version_is_left_alone()
-    {
-        const string content = """{ "schemaVersion": 99 }""";
-        File.WriteAllText(FilePath, content);
-
-        Should.Throw<SettingsException>(() => Open()).Message.ShouldContain("newer");
-        File.ReadAllText(FilePath).ShouldBe(content);
-    }
-
-    [Fact]
-    public void Older_files_are_migrated_on_load()
-    {
-        File.WriteAllText(FilePath, """{ "schemaVersion": 1, "server": { "port": 7000 }, "slots": [] }""");
-        var migrations = new Dictionary<int, Action<JsonObject>>
-        {
-            [1] = file => file["server"] = new JsonObject { ["kestrelPort"] = file["server"]!["port"]!.GetValue<int>() }
-        };
-
-        var settings = new SettingsService(_folder.Path, currentVersion: 2, migrations);
-
-        settings.Server.KestrelPort.ShouldBe(7000);
     }
 
     [Fact]

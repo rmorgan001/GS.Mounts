@@ -38,6 +38,9 @@ public interface ISlotDirectory
     /// <summary>Every slot.</summary>
     IReadOnlyList<SlotOverview> Overview();
 
+    /// <summary>What the user should know about the settings file, or null.</summary>
+    string? Warning { get; }
+
     /// <summary>The dashboard of one slot, numbered from 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">There is no such slot.</exception>
     IMountPanel Panel(int slot);

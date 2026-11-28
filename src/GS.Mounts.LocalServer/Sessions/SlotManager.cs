@@ -22,10 +22,20 @@ public sealed class SlotManager : IDisposable
 {
     private readonly MountSession[] _sessions;
 
-    public SlotManager(SessionServices services) => _sessions =
-    [
-        .. Enumerable.Range(1, SlotSettings.SlotCount).Select(slot => new MountSession(slot, services))
-    ];
+    private readonly ISettingsService _settings;
+
+    public SlotManager(SessionServices services)
+    {
+        _sessions =
+        [
+            .. Enumerable.Range(1, SlotSettings.SlotCount).Select(slot => new MountSession(slot, services))
+        ];
+        _settings = services.Settings;
+        _settings.WatchSessions(slot => this[slot].IsRunning);
+        _settings.SlotChanged += OnSlotChanged;
+    }
+
+    private void OnSlotChanged(object? sender, int slot) => this[slot].ApplySettings();
 
     public IReadOnlyList<MountSession> Sessions => _sessions;
 
@@ -75,5 +85,9 @@ public sealed class SlotManager : IDisposable
         }
     }
 
-    public void Dispose() => Parallel.ForEach(_sessions, session => session.Dispose());
+    public void Dispose()
+    {
+        _settings.SlotChanged -= OnSlotChanged;
+        Parallel.ForEach(_sessions, session => session.Dispose());
+    }
 }

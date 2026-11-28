@@ -40,6 +40,9 @@ public sealed class MountSync(
     Func<bool> isTracking, Action<bool> setTracking, Func<TimeSpan, CancellationToken, bool> pause,
     double? limitDegrees, TimeSpan? stopTimeout = null)
 {
+    /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
+    internal double? LimitDegrees { get; set; } = limitDegrees;
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
     private readonly TimeSpan _stopTimeout = stopTimeout ?? TimeSpan.FromSeconds(5);
 
@@ -71,7 +74,7 @@ public sealed class MountSync(
         var current = position();
         var target = geometry.SlewTarget(primary, current)
                      ?? throw new SyncRefusedException("The position is outside the limits of the mount");
-        if (limitDegrees is { } limit)
+        if (LimitDegrees is { } limit)
         {
             var from = geometry.MountToApp(current);
             var to = geometry.MountToApp(target);

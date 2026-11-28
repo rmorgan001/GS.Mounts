@@ -95,7 +95,7 @@
   <data name="Setup" xml:space="preserve"><value>Setup</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>Opened by an ASCOM application — Save to return</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Done. You can close this page.</value></data>
-  <data name="Saved" xml:space="preserve"><value>Saved. Changes apply when the mount next connects.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved. Site, limits, poll intervals, guide rates and control apply now; other changes when the mount next connects.</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>Disconnect Mount {0} to change its driver or connection</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Allow raw commands</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>Poll interval when moving (ms)</value></data>
@@ -128,22 +128,22 @@
   <data name="SimulatorAcceleration" xml:space="preserve"><value>Acceleration (°/s²)</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>Controller latency (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Latency jitter (ms)</value></data>
-  <data name="CanFindHome" xml:space="preserve"><value>CanFindHome</value></data>
-  <data name="CanPark" xml:space="preserve"><value>CanPark</value></data>
-  <data name="CanUnpark" xml:space="preserve"><value>CanUnpark</value></data>
-  <data name="CanSetPark" xml:space="preserve"><value>CanSetPark</value></data>
-  <data name="CanPulseGuide" xml:space="preserve"><value>CanPulseGuide</value></data>
-  <data name="CanSetGuideRates" xml:space="preserve"><value>CanSetGuideRates</value></data>
-  <data name="CanSetTracking" xml:space="preserve"><value>CanSetTracking</value></data>
-  <data name="CanSetRightAscensionRate" xml:space="preserve"><value>CanSetRightAscensionRate</value></data>
-  <data name="CanSetDeclinationRate" xml:space="preserve"><value>CanSetDeclinationRate</value></data>
-  <data name="CanSetPierSide" xml:space="preserve"><value>CanSetPierSide</value></data>
-  <data name="CanSlew" xml:space="preserve"><value>CanSlew</value></data>
-  <data name="CanSlewAsync" xml:space="preserve"><value>CanSlewAsync</value></data>
-  <data name="CanSlewAltAz" xml:space="preserve"><value>CanSlewAltAz</value></data>
-  <data name="CanSlewAltAzAsync" xml:space="preserve"><value>CanSlewAltAzAsync</value></data>
-  <data name="CanSync" xml:space="preserve"><value>CanSync</value></data>
-  <data name="CanSyncAltAz" xml:space="preserve"><value>CanSyncAltAz</value></data>
-  <data name="CanMoveAxis1" xml:space="preserve"><value>CanMoveAxis1</value></data>
-  <data name="CanMoveAxis2" xml:space="preserve"><value>CanMoveAxis2</value></data>
+  <data name="CanFindHome" xml:space="preserve"><value>Can find home</value></data>
+  <data name="CanPark" xml:space="preserve"><value>Can park</value></data>
+  <data name="CanUnpark" xml:space="preserve"><value>Can unpark</value></data>
+  <data name="CanSetPark" xml:space="preserve"><value>Can set park</value></data>
+  <data name="CanPulseGuide" xml:space="preserve"><value>Can pulse guide</value></data>
+  <data name="CanSetGuideRates" xml:space="preserve"><value>Can set guide rates</value></data>
+  <data name="CanSetTracking" xml:space="preserve"><value>Can set tracking</value></data>
+  <data name="CanSetRightAscensionRate" xml:space="preserve"><value>Can set RA rate</value></data>
+  <data name="CanSetDeclinationRate" xml:space="preserve"><value>Can set declination rate</value></data>
+  <data name="CanSetPierSide" xml:space="preserve"><value>Can set pier side</value></data>
+  <data name="CanSlew" xml:space="preserve"><value>Can slew</value></data>
+  <data name="CanSlewAsync" xml:space="preserve"><value>Can slew (async)</value></data>
+  <data name="CanSlewAltAz" xml:space="preserve"><value>Can slew Alt/Az</value></data>
+  <data name="CanSlewAltAzAsync" xml:space="preserve"><value>Can slew Alt/Az (async)</value></data>
+  <data name="CanSync" xml:space="preserve"><value>Can sync</value></data>
+  <data name="CanSyncAltAz" xml:space="preserve"><value>Can sync Alt/Az</value></data>
+  <data name="CanMoveAxis1" xml:space="preserve"><value>Can move axis 1</value></data>
+  <data name="CanMoveAxis2" xml:space="preserve"><value>Can move axis 2</value></data>
 </root>

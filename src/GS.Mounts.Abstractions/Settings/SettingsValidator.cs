@@ -13,69 +13,111 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-
 namespace GS.Mounts.Abstractions.Settings;
 
-/// <summary>The rules every stored setting obeys (spec section 14.1).</summary>
+/// <summary>One value that cannot be used.</summary>
+/// <param name="Path">Where it is in the slot or server object, as the file names it, such as <c>limits.x</c>.</param>
+/// <param name="Message">What is wrong, in words for the user.</param>
+public sealed record SettingsProblem(string Path, string Message);
+
+/// <summary>
+/// What each setting may be. A save is refused for the first problem; loading resets the value at each problem's
+/// path to its default.
+/// </summary>
 public static class SettingsValidator
 {
-    /// <summary>Languages the user interface ships in (spec section 14.3).</summary>
+    /// <summary>The languages of the user interface.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["en-US", "de-DE", "fr-FR", "it-IT", "zh-CN"];
 
-    /// <summary>Throws <see cref="SettingsException"/> if a slot's values are impossible.</summary>
-    public static void Validate(SlotSettings slot)
+    /// <summary>Everything wrong with a slot.</summary>
+    public static IEnumerable<SettingsProblem> Check(SlotSettings slot)
     {
-        Require(slot.PollIntervalActiveMs is >= 10 and <= 500, "The active poll interval must be 10 to 500 ms");
-        Require(slot.PollIntervalIdleMs is >= 10 and <= 500, "The idle poll interval must be 10 to 500 ms");
-        Require(slot.SyncLimitDegrees is null or > 0 and <= 180, "The sync limit must be above 0 and at most 180 degrees");
+        // A file can hold null where the classes expect none.
+        if (slot.DisplayName is null) yield return new("displayName", "The name is missing");
+        if (slot.DriverSettings is null) yield return new("driverSettings", "The driver settings are missing");
+        if (slot.Park is null) yield return new("park", "The park settings are missing");
+        else if (slot.Park.Positions is null) yield return new("park.positions", "The park positions are missing");
+        else
+        {
+            for (var i = 0; i < slot.Park.Positions.Count; i++)
+                if (string.IsNullOrWhiteSpace(slot.Park.Positions[i]?.Name))
+                    yield return new($"park.positions[{i}]", "A park position needs a name");
+        }
+        if (slot.PollIntervalActiveMs is < 10 or > 500)
+            yield return new("pollIntervalActiveMs", "The active poll interval must be 10 to 500 ms");
+        if (slot.PollIntervalIdleMs is < 10 or > 500)
+            yield return new("pollIntervalIdleMs", "The idle poll interval must be 10 to 500 ms");
+        if (slot.SyncLimitDegrees is not (null or > 0 and <= 180))
+            yield return new("syncLimitDegrees", "The sync limit must be above 0 and at most 180 degrees");
         if (slot.Site is { } site)
         {
-            Require(site.LatitudeDegrees is >= -90 and <= 90, "Latitude must be between -90 and 90 degrees");
-            Require(site.LongitudeDegrees is >= -180 and <= 180, "Longitude must be between -180 and 180 degrees");
+            if (site.LatitudeDegrees is not (>= -90 and <= 90))
+                yield return new("site", "Latitude must be between -90 and 90 degrees");
+            else if (site.LongitudeDegrees is not (>= -180 and <= 180))
+                yield return new("site", "Longitude must be between -180 and 180 degrees");
         }
         if (slot.Limits is { } limits)
         {
-            Require(limits.MinimumAltitudeDegrees is >= -90 and <= 90, "The horizon limit must be between -90 and 90 degrees");
-            Require(limits.HourAngleLimitEastDegrees is >= 0 and <= 90,
-                "The east hour angle limit must be 0 to 90 degrees");
-            Require(limits.HourAngleLimitWestDegrees is >= 0 and <= 90,
-                "The west hour angle limit must be 0 to 90 degrees");
+            if (limits.MinimumAltitudeDegrees is not (>= -90 and <= 90))
+                yield return new("limits.minimumAltitudeDegrees", "The horizon limit must be between -90 and 90 degrees");
+            if (limits.HourAngleLimitEastDegrees is not (>= 0 and <= 90))
+                yield return new("limits.hourAngleLimitEastDegrees", "The east hour angle limit must be 0 to 90 degrees");
+            if (limits.HourAngleLimitWestDegrees is not (>= 0 and <= 90))
+                yield return new("limits.hourAngleLimitWestDegrees", "The west hour angle limit must be 0 to 90 degrees");
         }
         if (slot.AxisTravel is { } travel)
         {
-            Require(travel.Axis1Degrees is > 0 and <= 360, "Axis 1 travel must be above 0 and at most 360 degrees");
-            Require(travel.Axis2LowerDegrees >= -90 && travel.Axis2UpperDegrees <= 180
-                    && travel.Axis2LowerDegrees < travel.Axis2UpperDegrees,
-                "Axis 2 travel must run upwards within -90 to 180 degrees");
+            if (travel.Axis1Degrees is not (> 0 and <= 360))
+                yield return new("axisTravel", "Axis 1 travel must be above 0 and at most 360 degrees");
+            else if (!(travel.Axis2LowerDegrees >= -90 && travel.Axis2UpperDegrees <= 180
+                       && travel.Axis2LowerDegrees < travel.Axis2UpperDegrees))
+                yield return new("axisTravel", "Axis 2 travel must run upwards within -90 to 180 degrees");
         }
-        if (slot.GuideRates is { } rates)
-            Require(rates is { RightAscensionDegreesPerSecond: > 0, DeclinationDegreesPerSecond: > 0 },
-                "Guide rates must be above zero");
+        if (slot.GuideRates is { } rates
+            && !(rates is { RightAscensionDegreesPerSecond: > 0, DeclinationDegreesPerSecond: > 0 }))
+            yield return new("guideRates", "Guide rates must be above zero");
         if (slot.Transport is { Kind: TransportKind.Serial } serial)
         {
-            Require(serial.Usb is not null || !string.IsNullOrWhiteSpace(serial.FallbackPort),
-                "A serial connection needs a USB adapter or a COM port");
-            Require(serial.Baud > 0, "The baud rate must be above zero");
+            if (serial.Usb is null && string.IsNullOrWhiteSpace(serial.FallbackPort))
+                yield return new("transport", "A serial connection needs a USB adapter or a COM port");
+            else if (serial.Baud <= 0)
+                yield return new("transport.baud", "The baud rate must be above zero");
         }
-        if (slot.Transport is { Kind: TransportKind.Udp } udp)
+        if (slot.Transport is { Kind: TransportKind.Udp } network)
         {
-            Require(!string.IsNullOrWhiteSpace(udp.Udp?.Address), "A network connection needs an address");
-            Require(udp.Udp?.Port is >= 1 and <= 65535, "The network port must be 1 to 65535");
+            if (string.IsNullOrWhiteSpace(network.Udp?.Address))
+                yield return new("transport", "A network connection needs an address");
+            else if (network.Udp.Port is < 1 or > 65535)
+                yield return new("transport", "The network port must be 1 to 65535");
         }
     }
 
-    /// <summary>Throws <see cref="SettingsException"/> if the server's values are impossible.</summary>
-    public static void Validate(ServerSettings server)
+    /// <summary>Everything wrong with the server's settings.</summary>
+    public static IEnumerable<SettingsProblem> Check(ServerSettings server)
     {
-        Require(Languages.Contains(server.Language), $"{server.Language} is not a supported language");
-        Require(server.KestrelPort is >= 1 and <= 65535, "The web port must be 1 to 65535");
-        Require(server.Logging is { Devices: not null, Categories: not null, Types: not null },
-            "The monitor switches are incomplete");
-        Require(!server.LanEnabled || !string.IsNullOrEmpty(server.AccessCodeHash),
-            "Network access needs an access code");
+        if (!Languages.Contains(server.Language))
+            yield return new("language", $"{server.Language} is not a supported language");
+        if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
+        if (server.Logging is null) yield return new("logging", "The monitor switches are missing");
+        else
+        {
+            if (server.Logging.Devices is null) yield return new("logging.devices", "The monitor devices are missing");
+            if (server.Logging.Categories is null)
+                yield return new("logging.categories", "The monitor categories are missing");
+            if (server.Logging.Types is null) yield return new("logging.types", "The monitor types are missing");
+        }
+        if (server.LanEnabled && string.IsNullOrEmpty(server.AccessCodeHash))
+            yield return new("lanEnabled", "Network access needs an access code");
     }
 
-    /// <summary>Throws if another slot is already configured for the same connection.</summary>
+    /// <exception cref="SettingsException">The slot has a problem.</exception>
+    public static void Validate(SlotSettings slot) => Refuse(Check(slot));
+
+    /// <exception cref="SettingsException">The server settings have a problem.</exception>
+    public static void Validate(ServerSettings server) => Refuse(Check(server));
+
+    /// <summary>No two slots may use one adapter, port or network address.</summary>
+    /// <exception cref="SettingsException">Another slot has the connection.</exception>
     public static void RequireFreeConnection(SlotSettings slot, IEnumerable<SlotSettings> others)
     {
         if (slot.Transport is not { } mine) return;
@@ -84,25 +126,23 @@ public static class SettingsValidator
             if (other.Transport is not { } theirs || theirs.Kind != mine.Kind) continue;
             var clash = mine.Kind switch
             {
-                TransportKind.Serial =>
-                    SameAdapter(mine.Usb, theirs.Usb) || Same(mine.FallbackPort, theirs.FallbackPort),
+                TransportKind.Serial => SameAdapter(mine.Usb, theirs.Usb) || Same(mine.FallbackPort, theirs.FallbackPort),
                 TransportKind.Udp => Same(mine.Udp?.Address, theirs.Udp?.Address) && mine.Udp?.Port == theirs.Udp?.Port,
                 _ => false // simulators share nothing
             };
             var what = mine.Kind == TransportKind.Serial ? "adapter" : "network address";
-            Require(!clash, $"This {what} is already used by slot {other.Slot}");
+            if (clash) throw new SettingsException($"This {what} is already used by slot {other.Slot}");
         }
     }
 
     private static bool SameAdapter(UsbAdapter? a, UsbAdapter? b) =>
-        a is not null && b is not null && a.Vid == b.Vid && a.Pid == b.Pid
-        && Same(a.Serial, b.Serial);
+        a is not null && b is not null && a.Vid == b.Vid && a.Pid == b.Pid && Same(a.Serial, b.Serial);
 
     private static bool Same(string? a, string? b) =>
         !string.IsNullOrWhiteSpace(a) && string.Equals(a.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    private static void Require(bool condition, string message)
+    private static void Refuse(IEnumerable<SettingsProblem> problems)
     {
-        if (!condition) throw new SettingsException(message);
+        if (problems.FirstOrDefault() is { } problem) throw new SettingsException(problem.Message);
     }
 }

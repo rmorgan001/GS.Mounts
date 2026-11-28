@@ -30,7 +30,6 @@ namespace GS.Mounts.WebUI.ViewModels;
 public sealed class SlotSetupViewModel : ObservableObject
 {
     private readonly ISlotSetup _setup;
-    private SlotSettings _saved = null!;
     private string? _error;
 
     public SlotSetupViewModel(ISlotSetup setup, int slot)
@@ -82,7 +81,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Reads the saved settings, discarding edits.</summary>
     public void Load()
     {
-        var s = _saved = _setup.Get(Slot);
+        var s = _setup.Get(Slot);
         Connected = _setup.IsConnected(Slot);
         DriverId = s.DriverId ?? "";
         DisplayName = s.DisplayName;
@@ -156,7 +155,9 @@ public sealed class SlotSetupViewModel : ObservableObject
                 ra ?? throw new FormatException("Both guide rates are needed, or neither"),
                 dec ?? throw new FormatException("Both guide rates are needed, or neither"));
 
-        return _saved with
+        // Laid over the settings as they are now: the mount may have parked since the page was opened.
+        var latest = _setup.Get(Slot);
+        return latest with
         {
             DriverId = DriverId.Length == 0 ? null : DriverId,
             DisplayName = DisplayName.Trim(),
@@ -167,20 +168,21 @@ public sealed class SlotSetupViewModel : ObservableObject
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
             GuideRates = rates,
-            Park = _saved.Park with
+            Park = latest.Park with
             {
                 Name = ParkName.Length == 0 ? null : ParkName, TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,
             AllowRawCommands = AllowRawCommands,
-            DriverSettings = DriverValues()
+            // Another driver's settings mean nothing to this one.
+            DriverSettings = DriverValues(latest.DriverId == DriverId ? latest.DriverSettings : [])
         };
     }
 
     // What is saved already, with the fields on show put in; anything else the driver saved is kept.
-    private JsonObject DriverValues()
+    private JsonObject DriverValues(JsonObject saved)
     {
-        var values = (JsonObject)_saved.DriverSettings.DeepClone();
+        var values = (JsonObject)saved.DeepClone();
         foreach (var field in DriverFields)
         {
             var text = Fields.GetValueOrDefault(field.Key, "").Trim();

@@ -56,7 +56,9 @@ public sealed class PointingLayer : IDisposable
         public Task Task { get; set; } = Task.CompletedTask;
     }
 
-    private readonly PointingOptions _options;
+    private volatile PointingOptions _options;
+    // Options waiting for the mount to be at rest.
+    private PointingOptions? _next;
     private readonly IAxisActuator _mount;
     private readonly Func<AxisPosition> _position;
     private readonly TimeProvider _time;
@@ -147,6 +149,49 @@ public sealed class PointingLayer : IDisposable
     /// <summary>Motion was stopped by a limit or a failure. The argument describes it.</summary>
     public event EventHandler<string>? Faulted;
 
+    /// <summary>The options in use.</summary>
+    public PointingOptions Options => _options;
+
+    /// <summary>
+    /// Takes up a changed site, limits or guide rates. They apply at once if the mount is at rest or tracking, and
+    /// otherwise when its motion has ended. The mount's type and its home and park positions are not changed.
+    /// </summary>
+    public void Reconfigure(PointingOptions options)
+    {
+        Interlocked.Exchange(ref _next, options);
+        ApplyNext();
+    }
+
+    // Never waits: this can be reached from a thread that a command is waiting for.
+    private void ApplyNext()
+    {
+        if (Volatile.Read(ref _next) is null || !_commands.TryEnter()) return;
+        try
+        {
+            if (_closed || Slewing) return;
+            lock (_apply)
+            {
+                if (Interlocked.Exchange(ref _next, null) is not { } next) return;
+                var old = _options;
+                _options = next;
+                _geometry.Use(next.Geometry);
+                _sync.LimitDegrees = next.SyncLimitDegrees;
+                // A rate a client has set stays, unless the saved one has changed.
+                if (next.GuideRateRightAscensionDegreesPerSecond != old.GuideRateRightAscensionDegreesPerSecond)
+                    _guideRateRa = next.GuideRateRightAscensionDegreesPerSecond;
+                if (next.GuideRateDeclinationDegreesPerSecond != old.GuideRateDeclinationDegreesPerSecond)
+                    _guideRateDec = next.GuideRateDeclinationDegreesPerSecond;
+                if (!_tracking) return;
+                _tracker = null;
+                Refresh();
+            }
+        }
+        finally
+        {
+            _commands.Exit();
+        }
+    }
+
     private bool AltAz => _options.Geometry.Mode == AlignmentMode.AltAz;
 
     private MountCapabilities Can => _options.Capabilities;
@@ -230,6 +275,7 @@ public sealed class PointingLayer : IDisposable
     /// <summary>Checks the limits and keeps the tracking rates current, reading the position if it needs it.</summary>
     public void Update()
     {
+        ApplyNext();
         string? fault;
         lock (_apply) fault = UpdateAt(null);
         Report(fault);
@@ -243,6 +289,7 @@ public sealed class PointingLayer : IDisposable
     /// <param name="sentTimestamp">When the poll was sent.</param>
     public void Update(AxisPosition polled, long sentTimestamp)
     {
+        ApplyNext();
         string? fault;
         lock (_apply)
         {

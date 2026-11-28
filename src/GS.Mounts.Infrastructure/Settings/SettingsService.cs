@@ -15,64 +15,75 @@
  */
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.Infrastructure.Settings;
 
 /// <summary>
-/// The one owner of settings.json (spec section 14.1). Writes are atomic and serialised, and callers only
-/// ever hold copies.
+/// The settings file, %ProgramData%\GreenSwampMounts\settings.json: loaded, brought up to date and checked at start,
+/// held in memory, and written whole and atomically on every change (docs/specs/settings.md).
 /// </summary>
 public sealed class SettingsService : ISettingsService
 {
-    /// <summary>Web port used until one is chosen.</summary>
+    /// <summary>The web port of a new installation.</summary>
     public const int DefaultKestrelPort = 5050;
 
-    private const int SchemaVersion = 1;
+    /// <summary>The schema version this build writes.</summary>
+    public const int CurrentVersion = 1;
 
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-    };
-
+    // One lock for reading and changing, so that changes happen one at a time.
     private readonly Lock _gate = new();
+    private readonly string _folder;
     private readonly string _path;
     private readonly int _version;
-    private readonly SortedDictionary<int, SlotSettings> _slots = [];
-    private ServerSettings _server = new() { KestrelPort = DefaultKestrelPort };
+    private readonly IReadOnlyList<IDriverSettingsSchema> _drivers;
+    private readonly List<string> _messages = [];
+    private SortedDictionary<int, SlotSettings> _slots = [];
+    private ServerSettings _server = new();
+    // The file as last read or written, which holds whatever this build does not understand.
+    private JsonObject _root = [];
+    private Func<int, bool> _isRunning = _ => false;
 
     /// <summary>Loads the settings in a folder, which is created if needed.</summary>
-    public SettingsService(string directory)
-        : this(directory, SchemaVersion, new Dictionary<int, Action<JsonObject>>())
+    public SettingsService(string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null)
+        : this(directory, drivers ?? [], CurrentVersion, [])
     {
     }
 
-    /// <summary>Test seam: migrations are keyed by the version they upgrade from.</summary>
-    internal SettingsService(string directory, int currentVersion, IReadOnlyDictionary<int, Action<JsonObject>> migrations)
+    /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
+    internal SettingsService(
+        string directory, IReadOnlyList<IDriverSettingsSchema> drivers, int currentVersion,
+        IReadOnlyList<ISettingsMigration> steps)
     {
-        Directory.CreateDirectory(directory);
+        _folder = directory;
         _path = Path.Combine(directory, "settings.json");
         _version = currentVersion;
-        Load(migrations);
+        _drivers = drivers;
+        try
+        {
+            Directory.CreateDirectory(directory);
+            Load(new SettingsReader(drivers, currentVersion, steps));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Abandon($"The settings could not be read, so defaults are used and changes won't be saved. {e.Message}");
+        }
     }
 
-    /// <summary>Why some or all of the file could not be used, or null.</summary>
+    /// <inheritdoc />
     public string? Warning { get; private set; }
 
-    public bool IsReadOnly => false;
+    /// <inheritdoc />
+    public bool IsReadOnly { get; private set; }
 
-    public IReadOnlyList<string> LoadMessages => [];
-
-    public void WatchSessions(Func<int, bool> isRunning) { }
+    /// <summary>What loading changed or could not do, for the log.</summary>
+    public IReadOnlyList<string> LoadMessages => _messages;
 
     /// <inheritdoc />
     public ServerSettings Server
     {
-        get { lock (_gate) return Copy(_server); }
+        get { lock (_gate) return SettingsJson.Copy(_server); }
     }
 
     /// <inheritdoc />
@@ -82,31 +93,43 @@ public sealed class SettingsService : ISettingsService
     public event EventHandler? ServerChanged;
 
     /// <inheritdoc />
+    public void WatchSessions(Func<int, bool> isRunning)
+    {
+        lock (_gate) _isRunning = isRunning;
+    }
+
+    /// <inheritdoc />
     public SlotSettings GetSlot(int slot)
     {
         lock (_gate)
-            return _slots.TryGetValue(slot, out var stored) ? Copy(stored) : new SlotSettings { Slot = slot };
+            return _slots.TryGetValue(slot, out var stored)
+                ? SettingsJson.Copy(stored)
+                : new SlotSettings { Slot = slot };
+    }
+
+    /// <inheritdoc />
+    public void UpdateSlot(int slot, SlotSettings settings)
+    {
+        if (settings.Slot != slot)
+            throw new ArgumentException($"Slot {settings.Slot}'s settings cannot be saved as slot {slot}",
+                nameof(settings));
+        lock (_gate) Store(settings);
+        // Outside the lock: a listener may read, save, or wait for a thread that is saving.
+        SlotChanged?.Invoke(this, slot);
     }
 
     /// <inheritdoc />
     public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
     {
-        var changed = change(GetSlot(slot));
-        UpdateSlot(slot, changed);
-        return changed;
-    }
-
-    public void UpdateSlot(int slot, SlotSettings settings)
-    {
-        SettingsValidator.Validate(settings);
+        SlotSettings changed;
         lock (_gate)
         {
-            SettingsValidator.RequireFreeConnection(settings, _slots.Values);
-            var slots = new SortedDictionary<int, SlotSettings>(_slots) { [settings.Slot] = Copy(settings) };
-            Write(_server, slots.Values);
-            _slots[settings.Slot] = slots[settings.Slot];
+            changed = change(GetSlot(slot));
+            if (changed.Slot != slot) throw new ArgumentException("A change cannot move a slot", nameof(change));
+            Store(changed);
         }
-        SlotChanged?.Invoke(this, settings.Slot);
+        SlotChanged?.Invoke(this, slot);
+        return changed;
     }
 
     /// <inheritdoc />
@@ -115,98 +138,174 @@ public sealed class SettingsService : ISettingsService
         SettingsValidator.Validate(settings);
         lock (_gate)
         {
-            var copy = Copy(settings);
-            Write(copy, _slots.Values);
+            var copy = SettingsJson.Copy(settings);
+            Write(copy, _slots);
             _server = copy;
         }
         ServerChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private static T Copy<T>(T value) =>
-        JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Options), Options)!;
-
-    private void Write(ServerSettings server, IEnumerable<SlotSettings> slots)
+    // Called with _gate held.
+    private void Store(SlotSettings settings)
     {
-        var file = new JsonObject
+        SettingsValidator.Validate(settings);
+        var saved = GetSlot(settings.Slot);
+        var driver = _drivers.FirstOrDefault(d => d.DriverId == settings.DriverId);
+        if (driver is not null)
         {
-            ["schemaVersion"] = _version,
-            ["server"] = JsonSerializer.SerializeToNode(server, Options),
-            ["slots"] = JsonSerializer.SerializeToNode(slots.ToArray(), Options)
-        };
-        var temporary = _path + ".tmp";
-        using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write))
-        {
-            using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
-                file.WriteTo(writer);
-            stream.Flush(flushToDisk: true);
+            DriverValues.Require(settings, driver);
+            settings = DriverValues.Stamp(settings, driver, changed: saved.DriverId != settings.DriverId);
         }
-        if (File.Exists(_path)) File.Replace(temporary, _path, null);
-        else File.Move(temporary, _path);
+        if (_isRunning(settings.Slot) && ConnectionDiffers(saved, settings, driver))
+            throw new SettingsException($"Disconnect Mount {settings.Slot} to change its driver or connection");
+        SettingsValidator.RequireFreeConnection(settings, _slots.Values);
+        var slots = new SortedDictionary<int, SlotSettings>(_slots) { [settings.Slot] = SettingsJson.Copy(settings) };
+        Write(_server, slots);
+        _slots = slots;
     }
 
-    private void Load(IReadOnlyDictionary<int, Action<JsonObject>> migrations)
+    private static bool ConnectionDiffers(SlotSettings saved, SlotSettings next, IDriverSettingsSchema? driver) =>
+        saved.DriverId != next.DriverId
+        || saved.Transport != next.Transport
+        || (driver?.Settings.Fields.Where(f => f.LockedWhileConnected).Any(f => !JsonNode.DeepEquals(
+            DriverValues.At(saved.DriverSettings, f.Key), DriverValues.At(next.DriverSettings, f.Key))) ?? false);
+
+    // Called with _gate held.
+    private void Write(ServerSettings server, SortedDictionary<int, SlotSettings> slots)
+    {
+        if (IsReadOnly) return;
+        var file = (JsonObject)_root.DeepClone();
+        var before = file["slots"] as JsonArray;
+        file["schemaVersion"] = _version;
+        file["server"] = SettingsJson.Merge(file["server"], SettingsJson.ToNode(server));
+        file["slots"] = new JsonArray([.. slots.Values.Select(slot => SettingsJson.Merge(
+            before?.FirstOrDefault(b => b is JsonObject && b["slot"]?.ToJsonString() == $"{slot.Slot}"),
+            SettingsJson.ToNode(slot)))]);
+        try
+        {
+            var temporary = _path + ".tmp";
+            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write))
+            {
+                using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+                    file.WriteTo(writer);
+                stream.Flush(flushToDisk: true);
+            }
+            if (File.Exists(_path)) File.Replace(temporary, _path, _path + ".bak");
+            else File.Move(temporary, _path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new SettingsException($"The settings could not be written: {e.Message}");
+        }
+        _root = file;
+    }
+
+    // ---- Loading ----------------------------------------------------------------------------------------
+
+    private void Load(SettingsReader reader)
     {
         if (!File.Exists(_path)) return;
-        var problems = new List<string>();
+        var text = File.ReadAllText(_path);
+        JsonObject root;
+        int version;
         try
         {
-            var file = JsonNode.Parse(File.ReadAllText(_path)) as JsonObject
-                       ?? throw new JsonException("The file does not hold an object");
-            var version = file["schemaVersion"]?.GetValue<int>() ?? 0;
-            if (version > _version)
-                throw new SettingsException(
-                    $"{_path} was written by a newer version (schema {version}); it has not been changed");
-            for (; version < _version; version++)
+            (root, version) = SettingsReader.Parse(text);
+        }
+        catch (Exception e)
+        {
+            Recover(reader, e.Message);
+            return;
+        }
+
+        if (version > _version)
+        {
+            Adopt(reader.Read(root, version));
+            Abandon($"settings.json was written by a newer version (schema {version}); changes won't be saved.");
+            return;
+        }
+        var original = Path.Combine(_folder, $"settings.v{version}.bak");
+        try
+        {
+            if (version < _version) File.Copy(_path, original, overwrite: true);
+            var content = reader.Read(root, version);
+            Adopt(content);
+            if (!content.Migrated) return;
+            File.Copy(_path, original, overwrite: true);
+            TryWrite();
+        }
+        catch (MigrationException e)
+        {
+            var source = FromBackup(reader);
+            Abandon($"The settings could not be brought up to date. {e.Message}. "
+                    + (source is null ? "Defaults are used" : $"Those in {source} are used")
+                    + ", and changes won't be saved.");
+        }
+    }
+
+    // A damaged file is moved aside, and the newest backup that can be read takes its place.
+    private void Recover(SettingsReader reader, string problem)
+    {
+        var kept = Path.Combine(_folder, $"settings.corrupt-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
+        File.Move(_path, kept, overwrite: true);
+        var source = FromBackup(reader);
+        Warn($"settings.json was damaged and is now {Path.GetFileName(kept)} ({problem}). "
+             + (source is null ? "Defaults are used." : $"The settings come from {source}."));
+        // Written now: a restart would otherwise find no file and start afresh.
+        if (source is not null) TryWrite();
+    }
+
+    // Takes the newest usable backup; returns its name, or null.
+    private string? FromBackup(SettingsReader reader)
+    {
+        var backups = new DirectoryInfo(_folder).GetFiles("settings*.bak")
+            .OrderByDescending(f => f.LastWriteTimeUtc);
+        foreach (var backup in backups)
+        {
+            try
             {
-                if (!migrations.TryGetValue(version, out var migrate))
-                    throw new JsonException($"Unknown schema version {version}");
-                migrate(file);
+                var (root, version) = SettingsReader.Parse(File.ReadAllText(backup.FullName));
+                Adopt(reader.Read(root, version));
+                if (version > _version) IsReadOnly = true;
+                return backup.Name;
             }
-            if (version < 1) throw new JsonException($"Unknown schema version {version}");
-            LoadServer(file["server"], problems);
-            foreach (var node in file["slots"]?.AsArray() ?? [])
-                LoadSlot(node, problems);
+            catch (Exception e)
+            {
+                _messages.Add($"{backup.Name} cannot be used: {e.Message}");
+            }
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
-        {
-            problems.Add(e.Message);
-        }
-        if (problems.Count == 0) return;
-
-        // Keep the original before anything can overwrite it.
-        var kept = $"{_path}.invalid-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
-        File.Copy(_path, kept);
-        Warning = $"Some settings could not be read and defaults are used. The file was copied to {kept}. "
-                      + string.Join("; ", problems);
+        return null;
     }
 
-    private void LoadServer(JsonNode? node, List<string> problems)
+    private void Adopt(SettingsContent content)
     {
-        if (node is null) return;
-        try
-        {
-            var server = node.Deserialize<ServerSettings>(Options)!;
-            SettingsValidator.Validate(server);
-            _server = server;
-        }
-        catch (Exception e) when (e is JsonException or SettingsException or ArgumentException)
-        {
-            problems.Add("Server: " + e.Message);
-        }
+        _root = content.Root;
+        _server = content.Server;
+        _slots = content.Slots;
+        _messages.AddRange(content.Messages);
     }
 
-    private void LoadSlot(JsonNode? node, List<string> problems)
+    private void TryWrite()
     {
         try
         {
-            var slot = node.Deserialize<SlotSettings>(Options) ?? throw new JsonException("Empty slot");
-            SettingsValidator.Validate(slot);
-            SettingsValidator.RequireFreeConnection(slot, _slots.Values);
-            _slots[slot.Slot] = slot;
+            Write(_server, _slots);
         }
-        catch (Exception e) when (e is JsonException or SettingsException or ArgumentException)
+        catch (SettingsException e)
         {
-            problems.Add("Slot: " + e.Message);
+            Warn(e.Message);
         }
+    }
+
+    private void Abandon(string warning)
+    {
+        IsReadOnly = true;
+        Warn(warning);
+    }
+
+    private void Warn(string warning)
+    {
+        Warning = warning;
+        _messages.Add(warning);
     }
 }

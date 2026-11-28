@@ -61,13 +61,12 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private readonly IMountClock _clock;
     private readonly IHighResolutionWaiter _waiter;
     private readonly ICelestialTransform _celestial;
-    private readonly MountStateOptions _options;
+    private volatile MountStateOptions _options;
     private readonly Lock _parse = new();
     private readonly Lock _publish = new();
     private readonly CancellationTokenSource _stop = new();
 
     private PointingLayer? _layer;
-    private PointingOptions? _pointing;
     private AxisGeometry? _geometry;
     private Sample? _sample;
     private volatile MountSnapshot? _current;
@@ -102,12 +101,11 @@ public sealed class MountStateService : IMountStateService, IDisposable
     /// Gives the service the layer it serves. The layer reads positions through
     /// <see cref="ReadFreshPosition"/>, so it is created after the service.
     /// </summary>
-    public void Attach(PointingLayer layer, PointingOptions pointing)
-    {
-        _layer = layer;
-        _pointing = pointing;
-        _geometry = new AxisGeometry(pointing.Geometry);
-    }
+    public void Attach(PointingLayer layer) => _layer = layer;
+
+    /// <summary>Changes how often the mount is polled, from the next poll on.</summary>
+    public void SetIntervals(TimeSpan active, TimeSpan idle) =>
+        _options = _options with { ActiveInterval = active, IdleInterval = idle };
 
     /// <summary>Time to leave between the starts of polls, as things stand.</summary>
     public TimeSpan NextInterval =>
@@ -309,7 +307,9 @@ public sealed class MountStateService : IMountStateService, IDisposable
     // Everything that follows from the axis angles and the time.
     private MountSnapshot Placed(MountSnapshot snapshot)
     {
-        var pointing = _pointing!;
+        var pointing = Layer.Options;
+        // The site and limits can change while connected.
+        if (_geometry?.Options != pointing.Geometry) _geometry = new AxisGeometry(pointing.Geometry);
         var utc = _clock.ToUtc(snapshot.SampleTicks);
         var sidereal = SiderealTime.LocalApparentHours(JulianDate.FromUtc(utc), pointing.Site.LongitudeDegrees);
         var position = new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);

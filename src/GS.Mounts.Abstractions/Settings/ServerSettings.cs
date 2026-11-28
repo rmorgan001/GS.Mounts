@@ -51,7 +51,7 @@ public sealed record ServerSettings
     public string Language { get; init; } = "en-US";
 
     /// <summary>Port of the web user interface.</summary>
-    public required int KestrelPort { get; init; }
+    public int KestrelPort { get; init; } = 5050;
 
     /// <summary>Allow access from the local network.</summary>
     public bool LanEnabled { get; init; }

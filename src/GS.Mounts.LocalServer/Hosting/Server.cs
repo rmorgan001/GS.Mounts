@@ -53,6 +53,9 @@ internal static class Server
     private static void OpenBrowser(string address) => System.Diagnostics.Process.Start(
         new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 
+    /// <summary>The mounts this server can drive.</summary>
+    public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
+
     // The server works without its icon, as on a machine with nobody signed in.
     private static TrayIcon? ShowTray(
         SlotManager slots, ServerLifetime lifetime, Uri? ui, Action<MonitorType, string> log)
@@ -71,14 +74,15 @@ internal static class Server
     public static void Run(CommandLine line, IReadOnlyList<string> arguments)
     {
         using var clock = new MountClock();
-        var settings = new SettingsService(DataFolder);
+        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers = Drivers();
+        var settings = new SettingsService(DataFolder, drivers);
         using var monitor = new MountMonitor(Path.Combine(DataFolder, "Logs"), clock, settings.Server.Logging);
         void Log(MonitorType type, string message) =>
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
         try
         {
             StartupInformation.Log(monitor, arguments);
-            if (settings.Warning is { } warning) Log(MonitorType.Warning, warning);
+            foreach (var message in settings.LoadMessages) Log(MonitorType.Warning, "Settings: " + message);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
             try
             {
@@ -91,7 +95,6 @@ internal static class Server
 
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
-            IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers = [new SimulatorDriverFactory()];
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,

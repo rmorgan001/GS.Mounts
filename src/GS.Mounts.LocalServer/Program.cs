@@ -71,7 +71,7 @@ internal static class Program
     private static void Register(bool machineWide)
     {
         var exe = Environment.ProcessPath ?? throw new InvalidOperationException("The program path is unknown");
-        var settings = new SettingsService(Server.DataFolder);
+        var settings = new SettingsService(Server.DataFolder, Server.Drivers());
         ComRegistration.Register(exe, machineWide, new AscomProfile(), settings.GetSlot);
     }
 

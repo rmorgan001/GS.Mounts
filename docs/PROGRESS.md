@@ -450,6 +450,29 @@ test seen to fail. Release build with no warnings; 1,329 tests.
 - `Slewing` read false while axes were still braking after a stop.
 - A sync showed as a huge axis rate.
 
+## Settings, as the owner specified them (2026-11-27)
+
+Instructions: `docs/specs/settings.md`. Built, with the tests seen to fail first. Release build with no warnings;
+1,407 tests. The setup page was checked in headless Edge.
+
+- The file layout follows the instructions and is schema version 1. Nothing had been released and no
+  `settings.json` existed on the owner's PC, so there is no step from the earlier layout.
+- Kept beyond the listed slot fields, because GSServer's behaviour needs them: `homePosition`, `equatorialSystem`,
+  `syncLimitDegrees`, `axisTravel`. `atPark` and `trackAfterUnpark` are inside `park`.
+- An update that cannot be accepted is refused and changes nothing. Only loading resets values to defaults.
+- A reset value is logged and does not raise the Overview warning; damaged, newer and unmigratable files do.
+- Live under a connected mount: site, horizon, meridian and sync limits, guide rates, poll intervals, control mode,
+  raw commands. During a motion they wait until it ends. A site in the other hemisphere waits for the next
+  connection, as the mount's angles run the other way there; removing the site leaves the one in use.
+- A guide rate a client has set survives a save unless the saved rate changed.
+- All simulator fields are locked while connected.
+- `MountApi` writes no settings. `SetPark` and parking still save the park position and state, as ASCOM requires.
+- For step 8: the installer never installs, overwrites or deletes `settings.json`; uninstall keeps the folder unless
+  the unchecked "remove settings" task is chosen.
+- `/settings` (server section, with the restart notice for port and LAN) is step 7d.
+
+Not done: the GSServer import (`docs/specs/gsserver-import.md`), next.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

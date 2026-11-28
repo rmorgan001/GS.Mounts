@@ -1,0 +1,215 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Saved settings taken up by a connected mount (docs/specs/settings.md).</summary>
+public sealed class SettingsLiveTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly ServerLifetime _lifetime;
+
+    public SettingsLiveTests() => _lifetime = new(_h.Clock, false, () => false, () => null, () => { });
+
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _h.Dispose();
+    }
+
+    private ComContext Context => new(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
+
+    private ITelescopeV4 Telescope()
+    {
+        ITelescopeV4 telescope = new Telescope1(Context);
+        telescope.Connected = true;
+        return telescope;
+    }
+
+    private void Save(Func<SlotSettings, SlotSettings> change) => _h.Settings.UpdateSlot(1, change);
+
+    [Fact]
+    public void The_connection_is_locked_while_a_mount_is_connected()
+    {
+        _h.Slots[1].Connect(1);
+
+        Should.Throw<SettingsException>(() => Save(s => s with { DriverId = null }));
+        Should.Throw<SettingsException>(() => Save(s => s with
+        {
+            Transport = new TransportSettings { Kind = TransportKind.Simulated, Baud = 9600 }
+        }));
+
+        _h.Slots[1].Disconnect(1);
+        Should.NotThrow(() => Save(s => s with { DriverId = null }));
+    }
+
+    [Fact]
+    public void A_new_site_applies_to_a_connected_mount()
+    {
+        var telescope = Telescope();
+
+        Save(s => s with { Site = new ObservingSite(48, 11, 500) });
+
+        telescope.SiteLatitude.ShouldBe(48);
+        telescope.SiteLongitude.ShouldBe(11);
+        telescope.SiteElevation.ShouldBe(500);
+        var east = telescope.SiderealTime;
+        Save(s => s with { Site = new ObservingSite(48, -4, 500) });
+        var difference = (east - telescope.SiderealTime + 24) % 24;
+        difference.ShouldBe(1, 0.01); // 15 degrees of longitude
+    }
+
+    [Fact]
+    public void A_new_horizon_limit_applies_to_a_connected_mount()
+    {
+        var telescope = Telescope();
+        telescope.Tracking = true;
+        var low = new EquatorialCoordinates(telescope.SiderealTime, -20); // about 18 degrees up from 51.5 north
+
+        Save(s => s with { Limits = new LimitSettings(40, 20, 20) });
+
+        Should.Throw<Exception>(() =>
+            telescope.SlewToCoordinatesAsync(low.RightAscensionHours, low.DeclinationDegrees));
+        telescope.Slewing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void New_poll_intervals_apply_to_a_connected_mount()
+    {
+        _h.Slots[1].Connect(1);
+
+        Save(s => s with { PollIntervalIdleMs = 400 });
+
+        _h.Slots[1].Mount.State.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(400));
+    }
+
+    [Fact]
+    public void New_guide_rates_apply_and_an_unrelated_save_leaves_a_clients_own()
+    {
+        var telescope = Telescope();
+
+        Save(s => s with { GuideRates = new GuideRateSettings(0.001, 0.0015) });
+        telescope.GuideRateRightAscension.ShouldBe(0.001);
+        telescope.GuideRateDeclination.ShouldBe(0.0015);
+
+        telescope.GuideRateRightAscension = 0.003;
+        Save(s => s with { DisplayName = "renamed" });
+        telescope.GuideRateRightAscension.ShouldBe(0.003);
+    }
+
+    [Fact]
+    public void Control_mode_and_raw_commands_apply_at_once()
+    {
+        var telescope = Telescope();
+        var api = new MountApi1(Context);
+        api.Connect();
+        Should.Throw<Exception>(() => api.SendRaw("tracking|1|0\r", 0, "\r"));
+
+        Save(s => s with { AllowRawCommands = true });
+        Should.NotThrow(() => api.SendRaw("tracking|1|0\r", 0, "\r"));
+
+        Save(s => s with { ControlMode = ControlMode.ApiExclusive });
+        Should.Throw<Exception>(() => telescope.Tracking = true);
+    }
+
+    [Fact]
+    public void A_site_saved_during_a_slew_applies_when_it_ends()
+    {
+        var telescope = Telescope();
+        telescope.Tracking = true;
+        telescope.SlewToCoordinatesAsync((telescope.SiderealTime + 20) % 24, 30);
+
+        Save(s => s with { Site = new ObservingSite(52, 0, 10) });
+        telescope.Slewing.ShouldBeTrue();
+        telescope.SiteLatitude.ShouldBe(51.5);
+
+        telescope.AbortSlew();
+        SessionHarness.Until(() => telescope.SiteLatitude == 52, "the new site");
+    }
+
+    // Crossing the equator turns the mount's angles round; doing that under a connected mount would mislead it.
+    [Fact]
+    public void A_site_in_the_other_hemisphere_waits_for_the_next_connection()
+    {
+        var telescope = Telescope();
+
+        Save(s => s with { Site = new ObservingSite(-33, 151, 0) });
+
+        telescope.SiteLatitude.ShouldBe(51.5);
+        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("next connects"));
+        telescope.Connected = false;
+        telescope.Connected = true;
+        telescope.SiteLatitude.ShouldBe(-33);
+    }
+
+    [Fact]
+    public void Removing_the_site_leaves_a_connected_mount_with_the_one_it_has()
+    {
+        var telescope = Telescope();
+
+        Save(s => s with { Site = null });
+
+        telescope.SiteLatitude.ShouldBe(51.5);
+    }
+
+    [Fact]
+    public void The_setup_page_does_not_undo_what_changed_since_it_was_opened()
+    {
+        var setup = new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
+        var view = new SlotSetupViewModel(setup, 1);
+        Save(s => s with
+        {
+            Park = s.Park with { AtPark = true, Positions = [new ParkPosition("Roof", new(1, 2))] }
+        });
+
+        view.DisplayName = "Bench";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        var slot = _h.Settings.GetSlot(1);
+        slot.DisplayName.ShouldBe("Bench");
+        slot.Park.AtPark.ShouldBeTrue();
+        slot.Park.Positions.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void The_overview_shows_what_is_wrong_with_the_settings_file()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "gsm-newer-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "settings.json"), """{ "schemaVersion": 99 }""");
+            var settings = new Infrastructure.Settings.SettingsService(folder);
+            var view = new OverviewViewModel(new SlotDirectory(_h.Slots, settings));
+
+            view.Refresh();
+
+            view.Warning.ShouldNotBeNull().ShouldContain("newer version");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+}

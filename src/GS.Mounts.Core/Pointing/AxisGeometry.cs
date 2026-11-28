@@ -35,6 +35,9 @@ public sealed class AxisGeometry(GeometryOptions options)
     /// <summary>The settings in use.</summary>
     public GeometryOptions Options => options;
 
+    // For a site or limits changed while connected; whoever shares this geometry sees them.
+    internal void Use(GeometryOptions next) => options = next;
+
     /// <summary>Application angles to mount angles.</summary>
     public AxisPosition AppToMount(AxisPosition app) => (options.Mode, South) switch
     {

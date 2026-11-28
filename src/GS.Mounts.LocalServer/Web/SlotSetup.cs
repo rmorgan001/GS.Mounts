@@ -13,8 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Globalization;
-using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -22,7 +20,7 @@ using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Web;
 
-/// <summary>Reads and saves slots for the setup page, holding the rules a connected slot adds.</summary>
+/// <summary>Reads and saves slots for the setup page. The settings service holds the rules.</summary>
 public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IReadOnlyList<IMountDriverFactory> drivers)
     : ISlotSetup
 {
@@ -31,38 +29,13 @@ public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IRea
 
     public SlotSettings Get(int slot) => settings.GetSlot(slot);
 
-    public bool IsConnected(int slot) => slots[slot].IsOpen;
+    public bool IsConnected(int slot) => slots[slot].IsRunning;
 
     public void Save(SlotSettings slot)
     {
-        var driver = drivers.FirstOrDefault(d => d.DriverId == slot.DriverId);
-        if (slot.IsConfigured)
-        {
-            if (driver is null) throw new ArgumentException($"Driver {slot.DriverId} is not installed");
-            CheckRanges(slot.DriverSettings, driver.Settings.Fields);
-            driver.Validate(slot);
-        }
-        if (IsConnected(slot.Slot))
-        {
-            var saved = settings.GetSlot(slot.Slot);
-            if (saved.DriverId != slot.DriverId || saved.Transport != slot.Transport
-                || !JsonNode.DeepEquals(saved.DriverSettings, slot.DriverSettings))
-                throw new InvalidOperationException(
-                    $"Disconnect Mount {slot.Slot} to change its driver or connection");
-        }
+        // The setup page offers only installed drivers; a file may name others, which the service keeps.
+        if (slot.IsConfigured && drivers.All(d => d.DriverId != slot.DriverId))
+            throw new SettingsException($"Driver {slot.DriverId} is not installed");
         settings.UpdateSlot(slot.Slot, slot);
-    }
-
-    private static void CheckRanges(JsonObject values, IReadOnlyList<DriverSettingField> fields)
-    {
-        foreach (var field in fields.Where(f => f.Type is SettingFieldType.Number or SettingFieldType.Integer))
-        {
-            JsonNode? node = values;
-            foreach (var part in field.Key.Split('.')) node = (node as JsonObject)?[part];
-            if (node is null) continue;
-            var value = double.Parse(node.ToJsonString(), CultureInfo.InvariantCulture);
-            if (value < field.Minimum || value > field.Maximum)
-                throw new ArgumentException($"{field.Key} must be {field.Minimum} to {field.Maximum}");
-        }
     }
 }

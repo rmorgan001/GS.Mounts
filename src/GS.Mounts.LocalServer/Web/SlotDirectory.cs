@@ -28,6 +28,8 @@ public sealed class SlotDirectory(SlotManager slots, ISettingsService settings, 
 
     public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses);
 
+    public string? Warning => settings.Warning;
+
     public IReadOnlyList<SlotOverview> Overview() => [.. slots.Sessions.Select(Row)];
 
     public void StopAll() => slots.EmergencyStopAll();

@@ -29,7 +29,11 @@ namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>A connected mount.</summary>
 public sealed record ActiveMount(
-    IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer, PointingOptions Options);
+    IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer)
+{
+    /// <summary>The site, limits and other choices in use.</summary>
+    public PointingOptions Options => Layer.Options;
+}
 
 /// <summary>
 /// Everything that exists only while a slot's mount is connected, built in order and taken down in reverse.
@@ -43,6 +47,9 @@ internal sealed class MountConnection : IDisposable
     // Disposed last first.
     private readonly Stack<Action> _teardown = new();
     private ActiveMount? _mount;
+    private readonly Lock _applying = new();
+    // The options last handed to the layer, which may still be waiting for the mount to be at rest.
+    private PointingOptions? _requested;
     private volatile bool _closing;
 
     private MountConnection(int slot, SessionServices services)
@@ -130,7 +137,8 @@ internal sealed class MountConnection : IDisposable
             (delay, token) => !token.WaitHandle.WaitOne(delay), pulses, _services.Celestial, driver as IHomeSensor);
         _teardown.Push(layer.Dispose);
         _teardown.Push(state.Dispose);
-        state.Attach(layer, options);
+        state.Attach(layer);
+        _requested = options;
 
         layer.Faulted += (_, message) => Log(MonitorType.Error, message);
         layer.ParkedChanged += (_, parked) => Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
@@ -155,7 +163,7 @@ internal sealed class MountConnection : IDisposable
         if (!state.PollOnce())
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
         state.Start();
-        _mount = new ActiveMount(driver, link, state, layer, options);
+        _mount = new ActiveMount(driver, link, state, layer);
         // An idle computer going to sleep would end a night's tracking.
         Attempt("keeping the computer awake", () =>
         {
@@ -163,6 +171,52 @@ internal sealed class MountConnection : IDisposable
                 _teardown.Push(held.Dispose);
         });
     }
+
+    /// <summary>
+    /// Takes up what can change under a connected mount: site, limits, guide rates and poll intervals. The control
+    /// mode and the raw-commands switch are read from the settings each time they matter.
+    /// </summary>
+    public void Apply() => Attempt("applying the settings", () =>
+    {
+        lock (_applying)
+        {
+            var settings = _services.Settings.GetSlot(_slot);
+            Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
+                TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
+            if (settings.Site is null)
+            {
+                Log(MonitorType.Warning, "The site has been removed; the mount keeps the one it connected with");
+                return;
+            }
+            var now = _requested!;
+            var saved = PointingOptionsFactory.From(settings, now.Geometry.Mode, now.Capabilities);
+            var site = saved.Site;
+            // The mount's angles run the other way across the equator.
+            if (site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0)
+            {
+                Log(MonitorType.Warning,
+                    "The new site is in the other hemisphere and applies when the mount next connects");
+                site = now.Site;
+            }
+            var next = now with
+            {
+                Site = site,
+                Geometry = now.Geometry with
+                {
+                    LatitudeDegrees = site.LatitudeDegrees,
+                    HourAngleLimitEastDegrees = saved.Geometry.HourAngleLimitEastDegrees,
+                    HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees
+                },
+                MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
+                SyncLimitDegrees = saved.SyncLimitDegrees,
+                GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
+                GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
+            };
+            if (next == now) return;
+            _requested = next;
+            Mount.Layer.Reconfigure(next);
+        }
+    });
 
     /// <summary>Stops the mount and closes everything.</summary>
     public void Dispose()

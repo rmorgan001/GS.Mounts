@@ -6,6 +6,10 @@
 
 <PageTitle>@Text["Overview"] - @Text["AppName"]</PageTitle>
 <h2>@Text["Overview"]</h2>
+@if (_view?.Warning is { } warning)
+{
+    <p class="message" role="alert">@warning</p>
+}
 <table>
     <thead>
         <tr>

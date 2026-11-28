@@ -30,6 +30,9 @@ public sealed partial class OverviewViewModel(ISlotDirectory directory) : Observ
         private set => SetProperty(ref _slots, value);
     }
 
+    /// <summary>What is wrong with the settings file, or null.</summary>
+    public string? Warning => directory.Warning;
+
     public void Refresh() => Slots = directory.Overview();
 
     [RelayCommand]

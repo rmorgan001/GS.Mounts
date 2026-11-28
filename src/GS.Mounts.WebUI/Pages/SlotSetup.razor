@@ -109,7 +109,7 @@ else
                         <label>@Text[field.LabelResourceKey]
                             @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
                             {
-                                <select value="@_view.Fields[field.Key]" disabled="@_view.Connected"
+                                <select value="@_view.Fields[field.Key]" disabled="@(_view.Connected && field.LockedWhileConnected)"
                                         @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
                                     <option value="">@Text["Default"]</option>
                                     @foreach (var choice in field.Type == SettingFieldType.Boolean ? YesNo : field.Choices!)
@@ -120,7 +120,7 @@ else
                             }
                             else
                             {
-                                <input value="@_view.Fields[field.Key]" disabled="@_view.Connected"
+                                <input value="@_view.Fields[field.Key]" disabled="@(_view.Connected && field.LockedWhileConnected)"
                                        @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty" />
                             }
                         </label>

@@ -70,7 +70,7 @@ public sealed class SessionHarness : IDisposable
     public SessionHarness()
     {
         _waiter = new HighResolutionWaiter(Clock);
-        Settings = new SettingsService(_folder);
+        Settings = new SettingsService(_folder, [Simulator]);
         Services = new SessionServices
         {
             Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
