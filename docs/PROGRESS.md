@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Text sizes (owner, 2026-11-28)
+
+The header, left menu and status bar use the Communications Statistics' sizes: 0.7125 rem (11.4 px) for text, 0.8625 rem
+for the menu title. The status bar no longer shrinks with the window; in a narrow one it scrolls sideways.
+
 ## Size and wording (owner, 2026-11-28)
 
 The mount page is now at 75 % (replacing 50 %). The header's count reads "Total Clients:", and "Link statistics" is
