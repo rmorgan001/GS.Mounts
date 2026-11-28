@@ -199,19 +199,11 @@ public sealed class HandControlOptionTests : IDisposable
     }
 
     [Fact]
-    public void The_steps_start_at_80_arc_minutes_each_way()
-    {
-        var view = new MountDashboardViewModel(Directory.Panel(1));
-
-        (view.SpiralWidthArcminutes, view.SpiralHeightArcminutes).ShouldBe((80, 80));
-        view.SpiralIndex.ShouldBe(0);
-    }
-
-    [Fact]
     public void Out_goes_one_point_further_and_in_comes_back()
     {
         var view = Pointing();
-        view.SpiralWidthArcminutes = view.SpiralHeightArcminutes = 60;
+        view.SpiralWidthArcseconds = view.SpiralHeightArcseconds = 3600;
+        view.SpiralNew();
         var centre = At(view);
 
         view.SpiralOut();
@@ -249,7 +241,7 @@ public sealed class HandControlOptionTests : IDisposable
     public void Moved_beyond_the_spirals_reach_it_starts_again_from_there()
     {
         var view = Pointing();
-        view.SpiralWidthArcminutes = view.SpiralHeightArcminutes = 6;
+        view.SpiralWidthArcseconds = view.SpiralHeightArcseconds = 360;
         view.SpiralOut();
         Arrive();
         view.SpiralOut();
@@ -264,36 +256,6 @@ public sealed class HandControlOptionTests : IDisposable
         view.SpiralIndex.ShouldBe(1);
         Arrive();
         At(view).DeclinationDegrees.ShouldBe(40, 0.2);
-    }
-
-    [Fact]
-    public void New_spiral_or_a_new_step_starts_from_the_centre_again()
-    {
-        var view = Pointing();
-        view.SpiralOut();
-        Arrive();
-
-        view.SpiralNew();
-        view.SpiralIndex.ShouldBe(0);
-
-        view.SpiralOut();
-        Arrive();
-        view.SpiralWidthArcminutes = 30;
-        view.SpiralIndex.ShouldBe(0);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(601)]
-    public void A_step_outside_1_to_600_arc_minutes_is_refused(double step)
-    {
-        var view = Pointing();
-        view.SpiralWidthArcminutes = step;
-
-        view.SpiralOut();
-
-        view.ErrorMessage.ShouldNotBeNull().ShouldContain("600");
-        Slewing.ShouldBeFalse();
     }
 
     // GSServer's spiral limit: a point on the other side of the pier is not gone to.
@@ -328,14 +290,10 @@ public sealed class HandControlOptionTests : IDisposable
 
     // ---- The page --------------------------------------------------------------------------------------
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task The_card_has_the_three_switches_and_the_spiral_button(bool canSlew)
+    [Fact]
+    public async Task The_card_has_the_three_switches()
     {
-        _h.Configure(1, s => canSlew
-            ? s
-            : s with { DriverSettings = new JsonObject { ["capabilities"] = new JsonObject { ["canSlewAsync"] = false } } });
+        _h.Configure(1);
         _h.Slots[1].Connect(1);
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -351,9 +309,5 @@ public sealed class HandControlOptionTests : IDisposable
             .Groups[1].Value;
         foreach (var words in new[] { "One click", "Flip E/W", "Flip N/S" })
             Regex.IsMatch(card, $"<input type=\"checkbox\"[^>]*>\\s*{words}").ShouldBeTrue(words);
-        var spiral = Regex.Match(card, "<button[^>]*class=\"spiral\"[^>]*>").Value;
-        spiral.ShouldContain("title=\"Spiral search\"");
-        spiral.Contains("disabled").ShouldBe(!canSlew);
-        card.ShouldNotContain("spiral-panel"); // shown when asked for
     }
 }

@@ -1,0 +1,131 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Core.Pointing
+@using GS.Mounts.WebUI.Layout
+
+@* GSServer's Spiral Search window: the commands on the left, the points on the right. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm spiral-dialog" role="dialog" aria-modal="true" aria-label="@Text["SpiralSearch"]">
+        <div class="spiral-head">
+            <h3>@Text["SpiralSearch"] <small>@Text["Mount", Slot]</small></h3>
+            <button type="button" @onclick="() => Closed.InvokeAsync()">@Text["Close"]</button>
+        </div>
+        @if (View.ErrorMessage is { } refused)
+        {
+            <p class="message" role="alert">@refused</p>
+        }
+        @if (_calculating)
+        {
+            <div class="spiral-calculator">
+                <h4>@Text["FovHeader"]</h4>
+                <label>@Text["CameraWidthMm"] <input type="number" min="0" step="any" @bind="View.CameraWidthMm" /></label>
+                <label>@Text["CameraHeightMm"] <input type="number" min="0" step="any" @bind="View.CameraHeightMm" /></label>
+                <label>@Text["EyepieceStopMm"] <input type="number" min="0" step="any" @bind="View.EyepieceStopMm" /></label>
+                <label>@Text["FocalLengthMm"] <input type="number" min="0" step="any" @bind="View.FocalLengthMm" /></label>
+                <div class="row">
+                    <button type="button" @onclick="View.CalculateEyepiece">@Text["Eyepiece"]</button>
+                    <button type="button" @onclick="View.CalculateCamera">@Text["Camera"]</button>
+                </div>
+                <p>@Text["WidthArcsec"]: <b>@View.CalculatedWidth</b> &#160; @Text["HeightArcsec"]: <b>@View.CalculatedHeight</b></p>
+                <div class="row">
+                    <button type="button" class="go" disabled="@(View.CalculatedWidth == 0)" @onclick="Accept">@Text["Accept"]</button>
+                    <button type="button" @onclick="() => _calculating = false">@Text["Cancel"]</button>
+                </div>
+            </div>
+        }
+        else if (_asked is { } point && View.SpiralPoint(point) is { } at)
+        {
+            <div class="spiral-goto">
+                <h4>@Text["GoTo"] @point</h4>
+                <p>@Text["RightAscension"]: <b>@at.RightAscensionHours.ToString("F4", CultureInfo.CurrentCulture) h</b></p>
+                <p>@Text["Declination"]: <b>@at.DeclinationDegrees.ToString("F4", CultureInfo.CurrentCulture)°</b></p>
+                <div class="row">
+                    <button type="button" class="go" @onclick="() => GoTo(point)">@Text["Accept"]</button>
+                    <button type="button" @onclick="() => _asked = null">@Text["Cancel"]</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="spiral-body">
+                <div class="spiral-commands">
+                    <p class="spiral-slewing">@(Slewing ? Text["Slewing"].Value : "")</p>
+                    <button type="button" @onclick="() => Off(View.SpiralIn)">@Text["SpiralIn"]</button>
+                    <button type="button" @onclick="() => Off(View.SpiralOut)">@Text["SpiralOut"]</button>
+                    <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
+                                   Confirmed="() => Off(() => View.AbortCommand.Execute(null))" />
+                    <button type="button" @onclick="() => Off(View.SpiralNew)">@Text["SpiralNew"]</button>
+                    <button type="button" @onclick="View.SpiralClear">@Text["SpiralClear"]</button>
+                    <button type="button" @onclick="() => _calculating = true">@Text["Calculate"]</button>
+                    <label>@Text["WidthArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralWidthArcseconds" /></label>
+                    <label>@Text["HeightArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralHeightArcseconds" /></label>
+                    <label class="check"><input type="checkbox" @bind="View.SpiralLimits" /> @Text["LimitsOn"]</label>
+                </div>
+                <div class="spiral-map">
+                    <p class="spiral-distance">@Text["SpiralDistance", View.SpiralDistanceDegrees]</p>
+                    <span class="north">N</span><span class="south">S</span><span class="west">W</span><span class="east">E</span>
+                    <svg viewBox="-3.6 -3.6 7.2 7.2" role="group" aria-label="@Text["SpiralSearch"]">
+                        <polyline points="@Line" />
+                        @for (var i = 0; i <= SpiralSearch.Last; i++)
+                        {
+                            var index = i;
+                            var (x, y) = Place(index);
+                            var state = View.SpiralStateOf(index);
+                            <circle class="@state.ToString().ToLowerInvariant()" cx="@x" cy="@y" r="0.24" tabindex="0"
+                                    role="button" aria-label="@Text["GoTo"] @index" data-point="@index"
+                                    @onclick="() => Ask(index)"><title>@index</title></circle>
+                        }
+                    </svg>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool _calculating;
+    private int? _asked;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [Parameter]
+    public bool Slewing { get; set; }
+
+    [Parameter]
+    public EventCallback Closed { get; set; }
+
+    // West is to the left and north is up: right ascension grows to the east.
+    private static (int X, int Y) Place(int index)
+    {
+        var (ra, dec) = SpiralSearch.Offset(index);
+        return (ra, -dec);
+    }
+
+    private static readonly string Line = string.Join(' ',
+        Enumerable.Range(0, SpiralSearch.Last + 1).Select(Place).Select(p => FormattableString.Invariant($"{p.X},{p.Y}")));
+
+    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private static Task Off(Action command) => Task.Run(command);
+
+    private void Ask(int index) => _asked = View.SpiralPoint(index) is null ? null : index;
+
+    private Task GoTo(int index)
+    {
+        _asked = null;
+        return Off(() => View.SpiralGoTo(index));
+    }
+
+    private void Accept()
+    {
+        View.AcceptCalculation();
+        _calculating = false;
+    }
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+}

@@ -74,6 +74,9 @@ else
                         <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
                                        Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
                         <button type="button" disabled="@(!can.CanSlewAsync && !can.CanSync)" @onclick="OpenGoTo">@Text["GoTo"]</button>
+                        <button type="button" class="spiral-open" disabled="@(!can.CanSlewAsync)" @onclick="() => _spiralShown = true">
+                            <MenuIcon Name="spiral" />@Text["SpiralSearch"]
+                        </button>
                         <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
                                 @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
                             @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
@@ -112,29 +115,12 @@ else
                                     @onpointerleave="() => _view.Release(moves)"
                                     @onpointercancel="() => _view.Release(moves)">@label</button>
                         }
-                        <button type="button" class="spiral" title="@Text["SpiralSearch"]" aria-label="@Text["SpiralSearch"]"
-                                aria-expanded="@(_spiralShown ? "true" : "false")" disabled="@(!can.CanSlewAsync)"
-                                @onclick="() => _spiralShown = !_spiralShown"><MenuIcon Name="spiral" /></button>
                     </div>
                     <div class="switches">
                         <label class="check"><input type="checkbox" checked="@_view.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>
                         <label class="check"><input type="checkbox" checked="@_view.FlipEastWest" @onchange="e => Switch(FlipEwKey, e)" /> @Text["FlipEastWest"]</label>
                         <label class="check"><input type="checkbox" checked="@_view.FlipNorthSouth" @onchange="e => Switch(FlipNsKey, e)" /> @Text["FlipNorthSouth"]</label>
                     </div>
-                    @if (_spiralShown && can.CanSlewAsync)
-                    {
-                        <div class="spiral-panel">
-                            <h3>@Text["SpiralSearch"]</h3>
-                            <label>@Text["SpiralWidth"] <input type="number" min="1" max="600" @bind="_view.SpiralWidthArcminutes" /></label>
-                            <label>@Text["SpiralHeight"] <input type="number" min="1" max="600" @bind="_view.SpiralHeightArcminutes" /></label>
-                            <p class="pulse-timing">@Text["SpiralPoint", _view.SpiralIndex, SpiralSearch.Last]</p>
-                            <div class="buttons">
-                                <button type="button" @onclick="() => Off(_view.SpiralIn)">@Text["SpiralIn"]</button>
-                                <button type="button" @onclick="() => Off(_view.SpiralOut)">@Text["SpiralOut"]</button>
-                                <button type="button" @onclick="_view.SpiralNew">@Text["SpiralNew"]</button>
-                            </div>
-                        </div>
-                    }
                     <h3>@Text["Guide"]</h3>
                     <label>@Text["MoveRate"]
                         <select class="pulse-rate" @bind="_view.PulseChoice" disabled="@(!can.CanSetGuideRates)">
@@ -221,6 +207,12 @@ else
                     </div>
                 </div>
             </div>
+        }
+
+        @if (_spiralShown && state.Capabilities is { CanSlewAsync: true })
+        {
+            <SpiralDialog View="_view" Slot="Slot" Slewing="@(s is not null && s.Slew != SlewState.None)"
+                          Closed="() => _spiralShown = false" />
         }
 
     </div>

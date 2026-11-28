@@ -47,7 +47,7 @@ public sealed class ActionCardTests : IDisposable
 
     private static string[] Buttons(string html) =>
         [.. Regex.Matches(html, "<button[^>]*>(.*?)</button>", RegexOptions.Singleline)
-            .Select(m => m.Groups[1].Value.Trim())];
+            .Select(m => Regex.Replace(m.Groups[1].Value, "<svg.*?</svg>|<[^>]+>", "", RegexOptions.Singleline).Trim())];
 
     [Fact]
     public async Task Actions_lists_the_tracking_speed_and_the_buttons_one_under_another()
@@ -56,7 +56,7 @@ public sealed class ActionCardTests : IDisposable
 
         card.ShouldContain("<h3>Actions</h3>");
         var list = Regex.Match(card, "<div class=\"stack\">(.*)</div>", RegexOptions.Singleline).Groups[1].Value;
-        Buttons(list).ShouldBe(["Stop", "GoTo", "Tracking off", "Park", "Unpark", "Set park here", "Find home", "Auto home"]);
+        Buttons(list).ShouldBe(["Stop", "GoTo", "Spiral search", "Tracking off", "Park", "Unpark", "Set park here", "Find home", "Auto home"]);
         list.ShouldContain("<select");
         Regex.Matches(card, "<h3>").Count.ShouldBe(1);
         card.ShouldNotContain("<input");

@@ -23,6 +23,17 @@ using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
+/// <summary>What a spiral search has done with a point.</summary>
+public enum SpiralPointState
+{
+    /// <summary>Not yet gone to.</summary>
+    Clear,
+    /// <summary>Gone to and left.</summary>
+    Visited,
+    /// <summary>Where the search is.</summary>
+    Current
+}
+
 /// <summary>One mount's telemetry and controls.</summary>
 public sealed partial class MountDashboardViewModel : ObservableObject, IDisposable
 {
@@ -43,9 +54,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private readonly Lock _spiralGate = new();
     private SpiralSearch? _spiral;
     private int _spiralAt;
-    // GSServer's default step: 4800 arc seconds.
-    private double _spiralWidth = 80;
-    private double _spiralHeight = 80;
+    private readonly HashSet<int> _visited = [];
     private const int UsualPulseMs = 1000;
     // The guide buttons that are down.
     private readonly Dictionary<GuideDirection, CancellationTokenSource> _pulsing = [];
@@ -292,38 +301,67 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         }
     }
 
-    /// <summary>A step of the spiral search in right ascension, in minutes of arc.</summary>
-    public double SpiralWidthArcminutes
-    {
-        get => _spiralWidth;
-        set
-        {
-            if (_spiralWidth != value) SpiralNew();
-            _spiralWidth = value;
-        }
-    }
+    /// <summary>A step of the spiral search in right ascension, in seconds of arc. Applies at the next New.</summary>
+    public int SpiralWidthArcseconds { get; set; } = 4800;
 
-    /// <summary>A step of the spiral search in declination, in minutes of arc.</summary>
-    public double SpiralHeightArcminutes
-    {
-        get => _spiralHeight;
-        set
-        {
-            if (_spiralHeight != value) SpiralNew();
-            _spiralHeight = value;
-        }
-    }
+    /// <summary>A step of the spiral search in declination, in seconds of arc. Applies at the next New.</summary>
+    public int SpiralHeightArcseconds { get; set; } = 4800;
+
+    /// <summary>Refuse points needing a meridian flip, and start afresh once moved out of reach.</summary>
+    public bool SpiralLimits { get; set; } = true;
 
     /// <summary>The point of the search last gone to; 0 is its centre.</summary>
     public int SpiralIndex => _spiralAt;
 
-    /// <summary>Forgets the search: the next one is centred where the mount then points.</summary>
-    public void SpiralNew()
+    /// <summary>The search's reach in degrees, to a tenth, or 0 without a search.</summary>
+    public double SpiralDistanceDegrees
+    {
+        get
+        {
+            lock (_spiralGate) return _spiral is null ? 0 : Math.Round(_spiral.ReachDegrees, 1);
+        }
+    }
+
+    /// <summary>Where a point of the search is, or null without a search or beyond a pole.</summary>
+    public EquatorialCoordinates? SpiralPoint(int index)
+    {
+        lock (_spiralGate)
+        {
+            try
+            {
+                return _spiral?.At(index);
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
+        }
+    }
+
+    public SpiralPointState SpiralStateOf(int index)
+    {
+        lock (_spiralGate)
+        {
+            if (_spiral is null) return SpiralPointState.Clear;
+            if (index == _spiralAt) return SpiralPointState.Current;
+            return _visited.Contains(index) ? SpiralPointState.Visited : SpiralPointState.Clear;
+        }
+    }
+
+    /// <summary>A new search centred where the mount points, with tracking on. The mount does not move.</summary>
+    public void SpiralNew() => Try(() =>
+    {
+        lock (_spiralGate) Lay(Connected());
+    });
+
+    /// <summary>Forgets the search.</summary>
+    public void SpiralClear()
     {
         lock (_spiralGate)
         {
             _spiral = null;
             _spiralAt = 0;
+            _visited.Clear();
         }
     }
 
@@ -333,29 +371,90 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Slews to the point before.</summary>
     public void SpiralIn() => Try(() => SpiralMove(-1));
 
-    // As GSServer SpiralMove, with its limits: no meridian flip, and a new search once moved out of reach.
+    /// <summary>Slews to any point of the search.</summary>
+    public void SpiralGoTo(int index) => Try(() =>
+    {
+        lock (_spiralGate)
+        {
+            if (_spiral is null) throw new InvalidOperationException("There is no spiral yet: choose New");
+            GoToPoint(index, Connected());
+        }
+    });
+
+    private MountSnapshot Connected() =>
+        _panel.Read().Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+
+    // Called with _spiralGate held.
+    private void Lay(MountSnapshot now)
+    {
+        if (SpiralWidthArcseconds is < 1 or > 36000 || SpiralHeightArcseconds is < 1 or > 36000)
+            throw new InvalidOperationException("A spiral step is 1 to 36000 arc seconds");
+        if (!now.Tracking) _panel.SetTracking(true);
+        _spiral = new SpiralSearch(now.RaDec, SpiralWidthArcseconds / 3600.0, SpiralHeightArcseconds / 3600.0);
+        _spiralAt = 0;
+        _visited.Clear();
+    }
+
+    // Called with _spiralGate held.
+    private void GoToPoint(int index, MountSnapshot now)
+    {
+        var target = _spiral!.At(index);
+        if (SpiralLimits && _panel.WouldFlip(target))
+            throw new InvalidOperationException("That point of the spiral needs a meridian flip");
+        if (!now.Tracking) _panel.SetTracking(true);
+        _panel.Slew(target);
+        if (index != _spiralAt) _visited.Add(_spiralAt);
+        _spiralAt = index;
+    }
+
+    public double CameraWidthMm { get; set; }
+    public double CameraHeightMm { get; set; }
+    public double EyepieceStopMm { get; set; }
+    public double FocalLengthMm { get; set; } = 1260;
+
+    /// <summary>The step the calculator last found, in seconds of arc; 0 before it has.</summary>
+    public int CalculatedWidth { get; private set; }
+
+    public int CalculatedHeight { get; private set; }
+
+    public void CalculateCamera() => Calculate(() =>
+        (FieldOfView.Camera(CameraWidthMm, FocalLengthMm), FieldOfView.Camera(CameraHeightMm, FocalLengthMm)));
+
+    public void CalculateEyepiece() => Calculate(() =>
+    {
+        var side = FieldOfView.Eyepiece(EyepieceStopMm, FocalLengthMm);
+        return (side, side);
+    });
+
+    /// <summary>Takes the calculated step for the search.</summary>
+    public void AcceptCalculation()
+    {
+        if (CalculatedWidth <= 0 || CalculatedHeight <= 0) return;
+        (SpiralWidthArcseconds, SpiralHeightArcseconds) = (CalculatedWidth, CalculatedHeight);
+    }
+
+    private void Calculate(Func<(int Width, int Height)> sum) => Try(() =>
+    {
+        (CalculatedWidth, CalculatedHeight) = (0, 0);
+        if (FocalLengthMm is not > 0) throw new InvalidOperationException("The focal length is needed");
+        var (width, height) = sum();
+        if (width <= 0 || height <= 0) throw new InvalidOperationException("The sizes in millimetres are needed");
+        (CalculatedWidth, CalculatedHeight) = (width, height);
+    });
+
+    // As GSServer SpiralMove, with its limits.
     private void SpiralMove(int step)
     {
         lock (_spiralGate)
         {
-            if (SpiralWidthArcminutes is not (>= 1 and <= 600) || SpiralHeightArcminutes is not (>= 1 and <= 600))
-                throw new InvalidOperationException("A spiral step is 1 to 600 arc minutes");
-            var now = _panel.Read().Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+            var now = Connected();
             if (_spiral is null
-                || SpiralSearch.Separation(now.RaDec, _spiral.Centre) > _spiral.ReachDegrees)
-            {
-                _spiral = new SpiralSearch(now.RaDec, SpiralWidthArcminutes / 60, SpiralHeightArcminutes / 60);
-                _spiralAt = 0;
-            }
+                || (SpiralLimits && SpiralSearch.Separation(now.RaDec, _spiral.Centre) > _spiral.ReachDegrees))
+                Lay(now);
             var next = _spiralAt + step;
             if (next < 0) throw new InvalidOperationException("This is the centre of the spiral");
             if (next > SpiralSearch.Last) throw new InvalidOperationException("This is the end of the spiral");
-            var target = _spiral.At(next);
-            if (_panel.WouldFlip(target))
-                throw new InvalidOperationException("That point of the spiral needs a meridian flip");
-            if (!now.Tracking) _panel.SetTracking(true);
-            _panel.Slew(target);
-            _spiralAt = next;
+            GoToPoint(next, now);
         }
     }
 

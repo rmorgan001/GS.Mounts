@@ -600,6 +600,20 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Translations wait (owner, 2026-11-28)
+
+The owner: "do the translations later". The words added since the header work are English in every language. They are
+listed in `AwaitingTranslation` in `LanguageTests`, which leaves them out of its count of untranslated words; empty that
+list when they are translated. The help guide waits too.
+
+## Spiral search dialog (owner, 2026-11-28)
+
+"Like the old one": GSServer's Spiral Search window as a dialog opened from the Actions card (the owner moved the button
+there; the panel in the hand control is gone). In, Out, Abort, New, Clear, Calculate; width and height in arc seconds
+(4800); Limits On; the 7 by 7 map with N, S, E, W, the path, visited and current points, the distance and go-to on a
+click; the field of view calculator with GSServer's figures (3460 and 57.3, whole seconds). Not remembered after leaving
+the page. The dialog covers STOP ALL; Abort in it stops the mount, after the usual question. New words to translate.
+
 ## Version and mount state moved (owner, 2026-11-28)
 
 The version is at the foot of the left menu, which now stands the height of the window. The mount state, pier side and

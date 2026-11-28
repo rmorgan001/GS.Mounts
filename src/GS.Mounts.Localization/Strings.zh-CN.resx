@@ -280,7 +280,19 @@
   <data name="SpiralOut" xml:space="preserve"><value>Out</value></data>
   <data name="SpiralIn" xml:space="preserve"><value>In</value></data>
   <data name="SpiralNew" xml:space="preserve"><value>New</value></data>
-  <data name="SpiralWidth" xml:space="preserve"><value>Width (′)</value></data>
-  <data name="SpiralHeight" xml:space="preserve"><value>Height (′)</value></data>
-  <data name="SpiralPoint" xml:space="preserve"><value>Point {0} of {1}</value></data>
+  <data name="SpiralClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="WidthArcsec" xml:space="preserve"><value>Width (arcsec)</value></data>
+  <data name="HeightArcsec" xml:space="preserve"><value>Height (arcsec)</value></data>
+  <data name="LimitsOn" xml:space="preserve"><value>Limits On</value></data>
+  <data name="SpiralDistance" xml:space="preserve"><value>Distance: {0}°</value></data>
+  <data name="Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="FovHeader" xml:space="preserve"><value>Calculate (FOV)</value></data>
+  <data name="CameraWidthMm" xml:space="preserve"><value>Camera width (mm)</value></data>
+  <data name="CameraHeightMm" xml:space="preserve"><value>Camera height (mm)</value></data>
+  <data name="EyepieceStopMm" xml:space="preserve"><value>Eyepiece field stop (mm)</value></data>
+  <data name="FocalLengthMm" xml:space="preserve"><value>OTA focal length (mm)</value></data>
+  <data name="Eyepiece" xml:space="preserve"><value>Eyepiece</value></data>
+  <data name="Camera" xml:space="preserve"><value>Camera</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
 </root>

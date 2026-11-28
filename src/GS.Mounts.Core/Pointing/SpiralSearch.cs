@@ -67,6 +67,9 @@ public sealed class SpiralSearch
         }
     }
 
+    /// <summary>A point's steps of right ascension and declination from the centre.</summary>
+    public static (int RightAscension, int Declination) Offset(int index) => Steps[index];
+
     /// <summary>A point of the search.</summary>
     /// <exception cref="InvalidOperationException">The point would be beyond a pole.</exception>
     public EquatorialCoordinates At(int index)
@@ -106,4 +109,16 @@ public sealed class SpiralSearch
         }
         return [.. points.Take(Last + 1)];
     }
+}
+
+/// <summary>The step of a search that fills the field of view, in seconds of arc, with GSServer's figures.</summary>
+public static class FieldOfView
+{
+    /// <summary>A side of a camera's sensor, in millimetres, at a focal length.</summary>
+    public static int Camera(double sensorMillimetres, double focalMillimetres) =>
+        (int)(sensorMillimetres * 3460 / focalMillimetres * 60);
+
+    /// <summary>An eyepiece's field stop, in millimetres, at a focal length.</summary>
+    public static int Eyepiece(double stopMillimetres, double focalMillimetres) =>
+        (int)(stopMillimetres / focalMillimetres * 57.3 * 3600);
 }
