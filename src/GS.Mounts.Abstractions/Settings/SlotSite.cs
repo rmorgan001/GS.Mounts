@@ -48,14 +48,17 @@ public sealed record CustomSite
     /// <summary>Elevation in metres.</summary>
     public double ElevationM { get; init; }
 
+    /// <summary>Usual temperature in degrees Celsius.</summary>
+    public double TemperatureC { get; init; } = ObservingSite.UsualTemperatureC;
+
     /// <summary>The site as the sky calculations use it.</summary>
-    public ObservingSite ToObservingSite() => new(LatitudeDeg, LongitudeDeg, ElevationM);
+    public ObservingSite ToObservingSite() => new(LatitudeDeg, LongitudeDeg, ElevationM, TemperatureC);
 
     /// <summary>A slot's own copy of a site.</summary>
     public static CustomSite From(ObservingSite site, string? name = null) => new()
     {
         Name = name, LatitudeDeg = site.LatitudeDegrees, LongitudeDeg = site.LongitudeDegrees,
-        ElevationM = site.ElevationMetres
+        ElevationM = site.ElevationMetres, TemperatureC = site.TemperatureC
     };
 }
 

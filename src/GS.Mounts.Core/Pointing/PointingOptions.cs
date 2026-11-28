@@ -50,6 +50,12 @@ public sealed record PointingOptions
     /// <summary>Horizon limit, or null for none.</summary>
     public double? MinimumAltitudeDegrees { get; init; }
 
+    /// <summary>The speeds the tracking rates stand for.</summary>
+    public BaseTrackingRates BaseRates { get; init; } = new();
+
+    /// <summary>Conversions from and to J2000 allow for the air's refraction.</summary>
+    public bool Refraction { get; init; }
+
     /// <summary>RA guide rate; GSServer's default is half the sidereal rate.</summary>
     public double GuideRateRightAscensionDegreesPerSecond { get; init; } = HalfSidereal;
 

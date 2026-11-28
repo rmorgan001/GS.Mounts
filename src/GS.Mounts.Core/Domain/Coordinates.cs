@@ -29,4 +29,11 @@ public readonly record struct HorizontalCoordinates(double AzimuthDegrees, doubl
 /// <param name="LatitudeDegrees">Geodetic latitude, north positive.</param>
 /// <param name="LongitudeDegrees">Longitude, east positive.</param>
 /// <param name="ElevationMetres">Height above sea level.</param>
-public readonly record struct ObservingSite(double LatitudeDegrees, double LongitudeDegrees, double ElevationMetres);
+/// <param name="TemperatureC">The air's temperature in degrees Celsius, for refraction.</param>
+public readonly record struct ObservingSite(
+    double LatitudeDegrees, double LongitudeDegrees, double ElevationMetres,
+    double TemperatureC = ObservingSite.UsualTemperatureC)
+{
+    /// <summary>The temperature of a site whose user has given none, as in GSServer.</summary>
+    public const double UsualTemperatureC = 20;
+}

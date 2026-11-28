@@ -30,3 +30,21 @@ public static class TrackingRates
         _ => throw new ArgumentOutOfRangeException(nameof(rate), rate, "Unknown tracking rate")
     };
 }
+
+/// <summary>
+/// The speeds a mount tracks at, in arcseconds of hour angle a second. The figures a user has not changed are
+/// GSServer's.
+/// </summary>
+public sealed record BaseTrackingRates(
+    double Sidereal = 15.0410671787, double Lunar = 14.685, double Solar = 15.0, double King = 15.0369)
+{
+    /// <summary>The speed for a rate.</summary>
+    public double For(TrackingRate rate) => rate switch
+    {
+        TrackingRate.Sidereal => Sidereal,
+        TrackingRate.Lunar => Lunar,
+        TrackingRate.Solar => Solar,
+        TrackingRate.King => King,
+        _ => throw new ArgumentOutOfRangeException(nameof(rate), rate, "Unknown tracking rate")
+    };
+}

@@ -73,12 +73,43 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
 
     private int _deleting;
 
-    public void Add() => Open(null, "", "", "", "0");
+    public void Add()
+    {
+        Open(null, "", "", "", "0");
+        _temperature = ObservingSite.UsualTemperatureC;
+        Temperature = ViewModels.Temperature.Show(_temperature, _fahrenheit);
+    }
+
+    /// <summary>The temperature being edited, in the unit chosen.</summary>
+    public string Temperature { get; set; } = "";
+
+    /// <summary>The temperature is shown and typed in Fahrenheit; it is kept in Celsius either way.</summary>
+    public bool Fahrenheit
+    {
+        get => _fahrenheit;
+        set
+        {
+            if (value == _fahrenheit) return;
+            var celsius = Celsius;
+            _fahrenheit = value;
+            if (!double.IsNaN(celsius)) Temperature = ViewModels.Temperature.Show(celsius, value);
+        }
+    }
+
+    private bool _fahrenheit;
+    private double _temperature;
+
+    // What the box holds, or not a number.
+    private double Celsius => Temperature == ViewModels.Temperature.Show(_temperature, _fahrenheit)
+        ? _temperature
+        : ViewModels.Temperature.Read(Temperature, _fahrenheit) ?? double.NaN;
 
     public void Edit(int id) => Try(() =>
     {
         var s = sites.Get(id) ?? throw new InvalidOperationException($"There is no site {id}");
         Open(id, s.Name, Number(s.LatitudeDeg), Number(s.LongitudeDeg), Number(s.ElevationM));
+        _temperature = s.TemperatureC;
+        Temperature = ViewModels.Temperature.Show(_temperature, _fahrenheit);
     });
 
     public void Cancel()
@@ -102,7 +133,7 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
         }
         try
         {
-            var input = new SiteInput(Name, latitude, longitude, elevation);
+            var input = new SiteInput(Name, latitude, longitude, elevation, Celsius);
             // A field that could not be read is not a number, so the manager refuses it along with any other fault.
             if (_editing is { } id) sites.Update(id, input);
             else sites.Create(input);

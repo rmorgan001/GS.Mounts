@@ -377,6 +377,10 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 /* ===== Setup: every card as tall as the tallest ===== */
 .setup-page .cards.settings { grid-auto-rows: 1fr; align-items: stretch; }
 
+/* ===== Temperature and its unit ===== */
+.cards label:not(.check) > .temperature { display: flex; gap: 6px; width: 11rem; flex: none; }
+.temperature input { flex: 1; min-width: 0; }
+
 /* ===== Setup dialogs ===== */
 .confirm-backdrop.closed { display: none; }
 .confirm.setup-box { width: min(30rem, 100%); max-height: calc(100vh - 32px); overflow: auto; border-color: var(--green); }

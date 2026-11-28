@@ -15,6 +15,7 @@
  */
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Abstractions.Settings;
@@ -160,6 +161,12 @@ public sealed record SlotSettings
 
     /// <summary>The degrees a second offered for the dashboard's direction buttons.</summary>
     public IReadOnlyList<double> MoveRates { get; init; } = DefaultMoveRates;
+
+    /// <summary>Allow for refraction when converting from and to J2000 coordinates; on as in GSServer.</summary>
+    public bool Refraction { get; init; } = true;
+
+    /// <summary>The speeds the tracking rates stand for.</summary>
+    public BaseTrackingRates BaseRates { get; init; } = new();
 
     /// <summary>Who may command the slot.</summary>
     public ControlMode ControlMode { get; init; } = ControlMode.AscomOnly;

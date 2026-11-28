@@ -316,7 +316,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
         var app = _geometry!.MountToApp(position);
         var equatorial = _geometry.ToEquatorial(app, sidereal);
         if (pointing.EquatorialSystem == EquatorialSystem.J2000)
-            equatorial = _celestial.TopocentricToJ2000(equatorial, pointing.Site, utc);
+            equatorial = _celestial.TopocentricToJ2000(equatorial, pointing.Site, utc, pointing.Refraction);
         return snapshot with
         {
             SampleUtc = utc,

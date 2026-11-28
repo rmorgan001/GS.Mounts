@@ -23,9 +23,11 @@ namespace GS.Mounts.Core.Astronomy;
 /// </summary>
 public interface ICelestialTransform
 {
-    /// <summary>The topocentric place, without refraction, of a J2000 position.</summary>
-    EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc);
+    /// <summary>The topocentric place of a J2000 position, as seen through the air if refraction is asked for.</summary>
+    EquatorialCoordinates J2000ToTopocentric(
+        EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false);
 
-    /// <summary>The J2000 position of a topocentric place without refraction.</summary>
-    EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc);
+    /// <summary>The J2000 position of a topocentric place, which refraction has raised if it is asked for.</summary>
+    EquatorialCoordinates TopocentricToJ2000(
+        EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false);
 }

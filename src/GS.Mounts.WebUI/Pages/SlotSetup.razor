@@ -95,6 +95,9 @@ else
                         <label>@Text["Longitude"] <input value="@linked.LongitudeDeg.ToString("0.######", culture)" disabled /></label>
                         <p class="equals">@CoordinateText.Dms(linked.LongitudeDeg, CoordinateAxis.Longitude, culture)</p>
                         <label>@Text["Elevation"] <input value="@linked.ElevationM.ToString("0.######", culture)" disabled /></label>
+                        <TemperatureBox Disabled="true" Fahrenheit="_view.Fahrenheit"
+                                        FahrenheitChanged="@((bool f) => _view.Fahrenheit = f)"
+                                        Value="@_view.TemperatureOf(linked)" />
                     }
                 }
                 else
@@ -108,6 +111,7 @@ else
                                inputmode="decimal" placeholder="-1.5" /></label>
                     <p class="equals">@_view.LongitudeAlso</p>
                     <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                    <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
                     <label>@Text["SiteName"] <input @bind="_view.SiteName" maxlength="64" /></label>
                     <div class="row"><button type="button" @onclick="SaveAsNewSite">@Text["SaveAsNewSite"]</button></div>
                 }
@@ -120,6 +124,8 @@ else
                         }
                     </select>
                 </label>
+                <label class="check" title="@Text["RefractionNote"]">
+                    <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
             </section>
 
             @if (_parks is not null)
@@ -154,8 +160,9 @@ else
                         }
                     </select>
                 </label>
+                <label class="check"><input type="checkbox" @bind="_view.SyncLimitOn" /> @Text["SyncLimitOn"]</label>
                 <label>@Text["SyncLimit"]
-                    <select @bind="_view.SyncLimit">
+                    <select @bind="_view.SyncLimit" disabled="@(!_view.SyncLimitOn)">
                         <option value="">@Text["NoLimit"]</option>
                         @foreach (var degrees in _view.SyncLimitChoices)
                         {
@@ -180,6 +187,15 @@ else
                         }
                     </select></label>
                 <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"{_view.GuideRateDecDegrees} °/s" : "")</p>
+            </section>
+
+            <section>
+                <h3>@Text["BaseRates"]</h3>
+                <label>@Text["RateSidereal"] <input @bind="_view.SiderealRate" inputmode="decimal" /></label>
+                <label>@Text["RateSolar"] <input @bind="_view.SolarRate" inputmode="decimal" /></label>
+                <label>@Text["RateLunar"] <input @bind="_view.LunarRate" inputmode="decimal" /></label>
+                <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
+                <div class="row"><button type="button" @onclick="_view.ResetRates">@Text["Reset"]</button></div>
             </section>
 
             <section>

@@ -301,4 +301,11 @@ Arrêter les montures et quitter ?</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
   <data name="MoreSettings" xml:space="preserve"><value>Rates and driver</value></data>
+  <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
+  <data name="TemperatureUnit" xml:space="preserve"><value>Temperature unit</value></data>
+  <data name="Refraction" xml:space="preserve"><value>Refraction</value></data>
+  <data name="RefractionNote" xml:space="preserve"><value>Allows for the air when converting J2000 coordinates</value></data>
+  <data name="SyncLimitOn" xml:space="preserve"><value>Sync limit on</value></data>
+  <data name="BaseRates" xml:space="preserve"><value>Tracking rates (″/s)</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
 </root>

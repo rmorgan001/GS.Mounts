@@ -607,6 +607,19 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Site temperature, refraction, tracking rates, sync switch (owner, 2026-11-28)
+
+- Sites and a slot's own site have a temperature (default 20 °C as GSServer, -50 to 60), shown in °C or °F; the unit is
+  one choice per browser. The GSServer import takes `Temperature`.
+- Refraction per slot, **on by default (owner's choice)**, ported as GSServer's: it only affects conversions from and to
+  J2000, so **with topocentric coordinates, the default, nothing changes**. `DoesRefraction` reads true for a J2000 slot
+  with it on; ASCOM still cannot set it.
+- Base tracking rates per slot (GSServer's defaults, 10 to 20 ″/s), applied live. Guide-rate percentages and ASCOM rate
+  offsets keep the standard sidereal constant.
+- "Sync limit on" switches the existing largest sync.
+- **Left out on the owner's choice:** encoders, alternate PPEC, GoTo Dec pulse and full current, until a Sky-Watcher
+  driver exists.
+
 ## Setup dialogs (owner, 2026-11-28)
 
 Move rates, pulse rates and the driver settings are dialogs opened from a "Rates and driver" card. A dialog's Save saves

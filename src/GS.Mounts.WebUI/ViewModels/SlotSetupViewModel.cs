@@ -43,7 +43,10 @@ public sealed class SlotSetupViewModel : ObservableObject
     private readonly ISiteManager? _sites;
     private string _choice = "";
     private string _shownPark = "";
-    private (string, string, string, string, string) _shownSite;
+    private (string, string, string, string, string, string) _shownSite;
+    private bool _fahrenheit;
+    private double _temperature = ObservingSite.UsualTemperatureC;
+    private string _lastSyncLimit = "30";
     private string? _error;
     private const string NewSlotDriver = "Simulator";
     private const double NoAltitudeLimit = -90;
@@ -131,6 +134,59 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public string LongitudeAlso => Coordinates.Dms(Longitude, CoordinateAxis.Longitude);
     public string Elevation { get; set; } = "";
+
+    /// <summary>The site's temperature, in the unit chosen.</summary>
+    public string Temperature { get; set; } = "";
+
+    /// <summary>The temperature is shown and typed in Fahrenheit; it is kept in Celsius either way.</summary>
+    public bool Fahrenheit
+    {
+        get => _fahrenheit;
+        set
+        {
+            if (value == _fahrenheit) return;
+            // A figure not edited is shown again from what it was read as, so that looking changes nothing.
+            var untouched = Temperature == ViewModels.Temperature.Show(_temperature, _fahrenheit);
+            var celsius = untouched ? _temperature : ViewModels.Temperature.Read(Temperature, _fahrenheit);
+            var shownUntouched = _shownSite.Item6 == Temperature;
+            _fahrenheit = value;
+            if (celsius is { } known) Temperature = ViewModels.Temperature.Show(known, value);
+            if (shownUntouched) _shownSite.Item6 = Temperature;
+        }
+    }
+
+    /// <summary>A saved site's temperature, in the unit chosen.</summary>
+    public string TemperatureOf(Site site) => ViewModels.Temperature.Show(site.TemperatureC, Fahrenheit);
+
+    public bool Refraction { get; set; }
+
+    public string SiderealRate { get; set; } = "";
+    public string SolarRate { get; set; } = "";
+    public string LunarRate { get; set; } = "";
+    public string KingRate { get; set; } = "";
+
+    /// <summary>Puts the usual tracking rates in the boxes.</summary>
+    public void ResetRates() => Show(new BaseTrackingRates());
+
+    private void Show(BaseTrackingRates rates) =>
+        (SiderealRate, SolarRate, LunarRate, KingRate) =
+        (Text(rates.Sidereal), Text(rates.Solar), Text(rates.Lunar), Text(rates.King));
+
+    /// <summary>Syncs are limited. Switched off and on again, the figure comes back.</summary>
+    public bool SyncLimitOn
+    {
+        get => SyncLimit.Length > 0;
+        set
+        {
+            if (value == SyncLimitOn) return;
+            if (value) SyncLimit = _lastSyncLimit;
+            else
+            {
+                _lastSyncLimit = SyncLimit;
+                SyncLimit = "";
+            }
+        }
+    }
     public EquatorialSystem EquatorialSystem { get; set; }
     public string MinimumAltitude { get; set; } = "";
     public string HourAngleEast { get; set; } = "";
@@ -251,6 +307,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
+        _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
+        Refraction = s.Refraction;
+        Show(s.BaseRates);
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
@@ -283,7 +342,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             if (_sites is null) throw new InvalidOperationException("There are no saved sites here");
             var own = OwnSite() ?? throw new FormatException("A latitude and longitude are needed");
-            var made = _sites.Create(new SiteInput(SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM));
+            var made = _sites.Create(new SiteInput(
+                SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC));
             _choice = made.Id.ToString(CultureInfo.InvariantCulture);
             if (Save()) return true;
             // The slot would not take it, so there is nothing to keep it for.
@@ -363,6 +423,10 @@ public sealed class SlotSetupViewModel : ObservableObject
             // Left as they were shown, these keep what a client or the mount has saved since.
             Site = SiteBoxes == _shownSite ? latest.Site : site,
             AllowClientSiteChanges = AllowClientSiteChanges,
+            Refraction = Refraction,
+            BaseRates = new BaseTrackingRates(
+                Number(SiderealRate, "Sidereal rate"), Number(LunarRate, "Lunar rate"),
+                Number(SolarRate, "Solar rate"), Number(KingRate, "King rate")),
             EquatorialSystem = EquatorialSystem,
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
@@ -444,8 +508,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         };
     }
 
-    private (string, string, string, string, string) SiteBoxes =>
-        (_choice, Latitude, Longitude, Elevation, SiteName);
+    private (string, string, string, string, string, string) SiteBoxes =>
+        (_choice, Latitude, Longitude, Elevation, SiteName, Temperature);
 
     // The values in the boxes, or null if the place is left empty.
     private CustomSite? OwnSite()
@@ -459,7 +523,11 @@ public sealed class SlotSetupViewModel : ObservableObject
             Name = name.Length == 0 ? null : name,
             LatitudeDeg = latitude ?? throw new FormatException("Latitude is needed with longitude"),
             LongitudeDeg = longitude ?? throw new FormatException("Longitude is needed with latitude"),
-            ElevationM = Optional(Elevation, "Elevation") ?? 0
+            ElevationM = Optional(Elevation, "Elevation") ?? 0,
+            TemperatureC = Temperature == ViewModels.Temperature.Show(_temperature, _fahrenheit)
+                ? _temperature
+                : ViewModels.Temperature.Read(Temperature, _fahrenheit)
+                  ?? throw new FormatException("Temperature must be a number")
         };
     }
 
@@ -469,6 +537,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         Longitude = Text(site?.LongitudeDegrees);
         Elevation = Text(site?.ElevationMetres);
         SiteName = name ?? "";
+        _temperature = site?.TemperatureC ?? ObservingSite.UsualTemperatureC;
+        Temperature = ViewModels.Temperature.Show(_temperature, _fahrenheit);
     }
 
     private static double? Coordinate(string text, CoordinateAxis axis, string name) =>

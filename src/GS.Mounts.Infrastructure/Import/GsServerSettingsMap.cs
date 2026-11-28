@@ -98,12 +98,15 @@ internal static class GsServerSettingsMap
         var latitude = values.Number("Latitude");
         var longitude = values.Number("Longitude");
         var elevation = values.Number("Elevation");
+        // A temperature no site may have is left behind rather than refused with the place.
+        var temperature = values.Number("Temperature") is >= -50 and <= 60 and var air ? air : (double?)null;
         if (latitude is null || longitude is null) return null;
         return new ImportItem(ImportGroup.Site,
             slot => slot with
             {
                 Site = new ObservingSite(latitude.Value, longitude.Value,
-                    elevation ?? slot.Site?.Custom?.ElevationM ?? 0)
+                    elevation ?? slot.Site?.Custom?.ElevationM ?? 0,
+                    temperature ?? slot.Site?.Custom?.TemperatureC ?? ObservingSite.UsualTemperatureC)
             },
             [
                 ("Latitude", s => Show(s.Site?.Custom?.LatitudeDeg)),

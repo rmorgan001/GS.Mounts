@@ -59,6 +59,9 @@ public static class SettingsValidator
             yield return new("guidePulses", "A pulse lasts 1 to 30000 ms");
         else if (!pulses.All(p => p.IntervalMs is >= 0 and <= 60000))
             yield return new("guidePulses", "The interval between pulses is 0 to 60000 ms");
+        if (slot.BaseRates is not { } speeds
+            || !new[] { speeds.Sidereal, speeds.Lunar, speeds.Solar, speeds.King }.All(r => r is >= 10 and <= 20))
+            yield return new("baseRates", "Tracking rates must be 10 to 20 arc seconds a second");
         if (slot.PollIntervalActiveMs is < 10 or > 500)
             yield return new("pollIntervalActiveMs", "The active poll interval must be 10 to 500 ms");
         if (slot.PollIntervalIdleMs is < 10 or > 500)
@@ -79,6 +82,8 @@ public static class SettingsValidator
                 yield return new("site", "Longitude must be between -180 and 180 degrees");
             else if (own.ElevationM is not (>= -500 and <= 10000))
                 yield return new("site", "Elevation must be -500 to 10000 metres");
+            else if (own.TemperatureC is not (>= -50 and <= 60))
+                yield return new("site", "Temperature must be -50 to 60 degrees Celsius");
             else if (own.Name is { Length: > 64 })
                 yield return new("site", "A site's name is at most 64 characters");
         }

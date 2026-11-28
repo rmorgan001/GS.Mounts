@@ -36,11 +36,12 @@ public sealed class MountStateServiceTests : IDisposable
 
     private LayerHarness _h = null!;
     private MountStateService _state = null!;
+    private readonly ShiftingTransform _conversions = new();
 
     private MountStateService Create(Func<SlotSettings, SlotSettings>? slot = null)
     {
         _h = new LayerHarness(slot: slot);
-        _state = new MountStateService(_h.Driver, _h.Link, _h.Clock, _h.Clock, new ShiftingTransform(),
+        _state = new MountStateService(_h.Driver, _h.Link, _h.Clock, _h.Clock, _conversions,
             new MountStateOptions
             {
                 ActiveInterval = TimeSpan.FromMilliseconds(50),
@@ -151,6 +152,19 @@ public sealed class MountStateServiceTests : IDisposable
         // The test transform subtracts an hour going to J2000.
         state.Current.RaDec.RightAscensionHours.ShouldBe(
             Angles.Normalize24(topocentric.RightAscensionHours - 1), 1e-9);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void What_a_J2000_slot_reports_allows_for_refraction_if_the_slot_does(bool refraction)
+    {
+        var state = Create(s => s with { EquatorialSystem = EquatorialSystem.J2000, Refraction = refraction });
+
+        state.PollOnce();
+
+        _conversions.Refracted.ShouldNotBeEmpty();
+        _conversions.Refracted.ShouldAllBe(asked => asked == refraction);
     }
 
     // The counters jump at a sync; the axes do not.

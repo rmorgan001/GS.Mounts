@@ -465,7 +465,7 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private TrackingState State => new(_tracking, _rate, _raOffset, _decOffset);
+    private TrackingState State => new(_tracking, _rate, _raOffset, _decOffset, _options.BaseRates.For(_rate));
 
     private void ApplyTracking(bool on)
     {
@@ -1402,7 +1402,7 @@ public sealed class PointingLayer : IDisposable
 
     private EquatorialCoordinates ToTopocentric(EquatorialCoordinates client) =>
         _options.EquatorialSystem == EquatorialSystem.J2000
-            ? _celestial.J2000ToTopocentric(client, _options.Site, Now())
+            ? _celestial.J2000ToTopocentric(client, _options.Site, Now(), _options.Refraction)
             : client;
 
     private DateTime Now() => _time.GetUtcNow().UtcDateTime;

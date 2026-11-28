@@ -19,7 +19,9 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.Abstractions.Sites;
 
 /// <summary>What a user gives of a site; the manager assigns the rest.</summary>
-public sealed record SiteInput(string Name, double LatitudeDeg, double LongitudeDeg, double ElevationM);
+public sealed record SiteInput(
+    string Name, double LatitudeDeg, double LongitudeDeg, double ElevationM,
+    double TemperatureC = ObservingSite.UsualTemperatureC);
 
 /// <summary>What to do about slots linked to a site being deleted.</summary>
 public enum SiteDeleteMode

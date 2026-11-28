@@ -42,7 +42,7 @@ public sealed class AltAzTracker(
         var (raOffset, decOffset) = Tracking.Offsets(state);
         // A body followed more slowly than the stars moves east among them.
         var drift = TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal)
-                    - TrackingRates.ArcsecondsPerSecond(state.Rate) + raOffset;
+                    - state.Speed + raOffset;
         return new(
             Angles.Normalize24(target.RightAscensionHours + drift * seconds / 3600 / 15),
             target.DeclinationDegrees + decOffset * seconds / 3600);

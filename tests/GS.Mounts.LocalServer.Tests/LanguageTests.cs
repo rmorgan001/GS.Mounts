@@ -45,6 +45,7 @@ public sealed class LanguageTests : IDisposable
     // The owner's words: "do the translations later". Empty this when they are done.
     private static readonly HashSet<string> AwaitingTranslation =
     [
+        "BaseRates", "Refraction", "RefractionNote", "Reset", "SyncLimitOn", "Temperature", "TemperatureUnit",
         "MoreSettings", "AbortShort", "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "UseCurrent",
         "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
         "RaUnitsNote", "StateYes", "StateNo", "ConfirmStopAll",

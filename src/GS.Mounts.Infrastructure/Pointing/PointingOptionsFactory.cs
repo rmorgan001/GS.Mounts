@@ -51,7 +51,9 @@ public static class PointingOptionsFactory
             SyncLimitDegrees = slot.SyncLimitDegrees,
             // -90 degrees is the setting for no horizon limit.
             MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees is > -90 and var lowest ? lowest : null,
-            EquatorialSystem = slot.EquatorialSystem
+            EquatorialSystem = slot.EquatorialSystem,
+            Refraction = slot.Refraction,
+            BaseRates = slot.BaseRates
         };
         return slot.GuideRates is { } rates
             ? options with

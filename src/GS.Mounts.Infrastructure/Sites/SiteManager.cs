@@ -105,7 +105,9 @@ public sealed class SiteManager : ISiteManager
             var valid = Valid(input, data, except: null);
             var id = Following(data.NextId, data.Sites, data.Unusable);
             var now = _time.GetUtcNow().UtcDateTime;
-            made = new Site(id, valid.Name, valid.LatitudeDeg, valid.LongitudeDeg, valid.ElevationM, now, now);
+            made = new Site(
+                id, valid.Name, valid.LatitudeDeg, valid.LongitudeDeg, valid.ElevationM, now, now,
+                valid.TemperatureC);
             _store.Save(data with { NextId = id + 1, Sites = [.. data.Sites, made] });
         }
         Changed?.Invoke(this, new SiteChange(SiteChangeKind.Created, made.Id));
@@ -124,7 +126,8 @@ public sealed class SiteManager : ISiteManager
             changed = old with
             {
                 Name = valid.Name, LatitudeDeg = valid.LatitudeDeg, LongitudeDeg = valid.LongitudeDeg,
-                ElevationM = valid.ElevationM, ModifiedUtc = _time.GetUtcNow().UtcDateTime
+                ElevationM = valid.ElevationM, TemperatureC = valid.TemperatureC,
+                ModifiedUtc = _time.GetUtcNow().UtcDateTime
             };
             _store.Save(data with { Sites = [.. data.Sites.Select(s => s.Id == id ? changed : s)] });
         }
@@ -168,6 +171,8 @@ public sealed class SiteManager : ISiteManager
             errors.Add(new(nameof(SiteInput.LongitudeDeg), "Longitude must be between -180 and 180 degrees"));
         if (input.ElevationM is not (>= -500 and <= 10000))
             errors.Add(new(nameof(SiteInput.ElevationM), "Elevation must be -500 to 10000 metres"));
+        if (input.TemperatureC is not (>= -50 and <= 60))
+            errors.Add(new(nameof(SiteInput.TemperatureC), "Temperature must be -50 to 60 degrees Celsius"));
         return errors.Count > 0
             ? throw new SiteValidationException(errors)
             : input with { Name = name, LongitudeDeg = input.LongitudeDeg == 180 ? -180 : input.LongitudeDeg };
@@ -205,7 +210,8 @@ public sealed class SiteManager : ISiteManager
                 // Two of one name can only come from editing the file; the later one is told apart.
                 var name = Unused(site.Name?.Trim() ?? "", sites);
                 if (name != site.Name?.Trim()) messages.Add($"sites: {site.Name} is now called {name}");
-                var valid = Valid(new SiteInput(name, site.LatitudeDeg, site.LongitudeDeg, site.ElevationM),
+                var valid = Valid(new SiteInput(
+                        name, site.LatitudeDeg, site.LongitudeDeg, site.ElevationM, site.TemperatureC),
                     new Data(1, sites, []), except: null);
                 sites.Add(site with { Name = valid.Name, LongitudeDeg = valid.LongitudeDeg });
             }

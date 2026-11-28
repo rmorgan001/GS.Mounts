@@ -246,7 +246,8 @@ public sealed class GsServerImport(
         if (after.Site?.Custom is not { } place) return (null, null);
         if (Matching(place) is { } match) return (SlotSite.LinkedTo(match.Id), null);
         var made = sites.Create(
-            new SiteInput(UnusedName(), place.LatitudeDeg, place.LongitudeDeg, place.ElevationM)).Id;
+            new SiteInput(
+                UnusedName(), place.LatitudeDeg, place.LongitudeDeg, place.ElevationM, place.TemperatureC)).Id;
         return (SlotSite.LinkedTo(made), made);
     }
 

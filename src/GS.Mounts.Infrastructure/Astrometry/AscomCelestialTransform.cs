@@ -26,19 +26,22 @@ public sealed class AscomCelestialTransform : ICelestialTransform
     private readonly Lock _gate = new();
 
     /// <inheritdoc />
-    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc) =>
-        Convert(site, utc,
+    public EquatorialCoordinates J2000ToTopocentric(
+        EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false) =>
+        Convert(site, utc, refraction,
             t => t.SetJ2000(j2000.RightAscensionHours, j2000.DeclinationDegrees),
             t => new EquatorialCoordinates(t.RATopocentric, t.DECTopocentric));
 
     /// <inheritdoc />
-    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc) =>
-        Convert(site, utc,
+    public EquatorialCoordinates TopocentricToJ2000(
+        EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false) =>
+        Convert(site, utc, refraction,
             t => t.SetTopocentric(topocentric.RightAscensionHours, topocentric.DeclinationDegrees),
             t => new EquatorialCoordinates(t.RAJ2000, t.DecJ2000));
 
     private EquatorialCoordinates Convert(
-        ObservingSite site, DateTime utc, Action<Transform> set, Func<Transform, EquatorialCoordinates> get)
+        ObservingSite site, DateTime utc, bool refraction, Action<Transform> set,
+        Func<Transform, EquatorialCoordinates> get)
     {
         var julianDate = JulianDate.FromUtc(utc);
         lock (_gate)
@@ -48,8 +51,8 @@ public sealed class AscomCelestialTransform : ICelestialTransform
                 SiteLatitude = site.LatitudeDegrees,
                 SiteLongitude = site.LongitudeDegrees,
                 SiteElevation = site.ElevationMetres,
-                SiteTemperature = 10,
-                Refraction = false,
+                SiteTemperature = site.TemperatureC,
+                Refraction = refraction,
                 JulianDateUTC = julianDate
             };
             set(transform);

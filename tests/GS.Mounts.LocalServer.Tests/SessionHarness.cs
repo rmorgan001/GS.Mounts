@@ -43,9 +43,9 @@ public sealed class RecordingMonitor : IMonitor
 
 public sealed class SameCoordinates : ICelestialTransform
 {
-    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc) => j2000;
+    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false) => j2000;
 
-    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc) =>
+    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false) =>
         topocentric;
 }
 

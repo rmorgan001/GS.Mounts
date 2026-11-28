@@ -67,6 +67,8 @@
                 <p class="fault">@Fault(nameof(SiteInput.LongitudeDeg))</p>
                 <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
                 <p class="fault">@Fault(nameof(SiteInput.ElevationM))</p>
+                <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
+                <p class="fault">@Fault(nameof(SiteInput.TemperatureC))</p>
                 <div class="row">
                     <button type="button" @onclick="() => _view.Save()">@Text["Save"]</button>
                     <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>

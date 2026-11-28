@@ -219,6 +219,8 @@ internal sealed class MountConnection : IDisposable
                 TrackAfterUnpark = saved.TrackAfterUnpark,
                 MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
                 SyncLimitDegrees = saved.SyncLimitDegrees,
+                Refraction = saved.Refraction,
+                BaseRates = saved.BaseRates,
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
                 GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
             };

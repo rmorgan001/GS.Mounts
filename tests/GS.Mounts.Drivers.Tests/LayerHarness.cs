@@ -101,11 +101,20 @@ public sealed class FakePulses : IPulseControl
 /// <summary>Adds an hour of right ascension going from J2000, so that a conversion is easy to see.</summary>
 public sealed class ShiftingTransform : ICelestialTransform
 {
-    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc) =>
-        j2000 with { RightAscensionHours = Angles.Normalize24(j2000.RightAscensionHours + 1) };
+    /// <summary>Whether each conversion asked for refraction.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<bool> Refracted { get; } = new();
 
-    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc) =>
-        topocentric with { RightAscensionHours = Angles.Normalize24(topocentric.RightAscensionHours - 1) };
+    public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false)
+    {
+        Refracted.Enqueue(refraction);
+        return j2000 with { RightAscensionHours = Angles.Normalize24(j2000.RightAscensionHours + 1) };
+    }
+
+    public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false)
+    {
+        Refracted.Enqueue(refraction);
+        return topocentric with { RightAscensionHours = Angles.Normalize24(topocentric.RightAscensionHours - 1) };
+    }
 }
 
 /// <summary>The pointing layer over the simulator driver and controller, on a fake clock.</summary>

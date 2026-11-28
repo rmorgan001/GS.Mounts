@@ -1,0 +1,57 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Page
+@using Microsoft.JSInterop
+
+<label>@Text["Temperature"]
+    <span class="temperature">
+        <input value="@Value" disabled="@Disabled" inputmode="decimal"
+               @onchange="e => ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+        <select class="temperature-unit" value="@(Fahrenheit ? "F" : "C")" aria-label="@Text["TemperatureUnit"]"
+                @onchange="Chosen">
+            <option value="C">°C</option>
+            <option value="F">°F</option>
+        </select>
+    </span>
+</label>
+
+@code {
+    // One choice for every page in this browser.
+    private const string Unit = "gsm-temp-f";
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Fahrenheit { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> FahrenheitChanged { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var kept = await Page.InvokeAsync<bool>("gsmWindow.kept", Unit);
+            if (kept != Fahrenheit) await FahrenheitChanged.InvokeAsync(kept);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+
+    private async Task Chosen(ChangeEventArgs e)
+    {
+        var fahrenheit = e.Value?.ToString() == "F";
+        await FahrenheitChanged.InvokeAsync(fahrenheit);
+        await Page.InvokeVoidAsync("gsmWindow.keep", Unit, fahrenheit);
+    }
+}

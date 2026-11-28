@@ -257,7 +257,7 @@ public sealed class SiteManagerTests : IDisposable
         file["nextId"]!.GetValue<int>().ShouldBe(3);
         var site = file["sites"]![0]!.AsObject();
         site.Select(p => p.Key).ShouldBe(
-            ["id", "name", "latitudeDeg", "longitudeDeg", "elevationM", "createdUtc", "modifiedUtc"],
+            ["id", "name", "latitudeDeg", "longitudeDeg", "elevationM", "createdUtc", "modifiedUtc", "temperatureC"],
             ignoreOrder: true);
         File.ReadAllText(FilePath + ".bak").ShouldBe(first);
         File.Exists(FilePath + ".tmp").ShouldBeFalse();

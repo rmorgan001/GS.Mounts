@@ -265,12 +265,9 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     public bool DoesRefraction
     {
-        // Coordinates are not corrected for refraction.
+        // Only conversions from and to J2000 are corrected, as in GSServer.
         get => Get(nameof(DoesRefraction), () =>
-        {
-            _ = Mount;
-            return false;
-        });
+            Mount.Options is { Refraction: true, EquatorialSystem: GS.Mounts.Core.Domain.EquatorialSystem.J2000 });
         set => Unsettable(nameof(DoesRefraction), value);
     }
 

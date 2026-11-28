@@ -25,8 +25,14 @@ namespace GS.Mounts.Core.Pointing;
 /// ASCOM RightAscensionRate: seconds of right ascension per sidereal second. Used only at sidereal rate.
 /// </param>
 /// <param name="DecRateOffset">ASCOM DeclinationRate: arcseconds per second, north positive. Sidereal only.</param>
+/// <param name="BaseArcsecondsPerSecond">The speed of the rate, if the mount's own; otherwise the usual one.</param>
 public readonly record struct TrackingState(
-    bool Enabled, TrackingRate Rate, double RaRateOffset = 0, double DecRateOffset = 0);
+    bool Enabled, TrackingRate Rate, double RaRateOffset = 0, double DecRateOffset = 0,
+    double? BaseArcsecondsPerSecond = null)
+{
+    /// <summary>The speed of the rate, in arcseconds of hour angle a second.</summary>
+    public double Speed => BaseArcsecondsPerSecond ?? TrackingRates.ArcsecondsPerSecond(Rate);
+}
 
 /// <summary>Speeds of both axes.</summary>
 /// <param name="Axis1DegreesPerSecond">Signed rate of axis 1.</param>
@@ -51,7 +57,7 @@ public static class Tracking
 
         var (raOffset, decOffset) = Offsets(state);
         // Right ascension increasing means the hour angle grows more slowly.
-        var hourAngleRate = (TrackingRates.ArcsecondsPerSecond(state.Rate) - raOffset) / 3600;
+        var hourAngleRate = (state.Speed - raOffset) / 3600;
         var south = geometry.Options.LatitudeDegrees < 0;
         var eastSide = geometry.SideOfPier(geometry.MountToApp(mount)) == PierSide.East;
         // Which way axis 2 turns for north depends on the pointing state and the hemisphere.
