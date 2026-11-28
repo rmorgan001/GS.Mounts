@@ -112,6 +112,13 @@
         remembered: function (key) {
             try { return sessionStorage.getItem(key) === 'true'; } catch (e) { return false; }
         },
+        // Kept for good, unlike what is remembered for the tab.
+        kept: function (key) {
+            return stored(key) === 'true';
+        },
+        keep: function (key, value) {
+            keep(key, value);
+        },
         remember: function (key, value) {
             try { sessionStorage.setItem(key, value); } catch (e) { /* not remembered */ }
         }

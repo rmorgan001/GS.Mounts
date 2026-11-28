@@ -15,7 +15,10 @@ else
 {
     var state = _view.State;
     var s = state.Snapshot;
-    <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+    <div class="dash-head">
+        <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+        <CoordinateBar Snapshot="s" Stale="state.Stale" />
+    </div>
 
     <div class="bar toolbar">
         @if (state.ConnectedHere)
@@ -57,17 +60,9 @@ else
             <section>
                 <h3>@Text["Position"]</h3>
                 <dl class="@(state.Stale ? "stale" : "")">
-                    <dt>@Text["RightAscension"]</dt><dd>@Sexagesimal(s.RaDec.RightAscensionHours, "h")</dd>
-                    <dt>@Text["Declination"]</dt><dd>@Sexagesimal(s.RaDec.DeclinationDegrees, "°")</dd>
-                    <dt>@Text["Azimuth"]</dt><dd>@s.AltAz.AzimuthDegrees.ToString("F3")°</dd>
-                    <dt>@Text["Altitude"]</dt><dd>@s.AltAz.AltitudeDegrees.ToString("F3")°</dd>
-                    <dt>@Text["SiderealTime"]</dt><dd>@Sexagesimal(s.SiderealTimeHours, "h")</dd>
                     <dt>@Text["Axis1"]</dt><dd>@s.Axis1.Degrees.ToString("F4")°</dd>
                     <dt>@Text["Axis2"]</dt><dd>@s.Axis2.Degrees.ToString("F4")°</dd>
-                    <dt>@Text["PierSide"]</dt><dd>@Text["Pier" + s.SideOfPier]</dd>
                     <dt>@Text["Motion"]</dt><dd>@Text["Slew" + s.Slew]</dd>
-                    <dt>@Text["Status"]</dt>
-                    <dd>@string.Join(", ", Flags(s))</dd>
                 </dl>
             </section>
 
@@ -253,21 +248,6 @@ else
     private void RateChosen(ChangeEventArgs e)
     {
         if (Enum.TryParse<TrackingRate>(e.Value?.ToString(), out var rate)) _ = Off(() => _view!.SetTrackingRate(rate));
-    }
-
-    private IEnumerable<string> Flags(MountSnapshot s)
-    {
-        if (s.AtPark) yield return Text["Parked"];
-        if (s.AtHome) yield return Text["AtHome"];
-        if (s.Tracking) yield return Text["TrackingOn"];
-        if (s.IsPulseGuidingRa || s.IsPulseGuidingDec) yield return Text["Guiding"];
-        yield return Text["Link" + s.Link];
-    }
-
-    private static string Sexagesimal(double value, string unit)
-    {
-        var total = (long)Math.Round(Math.Abs(value) * 36000);
-        return $"{(value < 0 ? "-" : "")}{total / 36000}{unit} {total / 600 % 60:00}m {total % 600 / 10.0:00.0}s";
     }
 
     private static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString("F2");

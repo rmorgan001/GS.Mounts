@@ -600,6 +600,13 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Coordinates bar (owner, 2026-11-28)
+
+Beside the mount's name, after GS Point3D Web: Ra, Dec, Az, Alt, Lha and Lst, with the state under them (tracking,
+slewing, parked, at home, guiding, side of pier, UTC). Double-clicking Ra switches hours and degrees, kept per browser.
+The Position card keeps only the axis angles and motion. New words, to translate later: `Live`, `Offline`, `Slewing`,
+`RaUnitsNote`, `StateYes`, `StateNo`.
+
 ## Code review of everything after 7b (2026-11-28)
 
 One automated pass over `66ab09d..b248a11`. Nine findings, all confirmed in the code and fixed with tests seen to fail

@@ -251,4 +251,10 @@ Fermare le montature e uscire?</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Keep this browser window on top of all other windows</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>This works only in a browser on the computer running the server.</value></data>
   <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Offline" xml:space="preserve"><value>Offline</value></data>
+  <data name="Slewing" xml:space="preserve"><value>Slewing</value></data>
+  <data name="RaUnitsNote" xml:space="preserve"><value>Double-click to switch between hours and degrees</value></data>
+  <data name="StateYes" xml:space="preserve"><value>{0}: yes</value></data>
+  <data name="StateNo" xml:space="preserve"><value>{0}: no</value></data>
 </root>

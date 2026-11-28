@@ -1,0 +1,84 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IJSRuntime Browser
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using Microsoft.JSInterop
+
+<aside class="coord-panel @(Stale ? "stale" : "")" aria-label="@Text["Coordinates"]">
+    <div class="cp-main">
+        <span class="cp-live @(Snapshot?.Link == LinkState.Connected ? "on" : "")">
+            <span class="dot" aria-hidden="true"></span>@LinkText
+        </span>
+        <dl class="cp-rows">
+            @foreach (var item in _view.Coordinates(Snapshot))
+            {
+                <div class="cp-row @(item.IsRa ? "ra" : "")" title="@(item.IsRa ? Text["RaUnitsNote"].Value : null)"
+                     @ondblclick="() => Switch(item)">
+                    <dt>@item.Label</dt>
+                    <dd>@item.Value</dd>
+                </div>
+            }
+        </dl>
+    </div>
+    @if (Snapshot is { } s)
+    {
+        <div class="cp-state" role="group" aria-label="@Text["Status"]">
+            @foreach (var flag in CoordinateBarViewModel.Flags(s))
+            {
+                <span class="flag @(flag.On ? flag.Busy ? "busy" : "on" : "")">
+                    <span class="dot" aria-hidden="true"></span><span aria-hidden="true">@Text[flag.Key]</span>
+                    <span class="visually-hidden">@Text[flag.On ? "StateYes" : "StateNo", Text[flag.Key].Value]</span>
+                </span>
+            }
+            <span class="cp-meta"><b>@Text["PierSide"]</b> @Text["Pier" + s.SideOfPier]</span>
+            <span class="cp-meta"><b>UTC</b> @s.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</span>
+        </div>
+    }
+</aside>
+
+@code {
+    // Each browser remembers its units.
+    private const string Units = "gsm-ra-degrees";
+
+    private readonly CoordinateBarViewModel _view = new();
+
+    [Parameter]
+    public MountSnapshot? Snapshot { get; set; }
+
+    [Parameter]
+    public bool Stale { get; set; }
+
+    private string LinkText => Snapshot switch
+    {
+        null => Text["Offline"],
+        { Link: LinkState.Connected } => Text["Live"],
+        var s => Text["Link" + s.Link]
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            _view.RaInDegrees = await Browser.InvokeAsync<bool>("gsmWindow.kept", Units);
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+
+    private async Task Switch(CoordinateItem item)
+    {
+        if (!item.IsRa) return;
+        _view.ToggleRa();
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.keep", Units, _view.RaInDegrees);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}
