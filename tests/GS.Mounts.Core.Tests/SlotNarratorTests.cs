@@ -90,6 +90,11 @@ public sealed class SlotNarratorTests
         After(At()).ShouldBeEmpty();
     }
 
+    // A held button, or a command to move an axis, takes the slew over.
+    [Fact]
+    public void A_slew_taken_over_by_moving_an_axis_is_not_called_complete() =>
+        After(At(), At(slew: SlewState.RaDec), At(slew: SlewState.MoveAxis), At()).ShouldBeEmpty();
+
     [Fact]
     public void Parking_ends_in_Parked_and_unparking_is_said()
     {

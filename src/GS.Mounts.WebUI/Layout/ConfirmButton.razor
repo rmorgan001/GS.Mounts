@@ -5,7 +5,7 @@
 @if (_view.Asking)
 {
     @* Drawn by the page, not the browser, so that it keeps the night theme. *@
-    <div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm-backdrop" @onkeydown="Key" @onkeydown:stopPropagation="true">
         <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Question">
             <p>@Question</p>
             <div class="row">

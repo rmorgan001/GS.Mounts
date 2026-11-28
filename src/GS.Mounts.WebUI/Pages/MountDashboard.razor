@@ -18,7 +18,8 @@ else
 {
     var state = _view.State;
     var s = state.Snapshot;
-    <div class="mount-page">
+    @* Another mount is another page: nothing of the last one is kept in what is drawn. *@
+    <div class="mount-page" @key="Slot">
         <div class="dash-head">
             <div class="dash-name">
                 <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
@@ -76,14 +77,14 @@ else
                                 @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
                             @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
                         </button>
-                        <select value="@s.TrackingRate" @onchange="RateChosen" aria-label="@Text["TrackingRate"]">
+                        <select @bind:get="s.TrackingRate" @bind:set="RateChosen" aria-label="@Text["TrackingRate"]">
                             @foreach (var rate in Enum.GetValues<TrackingRate>())
                             {
                                 <option value="@rate">@Text["Rate" + rate]</option>
                             }
                         </select>
-                        <select class="park-name" value="@_view.ParkName" disabled="@s.AtPark" aria-label="@Text["ParkPosition"]"
-                                title="@Text["ParkPosition"]" @onchange="ParkChosen">
+                        <select class="park-name" @bind:get="_view.ParkName" @bind:set="ParkChosen" disabled="@s.AtPark" aria-label="@Text["ParkPosition"]"
+                                title="@Text["ParkPosition"]">
                             <option value="">@Text["DefaultPark"]</option>
                             @foreach (var park in _view.ParkPositions)
                             {
@@ -261,16 +262,10 @@ else
         }
     }
 
-    private void ParkChosen(ChangeEventArgs e)
-    {
-        var name = e.Value?.ToString() ?? "";
-        _ = Off(() => _view!.ChoosePark(name));
-    }
+    // Waited for, so that the list is then drawn from what was saved, chosen or refused.
+    private Task ParkChosen(string name) => Off(() => _view!.ChoosePark(name));
 
-    private void RateChosen(ChangeEventArgs e)
-    {
-        if (Enum.TryParse<TrackingRate>(e.Value?.ToString(), out var rate)) _ = Off(() => _view!.SetTrackingRate(rate));
-    }
+    private Task RateChosen(TrackingRate rate) => Off(() => _view!.SetTrackingRate(rate));
 
     private static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString("F2");
 

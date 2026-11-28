@@ -23,7 +23,7 @@
             @foreach (var park in Parks.Positions)
             {
                 var name = park.Name;
-                <li @key="name">
+                <li>
                     <span class="park-title">@name</span>
                     <span class="park-angles">@Degrees(park.Position.Axis1Degrees) / @Degrees(park.Position.Axis2Degrees)</span>
                     <span class="park-commands">

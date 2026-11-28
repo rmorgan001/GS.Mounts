@@ -74,7 +74,7 @@
                             var state = View.SpiralStateOf(index);
                             <circle class="@state.ToString().ToLowerInvariant()" cx="@x" cy="@y" r="0.24" tabindex="0"
                                     role="button" aria-label="@Text["GoTo"] @index" data-point="@index"
-                                    @onclick="() => Ask(index)"><title>@index</title></circle>
+                                    @onclick="() => Ask(index)" @onkeydown="e => Chosen(e, index)"><title>@index</title></circle>
                         }
                     </svg>
                 </div>
@@ -113,6 +113,12 @@
     private static Task Off(Action command) => Task.Run(command);
 
     private void Ask(int index) => _asked = View.SpiralPoint(index) is null ? null : index;
+
+    // A point reached with the keyboard is chosen with it, as its button role promises.
+    private void Chosen(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e, int index)
+    {
+        if (e.Key is "Enter" or " ") Ask(index);
+    }
 
     private Task GoTo(int index)
     {

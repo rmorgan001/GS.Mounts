@@ -43,18 +43,18 @@ public sealed class CoordinateBarViewModel
     public IReadOnlyList<CoordinateItem> Coordinates(MountSnapshot? s)
     {
         string Ra(double hours) => RaInDegrees
-            ? Sexagesimal(hours * 15, "\u00b0 ", 2)
-            : Sexagesimal(hours, "h ", 2);
+            ? Sexagesimal(hours * 15, "\u00b0 ", 2, wrapAt: 360)
+            : Sexagesimal(hours, "h ", 2, wrapAt: 24);
 
         double? hourAngle = s is null ? null : Angles.Normalize12(s.SiderealTimeHours - s.RaDec.RightAscensionHours);
         return
         [
             new("Ra", s is null ? None : Ra(s.RaDec.RightAscensionHours), IsRa: true),
             new("Dec", s is null ? None : Sexagesimal(s.RaDec.DeclinationDegrees, "\u00b0 ", 2)),
-            new("Az", s is null ? None : Sexagesimal(s.AltAz.AzimuthDegrees, "\u00b0 ", 2)),
+            new("Az", s is null ? None : Sexagesimal(s.AltAz.AzimuthDegrees, "\u00b0 ", 2, wrapAt: 360)),
             new("Alt", s is null ? None : Sexagesimal(s.AltAz.AltitudeDegrees, "\u00b0 ", 2)),
             new("Lha", hourAngle is { } lha ? Sexagesimal(lha, ":", 0) : None),
-            new("Lst", s is null ? None : Sexagesimal(s.SiderealTimeHours, "h ", 2))
+            new("Lst", s is null ? None : Sexagesimal(s.SiderealTimeHours, "h ", 2, wrapAt: 24))
         ];
     }
 
@@ -70,11 +70,13 @@ public sealed class CoordinateBarViewModel
         ];
 
     // Rounded to what is shown first, so that seconds never show as 60.
-    private static string Sexagesimal(double value, string unit, int places)
+    private static string Sexagesimal(double value, string unit, int places, double wrapAt = 0)
     {
         if (!double.IsFinite(value)) return None;
         var scale = Math.Pow(10, places);
         var total = Math.Round(Math.Abs(value) * 3600 * scale) / scale;
+        // A figure that rounds up to the full circle is its start.
+        if (wrapAt > 0 && total >= wrapAt * 3600) total -= wrapAt * 3600;
         var whole = (long)(total / 3600);
         total -= whole * 3600;
         var minutes = (long)(total / 60);

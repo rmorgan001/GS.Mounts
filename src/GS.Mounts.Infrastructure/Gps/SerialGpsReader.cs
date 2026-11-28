@@ -60,27 +60,38 @@ public sealed class SerialGpsReader(TimeProvider? time = null) : IGpsReader
         {
             try
             {
-                // Byte by byte, so that a receiver at the wrong speed cannot make a line without end.
-                while (true)
-                {
-                    var c = serial.ReadChar();
-                    if (c == '\n')
-                    {
-                        var whole = line.ToString();
-                        line.Clear();
-                        return whole;
-                    }
-                    line.Append((char)c);
-                    if (line.Length <= LongestLine) continue;
-                    line.Clear();
-                    return null;
-                }
+                var started = _time.GetTimestamp();
+                return Line(serial.ReadChar,
+                    () => cancellationToken.IsCancellationRequested
+                          || _time.GetElapsedTime(started).TotalMilliseconds >= ReadTimeoutMs, line);
             }
             catch (TimeoutException)
             {
                 return null;
             }
         }, request, _time, cancellationToken);
+    }
+
+    /// <summary>
+    /// Takes characters until a line is whole, giving up for now when overdue, whatever is arriving; what has come
+    /// is kept in <paramref name="line"/> for the next call. A line without end is thrown away.
+    /// </summary>
+    internal static string? Line(Func<int> next, Func<bool> overdue, System.Text.StringBuilder line)
+    {
+        // Byte by byte, so that a receiver at the wrong speed cannot make a line without end.
+        while (true)
+        {
+            var c = next();
+            if (c == '\n')
+            {
+                var whole = line.ToString();
+                line.Clear();
+                return whole;
+            }
+            line.Append((char)c);
+            if (line.Length > LongestLine) line.Clear();
+            if (overdue()) return null;
+        }
     }
 
     /// <summary>Takes lines until one gives a position or the time allowed has passed.</summary>

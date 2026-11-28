@@ -225,10 +225,14 @@ public sealed class GsServerImport(
         _ => "custom"
     };
 
+    // Close enough to make no difference to refraction.
+    private const double SameDegreesCelsius = 0.5;
+
     private Site? Matching(CustomSite place) => sites!.GetAll().FirstOrDefault(s =>
         Math.Abs(s.LatitudeDeg - place.LatitudeDeg) <= SameDegrees
         && Math.Abs(s.LongitudeDeg - place.LongitudeDeg) <= SameDegrees
-        && Math.Abs(s.ElevationM - place.ElevationM) <= SameMetres);
+        && Math.Abs(s.ElevationM - place.ElevationM) <= SameMetres
+        && Math.Abs(s.TemperatureC - place.TemperatureC) <= SameDegreesCelsius);
 
     private string UnusedName()
     {

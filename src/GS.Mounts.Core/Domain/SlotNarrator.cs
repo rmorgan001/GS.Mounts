@@ -104,6 +104,8 @@ public sealed class SlotNarrator
                 said.Add(going);
                 _going = going;
             }
+            // A held button, or a command to move an axis, has taken the slew over.
+            if (now.Slew is SlewState.MoveAxis) _going = null;
             var still = now.Slew is SlewState.None;
             var finished = still ? _going : null;
             if (still) _going = null;

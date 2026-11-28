@@ -52,6 +52,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     // The pad button a click set moving.
     private IReadOnlyList<(Axis Axis, int Sign)>? _latched;
     private readonly Lock _spiralGate = new();
+    private readonly Lock _spiralCommands = new();
     private SpiralSearch? _spiral;
     private int _spiralAt;
     private readonly HashSet<int> _visited = [];
@@ -151,12 +152,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var (duration, interval) = PulseTiming;
         var speed = Chosen?.DegreesPerSecond;
         var released = new CancellationTokenSource();
+        var stops = _panel.Stops;
         lock (_gate)
         {
             if (_pulsing.Remove(direction, out var before)) before.Cancel();
             _pulsing[direction] = released;
         }
-        return Task.Run(() => Repeat(direction, duration, interval, speed, released.Token));
+        return Task.Run(() => Repeat(direction, duration, interval, speed, stops, released.Token));
     }
 
     /// <summary>A guide button has come up. The pulse under way finishes.</summary>
@@ -174,13 +176,20 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     private async Task Repeat(
-        GuideDirection direction, int duration, int interval, double? speed, CancellationToken released)
+        GuideDirection direction, int duration, int interval, double? speed, long stops,
+        CancellationToken released)
     {
         try
         {
             // The first goes even if the button is already up again: that was a click.
-            while (Pulse(direction, duration, speed))
+            while (_panel.Stops == stops && Pulse(direction, duration, speed))
             {
+                if (_panel.Stops != stops)
+                {
+                    // A stop came as the pulse went out.
+                    Try(_panel.Abort, keepMessage: true);
+                    break;
+                }
                 await Task.Delay(duration + interval, released);
                 // A pulse may run a little long, and the next one on its axis would be refused.
                 for (var waited = 0; waited < 100 && Pulsing(direction); waited++) await Task.Delay(10, released);
@@ -363,7 +372,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>A new search centred where the mount points, with tracking on. The mount does not move.</summary>
     public void SpiralNew() => Try(() =>
     {
-        lock (_spiralGate) Lay(Connected());
+        lock (_spiralCommands) Lay(Current());
     });
 
     /// <summary>Forgets the search.</summary>
@@ -386,37 +395,60 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Slews to any point of the search.</summary>
     public void SpiralGoTo(int index) => Try(() =>
     {
-        lock (_spiralGate)
+        lock (_spiralCommands)
         {
-            if (_spiral is null) throw new InvalidOperationException("There is no spiral yet: choose New");
-            GoToPoint(index, Connected());
+            var search = Search().Spiral
+                         ?? throw new InvalidOperationException("There is no spiral yet: choose New");
+            GoToPoint(search, index, Current());
         }
     });
 
-    private MountSnapshot Connected() =>
-        _panel.Read().Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+    private (SpiralSearch? Spiral, int At) Search()
+    {
+        lock (_spiralGate) return (_spiral, _spiralAt);
+    }
 
-    // Called with _spiralGate held.
-    private void Lay(MountSnapshot now)
+    // Where the mount is, for a command that depends on it.
+    private MountSnapshot Current()
+    {
+        var state = _panel.Read();
+        var snapshot = state.Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+        return state.Stale
+            ? throw new InvalidOperationException("The mount's position is out of date")
+            : snapshot;
+    }
+
+    // Called with _spiralCommands held.
+    private SpiralSearch Lay(MountSnapshot now)
     {
         if (SpiralWidthArcseconds is < 1 or > 36000 || SpiralHeightArcseconds is < 1 or > 36000)
             throw new InvalidOperationException("A spiral step is 1 to 36000 arc seconds");
         if (!now.Tracking) _panel.SetTracking(true);
-        _spiral = new SpiralSearch(now.RaDec, SpiralWidthArcseconds / 3600.0, SpiralHeightArcseconds / 3600.0);
-        _spiralAt = 0;
-        _visited.Clear();
+        var search = new SpiralSearch(now.RaDec, SpiralWidthArcseconds / 3600.0, SpiralHeightArcseconds / 3600.0);
+        lock (_spiralGate)
+        {
+            _spiral = search;
+            _spiralAt = 0;
+            _visited.Clear();
+        }
+        return search;
     }
 
-    // Called with _spiralGate held.
-    private void GoToPoint(int index, MountSnapshot now)
+    // Called with _spiralCommands held.
+    private void GoToPoint(SpiralSearch search, int index, MountSnapshot now)
     {
-        var target = _spiral!.At(index);
+        var target = search.At(index);
         if (SpiralLimits && _panel.WouldFlip(target))
             throw new InvalidOperationException("That point of the spiral needs a meridian flip");
         if (!now.Tracking) _panel.SetTracking(true);
         _panel.Slew(target);
-        if (index != _spiralAt) _visited.Add(_spiralAt);
-        _spiralAt = index;
+        lock (_spiralGate)
+        {
+            // Cleared while the slew was being sent.
+            if (!ReferenceEquals(_spiral, search)) return;
+            if (index != _spiralAt) _visited.Add(_spiralAt);
+            _spiralAt = index;
+        }
     }
 
     public double CameraWidthMm { get; set; }
@@ -457,16 +489,17 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     // As GSServer SpiralMove, with its limits.
     private void SpiralMove(int step)
     {
-        lock (_spiralGate)
+        lock (_spiralCommands)
         {
-            var now = Connected();
-            if (_spiral is null
-                || (SpiralLimits && SpiralSearch.Separation(now.RaDec, _spiral.Centre) > _spiral.ReachDegrees))
-                Lay(now);
-            var next = _spiralAt + step;
+            var now = Current();
+            var (search, at) = Search();
+            if (search is null
+                || (SpiralLimits && SpiralSearch.Separation(now.RaDec, search.Centre) > search.ReachDegrees))
+                (search, at) = (Lay(now), 0);
+            var next = at + step;
             if (next < 0) throw new InvalidOperationException("This is the centre of the spiral");
             if (next > SpiralSearch.Last) throw new InvalidOperationException("This is the end of the spiral");
-            GoToPoint(next, now);
+            GoToPoint(search, next, now);
         }
     }
 
@@ -483,6 +516,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public Task StartMoves(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
         var rate = MoveRate;
+        var stops = _panel.Stops;
         lock (_gate)
         {
             foreach (var (axis, _) in moves)
@@ -490,7 +524,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
                 _held.Add(axis);
                 _starts[(int)axis]++;
             }
-            return Send(() => Move(moves, rate));
+            return Send(() => Move(moves, rate, stops));
         }
     }
 
@@ -498,16 +532,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public Task StopMoves(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
         Task.WhenAll(moves.Select(move => StopMove(move.Axis)));
 
-    private void Move(IReadOnlyList<(Axis Axis, int Sign)> moves, double rate)
+    private void Move(IReadOnlyList<(Axis Axis, int Sign)> moves, double rate, long stops)
     {
         var started = new List<Axis>();
         try
         {
             foreach (var (axis, sign) in moves)
             {
+                // Stopped since the button went down: it must not start now.
+                if (_panel.Stops != stops) break;
                 _panel.MoveAxis(axis, sign * rate);
                 started.Add(axis);
             }
+            if (_panel.Stops == stops) return;
+            // A stop came as it started: stop again what has just been started.
+            Unlatch();
+            foreach (var axis in started) _panel.MoveAxis(axis, 0);
         }
         catch
         {

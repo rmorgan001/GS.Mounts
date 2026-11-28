@@ -419,10 +419,11 @@ else
         _dialog = part;
     }
 
-    // A dialog's Save saves the page; it stays open if that is refused.
+    // A dialog's Save saves the page; it stays open if that is refused. An application waiting for setup is
+    // answered only by the page's own Save: the user may have more to do.
     private void SaveDialog()
     {
-        Save();
+        _saved = _view!.Save();
         if (_saved) _dialog = null;
     }
 

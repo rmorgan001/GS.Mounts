@@ -34,6 +34,8 @@ public sealed class VoiceAnnouncer
     /// <summary>How often the mounts are looked at.</summary>
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
 
+    private const int MostWaiting = 12;
+
     private static readonly ResourceManager Words = new(typeof(Strings));
 
     private readonly ISettingsService _settings;
@@ -42,6 +44,10 @@ public sealed class VoiceAnnouncer
     private readonly SlotNarrator[] _narrators =
         [.. Enumerable.Range(0, SlotSettings.SlotCount).Select(_ => new SlotNarrator())];
     private int _watching;
+    // What is waiting to be said, one after another on a thread no mount waits for.
+    private Task _saying = Task.CompletedTask;
+    private readonly Lock _queue = new();
+    private int _waiting;
 
     public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor)
     {
@@ -94,15 +100,42 @@ public sealed class VoiceAnnouncer
         try
         {
             if (!_settings.GetSlot(slot).Voice) return;
-            if (what is MountAnnouncement.Abort or MountAnnouncement.Stop) _narrators[slot - 1].Interrupted();
+            // After any of these, the slew under way has not completed.
+            if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error)
+                _narrators[slot - 1].Interrupted();
             var server = _settings.Server;
             var culture = CultureInfo.GetCultureInfo(server.Language);
             var text = string.Format(culture, Word("SayOfMount", culture), slot, Word("Say" + what, culture));
-            _speech.Say(text, server.VoiceName, server.VoiceVolume);
+            Queue(slot, text, server.VoiceName, server.VoiceVolume);
         }
         catch (Exception e)
         {
             Log(slot, e);
+        }
+    }
+
+    private void Queue(int slot, string text, string voice, int volume)
+    {
+        lock (_queue)
+        {
+            // A sound system that has stopped answering must not gather an endless backlog.
+            if (_waiting >= MostWaiting) return;
+            _waiting++;
+            _saying = _saying.ContinueWith(_ =>
+            {
+                try
+                {
+                    _speech.Say(text, voice, volume);
+                }
+                catch (Exception e)
+                {
+                    Log(slot, e);
+                }
+                finally
+                {
+                    lock (_queue) _waiting--;
+                }
+            }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }
     }
 

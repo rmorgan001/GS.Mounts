@@ -45,7 +45,9 @@ h1:focus { outline: none; }
 /* ===== Layout ===== */
 .shell { display: flex; min-height: 100vh; }
 .page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; min-height: var(--header-height); padding: .4rem 1.25rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--sky) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; min-height: var(--header-height); padding: .4rem 1.25rem; border-bottom: 1px solid var(--line); }
+/* The blur is on a layer behind: on the header itself it would hold the header's dialogs inside it. */
+header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--sky) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Not a scrolling box: the Save bar sticks to the window. */
 main { padding: 8px 1.5rem 32px; }
 

@@ -111,7 +111,8 @@ internal static class GsServerSettingsMap
             [
                 ("Latitude", s => Show(s.Site?.Custom?.LatitudeDeg)),
                 ("Longitude", s => Show(s.Site?.Custom?.LongitudeDeg)),
-                ("Elevation", s => Show(s.Site?.Custom?.ElevationM))
+                ("Elevation", s => Show(s.Site?.Custom?.ElevationM)),
+                ("Temperature", s => Show(s.Site?.Custom?.TemperatureC))
             ]);
     }
 

@@ -58,6 +58,22 @@ public sealed class NmeaTests
         fix.Utc.ShouldBe(new DateTime(2026, 11, 28, 1, 5, 37, 500, DateTimeKind.Utc));
     }
 
+    // GGA gives no date: the one that puts it nearest the computer's time is meant.
+    [Theory]
+    [InlineData("235959", 29, 0, 0, 1, 28)]
+    [InlineData("000001", 28, 23, 59, 59, 29)]
+    public void Around_midnight_the_date_is_the_nearer_one(
+        string time, int pcDay, int hour, int minute, int second, int day)
+    {
+        var pc = new DateTime(2026, 11, pcDay, hour, minute, second, DateTimeKind.Utc);
+
+        var fix = Nmea.Parse(
+            Sentence($"GPGGA,{time},2934.2442,N,09816.2099,W,1,05,2.1,227.0,M,-22.2,M,,"), true, true, pc)!;
+
+        fix.Utc.Day.ShouldBe(day);
+        Math.Abs((fix.Utc - pc).TotalSeconds).ShouldBeLessThan(5);
+    }
+
     [Fact]
     public void Another_talker_is_read_too() =>
         Nmea.Parse(Sentence("GNGGA,010537,2934.2442,N,09816.2099,W,1,05,2.1,227.0,M,-22.2,M,,"), true, true, Pc)

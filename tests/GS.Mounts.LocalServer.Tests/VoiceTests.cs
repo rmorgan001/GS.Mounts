@@ -153,7 +153,8 @@ public sealed class VoiceTests : IDisposable
 
         Should.NotThrow(() => _slots[1].Command(layer => layer.SetPark()));
         Should.NotThrow(() => _voice.Watch(_slots));
-        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("No sound card"));
+        SessionHarness.Until(
+            () => _h.Monitor.Entries.Any(e => e.Message.Contains("No sound card")), "the warning");
     }
 
     [Theory]

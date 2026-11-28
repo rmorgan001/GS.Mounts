@@ -1090,7 +1090,13 @@ public sealed class PointingLayer : IDisposable
         lock (_commands)
         {
             RequireStill(nameof(PulseGuide));
-            if (degreesPerSecond is { } chosen) GuideRate(chosen, nameof(degreesPerSecond));
+            if (degreesPerSecond is { } chosen)
+            {
+                Require(Can.CanSetGuideRates, nameof(PulseGuide));
+                if (!(chosen > 0 && chosen <= _options.MaximumAxisRate))
+                    throw new ArgumentOutOfRangeException(nameof(degreesPerSecond), chosen,
+                        $"A pulse must be above 0 and at most {_options.MaximumAxisRate} degrees a second");
+            }
             if (!_tracking) throw new InvalidOperationException("PulseGuide needs tracking to be on");
             if (milliseconds == 0) return;
 
@@ -1101,11 +1107,21 @@ public sealed class PointingLayer : IDisposable
             var positive = direction is GuideDirection.North or GuideDirection.East;
             if (AltAz)
             {
+                if (degreesPerSecond is not null)
+                {
+                    var step = (positive ? rate : -rate) * milliseconds / 1000.0;
+                    var altitude = ToHorizontalAfter(axis, step);
+                    if (_options.MinimumAltitudeDegrees is { } lowest && altitude.Now >= lowest
+                        && altitude.Then < lowest)
+                        throw new InvalidOperationException("The pulse would pass the horizon limit");
+                }
                 PulseTarget(axis, positive ? rate : -rate, TimeSpan.FromMilliseconds(milliseconds));
             }
             else
             {
                 var signed = AxisSign(axis, positive) * rate;
+                // A guiding pulse moves arc seconds; one at a chosen speed can move degrees, so its end is checked.
+                if (degreesPerSecond is not null) RequireWithinLimits(axis, signed * milliseconds / 1000.0);
                 // So that Update cannot send a tracking rate while the pulse is starting.
                 lock (_apply) _pulses.Pulse(axis, signed, milliseconds);
             }
@@ -1121,6 +1137,32 @@ public sealed class PointingLayer : IDisposable
         var eastSide = SideOfPier == PierSide.East;
         var north = eastSide != south ? 1 : -1;
         return positive ? north : -north;
+    }
+
+    // As PulseAxis: a move may leave an exceeded limit but not pass further into one.
+    private void RequireWithinLimits(Axis axis, double degrees)
+    {
+        var current = _position();
+        var end = axis == Axis.Axis1
+            ? current with { Axis1Degrees = current.Axis1Degrees + degrees }
+            : current with { Axis2Degrees = current.Axis2Degrees + degrees };
+        if (Measure(end, tracking: false).WorseThan(Measure(current, tracking: false)) is { } limit)
+            throw new InvalidOperationException($"The pulse would pass the {limit} limit");
+    }
+
+    // The altitude now and after the target has moved by a pulse.
+    private (double Now, double Then) ToHorizontalAfter(Axis axis, double degrees)
+    {
+        var sidereal = SiderealTimeHours;
+        var now = _position();
+        var here = _geometry.ToHorizontal(_geometry.MountToApp(now)).AltitudeDegrees;
+        var at = _geometry.ToEquatorial(_geometry.MountToApp(now), sidereal);
+        var moved = axis == Axis.Axis1
+            ? at with { RightAscensionHours = Angles.Normalize24(at.RightAscensionHours + degrees / 15) }
+            : at with { DeclinationDegrees = Math.Clamp(at.DeclinationDegrees + degrees, -90, 90) };
+        var then = _geometry.ToHorizontal(_geometry.PrimaryFromHourAngle(
+            SiderealTime.HourAngleHours(sidereal, moved.RightAscensionHours), moved.DeclinationDegrees));
+        return (here, then.AltitudeDegrees);
     }
 
     private void PulseTarget(Axis axis, double rate, TimeSpan duration)

@@ -28,6 +28,7 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// </summary>
 public sealed class MountSession(int slot, SessionServices services) : IDisposable
 {
+    private long _stops;
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(30);
 
     private readonly ConnectionRegistry _clients = new();
@@ -227,10 +228,17 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>Stops the mount at once, if there is one.</summary>
     public void EmergencyStop()
     {
+        NoteStop();
         if (_connection is not { } connection) return;
         connection.Mount.Layer.EmergencyStop();
         connection.Mount.State.Refresh();
     }
+
+    /// <summary>The stops commanded so far.</summary>
+    public long Stops => Interlocked.Read(ref _stops);
+
+    /// <summary>A stop is about to be commanded: what was asked for before it must not follow it.</summary>
+    public void NoteStop() => Interlocked.Increment(ref _stops);
 
     /// <summary>Disconnects everyone and closes the mount.</summary>
     public void Dispose()

@@ -62,7 +62,9 @@ public sealed class GpsViewModel(IGpsReader reader)
     public void Close()
     {
         IsOpen = false;
+        // The read given up is let go at once; it ends when it next looks, and is no longer listened to.
         _reading?.Cancel();
+        _reading = null;
     }
 
     public async Task RetrieveAsync()
@@ -79,7 +81,8 @@ public sealed class GpsViewModel(IGpsReader reader)
         _reading = reading;
         try
         {
-            Fix = await reader.ReadAsync(new GpsRequest(Port, Baud, TimeoutSeconds, Gga, Rmc), reading.Token);
+            var fix = await reader.ReadAsync(new GpsRequest(Port, Baud, TimeoutSeconds, Gga, Rmc), reading.Token);
+            if (_reading == reading) Fix = fix;
         }
         catch (OperationCanceledException)
         {
@@ -88,11 +91,11 @@ public sealed class GpsViewModel(IGpsReader reader)
         catch (Exception e)
         {
             // Whatever stopped the read, the message is for the person who asked.
-            ErrorMessage = e.Message;
+            if (_reading == reading) ErrorMessage = e.Message;
         }
         finally
         {
-            _reading = null;
+            if (_reading == reading) _reading = null;
         }
     }
 }

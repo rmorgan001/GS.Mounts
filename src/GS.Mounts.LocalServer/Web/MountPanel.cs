@@ -118,9 +118,14 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
         };
     });
 
-    // The settings refuse a change to the position a parked mount stands at.
-    private void Change(Func<ParkSettings, ParkSettings> change) =>
-        settings.UpdateSlot(session.Slot, slot => slot with { Park = change(slot.Park) });
+    // The settings refuse a change to the position a parked mount stands at; one being parked at is refused here,
+    // or the mount would arrive at the old place and be saved as parked at the new.
+    private void Change(Func<ParkSettings, ParkSettings> change) => settings.UpdateSlot(session.Slot, slot =>
+    {
+        var changed = change(slot.Park);
+        ParkGuard.RequireStill(session, slot.Park, changed);
+        return slot with { Park = changed };
+    });
 
     private static void Existing(ParkSettings park, string name)
     {
@@ -145,13 +150,24 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
     public void MoveAxis(Axis axis, double degreesPerSecond) =>
         Command(layer => layer.MoveAxis(axis, degreesPerSecond));
 
-    public void Abort() => Command(layer => layer.AbortSlew());
+    public void Abort()
+    {
+        session.NoteStop();
+        Command(layer => layer.AbortSlew());
+    }
+
+    public long Stops => session.Stops;
 
     public void Park() => Command(layer => _ = layer.Park());
 
     public void Unpark() => Command(layer => layer.Unpark());
 
-    public void SetPark() => Command(layer => layer.SetPark());
+    public void SetPark()
+    {
+        if (session.ActiveOrNull?.Layer.AtPark == true)
+            throw new SettingsException($"Unpark Mount {session.Slot} to change its park position");
+        Command(layer => layer.SetPark());
+    }
 
     public void FindHome() => Command(layer => _ = layer.FindHome());
 

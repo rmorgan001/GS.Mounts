@@ -236,7 +236,7 @@ public sealed class PulseRateTests : IDisposable
         Sent.Length.ShouldBe(count);
     }
 
-    // STOP ALL and the like turn tracking off, so the next pulse is refused.
+    // Such as tracking turned off by an application. A stop ends the repeating without being refused.
     [Fact]
     public async Task A_refused_pulse_ends_the_repeating_and_says_why()
     {
@@ -245,7 +245,7 @@ public sealed class PulseRateTests : IDisposable
         var repeating = view.StartPulses(GuideDirection.North);
         Wait(1);
 
-        _h.Slots[1].EmergencyStop();
+        _h.Slots[1].Command(layer => layer.Tracking = false);
 
         await repeating.WaitAsync(TimeSpan.FromSeconds(5));
         view.ErrorMessage.ShouldNotBeNull().ShouldContain("tracking");

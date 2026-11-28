@@ -73,8 +73,11 @@ public static class Nmea
             CultureInfo.InvariantCulture, out var of)
             ? of
             : pcUtc.TimeOfDay;
-        return new GpsFix(
-            fields[0], latitude, longitude, height, DateTime.SpecifyKind(day.Date + time, DateTimeKind.Utc), pcUtc);
+        var at = DateTime.SpecifyKind(day.Date + time, DateTimeKind.Utc);
+        // Without a date, the day is the one that puts the receiver nearest this computer: it matters at midnight.
+        if (date is null && at - pcUtc > TimeSpan.FromHours(12)) at = at.AddDays(-1);
+        else if (date is null && pcUtc - at > TimeSpan.FromHours(12)) at = at.AddDays(1);
+        return new GpsFix(fields[0], latitude, longitude, height, at, pcUtc);
     }
 
     // NMEA writes dddmm.mmmm: the whole degrees are the hundreds, truncated.

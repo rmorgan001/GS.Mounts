@@ -78,6 +78,12 @@ public interface IMountPanel
     /// <summary>Ends any motion.</summary>
     void Abort();
 
+    /// <summary>
+    /// How many times the mount has been told to stop from these pages or by STOP ALL. A move or pulse asked for
+    /// before the latest of them must not be sent.
+    /// </summary>
+    long Stops { get; }
+
     /// <summary>Makes a saved park position the one Park goes to; null is the mount type's usual one.</summary>
     void ChoosePark(string? name);
 

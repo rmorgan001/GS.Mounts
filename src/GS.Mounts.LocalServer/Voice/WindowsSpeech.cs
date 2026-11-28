@@ -23,10 +23,13 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
 {
     // Beyond this many waiting, what is old is no longer news.
     private const int MostWaiting = 4;
+    private const long RetryAfterMs = 60_000;
 
     private readonly Lock _gate = new();
     private SpeechSynthesizer? _synthesizer;
     private int _waiting;
+    private string _usual = "";
+    private long _failedAt = long.MinValue / 2;
 
     /// <inheritdoc />
     public IReadOnlyList<string> Voices()
@@ -41,7 +44,10 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
         lock (_gate)
         {
             var synthesizer = Synthesizer;
-            if (voice.Length > 0 && synthesizer.Voice.Name != voice) synthesizer.SelectVoice(voice);
+            var installed = synthesizer.GetInstalledVoices()
+                .Where(v => v.Enabled).Select(v => v.VoiceInfo.Name).OfType<string>().ToArray();
+            var chosen = Choose(voice, installed, _usual);
+            if (chosen.Length > 0 && synthesizer.Voice.Name != chosen) synthesizer.SelectVoice(chosen);
             synthesizer.Volume = Math.Clamp(volume, 0, 100);
             if (Volatile.Read(ref _waiting) >= MostWaiting)
             {
@@ -52,6 +58,10 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
             synthesizer.SpeakAsync(text);
         }
     }
+
+    /// <summary>The voice to speak with: the one wanted if it is there, otherwise the computer's usual one.</summary>
+    internal static string Choose(string wanted, IReadOnlyList<string> installed, string usual) =>
+        wanted.Length > 0 && installed.Contains(wanted) ? wanted : usual;
 
     public void Dispose()
     {
@@ -68,11 +78,25 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
         get
         {
             if (_synthesizer is not null) return _synthesizer;
+            // A computer without sound is not asked again for every announcement.
+            if (Environment.TickCount64 - _failedAt < RetryAfterMs)
+                throw new InvalidOperationException("Speech is not available on this computer");
             var made = new SpeechSynthesizer();
-            made.SetOutputToDefaultAudioDevice();
-            made.SpeakCompleted += (_, _) =>
+            try
             {
-                if (Interlocked.Decrement(ref _waiting) < 0) Volatile.Write(ref _waiting, 0);
+                made.SetOutputToDefaultAudioDevice();
+                _usual = made.Voice.Name ?? "";
+            }
+            catch
+            {
+                made.Dispose();
+                _failedAt = Environment.TickCount64;
+                throw;
+            }
+            made.SpeakCompleted += (_, e) =>
+            {
+                // Those cancelled were taken off the count when they were cancelled.
+                if (!e.Cancelled && Interlocked.Decrement(ref _waiting) < 0) Volatile.Write(ref _waiting, 0);
             };
             return _synthesizer = made;
         }

@@ -44,6 +44,34 @@ public sealed class SerialGpsReaderTests
         };
     }
 
+    // A receiver at the wrong speed sends characters for ever and never a line's end.
+    [Fact]
+    public void A_line_without_an_end_is_given_up_when_time_is_up()
+    {
+        var line = new System.Text.StringBuilder();
+        var taken = 0;
+
+        var read = SerialGpsReader.Line(() => { taken++; return 'x'; }, () => taken >= 40, line);
+
+        read.ShouldBeNull();
+        taken.ShouldBe(40);
+    }
+
+    [Fact]
+    public void A_whole_line_is_returned_and_a_part_kept_for_the_rest()
+    {
+        var line = new System.Text.StringBuilder();
+        var text = new Queue<char>("ab");
+        var time = false;
+        SerialGpsReader.Line(() => text.Count > 0 ? text.Dequeue() : Overdue(), () => time, line).ShouldBeNull();
+        int Overdue() { time = true; return 'c'; }
+
+        foreach (var c in "d\n") text.Enqueue(c);
+        time = false;
+
+        SerialGpsReader.Line(() => text.Dequeue(), () => time, line).ShouldBe("abcd");
+    }
+
     [Fact]
     public void The_first_usable_sentence_is_the_answer()
     {

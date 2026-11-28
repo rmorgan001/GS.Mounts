@@ -72,7 +72,9 @@ public sealed class ParkViewModel(IMountPanel panel)
     public void UseCurrent() => Try(() =>
     {
         if (Edit is not { } edit) return;
-        var now = panel.Read().Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+        var state = panel.Read();
+        var now = state.Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+        if (state.Stale) throw new InvalidOperationException("The mount's position is out of date");
         edit.Axis1 = Math.Round(now.Axis1.Degrees, 4).ToString(CultureInfo.CurrentCulture);
         edit.Axis2 = Math.Round(now.Axis2.Degrees, 4).ToString(CultureInfo.CurrentCulture);
     });
