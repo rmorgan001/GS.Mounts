@@ -37,7 +37,7 @@ else
             <p class="message">@Text["DisconnectToChange", Slot]</p>
         }
 
-        <div class="cards">
+        <div class="cards settings">
             <section>
                 <h3>@Text["Mount", Slot]</h3>
                 <label>@Text["Name"] <input @bind="_view.DisplayName" /></label>
@@ -214,7 +214,10 @@ else
                     </tbody>
                 </table>
             </section>
+        </div>
 
+        @* In a grid of its own, so that its height does not set the others'. *@
+        <div class="cards driver">
             @if (_view.DriverFields.Count > 0)
             {
                 <section class="wide">

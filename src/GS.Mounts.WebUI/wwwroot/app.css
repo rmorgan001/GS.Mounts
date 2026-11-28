@@ -370,6 +370,10 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 /* ===== Abort in the middle of the pad ===== */
 .cards.dash > section.move .pad > button.abort { grid-area: 2 / 2; padding: 0; font-size: .8rem; letter-spacing: 0; }
 
+/* ===== Setup: every card as tall as the tallest ===== */
+.setup-page .cards.settings { grid-auto-rows: 1fr; align-items: stretch; }
+.setup-page .cards.driver { margin-top: 14px; }
+
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .confirm { min-width: min(22rem, 100%); padding: 1.1rem 1.4rem; background: var(--panel); border: 1px solid var(--red); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); }

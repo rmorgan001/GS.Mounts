@@ -607,6 +607,11 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Setup cards all as tall (owner, 2026-11-28)
+
+Every card on a mount's setup page is as tall as the tallest, in every row. The driver settings across the foot keep
+their own height.
+
 ## Setup page size (owner, 2026-11-28)
 
 A mount's setup page is drawn at 75 %, as its mount page is. The pulse chart has even columns, so values are not cut off. Sites, Settings, Logs and the Overview keep full size.
