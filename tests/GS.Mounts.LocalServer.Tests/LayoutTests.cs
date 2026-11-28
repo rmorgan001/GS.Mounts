@@ -67,7 +67,7 @@ public sealed class LayoutTests : IDisposable
 
         Regex.Matches(page, "<span class=\"chip[^\"]*\">").Count.ShouldBe(2);
         Regex.Matches(page, "<div class=\"buttons\">").Count.ShouldBe(0);
-        Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(2); // actions and park
+        Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(1);
 
     }
 }

@@ -350,10 +350,8 @@ header span, header b, header .pin-toggle span, header .lang-menu summary span {
 .hand-window .cards.dash { justify-content: center; width: 100%; }
 
 /* ===== Park positions ===== */
-.cards.dash > section.card-park { flex: 0 0 17rem; align-self: stretch; padding-left: 16px; padding-right: 16px; }
 .parks { list-style: none; margin: 0 0 10px; padding: 0; }
 .parks li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 8px; border-left: 3px solid transparent; border-bottom: 1px solid var(--line); }
-.parks li.chosen { border-left-color: var(--green); background: var(--green-soft); }
 .park-title { font-weight: 600; overflow-wrap: anywhere; }
 .park-angles { grid-column: 1; font-family: var(--font-code); font-size: .8rem; color: var(--mare); }
 .park-commands { grid-column: 2; grid-row: 1 / 3; display: flex; align-items: center; gap: 4px; }
@@ -362,6 +360,7 @@ header span, header b, header .pin-toggle span, header .lang-menu summary span {
 .park-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
 .park-dialog label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .confirm.park-dialog { border-color: var(--green); }
+.cards .parks li:first-child { border-top: 1px solid var(--line); }
 .park-dialog .row { margin-top: .8rem; }
 .park-dialog button.go { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 

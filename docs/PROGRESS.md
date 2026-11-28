@@ -600,6 +600,12 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Park positions on the setup page (owner, 2026-11-28)
+
+The park card moved from the mount page to a "Park" card on its setup page, with the park position and Track after
+unpark. Changes to positions are saved at once; the two settings with the page. The mount page keeps the names beside
+Park and Unpark. This replaces the first bullet of the entry below.
+
 ## Park card (owner, 2026-11-28)
 
 - A "Park positions" card adds, edits and deletes the slot's named positions (axis angles) and holds "Set park here",

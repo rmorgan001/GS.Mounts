@@ -166,6 +166,19 @@ public sealed class SlotSetupViewModel : ObservableObject
     public List<string> MoveRates { get; } = [.. Enumerable.Repeat("", SlotSettings.MoveRateCount)];
 
     public string ParkName { get; set; } = "";
+
+    /// <summary>
+    /// Takes up saved park positions that have changed, leaving whatever else is being edited. A choice not yet
+    /// saved stays if its position does.
+    /// </summary>
+    public void RefreshParks()
+    {
+        var park = _setup.Get(Slot).Park;
+        ParkNames = [.. park.Positions.Select(p => p.Name)];
+        var saved = park.Name ?? "";
+        if (ParkName == _shownPark || (ParkName.Length > 0 && !ParkNames.Contains(ParkName))) ParkName = saved;
+        _shownPark = saved;
+    }
     public IReadOnlyList<string> ParkNames { get; private set; } = [];
     public bool TrackAfterUnpark { get; set; }
     public ControlMode ControlMode { get; set; }

@@ -296,7 +296,6 @@ Fermare le montature e uscire?</value></data>
   <data name="Camera" xml:space="preserve"><value>Camera</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="OpenHandWindow" xml:space="preserve"><value>Open in its own window</value></data>
-  <data name="ParkPositions" xml:space="preserve"><value>Park positions</value></data>
   <data name="Add" xml:space="preserve"><value>Add</value></data>
   <data name="Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>

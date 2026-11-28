@@ -119,18 +119,12 @@ else
                     }
                 </select>
             </label>
-            <h3>@Text["Park"]</h3>
-            <label>@Text["ParkPosition"]
-                <select @bind="_view.ParkName">
-                    <option value="">@Text["DefaultPark"]</option>
-                    @foreach (var name in _view.ParkNames)
-                    {
-                        <option value="@name">@name</option>
-                    }
-                </select>
-            </label>
-            <label class="check"><input type="checkbox" @bind="_view.TrackAfterUnpark" /> @Text["TrackAfterUnpark"]</label>
         </section>
+
+        @if (_parks is not null)
+        {
+            <ParkCard View="_view" Parks="_parks" Slot="Slot" />
+        }
 
         <section>
             <h3>@Text["Limits"]</h3>
@@ -295,6 +289,7 @@ else
 
     private SlotSetupViewModel? _view;
     private GsImportViewModel? _import;
+    private ParkViewModel? _parks;
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
@@ -317,6 +312,9 @@ else
                 GS.Mounts.Abstractions.Ui.IGsServerImport import)
                 _import = new GsImportViewModel(import, Slot);
         }
+        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) is
+            GS.Mounts.Abstractions.Ui.ISlotDirectory directory)
+            _parks = new ParkViewModel(directory.Panel(Slot));
         _asked = Guid.TryParse(Session, out var id) ? id : null;
     }
 
