@@ -223,4 +223,5 @@ Stop the mounts and exit?</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Let applications change the site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now custom</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
+  <data name="ToggleMenu" xml:space="preserve"><value>Collapse or expand the menu</value></data>
 </root>

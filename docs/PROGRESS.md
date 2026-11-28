@@ -597,6 +597,11 @@ Choices and differences:
 
 Not done: the GSServer import still gives the slot its own values; linking to or creating a saved site is next.
 
+## Menu (owner, 2026-11-27)
+
+Each entry of the left menu has a drawn icon beside its name; a mount's carries its number. A button folds the menu to
+the icons, with the names as tooltips; each browser remembers the choice.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

@@ -3,9 +3,17 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--back); color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
 .shell { display: flex; min-height: 100vh; }
-nav { width: 230px; padding: 16px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
-nav h1 { font-size: 17px; margin: 0 0 12px; color: var(--accent); }
-nav a { color: var(--text); text-decoration: none; }
+nav { width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+nav h1 { font-size: 17px; margin: 0; color: var(--accent); }
+nav .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+nav button.fold { border: 0; padding: 4px 6px; display: flex; }
+nav a { color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 6px; }
+nav a:hover { background: var(--back); }
+nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+nav .picture { position: relative; display: flex; }
+nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--accent); color: var(--panel); font-size: 10px; line-height: 14px; text-align: center; }
+.menu-collapsed nav { width: 58px; padding: 12px 8px; }
+.menu-collapsed nav .label { display: none; }
 nav a.active { color: var(--accent); font-weight: 600; }
 nav .slot small { color: var(--faint); }
 .page { flex: 1; min-width: 0; }
@@ -70,3 +78,5 @@ tr.level-Error td, tr.level-Warning td { color: var(--danger, #c62828); }
 .cards p.equals { text-align: right; margin: -4px 0 8px; font-size: 0.85em; opacity: 0.75; }
 .cards p.fault { color: var(--danger, #c62828); text-align: right; margin: -4px 0 8px; }
 .cards p.fault:empty, .cards p.equals:empty { display: none; }
+nav .slot small { margin-left: 6px; }
+input:disabled, select:disabled { opacity: .55; }

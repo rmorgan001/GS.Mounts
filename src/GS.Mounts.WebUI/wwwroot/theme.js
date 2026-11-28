@@ -8,6 +8,21 @@
 
     apply(localStorage.getItem(key) === 'true');
 
+    // The menu folded to its pictures, also kept per browser and applied before anything is drawn.
+    var menuKey = 'gsm-menu-collapsed';
+
+    function fold(folded) {
+        document.documentElement.classList.toggle('menu-collapsed', folded);
+    }
+
+    fold(localStorage.getItem(menuKey) === 'true');
+
+    window.gsmToggleMenu = function () {
+        var folded = !document.documentElement.classList.contains('menu-collapsed');
+        localStorage.setItem(menuKey, folded);
+        fold(folded);
+    };
+
     window.gsmToggleNight = function () {
         var night = !document.documentElement.classList.contains('night');
         localStorage.setItem(key, night);

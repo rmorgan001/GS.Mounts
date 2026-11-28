@@ -223,4 +223,5 @@ Montierungen anhalten und beenden?</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Anwendungen dürfen den Standort ändern</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Standort von {0} geändert; jetzt eigener</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Einstellungen des Treibers {0}</value></data>
+  <data name="ToggleMenu" xml:space="preserve"><value>Menü ein- oder ausklappen</value></data>
 </root>
