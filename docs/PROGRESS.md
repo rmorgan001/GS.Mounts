@@ -595,7 +595,8 @@ Choices and differences:
 - A sites entry that cannot be used stays in the file, and no id in the file or linked by a slot is given out again.
 - The driver settings heading names the driver.
 
-Not done: the GSServer import still gives the slot its own values; linking to or creating a saved site is next.
+The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
+otherwise creates "Imported from GSServer", numbered if the name is taken.
 
 ## Menu (owner, 2026-11-27)
 

@@ -58,12 +58,12 @@ internal static class Server
 
     // The server runs as the person using it, so their folder is where their GSServer saved its settings.
     private static GsServerImport GsServer(SettingsService settings, MountMonitor monitor, SlotManager slots,
-        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers) => new(
+        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers, SiteManager sites) => new(
         settings, monitor, slot => slots[slot].IsRunning,
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
             .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
-        drivers);
+        drivers, sites);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
@@ -140,7 +140,7 @@ internal static class Server
                 (slot, session) => OpenBrowser(new Uri(address!, $"mount/{slot}/setup?session={session}").ToString()),
                 TimeSpan.FromSeconds(10));
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites), monitor, circuits,
-                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers),
+                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort),
                 new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, sites, Log);
             address = ui?.Address;

@@ -17,6 +17,7 @@ using System.Globalization;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 
@@ -29,13 +30,19 @@ namespace GS.Mounts.Infrastructure.Import;
 /// <param name="localAppData">The user's local application data folder, where GSServer keeps its settings.</param>
 /// <param name="installFolders">Where GSServer may be installed, for the values the user never changed.</param>
 /// <param name="drivers">The installed drivers, for the options they can take.</param>
+/// <param name="sites">The saved sites, one of which an imported site becomes; without them the slot keeps it.</param>
 public sealed class GsServerImport(
     ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
-    IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null) : IGsServerImport
+    IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null,
+    ISiteManager? sites = null) : IGsServerImport
 {
     private const string Properties = "GS.Server.Properties.";
     private const string Sky = Properties + "SkyTelescope";
     private const string ProgramConfig = "GS.Server.exe.config";
+    private const string ImportedSite = "Imported from GSServer";
+    // How near a saved site must be to count as the same place.
+    private const double SameDegrees = 0.000001;
+    private const double SameMetres = 1;
 
     private sealed class Mapped(
         int slot, ImportSource source, IReadOnlyList<ImportGroupPreview> groups, ImportReport report,
@@ -86,7 +93,8 @@ public sealed class GsServerImport(
             program.User.GetValueOrDefault(Sky) ?? []
         ], mode);
 
-        var slot = settings.GetSlot(number);
+        var saved = settings.GetSlot(number);
+        var slot = Resolved(saved);
         var driver = drivers?.FirstOrDefault(d => d.DriverId == slot.DriverId);
         var items = new List<ImportItem>();
         var rejected = new List<string>();
@@ -118,6 +126,9 @@ public sealed class GsServerImport(
             var after = group.Aggregate(group.Key == ImportGroup.Site ? slot : withSite, (s, i) => i.Apply(s));
             var changes = group.SelectMany(i => i.Fields)
                 .Select(f => new ImportChange(f.Field, f.Show(slot), f.Show(after))).ToList();
+            if (group.Key == ImportGroup.Site && sites is not null && after.Site?.Custom is { } place)
+                changes.Add(new ImportChange("Saved site", Described(saved.Site),
+                    Matching(place) is { } match ? $"linked to {match.Name}" : $"new site {UnusedName()}"));
             return new ImportGroupPreview(group.Key, changes, Blocked(group.Key, slot, driver, mode));
         }).ToList();
 
@@ -164,8 +175,29 @@ public sealed class GsServerImport(
             .Select(g => g.Group).ToHashSet();
         if (chosen.Count == 0) return;
         var items = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group).ToList();
-        var before = settings.GetSlot(read.Slot);
-        var after = settings.UpdateSlot(read.Slot, slot => items.Aggregate(slot, (s, i) => i.Apply(s)));
+        var before = Resolved(settings.GetSlot(read.Slot));
+        var (link, made) = Link(chosen.Contains(ImportGroup.Site), before, items);
+        SlotSettings after;
+        try
+        {
+            after = Resolved(settings.UpdateSlot(read.Slot, slot =>
+            {
+                var changed = items.Aggregate(Resolved(slot), (s, i) => i.Apply(s));
+                // The slot keeps whatever link it had, unless a site is being imported.
+                return changed with
+                {
+                    Site = link ?? (chosen.Contains(ImportGroup.Site) ? changed.Site : slot.Site)
+                };
+            }));
+        }
+        catch (SettingsException)
+        {
+            // Nothing else was saved, so the site made for it goes too.
+            if (made is { } id) sites!.Delete(id);
+            throw;
+        }
+        if (link is not null)
+            Log(read.Slot, $"Imported site: {(made is null ? "linked to" : "created")} {sites!.Get(link.SiteId!.Value)?.Name}");
 
         Log(read.Slot, string.Format(CultureInfo.InvariantCulture,
             "Imported from GSServer: {0}, version {1}; groups {2}", read.Source.Path, read.Source.Version,
@@ -178,6 +210,44 @@ public sealed class GsServerImport(
         if (read.Report.Unmapped.Count > 0)
             Log(read.Slot, "GSServer settings not imported: " + string.Join(", ", read.Report.Unmapped));
         foreach (var rejected in read.Report.Rejected) Log(read.Slot, "GSServer value not imported: " + rejected);
+    }
+
+    // A linked site as values, so that it can be compared and the mount's positions turned for it.
+    private SlotSettings Resolved(SlotSettings slot) =>
+        slot.Site is { Mode: SiteMode.Linked } && sites?.Resolve(slot.Site) is { } place
+            ? slot with { Site = place }
+            : slot;
+
+    private string Described(SlotSite? site) => site switch
+    {
+        null => "not set",
+        { Mode: SiteMode.Linked, SiteId: { } id } => $"linked to {sites?.Get(id)?.Name ?? $"site {id}"}",
+        _ => "custom"
+    };
+
+    private Site? Matching(CustomSite place) => sites!.GetAll().FirstOrDefault(s =>
+        Math.Abs(s.LatitudeDeg - place.LatitudeDeg) <= SameDegrees
+        && Math.Abs(s.LongitudeDeg - place.LongitudeDeg) <= SameDegrees
+        && Math.Abs(s.ElevationM - place.ElevationM) <= SameMetres);
+
+    private string UnusedName()
+    {
+        var taken = sites!.GetAll().Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var name = ImportedSite;
+        for (var i = 2; taken.Contains(name); i++) name = $"{ImportedSite} ({i})";
+        return name;
+    }
+
+    // The saved site an imported place stands for, made if there is none; also the id of one made here.
+    private (SlotSite? Link, int? Made) Link(bool wanted, SlotSettings slot, IEnumerable<ImportItem> items)
+    {
+        if (!wanted || sites is null) return (null, null);
+        var after = items.Where(i => i.Group == ImportGroup.Site).Aggregate(slot, (s, i) => i.Apply(s));
+        if (after.Site?.Custom is not { } place) return (null, null);
+        if (Matching(place) is { } match) return (SlotSite.LinkedTo(match.Id), null);
+        var made = sites.Create(
+            new SiteInput(UnusedName(), place.LatitudeDeg, place.LongitudeDeg, place.ElevationM)).Id;
+        return (SlotSite.LinkedTo(made), made);
     }
 
     private void Log(int slot, string message) => monitor.Log(
