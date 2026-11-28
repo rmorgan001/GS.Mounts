@@ -187,6 +187,17 @@ else
             <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"{_view.GuideRateDecDegrees} °/s" : "")</p>
         </section>
 
+        <section>
+            <h3>@Text["MoveRates"]</h3>
+            <div class="rates">
+                @for (var i = 0; i < _view.MoveRates.Count; i++)
+                {
+                    var n = i;
+                    <label>@Text["MoveRateNumber", n + 1] <input @bind="_view.MoveRates[n]" inputmode="decimal" /></label>
+                }
+            </div>
+        </section>
+
         @if (_view.DriverFields.Count > 0)
         {
             <section class="wide">

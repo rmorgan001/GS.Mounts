@@ -75,6 +75,13 @@ public sealed record SlotSettings
     /// <summary>Number of slots; each has its own COM registration.</summary>
     public const int SlotCount = 6;
 
+    /// <summary>How many move rates a slot has.</summary>
+    public const int MoveRateCount = 10;
+
+    /// <summary>The move rates of a slot whose user has chosen none.</summary>
+    public static IReadOnlyList<double> DefaultMoveRates { get; } =
+        Array.AsReadOnly(new[] { 0.004, 0.01, 0.03, 0.1, 0.25, 0.5, 1, 2, 3, 4 });
+
     private readonly int _slot;
 
     /// <summary>Slot number, 1 to <see cref="SlotCount"/>.</summary>
@@ -134,6 +141,9 @@ public sealed record SlotSettings
 
     /// <summary>The mount API may send raw commands.</summary>
     public bool AllowRawCommands { get; init; }
+
+    /// <summary>The degrees a second offered for the dashboard's direction buttons.</summary>
+    public IReadOnlyList<double> MoveRates { get; init; } = DefaultMoveRates;
 
     /// <summary>Who may command the slot.</summary>
     public ControlMode ControlMode { get; init; } = ControlMode.AscomOnly;

@@ -63,7 +63,7 @@ else
 
     @if (s is not null && state.Capabilities is { } can)
     {
-        <div class="cards">
+        <div class="cards dash">
             <section>
                 <h3>@Text["Tracking"]</h3>
                 <div class="row">
@@ -98,7 +98,7 @@ else
                 </div>
             </section>
 
-            <section>
+            <section class="move">
                 <h3>@Text["Move"]</h3>
                 <div class="pad">
                     @foreach (var (label, axis, sign, place) in Pad)
@@ -113,7 +113,7 @@ else
                 </div>
                 <label>@Text["MoveRate"]
                     <select @bind="_view.MoveRate">
-                        @foreach (var rate in MoveRates)
+                        @foreach (var rate in _view.MoveRates)
                         {
                             <option value="@rate">@rate °/s</option>
                         }
@@ -129,7 +129,7 @@ else
                 </div>
             </section>
 
-            <section class="wide">
+            <section class="pulses">
                 <h3>@Text["PulseChart"]</h3>
                 @if (state.Pulses.Count == 0)
                 {
@@ -191,7 +191,6 @@ else
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
     private const int PulseMilliseconds = 500;
     private const int PulseHistoryWidth = 100;
-    private static readonly double[] MoveRates = [0.01, 0.1, 0.5, 1, 2, 4];
 
     // North and south drive axis 2; east and west drive axis 1.
     private static readonly (string Label, Axis Axis, int Sign, string Place)[] Pad =

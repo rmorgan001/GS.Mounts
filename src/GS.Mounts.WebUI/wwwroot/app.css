@@ -250,6 +250,21 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .status-bar dd { margin: 0; min-width: 6.5rem; font-family: var(--font-code); color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .status-bar.stale dd { opacity: .45; }
 
+/* ===== The dashboard's cards: Move is only as wide as its buttons ===== */
+.cards.dash { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.cards.dash > section { flex: 0 1 24rem; min-width: 0; }
+.cards.dash > section.move { flex: 0 0 15.5rem; padding-left: 16px; padding-right: 16px; }
+.cards.dash > section.move .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); }
+.cards.dash > section.move .pad.guide { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 36px); }
+.cards.dash > section.move label:not(.check) > select { width: 8.5rem; }
+/* The pulse chart takes the room left beside them. */
+.cards.dash > section.pulses { flex: 1 1 18rem; }
+.cards.dash > section.wide { flex-basis: 100%; }
+
+/* ===== The ten move rates, in two columns ===== */
+.rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+.cards .rates label:not(.check) > input { width: 6rem; }
+
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .confirm { min-width: min(22rem, 100%); padding: 1.1rem 1.4rem; background: var(--panel); border: 1px solid var(--red); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .9); }

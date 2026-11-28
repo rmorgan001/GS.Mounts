@@ -46,6 +46,11 @@ public static class SettingsValidator
                 if (string.IsNullOrWhiteSpace(slot.Park.Positions[i]?.Name))
                     yield return new($"park.positions[{i}]", "A park position needs a name");
         }
+        // No driver moves faster than 20 degrees a second.
+        if (slot.MoveRates is not { Count: SlotSettings.MoveRateCount })
+            yield return new("moveRates", "Ten move rates are needed");
+        else if (!slot.MoveRates.All(rate => rate is > 0 and <= 20))
+            yield return new("moveRates", "Move rates must be above 0 and at most 20 degrees a second");
         if (slot.PollIntervalActiveMs is < 10 or > 500)
             yield return new("pollIntervalActiveMs", "The active poll interval must be 10 to 500 ms");
         if (slot.PollIntervalIdleMs is < 10 or > 500)

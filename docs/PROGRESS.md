@@ -600,6 +600,14 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Move rates and a thinner Move card (owner, 2026-11-28)
+
+Each mount has ten move rates, set on its setup page and offered by its dashboard's Move card. Stored as `moveRates` in
+the slot, above 0 to 20 °/s; they may be changed while connected. Chosen defaults: 0.004, 0.01, 0.03, 0.1, 0.25, 0.5,
+1, 2, 3, 4. A missing or unusable list becomes the defaults, so the schema version stays 2. A rate above the mount's own
+maximum is refused when used, not at setup. The Move card is narrower and the pulse chart sits beside it. New words to
+translate later: `MoveRates`, `MoveRateNumber`.
+
 ## Status bar (owner, 2026-11-28)
 
 A mount's page has a bar along the bottom of the window with Axis 1, Axis 2 and Motion; it replaces the Position card.

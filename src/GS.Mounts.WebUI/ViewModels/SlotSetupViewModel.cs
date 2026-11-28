@@ -147,6 +147,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     public IReadOnlyList<string> ActiveIntervalChoices => Choices(50, 250, ActiveIntervalMs, step: 10);
 
     public string GuideRateDecDegrees => Degrees(GuideRateDec);
+    /// <summary>The rates for the dashboard's direction buttons, in degrees a second.</summary>
+    public List<string> MoveRates { get; } = [.. Enumerable.Repeat("", SlotSettings.MoveRateCount)];
+
     public string ParkName { get; set; } = "";
     public IReadOnlyList<string> ParkNames { get; private set; } = [];
     public bool TrackAfterUnpark { get; set; }
@@ -183,6 +186,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
+        for (var i = 0; i < MoveRates.Count; i++) MoveRates[i] = Text(s.MoveRates[i]);
         ParkName = _shownPark = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
@@ -296,6 +300,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             },
             ControlMode = ControlMode,
             AllowRawCommands = AllowRawCommands,
+            MoveRates = [.. MoveRates.Select((text, i) => Number(text, $"Move rate {i + 1}"))],
             // Another driver's settings mean nothing to this one.
             DriverSettings = DriverValues(latest.DriverId == DriverId ? latest.DriverSettings : [])
         };

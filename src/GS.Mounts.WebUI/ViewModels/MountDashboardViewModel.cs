@@ -16,6 +16,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 
@@ -34,6 +35,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private Task _moves = Task.CompletedTask;
     private MountPanelState _state;
     private string? _error;
+    private double _chosen = 1;
 
     public MountDashboardViewModel(IMountPanel panel)
     {
@@ -58,8 +60,17 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
-    /// <summary>Degrees per second for the direction buttons.</summary>
-    public double MoveRate { get; set; } = 1;
+    /// <summary>The mount's rates to choose from.</summary>
+    public IReadOnlyList<double> MoveRates => State.MoveRates ?? SlotSettings.DefaultMoveRates;
+
+    /// <summary>
+    /// Degrees per second for the direction buttons: of the mount's rates, the nearest to the one last chosen.
+    /// </summary>
+    public double MoveRate
+    {
+        get => MoveRates.MinBy(rate => Math.Abs(rate - _chosen));
+        set => _chosen = value;
+    }
 
     public void Refresh() => State = _panel.Read();
 
