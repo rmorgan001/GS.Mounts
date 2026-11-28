@@ -44,7 +44,7 @@ public sealed class WebUiHost : IAsyncDisposable
     /// <exception cref="IOException">The port is in use.</exception>
     public static async Task<WebUiHost> StartAsync(
         int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits, ISlotSetup? setup = null,
-        ISetupCoordinator? coordinator = null, IGsServerImport? import = null)
+        ISetupCoordinator? coordinator = null, IGsServerImport? import = null, IServerSetup? server = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -64,6 +64,7 @@ public sealed class WebUiHost : IAsyncDisposable
         // A host without them serves everything but the setup pages.
         if (setup is not null) builder.Services.AddSingleton(setup);
         if (import is not null) builder.Services.AddSingleton(import);
+        if (server is not null) builder.Services.AddSingleton(server);
         builder.Services.AddSingleton(coordinator ?? new SetupCoordinator((_, _) => { }, TimeSpan.FromSeconds(10)));
         builder.Services.AddSingleton<CircuitHandler>(circuits);
         builder.Services.AddMountWebUi();

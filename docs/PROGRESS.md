@@ -523,6 +523,12 @@ Choices and limits:
 - "Browse for user.config" is the browser's file chooser, so such a file has no known path or version in the log.
 
 
+## Step 7d: server settings page (2026-11-27)
+
+`/settings`: language, web port with the restart notice, monitor switches (applied at once), and the clock with its
+difference from the Windows clock. Network access is shown and disabled: LAN mode is Phase 2, so nothing here
+enables it. The chosen language takes effect with step 7f. Tests seen to fail first.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,

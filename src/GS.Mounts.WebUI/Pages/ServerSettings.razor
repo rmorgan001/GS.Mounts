@@ -1,0 +1,108 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/settings"
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Monitoring
+
+<PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
+<h2>@Text["Settings"]</h2>
+@if (_view is not null)
+{
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="message" role="alert">@error</p>
+    }
+    @if (_saved)
+    {
+        <p class="message ok">@Text["ServerSaved"]</p>
+    }
+    @if (_view.RestartNeeded)
+    {
+        <p class="message">@Text["RestartNeeded"]</p>
+    }
+
+    <div class="cards">
+        <section>
+            <h3>@Text["Server"]</h3>
+            <label>@Text["Language"]
+                <select @bind="_view.Language">
+                    @foreach (var language in _view.Languages)
+                    {
+                        <option value="@language">@CultureInfo.GetCultureInfo(language).NativeName</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["WebPort"] <input @bind="_view.Port" /></label>
+            <p><small>@Text["PortNote"]</small></p>
+            <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
+            <p><small>@Text["LanNote"]</small></p>
+            <h3>@Text["Clock"]</h3>
+            <dl>
+                <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
+                <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
+            </dl>
+        </section>
+
+        <section class="wide">
+            <h3>@Text["Monitor"]</h3>
+            <div class="row">
+                <label class="check"><input type="checkbox" @bind="_view.LogSession" /> @Text["LogSession"]</label>
+                <label class="check"><input type="checkbox" @bind="_view.StartMonitor" /> @Text["StartMonitor"]</label>
+                <label class="check"><input type="checkbox" @bind="_view.LogMonitor" /> @Text["LogMonitor"]</label>
+                <label class="check"><input type="checkbox" @bind="_view.LogPolls" /> @Text["LogPolls"]</label>
+            </div>
+            <h4>@Text["Devices"]</h4>
+            <div class="row">
+                @foreach (var device in Enum.GetValues<MonitorDevice>())
+                {
+                    <label class="check">
+                        <input type="checkbox" checked="@_view.Has(device)"
+                               @onchange="e => _view.Set(device, e.Value is true)" /> @device
+                    </label>
+                }
+            </div>
+            <h4>@Text["Categories"]</h4>
+            <div class="row">
+                @foreach (var category in Enum.GetValues<MonitorCategory>())
+                {
+                    <label class="check">
+                        <input type="checkbox" checked="@_view.Has(category)"
+                               @onchange="e => _view.Set(category, e.Value is true)" /> @category
+                    </label>
+                }
+            </div>
+            <h4>@Text["Types"]</h4>
+            <div class="row">
+                @foreach (var type in Enum.GetValues<MonitorType>())
+                {
+                    <label class="check">
+                        <input type="checkbox" checked="@_view.Has(type)"
+                               @onchange="e => _view.Set(type, e.Value is true)" /> @type
+                    </label>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="row actions">
+        <button type="button" @onclick="() => _saved = _view.Save()">@Text["Save"]</button>
+        <button type="button" @onclick="Discard">@Text["Discard"]</button>
+    </div>
+}
+
+@code {
+    private ServerSettingsViewModel? _view;
+    private bool _saved;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup) _view = new ServerSettingsViewModel(setup);
+    }
+
+    private void Discard()
+    {
+        _view!.Load();
+        _saved = false;
+    }
+}

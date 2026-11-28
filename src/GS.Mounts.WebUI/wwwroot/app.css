@@ -57,3 +57,7 @@ a { color: var(--accent); }
 .import table { margin-bottom: 12px; }
 .import label.check { display: flex; gap: 8px; justify-content: flex-start; align-items: center; margin: 10px 0 4px; }
 .import label.check input { width: auto; }
+nav a.more { margin-top: 18px; }
+.cards .row label.check { margin-right: 14px; }
+.cards .row label.check input { width: auto; margin-right: 5px; }
+.cards h4 { margin: 14px 0 6px; }

@@ -165,4 +165,23 @@
   <data name="ImportDone" xml:space="preserve"><value>Imported.</value></data>
   <data name="ImportApply" xml:space="preserve"><value>Apply selected</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ServerSaved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="RestartNeeded" xml:space="preserve"><value>Restart the server to use the new web port.</value></data>
+  <data name="Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="WebPort" xml:space="preserve"><value>Web port</value></data>
+  <data name="PortNote" xml:space="preserve"><value>A new port is used after a restart.</value></data>
+  <data name="LanAccess" xml:space="preserve"><value>Network access</value></data>
+  <data name="LanNote" xml:space="preserve"><value>Not available yet: the pages are served to this computer only. It will need a restart.</value></data>
+  <data name="Clock" xml:space="preserve"><value>Clock</value></data>
+  <data name="ClockOffset" xml:space="preserve"><value>Ahead of Windows</value></data>
+  <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="LogSession" xml:space="preserve"><value>Session log</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>Live monitor</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Monitor log</value></data>
+  <data name="LogPolls" xml:space="preserve"><value>Include position polls</value></data>
+  <data name="Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Types" xml:space="preserve"><value>Types</value></data>
 </root>
