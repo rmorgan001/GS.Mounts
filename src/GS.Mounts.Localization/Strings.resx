@@ -244,4 +244,6 @@ Stop the mounts and exit?</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Faults and stop</value></data>
   <data name="Done" xml:space="preserve"><value>Done</value></data>
   <data name="Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Help" xml:space="preserve"><value>Help</value></data>
+  <data name="OpenHelp" xml:space="preserve"><value>Open the help in a separate window</value></data>
 </root>

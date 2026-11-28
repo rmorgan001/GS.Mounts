@@ -244,4 +244,6 @@
   <data name="ColourFail" xml:space="preserve"><value>故障与停止</value></data>
   <data name="Done" xml:space="preserve"><value>完成</value></data>
   <data name="Advanced" xml:space="preserve"><value>高级</value></data>
+  <data name="Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="OpenHelp" xml:space="preserve"><value>在单独窗口中打开帮助</value></data>
 </root>

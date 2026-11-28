@@ -1,0 +1,22 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/help"
+@layout GS.Mounts.WebUI.Layout.HelpLayout
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Help
+
+<PageTitle>@Text["Help"] - @Text["AppName"]</PageTitle>
+
+<div class="help-page">
+    <div class="help-header">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>@Text["Help"]</h1>
+        <span class="help-version">@Text["AppName"] @Version</span>
+    </div>
+    <div class="help-body">
+        <HelpEn />
+    </div>
+</div>
+
+@code {
+    private static readonly string Version = typeof(HelpView).Assembly.GetName().Version?.ToString(3) ?? "";
+}

@@ -1,0 +1,205 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+
+@* The user guide in English, shown by Pages/HelpView.razor for every language until it has its own. In-page links
+   are written "help#…": a bare fragment would resolve against the base address and go to the overview. *@
+
+<nav class="help-toc" aria-label="Contents" lang="en">
+    <ol>
+        <li><a href="help#start">Getting started</a></li>
+        <li><a href="help#window">Finding your way</a></li>
+        <li><a href="help#setup">Setting up a mount</a></li>
+        <li><a href="help#sites">Observing sites</a></li>
+        <li><a href="help#limits">Limits and guide rates</a></li>
+        <li><a href="help#dashboard">Operating a mount</a></li>
+        <li><a href="help#ascom">ASCOM applications and scripts</a></li>
+        <li><a href="help#import">Import from GSServer</a></li>
+        <li><a href="help#settings">Server settings and logs</a></li>
+        <li><a href="help#safety">Safety</a></li>
+        <li><a href="help#files">Where things are stored</a></li>
+        <li><a href="help#trouble">Troubleshooting</a></li>
+    </ol>
+</nav>
+
+<article class="help-text" lang="en">
+    <p class="lead">
+        GS Mounts drives up to six telescope mounts at once. Each has an ASCOM telescope driver, a scripting
+        interface and a page in this window. At present the one mount driver is the built-in <strong>Simulator</strong>.
+    </p>
+
+    <section id="start">
+        <h2>Getting started</h2>
+        <ol>
+            <li>Choose a mount in the menu at the left, then <strong>Setup</strong>.</li>
+            <li>The Simulator and a name are already filled in. Enter an <strong>observing site</strong>, or choose a
+                saved one, and press <strong>Save</strong>. A mount cannot connect without a site.</li>
+            <li>Return to the mount's page and press <strong>Connect</strong>.</li>
+        </ol>
+    </section>
+
+    <section id="window">
+        <h2>Finding your way</h2>
+        <dl>
+            <dt>Menu</dt>
+            <dd>Overview, the six mounts, Sites, Settings and Logs. A mount shows its picture and number, and its
+                name if you gave it one. The button at the top folds the menu to the pictures.</dd>
+            <dt>Colour theme</dt>
+            <dd><strong>Day</strong>, <strong>Dark</strong>, <strong>Dusk</strong> (dim amber),
+                <strong>Night</strong> (red only, to keep night vision) and <strong>Custom</strong>. The pencil changes
+                your own colours. Each browser remembers its choice.</dd>
+            <dt>STOP ALL</dt>
+            <dd>Stops every mount at once. It is on every page and in the tray menu.</dd>
+            <dt>Overview</dt>
+            <dd>All six mounts: driver, connection, connected clients, polls a second, control mode and any fault.</dd>
+            <dt>Tray icon</dt>
+            <dd>STOP ALL, open these pages, open a mount's setup, and Exit. Exit asks first if clients are
+                connected.</dd>
+        </dl>
+    </section>
+
+    <section id="setup">
+        <h2>Setting up a mount</h2>
+        <p>Changes take effect when you press <strong>Save</strong>. The driver and its connection cannot be changed
+            while the mount is connected; disconnect first. Site, limits, poll intervals, guide rates and control
+            apply to a connected mount straight away, or when a slew in progress ends.</p>
+        <dl>
+            <dt>Control</dt>
+            <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
+                mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
+                <strong>Shared</strong>: both may. These pages can always command the mount.</dd>
+            <dt>Allow raw commands</dt>
+            <dd>Lets a script send the mount's own commands. Leave it off unless you need it.</dd>
+            <dt>Poll interval</dt>
+            <dd>How often the position is read while the mount moves and while it is idle.</dd>
+            <dt>Simulator driver settings</dt>
+            <dd>The kind of mount (German equatorial, fork or altazimuth) and which features it offers. Under
+                <strong>Advanced</strong>: the fastest slew rate and acceleration of the simulated axes, and the delay
+                and variation of its replies. Home sensors are reported by the mount.</dd>
+        </dl>
+    </section>
+
+    <section id="sites">
+        <h2>Observing sites</h2>
+        <p>The <strong>Sites</strong> page keeps named places that mounts can share. Latitude is positive to the north
+            and longitude to the east, in decimal degrees; degrees, minutes and seconds are shown below each box, and if
+            you type them they are turned into decimal degrees.</p>
+        <ul>
+            <li>A mount set to a <strong>saved site</strong> follows any change you make to it.</li>
+            <li><strong>Custom</strong> gives the mount its own values. <strong>Save as new site</strong> turns them
+                into a saved site and links the mount to it.</li>
+            <li>A site in use is not deleted unless you choose to give those mounts their own copy.</li>
+            <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
+                different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
+        </ul>
+        <p class="note">A change to a site on the other side of the equator applies when the mount next connects.</p>
+    </section>
+
+    <section id="limits">
+        <h2>Limits and guide rates</h2>
+        <dl>
+            <dt>Lowest altitude</dt>
+            <dd>Slews below it are refused, and motion that goes below it is stopped. <strong>No limit</strong>
+                switches it off.</dd>
+            <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
+            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the
+                limit.</dd>
+            <dt>Largest sync</dt>
+            <dd>A sync that would move the position further than this is refused.</dd>
+            <dt>Guide rates</dt>
+            <dd>A percentage of the sidereal rate, 50 % unless changed. The degrees a second are shown beneath.</dd>
+            <dt>Park position</dt>
+            <dd><strong>Set park here</strong> on the mount's page saves the present position.</dd>
+        </dl>
+    </section>
+
+    <section id="dashboard">
+        <h2>Operating a mount</h2>
+        <dl>
+            <dt>Position</dt>
+            <dd>Coordinates, axis angles, side of pier and what the mount is doing. Faded figures are out of date: the
+                connection is poor.</dd>
+            <dt>Tracking and target</dt>
+            <dd>Switch tracking on or off and choose its rate. Enter a target, then <strong>Slew</strong> or
+                <strong>Sync</strong>. <strong>Stop</strong> ends the motion.</dd>
+            <dt>Park, Unpark, Find home, Auto home</dt>
+            <dd>Auto home uses the mount's home sensors.</dd>
+            <dt>Move</dt>
+            <dd>The axis moves while a button is held, at the chosen rate.</dd>
+            <dt>Guide pulse</dt>
+            <dd>A half-second pulse north, south, east or west. Tracking must be on. The chart shows how far each pulse's
+                length was from what was asked.</dd>
+        </dl>
+    </section>
+
+    <section id="ascom">
+        <h2>ASCOM applications and scripts</h2>
+        <p>In an application's ASCOM Chooser the mounts are <strong>GreenSwamp Mounts 1</strong> to
+            <strong>6</strong>:</p>
+        <ul>
+            <li>Telescope drivers: <code>ASCOM.GS.Mounts.Telescope1</code> to
+                <code>ASCOM.GS.Mounts.Telescope6</code></li>
+            <li>Scripting interface: <code>GS.Mounts.MountApi1</code> to <code>GS.Mounts.MountApi6</code></li>
+        </ul>
+        <p>The driver's <strong>Setup</strong> button opens that mount's setup page and returns when you save or cancel.
+            Starting a driver starts the server, which stops again once nothing is using it.</p>
+    </section>
+
+    <section id="import">
+        <h2>Import from GSServer</h2>
+        <p>On a mount's setup page, <strong>Import from GSServer</strong> reads the settings GSServer saved and shows
+            what would change, group by group: site, park positions, guiding, connection and limits. Nothing changes
+            until you press <strong>Apply selected</strong>. GSServer's files are only read.</p>
+        <p>The imported site is linked to a matching saved site, or saved as “Imported from GSServer”. Check imported
+            park positions before relying on them.</p>
+    </section>
+
+    <section id="settings">
+        <h2>Server settings and logs</h2>
+        <ul>
+            <li><strong>Settings</strong>: language (applies when a page is next loaded), web port (default 5050,
+                applies after a restart), what the monitor records, and the server's clock.</li>
+            <li><strong>Logs</strong>: the live monitor or a saved log, filtered by mount, category and level, with a
+                view of mount traffic only. Switch the live monitor on in Settings.</li>
+        </ul>
+        <p>These pages are served to this computer only, at <code>http://127.0.0.1:5050</code> unless the port is
+            changed.</p>
+    </section>
+
+    <section id="safety">
+        <h2>Safety</h2>
+        <ul>
+            <li>Disconnecting, exiting, signing out and putting the computer to sleep stop the mounts.</li>
+            <li>The computer is kept awake while a mount is connected.</li>
+            <li>Releasing a move button, or closing the page, stops that move.</li>
+        </ul>
+        <p class="warning">Software cannot replace watching your equipment. Check your limits before leaving a mount
+            unattended.</p>
+    </section>
+
+    <section id="files">
+        <h2>Where things are stored</h2>
+        <p>In <code>%ProgramData%\GreenSwampMounts</code>:</p>
+        <ul>
+            <li><code>settings.json</code>: the server and mount settings.</li>
+            <li><code>sites.json</code>: the saved sites.</li>
+            <li><code>*.bak</code>: earlier copies. A file from an older version is backed up before it is updated.</li>
+            <li><code>Logs</code>: session, error and monitor logs, kept for 7 days.</li>
+        </ul>
+        <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
+    </section>
+
+    <section id="trouble">
+        <h2>Troubleshooting</h2>
+        <dl>
+            <dt>“Slot … is not configured” or “no observing site”</dt>
+            <dd>Open the mount's setup, enter the site and save.</dd>
+            <dt>A script is told the mount is read-only</dt>
+            <dd>Set the mount's Control to <strong>Shared</strong> or <strong>API only</strong>.</dd>
+            <dt>A message on the Overview about the settings file</dt>
+            <dd>A damaged file is renamed and the newest backup used. A file written by a newer version is read but not
+                changed.</dd>
+            <dt>The pages do not open</dt>
+            <dd>Another program may be using the web port. Change <code>kestrelPort</code> in
+                <code>settings.json</code> while the server is closed.</dd>
+        </dl>
+    </section>
+</article>

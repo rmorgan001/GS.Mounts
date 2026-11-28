@@ -244,4 +244,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Störungen und Stopp</value></data>
   <data name="Done" xml:space="preserve"><value>Fertig</value></data>
   <data name="Advanced" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="Help" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="OpenHelp" xml:space="preserve"><value>Hilfe in einem eigenen Fenster öffnen</value></data>
 </root>

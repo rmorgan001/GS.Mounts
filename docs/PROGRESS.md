@@ -600,6 +600,12 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Help (owner, 2026-11-28)
+
+A help button at the far right of the header opens `/help` in its own window, laid out as in GS Point3D Web: contents
+at the left, the guide at the right. **The guide is in English only**, shown for every language; GS Point3D Web has one
+for each.
+
 ## Advanced driver settings (owner, 2026-11-28)
 
 A driver marks the settings that are seldom needed; the setup page folds them under "Advanced", closed to begin with.

@@ -244,4 +244,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Défauts et arrêt</value></data>
   <data name="Done" xml:space="preserve"><value>Terminé</value></data>
   <data name="Advanced" xml:space="preserve"><value>Avancé</value></data>
+  <data name="Help" xml:space="preserve"><value>Aide</value></data>
+  <data name="OpenHelp" xml:space="preserve"><value>Ouvrir l’aide dans une fenêtre séparée</value></data>
 </root>

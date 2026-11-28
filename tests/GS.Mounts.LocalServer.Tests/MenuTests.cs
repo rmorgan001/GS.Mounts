@@ -111,6 +111,6 @@ public sealed class MenuTests : IDisposable
         menu.ShouldContain("aria-label=\"Collapse or expand the menu\"");
         script.ShouldContain("window.gsmToggleMenu");
         script.ShouldContain("gsm-menu-collapsed");
-        style.ShouldContain(".menu-collapsed nav .label");
+        style.ShouldContain(".menu-collapsed .shell > nav .label");
     }
 }

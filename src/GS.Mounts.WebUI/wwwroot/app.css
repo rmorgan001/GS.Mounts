@@ -50,22 +50,22 @@ header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; 
 main { padding: 8px 1.5rem 32px; }
 
 /* ===== Menu ===== */
-nav { width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
-nav .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 14px; white-space: nowrap; }
-nav h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; }
+.shell > nav { width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.shell > nav .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 14px; white-space: nowrap; }
+.shell > nav h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; }
 /* A crescent drawn in CSS: the lit limb of the moon, as on greenswamp.org. */
-nav .brand-mark { flex: none; width: 1.2rem; height: 1.2rem; border-radius: 50%; box-shadow: inset -.38rem .07rem 0 0 var(--yellow); transform: rotate(-20deg); }
-nav button.fold { border: 0; background: transparent; color: var(--mare); padding: 4px 6px; display: flex; }
-nav a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-left: 3px solid transparent; border-radius: var(--radius-sm); color: var(--mare); text-decoration: none; font-weight: 500; }
-nav a:hover { background: var(--panel-raised); color: var(--moon); }
-nav a.active { border-left-color: var(--green); background: var(--green-soft); color: var(--moon); font-weight: 600; }
-nav a.active .icon { color: var(--green); }
-nav a.more { margin-top: 18px; }
-nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-nav .picture { position: relative; display: flex; }
-nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--green); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
-.menu-collapsed nav { width: 62px; padding: 12px 6px; }
-.menu-collapsed nav .label, .menu-collapsed nav .brand-mark { display: none; }
+.shell > nav .brand-mark { flex: none; width: 1.2rem; height: 1.2rem; border-radius: 50%; box-shadow: inset -.38rem .07rem 0 0 var(--yellow); transform: rotate(-20deg); }
+.shell > nav button.fold { border: 0; background: transparent; color: var(--mare); padding: 4px 6px; display: flex; }
+.shell > nav a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-left: 3px solid transparent; border-radius: var(--radius-sm); color: var(--mare); text-decoration: none; font-weight: 500; }
+.shell > nav a:hover { background: var(--panel-raised); color: var(--moon); }
+.shell > nav a.active { border-left-color: var(--green); background: var(--green-soft); color: var(--moon); font-weight: 600; }
+.shell > nav a.active .icon { color: var(--green); }
+.shell > nav a.more { margin-top: 18px; }
+.shell > nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.shell > nav .picture { position: relative; display: flex; }
+.shell > nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--green); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
+.menu-collapsed .shell > nav { width: 62px; padding: 12px 6px; }
+.menu-collapsed .shell > nav .label, .menu-collapsed .shell > nav .brand-mark { display: none; }
 
 /* ===== Controls ===== */
 button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel-raised); color: var(--moon); font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
@@ -153,8 +153,43 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 }
 
 @media (max-width: 720px) {
-    nav { width: 62px; padding: 12px 6px; }
-    nav .label, nav .brand-mark { display: none; }
+    .shell > nav { width: 62px; padding: 12px 6px; }
+    .shell > nav .label, .shell > nav .brand-mark { display: none; }
+}
+
+/* ===== Help ===== */
+.help-button { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--green); }
+.help-button:hover { border-color: var(--mare); }
+.help-button .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.help-page { display: flex; flex-direction: column; height: 100vh; }
+.help-header { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
+.help-header .brand-mark { width: 1.2rem; height: 1.2rem; border-radius: 50%; box-shadow: inset -.38rem .07rem 0 0 var(--yellow); transform: rotate(-20deg); }
+.help-header h1 { margin: 0; font-size: 1.4rem; color: var(--yellow); }
+.help-version { font-size: .85rem; color: var(--mare); }
+/* Contents on the left, the guide on the right; each scrolls on its own. */
+.help-body { flex: 1; min-height: 0; display: flex; }
+.help-toc { width: 15rem; flex: none; padding: 1rem .5rem 1rem 1rem; overflow-y: auto; border-right: 1px solid var(--line); background: none; }
+.help-toc ol { margin: 0; padding-left: 1.3rem; font-size: .92rem; color: var(--mare); }
+.help-toc li { margin: .25rem 0; }
+.help-toc a { color: var(--moon); text-decoration: none; }
+.help-toc a:hover { color: var(--green); text-decoration: underline; }
+.help-text { flex: 1; min-width: 0; padding: 1rem 1.5rem 3rem; overflow-y: auto; scroll-behavior: smooth; }
+.help-text > * { max-width: 48rem; }
+.help-text .lead { margin-top: 0; font-size: 1.05rem; }
+.help-text section { scroll-margin-top: 1rem; padding-top: .5rem; }
+.help-text h2 { margin: 1.5rem 0 .6rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); font-size: 1.35rem; color: var(--yellow); }
+.help-text li { margin: .25rem 0; }
+.help-text dt { margin-top: .6rem; font-weight: 600; color: var(--moon); }
+.help-text dd { margin: .15rem 0 0 1.2rem; color: var(--mare); }
+.help-text dl { display: block; }
+.help-text code { font-family: var(--font-code); font-size: .85em; padding: .05rem .3rem; border: 1px solid var(--line); border-radius: 4px; background: var(--well); overflow-wrap: anywhere; }
+.help-text .note, .help-text .warning { padding: .5rem .8rem; border-left: 3px solid var(--green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--green-soft); }
+.help-text .warning { border-left-color: var(--yellow); background: color-mix(in srgb, var(--yellow) 12%, transparent); }
+@media (max-width: 700px) {
+    .help-page { height: auto; }
+    .help-body { flex-direction: column; }
+    .help-toc { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .help-text { overflow-y: visible; }
 }
 
 /* ===== Arrangement ===== */

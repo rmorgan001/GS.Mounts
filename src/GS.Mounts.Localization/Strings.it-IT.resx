@@ -244,4 +244,6 @@ Fermare le montature e uscire?</value></data>
   <data name="ColourFail" xml:space="preserve"><value>Guasti e arresto</value></data>
   <data name="Done" xml:space="preserve"><value>Fatto</value></data>
   <data name="Advanced" xml:space="preserve"><value>Avanzate</value></data>
+  <data name="Help" xml:space="preserve"><value>Aiuto</value></data>
+  <data name="OpenHelp" xml:space="preserve"><value>Apri la guida in una finestra separata</value></data>
 </root>
