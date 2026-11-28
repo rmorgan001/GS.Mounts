@@ -64,9 +64,11 @@ else
     @if (s is not null && state.Capabilities is { } can)
     {
         <div class="cards dash">
-            <section>
-                <h3>@Text["Tracking"]</h3>
-                <div class="row">
+            <section class="card-actions">
+                <h3>@Text["Actions"]</h3>
+                <div class="stack">
+                    <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
+                                   Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
                     <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
                             @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
                         @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
@@ -77,7 +79,15 @@ else
                             <option value="@rate">@Text["Rate" + rate]</option>
                         }
                     </select>
+                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
+                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
+                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
                 </div>
+            </section>
+
+            <section class="card-target">
                 <h3>@Text["Target"]</h3>
                 <div class="target">
                     <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
@@ -86,15 +96,6 @@ else
                 <div class="buttons">
                     <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
                     <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
-                    <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
-                                   Confirmed="() => Off(() => _view.AbortCommand.Execute(null))" />
-                </div>
-                <div class="buttons">
-                    <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
-                    <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
-                    <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
-                    <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
                 </div>
             </section>
 
@@ -120,6 +121,15 @@ else
                     </select>
                 </label>
                 <h3>@Text["Guide"]</h3>
+                <label>@Text["MoveRate"]
+                    <select class="pulse-rate" @bind="_view.PulseRate" disabled="@(!can.CanSetGuideRates)">
+                        <option value="0">@Text["MountSetting"]</option>
+                        @foreach (var rate in _view.PulseRates)
+                        {
+                            <option value="@rate">@rate %</option>
+                        }
+                    </select>
+                </label>
                 <div class="pad guide">
                     @foreach (var direction in Enum.GetValues<GuideDirection>())
                     {
@@ -176,7 +186,11 @@ else
 
     @* Drawn by the layout after the content, so that it spans the window beside the menu. *@
     <SectionContent SectionName="@MainLayout.StatusBar">
-        <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Position"]">
+        <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Status"]">
+            @if (s is not null)
+            {
+                <MountStateBar Snapshot="s" />
+            }
             <dl>
                 <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
                 <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>

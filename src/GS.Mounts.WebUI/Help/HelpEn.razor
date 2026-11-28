@@ -108,6 +108,9 @@
             <dd>A sync that would move the position further than this is refused.</dd>
             <dt>Guide rates</dt>
             <dd>A percentage of the sidereal rate, 50 % unless changed. The degrees a second are shown beneath.</dd>
+            <dt>Pulse rates</dt>
+            <dd>Ten percentages of the sidereal rate offered for the guide pulse buttons on the mount's page. They are
+                apart from the guide rates above, which applications guide at.</dd>
             <dt>Park position</dt>
             <dd><strong>Set park here</strong> on the mount's page saves the present position.</dd>
             <dt>Move rates</dt>
@@ -123,20 +126,23 @@
             <dd>At the top of a mount's page: an emergency stop of that mount alone, including its tracking, whoever
                 set it moving. The other mounts carry on.</dd>
             <dt>Coordinates bar</dt>
-            <dd>Beside the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
-                and under them the mount's state, side of pier and time. Double-click right ascension to switch between
-                hours and degrees. Faded figures are out of date: the connection is poor.</dd>
+            <dd>Beside the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time.
+                Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
+                connection is poor.</dd>
             <dt>Status bar</dt>
-            <dd>Along the bottom of the window: the angles of the two axes and the kind of motion in progress.</dd>
-            <dt>Tracking and target</dt>
-            <dd>Switch tracking on or off and choose its rate. Enter a target, then <strong>Slew</strong> or
-                <strong>Sync</strong>. <strong>Stop</strong> ends the motion.</dd>
-            <dt>Park, Unpark, Find home, Auto home</dt>
-            <dd>Auto home uses the mount's home sensors.</dd>
+            <dd>Along the bottom of the window: the mount's state, side of pier and time, then the angles of the two axes
+                and the kind of motion in progress.</dd>
+            <dt>Actions</dt>
+            <dd><strong>Stop</strong> ends the motion. Switch tracking on or off and choose its rate; park, unpark, set
+                the park position, or find home.
+                <strong>Auto home</strong> uses the mount's home sensors.</dd>
+            <dt>Target</dt>
+            <dd>Enter a target, then <strong>Slew</strong> or <strong>Sync</strong>.</dd>
             <dt>Move</dt>
             <dd>The axis moves while a button is held, at the chosen rate. The rates are set on the mount's setup page.</dd>
             <dt>Guide pulse</dt>
-            <dd>A half-second pulse north, south, east or west. Tracking must be on. The chart shows how far each pulse's
+            <dd>A half-second pulse north, south, east or west, at the mount's guide rate or at a pulse rate chosen
+                above the buttons. Tracking must be on. The chart shows how far each pulse's
                 length was from what was asked.</dd>
         </dl>
     </section>

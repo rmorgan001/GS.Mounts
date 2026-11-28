@@ -83,8 +83,12 @@ public sealed class SettingsServiceTests : IDisposable
         var read = Open().GetSlot(2);
 
         read.MoveRates.ShouldBe(saved.MoveRates);
-        (read with { Park = saved.Park, DriverSettings = saved.DriverSettings, MoveRates = saved.MoveRates })
-            .ShouldBe(saved);
+        read.PulseRates.ShouldBe(saved.PulseRates);
+        (read with
+        {
+            Park = saved.Park, DriverSettings = saved.DriverSettings, MoveRates = saved.MoveRates,
+            PulseRates = saved.PulseRates
+        }).ShouldBe(saved);
         read.Park.Positions.ShouldBe(saved.Park.Positions);
         (read.Park with { Positions = saved.Park.Positions }).ShouldBe(saved.Park);
         read.DriverSettings.ToJsonString().ShouldBe(saved.DriverSettings.ToJsonString());

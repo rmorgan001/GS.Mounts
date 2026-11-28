@@ -1071,7 +1071,10 @@ public sealed class PointingLayer : IDisposable
     /// Guides for a time. Returns once the pulse has started. An equatorial mount pulses an axis; an
     /// altazimuth mount moves the target it tracks by the same amount.
     /// </summary>
-    public void PulseGuide(GuideDirection direction, int milliseconds)
+    /// <param name="direction">The way to guide.</param>
+    /// <param name="milliseconds">How long for.</param>
+    /// <param name="degreesPerSecond">A speed for this pulse only; null guides at the guide rate.</param>
+    public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond = null)
     {
         Require(Can.CanPulseGuide, nameof(PulseGuide));
         if (!Enum.IsDefined(direction))
@@ -1080,12 +1083,13 @@ public sealed class PointingLayer : IDisposable
         lock (_commands)
         {
             RequireStill(nameof(PulseGuide));
+            if (degreesPerSecond is { } chosen) GuideRate(chosen, nameof(degreesPerSecond));
             if (!_tracking) throw new InvalidOperationException("PulseGuide needs tracking to be on");
             if (milliseconds == 0) return;
 
             var declination = direction is GuideDirection.North or GuideDirection.South;
             var axis = declination ? Axis.Axis2 : Axis.Axis1;
-            var rate = declination ? _guideRateDec : _guideRateRa;
+            var rate = degreesPerSecond ?? (declination ? _guideRateDec : _guideRateRa);
             // North and east are the directions in which declination and right ascension increase.
             var positive = direction is GuideDirection.North or GuideDirection.East;
             if (AltAz)

@@ -81,7 +81,7 @@ public sealed class SecondReviewTests : IDisposable
         public void SetPark() { }
         public void FindHome() { }
         public void AutoHome() { }
-        public void PulseGuide(GuideDirection direction, int milliseconds) { }
+        public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) { }
     }
 
     [Fact]

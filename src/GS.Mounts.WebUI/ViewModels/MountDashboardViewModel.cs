@@ -18,6 +18,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.WebUI.ViewModels;
@@ -36,6 +37,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private MountPanelState _state;
     private string? _error;
     private double _chosen = 1;
+    private double _pulseChosen;
 
     public MountDashboardViewModel(IMountPanel panel)
     {
@@ -59,6 +61,19 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public string TargetRightAscension { get; set; } = "";
 
     public string TargetDeclination { get; set; } = "";
+
+    /// <summary>The mount's rates for guide pulses, in percent of the sidereal rate.</summary>
+    public IReadOnlyList<double> PulseRates => State.PulseRates ?? SlotSettings.DefaultPulseRates;
+
+    /// <summary>
+    /// The percentage for this page's guide pulses: of the mount's pulse rates, the nearest to the one last
+    /// chosen. Zero is the mount's own guide rate.
+    /// </summary>
+    public double PulseRate
+    {
+        get => _pulseChosen == 0 ? 0 : PulseRates.MinBy(rate => Math.Abs(rate - _pulseChosen));
+        set => _pulseChosen = value;
+    }
 
     /// <summary>The mount's rates to choose from.</summary>
     public IReadOnlyList<double> MoveRates => State.MoveRates ?? SlotSettings.DefaultMoveRates;
@@ -113,8 +128,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void AutoHome() => Try(_panel.AutoHome);
 
-    public void Pulse(GuideDirection direction, int milliseconds) =>
-        Try(() => _panel.PulseGuide(direction, milliseconds));
+    public void Pulse(GuideDirection direction, int milliseconds)
+    {
+        var sidereal = TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
+        double? speed = PulseRate == 0 ? null : PulseRate / 100 * sidereal;
+        Try(() => _panel.PulseGuide(direction, milliseconds, speed));
+    }
 
     /// <summary>
     /// A direction button has gone down. Returns at once, as a page does one thing at a time and STOP ALL must

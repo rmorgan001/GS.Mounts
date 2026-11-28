@@ -198,6 +198,17 @@ else
             </div>
         </section>
 
+        <section>
+            <h3>@Text["PulseRates"]</h3>
+            <div class="rates">
+                @for (var i = 0; i < _view.PulseRates.Count; i++)
+                {
+                    var n = i;
+                    <label>@Text["PulseRateNumber", n + 1] <input @bind="_view.PulseRates[n]" inputmode="decimal" /></label>
+                }
+            </div>
+        </section>
+
         @if (_view.DriverFields.Count > 0)
         {
             <section class="wide">

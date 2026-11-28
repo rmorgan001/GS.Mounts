@@ -58,7 +58,7 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Driver.Capabilities.Mount,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates);
+            slot.MoveRates, slot.PulseRates);
     }
 
     public void Connect() => session.Connect(Client);
@@ -90,8 +90,8 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public void AutoHome() => Command(layer => _ = layer.AutoHome());
 
-    public void PulseGuide(GuideDirection direction, int milliseconds) =>
-        Command(layer => layer.PulseGuide(direction, milliseconds));
+    public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) =>
+        Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond));
 
     private void Command(Action<PointingLayer> command) => session.Command(command);
 }

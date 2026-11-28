@@ -78,6 +78,10 @@ public sealed record SlotSettings
     /// <summary>How many move rates a slot has.</summary>
     public const int MoveRateCount = 10;
 
+    /// <summary>The pulse rates of a slot whose user has chosen none.</summary>
+    public static IReadOnlyList<double> DefaultPulseRates { get; } =
+        Array.AsReadOnly(new double[] { 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 });
+
     /// <summary>The move rates of a slot whose user has chosen none.</summary>
     public static IReadOnlyList<double> DefaultMoveRates { get; } =
         Array.AsReadOnly(new[] { 0.004, 0.01, 0.03, 0.1, 0.25, 0.5, 1, 2, 3, 4 });
@@ -141,6 +145,12 @@ public sealed record SlotSettings
 
     /// <summary>The mount API may send raw commands.</summary>
     public bool AllowRawCommands { get; init; }
+
+    /// <summary>
+    /// The percentages of the sidereal rate offered for the dashboard's guide pulses, apart from
+    /// <see cref="GuideRates"/>, which ASCOM clients guide at.
+    /// </summary>
+    public IReadOnlyList<double> PulseRates { get; init; } = DefaultPulseRates;
 
     /// <summary>The degrees a second offered for the dashboard's direction buttons.</summary>
     public IReadOnlyList<double> MoveRates { get; init; } = DefaultMoveRates;

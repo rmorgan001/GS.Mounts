@@ -36,11 +36,12 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Pulses">The latest guide pulses, oldest first.</param>
 /// <param name="SiteChangedBy">The client that changed the site, giving the slot its own copy, or null.</param>
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
+/// <param name="PulseRates">The slot's rates for guide pulses, in percent of the sidereal rate.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
     LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
-    IReadOnlyList<double>? MoveRates = null);
+    IReadOnlyList<double>? MoveRates = null, IReadOnlyList<double>? PulseRates = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
@@ -97,5 +98,5 @@ public interface IMountPanel
     void AutoHome();
 
     /// <summary>Sends a guide pulse.</summary>
-    void PulseGuide(GuideDirection direction, int milliseconds);
+    void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond);
 }

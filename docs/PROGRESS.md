@@ -600,6 +600,20 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## State in the status bar (owner, 2026-11-28)
+
+The state flags, side of pier and UTC moved from under the coordinates to the status bar, above the axis positions.
+`Position` is no longer used as a label.
+
+## Pulse rates; Actions and Target cards (owner, 2026-11-28)
+
+- The Move card's guide pulses have their own rate list: ten per mount (`pulseRates`, percent of sidereal, above 0 to
+  100; defaults 10 to 100 by ten), set on the setup page. "Mount setting" is the default and uses the guide rate. A
+  chosen rate applies to that pulse only: the guide rate that ASCOM clients read and use is unchanged.
+- The Tracking card is now "Actions": tracking, tracking rate, park, unpark, set park, find and auto home in one thin
+  column. Target, with Slew and Sync, is a card of its own; Stop heads the Actions column (owner, same day).
+- New words to translate later: `Actions`, `MountSetting`, `PulseRates`, `PulseRateNumber`.
+
 ## Move rates and a thinner Move card (owner, 2026-11-28)
 
 Each mount has ten move rates, set on its setup page and offered by its dashboard's Move card. Stored as `moveRates` in

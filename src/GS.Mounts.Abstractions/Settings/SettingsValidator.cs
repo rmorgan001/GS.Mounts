@@ -51,6 +51,10 @@ public static class SettingsValidator
             yield return new("moveRates", "Ten move rates are needed");
         else if (!slot.MoveRates.All(rate => rate is > 0 and <= 20))
             yield return new("moveRates", "Move rates must be above 0 and at most 20 degrees a second");
+        if (slot.PulseRates is not { Count: SlotSettings.MoveRateCount })
+            yield return new("pulseRates", "Ten pulse rates are needed");
+        else if (!slot.PulseRates.All(rate => rate is > 0 and <= 100))
+            yield return new("pulseRates", "Pulse rates must be above 0 and at most 100 % of the sidereal rate");
         if (slot.PollIntervalActiveMs is < 10 or > 500)
             yield return new("pollIntervalActiveMs", "The active poll interval must be 10 to 500 ms");
         if (slot.PollIntervalIdleMs is < 10 or > 500)

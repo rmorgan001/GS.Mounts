@@ -67,6 +67,8 @@ public sealed class StatusBarTests : IDisposable
     {
         var bar = Bar(await Page("/mount/1"));
 
+        bar.ShouldNotContain("cp-state"); // nothing is known of the mount
+
         Regex.Matches(bar, "<dd>--</dd>").Count.ShouldBe(3);
     }
 

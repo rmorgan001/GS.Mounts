@@ -231,8 +231,8 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cp-row.ra { cursor: pointer; user-select: none; min-width: 9.5rem; }
 .cp-row.ra:hover { background: var(--panel-raised); }
-.coord-panel.stale dd { opacity: .45; }
-.cp-state { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .75rem .45rem; border-top: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent); font-size: .8rem; }
+.coord-panel.stale dd, .status-bar.stale .cp-state { opacity: .45; }
+.cp-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .5rem; padding: .1rem 0 .3rem; font-size: .8rem; }
 .cp-state .flag { display: inline-flex; align-items: center; gap: .35rem; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--mare); }
 .cp-state .flag.on { border-color: var(--green); background: var(--green-soft); color: var(--moon); }
 .cp-state .flag.on .dot { background: var(--green); }
@@ -252,18 +252,25 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 
 /* ===== The dashboard's cards: Move is only as wide as its buttons ===== */
 .cards.dash { display: flex; flex-wrap: wrap; align-items: flex-start; }
-.cards.dash > section { flex: 0 1 24rem; min-width: 0; }
+.cards.dash > section { flex: 0 1 24rem; min-width: 0; box-sizing: border-box; }
 .cards.dash > section.move { flex: 0 0 15.5rem; padding-left: 16px; padding-right: 16px; }
+.cards.dash > section.card-actions { flex: 0 0 12.5rem; padding-left: 16px; padding-right: 16px; }
+.cards.dash > section.card-target { flex: 0 1 21rem; }
+.cards.dash > section.card-target .buttons { grid-template-columns: repeat(2, 1fr); }
+.cards.dash > section.card-target label:not(.check) > input { width: 9rem; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.stack > * { width: 100%; box-sizing: border-box; }
 .cards.dash > section.move .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); }
 .cards.dash > section.move .pad.guide { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 36px); }
 .cards.dash > section.move label:not(.check) > select { width: 8.5rem; }
 /* The pulse chart takes the room left beside them. */
-.cards.dash > section.pulses { flex: 1 1 18rem; }
+.cards.dash > section.pulses { flex: 1 1 15rem; }
 .cards.dash > section.wide { flex-basis: 100%; }
 
 /* ===== The ten move rates, in two columns ===== */
 .rates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
-.cards .rates label:not(.check) > input { width: 6rem; }
+.cards .rates label:not(.check) > input { width: 5rem; }
+.cards .rates label { white-space: nowrap; }
 
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

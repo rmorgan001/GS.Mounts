@@ -165,7 +165,7 @@ public sealed class ReviewTests : IDisposable
         public void SetPark() { }
         public void FindHome() { }
         public void AutoHome() { }
-        public void PulseGuide(GuideDirection direction, int milliseconds) { }
+        public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) { }
     }
 
     // A page handles one thing at a time: a move must not make STOP ALL wait for the mount.
