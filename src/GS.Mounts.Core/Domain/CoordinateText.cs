@@ -26,14 +26,67 @@ public enum CoordinateAxis
     Longitude
 }
 
-/// <summary>Stub.</summary>
+/// <summary>
+/// Latitudes and longitudes as people write them: decimal degrees, or degrees, minutes and seconds, with a sign or
+/// a hemisphere letter. North and east are positive. Only the form is checked, not the range.
+/// </summary>
 public static class CoordinateText
 {
-    /// <summary>Reads decimal degrees or degrees, minutes and seconds.</summary>
-    public static bool TryParse(string? text, CoordinateAxis axis, CultureInfo culture, out double degrees) =>
-        throw new NotImplementedException();
+    // Between the parts of an angle; the marks of degrees, minutes and seconds count as spaces.
+    private static readonly char[] Separators = [':', ' ', '\t', '\u00b0', '\'', '"', '\u2032', '\u2033'];
 
-    /// <summary>Degrees, minutes and seconds with a hemisphere letter.</summary>
-    public static string Dms(double degrees, CoordinateAxis axis, CultureInfo culture) =>
-        throw new NotImplementedException();
+    /// <summary>Reads decimal degrees or degrees, minutes and seconds.</summary>
+    /// <param name="text">What was typed, such as <c>-33.9</c> or <c>33:54:00 S</c>.</param>
+    /// <param name="axis">Decides which hemisphere letters may appear.</param>
+    /// <param name="culture">Whose decimal mark is read; a point is always read too.</param>
+    /// <param name="degrees">The angle in degrees.</param>
+    public static bool TryParse(string? text, CoordinateAxis axis, CultureInfo culture, out double degrees)
+    {
+        degrees = 0;
+        var rest = text?.Trim() ?? "";
+        if (rest.Length == 0) return false;
+
+        var (positive, negative) = axis == CoordinateAxis.Latitude ? ('N', 'S') : ('E', 'W');
+        char? letter = null;
+        if (char.ToUpperInvariant(rest[0]) is var first && (first == positive || first == negative))
+            (letter, rest) = (first, rest[1..].Trim());
+        else if (char.ToUpperInvariant(rest[^1]) is var last && (last == positive || last == negative))
+            (letter, rest) = (last, rest[..^1].Trim());
+
+        var sign = 1;
+        if (rest.StartsWith('-') || rest.StartsWith('+'))
+        {
+            // A hemisphere and a sign together say the same thing twice, perhaps differently.
+            if (letter is not null) return false;
+            sign = rest[0] == '-' ? -1 : 1;
+            rest = rest[1..].Trim();
+        }
+        if (letter == negative) sign = -1;
+
+        var parts = rest.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length is < 1 or > 3) return false;
+        var total = 0d;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            // Only the last part may have a fraction.
+            var styles = i == parts.Length - 1 ? NumberStyles.AllowDecimalPoint : NumberStyles.None;
+            if (!double.TryParse(parts[i], styles, culture, out var value)
+                && !double.TryParse(parts[i], styles, CultureInfo.InvariantCulture, out value)) return false;
+            if (!double.IsFinite(value) || (i > 0 && value >= 60)) return false;
+            total += value / (i switch { 0 => 1, 1 => 60, _ => 3600 });
+        }
+        degrees = sign * total;
+        return true;
+    }
+
+    /// <summary>Degrees, minutes and seconds to a tenth, with a hemisphere letter.</summary>
+    public static string Dms(double degrees, CoordinateAxis axis, CultureInfo culture)
+    {
+        // Rounded as a whole, so that seconds never show as 60.
+        var tenths = (long)Math.Round(Math.Abs(degrees) * 36000);
+        var south = degrees < 0 && tenths > 0;
+        var letter = axis == CoordinateAxis.Latitude ? south ? 'S' : 'N' : south ? 'W' : 'E';
+        return string.Create(culture,
+            $"{tenths / 36000}\u00b0 {tenths / 600 % 60:00}\u2032 {tenths % 600 / 10d:00.0}\u2033 {letter}");
+    }
 }

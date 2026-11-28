@@ -64,8 +64,12 @@ else
 
         <section>
             <h3>@Text["Site"]</h3>
-            <label>@Text["Latitude"] <input @bind="_view.Latitude" /></label>
-            <label>@Text["Longitude"] <input @bind="_view.Longitude" /></label>
+            <label>@Text["Latitude"]
+                <input @bind="_view.Latitude" @bind:event="oninput" placeholder="51:30:00 N" /></label>
+            <p class="equals">@_view.LatitudeAlso</p>
+            <label>@Text["Longitude"]
+                <input @bind="_view.Longitude" @bind:event="oninput" placeholder="1:30:00 W" /></label>
+            <p class="equals">@_view.LongitudeAlso</p>
             <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
             <label>@Text["EquatorialSystem"]
                 <select @bind="_view.EquatorialSystem">

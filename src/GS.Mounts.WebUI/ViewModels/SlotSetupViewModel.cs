@@ -64,6 +64,11 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string IdleIntervalMs { get; set; } = "";
     public string Latitude { get; set; } = "";
     public string Longitude { get; set; } = "";
+
+    /// <summary>The latitude in the other form too, or empty if it cannot be read.</summary>
+    public string LatitudeAlso => Also(Latitude, CoordinateAxis.Latitude);
+
+    public string LongitudeAlso => Also(Longitude, CoordinateAxis.Longitude);
     public string Elevation { get; set; } = "";
     public EquatorialSystem EquatorialSystem { get; set; }
     public string MinimumAltitude { get; set; } = "";
@@ -139,8 +144,8 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     private SlotSettings Edited()
     {
-        var latitude = Optional(Latitude, "Latitude");
-        var longitude = Optional(Longitude, "Longitude");
+        var latitude = Coordinate(Latitude, CoordinateAxis.Latitude, "Latitude");
+        var longitude = Coordinate(Longitude, CoordinateAxis.Longitude, "Longitude");
         SlotSite? site = latitude is null && longitude is null
             ? null
             : (SlotSite)new ObservingSite(
@@ -245,6 +250,21 @@ public sealed class SlotSetupViewModel : ObservableObject
                 c => c.Equals(saved, StringComparison.OrdinalIgnoreCase)) ?? saved,
             _ => saved
         };
+    }
+
+    private static double? Coordinate(string text, CoordinateAxis axis, string name) =>
+        string.IsNullOrWhiteSpace(text)
+            ? null
+            : CoordinateText.TryParse(text, axis, CultureInfo.CurrentCulture, out var degrees)
+                ? degrees
+                : throw new FormatException($"{name} must be degrees, or degrees:minutes:seconds");
+
+    // Decimal degrees and degrees, minutes and seconds, whichever was typed.
+    private static string Also(string text, CoordinateAxis axis)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        if (!CoordinateText.TryParse(text, axis, culture, out var degrees)) return "";
+        return $"{degrees.ToString("0.######", culture)}\u00b0 \u00b7 {CoordinateText.Dms(degrees, axis, culture)}";
     }
 
     private static double Sidereal => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;

@@ -557,6 +557,8 @@ one. Tests seen to fail first.
   still use degrees a second. The GSServer import preview shows both.
 - The largest sync is 20 to 60 degrees, 30 unless chosen. An empty box still means no limit, as GSServer's switch
   does; a saved value outside the range returns to 30 and is logged.
+- Latitude and longitude each show both decimal degrees and degrees, minutes and seconds under the box, and can be
+  typed either way.
 - Settings are schema version 2: a slot's site is a link or its own values (`docs/specs/sites.md`).
 
 ## Step 3: Core and Abstractions
