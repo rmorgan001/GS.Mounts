@@ -51,10 +51,13 @@ public sealed class HeaderTests : IDisposable
     // ---- Version ---------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task The_version_shows_at_the_top_left_and_is_the_installers()
+    public async Task The_version_shows_at_the_bottom_of_the_menu_and_is_the_installers()
     {
         var menu = Regex.Match(await Page(), "<nav.*?</nav>", RegexOptions.Singleline).Value;
 
+        // After everything else in the menu.
+        menu.IndexOf("brand-version", StringComparison.Ordinal)
+            .ShouldBeGreaterThan(menu.LastIndexOf("</a>", StringComparison.Ordinal));
         var shown = Regex.Match(menu, "<span class=\"brand-version label\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
 
         shown.ShouldNotBeEmpty();

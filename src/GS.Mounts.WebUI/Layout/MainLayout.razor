@@ -11,7 +11,6 @@
                     aria-label="@Text["ToggleMenu"]"><MenuIcon Name="menu" /></button>
             <span class="brand-mark" aria-hidden="true"></span>
             <h1 class="label">@Text["MenuTitle"]</h1>
-            <span class="brand-version label" title="@Text["Version", Version]">v@(Version)</span>
         </div>
         <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
             <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
@@ -38,6 +37,7 @@
         <NavLink href="logs" title="@Text["Logs"]">
             <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
         </NavLink>
+        <span class="brand-version label" title="@Text["Version", Version]">v@(Version)</span>
     </nav>
     <div class="page">
         <header>

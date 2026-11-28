@@ -50,7 +50,7 @@ header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; 
 main { padding: 8px 1.5rem 32px; }
 
 /* ===== Menu ===== */
-.shell > nav { width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
+.shell > nav { position: sticky; top: 0; align-self: flex-start; height: 100vh; box-sizing: border-box; overflow-y: auto; width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
 .shell > nav .brand { display: flex; align-items: center; gap: .6rem; margin-bottom: 14px; white-space: nowrap; }
 .shell > nav h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: .01em; }
 /* A crescent drawn in CSS: the lit limb of the moon, as on greenswamp.org. */
@@ -159,7 +159,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 }
 
 /* ===== Header: version, clients, on top and language ===== */
-.brand-version { align-self: center; padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-family: var(--font-code); font-size: .7rem; color: var(--mare); }
+.brand-version { margin-top: auto; flex: none; align-self: center; padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-family: var(--font-code); font-size: .7rem; color: var(--mare); }
 .client-count { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-size: .9rem; color: var(--mare); white-space: nowrap; }
 .client-count .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--line-strong); }
 .client-count .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
@@ -232,8 +232,8 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cp-row.ra { cursor: pointer; user-select: none; min-width: 9.5rem; }
 .cp-row.ra:hover { background: var(--panel-raised); }
-.coord-panel.stale dd, .status-bar.stale .cp-state { opacity: .45; }
-.cp-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .5rem; padding: .1rem 0 .3rem; font-size: .8rem; }
+.coord-panel.stale dd, .coord-panel.stale .cp-state { opacity: .45; }
+.cp-state { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .75rem .45rem; border-top: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent); font-size: .8rem; }
 .cp-state .flag { display: inline-flex; align-items: center; gap: .35rem; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--mare); }
 .cp-state .flag.on { border-color: var(--green); background: var(--green-soft); color: var(--moon); }
 .cp-state .flag.on .dot { background: var(--green); }
@@ -247,10 +247,6 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .status-bar { position: sticky; bottom: 0; z-index: 45; margin-top: auto; container-type: inline-size; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Below the smallest size that can be read, the line scrolls sideways. "safe" keeps its start reachable. */
 .status-line { display: flex; align-items: center; justify-content: safe center; gap: 1.4em; padding: .35rem .75rem; overflow-x: auto; white-space: nowrap; font-size: var(--small-text); }
-.status-bar .cp-state { display: flex; flex: none; flex-wrap: nowrap; gap: .35em; padding: 0; font-size: 1em; }
-.status-bar .cp-state .flag { gap: .3em; padding: .05em .5em; }
-.status-bar .cp-meta { margin-left: .6em; }
-.status-bar .cp-meta b { font-size: 1em; }
 .status-bar dl { display: flex; flex: none; gap: 1.2em; margin: 0; }
 .status-bar dl div { display: flex; align-items: baseline; gap: .4em; }
 .status-bar dt { font-size: 1em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }

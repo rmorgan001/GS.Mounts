@@ -63,7 +63,7 @@ public sealed class StatusBarTests : IDisposable
     }
 
     [Fact]
-    public async Task The_state_and_the_positions_share_one_line()
+    public async Task The_positions_are_on_one_line_without_the_state()
     {
         _h.Slots[1].Connect(1);
 
@@ -71,7 +71,7 @@ public sealed class StatusBarTests : IDisposable
 
         var line = Regex.Match(bar.Trim(), "^<div class=\"status-line\">(.*)</div>$", RegexOptions.Singleline);
         line.Success.ShouldBeTrue(bar);
-        line.Groups[1].Value.ShouldContain("class=\"cp-state\"");
+        line.Groups[1].Value.ShouldNotContain("cp-state");
         line.Groups[1].Value.ShouldContain("<dt>Axis 1</dt>");
     }
 

@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Version and mount state moved (owner, 2026-11-28)
+
+The version is at the foot of the left menu, which now stands the height of the window. The mount state, pier side and
+UTC are under the coordinates again; the status bar keeps the axis angles and motion.
+
 ## One click, direction switches, spiral search, equal heights (owner, 2026-11-28)
 
 - **One click** (GSServer "One Click Start"): a click starts, the next on any direction stops. Also ended by Stop,

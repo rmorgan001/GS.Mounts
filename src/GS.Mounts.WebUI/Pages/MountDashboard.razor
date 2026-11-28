@@ -229,10 +229,6 @@ else
     <SectionContent SectionName="@MainLayout.StatusBar">
         <footer class="status-bar @(state.Stale ? "stale" : "")" aria-label="@Text["Status"]">
             <div class="status-line">
-                @if (s is not null)
-                {
-                    <MountStateBar Snapshot="s" />
-                }
                 <dl>
                     <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
                     <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>

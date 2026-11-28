@@ -123,7 +123,7 @@ public sealed class CoordinateBarTests : IDisposable
     }
 
     [Fact]
-    public async Task The_coordinates_stand_beside_the_name_and_the_state_is_in_the_status_bar()
+    public async Task The_bar_stands_beside_the_name_with_the_state_under_the_coordinates()
     {
         _h.Slots[1].Connect(1);
 
@@ -132,14 +132,14 @@ public sealed class CoordinateBarTests : IDisposable
         var head = Regex.Match(page, "<div class=\"dash-head\">(.*?)<div class=\"bar toolbar\">",
             RegexOptions.Singleline).Groups[1].Value;
         head.ShouldContain("<h2");
-        head.ShouldContain("class=\"cp-rows\"");
-        head.ShouldNotContain("cp-state");
+        var coordinates = head.IndexOf("class=\"cp-rows\"", StringComparison.Ordinal);
+        var state = head.IndexOf("class=\"cp-state\"", StringComparison.Ordinal);
+        coordinates.ShouldBeGreaterThan(0);
+        state.ShouldBeGreaterThan(coordinates);
         head.ShouldContain("Double-click to switch between hours and degrees");
         head.ShouldContain("Live");
-        var foot = Regex.Match(page, "<footer class=\"status-bar[^\"]*\"[^>]*>(.*?)</footer>",
-            RegexOptions.Singleline).Groups[1].Value;
         foreach (var word in new[] { "Tracking", "Slewing", "Parked", "At home", "Guiding", "Pier side", "UTC" })
-            foot.ShouldContain(word);
+            head.ShouldContain(word);
         Regex.Matches(page, "class=\"cp-state\"").Count.ShouldBe(1);
         // The coordinates are in the bar only.
         Regex.Matches(page, "<dt>Right ascension</dt>").ShouldBeEmpty();

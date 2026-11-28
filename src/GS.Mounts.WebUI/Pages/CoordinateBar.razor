@@ -20,6 +20,10 @@
             }
         </dl>
     </div>
+    @if (Snapshot is { } s)
+    {
+        <MountStateBar Snapshot="s" />
+    }
 </aside>
 
 @code {
