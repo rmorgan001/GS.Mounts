@@ -27,7 +27,7 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
     public string DriverId => "Simulator";
 
     /// <inheritdoc />
-    public IReadOnlyList<DriverSettingField> Fields { get; } =
+    public IReadOnlyList<DriverSettingField> Fields { get; } = Described(
     [
         new("mountType", SettingFieldType.Choice, "SimulatorMountType",
             Choices: Enum.GetNames<AlignmentMode>()),
@@ -40,6 +40,12 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
             .Where(p => p.PropertyType == typeof(bool))
             .Select(p => new DriverSettingField(
                 "capabilities." + JsonNamingPolicy.CamelCase.ConvertName(p.Name), SettingFieldType.Boolean, p.Name))
+    ]);
+
+    // Switches show what they do when nothing is saved.
+    private static IReadOnlyList<DriverSettingField> Described(DriverSettingField[] fields) =>
+    [
+        .. fields.Select(f => f.Type == SettingFieldType.Boolean ? f with { Default = Default(f.Key) } : f)
     ];
 
     /// <summary>The value a field has when a slot saves none.</summary>

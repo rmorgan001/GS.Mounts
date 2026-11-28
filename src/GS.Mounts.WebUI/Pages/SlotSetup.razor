@@ -111,7 +111,10 @@ else
                             {
                                 <select value="@_view.Fields[field.Key]" disabled="@(_view.Connected && field.LockedWhileConnected)"
                                         @onchange="e => _view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
-                                    <option value="">@Text["Default"]</option>
+                                    @if (field.Default is null)
+                                    {
+                                        <option value="">@Text["Default"]</option>
+                                    }
                                     @foreach (var choice in field.Type == SettingFieldType.Boolean ? YesNo : field.Choices!)
                                     {
                                         <option value="@choice">@choice</option>
