@@ -81,7 +81,7 @@ public sealed class TelescopeTests : IDisposable
         var telescope = Create();
 
         telescope.InterfaceVersion.ShouldBe((short)4);
-        telescope.Name.ShouldBe("GreenSwamp Mounts 1");
+        telescope.Name.ShouldBe("GS Mounts 1");
         telescope.Description.ShouldContain("mount 1");
         telescope.DriverInfo.ShouldContain("GreenSwamp");
         telescope.DriverVersion.ShouldNotBeNullOrWhiteSpace();

@@ -104,7 +104,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     // ---- Identity ----------------------------------------------------------------------------------------
 
-    public string Name => Get(nameof(Name), () => $"GreenSwamp Mounts {Slot}");
+    public string Name => Get(nameof(Name), () => ComRegistration.Description(Slot));
 
     public string Description => Get(nameof(Description), () => $"GreenSwamp Mounts telescope driver, mount {Slot}");
 

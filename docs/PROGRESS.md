@@ -610,7 +610,7 @@ tracking too, is never disabled and works whoever connected the mount. `StopMoun
 `/register` gives all six telescopes to the ASCOM Profile as "GS Mounts 1" to "GS Mounts 6", set up or not. Saving
 setup no longer touches the Profile; the updater is removed. **This replaces** spec 13.3's description with the mount's
 name and port, and the line of `docs/specs/settings.md` that has a save update it. Already registered PCs show the new
-names after registering again. The telescope's ASCOM `Name` property is still "GreenSwamp Mounts n".
+names after registering again. The telescope's ASCOM `Name` property is the same text (owner, 2026-11-28).
 
 ## Coordinates bar (owner, 2026-11-28)
 
