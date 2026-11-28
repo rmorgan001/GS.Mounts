@@ -5,14 +5,81 @@ on:
   pull_request:
   workflow_dispatch:
 
+# This workflow has not yet run: the repository has no remote. The download and silent-install steps for the ASCOM
+# Platform and Conform Universal are the likeliest to need correction on first run.
+env:
+  PLATFORM_URL: https://github.com/ASCOMInitiative/ASCOMPlatform/releases/download/v7.1.3/ASCOMPlatform713.4851.exe
+  CONFORM_URL: https://github.com/ASCOMInitiative/ConformU/releases/download/v4.5.3/ConformU.4.5.3%2B56334.Setup.exe
+
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+
+      - name: Install ASCOM Platform and Conform Universal
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:PLATFORM_URL -OutFile platform.exe
+          Invoke-WebRequest $env:CONFORM_URL -OutFile conform.exe
+          foreach ($setup in 'platform.exe', 'conform.exe') {
+            $run = Start-Process ".\$setup" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+            if ($run.ExitCode -ne 0) { throw "$setup ended with $($run.ExitCode)" }
+          }
+
       - run: dotnet build GreenSwampMounts.sln -c Release
-      - run: dotnet test GreenSwampMounts.sln -c Release --no-build
+      - run: dotnet test GreenSwampMounts.sln -c Release --no-build --blame-hang-timeout 5m
+
+      - name: Fault injection for ten minutes
+        env:
+          GSM_FAULT_SECONDS: "600"
+        run: >
+          dotnet test tests/GS.Mounts.Drivers.Tests -c Release --no-build
+          --filter FullyQualifiedName~FaultSoakTests --blame-hang-timeout 15m
+
       - run: dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc installer\GreenSwampMountsSetup.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+
+      - name: Install silently, which registers the server
+        shell: pwsh
+        run: |
+          $setup = (Get-Item out\installer\GreenSwampMounts*Setup.exe).FullName
+          $run = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=out\install.log' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "Setup ended with $($run.ExitCode)" }
+
+      # The runner has nobody at a desktop, so this also checks COM activation without an interactive logon.
+      - name: Conform Universal against the installed server
+        shell: pwsh
+        run: tests/Test-Conform.ps1 -Installed
+
+      - name: Uninstall silently and check the registration is gone
+        shell: pwsh
+        run: |
+          $app = "$env:CommonProgramFiles\ASCOM\Uninstall\Telescope\GreenSwampMounts"
+          $run = Start-Process (Get-Item "$app\unins000.exe").FullName '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "Uninstall ended with $($run.ExitCode)" }
+          Start-Sleep 5
+          foreach ($key in 'HKLM:\SOFTWARE\Classes\ASCOM.GS.Mounts.Telescope1',
+                           'HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mounts.Telescope1') {
+            if (Test-Path $key) { throw "$key is still there" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output
+          path: |
+            out/installer
+            out/conform
+            out/install.log

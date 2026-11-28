@@ -1,0 +1,129 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.RegularExpressions;
+using GS.Mounts.LocalServer.Hosting;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The installer script (spec section 16 and docs/specs/settings.md). It is read, not run.</summary>
+public sealed class InstallerTests
+{
+    private static string Root
+    {
+        get
+        {
+            var folder = new DirectoryInfo(AppContext.BaseDirectory);
+            while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GreenSwampMounts.sln")))
+                folder = folder.Parent;
+            return folder.ShouldNotBeNull().FullName;
+        }
+    }
+
+    private static string ScriptPath => Path.Combine(Root, "installer", "GreenSwampMountsSetup.iss");
+
+    private static string Script => File.ReadAllText(ScriptPath);
+
+    private static string Section(string name) => Regex.Match(
+        Script, $@"^\[{name}\]\s*$(.*?)(?=^\[\w+\]\s*$|\z)", RegexOptions.Multiline | RegexOptions.Singleline)
+        .Groups[1].Value;
+
+    private static string Setting(string name) =>
+        Regex.Match(Section("Setup"), $@"^{name}=(.*?)\s*$", RegexOptions.Multiline).Groups[1].Value;
+
+    [Fact]
+    public void It_is_UTF8_with_a_byte_order_mark() =>
+        File.ReadAllBytes(ScriptPath).Take(3).ShouldBe(new byte[] { 0xEF, 0xBB, 0xBF });
+
+    [Fact]
+    public void It_installs_as_specified()
+    {
+        Setting("AppId").ShouldMatch(@"^\{\{[0-9a-fA-F-]{36}\}$");
+        Setting("AppId").ShouldNotContain("0ff78bd6", Case.Insensitive); // GSServer's
+        Setting("ArchitecturesAllowed").ShouldBe("x64compatible");
+        Setting("ArchitecturesInstallIn64BitMode").ShouldBe("x64compatible");
+        Setting("DefaultDirName").ShouldBe(@"{commoncf}\ASCOM\Telescope\GreenSwampMounts");
+        Setting("UninstallFilesDir").ShouldBe(@"{commoncf}\ASCOM\Uninstall\Telescope\GreenSwampMounts");
+        Setting("OutputBaseFilename").ShouldBe("GreenSwampMounts{#MyAppVersion}Setup");
+    }
+
+    [Fact]
+    public void It_waits_for_a_running_server_by_the_name_the_server_holds()
+    {
+        var held = Regex.Match(
+            File.ReadAllText(Path.Combine(Root, "src", "GS.Mounts.LocalServer", "Program.cs")),
+            "const string Mutex = @\"([^\"]+)\"").Groups[1].Value;
+
+        held.ShouldNotBeEmpty();
+        Setting("AppMutex").ShouldBe(held);
+    }
+
+    // Setup passes its language's name to the server, which must know every one of them.
+    [Fact]
+    public void Every_setup_language_is_one_the_server_understands()
+    {
+        var names = Regex.Matches(Section("Languages"), "Name: \"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+
+        names.ShouldBe(["en", "fr", "de", "it", "zh"]);
+        foreach (var name in names)
+            CommandLine.Parse(["/register", "/" + name]).Language.ShouldNotBeNull(name);
+    }
+
+    [Fact]
+    public void It_registers_and_unregisters_with_arguments_the_server_accepts()
+    {
+        Section("Run").ShouldContain("Parameters: \"/register /{language}\"");
+        Section("UninstallRun").ShouldContain("Parameters: \"/unregister /unprofile\"");
+        CommandLine.Parse(["/unregister", "/unprofile"]).Unprofile.ShouldBeTrue();
+    }
+
+    // The user's settings belong to the server: setup never writes them, and keeps them unless asked.
+    [Fact]
+    public void It_leaves_the_users_settings_alone()
+    {
+        foreach (var section in new[] { "Files", "InstallDelete", "UninstallDelete" })
+        {
+            Section(section).ShouldNotContain(".json\"", Case.Insensitive, section);
+            Section(section).ShouldNotContain("{commonappdata}", Case.Insensitive, section);
+        }
+        var folders = Regex.Matches(Section("Dirs"), "^.*\\{commonappdata\\}.*$", RegexOptions.Multiline);
+        folders.Count.ShouldBe(2);
+        foreach (Match folder in folders)
+        {
+            folder.Value.ShouldContain("Permissions: users-modify");
+            folder.Value.ShouldContain("uninsneveruninstall");
+        }
+        Regex.Match(Section("Tasks"), "^Name: \"removesettings\".*$", RegexOptions.Multiline).Value
+            .ShouldContain("unchecked");
+    }
+
+    // An upgrade removes the old version first, which must not take the settings with it.
+    [Fact]
+    public void An_upgrade_tells_the_old_uninstaller_to_keep_the_settings()
+    {
+        var code = Section("Code");
+
+        code.ShouldContain("'/VERYSILENT /SUPPRESSMSGBOXES /KEEPSETTINGS'");
+        code.ShouldContain("CompareText(ParamStr(I), '/KEEPSETTINGS')");
+    }
+
+    [Fact]
+    public void It_requires_ASCOM_Platform_7()
+    {
+        Section("Code").ShouldContain("REQUIRED_PLATFORM = 7;");
+        Section("Code").ShouldContain("HKEY_LOCAL_MACHINE_32");
+    }
+}

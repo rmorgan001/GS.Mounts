@@ -16,18 +16,26 @@ param(
     [ValidateSet('GermanPolar', 'Polar', 'AltAz')]
     [string]$MountType = 'GermanPolar',
     [string]$Server = (Join-Path $PSScriptRoot '..\src\GS.Mounts.LocalServer\bin\Release\net10.0-windows\win-x64\GS.Mounts.LocalServer.exe'),
-    [string]$Conform = "$env:ProgramFiles\ASCOM\ConformU\conformu.exe"
+    [string]$Conform = "$env:ProgramFiles\ASCOM\ConformU\conformu.exe",
+    # Test the server that setup installed (as CI does): it is registered already, and its data folder exists.
+    [switch]$Installed
 )
 $ErrorActionPreference = 'Stop'
+if ($Installed) { $Server = "$env:CommonProgramFiles\ASCOM\Telescope\GreenSwampMounts\GS.Mounts.LocalServer.exe" }
 $Server = (Resolve-Path $Server).Path
 $progId = 'ASCOM.GS.Mounts.Telescope1'
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
 $out = Join-Path (Split-Path $PSScriptRoot -Parent) "out\conform\$MountType"
 
-if (Test-Path $data) { throw "$data exists; it is not touched" }
-if (Test-Path "HKCU:\Software\Classes\$progId") { throw 'The server is already registered' }
-if (Test-Path "HKLM:\SOFTWARE\Classes\$progId") { throw 'The server is already registered for the machine' }
+if ($Installed) {
+    if (Test-Path "$data\settings.json") { throw "$data\settings.json exists; it is not touched" }
+}
+else {
+    if (Test-Path $data) { throw "$data exists; it is not touched" }
+    if (Test-Path "HKCU:\Software\Classes\$progId") { throw 'The server is already registered' }
+    if (Test-Path "HKLM:\SOFTWARE\Classes\$progId") { throw 'The server is already registered for the machine' }
+}
 if (Get-Process $processName -ErrorAction SilentlyContinue) { throw 'The server is already running' }
 
 New-Item -ItemType Directory $out -Force | Out-Null
@@ -41,7 +49,7 @@ Remove-Item "$out\*" -Recurse -Force -ErrorAction SilentlyContinue
 } | ConvertTo-Json | Set-Content "$out\conform.settings"
 
 try {
-    New-Item -ItemType Directory $data | Out-Null
+    New-Item -ItemType Directory $data -Force | Out-Null
     $slot = @{
         slot = 1; driverId = 'Simulator'
         site = @{ latitudeDegrees = 51.5; longitudeDegrees = -1.5; elevationMetres = 100 }
@@ -54,15 +62,19 @@ try {
         $slot.axisTravel = @{ axis1Degrees = 180; axis2LowerDegrees = -90; axis2UpperDegrees = 90 }
     }
     @{ schemaVersion = 1; slots = @($slot) } | ConvertTo-Json -Depth 6 | Set-Content "$data\settings.json"
-    if ((Start-Process $Server /registeruser -Wait -PassThru).ExitCode -ne 0) { throw 'Registration failed' }
+    if (-not $Installed -and (Start-Process $Server /registeruser -Wait -PassThru).ExitCode -ne 0) {
+        throw 'Registration failed'
+    }
 
     & $Conform conformance-settings -s "$out\conform.settings" -n "$out\conform.log" -r "$out\results.json" *> "$out\console.txt"
 }
 finally {
     Get-Process $processName -ErrorAction SilentlyContinue | Stop-Process -Force
-    Start-Process $Server /unregisteruser -Wait
+    if (-not $Installed) { Start-Process $Server /unregisteruser -Wait }
     if (Test-Path "$data\Logs") { Copy-Item "$data\Logs" "$out\server-logs" -Recurse -Force }
-    if (Test-Path $data) { Remove-Item $data -Recurse -Force }
+    # Only what this script put there goes.
+    if ($Installed) { Remove-Item "$data\settings.json*" -Force -ErrorAction SilentlyContinue }
+    elseif (Test-Path $data) { Remove-Item $data -Recurse -Force }
 }
 
 if (-not (Test-Path "$out\results.json")) { Get-Content "$out\console.txt" -Tail 20; throw 'Conform did not finish' }

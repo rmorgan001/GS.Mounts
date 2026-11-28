@@ -613,6 +613,23 @@ and buttons. Dark is now the default. Each browser keeps its choice; an earlier 
 Differences from GS Point3D Web: the night theme's reds have no green or blue at all; the own-colours panel has five
 pickers and "Start from", without export and import.
 
+## Step 8: installer and CI (2026-11-27)
+
+`installer/GreenSwampMountsSetup.iss`, tests of its contents seen to fail first, compiles with the Inno Setup 6.2.1 on
+the owner's PC after `dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server`. `.github/workflows/build.yml`
+builds, tests, runs the fault soak for ten minutes, builds the installer, installs it, runs Conform against it
+(`tests/Test-Conform.ps1 -Installed`) and uninstalls it.
+
+**Not verified:**
+- The installer has not been run: installing needs administrator rights.
+- The CI workflow has never run (no remote). Its silent-install arguments for the ASCOM Platform and Conform are the
+  likeliest fault. It uses Conform 4.5.3, the latest release; the local runs used 4.6.0-rc.1.
+- `Test-Conform.ps1 -Installed` has not been run.
+
+Choices: Inno Setup before 6.3 gets `x64` for `x64compatible`. The "remove my settings" task is remembered in the
+registry; an upgrade tells the old uninstaller to keep the settings. The language setup passes to `/register` is
+accepted and not saved, as setup never writes settings.
+
 ## Step 3: Core and Abstractions
 
 - Core: domain types, the actuator interfaces for the pointing layer, and sidereal time, precession,
