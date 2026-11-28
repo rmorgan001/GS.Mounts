@@ -166,8 +166,8 @@ public sealed class SiteManager : ISiteManager
             errors.Add(new(nameof(SiteInput.LatitudeDeg), "Latitude must be between -90 and 90 degrees"));
         if (input.LongitudeDeg is not (>= -180 and <= 180))
             errors.Add(new(nameof(SiteInput.LongitudeDeg), "Longitude must be between -180 and 180 degrees"));
-        if (input.ElevationM is not (>= -500 and <= 9000))
-            errors.Add(new(nameof(SiteInput.ElevationM), "Elevation must be -500 to 9000 metres"));
+        if (input.ElevationM is not (>= -500 and <= 10000))
+            errors.Add(new(nameof(SiteInput.ElevationM), "Elevation must be -500 to 10000 metres"));
         return errors.Count > 0
             ? throw new SiteValidationException(errors)
             : input with { Name = name, LongitudeDeg = input.LongitudeDeg == 180 ? -180 : input.LongitudeDeg };

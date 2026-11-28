@@ -591,7 +591,7 @@ Choices and differences:
   it connects leaves a linked slot linked.
 - ASCOM gives no client name: the dashboard notice says "ASCOM client n". The notice lasts until the slot is linked
   again or the server restarts.
-- A client's elevation must be within -500 to 9000 m, the range of a site.
+- A client's elevation must be within ASCOM's -300 to 10000 m; a saved site may be -500 to 10000 m.
 - A change across the equator waits for the mount's next connection, as for any site, so a client that writes one
   reads the old value until then.
 - A sites entry that cannot be used stays in the file, and no id in the file or linked by a slot is given out again.
@@ -632,8 +632,8 @@ One automated pass over `66ab09d..b248a11`. Nine findings, all confirmed in the 
 5. A settings or sites file repeating a name stopped the server. It is treated as damaged.
 6. An old setup page undid a site or park name chosen since. Unchanged boxes keep the saved values.
 7. Limits were not watched during a slew's settle time.
-8. `SiteElevation` accepted -500 to -300 m, which ASCOM refuses. Now -300 to 9000: **ASCOM allows 10000 and a saved
-   site ends at 9000, for the owner to decide.**
+8. `SiteElevation` accepted -500 to -300 m, which ASCOM refuses. Now -300 to 10000; the owner raised a saved site's
+   upper limit from 9000 to 10000 m.
 9. Releasing a button cleared the reason its move was refused.
 
 Conform has not run since the site properties became writable.

@@ -113,7 +113,7 @@ public sealed class SiteManagerTests : IDisposable
     [InlineData("x", 0, 180.01, 0, "LongitudeDeg")]
     [InlineData("x", 0, -180.01, 0, "LongitudeDeg")]
     [InlineData("x", 0, 0, -500.1, "ElevationM")]
-    [InlineData("x", 0, 0, 9000.1, "ElevationM")]
+    [InlineData("x", 0, 0, 10000.1, "ElevationM")]
     public void A_field_that_cannot_be_used_is_named(string name, double lat, double lon, double elevation, string field)
     {
         var sites = Open();
@@ -135,7 +135,7 @@ public sealed class SiteManagerTests : IDisposable
 
     [Theory]
     [InlineData(-90, -180, -500)]
-    [InlineData(90, 179.999, 9000)]
+    [InlineData(90, 179.999, 10000)]
     public void The_ends_of_the_ranges_are_accepted(double lat, double lon, double elevation) =>
         Should.NotThrow(() => Open().Create(Input("x", lat, lon, elevation)));
 

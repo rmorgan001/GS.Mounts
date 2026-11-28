@@ -64,8 +64,8 @@ public static class SettingsValidator
                 yield return new("site", "Latitude must be between -90 and 90 degrees");
             else if (own.LongitudeDeg is not (>= -180 and < 180))
                 yield return new("site", "Longitude must be between -180 and 180 degrees");
-            else if (own.ElevationM is not (>= -500 and <= 9000))
-                yield return new("site", "Elevation must be -500 to 9000 metres");
+            else if (own.ElevationM is not (>= -500 and <= 10000))
+                yield return new("site", "Elevation must be -500 to 10000 metres");
             else if (own.Name is { Length: > 64 })
                 yield return new("site", "A site's name is at most 64 characters");
         }

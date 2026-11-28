@@ -253,8 +253,8 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
         set => Set(nameof(SiteElevation), value,
-            // ASCOM's range starts at -300 and a saved site's ends at 9000.
-            () => ChangeSite(value is >= -300 and <= 9000, site => site with { ElevationM = value }));
+            // ASCOM's range; a saved site may also be a little lower.
+            () => ChangeSite(value is >= -300 and <= 10000, site => site with { ElevationM = value }));
     }
 
     public double ApertureArea => Absent<double>(nameof(ApertureArea));

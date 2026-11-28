@@ -139,11 +139,11 @@ public sealed class SecondReviewTests : IDisposable
         _h.Settings.GetSlot(1).Site!.Custom!.LongitudeDeg.ShouldBe(0);
     }
 
-    // ASCOM's range of elevation starts at -300; a saved site's ends at 9000.
+    // ASCOM's range of elevation starts at -300; both it and a saved site's end at 10000.
     [Theory]
     [InlineData(-301)]
     [InlineData(-500)]
-    [InlineData(9001)]
+    [InlineData(10001)]
     public void An_elevation_outside_what_both_allow_is_refused(double elevation)
     {
         var telescope = Telescope();
@@ -152,9 +152,31 @@ public sealed class SecondReviewTests : IDisposable
         telescope.SiteElevation.ShouldBe(0);
     }
 
-    [Fact]
-    public void The_lowest_elevation_ASCOM_allows_is_taken() =>
-        Should.NotThrow(() => Telescope().SiteElevation = -300);
+    [Theory]
+    [InlineData(-300)]
+    [InlineData(10000)]
+    public void The_ends_of_ASCOMs_range_are_taken(double elevation)
+    {
+        var telescope = Telescope();
+
+        telescope.SiteElevation = elevation;
+
+        _h.Settings.GetSlot(1).Site!.Custom!.ElevationM.ShouldBe(elevation);
+        SettingsValidator.Validate(_h.Settings.GetSlot(1));
+    }
+
+    [Theory]
+    [InlineData(ControlMode.AscomOnly)]
+    [InlineData(ControlMode.Shared)]
+    public void A_client_may_change_the_site_where_ASCOM_may_command_the_mount(ControlMode mode)
+    {
+        _h.Configure(1, s => s with { ControlMode = mode });
+        var telescope = Telescope();
+
+        telescope.SiteLatitude = 10;
+
+        telescope.SiteLatitude.ShouldBe(10);
+    }
 
     // ---- Park settings and travel under a connected mount ----------------------------------------------
 

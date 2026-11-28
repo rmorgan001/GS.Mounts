@@ -7,7 +7,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Name: common name, required, 1-64 chars trimmed, unique case-insensitive.
 - LatitudeDeg: -90..+90, north positive.
 - LongitudeDeg: -180..+180, east positive (same as ASCOM SiteLongitude); +180 stored as -180.
-- ElevationM: -500..9000 metres.
+- ElevationM: -500..10000 metres. (Raised from 9000 by the owner, 2026-11-28, to cover ASCOM's range.)
 - CreatedUtc, ModifiedUtc: set by the manager.
 
 ## Storage
