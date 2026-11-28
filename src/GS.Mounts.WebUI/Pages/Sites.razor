@@ -10,17 +10,17 @@
 {
     @if (_view.ErrorMessage is { } error)
     {
-        <p class="message" role="alert">@error</p>
+        <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
     }
     @if (_view.InUse is { } used)
     {
-        <div class="message" role="alert">
+        <Notice Role="alert" About="@(used.Message)" Dismissed="@(_view.CancelDelete)">
             <p>@used.Message</p>
             <div class="row">
                 <button type="button" @onclick="_view.DetachAndDelete">@Text["DetachAndDelete"]</button>
                 <button type="button" @onclick="_view.CancelDelete">@Text["Cancel"]</button>
             </div>
-        </div>
+        </Notice>
     }
     <table>
         <thead>

@@ -11,15 +11,15 @@
 {
     @if (_view.ErrorMessage is { } error)
     {
-        <p class="message" role="alert">@error</p>
+        <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
     }
     @if (_saved)
     {
-        <p class="message ok">@Text["ServerSaved"]</p>
+        <Notice Class="message ok" Dismissed="@(() => _saved = false)">@Text["ServerSaved"]</Notice>
     }
     @if (_view.RestartNeeded)
     {
-        <p class="message">@Text["RestartNeeded"]</p>
+        <Notice>@Text["RestartNeeded"]</Notice>
     }
 
     <div class="cards">

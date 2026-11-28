@@ -61,11 +61,11 @@
 
     @if (_view.File.Length == 0 && !_view.MonitorRunning)
     {
-        <p class="message">@Text["MonitorStopped"] <a href="settings">@Text["Settings"]</a></p>
+        <Notice>@Text["MonitorStopped"] <a href="settings">@Text["Settings"]</a></Notice>
     }
     @if (_view.ErrorMessage is { } error)
     {
-        <p class="message" role="alert">@error</p>
+        <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
     }
     <p><small>@Text["ShowingEntries", _view.Entries.Count, _view.Matching]</small></p>
     <table class="log">

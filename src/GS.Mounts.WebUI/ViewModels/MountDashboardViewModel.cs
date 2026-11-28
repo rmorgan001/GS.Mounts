@@ -78,6 +78,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         private set => SetProperty(ref _error, value);
     }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string TargetRightAscension { get; set; } = "";
 
     public string TargetDeclination { get; set; } = "";

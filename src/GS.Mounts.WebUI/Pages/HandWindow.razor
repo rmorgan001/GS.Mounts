@@ -23,15 +23,15 @@ else
         </div>
         @if (_view.ErrorMessage is { } error)
         {
-            <p class="message" role="alert">@error</p>
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
         }
         @if (state.Snapshot?.FaultMessage is { } fault)
         {
-            <p class="message">@fault</p>
+            <Notice About="@(fault)">@fault</Notice>
         }
         @if (state.Stale)
         {
-            <p class="message">@Text["Stale"]</p>
+            <Notice>@Text["Stale"]</Notice>
         }
         @if (state.Snapshot is not null && state.Capabilities is { } can)
         {

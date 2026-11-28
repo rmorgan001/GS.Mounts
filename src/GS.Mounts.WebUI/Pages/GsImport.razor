@@ -11,7 +11,7 @@
             <h3>@Text["ImportFromGsServer"]</h3>
             @if (View.ErrorMessage is { } error)
             {
-                <p class="message" role="alert">@error</p>
+                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(error)">@error</Notice>
             }
             @if (View.NothingFound)
             {
@@ -52,7 +52,7 @@
                     </label>
                     @if (group.Blocked is { } blocked)
                     {
-                        <p class="message">@blocked</p>
+                        <Notice About="@(blocked)">@blocked</Notice>
                     }
                     <table>
                         <tbody>
@@ -88,7 +88,7 @@
                 }
                 @if (View.Applied)
                 {
-                    <p class="message ok">@Text["ImportDone"]</p>
+                    <Notice Class="message ok">@Text["ImportDone"]</Notice>
                 }
             }
             <div class="row actions">

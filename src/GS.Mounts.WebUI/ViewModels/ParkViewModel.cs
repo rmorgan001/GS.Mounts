@@ -42,6 +42,9 @@ public sealed class ParkViewModel(IMountPanel panel)
     /// <summary>The position being added or edited, or null.</summary>
     public ParkEditor? Edit { get; private set; }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     /// <summary>Why the last change was refused, or null.</summary>
     public string? ErrorMessage { get; private set; }
 

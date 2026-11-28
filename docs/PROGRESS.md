@@ -607,6 +607,12 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## An X on notifications (owner, 2026-11-28)
+
+Every message box on every page and dialog has an X. A closed refusal or "Saved" is forgotten, so the next one shows.
+A closed fault or "position stale" stays away while it is the same, and returns if it changes or comes back after
+clearing. Field errors on the Sites form and the Overview's fault column are not boxes and have none.
+
 ## Setup cards all as tall (owner, 2026-11-28)
 
 Every card on a mount's setup page is as tall as the tallest, in every row. The driver settings across the foot keep

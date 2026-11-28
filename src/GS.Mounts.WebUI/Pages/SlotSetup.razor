@@ -22,19 +22,19 @@ else
         <h2>@Text["Mount", Slot] <small>@Text["Setup"]</small></h2>
         @if (_asked is not null)
         {
-            <p class="banner">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</p>
+            <Notice Class="banner" About="@(_answered)">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</Notice>
         }
         @if (_view.ErrorMessage is { } error)
         {
-            <p class="message" role="alert">@error</p>
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
         }
         @if (_saved)
         {
-            <p class="message ok">@Text["Saved"]</p>
+            <Notice Class="message ok" Dismissed="@(() => _saved = false)">@Text["Saved"]</Notice>
         }
         @if (_view.Connected)
         {
-            <p class="message">@Text["DisconnectToChange", Slot]</p>
+            <Notice>@Text["DisconnectToChange", Slot]</Notice>
         }
 
         <div class="cards settings">

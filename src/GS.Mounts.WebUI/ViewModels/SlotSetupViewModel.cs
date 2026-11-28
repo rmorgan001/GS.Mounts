@@ -95,6 +95,9 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public bool Connected { get; private set; }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string? ErrorMessage
     {
         get => _error;

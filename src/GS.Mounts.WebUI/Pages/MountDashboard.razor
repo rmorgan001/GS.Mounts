@@ -41,23 +41,23 @@ else
         </div>
         @if (_view.ErrorMessage is { } error)
         {
-            <p class="message" role="alert">@error</p>
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
         }
         @if (state.Failure is { } failure)
         {
-            <p class="message">@failure</p>
+            <Notice About="@(failure)">@failure</Notice>
         }
         @if (s?.FaultMessage is { } fault)
         {
-            <p class="message">@fault</p>
+            <Notice About="@(fault)">@fault</Notice>
         }
         @if (state.SiteChangedBy is { } changer)
         {
-            <p class="message">@Text["SiteChangedBy", changer]</p>
+            <Notice About="@(changer)">@Text["SiteChangedBy", changer]</Notice>
         }
         @if (state.Stale)
         {
-            <p class="message">@Text["Stale"]</p>
+            <Notice>@Text["Stale"]</Notice>
         }
 
         @if (s is not null && state.Capabilities is { } can)
@@ -152,7 +152,7 @@ else
                     <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
                     @if (_view.ErrorMessage is { } refused)
                     {
-                        <p class="message" role="alert">@refused</p>
+                        <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(refused)">@refused</Notice>
                     }
                     <div class="row">
                         <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(_view.ConfirmSlew)">@Text["Slew"]</button>

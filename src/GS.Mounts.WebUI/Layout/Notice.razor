@@ -1,0 +1,39 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@if (_view.Showing)
+{
+    <div class="@($"{Class} notice")" role="@Role">
+        <div>@ChildContent</div>
+        <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
+    </div>
+}
+
+@code {
+    private readonly NoticeViewModel _view = new();
+
+    [Parameter]
+    public string Class { get; set; } = "message";
+
+    [Parameter]
+    public string? Role { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    /// <summary>What it says, if that can change: a changed one shows again after being closed.</summary>
+    [Parameter]
+    public object? About { get; set; }
+
+    /// <summary>Lets the page forget what it was saying, so that saying it again shows it again.</summary>
+    [Parameter]
+    public EventCallback Dismissed { get; set; }
+
+    protected override void OnParametersSet() => _view.Show(About);
+
+    private async Task Close()
+    {
+        if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
+        else _view.Close();
+    }
+}

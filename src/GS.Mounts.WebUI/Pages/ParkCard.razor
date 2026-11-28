@@ -37,7 +37,7 @@
     }
     @if (Parks.ErrorMessage is { } error && Parks.Edit is null)
     {
-        <p class="message" role="alert">@error</p>
+        <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(error)">@error</Notice>
     }
     <div class="row">
         <button type="button" @onclick="Parks.Add">@Text["Add"]</button>
@@ -55,7 +55,7 @@
             <label>@Text["Axis2"] (°) <input @bind="edit.Axis2" inputmode="decimal" /></label>
             @if (Parks.ErrorMessage is { } refused)
             {
-                <p class="message" role="alert">@refused</p>
+                <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(refused)">@refused</Notice>
             }
             <div class="row">
                 <button type="button" @onclick="Parks.UseCurrent">@Text["UseCurrent"]</button>

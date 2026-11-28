@@ -8,7 +8,7 @@
 <h2>@Text["Overview"]</h2>
 @if (_view?.Warning is { } warning)
 {
-    <p class="message" role="alert">@warning</p>
+    <Notice Role="alert" About="@(warning)">@warning</Notice>
 }
 <table>
     <thead>

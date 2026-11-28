@@ -13,7 +13,7 @@
         </div>
         @if (View.ErrorMessage is { } refused)
         {
-            <p class="message" role="alert">@refused</p>
+            <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)">@refused</Notice>
         }
         @if (_calculating)
         {

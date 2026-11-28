@@ -45,6 +45,9 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     /// <summary>How many entries pass the filters, shown or not.</summary>
     public int Matching { get; private set; }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string? ErrorMessage { get; private set; }
 
     public IReadOnlyList<MonitorEntry> Entries { get; private set; } = [];

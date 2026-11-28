@@ -34,6 +34,9 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
 
     public IImportPreview? Preview { get; private set; }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string? ErrorMessage { get; private set; }
 
     /// <summary>The groups have been saved.</summary>

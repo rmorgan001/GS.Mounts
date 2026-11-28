@@ -45,6 +45,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public bool LogSession { get; set; }
     public bool LogPolls { get; set; }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string? ErrorMessage
     {
         get => _error;

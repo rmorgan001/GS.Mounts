@@ -60,6 +60,9 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
         Longitude = Coordinates.Tidy(Longitude, CoordinateAxis.Longitude);
     }
 
+    /// <summary>The refusal has been read.</summary>
+    public void ClearError() => ErrorMessage = null;
+
     public string? ErrorMessage { get; private set; }
 
     /// <summary>What is wrong with each field, by the name it has in <see cref="SiteInput"/>.</summary>
