@@ -82,7 +82,7 @@
   <data name="PulseChart" xml:space="preserve"><value>Guide pulse timing</value></data>
   <data name="NoPulses" xml:space="preserve"><value>No guide pulses yet</value></data>
   <data name="PulseScale" xml:space="preserve"><value>Actual less requested length, full scale {0} ms</value></data>
-  <data name="LinkStatistics" xml:space="preserve"><value>Link statistics</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>Communications Statistics</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Queue wait ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>Round trip ms</value></data>
   <data name="Maximum" xml:space="preserve"><value>Maximum ms</value></data>
@@ -272,4 +272,5 @@ Stop the mounts and exit?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>Total Clients</value></data>
 </root>

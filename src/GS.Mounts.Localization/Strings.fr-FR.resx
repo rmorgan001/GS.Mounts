@@ -82,7 +82,7 @@
   <data name="PulseChart" xml:space="preserve"><value>Chronométrage des impulsions de guidage</value></data>
   <data name="NoPulses" xml:space="preserve"><value>Aucune impulsion de guidage pour l’instant</value></data>
   <data name="PulseScale" xml:space="preserve"><value>Durée réelle moins durée demandée, pleine échelle {0} ms</value></data>
-  <data name="LinkStatistics" xml:space="preserve"><value>Statistiques de liaison</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>Statistiques de communication</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Attente en file ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>Aller-retour ms</value></data>
   <data name="Maximum" xml:space="preserve"><value>Maximum ms</value></data>
@@ -272,4 +272,5 @@ Arrêter les montures et quitter ?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>Total des clients</value></data>
 </root>

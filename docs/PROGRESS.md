@@ -600,6 +600,11 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Size and wording (owner, 2026-11-28)
+
+The mount page is now at 75 % (replacing 50 %). The header's count reads "Total Clients:", and "Link statistics" is
+"Communications Statistics". The other languages' words want the native review.
+
 ## GoTo dialog (owner, 2026-11-28)
 
 The Target card is gone. Actions has a GoTo button that opens a dialog with the target and Slew, Sync and Cancel. It

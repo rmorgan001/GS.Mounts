@@ -82,7 +82,7 @@
   <data name="PulseChart" xml:space="preserve"><value>导星脉冲时序</value></data>
   <data name="NoPulses" xml:space="preserve"><value>尚无导星脉冲</value></data>
   <data name="PulseScale" xml:space="preserve"><value>实际时长减请求时长，满量程 {0} 毫秒</value></data>
-  <data name="LinkStatistics" xml:space="preserve"><value>链路统计</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>通信统计</value></data>
   <data name="QueueWait" xml:space="preserve"><value>排队时间 ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>往返时间 ms</value></data>
   <data name="Maximum" xml:space="preserve"><value>最大值 ms</value></data>
@@ -272,4 +272,5 @@
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>客户端总数</value></data>
 </root>

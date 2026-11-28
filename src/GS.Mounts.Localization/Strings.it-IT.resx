@@ -82,7 +82,7 @@
   <data name="PulseChart" xml:space="preserve"><value>Temporizzazione degli impulsi di guida</value></data>
   <data name="NoPulses" xml:space="preserve"><value>Ancora nessun impulso di guida</value></data>
   <data name="PulseScale" xml:space="preserve"><value>Durata effettiva meno richiesta, fondo scala {0} ms</value></data>
-  <data name="LinkStatistics" xml:space="preserve"><value>Statistiche del collegamento</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>Statistiche di comunicazione</value></data>
   <data name="QueueWait" xml:space="preserve"><value>Attesa in coda ms</value></data>
   <data name="RoundTrip" xml:space="preserve"><value>Andata e ritorno ms</value></data>
   <data name="Maximum" xml:space="preserve"><value>Massimo ms</value></data>
@@ -272,4 +272,5 @@ Fermare le montature e uscire?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>Client totali</value></data>
 </root>
