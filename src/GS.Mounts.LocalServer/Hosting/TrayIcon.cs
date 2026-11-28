@@ -48,20 +48,20 @@ internal sealed class TrayIcon : IDisposable
         try
         {
             using var strip = new ContextMenuStrip();
-            var actions = menu(question => MessageBox.Show(question, "GreenSwamp Mounts", MessageBoxButtons.YesNo,
+            var actions = menu(question => MessageBox.Show(question, TrayText.AppName, MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes);
             // Stop first and in red: it is the entry wanted in a hurry.
-            var stop = new ToolStripMenuItem("STOP ALL") { ForeColor = System.Drawing.Color.Red };
+            var stop = new ToolStripMenuItem(TrayText.StopAll) { ForeColor = System.Drawing.Color.Red };
             stop.Click += (_, _) => actions.StopAll();
-            var exit = new ToolStripMenuItem("Exit");
+            var exit = new ToolStripMenuItem(TrayText.Exit);
             exit.Click += (_, _) => actions.Exit();
-            var open = new ToolStripMenuItem("Open UI") { Enabled = actions.HasUi };
+            var open = new ToolStripMenuItem(TrayText.Open) { Enabled = actions.HasUi };
             open.Click += (_, _) => actions.OpenUi();
             strip.Items.AddRange([stop, new ToolStripSeparator(), open]);
             for (var number = 1; number <= Abstractions.Settings.SlotSettings.SlotCount; number++)
             {
                 var slot = number;
-                var setup = new ToolStripMenuItem($"Mount {slot} setup…") { Enabled = actions.HasUi };
+                var setup = new ToolStripMenuItem(TrayText.Setup(slot)) { Enabled = actions.HasUi };
                 setup.Click += (_, _) => actions.OpenSetup(slot);
                 strip.Items.Add(setup);
             }
@@ -69,7 +69,7 @@ internal sealed class TrayIcon : IDisposable
 
             using var icon = new NotifyIcon
             {
-                Icon = System.Drawing.SystemIcons.Application, Text = "GreenSwamp Mounts", ContextMenuStrip = strip,
+                Icon = System.Drawing.SystemIcons.Application, Text = TrayText.AppName, ContextMenuStrip = strip,
                 Visible = true
             };
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());

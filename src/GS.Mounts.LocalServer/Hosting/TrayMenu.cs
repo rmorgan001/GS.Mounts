@@ -43,13 +43,11 @@ public sealed class TrayMenu(
     public void Exit()
     {
         var connected = slots.Sessions.Where(s => s.ClientCount > 0)
-            .Select(s => $"Mount {s.Slot}: {s.ClientCount} {(s.ClientCount == 1 ? "client" : "clients")}")
+            .Select(s => TrayText.Clients(s.Slot, s.ClientCount))
             .ToArray();
         if (connected.Length > 0)
         {
-            var question = $"Clients are still connected.\n\n{string.Join('\n', connected)}\n\n"
-                           + "Stop the mounts and exit?";
-            if (!confirm(question)) return;
+            if (!confirm(TrayText.Question(string.Join('\n', connected)))) return;
             StopAll();
         }
         lifetime.RequestShutdown();

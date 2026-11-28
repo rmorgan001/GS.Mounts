@@ -107,7 +107,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             JsonNode? node = s.DriverSettings;
             foreach (var part in field.Key.Split('.')) node = (node as JsonObject)?[part];
-            Fields[field.Key] = node?.ToString() ?? "";
+            Fields[field.Key] = node is null ? "" : AsShown(field, node);
         }
         ErrorMessage = null;
     }
@@ -211,6 +211,21 @@ public sealed class SlotSetupViewModel : ObservableObject
             };
         }
         return values;
+    }
+
+    // A saved value as the page's editor holds it: numbers in the page's language, switches and choices as listed.
+    private static string AsShown(DriverSettingField field, JsonNode node)
+    {
+        var saved = node.ToString();
+        return field.Type switch
+        {
+            SettingFieldType.Number or SettingFieldType.Integer when double.TryParse(
+                saved, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) => Text(number),
+            SettingFieldType.Boolean when bool.TryParse(saved, out var on) => on.ToString(),
+            SettingFieldType.Choice => field.Choices?.FirstOrDefault(
+                c => c.Equals(saved, StringComparison.OrdinalIgnoreCase)) ?? saved,
+            _ => saved
+        };
     }
 
     private static string Text(double? value) => value?.ToString(CultureInfo.CurrentCulture) ?? "";

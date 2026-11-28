@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
+  <data name="Overview" xml:space="preserve"><value>Panoramica</value></data>
+  <data name="StopAll" xml:space="preserve"><value>FERMA TUTTO</value></data>
+  <data name="Night" xml:space="preserve"><value>Notte</value></data>
+  <data name="Mount" xml:space="preserve"><value>Montatura {0}</value></data>
+  <data name="Driver" xml:space="preserve"><value>Driver</value></data>
+  <data name="Port" xml:space="preserve"><value>Porta</value></data>
+  <data name="Link" xml:space="preserve"><value>Collegamento</value></data>
+  <data name="Clients" xml:space="preserve"><value>Client</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Interrogazioni/s</value></data>
+  <data name="Control" xml:space="preserve"><value>Controllo</value></data>
+  <data name="Fault" xml:space="preserve"><value>Guasto</value></data>
+  <data name="Name" xml:space="preserve"><value>Nome</value></data>
+  <data name="NotConfigured" xml:space="preserve"><value>Non configurata</value></data>
+  <data name="Stopped" xml:space="preserve"><value>Ordine di arresto inviato a tutte le montature</value></data>
+  <data name="LinkDisconnected" xml:space="preserve"><value>Disconnessa</value></data>
+  <data name="LinkConnected" xml:space="preserve"><value>Connessa</value></data>
+  <data name="LinkDegraded" xml:space="preserve"><value>Degradata</value></data>
+  <data name="LinkSerialFault" xml:space="preserve"><value>Errore seriale</value></data>
+  <data name="ControlShared" xml:space="preserve"><value>Condiviso</value></data>
+  <data name="ControlApiExclusive" xml:space="preserve"><value>Solo API</value></data>
+  <data name="ControlAscomOnly" xml:space="preserve"><value>Solo ASCOM</value></data>
+  <data name="NoSuchMount" xml:space="preserve"><value>Questa montatura non esiste</value></data>
+  <data name="Connect" xml:space="preserve"><value>Connetti</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>Disconnetti</value></data>
+  <data name="Stale" xml:space="preserve"><value>La posizione non è aggiornata: il collegamento con la montatura è scarso</value></data>
+  <data name="Position" xml:space="preserve"><value>Posizione</value></data>
+  <data name="RightAscension" xml:space="preserve"><value>Ascensione retta</value></data>
+  <data name="Declination" xml:space="preserve"><value>Declinazione</value></data>
+  <data name="Azimuth" xml:space="preserve"><value>Azimut</value></data>
+  <data name="Altitude" xml:space="preserve"><value>Altezza</value></data>
+  <data name="SiderealTime" xml:space="preserve"><value>Tempo siderale</value></data>
+  <data name="Axis1" xml:space="preserve"><value>Asse 1</value></data>
+  <data name="Axis2" xml:space="preserve"><value>Asse 2</value></data>
+  <data name="PierSide" xml:space="preserve"><value>Lato del pilastro</value></data>
+  <data name="PierEast" xml:space="preserve"><value>Est</value></data>
+  <data name="PierWest" xml:space="preserve"><value>Ovest</value></data>
+  <data name="PierUnknown" xml:space="preserve"><value>Sconosciuto</value></data>
+  <data name="Motion" xml:space="preserve"><value>Movimento</value></data>
+  <data name="SlewNone" xml:space="preserve"><value>Ferma</value></data>
+  <data name="SlewSettling" xml:space="preserve"><value>Assestamento</value></data>
+  <data name="SlewMoveAxis" xml:space="preserve"><value>Asse in movimento</value></data>
+  <data name="SlewRaDec" xml:space="preserve"><value>In puntamento</value></data>
+  <data name="SlewAltAz" xml:space="preserve"><value>In puntamento</value></data>
+  <data name="SlewPark" xml:space="preserve"><value>In parcheggio</value></data>
+  <data name="SlewHome" xml:space="preserve"><value>Ricerca posizione iniziale</value></data>
+  <data name="SlewHandPad" xml:space="preserve"><value>Pulsantiera</value></data>
+  <data name="Status" xml:space="preserve"><value>Stato</value></data>
+  <data name="Parked" xml:space="preserve"><value>Parcheggiata</value></data>
+  <data name="AtHome" xml:space="preserve"><value>In posizione iniziale</value></data>
+  <data name="Guiding" xml:space="preserve"><value>Guida</value></data>
+  <data name="Tracking" xml:space="preserve"><value>Inseguimento</value></data>
+  <data name="TrackingOn" xml:space="preserve"><value>Inseguimento attivo</value></data>
+  <data name="TrackingOff" xml:space="preserve"><value>Inseguimento disattivato</value></data>
+  <data name="TrackingRate" xml:space="preserve"><value>Velocità di inseguimento</value></data>
+  <data name="RateSidereal" xml:space="preserve"><value>Siderale</value></data>
+  <data name="RateLunar" xml:space="preserve"><value>Lunare</value></data>
+  <data name="RateSolar" xml:space="preserve"><value>Solare</value></data>
+  <data name="RateKing" xml:space="preserve"><value>King</value></data>
+  <data name="Target" xml:space="preserve"><value>Obiettivo</value></data>
+  <data name="Slew" xml:space="preserve"><value>Punta</value></data>
+  <data name="Sync" xml:space="preserve"><value>Sincronizza</value></data>
+  <data name="Abort" xml:space="preserve"><value>Ferma</value></data>
+  <data name="Park" xml:space="preserve"><value>Parcheggia</value></data>
+  <data name="Unpark" xml:space="preserve"><value>Togli dal parcheggio</value></data>
+  <data name="SetPark" xml:space="preserve"><value>Imposta qui il parcheggio</value></data>
+  <data name="FindHome" xml:space="preserve"><value>Trova posizione iniziale</value></data>
+  <data name="AutoHome" xml:space="preserve"><value>Posizione iniziale automatica</value></data>
+  <data name="Move" xml:space="preserve"><value>Muovi</value></data>
+  <data name="MoveRate" xml:space="preserve"><value>Velocità</value></data>
+  <data name="Guide" xml:space="preserve"><value>Impulso di guida (0,5 s)</value></data>
+  <data name="GuideNorth" xml:space="preserve"><value>Nord</value></data>
+  <data name="GuideSouth" xml:space="preserve"><value>Sud</value></data>
+  <data name="GuideEast" xml:space="preserve"><value>Est</value></data>
+  <data name="GuideWest" xml:space="preserve"><value>Ovest</value></data>
+  <data name="PulseChart" xml:space="preserve"><value>Temporizzazione degli impulsi di guida</value></data>
+  <data name="NoPulses" xml:space="preserve"><value>Ancora nessun impulso di guida</value></data>
+  <data name="PulseScale" xml:space="preserve"><value>Durata effettiva meno richiesta, fondo scala {0} ms</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>Statistiche del collegamento</value></data>
+  <data name="QueueWait" xml:space="preserve"><value>Attesa in coda ms</value></data>
+  <data name="RoundTrip" xml:space="preserve"><value>Andata e ritorno ms</value></data>
+  <data name="Maximum" xml:space="preserve"><value>Massimo ms</value></data>
+  <data name="Timeouts" xml:space="preserve"><value>Timeout</value></data>
+  <data name="Resyncs" xml:space="preserve"><value>Risincronizzazioni</value></data>
+  <data name="Retries" xml:space="preserve"><value>Tentativi ripetuti</value></data>
+  <data name="Late" xml:space="preserve"><value>Risposte in ritardo</value></data>
+  <data name="Express" xml:space="preserve"><value>Prioritaria</value></data>
+  <data name="Normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="Setup" xml:space="preserve"><value>Configurazione</value></data>
+  <data name="SetupAsked" xml:space="preserve"><value>Aperta da un’applicazione ASCOM — salva per tornare</value></data>
+  <data name="SetupAnswered" xml:space="preserve"><value>Fatto. Puoi chiudere questa pagina.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Salvato. Sito, limiti, intervalli, velocità di guida e controllo valgono subito; il resto alla prossima connessione.</value></data>
+  <data name="DisconnectToChange" xml:space="preserve"><value>Disconnetti la montatura {0} per cambiare driver o collegamento</value></data>
+  <data name="AllowRaw" xml:space="preserve"><value>Consenti comandi grezzi</value></data>
+  <data name="ActiveInterval" xml:space="preserve"><value>Intervallo in movimento (ms)</value></data>
+  <data name="IdleInterval" xml:space="preserve"><value>Intervallo a riposo (ms)</value></data>
+  <data name="PollNote" xml:space="preserve"><value>L’interrogazione dei due assi richiede circa 30–50 ms a 9600 baud; gli adattatori USB aggiungono la loro latenza.</value></data>
+  <data name="Site" xml:space="preserve"><value>Sito di osservazione</value></data>
+  <data name="Latitude" xml:space="preserve"><value>Latitudine (°, nord positivo)</value></data>
+  <data name="Longitude" xml:space="preserve"><value>Longitudine (°, est positivo)</value></data>
+  <data name="Elevation" xml:space="preserve"><value>Quota (m)</value></data>
+  <data name="EquatorialSystem" xml:space="preserve"><value>Coordinate</value></data>
+  <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentriche</value></data>
+  <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
+  <data name="ParkPosition" xml:space="preserve"><value>Posizione di parcheggio</value></data>
+  <data name="DefaultPark" xml:space="preserve"><value>Predefinita</value></data>
+  <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo il parcheggio</value></data>
+  <data name="Limits" xml:space="preserve"><value>Limiti</value></data>
+  <data name="HorizonLimit" xml:space="preserve"><value>Altezza minima (°)</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>A est del meridiano (°)</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>A ovest del meridiano (°)</value></data>
+  <data name="SyncLimit" xml:space="preserve"><value>Sincronizzazione massima (°)</value></data>
+  <data name="GuideRates" xml:space="preserve"><value>Velocità di guida</value></data>
+  <data name="DriverSettings" xml:space="preserve"><value>Impostazioni del driver</value></data>
+  <data name="Default" xml:space="preserve"><value>Predefinito</value></data>
+  <data name="Save" xml:space="preserve"><value>Salva</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annulla</value></data>
+  <data name="Discard" xml:space="preserve"><value>Annulla le modifiche</value></data>
+  <data name="SimulatorMountType" xml:space="preserve"><value>Tipo di montatura</value></data>
+  <data name="SimulatorHomeSensor" xml:space="preserve"><value>Sensori di posizione iniziale</value></data>
+  <data name="SimulatorMaximumRate" xml:space="preserve"><value>Velocità massima (°/s)</value></data>
+  <data name="SimulatorAcceleration" xml:space="preserve"><value>Accelerazione (°/s²)</value></data>
+  <data name="SimulatorLatency" xml:space="preserve"><value>Latenza del controllore (ms)</value></data>
+  <data name="SimulatorJitter" xml:space="preserve"><value>Variazione di latenza (ms)</value></data>
+  <data name="CanFindHome" xml:space="preserve"><value>Può trovare la posizione iniziale</value></data>
+  <data name="CanPark" xml:space="preserve"><value>Può parcheggiare</value></data>
+  <data name="CanUnpark" xml:space="preserve"><value>Può uscire dal parcheggio</value></data>
+  <data name="CanSetPark" xml:space="preserve"><value>Può impostare il parcheggio</value></data>
+  <data name="CanPulseGuide" xml:space="preserve"><value>Può guidare a impulsi</value></data>
+  <data name="CanSetGuideRates" xml:space="preserve"><value>Può impostare le velocità di guida</value></data>
+  <data name="CanSetTracking" xml:space="preserve"><value>Può attivare l’inseguimento</value></data>
+  <data name="CanSetRightAscensionRate" xml:space="preserve"><value>Può impostare la velocità in AR</value></data>
+  <data name="CanSetDeclinationRate" xml:space="preserve"><value>Può impostare la velocità in declinazione</value></data>
+  <data name="CanSetPierSide" xml:space="preserve"><value>Può scegliere il lato del pilastro</value></data>
+  <data name="CanSlew" xml:space="preserve"><value>Può puntare</value></data>
+  <data name="CanSlewAsync" xml:space="preserve"><value>Può puntare (asincrono)</value></data>
+  <data name="CanSlewAltAz" xml:space="preserve"><value>Può puntare in alt/az</value></data>
+  <data name="CanSlewAltAzAsync" xml:space="preserve"><value>Può puntare in alt/az (asincrono)</value></data>
+  <data name="CanSync" xml:space="preserve"><value>Può sincronizzare</value></data>
+  <data name="CanSyncAltAz" xml:space="preserve"><value>Può sincronizzare in alt/az</value></data>
+  <data name="CanMoveAxis1" xml:space="preserve"><value>Può muovere l’asse 1</value></data>
+  <data name="CanMoveAxis2" xml:space="preserve"><value>Può muovere l’asse 2</value></data>
+  <data name="ImportFromGsServer" xml:space="preserve"><value>Importa da GSServer</value></data>
+  <data name="ImportNothingFound" xml:space="preserve"><value>Nessuna impostazione di GSServer trovata per questo utente.</value></data>
+  <data name="ImportChooseOne" xml:space="preserve"><value>Più installazioni di GSServer hanno impostazioni salvate. Scegline una.</value></data>
+  <data name="ImportPath" xml:space="preserve"><value>File</value></data>
+  <data name="ImportVersion" xml:space="preserve"><value>Versione</value></data>
+  <data name="ImportWritten" xml:space="preserve"><value>Ultima scrittura</value></data>
+  <data name="ImportChoose" xml:space="preserve"><value>Usa</value></data>
+  <data name="ImportBrowse" xml:space="preserve"><value>Sfoglia per user.config</value></data>
+  <data name="ImportSite" xml:space="preserve"><value>Sito</value></data>
+  <data name="ImportPark" xml:space="preserve"><value>Parcheggio</value></data>
+  <data name="ImportGuiding" xml:space="preserve"><value>Guida</value></data>
+  <data name="ImportConnection" xml:space="preserve"><value>Connessione</value></data>
+  <data name="ImportLimits" xml:space="preserve"><value>Limiti</value></data>
+  <data name="ImportDriver" xml:space="preserve"><value>Opzioni del driver</value></data>
+  <data name="ImportRejected" xml:space="preserve"><value>Valori non utilizzabili</value></data>
+  <data name="ImportUnmapped" xml:space="preserve"><value>{0} impostazioni di GSServer non vengono importate</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Importato.</value></data>
+  <data name="ImportApply" xml:space="preserve"><value>Applica la selezione</value></data>
+  <data name="ImportClose" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Settings" xml:space="preserve"><value>Impostazioni</value></data>
+  <data name="ServerSaved" xml:space="preserve"><value>Salvato.</value></data>
+  <data name="RestartNeeded" xml:space="preserve"><value>Riavvia il server per usare la nuova porta web.</value></data>
+  <data name="Server" xml:space="preserve"><value>Server</value></data>
+  <data name="Language" xml:space="preserve"><value>Lingua</value></data>
+  <data name="WebPort" xml:space="preserve"><value>Porta web</value></data>
+  <data name="PortNote" xml:space="preserve"><value>Una nuova porta viene usata dopo il riavvio.</value></data>
+  <data name="LanAccess" xml:space="preserve"><value>Accesso dalla rete</value></data>
+  <data name="LanNote" xml:space="preserve"><value>Non ancora disponibile: le pagine sono servite solo a questo computer. Servirà un riavvio.</value></data>
+  <data name="Clock" xml:space="preserve"><value>Orologio</value></data>
+  <data name="ClockOffset" xml:space="preserve"><value>Anticipo su Windows</value></data>
+  <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="LogSession" xml:space="preserve"><value>Log di sessione</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Log del monitor</value></data>
+  <data name="LogPolls" xml:space="preserve"><value>Includi le interrogazioni di posizione</value></data>
+  <data name="Devices" xml:space="preserve"><value>Dispositivi</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categorie</value></data>
+  <data name="Types" xml:space="preserve"><value>Tipi</value></data>
+  <data name="Logs" xml:space="preserve"><value>Log</value></data>
+  <data name="Source" xml:space="preserve"><value>Origine</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
+  <data name="Slot" xml:space="preserve"><value>Slot</value></data>
+  <data name="All" xml:space="preserve"><value>Tutti</value></data>
+  <data name="Level" xml:space="preserve"><value>Livello</value></data>
+  <data name="TrafficOnly" xml:space="preserve"><value>Solo traffico della montatura</value></data>
+  <data name="Reload" xml:space="preserve"><value>Ricarica</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>Il monitor in tempo reale è spento. Si accende in</value></data>
+  <data name="ShowingEntries" xml:space="preserve"><value>{0} voci su {1}, le più recenti per prime.</value></data>
+  <data name="Method" xml:space="preserve"><value>Metodo</value></data>
+  <data name="Message" xml:space="preserve"><value>Messaggio</value></data>
+  <data name="Device" xml:space="preserve"><value>Dispositivo</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoria</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Esci</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Apri l’interfaccia</value></data>
+  <data name="TraySetup" xml:space="preserve"><value>Configura montatura {0}…</value></data>
+  <data name="TrayClient" xml:space="preserve"><value>Montatura {0}: {1} client</value></data>
+  <data name="TrayClients" xml:space="preserve"><value>Montatura {0}: {1} client</value></data>
+  <data name="TrayQuestion" xml:space="preserve"><value>Ci sono ancora client collegati.
+
+{0}
+
+Fermare le montature e uscire?</value></data>
+</root>

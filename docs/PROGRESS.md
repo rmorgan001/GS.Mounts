@@ -407,10 +407,10 @@ Built in pieces, each committed when finished (owner, 2026-11-27).
 | --- | --- |
 | 7a. Web server, layout, overview, STOP ALL, night theme, tray "Open UI" | Committed 2026-11-27 |
 | 7b. Mount dashboard | Committed 2026-11-27 |
-| 7c. Slot setup, `SetupDialog`, Chooser description | Committed. Applying settings to a connected mount follows with the settings work. Its tests were written with the code and not seen to fail first. |
-| 7d. Server settings | Not started |
-| 7e. Logs | Not started |
-| 7f. The five languages | Not started |
+| 7c. Slot setup, `SetupDialog`, Chooser description | Committed. Its tests were written with the code and not seen to fail first. |
+| 7d. Server settings | Committed |
+| 7e. Logs | Committed |
+| 7f. The five languages | Committed |
 
 7a. Release build with no warnings. Not code reviewed, and not looked at in a browser by a person.
 - The server project now uses the web SDK. Blazor's script is only collected for `Exe` projects, so a build step
@@ -534,6 +534,20 @@ enables it. The chosen language takes effect with step 7f. Tests seen to fail fi
 `/logs`: the live monitor (sorted by the performance counter) or one log file, filtered by slot, category and level,
 with a view of mount traffic only. The newest 500 matching entries are shown and the rest counted. A file is read
 when chosen or reloaded; only the server's own logs can be read. Tests seen to fail first.
+
+## Step 7f: five languages (2026-11-27)
+
+en-US, de-DE, fr-FR, it-IT and zh-CN for the pages and the tray. The saved language applies when a page is next
+loaded; the tray takes it when the server starts. `--lang` on the command line holds for that run over the saved
+one. Tests seen to fail first.
+
+- Where GSServer has the same text its translation was the starting point; wrong or untranslated ones were replaced.
+  The translations are otherwise the assistant's and **need a native speaker's review**.
+- Still English: messages built outside the pages (refusals from the settings service and the view models, the
+  GSServer import's field names and notes, the logs, ASCOM errors) and the names of monitor devices, categories and
+  types.
+- Fixed on the way: a driver number saved as 3.5 showed as such and saved as 35 where the comma is the decimal
+  point, and saved switches did not show in their lists.
 
 ## Step 3: Core and Abstractions
 

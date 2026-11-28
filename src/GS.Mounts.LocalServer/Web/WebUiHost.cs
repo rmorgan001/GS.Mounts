@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Net;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Setup;
@@ -45,7 +46,7 @@ public sealed class WebUiHost : IAsyncDisposable
     public static async Task<WebUiHost> StartAsync(
         int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits, ISlotSetup? setup = null,
         ISetupCoordinator? coordinator = null, IGsServerImport? import = null, IServerSetup? server = null,
-        ILogSource? logs = null)
+        ILogSource? logs = null, Func<string>? language = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -72,6 +73,18 @@ public sealed class WebUiHost : IAsyncDisposable
         builder.Services.AddMountWebUi();
 
         var app = builder.Build();
+        if (language is not null)
+        {
+            // Read for each request, so that a change shows when the page is next loaded. A page keeps the
+            // language it was loaded in.
+            app.Use((context, next) =>
+            {
+                var culture = CultureInfo.GetCultureInfo(language());
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = culture;
+                return next(context);
+            });
+        }
         app.MapMountWebUi();
         try
         {

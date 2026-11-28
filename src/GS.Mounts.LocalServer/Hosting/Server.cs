@@ -37,11 +37,11 @@ internal static class Server
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
-        LogSource logs, Action<MonitorType, string> log)
+        LogSource logs, Func<string> language, Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -93,6 +93,11 @@ internal static class Server
         try
         {
             StartupInformation.Log(monitor, arguments);
+            // A language on the command line holds for this run, whatever is saved.
+            string Language() => line.Language ?? settings.Server.Language;
+            // For the tray, whose thread starts later. Numbers on the pages are set request by request.
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture =
+                System.Globalization.CultureInfo.GetCultureInfo(Language());
             foreach (var message in settings.LoadMessages) Log(MonitorType.Warning, "Settings: " + message);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
             try
@@ -134,7 +139,7 @@ internal static class Server
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses), monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort),
-                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Log);
+                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
+  <data name="Overview" xml:space="preserve"><value>概览</value></data>
+  <data name="StopAll" xml:space="preserve"><value>全部停止</value></data>
+  <data name="Night" xml:space="preserve"><value>夜间</value></data>
+  <data name="Mount" xml:space="preserve"><value>赤道仪 {0}</value></data>
+  <data name="Driver" xml:space="preserve"><value>驱动</value></data>
+  <data name="Port" xml:space="preserve"><value>端口</value></data>
+  <data name="Link" xml:space="preserve"><value>链路</value></data>
+  <data name="Clients" xml:space="preserve"><value>客户端</value></data>
+  <data name="PollRate" xml:space="preserve"><value>轮询/秒</value></data>
+  <data name="Control" xml:space="preserve"><value>控制</value></data>
+  <data name="Fault" xml:space="preserve"><value>故障</value></data>
+  <data name="Name" xml:space="preserve"><value>名称</value></data>
+  <data name="NotConfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="Stopped" xml:space="preserve"><value>已向所有赤道仪发送停止指令</value></data>
+  <data name="LinkDisconnected" xml:space="preserve"><value>已断开</value></data>
+  <data name="LinkConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="LinkDegraded" xml:space="preserve"><value>质量下降</value></data>
+  <data name="LinkSerialFault" xml:space="preserve"><value>串口故障</value></data>
+  <data name="ControlShared" xml:space="preserve"><value>共享</value></data>
+  <data name="ControlApiExclusive" xml:space="preserve"><value>仅 API</value></data>
+  <data name="ControlAscomOnly" xml:space="preserve"><value>仅 ASCOM</value></data>
+  <data name="NoSuchMount" xml:space="preserve"><value>没有该赤道仪</value></data>
+  <data name="Connect" xml:space="preserve"><value>连接</value></data>
+  <data name="Disconnect" xml:space="preserve"><value>断开</value></data>
+  <data name="Stale" xml:space="preserve"><value>位置数据已过时：与赤道仪的连接不良</value></data>
+  <data name="Position" xml:space="preserve"><value>位置</value></data>
+  <data name="RightAscension" xml:space="preserve"><value>赤经</value></data>
+  <data name="Declination" xml:space="preserve"><value>赤纬</value></data>
+  <data name="Azimuth" xml:space="preserve"><value>方位角</value></data>
+  <data name="Altitude" xml:space="preserve"><value>高度角</value></data>
+  <data name="SiderealTime" xml:space="preserve"><value>恒星时</value></data>
+  <data name="Axis1" xml:space="preserve"><value>轴 1</value></data>
+  <data name="Axis2" xml:space="preserve"><value>轴 2</value></data>
+  <data name="PierSide" xml:space="preserve"><value>立柱侧</value></data>
+  <data name="PierEast" xml:space="preserve"><value>东</value></data>
+  <data name="PierWest" xml:space="preserve"><value>西</value></data>
+  <data name="PierUnknown" xml:space="preserve"><value>未知</value></data>
+  <data name="Motion" xml:space="preserve"><value>运动</value></data>
+  <data name="SlewNone" xml:space="preserve"><value>静止</value></data>
+  <data name="SlewSettling" xml:space="preserve"><value>稳定中</value></data>
+  <data name="SlewMoveAxis" xml:space="preserve"><value>轴运动中</value></data>
+  <data name="SlewRaDec" xml:space="preserve"><value>转动中</value></data>
+  <data name="SlewAltAz" xml:space="preserve"><value>转动中</value></data>
+  <data name="SlewPark" xml:space="preserve"><value>正在停放</value></data>
+  <data name="SlewHome" xml:space="preserve"><value>正在寻找原点</value></data>
+  <data name="SlewHandPad" xml:space="preserve"><value>手控</value></data>
+  <data name="Status" xml:space="preserve"><value>状态</value></data>
+  <data name="Parked" xml:space="preserve"><value>已停放</value></data>
+  <data name="AtHome" xml:space="preserve"><value>位于原点</value></data>
+  <data name="Guiding" xml:space="preserve"><value>导星</value></data>
+  <data name="Tracking" xml:space="preserve"><value>跟踪</value></data>
+  <data name="TrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
+  <data name="TrackingOff" xml:space="preserve"><value>跟踪关闭</value></data>
+  <data name="TrackingRate" xml:space="preserve"><value>跟踪速率</value></data>
+  <data name="RateSidereal" xml:space="preserve"><value>恒星</value></data>
+  <data name="RateLunar" xml:space="preserve"><value>月球</value></data>
+  <data name="RateSolar" xml:space="preserve"><value>太阳</value></data>
+  <data name="RateKing" xml:space="preserve"><value>King</value></data>
+  <data name="Target" xml:space="preserve"><value>目标</value></data>
+  <data name="Slew" xml:space="preserve"><value>转向</value></data>
+  <data name="Sync" xml:space="preserve"><value>同步</value></data>
+  <data name="Abort" xml:space="preserve"><value>停止</value></data>
+  <data name="Park" xml:space="preserve"><value>停放</value></data>
+  <data name="Unpark" xml:space="preserve"><value>解除停放</value></data>
+  <data name="SetPark" xml:space="preserve"><value>将此处设为停放位</value></data>
+  <data name="FindHome" xml:space="preserve"><value>寻找原点</value></data>
+  <data name="AutoHome" xml:space="preserve"><value>自动归位</value></data>
+  <data name="Move" xml:space="preserve"><value>移动</value></data>
+  <data name="MoveRate" xml:space="preserve"><value>速率</value></data>
+  <data name="Guide" xml:space="preserve"><value>导星脉冲（0.5 秒）</value></data>
+  <data name="GuideNorth" xml:space="preserve"><value>北</value></data>
+  <data name="GuideSouth" xml:space="preserve"><value>南</value></data>
+  <data name="GuideEast" xml:space="preserve"><value>东</value></data>
+  <data name="GuideWest" xml:space="preserve"><value>西</value></data>
+  <data name="PulseChart" xml:space="preserve"><value>导星脉冲时序</value></data>
+  <data name="NoPulses" xml:space="preserve"><value>尚无导星脉冲</value></data>
+  <data name="PulseScale" xml:space="preserve"><value>实际时长减请求时长，满量程 {0} 毫秒</value></data>
+  <data name="LinkStatistics" xml:space="preserve"><value>链路统计</value></data>
+  <data name="QueueWait" xml:space="preserve"><value>排队时间 ms</value></data>
+  <data name="RoundTrip" xml:space="preserve"><value>往返时间 ms</value></data>
+  <data name="Maximum" xml:space="preserve"><value>最大值 ms</value></data>
+  <data name="Timeouts" xml:space="preserve"><value>超时</value></data>
+  <data name="Resyncs" xml:space="preserve"><value>重新同步</value></data>
+  <data name="Retries" xml:space="preserve"><value>重试</value></data>
+  <data name="Late" xml:space="preserve"><value>迟到应答</value></data>
+  <data name="Express" xml:space="preserve"><value>优先</value></data>
+  <data name="Normal" xml:space="preserve"><value>普通</value></data>
+  <data name="Setup" xml:space="preserve"><value>设置</value></data>
+  <data name="SetupAsked" xml:space="preserve"><value>由 ASCOM 应用打开——保存后返回</value></data>
+  <data name="SetupAnswered" xml:space="preserve"><value>完成。可以关闭此页面。</value></data>
+  <data name="Saved" xml:space="preserve"><value>已保存。观测地点、限位、轮询间隔、导星速率和控制方式立即生效；其他更改在下次连接时生效。</value></data>
+  <data name="DisconnectToChange" xml:space="preserve"><value>断开赤道仪 {0} 后才能更改驱动或连接</value></data>
+  <data name="AllowRaw" xml:space="preserve"><value>允许原始指令</value></data>
+  <data name="ActiveInterval" xml:space="preserve"><value>运动时轮询间隔（毫秒）</value></data>
+  <data name="IdleInterval" xml:space="preserve"><value>空闲时轮询间隔（毫秒）</value></data>
+  <data name="PollNote" xml:space="preserve"><value>在 9600 波特率下，查询两个轴约需 30 至 50 毫秒；USB 适配器还会增加延迟。</value></data>
+  <data name="Site" xml:space="preserve"><value>观测地点</value></data>
+  <data name="Latitude" xml:space="preserve"><value>纬度（°，北为正）</value></data>
+  <data name="Longitude" xml:space="preserve"><value>经度（°，东为正）</value></data>
+  <data name="Elevation" xml:space="preserve"><value>海拔（米）</value></data>
+  <data name="EquatorialSystem" xml:space="preserve"><value>坐标</value></data>
+  <data name="EquatorialTopocentric" xml:space="preserve"><value>站心</value></data>
+  <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
+  <data name="ParkPosition" xml:space="preserve"><value>停放位置</value></data>
+  <data name="DefaultPark" xml:space="preserve"><value>默认</value></data>
+  <data name="TrackAfterUnpark" xml:space="preserve"><value>解除停放后跟踪</value></data>
+  <data name="Limits" xml:space="preserve"><value>限位</value></data>
+  <data name="HorizonLimit" xml:space="preserve"><value>最低高度角（°）</value></data>
+  <data name="HourAngleEast" xml:space="preserve"><value>子午线以东（°）</value></data>
+  <data name="HourAngleWest" xml:space="preserve"><value>子午线以西（°）</value></data>
+  <data name="SyncLimit" xml:space="preserve"><value>最大同步量（°）</value></data>
+  <data name="GuideRates" xml:space="preserve"><value>导星速率</value></data>
+  <data name="DriverSettings" xml:space="preserve"><value>驱动设置</value></data>
+  <data name="Default" xml:space="preserve"><value>默认</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Discard" xml:space="preserve"><value>放弃更改</value></data>
+  <data name="SimulatorMountType" xml:space="preserve"><value>赤道仪类型</value></data>
+  <data name="SimulatorHomeSensor" xml:space="preserve"><value>原点传感器</value></data>
+  <data name="SimulatorMaximumRate" xml:space="preserve"><value>最大速率（°/s）</value></data>
+  <data name="SimulatorAcceleration" xml:space="preserve"><value>加速度（°/s²）</value></data>
+  <data name="SimulatorLatency" xml:space="preserve"><value>控制器延迟（毫秒）</value></data>
+  <data name="SimulatorJitter" xml:space="preserve"><value>延迟抖动（毫秒）</value></data>
+  <data name="CanFindHome" xml:space="preserve"><value>可寻找原点</value></data>
+  <data name="CanPark" xml:space="preserve"><value>可停放</value></data>
+  <data name="CanUnpark" xml:space="preserve"><value>可解除停放</value></data>
+  <data name="CanSetPark" xml:space="preserve"><value>可设置停放位</value></data>
+  <data name="CanPulseGuide" xml:space="preserve"><value>支持脉冲导星</value></data>
+  <data name="CanSetGuideRates" xml:space="preserve"><value>可设置导星速率</value></data>
+  <data name="CanSetTracking" xml:space="preserve"><value>可开关跟踪</value></data>
+  <data name="CanSetRightAscensionRate" xml:space="preserve"><value>可设置赤经速率</value></data>
+  <data name="CanSetDeclinationRate" xml:space="preserve"><value>可设置赤纬速率</value></data>
+  <data name="CanSetPierSide" xml:space="preserve"><value>可设置立柱侧</value></data>
+  <data name="CanSlew" xml:space="preserve"><value>可转向</value></data>
+  <data name="CanSlewAsync" xml:space="preserve"><value>可转向（异步）</value></data>
+  <data name="CanSlewAltAz" xml:space="preserve"><value>可按地平坐标转向</value></data>
+  <data name="CanSlewAltAzAsync" xml:space="preserve"><value>可按地平坐标转向（异步）</value></data>
+  <data name="CanSync" xml:space="preserve"><value>可同步</value></data>
+  <data name="CanSyncAltAz" xml:space="preserve"><value>可按地平坐标同步</value></data>
+  <data name="CanMoveAxis1" xml:space="preserve"><value>可移动轴 1</value></data>
+  <data name="CanMoveAxis2" xml:space="preserve"><value>可移动轴 2</value></data>
+  <data name="ImportFromGsServer" xml:space="preserve"><value>从 GSServer 导入</value></data>
+  <data name="ImportNothingFound" xml:space="preserve"><value>未找到该用户的 GSServer 设置。</value></data>
+  <data name="ImportChooseOne" xml:space="preserve"><value>多个 GSServer 安装保存了设置，请选择一个。</value></data>
+  <data name="ImportPath" xml:space="preserve"><value>文件</value></data>
+  <data name="ImportVersion" xml:space="preserve"><value>版本</value></data>
+  <data name="ImportWritten" xml:space="preserve"><value>最后写入时间</value></data>
+  <data name="ImportChoose" xml:space="preserve"><value>使用</value></data>
+  <data name="ImportBrowse" xml:space="preserve"><value>浏览 user.config</value></data>
+  <data name="ImportSite" xml:space="preserve"><value>地点</value></data>
+  <data name="ImportPark" xml:space="preserve"><value>停放</value></data>
+  <data name="ImportGuiding" xml:space="preserve"><value>导星</value></data>
+  <data name="ImportConnection" xml:space="preserve"><value>连接</value></data>
+  <data name="ImportLimits" xml:space="preserve"><value>限位</value></data>
+  <data name="ImportDriver" xml:space="preserve"><value>驱动选项</value></data>
+  <data name="ImportRejected" xml:space="preserve"><value>无法使用的值</value></data>
+  <data name="ImportUnmapped" xml:space="preserve"><value>{0} 项 GSServer 设置未导入</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>已导入。</value></data>
+  <data name="ImportApply" xml:space="preserve"><value>应用所选项</value></data>
+  <data name="ImportClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="Settings" xml:space="preserve"><value>设置</value></data>
+  <data name="ServerSaved" xml:space="preserve"><value>已保存。</value></data>
+  <data name="RestartNeeded" xml:space="preserve"><value>重启服务器后使用新的网页端口。</value></data>
+  <data name="Server" xml:space="preserve"><value>服务器</value></data>
+  <data name="Language" xml:space="preserve"><value>语言</value></data>
+  <data name="WebPort" xml:space="preserve"><value>网页端口</value></data>
+  <data name="PortNote" xml:space="preserve"><value>新端口在重启后生效。</value></data>
+  <data name="LanAccess" xml:space="preserve"><value>网络访问</value></data>
+  <data name="LanNote" xml:space="preserve"><value>尚未提供：页面仅供本机访问。启用时需要重启。</value></data>
+  <data name="Clock" xml:space="preserve"><value>时钟</value></data>
+  <data name="ClockOffset" xml:space="preserve"><value>比 Windows 快</value></data>
+  <data name="Monitor" xml:space="preserve"><value>监视器</value></data>
+  <data name="LogSession" xml:space="preserve"><value>会话日志</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>实时监视</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>监视日志</value></data>
+  <data name="LogPolls" xml:space="preserve"><value>包含位置轮询</value></data>
+  <data name="Devices" xml:space="preserve"><value>设备</value></data>
+  <data name="Categories" xml:space="preserve"><value>类别</value></data>
+  <data name="Types" xml:space="preserve"><value>类型</value></data>
+  <data name="Logs" xml:space="preserve"><value>日志</value></data>
+  <data name="Source" xml:space="preserve"><value>来源</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>实时监视</value></data>
+  <data name="Slot" xml:space="preserve"><value>插槽</value></data>
+  <data name="All" xml:space="preserve"><value>全部</value></data>
+  <data name="Level" xml:space="preserve"><value>级别</value></data>
+  <data name="TrafficOnly" xml:space="preserve"><value>仅赤道仪通信</value></data>
+  <data name="Reload" xml:space="preserve"><value>重新载入</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>实时监视已关闭。开启位置：</value></data>
+  <data name="ShowingEntries" xml:space="preserve"><value>显示 {1} 条中的 {0} 条，最新的在前。</value></data>
+  <data name="Method" xml:space="preserve"><value>方法</value></data>
+  <data name="Message" xml:space="preserve"><value>消息</value></data>
+  <data name="Device" xml:space="preserve"><value>设备</value></data>
+  <data name="Category" xml:space="preserve"><value>类别</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>打开界面</value></data>
+  <data name="TraySetup" xml:space="preserve"><value>赤道仪 {0} 设置…</value></data>
+  <data name="TrayClient" xml:space="preserve"><value>赤道仪 {0}：{1} 个客户端</value></data>
+  <data name="TrayClients" xml:space="preserve"><value>赤道仪 {0}：{1} 个客户端</value></data>
+  <data name="TrayQuestion" xml:space="preserve"><value>仍有客户端连接。
+
+{0}
+
+停止赤道仪并退出？</value></data>
+</root>
