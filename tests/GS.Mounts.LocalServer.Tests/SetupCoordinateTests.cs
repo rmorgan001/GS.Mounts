@@ -42,21 +42,21 @@ public sealed class SetupCoordinateTests : IDisposable
         var view = View();
 
         view.Latitude.ShouldBe("51.5");
-        view.LatitudeAlso.ShouldBe("51.5° · 51° 30′ 00.0″ N");
-        view.LongitudeAlso.ShouldBe("0° · 0° 00′ 00.0″ E");
+        view.LatitudeAlso.ShouldBe("51° 30′ 00.0″ N");
+        view.LongitudeAlso.ShouldBe("0° 00′ 00.0″ E");
     }
 
-    // Whichever way it is typed, both are there to read.
+    // The box holds what was typed; the line under it is the same angle in degrees, minutes and seconds.
     [Theory]
     [InlineData("-1.5")]
     [InlineData("1:30:00 W")]
-    public void Both_forms_follow_either_way_of_typing(string typed)
+    public void The_line_under_the_box_follows_either_way_of_typing(string typed)
     {
         var view = View();
 
         view.Longitude = typed;
 
-        view.LongitudeAlso.ShouldBe("-1.5° · 1° 30′ 00.0″ W");
+        view.LongitudeAlso.ShouldBe("1° 30′ 00.0″ W");
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class SetupCoordinateTests : IDisposable
         view.Latitude = "33:54:00 S";
         view.Longitude = "151 12 00 E";
 
-        view.LatitudeAlso.ShouldBe("-33.9° · 33° 54′ 00.0″ S");
+        view.LatitudeAlso.ShouldBe("33° 54′ 00.0″ S");
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         var site = _h.Settings.GetSlot(1).Site!.Custom!;

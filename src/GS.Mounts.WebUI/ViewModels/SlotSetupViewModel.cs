@@ -65,7 +65,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string Latitude { get; set; } = "";
     public string Longitude { get; set; } = "";
 
-    /// <summary>The latitude in the other form too, or empty if it cannot be read.</summary>
+    /// <summary>The latitude in degrees, minutes and seconds, or empty if it cannot be read.</summary>
     public string LatitudeAlso => Also(Latitude, CoordinateAxis.Latitude);
 
     public string LongitudeAlso => Also(Longitude, CoordinateAxis.Longitude);
@@ -259,13 +259,10 @@ public sealed class SlotSetupViewModel : ObservableObject
                 ? degrees
                 : throw new FormatException($"{name} must be degrees, or degrees:minutes:seconds");
 
-    // Decimal degrees and degrees, minutes and seconds, whichever was typed.
-    private static string Also(string text, CoordinateAxis axis)
-    {
-        var culture = CultureInfo.CurrentCulture;
-        if (!CoordinateText.TryParse(text, axis, culture, out var degrees)) return "";
-        return $"{degrees.ToString("0.######", culture)}\u00b0 \u00b7 {CoordinateText.Dms(degrees, axis, culture)}";
-    }
+    private static string Also(string text, CoordinateAxis axis) =>
+        CoordinateText.TryParse(text, axis, CultureInfo.CurrentCulture, out var degrees)
+            ? CoordinateText.Dms(degrees, axis, CultureInfo.CurrentCulture)
+            : "";
 
     private static double Sidereal => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
 
