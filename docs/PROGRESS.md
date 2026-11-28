@@ -607,6 +607,14 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Third code review (2026-11-28)
+
+The owner asked for a deep review and every recommendation fixed. `/code-review xhigh 0051bc2..HEAD` gave 27 findings;
+all were changed in code, with tests where the fault could be reached by one. Among them: a mount able to move again
+after Abort; fast guide pulses passing limits; a park position changed during a park; the STOP ALL question cut off;
+the spiral search freezing the page's Abort; one mount's pad switches following to another. Also, announced as an abort,
+a slew ended by stopping one axis. What remains is in `OPEN-ITEMS.md`.
+
 ## Voice announcements (owner, 2026-11-28)
 
 - Per mount (`voice`, off by default), on its setup page; voice and volume (GSServer's 50) on the Settings page with a
