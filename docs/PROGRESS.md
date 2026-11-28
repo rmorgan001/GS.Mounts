@@ -610,6 +610,10 @@ The header carries the colour switch of GS Point3D Web, Day, Dark, Dusk, Night a
 Barlow fonts (served by this server, SIL Open Font License in `wwwroot/fonts/OFL.txt`) and its style of cards, tables
 and buttons. Dark is now the default. Each browser keeps its choice; an earlier "Night" choice carries over.
 
+Layout: pages are centred and no wider than 1360 px; boxes in a card share a width; the dashboard has a toolbar with
+state chips, grouped target and park buttons, and guide pulses laid out as a compass; Save stays at the foot of the
+setup and settings pages.
+
 Differences from GS Point3D Web: the night theme's reds have no green or blue at all; the own-colours panel has five
 pickers and "Start from", without export and import.
 

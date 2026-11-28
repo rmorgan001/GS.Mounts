@@ -46,7 +46,8 @@ h1:focus { outline: none; }
 .shell { display: flex; min-height: 100vh; }
 .page { flex: 1; min-width: 0; }
 header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; min-height: var(--header-height); padding: .4rem 1.25rem; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--sky) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-main { padding: 8px 1.5rem 32px; overflow-x: auto; }
+/* Not a scrolling box: the Save bar sticks to the window. */
+main { padding: 8px 1.5rem 32px; }
 
 /* ===== Menu ===== */
 nav { width: 230px; flex-shrink: 0; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
@@ -146,10 +147,38 @@ table.log td { white-space: nowrap; vertical-align: top; }
 table.log td.text { white-space: normal; word-break: break-word; font-family: var(--font-code); }
 tr.level-Error td, tr.level-Warning td { color: var(--red); }
 
+/* Wide tables scroll by themselves where the window is narrow. */
+@media (max-width: 960px) {
+    main > table { display: block; overflow-x: auto; }
+}
+
 @media (max-width: 720px) {
     nav { width: 62px; padding: 12px 6px; }
     nav .label, nav .brand-mark { display: none; }
 }
+
+/* ===== Arrangement ===== */
+main { width: 100%; max-width: 1360px; margin: 0 auto; }
+/* In a card every box is one width, so that they stand in a column. */
+.cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: none; }
+.cards { align-items: start; }
+.toolbar { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; }
+.toolbar button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
+.toolbar .end { margin-left: auto; font-weight: 600; }
+.chip { padding: .15rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--mare); font-size: .85rem; }
+.chip.live { border-color: var(--green); color: var(--green); }
+.target { margin-bottom: 10px; }
+.buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.cards dl { gap: 0; }
+.cards dl dt, .cards dl dd { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.cards dl dt { padding-right: 18px; }
+.cards dl dd { text-align: right; }
+.pad { justify-content: center; }
+.pad.guide { grid-template-columns: repeat(3, 78px); grid-template-rows: repeat(3, 38px); }
+.pad.guide button { font-size: .9rem; padding: 0; }
+.fields { column-gap: 40px; }
+.actions.sticky { position: sticky; bottom: 0; z-index: 40; margin-bottom: 0; padding: 12px 0; background: color-mix(in srgb, var(--sky) 90%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.actions.sticky button { min-width: 8rem; }
 
 /* ======================================================================================================
    Themes, the same as in GS Point3D Web and GS Test Harness. The default is the dark look above. The header's

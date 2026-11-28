@@ -17,7 +17,7 @@ else
     var s = state.Snapshot;
     <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
 
-    <div class="bar">
+    <div class="bar toolbar">
         @if (state.ConnectedHere)
         {
             <button type="button" @onclick="() => Off(() => _view.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
@@ -26,9 +26,9 @@ else
         {
             <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
         }
-        <span>@Text["Clients"]: @state.Clients</span>
-        <span>@Text["Control"]: @Text["Control" + state.ControlMode]</span>
-        <a href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
+        <span class="chip @(state.Clients > 0 ? "live" : "")">@Text["Clients"]: @state.Clients</span>
+        <span class="chip">@Text["Control"]: @Text["Control" + state.ControlMode]</span>
+        <a class="end" href="@($"mount/{Slot}/setup")">@Text["Setup"]</a>
     </div>
     @if (_view.ErrorMessage is { } error)
     {
@@ -86,16 +86,16 @@ else
                     </select>
                 </div>
                 <h3>@Text["Target"]</h3>
-                <div class="row">
+                <div class="target">
                     <label>@Text["RightAscension"] (h) <input @bind="_view.TargetRightAscension" /></label>
                     <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
                 </div>
-                <div class="row">
+                <div class="buttons">
                     <button type="button" disabled="@(!can.CanSlewAsync)" @onclick="() => Off(() => _view.SlewCommand.Execute(null))">@Text["Slew"]</button>
                     <button type="button" disabled="@(!can.CanSync)" @onclick="() => Off(() => _view.SyncCommand.Execute(null))">@Text["Sync"]</button>
                     <button type="button" class="stop" @onclick="() => Off(() => _view.AbortCommand.Execute(null))">@Text["Abort"]</button>
                 </div>
-                <div class="row">
+                <div class="buttons">
                     <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
                     <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
                     <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
@@ -126,10 +126,10 @@ else
                     </select>
                 </label>
                 <h3>@Text["Guide"]</h3>
-                <div class="row">
+                <div class="pad guide">
                     @foreach (var direction in Enum.GetValues<GuideDirection>())
                     {
-                        <button type="button" disabled="@(!can.CanPulseGuide)"
+                        <button type="button" class="@Place(direction)" disabled="@(!can.CanPulseGuide)"
                                 @onclick="() => Off(() => _view.Pulse(direction, PulseMilliseconds))">@Text["Guide" + direction]</button>
                     }
                 </div>
@@ -201,6 +201,15 @@ else
     public int Slot { get; set; }
 
     protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
+
+    // North at the top, as the buttons are read: a compass.
+    private static string Place(GuideDirection direction) => direction switch
+    {
+        GuideDirection.North => "up",
+        GuideDirection.South => "down",
+        GuideDirection.East => "right",
+        _ => "left"
+    };
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
 

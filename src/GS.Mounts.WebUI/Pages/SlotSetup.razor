@@ -226,7 +226,7 @@ else
         <GsImport View="_import" Imported="Reload" />
     }
 
-    <div class="row actions">
+    <div class="row actions sticky">
         <button type="button" @onclick="Save">@Text["Save"]</button>
         @if (_asked is not null && !_answered)
         {
