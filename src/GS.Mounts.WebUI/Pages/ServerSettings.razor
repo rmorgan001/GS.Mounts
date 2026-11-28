@@ -44,6 +44,36 @@
             </dl>
         </section>
 
+        @if (_view.CanSpeak)
+        {
+            <section>
+                <h3>@Text["Voice"]</h3>
+                <label>@Text["Voice"]
+                    <select @bind="_view.VoiceName">
+                        <option value="">@Text["Default"]</option>
+                        @foreach (var voice in _view.Voices)
+                        {
+                            <option value="@voice">@voice</option>
+                        }
+                    </select>
+                </label>
+                <label>@Text["Volume"]
+                    <select @bind="_view.VoiceVolume">
+                        @for (var volume = 0; volume <= 100; volume += 10)
+                        {
+                            <option value="@volume">@volume</option>
+                        }
+                        @if (_view.VoiceVolume % 10 != 0)
+                        {
+                            <option value="@_view.VoiceVolume">@_view.VoiceVolume</option>
+                        }
+                    </select>
+                </label>
+                <p><small>@Text["VoiceNote"]</small></p>
+                <div class="row"><button type="button" @onclick="TryVoice">@Text["TestVoice"]</button></div>
+            </section>
+        }
+
         <section class="wide">
             <h3>@Text["Monitor"]</h3>
             <div class="row">
@@ -97,8 +127,11 @@
 
     protected override void OnInitialized()
     {
-        if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup) _view = new ServerSettingsViewModel(setup);
+        if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
+            _view = new ServerSettingsViewModel(setup, Services.GetService(typeof(ISpeech)) as ISpeech);
     }
+
+    private void TryVoice() => _view!.TryVoice(Text["SayVoiceActive"]);
 
     private void Discard()
     {

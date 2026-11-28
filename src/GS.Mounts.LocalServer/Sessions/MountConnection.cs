@@ -146,6 +146,9 @@ internal sealed class MountConnection : IDisposable
         layer.Faulted += (_, message) => Log(MonitorType.Error, message);
         layer.ParkedChanged += (_, parked) => Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
         layer.ParkPositionChanged += (_, position) => Save(slot => WithPark(slot, position));
+        layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
+        layer.ParkPositionChanged += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.ParkSet);
+        layer.Faulted += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.Error);
         pulses.Faulted += (_, message) => Attempt("reporting a pulse fault", () => layer.ReportFault(message));
         link.StateChanged += (_, now) =>
         {

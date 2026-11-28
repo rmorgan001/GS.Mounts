@@ -38,12 +38,14 @@ internal static class Server
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
-        LogSource logs, Func<string> language, SiteManager sites, Action<MonitorType, string> log)
+        LogSource logs, Func<string> language, SiteManager sites, Abstractions.Ui.ISpeech speech,
+        Action<MonitorType, string> log)
     {
         try
         {
-            var host = WebUiHost.StartAsync(port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites, new WindowPin(),
-                    gps: new GS.Mounts.Infrastructure.Gps.SerialGpsReader()).GetAwaiter().GetResult();
+            var host = WebUiHost.StartAsync(
+                port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
+                new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech).GetAwaiter().GetResult();
             log(MonitorType.Information, $"The user interface is at {host.Address}");
             return host;
         }
@@ -116,14 +118,18 @@ internal static class Server
 
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
+            using var speech = new Voice.WindowsSpeech();
+            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor);
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,
                 Settings = settings, Sites = sites, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
-                Drivers = drivers, KeepAwake = new WindowsKeepAwake()
+                Drivers = drivers, KeepAwake = new WindowsKeepAwake(), Voice = voice
             });
+            // Ends before the mounts it looks at are closed.
+            using var announcing = voice.Start(slots);
             var circuits = new CircuitTracker(clock);
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive,
                 // The slots exist by now, and the lambda reads them only when asked.
@@ -143,7 +149,7 @@ internal static class Server
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites), monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort),
-                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, sites, Log);
+                new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, sites, speech, Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
 

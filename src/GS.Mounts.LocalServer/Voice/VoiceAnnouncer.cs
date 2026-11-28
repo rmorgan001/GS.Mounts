@@ -1,0 +1,113 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Resources;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.Localization;
+
+namespace GS.Mounts.LocalServer.Voice;
+
+/// <summary>
+/// Says what the mounts that have voice turned on are doing, naming the mount, in the server's language. Nothing
+/// here may fail or hold up a mount.
+/// </summary>
+public sealed class VoiceAnnouncer
+{
+    /// <summary>How often the mounts are looked at.</summary>
+    public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
+
+    private static readonly ResourceManager Words = new(typeof(Strings));
+
+    private readonly ISettingsService _settings;
+    private readonly ISpeech _speech;
+    private readonly IMonitor _monitor;
+    private readonly SlotNarrator[] _narrators =
+        [.. Enumerable.Range(0, SlotSettings.SlotCount).Select(_ => new SlotNarrator())];
+    private int _watching;
+
+    public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor)
+    {
+        _settings = settings;
+        _speech = speech;
+        _monitor = monitor;
+    }
+
+    /// <summary>Looks at the mounts from now on, until what is returned is disposed.</summary>
+    public IDisposable Start(SlotManager slots) => new Timer(_ => Watch(slots), null, Every, Every);
+
+    /// <summary>Looks at each mount once and says what is new.</summary>
+    public void Watch(SlotManager slots)
+    {
+        // A look that runs long is not overtaken.
+        if (Interlocked.Exchange(ref _watching, 1) != 0) return;
+        try
+        {
+            for (var slot = 1; slot <= SlotSettings.SlotCount; slot++)
+            {
+                var narrator = _narrators[slot - 1];
+                if (slots[slot].ActiveOrNull is not { } mount || !_settings.GetSlot(slot).Voice)
+                {
+                    narrator.Forget();
+                    continue;
+                }
+                try
+                {
+                    foreach (var said in narrator.Next(mount.State.Current)) Say(slot, said);
+                }
+                catch (PositionStaleException)
+                {
+                    // Nothing is known of it yet.
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Log(0, e);
+        }
+        finally
+        {
+            Volatile.Write(ref _watching, 0);
+        }
+    }
+
+    /// <summary>Says one thing about a mount, if its voice is on. Returns at once and never fails.</summary>
+    public void Say(int slot, MountAnnouncement what)
+    {
+        try
+        {
+            if (!_settings.GetSlot(slot).Voice) return;
+            if (what is MountAnnouncement.Abort or MountAnnouncement.Stop) _narrators[slot - 1].Interrupted();
+            var server = _settings.Server;
+            var culture = CultureInfo.GetCultureInfo(server.Language);
+            var text = string.Format(culture, Word("SayOfMount", culture), slot, Word("Say" + what, culture));
+            _speech.Say(text, server.VoiceName, server.VoiceVolume);
+        }
+        catch (Exception e)
+        {
+            Log(slot, e);
+        }
+    }
+
+    private static string Word(string key, CultureInfo culture) => Words.GetString(key, culture) ?? key;
+
+    private void Log(int slot, Exception e) => _monitor.Log(
+        MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, slot, $"Voice: {e.Message}");
+}

@@ -168,6 +168,9 @@ public sealed record SlotSettings
     /// <summary>The speeds the tracking rates stand for.</summary>
     public BaseTrackingRates BaseRates { get; init; } = new();
 
+    /// <summary>Announce aloud what this mount does.</summary>
+    public bool Voice { get; init; }
+
     /// <summary>Who may command the slot.</summary>
     public ControlMode ControlMode { get; init; } = ControlMode.AscomOnly;
 

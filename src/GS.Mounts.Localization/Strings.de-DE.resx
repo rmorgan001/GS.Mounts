@@ -315,4 +315,31 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GpsPcTime" xml:space="preserve"><value>PC time</value></data>
   <data name="GpsTime" xml:space="preserve"><value>GPS time</value></data>
   <data name="GpsDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="Voice" xml:space="preserve"><value>Voice</value></data>
+  <data name="Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="TestVoice" xml:space="preserve"><value>Test voice</value></data>
+  <data name="VoiceNote" xml:space="preserve"><value>Announcements play on the server’s computer. Turn them on for each mount on its setup page.</value></data>
+  <data name="VoiceAnnouncements" xml:space="preserve"><value>Voice announcements</value></data>
+  <data name="SayVoiceActive" xml:space="preserve"><value>Voice active</value></data>
+  <data name="SayOfMount" xml:space="preserve"><value>Mount {0}, {1}</value></data>
+  <data name="SayParked" xml:space="preserve"><value>parked</value></data>
+  <data name="SayUnparked" xml:space="preserve"><value>unparked</value></data>
+  <data name="SayTrackingOn" xml:space="preserve"><value>tracking on</value></data>
+  <data name="SayTrackingOff" xml:space="preserve"><value>tracking off</value></data>
+  <data name="SaySidereal" xml:space="preserve"><value>sidereal</value></data>
+  <data name="SayLunar" xml:space="preserve"><value>lunar</value></data>
+  <data name="SaySolar" xml:space="preserve"><value>solar</value></data>
+  <data name="SayKing" xml:space="preserve"><value>King</value></data>
+  <data name="SaySlewCoordinates" xml:space="preserve"><value>slewing to coordinates</value></data>
+  <data name="SaySlewPark" xml:space="preserve"><value>slewing to park</value></data>
+  <data name="SaySlewHome" xml:space="preserve"><value>slewing home</value></data>
+  <data name="SaySlewComplete" xml:space="preserve"><value>slewing complete</value></data>
+  <data name="SayHome" xml:space="preserve"><value>home</value></data>
+  <data name="SayPierEast" xml:space="preserve"><value>pier side east</value></data>
+  <data name="SayPierWest" xml:space="preserve"><value>pier side west</value></data>
+  <data name="SayAbort" xml:space="preserve"><value>abort</value></data>
+  <data name="SayStop" xml:space="preserve"><value>stop</value></data>
+  <data name="SaySynced" xml:space="preserve"><value>synced</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>park set</value></data>
+  <data name="SayError" xml:space="preserve"><value>error</value></data>
 </root>

@@ -44,4 +44,7 @@ public sealed record SessionServices
 
     /// <summary>Held while a mount is connected; null leaves the computer's sleep alone, as tests do.</summary>
     public IKeepAwake? KeepAwake { get; init; }
+
+    /// <summary>Says what the mounts are doing; null says nothing.</summary>
+    public Voice.VoiceAnnouncer? Voice { get; init; }
 }

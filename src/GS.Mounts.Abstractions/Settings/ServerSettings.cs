@@ -47,6 +47,12 @@ public sealed record MonitorSettings
 /// <summary>Settings of the server itself (spec section 14.1).</summary>
 public sealed record ServerSettings
 {
+    /// <summary>The installed voice for announcements, or empty for the computer's usual one.</summary>
+    public string VoiceName { get; init; } = "";
+
+    /// <summary>How loud announcements are, 0 to 100 (GSServer's 50 to start with).</summary>
+    public int VoiceVolume { get; init; } = 50;
+
     /// <summary>User interface language.</summary>
     public string Language { get; init; } = "en-US";
 

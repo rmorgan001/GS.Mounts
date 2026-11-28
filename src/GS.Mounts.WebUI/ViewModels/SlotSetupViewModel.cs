@@ -160,6 +160,9 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public bool Refraction { get; set; }
 
+    /// <summary>Announce aloud what this mount does.</summary>
+    public bool Voice { get; set; }
+
     public string SiderealRate { get; set; } = "";
     public string SolarRate { get; set; } = "";
     public string LunarRate { get; set; } = "";
@@ -321,6 +324,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         SyncLimit = Text(s.SyncLimitDegrees);
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
         Refraction = s.Refraction;
+        Voice = s.Voice;
         Show(s.BaseRates);
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
@@ -436,6 +440,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             Site = SiteBoxes == _shownSite ? latest.Site : site,
             AllowClientSiteChanges = AllowClientSiteChanges,
             Refraction = Refraction,
+            Voice = Voice,
             BaseRates = new BaseTrackingRates(
                 Number(SiderealRate, "Sidereal rate"), Number(LunarRate, "Lunar rate"),
                 Number(SolarRate, "Solar rate"), Number(KingRate, "King rate")),

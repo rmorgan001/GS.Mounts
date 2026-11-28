@@ -607,6 +607,16 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Voice announcements (owner, 2026-11-28)
+
+- Per mount (`voice`, off by default), on its setup page; voice and volume (GSServer's 50) on the Settings page with a
+  test button. Spoken on the server's computer by System.Speech, each prefixed "Mount n".
+- From GSServer: parked, unparked, tracking on and off, the four rates, slewing to coordinates, park and home, slewing
+  complete, home, pier side, abort, stop, synced, park set, error.
+- Not ported: spiral search messages, limit warning as its own phrase (a limit says "error"), hand control speed, PEC,
+  alignment, gamepad and mouse-lock messages, and a server-wide on/off (the mounts' switches serve).
+- A held direction button says nothing. The Windows synthesiser has not been heard: tests use a stand-in.
+
 ## GPS (owner, 2026-11-28)
 
 A GPS button on the observing site reads a serial NMEA receiver (ported from GSServer GpsHardware; package

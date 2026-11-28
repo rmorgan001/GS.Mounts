@@ -143,6 +143,9 @@ public sealed class PointingLayer : IDisposable
     /// <summary>The mount parked or unparked; the owner saves the state.</summary>
     public event EventHandler<bool>? ParkedChanged;
 
+    /// <summary>A slew or move was aborted, the mount was stopped, or it was synced: for announcing.</summary>
+    public event EventHandler<MountAnnouncement>? Commanded;
+
     /// <summary>A new park position was set; the owner saves it.</summary>
     public event EventHandler<AxisPosition>? ParkPositionChanged;
 
@@ -362,6 +365,7 @@ public sealed class PointingLayer : IDisposable
             _mount.EmergencyStopAll();
             MarkSettled();
         }
+        Commanded?.Invoke(this, MountAnnouncement.Stop);
     }
 
     /// <summary>Ends any motion and stops both axes.</summary>
@@ -776,6 +780,7 @@ public sealed class PointingLayer : IDisposable
         {
             Interlocked.Decrement(ref _stopping);
         }
+        Commanded?.Invoke(this, MountAnnouncement.Abort);
     }
 
     /// <summary>
@@ -1027,6 +1032,7 @@ public sealed class PointingLayer : IDisposable
             PositionsChanged();
             ClearFault();
         }
+        Commanded?.Invoke(this, MountAnnouncement.Synced);
     }
 
     private void Sync(EquatorialCoordinates position, string name)
@@ -1041,6 +1047,7 @@ public sealed class PointingLayer : IDisposable
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
             ClearFault();
         }
+        Commanded?.Invoke(this, MountAnnouncement.Synced);
     }
 
     // ---- Guiding -----------------------------------------------------------------------------------------

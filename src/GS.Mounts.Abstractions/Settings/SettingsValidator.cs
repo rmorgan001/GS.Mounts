@@ -135,6 +135,9 @@ public static class SettingsValidator
         if (!Languages.Contains(server.Language))
             yield return new("language", $"{server.Language} is not a supported language");
         if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
+        if (server.VoiceName is null) yield return new("voiceName", "The voice's name is missing");
+        if (server.VoiceVolume is < 0 or > 100)
+            yield return new("voiceVolume", "The voice volume must be 0 to 100");
         if (server.Logging is null) yield return new("logging", "The monitor switches are missing");
         else
         {

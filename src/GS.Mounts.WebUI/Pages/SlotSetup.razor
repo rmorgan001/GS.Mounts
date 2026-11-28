@@ -59,6 +59,7 @@ else
                     </select>
                 </label>
                 <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
+                <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
                 <label title="@Text["PollNote"]">@Text["ActiveInterval"]
                     <select @bind="_view.ActiveIntervalMs">
                         @foreach (var interval in _view.ActiveIntervalChoices)

@@ -30,10 +30,47 @@ public sealed class ServerSettingsViewModel : ObservableObject
     private readonly HashSet<MonitorType> _types = [];
     private string? _error;
 
-    public ServerSettingsViewModel(IServerSetup setup)
+    private readonly ISpeech? _speech;
+
+    public ServerSettingsViewModel(IServerSetup setup, ISpeech? speech = null)
     {
         _setup = setup;
+        _speech = speech;
+        try
+        {
+            Voices = speech?.Voices() ?? [];
+        }
+        catch (Exception)
+        {
+            // A computer without speech has no voices to offer.
+            Voices = [];
+        }
         Load();
+    }
+
+    /// <summary>There are speakers to speak through.</summary>
+    public bool CanSpeak => _speech is not null;
+
+    /// <summary>The installed voices.</summary>
+    public IReadOnlyList<string> Voices { get; }
+
+    /// <summary>The chosen voice, or empty for the computer's usual one.</summary>
+    public string VoiceName { get; set; } = "";
+
+    public int VoiceVolume { get; set; }
+
+    /// <summary>Says something with the voice and volume chosen, saved or not.</summary>
+    public void TryVoice(string words = "Voice active")
+    {
+        try
+        {
+            _speech?.Say(words, VoiceName, VoiceVolume);
+            ErrorMessage = null;
+        }
+        catch (Exception e)
+        {
+            ErrorMessage = e.Message;
+        }
     }
 
     public IReadOnlyList<string> Languages => SettingsValidator.Languages;
@@ -71,6 +108,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
     {
         var saved = _setup.Get();
         Language = saved.Language;
+        (VoiceName, VoiceVolume) = (saved.VoiceName, saved.VoiceVolume);
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
         var logging = saved.Logging;
         Fill(_devices, logging.Devices);
@@ -96,6 +134,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
             {
                 Language = Language,
                 KestrelPort = port,
+                VoiceName = VoiceName,
+                VoiceVolume = VoiceVolume,
                 Logging = new MonitorSettings
                 {
                     Devices = [.. _devices.Order()], Categories = [.. _categories.Order()],

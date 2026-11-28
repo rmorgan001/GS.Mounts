@@ -47,6 +47,10 @@ public sealed class LanguageTests : IDisposable
     [
         "BaseRates", "Refraction", "RefractionNote", "Reset", "SyncLimitOn", "Temperature", "TemperatureUnit",
         "Baud", "GpsDifference", "GpsPcTime", "GpsReading", "GpsRetrieve", "GpsTime", "GpsTimeout",
+        "SayAbort", "SayError", "SayHome", "SayKing", "SayLunar", "SayOfMount", "SayParkSet", "SayParked",
+        "SayPierEast", "SayPierWest", "SaySidereal", "SaySlewComplete", "SaySlewCoordinates", "SaySlewHome",
+        "SaySlewPark", "SaySolar", "SayStop", "SaySynced", "SayTrackingOff", "SayTrackingOn", "SayUnparked",
+        "SayVoiceActive", "TestVoice", "Voice", "VoiceAnnouncements", "VoiceNote", "Volume",
         "MoreSettings", "AbortShort", "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "UseCurrent",
         "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
         "RaUnitsNote", "StateYes", "StateNo", "ConfirmStopAll",

@@ -21,6 +21,7 @@
   <ItemGroup>
     <PackageReference Include="ASCOM.DeviceInterfaces" />
     <PackageReference Include="ASCOM.Exception.Library" />
+    <PackageReference Include="System.Speech" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GS.Mounts.LocalServer.Tests" />
