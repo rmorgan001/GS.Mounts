@@ -78,12 +78,6 @@ public interface IMountPanel
     /// <summary>Ends any motion.</summary>
     void Abort();
 
-    /// <summary>
-    /// An emergency stop of this mount, as STOP ALL gives every mount: it stops slewing, moving and tracking, and
-    /// needs no connection of these pages' own.
-    /// </summary>
-    void EmergencyStop();
-
     /// <summary>Makes a saved park position the one Park goes to; null is the mount type's usual one.</summary>
     void ChoosePark(string? name);
 

@@ -60,7 +60,7 @@ public sealed class HandWindowTests : IDisposable
     }
 
     [Fact]
-    public async Task The_window_holds_the_hand_control_and_that_mounts_stop_and_nothing_else()
+    public async Task The_window_holds_the_hand_control_with_its_abort_and_nothing_else()
     {
         var page = await Page("/mount/1/hand");
 
@@ -71,7 +71,8 @@ public sealed class HandWindowTests : IDisposable
         card.ShouldContain("class=\"pulse-rate\"");
         card.ShouldContain("One click");
         card.ShouldNotContain("breakout");
-        Regex.IsMatch(page, "<button[^>]*class=\"stop stop-one\"[^>]*>\\s*STOP MOUNT 1").ShouldBeTrue();
+        card.ShouldContain("class=\"stop abort\"");
+        page.ShouldNotContain("STOP MOUNT");
         page.ShouldContain("Mount 1");
         page.ShouldNotContain("<nav");
         page.ShouldNotContain("<header");
@@ -85,7 +86,7 @@ public sealed class HandWindowTests : IDisposable
 
         Regex.IsMatch(page, "<button[^>]*>Connect</button>").ShouldBeTrue();
         Card(page).ShouldBeEmpty();
-        page.ShouldContain("STOP MOUNT 1");
+        page.ShouldNotContain("STOP MOUNT");
     }
 
     [Fact]

@@ -257,9 +257,7 @@ Fermare le montature e uscire?</value></data>
   <data name="RaUnitsNote" xml:space="preserve"><value>Double-click to switch between hours and degrees</value></data>
   <data name="StateYes" xml:space="preserve"><value>{0}: yes</value></data>
   <data name="StateNo" xml:space="preserve"><value>{0}: no</value></data>
-  <data name="StopMount" xml:space="preserve"><value>STOP MOUNT {0}</value></data>
   <data name="ConfirmStopAll" xml:space="preserve"><value>Stop all mounts?</value></data>
-  <data name="ConfirmStopMount" xml:space="preserve"><value>Stop Mount {0}, including its tracking?</value></data>
   <data name="ConfirmStopMotion" xml:space="preserve"><value>Stop the motion of Mount {0}?</value></data>
   <data name="MoveRates" xml:space="preserve"><value>Move rates (°/s)</value></data>
   <data name="MoveRateNumber" xml:space="preserve"><value>Rate {0}</value></data>

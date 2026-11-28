@@ -134,7 +134,6 @@ public sealed class HandControlOptionTests : IDisposable
     }
 
     [Theory]
-    [InlineData("stop")]
     [InlineData("abort")]
     [InlineData("leave")]
     [InlineData("unticked")]
@@ -144,8 +143,7 @@ public sealed class HandControlOptionTests : IDisposable
         view.OneClick = true;
         await view.Press(Up);
 
-        if (how == "stop") view.Stop();
-        else if (how == "abort") view.AbortCommand.Execute(null);
+        if (how == "abort") view.AbortCommand.Execute(null);
         else if (how == "leave") await view.ReleaseMoves();
         else view.OneClick = false;
 

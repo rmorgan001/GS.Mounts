@@ -67,8 +67,6 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
 
     public void Disconnect() => session.Disconnect(Client);
 
-    public void EmergencyStop() => session.EmergencyStop();
-
     public void ChoosePark(string? name)
     {
         // A change takes effect between motions, so a park under way would still go to the old place.

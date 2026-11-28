@@ -217,7 +217,6 @@ public sealed class PulseRateTests : IDisposable
     }
 
     [Theory]
-    [InlineData("stop")]
     [InlineData("abort")]
     [InlineData("leave")]
     public async Task Stopping_or_leaving_the_page_ends_the_repeating(string how)
@@ -227,8 +226,7 @@ public sealed class PulseRateTests : IDisposable
         var repeating = view.StartPulses(GuideDirection.North);
         Wait(2);
 
-        if (how == "stop") view.Stop();
-        else if (how == "abort") view.AbortCommand.Execute(null);
+        if (how == "abort") view.AbortCommand.Execute(null);
         else await view.ReleaseMoves();
 
         await repeating.WaitAsync(TimeSpan.FromSeconds(5));

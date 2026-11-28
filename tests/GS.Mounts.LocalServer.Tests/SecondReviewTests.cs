@@ -75,7 +75,6 @@ public sealed class SecondReviewTests : IDisposable
         public void Slew(EquatorialCoordinates target) { }
         public void Sync(EquatorialCoordinates position) { }
         public void Abort() { }
-        public void EmergencyStop() { }
         public void ChoosePark(string? name) { }
         public void SaveParkPosition(string? previous, ParkPosition park) { }
         public void DeleteParkPosition(string name) { }

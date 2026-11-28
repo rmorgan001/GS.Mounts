@@ -600,6 +600,13 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## STOP MOUNT removed; Abort acts at once (owner, 2026-11-28)
+
+- The "STOP MOUNT n" button under the name is gone, from the mount page and the hand control window. Its code and words
+  are removed. **No button now stops one mount's tracking at one press**: Actions' Stop and the pad's Abort end motion
+  and leave tracking on; STOP ALL stops every mount, tracking too.
+- The pad's Abort no longer asks. The other stop buttons still do.
+
 ## Setup page size (owner, 2026-11-28)
 
 A mount's setup page is drawn at 75 %, as its mount page is. Sites, Settings, Logs and the Overview keep full size.

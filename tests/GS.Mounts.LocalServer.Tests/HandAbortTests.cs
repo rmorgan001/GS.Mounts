@@ -46,6 +46,7 @@ public sealed class HandAbortTests : IDisposable
         buttons.Length.ShouldBe(9);
         var abort = buttons.Single(b => b.Value.Contains("class=\"stop abort\""));
         abort.Groups[1].Value.Trim().ShouldBe("Abort");
+        page.ShouldNotContain("STOP MOUNT");
         // Never disabled.
         abort.Value.ShouldNotContain("disabled");
     }

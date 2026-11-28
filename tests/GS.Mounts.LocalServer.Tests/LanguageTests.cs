@@ -47,7 +47,7 @@ public sealed class LanguageTests : IDisposable
     [
         "AbortShort", "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "UseCurrent",
         "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
-        "RaUnitsNote", "StateYes", "StateNo", "StopMount", "ConfirmStopAll", "ConfirmStopMount",
+        "RaUnitsNote", "StateYes", "StateNo", "ConfirmStopAll",
         "ConfirmStopMotion", "MoveRates", "MoveRateNumber", "Actions", "MountSetting", "PulseRates",
         "PulseRateNumber", "RateHeading", "DurationHeading", "IntervalHeading", "PulseTiming", "OneClick",
         "FlipEastWest", "FlipNorthSouth", "SpiralSearch", "SpiralOut", "SpiralIn", "SpiralNew", "SpiralClear",

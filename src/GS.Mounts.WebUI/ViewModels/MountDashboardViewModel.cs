@@ -547,18 +547,6 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         }
     }
 
-    /// <summary>
-    /// The page's stop button: an emergency stop of this mount alone, whoever set it moving. It does not wait
-    /// behind the page's other commands.
-    /// </summary>
-    public void Stop() => Try(() =>
-    {
-        StopAllPulses();
-        Unlatch();
-        lock (_gate) _held.Clear();
-        _panel.EmergencyStop();
-    });
-
     /// <summary>Stops whatever this page set moving and has not stopped, and its repeating pulses.</summary>
     public Task ReleaseMoves()
     {

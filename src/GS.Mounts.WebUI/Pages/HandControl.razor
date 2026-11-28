@@ -34,9 +34,8 @@
                     @onpointerleave="() => View.Release(moves)"
                     @onpointercancel="() => View.Release(moves)">@label</button>
         }
-        @* In the middle, where the hand already is. It asks first, as every stop does. *@
-        <ConfirmButton Class="stop abort" Label="@Text["AbortShort"]" Question="@Text["ConfirmStopMotion", Slot]"
-                       Confirmed="() => Off(() => View.AbortCommand.Execute(null))" />
+        @* In the middle, where the hand already is. It acts at once, and is never disabled. *@
+        <button type="button" class="stop abort" @onclick="() => Off(() => View.AbortCommand.Execute(null))">@Text["AbortShort"]</button>
     </div>
     <div class="switches">
         <label class="check"><input type="checkbox" checked="@View.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>

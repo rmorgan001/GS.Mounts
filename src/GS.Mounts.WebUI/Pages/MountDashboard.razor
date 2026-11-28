@@ -22,9 +22,6 @@ else
         <div class="dash-head">
             <div class="dash-name">
                 <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
-                @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-                <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
-                                   Confirmed="() => Off(_view.Stop)" />
             </div>
             <CoordinateBar Snapshot="s" Stale="state.Stale" />
         </div>

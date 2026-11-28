@@ -219,7 +219,6 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .dash-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 12px 0 14px; }
 .dash-head h2 { margin: 0; }
 .dash-name { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; }
-.dash-head button.stop-one { min-width: 9rem; font-size: 1.05rem; }
 .coord-panel { position: relative; flex: 1 1 36rem; min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .coord-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--yellow) 70%, transparent); opacity: .85; }
 .cp-main { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .45rem .75rem .35rem; }
@@ -350,7 +349,6 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 .hand-window .message { max-width: 15rem; margin: 0; }
 .hand-window .dash-name { align-items: center; }
 .hand-window h2 { margin: 0; }
-.hand-window button.stop-one { min-width: 9rem; }
 .hand-window .cards.dash { justify-content: center; }
 
 /* ===== Park positions ===== */
@@ -370,7 +368,6 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 
 /* ===== Abort in the middle of the pad ===== */
 .cards.dash > section.move .pad > button.abort { grid-area: 2 / 2; padding: 0; font-size: .8rem; letter-spacing: 0; }
-.pad .confirm button { font-size: 1rem; touch-action: auto; }
 
 /* ===== Confirming a stop ===== */
 .confirm-backdrop { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--sky) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }

@@ -20,9 +20,6 @@ else
     <div class="mount-page hand-window">
         <div class="dash-name">
             <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
-            @* This window has no other stop. *@
-            <ConfirmButton Class="stop stop-one" Label="@Text["StopMount", Slot]" Question="@Text["ConfirmStopMount", Slot]"
-                           Confirmed="() => Off(_view.Stop)" />
         </div>
         @if (_view.ErrorMessage is { } error)
         {

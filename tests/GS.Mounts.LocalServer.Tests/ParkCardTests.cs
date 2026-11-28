@@ -231,7 +231,7 @@ public sealed class ParkCardTests : IDisposable
 
         dash.ErrorMessage.ShouldNotBeNull().ShouldContain("slewing");
         Saved.Name.ShouldBe("Far");
-        dash.Stop();
+        dash.AbortCommand.Execute(null);
     }
 
     [Fact]
