@@ -29,6 +29,8 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
     /// <summary>The interface's client id; COM instance ids count up from one.</summary>
     public const long Client = -1;
 
+    private const int LongestParkName = 64;
+
     public MountPanelState Read()
     {
         var slot = settings.GetSlot(session.Slot);
@@ -58,7 +60,7 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Driver.Capabilities.Mount,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates, slot.GuidePulses);
+            slot.MoveRates, slot.GuidePulses, slot.Park);
     }
 
     public void Connect() => session.Connect(Client);
@@ -66,6 +68,69 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
     public void Disconnect() => session.Disconnect(Client);
 
     public void EmergencyStop() => session.EmergencyStop();
+
+    public void ChoosePark(string? name)
+    {
+        // A change takes effect between motions, so a park under way would still go to the old place.
+        if (session.ActiveOrNull?.Layer.Slewing == true)
+            throw new SettingsException("Choose the park position when the mount is not slewing");
+        Change(park =>
+        {
+            if (name is not null) Existing(park, name);
+            return park with { Name = name };
+        });
+    }
+
+    public void SaveParkPosition(string? previous, ParkPosition park)
+    {
+        var name = park.Name?.Trim() ?? "";
+        if (name.Length is 0 or > LongestParkName)
+            throw new SettingsException($"A park position needs a name of 1 to {LongestParkName} characters");
+        var (one, two) = (park.Position.Axis1Degrees, park.Position.Axis2Degrees);
+        if (!(Math.Abs(one) <= 360 && Math.Abs(two) <= 360))
+            throw new SettingsException("The axis angles must be within 360 degrees");
+        // A German mount's travel has no such bounds; a fork or altazimuth mount's does.
+        if (session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode != AlignmentMode.GermanPolar
+            && !new AxisGeometry(mount.Options.Geometry).IsWithinAxisLimits(park.Position))
+            throw new SettingsException("The position is outside the mount's axis travel");
+        var saved = park with { Name = name };
+        Change(settings =>
+        {
+            if (previous is not null) Existing(settings, previous);
+            if (settings.Positions.Any(p => p.Name != previous && Same(p.Name, name)))
+                throw new SettingsException($"There is already a park position called {name}");
+            IReadOnlyList<ParkPosition> positions = previous is null
+                ? [.. settings.Positions, saved]
+                : [.. settings.Positions.Select(p => p.Name == previous ? saved : p)];
+            return settings with
+            {
+                Positions = positions,
+                Name = previous is not null && settings.Name == previous ? name : settings.Name
+            };
+        });
+    }
+
+    public void DeleteParkPosition(string name) => Change(park =>
+    {
+        Existing(park, name);
+        return park with
+        {
+            Positions = [.. park.Positions.Where(p => p.Name != name)],
+            Name = park.Name == name ? null : park.Name
+        };
+    });
+
+    // The settings refuse a change to the position a parked mount stands at.
+    private void Change(Func<ParkSettings, ParkSettings> change) =>
+        settings.UpdateSlot(session.Slot, slot => slot with { Park = change(slot.Park) });
+
+    private static void Existing(ParkSettings park, string name)
+    {
+        if (park.Positions.All(p => p.Name != name))
+            throw new SettingsException($"There is no park position called {name}");
+    }
+
+    private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     public bool WouldFlip(EquatorialCoordinates target) =>
         session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar

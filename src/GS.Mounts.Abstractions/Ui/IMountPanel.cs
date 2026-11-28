@@ -37,11 +37,13 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="SiteChangedBy">The client that changed the site, giving the slot its own copy, or null.</param>
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
 /// <param name="GuidePulses">The slot's guide pulses.</param>
+/// <param name="Parking">The slot's park positions, the one chosen, and whether it is parked there.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
     LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
-    IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null);
+    IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
+    ParkSettings? Parking = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
@@ -81,6 +83,15 @@ public interface IMountPanel
     /// needs no connection of these pages' own.
     /// </summary>
     void EmergencyStop();
+
+    /// <summary>Makes a saved park position the one Park goes to; null is the mount type's usual one.</summary>
+    void ChoosePark(string? name);
+
+    /// <summary>Saves a park position: a new one, or in place of the one named.</summary>
+    void SaveParkPosition(string? previous, ParkPosition park);
+
+    /// <summary>Removes a saved park position; if it was chosen, the usual one is.</summary>
+    void DeleteParkPosition(string name);
 
     /// <summary>A slew to these coordinates would change the mount's side of the pier.</summary>
     bool WouldFlip(EquatorialCoordinates target);

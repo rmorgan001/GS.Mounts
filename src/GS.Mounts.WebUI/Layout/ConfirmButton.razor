@@ -9,7 +9,7 @@
         <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Question">
             <p>@Question</p>
             <div class="row">
-                <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync">@Text["Abort"]</button>
+                <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync">@(Yes ?? Text["Abort"])</button>
                 <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>
             </div>
         </div>
@@ -29,6 +29,10 @@
 
     [Parameter]
     public string Class { get; set; } = "stop";
+
+    /// <summary>The word for yes, if not Stop.</summary>
+    [Parameter]
+    public string? Yes { get; set; }
 
     /// <summary>What yes does.</summary>
     [Parameter, EditorRequired]

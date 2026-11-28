@@ -1,0 +1,75 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Core.Domain
+
+<section class="card-park">
+    <h3>@Text["ParkPositions"]</h3>
+    @if (View.ParkPositions.Count > 0)
+    {
+        <ul class="parks">
+            @foreach (var park in View.ParkPositions)
+            {
+                var name = park.Name;
+                <li class="@(name == View.ParkName ? "chosen" : null)" @key="name">
+                    <span class="park-title">@name</span>
+                    <span class="park-angles">@Degrees(park.Position.Axis1Degrees) / @Degrees(park.Position.Axis2Degrees)</span>
+                    <span class="park-commands">
+                        <button type="button" @onclick="() => View.EditPark(name)">@Text["Edit"]</button>
+                        <ConfirmButton Class="park-delete" Label="@Text["Delete"]" Yes="@Text["Delete"]"
+                                       Question="@Text["ConfirmDeletePark", name]"
+                                       Confirmed="() => Off(() => View.DeletePark(name))" />
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+    <div class="stack">
+        <button type="button" @onclick="View.AddPark">@Text["Add"]</button>
+        <button type="button" disabled="@(!Can.CanSetPark)"
+                @onclick="() => Off(() => View.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
+    </div>
+</section>
+
+@if (View.ParkEdit is { } edit)
+{
+    <div class="confirm-backdrop" @onkeydown="Key">
+        <div class="confirm park-dialog" role="dialog" aria-modal="true" aria-label="@Text["ParkPosition"]">
+            <h3>@Text["ParkPosition"] <small>@Text["Mount", Slot]</small></h3>
+            <label>@Text["Name"] <input @bind="edit.Name" maxlength="64" /></label>
+            <label>@Text["Axis1"] (°) <input @bind="edit.Axis1" inputmode="decimal" /></label>
+            <label>@Text["Axis2"] (°) <input @bind="edit.Axis2" inputmode="decimal" /></label>
+            @if (View.ErrorMessage is { } refused)
+            {
+                <p class="message" role="alert">@refused</p>
+            }
+            <div class="row">
+                <button type="button" @onclick="View.UseCurrentPosition">@Text["UseCurrent"]</button>
+            </div>
+            <div class="row">
+                <button type="button" class="go" @onclick="() => Off(View.SavePark)">@Text["Save"]</button>
+                <button type="button" @onclick="View.CancelPark">@Text["Cancel"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountCapabilities Can { get; set; } = default!;
+
+    private static string Degrees(double value) => value.ToString("0.##", CultureInfo.CurrentCulture) + "°";
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") View.CancelPark();
+    }
+}

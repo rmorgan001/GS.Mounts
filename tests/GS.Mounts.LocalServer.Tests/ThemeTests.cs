@@ -30,10 +30,7 @@ public sealed class ThemeTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         _host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
         _client = new HttpClient { BaseAddress = _host.Address };

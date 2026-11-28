@@ -111,10 +111,7 @@ public sealed class ServerSetupTests : IDisposable
     [Fact]
     public async Task The_page_is_served_and_says_what_needs_a_restart()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), server: Setup);
         using var client = new HttpClient { BaseAddress = host.Address };

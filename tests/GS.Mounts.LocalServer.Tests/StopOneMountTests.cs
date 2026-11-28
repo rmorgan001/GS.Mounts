@@ -79,10 +79,7 @@ public sealed class StopOneMountTests : IDisposable
             _h.Configure(slot);
             _h.Slots[slot].Connect(7);
         }
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, Directory, _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };

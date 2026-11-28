@@ -22,6 +22,7 @@ using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
+using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.LocalServer.Tests;
 
@@ -87,10 +88,7 @@ public sealed class ReviewTests : IDisposable
     [InlineData("127.0.0.1", HttpStatusCode.OK)]
     public async Task Only_requests_addressed_to_this_computer_are_served(string host, HttpStatusCode expected)
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var ui = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient();
@@ -160,6 +158,9 @@ public sealed class ReviewTests : IDisposable
         public void Sync(EquatorialCoordinates position) { }
         public void Abort() { }
         public void EmergencyStop() { }
+        public void ChoosePark(string? name) { }
+        public void SaveParkPosition(string? previous, ParkPosition park) { }
+        public void DeleteParkPosition(string name) { }
         public bool WouldFlip(EquatorialCoordinates target) => false;
         public void Park() { }
         public void Unpark() { }

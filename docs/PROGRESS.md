@@ -600,6 +600,16 @@ Choices and differences:
 The GSServer import links the slot to a saved site within 0.000001 degrees and 1 m of the imported place, and
 otherwise creates "Imported from GSServer", numbered if the name is taken.
 
+## Park card (owner, 2026-11-28)
+
+- A "Park positions" card adds, edits and deletes the slot's named positions (axis angles) and holds "Set park here",
+  which left the Actions card. "Use current position" fills the angles from the mount.
+- Actions has the list of names above Park and Unpark; it chooses the position (the same setting as on the setup page).
+  It is disabled while parked, and a choice is refused during a slew, since it would not apply until the slew ended.
+- Names are 1 to 64 characters, unique whatever the case; angles within 360 degrees, and within axis travel for a
+  connected fork or altazimuth mount. **A German mount's typed angles are not checked against collisions.**
+- A parked mount's chosen position cannot be changed, renamed or deleted.
+
 ## Hand control window (owner, 2026-11-28)
 
 An icon at the top of the Hand control card opens `/mount/n/hand`: the hand control, the mount's stop button and, when

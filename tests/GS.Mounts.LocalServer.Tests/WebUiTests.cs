@@ -33,14 +33,7 @@ public sealed class WebUiTests : IDisposable
 
     private SlotDirectory Directory => new(_h.Slots, _h.Settings);
 
-    private static int FreePort()
-    {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-        return port;
-    }
+    private static int FreePort() => TestPort.Next();
 
     private Task<WebUiHost> Start(int port) => WebUiHost.StartAsync(port, Directory, _h.Monitor, new CircuitTracker(_h.Clock));
 

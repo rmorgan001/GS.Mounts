@@ -295,10 +295,7 @@ public sealed class HandControlOptionTests : IDisposable
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, Directory, _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };

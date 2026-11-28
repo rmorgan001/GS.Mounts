@@ -34,10 +34,7 @@ public sealed class HeaderTests : IDisposable
 
     private async Task<string> Page(IWindowPin? pin = null)
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, Directory, _h.Monitor, new CircuitTracker(_h.Clock),
             server: new ServerSetup(_h.Settings, _h.Clock, port), pin: pin);

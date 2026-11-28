@@ -45,10 +45,7 @@ public sealed class AdvancedFieldTests : IDisposable
     [Fact]
     public async Task The_page_folds_them_away_until_asked_for()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), Setup);
         using var client = new HttpClient { BaseAddress = host.Address };

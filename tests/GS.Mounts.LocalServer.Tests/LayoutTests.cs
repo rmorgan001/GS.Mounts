@@ -30,10 +30,7 @@ public sealed class LayoutTests : IDisposable
 
     private async Task<string> Page(string path)
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
             new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), server: new ServerSetup(_h.Settings, _h.Clock, port));
@@ -70,7 +67,7 @@ public sealed class LayoutTests : IDisposable
 
         Regex.Matches(page, "<span class=\"chip[^\"]*\">").Count.ShouldBe(2);
         Regex.Matches(page, "<div class=\"buttons\">").Count.ShouldBe(0);
-        Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(1);
+        Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(2); // actions and park
 
     }
 }

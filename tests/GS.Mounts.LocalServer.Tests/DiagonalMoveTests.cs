@@ -104,10 +104,7 @@ public sealed class DiagonalMoveTests : IDisposable
     public async Task The_pad_has_eight_buttons_and_a_diagonal_needs_both_axes(bool secondAxis)
     {
         Connected(secondAxis);
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, Directory, _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };

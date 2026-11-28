@@ -85,15 +85,24 @@ else
                                 <option value="@rate">@Text["Rate" + rate]</option>
                             }
                         </select>
+                        <select class="park-name" value="@_view.ParkName" disabled="@s.AtPark" aria-label="@Text["ParkPosition"]"
+                                title="@Text["ParkPosition"]" @onchange="ParkChosen">
+                            <option value="">@Text["DefaultPark"]</option>
+                            @foreach (var park in _view.ParkPositions)
+                            {
+                                <option value="@park.Name">@park.Name</option>
+                            }
+                        </select>
                         <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
                         <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
-                        <button type="button" disabled="@(!can.CanSetPark)" @onclick="() => Off(() => _view.SetParkCommand.Execute(null))">@Text["SetPark"]</button>
                         <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
                         <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
                     </div>
                 </section>
 
                 <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
+
+                <ParkCard View="_view" Slot="Slot" Can="can" />
 
                 <section class="pulses">
                     <h3>@Text["PulseChart"]</h3>
@@ -255,6 +264,12 @@ else
         {
             // The page has closed.
         }
+    }
+
+    private void ParkChosen(ChangeEventArgs e)
+    {
+        var name = e.Value?.ToString() ?? "";
+        _ = Off(() => _view!.ChoosePark(name));
     }
 
     private void RateChosen(ChangeEventArgs e)

@@ -385,10 +385,7 @@ public sealed class SiteSlotTests : IDisposable
     public async Task The_page_is_served_and_the_setup_page_offers_the_sites()
     {
         Link(1, Garden);
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, Directory, _h.Monitor, new CircuitTracker(_h.Clock),
             new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), sites: _h.Sites);

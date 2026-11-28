@@ -279,10 +279,7 @@ public sealed class SetupTests : IDisposable
     [Fact]
     public async Task The_setup_page_is_served_with_a_banner_when_an_application_asked_for_it()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
             Setup, _coordinator);

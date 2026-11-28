@@ -297,10 +297,7 @@ public sealed class DashboardTests : IDisposable
     [Fact]
     public async Task The_dashboard_page_is_served_and_linked()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(port, _directory, _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };
 

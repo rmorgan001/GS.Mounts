@@ -23,6 +23,20 @@ using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
+/// <summary>A park position as typed.</summary>
+public sealed class ParkEditor
+{
+    /// <summary>The name it was saved under, or null for a new one.</summary>
+    public string? Original { get; init; }
+
+    public string Name { get; set; } = "";
+
+    /// <summary>Degrees.</summary>
+    public string Axis1 { get; set; } = "";
+
+    public string Axis2 { get; set; } = "";
+}
+
 /// <summary>What a spiral search has done with a point.</summary>
 public enum SpiralPointState
 {
@@ -81,6 +95,59 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public string TargetRightAscension { get; set; } = "";
 
     public string TargetDeclination { get; set; } = "";
+
+    /// <summary>The mount's saved park positions.</summary>
+    public IReadOnlyList<ParkPosition> ParkPositions => State.Parking?.Positions ?? [];
+
+    /// <summary>The position Park goes to, or empty for the mount type's usual one.</summary>
+    public string ParkName => State.Parking?.Name ?? "";
+
+    /// <summary>The position being added or edited, or null.</summary>
+    public ParkEditor? ParkEdit { get; private set; }
+
+    public void AddPark()
+    {
+        ErrorMessage = null;
+        ParkEdit = new ParkEditor();
+    }
+
+    public void EditPark(string name)
+    {
+        if (ParkPositions.FirstOrDefault(p => p.Name == name) is not { } park) return;
+        ErrorMessage = null;
+        ParkEdit = new ParkEditor
+        {
+            Original = name,
+            Name = name,
+            Axis1 = park.Position.Axis1Degrees.ToString(CultureInfo.CurrentCulture),
+            Axis2 = park.Position.Axis2Degrees.ToString(CultureInfo.CurrentCulture)
+        };
+    }
+
+    /// <summary>Puts where the mount is now into the position being edited.</summary>
+    public void UseCurrentPosition() => Try(() =>
+    {
+        if (ParkEdit is not { } edit) return;
+        var now = Connected();
+        edit.Axis1 = Math.Round(now.Axis1.Degrees, 4).ToString(CultureInfo.CurrentCulture);
+        edit.Axis2 = Math.Round(now.Axis2.Degrees, 4).ToString(CultureInfo.CurrentCulture);
+    });
+
+    /// <summary>Saves the position being edited, and closes it if that is accepted.</summary>
+    public void SavePark()
+    {
+        if (ParkEdit is not { } edit) return;
+        if (Try(() => _panel.SaveParkPosition(edit.Original,
+                new ParkPosition(edit.Name, new AxisPosition(Number(edit.Axis1, "Axis 1"), Number(edit.Axis2, "Axis 2"))))))
+            ParkEdit = null;
+    }
+
+    public void CancelPark() => ParkEdit = null;
+
+    public void DeletePark(string name) => Try(() => _panel.DeleteParkPosition(name));
+
+    /// <summary>Chooses where Park goes; empty is the usual position.</summary>
+    public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name.Length == 0 ? null : name));
 
     /// <summary>The GoTo dialog, which asks for the target, is showing.</summary>
     public bool GoToOpen { get; private set; }

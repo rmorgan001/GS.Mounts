@@ -45,7 +45,7 @@ public sealed class LanguageTests : IDisposable
     // The owner's words: "do the translations later". Empty this when they are done.
     private static readonly HashSet<string> AwaitingTranslation =
     [
-        "OpenHandWindow",
+        "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "ParkPositions", "UseCurrent",
         "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
         "RaUnitsNote", "StateYes", "StateNo", "StopMount", "ConfirmStopAll", "ConfirmStopMount",
         "ConfirmStopMotion", "MoveRates", "MoveRateNumber", "Actions", "MountSetting", "PulseRates",
@@ -81,10 +81,7 @@ public sealed class LanguageTests : IDisposable
     [Fact]
     public async Task Pages_follow_the_chosen_language_from_the_next_load()
     {
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         var language = "de-DE";
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),

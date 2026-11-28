@@ -32,10 +32,7 @@ public sealed class ActionCardTests : IDisposable
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
+        var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };
@@ -56,7 +53,7 @@ public sealed class ActionCardTests : IDisposable
 
         card.ShouldContain("<h3>Actions</h3>");
         var list = Regex.Match(card, "<div class=\"stack\">(.*)</div>", RegexOptions.Singleline).Groups[1].Value;
-        Buttons(list).ShouldBe(["Stop", "GoTo", "Spiral search", "Tracking off", "Park", "Unpark", "Set park here", "Find home", "Auto home"]);
+        Buttons(list).ShouldBe(["Stop", "GoTo", "Spiral search", "Tracking off", "Park", "Unpark", "Find home", "Auto home"]);
         list.ShouldContain("<select");
         Regex.Matches(card, "<h3>").Count.ShouldBe(1);
         card.ShouldNotContain("<input");
