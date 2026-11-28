@@ -20,44 +20,21 @@ using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.Infrastructure.Settings;
 
-/// <summary>A step from an old version could not be carried out.</summary>
-internal sealed class MigrationException(string message) : Exception(message);
-
-/// <summary>What a settings file holds, brought up to date and made usable.</summary>
-internal sealed record SettingsContent(
-    JsonObject Root, ServerSettings Server, SortedDictionary<int, SlotSettings> Slots, List<string> Messages,
-    bool Migrated);
+/// <summary>The settings as the program holds them.</summary>
+internal sealed record SettingsData(ServerSettings Server, SortedDictionary<int, SlotSettings> Slots);
 
 /// <summary>
-/// Turns a parsed file into settings: migrates it, then resets whatever cannot be used to its default, saying what
-/// was changed. Only a failed migration stops it.
+/// Turns a settings file's object into settings: resets whatever cannot be used to its default, saying what was
+/// changed, and brings drivers' own settings up to date. Only a failed migration stops it.
 /// </summary>
-internal sealed class SettingsReader(
-    IReadOnlyList<IDriverSettingsSchema> drivers, int currentVersion, IReadOnlyList<ISettingsMigration> migrations)
+internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> drivers)
 {
     private const string Version = "version";
 
-    /// <summary>The object and its schema version, or an explanation of why the text is not a settings file.</summary>
-    public static (JsonObject Root, int Version) Parse(string text)
+    /// <exception cref="MigrationException">A driver's old settings could not be brought up to date.</exception>
+    public StoreContent<SettingsData> Read(JsonObject root)
     {
-        var root = JsonNode.Parse(text) as JsonObject ?? throw new JsonException("The file does not hold an object");
-        var version = root["schemaVersion"]?.GetValue<int>() ?? 0;
-        if (version < 1) throw new JsonException($"Unknown schema version {version}");
-        // Objects are examined only when read: a repeated name shows itself now, not later.
-        _ = root.ToJsonString();
-        return (root, version);
-    }
-
-    /// <exception cref="MigrationException">An old file could not be brought up to date.</exception>
-    public SettingsContent Read(JsonObject source, int version)
-    {
-        var root = (JsonObject)source.DeepClone();
-        var migrated = version < currentVersion;
-        if (migrated)
-        {
-            Migrate(root, version, currentVersion, migrations, "The file");
-            root["schemaVersion"] = currentVersion;
-        }
+        var migrated = false;
         var messages = new List<string>();
         var server = Server(root, messages);
         var slots = new SortedDictionary<int, SlotSettings>();
@@ -71,8 +48,9 @@ internal sealed class SettingsReader(
                 messages.Add($"A slot entry is ignored: {SettingsJson.Show(entry)}");
                 continue;
             }
+            // In place, so that the file written carries the driver's settings as they now are.
+            migrated |= MigrateDriver((JsonObject)entry!, number.Value);
             var node = (JsonObject)entry!.DeepClone();
-            migrated |= MigrateDriver(node, number.Value);
             var slot = Slot(node, number.Value, messages);
             try
             {
@@ -85,7 +63,7 @@ internal sealed class SettingsReader(
             }
             slots[number.Value] = slot;
         }
-        return new SettingsContent(root, server, slots, messages, migrated);
+        return new StoreContent<SettingsData>(new SettingsData(server, slots), messages, migrated);
     }
 
     private static int? SlotNumber(JsonNode? entry)
@@ -101,31 +79,12 @@ internal sealed class SettingsReader(
         }
     }
 
-    private static void Migrate(
-        JsonObject target, int from, int to, IReadOnlyList<ISettingsMigration> steps, string what)
-    {
-        for (var version = from; version < to; version++)
-        {
-            var step = steps.FirstOrDefault(s => s.From == version)
-                       ?? throw new MigrationException($"{what}: there is no step from version {version}");
-            try
-            {
-                step.Apply(target);
-            }
-            catch (Exception e)
-            {
-                // Whatever went wrong, the original is the thing to keep.
-                throw new MigrationException($"{what}: the step from version {version} failed: {e.Message}");
-            }
-        }
-    }
-
     private bool MigrateDriver(JsonObject slot, int number)
     {
         if (slot["driverSettings"] is not JsonObject values || Driver(slot["driverId"]) is not { } driver) return false;
         var from = Whole(values[Version]) ?? 1;
         if (from >= driver.SettingsVersion) return false;
-        Migrate(values, from, driver.SettingsVersion, driver.SettingsMigrations, $"Slot {number}'s driver settings");
+        Migration.Run(values, from, driver.SettingsVersion, driver.SettingsMigrations, $"Slot {number}'s driver settings");
         values[Version] = driver.SettingsVersion;
         return true;
     }
