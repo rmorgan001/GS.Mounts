@@ -17,10 +17,13 @@
         {
             var mount = Text["Mount", slot.Slot].Value;
             var named = slot.DisplayName.Length > 0 && slot.DisplayName != $"Mount {slot.Slot}";
-            <NavLink class="slot" href="@($"mount/{slot.Slot}")"
-                     title="@(named ? $"{mount}: {slot.DisplayName}" : mount)">
+            var title = named ? $"{mount}: {slot.DisplayName}" : mount;
+            <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
                 <span class="picture"><MenuIcon Name="mount" /><b class="number">@slot.Slot</b></span>
-                <span class="label">@mount @if (named) { <small>@slot.DisplayName</small> }</span>
+                @if (named)
+                {
+                    <span class="label">@slot.DisplayName</span>
+                }
             </NavLink>
         }
         <NavLink class="more" href="sites" title="@Text["Sites"]">

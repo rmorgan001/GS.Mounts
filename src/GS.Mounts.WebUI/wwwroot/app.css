@@ -15,7 +15,6 @@ nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; heigh
 .menu-collapsed nav { width: 58px; padding: 12px 8px; }
 .menu-collapsed nav .label { display: none; }
 nav a.active { color: var(--accent); font-weight: 600; }
-nav .slot small { color: var(--faint); }
 .page { flex: 1; min-width: 0; }
 header { display: flex; gap: 12px; justify-content: flex-end; padding: 12px 20px; border-bottom: 1px solid var(--line); }
 main { padding: 8px 20px 24px; overflow-x: auto; }
@@ -78,5 +77,4 @@ tr.level-Error td, tr.level-Warning td { color: var(--danger, #c62828); }
 .cards p.equals { text-align: right; margin: -4px 0 8px; font-size: 0.85em; opacity: 0.75; }
 .cards p.fault { color: var(--danger, #c62828); text-align: right; margin: -4px 0 8px; }
 .cards p.fault:empty, .cards p.equals:empty { display: none; }
-nav .slot small { margin-left: 6px; }
 input:disabled, select:disabled { opacity: .55; }

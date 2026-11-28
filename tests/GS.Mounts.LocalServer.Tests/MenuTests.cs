@@ -55,7 +55,32 @@ public sealed class MenuTests : IDisposable
         {
             link.Groups[1].Value.ShouldContain("title=\"", customMessage: link.Value);
             link.Groups[2].Value.ShouldContain("<svg", customMessage: link.Value);
-            link.Groups[2].Value.ShouldContain("class=\"label\"", customMessage: link.Value);
+            if (!link.Value.Contains("href=\"mount/"))
+                link.Groups[2].Value.ShouldContain("class=\"label\"", customMessage: link.Value);
+        }
+    }
+
+    // A mount's picture and number say which it is; "Mount n" is for the pointer, and for a screen reader.
+    [Fact]
+    public async Task A_mount_shows_no_Mount_n_text_but_has_it_as_a_tooltip()
+    {
+        _h.Configure(2, s => s with { DisplayName = "EQ6-R" });
+        _h.Configure(3, s => s with { DisplayName = "Mount 3" });
+        var menu = (await Served()).Menu;
+
+        var mounts = Regex.Matches(menu, "<a ([^>]*href=\"mount/(\\d)\"[^>]*)>(.*?)</a>", RegexOptions.Singleline);
+
+        mounts.Count.ShouldBe(6);
+        foreach (Match mount in mounts)
+        {
+            var number = mount.Groups[2].Value;
+            var title = number == "2" ? "Mount 2: EQ6-R" : $"Mount {number}";
+            mount.Groups[1].Value.ShouldContain($"title=\"{title}\"");
+            mount.Groups[1].Value.ShouldContain($"aria-label=\"{title}\"");
+            var shown = Regex.Replace(mount.Groups[3].Value, "<[^>]*>|<!--.*?-->", " ");
+            shown.ShouldNotContain("Mount ");
+            // A name the owner gave still shows beside the picture.
+            shown.Contains("EQ6-R").ShouldBe(number == "2");
         }
     }
 
