@@ -36,7 +36,8 @@ public sealed class PointingOptionsFactoryTests
     {
         var options = From(Slot);
 
-        options.Geometry.ShouldBe(new GeometryOptions(AlignmentMode.GermanPolar, 51.5));
+        options.Geometry.ShouldBe(new GeometryOptions(AlignmentMode.GermanPolar, 51.5)
+            with { HourAngleLimitEastDegrees = 15, HourAngleLimitWestDegrees = 15 });
         options.Site.ShouldBe(Site);
         options.HomePosition.ShouldBe(new AxisPosition(90, 90));
         options.ParkPosition.ShouldBe(new AxisPosition(90, 90));

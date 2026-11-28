@@ -555,8 +555,17 @@ one. Tests seen to fail first.
 - The meridian limits are labelled "Flip Angle East of meridian" and "Flip Angle West of meridian".
 - Guide rates are entered as a percentage of sidereal, with the degrees a second shown beside it. The file and ASCOM
   still use degrees a second. The GSServer import preview shows both.
-- The largest sync is 20 to 60 degrees, 30 unless chosen. An empty box still means no limit, as GSServer's switch
-  does; a saved value outside the range returns to 30 and is logged.
+- The largest sync is chosen from a list: 20 to 60 degrees, 30 unless chosen, or "No limit", which is what
+  GSServer's switch gives. A saved value outside the range returns to 30 and is logged.
+- The flip angles are chosen from lists of 0 to 45 degrees and are 15 where nothing is saved, which the mount now
+  uses too (it was 0, so tracking stopped at the meridian). The lowest altitude is a list of -45 to 45 degrees or
+  "No limit" (saved as -90).
+- The moving poll interval is a list of 50 to 250 ms in tens, 50 by default. The file still takes 10 to 500, as
+  Milestone 1 runs six slots at 10 ms; a saved value outside the list is shown in it.
+- A new slot's control mode is "ASCOM only" (it was shared): the mount API can read it and not command it until the
+  mode is changed. Slots already saved keep theirs.
+- Guide rates are chosen from lists of 0 to 100 %, showing 50 where nothing is saved. The file accepts 0 to the
+  sidereal rate, so 0 is now allowed and faster than sidereal is not. A saved value between the steps is listed too.
 - Latitude and longitude show degrees, minutes and seconds under the box, which holds decimal degrees; either form
   can be typed. (The owner had the decimal figure removed from the line under the box.)
 - Settings are schema version 2: a slot's site is a link or its own values (`docs/specs/sites.md`).

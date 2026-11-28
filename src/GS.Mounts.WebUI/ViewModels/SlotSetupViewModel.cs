@@ -32,6 +32,10 @@ public sealed class SlotSetupViewModel : ObservableObject
 {
     private readonly ISlotSetup _setup;
     private string? _error;
+    private const double NoAltitudeLimit = -90;
+    private string _shownAltitude = "";
+    private string _shownEast = "";
+    private string _shownWest = "";
     private string _shownRa = "";
     private string _shownDec = "";
 
@@ -81,6 +85,21 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The degrees a second that the percentage shown makes, or empty if it is not a number.</summary>
     public string GuideRateRaDegrees => Degrees(GuideRateRa);
 
+    /// <summary>The whole percentages, with the one chosen if it falls between them.</summary>
+    public IReadOnlyList<string> GuideRateChoices(string current) => Choices(0, 100, current);
+
+    /// <summary>The whole degrees a sync may be limited to, with the saved limit if it falls between them.</summary>
+    public IReadOnlyList<string> SyncLimitChoices => Choices(20, 60, SyncLimit);
+
+    /// <summary>The whole degrees past the meridian a flip may come, with the saved angle if between them.</summary>
+    public IReadOnlyList<string> FlipAngleChoices(string current) => Choices(0, 45, current);
+
+    /// <summary>The whole degrees of the horizon limit, with the saved one if it falls between them.</summary>
+    public IReadOnlyList<string> AltitudeChoices => Choices(-45, 45, MinimumAltitude);
+
+    /// <summary>50 to 250 ms in tens, with the saved interval if it is not one of them.</summary>
+    public IReadOnlyList<string> ActiveIntervalChoices => Choices(50, 250, ActiveIntervalMs, step: 10);
+
     public string GuideRateDecDegrees => Degrees(GuideRateDec);
     public string ParkName { get; set; } = "";
     public IReadOnlyList<string> ParkNames { get; private set; } = [];
@@ -104,12 +123,16 @@ public sealed class SlotSetupViewModel : ObservableObject
         Longitude = Text(s.Site?.Custom?.LongitudeDeg);
         Elevation = Text(s.Site?.Custom?.ElevationM);
         EquatorialSystem = s.EquatorialSystem;
-        MinimumAltitude = Text(s.Limits?.MinimumAltitudeDegrees);
-        HourAngleEast = Text(s.Limits?.HourAngleLimitEastDegrees);
-        HourAngleWest = Text(s.Limits?.HourAngleLimitWestDegrees);
+        var limits = s.Limits ?? new LimitSettings();
+        // -90 degrees is no horizon limit, shown as none chosen.
+        MinimumAltitude = _shownAltitude =
+            limits.MinimumAltitudeDegrees <= NoAltitudeLimit ? "" : Text(limits.MinimumAltitudeDegrees);
+        HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
+        HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
-        GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond);
-        GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond);
+        // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
+        GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
+        GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
         ParkName = s.Park.Name ?? "";
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
@@ -156,9 +179,14 @@ public sealed class SlotSetupViewModel : ObservableObject
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
         var west = Optional(HourAngleWest, "Flip Angle West of meridian");
-        var limits = altitude is null && east is null && west is null
+        // Defaults left on show are not choices.
+        var untouched = _setup.Get(Slot).Limits is null && MinimumAltitude == _shownAltitude
+                        && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
+        var unchosen = new LimitSettings();
+        var limits = untouched || (altitude is null && east is null && west is null)
             ? null
-            : new LimitSettings(altitude ?? -90, east ?? 0, west ?? 0);
+            : new LimitSettings(altitude ?? NoAltitudeLimit, east ?? unchosen.HourAngleLimitEastDegrees,
+                west ?? unchosen.HourAngleLimitWestDegrees);
 
         // A rate left as shown keeps its saved value, which may have more places than are shown.
         var saved = _setup.Get(Slot).GuideRates;
@@ -168,6 +196,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         var dec = GuideRateDec == _shownDec && saved is not null
             ? saved.DeclinationDegreesPerSecond
             : FromPercent(Optional(GuideRateDec, "Declination guide rate"));
+        // Defaults left on show are not choices.
+        if (saved is null && GuideRateRa == _shownRa && GuideRateDec == _shownDec) (ra, dec) = (null, null);
         var rates = ra is null && dec is null
             ? null
             : new GuideRateSettings(
@@ -263,6 +293,18 @@ public sealed class SlotSetupViewModel : ObservableObject
         CoordinateText.TryParse(text, axis, CultureInfo.CurrentCulture, out var degrees)
             ? CoordinateText.Dms(degrees, axis, CultureInfo.CurrentCulture)
             : "";
+
+    private static IReadOnlyList<string> Choices(int from, int to, string current, int step = 1)
+    {
+        var values = Enumerable.Range(0, (to - from) / step + 1).Select(i => (double)(from + i * step)).ToList();
+        var chosen = double.TryParse(current, NumberStyles.Float, CultureInfo.CurrentCulture, out var number)
+            ? number
+            : (double?)null;
+        var texts = values.Select(n => n.ToString(CultureInfo.CurrentCulture)).ToList();
+        if (chosen is { } odd && !texts.Contains(current))
+            texts.Insert(values.Count(n => n < odd), current);
+        return texts;
+    }
 
     private static double Sidereal => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
 

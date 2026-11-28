@@ -57,7 +57,14 @@ else
                 </select>
             </label>
             <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
-            <label>@Text["ActiveInterval"] <input @bind="_view.ActiveIntervalMs" /></label>
+            <label>@Text["ActiveInterval"]
+                <select @bind="_view.ActiveIntervalMs">
+                    @foreach (var interval in _view.ActiveIntervalChoices)
+                    {
+                        <option value="@interval">@interval ms</option>
+                    }
+                </select>
+            </label>
             <label>@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
             <p><small>@Text["PollNote"]</small></p>
         </section>
@@ -94,17 +101,56 @@ else
 
         <section>
             <h3>@Text["Limits"]</h3>
-            <label>@Text["HorizonLimit"] <input @bind="_view.MinimumAltitude" /></label>
-            <label>@Text["HourAngleEast"] <input @bind="_view.HourAngleEast" /></label>
-            <label>@Text["HourAngleWest"] <input @bind="_view.HourAngleWest" /></label>
-            <label>@Text["SyncLimit"] <input @bind="_view.SyncLimit" /></label>
-            <p><small>@Text["SyncNote"]</small></p>
+            <label>@Text["HorizonLimit"]
+                <select @bind="_view.MinimumAltitude">
+                    <option value="">@Text["NoLimit"]</option>
+                    @foreach (var degrees in _view.AltitudeChoices)
+                    {
+                        <option value="@degrees">@degrees°</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["HourAngleEast"]
+                <select @bind="_view.HourAngleEast">
+                    @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleEast))
+                    {
+                        <option value="@degrees">@degrees°</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["HourAngleWest"]
+                <select @bind="_view.HourAngleWest">
+                    @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleWest))
+                    {
+                        <option value="@degrees">@degrees°</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["SyncLimit"]
+                <select @bind="_view.SyncLimit">
+                    <option value="">@Text["NoLimit"]</option>
+                    @foreach (var degrees in _view.SyncLimitChoices)
+                    {
+                        <option value="@degrees">@degrees°</option>
+                    }
+                </select>
+            </label>
             <h3>@Text["GuideRates"]</h3>
             <label>@Text["RightAscension"] (%)
-                <input @bind="_view.GuideRateRa" @bind:event="oninput" placeholder="50" /></label>
+                <select @bind="_view.GuideRateRa">
+                    @foreach (var percent in _view.GuideRateChoices(_view.GuideRateRa))
+                    {
+                        <option value="@percent">@percent %</option>
+                    }
+                </select></label>
             <p class="equals">@(_view.GuideRateRaDegrees.Length > 0 ? $"= {_view.GuideRateRaDegrees} °/s" : "")</p>
             <label>@Text["Declination"] (%)
-                <input @bind="_view.GuideRateDec" @bind:event="oninput" placeholder="50" /></label>
+                <select @bind="_view.GuideRateDec">
+                    @foreach (var percent in _view.GuideRateChoices(_view.GuideRateDec))
+                    {
+                        <option value="@percent">@percent %</option>
+                    }
+                </select></label>
             <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"= {_view.GuideRateDecDegrees} °/s" : "")</p>
             <p><small>@Text["GuideRateNote"]</small></p>
         </section>

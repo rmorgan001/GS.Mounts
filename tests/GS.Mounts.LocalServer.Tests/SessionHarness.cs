@@ -84,6 +84,8 @@ public sealed class SessionHarness : IDisposable
     {
         Slot = slot, DriverId = "Simulator", Site = new ObservingSite(51.5, 0, 0),
         Limits = new LimitSettings(-90, 20, 20), PollIntervalActiveMs = 20, PollIntervalIdleMs = 50,
+        // The tests command mounts through the mount API as well as ASCOM.
+        ControlMode = ControlMode.Shared,
         DriverSettings = new JsonObject()
     };
 

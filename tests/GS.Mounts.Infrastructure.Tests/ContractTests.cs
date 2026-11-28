@@ -34,7 +34,7 @@ public sealed class ContractTests
         slot.Park.AtPark.ShouldBeFalse();
         slot.Park.TrackAfterUnpark.ShouldBeTrue();
         slot.SyncLimitDegrees.ShouldBe(30);
-        slot.ControlMode.ShouldBe(ControlMode.Shared);
+        slot.ControlMode.ShouldBe(ControlMode.AscomOnly);
         slot.DriverSettings.Count.ShouldBe(0);
     }
 

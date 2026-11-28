@@ -60,7 +60,6 @@ public sealed class GuideRateTests : IDisposable
     public void The_degrees_follow_what_is_typed()
     {
         var view = View();
-        view.GuideRateRaDegrees.ShouldBe("");
 
         view.GuideRateRa = "25";
 

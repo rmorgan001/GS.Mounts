@@ -194,7 +194,7 @@ public sealed class SettingsServiceTests : IDisposable
         new SlotSettings { Slot = 1, Limits = new LimitSettings(0, 0, -1) },
         new SlotSettings { Slot = 1, Limits = new LimitSettings(0, 90.1, 0) },
         new SlotSettings { Slot = 1, Limits = new LimitSettings(0, 0, 90.1) },
-        new SlotSettings { Slot = 1, GuideRates = new GuideRateSettings(0, 0.002) },
+        new SlotSettings { Slot = 1, GuideRates = new GuideRateSettings(-0.001, 0.002) },
         new SlotSettings { Slot = 1, SyncLimitDegrees = 0 },
         new SlotSettings { Slot = 1, SyncLimitDegrees = 181 },
         Serial(1),

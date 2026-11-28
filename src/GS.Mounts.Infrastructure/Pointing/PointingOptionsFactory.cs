@@ -23,6 +23,9 @@ namespace GS.Mounts.Infrastructure.Pointing;
 /// <summary>Builds what a pointing layer works from out of a slot's settings.</summary>
 public static class PointingOptionsFactory
 {
+    // What a slot with no limits saved has.
+    private static readonly LimitSettings Unchosen = new();
+
     /// <summary>The options of a slot for a mount of a type and capabilities, which come from its driver.</summary>
     /// <exception cref="SettingsException">The slot has no observing site.</exception>
     public static PointingOptions From(SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities)
@@ -31,8 +34,8 @@ public static class PointingOptionsFactory
                    ?? throw new SettingsException($"Mount {slot.Slot} has no observing site \u2014 open Setup");
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {
-            HourAngleLimitEastDegrees = slot.Limits?.HourAngleLimitEastDegrees ?? 0,
-            HourAngleLimitWestDegrees = slot.Limits?.HourAngleLimitWestDegrees ?? 0
+            HourAngleLimitEastDegrees = (slot.Limits ?? Unchosen).HourAngleLimitEastDegrees,
+            HourAngleLimitWestDegrees = (slot.Limits ?? Unchosen).HourAngleLimitWestDegrees
         }, slot.AxisTravel);
         var axes = new AxisGeometry(geometry);
         var options = new PointingOptions
@@ -46,7 +49,8 @@ public static class PointingOptionsFactory
             AtPark = slot.Park.AtPark,
             TrackAfterUnpark = slot.Park.TrackAfterUnpark,
             SyncLimitDegrees = slot.SyncLimitDegrees,
-            MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees,
+            // -90 degrees is the setting for no horizon limit.
+            MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees is > -90 and var lowest ? lowest : null,
             EquatorialSystem = slot.EquatorialSystem
         };
         return slot.GuideRates is { } rates

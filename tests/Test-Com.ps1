@@ -55,7 +55,7 @@ try {
         @{
             schemaVersion = 1
             slots = @(@{
-                    slot = 1; driverId = 'Simulator'
+                    slot = 1; driverId = 'Simulator'; controlMode = 'shared'
                     site = @{ latitudeDegrees = 51.5; longitudeDegrees = 0; elevationMetres = 0 }
                     limits = @{ minimumAltitudeDegrees = -90; hourAngleLimitEastDegrees = 20; hourAngleLimitWestDegrees = 20 }
                 })

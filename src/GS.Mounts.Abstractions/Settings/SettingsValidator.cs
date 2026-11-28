@@ -13,6 +13,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+
 namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>One value that cannot be used.</summary>
@@ -68,12 +71,13 @@ public static class SettingsValidator
         }
         if (slot.Limits is { } limits)
         {
-            if (limits.MinimumAltitudeDegrees is not (>= -90 and <= 90))
-                yield return new("limits.minimumAltitudeDegrees", "The horizon limit must be between -90 and 90 degrees");
-            if (limits.HourAngleLimitEastDegrees is not (>= 0 and <= 90))
-                yield return new("limits.hourAngleLimitEastDegrees", "Flip Angle East of meridian must be 0 to 90 degrees");
-            if (limits.HourAngleLimitWestDegrees is not (>= 0 and <= 90))
-                yield return new("limits.hourAngleLimitWestDegrees", "Flip Angle West of meridian must be 0 to 90 degrees");
+            // -90 is no horizon limit.
+            if (limits.MinimumAltitudeDegrees is not (-90 or >= -45 and <= 45))
+                yield return new("limits.minimumAltitudeDegrees", "The lowest altitude must be -45 to 45 degrees");
+            if (limits.HourAngleLimitEastDegrees is not (>= 0 and <= 45))
+                yield return new("limits.hourAngleLimitEastDegrees", "Flip Angle East of meridian must be 0 to 45 degrees");
+            if (limits.HourAngleLimitWestDegrees is not (>= 0 and <= 45))
+                yield return new("limits.hourAngleLimitWestDegrees", "Flip Angle West of meridian must be 0 to 45 degrees");
         }
         if (slot.AxisTravel is { } travel)
         {
@@ -84,8 +88,8 @@ public static class SettingsValidator
                 yield return new("axisTravel", "Axis 2 travel must run upwards within -90 to 180 degrees");
         }
         if (slot.GuideRates is { } rates
-            && !(rates is { RightAscensionDegreesPerSecond: > 0, DeclinationDegreesPerSecond: > 0 }))
-            yield return new("guideRates", "Guide rates must be above zero");
+            && !(IsGuideRate(rates.RightAscensionDegreesPerSecond) && IsGuideRate(rates.DeclinationDegreesPerSecond)))
+            yield return new("guideRates", "Guide rates must be 0 to 100 % of the sidereal rate");
         if (slot.Transport is { Kind: TransportKind.Serial } serial)
         {
             if (serial.Usb is null && string.IsNullOrWhiteSpace(serial.FallbackPort))
@@ -101,6 +105,11 @@ public static class SettingsValidator
                 yield return new("transport", "The network port must be 1 to 65535");
         }
     }
+
+    // Nothing to the sidereal rate, allowing for rounding.
+    private static bool IsGuideRate(double degreesPerSecond) =>
+        degreesPerSecond >= 0
+        && degreesPerSecond <= TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600 * 1.000001;
 
     /// <summary>Everything wrong with the server's settings.</summary>
     public static IEnumerable<SettingsProblem> Check(ServerSettings server)

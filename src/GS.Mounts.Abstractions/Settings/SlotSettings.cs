@@ -56,7 +56,7 @@ public sealed record ParkSettings
 /// <param name="HourAngleLimitEastDegrees">Hour angle limit east of the meridian.</param>
 /// <param name="HourAngleLimitWestDegrees">Hour angle limit west of the meridian.</param>
 public sealed record LimitSettings(
-    double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 0, double HourAngleLimitWestDegrees = 0);
+    double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 15, double HourAngleLimitWestDegrees = 15);
 
 /// <summary>How far the axes of a fork or altazimuth mount can turn, in mount angles.</summary>
 /// <param name="Axis1Degrees">Axis 1 travel either side of zero.</param>
@@ -136,7 +136,7 @@ public sealed record SlotSettings
     public bool AllowRawCommands { get; init; }
 
     /// <summary>Who may command the slot.</summary>
-    public ControlMode ControlMode { get; init; } = ControlMode.Shared;
+    public ControlMode ControlMode { get; init; } = ControlMode.AscomOnly;
 
     /// <summary>Settings owned and validated by the driver.</summary>
     public JsonObject DriverSettings { get; init; } = [];

@@ -208,6 +208,6 @@
 {0}
 
 Montierungen anhalten und beenden?</value></data>
-  <data name="GuideRateNote" xml:space="preserve"><value>Prozent der Sterngeschwindigkeit. Leer: 50 %.</value></data>
-  <data name="SyncNote" xml:space="preserve"><value>20 bis 60, normalerweise 30. Leer: keine Begrenzung.</value></data>
+  <data name="GuideRateNote" xml:space="preserve"><value>Prozent der Sterngeschwindigkeit.</value></data>
+  <data name="NoLimit" xml:space="preserve"><value>Keine Begrenzung</value></data>
 </root>
