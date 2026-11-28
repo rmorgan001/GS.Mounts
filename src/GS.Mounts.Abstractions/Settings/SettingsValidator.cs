@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
@@ -105,6 +106,9 @@ public static class SettingsValidator
                        && travel.Axis2LowerDegrees < travel.Axis2UpperDegrees))
                 yield return new("axisTravel", "Axis 2 travel must run upwards within -90 to 180 degrees");
         }
+        if (slot.VoiceName is null) yield return new("voiceName", "The voice's name is missing");
+        if (slot.VoiceVolume is < 0 or > 100)
+            yield return new("voiceVolume", "The voice volume must be 0 to 100");
         if (slot.GuideRates is { } rates
             && !(IsGuideRate(rates.RightAscensionDegreesPerSecond) && IsGuideRate(rates.DeclinationDegreesPerSecond)))
             yield return new("guideRates", "Guide rates must be 0 to 100 % of the sidereal rate");
@@ -135,9 +139,6 @@ public static class SettingsValidator
         if (!Languages.Contains(server.Language))
             yield return new("language", $"{server.Language} is not a supported language");
         if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
-        if (server.VoiceName is null) yield return new("voiceName", "The voice's name is missing");
-        if (server.VoiceVolume is < 0 or > 100)
-            yield return new("voiceVolume", "The voice volume must be 0 to 100");
         if (server.Logging is null) yield return new("logging", "The monitor switches are missing");
         else
         {
@@ -171,7 +172,7 @@ public static class SettingsValidator
                 _ => false // simulators share nothing
             };
             var what = mine.Kind == TransportKind.Serial ? "adapter" : "network address";
-            if (clash) throw new SettingsException($"This {what} is already used by slot {other.Slot}");
+            if (clash) throw new SettingsException($"This {what} is already used by {SlotLabel.ChooserName(other.Slot)}");
         }
     }
 

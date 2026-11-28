@@ -63,9 +63,9 @@ public sealed class TrayMenuTests : IDisposable
         Menu().Exit();
 
         var question = _asked.ShouldHaveSingleItem();
-        question.ShouldContain("Mount 1: 2 clients");
-        question.ShouldContain("Mount 3: 1 client");
-        question.ShouldNotContain("Mount 2");
+        question.ShouldContain("GS Mount 1: 2 clients");
+        question.ShouldContain("GS Mount 3: 1 client");
+        question.ShouldNotContain("GS Mount 2");
         _lifetime.ShutdownRequested.IsSet.ShouldBeFalse();
         _h.Slots[1].IsOpen.ShouldBeTrue();
     }

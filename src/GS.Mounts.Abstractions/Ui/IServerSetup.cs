@@ -22,6 +22,58 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Offset">How far that is from the Windows clock.</param>
 public sealed record ClockStatus(DateTime Utc, TimeSpan Offset);
 
+/// <summary>What registering has to do.</summary>
+public enum RegistrationNeed
+{
+    /// <summary>All agrees.</summary>
+    Nothing,
+    /// <summary>Only the ASCOM Chooser's names.</summary>
+    Names,
+    /// <summary>The server itself, for all users, which needs administrator approval.</summary>
+    Server
+}
+
+/// <summary>One class the server serves, as Windows and ASCOM have it recorded.</summary>
+/// <param name="Name">What it should be called.</param>
+/// <param name="ProgId">The name programs create it by.</param>
+/// <param name="ClassId">Its identifier.</param>
+/// <param name="Problems">How the records differ from what they should be; none if they agree.</param>
+/// <param name="WindowsAgrees">None of the differences is in Windows' own records; the Chooser's may differ.</param>
+/// <param name="ChooserName">What the ASCOM Chooser calls it; null if not listed, or not a telescope.</param>
+/// <param name="Windows">What Windows has recorded, as each kind of program sees it.</param>
+public sealed record RegistrationEntry(
+    string Name, string ProgId, string ClassId, IReadOnlyList<string> Problems, bool WindowsAgrees,
+    string? ChooserName, IReadOnlyList<WindowsRecord> Windows);
+
+/// <summary>Windows' records of one class. Anything not recorded is null.</summary>
+/// <param name="View">"64-bit" or "32-bit".</param>
+/// <param name="ClassId">The identifier the ProgId leads to.</param>
+/// <param name="ClassName">The name the class is recorded under.</param>
+/// <param name="Program">The program started for it.</param>
+/// <param name="AppId">The application it belongs to.</param>
+/// <param name="AscomTelescope">Marked as an ASCOM telescope; null for a class that is not one.</param>
+public sealed record WindowsRecord(
+    string View, string? ClassId, string? ClassName, string? Program, string? AppId, bool? AscomTelescope);
+
+/// <summary>Whether Windows and ASCOM agree with the running server.</summary>
+/// <param name="ServerPath">The program that is running.</param>
+/// <param name="Entries">Each class served.</param>
+/// <param name="Problems">What is wrong that belongs to no one class.</param>
+/// <param name="Note">Something to know that is not a fault, or null.</param>
+public sealed record RegistrationReport(
+    string ServerPath, IReadOnlyList<RegistrationEntry> Entries, IReadOnlyList<string> Problems, string? Note)
+{
+    /// <summary>Nothing differs.</summary>
+    public bool InSync => Problems.Count == 0 && Entries.All(e => e.Problems.Count == 0);
+
+    /// <summary>The least that would put things right.</summary>
+    public RegistrationNeed Needed =>
+        // A registration for one user is not seen by every application, which only registering for all mends.
+        InSync && Note is null ? RegistrationNeed.Nothing
+        : Problems.Count == 0 && Note is null && Entries.All(e => e.WindowsAgrees) ? RegistrationNeed.Names
+        : RegistrationNeed.Server;
+}
+
 /// <summary>What the server settings page reads and saves.</summary>
 public interface IServerSetup
 {
@@ -36,4 +88,32 @@ public interface IServerSetup
 
     /// <summary>The clock now.</summary>
     ClockStatus Clock();
+
+    /// <summary>
+    /// Gives the ASCOM Chooser the names of the six telescopes again. A failure is thrown, with a message fit to
+    /// show.
+    /// </summary>
+    void RegisterChooserNames();
+
+    /// <summary>
+    /// Compares what Windows and the ASCOM Profile have recorded with what the server serves. Changes nothing.
+    /// </summary>
+    RegistrationReport CheckRegistration();
+
+    /// <summary>The running program, which <see cref="RegisterServer"/> registers.</summary>
+    string ServerProgram { get; }
+
+    /// <summary>
+    /// Registers the running program for all users, as its /register does, and waits for it. Windows asks on the
+    /// server's screen for administrator approval. A failure or refusal is thrown, with a message fit to show.
+    /// </summary>
+    void RegisterServer();
+
+    /// <summary>
+    /// The Chooser names of the mounts connected or connecting. Nothing is registered while there are any.
+    /// </summary>
+    IReadOnlyList<string> ConnectedMounts { get; }
+
+    /// <summary>The server is running with administrator rights.</summary>
+    bool HasAdministratorRights { get; }
 }

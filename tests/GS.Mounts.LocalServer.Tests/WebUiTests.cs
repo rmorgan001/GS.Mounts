@@ -107,7 +107,7 @@ public sealed class WebUiTests : IDisposable
         page.ShouldContain("STOP ALL");
         page.ShouldContain("Night");
         page.ShouldContain("Bench");
-        page.ShouldContain("Mount 6");
+        page.ShouldContain("GS Mount 6");
         page.ShouldContain("Not configured");
     }
 

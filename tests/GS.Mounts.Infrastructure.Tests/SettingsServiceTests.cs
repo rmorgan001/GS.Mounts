@@ -230,7 +230,7 @@ public sealed class SettingsServiceTests : IDisposable
         var error = Should.Throw<SettingsException>(() =>
             settings.Save(Serial(3, adapter with { Serial = "a10k3z" })));
 
-        error.Message.ShouldBe("This adapter is already used by slot 2");
+        error.Message.ShouldBe("This adapter is already used by GS Mount 2");
     }
 
     [Fact]
@@ -240,7 +240,7 @@ public sealed class SettingsServiceTests : IDisposable
         settings.Save(Serial(1, new UsbAdapter(1, 2, "X"), "COM5"));
 
         Should.Throw<SettingsException>(() => settings.Save(Serial(2, port: "com5")))
-            .Message.ShouldContain("slot 1");
+            .Message.ShouldContain("GS Mount 1");
     }
 
     [Fact]

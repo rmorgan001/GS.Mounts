@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Globalization;
 using System.Resources;
 using GS.Mounts.Abstractions.Monitoring;
@@ -49,8 +50,15 @@ public sealed class VoiceAnnouncer
     private readonly Lock _queue = new();
     private int _waiting;
 
-    public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor)
+    private readonly Func<string>? _language;
+
+    /// <param name="settings">The slots' voices.</param>
+    /// <param name="speech">The speakers.</param>
+    /// <param name="monitor">The log.</param>
+    /// <param name="language">The language the server is using; the saved one if not given.</param>
+    public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor, Func<string>? language = null)
     {
+        _language = language;
         _settings = settings;
         _speech = speech;
         _monitor = monitor;
@@ -99,14 +107,18 @@ public sealed class VoiceAnnouncer
     {
         try
         {
-            if (!_settings.GetSlot(slot).Voice) return;
+            var mount = _settings.GetSlot(slot);
+            if (!mount.Voice) return;
             // After any of these, the slew under way has not completed.
             if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error)
                 _narrators[slot - 1].Interrupted();
-            var server = _settings.Server;
-            var culture = CultureInfo.GetCultureInfo(server.Language);
-            var text = string.Format(culture, Word("SayOfMount", culture), slot, Word("Say" + what, culture));
-            Queue(slot, text, server.VoiceName, server.VoiceVolume);
+            var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
+            var said = Word("Say" + what, culture);
+            // By its name if it has one of its own, and by its number otherwise.
+            var text = SlotLabel.OwnName(slot, mount.DisplayName) is { } name
+                ? $"{name}, {said}"
+                : string.Format(culture, Word("SayOfMount", culture), slot, said);
+            Queue(slot, text, mount.VoiceName, mount.VoiceVolume);
         }
         catch (Exception e)
         {

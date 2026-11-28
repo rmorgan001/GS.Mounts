@@ -158,7 +158,12 @@ public sealed class SimulatorPipelineTests : IDisposable
         _driver.SetAxisRate(Axis.Axis1, 1);
         _settings.Faults.PartialPercent = 100;
         var states = new List<LinkState>();
-        _link.StateChanged += (_, state) => { lock (states) states.Add(state); };
+        _link.StateChanged += (_, state) =>
+        {
+            // The line comes good while it is being recovered; one that stays bad is given up.
+            if (state == LinkState.SerialFault) _settings.Faults.PartialPercent = 0;
+            lock (states) states.Add(state);
+        };
 
         for (var i = 0; i < 10; i++)
             foreach (var request in _driver.BuildPoll().Take(1))

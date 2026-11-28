@@ -43,7 +43,7 @@ public sealed class MountSessionTests : IDisposable
 
         var refused = Should.Throw<SlotNotConfiguredException>(() => session.Connect(1));
 
-        refused.Message.ShouldBe("Slot 2 is not configured \u2014 open Setup");
+        refused.Message.ShouldBe("GS Mount 2 is not configured \u2014 open Setup");
         session.IsConnected(1).ShouldBeFalse();
         session.IsConnecting(1).ShouldBeFalse();
     }

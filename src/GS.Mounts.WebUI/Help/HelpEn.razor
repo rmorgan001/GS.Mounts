@@ -1,7 +1,8 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 
-@* The user guide in English, shown by Pages/HelpView.razor for every language until it has its own. In-page links
-   are written "help#…": a bare fragment would resolve against the base address and go to the overview. *@
+@* The user guide in English. Change HelpDe, HelpFr, HelpIt and HelpZh with it: Pages/HelpView.razor shows the one
+   for the server's language, and a test holds their sections and entries equal. In-page links are written "help#…":
+   a bare fragment would resolve against the base address and go to the overview. *@
 
 <nav class="help-toc" aria-label="Contents" lang="en">
     <ol>
@@ -40,18 +41,23 @@
         <h2>Finding your way</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Overview, the six mounts, Sites, Settings and Logs. A mount shows its picture and number, and its
-                name if you gave it one. The button at the top folds the menu to the pictures.</dd>
+            <dd>Overview, the six mounts, Sites, Settings and Logs. Each mount shows its picture and number, its name
+                in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its ProgId, and
+                then your name for it, its driver and port. The button at the top folds the menu to the pictures.</dd>
             <dt>Colour theme</dt>
             <dd><strong>Day</strong>, <strong>Dark</strong>, <strong>Dusk</strong> (dim amber),
                 <strong>Night</strong> (red only, to keep night vision) and <strong>Custom</strong>. The pencil changes
                 your own colours. Each browser remembers its choice.</dd>
-            <dt>STOP ALL</dt>
+            <dt>STOP ALL MOUNTS</dt>
             <dd>Stops every mount at once. It is on every page and in the tray menu. Like every stop button it asks
                 first: press Enter or <strong>Stop</strong> to stop, Escape or <strong>Cancel</strong> to leave things
                 running. The one exception is the hand control's <strong>Abort</strong>, which acts at once.</dd>
+            <dt>A−, A+</dt>
+            <dd>Smaller or larger text, from 80 % to 160 %. It changes at once in every window of these pages, the
+                windows of their own resize to fit, and this browser remembers it.</dd>
             <dt>Overview</dt>
-            <dd>All six mounts: driver, connection, connected clients, polls a second, control mode and any fault.</dd>
+            <dd>All six mounts: name, driver and port, connection, connected clients, polls a second, control mode and
+                any fault.</dd>
             <dt>Tray icon</dt>
             <dd>STOP ALL, open these pages, open a mount's setup, and Exit. Exit asks first if clients are
                 connected.</dd>
@@ -64,14 +70,19 @@
             while the mount is connected; disconnect first. Site, limits, poll intervals, guide rates and control
             apply to a connected mount straight away, or when a slew in progress ends.</p>
         <dl>
+            <dt>Name</dt>
+            <dd>At the top of the mount's first card. It shows under the mount's Chooser name, and the voice uses it.</dd>
             <dt>Control</dt>
             <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
                 <strong>Shared</strong>: both may. These pages can always command the mount.</dd>
-            <dt>Voice announcements</dt>
-            <dd>Off unless ticked. The server's computer then says what this mount does, naming it: parking, tracking
-                and its rate, slews, pier side, sync, park set, abort, stop and errors. Choose the voice and volume on
-                the Settings page.</dd>
+            <dt>Voice</dt>
+            <dd>How the mount is announced. With <strong>Voice announcements</strong>
+                ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
+                rate, slews, pier side, sync, park set, abort, stop and errors. It calls the mount by its name, or by
+                <strong>GS Mount</strong> number if it has none. Each mount has
+                its own volume and its own voice, chosen from those installed in Windows. <strong>Test voice</strong> tries
+                them before you save.</dd>
             <dt>Allow raw commands</dt>
             <dd>Lets a script send the mount's own commands. Leave it off unless you need it.</dd>
             <dt>Poll interval</dt>
@@ -156,13 +167,17 @@
             <dd>Beside the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
                 and under them the mount's state, side of pier and time. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
                 connection is poor.</dd>
+            <dt>Coordinates window</dt>
+            <dd>The icon at the right of the coordinates bar opens it in a window of its own.</dd>
             <dt>Status bar</dt>
             <dd>Along the bottom of the window: the angles of the two axes and the kind of motion in progress.</dd>
             <dt>Actions</dt>
-            <dd><strong>Stop All</strong> asks first, then stops everything on this mount: slewing, moving and tracking,
+            <dd><strong>Stop</strong> asks first, then stops everything on this mount: slewing, moving and tracking,
                 whoever started it. The other mounts carry on. Switch tracking on or off and choose its rate; choose a park
                 position by name, then <strong>Park</strong> or <strong>Unpark</strong>; or find home.
                 <strong>Auto home</strong> uses the mount's home sensors.</dd>
+            <dt>Actions window</dt>
+            <dd>The icon at the top of the Actions card opens it in a window of its own.</dd>
             <dt>GoTo</dt>
             <dd>In the Actions card. Enter the right ascension and declination, then confirm with <strong>Slew</strong>
                 or <strong>Sync</strong>; <strong>Cancel</strong> or Escape closes without doing either.</dd>
@@ -194,9 +209,9 @@
 
     <section id="ascom">
         <h2>ASCOM applications and scripts</h2>
-        <p>In an application's ASCOM Chooser the mounts are <strong>GS Mounts 1</strong> to
-            <strong>GS Mounts 6</strong>. These names never change; each mount's own name, driver and port show on the
-            Overview.</p>
+        <p>In an application's ASCOM Chooser the mounts are <strong>GS Mount 1</strong> to
+            <strong>GS Mount 6</strong>, and these pages call them the same. These names never change; each mount's own
+            name, driver and port show beneath them.</p>
         <ul>
             <li>Telescope drivers: <code>ASCOM.GS.Mounts.Telescope1</code> to
                 <code>ASCOM.GS.Mounts.Telescope6</code></li>
@@ -210,7 +225,8 @@
         <h2>Import from GSServer</h2>
         <p>On a mount's setup page, <strong>Import from GSServer</strong> reads the settings GSServer saved and shows
             what would change, group by group: site, park positions, guiding, connection and limits. Nothing changes
-            until you press <strong>Apply selected</strong>. GSServer's files are only read.</p>
+            until you press <strong>Apply selected</strong>. GSServer's files are only read. Park positions and the
+            site cannot be imported while the mount is slewing.</p>
         <p>The imported site is linked to a matching saved site, or saved as “Imported from GSServer”. Check imported
             park positions before relying on them.</p>
     </section>
@@ -219,9 +235,16 @@
         <h2>Server settings and logs</h2>
         <ul>
             <li><strong>Settings</strong>: language (applies when a page is next loaded), web port (default 5050,
-                applies after a restart), what the monitor records, and the server's clock.</li>
+                applies after a restart) and the server's clock. Under <strong>ASCOM and Windows registrations</strong>, with every mount disconnected,
+                <strong>Register</strong> opens a dialog
+                where you choose the ASCOM Chooser's names only, or Windows (COM) and the Chooser, with what is needed
+                already chosen. The second registers the running program for all users, as <code>/register</code> does,
+                and Windows asks for administrator approval on the server computer's screen. <strong>Check
+                registration</strong> shows, in a dialog, what ASCOM and Windows have recorded for each driver, and
+                changes nothing. A note shows when the server has no administrator rights.</li>
             <li><strong>Logs</strong>: the live monitor or a saved log, filtered by mount, category and level, with a
-                view of mount traffic only. Switch the live monitor on in Settings.</li>
+                view of mount traffic only, failed replies included. <strong>Monitor</strong> opens a dialog that switches the live monitor on
+                and chooses what is recorded.</li>
         </ul>
         <p>These pages are served to this computer only, at <code>http://127.0.0.1:5050</code> unless the port is
             changed.</p>
@@ -233,6 +256,10 @@
             <li>Disconnecting, exiting, signing out and putting the computer to sleep stop the mounts.</li>
             <li>The computer is kept awake while a mount is connected.</li>
             <li>Releasing a move button, or closing the page, stops that move.</li>
+            <li>A stop is watched until the axes report that they are at rest, and is sent again meanwhile. A mount
+                that goes on moving is reported.</li>
+            <li>After a fault on the connection the mount is stopped again once the line is open. One that does not
+                confirm the stop is disconnected.</li>
         </ul>
         <p class="warning">Software cannot replace watching your equipment. Check your limits before leaving a mount
             unattended.</p>
@@ -253,13 +280,16 @@
     <section id="trouble">
         <h2>Troubleshooting</h2>
         <dl>
-            <dt>“Slot … is not configured” or “no observing site”</dt>
+            <dt>“GS Mount … is not configured” or “no observing site”</dt>
             <dd>Open the mount's setup, enter the site and save.</dd>
             <dt>A script is told the mount is read-only</dt>
             <dd>Set the mount's Control to <strong>Shared</strong> or <strong>API only</strong>.</dd>
             <dt>A message on the Overview about the settings file</dt>
             <dd>A damaged file is renamed and the newest backup used. A file written by a newer version is read but not
                 changed.</dd>
+            <dt>An application's Chooser does not list the mounts, or shows other names</dt>
+            <dd>Disconnect every mount, then open <strong>Settings</strong> and press <strong>Check
+                registration</strong> or <strong>Register</strong>.</dd>
             <dt>The pages do not open</dt>
             <dd>Another program may be using the web port. Change <code>kestrelPort</code> in
                 <code>settings.json</code> while the server is closed.</dd>

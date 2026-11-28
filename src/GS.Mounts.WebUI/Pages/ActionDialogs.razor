@@ -1,0 +1,64 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+
+@* The GoTo and spiral search dialogs of the Actions card. *@
+@if (View.GoToOpen && View.State.Capabilities is { } may)
+{
+    <div class="confirm-backdrop" @onkeydown="GoToKey">
+        <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
+            <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
+            <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" /></label>
+            <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" /></label>
+            @if (View.ErrorMessage is { } refused)
+            {
+                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)">@refused</Notice>
+            }
+            <div class="row">
+                <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(View.ConfirmSlew)">@Text["Slew"]</button>
+                <button type="button" disabled="@(!may.CanSync)" @onclick="() => Off(View.ConfirmSync)">@Text["Sync"]</button>
+                <button type="button" @onclick="View.CloseGoTo">@Text["Cancel"]</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (SpiralShown && View.State.Capabilities is { CanSlewAsync: true })
+{
+    <SpiralDialog View="View" Slot="Slot" Closed="SpiralClosed"
+                  Slewing="@(View.State.Snapshot is { } s && s.Slew != SlewState.None)" />
+}
+
+@code {
+    private ElementReference _goToFirst;
+    private bool _wasOpen;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [Parameter]
+    public bool SpiralShown { get; set; }
+
+    [Parameter]
+    public EventCallback SpiralClosed { get; set; }
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    // Enter does not slew: the mount moves only when a button says so.
+    private void GoToKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") View.CloseGoTo();
+    }
+
+    // The first box has the keyboard as the dialog opens.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var opened = View.GoToOpen && !_wasOpen;
+        _wasOpen = View.GoToOpen;
+        if (opened) await _goToFirst.FocusAsync();
+    }
+}

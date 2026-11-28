@@ -306,7 +306,7 @@ public sealed class DashboardTests : IDisposable
         var absent = await client.GetAsync("/mount/9");
 
         overview.ShouldContain("href=\"mount/1\"");
-        page.ShouldContain("Mount 1");
+        page.ShouldContain("GS Mount 1");
         page.ShouldContain("Connect");
         (await absent.Content.ReadAsStringAsync()).ShouldContain("no such mount", Case.Insensitive);
     }

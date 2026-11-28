@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
@@ -28,10 +30,11 @@ public static class PointingOptionsFactory
 
     /// <summary>The options of a slot for a mount of a type and capabilities, which come from its driver.</summary>
     /// <exception cref="SettingsException">The slot has no observing site.</exception>
-    public static PointingOptions From(SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities)
+    public static PointingOptions From(
+        SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities, AxisSpeed? speed = null)
     {
         var site = slot.Site?.Custom?.ToObservingSite()
-                   ?? throw new SettingsException($"Mount {slot.Slot} has no observing site \u2014 open Setup");
+                   ?? throw new SettingsException($"{SlotLabel.ChooserName(slot.Slot)} has no observing site \u2014 open Setup");
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {
             HourAngleLimitEastDegrees = (slot.Limits ?? Unchosen).HourAngleLimitEastDegrees,
@@ -55,6 +58,19 @@ public static class PointingOptionsFactory
             Refraction = slot.Refraction,
             BaseRates = slot.BaseRates
         };
+        // How long a slew may take, and how fast an axis may be told to go.
+        if (speed is not null)
+        {
+            options = options with
+            {
+                MaximumAxisRate = speed.MaximumDegreesPerSecond,
+                Slew = options.Slew with
+                {
+                    RateDegreesPerSecond = speed.MaximumDegreesPerSecond,
+                    AccelerationDegreesPerSecondSquared = speed.AccelerationDegreesPerSecondSquared
+                }
+            };
+        }
         return slot.GuideRates is { } rates
             ? options with
             {

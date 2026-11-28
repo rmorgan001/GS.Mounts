@@ -13,7 +13,14 @@
         <span class="help-version">@Text["AppName"] @Version</span>
     </div>
     <div class="help-body">
-        <HelpEn />
+        @switch (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)
+        {
+            case "de": <HelpDe /> break;
+            case "fr": <HelpFr /> break;
+            case "it": <HelpIt /> break;
+            case "zh": <HelpZh /> break;
+            default: <HelpEn /> break;
+        }
     </div>
 </div>
 

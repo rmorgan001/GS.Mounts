@@ -23,6 +23,14 @@ internal sealed class WindowsEvents : ISystemEvents, IDisposable
 {
     private readonly List<PosixSignalRegistration> _signals = [];
 
+    // winuser.h
+    private const int PowerSuspend = 0x4, PowerResumeSuspend = 0x7, PowerResumeAutomatic = 0x12;
+    private const uint DeviceNotifyCallback = 2;
+
+    private nint _power;
+    // Held for as long as Windows may call it.
+    private PowerCallback? _callback;
+
     public event EventHandler<string>? Ending;
     public event EventHandler? Suspending;
     public event EventHandler? Resumed;
@@ -30,7 +38,7 @@ internal sealed class WindowsEvents : ISystemEvents, IDisposable
     /// <summary>Begins listening. Attach the handlers first.</summary>
     public void Start()
     {
-        SystemEvents.PowerModeChanged += OnPower;
+        ListenToPower();
         SystemEvents.SessionEnding += OnSessionEnding;
         AppDomain.CurrentDomain.UnhandledException += OnCrash;
         AppDomain.CurrentDomain.ProcessExit += OnExit;
@@ -47,7 +55,8 @@ internal sealed class WindowsEvents : ISystemEvents, IDisposable
 
     public void Dispose()
     {
-        SystemEvents.PowerModeChanged -= OnPower;
+        if (_power != 0) _ = PowerUnregisterSuspendResumeNotification(_power);
+        _power = 0;
         SystemEvents.SessionEnding -= OnSessionEnding;
         AppDomain.CurrentDomain.UnhandledException -= OnCrash;
         AppDomain.CurrentDomain.ProcessExit -= OnExit;
@@ -55,11 +64,45 @@ internal sealed class WindowsEvents : ISystemEvents, IDisposable
         _signals.Clear();
     }
 
-    private void OnPower(object sender, PowerModeChangedEventArgs e)
+    /// <summary>
+    /// Acts on a power broadcast. A computer woken with nobody there, by a timer or the network, sends only the
+    /// automatic resume, which <see cref="SystemEvents"/> drops; one woken by a person sends both.
+    /// </summary>
+    internal static void Power(int code, Action suspend, Action resume)
     {
-        if (e.Mode == PowerModes.Suspend) Suspending?.Invoke(this, EventArgs.Empty);
-        else if (e.Mode == PowerModes.Resume) Resumed?.Invoke(this, EventArgs.Empty);
+        if (code == PowerSuspend) suspend();
+        else if (code is PowerResumeSuspend or PowerResumeAutomatic) resume();
     }
+
+    // Windows waits for the callback before it sleeps, so the mounts are stopped by the time it returns.
+    private void ListenToPower()
+    {
+        _callback = (_, code, _) =>
+        {
+            Power(code, () => Suspending?.Invoke(this, EventArgs.Empty), () => Resumed?.Invoke(this, EventArgs.Empty));
+            return 0;
+        };
+        var recipient = new PowerRecipient { Callback = Marshal.GetFunctionPointerForDelegate(_callback) };
+        var error = PowerRegisterSuspendResumeNotification(DeviceNotifyCallback, in recipient, out _power);
+        if (error != 0) throw new System.ComponentModel.Win32Exception((int)error);
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate uint PowerCallback(nint context, int type, nint setting);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PowerRecipient
+    {
+        public nint Callback;
+        public nint Context;
+    }
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerRegisterSuspendResumeNotification(
+        uint flags, in PowerRecipient recipient, out nint handle);
+
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerUnregisterSuspendResumeNotification(nint handle);
 
     private void OnSessionEnding(object sender, SessionEndingEventArgs e) => Ending?.Invoke(this, e.Reason.ToString());
 

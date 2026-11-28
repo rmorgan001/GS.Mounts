@@ -266,7 +266,7 @@ public sealed class SetupTests : IDisposable
 
         view.Fields["mountType"] = "AltAz";
         view.Save().ShouldBeFalse();
-        view.ErrorMessage.ShouldNotBeNull().ShouldContain("Disconnect Mount 1");
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("Disconnect GS Mount 1");
 
         view.Load();
         view.DisplayName = "While connected";

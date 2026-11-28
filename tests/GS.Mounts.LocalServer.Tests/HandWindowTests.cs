@@ -73,7 +73,7 @@ public sealed class HandWindowTests : IDisposable
         card.ShouldNotContain("breakout");
         card.ShouldContain("class=\"stop abort\"");
         page.ShouldNotContain("STOP MOUNT");
-        page.ShouldContain("Mount 1");
+        page.ShouldContain("GS Mount 1");
         page.ShouldNotContain("<nav");
         page.ShouldNotContain("<header");
         page.ShouldNotContain("card-actions");

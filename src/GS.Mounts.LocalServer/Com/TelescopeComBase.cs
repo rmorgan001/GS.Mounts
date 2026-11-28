@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Collections;
 using System.Runtime.InteropServices;
 using ASCOM;
@@ -49,7 +50,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     private ActiveMount Mount => Session.IsConnected(InstanceId)
         ? Session.Mount
-        : throw new MountNotConnectedException($"Mount {Slot} is not connected");
+        : throw new MountNotConnectedException($"{SlotLabel.ChooserName(Slot)} is not connected");
 
     private MountCapabilities Can => Mount.Driver.Capabilities.Mount;
 
@@ -106,7 +107,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     public string Name => Get(nameof(Name), () => ComRegistration.Description(Slot));
 
-    public string Description => Get(nameof(Description), () => $"GreenSwamp Mounts telescope driver, mount {Slot}");
+    public string Description => Get(nameof(Description), () => $"GreenSwamp Mounts telescope driver, {SlotLabel.ChooserName(Slot)}");
 
     public string DriverInfo => Get(nameof(DriverInfo), () => $"GreenSwamp Mounts {Version}, GPL v3");
 
@@ -455,7 +456,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         var checkedCommand = Checked(command);
         if (Context.Settings.GetSlot(Slot).ControlMode == ControlMode.ApiExclusive)
-            throw new System.InvalidOperationException($"Mount {Slot} is under API control");
+            throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
         Session.Command(checkedCommand);
     }
 
@@ -472,7 +473,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         if (!inRange) throw new InvalidValueException("The value is outside the range of a site");
         var slot = Context.Settings.GetSlot(Slot);
         if (!slot.AllowClientSiteChanges)
-            throw new ASCOM.InvalidOperationException($"Mount {Slot} does not let clients change its site");
+            throw new ASCOM.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} does not let clients change its site");
         var present = Context.Sites?.Resolve(slot.Site) ?? mount.Options.Site;
         var name = slot.Site switch
         {
@@ -485,7 +486,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         // Applications often write the site as they connect; what is there already changes nothing.
         if (after == before) return;
         if (slot.ControlMode == ControlMode.ApiExclusive)
-            throw new System.InvalidOperationException($"Mount {Slot} is under API control");
+            throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
         Session.RequireNotHeld();
         Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(after) });
         if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";

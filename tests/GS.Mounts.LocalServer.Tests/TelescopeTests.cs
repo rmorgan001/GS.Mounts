@@ -81,8 +81,8 @@ public sealed class TelescopeTests : IDisposable
         var telescope = Create();
 
         telescope.InterfaceVersion.ShouldBe((short)4);
-        telescope.Name.ShouldBe("GS Mounts 1");
-        telescope.Description.ShouldContain("mount 1");
+        telescope.Name.ShouldBe("GS Mount 1");
+        telescope.Description.ShouldContain("GS Mount 1");
         telescope.DriverInfo.ShouldContain("GreenSwamp");
         telescope.DriverVersion.ShouldNotBeNullOrWhiteSpace();
         telescope.SupportedActions.Count.ShouldBe(0);
@@ -146,7 +146,7 @@ public sealed class TelescopeTests : IDisposable
         var telescope = new Telescope2(_context);
 
         Should.Throw<AscomNotConnected>(() => ((ITelescopeV4)telescope).Connected = true)
-            .Message.ShouldBe("Slot 2 is not configured — open Setup");
+            .Message.ShouldBe("GS Mount 2 is not configured — open Setup");
     }
 
     // Platform 7: a connection that failed in the background is reported when Connecting is read.

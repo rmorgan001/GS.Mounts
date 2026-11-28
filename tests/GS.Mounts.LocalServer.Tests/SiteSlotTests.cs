@@ -109,7 +109,7 @@ public sealed class SiteSlotTests : IDisposable
 
         Should.Throw<SlotNotConfiguredException>(() => _h.Slots[1].Connect(1))
             .Message.ShouldContain("choose a site");
-        Directory.Warning.ShouldNotBeNull().ShouldContain("Mount 1");
+        Directory.Warning.ShouldNotBeNull().ShouldContain("GS Mount 1");
 
         Link(1, Garden);
         _h.Slots[1].Connect(1);

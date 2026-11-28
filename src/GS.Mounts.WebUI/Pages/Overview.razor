@@ -13,7 +13,7 @@
 <table>
     <thead>
         <tr>
-            <th>#</th><th>@Text["Name"]</th><th>@Text["Driver"]</th><th>@Text["Port"]</th><th>@Text["Link"]</th>
+            <th>@Text["Slot"]</th><th>@Text["Link"]</th>
             <th>@Text["Clients"]</th><th>@Text["PollRate"]</th><th>@Text["Control"]</th><th>@Text["Fault"]</th>
         </tr>
     </thead>
@@ -21,10 +21,7 @@
         @foreach (var slot in _view!.Slots)
         {
             <tr class="@(slot.DriverId is null ? "unused" : "")">
-                <td>@slot.Slot</td>
-                <td>@slot.DisplayName</td>
-                <td>@(slot.DriverId ?? Text["NotConfigured"].Value)</td>
-                <td>@slot.Port</td>
+                <td><GS.Mounts.WebUI.Layout.SlotName Slot="slot.Slot" Row="slot" /></td>
                 <td class="link-@slot.Link">@Text["Link" + slot.Link]</td>
                 <td>@slot.Clients</td>
                 <td>@slot.PollsPerSecond?.ToString("F1")</td>

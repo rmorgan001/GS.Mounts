@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Reflection;
 using Microsoft.Win32;
 
@@ -23,6 +24,9 @@ public interface IAscomProfile
 {
     void Register(string progId, string description);
     void Unregister(string progId);
+
+    /// <summary>The name the Chooser shows for a telescope, or null if it does not list it.</summary>
+    string? Description(string progId);
 }
 
 /// <summary>The Platform's ASCOM.Utilities.Profile component, called late bound.</summary>
@@ -31,6 +35,14 @@ public sealed class AscomProfile : IAscomProfile
     public void Register(string progId, string description) => Call("Register", progId, description);
 
     public void Unregister(string progId) => Call("Unregister", progId);
+
+    // Read where the Platform keeps it, in the 32-bit view, which needs no component and no rights.
+    public string? Description(string progId)
+    {
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+        using var driver = machine.OpenSubKey($@"SOFTWARE\ASCOM\Telescope Drivers\{progId}");
+        return driver?.GetValue(null) as string;
+    }
 
     private static void Call(string method, params object[] arguments)
     {
@@ -131,7 +143,7 @@ public static class ComRegistration
     /// What the Chooser shows for a slot (spec section 11.3). Fixed: nothing the user sets changes it, and the
     /// mount's name, driver and port show in the server's own pages.
     /// </summary>
-    public static string Description(int slot) => $"GS Mounts {slot}";
+    public static string Description(int slot) => SlotLabel.ChooserName(slot);
 
     private static RegistryView[] Views => [RegistryView.Registry64, RegistryView.Registry32];
 

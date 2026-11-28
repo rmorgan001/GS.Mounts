@@ -3,6 +3,7 @@
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
 @using Microsoft.AspNetCore.Components.Sections
+@using GS.Mounts.Abstractions
 
 <div class="shell">
     <nav>
@@ -18,14 +19,10 @@
         @foreach (var slot in Directory.Overview())
         {
             var mount = Text["Mount", slot.Slot].Value;
-            var named = slot.DisplayName.Length > 0 && slot.DisplayName != $"Mount {slot.Slot}";
-            var title = named ? $"{mount}: {slot.DisplayName}" : mount;
+            var title = SlotLabel.OwnName(slot.Slot, slot.DisplayName) is { } named ? $"{mount}: {named}" : mount;
             <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
                 <span class="picture"><MenuIcon Name="mount" /><b class="number">@slot.Slot</b></span>
-                @if (named)
-                {
-                    <span class="label">@slot.DisplayName</span>
-                }
+                <span class="label"><SlotName Slot="slot.Slot" Row="slot" /></span>
             </NavLink>
         }
         <NavLink class="more" href="sites" title="@Text["Sites"]">
@@ -43,9 +40,10 @@
         <header>
             <ClientCount />
             <OnTop />
+            <TextSize />
             <ThemeSwitch />
             <LanguageMenu />
-            <ConfirmButton Label="@Text["StopAll"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" />
+            <ConfirmButton Label="@Text["StopAllMounts"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" />
             @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
             <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
                onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">

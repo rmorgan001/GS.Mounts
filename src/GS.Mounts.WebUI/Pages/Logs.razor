@@ -57,11 +57,21 @@
         {
             <button type="button" @onclick="() => _view.Refresh()">@Text["Reload"]</button>
         }
+        @if (_monitor is not null)
+        {
+            <button type="button" class="monitor-open" @onclick="OpenMonitor">@Text["Monitor"]</button>
+        }
     </div>
 
     @if (_view.File.Length == 0 && !_view.MonitorRunning)
     {
-        <Notice>@Text["MonitorStopped"] <a href="settings">@Text["Settings"]</a></Notice>
+        <Notice>
+            @Text["MonitorStopped"]
+            @if (_monitor is not null)
+            {
+                <button type="button" class="link" @onclick="OpenMonitor">@Text["Monitor"]</button>
+            }
+        </Notice>
     }
     @if (_view.ErrorMessage is { } error)
     {
@@ -80,12 +90,60 @@
             {
                 <tr class="level-@entry.Type">
                     <td>@entry.Utc.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)</td>
-                    <td>@entry.Slot</td><td>@entry.Device</td><td>@entry.Category</td><td>@entry.Type</td>
+                    <td>@(entry.Slot == 0 ? Text["Server"].Value : Text["Mount", entry.Slot].Value)</td><td>@entry.Device</td><td>@entry.Category</td><td>@entry.Type</td>
                     <td>@entry.Method</td><td class="text">@entry.Message</td>
                 </tr>
             }
         </tbody>
     </table>
+
+    @if (_monitor is not null)
+    {
+        <SetupPartDialog Open="_monitorShown" Error="@_monitor.ErrorMessage" Saved="SaveMonitor"
+                         Cancelled="CancelMonitor" Dismissed="_monitor.ClearError">
+            <div class="cards monitor-choices">
+            <section>
+                <h3>@Text["Monitor"]</h3>
+                <div class="row">
+                    <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
+                    <label class="check"><input type="checkbox" @bind="_monitor.StartMonitor" /> @Text["StartMonitor"]</label>
+                    <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
+                    <label class="check"><input type="checkbox" @bind="_monitor.LogPolls" /> @Text["LogPolls"]</label>
+                </div>
+                <h4>@Text["Devices"]</h4>
+                <div class="row">
+                    @foreach (var device in Enum.GetValues<MonitorDevice>())
+                    {
+                        <label class="check">
+                            <input type="checkbox" checked="@_monitor.Has(device)"
+                                   @onchange="e => _monitor.Set(device, e.Value is true)" /> @device
+                        </label>
+                    }
+                </div>
+                <h4>@Text["Categories"]</h4>
+                <div class="row">
+                    @foreach (var category in Enum.GetValues<MonitorCategory>())
+                    {
+                        <label class="check">
+                            <input type="checkbox" checked="@_monitor.Has(category)"
+                                   @onchange="e => _monitor.Set(category, e.Value is true)" /> @category
+                        </label>
+                    }
+                </div>
+                <h4>@Text["Types"]</h4>
+                <div class="row">
+                    @foreach (var type in Enum.GetValues<MonitorType>())
+                    {
+                        <label class="check">
+                            <input type="checkbox" checked="@_monitor.Has(type)"
+                                   @onchange="e => _monitor.Set(type, e.Value is true)" /> @type
+                        </label>
+                    }
+                </div>
+            </section>
+            </div>
+        </SetupPartDialog>
+    }
 }
 
 @code {
@@ -93,9 +151,13 @@
 
     private readonly CancellationTokenSource _closed = new();
     private LogsViewModel? _view;
+    private MonitorSettingsViewModel? _monitor;
+    private bool _monitorShown;
 
     protected override void OnInitialized()
     {
+        if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
+            _monitor = new MonitorSettingsViewModel(setup);
         if (Services.GetService(typeof(ILogSource)) is not ILogSource source) return;
         _view = new LogsViewModel(source);
         _view.Refresh();
@@ -126,6 +188,25 @@
         {
             // The page has closed.
         }
+    }
+
+    private void OpenMonitor()
+    {
+        _monitor!.Load();
+        _monitorShown = true;
+    }
+
+    private void SaveMonitor()
+    {
+        if (!_monitor!.Save()) return;
+        _monitorShown = false;
+        _view!.Refresh();
+    }
+
+    private void CancelMonitor()
+    {
+        _monitor!.Load();
+        _monitorShown = false;
     }
 
     private void Show(Action change)

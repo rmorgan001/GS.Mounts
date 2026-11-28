@@ -37,6 +37,7 @@ public sealed class GsServerImportTests : IDisposable
     private readonly SettingsService _settings;
     private readonly Log _log = new();
     private bool _running;
+    private bool _slewing;
 
     public GsServerImportTests()
     {
@@ -63,7 +64,8 @@ public sealed class GsServerImportTests : IDisposable
     private string Local => _folder.File("local");
     private string Install => _folder.File("install");
 
-    private GsServerImport Import => new(_settings, _log, _ => _running, Local, [Install]);
+    private GsServerImport Import =>
+        new(_settings, _log, _ => _running, Local, [Install], isSlewing: _ => _slewing);
 
     // Puts a user.config where .NET Framework would.
     private string Put(string version, string url = "aaaa", string company = "GS_Server", int daysOld = 1,
@@ -293,7 +295,7 @@ public sealed class GsServerImportTests : IDisposable
         _running = true;
         var preview = Preview();
 
-        Group(preview, ImportGroup.Connection).Blocked.ShouldNotBeNull().ShouldContain("Disconnect Mount 1");
+        Group(preview, ImportGroup.Connection).Blocked.ShouldNotBeNull().ShouldContain("Disconnect GS Mount 1");
         Group(preview, ImportGroup.Site).Blocked.ShouldBeNull();
         Should.Throw<SettingsException>(() => Import.Apply(preview, All));
         _settings.GetSlot(1).Site.ShouldBeNull();
@@ -318,6 +320,56 @@ public sealed class GsServerImportTests : IDisposable
         Import.Apply(preview, All.Where(g => g != ImportGroup.Connection).ToList());
         _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
         _settings.GetSlot(1).Limits.ShouldBeNull();
+    }
+
+    // A park under way would end somewhere other than the position then chosen.
+    [Theory]
+    [InlineData(ImportGroup.Park)]
+    [InlineData(ImportGroup.Site)]
+    public void Park_positions_and_the_site_wait_for_a_mount_to_stop(ImportGroup group)
+    {
+        var preview = Preview();
+        _slewing = true;
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [group])).Message.ShouldContain("slewing");
+
+        _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+        _settings.GetSlot(1).Site.ShouldBeNull();
+        _slewing = false;
+        Import.Apply(preview, [group]);
+    }
+
+    [Fact]
+    public void Other_groups_are_imported_while_a_mount_moves()
+    {
+        var preview = Preview();
+        _slewing = true;
+
+        Import.Apply(preview, [ImportGroup.Guiding]);
+
+        _settings.GetSlot(1).GuideRates.ShouldNotBeNull();
+    }
+
+    // A fork's park angles depend on the latitude they are turned for.
+    [Fact]
+    public void The_preview_shows_the_angles_saved_when_the_site_is_left_out()
+    {
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, Site = new ObservingSite(20, 0, 0) });
+        var preview = Preview(t => With(t, "Current", "algPolar"));
+        var park = Group(preview, ImportGroup.Park);
+
+        Import.Apply(preview, [ImportGroup.Park]);
+
+        var saved = _settings.GetSlot(1).Park.Positions;
+        var shown = park.WithoutSite.ShouldNotBeNull();
+        shown.Count.ShouldBe(park.Changes.Count);
+        shown.Select(c => c.Imported).ShouldNotBe(park.Changes.Select(c => c.Imported));
+        foreach (var position in saved)
+        {
+            var angle = Math.Round(position.Position.Axis2Degrees, 5).ToString(
+                "0.##########", System.Globalization.CultureInfo.InvariantCulture);
+            shown.ShouldContain(c => c.Imported.Contains(angle));
+        }
     }
 
     // ---- Reporting -----------------------------------------------------------------------------------------

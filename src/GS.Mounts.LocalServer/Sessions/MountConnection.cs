@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
@@ -83,13 +84,13 @@ internal sealed class MountConnection : IDisposable
     {
         var settings = _services.Settings.GetSlot(_slot);
         if (!settings.IsConfigured)
-            throw new SlotNotConfiguredException($"Slot {_slot} is not configured \u2014 open Setup");
+            throw new SlotNotConfiguredException($"{SlotLabel.ChooserName(_slot)} is not configured \u2014 open Setup");
         if (settings.Site is not null) settings = Resolved(settings)
             ?? throw new SlotNotConfiguredException(
-                $"Mount {_slot}'s site no longer exists \u2014 choose a site in Setup");
+                $"{SlotLabel.ChooserName(_slot)}'s site no longer exists \u2014 choose a site in Setup");
         var factory = _services.Drivers.FirstOrDefault(d => d.DriverId == settings.DriverId)
                       ?? throw new SlotNotConfiguredException(
-                          $"Slot {_slot} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
+                          $"{SlotLabel.ChooserName(_slot)} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
 
         var device = factory.Create(settings, _services.Clock, _services.Waiter);
         var driver = device.Driver as IAxisMountDriver
@@ -113,7 +114,8 @@ internal sealed class MountConnection : IDisposable
                 WireTime = device.WireTime,
                 ControllerDelay = device.ControllerDelay
             });
-        var options = PointingOptionsFactory.From(settings, driver.Alignment, driver.Capabilities.Mount);
+        var options = PointingOptionsFactory.From(
+            settings, driver.Alignment, driver.Capabilities.Mount, driver.Capabilities.Speed);
 
         PointingLayer? layer = null;
         PulseWorker Worker(Axis axis)
@@ -152,6 +154,11 @@ internal sealed class MountConnection : IDisposable
         };
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.Error);
+        layer.SlewFailed += (_, message) =>
+        {
+            Log(MonitorType.Warning, message);
+            _services.Voice?.Say(_slot, MountAnnouncement.Error);
+        };
         pulses.Faulted += (_, message) => Attempt("reporting a pulse fault", () => layer.ReportFault(message));
         link.StateChanged += (_, now) =>
         {
@@ -176,7 +183,7 @@ internal sealed class MountConnection : IDisposable
         // An idle computer going to sleep would end a night's tracking.
         Attempt("keeping the computer awake", () =>
         {
-            if (_services.KeepAwake?.Hold($"GreenSwamp Mounts: mount {_slot} is connected") is { } held)
+            if (_services.KeepAwake?.Hold($"GreenSwamp Mounts: {SlotLabel.ChooserName(_slot)} is connected") is { } held)
                 _teardown.Push(held.Dispose);
         });
     }
@@ -193,21 +200,25 @@ internal sealed class MountConnection : IDisposable
             var settings = _services.Settings.GetSlot(_slot);
             Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
-            if (Resolved(settings) is not { } resolved)
-            {
-                Log(MonitorType.Warning, "The site has been removed; the mount keeps the one it connected with");
-                return;
-            }
-            settings = resolved;
             var now = _requested!;
-            var saved = PointingOptionsFactory.From(settings, now.Geometry.Mode, now.Capabilities);
-            var site = saved.Site;
+            var kept = settings with
+            {
+                Site = new ObservingSite(now.Site.LatitudeDegrees, now.Site.LongitudeDegrees,
+                    now.Site.ElevationMetres, now.Site.TemperatureC)
+            };
+            var resolved = Resolved(settings);
+            if (resolved is null)
+                Log(MonitorType.Warning, "There is no site; the mount keeps the one it has, with the other settings");
+            var saved = PointingOptionsFactory.From(resolved ?? kept, now.Geometry.Mode, now.Capabilities);
+            var site = resolved is null ? now.Site : saved.Site;
             // The mount's angles run the other way across the equator.
             if (site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0)
             {
                 Log(MonitorType.Warning,
                     "The new site is in the other hemisphere and applies when the mount next connects");
                 site = now.Site;
+                // The default park position too is worked out for the geometry in use.
+                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities);
             }
             var next = now with
             {

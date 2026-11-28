@@ -36,6 +36,8 @@ public sealed class ServerLifetime(
     private readonly Lock _gate = new();
     private readonly long _started = clock.GetTimestamp();
     private int _objects;
+    // Shutdown was asked for, whoever is connected.
+    private bool _required;
     private int _locks;
     private long _lastId;
     private long _lastCreated;
@@ -107,7 +109,28 @@ public sealed class ServerLifetime(
         if (!pulseActive()) collect();
     }
 
-    public void RequestShutdown() => ShutdownRequested.Set();
+    public void RequestShutdown()
+    {
+        lock (_gate)
+        {
+            _required = true;
+            ShutdownRequested.Set();
+        }
+    }
+
+    /// <summary>
+    /// Called once no more objects can be created. False, with the request withdrawn, if the server was only
+    /// unused and a client has arrived since.
+    /// </summary>
+    public bool ConfirmShutdown()
+    {
+        lock (_gate)
+        {
+            if (_required || (_objects == 0 && _locks == 0)) return true;
+            ShutdownRequested.Reset();
+            return false;
+        }
+    }
 
     public void Dispose()
     {

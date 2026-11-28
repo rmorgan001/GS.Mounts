@@ -22,6 +22,10 @@ namespace GS.Mounts.WebUI.ViewModels;
 /// <summary>The live monitor or one log file, filtered, newest first.</summary>
 public sealed class LogsViewModel(ILogSource source) : ObservableObject
 {
+    // What the link logs of its exchanges, whatever their level.
+    private static readonly HashSet<string> Exchanges =
+        ["Sent", "Completed", "LateReply", "Drained", "LaneSlow", "LaneRecovered", "ReopenFailed"];
+
     /// <summary>The most entries shown at once.</summary>
     public const int Shown = 500;
 
@@ -74,8 +78,6 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
         (Slot is null || e.Slot == Slot)
         && (Category is null || e.Category == Category)
         && (Level is null || e.Type == Level)
-        && (!TrafficOnly || e is
-        {
-            Device: MonitorDevice.Telescope, Category: MonitorCategory.Mount, Type: MonitorType.Data
-        });
+        && (!TrafficOnly || (e is { Device: MonitorDevice.Telescope, Category: MonitorCategory.Mount }
+                             && (e.Type == MonitorType.Data || Exchanges.Contains(e.Method))));
 }

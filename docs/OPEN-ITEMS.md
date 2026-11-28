@@ -1,6 +1,7 @@
 # Open items
 
-What is known and not done, to look at later. As of 2026-11-28. Detail is in `PROGRESS.md`.
+What is known and not done, to look at later. As of 2026-11-28, after the fixes to the review of the whole codebase.
+Detail is in `PROGRESS.md`.
 
 ## Left from the review of 2026-11-28
 
@@ -14,6 +15,16 @@ All findings were changed in code. These remain:
 | Part dialogs and ASCOM setup | The change (a dialog's Save no longer ends a waiting `SetupDialog`) has **no test**. |
 | Page-only fixes | STOP ALL's position, switches following the mount, the park list reverting, Escape and keyboard in the spiral map were checked in a headless browser, with **no automated test**. |
 | Fix review | The fixes themselves have not been reviewed. |
+
+## Left from the review of the whole codebase
+
+All 25 findings were changed in code. These remain:
+
+| Item | What is left |
+|---|---|
+| Sleep and wake | The new power registration is accepted by Windows, but the computer has **not been slept or woken** with it, attended or by a timer. |
+| Serial fault | A mount that does not confirm its stop after the line reopens is now **disconnected** rather than resumed. Proven with stand-in transports only. |
+| Fix review | These fixes and the screen changes made with them have not been reviewed. |
 
 ## Safety choices to revisit
 
@@ -47,14 +58,16 @@ All findings were changed in code. These remain:
 
 ## Translations
 
-- The words listed in `AwaitingTranslation` (`tests/GS.Mounts.LocalServer.Tests/LanguageTests.cs`) are English in
-  every language, the spoken ones among them. Empty the list when they are translated.
-- The help guide is English only. Some messages from the server and pages are English only.
-- Existing translations, including "Hand control", "Total Clients" and "Communications Statistics", want a native
-  speaker's review.
+- All page, tray and spoken text and the help guide are in the five languages (2026-11-28). The translations are
+  Claude's and want a native speaker's review.
+- Messages thrown by the server (refusals, faults, registration problems) and log entries are English only, and the
+  guide quotes two of them in English.
 
 ## Smaller
 
 - The setup page keeps the slot it opened with; it is not reachable from another setup page today, but would show the
   old slot if it were.
-- The ASCOM `Name` is "GS Mounts N", while the driver information and description still say "GreenSwamp Mounts".
+- The ASCOM `Name` is "GS Mount N", while the driver information and description still say "GreenSwamp Mounts".
+- A PC already registered shows "GS Mounts N" in the Chooser until it is registered again.
+- The Overview is a table, not cards; its Driver and Port columns are now the slot label's third line.
+- A browser holds a breakout window to its own smallest width and to the screen's size.

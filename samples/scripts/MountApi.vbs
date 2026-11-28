@@ -1,5 +1,7 @@
 ' Mount API sample for a simulated mount: cscript //nologo MountApi.vbs [slot]
 ' The slot defaults to 1. It moves the declination axis a little and puts it back.
+' The slot's Control setting must be "Shared" or "API only": a new slot is "ASCOM only", which lets a script
+' read the mount but not move it. Change it on the mount's setup page.
 Option Explicit
 Dim slot, api, state, positions, start, simulator, n
 
@@ -8,6 +10,10 @@ If WScript.Arguments.Count > 0 Then slot = CInt(WScript.Arguments(0))
 
 Set api = CreateObject("GS.Mounts.MountApi" & slot)
 WScript.Echo "Slot " & api.Slot & ": " & api.DriverId & ", " & api.ControlMode
+If api.ControlMode = "AscomOnly" Then
+    WScript.Echo "Set Control to Shared or API only on the setup page of mount " & slot & ", then run this again."
+    WScript.Quit 1
+End If
 api.Connect
 
 Set state = api.GetSnapshot()

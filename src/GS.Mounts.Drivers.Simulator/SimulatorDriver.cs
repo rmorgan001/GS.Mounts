@@ -78,7 +78,11 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor
         _clock = clock;
         var simulator = SimulatorSettings.From(settings);
         Alignment = simulator.MountType;
-        Capabilities = Capabilities with { Mount = simulator.Capabilities };
+        Capabilities = Capabilities with
+        {
+            Mount = simulator.Capabilities,
+            Speed = new AxisSpeed(simulator.MaximumRate, simulator.Acceleration)
+        };
     }
 
     /// <inheritdoc />

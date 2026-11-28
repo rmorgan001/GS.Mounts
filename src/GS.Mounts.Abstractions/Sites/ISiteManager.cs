@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 
@@ -59,7 +60,7 @@ public sealed class SiteValidationException(IReadOnlyList<SiteFieldError> errors
 
 /// <summary>A site that slots are linked to cannot be deleted.</summary>
 public sealed class SiteInUseException(IReadOnlyList<int> slots) : SettingsException(
-    $"The site is used by {string.Join(", ", slots.Select(s => $"Mount {s}"))}")
+    $"The site is used by {string.Join(", ", slots.Select(s => $"{SlotLabel.ChooserName(s)}"))}")
 {
     /// <summary>The slots linked to it.</summary>
     public IReadOnlyList<int> Slots => slots;

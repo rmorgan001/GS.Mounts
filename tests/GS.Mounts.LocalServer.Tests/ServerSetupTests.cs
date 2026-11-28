@@ -17,6 +17,7 @@ using System.Net;
 using System.Net.Sockets;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
@@ -34,32 +35,23 @@ public sealed class ServerSetupTests : IDisposable
     [Fact]
     public void Shows_what_is_saved()
     {
-        _h.Settings.UpdateServer(_h.Settings.Server with
-        {
-            Language = "fr-FR", KestrelPort = 6000,
-            Logging = new() { Types = [MonitorType.Data], StartMonitor = true, LogSession = false }
-        });
+        _h.Settings.UpdateServer(_h.Settings.Server with { Language = "fr-FR", KestrelPort = 6000 });
 
         var view = new ServerSettingsViewModel(Setup);
 
         view.Language.ShouldBe("fr-FR");
         view.Port.ShouldBe("6000");
         view.Languages.ShouldBe(["en-US", "de-DE", "fr-FR", "it-IT", "zh-CN"]);
-        view.Has(MonitorType.Data).ShouldBeTrue();
-        view.Has(MonitorType.Error).ShouldBeFalse();
-        view.StartMonitor.ShouldBeTrue();
-        view.LogSession.ShouldBeFalse();
     }
 
     [Fact]
     public void Saves_the_choices_and_keeps_what_the_page_does_not_edit()
     {
-        _h.Settings.UpdateServer(_h.Settings.Server with { AccessCodeHash = "hash" });
-        var view = new ServerSettingsViewModel(Setup) { Language = "de-DE", LogPolls = true };
-        view.Set(MonitorDevice.Ui, true);
-        view.Set(MonitorDevice.Server, false);
-        view.Set(MonitorCategory.Alignment, true);
-        view.Set(MonitorType.Debug, true);
+        _h.Settings.UpdateServer(_h.Settings.Server with
+        {
+            AccessCodeHash = "hash", Logging = new() { LogPolls = true }
+        });
+        var view = new ServerSettingsViewModel(Setup) { Language = "de-DE" };
 
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
@@ -67,9 +59,78 @@ public sealed class ServerSetupTests : IDisposable
         saved.Language.ShouldBe("de-DE");
         saved.AccessCodeHash.ShouldBe("hash");
         saved.Logging.LogPolls.ShouldBeTrue();
+    }
+
+    // ---- The monitor, in a dialog on the logs page -----------------------------------------------------
+
+    [Fact]
+    public void The_monitor_s_dialog_shows_what_is_saved()
+    {
+        _h.Settings.UpdateServer(_h.Settings.Server with
+        {
+            Logging = new() { Types = [MonitorType.Data], StartMonitor = true, LogSession = false }
+        });
+
+        var view = new MonitorSettingsViewModel(Setup);
+
+        view.Has(MonitorType.Data).ShouldBeTrue();
+        view.Has(MonitorType.Error).ShouldBeFalse();
+        view.StartMonitor.ShouldBeTrue();
+        view.LogSession.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_monitor_s_dialog_saves_its_own_choices_and_nothing_else()
+    {
+        var view = new MonitorSettingsViewModel(Setup) { LogPolls = true };
+        view.Set(MonitorDevice.Ui, true);
+        view.Set(MonitorDevice.Server, false);
+        view.Set(MonitorCategory.Alignment, true);
+        view.Set(MonitorType.Debug, true);
+        // Saved elsewhere while the dialog was open.
+        _h.Settings.UpdateServer(_h.Settings.Server with { Language = "it-IT" });
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        var saved = _h.Settings.Server;
+        saved.Language.ShouldBe("it-IT");
+        saved.Logging.LogPolls.ShouldBeTrue();
         saved.Logging.Devices.ShouldBe([MonitorDevice.Telescope, MonitorDevice.Ui], ignoreOrder: true);
         saved.Logging.Categories.ShouldContain(MonitorCategory.Alignment);
         saved.Logging.Types.ShouldContain(MonitorType.Debug);
+    }
+
+    [Fact]
+    public void Cancelling_the_dialog_puts_its_boxes_back()
+    {
+        var view = new MonitorSettingsViewModel(Setup);
+        var polls = view.LogPolls;
+        view.LogPolls = !polls;
+        view.Set(MonitorType.Debug, true);
+
+        view.Load();
+
+        view.LogPolls.ShouldBe(polls);
+        view.Has(MonitorType.Debug).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_logs_page_holds_the_monitor_s_dialog_closed()
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), server: Setup,
+            logs: new LogSource(new Infrastructure.Logging.MountMonitor(
+                Path.Combine(Path.GetTempPath(), "gsm-mon-" + Guid.NewGuid().ToString("N")), _h.Clock,
+                new MonitorSettings()), Path.GetTempPath()));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/logs"));
+
+        page.ShouldContain("class=\"confirm-backdrop setup-dialog closed\"");
+        foreach (var words in new[] { "Monitor</button>", "Devices", "Categories", "Types", "Alignment" })
+            page.ShouldContain(words);
+        page.ShouldNotContain("href=\"settings\">Settings</a></div>");
     }
 
     [Theory]
@@ -120,7 +181,8 @@ public sealed class ServerSetupTests : IDisposable
 
         page.ShouldContain("Web port");
         page.ShouldContain("restart");
-        page.ShouldContain("Monitor");
+        page.ShouldNotContain("Categories");
+        page.ShouldNotContain("<h3>Monitor</h3>");
         page.ShouldContain("href=\"settings\"");
     }
 }

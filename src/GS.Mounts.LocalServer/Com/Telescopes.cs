@@ -13,31 +13,32 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Runtime.InteropServices;
 using ASCOM.DeviceInterface;
 
 namespace GS.Mounts.LocalServer.Com;
 
-[ComVisible(true), Guid(ComIds.Telescope1), ProgId("ASCOM.GS.Mounts.Telescope1")]
+[ComVisible(true), Guid(ComIds.Telescope1), ProgId(SlotLabel.ProgIdPrefix + "1")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope1(ComContext context) : TelescopeComBase(context, 1), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope2), ProgId("ASCOM.GS.Mounts.Telescope2")]
+[ComVisible(true), Guid(ComIds.Telescope2), ProgId(SlotLabel.ProgIdPrefix + "2")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope2(ComContext context) : TelescopeComBase(context, 2), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope3), ProgId("ASCOM.GS.Mounts.Telescope3")]
+[ComVisible(true), Guid(ComIds.Telescope3), ProgId(SlotLabel.ProgIdPrefix + "3")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope3(ComContext context) : TelescopeComBase(context, 3), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope4), ProgId("ASCOM.GS.Mounts.Telescope4")]
+[ComVisible(true), Guid(ComIds.Telescope4), ProgId(SlotLabel.ProgIdPrefix + "4")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope4(ComContext context) : TelescopeComBase(context, 4), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope5), ProgId("ASCOM.GS.Mounts.Telescope5")]
+[ComVisible(true), Guid(ComIds.Telescope5), ProgId(SlotLabel.ProgIdPrefix + "5")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope5(ComContext context) : TelescopeComBase(context, 5), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope6), ProgId("ASCOM.GS.Mounts.Telescope6")]
+[ComVisible(true), Guid(ComIds.Telescope6), ProgId(SlotLabel.ProgIdPrefix + "6")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope6(ComContext context) : TelescopeComBase(context, 6), ITelescopeV4;

@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Globalization;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
@@ -31,10 +32,11 @@ namespace GS.Mounts.Infrastructure.Import;
 /// <param name="installFolders">Where GSServer may be installed, for the values the user never changed.</param>
 /// <param name="drivers">The installed drivers, for the options they can take.</param>
 /// <param name="sites">The saved sites, one of which an imported site becomes; without them the slot keeps it.</param>
+/// <param name="isSlewing">Whether a slot's mount is on its way somewhere.</param>
 public sealed class GsServerImport(
     ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
     IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null,
-    ISiteManager? sites = null) : IGsServerImport
+    ISiteManager? sites = null, Func<int, bool>? isSlewing = null) : IGsServerImport
 {
     private const string Properties = "GS.Server.Properties.";
     private const string Sky = Properties + "SkyTelescope";
@@ -124,12 +126,16 @@ public sealed class GsServerImport(
         var groups = items.GroupBy(i => i.Group).OrderBy(g => g.Key).Select(group =>
         {
             var after = group.Aggregate(group.Key == ImportGroup.Site ? slot : withSite, (s, i) => i.Apply(s));
-            var changes = group.SelectMany(i => i.Fields)
-                .Select(f => new ImportChange(f.Field, f.Show(slot), f.Show(after))).ToList();
+            List<ImportChange> Changes(SlotSettings next) => group.SelectMany(i => i.Fields)
+                .Select(f => new ImportChange(f.Field, f.Show(slot), f.Show(next))).ToList();
+            var changes = Changes(after);
+            // What the same group gives if the site is not imported with it, where that differs.
+            var alone = group.Key == ImportGroup.Site ? null : Changes(group.Aggregate(slot, (s, i) => i.Apply(s)));
+            if (alone is not null && alone.SequenceEqual(changes)) alone = null;
             if (group.Key == ImportGroup.Site && sites is not null && after.Site?.Custom is { } place)
                 changes.Add(new ImportChange("Saved site", Described(saved.Site),
                     Matching(place) is { } match ? $"linked to {match.Name}" : $"new site {UnusedName()}"));
-            return new ImportGroupPreview(group.Key, changes, Blocked(group.Key, slot, driver, mode));
+            return new ImportGroupPreview(group.Key, changes, Blocked(group.Key, slot, driver, mode), alone);
         }).ToList();
 
         var unmapped = user.User
@@ -155,7 +161,7 @@ public sealed class GsServerImport(
     private string? Blocked(ImportGroup group, SlotSettings slot, IDriverSettingsSchema? driver, AlignmentMode mode)
     {
         if (group == ImportGroup.Connection && isRunning(slot.Slot))
-            return $"Disconnect Mount {slot.Slot} to change its connection";
+            return $"Disconnect {SlotLabel.ChooserName(slot.Slot)} to change its connection";
         if (group is not (ImportGroup.Park or ImportGroup.Limits) || !slot.IsConfigured) return null;
         // A mount that reports its own type is not known until it connects.
         var type = slot.DriverSettings["mountType"]?.ToString()
@@ -174,6 +180,11 @@ public sealed class GsServerImport(
             .Where(g => groups.Contains(g.Group) && (g.Blocked is null || g.Group == ImportGroup.Connection))
             .Select(g => g.Group).ToHashSet();
         if (chosen.Count == 0) return;
+        // A park under way would end at the old position and be recorded at the new one.
+        if ((chosen.Contains(ImportGroup.Park) || chosen.Contains(ImportGroup.Site))
+            && isSlewing?.Invoke(read.Slot) == true)
+            throw new SettingsException(
+                $"{SlotLabel.ChooserName(read.Slot)} is slewing: import its park positions and site once it has stopped");
         var items = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group).ToList();
         var before = Resolved(settings.GetSlot(read.Slot));
         var (link, made) = Link(chosen.Contains(ImportGroup.Site), before, items);

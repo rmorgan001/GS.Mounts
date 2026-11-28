@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
@@ -58,7 +59,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             }
             catch (SettingsException e)
             {
-                messages.Add($"slot {number} transport: removed. {e.Message}");
+                messages.Add($"{SlotLabel.ChooserName(number.Value)} transport: removed. {e.Message}");
                 slot = slot with { Transport = null };
             }
             slots[number.Value] = slot;
@@ -84,7 +85,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
         if (slot["driverSettings"] is not JsonObject values || Driver(slot["driverId"]) is not { } driver) return false;
         var from = Whole(values[Version]) ?? 1;
         if (from >= driver.SettingsVersion) return false;
-        Migration.Run(values, from, driver.SettingsVersion, driver.SettingsMigrations, $"Slot {number}'s driver settings");
+        Migration.Run(values, from, driver.SettingsVersion, driver.SettingsMigrations, $"{SlotLabel.ChooserName(number)}'s driver settings");
         values[Version] = driver.SettingsVersion;
         return true;
     }
@@ -111,7 +112,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
 
     private SlotSettings Slot(JsonObject node, int number, List<string> messages)
     {
-        var name = $"slot {number}";
+        var name = $"{SlotLabel.ChooserName(number)}";
         if (node.ContainsKey("driverSettings") && node["driverSettings"] is not JsonObject)
         {
             messages.Add($"{name} driverSettings: {SettingsJson.Show(node["driverSettings"])} -> {{}}");

@@ -607,6 +607,38 @@ otherwise creates "Imported from GSServer", numbered if the name is taken.
   and leave tracking on; STOP ALL stops every mount, tracking too.
 - The pad's Abort no longer asks. The other stop buttons still do.
 
+## Review of the whole codebase and screen changes (owner, 2026-11-28)
+
+`/code-review xhigh 4b825dc..b342a1e` gave 25 findings, 13 important; all were changed in code. The main changes of
+behaviour: a stop is watched until the axes report rest and sent again meanwhile; a failed rate change stops the mount;
+after a serial fault the stop is sent again once the line is open, nothing else queued is sent, and a mount that does not
+confirm it is disconnected; `SetPark` on a parked mount is refused; an import of park positions or a site waits for a
+mount to stop.
+
+Screen changes the owner asked for the same day:
+
+- **Slot labels (spec 13.1):** "GS Mount N", the ProgId (with a copy button on the mount and setup pages) and name,
+  driver and port, from `SlotLabel`, which registration also uses. **This replaces** the Chooser names "GS Mounts N"
+  below. A mount with no name of its own is saved with none.
+- Setup: Guide rates and Voice have cards of their own; Name heads the first card. Voice, volume and **Test voice** are
+  per mount and left the Settings page; voices are listed once each. An earlier server-wide choice is not carried over.
+  A named mount is announced by its name.
+- Monitor settings moved from Settings to a dialog on Logs.
+- Settings has **Register names again**, which writes the six telescopes to the ASCOM Profile (not the COM
+  registration).
+- Then one **Register** button opening a dialog: the person chooses the Chooser's names only or `/register` elevated;
+  what the check finds needed is chosen to start with. **Check registration** opens a dialog with the ASCOM and Windows
+  records. This replaces the two buttons and the report on the page. A note shows without administrator rights.
+- The section is headed "ASCOM and Windows registrations". **Register** is refused, by the server too, while any mount
+  is connected (owner chose registration only; other saves work as before).
+- **Check registration** compares Windows' classes (both views) and the ASCOM Profile with the running server. It only
+  reads; a difference outside the Chooser needs `/register`.
+- Header: **STOP ALL MOUNTS**, and A− / A+ text size (80 to 160 %).
+- Breakout windows for Actions and the coordinates bar; all such windows follow the text size, with a zoomed browser too.
+- Translations done and the help guide written in German, French, Italian and Chinese.
+- Every page and dialog is drawn at the mount page's three quarters (dialogs followed on the owner's later word).
+- Actions' button reads **Stop** again (it was briefly "Stop All"), still asking first.
+
 ## Actions' Stop stops one mount, tracking too (owner, 2026-11-28)
 
 The Actions card's **Stop** is now an emergency stop of that mount alone: slewing, moving and tracking, whoever

@@ -67,6 +67,46 @@ public sealed class HelpTests : IDisposable
         page.ShouldNotContain("href=\"#");
     }
 
+    private async Task<string> Guide(string language)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            language: () => language);
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync("/help"));
+    }
+
+    private static List<string> Found(string page, string pattern) =>
+        [.. Regex.Matches(page, pattern).Select(m => m.Groups[1].Value)];
+
+    // Each language has the whole guide: the same sections, entries and list items as the English.
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_guide_is_whole_in_every_language(string language)
+    {
+        var english = await Guide("en-US");
+
+        var page = await Guide(language);
+
+        page.ShouldContain($"<article class=\"help-text\" lang=\"{language}\"");
+        page.ShouldNotContain("Getting started");
+        Found(page, "<section id=\"([\\w-]+)\"").ShouldBe(Found(english, "<section id=\"([\\w-]+)\""));
+        Found(page, "href=\"help#([\\w-]+)\"").ShouldBe(Found(english, "href=\"help#([\\w-]+)\""));
+        foreach (var tag in new[] { "<dt>", "<li", "<p", "<code>" })
+            Regex.Matches(page, tag).Count.ShouldBe(Regex.Matches(english, tag).Count, tag);
+        // Names that no language changes.
+        foreach (var name in new[]
+                 {
+                     "ASCOM.GS.Mounts.Telescope1", "GS.Mounts.MountApi6", "GS Mount 1", "5050", "settings.json",
+                     "sites.json", "/register"
+                 })
+            page.ShouldContain(name);
+    }
+
     // What the guide says an application connects to must be what is registered.
     [Fact]
     public async Task The_guide_names_what_applications_connect_to()

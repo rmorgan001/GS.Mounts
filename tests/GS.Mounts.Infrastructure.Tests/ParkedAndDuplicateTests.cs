@@ -63,7 +63,7 @@ public sealed class ParkedAndDuplicateTests : IDisposable
         settings.UpdateSlot(1, Parked);
 
         Should.Throw<SettingsException>(() => settings.UpdateSlot(1, change), what)
-            .Message.ShouldContain("Unpark Mount 1");
+            .Message.ShouldContain("Unpark GS Mount 1");
 
         // Unparked, or unparking with the change, it is free to move.
         Should.NotThrow(() => settings.UpdateSlot(1, s => change(s) with

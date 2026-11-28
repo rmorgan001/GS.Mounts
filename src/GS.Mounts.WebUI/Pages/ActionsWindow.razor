@@ -1,0 +1,121 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/actions"
+@layout HelpLayout
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject IJSRuntime Page
+@using Microsoft.JSInterop
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.Abstractions.Ui
+
+<PageTitle>@Text["Actions"] - @Text["Mount", Slot]</PageTitle>
+
+@if (_view is null)
+{
+    <h2>@Text["NoSuchMount"]</h2>
+}
+else
+{
+    var state = _view.State;
+    @* Room for a dialog, which the window grows to hold. *@
+    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen ? "with-dialog" : "")">
+        <div class="dash-name">
+            <h2><SlotName Slot="Slot" Row="Row" /></h2>
+        </div>
+        @if (_view.ErrorMessage is { } error)
+        {
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
+        }
+        @if (state.Snapshot?.FaultMessage is { } fault)
+        {
+            <Notice About="@(fault)">@fault</Notice>
+        }
+        @if (state.Stale)
+        {
+            <Notice>@Text["Stale"]</Notice>
+        }
+        @if (state.Snapshot is not null && state.Capabilities is { } can)
+        {
+            <div class="cards dash">
+                <ActionsCard View="_view" Slot="Slot" Can="can" SpiralWanted="() => _spiralShown = true" />
+            </div>
+            <ActionDialogs View="_view" Slot="Slot" SpiralShown="_spiralShown" SpiralClosed="() => _spiralShown = false" />
+        }
+        else
+        {
+            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+        }
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
+
+    private CancellationTokenSource? _closed;
+    private MountDashboardViewModel? _view;
+    private bool _spiralShown;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    private GS.Mounts.Abstractions.Ui.SlotOverview? Row => Directory.Overview().FirstOrDefault(o => o.Slot == Slot);
+
+    // Closing the window stops anything it started that would go on.
+    protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
+
+    private void ReleaseMoves() => _view?.ReleaseMoves();
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            // The window takes the size of what is in it, and follows it.
+            await Page.InvokeVoidAsync("gsmWindow.fit", ".hand-window");
+        }
+        catch (JSDisconnectedException)
+        {
+            return; // The window has gone.
+        }
+        _closed = new CancellationTokenSource();
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The window has closed.
+        }
+    }
+
+    public void Dispose()
+    {
+        Browser.Lost -= ReleaseMoves;
+        _closed?.Cancel();
+        _view?.Dispose();
+    }
+}

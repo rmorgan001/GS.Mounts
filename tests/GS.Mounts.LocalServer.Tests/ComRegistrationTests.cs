@@ -25,6 +25,8 @@ public sealed class ComRegistrationTests : IDisposable
 {
     private sealed class RecordingProfile : IAscomProfile
     {
+        public string? Description(string progId) => Registered.GetValueOrDefault(progId);
+
         public Dictionary<string, string> Registered { get; } = [];
 
         public void Register(string progId, string description) => Registered[progId] = description;
@@ -129,7 +131,7 @@ public sealed class ComRegistrationTests : IDisposable
         ComRegistration.RegisterProfiles(profile);
 
         profile.Registered.OrderBy(p => p.Key).Select(p => (p.Key, p.Value)).ShouldBe(
-            Enumerable.Range(1, 6).Select(n => ($"ASCOM.GS.Mounts.Telescope{n}", $"GS Mounts {n}")));
+            Enumerable.Range(1, 6).Select(n => ($"ASCOM.GS.Mounts.Telescope{n}", $"GS Mount {n}")));
 
         ComRegistration.UnregisterProfiles(profile);
         profile.Registered.ShouldBeEmpty();

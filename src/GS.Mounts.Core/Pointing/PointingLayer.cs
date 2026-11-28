@@ -39,6 +39,9 @@ public sealed class PointingLayer : IDisposable
     private const int MaximumPulseMilliseconds = 30_000;
     private static readonly TimeSpan StopPoll = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(10);
+    // How long an axis is left to brake before its stop is sent again.
+    private static readonly TimeSpan StopAgainAfter = TimeSpan.FromSeconds(1);
+    private const string DidNotStop = "The axes did not stop";
     // An altazimuth pulse is aimed over at least this long, so that a very short one does not ask for a high rate.
     private static readonly TimeSpan ShortestAim = TimeSpan.FromMilliseconds(200);
     private static readonly Axis[] BothAxes = [Axis.Axis1, Axis.Axis2];
@@ -85,6 +88,9 @@ public sealed class PointingLayer : IDisposable
     private readonly double[] _trackingRates = new double[2];
     private readonly bool[] _unsent = new bool[2];
     private readonly bool[] _halting = new bool[2];
+    // When an axis was told to stop, until it reports being at rest; and whether it has failed to.
+    private readonly long?[] _stopSent = new long?[2];
+    private readonly bool[] _stopFailed = new bool[2];
     private readonly long[] _altAzPulseStart = new long[2];
     private readonly TimeSpan[] _altAzPulseLength = new TimeSpan[2];
     private TrackingRate _rate = TrackingRate.Sidereal;
@@ -148,6 +154,12 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>A new park position was set; the owner saves it.</summary>
     public event EventHandler<AxisPosition>? ParkPositionChanged;
+
+    /// <summary>
+    /// A slew missed or lost its target, which leaves a working mount and no fault. Raised while the mount still
+    /// counts as slewing.
+    /// </summary>
+    public event EventHandler<string>? SlewFailed;
 
     /// <summary>Motion was stopped by a limit or a failure. The argument describes it.</summary>
     public event EventHandler<string>? Faulted;
@@ -221,12 +233,16 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>A slew, park, home or move-axis motion is in progress.</summary>
     public bool Slewing =>
-        _motion is not null || _parking.Slewing || MovingByCommand || Volatile.Read(ref _stopping) > 0;
+        _motion is not null || _parking.Slewing || MovingByCommand || Volatile.Read(ref _stopping) > 0
+        || NotStopping;
+
+    // An axis told to stop is still moving.
+    private bool NotStopping => Volatile.Read(ref _stopFailed[0]) || Volatile.Read(ref _stopFailed[1]);
 
     /// <summary>What kind of motion is in progress.</summary>
     public SlewState SlewState => _motion?.State
         ?? (MovingByCommand ? SlewState.MoveAxis
-            : Volatile.Read(ref _stopping) > 0 ? SlewState.Settling : SlewState.None);
+            : Volatile.Read(ref _stopping) > 0 || NotStopping ? SlewState.Settling : SlewState.None);
 
     /// <summary>A guide pulse is in progress on either axis.</summary>
     public bool IsPulseGuiding => BothAxes.Any(IsPulsing);
@@ -280,8 +296,13 @@ public sealed class PointingLayer : IDisposable
     public void Update()
     {
         ApplyNext();
-        string? fault;
-        lock (_apply) fault = UpdateAt(null);
+        string? unstopped, fault;
+        lock (_apply)
+        {
+            unstopped = ConfirmStops();
+            fault = UpdateAt(null);
+        }
+        Report(unstopped);
         Report(fault);
     }
 
@@ -294,13 +315,60 @@ public sealed class PointingLayer : IDisposable
     public void Update(AxisPosition polled, long sentTimestamp)
     {
         ApplyNext();
-        string? fault;
+        string? unstopped, fault = null;
         lock (_apply)
         {
-            if (sentTimestamp <= _positionsChangedAt) return;
-            fault = UpdateAt(polled, sentTimestamp);
+            unstopped = ConfirmStops();
+            if (sentTimestamp > _positionsChangedAt) fault = UpdateAt(polled, sentTimestamp);
         }
+        Report(unstopped);
         Report(fault);
+    }
+
+    // A stop is only a request until the axis says it is at rest: until then it is asked again. Called with
+    // _apply held. Returns the message of a fault to report.
+    private string? ConfirmStops()
+    {
+        string? fault = null;
+        foreach (var axis in BothAxes)
+        {
+            var index = (int)axis;
+            if (_stopSent[index] is not { } sent || _halting[index]) continue;
+            try
+            {
+                if (_mount.GetAxisStatus(axis).FullStop)
+                {
+                    Superseded(axis);
+                    continue;
+                }
+                var waited = _time.GetElapsedTime(sent);
+                if (waited < StopAgainAfter) continue;
+                _mount.Stop(axis, instant: false);
+                if (_stopFailed[index] || waited < StopTimeout) continue;
+                if (!NotStopping) _fault = fault = DidNotStop;
+                Volatile.Write(ref _stopFailed[index], true);
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Confirming that {0} stopped: {1}", axis, e.Message);
+            }
+        }
+        return fault;
+    }
+
+    private void StopSent(Axis axis)
+    {
+        lock (_apply) _stopSent[(int)axis] ??= _time.GetTimestamp();
+    }
+
+    // The axis is at rest, or has since been told to move.
+    private void Superseded(Axis axis)
+    {
+        lock (_apply)
+        {
+            _stopSent[(int)axis] = null;
+            Volatile.Write(ref _stopFailed[(int)axis], false);
+        }
     }
 
     // Called with _apply held. Returns the message of a fault to report.
@@ -363,6 +431,7 @@ public sealed class PointingLayer : IDisposable
             lock (_apply) ClearMotionState();
             // Again, in case the motion just ended had sent a command after the first stop.
             _mount.EmergencyStopAll();
+            foreach (var axis in BothAxes) StopSent(axis);
             MarkSettled();
         }
         Commanded?.Invoke(this, MountAnnouncement.Stop);
@@ -457,7 +526,7 @@ public sealed class PointingLayer : IDisposable
     {
         lock (_commands)
         {
-            lock (_apply)
+            Commanding(() =>
             {
                 // An altazimuth target carries on from where the old rates had taken it.
                 var target = _tracker?.TargetAt(Now());
@@ -465,20 +534,45 @@ public sealed class PointingLayer : IDisposable
                 if (!_tracking) return;
                 if (AltAz && _motion is null) NewTracker(target);
                 Refresh();
-            }
+            });
         }
     }
 
     private TrackingState State => new(_tracking, _rate, _raOffset, _decOffset, _options.BaseRates.For(_rate));
 
-    private void ApplyTracking(bool on)
+    private void ApplyTracking(bool on) => Commanding(() =>
     {
-        lock (_apply)
+        _tracking = on;
+        // A target belongs to the tracking it was made for.
+        _tracker = null;
+        if (!on) TryCancelPulses();
+        if (on && AltAz && _motion is null) NewTracker(null);
+        Refresh();
+    });
+
+    // Changes what the axes should be doing, with _apply held. If that cannot be carried out the mount is neither
+    // as it was nor as asked, so it is stopped.
+    private void Commanding(Action change)
+    {
+        string? fault = null;
+        try
         {
-            _tracking = on;
-            if (!on) TryCancelPulses();
-            if (on && AltAz && _motion is null) NewTracker(null);
-            Refresh();
+            lock (_apply)
+            {
+                try
+                {
+                    change();
+                }
+                catch (Exception e)
+                {
+                    fault = StopWithFault($"The mount did not take its new rates, and was stopped: {e.Message}");
+                    throw;
+                }
+            }
+        }
+        finally
+        {
+            Report(fault);
         }
     }
 
@@ -526,8 +620,13 @@ public sealed class PointingLayer : IDisposable
         if (_halting[(int)axis]) return;
         // A pulse in progress picks the new rate up when it ends. It is also sent again afterwards, in case
         // the pulse had already read the old one.
-        _unsent[(int)axis] = _pulses.IsPulsing(axis);
-        if (!_unsent[(int)axis]) _mount.SetAxisRate(axis, DesiredRate(axis));
+        // Owed until the mount has taken it.
+        _unsent[(int)axis] = true;
+        if (_pulses.IsPulsing(axis)) return;
+        var rate = DesiredRate(axis);
+        if (rate != 0) Superseded(axis);
+        _mount.SetAxisRate(axis, rate);
+        _unsent[(int)axis] = false;
     }
 
     // ---- Slews -------------------------------------------------------------------------------------------
@@ -814,9 +913,12 @@ public sealed class PointingLayer : IDisposable
             lock (_apply)
             {
                 if (!MovingByCommand) _moveExcess = Measure(_position(), tracking: false);
+            }
+            Commanding(() =>
+            {
                 Volatile.Write(ref _moveRates[index], degreesPerSecond);
                 Refresh();
-            }
+            });
         }
     }
 
@@ -833,6 +935,7 @@ public sealed class PointingLayer : IDisposable
             // Stop before waiting for any command in progress.
             _motion?.Cancel.Cancel();
             _mount.Stop(axis, instant);
+            StopSent(axis);
             lock (_commands)
             {
                 // A slew or park drives both axes.
@@ -901,7 +1004,11 @@ public sealed class PointingLayer : IDisposable
             var end = With(current, axis, degrees + degreesPerSecond * milliseconds / 1000);
             if (Measure(end, tracking: false).WorseThan(Measure(current, tracking: false)) is { } limit)
                 throw new InvalidOperationException($"The pulse would pass the {limit} limit");
-            lock (_apply) _pulses.Pulse(axis, degreesPerSecond, milliseconds);
+            lock (_apply)
+            {
+                Superseded(axis);
+                _pulses.Pulse(axis, degreesPerSecond, milliseconds);
+            }
         }
     }
 
@@ -946,6 +1053,8 @@ public sealed class PointingLayer : IDisposable
         lock (_commands)
         {
             RequireNotParking(nameof(SetPark));
+            // The position of a parked mount is the one it is recorded at; another could not be saved.
+            _parking.RequireUnparked(nameof(SetPark));
             _parkPosition = _position();
             ParkPositionChanged?.Invoke(this, _parkPosition);
         }
@@ -1126,7 +1235,11 @@ public sealed class PointingLayer : IDisposable
                 // A guiding pulse moves arc seconds; one at a chosen speed can move degrees, so its end is checked.
                 if (degreesPerSecond is not null) RequireWithinLimits(axis, signed * milliseconds / 1000.0);
                 // So that Update cannot send a tracking rate while the pulse is starting.
-                lock (_apply) _pulses.Pulse(axis, signed, milliseconds);
+                lock (_apply)
+                {
+                    Superseded(axis);
+                    _pulses.Pulse(axis, signed, milliseconds);
+                }
             }
         }
     }
@@ -1201,6 +1314,7 @@ public sealed class PointingLayer : IDisposable
             ClearFault();
             // First, so that a pulse that will not end leaves no motion that never started.
             CancelPulses();
+            foreach (var axis in BothAxes) Superseded(axis);
             _motion = motion;
         }
     }
@@ -1222,6 +1336,9 @@ public sealed class PointingLayer : IDisposable
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
+            if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
+                && !motion.Cancel.IsCancellationRequested)
+                SlewFailed?.Invoke(this, e.Message);
             Finish(motion, e);
             throw;
         }
@@ -1297,6 +1414,7 @@ public sealed class PointingLayer : IDisposable
     private void ClearMotionState()
     {
         _tracking = false;
+        _tracker = null;
         ClearMoves();
         foreach (var axis in BothAxes) Volatile.Write(ref _trackingRates[(int)axis], 0);
         TryCancelPulses();
@@ -1347,7 +1465,11 @@ public sealed class PointingLayer : IDisposable
 
     private void StopBoth()
     {
-        foreach (var axis in BothAxes) _mount.Stop(axis, instant: false);
+        foreach (var axis in BothAxes)
+        {
+            _mount.Stop(axis, instant: false);
+            StopSent(axis);
+        }
     }
 
     // Each axis is tried whatever happens to the other.
@@ -1355,6 +1477,7 @@ public sealed class PointingLayer : IDisposable
     {
         foreach (var axis in BothAxes)
         {
+            StopSent(axis);
             try
             {
                 _mount.Stop(axis, instant: false);
@@ -1374,18 +1497,36 @@ public sealed class PointingLayer : IDisposable
         {
             foreach (var axis in axes) _halting[(int)axis] = true;
         }
+        var stopped = false;
         try
         {
-            foreach (var axis in axes) _mount.Stop(axis, instant);
+            foreach (var axis in axes)
+            {
+                StopSent(axis);
+                _mount.Stop(axis, instant);
+            }
             WaitForStop(axes);
+            stopped = true;
         }
         finally
         {
+            string? fault = null;
             lock (_apply)
             {
-                then?.Invoke();
+                if (stopped)
+                {
+                    foreach (var axis in axes) Superseded(axis);
+                    then?.Invoke();
+                }
+                else
+                {
+                    // Not to be taken for stopped: everything is stopped, and watched until it is at rest.
+                    fault = StopWithFault(DidNotStop);
+                    foreach (var axis in axes) Volatile.Write(ref _stopFailed[(int)axis], true);
+                }
                 foreach (var axis in axes) _halting[(int)axis] = false;
             }
+            Report(fault);
         }
     }
 
@@ -1395,7 +1536,7 @@ public sealed class PointingLayer : IDisposable
         while (!axes.All(a => _mount.GetAxisStatus(a).FullStop))
         {
             if (_time.GetElapsedTime(start) >= StopTimeout)
-                throw new SlewException(SlewFailure.TimedOut, "The axes did not stop");
+                throw new SlewException(SlewFailure.TimedOut, DidNotStop);
             if (!_pause(StopPoll, CancellationToken.None)) throw new OperationCanceledException();
         }
     }

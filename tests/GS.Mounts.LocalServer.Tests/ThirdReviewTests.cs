@@ -159,9 +159,9 @@ public sealed class ThirdReviewTests : IDisposable
             .Message.ShouldContain("slewing");
         Should.Throw<SettingsException>(() => panel.DeleteParkPosition("Far")).Message.ShouldContain("slewing");
         var setup = new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
-        Should.Throw<SettingsException>(() => setup.Save(setup.Get(1) with
+        Should.Throw<SettingsException>(() => setup.Save(1, slot => slot with
         {
-            Park = setup.Get(1).Park with { Name = "Other" }
+            Park = slot.Park with { Name = "Other" }
         })).Message.ShouldContain("slewing");
 
         // Another position is nobody's concern.

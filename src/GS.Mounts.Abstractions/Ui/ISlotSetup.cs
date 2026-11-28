@@ -36,6 +36,9 @@ public interface ISlotSetup
     /// <summary>The slot's mount is connected, so its driver and connection cannot change.</summary>
     bool IsConnected(int slot);
 
-    /// <summary>Saves a slot. A refusal is thrown, with a message fit to show, and nothing is saved.</summary>
-    void Save(SlotSettings settings);
+    /// <summary>
+    /// Saves a change to a slot, made to the settings as they are at that moment, so that nothing saved meanwhile
+    /// is lost. A refusal is thrown, with a message fit to show, and nothing is saved.
+    /// </summary>
+    void Save(int slot, Func<SlotSettings, SlotSettings> change);
 }

@@ -45,7 +45,10 @@ public sealed record ImportChange(string Field, string Current, string Imported)
 /// <param name="Group">The group.</param>
 /// <param name="Changes">Its fields.</param>
 /// <param name="Blocked">Why it cannot be imported now, or null.</param>
-public sealed record ImportGroupPreview(ImportGroup Group, IReadOnlyList<ImportChange> Changes, string? Blocked);
+/// <param name="WithoutSite">The fields as they would be if the site were not imported too, where that differs.</param>
+public sealed record ImportGroupPreview(
+    ImportGroup Group, IReadOnlyList<ImportChange> Changes, string? Blocked,
+    IReadOnlyList<ImportChange>? WithoutSite = null);
 
 /// <summary>What an import leaves out.</summary>
 /// <param name="Unmapped">GSServer settings with nowhere to go here.</param>

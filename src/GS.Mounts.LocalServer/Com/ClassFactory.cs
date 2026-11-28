@@ -89,6 +89,9 @@ public sealed class ClassFactory(ComClass served, ComContext context) : IClassFa
 
     public static void Resume() => Marshal.ThrowExceptionForHR(CoResumeClassObjects());
 
+    /// <summary>No objects can be created until <see cref="Resume"/>.</summary>
+    public static void Suspend() => Marshal.ThrowExceptionForHR(CoSuspendClassObjects());
+
     private sealed class Registration(List<uint> cookies) : IDisposable
     {
         public void Dispose()

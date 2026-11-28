@@ -1,0 +1,78 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+
+@* The Actions card, on the mount's page and in its own window. Its dialogs are ActionDialogs. *@
+@{
+    var snapshot = View.State.Snapshot!;
+}
+<section class="card-actions">
+    <h3>@Text["Actions"]</h3>
+    @if (Breakout)
+    {
+        var address = $"mount/{Slot}/actions";
+        <a class="breakout" href="@address" target="@($"gs-mounts-actions-{Slot}")" title="@Text["OpenActionsWindow"]"
+           aria-label="@Text["OpenActionsWindow"]"
+           onclick="window.open(this.href, this.target, 'popup,width=240,height=600'); return false;">
+            <MenuIcon Name="popout" />
+        </a>
+    }
+    <div class="stack">
+        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+        <ConfirmButton Class="stop stop-one" Label="@Text["Abort"]"
+                       Question="@Text["ConfirmStopMount", Slot]" Confirmed="() => Off(View.Stop)" />
+        <button type="button" disabled="@(!Can.CanSlewAsync && !Can.CanSync)" @onclick="View.OpenGoTo">@Text["GoTo"]</button>
+        <button type="button" class="spiral-open" disabled="@(!Can.CanSlewAsync)" @onclick="() => SpiralWanted.InvokeAsync()">
+            <MenuIcon Name="spiral" />@Text["SpiralSearch"]
+        </button>
+        <button type="button" class="@(snapshot.Tracking ? "on" : "")" disabled="@(!Can.CanSetTracking)"
+                @onclick="() => Off(() => View.ToggleTrackingCommand.Execute(null))">
+            @(snapshot.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
+        </button>
+        <select @bind:get="snapshot.TrackingRate" @bind:set="RateChosen" aria-label="@Text["TrackingRate"]">
+            @foreach (var rate in Enum.GetValues<TrackingRate>())
+            {
+                <option value="@rate">@Text["Rate" + rate]</option>
+            }
+        </select>
+        <select class="park-name" @bind:get="View.ParkName" @bind:set="ParkChosen" disabled="@snapshot.AtPark" aria-label="@Text["ParkPosition"]"
+                title="@Text["ParkPosition"]">
+            <option value="">@Text["DefaultPark"]</option>
+            @foreach (var park in View.ParkPositions)
+            {
+                <option value="@park.Name">@park.Name</option>
+            }
+        </select>
+        <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+        <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
+        <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+        <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountCapabilities Can { get; set; } = default!;
+
+    /// <summary>Offer the window of its own.</summary>
+    [Parameter]
+    public bool Breakout { get; set; }
+
+    [Parameter]
+    public EventCallback SpiralWanted { get; set; }
+
+    // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private static Task Off(Action command) => Task.Run(command);
+
+    // Waited for, so that the list is then drawn from what was saved, chosen or refused.
+    private Task ParkChosen(string name) => Off(() => View.ChoosePark(name));
+
+    private Task RateChosen(TrackingRate rate) => Off(() => View.SetTrackingRate(rate));
+}

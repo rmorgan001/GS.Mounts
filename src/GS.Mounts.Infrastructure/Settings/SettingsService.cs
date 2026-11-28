@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
@@ -94,7 +95,7 @@ public sealed class SettingsService : ISettingsService
     public void UpdateSlot(int slot, SlotSettings settings)
     {
         if (settings.Slot != slot)
-            throw new ArgumentException($"Slot {settings.Slot}'s settings cannot be saved as slot {slot}",
+            throw new ArgumentException($"{SlotLabel.ChooserName(settings.Slot)}'s settings cannot be saved as {SlotLabel.ChooserName(slot)}",
                 nameof(settings));
         lock (_gate) Store(settings);
         // Outside the lock: a listener may read, save, or wait for a thread that is saving.
@@ -138,9 +139,9 @@ public sealed class SettingsService : ISettingsService
             settings = DriverValues.Stamp(settings, driver, changed: saved.DriverId != settings.DriverId);
         }
         if (_isRunning(settings.Slot) && ConnectionDiffers(saved, settings, driver))
-            throw new SettingsException($"Disconnect Mount {settings.Slot} to change its driver or connection");
+            throw new SettingsException($"Disconnect {SlotLabel.ChooserName(settings.Slot)} to change its driver or connection");
         if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
-            throw new SettingsException($"Unpark Mount {settings.Slot} to change its park position");
+            throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
         SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values);
         var slots = new SortedDictionary<int, SlotSettings>(_store.Value.Slots)
         {

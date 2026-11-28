@@ -1,0 +1,322 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+
+@* The user guide in German. Change it with HelpEn.razor: the sections and entries match one for one. *@
+
+<nav class="help-toc" aria-label="Inhalt" lang="de-DE">
+    <ol>
+        <li><a href="help#start">Erste Schritte</a></li>
+        <li><a href="help#window">Orientierung</a></li>
+        <li><a href="help#setup">Eine Montierung einrichten</a></li>
+        <li><a href="help#sites">Beobachtungsorte</a></li>
+        <li><a href="help#limits">Grenzen und Korrekturraten</a></li>
+        <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
+        <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
+        <li><a href="help#import">Aus GSServer importieren</a></li>
+        <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
+        <li><a href="help#safety">Sicherheit</a></li>
+        <li><a href="help#files">Wo alles gespeichert wird</a></li>
+        <li><a href="help#trouble">Fehlerbehebung</a></li>
+    </ol>
+</nav>
+
+<article class="help-text" lang="de-DE">
+    <p class="lead">
+        GS Mounts steuert bis zu sechs Teleskopmontierungen gleichzeitig. Jede hat einen ASCOM-Teleskoptreiber, eine
+        Skriptschnittstelle und eine Seite in diesem Fenster. Derzeit gibt es nur den eingebauten Montierungstreiber
+        <strong>Simulator</strong>.
+    </p>
+
+    <section id="start">
+        <h2>Erste Schritte</h2>
+        <ol>
+            <li>Wählen Sie links im Menü eine Montierung und dann <strong>Einrichtung</strong>.</li>
+            <li>Der Simulator ist bereits ausgewählt. Geben Sie einen <strong>Beobachtungsort</strong> ein oder wählen
+                Sie einen gespeicherten und drücken Sie <strong>Speichern</strong>. Ohne Standort kann sich eine
+                Montierung nicht verbinden.</li>
+            <li>Kehren Sie zur Seite der Montierung zurück und drücken Sie <strong>Verbinden</strong>.</li>
+        </ol>
+    </section>
+
+    <section id="window">
+        <h2>Orientierung</h2>
+        <dl>
+            <dt>Menü</dt>
+            <dd>Übersicht, die sechs Montierungen, Standorte, Einstellungen und Protokolle. Jede Montierung zeigt Bild
+                und Nummer, ihren Namen im ASCOM Chooser (<strong>GS Mount 1</strong> bis <strong>GS Mount 6</strong>),
+                ihre ProgId und darunter Ihren Namen für sie, Treiber und Anschluss. Die Schaltfläche oben klappt das
+                Menü auf die Bilder ein.</dd>
+            <dt>Farbschema</dt>
+            <dd><strong>Tag</strong>, <strong>Dunkel</strong>, <strong>Dämmerung</strong> (gedämpftes Bernstein),
+                <strong>Nacht</strong> (nur Rot, um die Nachtsicht zu erhalten) und <strong>Eigene</strong>. Mit dem
+                Stift ändern Sie Ihre eigenen Farben. Jeder Browser merkt sich seine Wahl.</dd>
+            <dt>ALLE MONTIERUNGEN STOPPEN</dt>
+            <dd>Hält alle Montierungen sofort an. Die Schaltfläche ist auf jeder Seite und im Menü im Infobereich. Wie
+                jede Stopp-Schaltfläche fragt sie zuerst: Eingabe oder <strong>Stopp</strong> hält an, Escape oder
+                <strong>Abbrechen</strong> lässt alles weiterlaufen. Einzige Ausnahme ist <strong>Stopp</strong> in der
+                Handsteuerung, das sofort wirkt.</dd>
+            <dt>A−, A+</dt>
+            <dd>Kleinere oder größere Schrift, von 80 % bis 160 %. Sie ändert sich sofort in allen Fenstern dieser
+                Seiten, die eigenen Fenster passen ihre Größe an, und dieser Browser merkt sie sich.</dd>
+            <dt>Übersicht</dt>
+            <dd>Alle sechs Montierungen: Name, Treiber und Anschluss, Verbindung, verbundene Clients, Abfragen je
+                Sekunde, Steuerungsart und etwaige Störung.</dd>
+            <dt>Symbol im Infobereich</dt>
+            <dd>ALLE STOPPEN, diese Seiten öffnen, die Einrichtung einer Montierung öffnen und Beenden. Beenden fragt
+                zuerst, wenn Clients verbunden sind.</dd>
+        </dl>
+    </section>
+
+    <section id="setup">
+        <h2>Eine Montierung einrichten</h2>
+        <p>Änderungen gelten, sobald Sie <strong>Speichern</strong> drücken. Treiber und Verbindung lassen sich nicht
+            ändern, solange die Montierung verbunden ist; trennen Sie sie zuerst. Standort, Grenzen, Abfrageintervalle,
+            Korrekturraten und Steuerung gelten bei verbundener Montierung sofort oder am Ende eines laufenden
+            Schwenks.</p>
+        <dl>
+            <dt>Name</dt>
+            <dd>Oben in der ersten Karte der Montierung. Er steht unter dem Chooser-Namen, und die Sprachausgabe
+                verwendet ihn.</dd>
+            <dt>Steuerung</dt>
+            <dd><strong>Nur ASCOM</strong> (Voreinstellung einer neuen Montierung): Skripte über die Montierungs-API
+                dürfen die Montierung lesen, aber nicht steuern. <strong>Nur API</strong>: ASCOM-Anwendungen können sie
+                nicht bewegen. <strong>Gemeinsam</strong>: beide dürfen. Diese Seiten können die Montierung immer
+                steuern.</dd>
+            <dt>Stimme</dt>
+            <dd>Wie die Montierung angesagt wird. Ist <strong>Sprachansagen</strong> angehakt (anfangs aus), sagt der
+                Servercomputer, was diese Montierung tut: Parken, Nachführung und deren Rate, Schwenks, Säulenseite,
+                Synchronisation, Parkposition gesetzt, Abbruch, Stopp und Fehler. Er nennt die Montierung bei ihrem
+                Namen oder, wenn sie keinen hat, bei ihrer <strong>GS Mount</strong>-Nummer. Jede Montierung hat ihre
+                eigene Lautstärke und ihre eigene Stimme, gewählt unter den in Windows installierten. Mit
+                <strong>Stimme testen</strong> hören Sie sie vor dem Speichern.</dd>
+            <dt>Rohbefehle erlauben</dt>
+            <dd>Erlaubt einem Skript, eigene Befehle der Montierung zu senden. Lassen Sie es aus, wenn Sie es nicht
+                brauchen.</dd>
+            <dt>Abfrageintervall</dt>
+            <dd>Wie oft die Position gelesen wird, während die Montierung sich bewegt und während sie ruht.</dd>
+            <dt>Einstellungen des Simulatortreibers</dt>
+            <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Unter
+                <strong>Erweitert</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
+                Verzögerung und Streuung der Antworten. Referenzsensoren meldet die Montierung.</dd>
+        </dl>
+    </section>
+
+    <section id="sites">
+        <h2>Beobachtungsorte</h2>
+        <p>Die Seite <strong>Standorte</strong> bewahrt benannte Orte auf, die sich Montierungen teilen können. Die
+            Breite ist nach Norden positiv, die Länge nach Osten, in Dezimalgrad; Grad, Minuten und Sekunden stehen
+            unter jedem Feld, und wenn Sie diese eingeben, werden sie in Dezimalgrad umgewandelt.</p>
+        <ul>
+            <li>Eine Montierung mit einem <strong>gespeicherten Standort</strong> folgt jeder Änderung daran.</li>
+            <li><strong>Eigener</strong> gibt der Montierung eigene Werte. <strong>Als neuen Standort
+                speichern</strong> macht daraus einen gespeicherten Standort und verknüpft die Montierung damit.</li>
+            <li>Ein verwendeter Standort wird nur gelöscht, wenn Sie den Montierungen eine eigene Kopie geben.</li>
+            <li>Ist <strong>Anwendungen dürfen den Standort ändern</strong> angehakt und schreibt eine
+                ASCOM-Anwendung einen anderen Standort, erhält die Montierung eine eigene Kopie. Gespeicherte Standorte
+                ändern Anwendungen nie.</li>
+        </ul>
+        <p class="note">Ein Wechsel zu einem Standort jenseits des Äquators gilt beim nächsten Verbinden.</p>
+    </section>
+
+    <section id="limits">
+        <h2>Grenzen und Korrekturraten</h2>
+        <dl>
+            <dt>Kleinste Höhe</dt>
+            <dd>Schwenks darunter werden abgelehnt, und Bewegungen darunter werden angehalten. <strong>Keine
+                Begrenzung</strong> schaltet sie ab.</dd>
+            <dt>Wendewinkel östlich des Meridians, Wendewinkel westlich des Meridians</dt>
+            <dd>Wie weit eine deutsche Montierung über den Meridian hinaus darf, 15°, falls nicht geändert. Die
+                Nachführung hält an der Grenze an.</dd>
+            <dt>Größte Synchronisation</dt>
+            <dd>Eine Synchronisation, die die Position weiter verschieben würde, wird abgelehnt.</dd>
+            <dt>Korrekturraten</dt>
+            <dd>Ein Prozentsatz der siderischen Rate, 50 %, falls nicht geändert. Darunter stehen die Grad je
+                Sekunde.</dd>
+            <dt>Impulsraten</dt>
+            <dd>Zehn Impulse für die Korrekturtasten auf der Seite der Montierung, jeweils mit Rate in Grad je Sekunde
+                (über 0, höchstens 20), Dauer (1 bis 30000 ms) und Pause (0 bis 60000 ms). Anfangs haben sie die
+                Bewegungsraten, 1000 ms lang mit 1000 ms Pause. Sie sind unabhängig von den Korrekturraten oben, mit
+                denen Anwendungen korrigieren.</dd>
+            <dt>Parken</dt>
+            <dd>Die <strong>Parkposition</strong> ist das Ziel von <strong>Parken</strong>; sie lässt sich auch auf der
+                Seite der Montierung wählen. <strong>Hinzufügen</strong>, <strong>Bearbeiten</strong> und
+                <strong>Löschen</strong> verwalten benannte Positionen als zwei Achswinkel in Grad; <strong>Aktuelle
+                Position verwenden</strong> übernimmt sie von der Montierung. <strong>Parkposition hier
+                setzen</strong> speichert die jetzige Position unter dem gewählten Namen oder als Default. Diese werden
+                sofort gespeichert; die Auswahl und „Nach dem Entparken nachführen“ mit <strong>Speichern</strong>. Die
+                gewählte Position einer geparkten Montierung lässt sich erst nach dem Entparken ändern. Prüfen Sie, ob
+                eine eingetippte Position für Ihr Teleskop sicher ist, bevor Sie dort parken.</dd>
+            <dt>GPS</dt>
+            <dd>Liest einen Empfänger an einem seriellen Anschluss des Servercomputers: Anschluss und Geschwindigkeit
+                wählen, dann <strong>Abrufen</strong>. <strong>Übernehmen</strong> trägt Breite, Länge und, aus GGA,
+                Höhe in den eigenen Standort der Montierung ein; <strong>Speichern</strong> Sie die Seite, um ihn zu
+                behalten. Die Uhr des Computers wird nicht verändert.</dd>
+            <dt>Temperatur</dt>
+            <dd>Teil des Beobachtungsorts, in °C oder °F (-50 bis 60 °C), für die Refraktion verwendet.</dd>
+            <dt>Refraktion</dt>
+            <dd>Berücksichtigt die Lichtbrechung der Luft bei der Umrechnung von und nach J2000, wie GSServer. Bei
+                topozentrischen Koordinaten der Montierung hat sie keine Wirkung.</dd>
+            <dt>Synchronisationsgrenze ein</dt>
+            <dd>Schaltet die größte Synchronisation ein oder aus; ihr Wert kehrt beim Einschalten zurück.</dd>
+            <dt>Nachführgeschwindigkeiten</dt>
+            <dd>Die Geschwindigkeiten in Bogensekunden je Sekunde für siderische, solare, lunare und King-Nachführung
+                (10 bis 20). <strong>Zurücksetzen</strong> stellt die üblichen Werte wieder her.</dd>
+            <dt>Raten und Treiber</dt>
+            <dd>Bewegungsraten, Impulsraten und Treibereinstellungen öffnen sich jeweils in einem Dialog. Dessen
+                <strong>Speichern</strong> speichert die ganze Seite; <strong>Abbrechen</strong> setzt die Felder des
+                Dialogs zurück.</dd>
+            <dt>Bewegungsraten</dt>
+            <dd>Die zehn Geschwindigkeiten in Grad je Sekunde neben den Richtungstasten. Jede liegt über 0 und bei
+                höchstens 20; eine Montierung lehnt eine schnellere ab, als sie fahren kann.</dd>
+        </dl>
+    </section>
+
+    <section id="dashboard">
+        <h2>Eine Montierung bedienen</h2>
+        <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
+        <dl>
+            <dt>Koordinatenleiste</dt>
+            <dd>Neben dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
+                darunter Zustand, Säulenseite und Uhrzeit. Ein Doppelklick auf die Rektaszension wechselt zwischen
+                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht.</dd>
+            <dt>Koordinatenfenster</dt>
+            <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
+            <dt>Statusleiste</dt>
+            <dd>Am unteren Fensterrand: die Winkel der beiden Achsen und die Art der laufenden Bewegung.</dd>
+            <dt>Aktionen</dt>
+            <dd><strong>Stopp</strong> fragt zuerst und hält dann alles an dieser Montierung an: Schwenk, Bewegung und
+                Nachführung, wer auch immer sie gestartet hat. Die anderen Montierungen laufen weiter. Schalten Sie die
+                Nachführung ein oder aus und wählen Sie ihre Rate; wählen Sie eine Parkposition nach Namen, dann
+                <strong>Parken</strong> oder <strong>Entparken</strong>; oder suchen Sie die Ausgangsposition.
+                <strong>Automatische Referenzfahrt</strong> nutzt die Referenzsensoren der Montierung.</dd>
+            <dt>Aktionsfenster</dt>
+            <dd>Das Symbol oben an der Karte Aktionen öffnet sie in einem eigenen Fenster.</dd>
+            <dt>GoTo</dt>
+            <dd>In der Karte Aktionen. Rektaszension und Deklination eingeben, dann mit <strong>Schwenken</strong> oder
+                <strong>Synchronisieren</strong> bestätigen; <strong>Abbrechen</strong> oder Escape schließt, ohne
+                etwas zu tun.</dd>
+            <dt>Handsteuerung</dt>
+            <dd>Die Achse bewegt sich mit der gewählten Rate, solange eine Taste gedrückt ist; eine Ecktaste bewegt
+                beide Achsen.</dd>
+            <dt>Stopp</dt>
+            <dd>In der Mitte des Richtungsfelds: beendet die Bewegung sofort, ohne zu fragen. Die Nachführung läuft
+                weiter.</dd>
+            <dt>Fenster der Handsteuerung</dt>
+            <dd>Das Symbol oben an der Karte öffnet die Handsteuerung in einem eigenen Fenster. Das Schließen des
+                Fensters beendet jede von ihm gestartete Bewegung.</dd>
+            <dt>Ein Klick, O/W tauschen, N/S tauschen</dt>
+            <dd>Mit <strong>Ein Klick</strong> startet ein Klick die Bewegung und der nächste Klick auf eine beliebige
+                Richtung beendet sie; auch eine Stopp-Taste oder das Verlassen der Seite beendet sie. <strong>O/W
+                tauschen</strong> und <strong>N/S tauschen</strong> kehren die Richtung der Tasten je Achse um. Dieser
+                Browser merkt sie sich je Montierung. Die Korrekturtasten bleiben unverändert.</dd>
+            <dt>Spiralsuche</dt>
+            <dd>In der Karte Aktionen. <strong>Neu</strong> legt eine quadratische Spirale aus 49 Punkten um die
+                jetzige Blickrichtung. <strong>Nach außen</strong> und <strong>Nach innen</strong> schwenken daran
+                entlang; ein Klick auf einen Punkt bietet an, direkt dorthin zu fahren. <strong>Verwerfen</strong>
+                löscht sie. Die Schritte sind in Bogensekunden angegeben (anfangs 4800) und gelten ab dem nächsten Neu;
+                <strong>Berechnen</strong> ermittelt sie aus Kamera oder Okular. Mit <strong>Grenzen ein</strong> wird
+                ein Punkt, der einen Meridiandurchgang verlangt, abgelehnt, und nach einer Bewegung weit außerhalb
+                beginnt eine neue Spirale. Die Nachführung wird eingeschaltet. Beim Verlassen der Seite wird die Suche
+                verworfen.</dd>
+            <dt>Korrekturimpuls</dt>
+            <dd>Nord, Süd, Ost oder West. Wählen Sie einen Impuls der Montierung nach seiner Rate oder
+                <strong>Einstellung der Montierung</strong> für einen Impuls von 1000 ms mit der Korrekturrate. Ein
+                Klick sendet einen Impuls; gedrückt gehalten folgt nach jedem Impuls und seiner Pause der nächste, bis
+                Sie loslassen. Die Nachführung muss an sein. Das Diagramm zeigt, wie weit die Dauer jedes Impulses von
+                der verlangten abwich.</dd>
+        </dl>
+    </section>
+
+    <section id="ascom">
+        <h2>ASCOM-Anwendungen und Skripte</h2>
+        <p>Im ASCOM Chooser einer Anwendung heißen die Montierungen <strong>GS Mount 1</strong> bis
+            <strong>GS Mount 6</strong>, und diese Seiten nennen sie ebenso. Diese Namen ändern sich nie; Ihr Name für
+            die Montierung, Treiber und Anschluss stehen darunter.</p>
+        <ul>
+            <li>Teleskoptreiber: <code>ASCOM.GS.Mounts.Telescope1</code> bis
+                <code>ASCOM.GS.Mounts.Telescope6</code></li>
+            <li>Skriptschnittstelle: <code>GS.Mounts.MountApi1</code> bis <code>GS.Mounts.MountApi6</code></li>
+        </ul>
+        <p>Die Schaltfläche <strong>Setup</strong> des Treibers öffnet die Einrichtungsseite der Montierung und kehrt
+            nach Speichern oder Abbrechen zurück. Das Starten eines Treibers startet den Server, der wieder endet, wenn
+            ihn nichts mehr nutzt.</p>
+    </section>
+
+    <section id="import">
+        <h2>Aus GSServer importieren</h2>
+        <p>Auf der Einrichtungsseite einer Montierung liest <strong>Aus GSServer importieren</strong> die von GSServer
+            gespeicherten Einstellungen und zeigt gruppenweise, was sich ändern würde: Standort, Parkpositionen,
+            Nachführkorrektur, Verbindung und Grenzwerte. Nichts ändert sich, bevor Sie <strong>Auswahl
+            übernehmen</strong> drücken. Die Dateien von GSServer werden nur gelesen. Parkpositionen und Standort lassen
+            sich nicht importieren, während die Montierung schwenkt.</p>
+        <p>Der importierte Standort wird mit einem passenden gespeicherten verknüpft oder als „Imported from GSServer“
+            gespeichert. Prüfen Sie importierte Parkpositionen, bevor Sie sich darauf verlassen.</p>
+    </section>
+
+    <section id="settings">
+        <h2>Servereinstellungen und Protokolle</h2>
+        <ul>
+            <li><strong>Einstellungen</strong>: Sprache (gilt beim nächsten Laden einer Seite), Webport (voreingestellt
+                5050, gilt nach einem Neustart) und die Uhr des Servers. Unter <strong>ASCOM- und
+                Windows-Registrierungen</strong> öffnet <strong>Registrieren</strong>, wenn alle Montierungen getrennt
+                sind, einen Dialog, in dem Sie nur die Namen im ASCOM Chooser oder Windows (COM) und den Chooser wählen;
+                das Erforderliche ist bereits gewählt. Die zweite Möglichkeit registriert das laufende Programm für alle
+                Benutzer, wie <code>/register</code>, und Windows fragt auf dem Bildschirm des Servercomputers nach der
+                Zustimmung des Administrators. <strong>Registrierung prüfen</strong> zeigt in einem Dialog, was ASCOM
+                und Windows je Treiber eingetragen haben, und ändert nichts. Ein Hinweis erscheint, wenn der Server
+                keine Administratorrechte hat.</li>
+            <li><strong>Protokolle</strong>: der Live-Monitor oder ein gespeichertes Protokoll, gefiltert nach
+                Montierung, Kategorie und Stufe, mit einer Ansicht nur des Montierungsverkehrs einschließlich
+                fehlgeschlagener Antworten. <strong>Monitor</strong> öffnet einen Dialog, der den Live-Monitor
+                einschaltet und wählt, was aufgezeichnet wird.</li>
+        </ul>
+        <p>Diese Seiten werden nur diesem Computer angeboten, unter <code>http://127.0.0.1:5050</code>, sofern der Port
+            nicht geändert wurde.</p>
+    </section>
+
+    <section id="safety">
+        <h2>Sicherheit</h2>
+        <ul>
+            <li>Trennen, Beenden, Abmelden und der Ruhezustand des Computers halten die Montierungen an.</li>
+            <li>Der Computer wird wach gehalten, solange eine Montierung verbunden ist.</li>
+            <li>Das Loslassen einer Richtungstaste oder das Schließen der Seite beendet diese Bewegung.</li>
+            <li>Ein Stopp wird überwacht, bis die Achsen Stillstand melden, und solange wiederholt. Eine Montierung,
+                die sich weiter bewegt, wird gemeldet.</li>
+            <li>Nach einer Störung der Verbindung wird die Montierung erneut angehalten, sobald die Leitung offen ist.
+                Bestätigt sie den Stopp nicht, wird sie getrennt.</li>
+        </ul>
+        <p class="warning">Software ersetzt nicht das Beobachten Ihrer Ausrüstung. Prüfen Sie Ihre Grenzen, bevor Sie
+            eine Montierung unbeaufsichtigt lassen.</p>
+    </section>
+
+    <section id="files">
+        <h2>Wo alles gespeichert wird</h2>
+        <p>In <code>%ProgramData%\GreenSwampMounts</code>:</p>
+        <ul>
+            <li><code>settings.json</code>: die Einstellungen des Servers und der Montierungen.</li>
+            <li><code>sites.json</code>: die gespeicherten Standorte.</li>
+            <li><code>*.bak</code>: frühere Kopien. Eine Datei einer älteren Version wird vor dem Aktualisieren
+                gesichert.</li>
+            <li><code>Logs</code>: Sitzungs-, Fehler- und Monitorprotokolle, 7 Tage lang aufbewahrt.</li>
+        </ul>
+        <p>Die Deinstallation behält diesen Ordner, außer Sie wählen, Ihre Einstellungen zu entfernen.</p>
+    </section>
+
+    <section id="trouble">
+        <h2>Fehlerbehebung</h2>
+        <dl>
+            <dt>„GS Mount … is not configured“ oder „no observing site“</dt>
+            <dd>Die Einrichtung der Montierung öffnen, den Standort eingeben und speichern.</dd>
+            <dt>Ein Skript erhält die Meldung, die Montierung sei schreibgeschützt</dt>
+            <dd>Die Steuerung der Montierung auf <strong>Gemeinsam</strong> oder <strong>Nur API</strong> stellen.</dd>
+            <dt>Eine Meldung zur Einstellungsdatei in der Übersicht</dt>
+            <dd>Eine beschädigte Datei wird umbenannt und die neueste Sicherung verwendet. Eine Datei einer neueren
+                Version wird gelesen, aber nicht verändert.</dd>
+            <dt>Der Chooser einer Anwendung zeigt die Montierungen nicht oder unter anderen Namen</dt>
+            <dd>Alle Montierungen trennen, dann <strong>Einstellungen</strong> öffnen und <strong>Registrierung
+                prüfen</strong> oder <strong>Registrieren</strong> drücken.</dd>
+            <dt>Die Seiten öffnen sich nicht</dt>
+            <dd>Vielleicht nutzt ein anderes Programm den Webport. Ändern Sie <code>kestrelPort</code> in
+                <code>settings.json</code>, während der Server geschlossen ist.</dd>
+        </dl>
+    </section>
+</article>

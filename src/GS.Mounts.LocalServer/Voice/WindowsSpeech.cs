@@ -34,9 +34,17 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
     /// <inheritdoc />
     public IReadOnlyList<string> Voices()
     {
-        lock (_gate)
-            return [.. Synthesizer.GetInstalledVoices().Where(v => v.Enabled).Select(v => v.VoiceInfo.Name).OfType<string>()];
+        // Listing needs no sound device, so a computer without one still offers its voices.
+        using var listing = new SpeechSynthesizer();
+        return Installed(listing);
     }
+
+    // Each once: Windows lists a voice for each place it keeps it.
+    private static string[] Installed(SpeechSynthesizer synthesizer) =>
+    [
+        .. synthesizer.GetInstalledVoices().Where(v => v.Enabled).Select(v => v.VoiceInfo.Name).OfType<string>()
+            .Distinct()
+    ];
 
     /// <inheritdoc />
     public void Say(string text, string voice, int volume)
@@ -44,8 +52,7 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
         lock (_gate)
         {
             var synthesizer = Synthesizer;
-            var installed = synthesizer.GetInstalledVoices()
-                .Where(v => v.Enabled).Select(v => v.VoiceInfo.Name).OfType<string>().ToArray();
+            var installed = Installed(synthesizer);
             var chosen = Choose(voice, installed, _usual);
             if (chosen.Length > 0 && synthesizer.Voice.Name != chosen) synthesizer.SelectVoice(chosen);
             synthesizer.Volume = Math.Clamp(volume, 0, 100);

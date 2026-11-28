@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Text.Json;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
@@ -56,7 +57,7 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
         lock (_mounts)
             return _mounts.TryGetValue(slot, out var mount)
                 ? mount.Settings.Faults
-                : throw new InvalidOperationException($"Slot {slot} has no simulated mount yet");
+                : throw new InvalidOperationException($"{SlotLabel.ChooserName(slot)} has no simulated mount yet");
     }
 
     /// <summary>The simulated controller of a slot, which is the mount itself.</summary>
@@ -66,7 +67,7 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
         lock (_mounts)
             return _mounts.TryGetValue(slot, out var mount)
                 ? mount.Controller
-                : throw new InvalidOperationException($"Slot {slot} has no simulated mount yet");
+                : throw new InvalidOperationException($"{SlotLabel.ChooserName(slot)} has no simulated mount yet");
     }
 
     /// <inheritdoc />

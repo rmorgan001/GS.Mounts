@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using GS.Mounts.Abstractions.Timing;
@@ -22,17 +23,39 @@ namespace GS.Mounts.Infrastructure.Timing;
 
 /// <summary>
 /// Waits on a high-resolution waitable timer until shortly before the target, then spins (spec section 6).
-/// Each waiting thread uses its own timer.
+/// Each wait has a timer to itself, taken from those not in use.
 /// </summary>
 public sealed partial class HighResolutionWaiter(IMountClock clock) : IHighResolutionWaiter, IDisposable
 {
     private const uint CreateWaitableTimerHighResolution = 0x00000002;
     private const uint TimerAllAccess = 0x1F0003;
 
-    private readonly ThreadLocal<TimerHandle> _timers = new(Create, trackAllValues: true);
+    private readonly ConcurrentBag<TimerHandle> _idle = [];
+    private int _created;
+    private volatile bool _disposed;
+
+    /// <summary>How many timers have been made: as many as have ever waited at once.</summary>
+    public int Timers => Volatile.Read(ref _created);
 
     /// <inheritdoc />
     public bool WaitUntil(long targetTimestamp, CancellationToken cancellationToken)
+    {
+        TimerHandle? timer = null;
+        try
+        {
+            return Wait(targetTimestamp, ref timer, cancellationToken);
+        }
+        finally
+        {
+            if (timer is not null)
+            {
+                if (_disposed) timer.Dispose();
+                else _idle.Add(timer);
+            }
+        }
+    }
+
+    private bool Wait(long targetTimestamp, ref TimerHandle? timer, CancellationToken cancellationToken)
     {
         var spin = clock.TimestampFrequency / 2000; // 0.5 ms
         while (true)
@@ -41,7 +64,7 @@ public sealed partial class HighResolutionWaiter(IMountClock clock) : IHighResol
             var remaining = targetTimestamp - clock.GetTimestamp();
             if (remaining <= spin) break;
 
-            var timer = _timers.Value!;
+            timer ??= Take();
             // Negative due times are relative, in 100 ns units.
             var due = -(long)((remaining - spin) * (TimeSpan.TicksPerSecond / (double)clock.TimestampFrequency));
             if (!SetWaitableTimer(timer.SafeWaitHandle, in due, 0, 0, 0, false)) throw new Win32Exception();
@@ -62,8 +85,16 @@ public sealed partial class HighResolutionWaiter(IMountClock clock) : IHighResol
     /// <inheritdoc />
     public void Dispose()
     {
-        foreach (var timer in _timers.Values) timer.Dispose();
-        _timers.Dispose();
+        _disposed = true;
+        while (_idle.TryTake(out var timer)) timer.Dispose();
+    }
+
+    private TimerHandle Take()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_idle.TryTake(out var timer)) return timer;
+        Interlocked.Increment(ref _created);
+        return Create();
     }
 
     private static TimerHandle Create()

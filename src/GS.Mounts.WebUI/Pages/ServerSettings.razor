@@ -1,9 +1,10 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @page "/settings"
+@implements IDisposable
 @inject IServiceProvider Services
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
-@using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.WebUI.Layout
 
 <PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
 <h2>@Text["Settings"]</h2>
@@ -44,76 +45,43 @@
             </dl>
         </section>
 
-        @if (_view.CanSpeak)
-        {
-            <section>
-                <h3>@Text["Voice"]</h3>
-                <label>@Text["Voice"]
-                    <select @bind="_view.VoiceName">
-                        <option value="">@Text["Default"]</option>
-                        @foreach (var voice in _view.Voices)
-                        {
-                            <option value="@voice">@voice</option>
-                        }
-                    </select>
-                </label>
-                <label>@Text["Volume"]
-                    <select @bind="_view.VoiceVolume">
-                        @for (var volume = 0; volume <= 100; volume += 10)
-                        {
-                            <option value="@volume">@volume</option>
-                        }
-                        @if (_view.VoiceVolume % 10 != 0)
-                        {
-                            <option value="@_view.VoiceVolume">@_view.VoiceVolume</option>
-                        }
-                    </select>
-                </label>
-                <p><small>@Text["VoiceNote"]</small></p>
-                <div class="row"><button type="button" @onclick="TryVoice">@Text["TestVoice"]</button></div>
-            </section>
-        }
-
-        <section class="wide">
-            <h3>@Text["Monitor"]</h3>
+        <section>
+            <h3>@Text["AscomChooser"]</h3>
+            <p><small>@Text["ChooserNote"]</small></p>
+            @if (_view.WithoutAdministratorRights)
+            {
+                <p class="no-admin"><small>@Text["NoAdminNote"]</small></p>
+            }
+            @{
+                var connected = _view.ConnectedMounts;
+            }
+            @if (connected.Count > 0)
+            {
+                <p class="no-admin"><small>@Text["DisconnectToRegister", string.Join(", ", connected)]</small></p>
+            }
             <div class="row">
-                <label class="check"><input type="checkbox" @bind="_view.LogSession" /> @Text["LogSession"]</label>
-                <label class="check"><input type="checkbox" @bind="_view.StartMonitor" /> @Text["StartMonitor"]</label>
-                <label class="check"><input type="checkbox" @bind="_view.LogMonitor" /> @Text["LogMonitor"]</label>
-                <label class="check"><input type="checkbox" @bind="_view.LogPolls" /> @Text["LogPolls"]</label>
+                <button type="button" class="register" disabled="@(_busy || connected.Count > 0)" @onclick="OpenRegister">@Text["Register"]</button>
+                <button type="button" class="check-registration" disabled="@_busy" @onclick="ShowRegistration">@Text["CheckRegistration"]</button>
             </div>
-            <h4>@Text["Devices"]</h4>
-            <div class="row">
-                @foreach (var device in Enum.GetValues<MonitorDevice>())
-                {
-                    <label class="check">
-                        <input type="checkbox" checked="@_view.Has(device)"
-                               @onchange="e => _view.Set(device, e.Value is true)" /> @device
-                    </label>
-                }
-            </div>
-            <h4>@Text["Categories"]</h4>
-            <div class="row">
-                @foreach (var category in Enum.GetValues<MonitorCategory>())
-                {
-                    <label class="check">
-                        <input type="checkbox" checked="@_view.Has(category)"
-                               @onchange="e => _view.Set(category, e.Value is true)" /> @category
-                    </label>
-                }
-            </div>
-            <h4>@Text["Types"]</h4>
-            <div class="row">
-                @foreach (var type in Enum.GetValues<MonitorType>())
-                {
-                    <label class="check">
-                        <input type="checkbox" checked="@_view.Has(type)"
-                               @onchange="e => _view.Set(type, e.Value is true)" /> @type
-                    </label>
-                }
-            </div>
+            @if (_waiting)
+            {
+                <p><small>@Text["AwaitingApproval"]</small></p>
+            }
+            @if (_done is { } done)
+            {
+                <Notice Class="message ok" Dismissed="@(() => _done = null)">@Text[done]</Notice>
+            }
         </section>
     </div>
+
+    @if (_view.RegisterOpen)
+    {
+        <RegisterDialog View="_view" Confirmed="Register" Cancelled="_view.CancelRegistration" />
+    }
+    @if (_view.ReportShown && _view.Registration is { } report)
+    {
+        <RegistrationDialog Report="report" Closed="_view.CloseRegistration" />
+    }
 
     <div class="row actions sticky">
         <button type="button" @onclick="() => _saved = _view.Save()">@Text["Save"]</button>
@@ -124,14 +92,85 @@
 @code {
     private ServerSettingsViewModel? _view;
     private bool _saved;
+    // Mounts connect and disconnect while the page is open.
+    private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
+
+    private readonly CancellationTokenSource _closed = new();
+    private bool _busy;
+    private bool _waiting;
+    // The words for what has just been done.
+    private string? _done;
 
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
-            _view = new ServerSettingsViewModel(setup, Services.GetService(typeof(ISpeech)) as ISpeech);
+            _view = new ServerSettingsViewModel(setup);
     }
 
-    private void TryVoice() => _view!.TryVoice(Text["SayVoiceActive"]);
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _view is not null) _ = KeepCurrent();
+    }
+
+    private async Task KeepCurrent()
+    {
+        using var timer = new PeriodicTimer(Every);
+        var shown = string.Join(",", _view!.ConnectedMounts);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token))
+            {
+                // Redrawn only on a change, so that nothing being typed is disturbed.
+                var now = string.Join(",", _view.ConnectedMounts);
+                if (now == shown) continue;
+                shown = now;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    public void Dispose()
+    {
+        _closed.Cancel();
+        _closed.Dispose();
+    }
+
+    // Checking, and the Platform's component, may take a moment, so they run away from the dispatcher that
+    // handles clicks.
+    private async Task OpenRegister()
+    {
+        _done = null;
+        await Away(_view!.OpenRegistration);
+    }
+
+    private Task ShowRegistration() => Away(_view!.ShowRegistration);
+
+    private async Task Register()
+    {
+        var chosen = _view!.Chosen;
+        _waiting = chosen == RegistrationNeed.Server;
+        if (await Away(_view.Register))
+            _done = chosen == RegistrationNeed.Server ? "ServerRegistered" : "NamesRegistered";
+        _waiting = false;
+    }
+
+    private async Task<bool> Away(Func<bool> work)
+    {
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            return await Task.Run(work);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
 
     private void Discard()
     {

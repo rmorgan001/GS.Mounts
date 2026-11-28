@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -37,7 +38,7 @@ public sealed class SlotDirectory(
                 ? []
                 : slots.Sessions.Select(s => settings.GetSlot(s.Slot))
                     .Where(s => s.Site is { Mode: SiteMode.Linked } && sites.Resolve(s.Site) is null)
-                    .Select(s => $"Mount {s.Slot}'s site no longer exists; choose a site in its setup.");
+                    .Select(s => $"{SlotLabel.ChooserName(s.Slot)}'s site no longer exists; choose a site in its setup.");
             var all = new[] { settings.Warning, sites?.Warning }.OfType<string>().Concat(gone).ToList();
             return all.Count == 0 ? null : string.Join(" ", all);
         }

@@ -5,6 +5,15 @@
 @using Microsoft.JSInterop
 
 <aside class="coord-panel @(Stale ? "stale" : "")" aria-label="@Text["Coordinates"]">
+    @if (BreakoutSlot is { } slot)
+    {
+        var address = $"mount/{slot}/coordinates";
+        <a class="breakout" href="@address" target="@($"gs-mounts-coordinates-{slot}")"
+           title="@Text["OpenCoordinatesWindow"]" aria-label="@Text["OpenCoordinatesWindow"]"
+           onclick="window.open(this.href, this.target, 'popup,width=640,height=260'); return false;">
+            <GS.Mounts.WebUI.Layout.MenuIcon Name="popout" />
+        </a>
+    }
     <div class="cp-main">
         <span class="cp-live @(Snapshot?.Link == LinkState.Connected ? "on" : "")">
             <span class="dot" aria-hidden="true"></span>@LinkText
@@ -37,6 +46,10 @@
 
     [Parameter]
     public bool Stale { get; set; }
+
+    /// <summary>The slot whose coordinates may be opened in a window of their own, or null to offer none.</summary>
+    [Parameter]
+    public int? BreakoutSlot { get; set; }
 
     private string LinkText => Snapshot switch
     {

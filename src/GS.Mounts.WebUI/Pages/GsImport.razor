@@ -56,7 +56,7 @@
                     }
                     <table>
                         <tbody>
-                            @foreach (var change in group.Changes)
+                            @foreach (var change in View.ChangesOf(group))
                             {
                                 <tr class="@(change.Current == change.Imported ? "unused" : "")">
                                     <td>@change.Field</td><td>@change.Current</td><td>&rarr;</td><td>@change.Imported</td>

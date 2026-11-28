@@ -51,6 +51,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     private bool _oneClick;
     // The pad button a click set moving.
     private IReadOnlyList<(Axis Axis, int Sign)>? _latched;
+    // The stops counted when it was clicked, and whether its move has been seen under way.
+    private long _latchedStops;
+    private bool _latchedMoving;
     private readonly Lock _spiralGate = new();
     private readonly Lock _spiralCommands = new();
     private SpiralSearch? _spiral;
@@ -222,7 +225,29 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         set => _chosen = value;
     }
 
-    public void Refresh() => State = _panel.Read();
+    public void Refresh()
+    {
+        State = _panel.Read();
+        DropEndedLatch();
+    }
+
+    // Something else may have stopped the mount: another page, STOP ALL, the tray or a limit.
+    private void DropEndedLatch()
+    {
+        var stops = _panel.Stops;
+        lock (_gate)
+        {
+            if (_latched is not { } latched || State.Snapshot is not { } now) return;
+            var moving = now.Slew == SlewState.MoveAxis;
+            if (_latchedStops == stops && (moving || !_latchedMoving))
+            {
+                _latchedMoving |= moving;
+                return;
+            }
+            _latched = null;
+            foreach (var (axis, _) in latched) _held.Remove(axis);
+        }
+    }
 
     [RelayCommand]
     private void Connect() => Try(_panel.Connect);
@@ -320,7 +345,8 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         ];
         if (!OneClick) return StartMoves(turned);
         if (Unlatch() is { } moving) return StopMoves(moving);
-        lock (_gate) _latched = moves;
+        var stops = _panel.Stops;
+        lock (_gate) (_latched, _latchedStops, _latchedMoving) = (moves, stops, false);
         return StartMoves(turned);
     }
 
@@ -386,10 +412,14 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     /// <summary>A new search centred where the mount points, with tracking on. The mount does not move.</summary>
-    public void SpiralNew() => Try(() =>
+    public void SpiralNew()
     {
-        lock (_spiralCommands) Lay(Current());
-    });
+        var stops = _panel.Stops;
+        Try(() =>
+        {
+            lock (_spiralCommands) Lay(Current(), stops);
+        });
+    }
 
     /// <summary>Forgets the search.</summary>
     public void SpiralClear()
@@ -403,21 +433,52 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     /// <summary>Slews to the next point outwards.</summary>
-    public void SpiralOut() => Try(() => SpiralMove(1));
+    public void SpiralOut() => Move(1);
 
     /// <summary>Slews to the point before.</summary>
-    public void SpiralIn() => Try(() => SpiralMove(-1));
+    public void SpiralIn() => Move(-1);
+
+    // Stops are counted from the click, as for the direction buttons.
+    private void Move(int step)
+    {
+        var stops = _panel.Stops;
+        Try(() => SpiralMove(step, stops));
+    }
 
     /// <summary>Slews to any point of the search.</summary>
-    public void SpiralGoTo(int index) => Try(() =>
+    public void SpiralGoTo(int index)
     {
-        lock (_spiralCommands)
+        var stops = _panel.Stops;
+        Try(() =>
         {
-            var search = Search().Spiral
-                         ?? throw new InvalidOperationException("There is no spiral yet: choose New");
-            GoToPoint(search, index, Current());
-        }
-    });
+            lock (_spiralCommands)
+            {
+                var search = Search().Spiral
+                             ?? throw new InvalidOperationException("There is no spiral yet: choose New");
+                var now = Current();
+                GoToPoint(search, index, now, Tracked(now, stops), stops);
+            }
+        });
+    }
+
+    // Turns tracking on for the search if it was off. Returns whether it was on already.
+    private bool Tracked(MountSnapshot now, long stops)
+    {
+        if (!now.Tracking) UnlessStopped(stops, now.Tracking, () => _panel.SetTracking(true));
+        return now.Tracking;
+    }
+
+    // A command of the search is not sent after a stop, and one that a stop overtook is undone.
+    private void UnlessStopped(long stops, bool wasTracking, Action command)
+    {
+        const string Stopped = "The mount was stopped: the spiral search did not go on";
+        if (_panel.Stops != stops) throw new InvalidOperationException(Stopped);
+        command();
+        if (_panel.Stops == stops) return;
+        _panel.Abort();
+        if (!wasTracking) _panel.SetTracking(false);
+        throw new InvalidOperationException(Stopped);
+    }
 
     private (SpiralSearch? Spiral, int At) Search()
     {
@@ -435,11 +496,11 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     // Called with _spiralCommands held.
-    private SpiralSearch Lay(MountSnapshot now)
+    private SpiralSearch Lay(MountSnapshot now, long stops)
     {
         if (SpiralWidthArcseconds is < 1 or > 36000 || SpiralHeightArcseconds is < 1 or > 36000)
             throw new InvalidOperationException("A spiral step is 1 to 36000 arc seconds");
-        if (!now.Tracking) _panel.SetTracking(true);
+        Tracked(now, stops);
         var search = new SpiralSearch(now.RaDec, SpiralWidthArcseconds / 3600.0, SpiralHeightArcseconds / 3600.0);
         lock (_spiralGate)
         {
@@ -451,13 +512,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     // Called with _spiralCommands held.
-    private void GoToPoint(SpiralSearch search, int index, MountSnapshot now)
+    private void GoToPoint(SpiralSearch search, int index, MountSnapshot now, bool wasTracking, long stops)
     {
         var target = search.At(index);
         if (SpiralLimits && _panel.WouldFlip(target))
             throw new InvalidOperationException("That point of the spiral needs a meridian flip");
-        if (!now.Tracking) _panel.SetTracking(true);
-        _panel.Slew(target);
+        UnlessStopped(stops, wasTracking, () => _panel.Slew(target));
         lock (_spiralGate)
         {
             // Cleared while the slew was being sent.
@@ -503,19 +563,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     });
 
     // As GSServer SpiralMove, with its limits.
-    private void SpiralMove(int step)
+    private void SpiralMove(int step, long stops)
     {
         lock (_spiralCommands)
         {
             var now = Current();
             var (search, at) = Search();
+            // Turned on once, whether by a new search here or by the move to its point.
+            var tracking = now.Tracking;
             if (search is null
                 || (SpiralLimits && SpiralSearch.Separation(now.RaDec, search.Centre) > search.ReachDegrees))
-                (search, at) = (Lay(now), 0);
+                (search, at) = (Lay(now, stops), 0);
+            else Tracked(now, stops);
             var next = at + step;
             if (next < 0) throw new InvalidOperationException("This is the centre of the spiral");
             if (next > SpiralSearch.Last) throw new InvalidOperationException("This is the end of the spiral");
-            GoToPoint(search, next, now);
+            GoToPoint(search, next, now, tracking, stops);
         }
     }
 

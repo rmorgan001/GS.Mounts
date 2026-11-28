@@ -13,9 +13,14 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.ComponentModel;
+using System.Diagnostics;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.Abstractions;
+using GS.Mounts.LocalServer.Com;
 
 namespace GS.Mounts.LocalServer.Web;
 
@@ -23,8 +28,70 @@ namespace GS.Mounts.LocalServer.Web;
 /// <param name="settings">The settings.</param>
 /// <param name="clock">The server's clock.</param>
 /// <param name="listeningPort">The port in use since the server started.</param>
-public sealed class ServerSetup(ISettingsService settings, IMountClock clock, int listeningPort) : IServerSetup
+/// <param name="profile">The ASCOM Profile; the Platform's own if not given.</param>
+/// <param name="check">The registration check; one of the running program against Windows if not given.</param>
+/// <param name="administrator">Whether there are administrator rights; asked of Windows if not given.</param>
+/// <param name="run">Starts a program, waits for it and returns its exit code; a real process if not given.</param>
+/// <param name="slots">The slots, to know which mounts are connected; none are if not given.</param>
+public sealed class ServerSetup(
+    ISettingsService settings, IMountClock clock, int listeningPort, IAscomProfile? profile = null,
+    RegistrationCheck? check = null, Func<bool>? administrator = null,
+    Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null) : IServerSetup
 {
+    public IReadOnlyList<string> ConnectedMounts =>
+        slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
+
+    // A registration changed under a connected mount could leave its applications with a driver that has moved.
+    private void RequireNoneConnected()
+    {
+        if (ConnectedMounts is { Count: > 0 } connected)
+            throw new InvalidOperationException(
+                $"All mounts must be disconnected before registering: {string.Join(", ", connected)} connected");
+    }
+
+    // Windows's answer when the person says no to its question.
+    private const int Cancelled = 1223;
+
+    public string ServerProgram => Environment.ProcessPath ?? "";
+
+    public void RegisterServer()
+    {
+        RequireNoneConnected();
+        var start = new ProcessStartInfo(ServerProgram, "/register") { UseShellExecute = true, Verb = "runas" };
+        int code;
+        try
+        {
+            code = (run ?? Run)(start);
+        }
+        catch (Win32Exception e) when (e.NativeErrorCode == Cancelled)
+        {
+            throw new InvalidOperationException(
+                "The server was not registered: administrator approval was not given, or was not approved in time", e);
+        }
+        if (code != 0)
+            throw new InvalidOperationException($"The server was not registered: /register ended with exit code {code}");
+    }
+
+    private static int Run(ProcessStartInfo start)
+    {
+        using var process = Process.Start(start)
+                            ?? throw new InvalidOperationException("The server was not registered: it did not start");
+        process.WaitForExit();
+        return process.ExitCode;
+    }
+
+    // As the process stands: an administrator's account that has not been elevated has none.
+    public bool HasAdministratorRights => administrator?.Invoke() ?? Environment.IsPrivilegedProcess;
+
+    public void RegisterChooserNames()
+    {
+        RequireNoneConnected();
+        ComRegistration.RegisterProfiles(profile ?? new AscomProfile());
+    }
+
+    public RegistrationReport CheckRegistration() =>
+        (check ?? new RegistrationCheck(Environment.ProcessPath ?? "", profile ?? new AscomProfile())).Run();
+
     public int ListeningPort => listeningPort;
 
     public ServerSettings Get() => settings.Server;

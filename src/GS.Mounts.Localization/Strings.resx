@@ -7,8 +7,9 @@
   <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
   <data name="Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="StopAll" xml:space="preserve"><value>STOP ALL</value></data>
+  <data name="StopAllMounts" xml:space="preserve"><value>STOP ALL MOUNTS</value></data>
   <data name="Night" xml:space="preserve"><value>Night</value></data>
-  <data name="Mount" xml:space="preserve"><value>Mount {0}</value></data>
+  <data name="Mount" xml:space="preserve"><value>GS Mount {0}</value></data>
   <data name="Driver" xml:space="preserve"><value>Driver</value></data>
   <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="Link" xml:space="preserve"><value>Link</value></data>
@@ -96,7 +97,7 @@
   <data name="SetupAsked" xml:space="preserve"><value>Opened by an ASCOM application — Save to return</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Done. You can close this page.</value></data>
   <data name="Saved" xml:space="preserve"><value>Saved. Site, limits, poll intervals, guide rates and control apply now; other changes when the mount next connects.</value></data>
-  <data name="DisconnectToChange" xml:space="preserve"><value>Disconnect Mount {0} to change its driver or connection</value></data>
+  <data name="DisconnectToChange" xml:space="preserve"><value>Disconnect GS Mount {0} to change its driver or connection</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Allow raw commands</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>Poll interval when moving (ms)</value></data>
   <data name="IdleInterval" xml:space="preserve"><value>Poll interval when idle (ms)</value></data>
@@ -198,9 +199,9 @@
   <data name="Category" xml:space="preserve"><value>Category</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open UI</value></data>
-  <data name="TraySetup" xml:space="preserve"><value>Mount {0} setup…</value></data>
-  <data name="TrayClient" xml:space="preserve"><value>Mount {0}: {1} client</value></data>
-  <data name="TrayClients" xml:space="preserve"><value>Mount {0}: {1} clients</value></data>
+  <data name="TraySetup" xml:space="preserve"><value>GS Mount {0} setup…</value></data>
+  <data name="TrayClient" xml:space="preserve"><value>GS Mount {0}: {1} client</value></data>
+  <data name="TrayClients" xml:space="preserve"><value>GS Mount {0}: {1} clients</value></data>
   <data name="TrayQuestion" xml:space="preserve"><value>Clients are still connected.
 
 {0}
@@ -258,9 +259,40 @@ Stop the mounts and exit?</value></data>
   <data name="StateYes" xml:space="preserve"><value>{0}: yes</value></data>
   <data name="StateNo" xml:space="preserve"><value>{0}: no</value></data>
   <data name="ConfirmStopAll" xml:space="preserve"><value>Stop all mounts?</value></data>
-  <data name="ConfirmStopMount" xml:space="preserve"><value>Stop Mount {0}, including its tracking?</value></data>
-  <data name="StopAllOfMount" xml:space="preserve"><value>Stop All</value></data>
-  <data name="ConfirmStopMotion" xml:space="preserve"><value>Stop the motion of Mount {0}?</value></data>
+  <data name="ConfirmStopMount" xml:space="preserve"><value>Stop GS Mount {0}, including its tracking?</value></data>
+  <data name="OpenActionsWindow" xml:space="preserve"><value>Open the actions in a window of their own</value></data>
+  <data name="OpenCoordinatesWindow" xml:space="preserve"><value>Open the coordinates in a window of their own</value></data>
+  <data name="TextSmaller" xml:space="preserve"><value>Smaller text</value></data>
+  <data name="TextLarger" xml:space="preserve"><value>Larger text</value></data>
+  <data name="SlotNotConfigured" xml:space="preserve"><value>(not configured)</value></data>
+  <data name="CopyProgId" xml:space="preserve"><value>Copy the ProgId</value></data>
+  <data name="AscomChooser" xml:space="preserve"><value>ASCOM and Windows registrations</value></data>
+  <data name="ChooserNote" xml:space="preserve"><value>Register shows what is needed and lets you choose what to register. The mounts’ settings are not changed. All mounts must be disconnected before anything is registered.</value></data>
+  <data name="NamesRegistered" xml:space="preserve"><value>The six names were registered with the ASCOM Chooser.</value></data>
+  <data name="DisconnectToRegister" xml:space="preserve"><value>Disconnect {0} to register.</value></data>
+  <data name="ChooseNames" xml:space="preserve"><value>ASCOM Chooser names only</value></data>
+  <data name="ChooseServer" xml:space="preserve"><value>Windows (COM) and the ASCOM Chooser</value></data>
+  <data name="WarnNames" xml:space="preserve"><value>Writes GS Mount 1 to GS Mount 6 into this computer’s ASCOM Profile, replacing the names there. Close any ASCOM Chooser that is open first.</value></data>
+  <data name="WarnServer" xml:space="preserve"><value>Registers {0} for all users, in place of any GS Mounts registered before. Windows asks for administrator approval on this computer’s screen.</value></data>
+  <data name="Needed" xml:space="preserve"><value>Needed</value></data>
+  <data name="ThisProgram" xml:space="preserve"><value>This program</value></data>
+  <data name="ChooserShows" xml:space="preserve"><value>Chooser shows</value></data>
+  <data name="ClassName" xml:space="preserve"><value>Class name</value></data>
+  <data name="Program" xml:space="preserve"><value>Program</value></data>
+  <data name="AscomCategory" xml:space="preserve"><value>ASCOM telescope category</value></data>
+  <data name="NotRecorded" xml:space="preserve"><value>Not recorded</value></data>
+  <data name="StateOn" xml:space="preserve"><value>Recorded</value></data>
+  <data name="Expected" xml:space="preserve"><value>Expected</value></data>
+  <data name="Register" xml:space="preserve"><value>Register</value></data>
+  <data name="NothingToRegister" xml:space="preserve"><value>Nothing needs registering: Windows, the ASCOM Chooser and this server agree. You can still choose one.</value></data>
+  <data name="AwaitingApproval" xml:space="preserve"><value>Registering. Answer Windows’ question on the server computer’s screen.</value></data>
+  <data name="ServerRegistered" xml:space="preserve"><value>The server was registered.</value></data>
+  <data name="NoAdminNote" xml:space="preserve"><value>The server does not have administrator rights. Checking works as usual. Register corrects the Chooser’s names where Windows lets this account write to the ASCOM Profile, and asks for administrator approval when the server itself must be registered.</value></data>
+  <data name="CheckRegistration" xml:space="preserve"><value>Check registration</value></data>
+  <data name="RegistrationInSync" xml:space="preserve"><value>Windows, the ASCOM Chooser and this server agree.</value></data>
+  <data name="RegistrationDiffers" xml:space="preserve"><value>Some records differ from this server. Register puts them right.</value></data>
+  <data name="ClassId" xml:space="preserve"><value>Class ID</value></data>
+  <data name="ConfirmStopMotion" xml:space="preserve"><value>Stop the motion of GS Mount {0}?</value></data>
   <data name="MoveRates" xml:space="preserve"><value>Move rates (°/s)</value></data>
   <data name="MoveRateNumber" xml:space="preserve"><value>Rate {0}</value></data>
   <data name="Actions" xml:space="preserve"><value>Actions</value></data>
@@ -320,10 +352,10 @@ Stop the mounts and exit?</value></data>
   <data name="Voice" xml:space="preserve"><value>Voice</value></data>
   <data name="Volume" xml:space="preserve"><value>Volume</value></data>
   <data name="TestVoice" xml:space="preserve"><value>Test voice</value></data>
-  <data name="VoiceNote" xml:space="preserve"><value>Announcements play on the server’s computer. Turn them on for each mount on its setup page.</value></data>
+  <data name="VoiceNote" xml:space="preserve"><value>Announcements play on the server’s computer.</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Voice announcements</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>Voice active</value></data>
-  <data name="SayOfMount" xml:space="preserve"><value>Mount {0}, {1}</value></data>
+  <data name="SayOfMount" xml:space="preserve"><value>GS Mount {0}, {1}</value></data>
   <data name="SayParked" xml:space="preserve"><value>parked</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>unparked</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>tracking on</value></data>

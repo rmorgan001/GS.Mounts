@@ -112,18 +112,37 @@
         remembered: function (key) {
             try { return sessionStorage.getItem(key) === 'true'; } catch (e) { return false; }
         },
-        // Sizes a window opened by a page to one element, now and as that changes. A browser ignores this for
-        // an ordinary tab.
+        // Sizes a window opened by a page to one element, now and as that changes, as with the text size. A
+        // browser ignores this for an ordinary tab, and holds a window to its own smallest size and the screen's.
         fit: function (selector) {
             var element = document.querySelector(selector);
             if (!element) return;
-            var resize = function () {
+            var tries = 0, next = 0;
+            // A window is sized in the screen's pixels, which are not the page's when the browser is zoomed, so
+            // what is still wrong is corrected until nothing is, or the browser will go no further.
+            var step = function () {
                 var box = element.getBoundingClientRect();
-                window.resizeTo(Math.ceil(box.width) + window.outerWidth - window.innerWidth,
-                    Math.ceil(box.height) + window.outerHeight - window.innerHeight);
+                var wide = Math.ceil(box.width) - window.innerWidth;
+                var tall = Math.ceil(box.height) - window.innerHeight;
+                if ((Math.abs(wide) > 1 || Math.abs(tall) > 1) && tries++ < 12) {
+                    window.resizeBy(wide, tall);
+                    next = setTimeout(step, 100);
+                } else {
+                    onScreen();
+                }
             };
-            new ResizeObserver(resize).observe(element);
-            resize();
+            // A window that has grown past an edge of the screen is brought back.
+            var onScreen = function () {
+                var left = screen.availLeft || 0, top = screen.availTop || 0;
+                var x = Math.max(left, Math.min(window.screenX, left + screen.availWidth - window.outerWidth));
+                var y = Math.max(top, Math.min(window.screenY, top + screen.availHeight - window.outerHeight));
+                if (x !== window.screenX || y !== window.screenY) window.moveTo(x, y);
+            };
+            new ResizeObserver(function () {
+                clearTimeout(next);
+                tries = 0;
+                step();
+            }).observe(element);
         },
         // Kept for good, unlike what is remembered for the tab.
         kept: function (key) {
@@ -147,6 +166,42 @@
         if (e.key !== 'Escape') return;
         document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) { menu.open = false; });
     });
+
+    // The size of the text: everything measured in rem follows the root's.
+    var sizeKey = 'gsm-text-size';
+    var sizes = [80, 90, 100, 110, 125, 140, 160];
+
+    function textSize() {
+        var size = Number(stored(sizeKey));
+        return sizes.indexOf(size) < 0 ? 100 : size;
+    }
+
+    function resize(size) {
+        root.style.fontSize = size === 100 ? '' : size + '%';
+    }
+
+    window.gsmText = {
+        step: function (by) {
+            var next = sizes[Math.max(0, Math.min(sizes.length - 1, sizes.indexOf(textSize()) + by))];
+            keep(sizeKey, next);
+            resize(next);
+        }
+    };
+
+    resize(textSize());
+    // Other windows of these pages follow at once.
+    window.addEventListener('storage', function (e) {
+        if (e.key === sizeKey) resize(textSize());
+    });
+
+    // Copies a ProgId, and says so on the button for a moment.
+    window.gsmCopy = function (button) {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(button.dataset.copy).then(function () {
+            button.classList.add('copied');
+            setTimeout(function () { button.classList.remove('copied'); }, 1200);
+        }).catch(function () { /* refused by the browser */ });
+    };
 
     // The menu folded to its pictures.
     var menuKey = 'gsm-menu-collapsed';

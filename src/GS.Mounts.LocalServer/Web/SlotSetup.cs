@@ -31,12 +31,13 @@ public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IRea
 
     public bool IsConnected(int slot) => slots[slot].IsRunning;
 
-    public void Save(SlotSettings slot)
+    public void Save(int slot, Func<SlotSettings, SlotSettings> change) => settings.UpdateSlot(slot, latest =>
     {
+        var next = change(latest);
         // The setup page offers only installed drivers; a file may name others, which the service keeps.
-        if (slot.IsConfigured && drivers.All(d => d.DriverId != slot.DriverId))
-            throw new SettingsException($"Driver {slot.DriverId} is not installed");
-        ParkGuard.RequireStill(slots[slot.Slot], settings.GetSlot(slot.Slot).Park, slot.Park);
-        settings.UpdateSlot(slot.Slot, slot);
-    }
+        if (next.IsConfigured && drivers.All(d => d.DriverId != next.DriverId))
+            throw new SettingsException($"Driver {next.DriverId} is not installed");
+        ParkGuard.RequireStill(slots[slot], latest.Park, next.Park);
+        return next;
+    });
 }

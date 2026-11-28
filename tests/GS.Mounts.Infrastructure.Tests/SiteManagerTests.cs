@@ -193,7 +193,7 @@ public sealed class SiteManagerTests : IDisposable
         var refused = Should.Throw<SiteInUseException>(() => sites.Delete(id));
 
         refused.Slots.ShouldBe([2, 5]);
-        refused.Message.ShouldContain("Mount 2, Mount 5");
+        refused.Message.ShouldContain("GS Mount 2, GS Mount 5");
         sites.Get(id).ShouldNotBeNull();
     }
 

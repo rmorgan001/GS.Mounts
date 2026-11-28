@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
+
 namespace GS.Mounts.Infrastructure.Link;
 
 /// <summary>Stops two slots opening one device (spec section 14.1). One instance serves the process.</summary>
@@ -27,7 +29,7 @@ public sealed class TransportClaims
         lock (_owners)
         {
             if (_owners.TryGetValue(key, out var owner))
-                throw new InvalidOperationException($"{key} is already used by slot {owner}");
+                throw new InvalidOperationException($"{key} is already used by {SlotLabel.ChooserName(owner)}");
             _owners.Add(key, slot);
         }
         return new Release(this, key);

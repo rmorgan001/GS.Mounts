@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 
 using GS.Mounts.Abstractions.Sites;
@@ -22,7 +24,11 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <summary>The six sessions. They share nothing that one slot could hold up another with.</summary>
 public sealed class SlotManager : IDisposable
 {
+    // Longer than any stop takes: past this a caller stops waiting.
+    private static readonly TimeSpan LongestStop = TimeSpan.FromSeconds(15);
+
     private readonly MountSession[] _sessions;
+    private readonly IMonitor _monitor;
 
     private readonly ISettingsService _settings;
     private readonly ISiteManager _sites;
@@ -33,6 +39,7 @@ public sealed class SlotManager : IDisposable
         [
             .. Enumerable.Range(1, SlotSettings.SlotCount).Select(slot => new MountSession(slot, services))
         ];
+        _monitor = services.Monitor;
         _settings = services.Settings;
         _settings.WatchSessions(slot => this[slot].IsRunning);
         _settings.SlotChanged += OnSlotChanged;
@@ -58,10 +65,35 @@ public sealed class SlotManager : IDisposable
     public bool AnyPulseActive => _sessions.Any(session => session.IsPulseGuiding);
 
     /// <summary>STOP ALL: every slot at once, so that none waits for another.</summary>
-    public void EmergencyStopAll() => Parallel.ForEach(_sessions, session => session.EmergencyStop());
+    public void EmergencyStopAll() => OnEverySlot("Stopping", session => session.EmergencyStop());
 
     /// <summary>Every slot at once stops its mount and stops taking commands.</summary>
-    public void SuspendAll() => Parallel.ForEach(_sessions, session => session.Suspend());
+    public void SuspendAll() => OnEverySlot("Suspending", session => session.Suspend());
+
+    // A thread each, so that no slot waits for another, nothing depends on the thread pool, and one that fails
+    // spares none. Waits for them all, up to a limit that no stop should come near.
+    private void OnEverySlot(string what, Action<MountSession> action)
+    {
+        var threads = _sessions.Select(session => new Thread(() =>
+        {
+            try
+            {
+                action(session);
+            }
+            catch (Exception e)
+            {
+                _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Error, session.Slot,
+                    $"{what} {SlotLabel.ChooserName(session.Slot)}: {e.Message}");
+            }
+        }) { IsBackground = true }).ToArray();
+        foreach (var thread in threads) thread.Start();
+        var limit = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var thread in threads)
+        {
+            var left = LongestStop - limit.Elapsed;
+            if (left > TimeSpan.Zero) thread.Join(left);
+        }
+    }
 
     /// <summary>Begins reconnecting every slot after sleep, without waiting.</summary>
     public void ResumeAll()

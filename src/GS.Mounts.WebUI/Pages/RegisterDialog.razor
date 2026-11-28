@@ -1,0 +1,61 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+
+@* Asks what to register, with what the check found needed already chosen. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm setup-box register-dialog" role="dialog" aria-modal="true" aria-label="@Text["Register"]">
+        <h3>@Text["Register"]</h3>
+        @if (View.Recommended == RegistrationNeed.Nothing)
+        {
+            <p>@Text["NothingToRegister"]</p>
+        }
+        @foreach (var (need, label, warning) in Choices)
+        {
+            <label class="choice">
+                <input type="radio" name="register" checked="@(View.Chosen == need)" @onchange="() => View.Chosen = need" />
+                <span>
+                    <strong>@label</strong>
+                    @if (View.Recommended == need)
+                    {
+                        <em>@Text["Needed"]</em>
+                    }
+                    <small>@warning</small>
+                </span>
+            </label>
+        }
+        <div class="row">
+            <button type="button" class="stop" disabled="@(View.Chosen == RegistrationNeed.Nothing)"
+                    @onclick="Confirmed">@Text["Register"]</button>
+            <button type="button" @ref="_cancel" @onclick="Cancelled">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _cancel;
+
+    [Parameter, EditorRequired]
+    public ServerSettingsViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback Confirmed { get; set; }
+
+    [Parameter]
+    public EventCallback Cancelled { get; set; }
+
+    private IEnumerable<(RegistrationNeed Need, string Label, string Warning)> Choices =>
+    [
+        (RegistrationNeed.Names, Text["ChooseNames"], Text["WarnNames"]),
+        (RegistrationNeed.Server, Text["ChooseServer"], Text["WarnServer", View.ServerProgram])
+    ];
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Cancelled.InvokeAsync() : Task.CompletedTask;
+
+    // A warning is read before anything is done, so the keyboard starts on the way out.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _cancel.FocusAsync();
+    }
+}

@@ -1,0 +1,321 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+
+@* The user guide in French. Change it with HelpEn.razor: the sections and entries match one for one. *@
+
+<nav class="help-toc" aria-label="Sommaire" lang="fr-FR">
+    <ol>
+        <li><a href="help#start">Premiers pas</a></li>
+        <li><a href="help#window">Se repérer</a></li>
+        <li><a href="help#setup">Configurer une monture</a></li>
+        <li><a href="help#sites">Sites d’observation</a></li>
+        <li><a href="help#limits">Limites et vitesses de guidage</a></li>
+        <li><a href="help#dashboard">Piloter une monture</a></li>
+        <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
+        <li><a href="help#import">Importer depuis GSServer</a></li>
+        <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
+        <li><a href="help#safety">Sécurité</a></li>
+        <li><a href="help#files">Où sont rangées les données</a></li>
+        <li><a href="help#trouble">Dépannage</a></li>
+    </ol>
+</nav>
+
+<article class="help-text" lang="fr-FR">
+    <p class="lead">
+        GS Mounts pilote jusqu’à six montures de télescope à la fois. Chacune dispose d’un pilote de télescope ASCOM,
+        d’une interface de script et d’une page dans cette fenêtre. Pour l’instant, le seul pilote de monture est le
+        <strong>Simulator</strong> intégré.
+    </p>
+
+    <section id="start">
+        <h2>Premiers pas</h2>
+        <ol>
+            <li>Choisissez une monture dans le menu de gauche, puis <strong>Configuration</strong>.</li>
+            <li>Le simulateur est déjà choisi. Saisissez un <strong>site d’observation</strong>, ou choisissez un site
+                enregistré, puis appuyez sur <strong>Enregistrer</strong>. Une monture ne peut pas se connecter sans
+                site.</li>
+            <li>Revenez à la page de la monture et appuyez sur <strong>Connecter</strong>.</li>
+        </ol>
+    </section>
+
+    <section id="window">
+        <h2>Se repérer</h2>
+        <dl>
+            <dt>Menu</dt>
+            <dd>Vue d’ensemble, les six montures, Sites, Paramètres et Journaux. Chaque monture montre son image et son
+                numéro, son nom dans le Chooser ASCOM (<strong>GS Mount 1</strong> à <strong>GS Mount 6</strong>), son
+                ProgId, puis le nom que vous lui donnez, son pilote et son port. Le bouton du haut réduit le menu aux
+                images.</dd>
+            <dt>Thème de couleurs</dt>
+            <dd><strong>Jour</strong>, <strong>Sombre</strong>, <strong>Crépuscule</strong> (ambre atténué),
+                <strong>Nuit</strong> (rouge seul, pour préserver la vision nocturne) et <strong>Perso</strong>. Le
+                crayon modifie vos propres couleurs. Chaque navigateur retient son choix.</dd>
+            <dt>ARRÊTER TOUTES LES MONTURES</dt>
+            <dd>Arrête toutes les montures à la fois. Ce bouton est sur chaque page et dans le menu de la zone de
+                notification. Comme tout bouton d’arrêt, il demande d’abord : Entrée ou <strong>Arrêter</strong> pour
+                arrêter, Échap ou <strong>Annuler</strong> pour laisser tourner. La seule exception est le
+                <strong>Stop</strong> de la raquette de commande, qui agit aussitôt.</dd>
+            <dt>A−, A+</dt>
+            <dd>Texte plus petit ou plus grand, de 80 % à 160 %. Il change aussitôt dans toutes les fenêtres de ces
+                pages, les fenêtres séparées s’ajustent, et ce navigateur s’en souvient.</dd>
+            <dt>Vue d’ensemble</dt>
+            <dd>Les six montures : nom, pilote et port, liaison, clients connectés, interrogations par seconde, mode de
+                contrôle et défaut éventuel.</dd>
+            <dt>Icône de la zone de notification</dt>
+            <dd>TOUT ARRÊTER, ouvrir ces pages, ouvrir la configuration d’une monture et Quitter. Quitter demande
+                d’abord si des clients sont connectés.</dd>
+        </dl>
+    </section>
+
+    <section id="setup">
+        <h2>Configurer une monture</h2>
+        <p>Les changements prennent effet quand vous appuyez sur <strong>Enregistrer</strong>. Le pilote et sa liaison
+            ne peuvent pas être modifiés tant que la monture est connectée ; déconnectez-la d’abord. Le site, les
+            limites, les intervalles d’interrogation, les vitesses de guidage et le contrôle s’appliquent aussitôt à une
+            monture connectée, ou à la fin d’un pointage en cours.</p>
+        <dl>
+            <dt>Nom</dt>
+            <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser, et la voix
+                l’utilise.</dd>
+            <dt>Contrôle</dt>
+            <dd><strong>ASCOM uniquement</strong> (réglage d’une nouvelle monture) : les scripts utilisant l’API de
+                monture peuvent la lire mais pas la commander. <strong>API uniquement</strong> : les applications ASCOM
+                ne peuvent pas la déplacer. <strong>Partagé</strong> : les deux le peuvent. Ces pages peuvent toujours
+                commander la monture.</dd>
+            <dt>Voix</dt>
+            <dd>La façon dont la monture est annoncée. Avec <strong>Annonces vocales</strong> coché (décoché au départ),
+                l’ordinateur serveur dit ce que fait cette monture : parc, suivi et sa vitesse, pointages, côté du
+                pilier, synchronisation, parc défini, abandon, arrêt et erreurs. Il appelle la monture par son nom, ou
+                par son numéro <strong>GS Mount</strong> si elle n’en a pas. Chaque monture a son propre volume et sa
+                propre voix, choisie parmi celles installées dans Windows. <strong>Tester la voix</strong> permet de les
+                essayer avant d’enregistrer.</dd>
+            <dt>Autoriser les commandes brutes</dt>
+            <dd>Permet à un script d’envoyer les commandes propres à la monture. Laissez décoché sauf besoin.</dd>
+            <dt>Intervalle d’interrogation</dt>
+            <dd>La fréquence de lecture de la position quand la monture bouge et quand elle est au repos.</dd>
+            <dt>Réglages du pilote Simulator</dt>
+            <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Sous
+                <strong>Avancé</strong> : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
+                le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
+        </dl>
+    </section>
+
+    <section id="sites">
+        <h2>Sites d’observation</h2>
+        <p>La page <strong>Sites</strong> conserve des lieux nommés que les montures peuvent partager. La latitude est
+            positive vers le nord et la longitude vers l’est, en degrés décimaux ; degrés, minutes et secondes
+            s’affichent sous chaque case, et si vous les saisissez ils sont convertis en degrés décimaux.</p>
+        <ul>
+            <li>Une monture réglée sur un <strong>site enregistré</strong> suit toute modification de celui-ci.</li>
+            <li><strong>Personnalisé</strong> donne à la monture ses propres valeurs. <strong>Enregistrer comme nouveau
+                site</strong> en fait un site enregistré et y relie la monture.</li>
+            <li>Un site utilisé n’est supprimé que si vous choisissez de donner à ces montures leur propre copie.</li>
+            <li>Si <strong>Laisser les applications modifier le site</strong> est coché et qu’une application ASCOM
+                écrit un site différent, la monture reçoit sa propre copie. Les applications ne modifient jamais les
+                sites enregistrés.</li>
+        </ul>
+        <p class="note">Un changement vers un site de l’autre côté de l’équateur s’applique à la prochaine connexion de
+            la monture.</p>
+    </section>
+
+    <section id="limits">
+        <h2>Limites et vitesses de guidage</h2>
+        <dl>
+            <dt>Hauteur minimale</dt>
+            <dd>Les pointages en dessous sont refusés et tout mouvement qui descend dessous est arrêté. <strong>Aucune
+                limite</strong> la désactive.</dd>
+            <dt>Angle de retournement à l’est du méridien, angle de retournement à l’ouest du méridien</dt>
+            <dd>Jusqu’où une monture équatoriale allemande peut dépasser le méridien, 15° sauf modification. Le suivi
+                s’arrête à la limite.</dd>
+            <dt>Synchronisation maximale</dt>
+            <dd>Une synchronisation qui déplacerait davantage la position est refusée.</dd>
+            <dt>Vitesses de guidage</dt>
+            <dd>Un pourcentage de la vitesse sidérale, 50 % sauf modification. Les degrés par seconde sont affichés en
+                dessous.</dd>
+            <dt>Vitesses d’impulsion</dt>
+            <dd>Dix impulsions proposées pour les boutons de guidage de la page de la monture, chacune avec une vitesse
+                en degrés par seconde (au-dessus de 0, au plus 20), une durée (1 à 30000 ms) et un intervalle (0 à
+                60000 ms). Au départ elles ont les vitesses de déplacement, 1000 ms de durée espacées de 1000 ms. Elles
+                sont distinctes des vitesses de guidage ci-dessus, utilisées par les applications.</dd>
+            <dt>Parc</dt>
+            <dd>La <strong>position de parc</strong> est la destination de <strong>Parquer</strong> ; elle se choisit
+                aussi sur la page de la monture. <strong>Ajouter</strong>, <strong>Modifier</strong> et
+                <strong>Supprimer</strong> gèrent les positions nommées, sous forme de deux angles d’axe en degrés ;
+                <strong>Utiliser la position actuelle</strong> les remplit depuis la monture. <strong>Définir le parc
+                ici</strong> enregistre la position présente sous le nom choisi, ou sous Default. Ces changements sont
+                enregistrés aussitôt ; le choix et « Suivre après déparquage » avec <strong>Enregistrer</strong>. La
+                position choisie d’une monture parquée ne peut être changée qu’après déparquage. Vérifiez qu’une
+                position saisie est sûre pour votre télescope avant d’y parquer.</dd>
+            <dt>GPS</dt>
+            <dd>Lit un récepteur sur un port série de l’ordinateur serveur : choisissez le port et la vitesse, puis
+                <strong>Lire</strong>. <strong>Accepter</strong> place la latitude, la longitude et, d’après GGA,
+                l’altitude dans le site propre à la monture ; <strong>Enregistrez</strong> la page pour le conserver.
+                L’horloge de l’ordinateur n’est pas modifiée.</dd>
+            <dt>Température</dt>
+            <dd>Partie du site d’observation, en °C ou °F (-50 à 60 °C), utilisée pour la réfraction.</dd>
+            <dt>Réfraction</dt>
+            <dd>Tient compte de la déviation de la lumière par l’air lors de la conversion des coordonnées depuis et vers
+                J2000, comme GSServer. Sans effet tant que les coordonnées de la monture sont topocentriques.</dd>
+            <dt>Limite de synchronisation activée</dt>
+            <dd>Active ou désactive la synchronisation maximale ; sa valeur revient à la réactivation.</dd>
+            <dt>Vitesses de suivi</dt>
+            <dd>Les vitesses, en secondes d’arc par seconde, du suivi sidéral, solaire, lunaire et King (10 à 20).
+                <strong>Réinitialiser</strong> rétablit les valeurs habituelles.</dd>
+            <dt>Vitesses et pilote</dt>
+            <dd>Les vitesses de déplacement, les vitesses d’impulsion et les réglages du pilote s’ouvrent chacun dans une
+                boîte de dialogue. Son <strong>Enregistrer</strong> enregistre toute la page ;
+                <strong>Annuler</strong> rétablit les cases de la boîte.</dd>
+            <dt>Vitesses de déplacement</dt>
+            <dd>Les dix vitesses, en degrés par seconde, proposées à côté des boutons de direction. Chacune est
+                au-dessus de 0 et au plus 20 ; une monture refuse une vitesse supérieure à ses possibilités.</dd>
+        </dl>
+    </section>
+
+    <section id="dashboard">
+        <h2>Piloter une monture</h2>
+        <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
+        <dl>
+            <dt>Barre des coordonnées</dt>
+            <dd>À côté du nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
+                sidéral, et dessous l’état de la monture, le côté du pilier et l’heure. Un double-clic sur l’ascension
+                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise.</dd>
+            <dt>Fenêtre des coordonnées</dt>
+            <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
+            <dt>Barre d’état</dt>
+            <dd>En bas de la fenêtre : les angles des deux axes et le type de mouvement en cours.</dd>
+            <dt>Commandes</dt>
+            <dd><strong>Arrêter</strong> demande d’abord, puis arrête tout sur cette monture : pointage, déplacement et
+                suivi, quel qu’en soit l’auteur. Les autres montures continuent. Activez ou coupez le suivi et
+                choisissez sa vitesse ; choisissez une position de parc par son nom, puis <strong>Parquer</strong> ou
+                <strong>Déparquer</strong> ; ou cherchez l’origine. <strong>Origine automatique</strong> utilise les
+                capteurs d’origine de la monture.</dd>
+            <dt>Fenêtre des commandes</dt>
+            <dd>L’icône en haut de la carte Commandes l’ouvre dans une fenêtre séparée.</dd>
+            <dt>GoTo</dt>
+            <dd>Dans la carte Commandes. Saisissez l’ascension droite et la déclinaison, puis confirmez avec
+                <strong>Pointer</strong> ou <strong>Synchroniser</strong> ; <strong>Annuler</strong> ou Échap ferme sans
+                rien faire.</dd>
+            <dt>Raquette de commande</dt>
+            <dd>L’axe se déplace tant qu’un bouton est maintenu, à la vitesse choisie ; un bouton d’angle déplace les
+                deux axes.</dd>
+            <dt>Stop</dt>
+            <dd>Au centre du pavé de direction : met fin au mouvement aussitôt, sans demander. Le suivi continue.</dd>
+            <dt>Fenêtre de la raquette</dt>
+            <dd>L’icône en haut de la carte ouvre la raquette dans une fenêtre séparée. Fermer la fenêtre arrête tout
+                déplacement qu’elle a lancé.</dd>
+            <dt>Un seul clic, Inverser E/O, Inverser N/S</dt>
+            <dd>Avec <strong>Un seul clic</strong>, un clic lance le déplacement et le clic suivant sur une direction
+                quelconque l’arrête ; un bouton d’arrêt ou le fait de quitter la page l’arrête aussi.
+                <strong>Inverser E/O</strong> et <strong>Inverser N/S</strong> changent le sens des boutons sur chaque
+                axe. Ce navigateur les retient pour chaque monture. Les boutons d’impulsion de guidage ne changent
+                pas.</dd>
+            <dt>Recherche en spirale</dt>
+            <dd>Dans la carte Commandes. <strong>Nouvelle</strong> trace une spirale carrée de 49 points autour de la
+                visée actuelle. <strong>Vers l’extérieur</strong> et <strong>Vers l’intérieur</strong> la parcourent ; un
+                clic sur un point propose d’y aller directement. <strong>Effacer</strong> l’oublie. Les pas sont en
+                secondes d’arc (4800 au départ) et s’appliquent à la prochaine Nouvelle ; <strong>Calculer</strong> les
+                déduit d’une caméra ou d’un oculaire. Avec <strong>Limites actives</strong>, un point exigeant un
+                retournement au méridien est refusé, et après un déplacement loin hors de la spirale une nouvelle
+                commence. Le suivi est activé. Quitter la page oublie la recherche.</dd>
+            <dt>Impulsion de guidage</dt>
+            <dd>Nord, sud, est ou ouest. Choisissez une impulsion de la monture par sa vitesse, ou <strong>Réglage de la
+                monture</strong> pour une impulsion de 1000 ms à la vitesse de guidage. Un clic envoie une impulsion ;
+                maintenir le bouton en envoie une autre après chaque impulsion et son intervalle, jusqu’au relâchement.
+                Le suivi doit être actif. Le graphique montre l’écart entre la durée de chaque impulsion et celle
+                demandée.</dd>
+        </dl>
+    </section>
+
+    <section id="ascom">
+        <h2>Applications ASCOM et scripts</h2>
+        <p>Dans le Chooser ASCOM d’une application, les montures se nomment <strong>GS Mount 1</strong> à
+            <strong>GS Mount 6</strong>, et ces pages les appellent de même. Ces noms ne changent jamais ; le nom que vous
+            donnez à chaque monture, son pilote et son port s’affichent dessous.</p>
+        <ul>
+            <li>Pilotes de télescope : <code>ASCOM.GS.Mounts.Telescope1</code> à
+                <code>ASCOM.GS.Mounts.Telescope6</code></li>
+            <li>Interface de script : <code>GS.Mounts.MountApi1</code> à <code>GS.Mounts.MountApi6</code></li>
+        </ul>
+        <p>Le bouton <strong>Setup</strong> du pilote ouvre la page de configuration de la monture et revient après
+            enregistrement ou annulation. Démarrer un pilote démarre le serveur, qui s’arrête quand plus rien ne
+            l’utilise.</p>
+    </section>
+
+    <section id="import">
+        <h2>Importer depuis GSServer</h2>
+        <p>Sur la page de configuration d’une monture, <strong>Importer depuis GSServer</strong> lit les réglages
+            enregistrés par GSServer et montre ce qui changerait, groupe par groupe : site, positions de parc, guidage,
+            liaison et limites. Rien ne change avant que vous appuyiez sur <strong>Appliquer la sélection</strong>. Les
+            fichiers de GSServer sont seulement lus. Les positions de parc et le site ne peuvent pas être importés
+            pendant un pointage.</p>
+        <p>Le site importé est relié à un site enregistré correspondant, ou enregistré sous « Imported from GSServer ».
+            Vérifiez les positions de parc importées avant de vous y fier.</p>
+    </section>
+
+    <section id="settings">
+        <h2>Paramètres du serveur et journaux</h2>
+        <ul>
+            <li><strong>Paramètres</strong> : langue (appliquée au prochain chargement d’une page), port web (5050 par
+                défaut, appliqué après redémarrage) et horloge du serveur. Sous <strong>Inscriptions ASCOM et
+                Windows</strong>, toutes les montures étant déconnectées, <strong>Inscrire</strong> ouvre une boîte où
+                vous choisissez les noms du Chooser ASCOM seulement, ou Windows (COM) et le Chooser, le nécessaire étant
+                déjà choisi. La seconde option inscrit le programme en cours pour tous les utilisateurs, comme
+                <code>/register</code>, et Windows demande l’accord d’un administrateur à l’écran de l’ordinateur
+                serveur. <strong>Vérifier l’inscription</strong> montre dans une boîte ce qu’ASCOM et Windows ont inscrit
+                pour chaque pilote, sans rien modifier. Une note apparaît quand le serveur n’a pas les droits
+                d’administrateur.</li>
+            <li><strong>Journaux</strong> : le moniteur en direct ou un journal enregistré, filtré par monture, catégorie
+                et niveau, avec une vue du seul trafic des montures, réponses en échec comprises.
+                <strong>Moniteur</strong> ouvre une boîte qui active le moniteur en direct et choisit ce qui est
+                enregistré.</li>
+        </ul>
+        <p>Ces pages ne sont servies qu’à cet ordinateur, à <code>http://127.0.0.1:5050</code> sauf si le port est
+            changé.</p>
+    </section>
+
+    <section id="safety">
+        <h2>Sécurité</h2>
+        <ul>
+            <li>Déconnecter, quitter, fermer la session et mettre l’ordinateur en veille arrêtent les montures.</li>
+            <li>L’ordinateur reste éveillé tant qu’une monture est connectée.</li>
+            <li>Relâcher un bouton de déplacement, ou fermer la page, arrête ce déplacement.</li>
+            <li>Un arrêt est surveillé jusqu’à ce que les axes se déclarent au repos, et renvoyé entre-temps. Une monture
+                qui continue de bouger est signalée.</li>
+            <li>Après un défaut de liaison, la monture est de nouveau arrêtée dès que la ligne est ouverte. Une monture
+                qui ne confirme pas l’arrêt est déconnectée.</li>
+        </ul>
+        <p class="warning">Le logiciel ne remplace pas la surveillance de votre matériel. Vérifiez vos limites avant de
+            laisser une monture sans surveillance.</p>
+    </section>
+
+    <section id="files">
+        <h2>Où sont rangées les données</h2>
+        <p>Dans <code>%ProgramData%\GreenSwampMounts</code> :</p>
+        <ul>
+            <li><code>settings.json</code> : les réglages du serveur et des montures.</li>
+            <li><code>sites.json</code> : les sites enregistrés.</li>
+            <li><code>*.bak</code> : copies antérieures. Un fichier d’une ancienne version est sauvegardé avant sa mise à
+                jour.</li>
+            <li><code>Logs</code> : journaux de session, d’erreurs et du moniteur, gardés 7 jours.</li>
+        </ul>
+        <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
+    </section>
+
+    <section id="trouble">
+        <h2>Dépannage</h2>
+        <dl>
+            <dt>« GS Mount … is not configured » ou « no observing site »</dt>
+            <dd>Ouvrez la configuration de la monture, saisissez le site et enregistrez.</dd>
+            <dt>Un script apprend que la monture est en lecture seule</dt>
+            <dd>Réglez le contrôle de la monture sur <strong>Partagé</strong> ou <strong>API uniquement</strong>.</dd>
+            <dt>Un message de la vue d’ensemble au sujet du fichier de réglages</dt>
+            <dd>Un fichier endommagé est renommé et la sauvegarde la plus récente utilisée. Un fichier écrit par une
+                version plus récente est lu mais pas modifié.</dd>
+            <dt>Le Chooser d’une application ne liste pas les montures, ou montre d’autres noms</dt>
+            <dd>Déconnectez toutes les montures, puis ouvrez <strong>Paramètres</strong> et appuyez sur <strong>Vérifier
+                l’inscription</strong> ou <strong>Inscrire</strong>.</dd>
+            <dt>Les pages ne s’ouvrent pas</dt>
+            <dd>Un autre programme utilise peut-être le port web. Changez <code>kestrelPort</code> dans
+                <code>settings.json</code> pendant que le serveur est fermé.</dd>
+        </dl>
+    </section>
+</article>

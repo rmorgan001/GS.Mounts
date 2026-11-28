@@ -66,7 +66,7 @@ internal static class Server
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
             .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
-        drivers, sites);
+        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
@@ -98,6 +98,8 @@ internal static class Server
         try
         {
             StartupInformation.Log(monitor, arguments);
+            // What libraries and last resorts only trace is wanted in the logs.
+            System.Diagnostics.Trace.Listeners.Add(new MonitorTraceListener(monitor, clock));
             // A language on the command line holds for this run, whatever is saved.
             string Language() => line.Language ?? settings.Server.Language;
             // For the tray, whose thread starts later. Numbers on the pages are set request by request.
@@ -119,7 +121,7 @@ internal static class Server
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
             using var speech = new Voice.WindowsSpeech();
-            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor);
+            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language);
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,
@@ -148,7 +150,7 @@ internal static class Server
                 TimeSpan.FromSeconds(10));
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites), monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites),
-                new ServerSetup(settings, clock, settings.Server.KestrelPort),
+                new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
                 new LogSource(monitor, Path.Combine(DataFolder, "Logs")), Language, sites, speech, Log);
             address = ui?.Address;
             using var tray = ShowTray(slots, lifetime, ui?.Address, Log);
@@ -162,7 +164,13 @@ internal static class Server
                 lifetime.Start();
                 ClassFactory.Resume();
                 Log(MonitorType.Information, "Serving");
-                lifetime.ShutdownRequested.Wait();
+                while (true)
+                {
+                    lifetime.ShutdownRequested.Wait();
+                    ClassFactory.Suspend();
+                    if (lifetime.ConfirmShutdown()) break;
+                    ClassFactory.Resume();
+                }
                 Log(MonitorType.Information, "Shutting down");
             }
             ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();

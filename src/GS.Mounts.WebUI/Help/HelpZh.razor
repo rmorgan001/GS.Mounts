@@ -1,0 +1,246 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+
+@* The user guide in Chinese. Change it with HelpEn.razor: the sections and entries match one for one. *@
+
+<nav class="help-toc" aria-label="目录" lang="zh-CN">
+    <ol>
+        <li><a href="help#start">快速入门</a></li>
+        <li><a href="help#window">界面导览</a></li>
+        <li><a href="help#setup">设置赤道仪</a></li>
+        <li><a href="help#sites">观测地点</a></li>
+        <li><a href="help#limits">限位与导星速率</a></li>
+        <li><a href="help#dashboard">操作赤道仪</a></li>
+        <li><a href="help#ascom">ASCOM 应用程序与脚本</a></li>
+        <li><a href="help#import">从 GSServer 导入</a></li>
+        <li><a href="help#settings">服务器设置与日志</a></li>
+        <li><a href="help#safety">安全</a></li>
+        <li><a href="help#files">数据存放位置</a></li>
+        <li><a href="help#trouble">故障排除</a></li>
+    </ol>
+</nav>
+
+<article class="help-text" lang="zh-CN">
+    <p class="lead">
+        GS Mounts 可同时驱动最多六台赤道仪。每台都有一个 ASCOM 望远镜驱动、一个脚本接口以及本窗口中的一个页面。
+        目前唯一的赤道仪驱动是内置的 <strong>Simulator</strong>（模拟器）。
+    </p>
+
+    <section id="start">
+        <h2>快速入门</h2>
+        <ol>
+            <li>在左侧菜单中选择一台赤道仪，然后选择<strong>设置</strong>。</li>
+            <li>模拟器已经选好。填写<strong>观测地点</strong>，或选择已保存的地点，然后按<strong>保存</strong>。没有观测地点无法连接。</li>
+            <li>回到该赤道仪的页面，按<strong>连接</strong>。</li>
+        </ol>
+    </section>
+
+    <section id="window">
+        <h2>界面导览</h2>
+        <dl>
+            <dt>菜单</dt>
+            <dd>概览、六台赤道仪、观测地点、设置和日志。每台赤道仪显示图标和编号、它在 ASCOM Chooser 中的名称
+                （<strong>GS Mount 1</strong> 至 <strong>GS Mount 6</strong>）、ProgId，以及您起的名称、驱动和端口。
+                顶部按钮可将菜单折叠为图标。</dd>
+            <dt>配色主题</dt>
+            <dd><strong>日间</strong>、<strong>深色</strong>、<strong>黄昏</strong>（暗琥珀色）、<strong>夜间</strong>
+                （仅红色，保护暗适应）和<strong>自定义</strong>。铅笔按钮用于修改自定义颜色。每个浏览器记住各自的选择。</dd>
+            <dt>停止所有赤道仪</dt>
+            <dd>立即停止所有赤道仪。每个页面和托盘菜单中都有。与所有停止按钮一样，它会先询问：按回车或<strong>停止</strong>
+                确认停止，按 Esc 或<strong>取消</strong>则保持运行。唯一的例外是手控器上的<strong>停止</strong>，它立即生效。</dd>
+            <dt>A−、A+</dt>
+            <dd>缩小或放大文字，范围 80% 至 160%。本站所有窗口立即变化，独立窗口会自动调整大小，浏览器会记住此设置。</dd>
+            <dt>概览</dt>
+            <dd>全部六台赤道仪：名称、驱动和端口、连接状态、已连接客户端、每秒轮询次数、控制方式以及故障。</dd>
+            <dt>托盘图标</dt>
+            <dd>全部停止、打开这些页面、打开某台赤道仪的设置，以及退出。如有客户端连接，退出前会先询问。</dd>
+        </dl>
+    </section>
+
+    <section id="setup">
+        <h2>设置赤道仪</h2>
+        <p>按<strong>保存</strong>后更改生效。赤道仪连接时不能更改驱动和连接方式，请先断开。观测地点、限位、轮询间隔、
+            导星速率和控制方式会立即应用到已连接的赤道仪，或在当前转向结束后应用。</p>
+        <dl>
+            <dt>名称</dt>
+            <dd>位于该赤道仪第一张卡片顶部。显示在 Chooser 名称下方，语音播报也使用它。</dd>
+            <dt>控制</dt>
+            <dd><strong>仅 ASCOM</strong>（新赤道仪的默认值）：使用赤道仪 API 的脚本只能读取，不能控制。
+                <strong>仅 API</strong>：ASCOM 应用程序不能移动它。<strong>共享</strong>：两者均可。本页面始终可以控制赤道仪。</dd>
+            <dt>语音</dt>
+            <dd>赤道仪的播报方式。勾选<strong>语音播报</strong>（默认关闭）后，服务器电脑会说出该赤道仪的动作：停放、跟踪及速率、
+                转向、立柱侧、同步、停放位置设定、中止、停止和错误。有名称时用名称称呼，否则用 <strong>GS Mount</strong> 编号。
+                每台赤道仪有独立的音量和语音，语音从 Windows 已安装的语音中选择。保存前可用<strong>试听语音</strong>试听。</dd>
+            <dt>允许原始指令</dt>
+            <dd>允许脚本发送赤道仪自身的指令。如无需要请保持关闭。</dd>
+            <dt>轮询间隔</dt>
+            <dd>赤道仪运动时和空闲时读取位置的频率。</dd>
+            <dt>模拟器驱动设置</dt>
+            <dd>赤道仪类型（德式赤道仪、叉臂式或经纬仪）及其功能。<strong>高级</strong>中包括：模拟轴的最大转向速率和加速度，
+                以及回复的延迟和波动。原点传感器由赤道仪报告。</dd>
+        </dl>
+    </section>
+
+    <section id="sites">
+        <h2>观测地点</h2>
+        <p><strong>观测地点</strong>页面保存可供多台赤道仪共用的命名地点。纬度北为正，经度东为正，以十进制度表示；
+            每个输入框下方显示度分秒，若直接输入度分秒会自动换算为十进制度。</p>
+        <ul>
+            <li>使用<strong>已保存地点</strong>的赤道仪会随该地点的修改而更新。</li>
+            <li><strong>自定义</strong>为赤道仪指定独立数值。<strong>保存为新地点</strong>可将其变为已保存地点并关联该赤道仪。</li>
+            <li>正在使用的地点不会被删除，除非您选择让这些赤道仪各自保留副本。</li>
+            <li>若勾选了<strong>允许应用程序更改地点</strong>且某个 ASCOM 应用写入了不同地点，赤道仪将获得独立副本。应用程序从不修改已保存地点。</li>
+        </ul>
+        <p class="note">改到赤道另一侧的地点，将在赤道仪下次连接时生效。</p>
+    </section>
+
+    <section id="limits">
+        <h2>限位与导星速率</h2>
+        <dl>
+            <dt>最低高度角</dt>
+            <dd>低于该值的转向会被拒绝，运动到其下方会被停止。选择<strong>不限制</strong>可关闭。</dd>
+            <dt>子午线以东翻转角、子午线以西翻转角</dt>
+            <dd>德式赤道仪可越过子午线的角度，默认 15°。跟踪到限位时停止。</dd>
+            <dt>最大同步量</dt>
+            <dd>会使位置移动超过此值的同步将被拒绝。</dd>
+            <dt>导星速率</dt>
+            <dd>恒星速率的百分比，默认 50%。下方显示对应的每秒度数。</dd>
+            <dt>脉冲速率</dt>
+            <dd>赤道仪页面导星按钮可选的十组脉冲，各有速率（每秒度数，大于 0 且不超过 20）、时长（1 至 30000 ms）和间隔
+                （0 至 60000 ms）。默认采用移动速率，时长和间隔均为 1000 ms。它们与上面供应用程序使用的导星速率相互独立。</dd>
+            <dt>停放</dt>
+            <dd><strong>停放位置</strong>是<strong>停放</strong>的目标，也可在赤道仪页面选择。<strong>添加</strong>、
+                <strong>编辑</strong>和<strong>删除</strong>用于管理命名位置（两个轴角度，单位为度）；<strong>使用当前位置</strong>
+                从赤道仪读取。<strong>将此处设为停放位</strong>把当前位置存到所选名称下，或存为 Default。这些操作立即保存；
+                位置选择和“解除停放后跟踪”需按<strong>保存</strong>。已停放的赤道仪须解除停放后才能更改所选位置。
+                停放到手动输入的位置前，请确认它对您的望远镜是安全的。</dd>
+            <dt>GPS</dt>
+            <dd>读取服务器电脑串口上的接收机：选择端口和速率，然后按<strong>获取</strong>。<strong>采用</strong>把纬度、经度及
+                （来自 GGA 的）海拔填入该赤道仪的自定义地点；按<strong>保存</strong>保存页面。不会修改电脑时钟。</dd>
+            <dt>温度</dt>
+            <dd>观测地点的一部分，单位 °C 或 °F（-50 至 60 °C），用于大气折射。</dd>
+            <dt>大气折射</dt>
+            <dd>与 J2000 坐标相互换算时考虑空气对光线的折射，做法同 GSServer。赤道仪使用站心坐标时不起作用。</dd>
+            <dt>启用同步限制</dt>
+            <dd>开启或关闭最大同步量；重新开启时恢复原数值。</dd>
+            <dt>跟踪速率</dt>
+            <dd>恒星、太阳、月球和 King 跟踪的速度（角秒每秒，10 至 20）。<strong>重置</strong>恢复常用数值。</dd>
+            <dt>速率与驱动</dt>
+            <dd>移动速率、脉冲速率和驱动设置分别在对话框中打开。对话框的<strong>保存</strong>会保存整个页面；
+                <strong>取消</strong>将对话框内容恢复原状。</dd>
+            <dt>移动速率</dt>
+            <dd>方向按钮旁可选的十个速度（度每秒）。每个大于 0 且不超过 20；超过赤道仪能力的速度会被拒绝。</dd>
+        </dl>
+    </section>
+
+    <section id="dashboard">
+        <h2>操作赤道仪</h2>
+        <p>消息上的 <strong>X</strong> 用于关闭消息。有新内容时会再次出现。</p>
+        <dl>
+            <dt>坐标栏</dt>
+            <dd>位于赤道仪名称旁：赤经、赤纬、方位角、高度角、时角和恒星时，其下为赤道仪状态、立柱侧和时间。
+                双击赤经可在小时与角度之间切换。数字变淡表示已过时：连接质量差。</dd>
+            <dt>坐标窗口</dt>
+            <dd>坐标栏右侧的图标可在独立窗口中打开它。</dd>
+            <dt>状态栏</dt>
+            <dd>位于窗口底部：两个轴的角度和当前运动类型。</dd>
+            <dt>操作</dt>
+            <dd><strong>停止</strong>会先询问，然后停止这台赤道仪的一切动作：转向、移动和跟踪，无论由谁启动。其他赤道仪继续运行。
+                可开关跟踪并选择速率；按名称选择停放位置后<strong>停放</strong>或<strong>解除停放</strong>；也可寻找原点。
+                <strong>自动归位</strong>使用赤道仪的原点传感器。</dd>
+            <dt>操作窗口</dt>
+            <dd>操作卡片顶部的图标可在独立窗口中打开它。</dd>
+            <dt>GoTo</dt>
+            <dd>位于操作卡片中。输入赤经和赤纬，然后按<strong>转向</strong>或<strong>同步</strong>确认；按<strong>取消</strong>或 Esc
+                关闭且不执行任何操作。</dd>
+            <dt>手控器</dt>
+            <dd>按住按钮时轴以所选速率移动；角落按钮同时移动两个轴。</dd>
+            <dt>停止</dt>
+            <dd>位于方向键中央：立即结束运动，不询问。跟踪继续。</dd>
+            <dt>手控器窗口</dt>
+            <dd>卡片顶部的图标可在独立窗口中打开手控器。关闭该窗口会停止它启动的移动。</dd>
+            <dt>单击启停、东西反向、南北反向</dt>
+            <dd>开启<strong>单击启停</strong>后，单击开始移动，再次单击任一方向则停止；按停止按钮或离开页面也会停止。
+                <strong>东西反向</strong>和<strong>南北反向</strong>改变按钮在各轴上的方向。浏览器按赤道仪分别记忆。导星脉冲按钮不受影响。</dd>
+            <dt>螺旋搜索</dt>
+            <dd>位于操作卡片中。<strong>新建</strong>以当前指向为中心生成 49 个点的方形螺旋。<strong>向外</strong>和
+                <strong>向内</strong>沿螺旋转向；单击某点可直接前往。<strong>清除</strong>删除螺旋。步长以角秒计（默认 4800），
+                下次新建时生效；<strong>计算</strong>可根据相机或目镜算出步长。开启<strong>启用限制</strong>时，需要中天翻转的点会被拒绝，
+                移到螺旋范围外较远处后会开始新的螺旋。跟踪会被开启。离开页面即丢弃搜索。</dd>
+            <dt>导星脉冲</dt>
+            <dd>北、南、东或西。按速率选择赤道仪的一组脉冲，或选<strong>赤道仪设定</strong>以导星速率发送 1000 ms 脉冲。
+                单击发送一个脉冲；按住按钮则在每个脉冲及其间隔后再发送一个，直到松开。须开启跟踪。图表显示各脉冲实际时长与要求值的偏差。</dd>
+        </dl>
+    </section>
+
+    <section id="ascom">
+        <h2>ASCOM 应用程序与脚本</h2>
+        <p>在应用程序的 ASCOM Chooser 中，赤道仪名为 <strong>GS Mount 1</strong> 至 <strong>GS Mount 6</strong>，
+            本页面使用相同名称。这些名称永远不变；您为各赤道仪起的名称、驱动和端口显示在其下方。</p>
+        <ul>
+            <li>望远镜驱动：<code>ASCOM.GS.Mounts.Telescope1</code> 至 <code>ASCOM.GS.Mounts.Telescope6</code></li>
+            <li>脚本接口：<code>GS.Mounts.MountApi1</code> 至 <code>GS.Mounts.MountApi6</code></li>
+        </ul>
+        <p>驱动的 <strong>Setup</strong> 按钮打开该赤道仪的设置页面，保存或取消后返回。启动驱动会启动服务器，无人使用时服务器自行退出。</p>
+    </section>
+
+    <section id="import">
+        <h2>从 GSServer 导入</h2>
+        <p>在赤道仪设置页面，<strong>从 GSServer 导入</strong>读取 GSServer 保存的设置，并按组显示将发生的变化：地点、停放位置、
+            导星、连接和限位。按<strong>应用所选项</strong>之前不会做任何更改。GSServer 的文件只读不写。赤道仪转向时不能导入停放位置和地点。</p>
+        <p>导入的地点会关联到匹配的已保存地点，或保存为“Imported from GSServer”。使用导入的停放位置前请先核对。</p>
+    </section>
+
+    <section id="settings">
+        <h2>服务器设置与日志</h2>
+        <ul>
+            <li><strong>设置</strong>：语言（下次加载页面时生效）、网页端口（默认 5050，重启后生效）和服务器时钟。
+                在 <strong>ASCOM 与 Windows 注册</strong>中，当所有赤道仪均已断开时，<strong>注册</strong>会打开对话框，
+                让您选择仅注册 ASCOM Chooser 名称，或注册 Windows（COM）与 Chooser，需要的项目已预先选中。后者与
+                <code>/register</code> 一样为所有用户注册当前运行的程序，Windows 会在服务器电脑屏幕上请求管理员批准。
+                <strong>检查注册</strong>在对话框中显示 ASCOM 和 Windows 为每个驱动记录的内容，不做任何更改。服务器没有管理员权限时会显示提示。</li>
+            <li><strong>日志</strong>：实时监视器或已保存的日志，可按赤道仪、类别和级别筛选，并可仅查看赤道仪通信（包括失败的回复）。
+                <strong>监视器</strong>打开对话框，用于开启实时监视器并选择记录内容。</li>
+        </ul>
+        <p>这些页面仅向本机提供，地址为 <code>http://127.0.0.1:5050</code>（端口未更改时）。</p>
+    </section>
+
+    <section id="safety">
+        <h2>安全</h2>
+        <ul>
+            <li>断开连接、退出程序、注销以及电脑进入睡眠时都会停止赤道仪。</li>
+            <li>有赤道仪连接时电脑保持唤醒。</li>
+            <li>松开移动按钮或关闭页面会停止该移动。</li>
+            <li>发出停止后会一直监视，直到各轴报告静止，期间重复发送停止指令。仍在运动的赤道仪会被报告。</li>
+            <li>连接发生故障后，线路一打开即再次停止赤道仪。未确认停止的赤道仪会被断开。</li>
+        </ul>
+        <p class="warning">软件无法代替您对设备的看护。无人值守前请检查限位。</p>
+    </section>
+
+    <section id="files">
+        <h2>数据存放位置</h2>
+        <p>位于 <code>%ProgramData%\GreenSwampMounts</code>：</p>
+        <ul>
+            <li><code>settings.json</code>：服务器和赤道仪设置。</li>
+            <li><code>sites.json</code>：已保存的地点。</li>
+            <li><code>*.bak</code>：早期副本。旧版本的文件在更新前会先备份。</li>
+            <li><code>Logs</code>：会话、错误和监视器日志，保留 7 天。</li>
+        </ul>
+        <p>卸载时保留此文件夹，除非您选择删除设置。</p>
+    </section>
+
+    <section id="trouble">
+        <h2>故障排除</h2>
+        <dl>
+            <dt>“GS Mount … is not configured”或“no observing site”</dt>
+            <dd>打开该赤道仪的设置，填写地点并保存。</dd>
+            <dt>脚本提示赤道仪为只读</dt>
+            <dd>将该赤道仪的控制设为<strong>共享</strong>或<strong>仅 API</strong>。</dd>
+            <dt>概览中出现有关设置文件的消息</dt>
+            <dd>损坏的文件会被改名并使用最新备份。较新版本写入的文件只读取，不修改。</dd>
+            <dt>应用程序的 Chooser 未列出赤道仪或名称不对</dt>
+            <dd>断开所有赤道仪，打开<strong>设置</strong>，按<strong>检查注册</strong>或<strong>注册</strong>。</dd>
+            <dt>页面打不开</dt>
+            <dd>可能有其他程序占用了网页端口。在服务器关闭时修改 <code>settings.json</code> 中的 <code>kestrelPort</code>。</dd>
+        </dl>
+    </section>
+</article>

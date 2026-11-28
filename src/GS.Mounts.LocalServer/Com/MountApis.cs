@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Runtime.InteropServices;
 using System.Text;
 using GS.Mounts.Abstractions.Link;
@@ -50,7 +51,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
 
     private ActiveMount Mount => Session.IsConnected(InstanceId)
         ? Session.Mount
-        : throw new MountNotConnectedException($"Mount {Slot} is not connected");
+        : throw new MountNotConnectedException($"{SlotLabel.ChooserName(Slot)} is not connected");
 
     // ---- The slot ----------------------------------------------------------------------------------------
 
@@ -156,7 +157,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
             RequireWritable();
             Session.RequireNotHeld();
             if (!Settings.AllowRawCommands)
-                throw new InvalidOperationException($"Raw commands are not allowed on mount {Slot}");
+                throw new InvalidOperationException($"Raw commands are not allowed on {SlotLabel.ChooserName(Slot)}");
             if (string.IsNullOrEmpty(payload)) throw new ArgumentException("There is nothing to send");
             if (terminator is not { Length: 1 } || terminator[0] > 127)
                 throw new ArgumentException("The terminator must be one ASCII character");
@@ -199,7 +200,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     private void RequireWritable()
     {
         if (Settings.ControlMode == ControlModeSetting.AscomOnly)
-            throw new InvalidOperationException($"Mount {Slot} is for ASCOM clients; the API is read-only");
+            throw new InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is for ASCOM clients; the API is read-only");
     }
 
     private void Move(Action<PointingLayer> command)

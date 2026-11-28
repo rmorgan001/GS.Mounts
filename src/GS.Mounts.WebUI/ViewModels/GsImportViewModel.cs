@@ -44,6 +44,10 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
 
     public bool IsChosen(ImportGroup group) => _chosen.Contains(group);
 
+    /// <summary>A group's fields as importing the groups now chosen would leave them.</summary>
+    public IReadOnlyList<ImportChange> ChangesOf(ImportGroupPreview group) =>
+        group.WithoutSite is { } alone && !IsChosen(ImportGroup.Site) ? alone : group.Changes;
+
     public void Choose(ImportGroup group, bool chosen)
     {
         if (chosen) _chosen.Add(group);

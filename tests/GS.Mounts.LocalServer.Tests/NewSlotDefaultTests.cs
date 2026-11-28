@@ -32,12 +32,12 @@ public sealed class NewSlotDefaultTests : IDisposable
     [Theory]
     [InlineData(2)]
     [InlineData(6)]
-    public void It_offers_the_simulator_and_a_name_with_the_slots_number(int slot)
+    public void It_offers_the_simulator_and_leaves_the_name_to_the_owner(int slot)
     {
         var view = View(slot);
 
         view.DriverId.ShouldBe("Simulator");
-        view.DisplayName.ShouldBe($"Mount {slot}");
+        view.DisplayName.ShouldBeEmpty();
         view.DriverFields.ShouldNotBeEmpty();
     }
 
@@ -60,7 +60,7 @@ public sealed class NewSlotDefaultTests : IDisposable
 
         var saved = _h.Settings.GetSlot(3);
         saved.DriverId.ShouldBe("Simulator");
-        saved.DisplayName.ShouldBe("Mount 3");
+        saved.DisplayName.ShouldBeEmpty();
     }
 
     [Fact]

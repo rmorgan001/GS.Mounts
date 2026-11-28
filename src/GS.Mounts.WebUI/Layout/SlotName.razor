@@ -1,0 +1,33 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions
+
+@* A slot as it is named everywhere: the Chooser's name, the ProgId, then the mount's name, driver and port. *@
+<span class="slot-label">
+    <span class="slot-name">@SlotLabel.ChooserName(Slot)</span>
+    <span class="slot-progid">
+        <code>@SlotLabel.ProgId(Slot)</code>
+        @if (Copy)
+        {
+            <button type="button" class="copy" data-copy="@SlotLabel.ProgId(Slot)" onclick="gsmCopy(this)"
+                    title="@Text["CopyProgId"]" aria-label="@Text["CopyProgId"]"><MenuIcon Name="copy" /></button>
+        }
+    </span>
+    <span class="slot-details">@Details</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>The slot's row of the overview, from which the third line is made.</summary>
+    [Parameter]
+    public SlotOverview? Row { get; set; }
+
+    /// <summary>Offer to copy the ProgId.</summary>
+    [Parameter]
+    public bool Copy { get; set; }
+
+    private string Details => SlotLabel.Details(
+        Slot, Row?.DisplayName, Row?.DriverId, Row?.Port, Text["SlotNotConfigured"]);
+}

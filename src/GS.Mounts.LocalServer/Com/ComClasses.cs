@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
+
 namespace GS.Mounts.LocalServer.Com;
 
 /// <summary>One class the server serves.</summary>
@@ -22,7 +24,7 @@ public sealed record ComClass(Type Type, string ProgId, int Slot, bool IsTelesco
 public static class ComClasses
 {
     private static ComClass Telescope<T>(int slot, Func<ComContext, T> create) where T : TelescopeComBase =>
-        new(typeof(T), $"ASCOM.GS.Mounts.Telescope{slot}", slot, true, create);
+        new(typeof(T), SlotLabel.ProgId(slot), slot, true, create);
 
     private static ComClass Api<T>(int slot, Func<ComContext, T> create) where T : MountApiComBase =>
         new(typeof(T), $"GS.Mounts.MountApi{slot}", slot, false, create);

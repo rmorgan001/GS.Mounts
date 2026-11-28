@@ -1,0 +1,318 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+
+@* The user guide in Italian. Change it with HelpEn.razor: the sections and entries match one for one. *@
+
+<nav class="help-toc" aria-label="Indice" lang="it-IT">
+    <ol>
+        <li><a href="help#start">Per iniziare</a></li>
+        <li><a href="help#window">Orientarsi</a></li>
+        <li><a href="help#setup">Configurare una montatura</a></li>
+        <li><a href="help#sites">Siti di osservazione</a></li>
+        <li><a href="help#limits">Limiti e velocità di guida</a></li>
+        <li><a href="help#dashboard">Usare una montatura</a></li>
+        <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
+        <li><a href="help#import">Importa da GSServer</a></li>
+        <li><a href="help#settings">Impostazioni del server e log</a></li>
+        <li><a href="help#safety">Sicurezza</a></li>
+        <li><a href="help#files">Dove sono conservati i dati</a></li>
+        <li><a href="help#trouble">Risoluzione dei problemi</a></li>
+    </ol>
+</nav>
+
+<article class="help-text" lang="it-IT">
+    <p class="lead">
+        GS Mounts guida fino a sei montature per telescopio contemporaneamente. Ognuna ha un driver telescopio ASCOM,
+        un’interfaccia per script e una pagina in questa finestra. Per ora l’unico driver di montatura è il
+        <strong>Simulator</strong> incorporato.
+    </p>
+
+    <section id="start">
+        <h2>Per iniziare</h2>
+        <ol>
+            <li>Scegliere una montatura nel menu a sinistra, poi <strong>Configurazione</strong>.</li>
+            <li>Il simulatore è già scelto. Inserire un <strong>sito di osservazione</strong>, o sceglierne uno salvato,
+                e premere <strong>Salva</strong>. Senza un sito la montatura non può connettersi.</li>
+            <li>Tornare alla pagina della montatura e premere <strong>Connetti</strong>.</li>
+        </ol>
+    </section>
+
+    <section id="window">
+        <h2>Orientarsi</h2>
+        <dl>
+            <dt>Menu</dt>
+            <dd>Panoramica, le sei montature, Siti, Impostazioni e Log. Ogni montatura mostra immagine e numero, il nome
+                nel Chooser ASCOM (da <strong>GS Mount 1</strong> a <strong>GS Mount 6</strong>), il ProgId e poi il
+                nome scelto dall’utente, il driver e la porta. Il pulsante in alto riduce il menu alle immagini.</dd>
+            <dt>Tema dei colori</dt>
+            <dd><strong>Giorno</strong>, <strong>Scuro</strong>, <strong>Crepuscolo</strong> (ambra tenue),
+                <strong>Notte</strong> (solo rosso, per conservare la visione notturna) e <strong>Personale</strong>. La
+                matita modifica i propri colori. Ogni browser ricorda la scelta.</dd>
+            <dt>FERMA TUTTE LE MONTATURE</dt>
+            <dd>Ferma tutte le montature insieme. È in ogni pagina e nel menu dell’area di notifica. Come ogni pulsante
+                di arresto chiede prima conferma: Invio o <strong>Ferma</strong> per fermare, Esc o
+                <strong>Annulla</strong> per lasciare tutto in funzione. L’unica eccezione è lo <strong>Stop</strong>
+                della pulsantiera, che agisce subito.</dd>
+            <dt>A−, A+</dt>
+            <dd>Testo più piccolo o più grande, dall’80 % al 160 %. Cambia subito in tutte le finestre di queste pagine,
+                le finestre separate si adattano e questo browser lo ricorda.</dd>
+            <dt>Panoramica</dt>
+            <dd>Tutte le sei montature: nome, driver e porta, connessione, client connessi, interrogazioni al secondo,
+                modalità di controllo ed eventuali guasti.</dd>
+            <dt>Icona nell’area di notifica</dt>
+            <dd>FERMA TUTTO, apri queste pagine, apri la configurazione di una montatura ed Esci. Esci chiede conferma se
+                ci sono client connessi.</dd>
+        </dl>
+    </section>
+
+    <section id="setup">
+        <h2>Configurare una montatura</h2>
+        <p>Le modifiche hanno effetto premendo <strong>Salva</strong>. Il driver e la connessione non si possono cambiare
+            mentre la montatura è connessa; disconnetterla prima. Sito, limiti, intervalli di interrogazione, velocità
+            di guida e controllo si applicano subito a una montatura connessa, o al termine di un puntamento in
+            corso.</p>
+        <dl>
+            <dt>Nome</dt>
+            <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser ed è usato dalla voce.</dd>
+            <dt>Controllo</dt>
+            <dd><strong>Solo ASCOM</strong> (impostazione di una montatura nuova): gli script che usano l’API della
+                montatura possono leggerla ma non comandarla. <strong>Solo API</strong>: le applicazioni ASCOM non
+                possono muoverla. <strong>Condiviso</strong>: entrambi possono. Queste pagine possono sempre comandare la
+                montatura.</dd>
+            <dt>Voce</dt>
+            <dd>Come viene annunciata la montatura. Con <strong>Annunci vocali</strong> selezionato (disattivato
+                all’inizio) il computer del server dice cosa fa la montatura: parcheggio, inseguimento e velocità,
+                puntamenti, lato del pilastro, sincronizzazione, parcheggio impostato, interruzione, arresto ed errori.
+                La chiama per nome, o con il numero <strong>GS Mount</strong> se non ne ha. Ogni montatura ha il proprio
+                volume e la propria voce, scelta tra quelle installate in Windows. <strong>Prova la voce</strong>
+                permette di ascoltarle prima di salvare.</dd>
+            <dt>Consenti comandi grezzi</dt>
+            <dd>Permette a uno script di inviare i comandi propri della montatura. Lasciare disattivato se non serve.</dd>
+            <dt>Intervallo di interrogazione</dt>
+            <dd>Ogni quanto viene letta la posizione mentre la montatura si muove e mentre è ferma.</dd>
+            <dt>Impostazioni del driver Simulator</dt>
+            <dd>Il tipo di montatura (equatoriale tedesca, a forcella o altazimutale) e le funzioni offerte. In
+                <strong>Avanzate</strong>: la massima velocità di puntamento e l’accelerazione degli assi simulati, il
+                ritardo e la variazione delle risposte. I sensori di posizione iniziale sono segnalati dalla
+                montatura.</dd>
+        </dl>
+    </section>
+
+    <section id="sites">
+        <h2>Siti di osservazione</h2>
+        <p>La pagina <strong>Siti</strong> conserva luoghi con nome che le montature possono condividere. La latitudine è
+            positiva verso nord e la longitudine verso est, in gradi decimali; gradi, primi e secondi sono mostrati sotto
+            ogni casella e, se digitati, vengono convertiti in gradi decimali.</p>
+        <ul>
+            <li>Una montatura impostata su un <strong>sito salvato</strong> segue ogni modifica del sito.</li>
+            <li><strong>Personalizzato</strong> dà alla montatura valori propri. <strong>Salva come nuovo sito</strong>
+                li trasforma in un sito salvato e vi collega la montatura.</li>
+            <li>Un sito in uso non viene eliminato, a meno di dare a quelle montature una copia propria.</li>
+            <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato e un’applicazione ASCOM
+                scrive un sito diverso, la montatura riceve una copia propria. Le applicazioni non modificano mai i siti
+                salvati.</li>
+        </ul>
+        <p class="note">Il passaggio a un sito dall’altra parte dell’equatore si applica alla successiva connessione
+            della montatura.</p>
+    </section>
+
+    <section id="limits">
+        <h2>Limiti e velocità di guida</h2>
+        <dl>
+            <dt>Altezza minima</dt>
+            <dd>I puntamenti al di sotto sono rifiutati e i movimenti che vi scendono vengono fermati. <strong>Nessun
+                limite</strong> la disattiva.</dd>
+            <dt>Angolo di inversione a est del meridiano, angolo di inversione a ovest del meridiano</dt>
+            <dd>Quanto una montatura equatoriale tedesca può oltrepassare il meridiano, 15° se non cambiato.
+                L’inseguimento si ferma al limite.</dd>
+            <dt>Sincronizzazione massima</dt>
+            <dd>Una sincronizzazione che sposterebbe di più la posizione viene rifiutata.</dd>
+            <dt>Velocità di guida</dt>
+            <dd>Una percentuale della velocità siderale, 50 % se non cambiata. Sotto sono mostrati i gradi al
+                secondo.</dd>
+            <dt>Velocità degli impulsi</dt>
+            <dd>Dieci impulsi proposti per i pulsanti di guida della pagina della montatura, ognuno con velocità in gradi
+                al secondo (sopra 0, al massimo 20), durata (da 1 a 30000 ms) e intervallo (da 0 a 60000 ms).
+                All’inizio hanno le velocità di movimento, durata 1000 ms e intervallo 1000 ms. Sono distinte dalle
+                velocità di guida sopra, usate dalle applicazioni.</dd>
+            <dt>Parcheggio</dt>
+            <dd>La <strong>posizione di parcheggio</strong> è la destinazione di <strong>Parcheggia</strong>; si può
+                scegliere anche nella pagina della montatura. <strong>Aggiungi</strong>, <strong>Modifica</strong> ed
+                <strong>Elimina</strong> gestiscono le posizioni con nome, come due angoli degli assi in gradi;
+                <strong>Usa la posizione attuale</strong> le compila dalla montatura. <strong>Imposta qui il
+                parcheggio</strong> salva la posizione presente con il nome scelto, o come Default. Queste sono salvate
+                subito; la scelta e «Insegui dopo il parcheggio» con <strong>Salva</strong>. La posizione scelta di una
+                montatura parcheggiata si può cambiare solo dopo averla tolta dal parcheggio. Verificare che una
+                posizione digitata sia sicura per il proprio telescopio prima di parcheggiarvi.</dd>
+            <dt>GPS</dt>
+            <dd>Legge un ricevitore su una porta seriale del computer del server: scegliere porta e velocità, poi
+                <strong>Leggi</strong>. <strong>Accetta</strong> inserisce latitudine, longitudine e, da GGA, quota nel
+                sito proprio della montatura; <strong>Salvare</strong> la pagina per conservarlo. L’orologio del computer
+                non viene cambiato.</dd>
+            <dt>Temperatura</dt>
+            <dd>Parte del sito di osservazione, in °C o °F (da -50 a 60 °C), usata per la rifrazione.</dd>
+            <dt>Rifrazione</dt>
+            <dd>Tiene conto della deviazione della luce nell’aria nella conversione delle coordinate da e verso J2000,
+                come GSServer. Non ha effetto finché le coordinate della montatura sono topocentriche.</dd>
+            <dt>Limite di sincronizzazione attivo</dt>
+            <dd>Attiva o disattiva la sincronizzazione massima; il valore ritorna alla riattivazione.</dd>
+            <dt>Velocità di inseguimento</dt>
+            <dd>Le velocità, in secondi d’arco al secondo, dell’inseguimento siderale, solare, lunare e King (da 10 a
+                20). <strong>Ripristina</strong> rimette i valori consueti.</dd>
+            <dt>Velocità e driver</dt>
+            <dd>Velocità di movimento, velocità degli impulsi e impostazioni del driver si aprono ciascuna in una finestra
+                di dialogo. Il suo <strong>Salva</strong> salva tutta la pagina; <strong>Annulla</strong> rimette le
+                caselle com’erano.</dd>
+            <dt>Velocità di movimento</dt>
+            <dd>Le dieci velocità, in gradi al secondo, proposte accanto ai pulsanti di direzione. Ognuna è sopra 0 e al
+                massimo 20; una montatura rifiuta una velocità superiore alle sue possibilità.</dd>
+        </dl>
+    </section>
+
+    <section id="dashboard">
+        <h2>Usare una montatura</h2>
+        <p>La <strong>X</strong> su un messaggio lo chiude. Ritorna se c’è qualcosa di nuovo da dire.</p>
+        <dl>
+            <dt>Barra delle coordinate</dt>
+            <dd>Accanto al nome della montatura: ascensione retta, declinazione, azimut, altezza, angolo orario e tempo
+                siderale, e sotto lo stato della montatura, il lato del pilastro e l’ora. Un doppio clic sull’ascensione
+                retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa.</dd>
+            <dt>Finestra delle coordinate</dt>
+            <dd>L’icona a destra della barra delle coordinate la apre in una finestra separata.</dd>
+            <dt>Barra di stato</dt>
+            <dd>In fondo alla finestra: gli angoli dei due assi e il tipo di movimento in corso.</dd>
+            <dt>Azioni</dt>
+            <dd><strong>Ferma</strong> chiede conferma e poi ferma tutto su questa montatura: puntamento, movimento e
+                inseguimento, chiunque li abbia avviati. Le altre montature continuano. Attivare o disattivare
+                l’inseguimento e sceglierne la velocità; scegliere per nome una posizione di parcheggio, poi
+                <strong>Parcheggia</strong> o <strong>Togli dal parcheggio</strong>; oppure trovare la posizione
+                iniziale. <strong>Posizione iniziale automatica</strong> usa i sensori della montatura.</dd>
+            <dt>Finestra delle azioni</dt>
+            <dd>L’icona in cima alla scheda Azioni la apre in una finestra separata.</dd>
+            <dt>GoTo</dt>
+            <dd>Nella scheda Azioni. Inserire ascensione retta e declinazione, poi confermare con <strong>Punta</strong>
+                o <strong>Sincronizza</strong>; <strong>Annulla</strong> o Esc chiude senza fare nulla.</dd>
+            <dt>Pulsantiera</dt>
+            <dd>L’asse si muove finché un pulsante è premuto, alla velocità scelta; un pulsante d’angolo muove entrambi
+                gli assi.</dd>
+            <dt>Stop</dt>
+            <dd>Al centro della pulsantiera: termina subito il movimento, senza chiedere. L’inseguimento continua.</dd>
+            <dt>Finestra della pulsantiera</dt>
+            <dd>L’icona in cima alla scheda apre la pulsantiera in una finestra separata. Chiudendo la finestra si ferma
+                ogni movimento da essa avviato.</dd>
+            <dt>Un clic, Inverti E/O, Inverti N/S</dt>
+            <dd>Con <strong>Un clic</strong> un clic avvia il movimento e il clic successivo su qualsiasi direzione lo
+                ferma; lo fermano anche un pulsante di arresto o l’uscita dalla pagina. <strong>Inverti E/O</strong> e
+                <strong>Inverti N/S</strong> cambiano il verso dei pulsanti per ciascun asse. Questo browser li ricorda
+                per ogni montatura. I pulsanti degli impulsi di guida non cambiano.</dd>
+            <dt>Ricerca a spirale</dt>
+            <dd>Nella scheda Azioni. <strong>Nuova</strong> dispone una spirale quadrata di 49 punti attorno al punto
+                osservato. <strong>Verso l’esterno</strong> e <strong>Verso l’interno</strong> la percorrono; un clic su
+                un punto propone di andarci direttamente. <strong>Cancella</strong> la dimentica. I passi sono in secondi
+                d’arco (4800 all’inizio) e valgono dalla successiva Nuova; <strong>Calcola</strong> li ricava da una
+                fotocamera o da un oculare. Con <strong>Limiti attivi</strong> un punto che richiede l’inversione al
+                meridiano è rifiutato, e dopo un movimento molto fuori dalla spirale ne comincia una nuova.
+                L’inseguimento viene attivato. Uscendo dalla pagina la ricerca è dimenticata.</dd>
+            <dt>Impulso di guida</dt>
+            <dd>Nord, sud, est o ovest. Scegliere un impulso della montatura in base alla velocità, oppure
+                <strong>Impostazione della montatura</strong> per un impulso di 1000 ms alla velocità di guida. Un clic
+                invia un impulso; tenendo premuto ne segue un altro dopo ogni impulso e il suo intervallo, fino al
+                rilascio. L’inseguimento deve essere attivo. Il grafico mostra quanto la durata di ogni impulso si è
+                discostata da quella richiesta.</dd>
+        </dl>
+    </section>
+
+    <section id="ascom">
+        <h2>Applicazioni ASCOM e script</h2>
+        <p>Nel Chooser ASCOM di un’applicazione le montature si chiamano da <strong>GS Mount 1</strong> a
+            <strong>GS Mount 6</strong>, e queste pagine le chiamano allo stesso modo. Questi nomi non cambiano mai; il
+            nome scelto per ogni montatura, il driver e la porta compaiono sotto.</p>
+        <ul>
+            <li>Driver telescopio: da <code>ASCOM.GS.Mounts.Telescope1</code> a
+                <code>ASCOM.GS.Mounts.Telescope6</code></li>
+            <li>Interfaccia per script: da <code>GS.Mounts.MountApi1</code> a <code>GS.Mounts.MountApi6</code></li>
+        </ul>
+        <p>Il pulsante <strong>Setup</strong> del driver apre la pagina di configurazione della montatura e ritorna dopo
+            il salvataggio o l’annullamento. L’avvio di un driver avvia il server, che si chiude quando più nulla lo
+            usa.</p>
+    </section>
+
+    <section id="import">
+        <h2>Importa da GSServer</h2>
+        <p>Nella pagina di configurazione di una montatura, <strong>Importa da GSServer</strong> legge le impostazioni
+            salvate da GSServer e mostra cosa cambierebbe, gruppo per gruppo: sito, posizioni di parcheggio, guida,
+            connessione e limiti. Nulla cambia finché non si preme <strong>Applica la selezione</strong>. I file di
+            GSServer sono soltanto letti. Le posizioni di parcheggio e il sito non si possono importare mentre la
+            montatura sta puntando.</p>
+        <p>Il sito importato viene collegato a un sito salvato corrispondente, o salvato come «Imported from GSServer».
+            Controllare le posizioni di parcheggio importate prima di farvi affidamento.</p>
+    </section>
+
+    <section id="settings">
+        <h2>Impostazioni del server e log</h2>
+        <ul>
+            <li><strong>Impostazioni</strong>: lingua (applicata al successivo caricamento di una pagina), porta web
+                (5050 predefinita, applicata dopo un riavvio) e orologio del server. In <strong>Registrazioni ASCOM e
+                Windows</strong>, con tutte le montature disconnesse, <strong>Registra</strong> apre una finestra in cui
+                scegliere solo i nomi del Chooser ASCOM, oppure Windows (COM) e il Chooser, con il necessario già scelto.
+                La seconda opzione registra il programma in esecuzione per tutti gli utenti, come
+                <code>/register</code>, e Windows chiede l’approvazione dell’amministratore sullo schermo del computer
+                del server. <strong>Verifica registrazione</strong> mostra in una finestra cosa ASCOM e Windows hanno
+                registrato per ogni driver, senza cambiare nulla. Una nota compare quando il server non ha i diritti di
+                amministratore.</li>
+            <li><strong>Log</strong>: il monitor in diretta o un log salvato, filtrato per montatura, categoria e
+                livello, con una vista del solo traffico delle montature, risposte fallite comprese.
+                <strong>Monitor</strong> apre una finestra che attiva il monitor in diretta e sceglie cosa viene
+                registrato.</li>
+        </ul>
+        <p>Queste pagine sono servite solo a questo computer, all’indirizzo <code>http://127.0.0.1:5050</code> se la porta
+            non è stata cambiata.</p>
+    </section>
+
+    <section id="safety">
+        <h2>Sicurezza</h2>
+        <ul>
+            <li>La disconnessione, l’uscita dal programma, la fine della sessione e la sospensione del computer fermano
+                le montature.</li>
+            <li>Il computer viene tenuto attivo finché una montatura è connessa.</li>
+            <li>Rilasciando un pulsante di movimento, o chiudendo la pagina, quel movimento si ferma.</li>
+            <li>Un arresto è sorvegliato finché gli assi non dichiarano di essere fermi, e nel frattempo viene ripetuto.
+                Una montatura che continua a muoversi viene segnalata.</li>
+            <li>Dopo un guasto della connessione la montatura viene fermata di nuovo appena la linea è aperta. Se non
+                conferma l’arresto viene disconnessa.</li>
+        </ul>
+        <p class="warning">Il software non sostituisce la sorveglianza della propria attrezzatura. Controllare i limiti
+            prima di lasciare una montatura incustodita.</p>
+    </section>
+
+    <section id="files">
+        <h2>Dove sono conservati i dati</h2>
+        <p>In <code>%ProgramData%\GreenSwampMounts</code>:</p>
+        <ul>
+            <li><code>settings.json</code>: le impostazioni del server e delle montature.</li>
+            <li><code>sites.json</code>: i siti salvati.</li>
+            <li><code>*.bak</code>: copie precedenti. Un file di una versione più vecchia viene copiato prima
+                dell’aggiornamento.</li>
+            <li><code>Logs</code>: log di sessione, degli errori e del monitor, conservati 7 giorni.</li>
+        </ul>
+        <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
+    </section>
+
+    <section id="trouble">
+        <h2>Risoluzione dei problemi</h2>
+        <dl>
+            <dt>«GS Mount … is not configured» o «no observing site»</dt>
+            <dd>Aprire la configurazione della montatura, inserire il sito e salvare.</dd>
+            <dt>A uno script viene detto che la montatura è in sola lettura</dt>
+            <dd>Impostare il controllo della montatura su <strong>Condiviso</strong> o <strong>Solo API</strong>.</dd>
+            <dt>Un messaggio nella panoramica sul file delle impostazioni</dt>
+            <dd>Un file danneggiato viene rinominato e si usa la copia più recente. Un file scritto da una versione più
+                nuova viene letto ma non modificato.</dd>
+            <dt>Il Chooser di un’applicazione non elenca le montature, o mostra altri nomi</dt>
+            <dd>Disconnettere tutte le montature, poi aprire <strong>Impostazioni</strong> e premere <strong>Verifica
+                registrazione</strong> o <strong>Registra</strong>.</dd>
+            <dt>Le pagine non si aprono</dt>
+            <dd>Un altro programma può usare la porta web. Cambiare <code>kestrelPort</code> in
+                <code>settings.json</code> a server chiuso.</dd>
+        </dl>
+    </section>
+</article>

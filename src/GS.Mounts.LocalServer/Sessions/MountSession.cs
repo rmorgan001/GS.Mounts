@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
@@ -53,7 +54,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The computer is about to sleep: stop the mount and take no commands until woken.</summary>
     public void Suspend()
     {
-        _held = $"Mount {slot} takes no commands while the computer sleeps";
+        _held = $"{SlotLabel.ChooserName(slot)} takes no commands while the computer sleeps";
         if (_connection is not { } connection) return;
         try
         {
@@ -79,6 +80,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             if (_disposed) return Task.CompletedTask;
             return _last = _last.ContinueWith(_ =>
             {
+                // Windows may say it twice, and a mount already taken up again is left alone.
+                if (_held is null) return;
                 try
                 {
                     if (_connection is null) return;
@@ -89,7 +92,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 catch (Exception e)
                 {
                     _clients.Clear();
-                    Log(MonitorType.Error, $"Mount {slot} could not reconnect after sleep: {e.Message}");
+                    Log(MonitorType.Error, $"{SlotLabel.ChooserName(slot)} could not reconnect after sleep: {e.Message}");
                 }
                 finally
                 {
@@ -104,7 +107,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// </summary>
     public void EmergencyShutdown(TimeSpan deadline)
     {
-        _held = $"Mount {slot} takes no commands: the server is ending";
+        _held = $"{SlotLabel.ChooserName(slot)} takes no commands: the server is ending";
         if (_connection is not { } connection) return;
         connection.Mount.Link.EmergencyShutdown(connection.Mount.Driver.EmergencyStopAll, deadline);
     }
@@ -148,7 +151,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The connected mount.</summary>
     /// <exception cref="MountNotConnectedException">No client is connected.</exception>
     public ActiveMount Mount => _connection?.Mount
-                                ?? throw new MountNotConnectedException($"Mount {slot} is not connected");
+                                ?? throw new MountNotConnectedException($"{SlotLabel.ChooserName(slot)} is not connected");
 
     /// <summary>This client is connected, and the mount with it.</summary>
     public bool IsConnected(long client) => _connection is not null && _clients.Contains(client);
@@ -310,7 +313,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         // WaitAny does not throw, so that the failure can be rethrown as itself.
         if (Task.WaitAny([task], ConnectTimeout) < 0)
-            throw new TimeoutException($"Mount {slot} did not {what} in time");
+            throw new TimeoutException($"{SlotLabel.ChooserName(slot)} did not {what} in time");
         task.GetAwaiter().GetResult();
     }
 

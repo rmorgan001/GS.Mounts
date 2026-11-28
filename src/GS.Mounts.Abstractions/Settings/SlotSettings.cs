@@ -171,6 +171,12 @@ public sealed record SlotSettings
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; init; }
 
+    /// <summary>The installed voice for its announcements, or empty for the computer's usual one.</summary>
+    public string VoiceName { get; init; } = "";
+
+    /// <summary>How loud its announcements are, 0 to 100 (GSServer's 50 to start with).</summary>
+    public int VoiceVolume { get; init; } = 50;
+
     /// <summary>Who may command the slot.</summary>
     public ControlMode ControlMode { get; init; } = ControlMode.AscomOnly;
 

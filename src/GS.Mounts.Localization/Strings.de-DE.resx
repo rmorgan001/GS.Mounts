@@ -7,8 +7,9 @@
   <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
   <data name="Overview" xml:space="preserve"><value>Übersicht</value></data>
   <data name="StopAll" xml:space="preserve"><value>ALLE STOPPEN</value></data>
+  <data name="StopAllMounts" xml:space="preserve"><value>ALLE MONTIERUNGEN STOPPEN</value></data>
   <data name="Night" xml:space="preserve"><value>Nacht</value></data>
-  <data name="Mount" xml:space="preserve"><value>Montierung {0}</value></data>
+  <data name="Mount" xml:space="preserve"><value>GS Mount {0}</value></data>
   <data name="Driver" xml:space="preserve"><value>Treiber</value></data>
   <data name="Port" xml:space="preserve"><value>Anschluss</value></data>
   <data name="Link" xml:space="preserve"><value>Verbindung</value></data>
@@ -96,7 +97,7 @@
   <data name="SetupAsked" xml:space="preserve"><value>Von einer ASCOM-Anwendung geöffnet – zum Zurückkehren speichern</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Fertig. Sie können diese Seite schließen.</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert. Standort, Grenzwerte, Abfrageintervalle, Korrekturraten und Steuerung gelten sofort; andere Änderungen beim nächsten Verbinden.</value></data>
-  <data name="DisconnectToChange" xml:space="preserve"><value>Montierung {0} trennen, um Treiber oder Verbindung zu ändern</value></data>
+  <data name="DisconnectToChange" xml:space="preserve"><value>GS Mount {0} trennen, um Treiber oder Verbindung zu ändern</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Rohbefehle erlauben</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>Abfrageintervall in Bewegung (ms)</value></data>
   <data name="IdleInterval" xml:space="preserve"><value>Abfrageintervall im Ruhezustand (ms)</value></data>
@@ -198,9 +199,9 @@
   <data name="Category" xml:space="preserve"><value>Kategorie</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Beenden</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Oberfläche öffnen</value></data>
-  <data name="TraySetup" xml:space="preserve"><value>Montierung {0} einrichten…</value></data>
-  <data name="TrayClient" xml:space="preserve"><value>Montierung {0}: {1} Client</value></data>
-  <data name="TrayClients" xml:space="preserve"><value>Montierung {0}: {1} Clients</value></data>
+  <data name="TraySetup" xml:space="preserve"><value>GS Mount {0} einrichten…</value></data>
+  <data name="TrayClient" xml:space="preserve"><value>GS Mount {0}: {1} Client</value></data>
+  <data name="TrayClients" xml:space="preserve"><value>GS Mount {0}: {1} Clients</value></data>
   <data name="TrayQuestion" xml:space="preserve"><value>Es sind noch Clients verbunden.
 
 {0}
@@ -246,102 +247,133 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Help" xml:space="preserve"><value>Hilfe</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Hilfe in einem eigenen Fenster öffnen</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>Connections to all mounts, these pages among them</value></data>
-  <data name="OnTop" xml:space="preserve"><value>On top</value></data>
-  <data name="OnTopNote" xml:space="preserve"><value>Keep this browser window on top of all other windows</value></data>
-  <data name="OnTopFailed" xml:space="preserve"><value>This works only in a browser on the computer running the server.</value></data>
+  <data name="ClientsNote" xml:space="preserve"><value>Verbindungen zu allen Montierungen, diese Seiten eingeschlossen</value></data>
+  <data name="OnTop" xml:space="preserve"><value>Im Vordergrund</value></data>
+  <data name="OnTopNote" xml:space="preserve"><value>Dieses Browserfenster vor allen anderen Fenstern halten</value></data>
+  <data name="OnTopFailed" xml:space="preserve"><value>Das funktioniert nur in einem Browser auf dem Computer, auf dem der Server läuft.</value></data>
   <data name="Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="Live" xml:space="preserve"><value>Live</value></data>
   <data name="Offline" xml:space="preserve"><value>Offline</value></data>
-  <data name="Slewing" xml:space="preserve"><value>Slewing</value></data>
-  <data name="RaUnitsNote" xml:space="preserve"><value>Double-click to switch between hours and degrees</value></data>
-  <data name="StateYes" xml:space="preserve"><value>{0}: yes</value></data>
-  <data name="StateNo" xml:space="preserve"><value>{0}: no</value></data>
-  <data name="ConfirmStopAll" xml:space="preserve"><value>Stop all mounts?</value></data>
-  <data name="ConfirmStopMount" xml:space="preserve"><value>Stop Mount {0}, including its tracking?</value></data>
-  <data name="StopAllOfMount" xml:space="preserve"><value>Stop All</value></data>
-  <data name="ConfirmStopMotion" xml:space="preserve"><value>Stop the motion of Mount {0}?</value></data>
-  <data name="MoveRates" xml:space="preserve"><value>Move rates (°/s)</value></data>
+  <data name="Slewing" xml:space="preserve"><value>Schwenkt</value></data>
+  <data name="RaUnitsNote" xml:space="preserve"><value>Doppelklick wechselt zwischen Stunden und Grad</value></data>
+  <data name="StateYes" xml:space="preserve"><value>{0}: ja</value></data>
+  <data name="StateNo" xml:space="preserve"><value>{0}: nein</value></data>
+  <data name="ConfirmStopAll" xml:space="preserve"><value>Alle Montierungen anhalten?</value></data>
+  <data name="ConfirmStopMount" xml:space="preserve"><value>GS Mount {0} anhalten, einschließlich der Nachführung?</value></data>
+  <data name="OpenActionsWindow" xml:space="preserve"><value>Die Aktionen in einem eigenen Fenster öffnen</value></data>
+  <data name="OpenCoordinatesWindow" xml:space="preserve"><value>Die Koordinaten in einem eigenen Fenster öffnen</value></data>
+  <data name="TextSmaller" xml:space="preserve"><value>Kleinere Schrift</value></data>
+  <data name="TextLarger" xml:space="preserve"><value>Größere Schrift</value></data>
+  <data name="SlotNotConfigured" xml:space="preserve"><value>(nicht eingerichtet)</value></data>
+  <data name="CopyProgId" xml:space="preserve"><value>ProgId kopieren</value></data>
+  <data name="AscomChooser" xml:space="preserve"><value>ASCOM- und Windows-Registrierungen</value></data>
+  <data name="ChooserNote" xml:space="preserve"><value>Registrieren zeigt, was nötig ist, und lässt Sie wählen, was registriert wird. Die Einstellungen der Montierungen bleiben unverändert. Vor jeder Registrierung müssen alle Montierungen getrennt sein.</value></data>
+  <data name="NamesRegistered" xml:space="preserve"><value>Die sechs Namen wurden im ASCOM Chooser registriert.</value></data>
+  <data name="DisconnectToRegister" xml:space="preserve"><value>Zum Registrieren {0} trennen.</value></data>
+  <data name="ChooseNames" xml:space="preserve"><value>Nur die Namen im ASCOM Chooser</value></data>
+  <data name="ChooseServer" xml:space="preserve"><value>Windows (COM) und der ASCOM Chooser</value></data>
+  <data name="WarnNames" xml:space="preserve"><value>Schreibt GS Mount 1 bis GS Mount 6 in das ASCOM-Profil dieses Computers und ersetzt die dortigen Namen. Schließen Sie zuerst jeden offenen ASCOM Chooser.</value></data>
+  <data name="WarnServer" xml:space="preserve"><value>Registriert {0} für alle Benutzer anstelle jeder früher registrierten GS-Mounts-Version. Windows fragt auf dem Bildschirm dieses Computers nach der Zustimmung des Administrators.</value></data>
+  <data name="Needed" xml:space="preserve"><value>Erforderlich</value></data>
+  <data name="ThisProgram" xml:space="preserve"><value>Dieses Programm</value></data>
+  <data name="ChooserShows" xml:space="preserve"><value>Chooser zeigt</value></data>
+  <data name="ClassName" xml:space="preserve"><value>Klassenname</value></data>
+  <data name="Program" xml:space="preserve"><value>Programmpfad</value></data>
+  <data name="AscomCategory" xml:space="preserve"><value>Kategorie ASCOM-Teleskop</value></data>
+  <data name="NotRecorded" xml:space="preserve"><value>Nicht eingetragen</value></data>
+  <data name="StateOn" xml:space="preserve"><value>Eingetragen</value></data>
+  <data name="Expected" xml:space="preserve"><value>Erwartet</value></data>
+  <data name="Register" xml:space="preserve"><value>Registrieren</value></data>
+  <data name="NothingToRegister" xml:space="preserve"><value>Nichts zu registrieren: Windows, der ASCOM Chooser und dieser Server stimmen überein. Sie können dennoch eine Möglichkeit wählen.</value></data>
+  <data name="AwaitingApproval" xml:space="preserve"><value>Wird registriert. Beantworten Sie die Frage von Windows auf dem Bildschirm des Servercomputers.</value></data>
+  <data name="ServerRegistered" xml:space="preserve"><value>Der Server wurde registriert.</value></data>
+  <data name="NoAdminNote" xml:space="preserve"><value>Der Server hat keine Administratorrechte. Die Prüfung funktioniert wie gewohnt. Registrieren korrigiert die Namen im Chooser, sofern Windows diesem Konto das Schreiben in das ASCOM-Profil erlaubt, und fragt nach der Zustimmung des Administrators, wenn der Server selbst registriert werden muss.</value></data>
+  <data name="CheckRegistration" xml:space="preserve"><value>Registrierung prüfen</value></data>
+  <data name="RegistrationInSync" xml:space="preserve"><value>Windows, der ASCOM Chooser und dieser Server stimmen überein.</value></data>
+  <data name="RegistrationDiffers" xml:space="preserve"><value>Einige Einträge weichen von diesem Server ab. Registrieren berichtigt sie.</value></data>
+  <data name="ClassId" xml:space="preserve"><value>Klassen-ID</value></data>
+  <data name="ConfirmStopMotion" xml:space="preserve"><value>Bewegung von GS Mount {0} anhalten?</value></data>
+  <data name="MoveRates" xml:space="preserve"><value>Bewegungsraten (°/s)</value></data>
   <data name="MoveRateNumber" xml:space="preserve"><value>Rate {0}</value></data>
-  <data name="Actions" xml:space="preserve"><value>Actions</value></data>
-  <data name="MountSetting" xml:space="preserve"><value>Mount setting</value></data>
-  <data name="PulseRates" xml:space="preserve"><value>Pulse rates</value></data>
-  <data name="PulseRateNumber" xml:space="preserve"><value>Pulse {0}</value></data>
+  <data name="Actions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="MountSetting" xml:space="preserve"><value>Einstellung der Montierung</value></data>
+  <data name="PulseRates" xml:space="preserve"><value>Impulsraten</value></data>
+  <data name="PulseRateNumber" xml:space="preserve"><value>Impuls {0}</value></data>
   <data name="RateHeading" xml:space="preserve"><value>Rate (°/s)</value></data>
-  <data name="DurationHeading" xml:space="preserve"><value>Duration (ms)</value></data>
-  <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
-  <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
+  <data name="DurationHeading" xml:space="preserve"><value>Dauer (ms)</value></data>
+  <data name="IntervalHeading" xml:space="preserve"><value>Pause (ms)</value></data>
+  <data name="PulseTiming" xml:space="preserve"><value>{0} ms, Abstand {1} ms</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
   <data name="TotalClients" xml:space="preserve"><value>Clients gesamt</value></data>
-  <data name="OneClick" xml:space="preserve"><value>One click</value></data>
-  <data name="FlipEastWest" xml:space="preserve"><value>Flip E/W</value></data>
-  <data name="FlipNorthSouth" xml:space="preserve"><value>Flip N/S</value></data>
-  <data name="SpiralSearch" xml:space="preserve"><value>Spiral search</value></data>
-  <data name="SpiralOut" xml:space="preserve"><value>Out</value></data>
-  <data name="SpiralIn" xml:space="preserve"><value>In</value></data>
-  <data name="SpiralNew" xml:space="preserve"><value>New</value></data>
-  <data name="SpiralClear" xml:space="preserve"><value>Clear</value></data>
-  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
-  <data name="WidthArcsec" xml:space="preserve"><value>Width (arcsec)</value></data>
-  <data name="HeightArcsec" xml:space="preserve"><value>Height (arcsec)</value></data>
-  <data name="LimitsOn" xml:space="preserve"><value>Limits On</value></data>
-  <data name="SpiralDistance" xml:space="preserve"><value>Distance: {0}°</value></data>
-  <data name="Accept" xml:space="preserve"><value>Accept</value></data>
-  <data name="FovHeader" xml:space="preserve"><value>Calculate (FOV)</value></data>
-  <data name="CameraWidthMm" xml:space="preserve"><value>Camera width (mm)</value></data>
-  <data name="CameraHeightMm" xml:space="preserve"><value>Camera height (mm)</value></data>
-  <data name="EyepieceStopMm" xml:space="preserve"><value>Eyepiece field stop (mm)</value></data>
-  <data name="FocalLengthMm" xml:space="preserve"><value>OTA focal length (mm)</value></data>
-  <data name="Eyepiece" xml:space="preserve"><value>Eyepiece</value></data>
-  <data name="Camera" xml:space="preserve"><value>Camera</value></data>
-  <data name="Close" xml:space="preserve"><value>Close</value></data>
-  <data name="OpenHandWindow" xml:space="preserve"><value>Open in its own window</value></data>
-  <data name="Add" xml:space="preserve"><value>Add</value></data>
-  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="UseCurrent" xml:space="preserve"><value>Use current position</value></data>
-  <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
-  <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Rates and driver</value></data>
-  <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
-  <data name="TemperatureUnit" xml:space="preserve"><value>Temperature unit</value></data>
-  <data name="Refraction" xml:space="preserve"><value>Refraction</value></data>
-  <data name="RefractionNote" xml:space="preserve"><value>Allows for the air when converting J2000 coordinates</value></data>
-  <data name="SyncLimitOn" xml:space="preserve"><value>Sync limit on</value></data>
-  <data name="BaseRates" xml:space="preserve"><value>Tracking rates (″/s)</value></data>
-  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
-  <data name="Baud" xml:space="preserve"><value>Baud</value></data>
-  <data name="GpsTimeout" xml:space="preserve"><value>Wait (seconds)</value></data>
-  <data name="GpsRetrieve" xml:space="preserve"><value>Retrieve</value></data>
-  <data name="GpsReading" xml:space="preserve"><value>Reading…</value></data>
-  <data name="GpsPcTime" xml:space="preserve"><value>PC time</value></data>
-  <data name="GpsTime" xml:space="preserve"><value>GPS time</value></data>
-  <data name="GpsDifference" xml:space="preserve"><value>Difference</value></data>
-  <data name="Voice" xml:space="preserve"><value>Voice</value></data>
-  <data name="Volume" xml:space="preserve"><value>Volume</value></data>
-  <data name="TestVoice" xml:space="preserve"><value>Test voice</value></data>
-  <data name="VoiceNote" xml:space="preserve"><value>Announcements play on the server’s computer. Turn them on for each mount on its setup page.</value></data>
-  <data name="VoiceAnnouncements" xml:space="preserve"><value>Voice announcements</value></data>
-  <data name="SayVoiceActive" xml:space="preserve"><value>Voice active</value></data>
-  <data name="SayOfMount" xml:space="preserve"><value>Mount {0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>parked</value></data>
-  <data name="SayUnparked" xml:space="preserve"><value>unparked</value></data>
-  <data name="SayTrackingOn" xml:space="preserve"><value>tracking on</value></data>
-  <data name="SayTrackingOff" xml:space="preserve"><value>tracking off</value></data>
-  <data name="SaySidereal" xml:space="preserve"><value>sidereal</value></data>
+  <data name="OneClick" xml:space="preserve"><value>Ein Klick</value></data>
+  <data name="FlipEastWest" xml:space="preserve"><value>O/W tauschen</value></data>
+  <data name="FlipNorthSouth" xml:space="preserve"><value>N/S tauschen</value></data>
+  <data name="SpiralSearch" xml:space="preserve"><value>Spiralsuche</value></data>
+  <data name="SpiralOut" xml:space="preserve"><value>Nach außen</value></data>
+  <data name="SpiralIn" xml:space="preserve"><value>Nach innen</value></data>
+  <data name="SpiralNew" xml:space="preserve"><value>Neu</value></data>
+  <data name="SpiralClear" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Berechnen</value></data>
+  <data name="WidthArcsec" xml:space="preserve"><value>Breite (Bogensekunden)</value></data>
+  <data name="HeightArcsec" xml:space="preserve"><value>Höhe (Bogensekunden)</value></data>
+  <data name="LimitsOn" xml:space="preserve"><value>Grenzen ein</value></data>
+  <data name="SpiralDistance" xml:space="preserve"><value>Abstand: {0}°</value></data>
+  <data name="Accept" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="FovHeader" xml:space="preserve"><value>Berechnen (Bildfeld)</value></data>
+  <data name="CameraWidthMm" xml:space="preserve"><value>Kamerabreite (mm)</value></data>
+  <data name="CameraHeightMm" xml:space="preserve"><value>Kamerahöhe (mm)</value></data>
+  <data name="EyepieceStopMm" xml:space="preserve"><value>Feldblende des Okulars (mm)</value></data>
+  <data name="FocalLengthMm" xml:space="preserve"><value>Brennweite des Teleskops (mm)</value></data>
+  <data name="Eyepiece" xml:space="preserve"><value>Okular</value></data>
+  <data name="Camera" xml:space="preserve"><value>Kamera</value></data>
+  <data name="Close" xml:space="preserve"><value>Schließen</value></data>
+  <data name="OpenHandWindow" xml:space="preserve"><value>In eigenem Fenster öffnen</value></data>
+  <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
+  <data name="Edit" xml:space="preserve"><value>Bearbeiten</value></data>
+  <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="UseCurrent" xml:space="preserve"><value>Aktuelle Position verwenden</value></data>
+  <data name="ConfirmDeletePark" xml:space="preserve"><value>Parkposition {0} löschen?</value></data>
+  <data name="AbortShort" xml:space="preserve"><value>Stopp</value></data>
+  <data name="MoreSettings" xml:space="preserve"><value>Raten und Treiber</value></data>
+  <data name="Temperature" xml:space="preserve"><value>Temperatur</value></data>
+  <data name="TemperatureUnit" xml:space="preserve"><value>Temperatureinheit</value></data>
+  <data name="Refraction" xml:space="preserve"><value>Refraktion</value></data>
+  <data name="RefractionNote" xml:space="preserve"><value>Berücksichtigt die Luft bei der Umrechnung von J2000-Koordinaten</value></data>
+  <data name="SyncLimitOn" xml:space="preserve"><value>Synchronisationsgrenze ein</value></data>
+  <data name="BaseRates" xml:space="preserve"><value>Nachführgeschwindigkeiten (″/s)</value></data>
+  <data name="Reset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Baud" xml:space="preserve"><value>Baudrate</value></data>
+  <data name="GpsTimeout" xml:space="preserve"><value>Wartezeit (Sekunden)</value></data>
+  <data name="GpsRetrieve" xml:space="preserve"><value>Abrufen</value></data>
+  <data name="GpsReading" xml:space="preserve"><value>Wird gelesen…</value></data>
+  <data name="GpsPcTime" xml:space="preserve"><value>PC-Zeit</value></data>
+  <data name="GpsTime" xml:space="preserve"><value>GPS-Zeit</value></data>
+  <data name="GpsDifference" xml:space="preserve"><value>Abweichung</value></data>
+  <data name="Voice" xml:space="preserve"><value>Stimme</value></data>
+  <data name="Volume" xml:space="preserve"><value>Lautstärke</value></data>
+  <data name="TestVoice" xml:space="preserve"><value>Stimme testen</value></data>
+  <data name="VoiceNote" xml:space="preserve"><value>Die Ansagen werden auf dem Computer des Servers wiedergegeben.</value></data>
+  <data name="VoiceAnnouncements" xml:space="preserve"><value>Sprachansagen</value></data>
+  <data name="SayVoiceActive" xml:space="preserve"><value>Sprachausgabe aktiv</value></data>
+  <data name="SayOfMount" xml:space="preserve"><value>GS Mount {0}, {1}</value></data>
+  <data name="SayParked" xml:space="preserve"><value>geparkt</value></data>
+  <data name="SayUnparked" xml:space="preserve"><value>entparkt</value></data>
+  <data name="SayTrackingOn" xml:space="preserve"><value>Nachführung ein</value></data>
+  <data name="SayTrackingOff" xml:space="preserve"><value>Nachführung aus</value></data>
+  <data name="SaySidereal" xml:space="preserve"><value>siderisch</value></data>
   <data name="SayLunar" xml:space="preserve"><value>lunar</value></data>
   <data name="SaySolar" xml:space="preserve"><value>solar</value></data>
   <data name="SayKing" xml:space="preserve"><value>King</value></data>
-  <data name="SaySlewCoordinates" xml:space="preserve"><value>slewing to coordinates</value></data>
-  <data name="SaySlewPark" xml:space="preserve"><value>slewing to park</value></data>
-  <data name="SaySlewHome" xml:space="preserve"><value>slewing home</value></data>
-  <data name="SaySlewComplete" xml:space="preserve"><value>slewing complete</value></data>
-  <data name="SayHome" xml:space="preserve"><value>home</value></data>
-  <data name="SayPierEast" xml:space="preserve"><value>pier side east</value></data>
-  <data name="SayPierWest" xml:space="preserve"><value>pier side west</value></data>
-  <data name="SayAbort" xml:space="preserve"><value>abort</value></data>
-  <data name="SayStop" xml:space="preserve"><value>stop</value></data>
-  <data name="SaySynced" xml:space="preserve"><value>synced</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>park set</value></data>
-  <data name="SayError" xml:space="preserve"><value>error</value></data>
+  <data name="SaySlewCoordinates" xml:space="preserve"><value>schwenke zu den Koordinaten</value></data>
+  <data name="SaySlewPark" xml:space="preserve"><value>schwenke zur Parkposition</value></data>
+  <data name="SaySlewHome" xml:space="preserve"><value>schwenke zur Ausgangsposition</value></data>
+  <data name="SaySlewComplete" xml:space="preserve"><value>Schwenk beendet</value></data>
+  <data name="SayHome" xml:space="preserve"><value>Ausgangsposition</value></data>
+  <data name="SayPierEast" xml:space="preserve"><value>Säulenseite Ost</value></data>
+  <data name="SayPierWest" xml:space="preserve"><value>Säulenseite West</value></data>
+  <data name="SayAbort" xml:space="preserve"><value>Abbruch</value></data>
+  <data name="SayStop" xml:space="preserve"><value>Stopp</value></data>
+  <data name="SaySynced" xml:space="preserve"><value>synchronisiert</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>Parkposition gesetzt</value></data>
+  <data name="SayError" xml:space="preserve"><value>Fehler</value></data>
 </root>

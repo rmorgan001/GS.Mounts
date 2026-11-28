@@ -22,7 +22,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>Stop All in a mount page's Actions card: it asks, then stops that mount, tracking included.</summary>
+/// <summary>Stop in a mount page's Actions card: it asks, then stops that mount, tracking included.</summary>
 public sealed class StopOneMountTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -50,7 +50,7 @@ public sealed class StopOneMountTests : IDisposable
         view.Stop();
 
         var stopped = _h.Slots[1].Mount.Layer;
-        SessionHarness.Until(() => !stopped.Slewing, "mount 1 to stop");
+        SessionHarness.Until(() => !stopped.Slewing, "GS Mount 1 to stop");
         stopped.Tracking.ShouldBeFalse();
         var other = _h.Slots[2].Mount.Layer;
         other.Tracking.ShouldBeTrue();
@@ -84,7 +84,7 @@ public sealed class StopOneMountTests : IDisposable
             .Groups[1].Value;
         var first = Regex.Match(actions, "<button[^>]*>(.*?)</button>", RegexOptions.Singleline);
         first.Value.ShouldContain("class=\"stop stop-one\"");
-        first.Groups[1].Value.Trim().ShouldBe("Stop All");
+        first.Groups[1].Value.Trim().ShouldBe("Stop");
         first.Value.ShouldNotContain("disabled");
         // The question is drawn only once the button is pressed.
         actions.ShouldNotContain("including its tracking");

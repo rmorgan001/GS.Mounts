@@ -247,7 +247,7 @@ public sealed class SettingsSpecTests : IDisposable
         slot.PollIntervalIdleMs.ShouldBe(300);
         SettingsValidator.Validate(slot);
         settings.Server.KestrelPort.ShouldBe(6000);
-        settings.LoadMessages.ShouldContain(m => m.Contains("slot 3 " + logged), string.Join("; ", settings.LoadMessages));
+        settings.LoadMessages.ShouldContain(m => m.Contains("GS Mount 3 " + logged), string.Join("; ", settings.LoadMessages));
         settings.Warning.ShouldBeNull();
     }
 
@@ -548,7 +548,7 @@ public sealed class SettingsSpecTests : IDisposable
 
         var refused = Should.Throw<SettingsException>(() => settings.UpdateSlot(1, change), what);
 
-        refused.Message.ShouldContain("Disconnect Mount 1");
+        refused.Message.ShouldContain("Disconnect GS Mount 1");
         settings.GetSlot(1).Transport!.FallbackPort.ShouldBe("COM5");
         running = false;
         Should.NotThrow(() => settings.UpdateSlot(1, change));

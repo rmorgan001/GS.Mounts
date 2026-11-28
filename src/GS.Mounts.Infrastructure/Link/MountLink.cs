@@ -26,6 +26,8 @@ namespace GS.Mounts.Infrastructure.Link;
 /// </summary>
 public sealed class MountLink : IMountLink, IDisposable
 {
+    private const string SerialFault = "serial fault: the link is recovering";
+
     private readonly int _slot;
     private readonly ITransport _transport;
     private readonly IMountClock _clock;
@@ -118,16 +120,22 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             return;
         }
+        var refusal = "not connected";
         lock (_intake)
         {
             if (!_stopping && _state != LinkState.Disconnected)
             {
-                (lane == Lane.Express ? _express : _normal).Enqueue(group);
-                _wake.Set();
-                return;
+                // While recovering only stops are taken: anything else would move the mount after it was stopped.
+                if (_state != LinkState.SerialFault || group.All(r => r.Kind == RequestKind.Stop))
+                {
+                    (lane == Lane.Express ? _express : _normal).Enqueue(group);
+                    _wake.Set();
+                    return;
+                }
+                refusal = SerialFault;
             }
         }
-        foreach (var request in group) Fail(request, "not connected");
+        foreach (var request in group) Fail(request, refusal);
     }
 
     /// <inheritdoc />
@@ -229,7 +237,9 @@ public sealed class MountLink : IMountLink, IDisposable
         {
             var response = Exchange(request, statistics);
             var answered = response.Status is ReplyStatus.Ok or ReplyStatus.DeviceError;
-            if (answered || attempt >= retries || _stopping)
+            // A refused stop is not an answer to settle for: it is asked again.
+            var refusedStop = request.Kind == RequestKind.Stop && response.Status == ReplyStatus.DeviceError;
+            if ((answered && !refusedStop) || attempt >= retries || _stopping)
             {
                 // A flagged reply is usable, but the line still needed recovery.
                 request.CompleteTicks = _clock.GetTimestamp();
@@ -331,17 +341,26 @@ public sealed class MountLink : IMountLink, IDisposable
             request.Kind, ReplyStatus.Ok, _clock.GetTimestamp(), wait, []));
     }
 
-    /// <summary>Stops the mount, reopens the transport and resumes (spec section 7.6).</summary>
+    /// <summary>
+    /// Stops the mount, reopens the transport, stops it again and resumes (spec section 7.6). A mount that does
+    /// not confirm the second stop is given up: it cannot be said to be at rest.
+    /// </summary>
     private void Recover()
     {
         SetState(LinkState.SerialFault);
+        // Waits for a submission that saw the old state: after this nothing but a stop is queued.
+        lock (_intake) { }
         try
         {
-            _options.EmergencyStop?.Invoke();
-            // The stops are sent once; a failure here does not stop the reopen.
-            while (_express.TryDequeue(out var group)) Process(group);
+            // What was waiting was meant for a mount not yet stopped.
+            while (_normal.TryDequeue(out var waiting))
+                foreach (var request in waiting) Fail(request, SerialFault);
+            // These go over the faulty line, so a failure here does not stop the reopen.
+            SendStops();
             _transport.Close();
             _transport.Open();
+            _failures = 0;
+            if (!SendStops()) throw new IOException("the mount did not confirm that it stopped");
             _failures = 0;
             SetState(LinkState.Connected);
         }
@@ -355,6 +374,22 @@ public sealed class MountLink : IMountLink, IDisposable
             _claim?.Dispose();
             _claim = null;
         }
+    }
+
+    // Asks the driver for its stops and runs them. True if the mount accepted every one.
+    private bool SendStops()
+    {
+        _options.EmergencyStop?.Invoke();
+        var stopped = true;
+        while (_express.TryDequeue(out var group))
+        {
+            foreach (var request in group)
+            {
+                if (request.Kind != RequestKind.Stop || _stopping) Fail(request, SerialFault);
+                else stopped &= Execute(request) && request.Done.Task.Result.IsOk;
+            }
+        }
+        return stopped;
     }
 
     private void WriteEmergency(MountRequest request)

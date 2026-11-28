@@ -82,7 +82,7 @@ public sealed class NoticeTests : IDisposable
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
         var notice = Regex.Match(page,
-            "<div class=\"message notice\"[^>]*>.*?Disconnect Mount 1.*?<button[^>]*class=\"notice-close\"[^>]*>",
+            "<div class=\"message notice\"[^>]*>.*?Disconnect GS Mount 1.*?<button[^>]*class=\"notice-close\"[^>]*>",
             RegexOptions.Singleline);
         notice.Success.ShouldBeTrue();
         notice.Value.ShouldContain("title=\"Close\"");

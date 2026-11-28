@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.State;
@@ -167,7 +168,7 @@ public sealed class MountPanel(MountSession session, ISettingsService settings, 
     public void SetPark()
     {
         if (session.ActiveOrNull?.Layer.AtPark == true)
-            throw new SettingsException($"Unpark Mount {session.Slot} to change its park position");
+            throw new SettingsException($"Unpark {SlotLabel.ChooserName(session.Slot)} to change its park position");
         Command(layer => layer.SetPark());
     }
 

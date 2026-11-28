@@ -1,0 +1,93 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+
+@* What the ASCOM Profile and Windows have recorded for each class, beside what they should. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm setup-box registration-dialog registration" role="dialog" aria-modal="true"
+         aria-label="@Text["CheckRegistration"]">
+        <h3>@Text["CheckRegistration"]</h3>
+        @if (Report.InSync)
+        {
+            <p class="in-sync">@Text["RegistrationInSync"]</p>
+        }
+        else
+        {
+            <p class="fault">@Text["RegistrationDiffers"]</p>
+        }
+        <p><small>@Text["ThisProgram"]: <code>@Report.ServerPath</code></small></p>
+        @foreach (var problem in Report.Problems)
+        {
+            <p class="fault">@problem</p>
+        }
+        @if (Report.Note is { } note)
+        {
+            <p><small>@note</small></p>
+        }
+        @foreach (var entry in Report.Entries)
+        {
+            var telescope = entry.ProgId.StartsWith(GS.Mounts.Abstractions.SlotLabel.ProgIdPrefix);
+            <details open="@(entry.Problems.Count > 0)">
+                <summary>
+                    <strong>@entry.Name</strong> <code>@entry.ProgId</code>
+                    <span class="@(entry.Problems.Count == 0 ? "in-sync" : "fault")">
+                        @(entry.Problems.Count == 0 ? "OK" : string.Join("; ", entry.Problems))
+                    </span>
+                </summary>
+                @if (telescope)
+                {
+                    <h4>ASCOM</h4>
+                    <table>
+                        <tbody>
+                            <tr><th>@Text["ChooserShows"]</th><td>@Shown(entry.ChooserName)</td></tr>
+                        </tbody>
+                    </table>
+                }
+                <h4>Windows</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            @foreach (var record in entry.Windows)
+                            {
+                                <th>@record.View</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><th>@Text["ClassId"]</th>@foreach (var r in entry.Windows) { <td><code>@Shown(r.ClassId)</code></td> }</tr>
+                        <tr><th>@Text["ClassName"]</th>@foreach (var r in entry.Windows) { <td>@Shown(r.ClassName)</td> }</tr>
+                        <tr><th>@Text["Program"]</th>@foreach (var r in entry.Windows) { <td><code>@Shown(r.Program)</code></td> }</tr>
+                        <tr><th>AppID</th>@foreach (var r in entry.Windows) { <td><code>@Shown(r.AppId)</code></td> }</tr>
+                        @if (telescope)
+                        {
+                            <tr><th>@Text["AscomCategory"]</th>@foreach (var r in entry.Windows) { <td>@(r.AscomTelescope == true ? Text["StateOn"] : Text["NotRecorded"])</td> }</tr>
+                        }
+                    </tbody>
+                </table>
+                <p><small>@Text["Expected"]: @entry.Name, <code>@entry.ClassId</code></small></p>
+            </details>
+        }
+        <div class="row"><button type="button" @ref="_close" @onclick="Closed">@Text["Close"]</button></div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _close;
+
+    [Parameter, EditorRequired]
+    public RegistrationReport Report { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback Closed { get; set; }
+
+    private string Shown(string? value) => string.IsNullOrEmpty(value) ? Text["NotRecorded"] : value;
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _close.FocusAsync(preventScroll: true);
+    }
+}

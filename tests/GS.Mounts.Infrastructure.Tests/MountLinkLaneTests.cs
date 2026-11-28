@@ -167,6 +167,7 @@ public sealed class MountLinkLaneTests
         Fail(h, 9);
         h.Transport.Expect("j\r");
         h.Transport.Expect("stop\r", (1, Ok));
+        h.Transport.Expect("stop\r", (1, Ok)); // again once reopened
 
         h.Send(h.Request("j\r", RequestKind.Poll));
 
@@ -299,7 +300,7 @@ public sealed class MountLinkLaneTests
         using var second = new MountLink(2, secondTransport, clock, new RecordingLog(), claims);
         first.Start();
 
-        Should.Throw<InvalidOperationException>(second.Start).Message.ShouldContain("slot 1");
+        Should.Throw<InvalidOperationException>(second.Start).Message.ShouldContain("GS Mount 1");
         secondTransport.Opens.ShouldBe(0);
 
         first.Dispose();

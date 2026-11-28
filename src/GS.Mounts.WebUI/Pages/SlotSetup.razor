@@ -10,7 +10,7 @@
 @using GS.Mounts.Abstractions.Setup
 @using GS.Mounts.Core.Domain
 
-<PageTitle>@Text["Setup"] @Slot - @Text["AppName"]</PageTitle>
+<PageTitle>@Text["Mount", Slot] - @Text["Setup"] - @Text["AppName"]</PageTitle>
 
 @if (_view is null)
 {
@@ -19,7 +19,9 @@
 else
 {
     <div class="mount-page setup-page">
-        <h2>@Text["Mount", Slot] <small>@Text["Setup"]</small></h2>
+        <h2><GS.Mounts.WebUI.Layout.SlotName Slot="Slot" Copy="true"
+                Row="(Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) as GS.Mounts.Abstractions.Ui.ISlotDirectory)?.Overview().FirstOrDefault(o => o.Slot == Slot)" />
+            <small>@Text["Setup"]</small></h2>
         @if (_asked is not null)
         {
             <Notice Class="banner" About="@(_answered)">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</Notice>
@@ -59,7 +61,6 @@ else
                     </select>
                 </label>
                 <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
-                <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
                 <label title="@Text["PollNote"]">@Text["ActiveInterval"]
                     <select @bind="_view.ActiveIntervalMs">
                         @foreach (var interval in _view.ActiveIntervalChoices)
@@ -133,6 +134,39 @@ else
                     <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
             </section>
 
+            <section>
+                <h3>@Text["Voice"]</h3>
+                <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
+                @if (_view.CanSpeak)
+                {
+                    <label>@Text["Voice"]
+                        <select @bind="_view.VoiceName">
+                            <option value="">@Text["Default"]</option>
+                            @foreach (var voice in _view.Voices)
+                            {
+                                <option value="@voice">@voice</option>
+                            }
+                        </select>
+                    </label>
+                    <label>@Text["Volume"]
+                        <select @bind="_view.VoiceVolume">
+                            @for (var volume = 0; volume <= 100; volume += 10)
+                            {
+                                <option value="@volume">@volume</option>
+                            }
+                            @if (_view.VoiceVolume % 10 != 0)
+                            {
+                                <option value="@_view.VoiceVolume">@_view.VoiceVolume</option>
+                            }
+                        </select>
+                    </label>
+                    <p><small>@Text["VoiceNote"]</small></p>
+                    <div class="row">
+                        <button type="button" @onclick='() => _view.TryVoice(Text["SayVoiceActive"])'>@Text["TestVoice"]</button>
+                    </div>
+                }
+            </section>
+
             @if (_parks is not null)
             {
                 <ParkCard View="_view" Parks="_parks" Slot="Slot" />
@@ -175,6 +209,9 @@ else
                         }
                     </select>
                 </label>
+            </section>
+
+            <section>
                 <h3>@Text["GuideRates"]</h3>
                 <label title="@Text["GuideRateNote"]">@Text["RightAscension"] (%)
                     <select @bind="_view.GuideRateRa">
@@ -365,6 +402,8 @@ else
         if (Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup && Slot is >= 1 and <= SlotSettings.SlotCount)
         {
             _view = new SlotSetupViewModel(setup, Slot,
+                speech: Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISpeech)) as GS.Mounts.Abstractions.Ui.ISpeech,
+                sites:
                 Services.GetService(typeof(GS.Mounts.Abstractions.Sites.ISiteManager)) as
                     GS.Mounts.Abstractions.Sites.ISiteManager);
             if (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGsServerImport)) is

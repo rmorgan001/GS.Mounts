@@ -42,24 +42,9 @@ public sealed class LanguageTests : IDisposable
             ? set.Cast<DictionaryEntry>().ToDictionary(e => (string)e.Key, e => (string)e.Value!)
             : [];
 
-    // The owner's words: "do the translations later". Empty this when they are done.
-    private static readonly HashSet<string> AwaitingTranslation =
-    [
-        "BaseRates", "Refraction", "RefractionNote", "Reset", "SyncLimitOn", "Temperature", "TemperatureUnit",
-        "Baud", "GpsDifference", "GpsPcTime", "GpsReading", "GpsRetrieve", "GpsTime", "GpsTimeout",
-        "SayAbort", "SayError", "SayHome", "SayKing", "SayLunar", "SayOfMount", "SayParkSet", "SayParked",
-        "SayPierEast", "SayPierWest", "SaySidereal", "SaySlewComplete", "SaySlewCoordinates", "SaySlewHome",
-        "SaySlewPark", "SaySolar", "SayStop", "SaySynced", "SayTrackingOff", "SayTrackingOn", "SayUnparked",
-        "SayVoiceActive", "TestVoice", "Voice", "VoiceAnnouncements", "VoiceNote", "Volume",
-        "MoreSettings", "AbortShort", "OpenHandWindow", "Add", "ConfirmDeletePark", "Delete", "Edit", "UseCurrent",
-        "ClientsNote", "OnTop", "OnTopNote", "OnTopFailed", "Version", "Live", "Offline", "Slewing",
-        "RaUnitsNote", "StateYes", "StateNo", "ConfirmStopAll", "ConfirmStopMount", "StopAllOfMount",
-        "ConfirmStopMotion", "MoveRates", "MoveRateNumber", "Actions", "MountSetting", "PulseRates",
-        "PulseRateNumber", "RateHeading", "DurationHeading", "IntervalHeading", "PulseTiming", "OneClick",
-        "FlipEastWest", "FlipNorthSouth", "SpiralSearch", "SpiralOut", "SpiralIn", "SpiralNew", "SpiralClear",
-        "Calculate", "WidthArcsec", "HeightArcsec", "LimitsOn", "SpiralDistance", "Accept", "FovHeader",
-        "CameraWidthMm", "CameraHeightMm", "EyepieceStopMm", "FocalLengthMm", "Eyepiece", "Camera", "Close"
-    ];
+    // Words that are the same in a language as in English, by name or by chance.
+    private static readonly HashSet<string> SameInEveryLanguage =
+        ["AppName", "Mount", "MenuTitle", "RateKing", "EquatorialJ2000", "GoTo"];
 
     [Theory]
     [InlineData("de-DE")]
@@ -79,9 +64,10 @@ public sealed class LanguageTests : IDisposable
             static string[] Holes(string s) => [.. Regex.Matches(s, @"\{\d\}").Select(m => m.Value).Order()];
             Holes(text).ShouldBe(Holes(english[key]), key);
         }
-        // Not merely copied.
-        var due = translated.Where(t => !AwaitingTranslation.Contains(t.Key)).ToArray();
-        due.Count(t => t.Value == english[t.Key]).ShouldBeLessThan(due.Length / 5);
+        // Not merely copied: a few words are the same in some languages, and no more than a few.
+        var same = translated.Where(t => t.Value == english[t.Key] && !SameInEveryLanguage.Contains(t.Key))
+            .Select(t => t.Key).ToArray();
+        same.Length.ShouldBeLessThan(25, string.Join(", ", same));
     }
 
     [Fact]

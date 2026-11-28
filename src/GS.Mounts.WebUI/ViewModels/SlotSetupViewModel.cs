@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -56,12 +57,50 @@ public sealed class SlotSetupViewModel : ObservableObject
     private string _shownRa = "";
     private string _shownDec = "";
 
-    public SlotSetupViewModel(ISlotSetup setup, int slot, ISiteManager? sites = null)
+    private readonly ISpeech? _speech;
+
+    public SlotSetupViewModel(ISlotSetup setup, int slot, ISiteManager? sites = null, ISpeech? speech = null)
     {
         _setup = setup;
         _sites = sites;
+        _speech = speech;
         Slot = slot;
+        try
+        {
+            Voices = speech?.Voices() ?? [];
+        }
+        catch (Exception)
+        {
+            // A computer without speech has no voices to offer.
+            Voices = [];
+        }
         Load();
+    }
+
+    /// <summary>There are speakers to speak through.</summary>
+    public bool CanSpeak => _speech is not null;
+
+    /// <summary>The installed voices.</summary>
+    public IReadOnlyList<string> Voices { get; }
+
+    /// <summary>The mount's voice, or empty for the computer's usual one.</summary>
+    public string VoiceName { get; set; } = "";
+
+    public int VoiceVolume { get; set; }
+
+    /// <summary>Names the mount with the voice and volume chosen, saved or not.</summary>
+    public void TryVoice(string words)
+    {
+        var name = SlotLabel.OwnName(Slot, DisplayName) ?? SlotLabel.ChooserName(Slot);
+        try
+        {
+            _speech?.Say($"{name}, {words}", VoiceName, VoiceVolume);
+            ErrorMessage = null;
+        }
+        catch (Exception e)
+        {
+            ErrorMessage = e.Message;
+        }
     }
 
     public int Slot { get; }
@@ -305,7 +344,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         Connected = _setup.IsConnected(Slot);
         // A slot not yet set up is offered the simulator and a name; neither is saved until asked.
         DriverId = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
-        DisplayName = s.DisplayName.Length > 0 ? s.DisplayName : $"Mount {Slot}";
+        DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
         _choice = s.Site is { Mode: SiteMode.Linked, SiteId: { } linked }
@@ -325,6 +364,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
         Refraction = s.Refraction;
         Voice = s.Voice;
+        (VoiceName, VoiceVolume) = (s.VoiceName, s.VoiceVolume);
         Show(s.BaseRates);
         // With nothing saved the mount guides at half the sidereal rate, so that is what shows.
         GuideRateRa = _shownRa = Percent(s.GuideRates?.RightAscensionDegreesPerSecond ?? Sidereal / 2);
@@ -382,7 +422,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         try
         {
-            _setup.Save(Edited());
+            _setup.Save(Slot, Edited);
             Load();
             return true;
         }
@@ -394,7 +434,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
-    private SlotSettings Edited()
+    // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
+    private SlotSettings Edited(SlotSettings latest)
     {
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
@@ -404,7 +445,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
         var west = Optional(HourAngleWest, "Flip Angle West of meridian");
         // Defaults left on show are not choices.
-        var untouched = _setup.Get(Slot).Limits is null && MinimumAltitude == _shownAltitude
+        var untouched = latest.Limits is null && MinimumAltitude == _shownAltitude
                         && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
         var unchosen = new LimitSettings();
         var limits = untouched || (altitude is null && east is null && west is null)
@@ -413,7 +454,7 @@ public sealed class SlotSetupViewModel : ObservableObject
                 west ?? unchosen.HourAngleLimitWestDegrees);
 
         // A rate left as shown keeps its saved value, which may have more places than are shown.
-        var saved = _setup.Get(Slot).GuideRates;
+        var saved = latest.GuideRates;
         var ra = GuideRateRa == _shownRa && saved is not null
             ? saved.RightAscensionDegreesPerSecond
             : FromPercent(Optional(GuideRateRa, "RA guide rate"));
@@ -428,8 +469,6 @@ public sealed class SlotSetupViewModel : ObservableObject
                 ra ?? throw new FormatException("Both guide rates are needed, or neither"),
                 dec ?? throw new FormatException("Both guide rates are needed, or neither"));
 
-        // Laid over the settings as they are now: the mount may have parked since the page was opened.
-        var latest = _setup.Get(Slot);
         return latest with
         {
             DriverId = DriverId.Length == 0 ? null : DriverId,
@@ -441,6 +480,8 @@ public sealed class SlotSetupViewModel : ObservableObject
             AllowClientSiteChanges = AllowClientSiteChanges,
             Refraction = Refraction,
             Voice = Voice,
+            VoiceName = VoiceName,
+            VoiceVolume = VoiceVolume,
             BaseRates = new BaseTrackingRates(
                 Number(SiderealRate, "Sidereal rate"), Number(LunarRate, "Lunar rate"),
                 Number(SolarRate, "Solar rate"), Number(KingRate, "King rate")),

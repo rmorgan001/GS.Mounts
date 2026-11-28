@@ -1,0 +1,8 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@* Smaller and larger text, at once and in every window; each browser remembers its choice (theme.js). *@
+<span class="text-size">
+    <button type="button" onclick="gsmText.step(-1)" title="@Text["TextSmaller"]" aria-label="@Text["TextSmaller"]">A−</button>
+    <button type="button" onclick="gsmText.step(1)" title="@Text["TextLarger"]" aria-label="@Text["TextLarger"]">A+</button>
+</span>

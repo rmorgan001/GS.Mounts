@@ -22,9 +22,9 @@ else
     <div class="mount-page" @key="Slot">
         <div class="dash-head">
             <div class="dash-name">
-                <h2>@Text["Mount", Slot] <small>@state.DisplayName</small></h2>
+                <h2><SlotName Slot="Slot" Row="Row" Copy="true" /></h2>
             </div>
-            <CoordinateBar Snapshot="s" Stale="state.Stale" />
+            <CoordinateBar Snapshot="s" Stale="state.Stale" BreakoutSlot="Slot" />
         </div>
 
         <div class="bar toolbar">
@@ -64,40 +64,7 @@ else
         @if (s is not null && state.Capabilities is { } can)
         {
             <div class="cards dash">
-                <section class="card-actions">
-                    <h3>@Text["Actions"]</h3>
-                    <div class="stack">
-                        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-                        <ConfirmButton Class="stop stop-one" Label="@Text["StopAllOfMount"]" Yes="@Text["StopAllOfMount"]"
-                                       Question="@Text["ConfirmStopMount", Slot]" Confirmed="() => Off(_view.Stop)" />
-                        <button type="button" disabled="@(!can.CanSlewAsync && !can.CanSync)" @onclick="OpenGoTo">@Text["GoTo"]</button>
-                        <button type="button" class="spiral-open" disabled="@(!can.CanSlewAsync)" @onclick="() => _spiralShown = true">
-                            <MenuIcon Name="spiral" />@Text["SpiralSearch"]
-                        </button>
-                        <button type="button" class="@(s.Tracking ? "on" : "")" disabled="@(!can.CanSetTracking)"
-                                @onclick="() => Off(() => _view.ToggleTrackingCommand.Execute(null))">
-                            @(s.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
-                        </button>
-                        <select @bind:get="s.TrackingRate" @bind:set="RateChosen" aria-label="@Text["TrackingRate"]">
-                            @foreach (var rate in Enum.GetValues<TrackingRate>())
-                            {
-                                <option value="@rate">@Text["Rate" + rate]</option>
-                            }
-                        </select>
-                        <select class="park-name" @bind:get="_view.ParkName" @bind:set="ParkChosen" disabled="@s.AtPark" aria-label="@Text["ParkPosition"]"
-                                title="@Text["ParkPosition"]">
-                            <option value="">@Text["DefaultPark"]</option>
-                            @foreach (var park in _view.ParkPositions)
-                            {
-                                <option value="@park.Name">@park.Name</option>
-                            }
-                        </select>
-                        <button type="button" disabled="@(!can.CanPark)" @onclick="() => Off(() => _view.ParkCommand.Execute(null))">@Text["Park"]</button>
-                        <button type="button" disabled="@(!can.CanUnpark)" @onclick="() => Off(() => _view.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
-                        <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
-                        <button type="button" disabled="@(!can.CanFindHome)" @onclick="() => Off(() => _view.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
-                    </div>
-                </section>
+                <ActionsCard View="_view" Slot="Slot" Can="can" Breakout="true" SpiralWanted="() => _spiralShown = true" />
 
                 <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
 
@@ -109,7 +76,7 @@ else
                     }
                     else
                     {
-                        var worst = Math.Max(2, state.Pulses.Max(p => Math.Abs(p.ActualMilliseconds - p.RequestedMilliseconds)));
+                        var worst = PulseScale.Of(state.Pulses);
                         <svg viewBox="0 0 @(PulseHistoryWidth) 100" preserveAspectRatio="none" class="chart" role="img"
                              aria-label="@Text["PulseChart"]">
                             <line x1="0" y1="50" x2="@PulseHistoryWidth" y2="50" />
@@ -117,7 +84,7 @@ else
                             {
                                 var pulse = state.Pulses[i];
                                 var off = pulse.ActualMilliseconds - pulse.RequestedMilliseconds;
-                                var height = Math.Abs(off) / worst * 48;
+                                var height = PulseScale.Height(pulse, worst);
                                 <rect class="@(pulse.Rejected ? "rejected" : pulse.Axis.ToString())" x="@i" width="0.8"
                                       y="@Invariant(off >= 0 ? 50 - height : 50)" height="@Invariant(Math.Max(height, 0.5))" />
                             }
@@ -145,31 +112,7 @@ else
                 }
             </div>
         }
-        @if (_view.GoToOpen && state.Capabilities is { } may)
-        {
-            <div class="confirm-backdrop" @onkeydown="GoToKey">
-                <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
-                    <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
-                    <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="_view.TargetRightAscension" /></label>
-                    <label>@Text["Declination"] (°) <input @bind="_view.TargetDeclination" /></label>
-                    @if (_view.ErrorMessage is { } refused)
-                    {
-                        <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(refused)">@refused</Notice>
-                    }
-                    <div class="row">
-                        <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(_view.ConfirmSlew)">@Text["Slew"]</button>
-                        <button type="button" disabled="@(!may.CanSync)" @onclick="() => Off(_view.ConfirmSync)">@Text["Sync"]</button>
-                        <button type="button" @onclick="_view.CloseGoTo">@Text["Cancel"]</button>
-                    </div>
-                </div>
-            </div>
-        }
-
-        @if (_spiralShown && state.Capabilities is { CanSlewAsync: true })
-        {
-            <SpiralDialog View="_view" Slot="Slot" Slewing="@(s is not null && s.Slew != SlewState.None)"
-                          Closed="() => _spiralShown = false" />
-        }
+        <ActionDialogs View="_view" Slot="Slot" SpiralShown="_spiralShown" SpiralClosed="() => _spiralShown = false" />
 
     </div>
 
@@ -196,29 +139,17 @@ else
     private CancellationTokenSource? _closed;
     private bool _spiralShown;
 
-    private ElementReference _goToFirst;
-    private bool _focusGoTo;
     private MountDashboardViewModel? _view;
 
     [Parameter]
     public int Slot { get; set; }
 
+    private GS.Mounts.Abstractions.Ui.SlotOverview? Row => Directory.Overview().FirstOrDefault(o => o.Slot == Slot);
+
     protected override void OnInitialized() => Browser.Lost += ReleaseMoves;
 
 
     private void ReleaseMoves() => _view?.ReleaseMoves();
-
-    private void OpenGoTo()
-    {
-        _view!.OpenGoTo();
-        _focusGoTo = true;
-    }
-
-    // Enter does not slew: the mount moves only when a button says so.
-    private void GoToKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
-    {
-        if (e.Key == "Escape") _view!.CloseGoTo();
-    }
 
 
     // Commands wait for the mount, so they run away from the dispatcher that handles the page's clicks.
@@ -231,13 +162,8 @@ else
         _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
-        if (_focusGoTo && _view?.GoToOpen == true)
-        {
-            _focusGoTo = false;
-            await _goToFirst.FocusAsync();
-        }
         if (!firstRender) return;
         _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
@@ -262,11 +188,6 @@ else
             // The page has closed.
         }
     }
-
-    // Waited for, so that the list is then drawn from what was saved, chosen or refused.
-    private Task ParkChosen(string name) => Off(() => _view!.ChoosePark(name));
-
-    private Task RateChosen(TrackingRate rate) => Off(() => _view!.SetTrackingRate(rate));
 
     private static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString("F2");
 

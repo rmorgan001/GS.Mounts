@@ -1,0 +1,117 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.RegularExpressions;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Guide rates in a card of their own, text size buttons, and the Actions card's own window.</summary>
+public sealed class LayoutRequestTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private async Task<string> Page(string path)
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync(path));
+    }
+
+    [Fact]
+    public async Task Guide_rates_have_a_card_of_their_own()
+    {
+        var page = await Page("/mount/1/setup");
+
+        var cards = Regex.Matches(page, "<section[^>]*>(.*?)</section>", RegexOptions.Singleline)
+            .Select(m => m.Groups[1].Value).ToList();
+        var guide = cards.Single(c => c.Contains("Guide rates</h3>"));
+        Regex.Matches(guide, "<h3>").Count.ShouldBe(1);
+        guide.ShouldNotContain("Sync limit");
+        cards.Single(c => c.Contains("Limits</h3>")).ShouldNotContain("Guide rates");
+    }
+
+    [Fact]
+    public async Task The_header_has_text_size_buttons_after_On_top()
+    {
+        var page = await Page("/");
+
+        var header = Regex.Match(page, "<header[^>]*>(.*?)</header>", RegexOptions.Singleline).Groups[1].Value;
+        header.ShouldContain("gsmText.step(-1)");
+        header.ShouldContain("gsmText.step(1)");
+        header.ShouldContain("Smaller text");
+        header.ShouldContain("Larger text");
+        header.IndexOf("text-size", StringComparison.Ordinal)
+            .ShouldBeLessThan(header.IndexOf("theme-switch", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task The_Actions_card_offers_a_window_of_its_own()
+    {
+        var page = await Page("/mount/1");
+
+        var card = Regex.Match(page, "<section class=\"card-actions\">(.*?)</section>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        card.ShouldContain("class=\"breakout\"");
+        card.ShouldContain("href=\"mount/1/actions\"");
+    }
+
+    [Fact]
+    public async Task The_coordinates_bar_offers_a_window_of_its_own()
+    {
+        var page = await Page("/mount/1");
+
+        var bar = Regex.Match(page, "<aside class=\"coord-panel[^>]*>(.*?)</aside>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        bar.ShouldContain("href=\"mount/1/coordinates\"");
+    }
+
+    [Fact]
+    public async Task The_window_holds_the_coordinates_bar_under_the_mount_s_name()
+    {
+        var page = await Page("/mount/1/coordinates");
+
+        page.ShouldNotContain("<nav");
+        page.ShouldNotContain("<header");
+        page.ShouldContain("GS Mount 1");
+        var bar = Regex.Match(page, "<aside class=\"coord-panel[^>]*>(.*?)</aside>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        foreach (var words in new[] { "RA", "DEC", "LST", "Tracking" }) bar.ShouldContain(words, Case.Insensitive);
+        bar.ShouldNotContain("mount/1/coordinates");
+    }
+
+    [Fact]
+    public async Task The_window_holds_the_Actions_card_and_nothing_to_break_out_again()
+    {
+        var page = await Page("/mount/1/actions");
+
+        page.ShouldNotContain("<nav");
+        page.ShouldNotContain("<header");
+        var card = Regex.Match(page, "<section class=\"card-actions\">(.*?)</section>", RegexOptions.Singleline)
+            .Groups[1].Value;
+        foreach (var words in new[] { "Stop", "GoTo", "Spiral search", "Park", "Unpark", "Find home" })
+            card.ShouldContain(words);
+        card.ShouldNotContain("class=\"breakout\"");
+    }
+}

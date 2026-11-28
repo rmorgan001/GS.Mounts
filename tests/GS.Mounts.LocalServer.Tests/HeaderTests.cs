@@ -222,6 +222,10 @@ public sealed class HeaderTests : IDisposable
     }
 
     [Fact]
+    public async Task The_header_s_button_says_it_stops_all_mounts() =>
+        Header(await Page()).ShouldContain(">STOP ALL MOUNTS</button>");
+
+    [Fact]
     public async Task The_header_ends_with_STOP_ALL_and_help()
     {
         var header = Header(await Page(new FakePin()));

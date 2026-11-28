@@ -42,4 +42,13 @@ public sealed record MountMetadata(
 /// <summary>What a driver's mount can do.</summary>
 /// <param name="Tier">Control style.</param>
 /// <param name="Mount">The features ITelescopeV4 reports.</param>
-public sealed record DriverCapabilities(DriverTier Tier, MountCapabilities Mount);
+public sealed record DriverCapabilities(DriverTier Tier, MountCapabilities Mount)
+{
+    /// <summary>How fast the mount slews, or null for the usual figures.</summary>
+    public AxisSpeed? Speed { get; init; }
+}
+
+/// <summary>How fast an axis can be driven.</summary>
+/// <param name="MaximumDegreesPerSecond">Its fastest rate.</param>
+/// <param name="AccelerationDegreesPerSecondSquared">How quickly it reaches it.</param>
+public sealed record AxisSpeed(double MaximumDegreesPerSecond, double AccelerationDegreesPerSecondSquared);

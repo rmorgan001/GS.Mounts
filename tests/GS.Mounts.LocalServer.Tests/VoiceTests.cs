@@ -96,7 +96,7 @@ public sealed class VoiceTests : IDisposable
 
         _slots[2].Command(layer => layer.Tracking = true);
 
-        Hear("Mount 2, tracking on");
+        Hear("GS Mount 2, tracking on");
         var said = _speaker.Said.Last();
         (said.Voice, said.Volume).ShouldBe(("", 50));
     }
@@ -110,8 +110,8 @@ public sealed class VoiceTests : IDisposable
         _slots[1].Command(layer => layer.Tracking = true);
         _slots[3].Command(layer => layer.Tracking = true);
 
-        Hear("Mount 3, tracking on");
-        Said.ShouldAllBe(s => !s.StartsWith("Mount 1", StringComparison.Ordinal));
+        Hear("GS Mount 3, tracking on");
+        Said.ShouldAllBe(s => !s.StartsWith("GS Mount 1", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -122,26 +122,46 @@ public sealed class VoiceTests : IDisposable
         var here = _slots[1].Mount.State.Read().RaDec;
 
         _slots[1].Command(layer => layer.SyncToCoordinates(here));
-        Hear("Mount 1, synced");
+        Hear("GS Mount 1, synced");
         _slots[1].Command(layer => layer.SetPark());
-        Hear("Mount 1, park set");
+        Hear("GS Mount 1, park set");
         _slots[1].Command(layer => layer.AbortSlew());
-        Hear("Mount 1, abort");
+        Hear("GS Mount 1, abort");
         _slots[1].EmergencyStop();
-        Hear("Mount 1, stop");
+        Hear("GS Mount 1, stop");
     }
 
     [Fact]
-    public void Voice_and_volume_come_from_the_servers_settings_as_they_are_now()
+    public void Each_mount_has_its_own_voice_and_volume_as_they_are_now()
     {
         Connect(1);
-        _h.Settings.UpdateServer(_h.Settings.Server with { VoiceName = "George", VoiceVolume = 80 });
+        Connect(2);
+        _h.Settings.UpdateSlot(1, s => s with { VoiceName = "George", VoiceVolume = 80 });
+        _h.Settings.UpdateSlot(2, s => s with { VoiceName = "Anna", VoiceVolume = 20 });
 
         _slots[1].Command(layer => layer.Tracking = true);
+        _slots[2].Command(layer => layer.Tracking = true);
 
-        Hear("tracking on");
-        var said = _speaker.Said.Last();
-        (said.Voice, said.Volume).ShouldBe(("George", 80));
+        Hear("GS Mount 1, tracking on");
+        Hear("GS Mount 2, tracking on");
+        var one = _speaker.Said.Last(s => s.Text.StartsWith("GS Mount 1", StringComparison.Ordinal));
+        (one.Voice, one.Volume).ShouldBe(("George", 80));
+        var two = _speaker.Said.Last(s => s.Text.StartsWith("GS Mount 2", StringComparison.Ordinal));
+        (two.Voice, two.Volume).ShouldBe(("Anna", 20));
+    }
+
+    [Theory]
+    [InlineData("EQ6-R", "EQ6-R, tracking on")]
+    [InlineData("", "GS Mount 3, tracking on")]
+    [InlineData("Mount 3", "Mount 3, tracking on")]
+    public void A_mount_is_called_by_its_name_if_it_has_one(string name, string heard)
+    {
+        Connect(3);
+        _h.Settings.UpdateSlot(3, s => s with { DisplayName = name });
+
+        _slots[3].Command(layer => layer.Tracking = true);
+
+        Hear(heard);
     }
 
     // Speech must never get in the way of a mount.
@@ -160,8 +180,21 @@ public sealed class VoiceTests : IDisposable
     [Theory]
     [InlineData(-1)]
     [InlineData(101)]
-    public void A_volume_outside_0_to_100_is_refused(int volume) =>
-        Should.Throw<SettingsException>(() => _h.Settings.UpdateServer(_h.Settings.Server with { VoiceVolume = volume }));
+    public void A_volume_outside_0_to_100_is_refused(int volume)
+    {
+        _h.Configure(1);
+
+        Should.Throw<SettingsException>(() => _h.Settings.UpdateSlot(1, s => s with { VoiceVolume = volume }));
+    }
+
+    // Windows lists some voices once for each place it keeps them.
+    [Fact]
+    public void Windows_voices_are_each_listed_once()
+    {
+        using var speech = new WindowsSpeech();
+
+        speech.Voices().ShouldBeUnique();
+    }
 
     // ---- The pages -------------------------------------------------------------------------------------
 
@@ -178,19 +211,34 @@ public sealed class VoiceTests : IDisposable
     }
 
     [Fact]
-    public void The_settings_page_saves_voice_and_volume_and_can_try_them()
+    public void Setup_saves_name_voice_and_volume_and_can_try_them_before_saving()
     {
-        var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5000), _speaker);
+        var view = new SlotSetupViewModel(
+            new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 4, speech: _speaker);
+        view.CanSpeak.ShouldBeTrue();
         view.Voices.ShouldBe(["Anna", "George"]);
         (view.VoiceName, view.VoiceVolume).ShouldBe(("", 50));
 
-        (view.VoiceName, view.VoiceVolume) = ("Anna", 30);
-        view.TryVoice();
-        _speaker.Said.Last().ShouldBe(("Voice active", "Anna", 30));
+        (view.DisplayName, view.VoiceName, view.VoiceVolume) = ("EQ6-R", "Anna", 30);
+        view.TryVoice("voice active");
+        _speaker.Said.Last().ShouldBe(("EQ6-R, voice active", "Anna", 30));
+        _h.Settings.GetSlot(4).VoiceName.ShouldBeEmpty();
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
-        var saved = _h.Settings.Server;
-        (saved.VoiceName, saved.VoiceVolume).ShouldBe(("Anna", 30));
+        var saved = _h.Settings.GetSlot(4);
+        (saved.DisplayName, saved.VoiceName, saved.VoiceVolume).ShouldBe(("EQ6-R", "Anna", 30));
+    }
+
+    [Fact]
+    public void A_voice_that_cannot_be_tried_says_why()
+    {
+        _speaker.Broken = true;
+        var view = new SlotSetupViewModel(
+            new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1, speech: _speaker);
+
+        view.TryVoice("voice active");
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("No sound card");
     }
 
     [Fact]
@@ -207,7 +255,19 @@ public sealed class VoiceTests : IDisposable
         var server = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
         var setup = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        foreach (var words in new[] { "Voice", "Volume", "Anna", "George", "Test voice" }) server.ShouldContain(words);
-        setup.ShouldContain("Voice announcements");
+        foreach (var words in new[] { "Volume", "Anna", "George", "Test voice" }) server.ShouldNotContain(words);
+        var voice = System.Text.RegularExpressions.Regex
+            .Matches(setup, "<section[^>]*>(.*?)</section>", System.Text.RegularExpressions.RegexOptions.Singleline)
+            .Select(m => m.Groups[1].Value).Single(c => c.Contains("Voice</h3>"));
+        foreach (var words in new[] { "Voice announcements", "Volume", "Anna", "George", "Test voice" })
+            voice.ShouldContain(words);
+        voice.ShouldNotContain(">Name <input");
+        // The name heads the first card, named for the slot.
+        var first = System.Text.RegularExpressions.Regex.Match(
+            setup, "<div class=\"cards settings\">\\s*<section[^>]*>(.*?)</section>",
+            System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
+        first.ShouldContain("GS Mount 1</h3>");
+        System.Text.RegularExpressions.Regex.IsMatch(first, "</h3>\\s*<label[^>]*>Name <input").ShouldBeTrue(first);
+        System.Text.RegularExpressions.Regex.Matches(setup, ">Name <input").Count.ShouldBe(1);
     }
 }
