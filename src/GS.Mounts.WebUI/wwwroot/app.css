@@ -511,6 +511,17 @@ main .confirm-backdrop, .hand-window .confirm-backdrop { zoom: 1; }
 .goto-dialog .row { margin-top: .8rem; }
 .goto-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 
+/* ===== The auto home dialog, framed as the GoTo dialog ===== */
+.confirm.auto-home-dialog { border-color: var(--green); max-height: 100%; overflow: auto; }
+.auto-home-dialog h3 { margin: 0 0 .8rem; }
+.auto-home-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.auto-home-dialog h4 { margin: .8rem 0 .5rem; }
+.auto-home-dialog progress { width: 100%; margin-bottom: .8rem; accent-color: var(--green); }
+.auto-home-dialog label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.auto-home-dialog select { width: 6rem; }
+.auto-home-dialog .row { margin-top: .8rem; }
+.auto-home-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
+
 /* ===== Text in the header, menu and status bar, as large as the Communications Statistics' (owner) ===== */
 /* The mount page's text and headings at its three quarters. */
 :root { --small-text: calc(.95rem * .75); --small-title: calc(1.15rem * .75); }

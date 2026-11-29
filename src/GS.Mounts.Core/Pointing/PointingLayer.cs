@@ -61,6 +61,16 @@ public sealed class PointingLayer : IDisposable
         public long Started { get; set; }
         // The mount angles it makes for, from where it is, if that is known as it begins.
         public Func<AxisPosition, AxisPosition?>? Aim { get; init; }
+        // How far an auto home has got, 0 to 100; null for any other motion.
+        private int _progress = -1;
+
+        public int? Progress
+        {
+            get => Volatile.Read(ref _progress) is >= 0 and var done ? done : null;
+            set => Volatile.Write(ref _progress, value ?? -1);
+        }
+
+        public bool IsAutoHome => Progress is not null;
         public Task Task { get; set; } = Task.CompletedTask;
     }
 
@@ -532,7 +542,7 @@ public sealed class PointingLayer : IDisposable
         _motion?.Cancel.Cancel();
         _mount.EmergencyStopAll();
         // After the stop, which waits for nothing.
-        Note("StopAxes", Named(interrupted));
+        NoteWords("StopAxes", Named(interrupted));
         lock (_commands)
         {
             EndMotion();
@@ -1203,46 +1213,131 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>How far the auto home under way has got, 0 to 100, or null if none is.</summary>
+    public int? AutoHomeProgress => _motion?.Progress;
+
     /// <summary>
-    /// Searches for the home sensors, one axis at a time, and sets the position counters to the home position
-    /// there. Returns at once.
+    /// Searches for the home sensors, one axis at a time, and sets the position counters there. Returns at once.
     /// </summary>
     /// <param name="maximumDegrees">How far to search on each axis; below 20 means 100.</param>
     /// <param name="declinationOffsetDegrees">
     /// For a German equatorial mount whose home is not at its sensor, such as one with a side saddle: how far
     /// axis 2 turns from the sensor to reach home, -90 to 90.
     /// </param>
-    public Task AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0)
+    /// <param name="sensor">
+    /// For a German equatorial mount: the axis angles at the sensors, as GSServer's dialog shows them. The counters
+    /// are set to these; without them, and on other mounts, to the home position.
+    /// </param>
+    public Task AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0, AxisPosition? sensor = null)
     {
-        if (!Can.CanFindHome || _homeSensor is not { HasHomeSensor: true } sensor)
+        if (!Can.CanFindHome || _homeSensor is not { HasHomeSensor: true } homeSensor)
             throw new CapabilityException(nameof(AutoHome));
         var limit = maximumDegrees < 20 ? 100 : maximumDegrees;
-        var offsetLimit = _options.Geometry.Mode == AlignmentMode.GermanPolar ? 90 : 0;
+        var german = _options.Geometry.Mode == AlignmentMode.GermanPolar;
+        var offsetLimit = german ? 90 : 0;
         InRange(declinationOffsetDegrees, -offsetLimit, offsetLimit, nameof(declinationOffsetDegrees));
         lock (_commands)
         {
             RequireIdle(nameof(AutoHome));
             ApplyTracking(false);
-            return Begin(new Motion(SlewState.Home) { Aim = _ => _options.HomePosition }, token =>
-            {
-                void Move(AxisPosition to)
-                {
-                    // The counters are set from where the axes end, so a miss must not pass for arrival.
-                    if (!_planner.Run(SlewGoal.Axes(to), token).OnTarget)
-                        throw new SlewException(SlewFailure.Missed, "Auto home did not reach a position");
-                }
-                var search = new AutoHomeSearch(_mount, sensor, _position, Move);
-                foreach (var axis in BothAxes) search.Run(axis, limit, token);
-                if (declinationOffsetDegrees != 0)
-                {
-                    // From the sensor to home. The counter then takes the home value there, as in GSServer.
-                    var at = _position();
-                    Move(at with { Axis2Degrees = at.Axis2Degrees + declinationOffsetDegrees });
-                }
-                token.ThrowIfCancellationRequested();
-                SetPosition(_options.HomePosition);
-            });
+            var there = german && sensor is { } at ? _geometry.AppToMount(at) : _options.HomePosition;
+            var motion = new Motion(SlewState.Home) { Aim = _ => there, Progress = 0 };
+            // Before the motion, so that the log has it ahead of everything the search does.
+            NoteWords("AutoHomeAsync", "Started");
+            return Begin(motion, token => Search(motion, homeSensor, limit, declinationOffsetDegrees, there, token));
         }
+    }
+
+    // On the motion's own thread, with GSServer's entries for the run and its outcome.
+    private void Search(Motion motion, IHomeSensor sensor, int limit, int declinationOffsetDegrees,
+        AxisPosition there, CancellationToken token)
+    {
+        var results = new[] { "NotRun", "NotRun" };
+        var running = 0;
+        // The outcome has been written; a failure after it is the fault's to tell.
+        var told = false;
+        try
+        {
+            void Move(AxisPosition to)
+            {
+                NoteMove(to);
+                // The counters are set from where the axes end, so a miss must not pass for arrival.
+                if (!_planner.Run(SlewGoal.Axes(to), token).OnTarget)
+                    throw new SlewException(SlewFailure.Missed, "Auto home did not reach a position");
+            }
+            foreach (var axis in BothAxes)
+            {
+                running = (int)axis;
+                // Each axis has half of the bar.
+                var end = 50 * ((int)axis + 1);
+                motion.Progress = end - 50;
+                var search = new AutoHomeSearch(_mount, sensor, _position, Move,
+                    steps => motion.Progress = Math.Min(end - 1, (motion.Progress ?? 0) + steps),
+                    reset => Note("ResetHomeSensor", $"True|{reset}"));
+                var home = _geometry.MountToApp(_options.HomePosition);
+                Note("StartAutoHome",
+                    $"AutoHome initialised home position|Axis:{axis}|X:{home.Axis1Degrees}|Y:{home.Axis2Degrees}");
+                search.Run(axis, limit, token);
+                NoteSensor(axis, home);
+                results[running] = "Success";
+            }
+            if (declinationOffsetDegrees != 0)
+            {
+                // From the sensor to home. The counter then takes the sensor's value there, as in GSServer.
+                var at = _position();
+                Move(at with { Axis2Degrees = at.Axis2Degrees + declinationOffsetDegrees });
+            }
+            token.ThrowIfCancellationRequested();
+            Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}");
+            told = true;
+            var shown = _geometry.MountToApp(there);
+            Note("ReSyncAxes", $"AutoHome|{shown.Axis1Degrees}|{shown.Axis2Degrees}");
+            SetPosition(there);
+            motion.Progress = 100;
+        }
+        catch (OperationCanceledException) when (!told)
+        {
+            results[running] = "StopRequested";
+            Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}", NoteLevel.Warning);
+            throw;
+        }
+        catch (Exception e) when (!told)
+        {
+            // GSServer's names for the ways a search fails.
+            results[running] = e is AutoHomeException failed
+                ? failed.Reason switch
+                {
+                    AutoHomeFailure.SensorResetFailed => "FailedHomeSensorReset",
+                    AutoHomeFailure.TooManyRestarts => "TooManyRestarts",
+                    _ => "HomeSensorNotFound"
+                }
+                : "Failed";
+            Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}", NoteLevel.Warning);
+            throw;
+        }
+    }
+
+    private void NoteMove(AxisPosition to)
+    {
+        if (Noted is null) return;
+        Attempted(() =>
+        {
+            var at = _position();
+            Note("SlewMount",
+                $"from|{at.Axis1Degrees}|{at.Axis2Degrees}|to|{to.Axis1Degrees}|{to.Axis2Degrees}|SlewType|SlewMoveAxis");
+        });
+    }
+
+    // How far the sensor is from where the counters had home to be, which setting them then corrects.
+    private void NoteSensor(Axis axis, AxisPosition home)
+    {
+        if (Noted is null) return;
+        Attempted(() =>
+        {
+            var found = _geometry.MountToApp(_position());
+            Note("StartAutoHome",
+                $"AutoHome sensor vs initialised home|Axis:{axis}|HomeX:{home.Axis1Degrees}|HomeY:{home.Axis2Degrees}|DetectedX:{found.Axis1Degrees}|DetectedY:{found.Axis2Degrees}|DeltaX:{found.Axis1Degrees - home.Axis1Degrees}|DeltaY:{found.Axis2Degrees - home.Axis2Degrees}");
+        });
     }
 
     // ---- Sync --------------------------------------------------------------------------------------------
@@ -1497,16 +1592,16 @@ public sealed class PointingLayer : IDisposable
         }
         catch (OperationCanceledException)
         {
-            if (motion.State != SlewState.MoveAxis)
-                Note("GoToAsync", "GoTo cancelled by command", NoteLevel.Warning);
+            if (motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
+                NoteWords("GoToAsync", "GoTo cancelled by command", NoteLevel.Warning);
             // Whoever cancelled it sees to the rest.
             throw;
         }
         catch (Exception e)
         {
-            if (motion.State != SlewState.MoveAxis)
+            if (motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
             {
-                Note("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
+                NoteWords("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
                 NoteFinished(motion, 1);
             }
             if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
@@ -1515,7 +1610,8 @@ public sealed class PointingLayer : IDisposable
             Finish(motion, e);
             throw;
         }
-        if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis) NoteFinished(motion, 0);
+        if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
+            NoteFinished(motion, 0);
         Finish(motion, null);
     }
 
@@ -1638,7 +1734,7 @@ public sealed class PointingLayer : IDisposable
         if (_limitAlarm)
         {
             _limitAlarm = false;
-            Note("set_LimitAlarm", "False");
+            NoteWords("set_LimitAlarm", "False");
         }
         _fault = null;
         _lastError = null;
@@ -1814,7 +1910,9 @@ public sealed class PointingLayer : IDisposable
             noted(this, new LayerNote(method, FormattableString.Invariant(message), level, ofMount));
     }
 
-    private void Note(string method, string message, NoteLevel level = NoteLevel.Information) =>
+    // Words with no values in them. Anything formatted goes to Note, which writes numbers the same everywhere: a
+    // string here would have been formatted for this computer's region.
+    private void NoteWords(string method, string message, NoteLevel level = NoteLevel.Information) =>
         Noted?.Invoke(this, new LayerNote(method, message, level));
 
     // GSServer's names for what a mount is doing.
@@ -1840,7 +1938,7 @@ public sealed class PointingLayer : IDisposable
     private void NoteLimit(string passed)
     {
         _limitAlarm = true;
-        Note("set_LimitAlarm", "True", NoteLevel.Warning);
+        NoteWords("set_LimitAlarm", "True", NoteLevel.Warning);
         var horizon = passed == "horizon";
         var action = horizon ? _options.HorizonAction : _options.MeridianAction;
         var park = horizon ? _options.HorizonPark : _options.MeridianPark;
@@ -1862,7 +1960,7 @@ public sealed class PointingLayer : IDisposable
     // On the motion's own thread, before it commands the mount.
     private void NoteSlew(Motion motion)
     {
-        if (Noted is null || motion.State == SlewState.MoveAxis) return;
+        if (Noted is null || motion.State == SlewState.MoveAxis || motion.IsAutoHome) return;
         Attempted(() =>
         {
             var at = _position();

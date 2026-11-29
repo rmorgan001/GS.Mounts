@@ -73,6 +73,15 @@
   <data name="SetPark" xml:space="preserve"><value>将此处设为停放位</value></data>
   <data name="FindHome" xml:space="preserve"><value>寻找原点</value></data>
   <data name="AutoHome" xml:space="preserve"><value>自动归位</value></data>
+  <data name="AutoHomeLimit" xml:space="preserve"><value>最大移动角度</value></data>
+  <data name="AutoHomeLimitTip" xml:space="preserve"><value>角度限制</value></data>
+  <data name="AutoHomeOffset" xml:space="preserve"><value>侧挂赤纬偏移</value></data>
+  <data name="AutoHomeSensors" xml:space="preserve"><value>自动归位传感器位置</value></data>
+  <data name="AutoHomeRaSensor" xml:space="preserve"><value>赤经轴（度）</value></data>
+  <data name="AutoHomeDecSensor" xml:space="preserve"><value>赤纬轴（度）</value></data>
+  <data name="AutoHomeSensorTip" xml:space="preserve"><value>更改自动归位传感器位置</value></data>
+  <data name="AutoHomeReset" xml:space="preserve"><value>重置</value></data>
+  <data name="AutoHomeResetTip" xml:space="preserve"><value>将传感器位置重置为默认值 (90.0, 90.0)</value></data>
   <data name="Move" xml:space="preserve"><value>手控器</value></data>
   <data name="MoveRate" xml:space="preserve"><value>速率</value></data>
   <data name="Guide" xml:space="preserve"><value>导星脉冲</value></data>

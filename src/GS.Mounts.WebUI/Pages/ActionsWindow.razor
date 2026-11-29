@@ -20,7 +20,7 @@ else
 {
     var state = _view.State;
     @* Room for a dialog, which the window grows to hold. *@
-    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen ? "with-dialog" : "")">
+    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen || _view.AutoHomeOpen ? "with-dialog" : "")">
         <div class="dash-name">
             <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
         </div>

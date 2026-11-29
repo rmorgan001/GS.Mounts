@@ -73,6 +73,15 @@
   <data name="SetPark" xml:space="preserve"><value>Set park here</value></data>
   <data name="FindHome" xml:space="preserve"><value>Find home</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Auto home</value></data>
+  <data name="AutoHomeLimit" xml:space="preserve"><value>Max degrees to move</value></data>
+  <data name="AutoHomeLimitTip" xml:space="preserve"><value>Limit in degrees</value></data>
+  <data name="AutoHomeOffset" xml:space="preserve"><value>Side saddle offset</value></data>
+  <data name="AutoHomeSensors" xml:space="preserve"><value>AutoHome sensor positions</value></data>
+  <data name="AutoHomeRaSensor" xml:space="preserve"><value>RA axis (degrees)</value></data>
+  <data name="AutoHomeDecSensor" xml:space="preserve"><value>Dec axis (degrees)</value></data>
+  <data name="AutoHomeSensorTip" xml:space="preserve"><value>Change autohome sensor position</value></data>
+  <data name="AutoHomeReset" xml:space="preserve"><value>Reset</value></data>
+  <data name="AutoHomeResetTip" xml:space="preserve"><value>Reset sensor positions to default (90.0, 90.0)</value></data>
   <data name="Move" xml:space="preserve"><value>Hand control</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Rate</value></data>
   <data name="Guide" xml:space="preserve"><value>Guide pulse</value></data>

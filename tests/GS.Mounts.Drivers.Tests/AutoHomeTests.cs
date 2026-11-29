@@ -164,6 +164,156 @@ public sealed class AutoHomeTests
         h.Link.Sent.Count(c => c.StartsWith("setdegrees")).ShouldBe(0 + 2); // only those made on connecting
     }
 
+    private static double Counter(LayerHarness h, Axis axis) =>
+        axis == Axis.Axis1 ? h.Position().Axis1Degrees : h.Position().Axis2Degrees;
+
+    // GSServer sets the counters to the sensor positions chosen in its dialog.
+    [Theory]
+    [InlineData(51.5, 91.5, 88)]
+    [InlineData(-33, 93, 86)]
+    public async Task The_counters_are_set_to_the_sensor_positions_chosen(double latitude, double ra, double dec)
+    {
+        using var h = new LayerHarness(latitude: latitude);
+        var geometry = new AxisGeometry(h.Options.Geometry);
+
+        await h.Layer.AutoHome(sensor: new AxisPosition(ra, dec));
+        h.WaitWhileSlewing();
+
+        var shown = geometry.MountToApp(h.Position());
+        var expected = geometry.MountToApp(geometry.AppToMount(new AxisPosition(ra, dec)));
+        shown.Axis1Degrees.ShouldBe(expected.Axis1Degrees, 0.001);
+        shown.Axis2Degrees.ShouldBe(expected.Axis2Degrees, 0.001);
+        h.Position().Axis1Degrees.ShouldBe(geometry.AppToMount(new AxisPosition(ra, dec)).Axis1Degrees, 0.001);
+    }
+
+    [Theory]
+    [InlineData(AlignmentMode.Polar)]
+    [InlineData(AlignmentMode.AltAz)]
+    public async Task Sensor_positions_are_a_German_mount_s(AlignmentMode mode)
+    {
+        using var h = new LayerHarness(mode);
+
+        await h.Layer.AutoHome(sensor: new AxisPosition(93, 87));
+        h.WaitWhileSlewing();
+
+        Counter(h, Axis.Axis1).ShouldBe(h.Options.HomePosition.Axis1Degrees, 0.001);
+        Counter(h, Axis.Axis2).ShouldBe(h.Options.HomePosition.Axis2Degrees, 0.001);
+    }
+
+    [Fact]
+    public async Task The_progress_rises_while_homing_and_is_gone_afterwards()
+    {
+        using var h = new LayerHarness();
+        h.Layer.AutoHomeProgress.ShouldBeNull();
+        var seen = new List<int>();
+        h.Layer.Noted += (_, _) =>
+        {
+            if (h.Layer.AutoHomeProgress is { } done) seen.Add(done);
+        };
+
+        await h.Layer.AutoHome();
+        h.WaitWhileSlewing();
+
+        h.Layer.AutoHomeProgress.ShouldBeNull();
+        seen.ShouldBe(seen.Order());
+        seen.ShouldContain(d => d > 0 && d < 50);
+        seen.ShouldContain(d => d > 50);
+    }
+
+    [Fact]
+    public async Task A_run_is_logged_as_GSServer_logs_it()
+    {
+        using var h = new LayerHarness();
+        var notes = new List<LayerNote>();
+        h.Layer.Noted += (_, note) =>
+        {
+            lock (notes) notes.Add(note);
+        };
+
+        await h.Layer.AutoHome();
+        h.WaitWhileSlewing();
+
+        (notes[0].Method, notes[0].Message).ShouldBe(("AutoHomeAsync", "Started"));
+        notes.ShouldContain(n => n.Method == "ResetHomeSensor" && n.Message == "True|Axis1");
+        notes.Count(n => n.Method == "StartAutoHome"
+                         && n.Message.StartsWith("AutoHome sensor vs initialised home|Axis:")).ShouldBe(2);
+        notes.Where(n => n.Method == "SlewMount").ShouldAllBe(n => n.Message.EndsWith("|SlewType|SlewMoveAxis"));
+        notes.ShouldContain(n => n.Method == "AutoHomeAsync" && n.Message == "Complete: Success|Success");
+        notes.ShouldContain(n => n.Method == "ReSyncAxes" && n.Message == "AutoHome|90|90");
+        notes.ShouldNotContain(n => n.Method == "GoToAsync");
+    }
+
+    // The log tools read numbers with points, whatever the computer's region.
+    [Fact]
+    public async Task The_log_s_numbers_do_not_follow_the_computer_s_region()
+    {
+        var before = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        try
+        {
+            using var h = new LayerHarness();
+            var notes = new List<LayerNote>();
+            h.Layer.Noted += (_, note) =>
+            {
+                lock (notes) notes.Add(note);
+            };
+
+            await h.Layer.AutoHome(sensor: new AxisPosition(91.5, 88.25));
+            h.WaitWhileSlewing();
+
+            lock (notes)
+            {
+                notes.ShouldContain(n => n.Method == "ReSyncAxes" && n.Message == "AutoHome|91.5|88.25");
+                notes.ShouldAllBe(n => !n.Message.Contains(','));
+            }
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = before;
+        }
+    }
+
+    [Fact]
+    public async Task A_stopped_run_is_logged_as_stopped()
+    {
+        using var h = new LayerHarness();
+        var notes = new List<LayerNote>();
+        h.Layer.Noted += (_, note) =>
+        {
+            lock (notes) notes.Add(note);
+        };
+        h.Run.Reset();
+        var homing = h.Layer.AutoHome();
+
+        await h.Interrupt(homing, h.Layer.AbortSlew);
+
+        h.Layer.AutoHomeProgress.ShouldBeNull();
+        lock (notes)
+        {
+            notes.ShouldContain(n => n.Method == "AutoHomeAsync" && n.Message == "Complete: StopRequested|NotRun");
+            notes.ShouldNotContain(n => n.Method == "GoToAsync");
+        }
+    }
+
+    [Fact]
+    public async Task A_failed_run_is_logged_with_why()
+    {
+        using var reference = new LayerHarness();
+        using var h = new LayerHarness(simulator: SwitchedOnAt(reference, 150, 0));
+        var notes = new List<LayerNote>();
+        h.Layer.Noted += (_, note) =>
+        {
+            lock (notes) notes.Add(note);
+        };
+
+        await Should.ThrowAsync<AutoHomeException>(() => h.Layer.AutoHome());
+        h.WaitWhileSlewing();
+
+        lock (notes)
+            notes.ShouldContain(n => n.Method == "AutoHomeAsync"
+                                     && n.Message == "Complete: HomeSensorNotFound|NotRun");
+    }
+
     [Fact]
     public void A_mount_without_sensors_refuses_auto_home()
     {

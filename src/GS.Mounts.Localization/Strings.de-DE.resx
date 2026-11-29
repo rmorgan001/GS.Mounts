@@ -73,6 +73,15 @@
   <data name="SetPark" xml:space="preserve"><value>Parkposition hier setzen</value></data>
   <data name="FindHome" xml:space="preserve"><value>Ausgangsposition suchen</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Automatische Referenzfahrt</value></data>
+  <data name="AutoHomeLimit" xml:space="preserve"><value>Maximal zu bewegende Grade</value></data>
+  <data name="AutoHomeLimitTip" xml:space="preserve"><value>Grenzwert in Grad</value></data>
+  <data name="AutoHomeOffset" xml:space="preserve"><value>Seitlicher Sattelversatz</value></data>
+  <data name="AutoHomeSensors" xml:space="preserve"><value>AutoHome-Sensorpositionen</value></data>
+  <data name="AutoHomeRaSensor" xml:space="preserve"><value>RA-Achse (Grad)</value></data>
+  <data name="AutoHomeDecSensor" xml:space="preserve"><value>Dec-Achse (Grad)</value></data>
+  <data name="AutoHomeSensorTip" xml:space="preserve"><value>Autohome-Sensorposition ändern</value></data>
+  <data name="AutoHomeReset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="AutoHomeResetTip" xml:space="preserve"><value>Sensorpositionen auf Standard zurücksetzen (90.0, 90.0)</value></data>
   <data name="Move" xml:space="preserve"><value>Handsteuerung</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="Guide" xml:space="preserve"><value>Korrekturimpuls</value></data>

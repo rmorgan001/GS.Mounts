@@ -73,6 +73,15 @@
   <data name="SetPark" xml:space="preserve"><value>Définir le parc ici</value></data>
   <data name="FindHome" xml:space="preserve"><value>Chercher l’origine</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Origine automatique</value></data>
+  <data name="AutoHomeLimit" xml:space="preserve"><value>Mouvement max en degrés</value></data>
+  <data name="AutoHomeLimitTip" xml:space="preserve"><value>Limite en degrés</value></data>
+  <data name="AutoHomeOffset" xml:space="preserve"><value>Offset d’alignement de la platine</value></data>
+  <data name="AutoHomeSensors" xml:space="preserve"><value>Positions des capteurs AutoHome</value></data>
+  <data name="AutoHomeRaSensor" xml:space="preserve"><value>Axe RA (degrés)</value></data>
+  <data name="AutoHomeDecSensor" xml:space="preserve"><value>Axe Dec (degrés)</value></data>
+  <data name="AutoHomeSensorTip" xml:space="preserve"><value>Modifier la position du capteur autohome</value></data>
+  <data name="AutoHomeReset" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="AutoHomeResetTip" xml:space="preserve"><value>Réinitialiser les positions des capteurs par défaut (90.0, 90.0)</value></data>
   <data name="Move" xml:space="preserve"><value>Raquette de commande</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Vitesse</value></data>
   <data name="Guide" xml:space="preserve"><value>Impulsion de guidage</value></data>

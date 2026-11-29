@@ -1270,3 +1270,28 @@ Start-Process out/server/GS.Mounts.LocalServer.exe /register -Wait
 pwsh -File spike/Test-Elevated.ps1
 Start-Process out/server/GS.Mounts.LocalServer.exe /unregister,/unprofile -Wait
 ```
+
+## Auto home dialog (owner, 2026-11-29)
+
+**Auto home** opens GSServer's dialog instead of searching at once: search distance (20 to 179 degrees, 100 each
+time), side saddle offset (0, -90, 90) and sensor positions (85.0 to 95.0 degrees) for a German mount, Reset,
+a progress bar, Start and Cancel. The button is off for a mount without home sensors.
+- Sensor positions are saved per slot (`autoHomeSensor`, GSServer's axis angles) and imported from
+  `AutoHomeAxisX` and `Y`. A finished search sets the counters to them; before, it set the home position.
+- Progress follows GSServer's steps, half the bar to each axis.
+- The monitor has GSServer's entries of a run (`AutoHomeAsync`, `ResetHomeSensor`, `StartAutoHome`, `SlewMount`
+  with `SlewMoveAxis`, `ReSyncAxes`), in place of the park-like slew entries.
+- Cancel and Escape stop the search; leaving the page does not.
+
+Differences from GSServer:
+- Polar and altazimuth mounts set their counters to the home position, as before; GSServer uses its profile's
+  fixed sensor positions.
+- If the first axis fails the second is not searched (`Complete: …|NotRun`); GSServer searches it anyway.
+- No `Error` entry of its own for a failure: the alert already logs one.
+- The dialog covers STOP ALL while open, as the other dialogs do.
+
+Code review (2026-11-29, one automated pass over the dialog's changes). All nine findings fixed: Cancel or a second
+click racing Start; an old reading closing the dialog; the keyboard leaving the dialog after Start; a lone imported
+sensor position; the Actions window's width; log numbers following the computer's region; a second outcome entry; and
+sensor angles shown rounded. The keyboard and window width fixes have no automated test and were not seen in a
+browser.

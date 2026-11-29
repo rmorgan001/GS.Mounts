@@ -248,6 +248,28 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void A_German_mount_s_home_sensor_positions_are_imported()
+    {
+        static string Setting(string name, string value) =>
+            $"<setting name=\"{name}\" serializeAs=\"String\"><value>{value}</value></setting>";
+        // GSServer writes them only once they differ from its defaults.
+        Import.Apply(Preview(t => t.Replace("<setting name=\"SyncLimit\"",
+            Setting("AutoHomeAxisX", "91.2") + Setting("AutoHomeAxisY", "88.5") + "<setting name=\"SyncLimit\"")), All);
+
+        _settings.GetSlot(1).AutoHomeSensor.ShouldBe(new AxisPosition(91.2, 88.5));
+    }
+
+    [Fact]
+    public void One_changed_home_sensor_position_is_imported_with_the_other_at_its_default()
+    {
+        Import.Apply(Preview(t => t.Replace("<setting name=\"SyncLimit\"",
+            "<setting name=\"AutoHomeAxisX\" serializeAs=\"String\"><value>91.2</value></setting><setting name=\"SyncLimit\"")),
+            All);
+
+        _settings.GetSlot(1).AutoHomeSensor.ShouldBe(new AxisPosition(91.2, 90));
+    }
+
+    [Fact]
     public void Limits_switched_off_are_imported_as_none()
     {
         Import.Apply(Preview(t => With(With(t, "HzLimitTracking", "False"), "SyncLimitOn", "False")), All);
