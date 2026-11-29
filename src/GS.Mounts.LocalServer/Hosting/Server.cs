@@ -161,6 +161,7 @@ internal static class Server
         var cleanly = false;
         try
         {
+            StartupInformation.Identify(monitor, typeof(Server).Assembly);
             StartupInformation.Log(monitor, arguments);
             if (location.SupportPath is { } support)
                 Warn("server.supportData", AlertSeverity.Warning, "Support", $"Using support data from {support}");

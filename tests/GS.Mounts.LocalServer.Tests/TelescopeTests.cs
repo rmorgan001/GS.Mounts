@@ -554,13 +554,72 @@ public sealed class TelescopeTests : IDisposable
         Should.Throw<NotConnectedException>(() => _ = telescope.RightAscension);
 
         var records = DriverRecords();
-        records.ShouldContain(r => r.Type == MonitorType.Warning && r.Method == "CheckRange"
-                                   && r.Message.Contains("|SlewToCoordinatesAsync|"));
+        records.ShouldContain(
+            (MonitorType.Warning, "CheckRange", "25|0|24|SlewToCoordinatesAsync|RightAscension"));
         records.ShouldContain(r => r.Type == MonitorType.Warning && r.Method == "PulseGuide"
                                    && r.Message.Contains("tracking"));
         records.ShouldContain((MonitorType.Warning, "CheckConnected", $"RightAscension|{id}|Not connected"));
         // As GSServer, a pulse refused for the mount's state is not logged as a command.
         records.ShouldNotContain(r => r.Type == MonitorType.Information && r.Method == "PulseGuide");
+    }
+
+    [Fact]
+    public void A_value_out_of_range_is_logged_with_its_range()
+    {
+        var telescope = Connected();
+
+        Should.Throw<InvalidValueException>(() => telescope.SiteLatitude = 91);
+        Should.Throw<InvalidValueException>(() => telescope.TargetDeclination = -91);
+        Should.Throw<InvalidValueException>(() => telescope.SlewToAltAzAsync(400, 10));
+
+        var checks = DriverRecords().Where(r => r.Method == "CheckRange").Select(r => r.Message).ToArray();
+        checks.ShouldBe(
+        [
+            "91|-90|90|SiteLatitude", "-91|-90|90|TargetDeclination", "400|0|360|SlewToAltAzAsync|azimuth"
+        ]);
+    }
+
+    [Fact]
+    public void A_coordinate_is_logged_for_the_client_and_as_the_mount_holds_it()
+    {
+        var telescope = Connected();
+
+        _ = telescope.RightAscension;
+        _ = telescope.Declination;
+
+        var records = DriverRecords();
+        foreach (var member in new[] { "get_RightAscension", "get_Declination" })
+            records.Where(r => r.Method == member).Select(r => r.Message.Split('|')[0])
+                .ShouldBe(["XForm", "Internal"]);
+    }
+
+    [Fact]
+    public void A_connection_logs_the_alignment_mode_by_ASCOM_s_name()
+    {
+        _ = Connected();
+
+        _h.Monitor.Records.ShouldContain(r => r.Method == "set_AlignmentMode" && r.Message == "algGermanPolar");
+    }
+
+    [Fact]
+    public void A_slew_and_a_park_say_which_axis_angles_they_make_for()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+        var (ra, dec) = At(telescope, 2, 30);
+
+        telescope.SlewToCoordinatesAsync(ra, dec);
+        Wait(() => !telescope.Slewing, "the slew");
+        telescope.Park();
+        Wait(() => !telescope.Slewing, "the park");
+
+        var slews = _h.Monitor.Records.Where(r => r.Method == "SlewMount").Select(r => r.Message.Split('|'))
+            .ToArray();
+        slews.Select(s => s[^1]).ShouldBe(["SlewRaDec", "SlewPark"]);
+        // from|a|b|to|c|d|SlewType|x
+        slews.ShouldAllBe(s => s.Length == 8 && s[3] == "to" && s[4].Length > 0 && s[5].Length > 0);
+        (double.Parse(slews[1][4], System.Globalization.CultureInfo.InvariantCulture),
+            double.Parse(slews[1][5], System.Globalization.CultureInfo.InvariantCulture)).ShouldBe((90, 90));
     }
 
     [Fact]

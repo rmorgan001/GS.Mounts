@@ -20,6 +20,7 @@ using ASCOM;
 using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Setup;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
@@ -68,12 +69,35 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         && Context.Settings.GetSlot(Slot).ControlMode != ControlMode.ApiExclusive;
 
     private protected override void LogFinished(
-        MemberKind kind, string member, string arguments, object? result, long start) =>
+        MemberKind kind, string member, string arguments, object? result, long start)
+    {
         Records.Finished(kind, member, result);
+        if (kind == MemberKind.Get && member is nameof(RightAscension) or nameof(Declination)) LogInternal(member);
+    }
+
+    // GSServer's second entry: the coordinate as the mount holds it, before any change of equinox.
+    private void LogInternal(string member)
+    {
+        if (!Records.Wants(MonitorType.Data)) return;
+        // Making an entry must never fail the reading it follows.
+        if (Session.ActiveOrNull is not { } mount) return;
+        try
+        {
+            var now = mount.State.Current;
+            var own = mount.Layer.Topocentric(
+                new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SiderealTimeHours);
+            Records.Internal(member,
+                member == nameof(RightAscension) ? own.RightAscensionHours : own.DeclinationDegrees);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("Logging {0}: {1}", member, e.Message);
+        }
+    }
 
     private protected override void LogFailed(
-        MemberKind kind, string member, string arguments, Exception translated, long start) =>
-        Records.Failed(kind, member, arguments, translated);
+        MemberKind kind, string member, string arguments, Exception translated, Exception cause, long start) =>
+        Records.Failed(kind, member, translated, cause);
 
     // GSServer's two sky columns: hours and degrees written as the ASCOM utilities do.
     private static string Equatorial(double hours, double degrees) =>
@@ -177,7 +201,9 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         if (Context.Setup is not { } setup) throw new MethodNotImplementedException(nameof(SetupDialog));
         var result = setup.RequestSetup(Slot, SetupTimeout);
-        Records.Write(MonitorType.Information, nameof(SetupDialog), $"Setup ended: {result}");
+        // GSServer's columns. A wait that timed out leaves the page open.
+        var open = result == SetupResult.TimedOut;
+        Records.Write(MonitorType.Information, nameof(SetupDialog), $"Open:{open}, Finished:{!open}");
     });
 
     public void CommandBlind(string Command, bool Raw) => RawCommand(nameof(CommandBlind), Command, Raw);
@@ -291,14 +317,14 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         get => Get(nameof(SiteLatitude), () => Mount.Options.Site.LatitudeDegrees);
         set => Set(nameof(SiteLatitude), value,
-            () => ChangeSite(value is >= -90 and <= 90, site => site with { LatitudeDeg = value }));
+            () => ChangeSite(nameof(SiteLatitude), value, -90, 90, site => site with { LatitudeDeg = value }));
     }
 
     public double SiteLongitude
     {
         get => Get(nameof(SiteLongitude), () => Mount.Options.Site.LongitudeDegrees);
         set => Set(nameof(SiteLongitude), value,
-            () => ChangeSite(value is >= -180 and <= 180, site => site with { LongitudeDeg = value }));
+            () => ChangeSite(nameof(SiteLongitude), value, -180, 180, site => site with { LongitudeDeg = value }));
     }
 
     public double SiteElevation
@@ -306,7 +332,8 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
         set => Set(nameof(SiteElevation), value,
             // ASCOM's range; a saved site may also be a little lower.
-            () => ChangeSite(value is >= -300 and <= 10000, site => site with { ElevationM = value }));
+            () => ChangeSite(nameof(SiteElevation), value, -300, 10000,
+                site => site with { ElevationM = value }));
     }
 
     public double ApertureArea => Absent<double>(nameof(ApertureArea));
@@ -521,10 +548,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         Get<T>(property, () => throw new PropertyNotImplementedException(property, false));
 
     // A client changes the slot's own copy of its site, never a saved site that others share.
-    private void ChangeSite(bool inRange, Func<CustomSite, CustomSite> change)
+    private void ChangeSite(
+        string property, double value, double minimum, double maximum, Func<CustomSite, CustomSite> change)
     {
         var mount = Mount;
-        if (!inRange) throw new InvalidValueException("The value is outside the range of a site");
+        // Not a number is outside every range.
+        if (!(value >= minimum && value <= maximum)) throw new RangeException(property, value, minimum, maximum);
         var slot = Context.Settings.GetSlot(Slot);
         if (!slot.AllowClientSiteChanges)
             throw new ASCOM.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} does not let clients change its site");

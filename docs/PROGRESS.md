@@ -51,9 +51,12 @@ What still differs:
   firmware reads, `AxisSlew_Advanced`) will come with that driver. The site's tracking and firmware checks need them.
 - GSServer's entries for its WPF windows, hand pad, game pad, PEC, alignment and voice are not written. Entries of
   the parts GSServer lacks (mount API, alerts, link health, startup facts) keep their own text.
-- No `.ctor|GS.Server, Version=` entry, so the site shows no GS Server version. No shortest-pulse setting, so those
-  columns of `AxisPulse_Enter` are 0. `get_RightAscension` and `get_Declination` log `XForm|` only, not `Internal|`.
-- `SlewMount` gives the target in sky coordinates (empty for park and home), not axis angles.
+- The `.ctor` entry names GS.Mounts, not GS.Server, so the site shows no version yet
+  (`TOOLS-SITE-CHANGES.md`, T4).
+- No shortest-pulse setting, so those columns of `AxisPulse_Enter` are 0.
+- The link tries once to reopen a faulty line, so `SerialRecovery` only ever has `SerialIoAttempt:1`.
+- A value refused for something other than its range (an unreachable target, a rate) is logged under the member,
+  not as GSServer's `CheckReachable` or `CheckRate`.
 - The monitor still starts with some devices, categories and types ticked; GSServer starts with none.
 - The site's environment page calls the 64-bit server's virtual memory high for a 32-bit program.
 

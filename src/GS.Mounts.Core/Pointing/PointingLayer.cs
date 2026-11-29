@@ -59,6 +59,8 @@ public sealed class PointingLayer : IDisposable
         // Never disposed: a stop may cancel it at any time.
         public CancellationTokenSource Cancel { get; } = new();
         public long Started { get; set; }
+        // The mount angles it makes for, from where it is, if that is known as it begins.
+        public Func<AxisPosition, AxisPosition?>? Aim { get; init; }
         public Task Task { get; set; } = Task.CompletedTask;
     }
 
@@ -854,7 +856,8 @@ public sealed class PointingLayer : IDisposable
     private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target)
     {
         var started = new TaskCompletionSource();
-        var task = Begin(new Motion(state, target), token =>
+        var motion = new Motion(state, target) { Aim = at => goal.At(Now(), at, first: true) };
+        var task = Begin(motion, token =>
         {
             if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
                 throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
@@ -1150,8 +1153,11 @@ public sealed class PointingLayer : IDisposable
             RequireOpen();
             if (_parking.Slewing && _motion is { State: SlewState.Park } running) return running.Task;
             if (_parking.AtPark) return Task.CompletedTask;
-            var motion = new Motion(SlewState.Park);
+            var to = _parkPosition;
+            var motion = new Motion(SlewState.Park) { Aim = _ => to };
             Prepare(motion);
+            // A parked mount does not move.
+            if (!_parking.AtPark) NoteSlew(motion);
             return motion.Task = Finishing(motion, _parking.Park(_parkPosition, motion.Cancel.Token));
         }
     }
@@ -1192,7 +1198,7 @@ public sealed class PointingLayer : IDisposable
             RequireIdle(nameof(FindHome));
             // Even when the mount is already there.
             ApplyTracking(false);
-            return Begin(new Motion(SlewState.Home),
+            return Begin(new Motion(SlewState.Home) { Aim = _ => _options.HomePosition },
                 token => _parking.FindHome(_options.HomePosition, token));
         }
     }
@@ -1217,7 +1223,7 @@ public sealed class PointingLayer : IDisposable
         {
             RequireIdle(nameof(AutoHome));
             ApplyTracking(false);
-            return Begin(new Motion(SlewState.Home), token =>
+            return Begin(new Motion(SlewState.Home) { Aim = _ => _options.HomePosition }, token =>
             {
                 void Move(AxisPosition to)
                 {
@@ -1761,7 +1767,7 @@ public sealed class PointingLayer : IDisposable
     private static double InRange(double value, double minimum, double maximum, string name) =>
         value >= minimum && value <= maximum
             ? value
-            : throw new ArgumentOutOfRangeException(name, value, $"{name} must be {minimum} to {maximum}");
+            : throw new RangeException(name, value, minimum, maximum);
 
     // While an axis moves by command, that axis is stopped as soon as it goes further past a limit. What the other
     // axis does by tracking is judged as tracking is: with its allowance and the actions chosen.
@@ -1860,8 +1866,8 @@ public sealed class PointingLayer : IDisposable
         Attempted(() =>
         {
             var at = _position();
-            var to = motion.Target is { } target
-                ? FormattableString.Invariant($"{target.RightAscensionHours}|{target.DeclinationDegrees}")
+            var to = motion.Aim?.Invoke(at) is { } aim
+                ? FormattableString.Invariant($"{aim.Axis1Degrees}|{aim.Axis2Degrees}")
                 : "|";
             Note("SlewMount",
                 $"from|{at.Axis1Degrees}|{at.Axis2Degrees}|to|{to}|SlewType|{Named(motion.State)}");
@@ -1897,6 +1903,12 @@ public sealed class PointingLayer : IDisposable
             System.Diagnostics.Trace.TraceWarning("Noting a motion: {0}", e.Message);
         }
     }
+
+    /// <summary>
+    /// Where mount angles point in the mount's own (topocentric) coordinates, whatever equinox clients use.
+    /// </summary>
+    public EquatorialCoordinates Topocentric(AxisPosition at, double siderealHours) =>
+        _geometry.ToEquatorial(_geometry.MountToApp(at), siderealHours);
 
     private DateTime Now() => _time.GetUtcNow().UtcDateTime;
 

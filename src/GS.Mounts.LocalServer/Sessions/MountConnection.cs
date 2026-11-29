@@ -213,7 +213,8 @@ internal sealed class MountConnection : IDisposable
                 else if (_serialFault && now is LinkState.Connected or LinkState.Disconnected)
                 {
                     _serialFault = false;
-                    _records.Server("SerialRecovery", $"Completed|Restored:{now == LinkState.Connected}",
+                    // The link tries once: the first attempt is the last.
+                    _records.Server("SerialRecovery", $"SerialIoAttempt:1|Restored:{now == LinkState.Connected}",
                         now == LinkState.Connected ? MonitorType.Information : MonitorType.Warning);
                 }
                 if (now == LinkState.SerialFault)

@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
@@ -56,7 +57,8 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
     {
         Setting("Mount", saved.DriverId);
         Setting("Port", saved.Transport?.FallbackPort ?? saved.Transport?.Udp?.Address);
-        Setting("AlignmentMode", options.Geometry.Mode);
+        // By ASCOM's names, as GSServer writes it.
+        Setting("AlignmentMode", (AlignmentModes)(int)options.Geometry.Mode);
         Setting("EquatorialCoordinateType", options.EquatorialSystem);
         Setting("SiteLatitude", options.Site.LatitudeDegrees);
         Setting("SiteLongitude", options.Site.LongitudeDegrees);

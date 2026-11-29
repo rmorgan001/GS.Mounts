@@ -70,7 +70,7 @@ public abstract class ComObjectBase
         catch (Exception e)
         {
             var translated = AscomErrors.Translate(e, member, kind);
-            LogFailed(kind, member, arguments, translated, start);
+            LogFailed(kind, member, arguments, translated, e, start);
             throw translated;
         }
     }
@@ -85,7 +85,7 @@ public abstract class ComObjectBase
         Log(member, arguments, result, start);
 
     private protected virtual void LogFailed(
-        MemberKind kind, string member, string arguments, Exception translated, long start) =>
+        MemberKind kind, string member, string arguments, Exception translated, Exception cause, long start) =>
         Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
 
     private void Log(string member, string arguments, object? result, long start)

@@ -18,6 +18,7 @@ using ASCOM;
 using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Com;
 
@@ -44,6 +45,16 @@ internal sealed class DriverRecords(IMonitor monitor, int slot, long instance)
         member is nameof(ITelescopeV4.CanMoveAxis) or nameof(ITelescopeV4.AxisRates)
             ? MonitorType.Data
             : MonitorType.Information;
+
+    /// <summary>Such an entry would be kept.</summary>
+    public bool Wants(MonitorType type) =>
+        monitor.Wants(MonitorDevice.Telescope, MonitorCategory.Driver, type);
+
+    /// <summary>RightAscension or Declination as the mount holds it.</summary>
+    public void Internal(string member, double value) => Write(MonitorType.Data, "get_" + member,
+        "Internal|" + (member == nameof(ITelescopeV4.RightAscension)
+            ? Sexagesimal.Hours(value)
+            : Sexagesimal.Degrees(value)));
 
     /// <summary>An entry of the driver's.</summary>
     public void Write(MonitorType type, string method, string message)
@@ -104,7 +115,7 @@ internal sealed class DriverRecords(IMonitor monitor, int slot, long instance)
     }
 
     /// <summary>A refusal, under the name of GSServer's check that would have made it.</summary>
-    public void Failed(MemberKind kind, string member, string arguments, Exception e)
+    public void Failed(MemberKind kind, string member, Exception e, Exception cause)
     {
         var method = kind switch
         {
@@ -128,13 +139,26 @@ internal sealed class DriverRecords(IMonitor monitor, int slot, long instance)
             case MethodNotImplementedException:
                 Write(MonitorType.Warning, "CheckCapability", member);
                 break;
-            case InvalidValueException:
-                Write(MonitorType.Warning, "CheckRange", $"{arguments}|{member}|{e.Message}");
+            case InvalidValueException when cause is RangeException range:
+                Write(MonitorType.Warning, "CheckRange", Range(kind, member, range));
                 break;
             default:
                 if (member != nameof(ITelescopeV4.PulseGuide)) Write(MonitorType.Warning, method, e.Message);
                 break;
         }
+    }
+
+    // GSServer's columns: value|min|max|member, and for a method the name of the value too.
+    private static string Range(MemberKind kind, string member, RangeException range)
+    {
+        var what = string.Create(CultureInfo.InvariantCulture,
+            $"{range.Value}|{range.Minimum}|{range.Maximum}|{member}");
+        if (kind != MemberKind.Method) return what;
+        // GSServer writes this one in lower case for its alt-az slews alone.
+        var name = range.ParamName == "Azimuth" && member.StartsWith("Slew", StringComparison.Ordinal)
+            ? "azimuth"
+            : range.ParamName;
+        return $"{what}|{name}";
     }
 
     // GSServer's columns: Name-Value| for each, in this order.

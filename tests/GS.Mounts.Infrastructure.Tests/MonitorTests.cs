@@ -423,6 +423,17 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void The_log_names_the_program_and_its_version_as_GSServer_s_does()
+    {
+        using (var monitor = Open()) StartupInformation.Identify(monitor, typeof(MountMonitor).Assembly);
+
+        var columns = Lines("GSSessionLog").ShouldHaveSingleItem().Split('|');
+
+        (columns[3], columns[4], columns[7]).ShouldBe(("Ui", "Interface", ".ctor"));
+        columns[8].ShouldStartWith("GS.Mounts.Infrastructure, Version=");
+    }
+
+    [Fact]
     public void Startup_information_describes_the_machine()
     {
         using (var monitor = Open()) StartupInformation.Log(monitor, ["-Embedding"]);

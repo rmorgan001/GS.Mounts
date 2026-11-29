@@ -30,6 +30,13 @@ public static class StartupInformation
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line);
     }
 
+    /// <summary>
+    /// GSServer's entry naming the program and its version, which the log tools read: device Ui, category Interface,
+    /// method .ctor and the assembly's full name.
+    /// </summary>
+    public static void Identify(IMonitor monitor, System.Reflection.Assembly program) => monitor.Log(
+        MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, 0, program.FullName ?? "", ".ctor");
+
     /// <summary>The installed ASCOM Platform's version, or null.</summary>
     public static string? AscomPlatformVersion()
     {
