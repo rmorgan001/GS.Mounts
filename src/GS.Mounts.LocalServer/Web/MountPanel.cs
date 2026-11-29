@@ -102,12 +102,7 @@ public sealed class MountPanel(
 
     public void DisconnectPhd() => session.Phd.Disconnect();
 
-    public void LogChart(string chart, IReadOnlyList<string> points)
-    {
-        foreach (var point in points)
-            monitor?.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Data, session.Slot,
-                $"Chart|{chart}|{point}");
-    }
+    public void LogChart(string chart, IReadOnlyList<string> points) => monitor?.Chart(session.Slot, chart, points);
 
     public void Announce(MountAnnouncement what, string? detail = null) => session.Announce(what, detail);
 

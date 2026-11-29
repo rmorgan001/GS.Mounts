@@ -57,10 +57,14 @@ internal sealed class MountConnection : IDisposable
     private PointingOptions? _requested;
     private volatile bool _closing;
 
+    private readonly MountRecords _records;
+    private volatile bool _serialFault;
+
     private MountConnection(int slot, SessionServices services)
     {
         _slot = slot;
         _services = services;
+        _records = new MountRecords(services.Monitor, slot);
     }
 
     public ActiveMount Mount => _mount!;
@@ -127,8 +131,11 @@ internal sealed class MountConnection : IDisposable
             var worker = new PulseWorker(axis, driver, link, _services.Clock, _services.Waiter, device.WireTime,
                 () => layer!.DesiredRate(axis));
             // Raised on the pulse thread; the monitor only queues.
+            worker.Starting += (_, pulse) =>
+                _records.Pulse(pulse, layer!.Options.DecBacklashSteps, ended: false);
             worker.Completed += (_, pulse) =>
             {
+                _records.Pulse(pulse, layer!.Options.DecBacklashSteps, ended: true);
                 var entry = new PulseEntry(
                     _slot, pulse.Axis,
                     _services.Time.GetUtcNow().UtcDateTime.AddMilliseconds(-pulse.ActualMilliseconds),
@@ -148,6 +155,12 @@ internal sealed class MountConnection : IDisposable
         _teardown.Push(state.Dispose);
         state.Attach(layer);
         _requested = options;
+        _records.OfMount("MountStart", settings.DriverId!);
+        _records.Settings(settings, options);
+        var actuator = (IAxisActuator)driver;
+        _records.OfMount("MountConnect",
+            $"StepsPerRevolution|{actuator.StepsPerRevolution(Axis.Axis1)}|{actuator.StepsPerRevolution(Axis.Axis2)}");
+        layer.Noted += (_, note) => _records.Note(note);
 
         layer.Faulted += (_, message) =>
         {
@@ -158,7 +171,11 @@ internal sealed class MountConnection : IDisposable
                 kind is FaultKind.Other or FaultKind.Link ? AlertSeverity.Error : AlertSeverity.Critical,
                 kind == FaultKind.Link ? "Link" : "Mount", message);
         };
-        layer.ParkedChanged += (_, parked) => Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
+        layer.ParkedChanged += (_, parked) =>
+        {
+            _records.Server("set_AtPark", $"{parked}");
+            Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
+        };
         layer.ParkPositionChanged += (_, position) =>
         {
             // Only what was saved is announced.
@@ -188,6 +205,17 @@ internal sealed class MountConnection : IDisposable
             ThreadPool.QueueUserWorkItem(_ => Attempt("following the link", () =>
             {
                 Log(now is LinkState.Connected ? MonitorType.Information : MonitorType.Warning, $"Link {now}");
+                if (now == LinkState.SerialFault)
+                {
+                    _serialFault = true;
+                    _records.Server("SerialRecovery", "Started|SerialIo|Serial fault", MonitorType.Warning);
+                }
+                else if (_serialFault && now is LinkState.Connected or LinkState.Disconnected)
+                {
+                    _serialFault = false;
+                    _records.Server("SerialRecovery", $"Completed|Restored:{now == LinkState.Connected}",
+                        now == LinkState.Connected ? MonitorType.Information : MonitorType.Warning);
+                }
                 if (now == LinkState.SerialFault)
                     layer.ReportFault("Serial fault: the mount was stopped and the connection reopened",
                         FaultKind.Link);
@@ -220,6 +248,8 @@ internal sealed class MountConnection : IDisposable
             _teardown.Push(snap.Dispose);
         }
         _mount = new ActiveMount(driver, link, state, layer) { Snap = snap };
+        // Taken down first: the log says the mount is stopping before it is.
+        _teardown.Push(() => _records.Server("MountStop", settings.DriverId!));
         // An idle computer going to sleep would end a night's tracking.
         Attempt("keeping the computer awake", () =>
         {
@@ -298,6 +328,7 @@ internal sealed class MountConnection : IDisposable
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
                 GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
             };
+            _records.Settings(settings, next);
             if (next == now) return;
             _requested = next;
             Mount.Layer.Reconfigure(next);

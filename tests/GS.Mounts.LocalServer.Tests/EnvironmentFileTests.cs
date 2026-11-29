@@ -35,14 +35,14 @@ public sealed class EnvironmentFileTests : IDisposable
     {
         var path = EnvironmentFile.Write(_folder, [$@"/datadir", $@"C:\Users\{Environment.UserName}\copy"]);
 
-        Path.GetFileName(path).ShouldMatch(@"^GSSEnvironment\d{4}-\d{2}-\d{2}_\d{6}\.txt$");
+        Path.GetFileName(path).ShouldMatch(@"^GSSEnvironment\d{4}-\d{2}-\d{2}_\d{6}\.log$");
         var text = File.ReadAllText(path);
         foreach (var section in new[]
                  {
-                     "Application", "Operating System", "Runtime", "ASCOM", "Process", "Culture & Locale",
-                     "Display Environment", "Extended Information (WMI)", "Paths", "Drives"
+                     "Application", "Operating System", "Runtime", "Process", "Culture & Locale", "WPF Environment", "Extended Information (WMI)", "Paths", "Drives"
                  })
             text.ShouldContain($"--- {section} ---");
+        text.ShouldStartWith("=== GSSERVER ENVIRONMENT LOG ===");
         text.ShouldContain("=== END LOG ===");
         text.ShouldContain($"User Name: {EnvironmentFile.Mask(Environment.UserName)}");
         text.ShouldContain($"Machine Name: {EnvironmentFile.Mask(Environment.MachineName)}");
@@ -71,14 +71,14 @@ public sealed class EnvironmentFileTests : IDisposable
     {
         Directory.CreateDirectory(_folder);
         foreach (var day in new[] { "01", "02", "03", "04" })
-            File.WriteAllText(Path.Combine(_folder, $"GSSEnvironment2026-01-{day}_000000.txt"), day);
+            File.WriteAllText(Path.Combine(_folder, $"GSSEnvironment2026-01-{day}_000000.log"), day);
         File.WriteAllText(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"), "log");
 
         var path = EnvironmentFile.Write(_folder, []);
 
         Directory.GetFiles(_folder, "GSSEnvironment*").Select(Path.GetFileName).Order().ShouldBe(
         [
-            "GSSEnvironment2026-01-03_000000.txt", "GSSEnvironment2026-01-04_000000.txt", Path.GetFileName(path)
+            "GSSEnvironment2026-01-03_000000.log", "GSSEnvironment2026-01-04_000000.log", Path.GetFileName(path)
         ]);
         File.Exists(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt")).ShouldBeTrue();
     }
@@ -90,7 +90,7 @@ public sealed class EnvironmentFileTests : IDisposable
         File.WriteAllText(Path.Combine(data, "settings.json"), "{ \"schemaVersion\": 2 }");
         var logs = Path.Combine(_folder, "logs");
         Directory.CreateDirectory(logs);
-        File.WriteAllText(Path.Combine(logs, "GSSEnvironment2020-01-01_000000.txt"), "old");
+        File.WriteAllText(Path.Combine(logs, "GSSEnvironment2020-01-01_000000.log"), "old");
         var newest = Path.GetFileName(EnvironmentFile.Write(logs, []));
         using var snapshots = new SnapshotService(
             data, Path.Combine(_folder, "root"), new SnapshotEnvironment("1", "w", "n", () => null), (_, _) => { });

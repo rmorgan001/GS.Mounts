@@ -176,7 +176,6 @@
   <data name="LogSession" xml:space="preserve"><value>Sitzungsprotokoll</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Live-Monitor</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>Monitorprotokoll</value></data>
-  <data name="LogPolls" xml:space="preserve"><value>Positionsabfragen einschließen</value></data>
   <data name="Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Categories" xml:space="preserve"><value>Kategorien</value></data>
   <data name="Types" xml:space="preserve"><value>Typen</value></data>
@@ -191,6 +190,8 @@
   <data name="MonitorStopped" xml:space="preserve"><value>Der Live-Monitor ist ausgeschaltet. Eingeschaltet wird er unter</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} von {1} Einträgen, neueste zuerst.</value></data>
   <data name="Method" xml:space="preserve"><value>Methode</value></data>
+  <data name="Time" xml:space="preserve"><value>Zeit</value></data>
+  <data name="Thread" xml:space="preserve"><value>Thread</value></data>
   <data name="Message" xml:space="preserve"><value>Meldung</value></data>
   <data name="Device" xml:space="preserve"><value>Gerät</value></data>
   <data name="Category" xml:space="preserve"><value>Kategorie</value></data>
@@ -699,7 +700,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Als CSV exportieren</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Warnungen als Einblendung zeigen</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows-Benachrichtigung bei Fehlern (kritische immer)</value></data>
-  <data name="LogsAround" xml:space="preserve"><value>Einträge bis fünf Minuten um {0} UTC</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>Einträge bis fünf Minuten um {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Meldungen ({0})</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} Fehler</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} Fehlermeldungen</value></data>

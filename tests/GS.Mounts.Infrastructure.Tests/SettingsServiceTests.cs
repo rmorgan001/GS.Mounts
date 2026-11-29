@@ -132,7 +132,7 @@ public sealed class SettingsServiceTests : IDisposable
         var logging = new MonitorSettings
         {
             Devices = [MonitorDevice.Ui], Categories = [MonitorCategory.Alignment], Types = [MonitorType.Data],
-            StartMonitor = true, LogMonitor = true, LogSession = false, LogPolls = true
+            StartMonitor = true, LogMonitor = true, LogSession = false
         };
         Open().UpdateServer(new ServerSettings { KestrelPort = 5000, Logging = logging });
 

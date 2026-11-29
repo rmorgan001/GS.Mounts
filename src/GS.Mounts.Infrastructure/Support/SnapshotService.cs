@@ -157,7 +157,7 @@ public sealed partial class SnapshotService : IDisposable
                             if (File.GetLastWriteTimeUtc(file) >= since)
                                 Add(zip, file, "Logs");
                     if (Directory.Exists(logFolder)
-                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.txt")
+                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.log")
                             .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).FirstOrDefault() is { } computer)
                         Add(zip, computer, "Environment");
                 }

@@ -177,8 +177,8 @@ public sealed class FourthReviewPageTests : IDisposable
                 Devices = [.. Enum.GetValues<MonitorDevice>()], Categories = [.. Enum.GetValues<MonitorCategory>()],
                 Types = [.. Enum.GetValues<MonitorType>()], StartMonitor = true
             });
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, 1, "sent", "Sent");
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "failed", "Completed");
+            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, 1, "sent", "SendRequest");
+            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "failed", "ReceiveResponse");
             monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "late", "LateReply");
             monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Error, 1, "gone", "ReopenFailed");
             monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "other", "Log");

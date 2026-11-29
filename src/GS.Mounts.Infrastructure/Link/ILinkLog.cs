@@ -47,6 +47,7 @@ public enum LinkEvent
 /// <param name="Timestamp">Clock timestamp of the event.</param>
 /// <param name="Elapsed">Round trip for a completion; delay for a late reply.</param>
 /// <param name="Bytes">Bytes sent, received or discarded.</param>
+/// <param name="Request">What a completed request sent, which the log writes beside its reply.</param>
 public readonly record struct LinkLogEntry(
     int Slot,
     LinkEvent Event,
@@ -55,7 +56,8 @@ public readonly record struct LinkLogEntry(
     ReplyStatus Status,
     long Timestamp,
     TimeSpan Elapsed,
-    byte[] Bytes);
+    byte[] Bytes,
+    byte[]? Request = null);
 
 /// <summary>Receives hot-path records. Implementations must return at once and never block.</summary>
 public interface ILinkLog

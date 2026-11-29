@@ -176,7 +176,6 @@
   <data name="LogSession" xml:space="preserve"><value>Log di sessione</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>Log del monitor</value></data>
-  <data name="LogPolls" xml:space="preserve"><value>Includi le interrogazioni di posizione</value></data>
   <data name="Devices" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="Categories" xml:space="preserve"><value>Categorie</value></data>
   <data name="Types" xml:space="preserve"><value>Tipi</value></data>
@@ -191,6 +190,8 @@
   <data name="MonitorStopped" xml:space="preserve"><value>Il monitor in tempo reale è spento. Si accende in</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} voci su {1}, le più recenti per prime.</value></data>
   <data name="Method" xml:space="preserve"><value>Metodo</value></data>
+  <data name="Time" xml:space="preserve"><value>Ora</value></data>
+  <data name="Thread" xml:space="preserve"><value>Thread</value></data>
   <data name="Message" xml:space="preserve"><value>Messaggio</value></data>
   <data name="Device" xml:space="preserve"><value>Dispositivo</value></data>
   <data name="Category" xml:space="preserve"><value>Categoria</value></data>
@@ -699,7 +700,7 @@ Fermare le montature e uscire?</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (i critici sempre)</value></data>
-  <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0} UTC</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Avvisi ({0})</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} errore</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} errori</value></data>

@@ -56,16 +56,84 @@ public sealed class MonitorTests : IDisposable
         monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, type, slot, message, "Move");
 
     [Fact]
-    public void A_line_has_the_GSServer_columns_plus_the_slot()
+    public void A_line_is_GSServer_s_with_the_slot_after_the_ID_number()
     {
         using (var monitor = Open()) Log(monitor, MonitorType.Information, "hello");
 
         var columns = Lines("GSSessionLog").ShouldHaveSingleItem().Split('|');
 
-        DateTime.ParseExact(columns[0], "yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)
-            .ShouldBe(_clock.ToUtc(_clock.GetTimestamp()), TimeSpan.FromSeconds(1));
+        // GSServer writes local time to the millisecond.
+        DateTime.ParseExact(columns[0], "yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)
+            .ShouldBe(_clock.ToUtc(_clock.GetTimestamp()).ToLocalTime(), TimeSpan.FromSeconds(1));
         columns[1..].ShouldBe(["00001", "2", "Telescope", "Mount", "Information",
             Environment.CurrentManagedThreadId.ToString(CultureInfo.InvariantCulture), "Move", "hello"]);
+    }
+
+    [Fact]
+    public void The_lists_are_GSServer_s_in_its_order()
+    {
+        Enum.GetNames<MonitorDevice>().ShouldBe(["Server", "Telescope", "Focuser", "Ui"]);
+        Enum.GetNames<MonitorCategory>()
+            .ShouldBe(["Other", "Driver", "Interface", "Server", "Mount", "Notes", "Alignment"]);
+        Enum.GetNames<MonitorType>().ShouldBe(["Information", "Data", "Warning", "Error", "Debug"]);
+    }
+
+    private static string[] Ids(IEnumerable<string> lines) => [.. lines.Select(l => l.Split('|')[1])];
+
+    [Fact]
+    public void An_entry_has_one_ID_number_in_every_log_and_the_view()
+    {
+        var monitor = Open(Everything);
+        Log(monitor, MonitorType.Information, "one");
+        Log(monitor, MonitorType.Data, "two");
+        Log(monitor, MonitorType.Error, "three");
+        monitor.Dispose();
+
+        Ids(Lines("GSMonitorLog")).ShouldBe(["00001", "00002", "00003"]);
+        Ids(Lines("GSSessionLog")).ShouldBe(["00001", "00003"]);
+        Ids(Lines("GSErrorLog")).ShouldBe(["00003"]);
+        monitor.Recent().Select(e => e.Index).ShouldBe([1L, 2L, 3L]);
+    }
+
+    [Fact]
+    public void An_entry_that_goes_nowhere_takes_no_ID_number()
+    {
+        using (var monitor = Open(new() { LogSession = false }))
+        {
+            Log(monitor, MonitorType.Information, "nowhere");
+            Log(monitor, MonitorType.Error, "somewhere");
+        }
+
+        Ids(Lines("GSErrorLog")).ShouldBe(["00001"]);
+    }
+
+    [Fact]
+    public void ID_numbers_go_on_from_the_logs_already_there()
+    {
+        File.WriteAllLines(_folder.File("GSMonitorLog2000-01-01-00.txt"),
+            ["2000-01-01 00:00:00.000|00041|1|Telescope|Mount|Data|1|Move|first line", "second line|of it"]);
+
+        using (var monitor = Open()) Log(monitor, MonitorType.Information, "next");
+
+        var session = Directory.GetFiles(_folder.Path, "GSSessionLog*.txt").ShouldHaveSingleItem();
+        Ids(File.ReadAllLines(session)).ShouldBe(["00042"]);
+    }
+
+    [Fact]
+    public void An_entry_of_several_lines_is_read_back_whole()
+    {
+        using (var monitor = Open())
+        {
+            Log(monitor, MonitorType.Information, "a|b\r\n   at Somewhere|c");
+            Log(monitor, MonitorType.Information, "after");
+        }
+
+        var name = LogFiles.List(_folder.Path).ShouldHaveSingleItem();
+        var entries = LogFiles.Read(_folder.Path, name);
+
+        entries.Select(e => e.Message).ShouldBe(["a|b\n   at Somewhere|c", "after"]);
+        entries.Select(e => e.Index).ShouldBe([1L, 2L]);
+        entries[0].Utc.ShouldBe(_clock.ToUtc(_clock.GetTimestamp()), TimeSpan.FromSeconds(1));
     }
 
     [Theory]
@@ -113,7 +181,8 @@ public sealed class MonitorTests : IDisposable
         monitor.Dispose();
 
         seen.Select(e => e.Message).ShouldBe(["yes", "again"]);
-        seen.Select(e => e.Index).ShouldBe([1L, 2L]);
+        // The one left out of the view went to the session log, and took the number between.
+        seen.Select(e => e.Index).ShouldBe([1L, 3L]);
         monitor.Recent().ShouldBe(seen);
         Lines("GSMonitorLog").Length.ShouldBe(2);
     }
@@ -167,11 +236,11 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
-    public void A_message_stays_on_one_line_in_its_own_column()
+    public void A_message_is_trimmed_and_keeps_its_columns()
     {
-        using (var monitor = Open()) Log(monitor, MonitorType.Information, " a|b\r\nc ");
+        using (var monitor = Open()) Log(monitor, MonitorType.Information, " a|b ");
 
-        Lines("GSSessionLog").ShouldHaveSingleItem().Split('|')[^1].ShouldBe("a/b  c");
+        Lines("GSSessionLog").ShouldHaveSingleItem().ShouldEndWith("|Move|a|b");
     }
 
     [Fact]
@@ -194,16 +263,18 @@ public sealed class MonitorTests : IDisposable
         {
             var path = _folder.File(name);
             File.WriteAllText(path, "x");
-            File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-days));
+            File.SetCreationTimeUtc(path, DateTime.UtcNow.AddDays(-days));
             return path;
         }
         var old = Create("GSSessionLog2020-01-01-00.txt", 8);
+        var chart = Create("GSPulsesChartLog2020-01-01.txt", 8);
         var recent = Create("GSErrorLog2020-01-02-00.txt", 6);
         var other = Create("notes.txt", 30);
 
         using var monitor = Open();
 
         File.Exists(old).ShouldBeFalse();
+        File.Exists(chart).ShouldBeFalse();
         File.Exists(recent).ShouldBeTrue();
         File.Exists(other).ShouldBeTrue();
     }
@@ -223,6 +294,22 @@ public sealed class MonitorTests : IDisposable
         Lines("GSSessionLog").ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Chart_lines_go_to_the_slot_s_chart_log_as_they_are()
+    {
+        using (var monitor = Open())
+        {
+            monitor.Chart(2, "Plot", ["2|1|2026-01-01 00:00:00.000|Start|Plot"]);
+            monitor.Chart(2, "..\\elsewhere", ["not written"]);
+        }
+
+        var file = Directory.GetFiles(_folder.Path, "GS*ChartLog*.txt").ShouldHaveSingleItem();
+        Path.GetFileName(file).ShouldStartWith("GSPlotChartLog");
+        file.ShouldEndWith("-2.txt");
+        File.ReadAllLines(file).ShouldBe(["2|1|2026-01-01 00:00:00.000|Start|Plot"]);
+        LogFiles.List(_folder.Path).ShouldBeEmpty();
+    }
+
     // ---------------------------------------------------------------- link traffic
 
     private static LinkLogEntry Entry(LinkEvent kind, RequestKind request = RequestKind.Query,
@@ -239,14 +326,36 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
-    public void Link_traffic_is_mount_data_with_bytes_time_and_sequence()
+    public void A_command_sent_is_written_as_GSServer_s_SendRequest()
     {
-        var entry = Traffic(Everything, Entry(LinkEvent.Completed)).ShouldHaveSingleItem();
+        var entry = Traffic(Everything, Entry(LinkEvent.Sent)).ShouldHaveSingleItem();
 
-        (entry.Slot, entry.Device, entry.Category, entry.Type, entry.Method)
-            .ShouldBe((3, MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, "Completed"));
-        foreach (var part in new[] { "#18234", "Query", "3.250 ms", "3A 6A 31 0D", ":j1." })
-            entry.Message.ShouldContain(part);
+        (entry.Slot, entry.Device, entry.Category, entry.Type, entry.Method, entry.Message)
+            .ShouldBe((3, MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, "SendRequest", ":j1"));
+    }
+
+    [Fact]
+    public void A_reply_is_written_as_GSServer_s_ReceiveResponse_with_its_command()
+    {
+        var reply = Entry(LinkEvent.Completed) with { Bytes = "=000080\r"u8.ToArray(), Request = ":j1\r"u8.ToArray() };
+
+        var entry = Traffic(Everything, reply).ShouldHaveSingleItem();
+
+        (entry.Type, entry.Method, entry.Message).ShouldBe((MonitorType.Data, "ReceiveResponse", ":j1|=000080"));
+    }
+
+    [Fact]
+    public void A_failed_request_is_an_abnormal_response()
+    {
+        var failed = Entry(LinkEvent.Completed, status: ReplyStatus.NoReply) with
+        {
+            Bytes = [], Request = ":j1\r"u8.ToArray()
+        };
+
+        var entry = Traffic(Everything, failed).ShouldHaveSingleItem();
+
+        (entry.Type, entry.Method, entry.Message)
+            .ShouldBe((MonitorType.Warning, "ReceiveResponse", ":j1|Abnormal Response|Received||NoReply"));
     }
 
     [Theory]
@@ -263,11 +372,11 @@ public sealed class MonitorTests : IDisposable
     {
         Traffic(new(), Entry(LinkEvent.Sent), Entry(LinkEvent.LateReply));
 
-        Lines("GSSessionLog").ShouldHaveSingleItem().ShouldContain("|LateReply|");
+        Lines("GSSessionLog").ShouldHaveSingleItem().ShouldContain("|LateReply|#18234|");
     }
 
     [Fact]
-    public void Successful_polls_are_left_out_unless_enabled()
+    public void Polls_are_written_like_any_command()
     {
         var polls = new[]
         {
@@ -275,8 +384,7 @@ public sealed class MonitorTests : IDisposable
             Entry(LinkEvent.Completed, RequestKind.Poll, ReplyStatus.NoReply)
         };
 
-        Traffic(Everything, polls).ShouldHaveSingleItem().Type.ShouldBe(MonitorType.Warning);
-        Traffic(Everything with { LogPolls = true }, polls).Count.ShouldBe(3);
+        Traffic(Everything, polls).Count.ShouldBe(3);
     }
 
     // ---------------------------------------------------------------- .NET logging

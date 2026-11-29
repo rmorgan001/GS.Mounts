@@ -24,7 +24,7 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
 {
     // What the link logs of its exchanges, whatever their level.
     private static readonly HashSet<string> Exchanges =
-        ["Sent", "Completed", "LateReply", "Drained", "LaneSlow", "LaneRecovered", "ReopenFailed"];
+        ["SendRequest", "ReceiveResponse", "LateReply", "Drained", "LaneSlow", "LaneRecovered", "ReopenFailed"];
 
     /// <summary>The most entries shown at once.</summary>
     public const int Shown = 500;

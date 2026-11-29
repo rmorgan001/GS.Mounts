@@ -23,7 +23,7 @@ public interface ILogSource
     /// <summary>The live monitor is collecting entries.</summary>
     bool MonitorRunning { get; }
 
-    /// <summary>What the live monitor holds, in the order it happened.</summary>
+    /// <summary>What the live monitor holds, in the order of the ID numbers.</summary>
     IReadOnlyList<MonitorEntry> Live();
 
     /// <summary>The log files' names, newest first.</summary>

@@ -28,6 +28,7 @@ namespace GS.Mounts.Infrastructure.Logging;
 /// The monitor, structured like GSServer's: errors go to the error and session logs, warnings and
 /// information to the session log, and while it runs, entries passing the device, category and type
 /// filters are shown live and optionally written to the monitor log. One thread does all the writing.
+/// Lines are GSServer's, with the slot after the second column. That column is the entry's ID number.
 /// </summary>
 public sealed class MountMonitor : IMonitor, IDisposable
 {
@@ -37,7 +38,10 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private const int QueueCapacity = 20_000;
     private const int RetentionDays = 7;
 
-    private readonly record struct Item(MonitorEntry? Entry, LinkLogEntry Link, PulseEntry? Pulse);
+    private readonly record struct Item(
+        MonitorEntry? Entry, LinkLogEntry Link, PulseEntry? Pulse, ChartLines? Chart = null);
+
+    private sealed record ChartLines(int Slot, string Chart, IReadOnlyList<string> Lines);
 
     private readonly ConcurrentQueue<Item> _queue = new();
     private readonly AutoResetEvent _wake = new(false);
@@ -46,9 +50,12 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private readonly LogFile _session;
     private readonly LogFile _errors;
     private readonly LogFile _monitor;
+    private readonly string? _directory;
+    // One file for each slot's chart, so that recordings do not run into each other. Writer thread only.
+    private readonly Dictionary<(int Slot, string Chart), LogFile> _charts = [];
     private readonly Thread _writer;
     private MonitorSettings _settings;
-    private long _viewIndex;
+    private long _lastId;
     private int _count;
     private int _dropped;
     private volatile bool _stopping;
@@ -66,6 +73,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
                 System.IO.File.WriteAllBytes(probe, []);
                 System.IO.File.Delete(probe);
                 DeleteOldLogs(directory);
+                // Numbering goes on from the logs already there, so that an ID names one entry.
+                _lastId = LogFiles.LastId(directory);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
                                           or NotSupportedException or System.Security.SecurityException)
@@ -77,7 +86,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
         }
         _clock = clock;
         _settings = settings;
-        var stamp = DateTime.UtcNow.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
+        _directory = directory;
+        var stamp = DateTime.Now.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
         string? File(string name) => directory is null ? null : Path.Combine(directory, name + stamp);
         _session = new LogFile(File("GSSessionLog"));
         _errors = new LogFile(File("GSErrorLog"));
@@ -133,6 +143,14 @@ public sealed class MountMonitor : IMonitor, IDisposable
     /// <inheritdoc />
     public void Pulse(PulseEntry pulse) => Enqueue(new Item(null, default, pulse), MonitorType.Data);
 
+    /// <inheritdoc />
+    public void Chart(int slot, string chart, IReadOnlyList<string> lines)
+    {
+        // The name goes into a file's name, so only the charts there are will do.
+        if (chart is not ("Plot" or "Pulses") || lines.Count == 0) return;
+        Enqueue(new Item(null, default, null, new ChartLines(slot, chart, [.. lines])), MonitorType.Data);
+    }
+
     /// <summary>Queues link traffic, whose text is built later on the writer thread.</summary>
     internal void LogLink(in LinkLogEntry link, MonitorType type)
     {
@@ -183,12 +201,14 @@ public sealed class MountMonitor : IMonitor, IDisposable
                     MonitorCategory.Server, MonitorType.Warning, Environment.CurrentManagedThreadId,
                     nameof(MountMonitor), $"{dropped} monitor entries were dropped")));
             }
-            foreach (var file in new[] { _session, _errors, _monitor }) Guard(file.Flush);
+            foreach (var file in Files()) Guard(file.Flush);
             if (last) break;
             _wake.WaitOne(250);
         }
-        foreach (var file in new[] { _session, _errors, _monitor }) Guard(file.Dispose);
+        foreach (var file in Files()) Guard(file.Dispose);
     }
+
+    private List<LogFile> Files() => [_session, _errors, _monitor, .. _charts.Values];
 
     // A full disk or a faulty listener must not end the writer; there is nowhere left to report it.
     private static void Guard(Action action)
@@ -210,57 +230,67 @@ public sealed class MountMonitor : IMonitor, IDisposable
             PulseAdded?.Invoke(this, pulse);
             return;
         }
+        if (item.Chart is { } chart)
+        {
+            Write(chart);
+            return;
+        }
         var entry = item.Entry!;
-        if (entry.Method.Length == 0)
-            entry = entry with { Method = item.Link.Event.ToString(), Message = Describe(item.Link) };
-        Route(entry with { Message = OneColumn(entry.Message) });
+        if (entry.Method.Length == 0) entry = MonitorLinkLog.Describe(entry, item.Link);
+        // As GSServer: the message is trimmed and otherwise written as it is, columns and further lines included.
+        Route(entry with { Message = entry.Message.Trim() });
     }
 
     private void Route(MonitorEntry entry)
     {
         var settings = Settings;
-        if (entry.Type == MonitorType.Error) _errors.Write(entry);
-        if (settings.LogSession
-            && entry.Type is MonitorType.Information or MonitorType.Warning or MonitorType.Error)
-            _session.Write(entry);
+        var error = entry.Type == MonitorType.Error;
+        var session = settings.LogSession
+                      && entry.Type is MonitorType.Information or MonitorType.Warning or MonitorType.Error;
+        var shown = Shows(settings, entry.Device, entry.Category, entry.Type);
+        // Only what goes somewhere takes a number.
+        if (error || session || shown) entry = entry with { Index = ++_lastId };
+
+        if (error) _errors.Write(entry);
+        if (session) _session.Write(entry);
         if (entry.Type is MonitorType.Warning or MonitorType.Error)
             Guard(() => Alerted?.Invoke(this, entry));
 
-        if (!Shows(settings, entry.Device, entry.Category, entry.Type)) return;
-        var shown = entry with { Index = ++_viewIndex };
+        if (!shown) return;
         lock (_recent)
         {
             if (_recent.Count == RecentCapacity) _recent.Dequeue();
-            _recent.Enqueue(shown);
+            _recent.Enqueue(entry);
         }
-        if (settings.LogMonitor) _monitor.Write(shown);
-        EntryAdded?.Invoke(this, shown);
+        if (settings.LogMonitor) _monitor.Write(entry);
+        EntryAdded?.Invoke(this, entry);
+    }
+
+    // GSServer's name, GS{chart}ChartLog{year-day-month}.txt, with the slot after it.
+    private void Write(ChartLines chart)
+    {
+        if (_directory is null) return;
+        var key = (chart.Slot, chart.Chart);
+        if (!_charts.TryGetValue(key, out var file))
+            _charts[key] = file = new LogFile(Path.Combine(_directory, string.Create(CultureInfo.InvariantCulture,
+                $"GS{chart.Chart}ChartLog{DateTime.Now:yyyy-dd-MM}-{chart.Slot}.txt")));
+        foreach (var line in chart.Lines) file.Write(line);
     }
 
     private static bool Shows(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
         s.StartMonitor && s.Devices.Contains(device) && s.Categories.Contains(category) && s.Types.Contains(type);
 
-    private static string OneColumn(string message) =>
-        message.Trim().Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ');
-
-    private static string Describe(in LinkLogEntry link)
-    {
-        var ascii = new StringBuilder(link.Bytes.Length);
-        foreach (var b in link.Bytes) ascii.Append(b is >= 32 and < 127 ? (char)b : '.');
-        var hex = BitConverter.ToString(link.Bytes).Replace('-', ' ');
-        return string.Create(CultureInfo.InvariantCulture,
-            $"#{link.Seq} {link.Kind} {link.Status} {link.Elapsed.TotalMilliseconds:F3} ms qpc {link.Timestamp} [{hex}] {ascii}");
-    }
-
     private static void DeleteOldLogs(string directory)
     {
         var limit = DateTime.UtcNow.AddDays(-RetentionDays);
-        foreach (var name in new[] { "GSSessionLog", "GSErrorLog", "GSMonitorLog" })
+        // GSServer's names and its measure of age. Its chart logs are GSPlotChartLog and GSPulsesChartLog.
+        foreach (var name in new[]
+                     { "GSSessionLog", "GSErrorLog", "GSChartingLog", "GSMonitorLog", "GSPlotChartLog", "GSPulsesChartLog" })
         foreach (var path in Directory.GetFiles(directory, name + "*.txt"))
         {
             Guard(() =>
             {
-                if (File.GetLastWriteTimeUtc(path) < limit) File.Delete(path);
+                if (System.IO.File.GetCreationTimeUtc(path) < limit) System.IO.File.Delete(path);
             });
         }
     }
@@ -269,15 +299,15 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private sealed class LogFile(string? path) : IDisposable
     {
         private StreamWriter? _stream;
-        private long _index;
 
-        public void Write(MonitorEntry e)
+        public void Write(MonitorEntry e) => Write(LogFiles.Line(e));
+
+        public void Write(string line)
         {
             if (path is null) return;
             _stream ??= new StreamWriter(
                 new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(true));
-            _stream.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"{e.Utc:yyyy-MM-dd HH:mm:ss.ffffff}|{++_index:00000}|{e.Slot}|{e.Device}|{e.Category}|{e.Type}|{e.Thread}|{e.Method}|{e.Message}"));
+            _stream.WriteLine(line);
         }
 
         public void Flush() => _stream?.Flush();

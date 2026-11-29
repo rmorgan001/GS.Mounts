@@ -22,12 +22,40 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 ## Logging (decision 2026-11-27: option A) — committed 2026-11-27
 - Serilog removed. `MountMonitor` follows the GSServer Monitor; spec sections 3, 4, 5, 13.1 and 14.2 updated.
-- Differences from GSServer: a slot column; UTC to microseconds; one writer thread with files kept open;
-  no Focuser device or Notes category; old logs aged by last write.
-- Defaults: session log on, monitor stopped, devices Server and Telescope, categories Server, Driver and
-  Mount, types Information, Warning and Error.
-- To wire up in step 6: monitor settings changes (`Apply`), startup information, and pulse records from
-  `PulseWorker` to `IMonitor.Pulse`.
+- Superseded 2026-11-29: see "Logs as GSServer writes them" below.
+
+## Logs as GSServer writes them (owner, 2026-11-29)
+
+The monitor, its line format and its messages follow GSServer, so that tools.greenswamp.org reads these logs. The
+slot column stays.
+- The logs page shows the live monitor in ID order (it was sorted by the performance counter), local times and
+  the thread.
+- Line: `time|ID|slot|device|category|type|thread|method|message`, local time to the millisecond. Messages are
+  trimmed and otherwise written as they are, `|` and further lines included.
+- **ID** (second column, GSServer's index) is the entry's key: one number per entry, the same in the session, error
+  and monitor logs and the live view, going on from the logs already in the folder. GSServer numbers each file by
+  itself. The logs page shows it first.
+- Devices and categories have GSServer's lists (Focuser and Notes added, unused). Old logs are aged by creation.
+  The "Include position polls" switch is gone: polls are logged like any command.
+- Entries: the telescope driver's members (`Telescope|Driver`, `Com/DriverRecords.cs`); `SendRequest` and
+  `ReceiveResponse`; `PulseGuide`, `AxisPulse_Enter`, `AxisPulse_Exit`; `MountStart`, `MountConnect`, `MountStop`,
+  `SerialRecovery`, `set_` settings, `SlewMount`, `SkyGoTo`, `GoToAsync`, `AbortSlew`, `StopAxes`, `set_Tracking`,
+  `SetTracking`, `SyncToTargetRaDec`, `set_AtPark`, `set_IsSideOfPier`, `set_LimitAlarm`, `CheckAxisLimits`.
+- Chart logs: `GSPlotChartLog{yyyy-dd-MM}-{slot}.txt` and `GSPulsesChartLog…`, GSServer's lines, a file per slot.
+- Environment file: `.log`, GSServer's first line and section headings.
+- Checked with the site's analyzers on logs from a simulated slot: 20 of 20 guide pulses matched with no parse
+  issues, both chart logs read with no bad lines, and the session and environment logs were recognised.
+
+What still differs:
+- Only the simulator exists, so mount commands are its own; GSServer's Sky-Watcher commands (`:j1`, `:X…`,
+  firmware reads, `AxisSlew_Advanced`) will come with that driver. The site's tracking and firmware checks need them.
+- GSServer's entries for its WPF windows, hand pad, game pad, PEC, alignment and voice are not written. Entries of
+  the parts GSServer lacks (mount API, alerts, link health, startup facts) keep their own text.
+- No `.ctor|GS.Server, Version=` entry, so the site shows no GS Server version. No shortest-pulse setting, so those
+  columns of `AxisPulse_Enter` are 0. `get_RightAscension` and `get_Declination` log `XForm|` only, not `Internal|`.
+- `SlewMount` gives the target in sky coordinates (empty for park and home), not axis angles.
+- The monitor still starts with some devices, categories and types ticked; GSServer starts with none.
+- The site's environment page calls the 64-bit server's virtual memory high for a 32-bit program.
 
 ## Step 5, part 2: pointing layer
 

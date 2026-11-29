@@ -49,7 +49,7 @@ public sealed class ServerSetupTests : IDisposable
     {
         _h.Settings.UpdateServer(_h.Settings.Server with
         {
-            AccessCodeHash = "hash", Logging = new() { LogPolls = true }
+            AccessCodeHash = "hash", Logging = new() { LogMonitor = true }
         });
         var view = new ServerSettingsViewModel(Setup) { Language = "de-DE" };
 
@@ -58,7 +58,7 @@ public sealed class ServerSetupTests : IDisposable
         var saved = _h.Settings.Server;
         saved.Language.ShouldBe("de-DE");
         saved.AccessCodeHash.ShouldBe("hash");
-        saved.Logging.LogPolls.ShouldBeTrue();
+        saved.Logging.LogMonitor.ShouldBeTrue();
     }
 
     // ---- The monitor, in a dialog on the logs page -----------------------------------------------------
@@ -82,7 +82,7 @@ public sealed class ServerSetupTests : IDisposable
     [Fact]
     public void The_monitor_s_dialog_saves_its_own_choices_and_nothing_else()
     {
-        var view = new MonitorSettingsViewModel(Setup) { LogPolls = true };
+        var view = new MonitorSettingsViewModel(Setup) { LogMonitor = true };
         view.Set(MonitorDevice.Ui, true);
         view.Set(MonitorDevice.Server, false);
         view.Set(MonitorCategory.Alignment, true);
@@ -94,7 +94,7 @@ public sealed class ServerSetupTests : IDisposable
 
         var saved = _h.Settings.Server;
         saved.Language.ShouldBe("it-IT");
-        saved.Logging.LogPolls.ShouldBeTrue();
+        saved.Logging.LogMonitor.ShouldBeTrue();
         saved.Logging.Devices.ShouldBe([MonitorDevice.Telescope, MonitorDevice.Ui], ignoreOrder: true);
         saved.Logging.Categories.ShouldContain(MonitorCategory.Alignment);
         saved.Logging.Types.ShouldContain(MonitorType.Debug);
@@ -104,13 +104,13 @@ public sealed class ServerSetupTests : IDisposable
     public void Cancelling_the_dialog_puts_its_boxes_back()
     {
         var view = new MonitorSettingsViewModel(Setup);
-        var polls = view.LogPolls;
-        view.LogPolls = !polls;
+        var logged = view.LogMonitor;
+        view.LogMonitor = !logged;
         view.Set(MonitorType.Debug, true);
 
         view.Load();
 
-        view.LogPolls.ShouldBe(polls);
+        view.LogMonitor.ShouldBe(logged);
         view.Has(MonitorType.Debug).ShouldBeFalse();
     }
 

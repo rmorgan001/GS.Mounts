@@ -29,4 +29,10 @@ public interface IMonitor
 
     /// <summary>Records a guide pulse for the chart.</summary>
     void Pulse(PulseEntry pulse);
+
+    /// <summary>Writes lines to a slot's chart log, as they are.</summary>
+    /// <param name="slot">Slot number.</param>
+    /// <param name="chart">Plot or Pulses, which names the file.</param>
+    /// <param name="lines">Complete lines of the chart log.</param>
+    void Chart(int slot, string chart, IReadOnlyList<string> lines) { }
 }

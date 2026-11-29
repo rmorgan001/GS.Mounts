@@ -38,7 +38,6 @@ public sealed class MonitorSettingsViewModel : ObservableObject
     public bool StartMonitor { get; set; }
     public bool LogMonitor { get; set; }
     public bool LogSession { get; set; }
-    public bool LogPolls { get; set; }
 
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
@@ -63,8 +62,8 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         Fill(_devices, logging.Devices);
         Fill(_categories, logging.Categories);
         Fill(_types, logging.Types);
-        (StartMonitor, LogMonitor, LogSession, LogPolls) =
-            (logging.StartMonitor, logging.LogMonitor, logging.LogSession, logging.LogPolls);
+        (StartMonitor, LogMonitor, LogSession) =
+            (logging.StartMonitor, logging.LogMonitor, logging.LogSession);
         ErrorMessage = null;
     }
 
@@ -80,7 +79,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
                 {
                     Devices = [.. _devices.Order()], Categories = [.. _categories.Order()],
                     Types = [.. _types.Order()], StartMonitor = StartMonitor, LogMonitor = LogMonitor,
-                    LogSession = LogSession, LogPolls = LogPolls
+                    LogSession = LogSession
                 }
             });
             Load();

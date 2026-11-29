@@ -508,18 +508,79 @@ public sealed class TelescopeTests : IDisposable
         state["AtHome"].ShouldBe(true);
     }
 
+    private (MonitorType Type, string Method, string Message)[] DriverRecords() =>
+    [
+        .. _h.Monitor.Records
+            .Where(r => r is { Device: MonitorDevice.Telescope, Category: MonitorCategory.Driver })
+            .Select(r => (r.Type, r.Method, r.Message))
+    ];
+
     [Fact]
-    public void Calls_are_logged_at_debug_level()
+    public void Calls_are_logged_as_GSServer_logs_them()
     {
         var telescope = Connected();
         var id = ((TelescopeComBase)telescope).InstanceId;
 
         _ = telescope.AtHome;
-        Should.Throw<InvalidValueException>(() => telescope.SlewToCoordinatesAsync(25, 0));
+        _ = telescope.IsPulseGuiding;
+        _ = telescope.DeviceState;
+        telescope.Tracking = true;
+        telescope.TargetRightAscension = 1.5;
+        telescope.PulseGuide(GuideDirections.guideEast, 20);
 
-        var debug = _h.Monitor.Entries.Where(e => e.Type == MonitorType.Debug && e.Slot == 1)
-            .Select(e => e.Message).ToArray();
-        debug.ShouldContain(m => m.Contains($"|{id}|AtHome|") && m.Contains("True") && m.Contains(" ms"));
-        debug.ShouldContain(m => m.Contains("SlewToCoordinatesAsync|25, 0") && m.Contains("InvalidValueException"));
+        var records = DriverRecords();
+        records.ShouldContain((MonitorType.Information, "set_Connected", $"True|{id}"));
+        records.ShouldContain((MonitorType.Data, "get_AtHome", "True"));
+        records.ShouldContain((MonitorType.Data, "get_IsPulseGuiding", "False"));
+        records.ShouldContain((MonitorType.Information, "set_Tracking", "True"));
+        records.ShouldContain((MonitorType.Information, "set_TargetRightAscension", "01h 30:00.00"));
+        records.ShouldContain((MonitorType.Information, "PulseGuide", "guideEast,20"));
+        var state = records.Single(r => r.Method == "get_DeviceState");
+        state.Type.ShouldBe(MonitorType.Information);
+        state.Message.ShouldStartWith("Altitude-");
+        state.Message.ShouldContain("|IsPulseGuiding-False|RightAscension-");
+        state.Message.ShouldEndWith("|");
+    }
+
+    [Fact]
+    public void Refused_calls_are_logged_under_GSServer_s_checks()
+    {
+        var telescope = Connected();
+        var id = ((TelescopeComBase)telescope).InstanceId;
+
+        Should.Throw<InvalidValueException>(() => telescope.SlewToCoordinatesAsync(25, 0));
+        Should.Throw<ASCOM.InvalidOperationException>(() => telescope.PulseGuide(GuideDirections.guideEast, 20));
+        telescope.Connected = false;
+        Should.Throw<NotConnectedException>(() => _ = telescope.RightAscension);
+
+        var records = DriverRecords();
+        records.ShouldContain(r => r.Type == MonitorType.Warning && r.Method == "CheckRange"
+                                   && r.Message.Contains("|SlewToCoordinatesAsync|"));
+        records.ShouldContain(r => r.Type == MonitorType.Warning && r.Method == "PulseGuide"
+                                   && r.Message.Contains("tracking"));
+        records.ShouldContain((MonitorType.Warning, "CheckConnected", $"RightAscension|{id}|Not connected"));
+        // As GSServer, a pulse refused for the mount's state is not logged as a command.
+        records.ShouldNotContain(r => r.Type == MonitorType.Information && r.Method == "PulseGuide");
+    }
+
+    [Fact]
+    public void A_pulse_is_logged_from_command_to_end_in_GSServer_s_entries()
+    {
+        var telescope = Connected();
+        telescope.Tracking = true;
+
+        telescope.PulseGuide(GuideDirections.guideWest, 50);
+        SessionHarness.Until(() => _h.Monitor.Records.Any(r => r.Method == "AxisPulse_Exit"), "the pulse's end");
+
+        var order = _h.Monitor.Records.Select(r => r.Method)
+            .Where(m => m is "PulseGuide" or "AxisPulse_Enter" or "AxisPulse_Exit").ToArray();
+        // The driver's command, the server's, then the axis.
+        order.ShouldBe(["PulseGuide", "PulseGuide", "AxisPulse_Enter", "AxisPulse_Exit"]);
+        _h.Monitor.Records.ShouldContain(r => r.Device == MonitorDevice.Server
+            && r.Category == MonitorCategory.Mount && r.Method == "PulseGuide" && r.Message == "guideWest|50");
+        var enter = _h.Monitor.Records.Single(r => r.Method == "AxisPulse_Enter").Message.Split('|');
+        (enter[0], enter[2]).ShouldBe(("Axis1", "50"));
+        var exit = _h.Monitor.Records.Single(r => r.Method == "AxisPulse_Exit").Message.Split('|');
+        exit[1..].ShouldBe(enter);
     }
 }

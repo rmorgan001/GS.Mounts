@@ -25,7 +25,11 @@ public interface IPulseControl
 
     /// <summary>Starts a pulse and returns once the mount has taken it.</summary>
     /// <exception cref="InvalidOperationException">A pulse is already running on the axis.</exception>
-    void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds);
+    /// <param name="axis">The axis.</param>
+    /// <param name="guideRateDegreesPerSecond">Signed rate added to tracking.</param>
+    /// <param name="milliseconds">How long the pulse lasts, backlash included.</param>
+    /// <param name="backlashMilliseconds">The part of that added to take up backlash, which the log shows apart.</param>
+    void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0);
 
     /// <summary>Ends all pulses, stopping their axes, and returns when they have ended.</summary>
     void Cancel();

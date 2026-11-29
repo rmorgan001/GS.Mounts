@@ -56,23 +56,37 @@ public abstract class ComObjectBase
             return "";
         });
 
-    // Every COM call: translated errors and a debug entry with its result and duration (spec section 11.7).
+    // Every COM call: translated errors, and entries before and after it (spec section 11.7).
     private protected T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
     {
         var start = _context.Clock.GetTimestamp();
         try
         {
+            LogStarted(kind, member, arguments);
             var result = body();
-            Log(member, arguments, result, start);
+            LogFinished(kind, member, arguments, result, start);
             return result;
         }
         catch (Exception e)
         {
             var translated = AscomErrors.Translate(e, member, kind);
-            Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
+            LogFailed(kind, member, arguments, translated, start);
             throw translated;
         }
     }
+
+    // Before the member does its work.
+    private protected virtual void LogStarted(MemberKind kind, string member, string arguments)
+    {
+    }
+
+    private protected virtual void LogFinished(
+        MemberKind kind, string member, string arguments, object? result, long start) =>
+        Log(member, arguments, result, start);
+
+    private protected virtual void LogFailed(
+        MemberKind kind, string member, string arguments, Exception translated, long start) =>
+        Log(member, arguments, $"{translated.GetType().Name}: {translated.Message}", start);
 
     private void Log(string member, string arguments, object? result, long start)
     {

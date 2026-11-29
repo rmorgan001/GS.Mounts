@@ -24,6 +24,8 @@ public enum MonitorDevice
     Server,
     /// <summary>A telescope: ASCOM and API calls and mount traffic.</summary>
     Telescope,
+    /// <summary>A focuser, as GSServer's list has it. Nothing here is one.</summary>
+    Focuser,
     /// <summary>The user interface.</summary>
     Ui
 }
@@ -41,6 +43,8 @@ public enum MonitorCategory
     Server,
     /// <summary>Commands to and replies from a mount.</summary>
     Mount,
+    /// <summary>Notes, as GSServer's list has them. Nothing here writes any.</summary>
+    Notes,
     /// <summary>Alignment.</summary>
     Alignment
 }
@@ -63,7 +67,10 @@ public enum MonitorType
 /// <summary>One monitor entry.</summary>
 /// <param name="Utc">When it happened.</param>
 /// <param name="Timestamp">The same moment as a clock timestamp, for ordering.</param>
-/// <param name="Index">Position in the log or view that holds it.</param>
+/// <param name="Index">
+/// The entry's ID number, its key: it goes up by one for each entry written or shown, and is the same in every log
+/// and in the live view.
+/// </param>
 /// <param name="Slot">Slot number, or 0 for the server.</param>
 /// <param name="Device">Source.</param>
 /// <param name="Category">Part of the program.</param>

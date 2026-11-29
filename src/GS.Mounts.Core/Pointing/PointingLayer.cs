@@ -58,6 +58,7 @@ public sealed class PointingLayer : IDisposable
         public EquatorialCoordinates? Target { get; } = target;
         // Never disposed: a stop may cancel it at any time.
         public CancellationTokenSource Cancel { get; } = new();
+        public long Started { get; set; }
         public Task Task { get; set; } = Task.CompletedTask;
     }
 
@@ -126,6 +127,10 @@ public sealed class PointingLayer : IDisposable
     private long _limitHalts;
     // Where the axes were at the last look, to tell what a commanded axis moved from what tracking did.
     private AxisPosition _movedFrom;
+    // What the log was last told, so that only changes are noted.
+    private bool _trackingNoted;
+    private bool _limitAlarm;
+    private PierSide _sideNoted = PierSide.Unknown;
 
     private readonly struct Stopping : IDisposable
     {
@@ -178,6 +183,12 @@ public sealed class PointingLayer : IDisposable
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
     }
+
+    /// <summary>
+    /// Something done that the log records. Raised from the thread doing it, which may hold a lock, so a handler
+    /// must only queue it.
+    /// </summary>
+    public event EventHandler<LayerNote>? Noted;
 
     /// <summary>The mount parked or unparked; the owner saves the state.</summary>
     public event EventHandler<bool>? ParkedChanged;
@@ -452,6 +463,7 @@ public sealed class PointingLayer : IDisposable
     private string? UpdateAt(AxisPosition? polled, long sentTimestamp = 0)
     {
         string? fault = null;
+        if (polled is { } seen) NoteSide(seen);
         if (_parking.AtPark || _motion is not null) return null;
         var moving = MovingByCommand;
         if (moving || _tracking)
@@ -466,6 +478,7 @@ public sealed class PointingLayer : IDisposable
                 : Reached(excess);
             if (passed is not null)
             {
+                NoteLimit(passed);
                 fault = StopWithFault($"The {passed} limit was passed; the mount was stopped", FaultKind.Limit);
                 if (!halting)
                 {
@@ -512,9 +525,12 @@ public sealed class PointingLayer : IDisposable
     /// <summary>Stops everything at once, tracking included.</summary>
     public void EmergencyStop()
     {
+        var interrupted = _motion?.State;
         using var stopping = new Stopping(this);
         _motion?.Cancel.Cancel();
         _mount.EmergencyStopAll();
+        // After the stop, which waits for nothing.
+        Note("StopAxes", Named(interrupted));
         lock (_commands)
         {
             EndMotion();
@@ -638,6 +654,7 @@ public sealed class PointingLayer : IDisposable
         if (!on) TryCancelPulses();
         if (on && AltAz && _motion is null) NewTracker(null);
         Refresh();
+        NoteTracking();
     });
 
     // Changes what the axes should be doing, with _apply held. If that cannot be carried out the mount is neither
@@ -954,6 +971,7 @@ public sealed class PointingLayer : IDisposable
     public void AbortSlew()
     {
         _parking.RequireUnparked(nameof(AbortSlew));
+        Note("AbortSlew", $"{Named(_motion?.State)}|{Tracking}");
         using var halt = new Stopping(this);
         // Counted before anything stops, so that Slewing never reads false while an axis is still braking.
         Interlocked.Increment(ref _stopping);
@@ -1275,6 +1293,8 @@ public sealed class PointingLayer : IDisposable
             PositionsChanged();
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
             ClearFault();
+            Note("SyncToTargetRaDec",
+                $" {position.RightAscensionHours}|{position.DeclinationDegrees}|{_tracking}");
         }
         Commanded?.Invoke(this, MountAnnouncement.Synced);
     }
@@ -1334,6 +1354,7 @@ public sealed class PointingLayer : IDisposable
             var rate = degreesPerSecond ?? (declination ? _guideRateDec : _guideRateRa);
             // North and east are the directions in which declination and right ascension increase.
             var positive = direction is GuideDirection.North or GuideDirection.East;
+            Note("PulseGuide", $"guide{direction}|{milliseconds}", NoteLevel.Data, ofMount: true);
             if (AltAz)
             {
                 if (degreesPerSecond is not null)
@@ -1366,7 +1387,7 @@ public sealed class PointingLayer : IDisposable
                 lock (_apply)
                 {
                     Superseded(axis);
-                    _pulses.Pulse(axis, signed, length);
+                    _pulses.Pulse(axis, signed, length, length - milliseconds);
                     if (declination && signed != 0) _lastDecPulsePositive = signed > 0;
                 }
             }
@@ -1451,8 +1472,13 @@ public sealed class PointingLayer : IDisposable
     private Task Begin(Motion motion, Action<CancellationToken> body)
     {
         Prepare(motion);
+        motion.Started = _time.GetTimestamp();
         // A motion blocks its thread for as long as it lasts, so it gets one of its own.
-        var run = Task.Factory.StartNew(() => body(motion.Cancel.Token), CancellationToken.None,
+        var run = Task.Factory.StartNew(() =>
+            {
+                NoteSlew(motion);
+                body(motion.Cancel.Token);
+            }, CancellationToken.None,
             TaskCreationOptions.LongRunning, TaskScheduler.Default);
         return motion.Task = Finishing(motion, run);
     }
@@ -1463,14 +1489,27 @@ public sealed class PointingLayer : IDisposable
         {
             await run.ConfigureAwait(false);
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch (OperationCanceledException)
         {
+            if (motion.State != SlewState.MoveAxis)
+                Note("GoToAsync", "GoTo cancelled by command", NoteLevel.Warning);
+            // Whoever cancelled it sees to the rest.
+            throw;
+        }
+        catch (Exception e)
+        {
+            if (motion.State != SlewState.MoveAxis)
+            {
+                Note("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
+                NoteFinished(motion, 1);
+            }
             if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
                 && !motion.Cancel.IsCancellationRequested)
                 SlewFailed?.Invoke(this, e.Message);
             Finish(motion, e);
             throw;
         }
+        if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis) NoteFinished(motion, 0);
         Finish(motion, null);
     }
 
@@ -1548,6 +1587,7 @@ public sealed class PointingLayer : IDisposable
         foreach (var axis in BothAxes) Volatile.Write(ref _trackingRates[(int)axis], 0);
         TryCancelPulses();
         Array.Clear(_unsent);
+        NoteTracking();
     }
 
     private void CancelPulses()
@@ -1589,6 +1629,11 @@ public sealed class PointingLayer : IDisposable
 
     private void ClearFault()
     {
+        if (_limitAlarm)
+        {
+            _limitAlarm = false;
+            Note("set_LimitAlarm", "False");
+        }
         _fault = null;
         _lastError = null;
     }
@@ -1753,6 +1798,105 @@ public sealed class PointingLayer : IDisposable
         _options.EquatorialSystem == EquatorialSystem.J2000
             ? _celestial.J2000ToTopocentric(client, _options.Site, Now(), _options.Refraction)
             : client;
+
+    // ---- The log -----------------------------------------------------------------------------------------
+
+    private void Note(string method, FormattableString message, NoteLevel level = NoteLevel.Information,
+        bool ofMount = false)
+    {
+        if (Noted is { } noted)
+            noted(this, new LayerNote(method, FormattableString.Invariant(message), level, ofMount));
+    }
+
+    private void Note(string method, string message, NoteLevel level = NoteLevel.Information) =>
+        Noted?.Invoke(this, new LayerNote(method, message, level));
+
+    // GSServer's names for what a mount is doing.
+    private static string Named(SlewState? state) => state switch
+    {
+        null or SlewState.None => "SlewNone",
+        SlewState.Settling => "SlewSettle",
+        SlewState.MoveAxis => "SlewMoveAxis",
+        _ => "Slew" + state
+    };
+
+    private void NoteTracking()
+    {
+        if (_tracking == _trackingNoted) return;
+        _trackingNoted = _tracking;
+        var mode = !_tracking ? "Off" : AltAz ? "AltAz" : _options.Site.LatitudeDegrees < 0 ? "EqS" : "EqN";
+        var rate = _tracking ? _options.BaseRates.For(_rate) : 0;
+        Note("set_Tracking", $"{_tracking}");
+        // GSServer's columns: mode, arc seconds a second, PEC bin, the offsets of both axes.
+        Note("SetTracking", $"{mode}|{rate}|0|{_raOffset}|{_decOffset}");
+    }
+
+    private void NoteLimit(string passed)
+    {
+        _limitAlarm = true;
+        Note("set_LimitAlarm", "True", NoteLevel.Warning);
+        var horizon = passed == "horizon";
+        var action = horizon ? _options.HorizonAction : _options.MeridianAction;
+        var park = horizon ? _options.HorizonPark : _options.MeridianPark;
+        Note("CheckAxisLimits",
+            $"{(horizon ? "Horizon" : "Meridian")} Limit Alarm: Park: {action == LimitAction.Park} | Position: {park?.Name} | Stop Tracking: {action != LimitAction.Nothing}",
+            NoteLevel.Warning);
+    }
+
+    // The side of pier, noted when it changes. GSServer's columns: the side and the declination axis.
+    private void NoteSide(AxisPosition at)
+    {
+        if (Noted is null) return;
+        var side = _geometry.SideOfPier(_geometry.MountToApp(at));
+        if (side == _sideNoted) return;
+        _sideNoted = side;
+        Note("set_IsSideOfPier", $"pier{side}|{at.Axis2Degrees}");
+    }
+
+    // On the motion's own thread, before it commands the mount.
+    private void NoteSlew(Motion motion)
+    {
+        if (Noted is null || motion.State == SlewState.MoveAxis) return;
+        Attempted(() =>
+        {
+            var at = _position();
+            var to = motion.Target is { } target
+                ? FormattableString.Invariant($"{target.RightAscensionHours}|{target.DeclinationDegrees}")
+                : "|";
+            Note("SlewMount",
+                $"from|{at.Axis1Degrees}|{at.Axis2Degrees}|to|{to}|SlewType|{Named(motion.State)}");
+        });
+    }
+
+    private void NoteFinished(Motion motion, int code)
+    {
+        if (Noted is null) return;
+        Attempted(() =>
+        {
+            var at = _position();
+            var pointing = _geometry.ToEquatorial(_geometry.MountToApp(at), SiderealTimeHours);
+            var ra = Sexagesimal.Hours(pointing.RightAscensionHours);
+            var dec = Sexagesimal.Degrees(pointing.DeclinationDegrees, " ");
+            if (code == 0 && motion.Target is { } target)
+                Note("SkyGoTo",
+                    $"Current|{ra}|{dec}|Seconds|{_time.GetElapsedTime(motion.Started).TotalSeconds}|Target|{target.RightAscensionHours}|{target.DeclinationDegrees}");
+            Note("GoToAsync",
+                $"{Named(motion.State)} finished|code|{code}|{ra}|{dec}|Actual|{at.Axis1Degrees}|{at.Axis2Degrees}");
+        });
+    }
+
+    // A log entry that cannot be made must not fail the motion it describes.
+    private static void Attempted(Action note)
+    {
+        try
+        {
+            note();
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("Noting a motion: {0}", e.Message);
+        }
+    }
 
     private DateTime Now() => _time.GetUtcNow().UtcDateTime;
 

@@ -332,9 +332,9 @@
             <li><code>*.bak</code>: earlier copies. A file from an older version is backed up before it is updated.</li>
         </ul>
         <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
-        <p>The session, error and monitor logs are in <code>Documents\GS.Mounts</code>, kept for 7 days. Uninstalling leaves them.</p>
+        <p>The session, error, monitor and chart logs are in <code>Documents\GS.Mounts</code>, kept for 7 days. Their lines are laid out as GSServer’s, so GSServer’s log tools read them; after the time come an ID number, which names the entry in every log, and the mount. Uninstalling leaves them.</p>
         <p>Copies of the settings and sites are kept there too: the newest in <code>Latest</code> and the last 20 in <code>Snapshots</code>, taken at start, after saves, before an upgrade, at a clean exit and from <strong>Create support copy</strong>. <strong>Create support package</strong> zips the newest with two days of logs. Both are on the Settings page and the tray menu; they hold your site locations, never the access code.</p>
-        <p>A file describing the computer, <code>GSSEnvironment….txt</code>, is written with the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
+        <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written with the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 
     <section id="trouble">

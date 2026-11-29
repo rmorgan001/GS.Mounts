@@ -176,7 +176,6 @@
   <data name="LogSession" xml:space="preserve"><value>会话日志</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>实时监视</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>监视日志</value></data>
-  <data name="LogPolls" xml:space="preserve"><value>包含位置轮询</value></data>
   <data name="Devices" xml:space="preserve"><value>设备</value></data>
   <data name="Categories" xml:space="preserve"><value>类别</value></data>
   <data name="Types" xml:space="preserve"><value>类型</value></data>
@@ -191,6 +190,8 @@
   <data name="MonitorStopped" xml:space="preserve"><value>实时监视已关闭。开启位置：</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>显示 {1} 条中的 {0} 条，最新的在前。</value></data>
   <data name="Method" xml:space="preserve"><value>方法</value></data>
+  <data name="Time" xml:space="preserve"><value>时间</value></data>
+  <data name="Thread" xml:space="preserve"><value>线程</value></data>
   <data name="Message" xml:space="preserve"><value>消息</value></data>
   <data name="Device" xml:space="preserve"><value>设备</value></data>
   <data name="Category" xml:space="preserve"><value>类别</value></data>
@@ -699,7 +700,7 @@
   <data name="AlertExport" xml:space="preserve"><value>导出 CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>以弹出消息显示警告</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重警报总是通知）</value></data>
-  <data name="LogsAround" xml:space="preserve"><value>{0} UTC 前后五分钟内的记录</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>{0} 前后五分钟内的记录</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>警报（{0}）</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} 个错误</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} 个错误</value></data>
