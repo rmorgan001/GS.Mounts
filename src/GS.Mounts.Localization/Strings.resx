@@ -763,4 +763,33 @@ Stop the mounts and exit?</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Mount · driver · port</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Show how this was found</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Open notices of this mount</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0} because {1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>Amber</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>Grey</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>Check</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>Value</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>For</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>Explanation</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>OK</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>Failed</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>The last hour</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>Adjust thresholds</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>How health is calculated</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>The worst check wins. Unknown checks are ignored. A better colour shows only after it has held for 30 seconds.</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>Link state</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>Data freshness</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>Poll rate</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>Round-trip time</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>Link errors</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>Pulse latency</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>Pulse accuracy</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>Alerts</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>Limits</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>Clock</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>Driver checks</value></data>
 </root>

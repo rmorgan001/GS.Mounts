@@ -47,6 +47,10 @@
         }
     </tbody>
 </table>
+@if (_view!.HealthSlot is { } shown)
+{
+    <HealthDialog @key="shown" Slot="shown" Closed="_view.CloseHealth" />
+}
 
 @code {
     // Once a second is as fast as anyone reads a table.

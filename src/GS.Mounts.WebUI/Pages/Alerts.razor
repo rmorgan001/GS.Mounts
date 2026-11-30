@@ -26,10 +26,14 @@
     private IAlertService? _alerts;
     private AlertsViewModel? _view;
 
+    /// <summary>The mount whose notices to open on, if the address names one.</summary>
+    [SupplyParameterFromQuery(Name = "slot")]
+    private int? OfSlot { get; set; }
+
     protected override void OnInitialized()
     {
         _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
-        if (_alerts is not null) _view = new AlertsViewModel(_alerts);
+        if (_alerts is not null) _view = new AlertsViewModel(_alerts) { Slot = OfSlot };
     }
 
     protected override void OnAfterRender(bool firstRender)
