@@ -342,7 +342,9 @@ a.health-alerts { margin-left: 10px; white-space: nowrap; color: var(--yellow); 
 td.poll-Warning { color: var(--yellow); }
 td.poll-Error { color: var(--red); }
 
-.health-thresholds input { width: 6rem; }
+/* Narrow enough for a setup card. */
+.health-thresholds th, .health-thresholds td { padding: 6px; }
+.health-thresholds input { width: 4rem; }
 .health-thresholds small { display: block; color: var(--mare); }
 
 /* The health dialog */
