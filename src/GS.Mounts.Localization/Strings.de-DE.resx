@@ -686,26 +686,24 @@ Montierungen anhalten und beenden?</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Nicht unterstützt</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Alerts" xml:space="preserve"><value>Meldungen</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Offene Meldungen: {0} Fehler, {1} Warnungen</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Ungelesene Meldungen: {0} Fehler, {1} Warnungen, {2} Informationen</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Schweregrad</value></data>
+  <data name="AlertTabUnread" xml:space="preserve"><value>Ungelesen ({0})</value></data>
+  <data name="AlertTabAll" xml:space="preserve"><value>Alle</value></data>
+  <data name="AlertInfo" xml:space="preserve"><value>Information</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>Warnung</value></data>
   <data name="AlertError" xml:space="preserve"><value>Fehler</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Kritisch</value></data>
-  <data name="AlertState" xml:space="preserve"><value>Zustand</value></data>
-  <data name="AlertStateAll" xml:space="preserve"><value>Alle Zustände</value></data>
-  <data name="AlertStateOpen" xml:space="preserve"><value>Offen</value></data>
-  <data name="AlertStateUnresolved" xml:space="preserve"><value>Nicht behoben</value></data>
-  <data name="AlertStateResolved" xml:space="preserve"><value>Behoben</value></data>
-  <data name="AlertResolved" xml:space="preserve"><value>Behoben</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Bestätigen</value></data>
-  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Alle bestätigen</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>Behobene entfernen</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>Beendet</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>Als gelesen markieren</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Alle als gelesen markieren</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Gelesene entfernen</value></data>
   <data name="AlertGoTo" xml:space="preserve"><value>Zu {0}</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Protokolle zu dieser Zeit</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Ganze Liste öffnen</value></data>
   <data name="AlertNone" xml:space="preserve"><value>Keine Meldungen</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} weitere</value></data>
-  <data name="AlertDot" xml:space="preserve"><value>Offene Meldungen</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>Aktuelle Probleme</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Als CSV exportieren</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Warnungen als Einblendung zeigen</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows-Benachrichtigung bei Fehlern (kritische immer)</value></data>

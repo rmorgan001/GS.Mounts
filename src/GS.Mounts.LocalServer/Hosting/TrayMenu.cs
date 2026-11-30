@@ -62,7 +62,7 @@ public sealed class TrayMenu(
     /// <summary>Opens the alerts page.</summary>
     public void OpenAlerts()
     {
-        if (ui is not null) open(new Uri(ui, "alerts").ToString());
+        if (ui is not null) open(new Uri(ui, "notices").ToString());
     }
 
     /// <summary>Support copies can be made.</summary>

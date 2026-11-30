@@ -39,6 +39,8 @@ public static class WebUiExtensions
     {
         app.UseAntiforgery();
         app.MapStaticAssets();
+        // The address the notices had when they were alerts.
+        app.MapGet("/alerts", () => Results.Redirect("/notices"));
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
         // Downloads of the settings files; there are none without the service that writes them.
         app.MapGet("/export/server", (IServiceProvider services) =>

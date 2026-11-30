@@ -685,32 +685,30 @@ Fermare le montature e uscire?</value></data>
   <data name="Supported" xml:space="preserve"><value>Supportato</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Non supportato</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="Alerts" xml:space="preserve"><value>Avvisi</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Avvisi aperti: {0} errori, {1} avvertimenti</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Notifiche</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Notifiche non lette: {0} errori, {1} avvertimenti, {2} informazioni</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Gravità</value></data>
+  <data name="AlertTabUnread" xml:space="preserve"><value>Non lette ({0})</value></data>
+  <data name="AlertTabAll" xml:space="preserve"><value>Tutte</value></data>
+  <data name="AlertInfo" xml:space="preserve"><value>Informazione</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>Avvertimento</value></data>
   <data name="AlertError" xml:space="preserve"><value>Errore</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Critico</value></data>
-  <data name="AlertState" xml:space="preserve"><value>Stato</value></data>
-  <data name="AlertStateAll" xml:space="preserve"><value>Tutti gli stati</value></data>
-  <data name="AlertStateOpen" xml:space="preserve"><value>Aperti</value></data>
-  <data name="AlertStateUnresolved" xml:space="preserve"><value>Non risolti</value></data>
-  <data name="AlertStateResolved" xml:space="preserve"><value>Risolti</value></data>
-  <data name="AlertResolved" xml:space="preserve"><value>Risolto</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Conferma</value></data>
-  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Conferma tutti</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella risolti</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>Terminata</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>Segna come letto</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Segna tutto come letto</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella lette</value></data>
   <data name="AlertGoTo" xml:space="preserve"><value>Vai a {0}</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Log di quel momento</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Apri l’elenco completo</value></data>
-  <data name="AlertNone" xml:space="preserve"><value>Nessun avviso</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>Nessuna notifica</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} altri</value></data>
-  <data name="AlertDot" xml:space="preserve"><value>Avvisi aperti</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>Problemi in corso</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
-  <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (i critici sempre)</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (sempre per quelle critiche)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0}</value></data>
-  <data name="TrayAlerts" xml:space="preserve"><value>Avvisi ({0})</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>Notifiche ({0})</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} errore</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} errori</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} avvertimento</value></data>

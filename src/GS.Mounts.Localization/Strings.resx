@@ -685,32 +685,30 @@ Stop the mounts and exit?</value></data>
   <data name="Supported" xml:space="preserve"><value>Supported</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Not supported</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="Alerts" xml:space="preserve"><value>Alerts</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Open alerts: {0} errors, {1} warnings</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Notices</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Unread notices: {0} errors, {1} warnings, {2} information</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlertTabUnread" xml:space="preserve"><value>Unread ({0})</value></data>
+  <data name="AlertTabAll" xml:space="preserve"><value>All</value></data>
+  <data name="AlertInfo" xml:space="preserve"><value>Information</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>Warning</value></data>
   <data name="AlertError" xml:space="preserve"><value>Error</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Critical</value></data>
-  <data name="AlertState" xml:space="preserve"><value>State</value></data>
-  <data name="AlertStateAll" xml:space="preserve"><value>Every state</value></data>
-  <data name="AlertStateOpen" xml:space="preserve"><value>Open</value></data>
-  <data name="AlertStateUnresolved" xml:space="preserve"><value>Unresolved</value></data>
-  <data name="AlertStateResolved" xml:space="preserve"><value>Resolved</value></data>
-  <data name="AlertResolved" xml:space="preserve"><value>Resolved</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Acknowledge</value></data>
-  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Acknowledge all</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>Clear resolved</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>Ended</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>Mark read</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Mark all read</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Clear read</value></data>
   <data name="AlertGoTo" xml:space="preserve"><value>Go to {0}</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Logs at that time</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Open full list</value></data>
-  <data name="AlertNone" xml:space="preserve"><value>No alerts</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>No notices</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} more</value></data>
-  <data name="AlertDot" xml:space="preserve"><value>Open alerts</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>Current problems</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Export CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Show warnings as pop-up messages</value></data>
-  <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows notifications for errors (critical alerts always notify)</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows notifications for errors (critical notices always notify)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entries within five minutes of {0}</value></data>
-  <data name="TrayAlerts" xml:space="preserve"><value>Alerts ({0})</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>Notices ({0})</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} error</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} errors</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} warning</value></data>

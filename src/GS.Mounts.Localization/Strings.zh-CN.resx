@@ -685,32 +685,30 @@
   <data name="Supported" xml:space="preserve"><value>支持</value></data>
   <data name="NotSupported" xml:space="preserve"><value>不支持</value></data>
   <data name="Ok" xml:space="preserve"><value>确定</value></data>
-  <data name="Alerts" xml:space="preserve"><value>警报</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>未处理警报：错误 {0}，警告 {1}</value></data>
+  <data name="Alerts" xml:space="preserve"><value>通知</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>未读通知：错误 {0}，警告 {1}，信息 {2}</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>严重程度</value></data>
+  <data name="AlertTabUnread" xml:space="preserve"><value>未读（{0}）</value></data>
+  <data name="AlertTabAll" xml:space="preserve"><value>全部</value></data>
+  <data name="AlertInfo" xml:space="preserve"><value>信息</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>警告</value></data>
   <data name="AlertError" xml:space="preserve"><value>错误</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>严重</value></data>
-  <data name="AlertState" xml:space="preserve"><value>状态</value></data>
-  <data name="AlertStateAll" xml:space="preserve"><value>全部状态</value></data>
-  <data name="AlertStateOpen" xml:space="preserve"><value>未处理</value></data>
-  <data name="AlertStateUnresolved" xml:space="preserve"><value>未解决</value></data>
-  <data name="AlertStateResolved" xml:space="preserve"><value>已解决</value></data>
-  <data name="AlertResolved" xml:space="preserve"><value>已解决</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>确认</value></data>
-  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>全部确认</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>清除已解决</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>已结束</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>标为已读</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>全部标为已读</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>清除已读</value></data>
   <data name="AlertGoTo" xml:space="preserve"><value>转到 {0}</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>查看当时日志</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>打开完整列表</value></data>
-  <data name="AlertNone" xml:space="preserve"><value>没有警报</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>没有通知</value></data>
   <data name="AlertMore" xml:space="preserve"><value>另有 {0} 条</value></data>
-  <data name="AlertDot" xml:space="preserve"><value>有未处理警报</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>当前问题</value></data>
   <data name="AlertExport" xml:space="preserve"><value>导出 CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>以弹出消息显示警告</value></data>
-  <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重警报总是通知）</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重通知总是发送）</value></data>
   <data name="LogsAround" xml:space="preserve"><value>{0} 前后五分钟内的记录</value></data>
-  <data name="TrayAlerts" xml:space="preserve"><value>警报（{0}）</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>通知（{0}）</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} 个错误</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} 个错误</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} 个警告</value></data>

@@ -48,7 +48,7 @@ public sealed class MenuTests : IDisposable
 
         var links = Regex.Matches(menu, "<a ([^>]*)>(.*?)</a>", RegexOptions.Singleline);
 
-        links.Count.ShouldBe(10); // overview, six mounts, sites, settings, logs
+        links.Count.ShouldBe(11); // overview, six mounts, sites, settings, notices, logs
         foreach (Match link in links)
         {
             link.Groups[1].Value.ShouldContain("title=\"", customMessage: link.Value);

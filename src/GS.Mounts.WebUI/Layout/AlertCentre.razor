@@ -10,11 +10,12 @@
 {
     var errors = _view.Errors;
     var warnings = _view.Warnings;
+    var infos = _view.Infos;
     <div class="alert-centre @(Floating ? "floating" : "")" @onkeydown="Key">
-        @if (errors + warnings > 0)
+        @if (errors + warnings + infos > 0)
         {
             <button type="button" class="alert-badge" aria-expanded="@(_open ? "true" : "false")"
-                    aria-label="@Text["AlertsOpen", errors, warnings]" title="@Text["AlertsOpen", errors, warnings]"
+                    aria-label="@Text["AlertsOpen", errors, warnings, infos]" title="@Text["AlertsOpen", errors, warnings, infos]"
                     @onclick="Toggle">
                 @if (errors > 0)
                 {
@@ -24,6 +25,10 @@
                 {
                     <span class="badge amber">@warnings</span>
                 }
+                @if (infos > 0)
+                {
+                    <span class="badge info">@infos</span>
+                }
             </button>
         }
         @if (_open)
@@ -31,7 +36,7 @@
             <aside class="alert-panel" role="dialog" aria-label="@Text["Alerts"]">
                 <header class="alert-panel-head">
                     <h2>@Text["Alerts"]</h2>
-                    <a class="open-all" href="alerts" @onclick="Close">@Text["AlertOpenFull"]</a>
+                    <a class="open-all" href="notices" @onclick="Close">@Text["AlertOpenFull"]</a>
                     <button type="button" class="close" @ref="_closer" aria-label="@Text["Close"]" @onclick="Close">✕</button>
                 </header>
                 <AlertList View="_view" Left="Close" Changed="StateHasChanged" />
@@ -110,7 +115,7 @@
         if (_toasts is null || _view is null || _closed.IsCancellationRequested) return;
         _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
         _toasts.Refresh();
-        var now = $"{_view.Errors}|{_view.Warnings}|{_toasts.More}|"
+        var now = $"{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
                   + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"))
                   + (_open ? string.Join(',', _view.Shown.Select(a => $"{a.Id}:{a.Count}:{a.Acknowledged}:{a.Resolved}")) : "");
         if (now == _drawn) return;

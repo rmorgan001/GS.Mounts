@@ -20,20 +20,22 @@ using GS.Mounts.Abstractions.Monitoring;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
-/// <summary>Which alerts to show by their state.</summary>
-public enum AlertStateFilter
+/// <summary>Which notices to show.</summary>
+public enum NoticeTab
 {
+    /// <summary>Those not yet marked read.</summary>
+    Unread,
     /// <summary>Every one.</summary>
-    All,
-    /// <summary>Neither seen nor cleared.</summary>
-    Open,
-    /// <summary>Not cleared.</summary>
-    Unresolved,
-    /// <summary>Cleared.</summary>
-    Resolved
+    All
 }
 
-/// <summary>The alerts, filtered, newest first: the slide-over panel and the alerts page.</summary>
+/// <summary>The notices of one mount, or of the server.</summary>
+/// <param name="Slot">The mount's slot, or null for the server.</param>
+/// <param name="Label">Its name.</param>
+/// <param name="Rows">Its notices, newest first.</param>
+public sealed record NoticeGroup(int? Slot, string Label, IReadOnlyList<Alert> Rows);
+
+/// <summary>The notices, filtered: the slide-over panel and the notices page.</summary>
 public sealed class AlertsViewModel(IAlertService alerts)
 {
     /// <summary>The slot to show, 0 for the server, or null for all.</summary>
@@ -42,47 +44,61 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>The severity to show, or null for all.</summary>
     public AlertSeverity? Severity { get; set; }
 
-    /// <summary>The state to show.</summary>
-    public AlertStateFilter State { get; set; }
+    /// <summary>Unread, or all.</summary>
+    public NoticeTab Tab { get; set; }
 
-    /// <summary>The alerts that pass the filters.</summary>
+    /// <summary>The notices that pass the filters, newest first.</summary>
     public IReadOnlyList<Alert> Shown => [.. alerts.All().Where(Passes)];
 
-    /// <summary>Open errors and critical alerts: the red badge.</summary>
-    public int Errors => alerts.All().Count(a => a.Open && a.Severity >= AlertSeverity.Error);
+    /// <summary>Those shown, by mount in order and then the server. A mount with none is left out.</summary>
+    public IReadOnlyList<NoticeGroup> Groups =>
+    [
+        .. Shown.GroupBy(a => a.Slot).OrderBy(g => g.Key ?? int.MaxValue)
+            .Select(g => new NoticeGroup(g.Key, Label(g.Key), [.. g]))
+    ];
 
-    /// <summary>Open warnings: the amber badge.</summary>
-    public int Warnings => alerts.All().Count(a => a.Open && a.Severity == AlertSeverity.Warning);
+    /// <summary>All not yet read: the menu's number.</summary>
+    public int Unread => alerts.All().Count(a => a.Unread);
+
+    /// <summary>Unread errors and critical notices: the red badge.</summary>
+    public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error);
+
+    /// <summary>Unread warnings: the amber badge.</summary>
+    public int Warnings => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Warning);
+
+    /// <summary>Unread information: the plain badge.</summary>
+    public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info);
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
         alerts.All().Where(a => a.Problem && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
 
-    /// <summary>Marks one seen.</summary>
+    /// <summary>Marks one read.</summary>
     public void Acknowledge(long id) => alerts.Acknowledge(id);
 
-    /// <summary>Marks seen every alert, or those of the slot chosen.</summary>
+    /// <summary>Marks read every notice, or those of the slot chosen.</summary>
     public void AcknowledgeAll()
     {
-        if (Slot == 0)
-            foreach (var alert in alerts.All().Where(a => a.Slot is null))
-                alerts.Acknowledge(alert.Id);
+        if (Slot == 0) AcknowledgeSlot(null);
         else alerts.AcknowledgeAll(Slot);
     }
 
-    /// <summary>Removes the resolved.</summary>
-    public void ClearResolved() => alerts.ClearRead();
+    /// <summary>Marks read those of one mount, or with no slot those of the server.</summary>
+    public void AcknowledgeSlot(int? slot)
+    {
+        if (slot is not null) alerts.AcknowledgeAll(slot);
+        else
+            foreach (var alert in alerts.All().Where(a => a.Slot is null))
+                alerts.Acknowledge(alert.Id);
+    }
+
+    /// <summary>Removes those that are read and over.</summary>
+    public void ClearRead() => alerts.ClearRead();
 
     private bool Passes(Alert a) =>
         (Slot is null || (a.Slot ?? 0) == Slot)
         && (Severity is null || a.Severity == Severity)
-        && State switch
-        {
-            AlertStateFilter.Open => a.Open,
-            AlertStateFilter.Unresolved => !a.Resolved,
-            AlertStateFilter.Resolved => a.Resolved,
-            _ => true
-        };
+        && (Tab == NoticeTab.All || a.Unread);
 
     /// <summary>The alerts shown, as comma separated values.</summary>
     public string Csv()

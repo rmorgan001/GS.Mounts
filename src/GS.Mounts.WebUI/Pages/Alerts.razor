@@ -1,5 +1,5 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
-@page "/alerts"
+@page "/notices"
 @implements IDisposable
 @inject IServiceProvider Services
 @inject IStringLocalizer<Strings> Text
@@ -15,7 +15,7 @@
 {
     <div class="alerts-page">
         <p>
-            <a class="export" download="@($"GS.Mounts-Alerts-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.csv")"
+            <a class="export" download="@($"GS.Mounts-Notices-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.csv")"
                href="@("data:text/csv;charset=utf-8;base64," + Convert.ToBase64String([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(_view.Csv())]))">@Text["AlertExport"]</a>
         </p>
         <AlertList View="_view" Full="true" Changed="StateHasChanged" />
