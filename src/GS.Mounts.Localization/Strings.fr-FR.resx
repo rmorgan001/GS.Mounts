@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="Link" xml:space="preserve"><value>Liaison</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Interrogations/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Interrogation (réel / cible)</value></data>
   <data name="Control" xml:space="preserve"><value>Contrôle</value></data>
   <data name="Fault" xml:space="preserve"><value>Défaut</value></data>
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
@@ -758,4 +758,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthClockNoSource" xml:space="preserve"><value>l’horloge n’a pas de source de temps</value></data>
   <data name="HealthClockNotRead" xml:space="preserve"><value>horloge pas encore lue</value></data>
   <data name="HealthDriverFailed" xml:space="preserve"><value>un contrôle du pilote a échoué : {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Santé</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Monture</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Monture · pilote · port</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Montrer comment cela a été établi</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Notifications ouvertes de cette monture</value></data>
 </root>

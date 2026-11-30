@@ -3,6 +3,7 @@
 @implements IDisposable
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions
 
 <PageTitle>@Text["Overview"] - @Text["AppName"]</PageTitle>
 <h2>@Text["Overview"]</h2>
@@ -10,23 +11,38 @@
 {
     <Notice Role="alert" About="@(warning)">@warning</Notice>
 }
-<table>
+<table class="overview">
     <thead>
         <tr>
-            <th>@Text["Slot"]</th><th>@Text["Link"]</th>
-            <th>@Text["Clients"]</th><th>@Text["PollRate"]</th><th>@Text["Control"]</th><th>@Text["Fault"]</th>
+            <th>@Text["Health"]</th><th>@Text["ColumnMount"]</th><th>@Text["ColumnDetails"]</th>
+            <th>@Text["Clients"]</th><th>@Text["PollRate"]</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var slot in _view!.Slots)
         {
             <tr class="@(slot.DriverId is null ? "unused" : "")">
-                <td><GS.Mounts.WebUI.Layout.SlotName Slot="slot.Slot" Row="slot" /></td>
-                <td class="link-@slot.Link">@Text["Link" + slot.Link]</td>
-                <td>@slot.Clients</td>
-                <td>@slot.PollsPerSecond?.ToString("F1")</td>
-                <td>@Text["Control" + slot.ControlMode]</td>
-                <td class="fault">@slot.Fault</td>
+                <td class="health">
+                    @if (slot.Health is { } health)
+                    {
+                        <button type="button" class="health-cell health-@health.Overall" title="@Text["HealthShow"]"
+                                @onclick="() => _view.ShowHealth(slot.Slot)">
+                            <span class="health-dot" aria-hidden="true"></span> <span>@health.Reason</span>
+                        </button>
+                    }
+                    @if (slot.OpenAlerts > 0)
+                    {
+                        <a class="health-alerts" href="notices?slot=@slot.Slot"
+                           title="@Text["HealthOpenAlerts"]">⚠ @slot.OpenAlerts</a>
+                    }
+                </td>
+                <td>
+                    <GS.Mounts.WebUI.Layout.SlotName Slot="slot.Slot" Row="slot" Copy="true" ShowDetails="false"
+                                                     Href="@($"mount/{slot.Slot}")" />
+                </td>
+                <td>@Details(slot)</td>
+                <td>@slot.ComClients</td>
+                <td class="poll poll-@slot.PollStatus">@Poll(slot)</td>
             </tr>
         }
     </tbody>
@@ -38,6 +54,17 @@
 
     private readonly CancellationTokenSource _closed = new();
     private OverviewViewModel? _view;
+
+    // The mount's own name, driver and port; a dash for a slot with no driver.
+    private static string Details(SlotOverview slot) =>
+        slot.DriverId is null
+            ? "—"
+            : SlotLabel.Details(slot.Slot, slot.DisplayName, slot.DriverId, slot.Port, "—");
+
+    private static string Poll(SlotOverview slot) =>
+        slot is { PollAchievedMs: { } achieved, PollTargetMs: { } target }
+            ? $"{achieved:0} / {target:0} ms"
+            : "—";
 
     protected override void OnInitialized()
     {

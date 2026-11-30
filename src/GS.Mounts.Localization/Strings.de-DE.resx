@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Anschluss</value></data>
   <data name="Link" xml:space="preserve"><value>Verbindung</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Abfragen/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Abfrage (Ist / Soll)</value></data>
   <data name="Control" xml:space="preserve"><value>Steuerung</value></data>
   <data name="Fault" xml:space="preserve"><value>Störung</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
@@ -758,4 +758,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthClockNoSource" xml:space="preserve"><value>die Uhr hat keine Zeitquelle</value></data>
   <data name="HealthClockNotRead" xml:space="preserve"><value>Uhr noch nicht gelesen</value></data>
   <data name="HealthDriverFailed" xml:space="preserve"><value>eine Treiberprüfung schlug fehl: {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Zustand</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Montierung</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Montierung · Treiber · Anschluss</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Zeigen, wie das ermittelt wurde</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Offene Meldungen dieser Montierung</value></data>
 </root>

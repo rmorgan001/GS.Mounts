@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>端口</value></data>
   <data name="Link" xml:space="preserve"><value>链路</value></data>
   <data name="Clients" xml:space="preserve"><value>客户端</value></data>
-  <data name="PollRate" xml:space="preserve"><value>轮询/秒</value></data>
+  <data name="PollRate" xml:space="preserve"><value>轮询（实际 / 目标）</value></data>
   <data name="Control" xml:space="preserve"><value>控制</value></data>
   <data name="Fault" xml:space="preserve"><value>故障</value></data>
   <data name="Name" xml:space="preserve"><value>名称</value></data>
@@ -758,4 +758,9 @@
   <data name="HealthClockNoSource" xml:space="preserve"><value>时钟没有时间源</value></data>
   <data name="HealthClockNotRead" xml:space="preserve"><value>尚未读取时钟</value></data>
   <data name="HealthDriverFailed" xml:space="preserve"><value>驱动检查失败：{0}</value></data>
+  <data name="Health" xml:space="preserve"><value>健康状态</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>赤道仪</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>赤道仪 · 驱动 · 端口</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>查看判定依据</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>此赤道仪的未处理通知</value></data>
 </root>
