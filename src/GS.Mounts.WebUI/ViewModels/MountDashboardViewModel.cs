@@ -83,8 +83,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public string? ErrorMessage
     {
         get => _error;
-        private set => SetProperty(ref _error, value);
+        private set
+        {
+            SetProperty(ref _error, value);
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
     }
+
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
 
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;

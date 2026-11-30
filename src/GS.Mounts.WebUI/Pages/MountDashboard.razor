@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @page "/mount/{Slot:int}"
+@inject IServiceProvider Services
 @page "/mount/{Slot:int}/setup"
 @implements IDisposable
 @inject ISlotDirectory Directory
@@ -189,7 +190,7 @@ else
         {
             _view?.Dispose();
             _panel = Directory.Overview().Any(o => o.Slot == Slot) ? Directory.Panel(Slot) : null;
-            _view = _panel is null ? null : new MountDashboardViewModel(_panel);
+            _view = _panel is null ? null : new MountDashboardViewModel(_panel) { Failed = Services.FailuresOf(Slot) };
             // Another mount's charts start empty.
             _charts = null;
         }

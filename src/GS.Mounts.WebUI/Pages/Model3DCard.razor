@@ -163,6 +163,13 @@
     private string? _failed;
     private DateTime _failedAt;
     private string? _error;
+
+    // Shown on the card, and told to the notices.
+    private void Fail(string message)
+    {
+        _error = message;
+        Services.FailuresOf(Slot)(message);
+    }
     private bool _disposed;
     private bool _syncing;
 
@@ -348,7 +355,7 @@
         catch (Exception e)
         {
             // Whatever refused it, the message is for the person who chose.
-            _error = e.Message;
+            Fail(e.Message);
         }
     }
 
@@ -368,7 +375,7 @@
         }
         catch (JSException e)
         {
-            _error = e.Message;
+            Fail(e.Message);
         }
     }
 
@@ -395,7 +402,7 @@
         }
         catch (JSException e)
         {
-            _error = e.Message;
+            Fail(e.Message);
         }
     }
 

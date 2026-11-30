@@ -181,9 +181,9 @@
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
-            _monitor = new MonitorSettingsViewModel(setup);
+            _monitor = new MonitorSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         if (Services.GetService(typeof(ILogSource)) is not ILogSource source) return;
-        _view = new LogsViewModel(source);
+        _view = new LogsViewModel(source) { Failed = Services.FailuresOf(null) };
         _view.Refresh();
     }
 

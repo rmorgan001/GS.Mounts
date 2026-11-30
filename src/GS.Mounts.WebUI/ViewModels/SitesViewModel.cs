@@ -63,7 +63,20 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
 
-    public string? ErrorMessage { get; private set; }
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
+
+    public string? ErrorMessage
+    {
+        get => _error;
+        private set
+        {
+            _error = value;
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
+    }
+
+    private string? _error;
 
     /// <summary>What is wrong with each field, by the name it has in <see cref="SiteInput"/>.</summary>
     public IReadOnlyDictionary<string, string> FieldErrors => _errors;

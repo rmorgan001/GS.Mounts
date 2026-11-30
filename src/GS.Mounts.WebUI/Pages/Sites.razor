@@ -83,7 +83,7 @@
 
     protected override void OnInitialized()
     {
-        if (Services.GetService(typeof(ISiteManager)) is ISiteManager sites) _view = new SitesViewModel(sites);
+        if (Services.GetService(typeof(ISiteManager)) is ISiteManager sites) _view = new SitesViewModel(sites) { Failed = Services.FailuresOf(null) };
     }
 
     private string? Fault(string field) => _view!.FieldErrors.GetValueOrDefault(field);

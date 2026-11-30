@@ -81,6 +81,12 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
 
     public string? ErrorMessage { get; private set; }
 
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
+
+    // A log that keeps failing is one failure.
+    private string? _reported;
+
     public IReadOnlyList<MonitorEntry> Entries { get; private set; } = [];
 
     public void Refresh()
@@ -94,10 +100,12 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
             var matching = all.Where(Passes).ToList();
             Matching = matching.Count;
             Entries = [.. Enumerable.Reverse(matching).Take(Shown)];
+            _reported = null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             (Matching, Entries, ErrorMessage) = (0, [], e.Message);
+            if (e.Message != _reported) PageFailures.Report(Failed, _reported = e.Message);
         }
     }
 

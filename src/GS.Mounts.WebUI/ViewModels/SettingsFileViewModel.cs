@@ -30,7 +30,20 @@ public sealed class SettingsFileViewModel(ISettingsFiles files, int? slot)
     /// <summary>The last file chosen has replaced the settings.</summary>
     public bool Imported { get; private set; }
 
-    public string? ErrorMessage { get; private set; }
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
+
+    public string? ErrorMessage
+    {
+        get => _error;
+        private set
+        {
+            _error = value;
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
+    }
+
+    private string? _error;
 
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
