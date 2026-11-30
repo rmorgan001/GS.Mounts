@@ -721,4 +721,41 @@
   <data name="TrayWarning" xml:space="preserve"><value>{0} 个警告</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} 个警告</value></data>
   <data name="Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>正常 · {0} 个客户端</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>正常 · {0} 个客户端连接</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>黄色：{0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>红色：{0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0}（恢复中）</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>因故障断开</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>链路质量下降</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>串口故障，正在重新连接</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>位置数据已过去 {0:0} 毫秒</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>尚无位置数据</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>轮询速率为目标的 {0:0}%</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>轮询次数尚不足</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95% 的应答在 {0:0.#} 毫秒内</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>尚未测得应答</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>每 100 个请求有 {0:0.##} 个链路错误</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>尚无请求</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>脉冲最长等待 {0:0.#} 次交换</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>尚未测得脉冲</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>脉冲时长偏差在 {0:0.#} 毫秒内</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>未在导星</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>没有活动的警报</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>距限位 {0:0.#}°</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>已到达限位</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>没有适用的限位</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>设置完整</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>某项设置已重置为默认值</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>没有观测地点</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>找不到串口</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>设置无法使用</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>时钟有时间源</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>时钟没有时间源</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>尚未读取时钟</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>驱动检查失败：{0}</value></data>
 </root>

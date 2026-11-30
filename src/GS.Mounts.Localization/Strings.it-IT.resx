@@ -721,4 +721,41 @@ Fermare le montature e uscire?</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} avvertimento</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} avvertimenti</value></data>
   <data name="Stop" xml:space="preserve"><value>Ferma</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>OK · {0} client connessi</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>OK · {0} client connesso</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>Giallo: {0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>Rosso: {0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0} (in recupero)</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>Non connessa</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>Non configurata</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>disconnessa per un guasto</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>non connessa</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>connessa</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>collegamento degradato</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>errore seriale, riconnessione in corso</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>posizione vecchia di {0:0} ms</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>ancora nessuna posizione</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>frequenza di lettura al {0:0}% dell’obiettivo</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>letture ancora insufficienti</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95% delle risposte entro {0:0.#} ms</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>nessuna risposta misurata</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} errori di collegamento ogni 100 richieste</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>ancora nessuna richiesta</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>attesa massima di un impulso: {0:0.#} scambi</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>nessun impulso misurato</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>durata degli impulsi entro {0:0.#} ms</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>guida non attiva</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>nessun avviso attivo</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>a {0:0.#}° da un limite</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>limite raggiunto</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>nessun limite applicato</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>configurazione completa</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>un’impostazione è stata riportata al valore predefinito</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>non c’è un sito</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>la porta seriale non è presente</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>le impostazioni non sono utilizzabili</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>l’orologio ha una fonte oraria</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>l’orologio non ha una fonte oraria</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>orologio non ancora letto</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>un controllo del driver non è riuscito: {0}</value></data>
 </root>

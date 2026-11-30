@@ -45,6 +45,9 @@ public sealed record SessionServices
     /// <summary>Keeps recent guide pulses for the user interface.</summary>
     public Web.PulseHistory? Pulses { get; init; }
 
+    /// <summary>The words of each mount's health.</summary>
+    public Abstractions.Health.IHealthText HealthText { get; init; } = new Health.HealthText(() => "en-US");
+
     /// <summary>Whether the computer's clock has a source of time; null leaves it unknown.</summary>
     public Abstractions.Health.IClockSync? ClockSync { get; init; }
 

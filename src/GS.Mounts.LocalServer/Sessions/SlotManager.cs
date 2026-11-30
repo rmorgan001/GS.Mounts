@@ -47,6 +47,8 @@ public sealed class SlotManager : IDisposable
         _settings.SlotChanged += OnSlotChanged;
         _sites = services.Sites;
         _sites.Changed += OnSiteChanged;
+        // Kept from the start, so that the history is whole when first looked at.
+        foreach (var session in _sessions) _ = session.Health;
     }
 
     private void OnSlotChanged(object? sender, int slot) => this[slot].ApplySettings();
