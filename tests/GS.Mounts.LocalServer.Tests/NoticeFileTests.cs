@@ -1,0 +1,194 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.IO.Compression;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Notices kept from one run to the next (docs/specs/notices.md).</summary>
+public sealed class NoticeFileTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gsm-notices-" + Guid.NewGuid().ToString("N"));
+
+    public NoticeFileTests() => Directory.CreateDirectory(_folder);
+
+    public void Dispose()
+    {
+        _h.Dispose();
+        Directory.Delete(_folder, recursive: true);
+    }
+
+    private string Saved => Path.Combine(_folder, "notices.json");
+
+    private AlertService Service() => new(_h.Monitor, file: Saved);
+
+    private static Alert Raise(AlertService service, string key, AlertSeverity severity = AlertSeverity.Error,
+        bool lasting = true) => service.Raise(key, severity, 1, "Mount", key, lasting: lasting);
+
+    [Fact]
+    public void Unread_and_read_notices_come_back_with_numbering_continued()
+    {
+        using (var first = Service())
+        {
+            first.Note("a", AlertSeverity.Error, 1, "Page", "kept");
+            first.Acknowledge(first.Note("b", AlertSeverity.Info, null, "Server", "seen").Id);
+        }
+
+        using var next = Service();
+
+        next.All().Select(a => (a.Message, a.Unread)).Order().ShouldBe([("kept", true), ("seen", false)]);
+        next.Note("c", AlertSeverity.Info, null, "Server", "new").Id.ShouldBe(3);
+    }
+
+    [Fact]
+    public void A_saved_condition_comes_back_ended_and_is_raised_afresh()
+    {
+        long old;
+        using (var first = Service()) old = Raise(first, "link").Id;
+
+        using var next = Service();
+
+        var back = next.All().ShouldHaveSingleItem();
+        (back.Resolved, back.Unread, back.ResolvedUtc.HasValue).ShouldBe((true, true, true));
+        Raise(next, "link").Id.ShouldNotBe(old);
+    }
+
+    [Fact]
+    public void A_saved_event_does_not_take_in_what_happens_after_a_restart()
+    {
+        using (var first = Service())
+            first.Acknowledge(Raise(first, "stop", AlertSeverity.Critical, lasting: false).Id);
+
+        using var next = Service();
+        var again = Raise(next, "stop", AlertSeverity.Critical, lasting: false);
+
+        (again.Count, again.Unread).ShouldBe((1, true));
+        next.All().Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Saved_notices_make_no_message_or_notification()
+    {
+        using (var first = Service()) Raise(first, "stop", AlertSeverity.Critical, lasting: false);
+
+        using var next = Service();
+        var toasts = new ToastsViewModel(next);
+        toasts.Refresh();
+        var tray = new TrayNotices(next, () => true, fromStart: true);
+
+        toasts.Shown.ShouldBeEmpty();
+        tray.New().ShouldBeEmpty();
+        Raise(next, "new", AlertSeverity.Critical);
+        tray.New().ShouldHaveSingleItem().Key.ShouldBe("new");
+    }
+
+    [Fact]
+    public void What_went_wrong_as_the_server_started_is_still_told()
+    {
+        using (var first = Service()) Raise(first, "old", AlertSeverity.Critical, lasting: false);
+
+        using var next = Service();
+        Raise(next, "starting", AlertSeverity.Critical);
+
+        new TrayNotices(next, () => true, fromStart: true).New().ShouldHaveSingleItem().Key.ShouldBe("starting");
+    }
+
+    [Fact]
+    public void A_change_is_saved_shortly_after_without_closing()
+    {
+        using var service = Service();
+
+        Raise(service, "a");
+
+        SessionHarness.Until(() => File.Exists(Saved) && File.ReadAllText(Saved).Contains("\"Error\""), "the save");
+    }
+
+    [Fact]
+    public void Saving_at_once_writes_before_returning()
+    {
+        using var service = Service();
+        Raise(service, "a");
+
+        service.Save();
+
+        File.ReadAllText(Saved).ShouldContain("\"Error\"");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{ \"version\": 1, \"alerts\": [")]
+    [InlineData("{ \"version\": 99, \"alerts\": [] }")]
+    [InlineData("{ \"version\": 1, \"alerts\": [ { \"severity\": \"Dire\" } ] }")]
+    [InlineData("{ \"version\": 1, \"alerts\": [ null ] }")]
+    [InlineData("{ \"version\": 1, \"alerts\": [ { \"id\": 1 } ] }")]
+    [InlineData("[]")]
+    public void A_file_that_cannot_be_read_starts_empty_with_one_warning(string content)
+    {
+        File.WriteAllText(Saved, content);
+
+        using var service = Service();
+
+        var warning = service.All().ShouldHaveSingleItem();
+        (warning.Key, warning.Severity, warning.Lasting).ShouldBe(("server.notices", AlertSeverity.Warning, false));
+        File.ReadAllText(Saved + ".bad").ShouldBe(content);
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_written_logs_one_warning_and_no_error()
+    {
+        Directory.CreateDirectory(Saved);
+
+        using (var service = Service())
+        {
+            Raise(service, "a", AlertSeverity.Warning);
+            service.Save();
+            Raise(service, "b", AlertSeverity.Warning);
+            service.Save();
+        }
+
+        _h.Monitor.Entries.Count(e => e.Message.Contains("notices.json")).ShouldBe(1);
+        _h.Monitor.Entries.Single(e => e.Message.Contains("notices.json")).Type.ShouldBe(MonitorType.Warning);
+        _h.Monitor.Entries.ShouldNotContain(e => e.Type == MonitorType.Error);
+    }
+
+    [Fact]
+    public void There_is_no_file_when_simulating_all_or_with_no_data_folder()
+    {
+        AlertService.FileFor(_folder, simulateAll: true).ShouldBeNull();
+        AlertService.FileFor(null, simulateAll: false).ShouldBeNull();
+        AlertService.FileFor(_folder, simulateAll: false).ShouldBe(Saved);
+    }
+
+    [Fact]
+    public void A_support_package_holds_the_notices()
+    {
+        using (var service = Service()) Raise(service, "a");
+        using var snapshots = new SnapshotService(
+            _folder, Path.Combine(_folder, "documents"), new SnapshotEnvironment("1", "w", "n", () => null),
+            (_, _) => { });
+
+        var package = snapshots.Package(Path.Combine(_folder, "logs"));
+
+        using var zip = ZipFile.OpenRead(package);
+        zip.Entries.Select(e => e.FullName).ShouldContain("Notices/notices.json");
+    }
+}

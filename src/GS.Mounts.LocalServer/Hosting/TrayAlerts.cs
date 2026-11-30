@@ -50,7 +50,7 @@ public sealed record TrayState(TrayLevel Level, string Tooltip, int Open)
 /// <param name="fromStart">Tell of what is already open too: what went wrong as the server started.</param>
 public sealed class TrayNotices(IAlertService alerts, Func<bool> errors, bool fromStart = false)
 {
-    private long _after = fromStart ? 0 : alerts.All().Select(a => a.Id).DefaultIfEmpty(0).Max();
+    private long _after = fromStart ? alerts.LastSaved : alerts.All().Select(a => a.Id).DefaultIfEmpty(0).Max();
     // An alert that has since grown worse is news again.
     private readonly Dictionary<long, AlertSeverity> _told = [];
 

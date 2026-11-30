@@ -75,7 +75,9 @@ public sealed class SafetyHandlers : IDisposable
             reason.Contains("exception", StringComparison.OrdinalIgnoreCase)
                 ? AlertSeverity.Critical
                 : AlertSeverity.Warning,
-            null, "Safety", $"The process is ending ({reason}); the mounts were stopped");
+            null, "Safety", $"The process is ending ({reason}); the mounts were stopped", lasting: false);
+        // A crash ends the process before anything is closed.
+        _alerts?.Save();
         _lifetime.RequestShutdown();
     }
 

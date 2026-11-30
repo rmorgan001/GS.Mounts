@@ -97,6 +97,12 @@ public interface IAlertService
     /// <summary>Removes those that are read and over.</summary>
     void ClearRead();
 
+    /// <summary>Saves them now, for when the process may not live to do it later.</summary>
+    void Save();
+
+    /// <summary>The highest number brought from an earlier run, or 0.</summary>
+    long LastSaved { get; }
+
     /// <summary>The alerts, newest first.</summary>
     IReadOnlyList<Alert> All();
 

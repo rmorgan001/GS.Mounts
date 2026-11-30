@@ -19,10 +19,10 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Infrastructure.Alerts;
 
 /// <summary>
-/// Holds the alerts in memory, the last 500 of them, and logs each new one. Every error logged by anything else
-/// becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
+/// Holds the last 500 alerts, keeps them in a file from one run to the next, and logs each new one raised. Every
+/// error logged by anything else becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
 /// </summary>
-public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = null) : IAlertService, IDisposable
+public sealed partial class AlertService : IAlertService, IDisposable
 {
     /// <summary>The alerts kept.</summary>
     public const int Kept = 500;
@@ -39,7 +39,17 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     // The start of the key of a failure a page reported.
     private const string PageKey = "page.";
 
-    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    /// <summary>How long after a change the file is written.</summary>
+    public static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(1);
+
+    private readonly IMonitor monitor;
+    private readonly TimeProvider _time;
+    private readonly AlertFile? _file;
+    // Held while the file is written, and never while _gate is.
+    private readonly Lock _writing = new();
+    private ITimer? _saving;
+    private bool _unsaved;
+    private bool _complained;
     private readonly Lock _gate = new();
     // Oldest first.
     private readonly List<Alert> _alerts = [];
@@ -48,6 +58,25 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     private bool _waiting;
     private long? _told;
     private bool _disposed;
+
+    /// <param name="monitor">Where alerts are logged.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="file">Where they are kept between runs, or null to keep them for this run only.</param>
+    public AlertService(IMonitor monitor, TimeProvider? time = null, string? file = null)
+    {
+        this.monitor = monitor;
+        _time = time ?? TimeProvider.System;
+        if (file is null) return;
+        _file = new AlertFile(file);
+        Load();
+    }
+
+    /// <summary>The file for a run's alerts, or null if the run writes nothing.</summary>
+    public static string? FileFor(string? dataFolder, bool simulateAll) =>
+        dataFolder is null || simulateAll ? null : Path.Combine(dataFolder, AlertFile.Name);
+
+    /// <inheritdoc />
+    public long LastSaved { get; private set; }
 
     /// <inheritdoc />
     public event EventHandler? Changed;
@@ -156,13 +185,85 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     }
 
     /// <inheritdoc />
+    public void Save()
+    {
+        if (_file is null) return;
+        lock (_writing)
+        {
+            Alert[] held;
+            lock (_gate)
+            {
+                if (!_unsaved) return;
+                _unsaved = false;
+                held = [.. _alerts];
+            }
+            try
+            {
+                _file.Write(held);
+                _complained = false;
+            }
+            catch (Exception e)
+            {
+                // Tried again at the next change.
+                lock (_gate) _unsaved = true;
+                if (_complained) return;
+                _complained = true;
+                // A warning only: an error would become an alert, and that a change to save.
+                monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0,
+                    $"{AlertFile.Name} could not be written: {e.Message}");
+            }
+        }
+    }
+
+    /// <inheritdoc />
     public void Dispose()
     {
         lock (_gate)
         {
+            if (_disposed) return;
             _disposed = true;
             _later?.Dispose();
+            _saving?.Dispose();
         }
+        Save();
+    }
+
+    // Before anyone listens.
+    private void Load()
+    {
+        IReadOnlyList<Alert> saved;
+        try
+        {
+            saved = _file!.Read();
+        }
+        catch (Exception e)
+        {
+            var kept = _file!.SetAside();
+            Raise("server.notices", AlertSeverity.Warning, null, "Server",
+                $"The saved notices could not be read, and a new list was started: {e.Message}",
+                kept, lasting: false);
+            return;
+        }
+        lock (_gate)
+        {
+            var now = _time.GetUtcNow().UtcDateTime;
+            // What was lasting is over for all this run knows; whatever is still so will be raised again.
+            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(
+                a => a is { Lasting: true, Resolved: false } ? a with { Resolved = true, ResolvedUtc = now } : a));
+            LastSaved = _id = saved.Select(a => a.Id).DefaultIfEmpty(0).Max();
+            Trim();
+            _unsaved = saved.Count > 0;
+        }
+    }
+
+    // Called with _gate held, for every change.
+    private void SaveLater()
+    {
+        if (_file is null || _disposed) return;
+        var due = !_unsaved;
+        _unsaved = true;
+        _saving ??= _time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        if (due) _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
     }
 
     private static Alert Seen(Alert a) => a with { Acknowledged = true };
@@ -192,7 +293,8 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
         string key, AlertSeverity severity, int? slot, string category, string message, string? details, DateTime now,
         bool lasting, bool quiet)
     {
-        var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved);
+        // What an earlier run saved is history: what happens now is new.
+        var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved && a.Id > LastSaved);
         if (at < 0)
         {
             var made = new Alert(
@@ -241,6 +343,7 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     {
         lock (_gate)
         {
+            SaveLater();
             if (_disposed || _waiting) return;
             var since = _told is { } at ? _time.GetElapsedTime(at) : Throttle;
             if (since < Throttle)
