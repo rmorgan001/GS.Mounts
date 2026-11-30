@@ -44,7 +44,8 @@ jobs:
           if ($run.ExitCode -ne 0) { throw "Conform setup ended with $($run.ExitCode)" }
 
       - run: dotnet build GS.Mounts.sln -c Release
-      - run: dotnet test GS.Mounts.sln -c Release --no-build --blame-hang-timeout 5m
+      # One project at a time: together they load the runner so that the tests of real timing fail.
+      - run: dotnet test GS.Mounts.sln -c Release --no-build --blame-hang-timeout 5m -m:1
 
       - name: Fault injection for ten minutes
         env:
