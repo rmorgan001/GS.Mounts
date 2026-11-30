@@ -169,6 +169,9 @@ public sealed record SlotSettings
     /// </summary>
     public AxisPosition? AutoHomeSensor { get; init; }
 
+    /// <summary>Where the health checks turn amber and red.</summary>
+    public HealthSettings Health { get; init; } = new();
+
     /// <summary>The least angle a home sensor may be said to be at, as GSServer's list.</summary>
     public const double LeastSensorDegrees = 85;
 
