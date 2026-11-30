@@ -121,10 +121,21 @@ public sealed class HealthChecksTests
     [InlineData(10.1, HealthStatus.Warning)]
     [InlineData(30, HealthStatus.Warning)]
     [InlineData(30.1, HealthStatus.Error)]
-    public void A_pulse_waiting_more_than_an_exchange_warns_and_more_than_three_fails(
+    public void A_pulse_waiting_more_than_a_poll_warns_and_more_than_three_fails(
         double wait, HealthStatus status) =>
-        Check(Healthy() with { Window = Window(expressWait: wait) }, HealthCheckNames.PulseLatency).Status
-            .ShouldBe(status);
+        // Exchanges are short here: it is the poll that counts.
+        Check(Healthy() with { Window = Window(average: 2, expressWait: wait) }, HealthCheckNames.PulseLatency)
+            .Status.ShouldBe(status);
+
+    // A driver that polls nothing has only its exchanges to go by.
+    [Fact]
+    public void Without_polls_a_pulse_wait_is_counted_in_exchanges()
+    {
+        var check = Check(Healthy() with { Window = Window(average: 4, expressWait: 6, poll: null) },
+            HealthCheckNames.PulseLatency);
+
+        (check.Value, check.Unit, check.Status).ShouldBe((1.5, "polls", HealthStatus.Warning));
+    }
 
     private static PulseEntry Pulse(double error, double secondsAgo = 10, bool rejected = false) =>
         new(1, Axis.Axis1, Now.AddSeconds(-secondsAgo), 100, 100 + error, 0.002, rejected);
@@ -227,6 +238,19 @@ public sealed class HealthChecksTests
     {
         public IEnumerable<HealthCheckResult> Evaluate(SlotContext slot) =>
             throw new InvalidOperationException("no voltage");
+    }
+
+    [Fact]
+    public void A_drivers_empty_or_nameless_results_become_one_unknown_check()
+    {
+        var nameless = new HealthCheckResult("", HealthStatus.Error, null, "", null, null, "x", Now);
+        var good = new HealthCheckResult("voltage", HealthStatus.Ok, 12, "V", 11, 10, "12 V", Now);
+
+        var checks = All(Healthy() with { Providers = [new Driver(null!, nameless, good)] });
+
+        checks.Count.ShouldBe(HealthCheckNames.All.Count + 2);
+        checks.ShouldContain(good);
+        checks.Single(c => c.Name == HealthCheckNames.Driver).Status.ShouldBe(HealthStatus.Unknown);
     }
 
     [Fact]

@@ -289,6 +289,25 @@ public sealed class MountHealthServiceTests : IDisposable
     }
 
     [Fact]
+    public void A_reading_that_fails_throws_nothing_and_an_old_colour_does_not_stay()
+    {
+        var fail = true;
+        using var health = new MountHealthService(
+            1, () => fail ? throw new InvalidOperationException("broken") : Healthy(), _time, new Words());
+        health.Current.Reason.ShouldBe("HealthNotRead");
+        health.Current.Overall.ShouldBe(OverallHealth.Grey);
+        fail = false;
+        health.Evaluate().Overall.ShouldBe(OverallHealth.Green);
+
+        fail = true;
+        _time.Advance(TimeSpan.FromSeconds(5));
+        health.Evaluate().Overall.ShouldBe(OverallHealth.Green);
+        _time.Advance(TimeSpan.FromSeconds(6));
+
+        health.Evaluate().Reason.ShouldBe("HealthNotRead");
+    }
+
+    [Fact]
     public void Health_has_no_way_to_raise_an_alert() =>
         typeof(MountHealthService).GetConstructors().SelectMany(c => c.GetParameters())
             .ShouldNotContain(p => p.ParameterType.Name.Contains("Alert"));

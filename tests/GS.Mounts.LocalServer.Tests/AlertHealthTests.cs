@@ -121,6 +121,24 @@ public sealed class AlertHealthTests : IDisposable
     }
 
     [Fact]
+    public void What_colours_again_is_listed_as_unread_and_can_be_read_there()
+    {
+        var view = new WebUI.ViewModels.AlertsViewModel(_alerts);
+        Raise(AlertCatalog.Slew(1));
+        Read();
+        view.Shown.ShouldBeEmpty();
+        Later(TimeSpan.FromMinutes(1));
+        Raise(AlertCatalog.Slew(1));
+
+        var again = view.Shown.ShouldHaveSingleItem();
+        (again.ColoursAgain, again.Unread).ShouldBe((true, false));
+        Later(TimeSpan.FromSeconds(1));
+        view.Acknowledge(again.Id);
+
+        view.Shown.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void A_critical_alert_stays_red_after_resolving_until_read()
     {
         Raise(AlertCatalog.Fault(1, "Limit"), severity: AlertSeverity.Critical);

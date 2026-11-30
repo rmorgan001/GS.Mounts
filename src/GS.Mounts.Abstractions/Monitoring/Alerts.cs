@@ -52,6 +52,14 @@ public sealed record Alert(
     DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false,
     HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null)
 {
+    /// <summary>
+    /// Read, but it has happened since and colours its mount: still listed as unread, and to be read again, though not
+    /// counted.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ColoursAgain =>
+        Acknowledged && HealthImpact != HealthImpact.None && LastUtc > AcknowledgedUtc;
+
     /// <summary>A condition, or an event.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public AlertKind Kind => Lasting ? AlertKind.Condition : AlertKind.Event;

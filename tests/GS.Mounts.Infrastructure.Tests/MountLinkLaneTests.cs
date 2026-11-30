@@ -49,6 +49,65 @@ public sealed class MountLinkLaneTests
         h.Transport.Written.ShouldBe(["first\r", "E1\r", "E2\r", "N1\r", "N2\r"]);
     }
 
+    // The second of a pulse's two commands waits on the first, which says nothing of the lane.
+    [Fact]
+    public void Only_the_first_of_a_group_counts_as_having_waited()
+    {
+        using var h = new LinkHarness();
+        var hold = h.Transport.ExpectHeld("G1\r", (1, Ok));
+        h.Transport.Expect("G2\r", (1, Ok));
+        var g2 = h.Request("G2\r", RequestKind.Pulse, lane: Lane.Express);
+        h.Link.SubmitGroup([h.Request("G1\r", RequestKind.Pulse, lane: Lane.Express), g2]);
+        Wait(() => h.Transport.Written.Count == 1);
+        h.Clock.Advance(TimeSpan.FromSeconds(2));
+        hold.Set();
+
+        LinkHarness.Result(g2);
+
+        h.Link.Window!.MaximumExpressWait.ShouldNotBeNull().ShouldBeLessThan(TimeSpan.FromSeconds(1));
+    }
+
+    // Stops pressed together queue behind one another, which says nothing of how soon a pulse goes.
+    [Fact]
+    public void Only_a_pulses_wait_is_counted()
+    {
+        using var h = new LinkHarness();
+        var hold = h.Transport.ExpectHeld("S1\r", (1, Ok));
+        h.Transport.Expect("S2\r", (1, Ok));
+        h.Link.Submit(h.Request("S1\r", RequestKind.Stop, lane: Lane.Express));
+        Wait(() => h.Transport.Written.Count == 1);
+        var second = h.Request("S2\r", RequestKind.Stop, lane: Lane.Express);
+        h.Link.Submit(second);
+        h.Clock.Advance(TimeSpan.FromSeconds(2));
+        hold.Set();
+
+        LinkHarness.Result(second);
+
+        h.Link.Window!.MaximumExpressWait.ShouldBeNull();
+    }
+
+    // A poll is a group, and what a pulse may have to wait for.
+    [Fact]
+    public void A_group_of_polls_is_timed_whole_and_other_groups_are_not()
+    {
+        using var h = new LinkHarness();
+        var hold = h.Transport.ExpectHeld("P1\r", (1, Ok));
+        h.Transport.Expect("P2\r", (1, Ok));
+        h.Transport.Expect("Q1\r", (1, Ok));
+        var second = h.Request("P2\r", RequestKind.Poll);
+        h.Link.SubmitGroup([h.Request("P1\r", RequestKind.Poll), second]);
+        Wait(() => h.Transport.Written.Count == 1);
+        h.Clock.Advance(TimeSpan.FromSeconds(2));
+        hold.Set();
+        LinkHarness.Result(second);
+        h.Send(h.Request("Q1\r"));
+
+        var poll = h.Link.Window!.LongestPoll.ShouldNotBeNull();
+
+        poll.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromSeconds(2));
+        poll.ShouldBeLessThan(TimeSpan.FromSeconds(3));
+    }
+
     [Fact]
     public void A_group_is_not_interrupted()
     {

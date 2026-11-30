@@ -741,7 +741,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HealthRoundTripNone" xml:space="preserve"><value>nessuna risposta misurata</value></data>
   <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} errori di collegamento ogni 100 richieste</value></data>
   <data name="HealthLinkErrorsNone" xml:space="preserve"><value>ancora nessuna richiesta</value></data>
-  <data name="HealthPulseLatency" xml:space="preserve"><value>attesa massima di un impulso: {0:0.#} scambi</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>attesa massima di un impulso: {0:0.#} letture</value></data>
   <data name="HealthPulseLatencyNone" xml:space="preserve"><value>nessun impulso misurato</value></data>
   <data name="HealthPulseAccuracy" xml:space="preserve"><value>durata degli impulsi entro {0:0.#} ms</value></data>
   <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>guida non attiva</value></data>
@@ -799,7 +799,8 @@ Fermare le montature e uscire?</value></data>
   <data name="HealthUnitPollRate" xml:space="preserve"><value>% dell’obiettivo, al di sotto</value></data>
   <data name="HealthUnitRoundTrip" xml:space="preserve"><value>volte il valore di riferimento</value></data>
   <data name="HealthUnitLinkErrors" xml:space="preserve"><value>ogni 100 richieste</value></data>
-  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>scambi</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>letture</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondi di scarto</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>gradi da un limite</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Stato non leggibile</value></data>
 </root>

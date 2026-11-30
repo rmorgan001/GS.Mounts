@@ -42,11 +42,11 @@ public sealed record HealthSettings
     /// <summary>Red from this many.</summary>
     public double LinkErrorsRed { get; init; } = 5;
 
-    /// <summary>Amber when a pulse waited longer than this many exchanges.</summary>
-    public double PulseLatencyAmberExchanges { get; init; } = 1;
+    /// <summary>Amber when a pulse waited longer than this many polls.</summary>
+    public double PulseLatencyAmberPolls { get; init; } = 1;
 
     /// <summary>Red past this many.</summary>
-    public double PulseLatencyRedExchanges { get; init; } = 3;
+    public double PulseLatencyRedPolls { get; init; } = 3;
 
     /// <summary>Amber when pulse lengths are out by more than this.</summary>
     public double PulseAccuracyAmberMs { get; init; } = 2;

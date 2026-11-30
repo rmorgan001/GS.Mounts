@@ -34,6 +34,8 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan Remembered = TimeSpan.FromHours(1);
     private static readonly TimeSpan Settling = TimeSpan.FromMinutes(10);
+    // How long the last health stands while readings fail.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
 
     private readonly Lock _gate = new();
     private readonly List<(DateTime Utc, OverallHealth Overall)> _history = [];
@@ -88,7 +90,15 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
         lock (_gate)
         {
             // Read under the lock, so that an older reading never follows a newer one.
-            var inputs = read();
+            HealthInputs inputs;
+            try
+            {
+                inputs = read();
+            }
+            catch (Exception e)
+            {
+                return Unread(e);
+            }
             // Asleep or ending: what is read now says nothing of the mount.
             if (inputs.Held && _current is { } held) return held;
             var now = time.GetUtcNow().UtcDateTime;
@@ -109,6 +119,21 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
         }
         if (changed) Tell(health);
         return health;
+    }
+
+    // A reading that failed. The last health stands a little while; after that no colour is claimed. Called with
+    // _gate held. Nobody is told by event: the next good reading tells what it finds.
+    private MountHealth Unread(Exception e)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        if (_current is { } last && now - last.EvaluatedUtc < Patience) return last;
+        if (_current?.Reason != text.Format("HealthNotRead"))
+            System.Diagnostics.Trace.TraceWarning("Health of slot {0} was not found: {1}", slot, e.Message);
+        Remember(OverallHealth.Grey, now);
+        (_greenSince, _amberSince) = (null, null);
+        // Dated when last good, so that it goes on being replaced while readings fail.
+        return _current = new MountHealth(slot, OverallHealth.Grey, text.Format("HealthNotRead"), [],
+            _current?.EvaluatedUtc ?? now - Patience);
     }
 
     /// <inheritdoc />

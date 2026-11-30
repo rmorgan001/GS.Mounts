@@ -741,7 +741,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthRoundTripNone" xml:space="preserve"><value>keine Antworten gemessen</value></data>
   <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} Verbindungsfehler je 100 Anfragen</value></data>
   <data name="HealthLinkErrorsNone" xml:space="preserve"><value>noch keine Anfragen</value></data>
-  <data name="HealthPulseLatency" xml:space="preserve"><value>längste Pulswartezeit {0:0.#} Austausche</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>längste Pulswartezeit {0:0.#} Abfragen</value></data>
   <data name="HealthPulseLatencyNone" xml:space="preserve"><value>keine Pulse gemessen</value></data>
   <data name="HealthPulseAccuracy" xml:space="preserve"><value>Pulslängen auf {0:0.#} ms genau</value></data>
   <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>kein Guiding</value></data>
@@ -799,7 +799,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthUnitPollRate" xml:space="preserve"><value>% vom Soll, darunter</value></data>
   <data name="HealthUnitRoundTrip" xml:space="preserve"><value>mal Basiswert</value></data>
   <data name="HealthUnitLinkErrors" xml:space="preserve"><value>je 100 Anfragen</value></data>
-  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>Austausche</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>Abfragen</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>Millisekunden Abweichung</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>Grad bis zur Grenze</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Zustand nicht lesbar</value></data>
 </root>

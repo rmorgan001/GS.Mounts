@@ -165,6 +165,19 @@ public sealed class MountStateService : IMountStateService, IDisposable
     public TimeSpan? SampleAge =>
         _current is { } snapshot ? _clock.GetElapsedTime(snapshot.SampleTicks, _clock.GetTimestamp()) : null;
 
+    /// <summary>
+    /// The interval a position's age is to be judged by: the longer of that asked for as it was polled and that asked
+    /// for now. The next poll was timed before a motion began, so the position may fairly be as old as the former.
+    /// </summary>
+    public TimeSpan SampleInterval
+    {
+        get
+        {
+            var now = NextInterval;
+            lock (_polls) return _asked.Count > 0 && _asked.Last() > now ? _asked.Last() : now;
+        }
+    }
+
     /// <summary>The age past which a position is no longer used.</summary>
     public TimeSpan StaleLimit =>
         NextInterval * 5 > ShortestStale ? NextInterval * 5 : ShortestStale;

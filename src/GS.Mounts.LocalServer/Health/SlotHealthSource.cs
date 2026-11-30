@@ -29,7 +29,10 @@ internal static class SlotHealthSource
         var mount = session.ActiveOrNull;
         try
         {
-            return Read(session, services, mount);
+            var inputs = Read(session, services, mount);
+            // Closed while being read, its link shows as lost, which a disconnection by choice is not.
+            if (mount is null || session.ActiveOrNull == mount) return inputs;
+            return Read(session, services, session.ActiveOrNull);
         }
         catch (Exception) when (mount is not null && session.ActiveOrNull != mount)
         {
@@ -56,7 +59,7 @@ internal static class SlotHealthSource
         return new HealthInputs(
             slot, settings, settings.IsConfigured, mount is not null, session.LostToFault, session.IsSuspended,
             session.ComClientCount, session.ConnectedSinceUtc, mount?.Link.State ?? LinkState.Disconnected,
-            mount?.State.SampleAge, mount?.State.NextInterval ?? TimeSpan.Zero,
+            mount?.State.SampleAge, mount?.State.SampleInterval ?? TimeSpan.Zero,
             mount?.State.StaleLimit ?? TimeSpan.Zero, mount?.State.Timing, mount?.Link.Window,
             services.Pulses?.Since(slot, now - HealthChecks.PulsesOver) ?? [], services.Alerts?.All() ?? [],
             snapshot is null

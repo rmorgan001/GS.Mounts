@@ -88,6 +88,20 @@ public sealed class LinkWindowTests
     }
 
     [Fact]
+    public void The_longest_poll_is_told_while_it_is_recent()
+    {
+        var recorder = Recorder();
+        recorder.Snapshot(Expected).LongestPoll.ShouldBeNull();
+        recorder.Poll(Ms(40));
+        _clock.Advance(100);
+        recorder.Poll(Ms(25));
+
+        recorder.Snapshot(Expected).LongestPoll.ShouldBe(Ms(40));
+        _clock.Advance(201);
+        recorder.Snapshot(Expected).LongestPoll.ShouldBe(Ms(25));
+    }
+
+    [Fact]
     public void Figures_older_than_five_minutes_leave()
     {
         var recorder = Recorder();

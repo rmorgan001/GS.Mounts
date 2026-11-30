@@ -37,9 +37,9 @@ internal static class HealthInputsBuilder
 
     public static LinkWindow Window(
         double p95 = 10, double average = 10, double? expressWait = 1, long requests = 1000, long timeouts = 0,
-        long resyncs = 0, long late = 0) =>
+        long resyncs = 0, long late = 0, double? poll = 10) =>
         new(Ms(p95), Ms(average), expressWait is { } wait ? Ms(wait) : null, requests, timeouts, resyncs, late,
-            Ms(50));
+            Ms(50)) { LongestPoll = poll is { } longest ? Ms(longest) : null };
 
     public static HealthInputs Healthy() => new(
         Slot: 1, Settings: new SlotSettings { Slot = 1, DriverId = "Test" }, Configured: true, Connected: true,

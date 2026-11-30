@@ -44,7 +44,7 @@ public sealed record LinkStatistics(LaneStatistics Express, LaneStatistics Norma
 /// <summary>The figures of both lanes over the last five minutes.</summary>
 /// <param name="Percentile95RoundTrip">95th percentile round trip, or null with none.</param>
 /// <param name="AverageRoundTrip">Mean round trip, or null with none.</param>
-/// <param name="MaximumExpressWait">Longest wait in the Express lane, or null with no request in it.</param>
+/// <param name="MaximumExpressWait">Longest a pulse waited in the Express lane, or null with no pulse.</param>
 /// <param name="Requests">Requests sent, retries not counted.</param>
 /// <param name="Timeouts">Replies not had in time.</param>
 /// <param name="Resyncs">Times the line was drained to recover.</param>
@@ -52,4 +52,8 @@ public sealed record LinkStatistics(LaneStatistics Express, LaneStatistics Norma
 /// <param name="ExpectedRoundTrip">The round trip expected of the transport before any is measured.</param>
 public sealed record LinkWindow(
     TimeSpan? Percentile95RoundTrip, TimeSpan? AverageRoundTrip, TimeSpan? MaximumExpressWait, long Requests,
-    long Timeouts, long Resyncs, long LateReplies, TimeSpan ExpectedRoundTrip);
+    long Timeouts, long Resyncs, long LateReplies, TimeSpan ExpectedRoundTrip)
+{
+    /// <summary>The longest a whole poll took, first command to last reply, or null with none.</summary>
+    public TimeSpan? LongestPoll { get; init; }
+}

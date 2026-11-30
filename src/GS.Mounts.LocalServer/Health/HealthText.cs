@@ -35,6 +35,7 @@ public sealed class HealthText(Func<string> language) : IHealthText
         "HealthReasonRed",
         "HealthRecovering",
         "HealthNotConnected",
+        "HealthNotRead",
         "HealthNotConfigured",
         "HealthLinkLost",
         "HealthLinkDisconnected",
