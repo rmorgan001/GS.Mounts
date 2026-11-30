@@ -45,6 +45,12 @@ public sealed record SessionServices
     /// <summary>Keeps recent guide pulses for the user interface.</summary>
     public Web.PulseHistory? Pulses { get; init; }
 
+    /// <summary>Whether the computer's clock has a source of time; null leaves it unknown.</summary>
+    public Abstractions.Health.IClockSync? ClockSync { get; init; }
+
+    /// <summary>The serial ports the computer has; null leaves adapters unchecked.</summary>
+    public Func<IReadOnlyList<string>>? SerialPorts { get; init; }
+
     /// <summary>Held while a mount is connected; null leaves the computer's sleep alone, as tests do.</summary>
     public IKeepAwake? KeepAwake { get; init; }
 

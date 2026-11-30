@@ -36,13 +36,17 @@ public sealed class AlertWatcher : IDisposable
     private readonly SlotManager _slots;
     private readonly ISettingsService _settings;
     private readonly ISiteManager? _sites;
+    private readonly Abstractions.Health.IClockSync? _clock;
     private readonly IAlertService _alerts;
     private readonly Lock _gate = new();
     private Dictionary<string, Condition> _present = [];
     private Timer? _timer;
 
-    public AlertWatcher(SlotManager slots, ISettingsService settings, ISiteManager? sites, IAlertService alerts)
+    public AlertWatcher(
+        SlotManager slots, ISettingsService settings, ISiteManager? sites, IAlertService alerts,
+        Abstractions.Health.IClockSync? clock = null)
     {
+        _clock = clock;
         (_slots, _settings, _sites, _alerts) = (slots, settings, sites, alerts);
     }
 
@@ -97,6 +101,9 @@ public sealed class AlertWatcher : IDisposable
         if (_settings.Warning is { } settings)
             now[AlertCatalog.SettingsFile] = new(
                 _settings.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", settings);
+        if (_clock?.SourceKnown == false)
+            now[AlertCatalog.ServerClock] = new(
+                AlertSeverity.Warning, null, "Server", "The computer's clock has no source of time");
         if (_sites?.Warning is { } sites)
             now[AlertCatalog.SitesFile] = new(
                 _sites.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", sites);

@@ -41,6 +41,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private volatile bool _opening;
     private bool _disposed;
     private volatile string? _held;
+    private volatile bool _lostToFault;
+    // The ticks of the time connected, or 0.
+    private long _connectedSince;
     // How many times the computer has been about to sleep.
     private int _sleeps;
 
@@ -48,6 +51,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     /// <summary>PHD2's guide steps, for the slot's pulse chart.</summary>
     public PhdFeed Phd { get; } = new(services.Time);
+
+    /// <summary>
+    /// The mount went, or would not come, because something failed: its link was lost, a connection attempt failed,
+    /// or it could not be reconnected after sleep. Over once a connection succeeds or the owner disconnects.
+    /// </summary>
+    public bool LostToFault => _lostToFault;
+
+    /// <summary>When the present connection was made, or null.</summary>
+    public DateTime? ConnectedSinceUtc =>
+        Interlocked.Read(ref _connectedSince) is var ticks and > 0 ? new DateTime(ticks, DateTimeKind.Utc) : null;
 
     /// <summary>Commands are refused while the computer sleeps or the server is ending.</summary>
     public bool IsSuspended => _held is not null;
@@ -122,6 +135,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 catch (Exception e)
                 {
                     _clients.Clear();
+                    _lostToFault = true;
                     var failed = $"{SlotLabel.ChooserName(slot)} could not reconnect after sleep: {e.Message}";
                     if (services.Alerts is { } alerts)
                         alerts.Raise(AlertCatalog.Connect(slot), AlertSeverity.Error, slot, "Link", failed);
@@ -165,6 +179,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             _opening = false;
         }
+        _lostToFault = false;
+        Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
     }
@@ -220,6 +236,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             }
             catch (Exception e)
             {
+                _lostToFault = true;
                 services.Alerts?.Raise(AlertCatalog.Connect(slot), AlertSeverity.Error, slot, "Link",
                     $"{SlotLabel.ChooserName(slot)} could not connect: {e.Message}");
                 throw;
@@ -239,6 +256,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public Task DisconnectAsync(long client) => Enqueue(client, () =>
     {
         _clients.Remove(client);
+        // The owner has done with it: no longer a fault but a choice.
+        if (client == Web.MountPanel.Client) _lostToFault = false;
         if (_clients.Count == 0) Close();
     });
 
@@ -326,6 +345,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             _last = _last.ContinueWith(_ =>
             {
                 if (_connection != connection) return;
+                _lostToFault = true;
                 _clients.Clear();
                 Close();
             }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
@@ -337,6 +357,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         if (_connection is not { } connection) return;
         _connection = null;
+        Interlocked.Exchange(ref _connectedSince, 0);
         connection.Dispose();
         Log("Disconnected");
         if (announce) Announce(MountAnnouncement.Disconnected);
