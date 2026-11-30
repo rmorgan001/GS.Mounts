@@ -52,6 +52,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private readonly Lock _writing = new();
     private ITimer? _saving;
     private bool _unsaved;
+    // The timer is set for a save not yet begun. Apart from _unsaved, which also holds after loading or a failure,
+    // when no timer runs.
+    private bool _scheduled;
     private bool _complained;
     private readonly Lock _gate = new();
     // Oldest first.
@@ -201,6 +204,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
             Alert[] held;
             lock (_gate)
             {
+                _scheduled = false;
                 if (!_unsaved) return;
                 _unsaved = false;
                 held = [.. _alerts];
@@ -268,10 +272,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private void SaveLater()
     {
         if (_file is null || _disposed) return;
-        var due = !_unsaved;
         _unsaved = true;
+        if (_scheduled) return;
+        _scheduled = true;
         _saving ??= _time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        if (due) _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
+        _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
     }
 
     private static Alert Seen(Alert a) => a with { Acknowledged = true };

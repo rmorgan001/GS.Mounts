@@ -41,6 +41,19 @@ public sealed class NoticeFileTests : IDisposable
 
     private AlertService Service() => new(_h.Monitor, file: Saved);
 
+    // The timer's save, waited for without reading in the writer's way for long.
+    private void UntilSaved(string text) => SessionHarness.Until(() =>
+    {
+        try
+        {
+            return File.Exists(Saved) && File.ReadAllText(Saved).Contains(text);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }, "the save");
+
     private static Alert Raise(AlertService service, string key, AlertSeverity severity = AlertSeverity.Error,
         bool lasting = true) => service.Raise(key, severity, 1, "Mount", key, lasting: lasting);
 
@@ -119,7 +132,33 @@ public sealed class NoticeFileTests : IDisposable
 
         Raise(service, "a");
 
-        SessionHarness.Until(() => File.Exists(Saved) && File.ReadAllText(Saved).Contains("\"Error\""), "the save");
+        UntilSaved("\"Error\"");
+    }
+
+    [Fact]
+    public void A_change_is_saved_shortly_after_in_a_run_that_started_from_a_saved_file()
+    {
+        using (var first = Service()) Raise(first, "earlier");
+        using var next = Service();
+
+        Raise(next, "later");
+
+        UntilSaved("\"later\"");
+    }
+
+    [Fact]
+    public void A_change_after_a_failed_write_is_saved_shortly_after()
+    {
+        Directory.CreateDirectory(Saved);
+        using var service = Service();
+        Raise(service, "a");
+        // The timer's own save has to be the one that fails.
+        SessionHarness.Until(() => _h.Monitor.Entries.Any(e => e.Message.Contains("could not be written")), "the failure");
+        Directory.Delete(Saved);
+
+        Raise(service, "b");
+
+        UntilSaved("\"b\"");
     }
 
     [Fact]
