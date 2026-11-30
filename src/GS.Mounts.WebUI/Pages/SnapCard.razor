@@ -112,6 +112,13 @@
     private SlotSettings _slot = new() { Slot = 1 };
     private bool _turned;
     private string? _error;
+
+    // Shown on the card, and told to the notices.
+    private void Fail(string message)
+    {
+        _error = message;
+        Services.FailuresOf(Slot)(message);
+    }
     // Changes draw the options afresh, so that a box shows what is saved and not what was refused.
     private int _refusals;
 
@@ -143,7 +150,7 @@
         }
         catch (Exception e)
         {
-            _error = e.Message;
+            Fail(e.Message);
         }
     }
 
@@ -158,7 +165,7 @@
         }
         catch (Exception e)
         {
-            _error = e.Message;
+            Fail(e.Message);
             _refusals++;
         }
         _slot = _setup.Get(Slot);

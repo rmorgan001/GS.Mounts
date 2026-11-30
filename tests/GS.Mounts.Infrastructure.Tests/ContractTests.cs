@@ -58,7 +58,6 @@ public sealed class ContractTests
 
         server.Language.ShouldBe("en-US");
         server.LanEnabled.ShouldBeFalse();
-        server.Logging.LogPolls.ShouldBeFalse();
         server.Logging.LogSession.ShouldBeTrue();
         server.Logging.StartMonitor.ShouldBeFalse();
     }

@@ -19,10 +19,22 @@ using GS.Mounts.Abstractions.Monitoring;
 
 namespace GS.Mounts.Infrastructure.Logging;
 
-/// <summary>Reads the pipe-separated files <see cref="MountMonitor"/> writes.</summary>
+/// <summary>The pipe-separated files <see cref="MountMonitor"/> writes and reads back.</summary>
 public static class LogFiles
 {
+    /// <summary>GSServer's time, local to the computer.</summary>
+    public const string TimeFormat = "yyyy-MM-dd HH:mm:ss.fff";
+
+    // Enough of a log's end to hold its last entry, whatever came after it.
+    private const int Tail = 256 * 1024;
+
     private static readonly string[] Prefixes = ["GSSessionLog", "GSErrorLog", "GSMonitorLog"];
+
+    /// <summary>
+    /// GSServer's line with the slot added: time|ID|slot|device|category|type|thread|method|message.
+    /// </summary>
+    public static string Line(MonitorEntry e) => string.Create(CultureInfo.InvariantCulture,
+        $"{e.Utc.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff}|{e.Index:00000}|{e.Slot}|{e.Device}|{e.Category}|{e.Type}|{e.Thread}|{e.Method}|{e.Message}");
 
     /// <summary>The names of the logs in a folder, newest first.</summary>
     public static IReadOnlyList<string> List(string folder)
@@ -37,32 +49,77 @@ public static class LogFiles
         ];
     }
 
+    /// <summary>The largest ID number in the folder's logs, or 0. A log that cannot be read is passed over.</summary>
+    public static long LastId(string folder)
+    {
+        long last = 0;
+        foreach (var name in List(folder))
+        {
+            try
+            {
+                using var stream = Open(folder, name);
+                var skipped = stream.Length > Tail;
+                if (skipped) stream.Seek(-Tail, SeekOrigin.End);
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                // The seek will have landed inside a line.
+                if (skipped) reader.ReadLine();
+                while (reader.ReadLine() is { } line)
+                    if (Parse(line) is { } entry)
+                        last = Math.Max(last, entry.Index);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                System.Diagnostics.Trace.TraceWarning("{0} could not be read: {1}", name, e.Message);
+            }
+        }
+        return last;
+    }
+
     /// <summary>
     /// The entries of a log, which may still be being written. Only names that <see cref="List"/> gives are read.
-    /// Lines that are not entries are left out.
+    /// A line that does not begin an entry continues the message of the one before it.
     /// </summary>
     /// <exception cref="IOException">There is no such log, or it cannot be read.</exception>
     public static IReadOnlyList<MonitorEntry> Read(string folder, string name)
     {
         if (!List(folder).Contains(name)) throw new FileNotFoundException($"There is no log called {name}");
-        using var stream = new FileStream(
-            Path.Combine(folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var stream = Open(folder, name);
         using var reader = new StreamReader(stream, Encoding.UTF8);
         var entries = new List<MonitorEntry>();
+        StringBuilder? message = null;
+        void Finish()
+        {
+            if (message is null) return;
+            entries[^1] = entries[^1] with { Message = message.ToString() };
+            message = null;
+        }
         while (reader.ReadLine() is { } line)
+        {
             if (Parse(line) is { } entry)
+            {
+                Finish();
                 entries.Add(entry);
+            }
+            else if (entries.Count > 0)
+            {
+                (message ??= new StringBuilder(entries[^1].Message)).Append('\n').Append(line);
+            }
+        }
+        Finish();
         return entries;
     }
 
-    // time|index|slot|device|category|type|thread|method|message
+    private static FileStream Open(string folder, string name) => new(
+        Path.Combine(folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    // The message is last, so that it may hold further columns.
     private static MonitorEntry? Parse(string line)
     {
         var parts = line.Split('|', 9);
         var invariant = CultureInfo.InvariantCulture;
         return parts.Length == 9
-               && DateTime.TryParseExact(parts[0], "yyyy-MM-dd HH:mm:ss.ffffff", invariant,
-                   DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var utc)
+               && DateTime.TryParseExact(parts[0], TimeFormat, invariant,
+                   DateTimeStyles.AssumeLocal | DateTimeStyles.AdjustToUniversal, out var utc)
                && long.TryParse(parts[1], invariant, out var index)
                && int.TryParse(parts[2], invariant, out var slot)
                && Enum.TryParse<MonitorDevice>(parts[3], out var device)

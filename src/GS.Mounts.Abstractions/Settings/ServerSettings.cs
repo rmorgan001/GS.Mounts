@@ -39,9 +39,6 @@ public sealed record MonitorSettings
 
     /// <summary>Information, warnings and errors are written to the session log.</summary>
     public bool LogSession { get; init; } = true;
-
-    /// <summary>Include successful position polls in mount traffic.</summary>
-    public bool LogPolls { get; init; }
 }
 
 /// <summary>Settings of the server itself (spec section 14.1).</summary>

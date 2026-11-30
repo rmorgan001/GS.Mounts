@@ -22,12 +22,43 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
 ## Logging (decision 2026-11-27: option A) — committed 2026-11-27
 - Serilog removed. `MountMonitor` follows the GSServer Monitor; spec sections 3, 4, 5, 13.1 and 14.2 updated.
-- Differences from GSServer: a slot column; UTC to microseconds; one writer thread with files kept open;
-  no Focuser device or Notes category; old logs aged by last write.
-- Defaults: session log on, monitor stopped, devices Server and Telescope, categories Server, Driver and
-  Mount, types Information, Warning and Error.
-- To wire up in step 6: monitor settings changes (`Apply`), startup information, and pulse records from
-  `PulseWorker` to `IMonitor.Pulse`.
+- Superseded 2026-11-29: see "Logs as GSServer writes them" below.
+
+## Logs as GSServer writes them (owner, 2026-11-29)
+
+The monitor, its line format and its messages follow GSServer, so that tools.greenswamp.org reads these logs. The
+slot column stays.
+- The logs page shows the live monitor in ID order (it was sorted by the performance counter), local times and
+  the thread.
+- Line: `time|ID|slot|device|category|type|thread|method|message`, local time to the millisecond. Messages are
+  trimmed and otherwise written as they are, `|` and further lines included.
+- **ID** (second column, GSServer's index) is the entry's key: one number per entry, the same in the session, error
+  and monitor logs and the live view, going on from the logs already in the folder. GSServer numbers each file by
+  itself. The logs page shows it first.
+- Devices and categories have GSServer's lists (Focuser and Notes added, unused). Old logs are aged by creation.
+  The "Include position polls" switch is gone: polls are logged like any command.
+- Entries: the telescope driver's members (`Telescope|Driver`, `Com/DriverRecords.cs`); `SendRequest` and
+  `ReceiveResponse`; `PulseGuide`, `AxisPulse_Enter`, `AxisPulse_Exit`; `MountStart`, `MountConnect`, `MountStop`,
+  `SerialRecovery`, `set_` settings, `SlewMount`, `SkyGoTo`, `GoToAsync`, `AbortSlew`, `StopAxes`, `set_Tracking`,
+  `SetTracking`, `SyncToTargetRaDec`, `set_AtPark`, `set_IsSideOfPier`, `set_LimitAlarm`, `CheckAxisLimits`.
+- Chart logs: `GSPlotChartLog{yyyy-dd-MM}-{slot}.txt` and `GSPulsesChartLog…`, GSServer's lines, a file per slot.
+- Environment file: `.log`, GSServer's first line and section headings.
+- Checked with the site's analyzers on logs from a simulated slot: 20 of 20 guide pulses matched with no parse
+  issues, both chart logs read with no bad lines, and the session and environment logs were recognised.
+
+What still differs:
+- Only the simulator exists, so mount commands are its own; GSServer's Sky-Watcher commands (`:j1`, `:X…`,
+  firmware reads, `AxisSlew_Advanced`) will come with that driver. The site's tracking and firmware checks need them.
+- GSServer's entries for its WPF windows, hand pad, game pad, PEC, alignment and voice are not written. Entries of
+  the parts GSServer lacks (mount API, alerts, link health, startup facts) keep their own text.
+- The `.ctor` entry names GS.Mounts, not GS.Server, so the site shows no version yet
+  (`TOOLS-SITE-CHANGES.md`, T4).
+- No shortest-pulse setting, so those columns of `AxisPulse_Enter` are 0.
+- The link tries once to reopen a faulty line, so `SerialRecovery` only ever has `SerialIoAttempt:1`.
+- A value refused for something other than its range (an unreachable target, a rate) is logged under the member,
+  not as GSServer's `CheckReachable` or `CheckRate`.
+- The monitor still starts with some devices, categories and types ticked; GSServer starts with none.
+- The site's environment page calls the 64-bit server's virtual memory high for a 32-bit program.
 
 ## Step 5, part 2: pointing layer
 
@@ -631,6 +662,14 @@ is no Serilog), `AlertWatcher` for lasting conditions, header badge and panel, `
 corner, menu dots, tray picture, tooltip, notifications and menu entry. A mount's fault alerts resolve only on seen
 recovery (no fault, at rest, tracking or parked; the link's once it answers), never on disconnect, so one can stay
 until acknowledged. A crash stop is Critical; sleep and sign-out are Warnings.
+
+## Notices (owner, 2026-11-29; docs/specs/notices.md)
+
+Alerts grew into Notices: an Information level; events beside lasting conditions; quiet notices for what a page
+refused; a menu entry with the unread count; `/notices` grouped by mount with Unread and All (`/alerts` redirects);
+`notices.json` in the data folder, kept across restarts and in support packages. Code names stay `Alert*`. **Build
+specification section 13.5 awaits updating to match.** Not yet seen by hand: marking read by clicking, the light
+themes, and the tray.
 
 ## Review fixes (2026-11-28)
 
@@ -1239,3 +1278,28 @@ Start-Process out/server/GS.Mounts.LocalServer.exe /register -Wait
 pwsh -File spike/Test-Elevated.ps1
 Start-Process out/server/GS.Mounts.LocalServer.exe /unregister,/unprofile -Wait
 ```
+
+## Auto home dialog (owner, 2026-11-29)
+
+**Auto home** opens GSServer's dialog instead of searching at once: search distance (20 to 179 degrees, 100 each
+time), side saddle offset (0, -90, 90) and sensor positions (85.0 to 95.0 degrees) for a German mount, Reset,
+a progress bar, Start and Cancel. The button is off for a mount without home sensors.
+- Sensor positions are saved per slot (`autoHomeSensor`, GSServer's axis angles) and imported from
+  `AutoHomeAxisX` and `Y`. A finished search sets the counters to them; before, it set the home position.
+- Progress follows GSServer's steps, half the bar to each axis.
+- The monitor has GSServer's entries of a run (`AutoHomeAsync`, `ResetHomeSensor`, `StartAutoHome`, `SlewMount`
+  with `SlewMoveAxis`, `ReSyncAxes`), in place of the park-like slew entries.
+- Cancel and Escape stop the search; leaving the page does not.
+
+Differences from GSServer:
+- Polar and altazimuth mounts set their counters to the home position, as before; GSServer uses its profile's
+  fixed sensor positions.
+- If the first axis fails the second is not searched (`Complete: …|NotRun`); GSServer searches it anyway.
+- No `Error` entry of its own for a failure: the alert already logs one.
+- The dialog covers STOP ALL while open, as the other dialogs do.
+
+Code review (2026-11-29, one automated pass over the dialog's changes). All nine findings fixed: Cancel or a second
+click racing Start; an old reading closing the dialog; the keyboard leaving the dialog after Start; a lone imported
+sensor position; the Actions window's width; log numbers following the computer's region; a second outcome entry; and
+sensor angles shown rounded. The keyboard and window width fixes have no automated test and were not seen in a
+browser.

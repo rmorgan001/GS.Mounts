@@ -3,7 +3,7 @@
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.Layout
 
-@* The GoTo and spiral search dialogs of the Actions card. *@
+@* The dialogs of the Actions card. *@
 @if (View.GoToOpen && View.State.Capabilities is { } may)
 {
     <div class="confirm-backdrop" @onkeydown="GoToKey">
@@ -23,6 +23,13 @@
         </div>
     </div>
 }
+
+@if (View.AutoHomeOpen && View.State.Capabilities is not null)
+{
+    <AutoHomeDialog View="View" Slot="Slot" />
+}
+
+<AutoHomeResultDialog View="View" Slot="Slot" />
 
 @if (View.MountInfo is { } info)
 {

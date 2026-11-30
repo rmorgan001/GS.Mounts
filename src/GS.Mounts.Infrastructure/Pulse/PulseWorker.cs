@@ -33,8 +33,9 @@ public sealed class PulseWorker : IDisposable
 
     private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(5);
 
-    private sealed class Job(double rate, int milliseconds)
+    private sealed class Job(double rate, int milliseconds, int backlash)
     {
+        public int Backlash { get; } = backlash;
         public double Rate { get; } = rate;
         public int Milliseconds { get; } = milliseconds;
         public CancellationTokenSource Cancel { get; } = new();
@@ -100,6 +101,12 @@ public sealed class PulseWorker : IDisposable
     /// </summary>
     public event EventHandler<PulseRecord>? Completed;
 
+    /// <summary>
+    /// Raised on the pulse thread before a pulse's start command is sent, so that the log has it ahead of what it
+    /// sends. A handler must not block.
+    /// </summary>
+    public event EventHandler<PulseRecord>? Starting;
+
     /// <summary>The most recent finished pulse.</summary>
     public PulseRecord? LastPulse { get; private set; }
 
@@ -109,7 +116,7 @@ public sealed class PulseWorker : IDisposable
     /// </summary>
     /// <exception cref="InvalidOperationException">A pulse is already running, or the worker has stopped.</exception>
     /// <exception cref="MountException">The start command failed.</exception>
-    public void Pulse(double guideRateDegreesPerSecond, int milliseconds)
+    public void Pulse(double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(milliseconds);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(milliseconds, MaximumMilliseconds);
@@ -120,7 +127,7 @@ public sealed class PulseWorker : IDisposable
             if (_stopping) throw new InvalidOperationException($"The {_axis} pulse worker has stopped");
             if (_job is not null) throw new InvalidOperationException($"A pulse is already active on {_axis}");
             if (milliseconds == 0) return;
-            _job = job = new Job(guideRateDegreesPerSecond, milliseconds);
+            _job = job = new Job(guideRateDegreesPerSecond, milliseconds, backlashMilliseconds);
             Idle.Reset();
         }
         _ready.Set();
@@ -175,6 +182,15 @@ public sealed class PulseWorker : IDisposable
         var rejected = false;
         try
         {
+            try
+            {
+                Starting?.Invoke(this,
+                    new PulseRecord(_axis, job.Milliseconds, 0, job.Rate, false, job.Backlash));
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "A pulse record was not delivered");
+            }
             var start = _driver.PulseStart(_axis, job.Rate);
             var failure = FirstFailure(start);
             if (failure is not null)
@@ -208,7 +224,7 @@ public sealed class PulseWorker : IDisposable
         }
         finally
         {
-            var record = new PulseRecord(_axis, job.Milliseconds, actual, job.Rate, rejected);
+            var record = new PulseRecord(_axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash);
             LastPulse = record;
             lock (_gate)
             {

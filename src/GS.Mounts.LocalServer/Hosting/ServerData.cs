@@ -106,7 +106,8 @@ public sealed class ServerData : IDisposable
         {
             var number = 0;
             foreach (var message in messages.Where(m => m != whole))
-                alerts.Raise($"{file}.load.{++number}", AlertSeverity.Warning, null, "Settings", message);
+                alerts.Raise($"{file}.load.{++number}", AlertSeverity.Warning, null, "Settings", message,
+                    lasting: false);
         }
     }
 

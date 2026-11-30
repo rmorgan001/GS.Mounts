@@ -135,12 +135,13 @@ internal static class Server
         using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging);
         void Log(MonitorType type, string message) =>
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
-        using var alerts = new AlertService(monitor);
+        using var alerts = new AlertService(
+            monitor, file: AlertService.FileFor(location.DataFolder, location.SimulateAll));
         // Every error anything logs becomes an alert.
         monitor.Alerted += (_, entry) => alerts.LogError(entry);
         if (monitor.Unusable is { } unusable)
         {
-            alerts.Raise("server.logs", AlertSeverity.Error, null, "Server", unusable);
+            alerts.Raise("server.logs", AlertSeverity.Error, null, "Server", unusable, lasting: false);
             System.Diagnostics.Trace.TraceError(unusable);
         }
         void Warn(string key, AlertSeverity severity, string category, string message) =>
@@ -161,6 +162,7 @@ internal static class Server
         var cleanly = false;
         try
         {
+            StartupInformation.Identify(monitor, typeof(Server).Assembly);
             StartupInformation.Log(monitor, arguments);
             if (location.SupportPath is { } support)
                 Warn("server.supportData", AlertSeverity.Warning, "Support", $"Using support data from {support}");
@@ -202,7 +204,9 @@ internal static class Server
                     }
                     catch (Exception e)
                     {
-                        Log(MonitorType.Warning, $"The environment file could not be written: {e.Message}");
+                        var unwritten = $"The environment file could not be written: {e.Message}";
+                        Log(MonitorType.Warning, unwritten);
+                        alerts.Note("server.environment", AlertSeverity.Warning, null, "Support", unwritten);
                     }
                 });
             // After loading and any upgrade, and out of the way of starting.
@@ -216,7 +220,7 @@ internal static class Server
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
             using var speech = new Voice.WindowsSpeech();
-            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language);
+            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts);
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,

@@ -15,7 +15,7 @@
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
-        <li><a href="help#alerts">Alerts</a></li>
+        <li><a href="help#notices">Notices</a></li>
         <li><a href="help#safety">Safety</a></li>
         <li><a href="help#files">Where things are stored</a></li>
         <li><a href="help#trouble">Troubleshooting</a></li>
@@ -197,7 +197,7 @@
             <dd><strong>Stop</strong> asks first, then stops everything on this mount: slewing, moving and tracking,
                 whoever started it. The other mounts carry on. Switch tracking on or off and choose its rate; choose a park
                 position by name, then <strong>Park</strong> or <strong>Unpark</strong>; or find home.
-                <strong>Auto home</strong> uses the mount's home sensors.</dd>
+                <strong>Auto home</strong> uses the mount's home sensors. It opens a dialog: how far to search on each axis (20 to 179 degrees, 100 each time it opens) and, for a German equatorial mount, a side saddle offset (0, -90 or 90) and the home sensor positions (85 to 95 degrees, saved as chosen; <strong>Reset</strong> puts back 90, 90), which the position counters are set to once the sensors are found. <strong>Start</strong> begins the search and the bar shows how far it has got; when it ends, the dialog closes and a pop-up says whether it succeeded, or why not. <strong>Cancel</strong> stops the search and closes. The button is greyed out for a mount without home sensors.</dd>
             <dt>Actions window</dt>
             <dd>The icon at the top of the Actions card opens it in a window of its own.</dd>
             <dt>GoTo</dt>
@@ -290,22 +290,22 @@
             changed.</p>
     </section>
 
-    <section id="alerts">
-        <h2>Alerts</h2>
-        <p>An alert tells you of something that needs attention: a <strong>Warning</strong> that something is degraded, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again.</p>
+    <section id="notices">
+        <h2>Notices</h2>
+        <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again.</p>
         <dl>
-            <dt>Badge</dt>
-            <dd>At the top of every page: errors and critical alerts in red, warnings in amber. It shows only while some are open, and opens a panel of alerts. A dot in the menu marks a mount with open alerts.</dd>
+            <dt>Menu and badge</dt>
+            <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page shows them by level: errors and critical ones in red, warnings in amber, information in grey; it opens a panel of notices.</dd>
             <dt>Pop-up messages</dt>
-            <dd>Critical alerts stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>.</dd>
-            <dt>Alerts page</dt>
-            <dd><strong>Open full list</strong> in the panel. Filter by mount, severity and state; <strong>Acknowledge</strong> one or all, <strong>Clear resolved</strong>, or <strong>Export CSV</strong>. Each alert links to its mount and to the logs of that time.</dd>
-            <dt>Resolved</dt>
-            <dd>An alert resolves when its cause is seen to be gone. A mount's safety alert needs the mount to be without a fault, at rest, and tracking or parked; disconnecting does not resolve it.</dd>
-            <dt>Tray icon</dt>
-            <dd>Its picture and tooltip follow the open alerts, and <strong>Alerts</strong> in its menu opens the page. Windows notifies you of critical alerts, and of errors unless switched off under <strong>Settings</strong>.</dd>
+            <dd>Critical notices stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>. Information, and an action refused on a page, make none.</dd>
+            <dt>Notices page</dt>
+            <dd>Grouped by mount, then the server. It opens on <strong>Unread</strong>; <strong>All</strong> shows the rest too. Filter by mount and severity; <strong>Mark read</strong> one or a mount’s, or <strong>Mark all read</strong>; <strong>Clear read</strong> removes those read and over; <strong>Export CSV</strong>. Each notice links to its mount and to the logs of that time.</dd>
+            <dt>Ended</dt>
+            <dd>A notice of something lasting is marked ended when its cause is seen to be gone; it stays unread until you mark it. A mount’s safety notice needs the mount to be without a fault, at rest, and tracking or parked; disconnecting does not end it.</dd>
+            <dt>Tray icon and menu dots</dt>
+            <dd>These show only what needs attention now: unread warnings and worse about something still wrong, and unread errors and critical notices since the server started. One-off warnings, actions refused on a page and notices from before a restart colour nothing. <strong>Notices</strong> in the tray menu opens the page. Windows notifies you of critical notices, and of errors unless switched off under <strong>Settings</strong>.</dd>
         </dl>
-        <p>The server keeps the last 500 alerts while it runs.</p>
+        <p>The last 500 notices are kept, across restarts of the server. After a restart, whatever was lasting shows as ended, and anything still wrong is raised again.</p>
     </section>
 
     <section id="safety">
@@ -332,9 +332,9 @@
             <li><code>*.bak</code>: earlier copies. A file from an older version is backed up before it is updated.</li>
         </ul>
         <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
-        <p>The session, error and monitor logs are in <code>Documents\GS.Mounts</code>, kept for 7 days. Uninstalling leaves them.</p>
+        <p>The session, error, monitor and chart logs are in <code>Documents\GS.Mounts</code>, kept for 7 days. Their lines are laid out as GSServer’s, so GSServer’s log tools read them; after the time come an ID number, which names the entry in every log, and the mount. Uninstalling leaves them.</p>
         <p>Copies of the settings and sites are kept there too: the newest in <code>Latest</code> and the last 20 in <code>Snapshots</code>, taken at start, after saves, before an upgrade, at a clean exit and from <strong>Create support copy</strong>. <strong>Create support package</strong> zips the newest with two days of logs. Both are on the Settings page and the tray menu; they hold your site locations, never the access code.</p>
-        <p>A file describing the computer, <code>GSSEnvironment….txt</code>, is written with the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
+        <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written with the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 
     <section id="trouble">

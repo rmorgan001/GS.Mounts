@@ -254,7 +254,7 @@ public sealed class MountLink : IMountLink, IDisposable
                 if (answered) statistics.RoundTrip(trip);
                 CountFailure(answered);
                 _log.Add(new LinkLogEntry(_slot, LinkEvent.Completed, request.Seq, request.Kind, response.Status,
-                    request.CompleteTicks, trip, response.Data));
+                    request.CompleteTicks, trip, response.Data, request.Payload));
                 request.Done.TrySetResult(response);
                 return answered;
             }

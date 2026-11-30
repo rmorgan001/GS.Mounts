@@ -41,12 +41,18 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Latitude">The latitude in use, or the saved site's when not connected; null if there is none.</param>
 /// <param name="Snap">The snap ports, or null when not connected or the mount has none.</param>
 /// <param name="Scales">What the charts need of a connected mount, or null when not connected.</param>
+/// <param name="HomeSensor">The connected mount has home sensors to search for.</param>
+/// <param name="AutoHomeProgress">How far an auto home under way has got, 0 to 100, or null if none is.</param>
+/// <param name="AutoHomeSensor">The slot's saved sensor positions, or null for 90, 90.</param>
+/// <param name="AutoHomeOutcome">How the last auto home ended, or null if none has or one is under way.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
     LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
     IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
-    ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null);
+    ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
+    bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
+    AutoHomeOutcome? AutoHomeOutcome = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
@@ -122,8 +128,14 @@ public interface IMountPanel
     /// <summary>Slews to the home position.</summary>
     void FindHome();
 
-    /// <summary>Searches for the home sensors.</summary>
-    void AutoHome();
+    /// <summary>Searches for the home sensors, with the choices of GSServer's dialog.</summary>
+    /// <param name="maximumDegrees">How far to search on each axis.</param>
+    /// <param name="declinationOffsetDegrees">The side saddle offset of a German equatorial mount, or 0.</param>
+    void AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0);
+
+    /// <summary>Saves where a German equatorial mount's home sensors are; null is 90, 90.</summary>
+    void SaveAutoHomeSensor(AxisPosition? sensor) =>
+        throw new NotSupportedException("The home sensor positions cannot be saved here");
 
     /// <summary>
     /// Slews to the same position from the other side of the pier, or for other mounts the other way round, within

@@ -24,8 +24,8 @@ public sealed class LogSource(MountMonitor monitor, string folder) : ILogSource
 {
     public bool MonitorRunning => monitor.IsRunning;
 
-    // By the performance counter, which orders entries from different threads exactly.
-    public IReadOnlyList<MonitorEntry> Live() => [.. monitor.Recent().OrderBy(e => e.Timestamp)];
+    // Held in the order of their ID numbers, which is the order of the log files.
+    public IReadOnlyList<MonitorEntry> Live() => monitor.Recent();
 
     public IReadOnlyList<string> Files() => LogFiles.List(folder);
 

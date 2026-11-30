@@ -19,10 +19,10 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Infrastructure.Alerts;
 
 /// <summary>
-/// Holds the alerts in memory, the last 500 of them, and logs each new one. Every error logged by anything else
-/// becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
+/// Holds the last 500 alerts, keeps them in a file from one run to the next, and logs each new one raised. Every
+/// error logged by anything else becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
 /// </summary>
-public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = null) : IAlertService, IDisposable
+public sealed partial class AlertService : IAlertService, IDisposable
 {
     /// <summary>The alerts kept.</summary>
     public const int Kept = 500;
@@ -33,7 +33,29 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     /// <summary>The shortest time between two announcements of change.</summary>
     public static readonly TimeSpan Throttle = TimeSpan.FromMilliseconds(250);
 
-    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    /// <summary>How close together two reports of one failure come.</summary>
+    public static readonly TimeSpan Together = TimeSpan.FromSeconds(2);
+
+    // The method of the monitor's warning that it dropped entries.
+    private const string DroppedBy = "MountMonitor";
+
+    // The start of the key of a failure a page reported.
+    private const string PageKey = "page.";
+
+    /// <summary>How long after a change the file is written.</summary>
+    public static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(1);
+
+    private readonly IMonitor monitor;
+    private readonly TimeProvider _time;
+    private readonly AlertFile? _file;
+    // Held while the file is written, and never while _gate is.
+    private readonly Lock _writing = new();
+    private ITimer? _saving;
+    private bool _unsaved;
+    // The timer is set for a save not yet begun. Apart from _unsaved, which also holds after loading or a failure,
+    // when no timer runs.
+    private bool _scheduled;
+    private bool _complained;
     private readonly Lock _gate = new();
     // Oldest first.
     private readonly List<Alert> _alerts = [];
@@ -43,71 +65,105 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     private long? _told;
     private bool _disposed;
 
+    /// <param name="monitor">Where alerts are logged.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="file">Where they are kept between runs, or null to keep them for this run only.</param>
+    public AlertService(IMonitor monitor, TimeProvider? time = null, string? file = null)
+    {
+        this.monitor = monitor;
+        _time = time ?? TimeProvider.System;
+        if (file is null) return;
+        _file = new AlertFile(file);
+        Load();
+    }
+
+    /// <summary>The file for a run's alerts, or null if the run writes nothing.</summary>
+    public static string? FileFor(string? dataFolder, bool simulateAll) =>
+        dataFolder is null || simulateAll ? null : Path.Combine(dataFolder, AlertFile.Name);
+
+    /// <inheritdoc />
+    public long LastSaved { get; private set; }
+
     /// <inheritdoc />
     public event EventHandler? Changed;
 
     /// <inheritdoc />
     public Alert Raise(
-        string key, AlertSeverity severity, int? slot, string category, string message, string? details = null)
+        string key, AlertSeverity severity, int? slot, string category, string message, string? details = null,
+        bool lasting = true)
     {
         Alert alert;
         bool log;
         lock (_gate)
         {
             var now = _time.GetUtcNow().UtcDateTime;
-            var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved);
-            if (at >= 0)
-            {
-                var old = _alerts[at];
-                // A worse recurrence is news, even to someone who had seen it.
-                var worse = severity > old.Severity;
-                alert = old with
-                {
-                    Severity = worse ? severity : old.Severity, Message = message, Details = details, LastUtc = now,
-                    Count = old.Count + 1, Acknowledged = old.Acknowledged && !worse
-                };
-                _alerts[at] = alert;
-                log = worse;
-            }
-            else
-            {
-                alert = new Alert(++_id, key, severity, slot, category, message, details, now, now);
-                _alerts.Add(alert);
-                Trim();
-                log = true;
-            }
+            DropPageReport(slot, message, now);
+            (alert, log) = Hold(key, severity, slot, category, message, details, now, lasting, quiet: false);
         }
         if (log)
             monitor.Log(slot is null ? MonitorDevice.Server : MonitorDevice.Telescope, MonitorCategory.Server,
-                severity == AlertSeverity.Warning ? MonitorType.Warning : MonitorType.Error, slot ?? 0,
+                severity switch
+                {
+                    AlertSeverity.Info => MonitorType.Information,
+                    AlertSeverity.Warning => MonitorType.Warning,
+                    _ => MonitorType.Error
+                }, slot ?? 0,
                 $"{category}: {message}{(details is null ? "" : " " + details)}", LogMethod);
         Announce();
         return alert;
     }
 
-    /// <summary>Takes an error from the log, unless it is an alert's own entry.</summary>
+    /// <inheritdoc />
+    public Alert Note(
+        string key, AlertSeverity severity, int? slot, string category, string message, bool quiet = false)
+    {
+        Alert alert;
+        lock (_gate)
+            alert = Hold(key, severity, slot, category, message, null, _time.GetUtcNow().UtcDateTime,
+                lasting: false, quiet || severity == AlertSeverity.Info).Alert;
+        Announce();
+        return alert;
+    }
+
+    /// <inheritdoc />
+    public void Failed(int? slot, string message)
+    {
+        try
+        {
+            lock (_gate)
+            {
+                var now = _time.GetUtcNow().UtcDateTime;
+                // Already told, by an alert or by the log.
+                if (_alerts.Exists(a => !a.Quiet && SameFailure(a, slot, message, now))) return;
+                Hold(Key($"{PageKey}{slot}.{Numbers().Replace(message, "#")}"), AlertSeverity.Warning, slot, "Page",
+                    message, null, now, lasting: false, quiet: true);
+            }
+            Announce();
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("A page's failure could not be noted: {0}", e.Message);
+        }
+    }
+
+    /// <summary>
+    /// Takes an error from the log, unless it is an alert's own entry, and the monitor's own warning that it dropped
+    /// entries.
+    /// </summary>
     public void LogError(MonitorEntry entry)
     {
-        if (entry.Type != MonitorType.Error || entry.Method == LogMethod) return;
+        var dropped = entry is { Type: MonitorType.Warning, Method: DroppedBy };
+        if ((entry.Type != MonitorType.Error && !dropped) || entry.Method == LogMethod) return;
         // Numbers differ from one occurrence to the next, as a request's does.
-        var key = $"log.{entry.Slot}.{entry.Method}.{Numbers().Replace(entry.Message, "#")}";
-        if (key.Length > 200) key = key[..200];
+        var key = Key($"log.{entry.Slot}.{entry.Method}.{Numbers().Replace(entry.Message, "#")}");
         int? slot = entry.Slot == 0 ? null : entry.Slot;
         // Logged already, so only held.
         lock (_gate)
         {
-            var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved);
-            if (at >= 0)
-                _alerts[at] = _alerts[at] with
-                {
-                    LastUtc = _time.GetUtcNow().UtcDateTime, Count = _alerts[at].Count + 1, Message = entry.Message
-                };
-            else
-            {
-                var now = _time.GetUtcNow().UtcDateTime;
-                _alerts.Add(new Alert(++_id, key, AlertSeverity.Error, slot, "Log", entry.Message, entry.Method, now, now));
-                Trim();
-            }
+            var now = _time.GetUtcNow().UtcDateTime;
+            DropPageReport(slot, entry.Message, now);
+            Hold(key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", entry.Message, entry.Method,
+                now, lasting: false, quiet: false);
         }
         Announce();
     }
@@ -125,10 +181,10 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
         Change(a => !a.Acknowledged && (slot is null || a.Slot == slot), Seen);
 
     /// <inheritdoc />
-    public void ClearResolved()
+    public void ClearRead()
     {
         int removed;
-        lock (_gate) removed = _alerts.RemoveAll(a => a.Resolved);
+        lock (_gate) removed = _alerts.RemoveAll(ReadAndOver);
         if (removed > 0) Announce();
     }
 
@@ -140,13 +196,92 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     }
 
     /// <inheritdoc />
+    public void Save()
+    {
+        if (_file is null) return;
+        lock (_writing)
+        {
+            Alert[] held;
+            lock (_gate)
+            {
+                _scheduled = false;
+                if (!_unsaved) return;
+                _unsaved = false;
+                held = [.. _alerts];
+            }
+            try
+            {
+                _file.Write(held);
+                _complained = false;
+            }
+            catch (Exception e)
+            {
+                // Tried again at the next change.
+                lock (_gate) _unsaved = true;
+                if (_complained) return;
+                _complained = true;
+                // A warning only: an error would become an alert, and that a change to save.
+                monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0,
+                    $"{AlertFile.Name} could not be written: {e.Message}");
+            }
+        }
+    }
+
+    /// <inheritdoc />
     public void Dispose()
     {
         lock (_gate)
         {
+            if (_disposed) return;
             _disposed = true;
             _later?.Dispose();
+            _saving?.Dispose();
         }
+        Save();
+    }
+
+    // Before anyone listens.
+    private void Load()
+    {
+        IReadOnlyList<Alert> saved;
+        try
+        {
+            saved = _file!.Read();
+        }
+        catch (Exception e)
+        {
+            var kept = _file!.SetAside();
+            Raise("server.notices", AlertSeverity.Warning, null, "Server",
+                $"The saved notices could not be read, and a new list was started: {e.Message}",
+                kept, lasting: false);
+            return;
+        }
+        lock (_gate)
+        {
+            var now = _time.GetUtcNow().UtcDateTime;
+            // What was lasting is over for all this run knows; whatever is still so will be raised again. What had
+            // happened is only to be read: it colours nothing now.
+            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(a => a switch
+            {
+                { Lasting: false } => a with { Quiet = true },
+                { Resolved: false } => a with { Resolved = true, ResolvedUtc = now },
+                _ => a
+            }));
+            LastSaved = _id = saved.Select(a => a.Id).DefaultIfEmpty(0).Max();
+            Trim();
+            _unsaved = saved.Count > 0;
+        }
+    }
+
+    // Called with _gate held, for every change.
+    private void SaveLater()
+    {
+        if (_file is null || _disposed) return;
+        _unsaved = true;
+        if (_scheduled) return;
+        _scheduled = true;
+        _saving ??= _time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
     }
 
     private static Alert Seen(Alert a) => a with { Acknowledged = true };
@@ -166,12 +301,57 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
         if (changed) Announce();
     }
 
-    // Called with _gate held. Those no longer open go first, and then the longest quiet.
+    private static string Key(string key) => key.Length > 200 ? key[..200] : key;
+
+    private static bool ReadAndOver(Alert a) => a.Acknowledged && a.Over;
+
+    // Called with _gate held. An unresolved alert of the key is brought up to date and counted; otherwise one is made.
+    // News is true for a new one, and for one grown worse.
+    private (Alert Alert, bool News) Hold(
+        string key, AlertSeverity severity, int? slot, string category, string message, string? details, DateTime now,
+        bool lasting, bool quiet)
+    {
+        // What an earlier run saved is history: what happens now is new.
+        var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved && a.Id > LastSaved);
+        if (at < 0)
+        {
+            var made = new Alert(
+                ++_id, key, severity, slot, category, message, details, now, now, Lasting: lasting, Quiet: quiet);
+            _alerts.Add(made);
+            Trim();
+            return (made, true);
+        }
+        var old = _alerts[at];
+        // A worse recurrence is news, even to someone who had seen it.
+        var worse = severity > old.Severity;
+        var alert = old with
+        {
+            Severity = worse ? severity : old.Severity, Message = message, Details = details, LastUtc = now,
+            Count = old.Count + 1, Acknowledged = old.Acknowledged && !worse, Quiet = worse ? quiet : old.Quiet
+        };
+        _alerts[at] = alert;
+        return (alert, worse);
+    }
+
+    // One failure may be told by a page and by an alert or the log, in either order.
+    private static bool SameFailure(Alert a, int? slot, string message, DateTime now) =>
+        (a.Slot is null || slot is null || a.Slot == slot)
+        && (now - a.LastUtc).Duration() <= Together
+        && a.Message.Length > 0 && message.Length > 0
+        && (a.Message.Contains(message, StringComparison.Ordinal)
+            || message.Contains(a.Message, StringComparison.Ordinal));
+
+    // Called with _gate held. The page's report gives way to the fuller one.
+    private void DropPageReport(int? slot, string message, DateTime now) => _alerts.RemoveAll(
+        a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal) && SameFailure(a, slot, message, now));
+
+    // Called with _gate held. Those read and over go first, then those no longer open, then the longest quiet.
     private void Trim()
     {
         while (_alerts.Count > Kept)
         {
-            var go = _alerts.Take(_alerts.Count - 1).OrderBy(a => a.Open).ThenBy(a => a.LastUtc).First();
+            var go = _alerts.Take(_alerts.Count - 1).OrderBy(a => !ReadAndOver(a)).ThenBy(a => a.Open)
+                .ThenBy(a => a.LastUtc).First();
             _alerts.Remove(go);
         }
     }
@@ -181,6 +361,7 @@ public sealed partial class AlertService(IMonitor monitor, TimeProvider? time = 
     {
         lock (_gate)
         {
+            SaveLater();
             if (_disposed || _waiting) return;
             var since = _told is { } at ? _time.GetElapsedTime(at) : Throttle;
             if (since < Throttle)

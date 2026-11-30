@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @page "/mount/{Slot:int}/actions"
+@inject IServiceProvider Services
 @layout HelpLayout
 @implements IDisposable
 @inject ISlotDirectory Directory
@@ -20,7 +21,7 @@ else
 {
     var state = _view.State;
     @* Room for a dialog, which the window grows to hold. *@
-    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen ? "with-dialog" : "")">
+    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen || _view.AutoHomeOpen || _view.AutoHomeEnded is not null ? "with-dialog" : "")">
         <div class="dash-name">
             <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
         </div>
@@ -50,6 +51,8 @@ else
         else
         {
             <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+            @* A search cut short by the disconnection still says so. *@
+            <AutoHomeResultDialog View="_view" Slot="Slot" />
         }
     </div>
 }
@@ -75,7 +78,7 @@ else
     {
         if (_view?.State.Slot == Slot) return;
         _view?.Dispose();
-        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) { Failed = Services.FailuresOf(Slot) } : null;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

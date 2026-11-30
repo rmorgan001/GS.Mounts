@@ -480,20 +480,20 @@ else
                 speech: Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISpeech)) as GS.Mounts.Abstractions.Ui.ISpeech,
                 sites:
                 Services.GetService(typeof(GS.Mounts.Abstractions.Sites.ISiteManager)) as
-                    GS.Mounts.Abstractions.Sites.ISiteManager);
+                    GS.Mounts.Abstractions.Sites.ISiteManager) { Failed = Services.FailuresOf(Slot) };
             if (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGsServerImport)) is
                 GS.Mounts.Abstractions.Ui.IGsServerImport import)
-                _import = new GsImportViewModel(import, Slot);
+                _import = new GsImportViewModel(import, Slot) { Failed = Services.FailuresOf(Slot) };
         }
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) is
             GS.Mounts.Abstractions.Ui.ISlotDirectory directory)
-            _parks = new ParkViewModel(directory.Panel(Slot));
+            _parks = new ParkViewModel(directory.Panel(Slot)) { Failed = Services.FailuresOf(Slot) };
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGpsReader)) is
             GS.Mounts.Abstractions.Ui.IGpsReader reader)
-            _gps = new GpsViewModel(reader);
+            _gps = new GpsViewModel(reader) { Failed = Services.FailuresOf(Slot) };
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISettingsFiles)) is
             GS.Mounts.Abstractions.Ui.ISettingsFiles files)
-            _file = new SettingsFileViewModel(files, Slot);
+            _file = new SettingsFileViewModel(files, Slot) { Failed = Services.FailuresOf(Slot) };
         _asked = Guid.TryParse(Session, out var id) ? id : null;
     }
 

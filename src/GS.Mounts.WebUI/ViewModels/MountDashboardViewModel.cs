@@ -83,8 +83,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public string? ErrorMessage
     {
         get => _error;
-        private set => SetProperty(ref _error, value);
+        private set
+        {
+            SetProperty(ref _error, value);
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
     }
+
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
 
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
@@ -264,8 +271,11 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         // Read first, so that a state older than the command is never taken to follow it.
         bool sent;
         lock (_gate) sent = _latchSent == _latchNumber;
-        State = _panel.Read();
+        var (seen, session) = (_autoHomeSeen, AutoHomeSession);
+        var read = _panel.Read();
+        State = read;
         DropEndedLatch(sent);
+        FollowAutoHome(read, seen, session);
     }
 
     // Something else may have stopped the mount: another page, STOP ALL, the tray or a limit.
@@ -352,8 +362,133 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void FindHome() => Try(_panel.FindHome);
 
+    // ---- Auto home, GSServer's dialog ---------------------------------------------------------------------
+
+    /// <summary>The side saddle offsets offered, as GSServer's list.</summary>
+    public static IReadOnlyList<int> AutoHomeOffsets { get; } = [0, -90, 90];
+
+    /// <summary>The shortest search offered, in degrees.</summary>
+    public const int ShortestSearch = 20;
+
+    /// <summary>The longest.</summary>
+    public const int LongestSearch = 179;
+
+    // The dialog has seen its search under way, so its end closes the dialog.
+    private volatile bool _autoHomeSeen;
+    // Start and Cancel take turns, so that a Cancel finds the search a Start was still sending.
+    private readonly Lock _autoHomeCommands = new();
+    private int _autoHomeSession;
+
+    /// <summary>
+    /// Which showing of the dialog this is; it changes as the dialog opens and closes. A click takes it with it.
+    /// </summary>
+    public int AutoHomeSession => Volatile.Read(ref _autoHomeSession);
+
+    /// <summary>The auto home dialog is showing.</summary>
+    public bool AutoHomeOpen { get; private set; }
+
+    /// <summary>A search has been started, or is under way.</summary>
+    public bool AutoHomeRunning => _autoHomeSeen || State.AutoHomeProgress is not null;
+
+    /// <summary>How far to search on each axis.</summary>
+    public int AutoHomeLimit { get; set; } = 100;
+
+    /// <summary>The side saddle offset, kept while the page is.</summary>
+    public int AutoHomeOffset { get; set; }
+
+    /// <summary>Where the mount's home sensors are said to be.</summary>
+    public AxisPosition AutoHomeSensor => State.AutoHomeSensor ?? new AxisPosition(90, 90);
+
+    /// <summary>How the search the dialog watched ended, to be shown until dismissed; otherwise null.</summary>
+    public AutoHomeOutcome? AutoHomeEnded { get; private set; }
+
+    /// <summary>Dismisses the result.</summary>
+    public void CloseAutoHomeEnded() => AutoHomeEnded = null;
+
+    public void OpenAutoHome()
+    {
+        AutoHomeEnded = null;
+        ErrorMessage = null;
+        Refresh();
+        if (!State.HomeSensor) return;
+        // As GSServer, the search distance starts at 100 each time.
+        AutoHomeLimit = 100;
+        _autoHomeSeen = State.AutoHomeProgress is not null;
+        Interlocked.Increment(ref _autoHomeSession);
+        AutoHomeOpen = true;
+    }
+
     [RelayCommand]
-    private void AutoHome() => Try(_panel.AutoHome);
+    private void AutoHome() => StartAutoHome(AutoHomeSession);
+
+    /// <summary>
+    /// Starts the search asked for in one showing of the dialog. The dialog stays, showing how far it has got.
+    /// </summary>
+    public void StartAutoHome(int session)
+    {
+        lock (_autoHomeCommands)
+        {
+            // Cancelled before it was sent, or already under way: a second search would end the first.
+            if (session != AutoHomeSession || AutoHomeRunning) return;
+            var offset = State.Mode == AlignmentMode.GermanPolar ? AutoHomeOffset : 0;
+            if (Try(() => _panel.AutoHome(AutoHomeLimit, offset))) _autoHomeSeen = true;
+        }
+    }
+
+    /// <summary>Saves one sensor position.</summary>
+    public void SetAutoHomeSensor(Axis axis, double degrees)
+    {
+        var now = AutoHomeSensor;
+        Try(() => _panel.SaveAutoHomeSensor(axis == Axis.Axis1
+            ? now with { Axis1Degrees = degrees }
+            : now with { Axis2Degrees = degrees }));
+    }
+
+    /// <summary>Puts the sensor positions back to 90, 90.</summary>
+    public void ResetAutoHomeSensor() => Try(() => _panel.SaveAutoHomeSensor(null));
+
+    /// <summary>Closes the dialog, stopping its search if one is under way.</summary>
+    public void CancelAutoHome()
+    {
+        lock (_autoHomeCommands)
+        {
+            Refresh();
+            // Only a search is stopped: whatever else the mount does goes on.
+            var stopping = State.AutoHomeProgress is not null;
+            if (stopping && !Try(() =>
+                {
+                    ForgetMoves();
+                    _panel.Abort();
+                })) return;
+            CloseAutoHome();
+            // Whoever cancelled needs no telling; a search that had already ended keeps its result.
+            if (stopping) AutoHomeEnded = null;
+        }
+    }
+
+    private void CloseAutoHome()
+    {
+        Interlocked.Increment(ref _autoHomeSession);
+        (AutoHomeOpen, _autoHomeSeen) = (false, false);
+    }
+
+    // As GSServer, the dialog closes when the search ends, however it ends; the result then takes its place. Only
+    // a state read after the search was seen can say that it has ended.
+    private void FollowAutoHome(MountPanelState read, bool seen, int session)
+    {
+        if (!AutoHomeOpen || session != AutoHomeSession) return;
+        if (read.Capabilities is null)
+        {
+            if (seen) AutoHomeEnded = new AutoHomeOutcome(AutoHomeEnd.Disconnected);
+            CloseAutoHome();
+        }
+        else if (read.AutoHomeProgress is not null) _autoHomeSeen = true;
+        else if (seen)
+        {
+            AutoHomeEnded = read.AutoHomeOutcome;
+            CloseAutoHome();
+        }
+    }
 
     /// <summary>One pulse, at the mount's guide rate unless a speed is given. False if it was refused.</summary>
     public bool Pulse(GuideDirection direction, int milliseconds, double? degreesPerSecond = null) =>

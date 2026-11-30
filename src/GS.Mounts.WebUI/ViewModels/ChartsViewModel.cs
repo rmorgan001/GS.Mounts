@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -80,6 +81,10 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
     private (double X, double Y) _plotZoom = (1, 1);
     private (double X, double Y) _pulseZoom = (1, 1);
 
+    // Whether the log has the recording's Start, settings and series.
+    private bool _plotLogged;
+    private bool _pulsesLogged;
+
     private DateTime Now => _time.GetUtcNow().UtcDateTime;
 
     private ChartRun Run(ChartKind kind) => kind == ChartKind.Plot ? Plot : Pulses;
@@ -112,6 +117,8 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
     /// <summary>Empties a chart.</summary>
     public void Clear(ChartKind kind)
     {
+        if (kind == ChartKind.Plot) _plotLogged = false;
+        else _pulsesLogged = false;
         if (kind == ChartKind.Plot)
         {
             _positions.Clear();
@@ -144,13 +151,17 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
     }
 
     /// <summary>
-    /// Takes what is new from the mount and PHD2. Returns the points to write to the log, as chart and text.
+    /// Takes what is new from the mount and PHD2. Returns the lines to write to the chart logs, each with its chart:
+    /// GSServer's, which its chart viewer reads. Logging switched on begins a recording.
     /// </summary>
     public IReadOnlyList<(string Chart, string Point)> Sample(
         MountPanelState state, PhdState phd, ChartSettings chosen)
     {
         var log = new List<(string, string)>();
         _scales = state.Scales ?? _scales;
+        // Switching logging off ends the recording; the next one begins with its own heading.
+        if (!chosen.Plot.Logging) _plotLogged = false;
+        if (!chosen.Pulses.Logging) _pulsesLogged = false;
         // A held plot is still followed: the mount goes on tracking, and normalising must take all of that out.
         if (Plot != ChartRun.Stopped) SamplePosition(state, chosen.Plot, log);
         if (Pulses == ChartRun.Running) SamplePulses(state, phd, chosen.Pulses, log);
@@ -175,26 +186,52 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
         Trim(_positions, chosen.MaxPoints);
         if (!chosen.Logging) return;
         var added = _positions[^1];
-        log.Add(("Plot", string.Create(CultureInfo.InvariantCulture,
-            $"{utc:O}|{chosen.Scale}|{Value(added, 1, chosen):0.####}|{Value(added, 2, chosen):0.####}")));
+        if (!_plotLogged)
+        {
+            _plotLogged = true;
+            Heading(log, ChartKind.Plot, utc, state, chosen.Scale == PlotScale.Arcseconds ? "ArcSecs" : $"{chosen.Scale}",
+                [("IsZeroBased", $"{chosen.ZeroBased}"), ("MaxPoints", Invariant($"{chosen.MaxPoints}"))],
+                [("Values1", "Axis1", chosen.Axis1), ("Values2", "Axis2", chosen.Axis2)]);
+        }
+        log.Add(Point(ChartKind.Plot, utc, Value(added, 1, chosen), "Values1"));
+        log.Add(Point(ChartKind.Plot, utc, Value(added, 2, chosen), "Values2"));
     }
 
     private void SamplePulses(
         MountPanelState state, PhdState phd, PulseChartSettings chosen, List<(string, string)> log)
     {
+        void Logged(DateTime utc, double value, string set)
+        {
+            if (!chosen.Logging || !double.IsFinite(value)) return;
+            if (!_pulsesLogged)
+            {
+                _pulsesLogged = true;
+                Heading(log, ChartKind.Pulses, utc, state, chosen.Scale == PulseUnit.Arcseconds ? "ArcSecs" : $"{chosen.Scale}",
+                    [("MaxPoints", Invariant($"{chosen.MaxPoints}"))],
+                    [
+                        ("Values1", "RaDuration", chosen.RaDuration), ("Values2", "DecDuration", chosen.DecDuration),
+                        ("Values3", "RaRejected", chosen.RaRejected), ("Values4", "DecRejected", chosen.DecRejected),
+                        ("Values5", "RaPhd", chosen.RaPhd), ("Values6", "DecPhd", chosen.DecPhd)
+                    ]);
+            }
+            log.Add(Point(ChartKind.Pulses, utc, value, set));
+        }
+
         foreach (var pulse in state.Pulses.Where(p => !_seen.Contains(p)))
         {
             _pulses.Add(pulse);
-            if (chosen.Logging)
-                log.Add(("Pulses", string.Create(CultureInfo.InvariantCulture,
-                    $"{pulse.Utc:O}|{pulse.Axis}|{pulse.RequestedMilliseconds}|{pulse.ActualMilliseconds:0.##}|{pulse.RateDegreesPerSecond:R}|{pulse.Rejected}")));
+            var ra = pulse.Axis == Axis.Axis1;
+            var choice = ra
+                ? pulse.Rejected ? chosen.RaRejected : chosen.RaDuration
+                : pulse.Rejected ? chosen.DecRejected : chosen.DecDuration;
+            var set = ra ? pulse.Rejected ? "Values3" : "Values1" : pulse.Rejected ? "Values4" : "Values2";
+            Logged(pulse.Utc, Value(pulse, chosen.Scale) * (choice.Invert ? -1 : 1), set);
         }
         foreach (var step in phd.Steps.Where(s => s.Number > _phdSeen))
         {
             _phd.Add(step);
-            if (chosen.Logging)
-                log.Add(("Pulses", string.Create(CultureInfo.InvariantCulture,
-                    $"{step.Utc:O}|PHD2|{step.RaArcseconds:0.###}|{step.DecArcseconds:0.###}")));
+            Logged(step.Utc, PhdValue(step, Axis.Axis1, chosen.RaPhd, chosen.Scale), "Values5");
+            Logged(step.Utc, PhdValue(step, Axis.Axis2, chosen.DecPhd, chosen.Scale), "Values6");
         }
         Mark(state, phd);
         // Each line keeps as many points as chosen, so the whole keeps enough for them.
@@ -260,12 +297,7 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
 
         ChartLine Phd(string key, ChartSeries choice, Axis axis)
         {
-            double Of(PhdStep s)
-            {
-                // As GSServer: right ascension is drawn the other way up, to lie against its pulses.
-                var arcseconds = axis == Axis.Axis1 ? -s.RaArcseconds : s.DecArcseconds;
-                return FromArcseconds(arcseconds, axis, chosen.Scale) * (choice.Invert ? -1 : 1);
-            }
+            double Of(PhdStep s) => PhdValue(s, axis, choice, chosen.Scale);
             var points = _phd.Where(s => s.Utc >= from && s.Utc <= to)
                 .Select(s => new ChartPoint(s.Utc, Of(s))).Where(p => double.IsFinite(p.Value)).ToList();
             var latest = _phd.Count == 0 ? double.NaN : Of(_phd[^1]);
@@ -304,6 +336,60 @@ public sealed class ChartsViewModel(TimeProvider? time = null)
             _ => degrees * 3600 - (axis == 1 && chosen.Normalise ? p.Tracked : 0)
         };
         return choice.Invert ? -value : value;
+    }
+
+    // As GSServer: right ascension is drawn the other way up, to lie against its pulses.
+    private double PhdValue(PhdStep step, Axis axis, ChartSeries choice, PulseUnit unit)
+    {
+        var arcseconds = axis == Axis.Axis1 ? -step.RaArcseconds : step.DecArcseconds;
+        return FromArcseconds(arcseconds, axis, unit) * (choice.Invert ? -1 : 1);
+    }
+
+    // ---- The chart logs, as GSServer writes them: chart|code|time|columns -------------------------------
+
+    private static string Invariant(FormattableString text) => FormattableString.Invariant(text);
+
+    // GSServer's numbers: chart 1 is pulses and 2 the plot; code 1 Start, 3 Data, 4 Point, 5 Series.
+    private static (string, string) Line(ChartKind kind, int code, DateTime utc, string columns) =>
+        (kind.ToString(), string.Create(CultureInfo.InvariantCulture,
+            $"{(kind == ChartKind.Plot ? 2 : 1)}|{code}|{utc.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff}|{columns}"));
+
+    private static (string, string) Point(ChartKind kind, DateTime utc, double value, string set) =>
+        Line(kind, 4, utc, Invariant($"{value:0.####}|{set}"));
+
+    private void Heading(List<(string, string)> log, ChartKind kind, DateTime utc, MountPanelState state,
+        string scale, IEnumerable<(string Key, string Value)> own,
+        IEnumerable<(string Set, string Title, ChartSeries Choice)> series)
+    {
+        log.Add(Line(kind, 1, utc, $"Start|{kind}"));
+        var rates = _scales;
+        var data = new List<(string Key, string Value)>
+        {
+            ("GSVersion", $"{typeof(ChartsViewModel).Assembly.GetName().Version}"),
+            ("MountName", state.DisplayName.Length > 0
+                ? state.DisplayName.Replace('|', '/')
+                : SlotLabel.ChooserName(state.Slot)),
+            ("RaStepsPerSecond", Invariant($"{Steps(Axis.Axis1) / 1_296_000.0}")),
+            ("DecStepsPerSecond", Invariant($"{Steps(Axis.Axis2) / 1_296_000.0}")),
+            ("Scale", scale),
+            ("GuideRateDec", Invariant($"{rates?.GuideRateDeclination}")),
+            ("GuideRateRa", Invariant($"{rates?.GuideRateRightAscension}"))
+        };
+        data.AddRange(own);
+        log.AddRange(data.Select(d => Line(kind, 3, utc, $"{d.Key}|{d.Value}")));
+        foreach (var (set, title, choice) in series)
+        {
+            var type = choice.Style switch
+            {
+                SeriesStyle.Column => "GColumnSeries",
+                SeriesStyle.Step => "GStepLineSeries",
+                SeriesStyle.Scatter => "GScatterSeries",
+                _ => "GLineSeries"
+            };
+            // type|set|title|stroke|thickness|fill|min width|scales at|point size
+            log.Add(Line(kind, 5, utc,
+                Invariant($"{type}|{set}|{title}|{choice.Color}|1|{choice.Color}|0|0|{choice.PointSize}")));
+        }
     }
 
     // As GSServer: the distance the pulse's length moves at its rate, upside down.

@@ -20,7 +20,9 @@ using ASCOM;
 using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Setup;
 using GS.Mounts.Abstractions.State;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
@@ -42,8 +44,81 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     // The last Connect or Disconnect, so that its failure can be reported by Connecting.
     private Task? _transition;
 
+    private DriverRecords? _records;
+
     private protected TelescopeComBase(ComContext context, int slot) : base(context, slot)
     {
+        Records.Write(MonitorType.Information, ".ctor",
+            $"Instance ID|{InstanceId}|Driver ID|{ComRegistration.Description(slot)}");
+    }
+
+    private DriverRecords Records => _records ??= new DriverRecords(Context.Monitor, Slot, InstanceId);
+
+    private protected override void LogStarted(MemberKind kind, string member, string arguments)
+    {
+        // As GSServer, a pulse that is about to be refused is not logged as a command; its refusal is. The log
+        // tools would otherwise wait for a pulse that never ran.
+        if (member == nameof(PulseGuide) && !CanTakePulse()) return;
+        Records.Started(kind, member, arguments);
+    }
+
+    // GSServer's checks ahead of its entry: connected, not parked, not slewing, tracking.
+    private bool CanTakePulse() =>
+        Session.IsConnected(InstanceId) && Session.ActiveOrNull is { } mount
+        && !mount.Layer.AtPark && !mount.Layer.Slewing && mount.Layer.Tracking
+        && Context.Settings.GetSlot(Slot).ControlMode != ControlMode.ApiExclusive;
+
+    private protected override void LogFinished(
+        MemberKind kind, string member, string arguments, object? result, long start)
+    {
+        Records.Finished(kind, member, result);
+        if (kind == MemberKind.Get && member is nameof(RightAscension) or nameof(Declination)) LogInternal(member);
+    }
+
+    // GSServer's second entry: the coordinate as the mount holds it, before any change of equinox.
+    private void LogInternal(string member)
+    {
+        if (!Records.Wants(MonitorType.Data)) return;
+        // Making an entry must never fail the reading it follows.
+        if (Session.ActiveOrNull is not { } mount) return;
+        try
+        {
+            var now = mount.State.Current;
+            var own = mount.Layer.Topocentric(
+                new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SiderealTimeHours);
+            Records.Internal(member,
+                member == nameof(RightAscension) ? own.RightAscensionHours : own.DeclinationDegrees);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("Logging {0}: {1}", member, e.Message);
+        }
+    }
+
+    private protected override void LogFailed(
+        MemberKind kind, string member, string arguments, Exception translated, Exception cause, long start) =>
+        Records.Failed(kind, member, translated, cause);
+
+    // GSServer's two sky columns: hours and degrees written as the ASCOM utilities do.
+    private static string Equatorial(double hours, double degrees) =>
+        $"{Sexagesimal.Hours(hours)}|{Sexagesimal.Degrees(degrees)}";
+
+    private static string Horizontal(double azimuth, double altitude) =>
+        $"{Sexagesimal.Degrees(azimuth)}|{Sexagesimal.Degrees(altitude)}";
+
+    // The target as GSServer logs it with SlewToTarget and SyncToTarget; empty columns if none is set.
+    private string Target(bool written)
+    {
+        try
+        {
+            var (ra, dec) = (Layer.TargetRightAscension, Layer.TargetDeclination);
+            return written ? Equatorial(ra, dec) : Text($"{ra}|{dec}");
+        }
+        catch (Exception e) when (e is TargetNotSetException or MountNotConnectedException)
+        {
+            // The call that follows refuses, and says why.
+            return "|";
+        }
     }
 
     private MountSession Session => Context.Slots[Slot];
@@ -85,10 +160,10 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         return false;
     });
 
-    public void Connect() => Invoke(nameof(Connect), "",
+    public void Connect() => Invoke(nameof(Connect), "true",
         () => Volatile.Write(ref _transition, Session.ConnectAsync(InstanceId)));
 
-    public void Disconnect() => Invoke(nameof(Disconnect), "",
+    public void Disconnect() => Invoke(nameof(Disconnect), "false",
         () => Volatile.Write(ref _transition, Session.DisconnectAsync(InstanceId)));
 
     public void Dispose() => Invoke(nameof(Dispose), "", () =>
@@ -118,32 +193,34 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     public ArrayList SupportedActions => Get(nameof(SupportedActions), () => (ArrayList)new DispatchArrayList());
 
     public string Action(string ActionName, string ActionParameters) => Call(MemberKind.Method, nameof(Action),
-        ActionName, string () => throw new ActionNotImplementedException(ActionName));
+        $"ActionName:{ActionName}, ActionParameters:'{ActionParameters}'",
+        string () => throw new ActionNotImplementedException(ActionName));
 
     // ASCOM's SetupDialog does not return until the user has finished.
     public void SetupDialog() => Invoke(nameof(SetupDialog), "", () =>
     {
         if (Context.Setup is not { } setup) throw new MethodNotImplementedException(nameof(SetupDialog));
         var result = setup.RequestSetup(Slot, SetupTimeout);
-        Context.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Interface, MonitorType.Information, Slot,
-            $"Setup ended: {result}");
+        // GSServer's columns. A wait that timed out leaves the page open.
+        var open = result == SetupResult.TimedOut;
+        Records.Write(MonitorType.Information, nameof(SetupDialog), $"Open:{open}, Finished:{!open}");
     });
 
-    public void CommandBlind(string Command, bool Raw) => RawCommand(nameof(CommandBlind), Command);
+    public void CommandBlind(string Command, bool Raw) => RawCommand(nameof(CommandBlind), Command, Raw);
 
     public bool CommandBool(string Command, bool Raw)
     {
-        RawCommand(nameof(CommandBool), Command);
+        RawCommand(nameof(CommandBool), Command, Raw);
         return false;
     }
 
     public string CommandString(string Command, bool Raw)
     {
-        RawCommand(nameof(CommandString), Command);
+        RawCommand(nameof(CommandString), Command, Raw);
         return "";
     }
 
-    private void RawCommand(string member, string command) => Invoke(member, command, () =>
+    private void RawCommand(string member, string command, bool raw) => Invoke(member, $"{command},{raw}", () =>
     {
         _ = Mount;
         throw new MethodNotImplementedException(member);
@@ -240,14 +317,14 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     {
         get => Get(nameof(SiteLatitude), () => Mount.Options.Site.LatitudeDegrees);
         set => Set(nameof(SiteLatitude), value,
-            () => ChangeSite(value is >= -90 and <= 90, site => site with { LatitudeDeg = value }));
+            () => ChangeSite(nameof(SiteLatitude), value, -90, 90, site => site with { LatitudeDeg = value }));
     }
 
     public double SiteLongitude
     {
         get => Get(nameof(SiteLongitude), () => Mount.Options.Site.LongitudeDegrees);
         set => Set(nameof(SiteLongitude), value,
-            () => ChangeSite(value is >= -180 and <= 180, site => site with { LongitudeDeg = value }));
+            () => ChangeSite(nameof(SiteLongitude), value, -180, 180, site => site with { LongitudeDeg = value }));
     }
 
     public double SiteElevation
@@ -255,7 +332,8 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         get => Get(nameof(SiteElevation), () => Mount.Options.Site.ElevationMetres);
         set => Set(nameof(SiteElevation), value,
             // ASCOM's range; a saved site may also be a little lower.
-            () => ChangeSite(value is >= -300 and <= 10000, site => site with { ElevationM = value }));
+            () => ChangeSite(nameof(SiteElevation), value, -300, 10000,
+                site => site with { ElevationM = value }));
     }
 
     public double ApertureArea => Absent<double>(nameof(ApertureArea));
@@ -358,7 +436,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     }
 
     public void PulseGuide(GuideDirections Direction, int Duration) => Motion(nameof(PulseGuide),
-        Text($"{Direction}, {Duration}"),
+        Text($"{Direction},{Duration}"),
         layer => layer.PulseGuide((GuideDirection)(int)Direction, Duration));
 
     // ---- Pier side ---------------------------------------------------------------------------------------
@@ -371,7 +449,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     }
 
     public PierSide DestinationSideOfPier(double RightAscension, double Declination) => Call(MemberKind.Method,
-        nameof(DestinationSideOfPier), Text($"{RightAscension}, {Declination}"),
+        nameof(DestinationSideOfPier), Text($"RA|{RightAscension}|Dec|{Declination}"),
         () => (PierSide)(int)Layer.DestinationSideOfPier(new(RightAscension, Declination)));
 
     // ---- Targets and slews -------------------------------------------------------------------------------
@@ -398,31 +476,34 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     }
 
     public void SlewToCoordinates(double RightAscension, double Declination) => Motion(nameof(SlewToCoordinates),
-        Text($"{RightAscension}, {Declination}"),
+        Equatorial(RightAscension, Declination),
         layer => layer.SlewToCoordinates(new(RightAscension, Declination)));
 
     public void SlewToCoordinatesAsync(double RightAscension, double Declination) => Motion(
-        nameof(SlewToCoordinatesAsync), Text($"{RightAscension}, {Declination}"),
+        nameof(SlewToCoordinatesAsync), Equatorial(RightAscension, Declination),
         layer => _ = layer.SlewToCoordinatesAsync(new(RightAscension, Declination)));
 
-    public void SlewToTarget() => Motion(nameof(SlewToTarget), "", layer => layer.SlewToTarget());
+    public void SlewToTarget() =>
+        Motion(nameof(SlewToTarget), Target(written: false), layer => layer.SlewToTarget());
 
-    public void SlewToTargetAsync() => Motion(nameof(SlewToTargetAsync), "", layer => _ = layer.SlewToTargetAsync());
+    public void SlewToTargetAsync() => Motion(nameof(SlewToTargetAsync), Target(written: false),
+        layer => _ = layer.SlewToTargetAsync());
 
     public void SlewToAltAz(double Azimuth, double Altitude) => Motion(nameof(SlewToAltAz),
-        Text($"{Azimuth}, {Altitude}"), layer => layer.SlewToAltAz(new(Azimuth, Altitude)));
+        Horizontal(Azimuth, Altitude), layer => layer.SlewToAltAz(new(Azimuth, Altitude)));
 
     public void SlewToAltAzAsync(double Azimuth, double Altitude) => Motion(nameof(SlewToAltAzAsync),
-        Text($"{Azimuth}, {Altitude}"), layer => _ = layer.SlewToAltAzAsync(new(Azimuth, Altitude)));
+        Horizontal(Azimuth, Altitude), layer => _ = layer.SlewToAltAzAsync(new(Azimuth, Altitude)));
 
     public void SyncToCoordinates(double RightAscension, double Declination) => Motion(nameof(SyncToCoordinates),
-        Text($"{RightAscension}, {Declination}"),
+        Equatorial(RightAscension, Declination),
         layer => layer.SyncToCoordinates(new(RightAscension, Declination)));
 
-    public void SyncToTarget() => Motion(nameof(SyncToTarget), "", layer => layer.SyncToTarget());
+    public void SyncToTarget() =>
+        Motion(nameof(SyncToTarget), Target(written: true), layer => layer.SyncToTarget());
 
     public void SyncToAltAz(double Azimuth, double Altitude) => Motion(nameof(SyncToAltAz),
-        Text($"{Azimuth}, {Altitude}"), layer => layer.SyncToAltAz(new(Azimuth, Altitude)));
+        Horizontal(Azimuth, Altitude), layer => layer.SyncToAltAz(new(Azimuth, Altitude)));
 
     // Allowed whoever has control: stopping is always welcome.
     public void AbortSlew() => Invoke(nameof(AbortSlew), "",
@@ -467,10 +548,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         Get<T>(property, () => throw new PropertyNotImplementedException(property, false));
 
     // A client changes the slot's own copy of its site, never a saved site that others share.
-    private void ChangeSite(bool inRange, Func<CustomSite, CustomSite> change)
+    private void ChangeSite(
+        string property, double value, double minimum, double maximum, Func<CustomSite, CustomSite> change)
     {
         var mount = Mount;
-        if (!inRange) throw new InvalidValueException("The value is outside the range of a site");
+        // Not a number is outside every range.
+        if (!(value >= minimum && value <= maximum)) throw new RangeException(property, value, minimum, maximum);
         var slot = Context.Settings.GetSlot(Slot);
         if (!slot.AllowClientSiteChanges)
             throw new ASCOM.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} does not let clients change its site");

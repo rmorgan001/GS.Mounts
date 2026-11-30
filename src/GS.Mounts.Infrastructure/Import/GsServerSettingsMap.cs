@@ -80,7 +80,7 @@ internal static class GsServerSettingsMap
     /// <summary>The table: each entry reads its GSServer settings and says what they change, or null if absent.</summary>
     private static readonly Func<GsServerValues, ImportItem?>[] Entries =
     [
-        Site, Park, GuideRates, Connection, Meridian, Horizon, Sync, AxisTravel
+        Site, Park, AutoHomeSensor, GuideRates, Connection, Meridian, Horizon, Sync, AxisTravel
     ];
 
     public static IEnumerable<Func<GsServerValues, ImportItem?>> For(IDriverSettingsSchema? driver) => Entries.Concat(
@@ -114,6 +114,23 @@ internal static class GsServerSettingsMap
                 ("Elevation", s => Show(s.Site?.Custom?.ElevationM)),
                 ("Temperature", s => Show(s.Site?.Custom?.TemperatureC))
             ]);
+    }
+
+    // AutoHomeAxisX and Y: where a German mount's home sensors are, in GSServer's application angles, as here.
+    private static ImportItem? AutoHomeSensor(GsServerValues values)
+    {
+        if (values.Mode != AlignmentMode.GermanPolar) return null;
+        var (first, second) = (values.Number("AutoHomeAxisX"), values.Number("AutoHomeAxisY"));
+        if (first is null && second is null) return null;
+        // GSServer saves only what was changed; the other is at its default.
+        var (x, y) = (first ?? 90, second ?? 90);
+        static bool Usable(double degrees) =>
+            degrees is >= SlotSettings.LeastSensorDegrees and <= SlotSettings.MostSensorDegrees;
+        if (!Usable(x) || !Usable(y))
+            throw new RejectedValueException(
+                $"SkyTelescope.AutoHomeAxisX and Y: {Show(x)}, {Show(y)} are not home sensor positions");
+        return new ImportItem(ImportGroup.Park, slot => slot with { AutoHomeSensor = new AxisPosition(x, y) },
+            [("Home sensor positions", s => s.AutoHomeSensor is { } at ? Show(at) : NotSet)]);
     }
 
     private sealed record StoredPosition(string? Name, double X, double Y);

@@ -50,7 +50,7 @@ public sealed class LanguageTests : IDisposable
         "Model3DOtaSchmidtCassegrain", "Model3DOtaRitcheyChretien", "Model3DOtaMaksutovCassegrain", "Model3DZoom",
         // Product and borrowed words.
         "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "InfoVersion", "InfoVersionX",
-        "InfoVersionY", "Ok"
+        "InfoVersionY", "Ok", "AlertInfo"
     ];
 
     [Theory]

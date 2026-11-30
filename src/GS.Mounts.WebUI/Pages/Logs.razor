@@ -14,7 +14,7 @@
     @if (_view.Around is { } around)
     {
         <Notice>
-            @Text["LogsAround", around.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
+            @Text["LogsAround", around.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
             <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)">@Text["All"]</button>
         </Notice>
     }
@@ -88,17 +88,18 @@
     <table class="log">
         <thead>
             <tr>
-                <th>UTC</th><th>@Text["Slot"]</th><th>@Text["Device"]</th><th>@Text["Category"]</th>
-                <th>@Text["Level"]</th><th>@Text["Method"]</th><th>@Text["Message"]</th>
+                <th>ID</th><th>@Text["Time"]</th><th>@Text["Slot"]</th><th>@Text["Device"]</th><th>@Text["Category"]</th>
+                <th>@Text["Level"]</th><th>@Text["Thread"]</th><th>@Text["Method"]</th><th>@Text["Message"]</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var entry in _view.Entries)
             {
-                <tr class="level-@entry.Type">
-                    <td>@entry.Utc.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)</td>
+                <tr @key="entry.Index" class="level-@entry.Type">
+                    <td>@entry.Index.ToString("00000", CultureInfo.InvariantCulture)</td>
+                    <td>@entry.Utc.ToLocalTime().ToString(LogTime, CultureInfo.InvariantCulture)</td>
                     <td>@(entry.Slot == 0 ? Text["Server"].Value : Text["Mount", entry.Slot].Value)</td><td>@entry.Device</td><td>@entry.Category</td><td>@entry.Type</td>
-                    <td>@entry.Method</td><td class="text">@entry.Message</td>
+                    <td>@entry.Thread</td><td>@entry.Method</td><td class="text">@entry.Message</td>
                 </tr>
             }
         </tbody>
@@ -115,7 +116,6 @@
                     <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
                     <label class="check"><input type="checkbox" @bind="_monitor.StartMonitor" /> @Text["StartMonitor"]</label>
                     <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
-                    <label class="check"><input type="checkbox" @bind="_monitor.LogPolls" /> @Text["LogPolls"]</label>
                 </div>
                 <h4>@Text["Devices"]</h4>
                 <div class="row">
@@ -155,6 +155,8 @@
 
 @code {
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
+    // The logs' own form of a time.
+    private const string LogTime = "yyyy-MM-dd HH:mm:ss.fff";
 
     private readonly CancellationTokenSource _closed = new();
     private LogsViewModel? _view;
@@ -179,9 +181,9 @@
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
-            _monitor = new MonitorSettingsViewModel(setup);
+            _monitor = new MonitorSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         if (Services.GetService(typeof(ILogSource)) is not ILogSource source) return;
-        _view = new LogsViewModel(source);
+        _view = new LogsViewModel(source) { Failed = Services.FailuresOf(null) };
         _view.Refresh();
     }
 

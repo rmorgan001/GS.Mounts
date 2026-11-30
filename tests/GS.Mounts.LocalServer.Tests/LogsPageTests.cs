@@ -64,14 +64,14 @@ public sealed class LogsPageTests : IDisposable
 
         view.Refresh();
 
-        view.Entries.Select(e => e.Message).ShouldBe(["broken", "careful / now", "sent one", "started"]);
+        view.Entries.Select(e => e.Message).ShouldBe(["broken", "careful | now", "sent one", "started"]);
         view.MonitorRunning.ShouldBeTrue();
     }
 
     [Theory]
     [InlineData(1, null, null, false, "broken,sent one")]
     [InlineData(0, null, null, false, "started")]
-    [InlineData(null, MonitorCategory.Driver, null, false, "careful / now")]
+    [InlineData(null, MonitorCategory.Driver, null, false, "careful | now")]
     [InlineData(null, null, MonitorType.Error, false, "broken")]
     [InlineData(1, MonitorCategory.Mount, MonitorType.Data, false, "sent one")]
     [InlineData(null, null, null, true, "sent one")]
@@ -113,8 +113,8 @@ public sealed class LogsPageTests : IDisposable
     {
         File.WriteAllLines(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"),
             Enumerable.Range(1, 1200).Select(i =>
-                $"2026-01-01 00:{i / 60:00}:{i % 60:00}.000000|{i:00000}|0|Server|Server|Information|1|M|line {i}")
-                .Append("not a log line"));
+                $"2026-01-01 00:{i / 60:00}:{i % 60:00}.000|{i:00000}|0|Server|Server|Information|1|M|line {i}")
+                .Prepend("not a log line"));
         var view = new LogsViewModel(Source) { File = "GSSessionLog2026-01-01-00.txt" };
 
         view.Refresh();
@@ -150,7 +150,9 @@ public sealed class LogsPageTests : IDisposable
         var page = await client.GetStringAsync("/logs");
 
         page.ShouldContain("Mount traffic only");
-        page.ShouldContain("careful / now");
+        page.ShouldContain("careful | now");
+        page.ShouldContain("<th>ID</th>");
+        page.ShouldContain("<td>00001</td>");
         page.ShouldContain("href=\"logs\"");
     }
 }

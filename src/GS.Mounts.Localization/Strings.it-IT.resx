@@ -73,6 +73,22 @@
   <data name="SetPark" xml:space="preserve"><value>Imposta qui il parcheggio</value></data>
   <data name="FindHome" xml:space="preserve"><value>Trova posizione iniziale</value></data>
   <data name="AutoHome" xml:space="preserve"><value>Posizione iniziale automatica</value></data>
+  <data name="AutoHomeLimit" xml:space="preserve"><value>Gradi massimi di movimento</value></data>
+  <data name="AutoHomeLimitTip" xml:space="preserve"><value>Limite in gradi</value></data>
+  <data name="AutoHomeOffset" xml:space="preserve"><value>Offset per montaggio affiancato</value></data>
+  <data name="AutoHomeSensors" xml:space="preserve"><value>Posizioni dei sensori AutoHome</value></data>
+  <data name="AutoHomeRaSensor" xml:space="preserve"><value>Asse RA (gradi)</value></data>
+  <data name="AutoHomeDecSensor" xml:space="preserve"><value>Asse Dec (gradi)</value></data>
+  <data name="AutoHomeSensorTip" xml:space="preserve"><value>Cambia posizione sensore autohome</value></data>
+  <data name="AutoHomeReset" xml:space="preserve"><value>Ripristina</value></data>
+  <data name="AutoHomeResetTip" xml:space="preserve"><value>Ripristina le posizioni dei sensori ai valori predefiniti (90.0, 90.0)</value></data>
+  <data name="AutoHomeEndSucceeded" xml:space="preserve"><value>Posizione iniziale automatica completata con successo.</value></data>
+  <data name="AutoHomeEndStopped" xml:space="preserve"><value>Posizione iniziale automatica interrotta prima della fine.</value></data>
+  <data name="AutoHomeEndSensorNotFound" xml:space="preserve"><value>Posizione iniziale automatica non riuscita: sensore non trovato.</value></data>
+  <data name="AutoHomeEndSensorResetFailed" xml:space="preserve"><value>Posizione iniziale automatica non riuscita: impossibile ripristinare il sensore.</value></data>
+  <data name="AutoHomeEndTooManyRestarts" xml:space="preserve"><value>Posizione iniziale automatica non riuscita: la ricerca è ripartita troppe volte.</value></data>
+  <data name="AutoHomeEndDisconnected" xml:space="preserve"><value>Posizione iniziale automatica non completata: la montatura si è disconnessa.</value></data>
+  <data name="AutoHomeEndFailed" xml:space="preserve"><value>Posizione iniziale automatica non riuscita.</value></data>
   <data name="Move" xml:space="preserve"><value>Pulsantiera</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Velocità</value></data>
   <data name="Guide" xml:space="preserve"><value>Impulso di guida</value></data>
@@ -176,7 +192,6 @@
   <data name="LogSession" xml:space="preserve"><value>Log di sessione</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>Log del monitor</value></data>
-  <data name="LogPolls" xml:space="preserve"><value>Includi le interrogazioni di posizione</value></data>
   <data name="Devices" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="Categories" xml:space="preserve"><value>Categorie</value></data>
   <data name="Types" xml:space="preserve"><value>Tipi</value></data>
@@ -191,6 +206,8 @@
   <data name="MonitorStopped" xml:space="preserve"><value>Il monitor in tempo reale è spento. Si accende in</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} voci su {1}, le più recenti per prime.</value></data>
   <data name="Method" xml:space="preserve"><value>Metodo</value></data>
+  <data name="Time" xml:space="preserve"><value>Ora</value></data>
+  <data name="Thread" xml:space="preserve"><value>Thread</value></data>
   <data name="Message" xml:space="preserve"><value>Messaggio</value></data>
   <data name="Device" xml:space="preserve"><value>Dispositivo</value></data>
   <data name="Category" xml:space="preserve"><value>Categoria</value></data>
@@ -675,32 +692,30 @@ Fermare le montature e uscire?</value></data>
   <data name="Supported" xml:space="preserve"><value>Supportato</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Non supportato</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
-  <data name="Alerts" xml:space="preserve"><value>Avvisi</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Avvisi aperti: {0} errori, {1} avvertimenti</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Notifiche</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Notifiche non lette: {0} errori, {1} avvertimenti, {2} informazioni</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Gravità</value></data>
+  <data name="AlertTabUnread" xml:space="preserve"><value>Non lette ({0})</value></data>
+  <data name="AlertTabAll" xml:space="preserve"><value>Tutte</value></data>
+  <data name="AlertInfo" xml:space="preserve"><value>Informazione</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>Avvertimento</value></data>
   <data name="AlertError" xml:space="preserve"><value>Errore</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Critico</value></data>
-  <data name="AlertState" xml:space="preserve"><value>Stato</value></data>
-  <data name="AlertStateAll" xml:space="preserve"><value>Tutti gli stati</value></data>
-  <data name="AlertStateOpen" xml:space="preserve"><value>Aperti</value></data>
-  <data name="AlertStateUnresolved" xml:space="preserve"><value>Non risolti</value></data>
-  <data name="AlertStateResolved" xml:space="preserve"><value>Risolti</value></data>
-  <data name="AlertResolved" xml:space="preserve"><value>Risolto</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Conferma</value></data>
-  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Conferma tutti</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella risolti</value></data>
+  <data name="AlertResolved" xml:space="preserve"><value>Terminata</value></data>
+  <data name="AlertAcknowledge" xml:space="preserve"><value>Segna come letto</value></data>
+  <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Segna tutto come letto</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella lette</value></data>
   <data name="AlertGoTo" xml:space="preserve"><value>Vai a {0}</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Log di quel momento</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Apri l’elenco completo</value></data>
-  <data name="AlertNone" xml:space="preserve"><value>Nessun avviso</value></data>
+  <data name="AlertNone" xml:space="preserve"><value>Nessuna notifica</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} altri</value></data>
-  <data name="AlertDot" xml:space="preserve"><value>Avvisi aperti</value></data>
+  <data name="AlertDot" xml:space="preserve"><value>Problemi in corso</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
-  <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (i critici sempre)</value></data>
-  <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0} UTC</value></data>
-  <data name="TrayAlerts" xml:space="preserve"><value>Avvisi ({0})</value></data>
+  <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (sempre per quelle critiche)</value></data>
+  <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0}</value></data>
+  <data name="TrayAlerts" xml:space="preserve"><value>Notifiche ({0})</value></data>
   <data name="TrayError" xml:space="preserve"><value>{0} errore</value></data>
   <data name="TrayErrors" xml:space="preserve"><value>{0} errori</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} avvertimento</value></data>
