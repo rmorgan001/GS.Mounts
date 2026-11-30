@@ -89,6 +89,24 @@ public sealed class SettingsService : ISettingsService
     /// <inheritdoc />
     public bool IsReadOnly => _store.IsReadOnly;
 
+    /// <inheritdoc />
+    public IReadOnlyCollection<int> ResetSlots
+    {
+        get
+        {
+            lock (_gate)
+            {
+                // Everything loading says of a slot begins with its name.
+                _reset ??= [.. Enumerable.Range(1, SlotSettings.SlotCount).Where(slot => _store.Messages.Any(
+                    m => m.StartsWith(SlotLabel.ChooserName(slot) + " ", StringComparison.Ordinal)
+                         || m.StartsWith(SlotLabel.ChooserName(slot) + ":", StringComparison.Ordinal)))];
+                return [.. _reset];
+            }
+        }
+    }
+
+    private HashSet<int>? _reset;
+
     /// <summary>What loading changed or could not do, for the log.</summary>
     public IReadOnlyList<string> LoadMessages => _store.Messages;
 
@@ -171,11 +189,15 @@ public sealed class SettingsService : ISettingsService
         if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
             throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
         SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values);
+        // Saved by someone, so no longer as loading left it.
+        _ = ResetSlots;
+        var wasReset = _reset!.Contains(settings.Slot);
         var slots = new SortedDictionary<int, SlotSettings>(_store.Value.Slots)
         {
             [settings.Slot] = SettingsJson.Copy(settings)
         };
         _store.Save(_store.Value with { Slots = slots });
+        if (wasReset) _reset.Remove(settings.Slot);
     }
 
     // The park position in force: the chosen name, and the angles saved under it.

@@ -219,6 +219,7 @@ internal static class Server
 
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
+            using var clockSync = new Health.WindowsClockSync();
             using var speech = new Voice.WindowsSpeech();
             var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts);
             using var slots = new SlotManager(new SessionServices
@@ -227,9 +228,10 @@ internal static class Server
                 Settings = settings, Sites = sites, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
-                Drivers = drivers, KeepAwake = new WindowsKeepAwake(), Voice = voice, Alerts = alerts
+                Drivers = drivers, KeepAwake = new WindowsKeepAwake(), Voice = voice, Alerts = alerts,
+                ClockSync = clockSync, SerialPorts = System.IO.Ports.SerialPort.GetPortNames
             });
-            using var watching = new AlertWatcher(slots, settings, sites, alerts).Start();
+            using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.
             using var announcing = voice.Start(slots);
             var circuits = new CircuitTracker(clock);

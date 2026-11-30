@@ -54,6 +54,9 @@ public interface ISettingsService
     /// <summary>Changes are kept only until the server closes: the file is not this build's to write.</summary>
     bool IsReadOnly { get; }
 
+    /// <summary>The slots with a value reset to its default on loading, until each is next saved.</summary>
+    IReadOnlyCollection<int> ResetSlots => [];
+
     /// <summary>Says which slots have a mount connected or connecting.</summary>
     void WatchSessions(Func<int, bool> isRunning);
 }
