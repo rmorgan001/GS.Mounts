@@ -1,0 +1,119 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using Shouldly;
+
+namespace GS.Mounts.Drivers.Tests;
+
+/// <summary>How far the mount is from a limit, for health (docs/specs/mount-health.md).</summary>
+public sealed class LimitMarginTests
+{
+    private static void Reconfigure(LayerHarness h, Func<PointingOptions, PointingOptions> change) =>
+        h.Layer.Reconfigure(change(h.Layer.Options));
+
+    private static double Altitude(LayerHarness h) =>
+        h.Geometry.ToHorizontal(h.Geometry.MountToApp(h.Position())).AltitudeDegrees;
+
+    private static LayerHarness OnTheMeridian()
+    {
+        var h = new LayerHarness();
+        h.SlewTo(h.At(0, 20));
+        return h;
+    }
+
+    private static PointingOptions HourAngle(PointingOptions options, double degrees) => options with
+    {
+        Geometry = options.Geometry with
+        {
+            HourAngleLimitEastDegrees = degrees, HourAngleLimitWestDegrees = degrees
+        }
+    };
+
+    [Theory]
+    // The sky moves on a little between asking for the meridian and measuring.
+    [InlineData(3)]
+    [InlineData(20)]
+    public void A_German_mount_on_the_meridian_is_its_hour_angle_limit_away(double limit)
+    {
+        using var h = OnTheMeridian();
+
+        Reconfigure(h, o => HourAngle(o, limit));
+
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(limit, 0.2);
+    }
+
+    [Fact]
+    public void A_limit_passed_leaves_nothing()
+    {
+        using var h = OnTheMeridian();
+
+        Reconfigure(h, o => o with { MinimumAltitudeDegrees = Altitude(h) + 2 });
+
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBeLessThanOrEqualTo(0);
+    }
+
+    [Fact]
+    public void The_horizon_limit_counts_when_it_is_the_nearest()
+    {
+        using var h = OnTheMeridian();
+
+        Reconfigure(h, o => o with { MinimumAltitudeDegrees = Altitude(h) - 2 });
+
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(2, 0.1);
+    }
+
+    [Fact]
+    public void A_fork_mount_counts_its_axis_travel()
+    {
+        using var h = new LayerHarness(AlignmentMode.AltAz);
+        h.SlewTo(h.At(1, 40));
+        var azimuth = Math.Abs(h.Position().Axis1Degrees);
+
+        Reconfigure(h, o => o with
+        {
+            MinimumAltitudeDegrees = null,
+            Geometry = o.Geometry with
+            {
+                AxisLimitXDegrees = azimuth + 4, LowerLimitYDegrees = -180, UpperLimitYDegrees = 180
+            }
+        });
+
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(4, 0.1);
+    }
+
+    [Fact]
+    public void With_limits_off_there_is_no_distance_to_tell()
+    {
+        using var h = OnTheMeridian();
+
+        Reconfigure(h, o => o with { LimitsOn = false });
+
+        h.Layer.LimitMargin(h.Position()).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_parked_mount_has_none()
+    {
+        using var h = new LayerHarness();
+
+        await h.Layer.Park();
+        h.WaitWhileSlewing();
+
+        h.Layer.AtPark.ShouldBeTrue();
+        h.Layer.LimitMargin(h.Position()).ShouldBeNull();
+    }
+}
