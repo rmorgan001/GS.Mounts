@@ -82,6 +82,13 @@
   <data name="AutoHomeSensorTip" xml:space="preserve"><value>更改自动归位传感器位置</value></data>
   <data name="AutoHomeReset" xml:space="preserve"><value>重置</value></data>
   <data name="AutoHomeResetTip" xml:space="preserve"><value>将传感器位置重置为默认值 (90.0, 90.0)</value></data>
+  <data name="AutoHomeEndSucceeded" xml:space="preserve"><value>自动归位成功完成。</value></data>
+  <data name="AutoHomeEndStopped" xml:space="preserve"><value>自动归位在完成前被停止。</value></data>
+  <data name="AutoHomeEndSensorNotFound" xml:space="preserve"><value>自动归位失败：未找到归位传感器。</value></data>
+  <data name="AutoHomeEndSensorResetFailed" xml:space="preserve"><value>自动归位失败：无法复位归位传感器。</value></data>
+  <data name="AutoHomeEndTooManyRestarts" xml:space="preserve"><value>自动归位失败：搜索重启次数过多。</value></data>
+  <data name="AutoHomeEndDisconnected" xml:space="preserve"><value>自动归位未完成：赤道仪已断开连接。</value></data>
+  <data name="AutoHomeEndFailed" xml:space="preserve"><value>自动归位失败。</value></data>
   <data name="Move" xml:space="preserve"><value>手控器</value></data>
   <data name="MoveRate" xml:space="preserve"><value>速率</value></data>
   <data name="Guide" xml:space="preserve"><value>导星脉冲</value></data>

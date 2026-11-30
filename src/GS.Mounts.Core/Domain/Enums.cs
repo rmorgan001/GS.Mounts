@@ -59,6 +59,30 @@ public enum TrackingRate
     King = 3
 }
 
+/// <summary>How an auto home ended.</summary>
+public enum AutoHomeEnd
+{
+    /// <summary>Both sensors were found and the position set.</summary>
+    Succeeded,
+    /// <summary>Stopped before it finished.</summary>
+    Stopped,
+    /// <summary>A sensor was not found within the search distance.</summary>
+    SensorNotFound,
+    /// <summary>A sensor could not be reset.</summary>
+    SensorResetFailed,
+    /// <summary>The search started again too many times.</summary>
+    TooManyRestarts,
+    /// <summary>The mount disconnected during the search.</summary>
+    Disconnected,
+    /// <summary>Anything else.</summary>
+    Failed
+}
+
+/// <summary>The outcome of an auto home.</summary>
+/// <param name="End">How it ended.</param>
+/// <param name="Detail">What went wrong, for <see cref="AutoHomeEnd.Failed"/>.</param>
+public sealed record AutoHomeOutcome(AutoHomeEnd End, string? Detail = null);
+
 /// <summary>What kind of slew is in progress.</summary>
 public enum SlewState
 {

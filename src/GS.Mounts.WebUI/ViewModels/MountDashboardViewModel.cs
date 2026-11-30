@@ -399,8 +399,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Where the mount's home sensors are said to be.</summary>
     public AxisPosition AutoHomeSensor => State.AutoHomeSensor ?? new AxisPosition(90, 90);
 
+    /// <summary>How the search the dialog watched ended, to be shown until dismissed; otherwise null.</summary>
+    public AutoHomeOutcome? AutoHomeEnded { get; private set; }
+
+    /// <summary>Dismisses the result.</summary>
+    public void CloseAutoHomeEnded() => AutoHomeEnded = null;
+
     public void OpenAutoHome()
     {
+        AutoHomeEnded = null;
         ErrorMessage = null;
         Refresh();
         if (!State.HomeSensor) return;
@@ -447,12 +454,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             Refresh();
             // Only a search is stopped: whatever else the mount does goes on.
-            if (State.AutoHomeProgress is not null && !Try(() =>
+            var stopping = State.AutoHomeProgress is not null;
+            if (stopping && !Try(() =>
                 {
                     ForgetMoves();
                     _panel.Abort();
                 })) return;
             CloseAutoHome();
+            // Whoever cancelled needs no telling; a search that had already ended keeps its result.
+            if (stopping) AutoHomeEnded = null;
         }
     }
 
@@ -462,14 +472,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         (AutoHomeOpen, _autoHomeSeen) = (false, false);
     }
 
-    // As GSServer, the dialog closes when the search ends, however it ends; a failure is an alert. Only a state
-    // read after the search was seen can say that it has ended.
+    // As GSServer, the dialog closes when the search ends, however it ends; the result then takes its place. Only
+    // a state read after the search was seen can say that it has ended.
     private void FollowAutoHome(MountPanelState read, bool seen, int session)
     {
         if (!AutoHomeOpen || session != AutoHomeSession) return;
-        if (read.Capabilities is null) CloseAutoHome();
+        if (read.Capabilities is null)
+        {
+            if (seen) AutoHomeEnded = new AutoHomeOutcome(AutoHomeEnd.Disconnected);
+            CloseAutoHome();
+        }
         else if (read.AutoHomeProgress is not null) _autoHomeSeen = true;
-        else if (seen) CloseAutoHome();
+        else if (seen)
+        {
+            AutoHomeEnded = read.AutoHomeOutcome;
+            CloseAutoHome();
+        }
     }
 
     /// <summary>One pulse, at the mount's guide rate unless a speed is given. False if it was refused.</summary>

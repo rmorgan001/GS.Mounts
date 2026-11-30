@@ -522,6 +522,13 @@ main .confirm-backdrop, .hand-window .confirm-backdrop { zoom: 1; }
 .auto-home-dialog .row { margin-top: .8rem; }
 .auto-home-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 
+/* Its result, framed red unless the search succeeded. */
+.confirm.auto-home-result { border-color: var(--green); }
+.confirm.auto-home-result.failed { border-color: var(--red); }
+.auto-home-result h3 { margin: 0 0 .8rem; }
+.auto-home-result h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.auto-home-result .row { margin-top: .8rem; }
+
 /* ===== Text in the header, menu and status bar, as large as the Communications Statistics' (owner) ===== */
 /* The mount page's text and headings at its three quarters. */
 :root { --small-text: calc(.95rem * .75); --small-title: calc(1.15rem * .75); }

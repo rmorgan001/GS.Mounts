@@ -71,7 +71,7 @@ public sealed class MountPanel(
             ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
-            slot.AutoHomeSensor);
+            slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome);
     }
 
     private static ChartScales Scales(ActiveMount mount)

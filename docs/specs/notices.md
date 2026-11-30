@@ -52,6 +52,7 @@ are new and unread.
 | The environment file could not be written | Warning | event | as warnings |
 | Monitor entries dropped | Warning | event | as warnings |
 | The computer woke and the server is reconnecting; a mount reconnected | Info | event | none |
+| An auto home finished (not one stopped or failed); unread again after an earlier one was read | Info | event | none: the page that watched it shows a pop-up with the result |
 
 - **Page failures** are the messages now shown in error banners (`ErrorMessage`, `_error`), including input the page
   rejects. A mount's slot where the page has one, otherwise Server. They are reported when the failure happens, not

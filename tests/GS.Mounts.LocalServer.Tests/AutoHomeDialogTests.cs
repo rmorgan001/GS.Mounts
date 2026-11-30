@@ -113,6 +113,80 @@ public sealed class AutoHomeDialogTests : IDisposable
         }, "the dialog closing");
     }
 
+    private static void Ended(MountDashboardViewModel view) => SessionHarness.Until(() =>
+    {
+        view.Refresh();
+        return !view.AutoHomeOpen;
+    }, "the search ending", 60);
+
+    [Fact]
+    public void A_finished_search_says_it_succeeded_until_dismissed()
+    {
+        var view = Connected();
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+        view.AutoHomeEnded.ShouldBeNull();
+
+        Ended(view);
+
+        view.AutoHomeEnded.ShouldBe(new AutoHomeOutcome(AutoHomeEnd.Succeeded));
+        view.Refresh();
+        view.AutoHomeEnded.ShouldNotBeNull();
+        view.CloseAutoHomeEnded();
+        view.AutoHomeEnded.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_search_stopped_by_something_else_says_so()
+    {
+        var view = Connected();
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+
+        Panel().Abort();
+        Ended(view);
+
+        view.AutoHomeEnded.ShouldBe(new AutoHomeOutcome(AutoHomeEnd.Stopped));
+    }
+
+    [Fact]
+    public void A_mount_disconnected_during_the_search_says_so()
+    {
+        var view = Connected();
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+
+        _h.Slots[1].Disconnect(MountPanel.Client);
+        Ended(view);
+
+        view.AutoHomeEnded.ShouldBe(new AutoHomeOutcome(AutoHomeEnd.Disconnected));
+    }
+
+    [Fact]
+    public void Cancel_shows_no_result_and_opening_again_clears_the_last()
+    {
+        var view = Connected();
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+        view.CancelAutoHome();
+        view.Refresh();
+        view.AutoHomeEnded.ShouldBeNull();
+
+        SessionHarness.Until(() =>
+        {
+            view.Refresh();
+            return view.State.Snapshot!.Slew == SlewState.None;
+        }, "the stop");
+        view.OpenAutoHome();
+        view.AutoHomeCommand.Execute(null);
+        Panel().Abort();
+        Ended(view);
+
+        view.OpenAutoHome();
+
+        view.AutoHomeEnded.ShouldBeNull();
+    }
+
     private int Starts() => _h.Monitor.Records.Count(r => r.Method == "AutoHomeAsync" && r.Message == "Started");
 
     [Fact]

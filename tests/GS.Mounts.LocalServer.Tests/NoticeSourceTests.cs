@@ -133,6 +133,46 @@ public sealed class NoticeSourceTests : IDisposable
             .ShouldBe((AlertSeverity.Info, 1, "Link", "GS Mount 1 reconnected after sleep"));
     }
 
+    private MountPanel AutoHomePanel() => new(_slots[1], _h.Settings, new PulseHistory(), monitor: _h.Monitor);
+
+    private void Ended(MountPanel panel) => SessionHarness.Until(
+        () => panel.Read() is { AutoHomeProgress: null, Snapshot.Slew: SlewState.None }, "the auto home ending", 60);
+
+    [Fact]
+    public void A_finished_auto_home_is_noted_and_unread_again_the_next_time()
+    {
+        _slots[1].Connect(MountPanel.Client);
+        var panel = AutoHomePanel();
+
+        panel.AutoHome();
+
+        // The search takes longer than most things waited for.
+        SessionHarness.Until(() => _alerts.All().Any(a => a.Key == "slot1.autohome"), "the first notice", 60);
+        var done = Notice("slot1.autohome");
+        (done.Severity, done.Slot, done.Category, done.Message, done.Unread)
+            .ShouldBe((AlertSeverity.Info, 1, "Mount", "GS Mount 1 auto home finished", true));
+        Ended(panel);
+        _alerts.Acknowledge(done.Id);
+
+        panel.AutoHome();
+
+        SessionHarness.Until(() => _alerts.All().Any(a => a.Key == "slot1.autohome" && a.Unread),
+            "the second notice", 60);
+    }
+
+    [Fact]
+    public void A_stopped_auto_home_is_not_noted_as_finished()
+    {
+        _slots[1].Connect(MountPanel.Client);
+        var panel = AutoHomePanel();
+
+        panel.AutoHome();
+        panel.Abort();
+        Ended(panel);
+
+        _alerts.All().ShouldNotContain(a => a.Key == "slot1.autohome");
+    }
+
     private static MonitorEntry Warning(string method, string message) => new(
         DateTime.UtcNow, 0, 1, 0, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 1, method,
         message);

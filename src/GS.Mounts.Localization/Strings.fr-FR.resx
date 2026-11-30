@@ -82,6 +82,13 @@
   <data name="AutoHomeSensorTip" xml:space="preserve"><value>Modifier la position du capteur autohome</value></data>
   <data name="AutoHomeReset" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="AutoHomeResetTip" xml:space="preserve"><value>Réinitialiser les positions des capteurs par défaut (90.0, 90.0)</value></data>
+  <data name="AutoHomeEndSucceeded" xml:space="preserve"><value>L'origine automatique a réussi.</value></data>
+  <data name="AutoHomeEndStopped" xml:space="preserve"><value>L'origine automatique a été arrêtée avant la fin.</value></data>
+  <data name="AutoHomeEndSensorNotFound" xml:space="preserve"><value>Échec de l'origine automatique : le capteur d'origine n'a pas été trouvé.</value></data>
+  <data name="AutoHomeEndSensorResetFailed" xml:space="preserve"><value>Échec de l'origine automatique : le capteur d'origine n'a pas pu être réinitialisé.</value></data>
+  <data name="AutoHomeEndTooManyRestarts" xml:space="preserve"><value>Échec de l'origine automatique : la recherche a redémarré trop de fois.</value></data>
+  <data name="AutoHomeEndDisconnected" xml:space="preserve"><value>L'origine automatique n'a pas abouti : la monture s'est déconnectée.</value></data>
+  <data name="AutoHomeEndFailed" xml:space="preserve"><value>Échec de l'origine automatique.</value></data>
   <data name="Move" xml:space="preserve"><value>Raquette de commande</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Vitesse</value></data>
   <data name="Guide" xml:space="preserve"><value>Impulsion de guidage</value></data>

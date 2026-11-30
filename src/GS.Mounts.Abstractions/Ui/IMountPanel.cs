@@ -44,13 +44,15 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="HomeSensor">The connected mount has home sensors to search for.</param>
 /// <param name="AutoHomeProgress">How far an auto home under way has got, 0 to 100, or null if none is.</param>
 /// <param name="AutoHomeSensor">The slot's saved sensor positions, or null for 90, 90.</param>
+/// <param name="AutoHomeOutcome">How the last auto home ended, or null if none has or one is under way.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
     LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
     IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
-    bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null);
+    bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
+    AutoHomeOutcome? AutoHomeOutcome = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs

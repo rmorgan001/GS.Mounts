@@ -156,6 +156,7 @@ public sealed class AutoHomeTests
         h.WaitWhileSlewing();
 
         failed.Reason.ShouldBe(AutoHomeFailure.SensorNotFound);
+        h.Layer.AutoHomeOutcome.ShouldBe(new AutoHomeOutcome(AutoHomeEnd.SensorNotFound));
         failed.Axis.ShouldBe(Axis.Axis1);
         h.Layer.LastError.ShouldBe(failed);
         h.Layer.Fault.ShouldNotBeNull();

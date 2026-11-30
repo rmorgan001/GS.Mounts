@@ -141,6 +141,7 @@ public sealed class PointingLayer : IDisposable
     private AxisPosition _movedFrom;
     // What the log was last told, so that only changes are noted.
     private bool _trackingNoted;
+    private volatile AutoHomeOutcome? _autoHomeOutcome;
     private bool _limitAlarm;
     private PierSide _sideNoted = PierSide.Unknown;
 
@@ -219,6 +220,12 @@ public sealed class PointingLayer : IDisposable
     /// counts as slewing.
     /// </summary>
     public event EventHandler<string>? SlewFailed;
+
+    /// <summary>
+    /// An auto home found both sensors and set the position. Not raised for one stopped or failed. Raised while the
+    /// mount still counts as slewing.
+    /// </summary>
+    public event EventHandler? AutoHomeCompleted;
 
     /// <summary>Motion was stopped by a limit or a failure. The argument describes it.</summary>
     public event EventHandler<string>? Faulted;
@@ -1217,6 +1224,12 @@ public sealed class PointingLayer : IDisposable
     public int? AutoHomeProgress => _motion?.Progress;
 
     /// <summary>
+    /// How the last auto home ended, or null if none has or one is under way. Set before
+    /// <see cref="AutoHomeProgress"/> turns null.
+    /// </summary>
+    public AutoHomeOutcome? AutoHomeOutcome => _autoHomeOutcome;
+
+    /// <summary>
     /// Searches for the home sensors, one axis at a time, and sets the position counters there. Returns at once.
     /// </summary>
     /// <param name="maximumDegrees">How far to search on each axis; below 20 means 100.</param>
@@ -1240,6 +1253,7 @@ public sealed class PointingLayer : IDisposable
         {
             RequireIdle(nameof(AutoHome));
             ApplyTracking(false);
+            _autoHomeOutcome = null;
             var there = german && sensor is { } at ? _geometry.AppToMount(at) : _options.HomePosition;
             var motion = new Motion(SlewState.Home) { Aim = _ => there, Progress = 0 };
             // Before the motion, so that the log has it ahead of everything the search does.
@@ -1294,15 +1308,19 @@ public sealed class PointingLayer : IDisposable
             Note("ReSyncAxes", $"AutoHome|{shown.Axis1Degrees}|{shown.Axis2Degrees}");
             SetPosition(there);
             motion.Progress = 100;
+            _autoHomeOutcome = new AutoHomeOutcome(AutoHomeEnd.Succeeded);
+            AutoHomeCompleted?.Invoke(this, EventArgs.Empty);
         }
         catch (OperationCanceledException) when (!told)
         {
+            _autoHomeOutcome = new AutoHomeOutcome(AutoHomeEnd.Stopped);
             results[running] = "StopRequested";
             Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}", NoteLevel.Warning);
             throw;
         }
         catch (Exception e) when (!told)
         {
+            _autoHomeOutcome = Outcome(e, token);
             // GSServer's names for the ways a search fails.
             results[running] = e is AutoHomeException failed
                 ? failed.Reason switch
@@ -1315,7 +1333,25 @@ public sealed class PointingLayer : IDisposable
             Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}", NoteLevel.Warning);
             throw;
         }
+        catch (Exception e)
+        {
+            // The position could not be set.
+            _autoHomeOutcome = Outcome(e, token);
+            throw;
+        }
     }
+
+    // A stop may show itself as some other failure of the move it cut short.
+    private static AutoHomeOutcome Outcome(Exception e, CancellationToken token) =>
+        token.IsCancellationRequested ? new AutoHomeOutcome(AutoHomeEnd.Stopped)
+        : e is AutoHomeException failed
+            ? new AutoHomeOutcome(failed.Reason switch
+            {
+                AutoHomeFailure.SensorResetFailed => AutoHomeEnd.SensorResetFailed,
+                AutoHomeFailure.TooManyRestarts => AutoHomeEnd.TooManyRestarts,
+                _ => AutoHomeEnd.SensorNotFound
+            })
+            : new AutoHomeOutcome(AutoHomeEnd.Failed, e.Message);
 
     private void NoteMove(AxisPosition to)
     {

@@ -21,7 +21,7 @@ else
 {
     var state = _view.State;
     @* Room for a dialog, which the window grows to hold. *@
-    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen || _view.AutoHomeOpen ? "with-dialog" : "")">
+    <div class="mount-page hand-window @(_spiralShown ? "with-spiral" : _view.GoToOpen || _view.AutoHomeOpen || _view.AutoHomeEnded is not null ? "with-dialog" : "")">
         <div class="dash-name">
             <h2>@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot)</h2>
         </div>
@@ -51,6 +51,8 @@ else
         else
         {
             <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+            @* A search cut short by the disconnection still says so. *@
+            <AutoHomeResultDialog View="_view" Slot="Slot" />
         }
     </div>
 }

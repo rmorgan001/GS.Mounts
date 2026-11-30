@@ -195,6 +195,7 @@ internal sealed class MountConnection : IDisposable
             Alert($"slot{_slot}.slew", AlertSeverity.Error, "Mount", message);
             _services.Voice?.Say(_slot, MountAnnouncement.Error);
         };
+        layer.AutoHomeCompleted += (_, _) => Attempt("noting the auto home", NoteAutoHome);
         pulses.Faulted += (_, message) =>
             Attempt("reporting a pulse fault", () => layer.ReportFault(message, FaultKind.Pulse));
         link.StateChanged += (_, now) =>
@@ -390,6 +391,15 @@ internal sealed class MountConnection : IDisposable
     {
         if (_services.Alerts is { } alerts) alerts.Raise(key, severity, _slot, category, message);
         else Log(severity == AlertSeverity.Warning ? MonitorType.Warning : MonitorType.Error, message);
+    }
+
+    private void NoteAutoHome()
+    {
+        if (_services.Alerts is not { } alerts) return;
+        var key = $"slot{_slot}.autohome";
+        // A repeat counts up and stays read, so one already read is closed first: each finish is then seen.
+        if (alerts.All().Any(a => a.Key == key && a.Acknowledged)) alerts.Resolve(key);
+        alerts.Note(key, AlertSeverity.Info, _slot, "Mount", $"{SlotLabel.ChooserName(_slot)} auto home finished");
     }
 
     // Logged, and noted for the owner to read.

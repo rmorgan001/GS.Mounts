@@ -82,6 +82,13 @@
   <data name="AutoHomeSensorTip" xml:space="preserve"><value>Change autohome sensor position</value></data>
   <data name="AutoHomeReset" xml:space="preserve"><value>Reset</value></data>
   <data name="AutoHomeResetTip" xml:space="preserve"><value>Reset sensor positions to default (90.0, 90.0)</value></data>
+  <data name="AutoHomeEndSucceeded" xml:space="preserve"><value>Auto home finished successfully.</value></data>
+  <data name="AutoHomeEndStopped" xml:space="preserve"><value>Auto home was stopped before it finished.</value></data>
+  <data name="AutoHomeEndSensorNotFound" xml:space="preserve"><value>Auto home failed: the home sensor was not found.</value></data>
+  <data name="AutoHomeEndSensorResetFailed" xml:space="preserve"><value>Auto home failed: the home sensor could not be reset.</value></data>
+  <data name="AutoHomeEndTooManyRestarts" xml:space="preserve"><value>Auto home failed: the search restarted too many times.</value></data>
+  <data name="AutoHomeEndDisconnected" xml:space="preserve"><value>Auto home did not finish: the mount disconnected.</value></data>
+  <data name="AutoHomeEndFailed" xml:space="preserve"><value>Auto home failed.</value></data>
   <data name="Move" xml:space="preserve"><value>Hand control</value></data>
   <data name="MoveRate" xml:space="preserve"><value>Rate</value></data>
   <data name="Guide" xml:space="preserve"><value>Guide pulse</value></data>
