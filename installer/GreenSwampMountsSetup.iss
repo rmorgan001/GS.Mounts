@@ -52,7 +52,9 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
-Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+; A translation Inno Setup does not ship, so a copy is kept here, from
+; https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation
+Name: "zh"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [CustomMessages]
 en.RemoveSettings=Remove my settings when uninstalling
