@@ -188,6 +188,20 @@ public sealed class NoticeServiceTests : IDisposable
         TrayState.Of(_alerts.All()).Level.ShouldBe(TrayLevel.Normal);
     }
 
+    [Theory]
+    [InlineData(AlertSeverity.Warning, false, TrayLevel.Normal)]
+    [InlineData(AlertSeverity.Warning, true, TrayLevel.Warning)]
+    [InlineData(AlertSeverity.Error, false, TrayLevel.Error)]
+    [InlineData(AlertSeverity.Critical, false, TrayLevel.Error)]
+    public void Only_what_is_still_so_and_this_run_s_errors_colour_the_tray_and_dots(
+        AlertSeverity severity, bool lasting, TrayLevel expected)
+    {
+        _alerts.Raise("a", severity, 1, "Mount", "m", lasting: lasting);
+
+        TrayState.Of(_alerts.All()).Level.ShouldBe(expected);
+        new AlertsViewModel(_alerts).Worst(1).ShouldBe(expected == TrayLevel.Normal ? null : severity);
+    }
+
     [Fact]
     public void The_tray_menu_counts_every_unread_notice()
     {

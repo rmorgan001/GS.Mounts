@@ -86,6 +86,22 @@ public sealed class NoticeFileTests : IDisposable
     }
 
     [Fact]
+    public void An_earlier_run_s_errors_are_unread_but_colour_nothing()
+    {
+        using (var first = Service())
+        {
+            Raise(first, "stop", AlertSeverity.Critical, lasting: false);
+            Raise(first, "broke", lasting: false);
+        }
+
+        using var next = Service();
+
+        next.All().Count(a => a.Unread).ShouldBe(2);
+        TrayState.Of(next.All()).Level.ShouldBe(TrayLevel.Normal);
+        new AlertsViewModel(next).Worst(1).ShouldBeNull();
+    }
+
+    [Fact]
     public void A_saved_event_does_not_take_in_what_happens_after_a_restart()
     {
         using (var first = Service())

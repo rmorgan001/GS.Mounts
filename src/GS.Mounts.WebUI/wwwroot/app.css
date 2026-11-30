@@ -866,10 +866,13 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .alert-dot.red { background: var(--red); }
 .alert-dot.amber { background: var(--yellow); }
 .alert-row.info { border-left-color: var(--mare); }
+.notice-count.red { background: var(--red); color: var(--red-ink); }
+.notice-count.amber { background: var(--yellow); color: var(--sky); }
+.notice-count.info { background: var(--mare); color: var(--sky); }
 .notice-tabs { display: inline-flex; gap: 2px; margin-right: 6px; }
 .notice-tabs button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); font-weight: 600; }
 .notice-group-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
 .notice-group-head h3 { margin: 0 auto 0 0; font-size: 1rem; }
 .notice-group-head button { padding: .1rem .5rem; }
-.notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; background: var(--yellow); color: var(--sky); font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
+.notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
 .alerts-page { max-width: 60rem; }

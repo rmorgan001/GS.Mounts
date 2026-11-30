@@ -495,13 +495,30 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/");
 
-        page.ShouldContain("<span class=\"notice-count\">2</span>");
+        page.ShouldContain("<span class=\"notice-count red\">2</span>");
         var entry = page.IndexOf("href=\"notices\"", StringComparison.Ordinal);
         var settings = page.IndexOf("href=\"settings\"", StringComparison.Ordinal);
         var logs = page.IndexOf("href=\"logs\"", StringComparison.Ordinal);
         entry.ShouldBeGreaterThan(settings);
         entry.ShouldBeLessThan(logs);
         page.ShouldContain("<span class=\"badge info\">1</span>");
+    }
+
+    [Theory]
+    [InlineData(AlertSeverity.Critical, "red")]
+    [InlineData(AlertSeverity.Error, "red")]
+    [InlineData(AlertSeverity.Warning, "amber")]
+    [InlineData(AlertSeverity.Info, "info")]
+    public async Task The_menu_s_number_takes_the_colour_of_the_worst_unread(AlertSeverity worst, string colour)
+    {
+        // A worse one already read does not count.
+        _alerts.Acknowledge(Raise("read", AlertSeverity.Critical).Id);
+        Raise("worst", worst);
+        _alerts.Note("info", AlertSeverity.Info, null, "Server", "m");
+
+        var page = await Page("/");
+
+        page.ShouldContain($"<span class=\"notice-count {colour}\">2</span>");
     }
 
     [Fact]

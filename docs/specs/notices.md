@@ -78,7 +78,8 @@ are new and unread.
 
 ## Screens
 
-Menu, just above Logs: `Notices (3)`. No number when nothing is unread.
+Menu, just above Logs: `Notices (3)`. No number when nothing is unread. The number takes the colour of the most
+serious unread notice: red for Error or Critical, amber for Warning, grey for Info.
 
 ```
 Notices                    [Mark all read] [Clear read] [Export]
@@ -97,8 +98,10 @@ Server                                              [Mark read]
 - Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
   unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
-- Menu dots and the tray picture keep meaning "something is wrong now": unread, not ended, Warning or worse.
-  Logged errors and the emergency stop count until read, as today; page failures and Info never do.
+- Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread
+  conditions not yet ended, Warning or worse, and this run's unread events that are Error or Critical, such as
+  logged errors and the emergency stop. Warning events, page failures, Info and anything saved by an earlier run
+  never do.
 - The tray menu entry reads Notices, with the unread count.
 
 ## Saving

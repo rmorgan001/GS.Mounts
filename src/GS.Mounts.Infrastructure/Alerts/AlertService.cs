@@ -259,9 +259,14 @@ public sealed partial class AlertService : IAlertService, IDisposable
         lock (_gate)
         {
             var now = _time.GetUtcNow().UtcDateTime;
-            // What was lasting is over for all this run knows; whatever is still so will be raised again.
-            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(
-                a => a is { Lasting: true, Resolved: false } ? a with { Resolved = true, ResolvedUtc = now } : a));
+            // What was lasting is over for all this run knows; whatever is still so will be raised again. What had
+            // happened is only to be read: it colours nothing now.
+            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(a => a switch
+            {
+                { Lasting: false } => a with { Quiet = true },
+                { Resolved: false } => a with { Resolved = true, ResolvedUtc = now },
+                _ => a
+            }));
             LastSaved = _id = saved.Select(a => a.Id).DefaultIfEmpty(0).Max();
             Trim();
             _unsaved = saved.Count > 0;

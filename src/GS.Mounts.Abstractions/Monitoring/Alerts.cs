@@ -58,8 +58,12 @@ public sealed record Alert(
     /// <summary>Nothing more will come of it.</summary>
     public bool Over => Resolved || !Lasting;
 
-    /// <summary>Something wrong now: what menu dots and the tray's picture show.</summary>
-    public bool Problem => Open && !Quiet && Severity >= AlertSeverity.Warning;
+    /// <summary>
+    /// Something wrong now, which menu dots and the tray's picture show: a condition not yet ended, or an error that
+    /// has happened. A warning that is over as it happens is only to be read.
+    /// </summary>
+    public bool Problem =>
+        Open && !Quiet && Severity >= (Lasting ? AlertSeverity.Warning : AlertSeverity.Error);
 }
 
 /// <summary>What the owner has chosen about alerts, as the pages need it.</summary>

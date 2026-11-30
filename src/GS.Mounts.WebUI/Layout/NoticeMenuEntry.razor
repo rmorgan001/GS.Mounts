@@ -4,13 +4,13 @@
 @inject IServiceProvider Services
 @using GS.Mounts.Abstractions.Monitoring
 
-@* The menu's way to the notices, with how many are unread. *@
+@* The menu's way to the notices, with how many are unread, in the colour of the worst of them. *@
 <NavLink href="notices" title="@Title" aria-label="@Title">
     <span class="picture">
         <MenuIcon Name="notices" />
         @if (_unread > 0)
         {
-            <span class="notice-count">@_unread</span>
+            <span class="notice-count @Colour">@_unread</span>
         }
     </span>
     <span class="label">@Text["Alerts"]</span>
@@ -19,13 +19,21 @@
 @code {
     private IAlertService? _alerts;
     private int _unread;
+    private AlertSeverity _worst;
+
+    private string Colour => _worst switch
+    {
+        AlertSeverity.Info => "info",
+        AlertSeverity.Warning => "amber",
+        _ => "red"
+    };
 
     private string Title => _unread > 0 ? Text["TrayAlerts", _unread] : Text["Alerts"];
 
     protected override void OnInitialized()
     {
         _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
-        _unread = Count();
+        (_unread, _worst) = Look();
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -35,13 +43,17 @@
         OnChanged(this, EventArgs.Empty);
     }
 
-    private int Count() => _alerts?.All().Count(a => a.Unread) ?? 0;
+    private (int Unread, AlertSeverity Worst) Look()
+    {
+        var unread = _alerts?.All().Where(a => a.Unread).ToList() ?? [];
+        return (unread.Count, unread.Select(a => a.Severity).DefaultIfEmpty().Max());
+    }
 
     private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
     {
-        var now = Count();
-        if (now == _unread) return;
-        _unread = now;
+        var now = Look();
+        if (now == (_unread, _worst)) return;
+        (_unread, _worst) = now;
         StateHasChanged();
     });
 
