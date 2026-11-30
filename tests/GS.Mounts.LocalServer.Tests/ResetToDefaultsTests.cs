@@ -123,6 +123,7 @@ public sealed class ResetToDefaultsTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(3);
+        // And the health thresholds' own.
+        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(4);
     }
 }

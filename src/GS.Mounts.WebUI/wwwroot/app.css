@@ -342,6 +342,9 @@ a.health-alerts { margin-left: 10px; white-space: nowrap; color: var(--yellow); 
 td.poll-Warning { color: var(--yellow); }
 td.poll-Error { color: var(--red); }
 
+.health-thresholds input { width: 6rem; }
+.health-thresholds small { display: block; color: var(--mare); }
+
 /* The health dialog */
 .confirm.health-dialog { width: 64rem; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box; border-color: var(--green); }
 .health-dialog h3 { margin: 0 0 .8rem; }

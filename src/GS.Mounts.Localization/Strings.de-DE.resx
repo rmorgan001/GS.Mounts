@@ -792,4 +792,14 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthNameConfiguration" xml:space="preserve"><value>Konfiguration</value></data>
   <data name="HealthNameClock" xml:space="preserve"><value>Uhr</value></data>
   <data name="HealthNameDriver" xml:space="preserve"><value>Treiberprüfungen</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>Zustandsschwellen</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>Rot muss schlechter als Gelb sein. Ein leeres rotes Feld bei der Datenaktualität verwendet das Alter, ab dem eine Position nicht mehr genutzt wird.</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>Gelb: Abfrageintervalle; Rot: Sekunden</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>% vom Soll, darunter</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>mal Basiswert</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>je 100 Anfragen</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>Austausche</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>Millisekunden Abweichung</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>Grad bis zur Grenze</value></data>
 </root>

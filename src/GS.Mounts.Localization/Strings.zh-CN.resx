@@ -792,4 +792,14 @@
   <data name="HealthNameConfiguration" xml:space="preserve"><value>配置</value></data>
   <data name="HealthNameClock" xml:space="preserve"><value>时钟</value></data>
   <data name="HealthNameDriver" xml:space="preserve"><value>驱动检查</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>健康阈值</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>恢复默认值</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>红色阈值必须比黄色更严重。数据新鲜度的红色框留空时，使用位置数据失效的时间。</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>黄色：轮询间隔数；红色：秒</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>低于目标的百分比</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>基准值的倍数</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>每 100 个请求</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>交换次数</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>偏差毫秒数</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>距限位的度数</value></data>
 </root>

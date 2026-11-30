@@ -792,4 +792,14 @@ Stop the mounts and exit?</value></data>
   <data name="HealthNameConfiguration" xml:space="preserve"><value>Configuration</value></data>
   <data name="HealthNameClock" xml:space="preserve"><value>Clock</value></data>
   <data name="HealthNameDriver" xml:space="preserve"><value>Driver checks</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>Health thresholds</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>Reset to defaults</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>Red must be worse than amber. An empty red box for data freshness uses the age at which a position is no longer used.</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>amber: poll intervals; red: seconds</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>% of target, below</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>times the baseline</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>per 100 requests</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>exchanges</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>milliseconds either way</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>degrees from a limit</value></data>
 </root>

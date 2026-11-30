@@ -273,6 +273,32 @@ else
                 <div class="row"><button type="button" @onclick="_view.ResetRates">@Text["Reset"]</button></div>
             </section>
 
+            <section id="health">
+                <h3>@Text["HealthThresholds"]</h3>
+                <table class="health-thresholds">
+                    <thead><tr><th>@Text["HealthCheck"]</th><th>@Text["ColourAmber"]</th><th>@Text["ColourRed"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in _view.HealthRows)
+                        {
+                            var name = Text[$"HealthName{char.ToUpperInvariant(row.Name[0])}{row.Name[1..]}"];
+                            var unit = Text[$"HealthUnit{char.ToUpperInvariant(row.Name[0])}{row.Name[1..]}"];
+                            <tr>
+                                <td>@name <small>@unit</small></td>
+                                <td><input inputmode="decimal" aria-label="@name @Text["ColourAmber"]" @bind="row.Amber" /></td>
+                                <td>
+                                    @if (row.HasRed)
+                                    {
+                                        <input inputmode="decimal" aria-label="@name @Text["ColourRed"]" @bind="row.Red" />
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <p><small>@Text["HealthThresholdNote"]</small></p>
+                <button type="button" @onclick="_view.ResetHealth">@Text["HealthReset"]</button>
+            </section>
+
             <section>
                 <h3>@Text["MoreSettings"]</h3>
                 <div class="stack">
