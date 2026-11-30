@@ -18,6 +18,8 @@ namespace GS.Mounts.Abstractions.Monitoring;
 /// <summary>How serious an alert is (spec section 13.5).</summary>
 public enum AlertSeverity
 {
+    /// <summary>Worth knowing: an advisory, a heads-up, a notification.</summary>
+    Info,
     /// <summary>Degraded but working.</summary>
     Warning,
     /// <summary>Something failed.</summary>
@@ -40,13 +42,24 @@ public enum AlertSeverity
 /// <param name="Acknowledged">The owner has seen it.</param>
 /// <param name="Resolved">The condition has cleared.</param>
 /// <param name="ResolvedUtc">When it cleared.</param>
+/// <param name="Lasting">A condition, which lasts until it is seen to end; otherwise over as it happens.</param>
+/// <param name="Quiet">Makes no message, notification or tray colour: its owner has already seen it.</param>
 public sealed record Alert(
     long Id, string Key, AlertSeverity Severity, int? Slot, string Category, string Message, string? Details,
     DateTime FirstUtc, DateTime LastUtc, int Count = 1, bool Acknowledged = false, bool Resolved = false,
-    DateTime? ResolvedUtc = null)
+    DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false)
 {
-    /// <summary>Neither seen nor cleared: what badges, dots and the tray count.</summary>
+    /// <summary>Neither seen nor cleared.</summary>
     public bool Open => !Acknowledged && !Resolved;
+
+    /// <summary>Not yet marked read: what the menu and the badge count.</summary>
+    public bool Unread => !Acknowledged;
+
+    /// <summary>Nothing more will come of it.</summary>
+    public bool Over => Resolved || !Lasting;
+
+    /// <summary>Something wrong now: what menu dots and the tray's picture show.</summary>
+    public bool Problem => Open && !Quiet && Severity >= AlertSeverity.Warning;
 }
 
 /// <summary>What the owner has chosen about alerts, as the pages need it.</summary>
@@ -60,7 +73,17 @@ public interface IAlertService
     /// Raises a condition. If an alert of the key is unresolved it is brought up to date and counted; otherwise a
     /// new one is made, and logged at its level.
     /// </summary>
-    Alert Raise(string key, AlertSeverity severity, int? slot, string category, string message, string? details = null);
+    Alert Raise(string key, AlertSeverity severity, int? slot, string category, string message, string? details = null,
+        bool lasting = true);
+
+    /// <summary>
+    /// Holds something that has happened and is over, without logging it. Counted like <see cref="Raise"/>. Information
+    /// is always quiet.
+    /// </summary>
+    Alert Note(string key, AlertSeverity severity, int? slot, string category, string message, bool quiet = false);
+
+    /// <summary>An action on a page was refused or failed. Never throws.</summary>
+    void Failed(int? slot, string message);
 
     /// <summary>The condition has cleared: its alert stops counting and stays in the history.</summary>
     void Resolve(string key);
@@ -71,8 +94,8 @@ public interface IAlertService
     /// <summary>The owner has seen every alert, or every one of a slot.</summary>
     void AcknowledgeAll(int? slot = null);
 
-    /// <summary>Removes the resolved alerts.</summary>
-    void ClearResolved();
+    /// <summary>Removes those that are read and over.</summary>
+    void ClearRead();
 
     /// <summary>The alerts, newest first.</summary>
     IReadOnlyList<Alert> All();

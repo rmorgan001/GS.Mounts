@@ -25,15 +25,15 @@ public enum TrayLevel
     Error
 }
 
-/// <summary>The tray as the open alerts make it.</summary>
+/// <summary>The tray as the present problems make it.</summary>
 /// <param name="Level">Its picture.</param>
 /// <param name="Tooltip">What it says when pointed at.</param>
-/// <param name="Open">The open alerts, for the menu.</param>
+/// <param name="Open">How many present problems there are.</param>
 public sealed record TrayState(TrayLevel Level, string Tooltip, int Open)
 {
     public static TrayState Of(IEnumerable<Alert> alerts)
     {
-        var open = alerts.Where(a => a.Open).ToList();
+        var open = alerts.Where(a => a.Problem).ToList();
         var errors = open.Count(a => a.Severity >= AlertSeverity.Error);
         var warnings = open.Count - errors;
         var level = errors > 0 ? TrayLevel.Error : warnings > 0 ? TrayLevel.Warning : TrayLevel.Normal;
@@ -64,7 +64,7 @@ public sealed class TrayNotices(IAlertService alerts, Func<bool> errors, bool fr
         {
             var seen = _told.TryGetValue(alert.Id, out var told);
             if (!seen && alert.Id <= _after) continue;
-            if (!alert.Open || (seen && alert.Severity <= told)) continue;
+            if (!alert.Open || alert.Quiet || (seen && alert.Severity <= told)) continue;
             if (alert.Severity == AlertSeverity.Critical || (alert.Severity == AlertSeverity.Error && wanted))
                 news.Add(alert);
             _told[alert.Id] = alert.Severity;

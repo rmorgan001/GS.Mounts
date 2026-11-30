@@ -57,7 +57,7 @@ public sealed class TrayMenu(
     }
 
     /// <summary>The menu's words for the alerts, with how many are open.</summary>
-    public string AlertsEntry => TrayText.AlertsEntry(alerts?.All().Count(a => a.Open) ?? 0);
+    public string AlertsEntry => TrayText.AlertsEntry(alerts?.All().Count(a => a.Unread) ?? 0);
 
     /// <summary>Opens the alerts page.</summary>
     public void OpenAlerts()

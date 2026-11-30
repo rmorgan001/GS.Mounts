@@ -121,8 +121,9 @@ public sealed class AlertTests : IDisposable
         Raise("a");
         Raise("b");
         _alerts.Resolve("a");
+        _alerts.AcknowledgeAll();
 
-        _alerts.ClearResolved();
+        _alerts.ClearRead();
 
         _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("b");
     }

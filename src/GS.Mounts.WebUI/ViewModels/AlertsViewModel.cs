@@ -56,7 +56,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
-        alerts.All().Where(a => a.Open && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
+        alerts.All().Where(a => a.Problem && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
 
     /// <summary>Marks one seen.</summary>
     public void Acknowledge(long id) => alerts.Acknowledge(id);
@@ -71,7 +71,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     }
 
     /// <summary>Removes the resolved.</summary>
-    public void ClearResolved() => alerts.ClearResolved();
+    public void ClearResolved() => alerts.ClearRead();
 
     private bool Passes(Alert a) =>
         (Slot is null || (a.Slot ?? 0) == Slot)
@@ -159,7 +159,8 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
             var known = _seen.TryGetValue(alert.Id, out var before);
             _seen[alert.Id] = alert.Severity;
             if (known && alert.Severity <= before) continue;
-            if (alert.Acknowledged || (alert.Severity == AlertSeverity.Warning && !Warnings)) continue;
+            if (alert.Acknowledged || alert.Quiet || alert.Severity == AlertSeverity.Info
+                || (alert.Severity == AlertSeverity.Warning && !Warnings)) continue;
             // In place of any message of it already showing. A critical alert stays; the others go by themselves.
             _toasts.RemoveAll(t => t.Alert.Id == alert.Id);
             _toasts.Add(new Toast(alert, alert.Severity == AlertSeverity.Critical ? null : now + ErrorFor));
