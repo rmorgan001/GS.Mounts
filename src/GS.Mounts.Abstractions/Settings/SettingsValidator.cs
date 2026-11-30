@@ -44,6 +44,9 @@ public static class SettingsValidator
     private static bool IsColor(string? color) =>
         color is { Length: 7 } && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit);
 
+    private static bool IsSensorAngle(double degrees) =>
+        degrees is >= SlotSettings.LeastSensorDegrees and <= SlotSettings.MostSensorDegrees;
+
     private static bool CanBeDrawn(ChartSeries? line) =>
         line is not null && IsColor(line.Color) && Enum.IsDefined(line.Style)
         && line.PointSize is >= 0 and <= ChartSeries.LargestPoint;
@@ -174,6 +177,10 @@ public static class SettingsValidator
                     $"The horizon limit parks at {actions.HorizonPark}, which is not a saved park position");
         }
         if (!CanBeDrawn(slot.Charts)) yield return new("charts", "The chart choices cannot be used");
+        if (slot.AutoHomeSensor is { } sensor
+            && !(IsSensorAngle(sensor.Axis1Degrees) && IsSensorAngle(sensor.Axis2Degrees)))
+            yield return new("autoHomeSensor",
+                $"The home sensor positions must be {SlotSettings.LeastSensorDegrees} to {SlotSettings.MostSensorDegrees} degrees");
         if (!CanRun(slot.Snap))
             yield return new("snap",
                 "Snap needs a timer above 0, a delay of 0 or more, at least 1 loop and sensible dither figures");

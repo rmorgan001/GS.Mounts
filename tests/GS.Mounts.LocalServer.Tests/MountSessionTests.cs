@@ -265,6 +265,10 @@ public sealed class MountSessionTests : IDisposable
         session.Mount.Layer.Tracking.ShouldBeFalse();
         session.Mount.Layer.Fault.ShouldNotBeNull().ShouldContain("Serial fault");
         _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Error && e.Slot == 1);
+        // GSServer's entries: the fault, then the attempt to reopen and how it went.
+        SessionHarness.Until(() => _h.Monitor.Records.Count(r => r.Method == "SerialRecovery") == 2, "the recovery");
+        _h.Monitor.Records.Where(r => r.Method == "SerialRecovery").Select(r => r.Message)
+            .ShouldBe(["Started|SerialIo|Serial fault", "SerialIoAttempt:1|Restored:True"]);
     }
 
     [Fact]

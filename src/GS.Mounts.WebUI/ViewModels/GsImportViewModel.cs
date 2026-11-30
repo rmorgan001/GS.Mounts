@@ -37,7 +37,20 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
 
-    public string? ErrorMessage { get; private set; }
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
+
+    public string? ErrorMessage
+    {
+        get => _error;
+        private set
+        {
+            _error = value;
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
+    }
+
+    private string? _error;
 
     /// <summary>The groups have been saved.</summary>
     public bool Applied { get; private set; }

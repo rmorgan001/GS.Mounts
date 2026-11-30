@@ -5,8 +5,14 @@
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.ViewModels
 
-@* The filters, the actions and the rows, in the slide-over panel and on the alerts page. *@
+@* The tabs, filters, actions and rows by mount, in the slide-over panel and on the notices page. *@
 <div class="alert-filters">
+    <span class="notice-tabs">
+        <button type="button" class="tab-unread" aria-pressed="@(View.Tab == NoticeTab.Unread ? "true" : "false")"
+                @onclick="() => Show(() => View.Tab = NoticeTab.Unread)">@Text["AlertTabUnread", View.Unread]</button>
+        <button type="button" class="tab-all" aria-pressed="@(View.Tab == NoticeTab.All ? "true" : "false")"
+                @onclick="() => Show(() => View.Tab = NoticeTab.All)">@Text["AlertTabAll"]</button>
+    </span>
     <select aria-label="@Text["Slot"]" @onchange="e => Show(() => View.Slot = int.TryParse(e.Value?.ToString(), out var n) ? n : null)">
         <option value="" selected="@(View.Slot is null)">@Text["All"]</option>
         <option value="0" selected="@(View.Slot == 0)">@Text["Server"]</option>
@@ -22,70 +28,69 @@
             <option value="@severity" selected="@(View.Severity == severity)">@Text["Alert" + severity]</option>
         }
     </select>
-    @if (Full)
-    {
-        <select aria-label="@Text["AlertState"]" @onchange="e => Show(() => View.State = Enum.TryParse<AlertStateFilter>(e.Value?.ToString(), out var v) ? v : default)">
-            @foreach (var state in Enum.GetValues<AlertStateFilter>())
-            {
-                <option value="@state" selected="@(View.State == state)">@Text["AlertState" + state]</option>
-            }
-        </select>
-    }
     <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)">@Text["AlertAcknowledgeAll"]</button>
-    <button type="button" class="clear-resolved" @onclick="() => Show(View.ClearResolved)">@Text["AlertClearResolved"]</button>
+    <button type="button" class="clear-read" @onclick="() => Show(View.ClearRead)">@Text["AlertClearResolved"]</button>
 </div>
 @{
-    var rows = View.Shown;
+    var groups = View.Groups;
 }
-@if (rows.Count == 0)
+@if (groups.Count == 0)
 {
     <p class="alert-none">@Text["AlertNone"]</p>
 }
-else
+@foreach (var group in groups)
 {
-    <ul class="alert-rows">
-        @foreach (var alert in rows)
-        {
-            <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved ? "resolved" : "") @(alert.Acknowledged ? "seen" : "")">
-                <div class="alert-line">
-                    <span class="alert-severity">@Text["Alert" + alert.Severity]</span>
-                    <time>@alert.LastUtc.ToLocalTime().ToString(Full ? "yyyy-MM-dd HH:mm:ss" : "HH:mm:ss", CultureInfo.InvariantCulture)</time>
-                    <span class="alert-slot">@AlertsViewModel.Label(alert.Slot)</span>
-                    @if (alert.Count > 1)
+    <section class="notice-group" @key="group.Slot ?? 0">
+        <div class="notice-group-head">
+            <h3>@group.Label</h3>
+            @if (group.Rows.Any(a => a.Unread))
+            {
+                <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))">@Text["AlertAcknowledge"]</button>
+            }
+        </div>
+        <ul class="alert-rows">
+            @foreach (var alert in group.Rows)
+            {
+                <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved ? "resolved" : "") @(alert.Acknowledged ? "seen" : "")">
+                    <div class="alert-line">
+                        <span class="alert-severity">@Text["Alert" + alert.Severity]</span>
+                        <time>@alert.LastUtc.ToLocalTime().ToString(Full ? "yyyy-MM-dd HH:mm:ss" : "HH:mm:ss", CultureInfo.InvariantCulture)</time>
+                        @if (alert.Count > 1)
+                        {
+                            <span class="alert-count">×@alert.Count</span>
+                        }
+                        @if (alert.Resolved)
+                        {
+                            <span class="alert-resolved">@Text["AlertResolved"]</span>
+                        }
+                    </div>
+                    <p>@alert.Message</p>
+                    @if (Full && alert.Details is { } details)
                     {
-                        <span class="alert-count">×@alert.Count</span>
+                        <p class="alert-details">@details</p>
                     }
-                    @if (alert.Resolved)
-                    {
-                        <span class="alert-resolved">@Text["AlertResolved"]</span>
-                    }
-                </div>
-                <p>@alert.Message</p>
-                @if (Full && alert.Details is { } details)
-                {
-                    <p class="alert-details">@details</p>
-                }
-                <div class="alert-actions">
-                    @if (!alert.Acknowledged)
-                    {
-                        <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))">@Text["AlertAcknowledge"]</button>
-                    }
-                    @if (alert.Slot is { } slot)
-                    {
-                        <a class="goto" href="@($"mount/{slot}")" @onclick="Left">@Text["AlertGoTo", AlertsViewModel.Label(slot)]</a>
-                    }
-                    <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z")" @onclick="Left">@Text["AlertGoToLogs"]</a>
-                </div>
-            </li>
-        }
-    </ul>
+                    <div class="alert-actions">
+                        @if (alert.Unread)
+                        {
+                            <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))">@Text["AlertAcknowledge"]</button>
+                        }
+                        @if (alert.Slot is { } slot)
+                        {
+                            <a class="goto" href="@($"mount/{slot}")" @onclick="Left">@Text["AlertGoTo", AlertsViewModel.Label(slot)]</a>
+                        }
+                        <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z")" @onclick="Left">@Text["AlertGoToLogs"]</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
 }
 
 @code {
     [Parameter, EditorRequired]
     public AlertsViewModel View { get; set; } = default!;
 
-    /// <summary>The whole page, with the state filter, dates and details.</summary>
+    /// <summary>The whole page, with dates and details.</summary>
     [Parameter]
     public bool Full { get; set; }
 

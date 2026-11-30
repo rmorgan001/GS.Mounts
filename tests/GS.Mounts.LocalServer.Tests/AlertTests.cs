@@ -82,7 +82,7 @@ public sealed class AlertTests : IDisposable
 
         var alert = _alerts.All().ShouldHaveSingleItem();
         (alert.Resolved, alert.Open, alert.ResolvedUtc).ShouldBe((true, false, _time.Now.UtcDateTime));
-        new AlertsViewModel(_alerts).Errors.ShouldBe(0);
+        new AlertsViewModel(_alerts).Errors.ShouldBe(1);
         Raise("a").Id.ShouldNotBe(alert.Id);
     }
 
@@ -121,8 +121,9 @@ public sealed class AlertTests : IDisposable
         Raise("a");
         Raise("b");
         _alerts.Resolve("a");
+        _alerts.AcknowledgeAll();
 
-        _alerts.ClearResolved();
+        _alerts.ClearRead();
 
         _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("b");
     }
@@ -308,10 +309,10 @@ public sealed class AlertTests : IDisposable
         var menu = new TrayMenu(_h.Slots, lifetime, _ => true, opened.Add, new Uri("http://127.0.0.1:1/"),
             alerts: _alerts);
 
-        menu.AlertsEntry.ShouldBe("Alerts (1)");
+        menu.AlertsEntry.ShouldBe("Notices (1)");
         menu.OpenAlerts();
 
-        opened.ShouldBe(["http://127.0.0.1:1/alerts"]);
+        opened.ShouldBe(["http://127.0.0.1:1/notices"]);
     }
 
     [Theory]
@@ -468,19 +469,139 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public async Task The_alerts_page_lists_the_history_with_filters_actions_and_an_export()
+    public async Task The_notices_page_opens_on_unread_grouped_with_its_actions()
     {
         Raise("a", slot: 3, message: "it broke");
         _alerts.Resolve("a");
+        _alerts.Acknowledge(Raise("b", slot: 4, message: "seen already").Id);
 
-        var page = await Page("/alerts");
+        var page = await Page("/notices");
 
         foreach (var words in new[]
                  {
-                     "it broke", "GS Mount 3", "Resolved", "Acknowledge all", "Clear resolved", "Export CSV",
-                     "href=\"mount/3\"", "href=\"logs?at=2026-11-28T12:00:00Z\"", "Every state"
+                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Mark read", "Clear read",
+                     "Export CSV", "href=\"mount/3\"", "href=\"logs?at=2026-11-28T12:00:00Z\""
                  })
             page.ShouldContain(words);
+        page.ShouldNotContain("seen already");
+        page.ShouldNotContain("Every state");
+    }
+
+    [Fact]
+    public async Task The_menu_has_notices_with_the_unread_count_just_above_logs()
+    {
+        Raise("a");
+        _alerts.Note("b", AlertSeverity.Info, null, "Server", "woke");
+
+        var page = await Page("/");
+
+        page.ShouldContain("<span class=\"notice-count red\">2</span>");
+        var entry = page.IndexOf("href=\"notices\"", StringComparison.Ordinal);
+        var settings = page.IndexOf("href=\"settings\"", StringComparison.Ordinal);
+        var logs = page.IndexOf("href=\"logs\"", StringComparison.Ordinal);
+        entry.ShouldBeGreaterThan(settings);
+        entry.ShouldBeLessThan(logs);
+        page.ShouldContain("<span class=\"badge info\">1</span>");
+    }
+
+    [Theory]
+    [InlineData(AlertSeverity.Critical, "red")]
+    [InlineData(AlertSeverity.Error, "red")]
+    [InlineData(AlertSeverity.Warning, "amber")]
+    [InlineData(AlertSeverity.Info, "info")]
+    public async Task The_menu_s_number_takes_the_colour_of_the_worst_unread(AlertSeverity worst, string colour)
+    {
+        // A worse one already read does not count.
+        _alerts.Acknowledge(Raise("read", AlertSeverity.Critical).Id);
+        Raise("worst", worst);
+        _alerts.Note("info", AlertSeverity.Info, null, "Server", "m");
+
+        var page = await Page("/");
+
+        page.ShouldContain($"<span class=\"notice-count {colour}\">2</span>");
+    }
+
+    [Fact]
+    public async Task With_nothing_unread_the_menu_has_no_number()
+    {
+        _alerts.Acknowledge(Raise("a").Id);
+
+        var page = await Page("/");
+
+        page.ShouldContain("href=\"notices\"");
+        page.ShouldNotContain("notice-count");
+        page.ShouldNotContain("alert-badge");
+    }
+
+    [Theory]
+    [InlineData("/alerts")]
+    [InlineData("/notices")]
+    public async Task The_old_address_and_the_new_show_notices(string path)
+    {
+        Raise("a", message: "it broke");
+
+        var page = await Page(path);
+
+        page.ShouldContain("<h2 class=\"full-page\">Notices</h2>");
+        page.ShouldContain("it broke");
+    }
+
+    [Fact]
+    public void Groups_are_mounts_in_order_then_the_server()
+    {
+        Raise("s", slot: null);
+        Raise("two", slot: 2);
+        Raise("one", slot: 1);
+        Later();
+        Raise("one-later", slot: 1);
+
+        var groups = new AlertsViewModel(_alerts).Groups;
+
+        groups.Select(g => g.Label).ShouldBe(["GS Mount 1", "GS Mount 2", "Server"]);
+        groups[0].Rows.Select(a => a.Key).ShouldBe(["one-later", "one"]);
+    }
+
+    [Fact]
+    public void Unread_counts_ended_and_information_and_the_tabs_filter_by_it()
+    {
+        Raise("ended");
+        _alerts.Resolve("ended");
+        _alerts.Note("info", AlertSeverity.Info, null, "Server", "m");
+        _alerts.Acknowledge(Raise("read").Id);
+        var view = new AlertsViewModel(_alerts);
+
+        (view.Unread, view.Errors, view.Warnings, view.Infos).ShouldBe((2, 1, 0, 1));
+        view.Tab.ShouldBe(NoticeTab.Unread);
+        view.Shown.Count.ShouldBe(2);
+        view.Tab = NoticeTab.All;
+        view.Shown.Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Marking_a_group_read_leaves_the_others()
+    {
+        Raise("s", slot: null);
+        Raise("one", slot: 1);
+        Raise("two", slot: 2);
+        var view = new AlertsViewModel(_alerts);
+
+        view.AcknowledgeSlot(null);
+        view.Groups.Select(g => g.Slot).ShouldBe([1, 2]);
+        view.AcknowledgeSlot(2);
+
+        view.Groups.ShouldHaveSingleItem().Slot.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Clearing_read_from_the_page_keeps_what_is_still_so()
+    {
+        Raise("present");
+        _alerts.Note("over", AlertSeverity.Info, null, "Server", "m");
+        _alerts.AcknowledgeAll();
+
+        new AlertsViewModel(_alerts).ClearRead();
+
+        _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("present");
     }
 
     [Fact]

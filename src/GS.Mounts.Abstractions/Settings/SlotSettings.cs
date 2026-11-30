@@ -163,6 +163,18 @@ public sealed record SlotSettings
     /// <summary>Home position in axis angles, or null for the default.</summary>
     public AxisPosition? HomePosition { get; init; }
 
+    /// <summary>
+    /// Where a German equatorial mount's home sensors are, in the axis angles GSServer's dialog shows, or null for
+    /// 90, 90. Auto home sets the position counters to this when it has found them.
+    /// </summary>
+    public AxisPosition? AutoHomeSensor { get; init; }
+
+    /// <summary>The least angle a home sensor may be said to be at, as GSServer's list.</summary>
+    public const double LeastSensorDegrees = 85;
+
+    /// <summary>The most.</summary>
+    public const double MostSensorDegrees = 95;
+
     /// <summary>Equinox of the coordinates clients use.</summary>
     public EquatorialSystem EquatorialSystem { get; init; } = EquatorialSystem.Topocentric;
 

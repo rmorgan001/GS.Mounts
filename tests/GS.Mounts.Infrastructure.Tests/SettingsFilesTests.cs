@@ -224,7 +224,7 @@ public sealed class SettingsFilesTests : IDisposable
         _settings.UpdateServer(_settings.Server with
         {
             Language = "de-DE", KestrelPort = 6001, AccessCodeHash = "secret-hash",
-            Logging = new MonitorSettings { Types = [MonitorType.Debug], LogPolls = true }
+            Logging = new MonitorSettings { Types = [MonitorType.Debug], LogMonitor = true }
         });
         var file = Files.ExportServer();
         file.ShouldNotContain("secret-hash");
@@ -237,7 +237,7 @@ public sealed class SettingsFilesTests : IDisposable
 
         var server = _settings.Server;
         (server.Language, server.KestrelPort, server.AccessCodeHash).ShouldBe(("de-DE", 6001, "kept"));
-        server.Logging.LogPolls.ShouldBeTrue();
+        server.Logging.LogMonitor.ShouldBeTrue();
         server.Logging.Types.ShouldBe([MonitorType.Debug]);
     }
 

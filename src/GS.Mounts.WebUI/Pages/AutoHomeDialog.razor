@@ -1,0 +1,106 @@
+﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+
+@* GSServer's AutoHome dialog: how far to search, a side saddle's offset, where the sensors are, Start and Cancel. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm auto-home-dialog" role="dialog" aria-modal="true" aria-label="@Text["AutoHome"]">
+        <h3>@Text["AutoHome"] <small>@Text["Mount", Slot]</small></h3>
+        <progress max="100" value="@(View.State.AutoHomeProgress ?? 0)" aria-label="@Text["AutoHome"]"></progress>
+        <label title="@Text["AutoHomeLimitTip"]">@Text["AutoHomeLimit"]
+            <select class="limit" @bind="View.AutoHomeLimit" disabled="@View.AutoHomeRunning">
+                @for (var degrees = MountDashboardViewModel.ShortestSearch; degrees <= MountDashboardViewModel.LongestSearch; degrees++)
+                {
+                    <option value="@degrees">@degrees</option>
+                }
+            </select>
+        </label>
+        @if (View.State.Mode == AlignmentMode.GermanPolar)
+        {
+            <label>@Text["AutoHomeOffset"]
+                <select class="offset" @bind="View.AutoHomeOffset" disabled="@View.AutoHomeRunning">
+                    @foreach (var offset in MountDashboardViewModel.AutoHomeOffsets)
+                    {
+                        <option value="@offset">@offset</option>
+                    }
+                </select>
+            </label>
+            <h4 title="@Text["AutoHomeSensorTip"]">@Text["AutoHomeSensors"]</h4>
+            @foreach (var (axis, name, at) in new[]
+                      {
+                          (Axis.Axis1, "AutoHomeRaSensor", View.AutoHomeSensor.Axis1Degrees),
+                          (Axis.Axis2, "AutoHomeDecSensor", View.AutoHomeSensor.Axis2Degrees)
+                      })
+            {
+                <label title="@Text["AutoHomeSensorTip"]">@Text[name]
+                    <select class="sensor" value="@Angle(at)" disabled="@View.AutoHomeRunning"
+                            @onchange="e => Set(axis, e.Value)">
+                        @foreach (var choice in Angles(at))
+                        {
+                            <option value="@choice">@choice</option>
+                        }
+                    </select>
+                </label>
+            }
+            <button type="button" class="reset-sensors" title="@Text["AutoHomeResetTip"]" disabled="@View.AutoHomeRunning"
+                    @onclick="() => Off(View.ResetAutoHomeSensor)">@Text["AutoHomeReset"]</button>
+        }
+        @if (View.ErrorMessage is { } refused)
+        {
+            <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)">@refused</Notice>
+        }
+        <div class="row">
+            <button type="button" class="go" disabled="@View.AutoHomeRunning" @onclick="Start">@Text["Start"]</button>
+            <button type="button" class="cancel" @ref="_cancel" @onclick="() => Off(View.CancelAutoHome)">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _cancel;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    // Start goes grey, which would leave the keyboard nowhere and Escape unheard, so Cancel takes it first.
+    private async Task Start()
+    {
+        var asked = View.AutoHomeSession;
+        await _cancel.FocusAsync();
+        await Off(() => View.StartAutoHome(asked));
+    }
+
+    // As GSServer, Escape cancels. Enter does not start: the mount moves only when a button says so.
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Off(View.CancelAutoHome) : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Cancel has the keyboard as the dialog opens.
+        if (firstRender) await _cancel.FocusAsync();
+    }
+
+    private static string Angle(double degrees) => degrees.ToString("0.0####", CultureInfo.InvariantCulture);
+
+    // GSServer's list, a tenth of a degree apart, with a saved value that is between them.
+    private static IEnumerable<string> Angles(double saved)
+    {
+        var tenths = Enumerable.Range((int)SlotSettings.LeastSensorDegrees * 10,
+            (int)(SlotSettings.MostSensorDegrees - SlotSettings.LeastSensorDegrees) * 10 + 1);
+        return tenths.Select(t => Angle(t / 10.0)).Append(Angle(saved)).Distinct()
+            .OrderBy(a => double.Parse(a, CultureInfo.InvariantCulture));
+    }
+
+    private Task Set(Axis axis, object? chosen) =>
+        double.TryParse(chosen?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var degrees)
+            ? Off(() => View.SetAutoHomeSensor(axis, degrees))
+            : Task.CompletedTask;
+}

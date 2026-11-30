@@ -20,13 +20,12 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
-using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.Infrastructure.Support;
 
 namespace GS.Mounts.LocalServer.Hosting;
 
 /// <summary>
-/// The account of the computer written at each start, as GSServer writes: GSSEnvironment{date}_{time}.txt in the log
+/// The account of the computer written at each start, as GSServer writes: GSSEnvironment{date}_{time}.log in the log
 /// folder, the last three kept. The user's, computer's and domain's names are masked, in paths too.
 /// </summary>
 public static class EnvironmentFile
@@ -48,12 +47,12 @@ public static class EnvironmentFile
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder,
             string.Create(CultureInfo.InvariantCulture,
-                $"{SnapshotService.EnvironmentPrefix}{DateTime.Now:yyyy-MM-dd_HHmmss}.txt"));
+                $"{SnapshotService.EnvironmentPrefix}{DateTime.Now:yyyy-MM-dd_HHmmss}.log"));
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, Text(arguments), new UTF8Encoding(true));
         File.Move(temporary, path, overwrite: true);
         // Their names give their order.
-        foreach (var old in Directory.GetFiles(folder, SnapshotService.EnvironmentPrefix + "*.txt")
+        foreach (var old in Directory.GetFiles(folder, SnapshotService.EnvironmentPrefix + "*.log")
                      .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).Skip(Kept))
         {
             try
@@ -108,7 +107,7 @@ public static class EnvironmentFile
             text.AppendLine();
         }
 
-        text.AppendLine("=== GS MOUNTS ENVIRONMENT LOG ===");
+        text.AppendLine("=== GSSERVER ENVIRONMENT LOG ===");
         Line($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Line($"UTC: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         text.AppendLine();
@@ -119,6 +118,7 @@ public static class EnvironmentFile
             var program = Environment.ProcessPath ?? "";
             Line($"Name: {assembly.GetName().Name}");
             Line($"Version: {assembly.GetName().Version}");
+            Line($"File Version: {assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version}");
             Line($"Product Version: {assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion}");
             Line($"Copyright: {assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright}");
             var file = Path.Combine(AppContext.BaseDirectory, assembly.GetName().Name + ".dll");
@@ -129,6 +129,8 @@ public static class EnvironmentFile
         {
             Line($"OS: {Environment.OSVersion}");
             Line($"Version: {Environment.OSVersion.Version}");
+            Line($"Platform: {Environment.OSVersion.Platform}");
+            Line($"Service Pack: {Environment.OSVersion.ServicePack}");
             Line($"64-bit OS: {Environment.Is64BitOperatingSystem}");
             Line($"Machine Name: {Mask(Environment.MachineName)}");
             Line($"User Domain: {Mask(Environment.UserDomainName)}");
@@ -146,7 +148,6 @@ public static class EnvironmentFile
             using var identity = WindowsIdentity.GetCurrent();
             Line($"Running as Admin: {new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)}");
         });
-        Section("ASCOM", () => Line($"Platform: {StartupInformation.AscomPlatformVersion() ?? "not found"}"));
         Section("Process", () =>
         {
             using var process = Process.GetCurrentProcess();
@@ -175,10 +176,17 @@ public static class EnvironmentFile
             Line($"UTC Offset: {TimeZoneInfo.Local.BaseUtcOffset}");
             Line($"DST Active: {TimeZoneInfo.Local.IsDaylightSavingTime(DateTime.Now)}");
         });
-        Section("Display Environment", () =>
+        // GSServer's heading, though these pages are not WPF's: the log tools look for it.
+        Section("WPF Environment", () =>
         {
-            foreach (var screen in System.Windows.Forms.Screen.AllScreens)
-                Line($"{(screen.Primary ? "Primary Screen" : "Screen")}: {screen.Bounds.Width} x {screen.Bounds.Height}, work area {screen.WorkingArea.Width} x {screen.WorkingArea.Height}");
+            var screens = System.Windows.Forms.Screen.AllScreens;
+            if (screens.Length == 0) return;
+            var primary = System.Windows.Forms.Screen.PrimaryScreen ?? screens[0];
+            var all = System.Windows.Forms.SystemInformation.VirtualScreen;
+            var work = primary.WorkingArea;
+            Line($"Primary Screen: {primary.Bounds.Width} x {primary.Bounds.Height}");
+            Line($"Virtual Screen: {all.Width} x {all.Height}");
+            Line($"Work Area: {work.X},{work.Y},{work.Width},{work.Height}");
         });
         Section("Extended Information (WMI)", () =>
         {

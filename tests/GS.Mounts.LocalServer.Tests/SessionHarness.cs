@@ -33,12 +33,27 @@ public sealed class RecordingMonitor : IMonitor
     public ConcurrentQueue<(MonitorType Type, int Slot, string Message)> Entries { get; } = new();
     public ConcurrentQueue<PulseEntry> Pulses { get; } = new();
 
+    /// <summary>The same entries with all their columns.</summary>
+    public ConcurrentQueue<(MonitorDevice Device, MonitorCategory Category, MonitorType Type, string Method,
+        string Message)> Records { get; } = new();
+
     public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
 
     public void Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
-        [CallerMemberName] string method = "") => Entries.Enqueue((type, slot, message));
+        [CallerMemberName] string method = "")
+    {
+        Records.Enqueue((device, category, type, method, message));
+        Entries.Enqueue((type, slot, message));
+    }
 
     public void Pulse(PulseEntry pulse) => Pulses.Enqueue(pulse);
+
+    public ConcurrentQueue<(int Slot, string Chart, string Line)> ChartLines { get; } = new();
+
+    public void Chart(int slot, string chart, IReadOnlyList<string> lines)
+    {
+        foreach (var line in lines) ChartLines.Enqueue((slot, chart, line));
+    }
 }
 
 public sealed class SameCoordinates : ICelestialTransform

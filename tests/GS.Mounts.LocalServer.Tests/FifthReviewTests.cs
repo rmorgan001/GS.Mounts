@@ -85,7 +85,8 @@ public sealed class FifthReviewTests : IDisposable
         public void Unpark() => inner.Unpark();
         public void SetPark() => inner.SetPark();
         public void FindHome() => inner.FindHome();
-        public void AutoHome() => inner.AutoHome();
+        public void AutoHome(int maximumDegrees, int declinationOffsetDegrees) =>
+            inner.AutoHome(maximumDegrees, declinationOffsetDegrees);
         public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) =>
             inner.PulseGuide(direction, milliseconds, degreesPerSecond);
     }

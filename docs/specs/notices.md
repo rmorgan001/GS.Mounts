@@ -1,0 +1,136 @@
+# Notices
+
+Date: 2026-11-29. Status: approved and built.
+
+Notices grows out of Alerts (build specification section 13.5). It replaces Alerts in what the owner sees.
+
+## Intent
+
+The owner wants messages better organised, so they can be reviewed in one spot, with a menu entry showing how many
+are new and unread.
+
+## Goals
+
+- One Notices page listing everything that went wrong or needs attention, grouped by mount.
+- A left-menu entry with the unread count.
+- Mark read, one, a mount's, or all; clear what has been read and is over.
+- Unread notices survive a server restart.
+
+## Not goals
+
+- Confirmations such as "Saved", and live status banners (position out of date, restart needed).
+- Client apps' refused driver calls.
+- Warnings from libraries and the trace listener.
+- Choosing new monitor entries. The owner decides that later.
+- A second list beside alerts.
+
+**It fails if** the list fills with noise or repeats, so that the unread number stops meaning anything.
+
+## Approaches
+
+1. **Grow the alerts** (chosen). An Info level, one shared path for page failures, warnings picked one by one.
+   Controlled and readable, and counts, repeats, corner messages, tray and export already work. Each source must be
+   hooked up, and a future one could be missed.
+2. **Build from the monitor log.** Less code, but noisy, some messages read as log lines, unlogged page failures
+   still need hooking up, and it ties notices to logging.
+3. **A separate notice store.** Two lists to review.
+
+## Levels
+
+`Info`, `Warning`, `Error`, `Critical`. Advisories, heads-ups and notifications are all Info. Info is the lowest.
+
+## What is collected
+
+| Source | Level | Kind | Corner message / Windows |
+|---|---|---|---|
+| Everything that raises an alert today | unchanged | see below | unchanged |
+| Every logged Error | Error | event | unchanged |
+| A refused or failed action on a page or dialog | Warning | event | none: the banner is there |
+| A mount connected with no site; a new site in the other hemisphere | Warning | event | as warnings |
+| A tracking limit reached, if no alert already says so | Warning | event | as warnings |
+| Voice failed | Warning | event | as warnings |
+| The environment file could not be written | Warning | event | as warnings |
+| Monitor entries dropped | Warning | event | as warnings |
+| The computer woke and the server is reconnecting; a mount reconnected | Info | event | none |
+| An auto home finished (not one stopped or failed); unread again after an earlier one was read | Info | event | none: the page that watched it shows a pop-up with the result |
+
+- **Page failures** are the messages now shown in error banners (`ErrorMessage`, `_error`), including input the page
+  rejects. A mount's slot where the page has one, otherwise Server. They are reported when the failure happens, not
+  when the banner is redrawn. Live faults shown in banners are already alerts and are not reported again.
+- **One event, one notice.** A failure that is also logged as an Error, or already raises an alert, appears once.
+- **Repeats** of the same text for the same slot count up (`×12`), numbers in the text being ignored, as logged
+  errors are treated now.
+
+## Condition or event
+
+- A **condition** lasts until the program sees it end: the watcher's conditions, link, faults, slew, connect,
+  sleep, snapshot failure.
+- An **event** is over as soon as it happens: logged errors, page failures, load warnings, unusable log folder,
+  emergency stop, and the new sources above.
+
+## Read and clear
+
+- **Unread** is any notice not marked read, whether or not its condition has ended. "Acknowledge" is renamed
+  **Mark read**.
+- A notice that grows worse becomes unread again. A repeat at the same level counts up and stays as it was.
+- **Clear read** removes notices that are read and over (events, and ended conditions). A read condition still
+  present stays.
+- Opening the page marks nothing read.
+
+## Screens
+
+Menu, just above Logs: `Notices (3)`. No number when nothing is unread. The number takes the colour of the most
+serious unread notice: red for Error or Critical, amber for Warning, grey for Info.
+
+```
+Notices                    [Mark all read] [Clear read] [Export]
+[Unread (3)] [All]         Mount: All v    Level: All v
+
+Mount 1                                             [Mark read]
+  Error    22:14  Slew timed out                    [Mark read]
+  Warning  21:50  Position is out of date     x4    [Mark read]
+Server                                              [Mark read]
+  Info     20:02  The computer woke; reconnecting   [Mark read]
+```
+
+- Route `/notices`; `/alerts` redirects to it.
+- Opens on **Unread**. These two tabs replace the state filter.
+- Groups: mounts by number, then Server; empty groups are hidden. Newest first within a group.
+- Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
+- The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
+  unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
+- Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread
+  conditions not yet ended, Warning or worse, and this run's unread events that are Error or Critical, such as
+  logged errors and the emergency stop. Warning events, page failures, Info and anything saved by an earlier run
+  never do.
+- The tray menu entry reads Notices, with the unread count.
+
+## Saving
+
+- `notices.json` in the data folder, holding the same 500 limit. When trimming, read notices that are over go
+  first.
+- Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
+- A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
+- At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.
+- Saved notices produce no corner message or Windows notification at startup.
+- Included in support packages.
+
+## Monitor log
+
+Existing alerts log as now. The new sources add no log entry beyond what they already write.
+
+## Also changes
+
+- Wording in all five languages, the help sections, and the settings labels that say alerts.
+- `docs/PROGRESS.md`. Build specification section 13.5 needs updating to match.
+
+## Constraints
+
+- Reporting a notice must never fail or delay the command that raised it.
+- The simulator is the benchmark: behaviour is proven by tests against it.
+
+## Left to the builder
+
+- Code names (`Alert`, `IAlertService`) may stay; only what the owner sees must say Notices.
+- Where the shared page-failure path lives (view models or the banner component), provided the rules above hold.
+- Save timing and file format.

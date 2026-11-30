@@ -116,6 +116,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                     Close(announce: false);
                     OpenConnection();
                     Log("Reconnected after sleep");
+                    services.Alerts?.Note($"slot{slot}.woke", AlertSeverity.Info, slot, "Link",
+                        $"{SlotLabel.ChooserName(slot)} reconnected after sleep");
                 }
                 catch (Exception e)
                 {

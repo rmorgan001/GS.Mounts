@@ -115,9 +115,9 @@
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
-            _view = new ServerSettingsViewModel(setup);
+            _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         if (Services.GetService(typeof(ISettingsFiles)) is ISettingsFiles files)
-            _file = new SettingsFileViewModel(files, null);
+            _file = new SettingsFileViewModel(files, null) { Failed = Services.FailuresOf(null) };
     }
 
     protected override void OnAfterRender(bool firstRender)

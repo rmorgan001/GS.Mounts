@@ -13,7 +13,7 @@
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
-        <li><a href="help#alerts">Avvisi</a></li>
+        <li><a href="help#notices">Notifiche</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
         <li><a href="help#files">Dove sono conservati i dati</a></li>
         <li><a href="help#trouble">Risoluzione dei problemi</a></li>
@@ -208,7 +208,7 @@
                 inseguimento, chiunque li abbia avviati. Le altre montature continuano. Attivare o disattivare
                 l’inseguimento e sceglierne la velocità; scegliere per nome una posizione di parcheggio, poi
                 <strong>Parcheggia</strong> o <strong>Togli dal parcheggio</strong>; oppure trovare la posizione
-                iniziale. <strong>Posizione iniziale automatica</strong> usa i sensori della montatura.</dd>
+                iniziale. <strong>Posizione iniziale automatica</strong> usa i sensori della montatura. Si apre una finestra: fin dove cercare su ogni asse (da 20 a 179 gradi, 100 a ogni apertura) e, per una montatura equatoriale tedesca, un offset per montaggio affiancato (0, -90 o 90) e le posizioni dei sensori (da 85 a 95 gradi, salvate alla scelta; <strong>Ripristina</strong> rimette 90, 90), su cui vengono impostati i contatori di posizione una volta trovati i sensori. <strong>Avvia</strong> inizia la ricerca, la barra ne mostra l’avanzamento e al termine la finestra si chiude e un messaggio a comparsa dice se la ricerca è riuscita, o perché no. <strong>Annulla</strong> ferma la ricerca e chiude. Senza sensori il pulsante è disattivato.</dd>
             <dt>Finestra delle azioni</dt>
             <dd>L’icona in cima alla scheda Azioni la apre in una finestra separata.</dd>
             <dt>GoTo</dt>
@@ -308,22 +308,22 @@
             non è stata cambiata.</p>
     </section>
 
-    <section id="alerts">
-        <h2>Avvisi</h2>
-        <p>Un avviso segnala qualcosa che richiede attenzione: un <strong>Avvertimento</strong> per un funzionamento ridotto, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo.</p>
+    <section id="notices">
+        <h2>Notifiche</h2>
+        <p>Le notifiche raccolgono in un solo posto ciò che conviene sapere: <strong>Informazione</strong> per un consiglio, un <strong>Avvertimento</strong> per un funzionamento ridotto o un’azione rifiutata, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo.</p>
         <dl>
-            <dt>Contatore</dt>
-            <dd>In cima a ogni pagina: errori e avvisi critici in rosso, avvertimenti in ambra. Compare solo se ce ne sono di aperti e apre un pannello degli avvisi. Un punto nel menu indica una montatura con avvisi aperti.</dd>
+            <dt>Menu e contatore</dt>
+            <dd><strong>Notifiche</strong> nel menu mostra quante non sono lette, nel colore della più grave. In cima a ogni pagina sono contate per livello: errori e critiche in rosso, avvertimenti in ambra, informazioni in grigio; un clic apre un pannello.</dd>
             <dt>Messaggi a comparsa</dt>
-            <dd>Gli avvisi critici restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>.</dd>
-            <dt>Pagina degli avvisi</dt>
-            <dd><strong>Apri l’elenco completo</strong> nel pannello. Filtrare per montatura, gravità e stato; <strong>Conferma</strong> o <strong>Conferma tutti</strong>, <strong>Cancella risolti</strong> o <strong>Esporta CSV</strong>. Ogni avviso porta alla sua montatura e ai log di quel momento.</dd>
-            <dt>Risolto</dt>
-            <dd>Un avviso è risolto quando si vede che la causa è scomparsa. L’avviso di sicurezza di una montatura richiede che sia senza guasti, ferma, e in inseguimento o parcheggiata; la disconnessione non lo risolve.</dd>
-            <dt>Icona di notifica</dt>
-            <dd>Immagine e descrizione seguono gli avvisi aperti, e <strong>Avvisi</strong> nel suo menu apre la pagina. Windows notifica gli avvisi critici e, se non disattivato nelle <strong>Impostazioni</strong>, anche gli errori.</dd>
+            <dd>Le notifiche critiche restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>. Le informazioni e le azioni rifiutate in una pagina non ne mostrano.</dd>
+            <dt>Pagina delle notifiche</dt>
+            <dd>Raggruppate per montatura, poi il server. Si apre su <strong>Non lette</strong>; <strong>Tutte</strong> mostra anche le altre. Filtrare per montatura e gravità; <strong>Segna come letto</strong> una notifica o quelle di una montatura, oppure <strong>Segna tutto come letto</strong>; <strong>Cancella lette</strong> toglie quelle lette e concluse; <strong>Esporta CSV</strong>. Ogni notifica porta alla sua montatura e ai log di quel momento.</dd>
+            <dt>Terminata</dt>
+            <dd>Una notifica su una condizione che dura è segnata terminata quando si vede che la causa è scomparsa; resta non letta finché non la si segna. La notifica di sicurezza di una montatura richiede che sia senza guasti, ferma, e in inseguimento o parcheggiata; la disconnessione non la termina.</dd>
+            <dt>Icona di notifica e punti del menu</dt>
+            <dd>Mostrano solo ciò che richiede attenzione ora: avvertimenti e più gravi, non letti, su un problema ancora presente, ed errori e notifiche critiche non lette dall’avvio del server. Gli avvertimenti occasionali, le azioni rifiutate in una pagina e ciò che precede un riavvio non colorano nulla. <strong>Notifiche</strong> nel menu dell’icona apre la pagina. Windows notifica quelle critiche e, se non disattivato nelle <strong>Impostazioni</strong>, anche gli errori.</dd>
         </dl>
-        <p>Il server conserva gli ultimi 500 avvisi finché è in esecuzione.</p>
+        <p>Si conservano le ultime 500 notifiche, anche dopo un riavvio del server. Dopo un riavvio, ciò che durava risulta terminato, e ciò che ancora non va viene segnalato di nuovo.</p>
     </section>
 
     <section id="safety">
@@ -352,9 +352,9 @@
                 dell’aggiornamento.</li>
         </ul>
         <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
-        <p>I log di sessione, degli errori e del monitor sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni. La disinstallazione li lascia.</p>
+        <p>I log di sessione, degli errori, del monitor e dei grafici sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni. La disinstallazione li lascia. Le righe sono disposte come quelle di GSServer; dopo l’ora vengono un numero ID, che identifica la voce in ogni log, e la montatura.</p>
         <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>Latest</code> e le ultime 20 in <code>Snapshots</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, alla chiusura regolare e con <strong>Crea copia di assistenza</strong>. <strong>Crea pacchetto di assistenza</strong> comprime la più recente con due giorni di log. Entrambi sono nelle impostazioni e nel menu dell’area di notifica; contengono i siti, mai il codice di accesso.</p>
-        <p>Un file che descrive il computer, <code>GSSEnvironment….txt</code>, viene scritto con i log a ogni avvio (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
+        <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto con i log a ogni avvio (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
     </section>
 
     <section id="trouble">

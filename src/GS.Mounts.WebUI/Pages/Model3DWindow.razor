@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @page "/mount/{Slot:int}/model"
+@inject IServiceProvider Services
 @layout HelpLayout
 @implements IDisposable
 @inject ISlotDirectory Directory
@@ -52,7 +53,7 @@ else
     {
         if (_view?.State.Slot == Slot) return;
         _view?.Dispose();
-        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) : null;
+        _view = Directory.Overview().Any(o => o.Slot == Slot) ? new MountDashboardViewModel(Directory.Panel(Slot)) { Failed = Services.FailuresOf(Slot) } : null;
     }
 
     protected override void OnAfterRender(bool firstRender)

@@ -81,7 +81,7 @@ public sealed class FakePulses : IPulseControl
 
     public bool IsPulsing(Axis axis) => _busy[(int)axis];
 
-    public void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds)
+    public void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0)
     {
         if (_busy[(int)axis]) throw new InvalidOperationException("busy");
         Started.Add((axis, guideRateDegreesPerSecond, milliseconds));

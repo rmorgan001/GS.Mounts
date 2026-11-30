@@ -131,8 +131,8 @@ public sealed partial class SnapshotService : IDisposable
     }
 
     /// <summary>
-    /// Zips the newest copy, the last two days of logs and the newest account of the computer into the root. Returns
-    /// the zip's path.
+    /// Zips the newest copy, the saved notices, the last two days of logs and the newest account of the computer into
+    /// the root. Returns the zip's path.
     /// </summary>
     /// <param name="logFolder">The folder of the logs.</param>
     /// <exception cref="IOException">There is nothing to package, or the zip cannot be written.</exception>
@@ -151,13 +151,15 @@ public sealed partial class SnapshotService : IDisposable
                 using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Create))
                 {
                     foreach (var file in Directory.GetFiles(Latest)) Add(zip, file, "Latest");
+                    var notices = Path.Combine(_data, "notices.json");
+                    if (File.Exists(notices)) Add(zip, notices, "Notices");
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
                     if (Directory.Exists(logFolder))
                         foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt"))
                             if (File.GetLastWriteTimeUtc(file) >= since)
                                 Add(zip, file, "Logs");
                     if (Directory.Exists(logFolder)
-                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.txt")
+                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.log")
                             .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).FirstOrDefault() is { } computer)
                         Add(zip, computer, "Environment");
                 }

@@ -41,6 +41,7 @@ public sealed class VoiceAnnouncer
     private readonly ISettingsService _settings;
     private readonly ISpeech _speech;
     private readonly IMonitor _monitor;
+    private readonly IAlertService? _alerts;
     private readonly SlotNarrator[] _narrators =
         [.. Enumerable.Range(0, SlotSettings.SlotCount).Select(_ => new SlotNarrator())];
     private int _watching;
@@ -55,8 +56,11 @@ public sealed class VoiceAnnouncer
     /// <param name="speech">The speakers.</param>
     /// <param name="monitor">The log.</param>
     /// <param name="language">The language the server is using; the saved one if not given.</param>
-    public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor, Func<string>? language = null)
+    /// <param name="alerts">Where a failure is noted.</param>
+    public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor, Func<string>? language = null,
+        IAlertService? alerts = null)
     {
+        _alerts = alerts;
         _language = language;
         _settings = settings;
         _speech = speech;
@@ -162,6 +166,10 @@ public sealed class VoiceAnnouncer
 
     private static string Word(string key, CultureInfo culture) => Words.GetString(key, culture) ?? key;
 
-    private void Log(int slot, Exception e) => _monitor.Log(
-        MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, slot, $"Voice: {e.Message}");
+    private void Log(int slot, Exception e)
+    {
+        var message = $"Voice: {e.Message}";
+        _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, slot, message);
+        _alerts?.Note($"voice.{slot}", AlertSeverity.Warning, slot == 0 ? null : slot, "Voice", message);
+    }
 }

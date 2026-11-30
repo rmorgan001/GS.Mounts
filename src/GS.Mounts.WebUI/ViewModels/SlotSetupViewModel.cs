@@ -161,8 +161,15 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string? ErrorMessage
     {
         get => _error;
-        private set => SetProperty(ref _error, value);
+        private set
+        {
+            SetProperty(ref _error, value);
+            if (value is not null) PageFailures.Report(Failed, value);
+        }
     }
+
+    /// <summary>Told of each refusal or failure as it happens.</summary>
+    public Action<string>? Failed { get; init; }
 
     public string DriverId { get; set; } = "";
     public string DisplayName { get; set; } = "";
@@ -516,7 +523,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             var refusal = ErrorMessage;
             _sites.Delete(made.Id);
             _choice = "";
-            ErrorMessage = refusal;
+            SetProperty(ref _error, refusal, nameof(ErrorMessage));
             return false;
         }
         catch (Exception e)

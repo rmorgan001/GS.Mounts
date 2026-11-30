@@ -48,8 +48,11 @@ public sealed class AutoHomeException(AutoHomeFailure reason, Axis axis)
 /// <param name="sensor">Home sensors.</param>
 /// <param name="position">Reads the present mount angles.</param>
 /// <param name="move">Slews to mount angles and returns when there.</param>
+/// <param name="advanced">Told how much further along the search is, in GSServer's steps of its progress bar.</param>
+/// <param name="reset">Told of each reset of a sensor.</param>
 internal sealed class AutoHomeSearch(
-    IAxisActuator mount, IHomeSensor sensor, Func<AxisPosition> position, Action<AxisPosition> move)
+    IAxisActuator mount, IHomeSensor sensor, Func<AxisPosition> position, Action<AxisPosition> move,
+    Action<int>? advanced = null, Action<Axis>? reset = null)
 {
     private long _trip;
 
@@ -83,6 +86,7 @@ internal sealed class AutoHomeSearch(
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 sensor.ResetHomeSensor(axis);
+                reset?.Invoke(axis);
                 var state = Read();
                 if (state != HomeSensorState.Tripped) return state;
                 By(1);
@@ -101,6 +105,7 @@ internal sealed class AutoHomeSearch(
             move(axis == Axis.Axis1 ? at with { Axis1Degrees = degrees } : at with { Axis2Degrees = degrees });
         }
 
+        advanced?.Invoke(5);
         By(3.3); // away, in case the axis starts on the sensor
         var searched = 3.3;
         var restarts = 0;
@@ -123,6 +128,7 @@ internal sealed class AutoHomeSearch(
             }
 
             direction = state;
+            advanced?.Invoke(1);
             By(Towards(direction, 5));
             searched += 5;
             var now = Read();
@@ -138,13 +144,17 @@ internal sealed class AutoHomeSearch(
         }
         if (!found) throw Failed(AutoHomeFailure.SensorNotFound);
         ToTrip();
+        advanced?.Invoke(5);
 
         // Confirm: step off, then cross the sensor again.
         By(3.7);
         direction = Direction();
+        advanced?.Invoke(5);
         By(Towards(direction, 5));
         if (Read() != HomeSensorState.Tripped) throw Failed(AutoHomeFailure.SensorNotFound);
+        advanced?.Invoke(5);
         By(Towards(direction, -3)); // back, to take up backlash from the same side
+        advanced?.Invoke(5);
         ToTrip();
     }
 }

@@ -69,7 +69,9 @@ public sealed class MountPanel(
             slot.MoveRates, slot.GuidePulses, slot.Park,
             mount?.Options.Geometry.LatitudeDegrees
             ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
-            mount?.Snap?.Read(), mount is null ? null : Scales(mount));
+            mount?.Snap?.Read(), mount is null ? null : Scales(mount),
+            mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
+            slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome);
     }
 
     private static ChartScales Scales(ActiveMount mount)
@@ -102,12 +104,7 @@ public sealed class MountPanel(
 
     public void DisconnectPhd() => session.Phd.Disconnect();
 
-    public void LogChart(string chart, IReadOnlyList<string> points)
-    {
-        foreach (var point in points)
-            monitor?.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Data, session.Slot,
-                $"Chart|{chart}|{point}");
-    }
+    public void LogChart(string chart, IReadOnlyList<string> points) => monitor?.Chart(session.Slot, chart, points);
 
     public void Announce(MountAnnouncement what, string? detail = null) => session.Announce(what, detail);
 
@@ -251,11 +248,18 @@ public sealed class MountPanel(
 
     public void FindHome() => Command(layer => _ = layer.FindHome());
 
-    public void AutoHome()
+    public void AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0)
     {
-        Command(layer => _ = layer.AutoHome());
+        var sensor = settings.GetSlot(session.Slot).AutoHomeSensor ?? new AxisPosition(90, 90);
+        // GSServer's entry for the dialog's Start, by which its log tools know who asked.
+        monitor?.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot,
+            "StartAutoHomeDialogCommand", "Execute");
+        Command(layer => _ = layer.AutoHome(maximumDegrees, declinationOffsetDegrees, sensor));
         Announce(MountAnnouncement.AutoHome);
     }
+
+    public void SaveAutoHomeSensor(AxisPosition? sensor) =>
+        settings.UpdateSlot(session.Slot, slot => slot with { AutoHomeSensor = sensor });
 
     public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) =>
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond));

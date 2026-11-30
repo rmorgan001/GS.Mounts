@@ -61,7 +61,7 @@
             <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
             <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
-            <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.AutoHomeCommand.Execute(null))">@Text["AutoHome"]</button>
+            <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))">@Text["MountInfo"]</button>
         </div>
     </section>

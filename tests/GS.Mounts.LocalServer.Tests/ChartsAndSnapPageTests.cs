@@ -428,9 +428,19 @@ public sealed class ChartsAndSnapPageTests : IDisposable
         data.Sample(State(Pulse(Axis.Axis1, 100)), PhdState.Off, quiet).ShouldBeEmpty();
         var points = data.Sample(State(Pulse(Axis.Axis1, 100)), PhdState.Off, logged);
 
-        points.ShouldHaveSingleItem().Chart.ShouldBe("Pulses");
+        // GSServer's chart log: a Start, the settings, the six series, then the point.
+        points.ShouldAllBe(p => p.Chart == "Pulses" && p.Point.StartsWith("1|"));
+        points[0].Point.ShouldEndWith("|Start|Pulses");
+        points.Select(p => p.Point.Split('|')[1]).Distinct().ShouldBe(["1", "3", "5", "4"]);
+        points.Count(p => p.Point.Split('|')[1] == "5").ShouldBe(6);
+        points[^1].Point.Split('|')[^1].ShouldBe("Values1");
+
+        // The next point needs no heading.
+        data.Sample(State(Pulse(Axis.Axis1, 100), Pulse(Axis.Axis2, 100)), PhdState.Off, logged)
+            .Select(p => p.Point.Split('|')[^1]).ShouldContain("Values2");
+
         Panel().LogChart("Pulses", [points[0].Point]);
-        _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Data && e.Message.StartsWith("Chart|Pulses|"));
+        _h.Monitor.ChartLines.ShouldHaveSingleItem().ShouldBe((1, "Pulses", points[0].Point));
     }
 
     // ---- The drawing ------------------------------------------------------------------------------------
