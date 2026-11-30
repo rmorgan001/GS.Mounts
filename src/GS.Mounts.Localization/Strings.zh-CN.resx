@@ -763,4 +763,33 @@
   <data name="ColumnDetails" xml:space="preserve"><value>赤道仪 · 驱动 · 端口</value></data>
   <data name="HealthShow" xml:space="preserve"><value>查看判定依据</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>此赤道仪的未处理通知</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0}，原因：{1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>黄色</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>红色</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>灰色</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>检查项</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>当前值</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>持续时间</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>说明</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>正常状态</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>失败</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>未知</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>最近一小时</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>调整阈值</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>健康状态的计算方式</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>以最差的检查项为准，忽略未知项。状态好转需持续 30 秒后才会显示。</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>链路状态</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>数据新鲜度</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>轮询速率</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>往返时间</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>链路错误</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>脉冲延迟</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>脉冲精度</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>警报</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>限位</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>配置</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>时钟</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>驱动检查</value></data>
 </root>

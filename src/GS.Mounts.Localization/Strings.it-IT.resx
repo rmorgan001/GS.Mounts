@@ -763,4 +763,33 @@ Fermare le montature e uscire?</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Montatura · driver · porta</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Mostra come è stato determinato</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Avvisi aperti di questa montatura</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0} perché {1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>Giallo</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>Rosso</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>Grigio</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>Controllo</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>Valore</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>Da</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>Spiegazione</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>a posto</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>Attenzione</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>Errore</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>Sconosciuto</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>L’ultima ora</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>Regola le soglie</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>Come si calcola lo stato</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>Vale il controllo peggiore. I controlli sconosciuti sono ignorati. Un colore migliore appare solo dopo essere durato 30 secondi.</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>Stato del collegamento</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>Aggiornamento dei dati</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>Frequenza di lettura</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>Tempo di risposta</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>Errori di collegamento</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>Latenza degli impulsi</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>Precisione degli impulsi</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>Avvisi</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>Limiti</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>Configurazione</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>Orologio</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>Controlli del driver</value></data>
 </root>

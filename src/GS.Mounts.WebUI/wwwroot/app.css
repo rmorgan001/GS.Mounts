@@ -341,6 +341,19 @@ button.health-cell:hover span:last-child { text-decoration: underline; }
 a.health-alerts { margin-left: 10px; white-space: nowrap; color: var(--yellow); }
 td.poll-Warning { color: var(--yellow); }
 td.poll-Error { color: var(--red); }
+
+/* The health dialog */
+.confirm.health-dialog { width: 64rem; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box; border-color: var(--green); }
+.health-dialog h3 { margin: 0 0 .8rem; }
+.health-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.health-dialog h4 { margin: .8rem 0 .4rem; }
+.health-headline { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.health-checks td:first-child { white-space: nowrap; }
+.health-timeline { position: relative; height: 14px; background: var(--panel-raised); border-radius: var(--radius-sm); overflow: hidden; }
+.health-segment { position: absolute; top: 0; bottom: 0; background: var(--health); }
+.health-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.health-note { color: var(--mare); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .message { border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); border-left: 4px solid var(--red); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
 .message.ok { border-color: color-mix(in srgb, var(--green) 45%, transparent); border-left-color: var(--green); }
 .banner { background: var(--green); color: var(--green-ink); padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; }
