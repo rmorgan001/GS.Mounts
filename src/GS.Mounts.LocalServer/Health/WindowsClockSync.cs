@@ -20,8 +20,9 @@ using Microsoft.Win32;
 namespace GS.Mounts.LocalServer.Health;
 
 /// <summary>
-/// Whether Windows has a source of time: its time service runs and is not set to leave the clock alone. Read once a
-/// minute on a pool thread, as asking can be slow.
+/// Whether Windows has a source of time: its time service is not disabled, nor set to leave the clock alone. Whether
+/// it is running now says nothing, as Windows starts it only when there is work for it. Read once a minute on a pool
+/// thread, as asking can be slow.
 /// </summary>
 public sealed class WindowsClockSync : IClockSync, IDisposable
 {
@@ -40,15 +41,19 @@ public sealed class WindowsClockSync : IClockSync, IDisposable
 
     public void Dispose() => _timer.Dispose();
 
+    /// <summary>Synchronising is not switched off.</summary>
+    /// <param name="start">How the time service is started.</param>
+    /// <param name="type">Its Type parameter.</param>
+    public static bool HasSource(ServiceStartMode start, string? type) =>
+        start != ServiceStartMode.Disabled && !string.Equals(type, "NoSync", StringComparison.OrdinalIgnoreCase);
+
     private void Read()
     {
         try
         {
             using var service = new ServiceController("w32time");
             using var key = Registry.LocalMachine.OpenSubKey(Parameters);
-            var synchronises = !string.Equals(
-                key?.GetValue("Type") as string, "NoSync", StringComparison.OrdinalIgnoreCase);
-            _state = service.Status == ServiceControllerStatus.Running && synchronises ? 1 : 2;
+            _state = HasSource(service.StartType, key?.GetValue("Type") as string) ? 1 : 2;
         }
         catch (Exception e)
         {

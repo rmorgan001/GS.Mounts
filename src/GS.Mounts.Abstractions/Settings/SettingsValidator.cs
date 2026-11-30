@@ -224,28 +224,38 @@ public static class SettingsValidator
         degreesPerSecond >= 0
         && degreesPerSecond <= TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600 * 1.000001;
 
-    // Each pair must be positive numbers, with red further from good than amber: lower for the poll rate.
+    // Each pair must be positive numbers, with red further from good than amber: lower for the poll rate. A problem
+    // names the one value to blame, which alone is reset when a file holds it: a value that differs from its default.
     private static IEnumerable<SettingsProblem> Check(HealthSettings health)
     {
         static bool Usable(double value) => double.IsFinite(value) && value > 0;
-        if (!Usable(health.FreshnessAmberIntervals)
-            || health.FreshnessRedSeconds is { } seconds && !Usable(seconds))
-            yield return new("health.freshness", "The data freshness thresholds must be above 0");
-        foreach (var (path, name, amber, red, lower) in new[]
+        var usual = new HealthSettings();
+        if (!Usable(health.FreshnessAmberIntervals))
+            yield return new("health.freshnessAmberIntervals", "The data freshness thresholds must be above 0");
+        if (health.FreshnessRedSeconds is { } seconds && !Usable(seconds))
+            yield return new("health.freshnessRedSeconds", "The data freshness thresholds must be above 0");
+        foreach (var (amberKey, redKey, name, amber, red, usualRed, lower) in new[]
                  {
-                     ("pollRate", "poll rate", health.PollRateAmberPercent, health.PollRateRedPercent, true),
-                     ("roundTrip", "round-trip time", health.RoundTripAmberFactor, health.RoundTripRedFactor, false),
-                     ("linkErrors", "link errors", health.LinkErrorsAmber, health.LinkErrorsRed, false),
-                     ("pulseLatency", "pulse latency", health.PulseLatencyAmberExchanges,
-                         health.PulseLatencyRedExchanges, false),
-                     ("pulseAccuracy", "pulse accuracy", health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs,
-                         false)
+                     ("pollRateAmberPercent", "pollRateRedPercent", "poll rate", health.PollRateAmberPercent,
+                         health.PollRateRedPercent, usual.PollRateRedPercent, true),
+                     ("roundTripAmberFactor", "roundTripRedFactor", "round-trip time", health.RoundTripAmberFactor,
+                         health.RoundTripRedFactor, usual.RoundTripRedFactor, false),
+                     ("linkErrorsAmber", "linkErrorsRed", "link errors", health.LinkErrorsAmber,
+                         health.LinkErrorsRed, usual.LinkErrorsRed, false),
+                     ("pulseLatencyAmberPolls", "pulseLatencyRedPolls", "pulse latency",
+                         health.PulseLatencyAmberPolls, health.PulseLatencyRedPolls,
+                         usual.PulseLatencyRedPolls, false),
+                     ("pulseAccuracyAmberMs", "pulseAccuracyRedMs", "pulse accuracy", health.PulseAccuracyAmberMs,
+                         health.PulseAccuracyRedMs, usual.PulseAccuracyRedMs, false)
                  })
-            if (!Usable(amber) || !Usable(red) || (lower ? red >= amber : red <= amber))
-                yield return new($"health.{path}",
-                    $"For {name}, both thresholds must be above 0 and red {(lower ? "below" : "above")} amber");
+        {
+            if (Usable(amber) && Usable(red) && (lower ? red < amber : red > amber)) continue;
+            var blame = !Usable(amber) ? amberKey : !Usable(red) || red != usualRed ? redKey : amberKey;
+            yield return new($"health.{blame}",
+                $"For {name}, both thresholds must be above 0 and red {(lower ? "below" : "above")} amber");
+        }
         if (!Usable(health.LimitAmberDegrees))
-            yield return new("health.limits", "The limit threshold must be above 0");
+            yield return new("health.limitAmberDegrees", "The limit threshold must be above 0");
     }
 
     /// <summary>Everything wrong with the server's settings.</summary>

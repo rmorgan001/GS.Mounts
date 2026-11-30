@@ -108,6 +108,7 @@ public sealed class SlotHealthTests : IDisposable
         }
 
         Evaluate().Overall.ShouldBe(OverallHealth.Grey);
+        Session.Health.History.ShouldNotContain(h => h.Overall == OverallHealth.Red);
     }
 
     [Fact]
@@ -175,6 +176,23 @@ public sealed class SlotHealthTests : IDisposable
         var detail = directory.Health(1);
         detail.Current.Checks.ShouldNotBeEmpty();
         detail.History.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Evaluating_asks_the_mount_nothing()
+    {
+        Session.Connect(1);
+        // With polling ended, whatever is sent is sent by the evaluating.
+        Session.Mount.State.Dispose();
+        long Sent() => Session.Mount.Link.Window!.Requests;
+        var before = Sent();
+        Thread.Sleep(200);
+        Sent().ShouldBe(before);
+
+        for (var i = 0; i < 50; i++) Evaluate();
+        Thread.Sleep(200);
+
+        Sent().ShouldBe(before);
     }
 
     [Fact]

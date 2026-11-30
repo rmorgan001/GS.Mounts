@@ -124,12 +124,14 @@ public static class HealthChecks
             value => value >= health.LinkErrorsRed ? HealthStatus.Error
                 : value >= health.LinkErrorsAmber ? HealthStatus.Warning : HealthStatus.Ok));
 
-        double? exchanges = inputs.Window is
-            { MaximumExpressWait: { } wait, AverageRoundTrip: { Ticks: > 0 } exchange }
-            ? wait / exchange
+        // A pulse waits its turn behind a poll under way, so it is held against the longest of them: against the
+        // usual one a healthy mount would often seem slow. With no polls, an exchange is what there is.
+        var turn = inputs.Window?.LongestPoll ?? inputs.Window?.AverageRoundTrip;
+        double? waits = inputs.Window?.MaximumExpressWait is { } wait && turn is { Ticks: > 0 } one
+            ? wait / one
             : null;
-        checks.Add(make.Above(HealthCheckNames.PulseLatency, exchanges, "exchanges",
-            health.PulseLatencyAmberExchanges, health.PulseLatencyRedExchanges, "HealthPulseLatency"));
+        checks.Add(make.Above(HealthCheckNames.PulseLatency, waits, "polls",
+            health.PulseLatencyAmberPolls, health.PulseLatencyRedPolls, "HealthPulseLatency"));
 
         checks.Add(make.Above(HealthCheckNames.PulseAccuracy, PulseError(inputs.Pulses, utcNow), "ms",
             health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs, "HealthPulseAccuracy"));
@@ -153,7 +155,13 @@ public static class HealthChecks
         {
             try
             {
-                checks.AddRange([.. provider.Evaluate(inputs.Context)]);
+                HealthCheckResult?[] answered = [.. provider.Evaluate(inputs.Context)];
+                var usable = answered.OfType<HealthCheckResult>()
+                    .Where(c => !string.IsNullOrWhiteSpace(c.Name)).ToArray();
+                checks.AddRange(usable);
+                if (usable.Length < answered.Length)
+                    checks.Add(make.Words(HealthCheckNames.Driver, HealthStatus.Unknown, "HealthDriverFailed",
+                        "an empty or nameless result"));
             }
             catch (Exception e)
             {

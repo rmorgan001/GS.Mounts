@@ -741,7 +741,7 @@ Stop the mounts and exit?</value></data>
   <data name="HealthRoundTripNone" xml:space="preserve"><value>no replies measured</value></data>
   <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} link errors per 100 requests</value></data>
   <data name="HealthLinkErrorsNone" xml:space="preserve"><value>no requests yet</value></data>
-  <data name="HealthPulseLatency" xml:space="preserve"><value>longest pulse wait {0:0.#} exchanges</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>longest pulse wait {0:0.#} polls</value></data>
   <data name="HealthPulseLatencyNone" xml:space="preserve"><value>no pulses measured</value></data>
   <data name="HealthPulseAccuracy" xml:space="preserve"><value>pulse lengths within {0:0.#} ms</value></data>
   <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>not guiding</value></data>
@@ -799,7 +799,8 @@ Stop the mounts and exit?</value></data>
   <data name="HealthUnitPollRate" xml:space="preserve"><value>% of target, below</value></data>
   <data name="HealthUnitRoundTrip" xml:space="preserve"><value>times the baseline</value></data>
   <data name="HealthUnitLinkErrors" xml:space="preserve"><value>per 100 requests</value></data>
-  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>exchanges</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>polls</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>milliseconds either way</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>degrees from a limit</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Health could not be read</value></data>
 </root>

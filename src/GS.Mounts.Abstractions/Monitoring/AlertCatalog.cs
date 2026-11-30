@@ -90,6 +90,9 @@ public static class AlertCatalog
         new("slot{n}.woke", AlertSeverity.Info, Event, None),
         new("voice.{n}", AlertSeverity.Warning, Event, None),
         new("page.*", AlertSeverity.Warning, Event, None),
+        // Logged errors of what the link check, or a snap port's own alert, already shows.
+        new("log.{n}.ReopenFailed.*", AlertSeverity.Error, Event, None),
+        new("log.{n}.Log.Snap *", AlertSeverity.Error, Event, None),
         // An error logged of a mount.
         new("log.*", AlertSeverity.Error, Event, Amber),
         // The server's own colour no mount.

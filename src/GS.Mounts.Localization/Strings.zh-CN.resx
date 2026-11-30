@@ -741,7 +741,7 @@
   <data name="HealthRoundTripNone" xml:space="preserve"><value>尚未测得应答</value></data>
   <data name="HealthLinkErrors" xml:space="preserve"><value>每 100 个请求有 {0:0.##} 个链路错误</value></data>
   <data name="HealthLinkErrorsNone" xml:space="preserve"><value>尚无请求</value></data>
-  <data name="HealthPulseLatency" xml:space="preserve"><value>脉冲最长等待 {0:0.#} 次交换</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>脉冲最长等待 {0:0.#} 个轮询周期</value></data>
   <data name="HealthPulseLatencyNone" xml:space="preserve"><value>尚未测得脉冲</value></data>
   <data name="HealthPulseAccuracy" xml:space="preserve"><value>脉冲时长偏差在 {0:0.#} 毫秒内</value></data>
   <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>未在导星</value></data>
@@ -799,7 +799,8 @@
   <data name="HealthUnitPollRate" xml:space="preserve"><value>低于目标的百分比</value></data>
   <data name="HealthUnitRoundTrip" xml:space="preserve"><value>基准值的倍数</value></data>
   <data name="HealthUnitLinkErrors" xml:space="preserve"><value>每 100 个请求</value></data>
-  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>交换次数</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>轮询周期数</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>偏差毫秒数</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>距限位的度数</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>无法读取健康状态</value></data>
 </root>

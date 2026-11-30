@@ -65,7 +65,7 @@ checks, or if colour is the only sign.
 | Poll rate | Achieved / target | < 80 % | < 50 % |
 | Round-trip time | p95 reply time, 5 min | > 2 x baseline | > 5 x baseline |
 | Link errors | Timeouts + resyncs + late replies per 100 requests, 5 min | >= 1 | >= 5 |
-| Pulse latency | Longest Express-lane wait | > 1 exchange | > 3 exchanges |
+| Pulse latency | Longest Express-lane wait of a pulse command | > 1 poll | > 3 polls |
 | Pulse accuracy | p95 of actual - requested length, only while guiding | > 2 ms | > 10 ms |
 | Alerts | Active alerts of the slot, by health impact | Amber impact | Red impact |
 | Limits | Distance to horizon, meridian or axis limit | within 5 deg | reached |
@@ -82,7 +82,9 @@ How the figures are taken **(call)** unless stated:
   round trip. The 10 minutes are sampled once a second.
 - **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
   that time. Existing all-time statistics are unchanged.
-- **Exchange:** the mean round trip over the same five minutes. Pulse latency uses the same window.
+- **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a
+  pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
+  command of a group counts as waiting.
 - **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
 - **Limits:** the least angle to any limit in force. Unknown when limits are off, none applies, or the mount is
   parked.

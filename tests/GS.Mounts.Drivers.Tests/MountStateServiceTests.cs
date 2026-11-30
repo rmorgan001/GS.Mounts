@@ -187,6 +187,21 @@ public sealed class MountStateServiceTests : IDisposable
         state.StaleLimit.ShouldBe(TimeSpan.FromSeconds(2));
     }
 
+    // The next poll was timed before the mount began to move, so the position may fairly be that old.
+    [Fact]
+    public void A_position_is_aged_against_the_longer_of_the_interval_then_and_now()
+    {
+        var state = Create();
+        state.PollOnce();
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(50));
+        state.SampleInterval.ShouldBe(TimeSpan.FromMilliseconds(250));
+        state.PollOnce();
+
+        state.SampleInterval.ShouldBe(TimeSpan.FromMilliseconds(50));
+    }
+
     [Fact]
     public void A_command_shows_at_once()
     {

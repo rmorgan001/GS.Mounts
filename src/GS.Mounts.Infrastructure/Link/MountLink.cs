@@ -222,6 +222,8 @@ public sealed class MountLink : IMountLink, IDisposable
 
     private void Process(MountRequest[] group)
     {
+        var started = _clock.GetTimestamp();
+        var answered = 0;
         for (var i = 0; i < group.Length; i++)
         {
             if (_stopping)
@@ -229,18 +231,26 @@ public sealed class MountLink : IMountLink, IDisposable
                 for (; i < group.Length; i++) Fail(group[i], "link shut down");
                 return;
             }
-            if (Execute(group[i])) continue;
+            if (Execute(group[i], first: i == 0))
+            {
+                // What a pulse may have to wait for.
+                if (++answered == group.Length && group[0].Kind == RequestKind.Poll)
+                    _window.Poll(_clock.GetElapsedTime(started, _clock.GetTimestamp()));
+                continue;
+            }
             for (i++; i < group.Length; i++) Fail(group[i], "abandoned after an earlier failure in its group");
         }
     }
 
     /// <summary>Runs one request, with its retries. True when the mount gave a valid answer.</summary>
-    private bool Execute(MountRequest request)
+    private bool Execute(MountRequest request, bool first)
     {
         var statistics = Recorder(request.Lane);
         var wait = _clock.GetElapsedTime(request.QueuedTicks, _clock.GetTimestamp());
         statistics.QueueWait(wait);
-        _window.Request(request.Lane, wait);
+        // How soon pulses go: the first command of each. The rest of a group waits on the group's own exchanges, and
+        // stops sent together wait on one another.
+        _window.Request(request.Lane, first && request.Kind == RequestKind.Pulse ? wait : null);
         ReportLaneHealth(request, wait);
         var retries = request.Kind is RequestKind.Query or RequestKind.Set or RequestKind.Stop
             ? request.Retry.MaxRetries
@@ -428,7 +438,7 @@ public sealed class MountLink : IMountLink, IDisposable
             foreach (var request in group)
             {
                 if (request.Kind != RequestKind.Stop) Fail(request, SerialFault);
-                else stopped &= Execute(request) && request.Done.Task.Result.IsOk;
+                else stopped &= Execute(request, first: true) && request.Done.Task.Result.IsOk;
             }
         }
         return stopped;

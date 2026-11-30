@@ -741,7 +741,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthRoundTripNone" xml:space="preserve"><value>aucune réponse mesurée</value></data>
   <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} erreurs de liaison pour 100 requêtes</value></data>
   <data name="HealthLinkErrorsNone" xml:space="preserve"><value>pas encore de requêtes</value></data>
-  <data name="HealthPulseLatency" xml:space="preserve"><value>attente d’impulsion maximale de {0:0.#} échanges</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>attente d’impulsion maximale de {0:0.#} interrogations</value></data>
   <data name="HealthPulseLatencyNone" xml:space="preserve"><value>aucune impulsion mesurée</value></data>
   <data name="HealthPulseAccuracy" xml:space="preserve"><value>durées d’impulsion à {0:0.#} ms près</value></data>
   <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>pas de guidage</value></data>
@@ -799,7 +799,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthUnitPollRate" xml:space="preserve"><value>% de la cible, en dessous</value></data>
   <data name="HealthUnitRoundTrip" xml:space="preserve"><value>fois la référence</value></data>
   <data name="HealthUnitLinkErrors" xml:space="preserve"><value>pour 100 requêtes</value></data>
-  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>échanges</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>interrogations</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondes d’écart</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>degrés avant une limite</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Santé illisible</value></data>
 </root>

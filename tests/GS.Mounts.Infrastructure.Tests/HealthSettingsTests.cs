@@ -47,7 +47,7 @@ public sealed class HealthSettingsTests : IDisposable
         (health.PollRateAmberPercent, health.PollRateRedPercent).ShouldBe((80, 50));
         (health.RoundTripAmberFactor, health.RoundTripRedFactor).ShouldBe((2, 5));
         (health.LinkErrorsAmber, health.LinkErrorsRed).ShouldBe((1, 5));
-        (health.PulseLatencyAmberExchanges, health.PulseLatencyRedExchanges).ShouldBe((1, 3));
+        (health.PulseLatencyAmberPolls, health.PulseLatencyRedPolls).ShouldBe((1, 3));
         (health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs).ShouldBe((2, 10));
         health.LimitAmberDegrees.ShouldBe(5);
     }
@@ -78,6 +78,18 @@ public sealed class HealthSettingsTests : IDisposable
         settings.GetSlot(1).Health.ShouldBe(new HealthSettings { LinkErrorsRed = 9 });
     }
 
+    [Fact]
+    public void A_bad_pair_is_reset_without_the_other_thresholds()
+    {
+        var settings = Open("""
+            { "schemaVersion": 3, "slots": [ { "slot": 1, "health": {
+              "linkErrorsRed": 9, "pollRateRedPercent": 90, "roundTripAmberFactor": 100,
+              "freshnessRedSeconds": -1, "limitAmberDegrees": 0 } } ] }
+            """);
+
+        settings.GetSlot(1).Health.ShouldBe(new HealthSettings { LinkErrorsRed = 9 });
+    }
+
     private static string[] Problems(HealthSettings? health) =>
     [
         .. SettingsValidator.Check(new SlotSettings { Slot = 1, Health = health! }).Select(p => p.Path)
@@ -92,7 +104,7 @@ public sealed class HealthSettingsTests : IDisposable
         new HealthSettings { PollRateRedPercent = 80 },
         new HealthSettings { RoundTripRedFactor = 2 },
         new HealthSettings { LinkErrorsRed = 0.5 },
-        new HealthSettings { PulseLatencyRedExchanges = 1 },
+        new HealthSettings { PulseLatencyRedPolls = 1 },
         new HealthSettings { PulseAccuracyRedMs = 1 }
     };
 

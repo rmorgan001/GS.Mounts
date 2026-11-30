@@ -17,6 +17,8 @@ using GS.Mounts.Abstractions.Health;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.LocalServer.Health;
+using System.ServiceProcess;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -130,6 +132,17 @@ public sealed class HealthFactsTests : IDisposable
         pulses.Since(1, start.AddSeconds(100)).Count.ShouldBe(300);
         pulses.Since(2, start).ShouldBeEmpty();
     }
+
+    // Windows leaves the time service stopped between synchronisations on most home computers.
+    [Theory]
+    [InlineData(ServiceStartMode.Manual, "NTP", true)]
+    [InlineData(ServiceStartMode.Automatic, "NT5DS", true)]
+    [InlineData(ServiceStartMode.Manual, null, true)]
+    [InlineData(ServiceStartMode.Disabled, "NTP", false)]
+    [InlineData(ServiceStartMode.Manual, "NoSync", false)]
+    public void The_clock_has_a_source_unless_synchronising_is_switched_off(
+        ServiceStartMode start, string? type, bool known) =>
+        WindowsClockSync.HasSource(start, type).ShouldBe(known);
 
     [Fact]
     public void A_clock_with_no_source_is_an_alert_until_it_has_one()

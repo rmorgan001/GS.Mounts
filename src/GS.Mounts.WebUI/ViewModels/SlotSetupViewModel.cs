@@ -535,7 +535,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         Boxes(1, health.PollRateAmberPercent, health.PollRateRedPercent);
         Boxes(2, health.RoundTripAmberFactor, health.RoundTripRedFactor);
         Boxes(3, health.LinkErrorsAmber, health.LinkErrorsRed);
-        Boxes(4, health.PulseLatencyAmberExchanges, health.PulseLatencyRedExchanges);
+        Boxes(4, health.PulseLatencyAmberPolls, health.PulseLatencyRedPolls);
         Boxes(5, health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs);
         Boxes(6, health.LimitAmberDegrees, null);
     }
@@ -552,7 +552,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             PollRateAmberPercent = Amber(1), PollRateRedPercent = Red(1),
             RoundTripAmberFactor = Amber(2), RoundTripRedFactor = Red(2),
             LinkErrorsAmber = Amber(3), LinkErrorsRed = Red(3),
-            PulseLatencyAmberExchanges = Amber(4), PulseLatencyRedExchanges = Red(4),
+            PulseLatencyAmberPolls = Amber(4), PulseLatencyRedPolls = Red(4),
             PulseAccuracyAmberMs = Amber(5), PulseAccuracyRedMs = Red(5),
             LimitAmberDegrees = Amber(6)
         };

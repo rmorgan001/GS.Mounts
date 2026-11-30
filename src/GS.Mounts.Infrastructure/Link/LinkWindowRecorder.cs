@@ -29,6 +29,7 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
         public long Number { get; } = number;
         public List<TimeSpan> Trips { get; } = [];
         public TimeSpan? ExpressWait;
+        public TimeSpan? Poll;
         public long Requests, Timeouts, Resyncs, Late;
     }
 
@@ -37,14 +38,26 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
     private readonly Queue<Second> _seconds = new();
     private Second? _latest;
 
-    /// <summary>A request is about to be sent, having waited so long in its lane.</summary>
-    public void Request(Lane lane, TimeSpan wait)
+    /// <summary>A request is about to be sent.</summary>
+    /// <param name="lane">Its lane.</param>
+    /// <param name="wait">How long it waited for its turn, or null if it did not wait for the lane.</param>
+    public void Request(Lane lane, TimeSpan? wait)
     {
         lock (_gate)
         {
             var second = Now();
             second.Requests++;
             if (lane == Lane.Express && !(second.ExpressWait >= wait)) second.ExpressWait = wait;
+        }
+    }
+
+    /// <summary>A whole poll was answered, having taken so long.</summary>
+    public void Poll(TimeSpan time)
+    {
+        lock (_gate)
+        {
+            var second = Now();
+            if (!(second.Poll >= time)) second.Poll = time;
         }
     }
 
@@ -77,7 +90,7 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
     public LinkWindow Snapshot(TimeSpan expectedRoundTrip)
     {
         var trips = new List<TimeSpan>();
-        TimeSpan? wait = null;
+        TimeSpan? wait = null, poll = null;
         long requests = 0, timeouts = 0, resyncs = 0, late = 0;
         lock (_gate)
         {
@@ -86,6 +99,7 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
             {
                 trips.AddRange(second.Trips);
                 if (second.ExpressWait is { } waited && !(wait >= waited)) wait = waited;
+                if (second.Poll is { } took && !(poll >= took)) poll = took;
                 requests += second.Requests;
                 timeouts += second.Timeouts;
                 resyncs += second.Resyncs;
@@ -101,7 +115,7 @@ public sealed class LinkWindowRecorder(Func<long> timestamp, long frequency)
             average = TimeSpan.FromTicks((long)trips.Average(t => t.Ticks));
         }
         return new LinkWindow(
-            percentile, average, wait, requests, timeouts, resyncs, late, expectedRoundTrip);
+            percentile, average, wait, requests, timeouts, resyncs, late, expectedRoundTrip) { LongestPoll = poll };
     }
 
     // Called with _gate held.
