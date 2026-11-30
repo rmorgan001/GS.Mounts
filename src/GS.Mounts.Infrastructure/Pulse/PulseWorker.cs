@@ -180,6 +180,7 @@ public sealed class PulseWorker : IDisposable
     {
         var actual = 0.0;
         var rejected = false;
+        var refused = false;
         try
         {
             try
@@ -195,7 +196,7 @@ public sealed class PulseWorker : IDisposable
             var failure = FirstFailure(start);
             if (failure is not null)
             {
-                rejected = true;
+                rejected = refused = true;
                 job.StartFailure = new MountException($"The {_axis} pulse could not start: {failure.Message ?? failure.Status.ToString()}", failure.Status);
                 // The mount may have received the command even though no valid reply came back.
                 End(job, rejectedStart: true);
@@ -224,7 +225,8 @@ public sealed class PulseWorker : IDisposable
         }
         finally
         {
-            var record = new PulseRecord(_axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash);
+            var record = new PulseRecord(
+                _axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash, refused);
             LastPulse = record;
             lock (_gate)
             {

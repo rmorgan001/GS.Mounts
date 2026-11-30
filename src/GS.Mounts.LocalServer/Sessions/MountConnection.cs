@@ -143,6 +143,8 @@ internal sealed class MountConnection : IDisposable
                     pulse.Rejected);
                 _services.Pulses?.Add(entry);
                 _services.Monitor.Pulse(entry);
+                if (pulse.Refused && _services.Alerts is { } alerts)
+                    Attempt("noting a refused pulse", () => NotePulseRefused(alerts, _slot));
             };
             return worker;
         }
@@ -392,6 +394,11 @@ internal sealed class MountConnection : IDisposable
         if (_services.Alerts is { } alerts) alerts.Raise(key, severity, _slot, category, message);
         else Log(severity == AlertSeverity.Warning ? MonitorType.Warning : MonitorType.Error, message);
     }
+
+    /// <summary>A guide pulse the mount would not start. Counted, and quiet: guiding sends many.</summary>
+    public static void NotePulseRefused(IAlertService alerts, int slot) => alerts.Note(
+        AlertCatalog.PulseRejected(slot), AlertSeverity.Warning, slot, "Mount",
+        $"{SlotLabel.ChooserName(slot)} refused a guide pulse", quiet: true);
 
     private void NoteAutoHome()
     {

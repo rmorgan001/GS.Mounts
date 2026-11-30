@@ -109,7 +109,8 @@ public sealed class PulseWorkerTests : IDisposable
         _worker.Pulse(0.002, 30000);
 
         _worker.Cancel(PulseEnd.Restore);
-        Finish();
+        // Cut short, which the mount did not refuse.
+        Finish().Refused.ShouldBeFalse();
 
         _mount.Calls.ShouldBe(["start Axis1 0.002", "restore Axis1 0.004"]);
     }
@@ -163,7 +164,8 @@ public sealed class PulseWorkerTests : IDisposable
         _mount.Results.Enqueue(ReplyStatus.NoReply); // the mount may still have received it
 
         Should.Throw<MountException>(() => _worker.Pulse(0.002, 100));
-        Finish().Rejected.ShouldBeTrue();
+        var record = Finish();
+        (record.Rejected, record.Refused).ShouldBe((true, true));
 
         _mount.Calls.ShouldBe(["start Axis1 0.002", "restore Axis1 0.004"]);
         _worker.IsPulsing.ShouldBeFalse();
