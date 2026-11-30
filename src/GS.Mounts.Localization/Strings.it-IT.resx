@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Porta</value></data>
   <data name="Link" xml:space="preserve"><value>Collegamento</value></data>
   <data name="Clients" xml:space="preserve"><value>Client</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Interrogazioni/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Lettura (reale / obiettivo)</value></data>
   <data name="Control" xml:space="preserve"><value>Controllo</value></data>
   <data name="Fault" xml:space="preserve"><value>Guasto</value></data>
   <data name="Name" xml:space="preserve"><value>Nome</value></data>
@@ -758,4 +758,9 @@ Fermare le montature e uscire?</value></data>
   <data name="HealthClockNoSource" xml:space="preserve"><value>l’orologio non ha una fonte oraria</value></data>
   <data name="HealthClockNotRead" xml:space="preserve"><value>orologio non ancora letto</value></data>
   <data name="HealthDriverFailed" xml:space="preserve"><value>un controllo del driver non è riuscito: {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Stato</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Montatura</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Montatura · driver · porta</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Mostra come è stato determinato</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Avvisi aperti di questa montatura</value></data>
 </root>

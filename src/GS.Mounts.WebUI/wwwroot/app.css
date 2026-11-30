@@ -329,6 +329,18 @@ tbody tr:hover td { background: var(--panel-raised); }
 tr.unused td { color: var(--mare); }
 td.fault, td.link-SerialFault, td.link-Degraded { color: var(--red); }
 td.link-Connected { color: var(--green); font-weight: 600; }
+
+/* ===== Health: a dot beside the words, never colour alone; the theme's colours, so night stays red ===== */
+.health-Green { --health: var(--green); }
+.health-Amber { --health: var(--yellow); }
+.health-Red { --health: var(--red); }
+.health-Grey { --health: var(--mare); }
+.health-dot { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; background: var(--health, var(--mare)); }
+button.health-cell { display: inline-flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+button.health-cell:hover span:last-child { text-decoration: underline; }
+a.health-alerts { margin-left: 10px; white-space: nowrap; color: var(--yellow); }
+td.poll-Warning { color: var(--yellow); }
+td.poll-Error { color: var(--red); }
 .message { border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); border-left: 4px solid var(--red); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
 .message.ok { border-color: color-mix(in srgb, var(--green) 45%, transparent); border-left-color: var(--green); }
 .banner { background: var(--green); color: var(--green-ink); padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; }

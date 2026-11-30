@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="Link" xml:space="preserve"><value>Link</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Polls/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Poll (actual / target)</value></data>
   <data name="Control" xml:space="preserve"><value>Control</value></data>
   <data name="Fault" xml:space="preserve"><value>Fault</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
@@ -758,4 +758,9 @@ Stop the mounts and exit?</value></data>
   <data name="HealthClockNoSource" xml:space="preserve"><value>the clock has no time source</value></data>
   <data name="HealthClockNotRead" xml:space="preserve"><value>clock not read yet</value></data>
   <data name="HealthDriverFailed" xml:space="preserve"><value>a driver check failed: {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Health</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Mount</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Mount · driver · port</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Show how this was found</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Open notices of this mount</value></data>
 </root>
