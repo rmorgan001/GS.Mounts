@@ -26,6 +26,9 @@ public interface IMountLink
     /// <summary>Current counters.</summary>
     LinkStatistics Statistics { get; }
 
+    /// <summary>The figures of the last five minutes, or null from a link that keeps none.</summary>
+    LinkWindow? Window => null;
+
     /// <summary>Queues a request on its lane. Wait on <see cref="MountRequest.Done"/> for the result.</summary>
     void Submit(MountRequest request);
 
