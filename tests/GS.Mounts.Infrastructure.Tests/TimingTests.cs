@@ -98,12 +98,23 @@ public sealed class TimingTests
     {
         using var clock = new MountClock();
         using var waiter = new HighResolutionWaiter(clock);
-        using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(30));
-        var start = clock.GetTimestamp();
+        using var cancel = new CancellationTokenSource();
+        var cancelled = 0L;
+        // From a thread of its own: a busy thread pool is late with a timer's cancellation, which is not what is
+        // tested here.
+        var canceller = new Thread(() =>
+        {
+            Thread.Sleep(30);
+            Volatile.Write(ref cancelled, clock.GetTimestamp());
+            cancel.Cancel();
+        });
+        canceller.Start();
 
-        waiter.WaitUntil(start + clock.TimestampFrequency * 10, cancel.Token).ShouldBeFalse();
+        waiter.WaitUntil(clock.GetTimestamp() + clock.TimestampFrequency * 10, cancel.Token).ShouldBeFalse();
 
-        clock.GetElapsedTime(start, clock.GetTimestamp()).ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        var woken = clock.GetTimestamp();
+        canceller.Join();
+        clock.GetElapsedTime(Volatile.Read(ref cancelled), woken).ShouldBeLessThan(TimeSpan.FromSeconds(2));
     }
 
     [Fact]
