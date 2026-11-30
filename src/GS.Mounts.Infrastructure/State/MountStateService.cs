@@ -39,6 +39,11 @@ public sealed record MountStateOptions
     public TimeSpan ControllerDelay { get; init; }
 }
 
+/// <summary>How the latest polls compare with what was asked.</summary>
+/// <param name="AchievedMs">The mean time from one poll to the next; never less than asked.</param>
+/// <param name="TargetMs">The mean time asked for.</param>
+public sealed record PollTiming(double AchievedMs, double TargetMs);
+
 /// <summary>
 /// One slot's state: polls the mount on a thread of its own, hands each position to the pointing layer, and
 /// publishes an immutable snapshot that is read without touching the hardware (spec section 10).
@@ -74,6 +79,8 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private Thread? _thread;
     // When the latest polls were sent, for the rate achieved.
     private readonly Queue<long> _polls = new();
+    // Beside each, the interval asked for as it was made.
+    private readonly Queue<TimeSpan> _asked = new();
 
     /// <summary>Creates the service. <see cref="Attach"/> the pointing layer before polling.</summary>
     public MountStateService(
@@ -128,6 +135,40 @@ public sealed class MountStateService : IMountStateService, IDisposable
         }
     }
 
+    /// <summary>
+    /// How the latest polls kept to the intervals asked of them, or null before there are enough or after polling
+    /// stops. A change between idle and moving is no shortfall: each gap is held against its own interval.
+    /// </summary>
+    public PollTiming? Timing
+    {
+        get
+        {
+            lock (_polls)
+            {
+                if (_polls.Count < RatePolls
+                    || _clock.GetElapsedTime(_polls.Last(), _clock.GetTimestamp()) >= ShortestStale) return null;
+                var (sent, asked) = (_polls.ToArray(), _asked.ToArray());
+                double achieved = 0, target = 0;
+                for (var i = 0; i + 1 < sent.Length; i++)
+                {
+                    var wanted = asked[i].TotalMilliseconds;
+                    // A poll sooner than asked, as after a command, makes up for none that was late.
+                    achieved += Math.Max(wanted, _clock.GetElapsedTime(sent[i], sent[i + 1]).TotalMilliseconds);
+                    target += wanted;
+                }
+                return new PollTiming(achieved / (sent.Length - 1), target / (sent.Length - 1));
+            }
+        }
+    }
+
+    /// <summary>How old the latest position is, or null before there is one.</summary>
+    public TimeSpan? SampleAge =>
+        _current is { } snapshot ? _clock.GetElapsedTime(snapshot.SampleTicks, _clock.GetTimestamp()) : null;
+
+    /// <summary>The age past which a position is no longer used.</summary>
+    public TimeSpan StaleLimit =>
+        NextInterval * 5 > ShortestStale ? NextInterval * 5 : ShortestStale;
+
     /// <summary>Starts the poll thread.</summary>
     public void Start()
     {
@@ -145,7 +186,12 @@ public sealed class MountStateService : IMountStateService, IDisposable
             lock (_polls)
             {
                 _polls.Enqueue(sample.SentTicks);
-                if (_polls.Count > RatePolls) _polls.Dequeue();
+                _asked.Enqueue(NextInterval);
+                if (_polls.Count > RatePolls)
+                {
+                    _polls.Dequeue();
+                    _asked.Dequeue();
+                }
             }
             try
             {
@@ -182,8 +228,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
         var now = _clock.GetTimestamp();
         var age = _clock.GetElapsedTime(snapshot.SampleTicks, now);
         var interval = NextInterval;
-        var limit = interval * 5 > ShortestStale ? interval * 5 : ShortestStale;
-        if (age > limit) throw new PositionStaleException();
+        if (age > StaleLimit) throw new PositionStaleException();
         if (age <= interval) return snapshot;
 
         AxisSample Forward(AxisSample axis) =>
