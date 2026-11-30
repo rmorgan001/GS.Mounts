@@ -35,6 +35,9 @@ are new and unread.
    still need hooking up, and it ties notices to logging.
 3. **A separate notice store.** Two lists to review.
 
+Each alert also says how it colours its mount's health: see `mount-health.md`. The catalogue of keys is
+`AlertCatalog`.
+
 ## Levels
 
 `Info`, `Warning`, `Error`, `Critical`. Advisories, heads-ups and notifications are all Info. Info is the lowest.

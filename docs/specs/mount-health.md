@@ -1,6 +1,6 @@
 # Mount health
 
-Date: 2026-11-30. Status: approved, not yet built.
+Date: 2026-11-30. Status: approved and built.
 
 Sources: the owner's text for build specification sections 13.6 (Mount health, with the Overview layout of 13.1) and
 13.5 "Health impact". The specification itself is not in this repository. Where this document says **(call)**, it is
