@@ -792,4 +792,14 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthNameConfiguration" xml:space="preserve"><value>Configuration</value></data>
   <data name="HealthNameClock" xml:space="preserve"><value>Horloge</value></data>
   <data name="HealthNameDriver" xml:space="preserve"><value>Contrôles du pilote</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>Seuils de santé</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>Le rouge doit être pire que l’orange. Un champ rouge vide pour la fraîcheur des données reprend l’âge au-delà duquel une position n’est plus utilisée.</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>orange : intervalles ; rouge : secondes</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>% de la cible, en dessous</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>fois la référence</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>pour 100 requêtes</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>échanges</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondes d’écart</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>degrés avant une limite</value></data>
 </root>
