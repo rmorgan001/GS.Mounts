@@ -36,6 +36,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
     /// <summary>How close together two reports of one failure come.</summary>
     public static readonly TimeSpan Together = TimeSpan.FromSeconds(2);
 
+    // The method of the monitor's warning that it dropped entries.
+    private const string DroppedBy = "MountMonitor";
+
     // The start of the key of a failure a page reported.
     private const string PageKey = "page.";
 
@@ -140,10 +143,14 @@ public sealed partial class AlertService : IAlertService, IDisposable
         }
     }
 
-    /// <summary>Takes an error from the log, unless it is an alert's own entry.</summary>
+    /// <summary>
+    /// Takes an error from the log, unless it is an alert's own entry, and the monitor's own warning that it dropped
+    /// entries.
+    /// </summary>
     public void LogError(MonitorEntry entry)
     {
-        if (entry.Type != MonitorType.Error || entry.Method == LogMethod) return;
+        var dropped = entry is { Type: MonitorType.Warning, Method: DroppedBy };
+        if ((entry.Type != MonitorType.Error && !dropped) || entry.Method == LogMethod) return;
         // Numbers differ from one occurrence to the next, as a request's does.
         var key = Key($"log.{entry.Slot}.{entry.Method}.{Numbers().Replace(entry.Message, "#")}");
         int? slot = entry.Slot == 0 ? null : entry.Slot;
@@ -152,7 +159,8 @@ public sealed partial class AlertService : IAlertService, IDisposable
         {
             var now = _time.GetUtcNow().UtcDateTime;
             DropPageReport(slot, entry.Message, now);
-            Hold(key, AlertSeverity.Error, slot, "Log", entry.Message, entry.Method, now, lasting: false, quiet: false);
+            Hold(key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", entry.Message, entry.Method,
+                now, lasting: false, quiet: false);
         }
         Announce();
     }

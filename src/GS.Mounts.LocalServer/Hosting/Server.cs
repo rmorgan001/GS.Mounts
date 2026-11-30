@@ -204,7 +204,9 @@ internal static class Server
                     }
                     catch (Exception e)
                     {
-                        Log(MonitorType.Warning, $"The environment file could not be written: {e.Message}");
+                        var unwritten = $"The environment file could not be written: {e.Message}";
+                        Log(MonitorType.Warning, unwritten);
+                        alerts.Note("server.environment", AlertSeverity.Warning, null, "Support", unwritten);
                     }
                 });
             // After loading and any upgrade, and out of the way of starting.
@@ -218,7 +220,7 @@ internal static class Server
             using var waiter = new HighResolutionWaiter(clock);
             var pulses = new PulseHistory();
             using var speech = new Voice.WindowsSpeech();
-            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language);
+            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts);
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,

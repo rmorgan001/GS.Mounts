@@ -98,7 +98,9 @@ public sealed class SafetyHandlers : IDisposable
     {
         // Windows sends two for a wake by a person.
         if (Interlocked.Exchange(ref _asleep, 0) == 0) return;
-        Log(MonitorType.Information, "The computer has woken; reconnecting. Tracking stays off until asked for");
+        const string woken = "The computer has woken; reconnecting. Tracking stays off until asked for";
+        Log(MonitorType.Information, woken);
+        _alerts?.Note("server.woke", AlertSeverity.Info, null, "Safety", woken);
         _alerts?.Resolve("server.sleep");
         _slots.ResumeAll();
     }
