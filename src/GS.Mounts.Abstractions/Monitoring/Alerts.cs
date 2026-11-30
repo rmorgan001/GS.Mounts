@@ -44,11 +44,18 @@ public enum AlertSeverity
 /// <param name="ResolvedUtc">When it cleared.</param>
 /// <param name="Lasting">A condition, which lasts until it is seen to end; otherwise over as it happens.</param>
 /// <param name="Quiet">Makes no message, notification or tray colour: its owner has already seen it.</param>
+/// <param name="HealthImpact">How it colours its mount's health, as the catalogue has it.</param>
+/// <param name="AcknowledgedUtc">When it was last marked read.</param>
 public sealed record Alert(
     long Id, string Key, AlertSeverity Severity, int? Slot, string Category, string Message, string? Details,
     DateTime FirstUtc, DateTime LastUtc, int Count = 1, bool Acknowledged = false, bool Resolved = false,
-    DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false)
+    DateTime? ResolvedUtc = null, bool Lasting = true, bool Quiet = false,
+    HealthImpact HealthImpact = HealthImpact.None, DateTime? AcknowledgedUtc = null)
 {
+    /// <summary>A condition, or an event.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public AlertKind Kind => Lasting ? AlertKind.Condition : AlertKind.Event;
+
     /// <summary>Neither seen nor cleared.</summary>
     public bool Open => !Acknowledged && !Resolved;
 

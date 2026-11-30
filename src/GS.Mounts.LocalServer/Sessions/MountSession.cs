@@ -116,7 +116,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                     Close(announce: false);
                     OpenConnection();
                     Log("Reconnected after sleep");
-                    services.Alerts?.Note($"slot{slot}.woke", AlertSeverity.Info, slot, "Link",
+                    services.Alerts?.Note(AlertCatalog.Woke(slot), AlertSeverity.Info, slot, "Link",
                         $"{SlotLabel.ChooserName(slot)} reconnected after sleep");
                 }
                 catch (Exception e)
@@ -124,7 +124,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                     _clients.Clear();
                     var failed = $"{SlotLabel.ChooserName(slot)} could not reconnect after sleep: {e.Message}";
                     if (services.Alerts is { } alerts)
-                        alerts.Raise($"slot{slot}.connect", AlertSeverity.Error, slot, "Link", failed);
+                        alerts.Raise(AlertCatalog.Connect(slot), AlertSeverity.Error, slot, "Link", failed);
                     else Log(MonitorType.Error, failed);
                     Announce(MountAnnouncement.Disconnected);
                 }
@@ -220,12 +220,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             }
             catch (Exception e)
             {
-                services.Alerts?.Raise($"slot{slot}.connect", AlertSeverity.Error, slot, "Link",
+                services.Alerts?.Raise(AlertCatalog.Connect(slot), AlertSeverity.Error, slot, "Link",
                     $"{SlotLabel.ChooserName(slot)} could not connect: {e.Message}");
                 throw;
             }
-            services.Alerts?.Resolve($"slot{slot}.connect");
-            services.Alerts?.Resolve($"slot{slot}.link");
+            services.Alerts?.Resolve(AlertCatalog.Connect(slot));
+            services.Alerts?.Resolve(AlertCatalog.Link(slot));
             Log($"Connected {Mount.Driver.Metadata.DisplayName}");
             Announce(MountAnnouncement.Connected);
         }

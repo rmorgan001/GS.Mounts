@@ -47,7 +47,7 @@ public sealed class AlertWatcher : IDisposable
     }
 
     /// <summary>The key of a mount's fault of a kind.</summary>
-    public static string FaultKey(int slot, string kind) => $"slot{slot}.fault.{kind}";
+    public static string FaultKey(int slot, string kind) => AlertCatalog.Fault(slot, kind);
 
     /// <summary>Begins looking.</summary>
     public AlertWatcher Start()
@@ -95,10 +95,10 @@ public sealed class AlertWatcher : IDisposable
     private void Server(Dictionary<string, Condition> now)
     {
         if (_settings.Warning is { } settings)
-            now["settings.file"] = new(
+            now[AlertCatalog.SettingsFile] = new(
                 _settings.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", settings);
         if (_sites?.Warning is { } sites)
-            now["sites.file"] = new(
+            now[AlertCatalog.SitesFile] = new(
                 _sites.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", sites);
     }
 
@@ -110,7 +110,7 @@ public sealed class AlertWatcher : IDisposable
         if (mount.Layer.Fault is not null || mount.Layer.Slewing) return;
         var recovered = mount.Layer.Tracking || mount.Layer.AtPark;
         var linked = mount.Link.State == LinkState.Connected;
-        var prefix = $"slot{slot}.fault.";
+        var prefix = AlertCatalog.FaultPrefix(slot);
         foreach (var alert in _alerts.All().Where(a => a.Slot == slot && !a.Resolved
                                                        && a.Key.StartsWith(prefix, StringComparison.Ordinal)))
             if (alert.Key == FaultKey(slot, nameof(FaultKind.Link)) ? linked : recovered)
@@ -123,20 +123,20 @@ public sealed class AlertWatcher : IDisposable
         var name = SlotLabel.ChooserName(slot);
         var saved = _settings.GetSlot(slot);
         if (_sites is not null && saved.Site is { Mode: SiteMode.Linked } site && _sites.Resolve(site) is null)
-            now[$"slot{slot}.site.missing"] = new(AlertSeverity.Warning, slot, "Settings",
+            now[AlertCatalog.SiteMissing(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site no longer exists; choose a site in its setup.");
         if (session.SiteChangedBy is { } changer)
-            now[$"slot{slot}.site.changed"] = new(AlertSeverity.Warning, slot, "Settings",
+            now[AlertCatalog.SiteChanged(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site was changed by {changer}, which gave it a copy of its own.");
 
         var phd = session.Phd.Read();
         if (phd.Link == PhdLink.Failed)
-            now[$"slot{slot}.phd"] = new(AlertSeverity.Warning, slot, "PHD2", phd.Message ?? "PHD2 is not connected");
+            now[AlertCatalog.Phd(slot)] = new(AlertSeverity.Warning, slot, "PHD2", phd.Message ?? "PHD2 is not connected");
 
         var mount = session.ActiveOrNull;
         // A slew that failed is over once the mount is gone, or has since done as asked.
         if (mount is null || (mount.Layer.LastError is null && !mount.Layer.Slewing))
-            _alerts.Resolve($"slot{slot}.slew");
+            _alerts.Resolve(AlertCatalog.Slew(slot));
         // Disconnecting clears nothing of a safety stop: the mount may not have stopped.
         if (mount is null) return;
         ResolveFaults(slot, mount);
@@ -147,7 +147,7 @@ public sealed class AlertWatcher : IDisposable
         }
         catch (PositionStaleException)
         {
-            now[$"slot{slot}.stale"] = new(AlertSeverity.Warning, slot, "Link",
+            now[AlertCatalog.Stale(slot)] = new(AlertSeverity.Warning, slot, "Link",
                 "The position is out of date: the connection to the mount is poor");
         }
 
@@ -155,7 +155,7 @@ public sealed class AlertWatcher : IDisposable
         foreach (var (port, status) in new[] { (1, snap.Port1), (2, snap.Port2) })
             if (status.Error is { } error)
                 // A dither that failed leaves its sequence running.
-                now[$"slot{slot}.snap{port}"] = new(
+                now[AlertCatalog.Snap(slot, port)] = new(
                     status.Running ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Snap",
                     $"Snap port {port}: {error}");
     }
