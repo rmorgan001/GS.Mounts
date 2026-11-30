@@ -721,4 +721,41 @@ Stop the mounts and exit?</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} warning</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} warnings</value></data>
   <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>OK · {0} clients</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>OK · {0} client</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>Amber: {0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>Red: {0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0} (recovering)</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>disconnected by a fault</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>not connected</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>connected</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>link degraded</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>serial fault, reconnecting</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>position is {0:0} ms old</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>no position yet</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>poll rate {0:0}% of target</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>not enough polls yet</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95% of replies within {0:0.#} ms</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>no replies measured</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} link errors per 100 requests</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>no requests yet</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>longest pulse wait {0:0.#} exchanges</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>no pulses measured</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>pulse lengths within {0:0.#} ms</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>not guiding</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>no active alerts</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° from a limit</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>limit reached</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>no limit applies</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>set up completely</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>a setting was reset to its default</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>there is no site</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>the serial port is not there</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>the settings cannot be used</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>the clock has a time source</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>the clock has no time source</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>clock not read yet</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>a driver check failed: {0}</value></data>
 </root>

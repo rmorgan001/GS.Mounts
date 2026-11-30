@@ -181,9 +181,9 @@ public static class HealthChecks
             HealthImpact.Amber => HealthStatus.Warning,
             _ => HealthStatus.Ok
         };
-        return worst is null
-            ? make.Words(HealthCheckNames.Alerts, status, "HealthAlertsNone")
-            : make.Words(HealthCheckNames.Alerts, status, "HealthAlert", worst.Message);
+        var none = make.Words(HealthCheckNames.Alerts, status, "HealthAlertsNone");
+        // The alert's own words say it best.
+        return worst is null ? none : none with { Explanation = worst.Message };
     }
 
     private static HealthCheckResult Configuration(HealthInputs inputs, Maker make) =>

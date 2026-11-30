@@ -49,6 +49,31 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     public int Slot => slot;
 
+    private Infrastructure.Health.MountHealthService? _health;
+
+    /// <summary>The slot's health, found each second from the first time it is asked for.</summary>
+    public Abstractions.Health.IMountHealthService Health
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (_health is null)
+                {
+                    _health = new Infrastructure.Health.MountHealthService(
+                        slot, () => LocalServer.Health.SlotHealthSource.Read(this, services), services.Time,
+                        services.HealthText);
+                    if (!_disposed) _health.Start();
+                }
+                return _health;
+            }
+        }
+    }
+
+    /// <summary>The slot's alerts still open, warnings and worse.</summary>
+    public int OpenAlerts => services.Alerts?.All()
+        .Count(a => a.Slot == slot && a.Open && a.Severity >= AlertSeverity.Warning) ?? 0;
+
     /// <summary>PHD2's guide steps, for the slot's pulse chart.</summary>
     public PhdFeed Phd { get; } = new(services.Time);
 
@@ -327,6 +352,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             if (_disposed) return;
             _disposed = true;
             Phd.Dispose();
+            _health?.Dispose();
             closing = _last = _last.ContinueWith(_ =>
             {
                 _clients.Clear();

@@ -1,0 +1,208 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Health;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Health;
+using GS.Mounts.LocalServer.Health;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Health found for the server's own mounts, on the simulator.</summary>
+public sealed class SlotHealthTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly AlertService _alerts;
+    private readonly SlotManager _slots;
+
+    public SlotHealthTests()
+    {
+        _alerts = new AlertService(_h.Monitor);
+        _slots = new SlotManager(_h.Services with { Alerts = _alerts });
+    }
+
+    public void Dispose()
+    {
+        _slots.Dispose();
+        _alerts.Dispose();
+        _h.Dispose();
+    }
+
+    private MountSession Session => _slots[1];
+
+    private MountHealth Evaluate() => ((MountHealthService)Session.Health).Evaluate();
+
+    private static HealthCheckResult Check(MountHealth health, string name) => health.Checks.Single(c => c.Name == name);
+
+    [Fact]
+    public void A_slot_not_configured_is_grey()
+    {
+        var health = ((MountHealthService)_slots[3].Health).Evaluate();
+
+        (health.Slot, health.Overall, health.Reason).ShouldBe((3, OverallHealth.Grey, "Not configured"));
+    }
+
+    [Fact]
+    public void A_connected_simulator_has_every_check_and_comes_to_green()
+    {
+        Session.Connect(1);
+
+        MountHealth health = null!;
+        SessionHarness.Until(
+            () => (health = Evaluate()).Overall == OverallHealth.Green
+                  && Check(health, HealthCheckNames.PollRate).Value is not null,
+            "green with the polls measured", 60);
+
+        health.Checks.Select(c => c.Name).Order().ShouldBe(HealthCheckNames.All.Order());
+        health.Reason.ShouldBe("OK \u00b7 1 client");
+        Check(health, HealthCheckNames.Limits).Value.ShouldNotBeNull();
+        Check(health, HealthCheckNames.PollRate).Value.ShouldNotBeNull();
+        Check(health, HealthCheckNames.RoundTrip).Value.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void A_disconnection_is_grey_and_a_failed_connection_red()
+    {
+        Session.Connect(1);
+        Evaluate();
+        Session.Disconnect(1);
+
+        var away = Evaluate();
+        (away.Overall, away.Reason).ShouldBe((OverallHealth.Grey, "Not connected"));
+
+        var factory = new Unplugged(_h) { Gone = true };
+        using var broken = new MountSession(1, _h.Services with { Drivers = [factory] });
+        Should.Throw<Exception>(() => broken.Connect(1));
+        var health = ((MountHealthService)broken.Health).Evaluate();
+
+        (health.Overall, health.Reason).ShouldBe((OverallHealth.Red, "Red: disconnected by a fault"));
+    }
+
+    [Fact]
+    public async Task A_mount_going_while_it_is_evaluated_throws_nothing()
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            Session.Connect(1);
+            var going = Session.DisconnectAsync(1);
+            while (!going.IsCompleted) Evaluate();
+            await going;
+        }
+
+        Evaluate().Overall.ShouldBe(OverallHealth.Grey);
+    }
+
+    [Fact]
+    public async Task A_sleeping_slot_keeps_its_health_and_wakes_without_going_red()
+    {
+        Session.Connect(1);
+        SessionHarness.Until(() => Evaluate().Overall == OverallHealth.Green, "green", 60);
+
+        Session.Suspend();
+        await Task.Delay(2500);
+        Evaluate().Overall.ShouldBe(OverallHealth.Green);
+        var waking = Session.ResumeAsync();
+        while (!waking.IsCompleted) Evaluate().Overall.ShouldNotBe(OverallHealth.Red);
+        await waking;
+
+        Evaluate().Overall.ShouldNotBe(OverallHealth.Red);
+    }
+
+    [Fact]
+    public void A_slot_with_no_site_fails_the_configuration_check()
+    {
+        Session.Connect(1);
+        _h.Configure(1, s => s with { Site = null });
+
+        var check = Check(Evaluate(), HealthCheckNames.Configuration);
+
+        (check.Status, check.Explanation).ShouldBe((HealthStatus.Error, "there is no site"));
+    }
+
+    [Fact]
+    public void A_saved_serial_port_that_is_not_there_fails_the_configuration_check()
+    {
+        var factory = new Unplugged(_h);
+        _h.Configure(1, s => s with
+        {
+            Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM77" }
+        });
+        using var session = new MountSession(1, _h.Services with { Drivers = [factory], SerialPorts = () => ["COM1"] });
+        session.Connect(1);
+
+        var health = ((MountHealthService)session.Health).Evaluate();
+
+        Check(health, HealthCheckNames.Configuration).Explanation.ShouldBe("the serial port is not there");
+    }
+
+    [Fact]
+    public void The_overview_carries_health_open_alerts_polls_and_clients()
+    {
+        var directory = new SlotDirectory(_slots, _h.Settings);
+        Session.Connect(MountPanel.Client);
+        Session.Connect(7);
+        _alerts.Raise(AlertCatalog.Phd(1), AlertSeverity.Warning, 1, "PHD2", "lost");
+        _alerts.Raise(AlertCatalog.SiteNone(1), AlertSeverity.Warning, 1, "Settings", "none");
+        _alerts.Raise(AlertCatalog.Woke(1), AlertSeverity.Info, 1, "Link", "woke");
+        _alerts.Raise(AlertCatalog.Phd(2), AlertSeverity.Warning, 2, "PHD2", "other");
+        SessionHarness.Until(() => directory.Overview()[0].PollAchievedMs is not null, "the polls", 30);
+        Evaluate();
+
+        var row = directory.Overview()[0];
+
+        row.OpenAlerts.ShouldBe(2);
+        row.ComClients.ShouldBe(1);
+        row.PollTargetMs.ShouldNotBeNull().ShouldBe(50, 0.001);
+        row.PollStatus.ShouldBe(Check(row.Health!, HealthCheckNames.PollRate).Status);
+        var detail = directory.Health(1);
+        detail.Current.Checks.ShouldNotBeEmpty();
+        detail.History.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Evaluating_raises_no_alert()
+    {
+        Session.Connect(1);
+        var before = _alerts.All().Count;
+
+        for (var i = 0; i < 5; i++) Evaluate();
+
+        _alerts.All().Count.ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public void Every_word_of_health_is_there_in_every_language(string language)
+    {
+        var english = new HealthText(() => "en-US");
+        var text = new HealthText(() => language);
+        foreach (var key in HealthText.Keys)
+        {
+            var said = text.Format(key, 3.0);
+            said.ShouldNotBe(key, key);
+            if (language != "en-US" && !said.Contains('3')) said.ShouldNotBe(english.Format(key, 3.0), key);
+        }
+    }
+}
