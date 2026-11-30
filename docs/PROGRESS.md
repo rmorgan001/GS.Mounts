@@ -663,6 +663,14 @@ corner, menu dots, tray picture, tooltip, notifications and menu entry. A mount'
 recovery (no fault, at rest, tracking or parked; the link's once it answers), never on disconnect, so one can stay
 until acknowledged. A crash stop is Critical; sleep and sign-out are Warnings.
 
+## Notices (owner, 2026-11-29; docs/specs/notices.md)
+
+Alerts grew into Notices: an Information level; events beside lasting conditions; quiet notices for what a page
+refused; a menu entry with the unread count; `/notices` grouped by mount with Unread and All (`/alerts` redirects);
+`notices.json` in the data folder, kept across restarts and in support packages. Code names stay `Alert*`. **Build
+specification section 13.5 awaits updating to match.** Not yet seen by hand: marking read by clicking, the light
+themes, and the tray.
+
 ## Review fixes (2026-11-28)
 
 A limit's park is dropped if any stop overlaps or follows it, axis stops included; a hand move answers only for what

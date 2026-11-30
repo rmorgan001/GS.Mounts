@@ -13,7 +13,7 @@
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
-        <li><a href="help#alerts">Avvisi</a></li>
+        <li><a href="help#notices">Notifiche</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
         <li><a href="help#files">Dove sono conservati i dati</a></li>
         <li><a href="help#trouble">Risoluzione dei problemi</a></li>
@@ -308,22 +308,22 @@
             non è stata cambiata.</p>
     </section>
 
-    <section id="alerts">
-        <h2>Avvisi</h2>
-        <p>Un avviso segnala qualcosa che richiede attenzione: un <strong>Avvertimento</strong> per un funzionamento ridotto, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo.</p>
+    <section id="notices">
+        <h2>Notifiche</h2>
+        <p>Le notifiche raccolgono in un solo posto ciò che conviene sapere: <strong>Informazione</strong> per un consiglio, un <strong>Avvertimento</strong> per un funzionamento ridotto o un’azione rifiutata, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo.</p>
         <dl>
-            <dt>Contatore</dt>
-            <dd>In cima a ogni pagina: errori e avvisi critici in rosso, avvertimenti in ambra. Compare solo se ce ne sono di aperti e apre un pannello degli avvisi. Un punto nel menu indica una montatura con avvisi aperti.</dd>
+            <dt>Menu e contatore</dt>
+            <dd><strong>Notifiche</strong> nel menu mostra quante non sono lette. In cima a ogni pagina sono contate per livello: errori e critiche in rosso, avvertimenti in ambra, informazioni in grigio; un clic apre un pannello.</dd>
             <dt>Messaggi a comparsa</dt>
-            <dd>Gli avvisi critici restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>.</dd>
-            <dt>Pagina degli avvisi</dt>
-            <dd><strong>Apri l’elenco completo</strong> nel pannello. Filtrare per montatura, gravità e stato; <strong>Conferma</strong> o <strong>Conferma tutti</strong>, <strong>Cancella risolti</strong> o <strong>Esporta CSV</strong>. Ogni avviso porta alla sua montatura e ai log di quel momento.</dd>
-            <dt>Risolto</dt>
-            <dd>Un avviso è risolto quando si vede che la causa è scomparsa. L’avviso di sicurezza di una montatura richiede che sia senza guasti, ferma, e in inseguimento o parcheggiata; la disconnessione non lo risolve.</dd>
-            <dt>Icona di notifica</dt>
-            <dd>Immagine e descrizione seguono gli avvisi aperti, e <strong>Avvisi</strong> nel suo menu apre la pagina. Windows notifica gli avvisi critici e, se non disattivato nelle <strong>Impostazioni</strong>, anche gli errori.</dd>
+            <dd>Le notifiche critiche restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>. Le informazioni e le azioni rifiutate in una pagina non ne mostrano.</dd>
+            <dt>Pagina delle notifiche</dt>
+            <dd>Raggruppate per montatura, poi il server. Si apre su <strong>Non lette</strong>; <strong>Tutte</strong> mostra anche le altre. Filtrare per montatura e gravità; <strong>Segna come letto</strong> una notifica o quelle di una montatura, oppure <strong>Segna tutto come letto</strong>; <strong>Cancella lette</strong> toglie quelle lette e concluse; <strong>Esporta CSV</strong>. Ogni notifica porta alla sua montatura e ai log di quel momento.</dd>
+            <dt>Terminata</dt>
+            <dd>Una notifica su una condizione che dura è segnata terminata quando si vede che la causa è scomparsa; resta non letta finché non la si segna. La notifica di sicurezza di una montatura richiede che sia senza guasti, ferma, e in inseguimento o parcheggiata; la disconnessione non la termina.</dd>
+            <dt>Icona di notifica e punti del menu</dt>
+            <dd>Mostrano solo ciò che non va in questo momento: avvertimenti e più gravi, non letti e non terminati, escluse le azioni rifiutate in una pagina. <strong>Notifiche</strong> nel menu dell’icona apre la pagina. Windows notifica quelle critiche e, se non disattivato nelle <strong>Impostazioni</strong>, anche gli errori.</dd>
         </dl>
-        <p>Il server conserva gli ultimi 500 avvisi finché è in esecuzione.</p>
+        <p>Si conservano le ultime 500 notifiche, anche dopo un riavvio del server. Dopo un riavvio, ciò che durava risulta terminato, e ciò che ancora non va viene segnalato di nuovo.</p>
     </section>
 
     <section id="safety">

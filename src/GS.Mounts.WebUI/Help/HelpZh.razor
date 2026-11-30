@@ -13,7 +13,7 @@
         <li><a href="help#ascom">ASCOM 应用程序与脚本</a></li>
         <li><a href="help#import">从 GSServer 导入</a></li>
         <li><a href="help#settings">服务器设置与日志</a></li>
-        <li><a href="help#alerts">警报</a></li>
+        <li><a href="help#notices">通知</a></li>
         <li><a href="help#safety">安全</a></li>
         <li><a href="help#files">数据存放位置</a></li>
         <li><a href="help#trouble">故障排除</a></li>
@@ -240,22 +240,22 @@
         <p>这些页面仅向本机提供，地址为 <code>http://127.0.0.1:5050</code>（端口未更改时）。</p>
     </section>
 
-    <section id="alerts">
-        <h2>警报</h2>
-        <p>警报提示需要注意的事项：<strong>警告</strong>表示功能降级，<strong>错误</strong>表示功能失败，<strong>严重</strong>表示安全停止。重复出现时只累计次数，不重复列出。</p>
+    <section id="notices">
+        <h2>通知</h2>
+        <p>通知把需要了解的事项集中在一处：<strong>信息</strong>表示提示，<strong>警告</strong>表示功能降级或操作被拒绝，<strong>错误</strong>表示功能失败，<strong>严重</strong>表示安全停止。重复出现时只累计次数，不重复列出。</p>
         <dl>
-            <dt>计数标记</dt>
-            <dd>位于每个页面顶部：错误和严重警报为红色，警告为琥珀色。仅在有未处理警报时显示，点击打开警报面板。菜单中的圆点标出有未处理警报的赤道仪。</dd>
+            <dt>菜单与计数标记</dt>
+            <dd>菜单中的<strong>通知</strong>显示未读数量。每个页面顶部按级别计数：错误和严重为红色，警告为琥珀色，信息为灰色；点击打开通知面板。</dd>
             <dt>弹出消息</dt>
-            <dd>严重警报保留到关闭为止，错误显示 15 秒。警告仅在<strong>设置</strong>中勾选后显示。</dd>
-            <dt>警报页面</dt>
-            <dd>面板中的<strong>打开完整列表</strong>。可按赤道仪、严重程度和状态筛选；<strong>确认</strong>单条或<strong>全部确认</strong>，<strong>清除已解决</strong>或<strong>导出 CSV</strong>。每条警报可转到对应赤道仪和当时的日志。</dd>
-            <dt>已解决</dt>
-            <dd>确认原因消失后警报即为已解决。赤道仪的安全警报要求赤道仪无故障、静止，且在跟踪或已停放；断开连接不会解决它。</dd>
-            <dt>托盘图标</dt>
-            <dd>图标和提示随未处理警报变化，菜单中的<strong>警报</strong>打开该页面。Windows 会通知严重警报；错误也会通知，除非在<strong>设置</strong>中关闭。</dd>
+            <dd>严重通知保留到关闭为止，错误显示 15 秒。警告仅在<strong>设置</strong>中勾选后显示。信息和页面上被拒绝的操作不弹出消息。</dd>
+            <dt>通知页面</dt>
+            <dd>按赤道仪分组，其后是服务器。默认显示<strong>未读</strong>；<strong>全部</strong>同时显示其余通知。可按赤道仪和严重程度筛选；对单条或某台赤道仪<strong>标为已读</strong>，或<strong>全部标为已读</strong>；<strong>清除已读</strong>删除已读且已过去的通知；<strong>导出 CSV</strong>。每条通知可转到对应赤道仪和当时的日志。</dd>
+            <dt>已结束</dt>
+            <dd>持续性问题在确认原因消失后标为已结束；在您标记之前仍为未读。赤道仪的安全通知要求赤道仪无故障、静止，且在跟踪或已停放；断开连接不会结束它。</dd>
+            <dt>托盘图标与菜单圆点</dt>
+            <dd>仅表示当前存在的问题：未读且未结束的警告及更严重的通知，不含页面上被拒绝的操作。托盘菜单中的<strong>通知</strong>打开该页面。Windows 会通知严重通知；错误也会通知，除非在<strong>设置</strong>中关闭。</dd>
         </dl>
-        <p>服务器运行期间保留最近 500 条警报。</p>
+        <p>保留最近 500 条通知，服务器重启后仍在。重启后，持续性问题显示为已结束，仍然存在的问题会再次提出。</p>
     </section>
 
     <section id="safety">

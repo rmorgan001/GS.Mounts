@@ -13,7 +13,7 @@
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
-        <li><a href="help#alerts">Alertes</a></li>
+        <li><a href="help#notices">Notifications</a></li>
         <li><a href="help#safety">Sécurité</a></li>
         <li><a href="help#files">Où sont rangées les données</a></li>
         <li><a href="help#trouble">Dépannage</a></li>
@@ -310,22 +310,22 @@
             changé.</p>
     </section>
 
-    <section id="alerts">
-        <h2>Alertes</h2>
-        <p>Une alerte signale ce qui demande votre attention : un <strong>Avertissement</strong> pour un fonctionnement dégradé, une <strong>Erreur</strong> pour un échec, <strong>Critique</strong> pour un arrêt de sécurité. Une répétition est comptée, non ajoutée à la liste.</p>
+    <section id="notices">
+        <h2>Notifications</h2>
+        <p>Les notifications réunissent au même endroit ce qu’il faut savoir : <strong>Information</strong> pour un conseil, un <strong>Avertissement</strong> pour un fonctionnement dégradé ou une action refusée, une <strong>Erreur</strong> pour un échec, <strong>Critique</strong> pour un arrêt de sécurité. Une répétition est comptée, non ajoutée à la liste.</p>
         <dl>
-            <dt>Compteur</dt>
-            <dd>En haut de chaque page : erreurs et alertes critiques en rouge, avertissements en ambre. Il n’apparaît que s’il y en a d’ouvertes et ouvre un volet des alertes. Un point dans le menu marque une monture qui en a.</dd>
+            <dt>Menu et compteur</dt>
+            <dd><strong>Notifications</strong> dans le menu indique combien ne sont pas lues. En haut de chaque page, elles sont comptées par niveau : erreurs et critiques en rouge, avertissements en ambre, informations en gris ; un clic ouvre un volet.</dd>
             <dt>Messages à l’écran</dt>
-            <dd>Les alertes critiques restent jusqu’à leur fermeture, les erreurs 15 secondes. Les avertissements ne s’affichent que si la case est cochée dans les <strong>Paramètres</strong>.</dd>
-            <dt>Page des alertes</dt>
-            <dd><strong>Ouvrir la liste complète</strong> dans le volet. Filtrez par monture, gravité et état ; <strong>Acquitter</strong> ou <strong>Tout acquitter</strong>, <strong>Effacer les résolues</strong>, ou <strong>Exporter en CSV</strong>. Chaque alerte mène à sa monture et aux journaux de ce moment.</dd>
-            <dt>Résolue</dt>
-            <dd>Une alerte est résolue quand sa cause a visiblement disparu. L’alerte de sécurité d’une monture exige qu’elle soit sans défaut, au repos, et en suivi ou parquée ; la déconnexion ne la résout pas.</dd>
-            <dt>Icône de notification</dt>
-            <dd>Son image et son infobulle suivent les alertes ouvertes, et <strong>Alertes</strong> dans son menu ouvre la page. Windows vous avertit des alertes critiques, et des erreurs sauf si c’est désactivé dans les <strong>Paramètres</strong>.</dd>
+            <dd>Les notifications critiques restent jusqu’à leur fermeture, les erreurs 15 secondes. Les avertissements ne s’affichent que si la case est cochée dans les <strong>Paramètres</strong>. Les informations et les actions refusées sur une page n’en affichent aucun.</dd>
+            <dt>Page des notifications</dt>
+            <dd>Groupées par monture, puis le serveur. Elle s’ouvre sur <strong>Non lues</strong> ; <strong>Toutes</strong> montre aussi les autres. Filtrez par monture et gravité ; <strong>Marquer comme lu</strong> une notification ou celles d’une monture, ou <strong>Tout marquer comme lu</strong> ; <strong>Effacer les lues</strong> retire celles qui sont lues et passées ; <strong>Exporter en CSV</strong>. Chacune mène à sa monture et aux journaux de ce moment.</dd>
+            <dt>Terminée</dt>
+            <dd>Une notification sur un état durable est marquée terminée quand sa cause a visiblement disparu ; elle reste non lue tant que vous ne l’avez pas marquée. L’alerte de sécurité d’une monture exige qu’elle soit sans défaut, au repos, et en suivi ou parquée ; la déconnexion ne la termine pas.</dd>
+            <dt>Icône de notification et points du menu</dt>
+            <dd>Ils ne montrent que ce qui ne va pas à l’instant : avertissements et plus graves, non lus et non terminés, hors actions refusées sur une page. <strong>Notifications</strong> dans le menu de l’icône ouvre la page. Windows vous avertit des notifications critiques, et des erreurs sauf si c’est désactivé dans les <strong>Paramètres</strong>.</dd>
         </dl>
-        <p>Le serveur garde les 500 dernières alertes tant qu’il fonctionne.</p>
+        <p>Les 500 dernières notifications sont conservées, même après un redémarrage du serveur. Après un redémarrage, ce qui durait apparaît comme terminé, et ce qui ne va toujours pas est signalé de nouveau.</p>
     </section>
 
     <section id="safety">

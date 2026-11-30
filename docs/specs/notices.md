@@ -1,6 +1,6 @@
 # Notices
 
-Date: 2026-11-29. Status: awaiting the owner's approval.
+Date: 2026-11-29. Status: approved and built.
 
 Notices grows out of Alerts (build specification section 13.5). It replaces Alerts in what the owner sees.
 

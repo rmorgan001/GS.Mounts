@@ -13,7 +13,7 @@
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
-        <li><a href="help#alerts">Meldungen</a></li>
+        <li><a href="help#notices">Meldungen</a></li>
         <li><a href="help#safety">Sicherheit</a></li>
         <li><a href="help#files">Wo alles gespeichert wird</a></li>
         <li><a href="help#trouble">Fehlerbehebung</a></li>
@@ -313,22 +313,22 @@
             nicht geändert wurde.</p>
     </section>
 
-    <section id="alerts">
+    <section id="notices">
         <h2>Meldungen</h2>
-        <p>Eine Meldung weist auf etwas hin, das Aufmerksamkeit braucht: eine <strong>Warnung</strong> auf eine Einschränkung, ein <strong>Fehler</strong> auf eine gescheiterte Funktion, <strong>Kritisch</strong> auf einen Sicherheitsstopp. Wiederholungen werden gezählt, nicht erneut aufgeführt.</p>
+        <p>Die Meldungen sammeln an einer Stelle, was Sie wissen sollten: <strong>Information</strong> für einen Hinweis, eine <strong>Warnung</strong> bei einer Einschränkung oder abgewiesenen Aktion, ein <strong>Fehler</strong> bei einer gescheiterten Funktion, <strong>Kritisch</strong> für einen Sicherheitsstopp. Wiederholungen werden gezählt, nicht erneut aufgeführt.</p>
         <dl>
-            <dt>Zähler</dt>
-            <dd>Oben auf jeder Seite: Fehler und kritische Meldungen rot, Warnungen gelb. Er erscheint nur, solange welche offen sind, und öffnet eine Seitenleiste mit den Meldungen. Ein Punkt im Menü kennzeichnet eine Montierung mit offenen Meldungen.</dd>
+            <dt>Menü und Zähler</dt>
+            <dd><strong>Meldungen</strong> im Menü zeigt, wie viele ungelesen sind. Oben auf jeder Seite stehen sie nach Stufe: Fehler und kritische rot, Warnungen gelb, Informationen grau; ein Klick öffnet eine Seitenleiste mit den Meldungen.</dd>
             <dt>Einblendungen</dt>
-            <dd>Kritische Meldungen bleiben bis zum Schließen, Fehler 15 Sekunden. Warnungen erscheinen nur, wenn unter <strong>Einstellungen</strong> angehakt.</dd>
+            <dd>Kritische Meldungen bleiben bis zum Schließen, Fehler 15 Sekunden. Warnungen erscheinen nur, wenn unter <strong>Einstellungen</strong> angehakt. Informationen und auf einer Seite abgewiesene Aktionen blenden nichts ein.</dd>
             <dt>Meldungsseite</dt>
-            <dd><strong>Ganze Liste öffnen</strong> in der Seitenleiste. Nach Montierung, Schweregrad und Zustand filtern; einzeln <strong>Bestätigen</strong> oder <strong>Alle bestätigen</strong>, <strong>Behobene entfernen</strong> oder <strong>Als CSV exportieren</strong>. Jede Meldung führt zu ihrer Montierung und zu den Protokollen jener Zeit.</dd>
-            <dt>Behoben</dt>
-            <dd>Eine Meldung gilt als behoben, wenn ihre Ursache erkennbar beseitigt ist. Die Sicherheitsmeldung einer Montierung verlangt, dass diese fehlerfrei und in Ruhe ist und nachführt oder geparkt ist; Trennen behebt sie nicht.</dd>
-            <dt>Symbol im Infobereich</dt>
-            <dd>Bild und Kurzinfo folgen den offenen Meldungen; <strong>Meldungen</strong> im Menü öffnet die Seite. Windows meldet kritische Meldungen und, sofern unter <strong>Einstellungen</strong> nicht abgeschaltet, auch Fehler.</dd>
+            <dd>Nach Montierung gruppiert, dann der Server. Sie öffnet mit <strong>Ungelesen</strong>; <strong>Alle</strong> zeigt auch die übrigen. Nach Montierung und Schweregrad filtern; einzeln oder je Montierung <strong>Als gelesen markieren</strong> oder <strong>Alle als gelesen markieren</strong>; <strong>Gelesene entfernen</strong> entfernt Gelesenes, das vorbei ist; <strong>Als CSV exportieren</strong>. Jede Meldung führt zu ihrer Montierung und zu den Protokollen jener Zeit.</dd>
+            <dt>Beendet</dt>
+            <dd>Eine Meldung über etwas Andauerndes gilt als beendet, wenn die Ursache erkennbar beseitigt ist; ungelesen bleibt sie, bis Sie sie markieren. Die Sicherheitsmeldung einer Montierung verlangt, dass diese fehlerfrei und in Ruhe ist und nachführt oder geparkt ist; Trennen beendet sie nicht.</dd>
+            <dt>Symbol im Infobereich und Menüpunkte</dt>
+            <dd>Sie zeigen nur, was gerade nicht stimmt: ungelesene, nicht beendete Warnungen und Schwereres, ohne auf Seiten abgewiesene Aktionen. <strong>Meldungen</strong> im Menü des Symbols öffnet die Seite. Windows meldet kritische Meldungen und, sofern unter <strong>Einstellungen</strong> nicht abgeschaltet, auch Fehler.</dd>
         </dl>
-        <p>Der Server behält die letzten 500 Meldungen, solange er läuft.</p>
+        <p>Die letzten 500 Meldungen bleiben erhalten, auch über Neustarts des Servers. Nach einem Neustart gilt Andauerndes als beendet; was noch nicht stimmt, wird erneut gemeldet.</p>
     </section>
 
     <section id="safety">
