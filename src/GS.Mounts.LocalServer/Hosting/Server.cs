@@ -65,7 +65,7 @@ internal static class Server
         }
         catch (Exception e)
         {
-            warn("server.ui", AlertSeverity.Error, "Server",
+            warn(AlertCatalog.ServerUi, AlertSeverity.Error, "Server",
                 $"The user interface could not start on port {port}: {e.Message}");
             return null;
         }
@@ -101,7 +101,7 @@ internal static class Server
         }
         catch (Exception e)
         {
-            warn("server.tray", AlertSeverity.Warning, "Server", $"No tray icon: {e.Message} {e.InnerException?.Message}");
+            warn(AlertCatalog.ServerTray, AlertSeverity.Warning, "Server", $"No tray icon: {e.Message} {e.InnerException?.Message}");
             return null;
         }
     }
@@ -141,7 +141,7 @@ internal static class Server
         monitor.Alerted += (_, entry) => alerts.LogError(entry);
         if (monitor.Unusable is { } unusable)
         {
-            alerts.Raise("server.logs", AlertSeverity.Error, null, "Server", unusable, lasting: false);
+            alerts.Raise(AlertCatalog.ServerLogs, AlertSeverity.Error, null, "Server", unusable, lasting: false);
             System.Diagnostics.Trace.TraceError(unusable);
         }
         void Warn(string key, AlertSeverity severity, string category, string message) =>
@@ -150,11 +150,11 @@ internal static class Server
         {
             snapshotNews = (failed, message) =>
             {
-                if (failed) Warn("support.snapshot", AlertSeverity.Warning, "Support", message);
+                if (failed) Warn(AlertCatalog.SupportSnapshot, AlertSeverity.Warning, "Support", message);
                 else
                 {
                     Log(MonitorType.Information, message);
-                    if (message.StartsWith("Snapshot (", StringComparison.Ordinal)) alerts.Resolve("support.snapshot");
+                    if (message.StartsWith("Snapshot (", StringComparison.Ordinal)) alerts.Resolve(AlertCatalog.SupportSnapshot);
                 }
             };
             foreach (var (failed, message) in early) snapshotNews(failed, message);
@@ -165,15 +165,15 @@ internal static class Server
             StartupInformation.Identify(monitor, typeof(Server).Assembly);
             StartupInformation.Log(monitor, arguments);
             if (location.SupportPath is { } support)
-                Warn("server.supportData", AlertSeverity.Warning, "Support", $"Using support data from {support}");
+                Warn(AlertCatalog.SupportData, AlertSeverity.Warning, "Support", $"Using support data from {support}");
             if (location.Error is { } refused)
             {
-                Warn("server.supportData.invalid", AlertSeverity.Error, "Support", refused);
+                Warn(AlertCatalog.SupportDataInvalid, AlertSeverity.Error, "Support", refused);
                 // Nothing is written to disk, so this is the only other place it can be seen.
                 System.Diagnostics.Trace.TraceError(refused);
             }
             if (location.SimulateAll)
-                Warn("server.simulateAll", AlertSeverity.Warning, "Support",
+                Warn(AlertCatalog.SimulateAll, AlertSeverity.Warning, "Support",
                     "Every configured mount runs on the simulator, and no settings are saved");
             // What libraries and last resorts only trace is wanted in the logs.
             System.Diagnostics.Trace.Listeners.Add(new MonitorTraceListener(monitor, clock));
@@ -191,7 +191,7 @@ internal static class Server
             }
             catch (Exception e)
             {
-                Warn("server.throttling", AlertSeverity.Warning, "Server", $"Windows may slow this process: {e.Message}");
+                Warn(AlertCatalog.ServerThrottling, AlertSeverity.Warning, "Server", $"Windows may slow this process: {e.Message}");
             }
 
             // The computer's account, as GSServer writes at each start. Asking Windows takes a while.
@@ -206,7 +206,7 @@ internal static class Server
                     {
                         var unwritten = $"The environment file could not be written: {e.Message}";
                         Log(MonitorType.Warning, unwritten);
-                        alerts.Note("server.environment", AlertSeverity.Warning, null, "Support", unwritten);
+                        alerts.Note(AlertCatalog.ServerEnvironment, AlertSeverity.Warning, null, "Support", unwritten);
                     }
                 });
             // After loading and any upgrade, and out of the way of starting.
