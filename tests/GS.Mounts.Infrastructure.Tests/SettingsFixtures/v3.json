@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 3,
+  "server": {
+    "language": "zh-CN",
+    "kestrelPort": 6124,
+    "lanEnabled": false,
+    "accessCodeHash": null,
+    "logging": {
+      "devices": [ "telescope" ],
+      "categories": [ "server" ],
+      "types": [ "information" ],
+      "startMonitor": false,
+      "logMonitor": false,
+      "logSession": true,
+      "logPolls": false
+    }
+  },
+  "slots": [
+    {
+      "slot": 1,
+      "driverId": "Simulator",
+      "displayName": "Linked",
+      "site": { "mode": "Linked", "siteId": 2 },
+      "allowClientSiteChanges": false,
+      "syncLimitDegrees": 45,
+      "health": { "linkErrorsRed": 9, "limitAmberDegrees": 3, "freshnessRedSeconds": 4 }
+    },
+    {
+      "slot": 2,
+      "driverId": "Simulator",
+      "displayName": "Own",
+      "site": {
+        "mode": "Custom",
+        "custom": { "name": "Garden", "latitudeDeg": -33.9, "longitudeDeg": -180, "elevationM": 58 }
+      },
+      "allowClientSiteChanges": true
+    }
+  ]
+}

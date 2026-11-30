@@ -181,6 +181,10 @@ public static class SettingsValidator
             && !(IsSensorAngle(sensor.Axis1Degrees) && IsSensorAngle(sensor.Axis2Degrees)))
             yield return new("autoHomeSensor",
                 $"The home sensor positions must be {SlotSettings.LeastSensorDegrees} to {SlotSettings.MostSensorDegrees} degrees");
+        if (slot.Health is null) yield return new("health", "The health thresholds are missing");
+        else
+            foreach (var problem in Check(slot.Health))
+                yield return problem;
         if (!CanRun(slot.Snap))
             yield return new("snap",
                 "Snap needs a timer above 0, a delay of 0 or more, at least 1 loop and sensible dither figures");
@@ -219,6 +223,30 @@ public static class SettingsValidator
     private static bool IsGuideRate(double degreesPerSecond) =>
         degreesPerSecond >= 0
         && degreesPerSecond <= TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600 * 1.000001;
+
+    // Each pair must be positive numbers, with red further from good than amber: lower for the poll rate.
+    private static IEnumerable<SettingsProblem> Check(HealthSettings health)
+    {
+        static bool Usable(double value) => double.IsFinite(value) && value > 0;
+        if (!Usable(health.FreshnessAmberIntervals)
+            || health.FreshnessRedSeconds is { } seconds && !Usable(seconds))
+            yield return new("health.freshness", "The data freshness thresholds must be above 0");
+        foreach (var (path, name, amber, red, lower) in new[]
+                 {
+                     ("pollRate", "poll rate", health.PollRateAmberPercent, health.PollRateRedPercent, true),
+                     ("roundTrip", "round-trip time", health.RoundTripAmberFactor, health.RoundTripRedFactor, false),
+                     ("linkErrors", "link errors", health.LinkErrorsAmber, health.LinkErrorsRed, false),
+                     ("pulseLatency", "pulse latency", health.PulseLatencyAmberExchanges,
+                         health.PulseLatencyRedExchanges, false),
+                     ("pulseAccuracy", "pulse accuracy", health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs,
+                         false)
+                 })
+            if (!Usable(amber) || !Usable(red) || (lower ? red >= amber : red <= amber))
+                yield return new($"health.{path}",
+                    $"For {name}, both thresholds must be above 0 and red {(lower ? "below" : "above")} amber");
+        if (!Usable(health.LimitAmberDegrees))
+            yield return new("health.limits", "The limit threshold must be above 0");
+    }
 
     /// <summary>Everything wrong with the server's settings.</summary>
     public static IEnumerable<SettingsProblem> Check(ServerSettings server)

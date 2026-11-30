@@ -30,7 +30,7 @@ public sealed class SettingsService : ISettingsService
     public const int DefaultKestrelPort = 5050;
 
     /// <summary>The schema version this build writes.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     // One lock for reading and changing, so that changes happen one at a time.
     private readonly Lock _gate = new();
@@ -46,13 +46,13 @@ public sealed class SettingsService : ISettingsService
     public SettingsService(
         string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null, Action? upgrading = null,
         bool memoryOnly = false)
-        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2()], upgrading, memoryOnly)
+        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()], upgrading, memoryOnly)
     {
     }
 
     /// <summary>Default settings that no file is read for or written to, with what the user should know.</summary>
     public static SettingsService InMemory(IReadOnlyList<IDriverSettingsSchema>? drivers = null, string? warning = null)
-        => new(null, drivers ?? [], CurrentVersion, [new V1ToV2()]) { _notice = warning };
+        => new(null, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()]) { _notice = warning };
 
     private string? _notice;
 

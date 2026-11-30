@@ -179,7 +179,7 @@ public sealed class SettingsSpecTests : IDisposable
     public void Unknown_fields_are_kept()
     {
         Content("""
-            { "schemaVersion": 2, "future": { "a": 1 }, "server": { "kestrelPort": 6000, "theme": "dark",
+            { "schemaVersion": 3, "future": { "a": 1 }, "server": { "kestrelPort": 6000, "theme": "dark",
               "logging": { "colour": "red" } },
               "slots": [ { "slot": 1, "driverId": "SkyWatcher", "nickname": "n",
                 "transport": { "kind": "serial", "usb": { "vid": 1, "pid": 2, "serial": "S", "hub": 3 }, "dtr": true },
