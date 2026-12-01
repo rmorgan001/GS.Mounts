@@ -1,51 +1,72 @@
 # Open items
 
-What is known and not done, to look at later. As of 2026-11-28, after the fixes to the review of the whole codebase.
-Detail is in `PROGRESS.md`.
+What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. Detail is in `PROGRESS.md`.
 
-## Left from the review of 2026-11-28
+**Checked** says an item was looked at again on 2026-11-30 and still holds. Items without it are carried over from
+2026-11-28 and have not been looked at since.
 
-All findings were changed in code. These remain:
+## Safety choices to revisit
+
+| Item | Checked |
+|---|---|
+| The hand control's Abort does not ask; other stop buttons do, which adds a step to an emergency. | Yes |
+| The hand control window has no button that stops tracking: its Abort leaves tracking on. | Yes |
+| One click keeps the mount moving with nothing held. | |
+| Dialogs (GoTo, spiral search, setup dialogs, GPS, health, auto home) cover STOP ALL while open. | Yes |
+| Typed park positions on a German mount are not checked for collisions. | |
+| Default guide pulses are the move rates, up to 4 °/s for 1000 ms. | Yes |
+| An abort from an **ASCOM client** does not cancel a move or pulse a page still has waiting, so it could follow the abort. Stops from these pages and STOP ALL do. A move already being sent as a stop arrives starts and is stopped at once, not prevented. The mount API was not looked at. | ASCOM only |
+
+## Not verified
+
+| Item | Checked |
+|---|---|
+| Nothing has run on a real mount. The Sky-Watcher and Celestron driver projects are empty. | Yes |
+| The installer is built, installed silently and uninstalled by CI. It has **not been run by hand** on a desktop. | Yes |
+| The COM test scripts (`tests/Test-Com.ps1`) are not run by CI, and have not run since the site properties became writable and the names changed. | CI part |
+| Self-elevation, and elevated with non-elevated clients, are untested on the present server. | |
+| Milestone 1 checks are not done. The express-wait criterion was missed earlier and awaits the owner. | |
+| The Windows voice has not been heard; tests use a stand-in. Voices were only listed. | |
+| The GPS reader has not been run against a receiver. | |
+| The auto home pop-up, Mount health and the Main tab's switches have been run on the simulator only; the pop-up has not been seen in a browser. | Yes |
+| Sleep and wake: the power registration is accepted by Windows, but the computer has **not been slept or woken** with it, attended or by a timer. | |
+| Serial fault: a mount that does not confirm its stop after the line reopens is **disconnected** rather than resumed. Proven with stand-in transports only. | |
+
+## Left from the reviews of 2026-11-28
 
 | Item | What is left |
 |---|---|
-| Stop after a queued move | Stops from these pages and STOP ALL cancel a move or pulse still waiting. An abort from an **ASCOM client** or the mount API does not, so a page's queued move could follow it. A move already being sent as a stop arrives starts and is stopped at once, not prevented. |
 | Fast guide pulses | On an equatorial mount the pulse's end is checked against the limits. On an **altazimuth** mount only the horizon limit is checked, not axis travel. |
 | "Slewing complete" | A fault reported after the announcer has already seen the slew end could still be followed or preceded by "complete". |
 | Part dialogs and ASCOM setup | The change (a dialog's Save no longer ends a waiting `SetupDialog`) has **no test**. |
 | Page-only fixes | STOP ALL's position, switches following the mount, the park list reverting, Escape and keyboard in the spiral map were checked in a headless browser, with **no automated test**. |
-| Fix review | The fixes themselves have not been reviewed. |
+| Second review | Reviewed at `711559b`: 16 findings, all fixed but the old voice choice, below. |
+| Fix reviews | The fixes to both reviews have not themselves been reviewed. |
+| Old voice choice | A voice and volume chosen server-wide by an earlier build are not carried over to the mounts (left on the owner's word). |
 
-## Left from the review of the whole codebase
-
-All 25 findings were changed in code. These remain:
+## Mount health (2026-11-30)
 
 | Item | What is left |
 |---|---|
-| Sleep and wake | The new power registration is accepted by Windows, but the computer has **not been slept or woken** with it, attended or by a timer. |
-| Serial fault | A mount that does not confirm its stop after the line reopens is now **disconnected** rather than resumed. Proven with stand-in transports only. |
-| Second review | Reviewed at `711559b`: 16 findings, 15 fixed with tests. Those fixes have not been reviewed. |
-| Old voice choice | A voice and volume chosen server-wide by an earlier build are not carried over to the mounts (left on the owner's word). |
+| Alerts nothing raises | Repeated device errors, adapter not found, low voltage, poll rate below target and link errors are in the catalogue only. No driver adds health checks. |
+| Pulse latency | Can show Amber now and then while guiding, when a pulse waits behind a poll and another pulse. |
+| Round-trip baseline | 50 ms is assumed for every transport until measured, so a slower one may colour for its first 10 minutes. |
+| Wording | The dialog's units ("per 100", "deg", "ms") and the alerts check's text are not translated. |
+| Setup | A data freshness Red age below its Amber age is accepted. The narrowed thresholds table has not been looked at again. |
+| Help | Does not say that after a failed connection a mount stays Red until a connection succeeds, a disconnect from these pages, or a restart. |
+| Efficiency | The once-a-second evaluation copies more than it needs; the dialog does not dispose its cancellation source. |
 
-## Safety choices to revisit
+## Main tab switches (2026-11-30)
 
-- The hand control's Abort does not ask; other stop buttons do, which adds a step to an emergency.
-- The hand control window has no button that stops tracking: its Abort leaves tracking on.
-- One click keeps the mount moving with nothing held.
-- Dialogs (GoTo, spiral search, setup dialogs, GPS) cover STOP ALL while open.
-- Typed park positions on a German mount are not checked for collisions.
-- Default guide pulses are the move rates, up to 4 °/s for 1000 ms.
+- On a window narrower than 900 pixels with nothing kept, the 3D viewer starts and is then disposed.
+- Charts are gathered and their log written only while a mount's page or charts window is open.
 
-## Not verified
+## Build and tests
 
-- Nothing has run on a real mount. The Sky-Watcher and Celestron driver projects are empty.
-- Conform and the COM scripts have not run since the site properties became writable and the names changed.
-- The installer has never been run (needs administrator rights).
-- The CI workflow has never run; its silent-install arguments are the likeliest to fail, and it uses Conform 4.5.3.
-- Machine-wide registration, self-elevation, and elevated with non-elevated clients are untested.
-- Milestone 1 checks are not done. The express-wait criterion was missed earlier and awaits the owner.
-- The Windows voice has not been heard; tests use a stand-in. Voices were only listed.
-- The GPS reader has not been run against a receiver.
+| Item | What is left |
+|---|---|
+| CI | Passes in full on `main` at `967ea82` (2026-11-30), with Conform Universal 4.5.3, in about 35 minutes. A branch with no pull request is not tested. |
+| Pulse timing | On CI, 95 % of pulses need only be within 20 ms; elsewhere 5 ms. Under load a local run can fail this test. |
 
 ## Not built or not ported
 
@@ -57,18 +78,21 @@ All 25 findings were changed in code. These remain:
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is off and not implemented.
 
+## Documents
+
+- The build specification needs updating for Notices (section 13.5), Mount health and the Main tab switches.
+- The README's warning still says the installer and the CI workflow have never run.
+
 ## Translations
 
-- All page, tray and spoken text and the help guide are in the five languages (2026-11-28). The translations are
-  Claude's and want a native speaker's review.
+- All page, tray and spoken text and the help guide are in the five languages. The translations are Claude's and want
+  a native speaker's review.
 - Messages thrown by the server (refusals, faults, registration problems) and log entries are English only, and the
   guide quotes two of them in English.
 
 ## Smaller
 
-- The setup page keeps the slot it opened with; it is not reachable from another setup page today, but would show the
-  old slot if it were.
 - The ASCOM `Name` is "GS Mount N", while the driver information and description still say "GreenSwamp Mounts".
 - A PC already registered shows "GS Mounts N" in the Chooser until it is registered again.
-- The Overview is a table, not cards; its Driver and Port columns are now the slot label's third line.
 - A browser holds a breakout window to its own smallest width and to the screen's size.
+- The COM spike is kept on the branch `spike/com`, which shares no history with `main`.

@@ -6,7 +6,8 @@ user interface in a browser.
 
 > [!WARNING]
 > **Early development: simulator only.** The Sky-Watcher and Celestron driver projects are empty, and nothing has
-> run on a real mount. The installer and the CI workflow have never run. See [open items](docs/OPEN-ITEMS.md).
+> run on a real mount. The installer has not been run by hand; CI builds, installs and uninstalls it. See
+> [open items](docs/OPEN-ITEMS.md).
 
 ## Requirements
 
