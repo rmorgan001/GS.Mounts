@@ -803,4 +803,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondes d’écart</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>degrés avant une limite</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Santé illisible</value></data>
+  <data name="PanelShow" xml:space="preserve"><value>Afficher</value></data>
+  <data name="PanelTelemetry" xml:space="preserve"><value>Télémétrie</value></data>
 </root>

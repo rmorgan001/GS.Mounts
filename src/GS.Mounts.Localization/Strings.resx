@@ -803,4 +803,6 @@ Stop the mounts and exit?</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>milliseconds either way</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>degrees from a limit</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Health could not be read</value></data>
+  <data name="PanelShow" xml:space="preserve"><value>Show</value></data>
+  <data name="PanelTelemetry" xml:space="preserve"><value>Telemetry</value></data>
 </root>

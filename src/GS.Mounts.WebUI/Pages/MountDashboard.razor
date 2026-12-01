@@ -11,6 +11,8 @@
 @using Microsoft.AspNetCore.Components.Sections
 @inject GS.Mounts.WebUI.ConnectionWatch Browser
 @inject NavigationManager Address
+@inject IJSRuntime Browsing
+@using Microsoft.JSInterop
 
 <PageTitle>@Text["Mount", Slot] - @Text["AppName"]</PageTitle>
 
@@ -24,6 +26,7 @@ else
     var s = state.Snapshot;
     @* Another mount is another page: nothing of the last one is kept in what is drawn. *@
     var setup = OnSetup;
+    <CascadingValue Value="_layout!">
     <div class="@(setup ? "mount-page setup-page" : "mount-page")" @key="Slot">
         <div class="dash-head">
             <div class="dash-name">
@@ -63,6 +66,12 @@ else
             // Here and not when the address changes: the mount may connect while its charts are asked for.
             if (Shown == MountBar.Charts) _charts ??= new ChartsViewModel();
         }
+        @* Above the Main tab's cards. *@
+        @if (!setup && Shown == MountBar.Main && can is not null)
+        {
+            <PanelVisibilityBar />
+        }
+
         @* Put out of sight on the Setup tab, not taken away, so that charts once opened go on gathering. *@
         <div class="@(setup ? "kept-tabs" : $"cards dash tab-{Shown}{(state.Connected ? "" : " offline")}")" hidden="@setup">
             @if (!setup && Shown == MountBar.Main && can is not null)
@@ -71,13 +80,18 @@ else
 
                 <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
 
-                <GaugesCard Slot="Slot" State="state" />
+                <SwitchablePanel PanelId="gauges">
+                    <GaugesCard Slot="Slot" State="state" />
+                </SwitchablePanel>
             }
 
             @* One viewer for both tabs that show it, so that it is not loaded again in going between them. *@
             @if (!setup && (Shown == MountBar.Model || (Shown == MountBar.Main && can is not null)))
             {
-                <Model3DCard Slot="Slot" View="_view" Breakout="true" />
+                @* Its switch is on the Main tab: the model's own tab always shows it. *@
+                <SwitchablePanel PanelId="@PanelLayout.Model3D" Always="@(Shown == MountBar.Model)">
+                    <Model3DCard Slot="Slot" View="_view" Breakout="true" />
+                </SwitchablePanel>
             }
 
             @* Once opened it stays, out of sight on other tabs, so that its charts go on gathering. *@
@@ -121,6 +135,7 @@ else
         <ActionDialogs View="_view" Slot="Slot" SpiralShown="_spiralShown" SpiralClosed="() => _spiralShown = false" />
 
     </div>
+    </CascadingValue>
 
     if (!setup)
     {
@@ -149,6 +164,9 @@ else
     private MountDashboardViewModel? _view;
     private GS.Mounts.Abstractions.Ui.IMountPanel? _panel;
     private ChartsViewModel? _charts;
+    private PanelLayout? _layout;
+    // The mount whose layout has been asked of the browser.
+    private int _layoutOf;
 
     [Parameter]
     public int Slot { get; set; }
@@ -174,6 +192,7 @@ else
     {
         Browser.Lost += ReleaseMoves;
         Address.LocationChanged += Moved;
+        _layout = new PanelLayout(new BrowserPanelStorage(Browsing));
     }
 
     // Between this page and its setup tab nothing else may say that there is something new to draw.
@@ -201,6 +220,11 @@ else
 
     protected override void OnAfterRender(bool firstRender)
     {
+        if (_layout is not null && _layoutOf != Slot)
+        {
+            _layoutOf = Slot;
+            _ = _layout.Load(Slot);
+        }
         // Going to another tab takes the hand control away, so what it set moving stops, as on leaving the page.
         var connected = _view?.State.Connected == true;
         var hand = connected && !OnSetup && Shown == MountBar.Main;

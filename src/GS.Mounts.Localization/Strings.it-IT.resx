@@ -803,4 +803,6 @@ Fermare le montature e uscire?</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondi di scarto</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>gradi da un limite</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Stato non leggibile</value></data>
+  <data name="PanelShow" xml:space="preserve"><value>Mostra</value></data>
+  <data name="PanelTelemetry" xml:space="preserve"><value>Telemetria</value></data>
 </root>

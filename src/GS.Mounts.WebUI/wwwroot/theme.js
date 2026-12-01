@@ -158,6 +158,23 @@
         }
     };
 
+    // Which panels of each mount's page are on, kept by this browser. Where it cannot be, the page holds the usual
+    // layout.
+    var panelKey = function (slot, panel) { return 'gsmounts.panels.' + slot + '.' + panel; };
+    window.gsmPanels = {
+        read: function (slot, panels) {
+            var shown = {};
+            panels.forEach(function (panel) {
+                var value = stored(panelKey(slot, panel));
+                if (value === 'Expanded' || value === 'Off') shown[panel] = value === 'Expanded';
+            });
+            return { shown: shown, narrow: window.innerWidth < 900 };
+        },
+        write: function (slot, panel, shown) {
+            keep(panelKey(slot, panel), shown ? 'Expanded' : 'Off');
+        }
+    };
+
     // The language menu closes on a click elsewhere, or Escape, as a list would.
     document.addEventListener('click', function (e) {
         document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) {

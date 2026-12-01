@@ -1,0 +1,29 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IStringLocalizer<Strings> Text
+
+@* A switch for each panel of the mount's Main tab that can be switched off. *@
+<div class="panel-bar" role="group" aria-label="@Text["PanelShow"]">
+    <span>@Text["PanelShow"]:</span>
+    @foreach (var panel in PanelLayout.Panels)
+    {
+        var shown = Layout.IsShown(panel);
+        <button type="button" data-panel="@panel" aria-pressed="@(shown ? "true" : "false")" class="@(shown ? "on" : "")"
+                @onclick="() => Layout.Toggle(panel)">
+            <span class="tick" aria-hidden="true">@(shown ? "\u2713" : "")</span> @Text[Name(panel)]
+        </button>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    public PanelLayout Layout { get; set; } = default!;
+
+    private static string Name(string panel) => panel == PanelLayout.Model3D ? "Model3D" : "Gauges";
+
+    protected override void OnInitialized() => Layout.Changed += Redraw;
+
+    private void Redraw(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Layout.Changed -= Redraw;
+}

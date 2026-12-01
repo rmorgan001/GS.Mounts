@@ -469,11 +469,11 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-live.on { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: var(--green-soft); color: var(--green); }
 .cp-live.on .dot { background: var(--green); }
 .coord-panel dl.cp-rows { display: flex; flex-wrap: wrap; flex: 1; margin: 0; }
-.cp-row { flex: 1 0 auto; display: flex; flex-direction: column; gap: .1rem; padding: .15rem .75rem; border-radius: var(--radius-sm); }
+.cp-row { flex: 1 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .45rem; padding: .15rem .75rem; border-radius: var(--radius-sm); }
 .cp-row + .cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }
-.cp-row dt { font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.cp-row dt { font-size: .92rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cp-row.ra { cursor: pointer; user-select: none; min-width: 9.5rem; }
+.cp-row.ra { cursor: pointer; user-select: none; min-width: 11rem; }
 .cp-row.ra:hover { background: var(--panel-raised); }
 .coord-panel.stale dd, .coord-panel.stale .cp-state { opacity: .45; }
 .cp-state { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .75rem .45rem; border-top: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent); font-size: .8rem; }
@@ -482,8 +482,8 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-state .flag.on .dot { background: var(--green); }
 .cp-state .flag.busy { border-color: var(--yellow); color: var(--moon); }
 .cp-state .flag.busy .dot { background: var(--yellow); }
-.cp-meta { margin-left: .5rem; font-family: var(--font-code); color: var(--moon); }
-.cp-meta b { margin-right: .3rem; font-family: var(--font); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.cp-meta { margin-left: .5rem; font-family: var(--font-code); font-size: .92rem; color: var(--moon); }
+.cp-meta b { margin-right: .3rem; font-family: var(--font); font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ===== Status bar: one line at the foot of the window, its text sized to the window's width ===== */
@@ -913,3 +913,10 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .notice-group-head button { padding: .1rem .5rem; }
 .notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
 .alerts-page { max-width: 60rem; }
+
+/* ===== The switches above the Main tab's cards ===== */
+.panel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--mare); font-size: .85rem; }
+.panel-bar button { padding: 3px 10px; font-size: .85rem; }
+.panel-bar button[aria-pressed="false"] { color: var(--mare); border-style: dashed; }
+.panel-bar button.on { border-color: var(--green); }
+.panel-bar .tick { display: inline-block; width: .8em; color: var(--green); }

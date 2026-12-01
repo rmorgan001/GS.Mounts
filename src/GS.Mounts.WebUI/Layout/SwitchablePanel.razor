@@ -1,0 +1,41 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+
+@* A part of a page that can be switched off. Off, it is not there at all: it takes no room, draws nothing, and
+   anything it holds is let go. On, it is its content and nothing more. *@
+@if (Always || Layout.IsShown(PanelId))
+{
+    @ChildContent
+}
+
+@code {
+    private PanelLayout? _followed;
+
+    [CascadingParameter]
+    public PanelLayout Layout { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string PanelId { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Shown whatever its switch says, as where there is no switch to be had.</summary>
+    [Parameter]
+    public bool Always { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_followed == Layout) return;
+        if (_followed is not null) _followed.Changed -= Redraw;
+        _followed = Layout;
+        _followed.Changed += Redraw;
+    }
+
+    private void Redraw(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_followed is not null) _followed.Changed -= Redraw;
+    }
+}
