@@ -17,6 +17,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -186,7 +187,8 @@ public sealed class HandControlOptionTests : IDisposable
     {
         var view = Connected();
         view.ToggleTrackingCommand.Execute(null);
-        view.TargetRightAscension = (At(view).RightAscensionHours - 1)
+        // Wrapped, or the hour before 0 would be refused at some times of day.
+        view.TargetRightAscension = Angles.Normalize24(At(view).RightAscensionHours - 1)
             .ToString(System.Globalization.CultureInfo.CurrentCulture);
         view.TargetDeclination = 60.ToString(System.Globalization.CultureInfo.CurrentCulture);
         view.OpenGoTo();
@@ -208,7 +210,7 @@ public sealed class HandControlOptionTests : IDisposable
         view.ErrorMessage.ShouldBeNull();
         view.SpiralIndex.ShouldBe(1);
         Arrive();
-        At(view).RightAscensionHours.ShouldBe(centre.RightAscensionHours - 1.0 / 15, 0.005);
+        Angles.Normalize12(At(view).RightAscensionHours - centre.RightAscensionHours).ShouldBe(-1.0 / 15, 0.005);
         At(view).DeclinationDegrees.ShouldBe(centre.DeclinationDegrees, 0.1);
 
         view.SpiralOut();
@@ -219,7 +221,7 @@ public sealed class HandControlOptionTests : IDisposable
         view.SpiralIn();
         Arrive();
         view.SpiralIndex.ShouldBe(0);
-        At(view).RightAscensionHours.ShouldBe(centre.RightAscensionHours, 0.005);
+        Angles.Normalize12(At(view).RightAscensionHours - centre.RightAscensionHours).ShouldBe(0, 0.005);
         At(view).DeclinationDegrees.ShouldBe(centre.DeclinationDegrees, 0.1);
     }
 
