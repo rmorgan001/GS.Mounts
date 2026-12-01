@@ -19,26 +19,26 @@ using ASCOM.DeviceInterface;
 
 namespace GS.Mounts.LocalServer.Com;
 
-[ComVisible(true), Guid(ComIds.Telescope1), ProgId(SlotLabel.ProgIdPrefix + "1")]
+[ComVisible(true), Guid(ComIds.Telescope1), ProgId(SlotLabel.ProgIdStart + "1" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope1(ComContext context) : TelescopeComBase(context, 1), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope2), ProgId(SlotLabel.ProgIdPrefix + "2")]
+[ComVisible(true), Guid(ComIds.Telescope2), ProgId(SlotLabel.ProgIdStart + "2" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope2(ComContext context) : TelescopeComBase(context, 2), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope3), ProgId(SlotLabel.ProgIdPrefix + "3")]
+[ComVisible(true), Guid(ComIds.Telescope3), ProgId(SlotLabel.ProgIdStart + "3" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope3(ComContext context) : TelescopeComBase(context, 3), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope4), ProgId(SlotLabel.ProgIdPrefix + "4")]
+[ComVisible(true), Guid(ComIds.Telescope4), ProgId(SlotLabel.ProgIdStart + "4" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope4(ComContext context) : TelescopeComBase(context, 4), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope5), ProgId(SlotLabel.ProgIdPrefix + "5")]
+[ComVisible(true), Guid(ComIds.Telescope5), ProgId(SlotLabel.ProgIdStart + "5" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope5(ComContext context) : TelescopeComBase(context, 5), ITelescopeV4;
 
-[ComVisible(true), Guid(ComIds.Telescope6), ProgId(SlotLabel.ProgIdPrefix + "6")]
+[ComVisible(true), Guid(ComIds.Telescope6), ProgId(SlotLabel.ProgIdStart + "6" + SlotLabel.ProgIdEnd)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ITelescopeV4))]
 public sealed class Telescope6(ComContext context) : TelescopeComBase(context, 6), ITelescopeV4;

@@ -142,7 +142,7 @@ public sealed class ChartsAndSnapPageTests : IDisposable
 
         var top = Regex.Match(page, "<div class=\"dash-head\">(.*?)<div class=\"bar toolbar\">",
             RegexOptions.Singleline).Groups[1].Value;
-        foreach (var words in new[] { "GS Mount 1", "ASCOM.GS.Mounts.Telescope1", "class=\"cp-rows\"", "At home" })
+        foreach (var words in new[] { "GS Mount 1", "ASCOM.GS.Mount1.Telescope", "class=\"cp-rows\"", "At home" })
             top.ShouldContain(words);
     }
 

@@ -27,7 +27,7 @@ public static class ComClasses
         new(typeof(T), SlotLabel.ProgId(slot), slot, true, create);
 
     private static ComClass Api<T>(int slot, Func<ComContext, T> create) where T : MountApiComBase =>
-        new(typeof(T), $"GS.Mounts.MountApi{slot}", slot, false, create);
+        new(typeof(T), $"GS.Mount{slot}.MountApi", slot, false, create);
 
     public static IReadOnlyList<ComClass> All { get; } =
     [

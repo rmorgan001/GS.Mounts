@@ -96,6 +96,14 @@ What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. De
 - Messages thrown by the server (refusals, faults, registration problems) and log entries are English only, and the
   guide quotes two of them in English.
 
+## ProgIDs renamed (2026-12-01)
+
+- Telescopes are now `ASCOM.GS.Mount1.Telescope` to `…Mount6.Telescope`, and the mount API `GS.Mount1.MountApi` to
+  `GS.Mount6.MountApi`. Builds before had `ASCOM.GS.Mounts.TelescopeN` and `GS.Mounts.MountApiN`, which ConformU refuses.
+- Registering again removes the old names; until then a PC that had them shows both. Applications and scripts that saved
+  an old name must be pointed at the new one. The COM class IDs are unchanged.
+- Not run: the registration itself on a real machine, and ConformU against the new names.
+
 ## Smaller
 
 - The ASCOM `Name` is "GS Mount N", while the driver information and description still say "GreenSwamp Mounts".

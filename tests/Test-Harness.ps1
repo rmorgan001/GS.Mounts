@@ -18,7 +18,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Server = (Resolve-Path $Server).Path
 $Harness = (Resolve-Path $Harness).Path
-$progId = 'ASCOM.GS.Mounts.Telescope1'
+$progId = 'ASCOM.GS.Mount1.Telescope'
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
 $out = Join-Path (Split-Path $PSScriptRoot -Parent) 'out\harness'

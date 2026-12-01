@@ -101,7 +101,7 @@ public sealed class HelpTests : IDisposable
         // Names that no language changes.
         foreach (var name in new[]
                  {
-                     "ASCOM.GS.Mounts.Telescope1", "GS.Mounts.MountApi6", "GS Mount 1", "5050", "settings.json",
+                     "ASCOM.GS.Mount1.Telescope", "GS.Mount6.MountApi", "GS Mount 1", "5050", "settings.json",
                      "sites.json", "/register"
                  })
             page.ShouldContain(name);
@@ -115,7 +115,7 @@ public sealed class HelpTests : IDisposable
 
         var first = ComClasses.All.First(c => c.IsTelescope && c.Slot == 1).ProgId;
         page.ShouldContain(first);
-        page.ShouldContain(first[..^1] + "6");
+        page.ShouldContain(ComClasses.All.First(c => c.IsTelescope && c.Slot == 6).ProgId);
         page.ShouldContain(ComClasses.All.First(c => !c.IsTelescope && c.Slot == 1).ProgId);
         foreach (var topic in new[]
                  {

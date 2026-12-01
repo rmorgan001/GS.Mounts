@@ -60,7 +60,7 @@ public sealed class MountApiTests : IDisposable
     {
         var served = ComClasses.All.Where(c => !c.IsTelescope).ToArray();
 
-        served.Select(c => c.ProgId).ShouldBe(Enumerable.Range(1, 6).Select(n => $"GS.Mounts.MountApi{n}"));
+        served.Select(c => c.ProgId).ShouldBe(Enumerable.Range(1, 6).Select(n => $"GS.Mount{n}.MountApi"));
         served.Select(c => c.Slot).ShouldBe([1, 2, 3, 4, 5, 6]);
         ComClasses.All.Select(c => c.Type.GUID).Distinct().Count().ShouldBe(12);
         foreach (var item in served) ((IMountApi)item.Create(_context)).Slot.ShouldBe(item.Slot);

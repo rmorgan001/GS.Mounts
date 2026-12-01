@@ -186,7 +186,7 @@ public sealed class RegisterNeededTests : IDisposable
         record.Program.ShouldBe(@"C:\Old\server.exe");
         record.AppId.ShouldBe(ComIds.AppId);
         record.AscomTelescope.ShouldBe(true);
-        var api = view.Registration.Entries.First(e => e.ProgId.StartsWith("GS.Mounts.MountApi"));
+        var api = view.Registration.Entries.First(e => e.ProgId.EndsWith(".MountApi"));
         api.ChooserName.ShouldBeNull();
         api.Windows.Single().AscomTelescope.ShouldBeNull();
     }

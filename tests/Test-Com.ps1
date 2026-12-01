@@ -14,8 +14,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Server = (Resolve-Path $Server).Path
-$progIds = 1..6 | ForEach-Object { "ASCOM.GS.Mounts.Telescope$_" }
-$apiIds = 1..6 | ForEach-Object { "GS.Mounts.MountApi$_" }
+$progIds = 1..6 | ForEach-Object { "ASCOM.GS.Mount$_.Telescope" }
+$apiIds = 1..6 | ForEach-Object { "GS.Mount$($_).MountApi" }
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
 $hadData = Test-Path $data

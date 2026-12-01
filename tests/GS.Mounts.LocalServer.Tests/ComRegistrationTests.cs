@@ -59,7 +59,7 @@ public sealed class ComRegistrationTests : IDisposable
         var telescopes = ComClasses.All.Where(c => c.IsTelescope).ToArray();
 
         telescopes.Select(c => c.ProgId)
-            .ShouldBe(Enumerable.Range(1, 6).Select(n => $"ASCOM.GS.Mounts.Telescope{n}"));
+            .ShouldBe(Enumerable.Range(1, 6).Select(n => $"ASCOM.GS.Mount{n}.Telescope"));
         telescopes.Select(c => c.Slot).ShouldBe([1, 2, 3, 4, 5, 6]);
         var ids = telescopes.Select(c => c.Type.GUID).Append(Guid.Parse(ComIds.AppId)).ToArray();
         ids.Distinct().Count().ShouldBe(ids.Length);
@@ -108,6 +108,52 @@ public sealed class ComRegistrationTests : IDisposable
         }
     }
 
+    // Builds before 2026-12-01 named them ASCOM.GS.Mounts.TelescopeN, which ConformU refuses.
+    private static readonly string[] Earlier = [.. Enumerable.Range(1, 6).Select(n => $"ASCOM.GS.Mounts.Telescope{n}")];
+    private static readonly string[] EarlierApi = [.. Enumerable.Range(1, 6).Select(n => $"GS.Mounts.MountApi{n}")];
+
+    [Fact]
+    public void The_ProgId_ends_in_what_it_is_with_the_number_before_it()
+    {
+        ComClasses.All.Where(c => c.IsTelescope).ShouldAllBe(c => c.ProgId == $"ASCOM.GS.Mount{c.Slot}.Telescope");
+        ComClasses.All.Where(c => !c.IsTelescope).ShouldAllBe(c => c.ProgId == $"GS.Mount{c.Slot}.MountApi");
+    }
+
+    [Fact]
+    public void Writing_removes_the_names_an_earlier_build_registered()
+    {
+        foreach (var name in Earlier.Concat(EarlierApi)) _root.CreateSubKey($@"{name}\CLSID").Dispose();
+
+        ComRegistration.Write(_root, Exe, machineWide: false);
+
+        _root.GetSubKeyNames().ShouldNotContain(name => Earlier.Contains(name) || EarlierApi.Contains(name));
+        Value(@"ASCOM.GS.Mount1.Telescope\CLSID").ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Removal_takes_the_earlier_names_too()
+    {
+        ComRegistration.Write(_root, Exe, machineWide: true);
+        _root.CreateSubKey($@"{Earlier[0]}\CLSID").Dispose();
+        _root.CreateSubKey($@"{EarlierApi[0]}\CLSID").Dispose();
+
+        ComRegistration.Remove(_root);
+
+        _root.GetSubKeyNames().ShouldBe(["APPID", "CLSID"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void The_chooser_loses_the_earlier_names_when_the_new_ones_are_added()
+    {
+        var profile = new RecordingProfile();
+        foreach (var name in Earlier) profile.Registered[name] = "GS Mount";
+
+        ComRegistration.RegisterProfiles(profile);
+
+        profile.Registered.Keys.ShouldNotContain(name => Earlier.Contains(name));
+        profile.Registered.Count.ShouldBe(6);
+    }
+
     [Fact]
     public void Removal_leaves_nothing()
     {
@@ -131,7 +177,7 @@ public sealed class ComRegistrationTests : IDisposable
         ComRegistration.RegisterProfiles(profile);
 
         profile.Registered.OrderBy(p => p.Key).Select(p => (p.Key, p.Value)).ShouldBe(
-            Enumerable.Range(1, 6).Select(n => ($"ASCOM.GS.Mounts.Telescope{n}", $"GS Mount {n}")));
+            Enumerable.Range(1, 6).Select(n => ($"ASCOM.GS.Mount{n}.Telescope", $"GS Mount {n}")));
 
         ComRegistration.UnregisterProfiles(profile);
         profile.Registered.ShouldBeEmpty();

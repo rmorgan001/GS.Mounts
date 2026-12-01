@@ -94,8 +94,8 @@ jobs:
           $run = Start-Process (Get-Item "$app\unins000.exe").FullName '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
           if ($run.ExitCode -ne 0) { throw "Uninstall ended with $($run.ExitCode)" }
           Start-Sleep 5
-          foreach ($key in 'HKLM:\SOFTWARE\Classes\ASCOM.GS.Mounts.Telescope1',
-                           'HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mounts.Telescope1') {
+          foreach ($key in 'HKLM:\SOFTWARE\Classes\ASCOM.GS.Mount1.Telescope',
+                           'HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mount1.Telescope') {
             if (Test-Path $key) { throw "$key is still there" }
           }
 

@@ -77,7 +77,7 @@ public sealed class MenuTests : IDisposable
             mount.Groups[1].Value.ShouldContain($"aria-label=\"{title}\"");
             var shown = Regex.Replace(mount.Groups[3].Value, "<[^>]*>|<!--.*?-->", " ");
             shown.ShouldContain($"GS Mount {number}");
-            shown.ShouldContain($"ASCOM.GS.Mounts.Telescope{number}");
+            shown.ShouldContain($"ASCOM.GS.Mount{number}.Telescope");
             // A name the owner gave still shows beside the picture.
             shown.Contains("EQ6-R").ShouldBe(number == "2");
         }

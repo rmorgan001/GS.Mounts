@@ -21,8 +21,13 @@ namespace GS.Mounts.Abstractions;
 /// </summary>
 public static class SlotLabel
 {
-    /// <summary>A telescope's ProgId less its slot number.</summary>
-    public const string ProgIdPrefix = "ASCOM.GS.Mounts.Telescope";
+    /// <summary>
+    /// The start of a telescope's ProgId; the slot number follows. The device type ends it, as ASCOM's tools expect.
+    /// </summary>
+    public const string ProgIdStart = "ASCOM.GS.Mount";
+
+    /// <summary>The end of a telescope's ProgId.</summary>
+    public const string ProgIdEnd = ".Telescope";
 
     private const string ChooserPrefix = "GS Mount ";
 
@@ -30,7 +35,13 @@ public static class SlotLabel
     public static string ChooserName(int slot) => ChooserPrefix + slot;
 
     /// <summary>The ProgId of a slot's telescope driver.</summary>
-    public static string ProgId(int slot) => ProgIdPrefix + slot;
+    public static string ProgId(int slot) => ProgIdStart + slot + ProgIdEnd;
+
+    /// <summary>The name builds before 2026-12-01 gave it, which ConformU refuses; removed when registering.</summary>
+    public static string EarlierProgId(int slot) => $"ASCOM.GS.Mounts.Telescope{slot}";
+
+    /// <summary>The name those builds gave a slot's mount API; removed when registering.</summary>
+    public static string EarlierApiProgId(int slot) => $"GS.Mounts.MountApi{slot}";
 
     /// <summary>
     /// The name the user gave a slot's mount, or null if it has none. "Mount n", which earlier builds saved for a
