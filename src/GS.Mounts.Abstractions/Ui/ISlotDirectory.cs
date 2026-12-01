@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Health;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 
@@ -28,9 +29,23 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="PollsPerSecond">Polls achieved, or null when not connected.</param>
 /// <param name="Fault">The present fault, if any.</param>
 /// <param name="ControlMode">Who may command the slot.</param>
+/// <param name="Health">The slot's health.</param>
+/// <param name="OpenAlerts">Alerts of the slot still open, warnings and worse.</param>
+/// <param name="PollAchievedMs">The time from one poll to the next, or null.</param>
+/// <param name="PollTargetMs">The time asked for, or null.</param>
+/// <param name="PollStatus">What the poll rate check says.</param>
+/// <param name="ComClients">Connected ASCOM and API clients, the pages' own not counted.</param>
 public sealed record SlotOverview(
     int Slot, string DisplayName, string? DriverId, string? Port, LinkState Link, int Clients,
-    double? PollsPerSecond, string? Fault, ControlMode ControlMode);
+    double? PollsPerSecond, string? Fault, ControlMode ControlMode, MountHealth? Health = null, int OpenAlerts = 0,
+    double? PollAchievedMs = null, double? PollTargetMs = null, HealthStatus PollStatus = HealthStatus.Unknown,
+    int ComClients = 0);
+
+/// <summary>One slot's health with the changes of the last hour.</summary>
+/// <param name="Current">The health now.</param>
+/// <param name="History">The changes of colour, oldest first.</param>
+public sealed record MountHealthDetail(
+    MountHealth Current, IReadOnlyList<(DateTime Utc, OverallHealth Overall)> History);
 
 /// <summary>What the user interface knows of the slots. Reading it causes no hardware traffic.</summary>
 public interface ISlotDirectory
@@ -44,6 +59,9 @@ public interface ISlotDirectory
     /// <summary>The dashboard of one slot, numbered from 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">There is no such slot.</exception>
     IMountPanel Panel(int slot);
+
+    /// <summary>One slot's health, numbered from 1.</summary>
+    MountHealthDetail Health(int slot) => throw new NotSupportedException("Health is not known here");
 
     /// <summary>STOP ALL: an emergency stop on every slot.</summary>
     void StopAll();

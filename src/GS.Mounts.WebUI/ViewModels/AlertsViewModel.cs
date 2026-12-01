@@ -98,7 +98,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     private bool Passes(Alert a) =>
         (Slot is null || (a.Slot ?? 0) == Slot)
         && (Severity is null || a.Severity == Severity)
-        && (Tab == NoticeTab.All || a.Unread);
+        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain);
 
     /// <summary>The alerts shown, as comma separated values.</summary>
     public string Csv()

@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Anschluss</value></data>
   <data name="Link" xml:space="preserve"><value>Verbindung</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Abfragen/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Abfrage (Ist / Soll)</value></data>
   <data name="Control" xml:space="preserve"><value>Steuerung</value></data>
   <data name="Fault" xml:space="preserve"><value>Störung</value></data>
   <data name="Name" xml:space="preserve"><value>Name</value></data>
@@ -721,4 +721,86 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} Warnung</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} Warnungen</value></data>
   <data name="Stop" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>OK · {0} Clients</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>OK · {0} Client</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>Gelb: {0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>Rot: {0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0} (erholt sich)</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>Nicht eingerichtet</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>durch eine Störung getrennt</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>nicht verbunden</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>verbunden</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>Verbindung gestört</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>serieller Fehler, Neuverbindung läuft</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>Position ist {0:0} ms alt</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>noch keine Position</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>Abfragerate {0:0}% vom Soll</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>noch nicht genug Abfragen</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95% der Antworten innerhalb {0:0.#} ms</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>keine Antworten gemessen</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} Verbindungsfehler je 100 Anfragen</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>noch keine Anfragen</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>längste Pulswartezeit {0:0.#} Abfragen</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>keine Pulse gemessen</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>Pulslängen auf {0:0.#} ms genau</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>kein Guiding</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>keine aktiven Meldungen</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° bis zu einer Grenze</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>Grenze erreicht</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>keine Grenze aktiv</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>vollständig eingerichtet</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>eine Einstellung wurde auf den Standard zurückgesetzt</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>es gibt keinen Standort</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>der serielle Anschluss fehlt</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>die Einstellungen sind unbrauchbar</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>die Uhr hat eine Zeitquelle</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>die Uhr hat keine Zeitquelle</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>Uhr noch nicht gelesen</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>eine Treiberprüfung schlug fehl: {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Zustand</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Montierung</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Montierung · Treiber · Anschluss</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Zeigen, wie das ermittelt wurde</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Offene Meldungen dieser Montierung</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0}, weil: {1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>Grün</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>Gelb</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>Rot</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>Grau</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>Prüfung</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>Wert</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>Seit</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>Erläuterung</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>in Ordnung</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>Die letzte Stunde</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>Schwellenwerte anpassen</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>So wird der Zustand ermittelt</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>Die schlechteste Prüfung entscheidet. Unbekannte Prüfungen zählen nicht. Eine bessere Farbe erscheint erst, wenn sie 30 Sekunden angehalten hat.</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>Verbindungsstatus</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>Datenaktualität</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>Abfragerate</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>Antwortzeit</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>Verbindungsfehler</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>Pulsverzögerung</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>Pulsgenauigkeit</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>Meldungen</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>Grenzen</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>Konfiguration</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>Uhr</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>Treiberprüfungen</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>Zustandsschwellen</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>Rot muss schlechter als Gelb sein. Ein leeres rotes Feld bei der Datenaktualität verwendet das Alter, ab dem eine Position nicht mehr genutzt wird.</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>Gelb: Abfrageintervalle; Rot: Sekunden</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>% vom Soll, darunter</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>mal Basiswert</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>je 100 Anfragen</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>Abfragen</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>Millisekunden Abweichung</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>Grad bis zur Grenze</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Zustand nicht lesbar</value></data>
 </root>

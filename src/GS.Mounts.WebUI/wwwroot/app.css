@@ -329,6 +329,36 @@ tbody tr:hover td { background: var(--panel-raised); }
 tr.unused td { color: var(--mare); }
 td.fault, td.link-SerialFault, td.link-Degraded { color: var(--red); }
 td.link-Connected { color: var(--green); font-weight: 600; }
+
+/* ===== Health: a dot beside the words, never colour alone; the theme's colours, so night stays red ===== */
+.health-Green { --health: var(--green); }
+.health-Amber { --health: var(--yellow); }
+.health-Red { --health: var(--red); }
+.health-Grey { --health: var(--mare); }
+.health-dot { display: inline-block; flex: none; width: .75em; height: .75em; border-radius: 50%; background: var(--health, var(--mare)); }
+button.health-cell { display: inline-flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+button.health-cell:hover span:last-child { text-decoration: underline; }
+a.health-alerts { margin-left: 10px; white-space: nowrap; color: var(--yellow); }
+td.poll-Warning { color: var(--yellow); }
+td.poll-Error { color: var(--red); }
+
+/* Narrow enough for a setup card. */
+.health-thresholds th, .health-thresholds td { padding: 6px; }
+.health-thresholds input { width: 4rem; }
+.health-thresholds small { display: block; color: var(--mare); }
+
+/* The health dialog */
+.confirm.health-dialog { width: 64rem; max-width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box; border-color: var(--green); }
+.health-dialog h3 { margin: 0 0 .8rem; }
+.health-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.health-dialog h4 { margin: .8rem 0 .4rem; }
+.health-headline { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.health-checks td:first-child { white-space: nowrap; }
+.health-timeline { position: relative; height: 14px; background: var(--panel-raised); border-radius: var(--radius-sm); overflow: hidden; }
+.health-segment { position: absolute; top: 0; bottom: 0; background: var(--health); }
+.health-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.health-note { color: var(--mare); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .message { border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); border-left: 4px solid var(--red); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
 .message.ok { border-color: color-mix(in srgb, var(--green) 45%, transparent); border-left-color: var(--green); }
 .banner { background: var(--green); color: var(--green-ink); padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; }

@@ -497,6 +497,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
         ControlMode = s.ControlMode;
+        Show(s.Health);
         AllowRawCommands = s.AllowRawCommands;
         Fields.Clear();
         foreach (var field in Drivers.SelectMany(d => d.Fields))
@@ -506,6 +507,55 @@ public sealed class SlotSetupViewModel : ObservableObject
             Fields[field.Key] = node is null ? ShownDefault(field) : AsShown(field, node);
         }
         ErrorMessage = null;
+    }
+
+    /// <summary>The health thresholds that can be chosen.</summary>
+    public IReadOnlyList<HealthRow> HealthRows { get; } =
+    [
+        new("freshness"), new("pollRate"), new("roundTrip"), new("linkErrors"), new("pulseLatency"),
+        new("pulseAccuracy"), new("limits", hasRed: false)
+    ];
+
+    /// <summary>Puts every threshold back to its default; saved with the rest.</summary>
+    public void ResetHealth()
+    {
+        Show(new HealthSettings());
+        OnPropertyChanged(nameof(HealthRows));
+    }
+
+    private void Show(HealthSettings health)
+    {
+        void Boxes(int row, double amber, double? red)
+        {
+            HealthRows[row].Amber = Text(amber);
+            HealthRows[row].Red = red is { } figure ? Text(figure) : "";
+        }
+
+        Boxes(0, health.FreshnessAmberIntervals, health.FreshnessRedSeconds);
+        Boxes(1, health.PollRateAmberPercent, health.PollRateRedPercent);
+        Boxes(2, health.RoundTripAmberFactor, health.RoundTripRedFactor);
+        Boxes(3, health.LinkErrorsAmber, health.LinkErrorsRed);
+        Boxes(4, health.PulseLatencyAmberPolls, health.PulseLatencyRedPolls);
+        Boxes(5, health.PulseAccuracyAmberMs, health.PulseAccuracyRedMs);
+        Boxes(6, health.LimitAmberDegrees, null);
+    }
+
+    private HealthSettings Thresholds()
+    {
+        double Amber(int row) => Number(HealthRows[row].Amber, $"Amber threshold {row + 1}");
+        double Red(int row) => Number(HealthRows[row].Red, $"Red threshold {row + 1}");
+        return new HealthSettings
+        {
+            FreshnessAmberIntervals = Amber(0),
+            // Empty leaves the age at which a position is no longer used.
+            FreshnessRedSeconds = HealthRows[0].Red.Trim().Length == 0 ? null : Red(0),
+            PollRateAmberPercent = Amber(1), PollRateRedPercent = Red(1),
+            RoundTripAmberFactor = Amber(2), RoundTripRedFactor = Red(2),
+            LinkErrorsAmber = Amber(3), LinkErrorsRed = Red(3),
+            PulseLatencyAmberPolls = Amber(4), PulseLatencyRedPolls = Red(4),
+            PulseAccuracyAmberMs = Amber(5), PulseAccuracyRedMs = Red(5),
+            LimitAmberDegrees = Amber(6)
+        };
     }
 
     /// <summary>Saves the slot's own values as a new saved site, and links the slot to it.</summary>
@@ -637,6 +687,7 @@ public sealed class SlotSetupViewModel : ObservableObject
                 TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,
+            Health = Thresholds(),
             AllowRawCommands = AllowRawCommands,
             MoveRates = [.. MoveRates.Select((text, i) => Number(text, $"Move rate {i + 1}"))],
             GuidePulses =

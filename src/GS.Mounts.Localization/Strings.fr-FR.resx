@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>Port</value></data>
   <data name="Link" xml:space="preserve"><value>Liaison</value></data>
   <data name="Clients" xml:space="preserve"><value>Clients</value></data>
-  <data name="PollRate" xml:space="preserve"><value>Interrogations/s</value></data>
+  <data name="PollRate" xml:space="preserve"><value>Interrogation (réel / cible)</value></data>
   <data name="Control" xml:space="preserve"><value>Contrôle</value></data>
   <data name="Fault" xml:space="preserve"><value>Défaut</value></data>
   <data name="Name" xml:space="preserve"><value>Nom</value></data>
@@ -721,4 +721,86 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TrayWarning" xml:space="preserve"><value>{0} avertissement</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} avertissements</value></data>
   <data name="Stop" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>OK · {0} clients connectés</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>OK · {0} client connecté</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>Orange : {0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>Rouge : {0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0} (en cours de rétablissement)</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>Non connectée</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>Non configurée</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>déconnectée par un défaut</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>non connectée</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>connectée</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>liaison dégradée</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>défaut série, reconnexion en cours</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>position vieille de {0:0} ms</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>pas encore de position</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>fréquence d’interrogation à {0:0} % de la cible</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>pas encore assez d’interrogations</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95 % des réponses en moins de {0:0.#} ms</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>aucune réponse mesurée</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>{0:0.##} erreurs de liaison pour 100 requêtes</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>pas encore de requêtes</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>attente d’impulsion maximale de {0:0.#} interrogations</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>aucune impulsion mesurée</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>durées d’impulsion à {0:0.#} ms près</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>pas de guidage</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>aucune alerte active</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>à {0:0.#}° d’une limite</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>limite atteinte</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>aucune limite applicable</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>configuration complète</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>un réglage a été remis à sa valeur par défaut</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>aucun site défini</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>le port série est absent</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>les réglages sont inutilisables</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>l’horloge a une source de temps</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>l’horloge n’a pas de source de temps</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>horloge pas encore lue</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>un contrôle du pilote a échoué : {0}</value></data>
+  <data name="Health" xml:space="preserve"><value>Santé</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>Monture</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>Monture · pilote · port</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>Montrer comment cela a été établi</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>Notifications ouvertes de cette monture</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0} car : {1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>Vert</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>Orange</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>Rouge</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>Gris</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>Contrôle</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>Valeur</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>Depuis</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>Explication</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>correct</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>Échec</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>La dernière heure</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>Ajuster les seuils</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>Comment la santé est calculée</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>Le plus mauvais contrôle l’emporte. Les contrôles inconnus sont ignorés. Une meilleure couleur n’apparaît qu’après avoir tenu 30 secondes.</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>État de la liaison</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>Fraîcheur des données</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>Fréquence d’interrogation</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>Temps de réponse</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>Erreurs de liaison</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>Latence des impulsions</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>Précision des impulsions</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>Alertes</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>Limites</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>Horloge</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>Contrôles du pilote</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>Seuils de santé</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>Le rouge doit être pire que l’orange. Un champ rouge vide pour la fraîcheur des données reprend l’âge au-delà duquel une position n’est plus utilisée.</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>orange : intervalles ; rouge : secondes</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>% de la cible, en dessous</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>fois la référence</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>pour 100 requêtes</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>interrogations</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>millisecondes d’écart</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>degrés avant une limite</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>Santé illisible</value></data>
 </root>

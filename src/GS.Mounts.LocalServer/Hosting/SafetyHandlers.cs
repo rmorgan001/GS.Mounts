@@ -71,7 +71,7 @@ public sealed class SafetyHandlers : IDisposable
         _slots.EmergencyShutdownAll(Deadline);
         Log(MonitorType.Warning, $"The process is ending ({reason}); the mounts were stopped");
         // A sign-out or shutdown asked for by someone is not a failure; a crash is.
-        _alerts?.Raise("server.emergencyStop",
+        _alerts?.Raise(AlertCatalog.EmergencyStop,
             reason.Contains("exception", StringComparison.OrdinalIgnoreCase)
                 ? AlertSeverity.Critical
                 : AlertSeverity.Warning,
@@ -90,7 +90,7 @@ public sealed class SafetyHandlers : IDisposable
         _slots.SuspendAll();
         if (_alerts is null) Log(MonitorType.Warning, "The computer is going to sleep; the mounts were stopped");
         else
-            _alerts.Raise("server.sleep", AlertSeverity.Warning, null, "Safety",
+            _alerts.Raise(AlertCatalog.ServerSleep, AlertSeverity.Warning, null, "Safety",
                 "The computer is going to sleep; the mounts were stopped");
     }
 
@@ -100,8 +100,8 @@ public sealed class SafetyHandlers : IDisposable
         if (Interlocked.Exchange(ref _asleep, 0) == 0) return;
         const string woken = "The computer has woken; reconnecting. Tracking stays off until asked for";
         Log(MonitorType.Information, woken);
-        _alerts?.Note("server.woke", AlertSeverity.Info, null, "Safety", woken);
-        _alerts?.Resolve("server.sleep");
+        _alerts?.Note(AlertCatalog.ServerWoke, AlertSeverity.Info, null, "Safety", woken);
+        _alerts?.Resolve(AlertCatalog.ServerSleep);
         _slots.ResumeAll();
     }
 

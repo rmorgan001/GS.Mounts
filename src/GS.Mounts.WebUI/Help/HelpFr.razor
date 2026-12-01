@@ -10,6 +10,7 @@
         <li><a href="help#sites">Sites d’observation</a></li>
         <li><a href="help#limits">Limites et vitesses de guidage</a></li>
         <li><a href="help#dashboard">Piloter une monture</a></li>
+        <li><a href="help#health">Santé des montures</a></li>
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
@@ -260,6 +261,25 @@
                 Avec <strong>Dithering avec PHD2</strong>, PHD2 effectue un dithering entre les poses ; un échec est
                 affiché et la séquence continue. Fermer la fenêtre ne l’arrête pas ; déconnecter la monture ou mettre
                 l’ordinateur en veille, si. <strong>Tout arrêter</strong> arrête la monture, pas l’obturateur.</dd>
+        </dl>
+    </section>
+
+    <section id="health">
+        <h2>Santé des montures</h2>
+        <p>Chaque monture affiche une couleur avec la raison en toutes lettres, selon le plus mauvais de ses contrôles.</p>
+        <dl>
+            <dt>Vue d’ensemble</dt>
+            <dd>Une ligne par monture : sa santé et la raison, avec <strong>⚠</strong> et le nombre de notifications ouvertes ; son nom Chooser et son ProgId ; son nom, pilote et port ; les clients ASCOM et API connectés ; et le temps entre interrogations, réel et demandé.</dd>
+            <dt>Couleurs</dt>
+            <dd><strong>Vert</strong> : connectée et tous les contrôles réussis. <strong>Orange</strong> : fonctionne, avec un avertissement. <strong>Rouge</strong> : un échec, y compris une déconnexion due à un défaut. <strong>Gris</strong> : non connectée par choix, ou non configurée. Une couleur plus mauvaise apparaît aussitôt ; une meilleure seulement après avoir tenu 30 secondes.</dd>
+            <dt>Dialogue de santé</dt>
+            <dd>Cliquez sur la santé d’une monture pour voir tous les contrôles, le plus mauvais d’abord, avec valeur, seuils et durée, les couleurs de la dernière heure et les liens vers ses notifications, les journaux, les graphiques et ses seuils.</dd>
+            <dt>Contrôles</dt>
+            <dd>État de la liaison, fraîcheur des données, fréquence d’interrogation, temps de réponse, erreurs de liaison, latence et précision des impulsions pendant le guidage, notifications, limites, configuration, horloge de l’ordinateur et ceux qu’ajoute le pilote. Un contrôle impossible est inconnu et ignoré.</dd>
+            <dt>Notifications et couleur</dt>
+            <dd>Seules certaines notifications colorent une monture : les siennes, sur ce qu’aucun autre contrôle ne mesure. Une durable colore jusqu’à sa fin, une ponctuelle 10 minutes ou jusqu’à sa lecture, et un arrêt de sécurité reste rouge jusqu’à sa lecture. L’arrêt d’urgence et STOP ALL ne colorent rien.</dd>
+            <dt>Seuils</dt>
+            <dd>La <strong>Configuration</strong> d’une monture a des <strong>Seuils de santé</strong> : où chaque valeur devient orange puis rouge, et <strong>Rétablir les valeurs par défaut</strong>. Ils sont enregistrés avec les autres réglages.</dd>
         </dl>
     </section>
 

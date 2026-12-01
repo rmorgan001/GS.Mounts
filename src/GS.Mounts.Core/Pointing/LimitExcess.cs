@@ -52,10 +52,34 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
         AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
         bool tracking)
     {
+        var (hourAngle, horizon, axis) =
+            Past(geometry, mount, localSiderealHours, minimumAltitudeDegrees, tracking);
+        static double Beyond(double? value) => value > Tolerance ? value.Value : 0;
+        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis));
+    }
+
+    /// <summary>
+    /// The fewest degrees left to any limit that applies, zero or less once it is reached; null if none applies.
+    /// The arguments are those of <see cref="Measure"/>.
+    /// </summary>
+    public static double? Margin(
+        AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
+        bool tracking)
+    {
+        var (hourAngle, horizon, axis) =
+            Past(geometry, mount, localSiderealHours, minimumAltitudeDegrees, tracking);
+        return new[] { -hourAngle, -horizon, -axis }.Min();
+    }
+
+    // How far past each limit, negative while short of it, or null where the limit does not apply.
+    private static (double? HourAngle, double? Horizon, double? Axis) Past(
+        AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
+        bool tracking)
+    {
         var options = geometry.Options;
         var app = geometry.MountToApp(mount);
         var german = options.Mode == AlignmentMode.GermanPolar;
-        double hourAngle = 0, horizon = 0, axis = 0;
+        double? hourAngle = null, horizon = null, axis = null;
 
         if (german)
         {
@@ -77,7 +101,6 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
             && !(tracking && german && geometry.SideOfPier(app) == PierSide.West))
             horizon = minimum - geometry.ToHorizontal(app).AltitudeDegrees;
 
-        static double Beyond(double value) => value > Tolerance ? value : 0;
-        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis));
+        return (hourAngle, horizon, axis);
     }
 }

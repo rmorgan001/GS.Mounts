@@ -10,6 +10,7 @@
         <li><a href="help#sites">Siti di osservazione</a></li>
         <li><a href="help#limits">Limiti e velocità di guida</a></li>
         <li><a href="help#dashboard">Usare una montatura</a></li>
+        <li><a href="help#health">Stato delle montature</a></li>
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
@@ -258,6 +259,25 @@
                 <strong>Dithering con PHD2</strong> PHD2 esegue il dithering tra le pose; un errore è mostrato e la
                 sequenza continua. Chiudere la finestra non la ferma; scollegare la montatura o la sospensione del
                 computer sì. <strong>Ferma tutto</strong> ferma la montatura, non l’otturatore.</dd>
+        </dl>
+    </section>
+
+    <section id="health">
+        <h2>Stato delle montature</h2>
+        <p>Ogni montatura mostra un colore con il motivo a parole, dato dal peggiore dei suoi controlli.</p>
+        <dl>
+            <dt>Panoramica</dt>
+            <dd>Una riga per montatura: stato e motivo, con <strong>⚠</strong> e il numero di avvisi aperti; nome nel Chooser e ProgId; nome, driver e porta; i client ASCOM e API connessi; e il tempo tra le letture, ottenuto e richiesto.</dd>
+            <dt>Colori</dt>
+            <dd><strong>Verde</strong>: connessa e tutti i controlli superati. <strong>Giallo</strong>: funziona, con un’attenzione. <strong>Rosso</strong>: qualcosa non è riuscito, compresa una disconnessione per un guasto. <strong>Grigio</strong>: non connessa per scelta, o non configurata. Un colore peggiore appare subito; uno migliore solo dopo essere durato 30 secondi.</dd>
+            <dt>Finestra dello stato</dt>
+            <dd>Un clic sullo stato mostra tutti i controlli, il peggiore per primo, con valore, soglie e durata, i colori dell’ultima ora e i collegamenti ad avvisi, registri, grafici e soglie.</dd>
+            <dt>Controlli</dt>
+            <dd>Stato del collegamento, aggiornamento dei dati, frequenza di lettura, tempo di risposta, errori di collegamento, latenza e precisione degli impulsi durante la guida, avvisi, limiti, configurazione, orologio del computer e quelli aggiunti dal driver. Un controllo non eseguibile è sconosciuto e ignorato.</dd>
+            <dt>Avvisi e colore</dt>
+            <dd>Solo alcuni avvisi colorano una montatura: i suoi, su ciò che nessun altro controllo misura. Uno duraturo colora fino alla fine, uno occasionale per 10 minuti o finché letto, e un arresto di sicurezza resta rosso finché letto. L’arresto di emergenza e STOP ALL non colorano nulla.</dd>
+            <dt>Soglie</dt>
+            <dd>La <strong>Configurazione</strong> di una montatura ha le <strong>Soglie di stato</strong>: dove ogni valore diventa giallo e rosso, e <strong>Ripristina i valori predefiniti</strong>. Si salvano con le altre impostazioni.</dd>
         </dl>
     </section>
 

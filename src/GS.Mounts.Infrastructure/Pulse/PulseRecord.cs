@@ -24,9 +24,10 @@ namespace GS.Mounts.Infrastructure.Pulse;
 /// <param name="GuideRateDegreesPerSecond">Signed guide rate.</param>
 /// <param name="Rejected">The pulse did not run as requested.</param>
 /// <param name="BacklashMilliseconds">The part of the length added to take up backlash.</param>
+/// <param name="Refused">The mount refused the start, or did not answer it.</param>
 public sealed record PulseRecord(
     Axis Axis, int RequestedMilliseconds, double ActualMilliseconds, double GuideRateDegreesPerSecond, bool Rejected,
-    int BacklashMilliseconds = 0);
+    int BacklashMilliseconds = 0, bool Refused = false);
 
 /// <summary>How a cancelled pulse ends.</summary>
 public enum PulseEnd
