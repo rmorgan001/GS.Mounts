@@ -803,4 +803,6 @@
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>偏差毫秒数</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>距限位的度数</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>无法读取健康状态</value></data>
+  <data name="PanelShow" xml:space="preserve"><value>显示</value></data>
+  <data name="PanelTelemetry" xml:space="preserve"><value>实时数据</value></data>
 </root>

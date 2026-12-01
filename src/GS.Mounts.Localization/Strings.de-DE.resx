@@ -803,4 +803,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>Millisekunden Abweichung</value></data>
   <data name="HealthUnitLimits" xml:space="preserve"><value>Grad bis zur Grenze</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Zustand nicht lesbar</value></data>
+  <data name="PanelShow" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="PanelTelemetry" xml:space="preserve"><value>Telemetrie</value></data>
 </root>
