@@ -18,6 +18,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -41,7 +42,9 @@ public sealed class SpiralDialogTests : IDisposable
         var view = new MountDashboardViewModel(Directory.Panel(1));
         view.ConnectCommand.Execute(null);
         view.ToggleTrackingCommand.Execute(null);
-        view.TargetRightAscension = (At(view).RightAscensionHours - 1).ToString(CultureInfo.CurrentCulture);
+        // Wrapped, or the hour before 0 would be refused at some times of day.
+        view.TargetRightAscension =
+            Angles.Normalize24(At(view).RightAscensionHours - 1).ToString(CultureInfo.CurrentCulture);
         view.TargetDeclination = 60.ToString(CultureInfo.CurrentCulture);
         view.OpenGoTo();
         view.ConfirmSlew();
