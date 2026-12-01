@@ -113,7 +113,8 @@ public sealed class PanelSwitchTests : IDisposable
     }
 
     private static RenderFragment Panel(
-        PanelLayout layout, string id, RenderFragment content, bool always = false) => builder =>
+        PanelLayout layout, string id, RenderFragment content, bool always = false,
+        EventCallback removed = default) => builder =>
     {
         builder.OpenComponent<CascadingValue<PanelLayout>>(0);
         builder.AddComponentParameter(1, "Value", layout);
@@ -123,6 +124,7 @@ public sealed class PanelSwitchTests : IDisposable
             inner.AddComponentParameter(1, nameof(SwitchablePanel.PanelId), id);
             inner.AddComponentParameter(2, nameof(SwitchablePanel.ChildContent), content);
             inner.AddComponentParameter(3, nameof(SwitchablePanel.Always), always);
+            inner.AddComponentParameter(4, nameof(SwitchablePanel.OnRemoved), removed);
             inner.CloseComponent();
         }));
         builder.CloseComponent();
@@ -196,13 +198,11 @@ public sealed class PanelSwitchTests : IDisposable
     }
 
     [Theory]
-    [InlineData("actions")]
-    [InlineData("hand")]
     [InlineData("telemetry")]
     [InlineData("charts")]
     [InlineData("snap")]
     [InlineData("statistics")]
-    public async Task Only_the_gauges_and_the_3D_model_can_be_switched_off(string panel)
+    public async Task Only_the_Main_tab_s_four_cards_can_be_switched_off(string panel)
     {
         _storage.Kept[(1, panel)] = false;
         var layout = await Layout();
@@ -211,7 +211,30 @@ public sealed class PanelSwitchTests : IDisposable
         await layout.Toggle(panel);
 
         layout.IsShown(panel).ShouldBeTrue();
-        PanelLayout.Panels.ShouldBe(["gauges", "model3d"]);
+        PanelLayout.Panels.ShouldBe(["actions", "hand", "gauges", "model3d"]);
+    }
+
+    // So that what the hand control's buttons set moving can be stopped as they go.
+    [Fact]
+    public async Task Switching_a_panel_off_is_told_once_to_whoever_asks()
+    {
+        var layout = await Layout();
+        var told = 0;
+        var removed = EventCallback.Factory.Create(this, () => told++);
+        RenderFragment Hand() => Panel(layout, "hand", _ => { }, removed: removed);
+        await _renderer.Show(Hand());
+        await Settle();
+        told.ShouldBe(0);
+
+        await Toggle(layout, "hand");
+        await Settle();
+        await _renderer.Show(Hand());
+        await Settle();
+        told.ShouldBe(1);
+
+        await Toggle(layout, "hand");
+        await Settle();
+        told.ShouldBe(1);
     }
 
     // As on the 3D model's own tab, where there is no switch.
@@ -280,16 +303,17 @@ public sealed class PanelSwitchTests : IDisposable
     }
 
     [Fact]
-    public async Task The_Main_tab_has_the_two_switches_above_the_actions()
+    public async Task The_Main_tab_has_the_four_switches_above_its_cards()
     {
         var page = await Page("/mount/1");
 
         var bar = Regex.Match(page, "<div class=\"panel-bar\".*?</div>", RegexOptions.Singleline).Value;
         var buttons = Regex.Matches(bar, "<button[^>]*data-panel=\"(\\w+)\"[^>]*aria-pressed=\"(\\w+)\"");
-        buttons.Select(b => b.Groups[1].Value).ShouldBe(["gauges", "model3d"]);
+        buttons.Select(b => b.Groups[1].Value).ShouldBe(["actions", "hand", "gauges", "model3d"]);
         buttons.ShouldAllBe(b => b.Groups[2].Value == "true");
-        // The two switches and no other button.
-        Regex.Matches(bar, "<button").Count.ShouldBe(2);
+        // The four switches and no other button.
+        Regex.Matches(bar, "<button").Count.ShouldBe(4);
+        bar.ShouldContain("Hand control");
         bar.ShouldContain("\u2713");
         var at = page.IndexOf("class=\"panel-bar\"", StringComparison.Ordinal);
         at.ShouldBeGreaterThan(page.IndexOf("class=\"mount-tabs\"", StringComparison.Ordinal));

@@ -10,6 +10,7 @@
 
 @code {
     private PanelLayout? _followed;
+    private bool _wasShown;
 
     [CascadingParameter]
     public PanelLayout Layout { get; set; } = default!;
@@ -24,6 +25,10 @@
     [Parameter]
     public bool Always { get; set; }
 
+    /// <summary>The panel has been switched off.</summary>
+    [Parameter]
+    public EventCallback OnRemoved { get; set; }
+
     protected override void OnParametersSet()
     {
         if (_followed == Layout) return;
@@ -33,6 +38,14 @@
     }
 
     private void Redraw(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var shown = Always || Layout.IsShown(PanelId);
+        var removed = _wasShown && !shown;
+        _wasShown = shown;
+        if (removed) await OnRemoved.InvokeAsync();
+    }
 
     public void Dispose()
     {

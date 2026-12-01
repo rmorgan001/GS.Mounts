@@ -76,9 +76,14 @@ else
         <div class="@(setup ? "kept-tabs" : $"cards dash tab-{Shown}{(state.Connected ? "" : " offline")}")" hidden="@setup">
             @if (!setup && Shown == MountBar.Main && can is not null)
             {
-                <ActionsCard View="_view" Slot="Slot" Can="can" Breakout="true" SpiralWanted="() => _spiralShown = true" />
+                <SwitchablePanel PanelId="actions">
+                    <ActionsCard View="_view" Slot="Slot" Can="can" Breakout="true" SpiralWanted="() => _spiralShown = true" />
+                </SwitchablePanel>
 
-                <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
+                @* Switched off, its buttons are gone, so what they set moving stops. *@
+                <SwitchablePanel PanelId="hand" OnRemoved="ReleaseMoves">
+                    <HandControl View="_view" Slot="Slot" Can="can" Breakout="true" />
+                </SwitchablePanel>
 
                 <SwitchablePanel PanelId="gauges">
                     <GaugesCard Slot="Slot" State="state" />
