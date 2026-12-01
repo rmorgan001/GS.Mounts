@@ -19,7 +19,13 @@
     [CascadingParameter]
     public PanelLayout Layout { get; set; } = default!;
 
-    private static string Name(string panel) => panel == PanelLayout.Model3D ? "Model3D" : "Gauges";
+    private static string Name(string panel) => panel switch
+    {
+        "actions" => "Actions",
+        "hand" => "Move",
+        "gauges" => "Gauges",
+        _ => "Model3D"
+    };
 
     protected override void OnInitialized() => Layout.Changed += Redraw;
 

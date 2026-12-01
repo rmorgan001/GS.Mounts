@@ -38,7 +38,7 @@ public sealed class PanelLayout(IPanelStorage storage)
     public const string Model3D = "model3d";
 
     /// <summary>The panels of a mount's Main tab that can be switched off; everything else always shows.</summary>
-    public static IReadOnlyList<string> Panels { get; } = ["gauges", Model3D];
+    public static IReadOnlyList<string> Panels { get; } = ["actions", "hand", "gauges", Model3D];
 
     private Dictionary<string, bool> _shown = [];
     private bool _narrow;
