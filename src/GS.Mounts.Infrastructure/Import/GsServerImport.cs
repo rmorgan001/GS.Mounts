@@ -24,7 +24,7 @@ using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Infrastructure.Import;
 
-/// <summary>Import from GSServer (docs/specs/gsserver-import.md).</summary>
+/// <summary>Import from GSServer (docs/specs/gsserver-import.md), another mount or a file (docs/specs/mount-import.md).</summary>
 /// <param name="settings">Where the slot is saved.</param>
 /// <param name="monitor">The log.</param>
 /// <param name="isRunning">Whether a slot's mount is connected.</param>
@@ -33,23 +33,27 @@ namespace GS.Mounts.Infrastructure.Import;
 /// <param name="drivers">The installed drivers, for the options they can take.</param>
 /// <param name="sites">The saved sites, one of which an imported site becomes; without them the slot keeps it.</param>
 /// <param name="isSlewing">Whether a slot's mount is on its way somewhere.</param>
+/// <param name="readFile">Reads a mount's file as that slot's settings; without it no file is imported.</param>
 public sealed class GsServerImport(
     ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
     IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null,
-    ISiteManager? sites = null, Func<int, bool>? isSlewing = null) : IGsServerImport
+    ISiteManager? sites = null, Func<int, bool>? isSlewing = null,
+    Func<int, string, SlotSettings>? readFile = null) : IGsServerImport
 {
     private const string Properties = "GS.Server.Properties.";
     private const string Sky = Properties + "SkyTelescope";
     private const string ProgramConfig = "GS.Server.exe.config";
-    private const string ImportedSite = "Imported from GSServer";
+    private const string GsServer = "GSServer";
     // How near a saved site must be to count as the same place.
     private const double SameDegrees = 0.000001;
     private const double SameMetres = 1;
 
     private sealed class Mapped(
-        int slot, ImportSource source, IReadOnlyList<ImportGroupPreview> groups, ImportReport report,
+        int slot, ImportSource source, string origin, IReadOnlyList<ImportGroupPreview> groups, ImportReport report,
         IReadOnlyList<ImportItem> items) : IImportPreview
     {
+        /// <summary>What the settings came from, as the log and a site made for them say it.</summary>
+        public string Origin => origin;
         public int Slot => slot;
         public ImportSource Source => source;
         public IReadOnlyList<ImportGroupPreview> Groups => groups;
@@ -64,6 +68,76 @@ public sealed class GsServerImport(
 
     public IImportPreview PreviewContent(int slot, string name, string content) =>
         Map(slot, new ImportSource(name, "unknown", DateTime.UtcNow), GsServerConfig.Parse(name, content));
+
+    public IReadOnlyList<ImportSource> Mounts(int slot) => [.. Enumerable.Range(1, SlotSettings.SlotCount)
+        .Where(n => n != slot).Select(settings.GetSlot).Where(s => s.IsConfigured)
+        .Select(s => new ImportSource(
+            string.IsNullOrWhiteSpace(s.DisplayName)
+                ? SlotLabel.ChooserName(s.Slot)
+                : $"{SlotLabel.ChooserName(s.Slot)} · {s.DisplayName}",
+            "", DateTime.UtcNow, s.Slot))];
+
+    public IImportPreview PreviewMount(int slot, ImportSource source)
+    {
+        var from = source.Slot is { } n && n != slot && settings.GetSlot(n) is { IsConfigured: true } found
+            ? found
+            : throw new SettingsException($"{source.Path} is not a mount that is set up, so nothing is imported");
+        return Copy(slot, source, SlotLabel.ChooserName(from.Slot), Resolved(from));
+    }
+
+    public IImportPreview PreviewFile(int slot, string name, string content)
+    {
+        if (readFile is null) throw new SettingsException("Settings files cannot be imported here");
+        var from = readFile(slot, content);
+        return Copy(slot, new ImportSource(name, "", DateTime.UtcNow), name, from);
+    }
+
+    // Another mount's settings, or a file's, as the groups of an import. Positions and limits are for one kind of
+    // mount, and the driver's options mean something only to the same driver.
+    private IImportPreview Copy(int number, ImportSource source, string origin, SlotSettings from)
+    {
+        var driver = DriverOf(number);
+        var own = settings.GetSlot(number);
+        var items = MountSettingsMap.From(from, from.DriverId == own.DriverId && own.IsConfigured);
+        var (kept, groups, rejected) = Prepare(
+            number, items.Select(item => (Func<ImportItem?>)(() => item)), origin,
+            (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
+        var notes = new List<string>();
+        if (!own.IsConfigured) notes.Add("This mount has no driver yet; choose one before importing its settings");
+        else if (from.DriverId != own.DriverId)
+            notes.Add($"{origin} uses a different driver, so its driver options are not imported");
+        return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept);
+    }
+
+    private string? BlockedCopy(
+        ImportGroup group, SlotSettings slot, IDriverSettingsSchema? driver, SlotSettings from, string origin)
+    {
+        if (group == ImportGroup.Connection && isRunning(slot.Slot))
+            return $"Disconnect {SlotLabel.ChooserName(slot.Slot)} to change its connection";
+        if (group == ImportGroup.Connection && from.Transport is { } transport)
+        {
+            // Two mounts cannot share a port, so a connection copied from the mount that has it is refused here.
+            try
+            {
+                SettingsValidator.RequireFreeConnection(
+                    slot with { Transport = transport }, Enumerable.Range(1, SlotSettings.SlotCount).Select(settings.GetSlot));
+            }
+            catch (SettingsException e)
+            {
+                return e.Message;
+            }
+        }
+        if (group is not (ImportGroup.Park or ImportGroup.Limits) || !slot.IsConfigured) return null;
+        var (here, there) = (MountType(slot, driver), MountType(from, drivers?.FirstOrDefault(d => d.DriverId == from.DriverId)));
+        return here is null || there is null || here.Equals(there, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : $"{origin}'s settings are for a {there} mount; this slot is {here}";
+    }
+
+    // A mount that reports its own type is not known until it connects.
+    private static string? MountType(SlotSettings slot, IDriverSettingsSchema? driver) =>
+        slot.DriverSettings["mountType"]?.ToString()
+        ?? (driver?.Settings.Fields.Any(f => f.Key == "mountType") == true ? nameof(AlignmentMode.GermanPolar) : null);
 
     private IImportPreview Map(int number, ImportSource source, GsServerConfig user)
     {
@@ -95,17 +169,37 @@ public sealed class GsServerImport(
             program.User.GetValueOrDefault(Sky) ?? []
         ], mode);
 
+        var (items, groups, rejected) = Prepare(
+            number, GsServerSettingsMap.For(DriverOf(number)).Select(entry => (Func<ImportItem?>)(() => entry(values))),
+            GsServer, (group, slot, driver) => Blocked(group, slot, driver, mode));
+
+        var unmapped = user.User
+            .Where(s => s.Key != Properties + "Profile" && !s.Key.StartsWith(Sky, StringComparison.Ordinal))
+            .SelectMany(s => s.Value.Keys.Select(name => $"{Short(s.Key)}.{name}"))
+            .Concat(own.Keys.Where(k => !values.Used.Contains(k) && k != "AlignmentMode")
+                .Select(name => $"SkyTelescope.{name}"))
+            .Order(StringComparer.Ordinal).ToList();
+        if (user.User.Keys.Count(k => k.StartsWith(Sky + ".", StringComparison.Ordinal)) > 1)
+            notes.Add($"Only the settings of GSServer's current mount type, {mode}, were read");
+        return new Mapped(number, source, GsServer, groups, new ImportReport(unmapped, rejected, notes), items);
+    }
+
+    // What each entry would change in the slot, checked as the slot would be saved, and grouped.
+    private (List<ImportItem> Items, List<ImportGroupPreview> Groups, List<string> Rejected) Prepare(
+        int number, IEnumerable<Func<ImportItem?>> entries, string origin,
+        Func<ImportGroup, SlotSettings, IDriverSettingsSchema?, string?> blocked)
+    {
         var saved = settings.GetSlot(number);
         var slot = Resolved(saved);
         var driver = drivers?.FirstOrDefault(d => d.DriverId == slot.DriverId);
         var items = new List<ImportItem>();
         var rejected = new List<string>();
         var withSite = slot;
-        foreach (var entry in GsServerSettingsMap.For(driver))
+        foreach (var entry in entries)
         {
             try
             {
-                if (entry(values) is not { } item) continue;
+                if (entry() is not { } item) continue;
                 var changed = item.Apply(withSite);
                 var before = SettingsValidator.Check(withSite).Select(p => p.Message).ToHashSet();
                 if (SettingsValidator.Check(changed).FirstOrDefault(p => !before.Contains(p.Message)) is { } problem)
@@ -134,20 +228,14 @@ public sealed class GsServerImport(
             if (alone is not null && alone.SequenceEqual(changes)) alone = null;
             if (group.Key == ImportGroup.Site && sites is not null && after.Site?.Custom is { } place)
                 changes.Add(new ImportChange("Saved site", Described(saved.Site),
-                    Matching(place) is { } match ? $"linked to {match.Name}" : $"new site {UnusedName()}"));
-            return new ImportGroupPreview(group.Key, changes, Blocked(group.Key, slot, driver, mode), alone);
+                    Matching(place) is { } match ? $"linked to {match.Name}" : $"new site {UnusedName(origin)}"));
+            return new ImportGroupPreview(group.Key, changes, blocked(group.Key, slot, driver), alone);
         }).ToList();
-
-        var unmapped = user.User
-            .Where(s => s.Key != Properties + "Profile" && !s.Key.StartsWith(Sky, StringComparison.Ordinal))
-            .SelectMany(s => s.Value.Keys.Select(name => $"{Short(s.Key)}.{name}"))
-            .Concat(own.Keys.Where(k => !values.Used.Contains(k) && k != "AlignmentMode")
-                .Select(name => $"SkyTelescope.{name}"))
-            .Order(StringComparer.Ordinal).ToList();
-        if (user.User.Keys.Count(k => k.StartsWith(Sky + ".", StringComparison.Ordinal)) > 1)
-            notes.Add($"Only the settings of GSServer's current mount type, {mode}, were read");
-        return new Mapped(number, source, groups, new ImportReport(unmapped, rejected, notes), items);
+        return (items, groups, rejected);
     }
+
+    private IDriverSettingsSchema? DriverOf(int number) =>
+        drivers?.FirstOrDefault(d => d.DriverId == settings.GetSlot(number).DriverId);
 
     private static string? Find(GsServerConfig config, string section, string name) =>
         config.User.GetValueOrDefault(section)?.GetValueOrDefault(name);
@@ -177,7 +265,8 @@ public sealed class GsServerImport(
         var read = (Mapped)preview;
         // A connection blocked by a connected mount stays in, so that the save is refused rather than part done.
         var chosen = read.Groups
-            .Where(g => groups.Contains(g.Group) && (g.Blocked is null || g.Group == ImportGroup.Connection))
+            .Where(g => groups.Contains(g.Group)
+                        && (g.Blocked is null || g.Group == ImportGroup.Connection && isRunning(read.Slot)))
             .Select(g => g.Group).ToHashSet();
         if (chosen.Count == 0) return;
         // A park under way would end at the old position and be recorded at the new one.
@@ -187,7 +276,7 @@ public sealed class GsServerImport(
                 $"{SlotLabel.ChooserName(read.Slot)} is slewing: import its park positions and site once it has stopped");
         var items = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group).ToList();
         var before = Resolved(settings.GetSlot(read.Slot));
-        var (link, made) = Link(chosen.Contains(ImportGroup.Site), before, items);
+        var (link, made) = Link(chosen.Contains(ImportGroup.Site), before, items, read.Origin);
         SlotSettings after;
         try
         {
@@ -210,9 +299,10 @@ public sealed class GsServerImport(
         if (link is not null)
             Log(read.Slot, $"Imported site: {(made is null ? "linked to" : "created")} {sites!.Get(link.SiteId!.Value)?.Name}");
 
-        Log(read.Slot, string.Format(CultureInfo.InvariantCulture,
-            "Imported from GSServer: {0}, version {1}; groups {2}", read.Source.Path, read.Source.Version,
-            string.Join(", ", chosen.Order())));
+        Log(read.Slot, read.Origin == GsServer
+            ? string.Format(CultureInfo.InvariantCulture, "Imported from GSServer: {0}, version {1}; groups {2}",
+                read.Source.Path, read.Source.Version, string.Join(", ", chosen.Order()))
+            : $"Imported from {read.Origin}; groups {string.Join(", ", chosen.Order())}");
         foreach (var field in items.SelectMany(i => i.Fields))
         {
             var (was, now) = (field.Show(before), field.Show(after));
@@ -220,7 +310,7 @@ public sealed class GsServerImport(
         }
         if (read.Report.Unmapped.Count > 0)
             Log(read.Slot, "GSServer settings not imported: " + string.Join(", ", read.Report.Unmapped));
-        foreach (var rejected in read.Report.Rejected) Log(read.Slot, "GSServer value not imported: " + rejected);
+        foreach (var rejected in read.Report.Rejected) Log(read.Slot, $"{read.Origin} value not imported: {rejected}");
     }
 
     // A linked site as values, so that it can be compared and the mount's positions turned for it.
@@ -245,16 +335,16 @@ public sealed class GsServerImport(
         && Math.Abs(s.ElevationM - place.ElevationM) <= SameMetres
         && Math.Abs(s.TemperatureC - place.TemperatureC) <= SameDegreesCelsius);
 
-    private string UnusedName()
+    private string UnusedName(string origin)
     {
         var taken = sites!.GetAll().Select(s => s.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var name = ImportedSite;
-        for (var i = 2; taken.Contains(name); i++) name = $"{ImportedSite} ({i})";
+        var name = $"Imported from {origin}";
+        for (var i = 2; taken.Contains(name); i++) name = $"Imported from {origin} ({i})";
         return name;
     }
 
     // The saved site an imported place stands for, made if there is none; also the id of one made here.
-    private (SlotSite? Link, int? Made) Link(bool wanted, SlotSettings slot, IEnumerable<ImportItem> items)
+    private (SlotSite? Link, int? Made) Link(bool wanted, SlotSettings slot, IEnumerable<ImportItem> items, string origin)
     {
         if (!wanted || sites is null) return (null, null);
         var after = items.Where(i => i.Group == ImportGroup.Site).Aggregate(slot, (s, i) => i.Apply(s));
@@ -262,7 +352,7 @@ public sealed class GsServerImport(
         if (Matching(place) is { } match) return (SlotSite.LinkedTo(match.Id), null);
         var made = sites.Create(
             new SiteInput(
-                UnusedName(), place.LatitudeDeg, place.LongitudeDeg, place.ElevationM, place.TemperatureC)).Id;
+                UnusedName(origin), place.LatitudeDeg, place.LongitudeDeg, place.ElevationM, place.TemperatureC)).Id;
         return (SlotSite.LinkedTo(made), made);
     }
 

@@ -177,6 +177,14 @@
   <data name="ImportDone" xml:space="preserve"><value>Imported.</value></data>
   <data name="ImportApply" xml:space="preserve"><value>Apply selected</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ImportSettings" xml:space="preserve"><value>Import settings</value></data>
+  <data name="ImportFrom" xml:space="preserve"><value>Import from:</value></data>
+  <data name="ImportSourceMount" xml:space="preserve"><value>Another mount</value></data>
+  <data name="ImportNoOtherMounts" xml:space="preserve"><value>No other mount is set up.</value></data>
+  <data name="ImportSourceFile" xml:space="preserve"><value>A GS Mounts file</value></data>
+  <data name="ImportChooseMountFile" xml:space="preserve"><value>Choose a file exported from a mount</value></data>
+  <data name="ImportSourceGsServer" xml:space="preserve"><value>GSServer's settings</value></data>
+  <data name="ImportBack" xml:space="preserve"><value>Back</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="ServerSaved" xml:space="preserve"><value>Saved.</value></data>
   <data name="RestartNeeded" xml:space="preserve"><value>Restart the server to use the new web port.</value></data>

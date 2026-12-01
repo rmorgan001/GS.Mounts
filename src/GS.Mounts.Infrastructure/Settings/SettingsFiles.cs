@@ -63,6 +63,20 @@ public sealed class SettingsFiles(
 
     public void ImportSlot(int slot, string json)
     {
+        if (isConnected(slot))
+            throw new SettingsException($"Disconnect {SlotLabel.ChooserName(slot)} to import its settings");
+        var read = ReadSlot(slot, json);
+        // Whether the mount is parked is where it is now, not something a file can say.
+        settings.UpdateSlot(slot, now => read with { Park = read.Park with { AtPark = now.Park.AtPark } });
+    }
+
+    /// <summary>
+    /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved. A saved
+    /// site the file names is linked if the place is the same.
+    /// </summary>
+    /// <exception cref="SettingsException">The file cannot be used.</exception>
+    public SlotSettings ReadSlot(int slot, string json)
+    {
         var file = Opened(json, MountType, "The file does not hold a mount's settings: it is not a mount file");
         // The slot it was written from does not matter, and a file written by hand may leave it out.
         if (file["slot"] is JsonObject held)
@@ -71,8 +85,6 @@ public sealed class SettingsFiles(
             Migrate(held, slot);
         }
         var read = Held<SlotSettings>(file, "slot") with { Slot = slot };
-        if (isConnected(slot))
-            throw new SettingsException($"Disconnect {SlotLabel.ChooserName(slot)} to import its settings");
         if (read.Park is null) throw new SettingsException("The file's park settings are missing");
         Require(SettingsValidator.Check(read));
         // A mount is sent to these as they stand, so they keep to what the park editor accepts.
@@ -82,12 +94,7 @@ public sealed class SettingsFiles(
             throw new SettingsException("The file's park and home positions must be within 360 degrees");
         if (read.IsConfigured && !drivers.Contains(read.DriverId!))
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
-        var site = Linked(read.Site, SavedSite(file));
-        // Whether the mount is parked is where it is now, not something a file can say.
-        settings.UpdateSlot(slot, now => read with
-        {
-            Site = site, Park = read.Park with { AtPark = now.Park.AtPark }
-        });
+        return read with { Site = Linked(read.Site, SavedSite(file)) };
     }
 
     public void ImportServer(string json)

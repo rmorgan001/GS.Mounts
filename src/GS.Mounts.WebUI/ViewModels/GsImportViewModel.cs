@@ -18,13 +18,22 @@ using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
-/// <summary>Import from GSServer on a slot's setup page: find a file, preview it, apply chosen groups.</summary>
+/// <summary>
+/// Import on a slot's setup page: choose where from (GSServer, another mount or a file), preview it, apply the
+/// groups chosen.
+/// </summary>
 public sealed class GsImportViewModel(IGsServerImport import, int slot) : ObservableObject
 {
     private readonly HashSet<ImportGroup> _chosen = [];
 
     /// <summary>The import has been asked for.</summary>
     public bool Open { get; private set; }
+
+    /// <summary>The other mounts that are set up, to copy from.</summary>
+    public IReadOnlyList<ImportSource> Mounts { get; private set; } = [];
+
+    /// <summary>GSServer is being looked for.</summary>
+    public bool GsServer { get; private set; }
 
     /// <summary>The installations to choose between, when there is more than one.</summary>
     public IReadOnlyList<ImportSource> Sources { get; private set; } = [];
@@ -67,10 +76,22 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
         else _chosen.Remove(group);
     }
 
+    /// <summary>Opens the choice of where to import from.</summary>
     public void Start() => Try(() =>
     {
         Close();
         Open = true;
+        Mounts = import.Mounts(slot);
+    });
+
+    /// <summary>Back to the choice of where to import from.</summary>
+    public void Back() => Start();
+
+    /// <summary>Looks for GSServer's settings.</summary>
+    public void FromGsServer() => Try(() =>
+    {
+        Preview = null;
+        GsServer = true;
         var found = import.Find();
         NothingFound = found.Count == 0;
         Sources = found.Count > 1 ? found : [];
@@ -80,6 +101,14 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
     public void Pick(ImportSource source) => Try(() => Show(import.Preview(slot, source)));
 
     public void Read(string name, string content) => Try(() => Show(import.PreviewContent(slot, name, content)));
+
+    /// <summary>Previews another mount's settings. Its connection is not ticked: no two mounts share one.</summary>
+    public void FromMount(ImportSource source) =>
+        Try(() => Show(import.PreviewMount(slot, source), without: ImportGroup.Connection));
+
+    /// <summary>Previews a file that a mount's settings were exported to.</summary>
+    public void ReadMountFile(string name, string content) =>
+        Try(() => Show(import.PreviewFile(slot, name, content)));
 
     /// <summary>Reports a file that could not be taken from the browser.</summary>
     public void Refuse(string reason) => ErrorMessage = reason;
@@ -97,16 +126,18 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
 
     public void Close()
     {
-        (Open, Sources, NothingFound, Preview, ErrorMessage, Applied) = (false, [], false, null, null, false);
+        (Open, Sources, Mounts, GsServer, NothingFound, Preview, ErrorMessage, Applied) =
+            (false, [], [], false, false, null, null, false);
         _chosen.Clear();
     }
 
-    private void Show(IImportPreview preview)
+    private void Show(IImportPreview preview, ImportGroup? without = null)
     {
         Preview = preview;
         Applied = false;
         _chosen.Clear();
-        foreach (var group in preview.Groups.Where(g => g.Blocked is null)) _chosen.Add(group.Group);
+        foreach (var group in preview.Groups.Where(g => g.Blocked is null && g.Group != without))
+            _chosen.Add(group.Group);
     }
 
     private void Try(Action action)

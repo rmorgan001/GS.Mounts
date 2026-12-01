@@ -177,6 +177,14 @@
   <data name="ImportDone" xml:space="preserve"><value>Importato.</value></data>
   <data name="ImportApply" xml:space="preserve"><value>Applica la selezione</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="ImportSettings" xml:space="preserve"><value>Importa impostazioni</value></data>
+  <data name="ImportFrom" xml:space="preserve"><value>Importa da:</value></data>
+  <data name="ImportSourceMount" xml:space="preserve"><value>Un’altra montatura</value></data>
+  <data name="ImportNoOtherMounts" xml:space="preserve"><value>Nessun’altra montatura è configurata.</value></data>
+  <data name="ImportSourceFile" xml:space="preserve"><value>Un file GS Mounts</value></data>
+  <data name="ImportChooseMountFile" xml:space="preserve"><value>Scegli un file esportato da una montatura</value></data>
+  <data name="ImportSourceGsServer" xml:space="preserve"><value>Impostazioni di GSServer</value></data>
+  <data name="ImportBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="Settings" xml:space="preserve"><value>Impostazioni</value></data>
   <data name="ServerSaved" xml:space="preserve"><value>Salvato.</value></data>
   <data name="RestartNeeded" xml:space="preserve"><value>Riavvia il server per usare la nuova porta web.</value></data>
