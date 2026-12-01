@@ -2,6 +2,11 @@
 
 Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
+## Mount health (owner, 2026-11-30) — built on `mount-health`
+
+Design `docs/specs/mount-health.md`, plan `docs/plans/2026-11-30-mount-health.md`. Settings are schema 3. No driver
+raises the device-error, adapter or voltage alerts yet, and no driver adds health checks. Not yet seen on a real mount.
+
 ## Section 18 checklist
 
 ### 18.1 Phase 1a

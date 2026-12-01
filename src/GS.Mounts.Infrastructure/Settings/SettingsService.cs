@@ -30,7 +30,7 @@ public sealed class SettingsService : ISettingsService
     public const int DefaultKestrelPort = 5050;
 
     /// <summary>The schema version this build writes.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     // One lock for reading and changing, so that changes happen one at a time.
     private readonly Lock _gate = new();
@@ -46,13 +46,13 @@ public sealed class SettingsService : ISettingsService
     public SettingsService(
         string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null, Action? upgrading = null,
         bool memoryOnly = false)
-        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2()], upgrading, memoryOnly)
+        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()], upgrading, memoryOnly)
     {
     }
 
     /// <summary>Default settings that no file is read for or written to, with what the user should know.</summary>
     public static SettingsService InMemory(IReadOnlyList<IDriverSettingsSchema>? drivers = null, string? warning = null)
-        => new(null, drivers ?? [], CurrentVersion, [new V1ToV2()]) { _notice = warning };
+        => new(null, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()]) { _notice = warning };
 
     private string? _notice;
 
@@ -88,6 +88,24 @@ public sealed class SettingsService : ISettingsService
 
     /// <inheritdoc />
     public bool IsReadOnly => _store.IsReadOnly;
+
+    /// <inheritdoc />
+    public IReadOnlyCollection<int> ResetSlots
+    {
+        get
+        {
+            lock (_gate)
+            {
+                // Everything loading says of a slot begins with its name.
+                _reset ??= [.. Enumerable.Range(1, SlotSettings.SlotCount).Where(slot => _store.Messages.Any(
+                    m => m.StartsWith(SlotLabel.ChooserName(slot) + " ", StringComparison.Ordinal)
+                         || m.StartsWith(SlotLabel.ChooserName(slot) + ":", StringComparison.Ordinal)))];
+                return [.. _reset];
+            }
+        }
+    }
+
+    private HashSet<int>? _reset;
 
     /// <summary>What loading changed or could not do, for the log.</summary>
     public IReadOnlyList<string> LoadMessages => _store.Messages;
@@ -171,11 +189,15 @@ public sealed class SettingsService : ISettingsService
         if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
             throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
         SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values);
+        // Saved by someone, so no longer as loading left it.
+        _ = ResetSlots;
+        var wasReset = _reset!.Contains(settings.Slot);
         var slots = new SortedDictionary<int, SlotSettings>(_store.Value.Slots)
         {
             [settings.Slot] = SettingsJson.Copy(settings)
         };
         _store.Save(_store.Value with { Slots = slots });
+        if (wasReset) _reset.Remove(settings.Slot);
     }
 
     // The park position in force: the chosen name, and the angles saved under it.

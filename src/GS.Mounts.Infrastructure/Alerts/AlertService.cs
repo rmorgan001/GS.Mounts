@@ -40,7 +40,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private const string DroppedBy = "MountMonitor";
 
     // The start of the key of a failure a page reported.
-    private const string PageKey = "page.";
+    private const string PageKey = AlertCatalog.PagePrefix;
 
     /// <summary>How long after a change the file is written.</summary>
     public static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(1);
@@ -135,7 +135,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
                 var now = _time.GetUtcNow().UtcDateTime;
                 // Already told, by an alert or by the log.
                 if (_alerts.Exists(a => !a.Quiet && SameFailure(a, slot, message, now))) return;
-                Hold(Key($"{PageKey}{slot}.{Numbers().Replace(message, "#")}"), AlertSeverity.Warning, slot, "Page",
+                Hold(Key(AlertCatalog.Page(slot, Numbers().Replace(message, "#"))), AlertSeverity.Warning, slot, "Page",
                     message, null, now, lasting: false, quiet: true);
             }
             Announce();
@@ -155,7 +155,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
         var dropped = entry is { Type: MonitorType.Warning, Method: DroppedBy };
         if ((entry.Type != MonitorType.Error && !dropped) || entry.Method == LogMethod) return;
         // Numbers differ from one occurrence to the next, as a request's does.
-        var key = Key($"log.{entry.Slot}.{entry.Method}.{Numbers().Replace(entry.Message, "#")}");
+        var key = Key(AlertCatalog.Log(entry.Slot, entry.Method ?? "", Numbers().Replace(entry.Message, "#")));
         int? slot = entry.Slot == 0 ? null : entry.Slot;
         // Logged already, so only held.
         lock (_gate)
@@ -174,11 +174,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
         a => a with { Resolved = true, ResolvedUtc = _time.GetUtcNow().UtcDateTime });
 
     /// <inheritdoc />
-    public void Acknowledge(long id) => Change(a => a.Id == id && !a.Acknowledged, Seen);
+    public void Acknowledge(long id) => Change(a => a.Id == id && Fresh(a), Seen);
 
     /// <inheritdoc />
     public void AcknowledgeAll(int? slot = null) =>
-        Change(a => !a.Acknowledged && (slot is null || a.Slot == slot), Seen);
+        Change(a => Fresh(a) && (slot is null || a.Slot == slot), Seen);
 
     /// <inheritdoc />
     public void ClearRead()
@@ -251,7 +251,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
         catch (Exception e)
         {
             var kept = _file!.SetAside();
-            Raise("server.notices", AlertSeverity.Warning, null, "Server",
+            Raise(AlertCatalog.ServerNotices, AlertSeverity.Warning, null, "Server",
                 $"The saved notices could not be read, and a new list was started: {e.Message}",
                 kept, lasting: false);
             return;
@@ -261,7 +261,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
             var now = _time.GetUtcNow().UtcDateTime;
             // What was lasting is over for all this run knows; whatever is still so will be raised again. What had
             // happened is only to be read: it colours nothing now.
-            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(a => a switch
+            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(Catalogued).Select(a => a switch
             {
                 { Lasting: false } => a with { Quiet = true },
                 { Resolved: false } => a with { Resolved = true, ResolvedUtc = now },
@@ -284,7 +284,12 @@ public sealed partial class AlertService : IAlertService, IDisposable
         _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
     }
 
-    private static Alert Seen(Alert a) => a with { Acknowledged = true };
+    private Alert Seen(Alert a) =>
+        a with { Acknowledged = true, AcknowledgedUtc = _time.GetUtcNow().UtcDateTime };
+
+    // What each colours is as the catalogue has it now, whatever the file says.
+    private static Alert Catalogued(Alert a) =>
+        a with { HealthImpact = AlertCatalog.Find(a.Key)?.Impact ?? HealthImpact.None };
 
     private void Change(Func<Alert, bool> which, Func<Alert, Alert> change)
     {
@@ -303,6 +308,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
 
     private static string Key(string key) => key.Length > 200 ? key[..200] : key;
 
+    // Not read, or happened again since it was.
+    private static bool Fresh(Alert a) => !a.Acknowledged || a.LastUtc > a.AcknowledgedUtc;
+
     private static bool ReadAndOver(Alert a) => a.Acknowledged && a.Over;
 
     // Called with _gate held. An unresolved alert of the key is brought up to date and counted; otherwise one is made.
@@ -311,12 +319,17 @@ public sealed partial class AlertService : IAlertService, IDisposable
         string key, AlertSeverity severity, int? slot, string category, string message, string? details, DateTime now,
         bool lasting, bool quiet)
     {
+        // The catalogue says what each is; only a key it lacks is taken as the caller has it.
+        var known = AlertCatalog.Find(key);
+        if (known is null) System.Diagnostics.Trace.TraceWarning("The alert {0} is not in the catalogue", key);
+        else lasting = known.Kind == AlertKind.Condition;
         // What an earlier run saved is history: what happens now is new.
         var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved && a.Id > LastSaved);
         if (at < 0)
         {
             var made = new Alert(
-                ++_id, key, severity, slot, category, message, details, now, now, Lasting: lasting, Quiet: quiet);
+                ++_id, key, severity, slot, category, message, details, now, now, Lasting: lasting, Quiet: quiet,
+                HealthImpact: known?.Impact ?? HealthImpact.None);
             _alerts.Add(made);
             Trim();
             return (made, true);

@@ -115,8 +115,10 @@ public sealed class SlotLabelTests : IDisposable
             part.ShouldContain("GS Mount 1");
             part.ShouldContain("ASCOM.GS.Mounts.Telescope6");
             part.ShouldContain("EQ6-R · Simulator");
-            part.ShouldContain("(not configured)");
         }
+        Between(page, "nav").ShouldContain("(not configured)");
+        // The overview says it with the slot's health, and a dash for its driver.
+        Between(page, "main").ShouldContain("Not configured");
     }
 
     [Fact]

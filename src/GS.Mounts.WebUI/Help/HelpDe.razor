@@ -10,6 +10,7 @@
         <li><a href="help#sites">Beobachtungsorte</a></li>
         <li><a href="help#limits">Grenzen und Korrekturraten</a></li>
         <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
+        <li><a href="help#health">Zustand der Montierungen</a></li>
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
@@ -263,6 +264,25 @@
                 Fehler wird angezeigt und die Folge läuft weiter. Das Schließen des Fensters beendet sie nicht, das
                 Trennen der Montierung oder der Ruhezustand schon. <strong>Alle stoppen</strong> hält die Montierung an,
                 nicht den Verschluss.</dd>
+        </dl>
+    </section>
+
+    <section id="health">
+        <h2>Zustand der Montierungen</h2>
+        <p>Jede Montierung zeigt eine Farbe mit der Begründung in Worten, bestimmt von der schlechtesten ihrer Prüfungen.</p>
+        <dl>
+            <dt>Übersicht</dt>
+            <dd>Eine Zeile je Montierung: Zustand und Begründung, mit <strong>⚠</strong> und der Zahl offener Meldungen; Chooser-Name und ProgId; Name, Treiber und Anschluss; die verbundenen ASCOM- und API-Clients; und die Zeit zwischen den Abfragen, erreicht und verlangt.</dd>
+            <dt>Farben</dt>
+            <dd><strong>Grün</strong>: verbunden, alle Prüfungen bestanden. <strong>Gelb</strong>: arbeitet, mit einer Warnung. <strong>Rot</strong>: etwas ist fehlgeschlagen, auch eine Trennung durch eine Störung. <strong>Grau</strong>: bewusst nicht verbunden oder nicht eingerichtet. Eine schlechtere Farbe erscheint sofort, eine bessere erst, wenn sie 30 Sekunden angehalten hat.</dd>
+            <dt>Zustandsdialog</dt>
+            <dd>Ein Klick auf den Zustand zeigt alle Prüfungen, die schlechteste zuerst, mit Wert, Schwellen und Dauer, die Farben der letzten Stunde und Links zu den Meldungen, den Protokollen, den Diagrammen und den Schwellen.</dd>
+            <dt>Prüfungen</dt>
+            <dd>Verbindungsstatus, Datenaktualität, Abfragerate, Antwortzeit, Verbindungsfehler, Pulsverzögerung, Pulsgenauigkeit beim Guiding, Meldungen, Grenzen, Konfiguration, die Uhr des Rechners und was der Treiber hinzufügt. Eine nicht mögliche Prüfung ist unbekannt und zählt nicht.</dd>
+            <dt>Meldungen und Farbe</dt>
+            <dd>Nur manche Meldungen färben eine Montierung: ihre eigenen über etwas, das keine andere Prüfung misst. Eine andauernde färbt bis zu ihrem Ende, eine einmalige 10 Minuten lang oder bis sie gelesen ist, und ein Sicherheitsstopp bleibt rot, bis er gelesen ist. Not-Halt und ALLE STOPPEN färben nichts.</dd>
+            <dt>Schwellen</dt>
+            <dd>Die <strong>Einrichtung</strong> einer Montierung hat <strong>Zustandsschwellen</strong>: ab wann jeder Wert gelb und rot wird, und <strong>Auf Standard zurücksetzen</strong>. Sie werden mit den übrigen Einstellungen gespeichert.</dd>
         </dl>
     </section>
 

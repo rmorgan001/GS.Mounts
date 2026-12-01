@@ -1,0 +1,206 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Which alerts colour a mount (docs/specs/mount-health.md).</summary>
+public sealed class AlertHealthTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 30, 21, 0, 0, TimeSpan.Zero));
+    private readonly AlertService _alerts;
+
+    public AlertHealthTests() => _alerts = new AlertService(_h.Monitor, _time);
+
+    public void Dispose()
+    {
+        _alerts.Dispose();
+        _h.Dispose();
+    }
+
+    private DateTime Now => _time.GetUtcNow().UtcDateTime;
+
+    private Alert Raise(string key, int? slot = 1, AlertSeverity severity = AlertSeverity.Error) =>
+        _alerts.Raise(key, severity, slot, "Mount", key);
+
+    private HealthImpact Impact(int slot = 1) => AlertHealth.Of(_alerts.All(), slot, Now).Impact;
+
+    private void Read() => _alerts.AcknowledgeAll();
+
+    private void Later(TimeSpan time) => _time.Advance(time);
+
+    [Fact]
+    public void A_server_wide_alert_colours_no_mount()
+    {
+        _alerts.Raise(AlertCatalog.Log(0, "Server", "broke"), AlertSeverity.Error, null, "Log", "broke");
+
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void Another_mounts_alert_colours_this_one_not_at_all()
+    {
+        Raise(AlertCatalog.Slew(2), slot: 2);
+
+        (Impact(1), Impact(2)).ShouldBe((HealthImpact.None, HealthImpact.Amber));
+    }
+
+    [Fact]
+    public void An_alert_with_no_impact_is_ignored()
+    {
+        Raise(AlertCatalog.Link(1), severity: AlertSeverity.Critical);
+
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_condition_colours_until_resolved_read_or_not()
+    {
+        Raise(AlertCatalog.Phd(1), severity: AlertSeverity.Warning);
+        Later(TimeSpan.FromHours(3));
+        Read();
+
+        Impact().ShouldBe(HealthImpact.Amber);
+        _alerts.Resolve(AlertCatalog.Phd(1));
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void An_event_colours_for_ten_minutes_after_it_last_happened()
+    {
+        Raise(AlertCatalog.Slew(1));
+
+        Later(TimeSpan.FromMinutes(9) + TimeSpan.FromSeconds(59));
+        Impact().ShouldBe(HealthImpact.Amber);
+        Later(TimeSpan.FromSeconds(1));
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void Reading_clears_an_event_even_once_it_is_over()
+    {
+        Raise(AlertCatalog.Slew(1));
+
+        Read();
+
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_repeat_after_reading_colours_again_and_stays_read()
+    {
+        Raise(AlertCatalog.Slew(1));
+        Read();
+        Later(TimeSpan.FromMinutes(1));
+
+        Raise(AlertCatalog.Slew(1));
+
+        Impact().ShouldBe(HealthImpact.Amber);
+        _alerts.All().Single().Unread.ShouldBeFalse();
+        Later(TimeSpan.FromSeconds(1));
+        Read();
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void What_colours_again_is_listed_as_unread_and_can_be_read_there()
+    {
+        var view = new WebUI.ViewModels.AlertsViewModel(_alerts);
+        Raise(AlertCatalog.Slew(1));
+        Read();
+        view.Shown.ShouldBeEmpty();
+        Later(TimeSpan.FromMinutes(1));
+        Raise(AlertCatalog.Slew(1));
+
+        var again = view.Shown.ShouldHaveSingleItem();
+        (again.ColoursAgain, again.Unread).ShouldBe((true, false));
+        Later(TimeSpan.FromSeconds(1));
+        view.Acknowledge(again.Id);
+
+        view.Shown.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_critical_alert_stays_red_after_resolving_until_read()
+    {
+        Raise(AlertCatalog.Fault(1, "Limit"), severity: AlertSeverity.Critical);
+        _alerts.Resolve(AlertCatalog.Fault(1, "Limit"));
+        Later(TimeSpan.FromDays(1));
+
+        Impact().ShouldBe(HealthImpact.Red);
+        Read();
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_critical_condition_still_there_stays_red_when_read()
+    {
+        Raise(AlertCatalog.Fault(1, "Pulse"), severity: AlertSeverity.Critical);
+
+        Read();
+
+        Impact().ShouldBe(HealthImpact.Red);
+        _alerts.Resolve(AlertCatalog.Fault(1, "Pulse"));
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_site_change_colours_until_read_however_long()
+    {
+        Raise(AlertCatalog.SiteChanged(1), severity: AlertSeverity.Warning);
+        Later(TimeSpan.FromHours(1));
+
+        Impact().ShouldBe(HealthImpact.Amber);
+        Read();
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void An_emergency_stop_colours_nothing()
+    {
+        _alerts.Raise(AlertCatalog.EmergencyStop, AlertSeverity.Critical, null, "Safety", "stopped", lasting: false);
+
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void The_worst_active_alert_decides_and_is_named()
+    {
+        Raise(AlertCatalog.Slew(1));
+        Raise(AlertCatalog.Fault(1, "Limit"), severity: AlertSeverity.Critical);
+
+        var (impact, worst) = AlertHealth.Of(_alerts.All(), 1, Now);
+
+        impact.ShouldBe(HealthImpact.Red);
+        worst!.Key.ShouldBe(AlertCatalog.Fault(1, "Limit"));
+    }
+
+    [Fact]
+    public void A_refused_pulse_is_noted()
+    {
+        MountConnection.NotePulseRefused(_alerts, 1);
+
+        var notice = _alerts.All().ShouldHaveSingleItem();
+        (notice.Key, notice.Severity, notice.Slot, notice.Quiet, notice.HealthImpact, notice.Message).ShouldBe(
+            (AlertCatalog.PulseRejected(1), AlertSeverity.Warning, 1, true, HealthImpact.Amber,
+                "GS Mount 1 refused a guide pulse"));
+    }
+}

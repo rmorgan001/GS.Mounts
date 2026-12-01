@@ -4,7 +4,14 @@
 
 @* A slot as it is named everywhere: the Chooser's name, the ProgId, then the mount's name, driver and port. *@
 <span class="slot-label@(Line ? " line" : "")">
-    <span class="slot-name">@SlotLabel.ChooserName(Slot)</span>
+    @if (Href is null)
+    {
+        <span class="slot-name">@SlotLabel.ChooserName(Slot)</span>
+    }
+    else
+    {
+        <a class="slot-name" href="@Href">@SlotLabel.ChooserName(Slot)</a>
+    }
     <span class="slot-progid">
         <code>@SlotLabel.ProgId(Slot)</code>
         @if (Copy)
@@ -13,7 +20,10 @@
                     title="@Text["CopyProgId"]" aria-label="@Text["CopyProgId"]"><MenuIcon Name="copy" /></button>
         }
     </span>
-    <span class="slot-details">@Details</span>
+    @if (ShowDetails)
+    {
+        <span class="slot-details">@Details</span>
+    }
 </span>
 
 @code {
@@ -31,6 +41,14 @@
     /// <summary>Offer to copy the ProgId.</summary>
     [Parameter]
     public bool Copy { get; set; }
+
+    /// <summary>Where the name leads, if anywhere.</summary>
+    [Parameter]
+    public string? Href { get; set; }
+
+    /// <summary>Show the mount's name, driver and port too.</summary>
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
 
     private string Details => SlotLabel.Details(
         Slot, Row?.DisplayName, Row?.DriverId, Row?.Port, Text["SlotNotConfigured"]);

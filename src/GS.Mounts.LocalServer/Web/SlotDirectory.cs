@@ -47,6 +47,12 @@ public sealed class SlotDirectory(
 
     public IReadOnlyList<SlotOverview> Overview() => [.. slots.Sessions.Select(Row)];
 
+    public MountHealthDetail Health(int slot)
+    {
+        var health = slots[slot].Health;
+        return new MountHealthDetail(health.Current, health.History);
+    }
+
     public void StopAll() => slots.EmergencyStopAll();
 
     private SlotOverview Row(MountSession session)
@@ -59,9 +65,15 @@ public sealed class SlotDirectory(
             _ => null
         };
         var mount = session.ActiveOrNull;
+        var health = session.Health.Current;
+        var polls = mount?.State.Timing;
+        var pollStatus = health.Checks
+            .FirstOrDefault(c => c.Name == Infrastructure.Health.HealthCheckNames.PollRate)?.Status
+            ?? Abstractions.Health.HealthStatus.Unknown;
         return new SlotOverview(
             session.Slot, slot.DisplayName, slot.IsConfigured ? slot.DriverId : null, port,
             mount?.Link.State ?? LinkState.Disconnected, session.ClientCount, mount?.State.PollsPerSecond,
-            mount?.Layer.Fault, slot.ControlMode);
+            mount?.Layer.Fault, slot.ControlMode, health, session.OpenAlerts, polls?.AchievedMs, polls?.TargetMs,
+            pollStatus, session.ComClientCount);
     }
 }

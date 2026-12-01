@@ -288,6 +288,17 @@ public sealed class PointingLayer : IDisposable
     /// <summary>Parked.</summary>
     public bool AtPark => _parking.AtPark;
 
+    /// <summary>
+    /// The fewest degrees left to any limit in force, zero or less once reached; null with limits off, none that
+    /// applies, or the mount parked.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public double? LimitMargin(AxisPosition measured) =>
+        !_options.LimitsOn || _parking.AtPark
+            ? null
+            : LimitExcess.Margin(
+                _geometry, measured, SiderealTimeHours, _options.MinimumAltitudeDegrees, _tracking);
+
     /// <summary>At the home position.</summary>
     public bool AtHome => _parking.IsAtHome(_options.HomePosition);
 

@@ -1,0 +1,207 @@
+# Mount health
+
+Date: 2026-11-30. Status: approved and built.
+
+Sources: the owner's text for build specification sections 13.6 (Mount health, with the Overview layout of 13.1) and
+13.5 "Health impact". The specification itself is not in this repository. Where this document says **(call)**, it is
+the builder's proposal, not the owner's words.
+
+## Intent
+
+Each slot shows one health colour with a reason in words, so the owner sees at a glance which mount needs attention
+and why.
+
+## Goals
+
+- Health per slot: the worst of a set of checks, with a dialog showing every check and how the colour was reached.
+- An Overview with the new columns, and editable thresholds in a mount's Setup.
+- Each alert says whether, and for how long, it colours health.
+
+## Not goals
+
+- Health raising alerts of its own.
+- Mount-specific code in the Overview or the dialog.
+- A Sky-Watcher or Celestron driver, or their checks.
+
+## Anti-goals
+
+It fails if colours flicker, if a mount stays coloured for something long over, if one problem is counted by two
+checks, or if colour is the only sign.
+
+## Constraints
+
+- No hardware I/O in evaluating health. It must never delay a command, a poll or a pulse.
+- The simulator is the benchmark: behaviour is proven by tests against it.
+- Five languages. Theme colours only, readable in the night theme.
+
+## Approaches
+
+1. **Measure in the link** (chosen). The link keeps five minutes of figures and the health service reads them.
+   Exact, but changes link code.
+2. **Derive in the health service** from today's running totals. A five-minute p95 and longest wait cannot be got
+   from totals, so ruled out.
+
+## Colours
+
+| Overall | When |
+|---|---|
+| Green | Connected, every check Ok |
+| Amber | Working; at least one check Warning |
+| Red | At least one check Error, or disconnected by a fault |
+| Grey | No client connected by choice, or not configured. Other checks are skipped |
+
+- Worst check wins. Unknown is ignored.
+- A worse colour applies at once; a better one after it has held for 30 s. **(call)** Changes to and from Grey apply
+  at once. While waiting to improve, the reason stays that of the shown colour, marked "recovering".
+- **Disconnected by a fault** is: the link could not be reopened, a connection attempt failed, or reconnection after
+  sleep failed. **(call)** It stays Red until a connection succeeds, the owner disconnects, or the server restarts.
+
+## Checks
+
+| Check | Measures | Amber | Red |
+|---|---|---|---|
+| Link state | Link state | Degraded | Serial fault, or disconnected by fault |
+| Data freshness | Age of the latest position | > 2 x poll interval | > stale limit |
+| Poll rate | Achieved / target | < 80 % | < 50 % |
+| Round-trip time | p95 reply time, 5 min | > 2 x baseline | > 5 x baseline |
+| Link errors | Timeouts + resyncs + late replies per 100 requests, 5 min | >= 1 | >= 5 |
+| Pulse latency | Longest Express-lane wait of a pulse command | > 1 poll | > 3 polls |
+| Pulse accuracy | p95 of actual - requested length, only while guiding | > 2 ms | > 10 ms |
+| Alerts | Active alerts of the slot, by health impact | Amber impact | Red impact |
+| Limits | Distance to horizon, meridian or axis limit | within 5 deg | reached |
+| Configuration | Site, adapter, settings | a value reset to default | missing site or adapter |
+| Clock | Time-sync status, server-wide | source unknown | none |
+| Driver checks | From the driver | driver's | driver's |
+
+How the figures are taken **(call)** unless stated:
+
+- **Stale limit:** as the code has it, the longer of 5 poll intervals or 2 s.
+- **Poll rate:** over the latest 20 polls, the sum of the intervals asked for divided by the time they took, so a
+  change between idle and moving cannot show as a shortfall. Unknown until there are enough.
+- **Baseline** (owner): median p95 over the first 10 minutes after connecting; before then the transport's expected
+  round trip. The 10 minutes are sampled once a second.
+- **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
+  that time. Existing all-time statistics are unchanged.
+- **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a
+  pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
+  command of a group counts as waiting.
+- **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
+- **Limits:** the least angle to any limit in force. Unknown when limits are off, none applies, or the mount is
+  parked.
+- **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
+  against its slot from loading until that slot is next saved. Invalid settings are Red.
+- **Clock:** unknown when the Windows Time service is stopped or set not to synchronise. Read every 60 s, off the
+  health thread.
+
+## Alerts and health
+
+Each alert gains `HealthImpact` (None, Amber, Red) and `Kind` (Condition, Event). `Kind` replaces `Lasting`.
+`AlertCatalog` defines every key once, with severity, kind and impact. A test fails if a raised key is not in it.
+The Alerts check uses only these, not severity.
+
+Rules (owner):
+
+1. Slot alerts only. Server-wide alerts never colour a mount.
+2. Alerts for what another check measures have no impact.
+3. A Condition colours until resolved; an Event for 10 minutes after it last happened; a Critical one stays Red until
+   acknowledged, even once resolved.
+4. Acknowledging removes an Event's colour, not an unresolved Condition's.
+
+**(call)** "Acknowledge" is Mark read. An Event or Critical that happens again after being read colours again, without
+becoming unread. Saved notices keep their effect across a restart; one saved by an older version takes its impact from
+the catalog.
+
+| Alert (key) | Impact | Kind |
+|---|---|---|
+| Limit fault, park at limit (`fault.Limit`, `fault.Park`) | Red | Critical |
+| Slew or stop timed out (`fault.TimedOut`) | Red | Critical |
+| Pulse restore failed (`fault.Pulse`) | Red | Critical |
+| **(call)** Any other mount fault (`fault.Other`) | Red | Critical (raised as Error today) |
+| **(call)** Slew missed or unreachable (`slew`) | Amber | Event |
+| Pulse rejected (new) | Amber | Event |
+| Repeated `!n` device errors (nothing raises it yet) | Amber | Event |
+| Logged Error of the slot (`log.*`) | Amber | Event |
+| Site changed by a client | Amber | Event, until acknowledged |
+| **(call)** PHD2 not connected, snap port failure | Amber | Condition |
+| Serial fault, link lost, degraded, connect failed | None | Condition |
+| **(call)** Position out of date | None | Condition |
+| Late replies, resyncs, timeouts (nothing raises it yet) | None | Event |
+| Poll rate below target, adapter not found, low voltage (nothing raises them yet) | None | Condition |
+| Missing site, setting reset | None | Condition |
+| **(call)** Voice, page failures, site hemisphere, auto home, woke | None | Event |
+| Clock source unknown (new), server-wide | None | Condition |
+| Settings corrupt, recovered, migration failed, newer version | None | server-wide |
+| Support data override | None | server-wide |
+| **Emergency stop and STOP ALL** | **None** (owner, 2026-11-30) | server-wide, as now |
+
+A mount's own Stop button changes no colour either.
+
+## Types and parts
+
+In `GS.Mounts.Abstractions`, as the owner gave them: `HealthStatus`, `OverallHealth`, `HealthCheckResult`,
+`MountHealth`, `IMountHealthService`, `IHealthCheckProvider`.
+
+- **(call)** `SlotContext` carries the slot number, its settings, the latest snapshot (or none) and link statistics.
+  A provider must answer from what the driver already holds.
+- One health service per mount session, implemented in `GS.Mounts.Infrastructure`, evaluating once a second. A
+  provider that throws gives one Unknown check and never stops the others.
+- One hour of overall changes, one entry per change, kept in memory.
+- **(call)** `Name` is a stable key. `Reason` and `Explanation` are written in the server's language.
+
+## Overview
+
+Replaces the present table. One row per slot, 1 to 6.
+
+| Column | Content |
+|---|---|
+| Health | Dot and reason ("OK · 3 clients", "Amber: poll rate 62% of target", "Red: serial fault, reconnecting", "Not connected", "Not configured"), and `⚠ N` for open alerts of Warning or worse. The cell opens the dialog; `⚠ N` opens Notices for that mount |
+| Mount | Chooser name with ProgID beneath (copy button kept, **call**). Opens `/mount/{slot}` |
+| Mount · driver · port | For example "EQ6-R · Sky-Watcher · COM5"; "—" if not configured |
+| Clients | Connected COM clients, telescope and API; the pages' own is not counted |
+| Poll (actual / target) | "81 / 50 ms", coloured by the poll rate check; "—" when not connected |
+
+Link, Fault, Control and Polls/s columns go. `⚠ N` counts open (unread, unresolved) alerts, so it can be non-zero on
+a Green mount.
+
+## Health dialog
+
+1. Headline, for example "Amber because poll rate is 62% of the 50 ms target".
+2. All checks, worst first: dot, name, value and unit, thresholds, time in this state, explanation. Link state always
+   shows.
+3. Timeline of the last hour.
+4. Links: this mount's Notices, Logs, Plot (the charts window), and Adjust thresholds
+   (`/mount/{slot}/setup`, health section).
+5. "How health is calculated": worst check wins, Unknown ignored, recovery after 30 s.
+
+`MountHealthViewModel`, updating at most once a second.
+
+## Setup
+
+A "Health thresholds" section with defaults and Reset to defaults. Red must be worse than amber. **(call)** Editable:
+freshness, poll rate, round trip, link errors, pulse latency, pulse accuracy, limits (amber only). Link state, alerts,
+configuration, clock and driver checks are fixed. Stored in the slot's `health` object; settings schema 3, with a
+migration from 2. An older server will treat the file as newer than it understands.
+
+## Tests
+
+- Worst-of; Unknown ignored.
+- Grey for not connected and not configured; Red for a disconnect by fault.
+- Anti-flicker with `FakeTimeProvider`.
+- Every default threshold at its amber and red boundary.
+- Round-trip baseline.
+- Driver checks included and sorted worst first.
+- Health never raises alerts.
+- Overview: reason text in every state; `⚠` count matches; Poll colour matches its check.
+- Alerts: server-wide and None ignored; Condition until resolved; 10 minute window; Critical until acknowledged;
+  acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
+
+## Order of work
+
+1. Alert catalogue and health impact.
+2. Measurements: link figures, poll rate, limit distances, configuration, clock, rejected pulses.
+3. Health service, thresholds and settings.
+4. Overview, dialog, Setup, languages, help, `notices.md`, `PROGRESS.md`.
+
+## Left to the builder
+
+Code names beyond those given, bucket storage, how distances to limits are computed, and page styling.

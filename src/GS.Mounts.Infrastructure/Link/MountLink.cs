@@ -39,6 +39,7 @@ public sealed class MountLink : IMountLink, IDisposable
     private readonly ConcurrentQueue<MountRequest[]> _normal = new();
     private readonly LaneRecorder _expressStatistics = new();
     private readonly LaneRecorder _normalStatistics = new();
+    private readonly LinkWindowRecorder _window;
     private readonly List<Reservation> _reservations = [];
     private readonly AutoResetEvent _wake = new(false);
     // Serialises "is the link accepting work" with queuing, so nothing is queued after the final drain.
@@ -68,6 +69,7 @@ public sealed class MountLink : IMountLink, IDisposable
         _log = log;
         _claims = claims;
         _options = options ?? new MountLinkOptions();
+        _window = new LinkWindowRecorder(clock.GetTimestamp, clock.TimestampFrequency);
         _reader = new ReplyReader(transport, clock, _options.MaximumDataLength);
     }
 
@@ -79,6 +81,9 @@ public sealed class MountLink : IMountLink, IDisposable
 
     /// <inheritdoc />
     public LinkStatistics Statistics => new(_expressStatistics.Snapshot(), _normalStatistics.Snapshot());
+
+    /// <inheritdoc />
+    public LinkWindow? Window => _window.Snapshot(_options.InitialRoundTrip);
 
     /// <summary>Claims and opens the transport and starts the link thread.</summary>
     public void Start()
@@ -217,6 +222,8 @@ public sealed class MountLink : IMountLink, IDisposable
 
     private void Process(MountRequest[] group)
     {
+        var started = _clock.GetTimestamp();
+        var answered = 0;
         for (var i = 0; i < group.Length; i++)
         {
             if (_stopping)
@@ -224,17 +231,26 @@ public sealed class MountLink : IMountLink, IDisposable
                 for (; i < group.Length; i++) Fail(group[i], "link shut down");
                 return;
             }
-            if (Execute(group[i])) continue;
+            if (Execute(group[i], first: i == 0))
+            {
+                // What a pulse may have to wait for.
+                if (++answered == group.Length && group[0].Kind == RequestKind.Poll)
+                    _window.Poll(_clock.GetElapsedTime(started, _clock.GetTimestamp()));
+                continue;
+            }
             for (i++; i < group.Length; i++) Fail(group[i], "abandoned after an earlier failure in its group");
         }
     }
 
     /// <summary>Runs one request, with its retries. True when the mount gave a valid answer.</summary>
-    private bool Execute(MountRequest request)
+    private bool Execute(MountRequest request, bool first)
     {
         var statistics = Recorder(request.Lane);
         var wait = _clock.GetElapsedTime(request.QueuedTicks, _clock.GetTimestamp());
         statistics.QueueWait(wait);
+        // How soon pulses go: the first command of each. The rest of a group waits on the group's own exchanges, and
+        // stops sent together wait on one another.
+        _window.Request(request.Lane, first && request.Kind == RequestKind.Pulse ? wait : null);
         ReportLaneHealth(request, wait);
         var retries = request.Kind is RequestKind.Query or RequestKind.Set or RequestKind.Stop
             ? request.Retry.MaxRetries
@@ -251,7 +267,11 @@ public sealed class MountLink : IMountLink, IDisposable
                 // A flagged reply is usable, but the line still needed recovery.
                 request.CompleteTicks = _clock.GetTimestamp();
                 var trip = _clock.GetElapsedTime(request.SendStartTicks, request.CompleteTicks);
-                if (answered) statistics.RoundTrip(trip);
+                if (answered)
+                {
+                    statistics.RoundTrip(trip);
+                    _window.RoundTrip(trip);
+                }
                 CountFailure(answered);
                 _log.Add(new LinkLogEntry(_slot, LinkEvent.Completed, request.Seq, request.Kind, response.Status,
                     request.CompleteTicks, trip, response.Data, request.Payload));
@@ -278,11 +298,13 @@ public sealed class MountLink : IMountLink, IDisposable
             if (reply.Status is ReplyStatus.NoReply or ReplyStatus.Partial)
             {
                 statistics.Timeout();
+                _window.Timeout();
                 _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks);
             }
             if (reply.Status is not (ReplyStatus.Ok or ReplyStatus.DeviceError) || reply.Flagged)
             {
                 statistics.Resync();
+                _window.Resync();
                 Drain(Min(request.GapTimeout * 2, _options.MaximumQuiet));
             }
             var data = reply.Status is ReplyStatus.Ok or ReplyStatus.DeviceError ? reply.Data : reply.Raw;
@@ -292,6 +314,7 @@ public sealed class MountLink : IMountLink, IDisposable
         {
             // Transports and their drivers throw many types; none may end the link thread.
             statistics.Resync();
+            _window.Resync();
             return new MountResponse(request.Seq, ReplyStatus.NoReply, [], e.Message);
         }
     }
@@ -303,7 +326,12 @@ public sealed class MountLink : IMountLink, IDisposable
         var now = _clock.GetTimestamp();
         var (seq, kind, ticks) = _lastTimedOut;
         statistics.Resync();
-        if (seq != 0) statistics.LateReply();
+        _window.Resync();
+        if (seq != 0)
+        {
+            statistics.LateReply();
+            _window.LateReply();
+        }
         _log.Add(new LinkLogEntry(_slot, seq == 0 ? LinkEvent.Drained : LinkEvent.LateReply, seq, kind,
             ReplyStatus.NoReply, now, seq == 0 ? TimeSpan.Zero : _clock.GetElapsedTime(ticks, now), bytes));
         _lastTimedOut = default;
@@ -410,7 +438,7 @@ public sealed class MountLink : IMountLink, IDisposable
             foreach (var request in group)
             {
                 if (request.Kind != RequestKind.Stop) Fail(request, SerialFault);
-                else stopped &= Execute(request) && request.Done.Task.Result.IsOk;
+                else stopped &= Execute(request, first: true) && request.Done.Task.Result.IsOk;
             }
         }
         return stopped;

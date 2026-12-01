@@ -43,7 +43,7 @@
     <section class="notice-group" @key="group.Slot ?? 0">
         <div class="notice-group-head">
             <h3>@group.Label</h3>
-            @if (group.Rows.Any(a => a.Unread))
+            @if (group.Rows.Any(a => a.Unread || a.ColoursAgain))
             {
                 <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))">@Text["AlertAcknowledge"]</button>
             }
@@ -70,7 +70,7 @@
                         <p class="alert-details">@details</p>
                     }
                     <div class="alert-actions">
-                        @if (alert.Unread)
+                        @if (alert.Unread || alert.ColoursAgain)
                         {
                             <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))">@Text["AlertAcknowledge"]</button>
                         }

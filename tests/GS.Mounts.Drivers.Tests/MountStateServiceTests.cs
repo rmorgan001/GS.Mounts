@@ -111,6 +111,97 @@ public sealed class MountStateServiceTests : IDisposable
         state.Current.Axis1.RateDegreesPerSecond.ShouldBe(0, 1e-9);
     }
 
+    // Polls so many times, each followed by the interval then asked and any lateness.
+    private void Polls(MountStateService state, int count, double lateSeconds = 0)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            state.PollOnce();
+            _h.Clock.Advance(state.NextInterval.TotalSeconds + lateSeconds);
+        }
+    }
+
+    [Fact]
+    public void Polls_on_time_achieve_what_was_asked()
+    {
+        var state = Create();
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+
+        Polls(state, 20);
+
+        var timing = state.Timing.ShouldNotBeNull();
+        timing.AchievedMs.ShouldBe(50, 0.001);
+        timing.TargetMs.ShouldBe(50, 0.001);
+    }
+
+    [Fact]
+    public void Late_polls_show_as_a_longer_interval_than_asked()
+    {
+        var state = Create();
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+
+        Polls(state, 20, lateSeconds: 0.031);
+
+        var timing = state.Timing.ShouldNotBeNull();
+        timing.AchievedMs.ShouldBe(81, 0.001);
+        timing.TargetMs.ShouldBe(50, 0.001);
+    }
+
+    [Fact]
+    public void A_change_from_idle_to_moving_is_not_a_shortfall()
+    {
+        var state = Create();
+        Polls(state, 10);
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+
+        Polls(state, 10);
+
+        var timing = state.Timing.ShouldNotBeNull();
+        timing.AchievedMs.ShouldBe(timing.TargetMs, 0.001);
+    }
+
+    [Fact]
+    public void Too_few_polls_or_none_lately_say_nothing_of_timing()
+    {
+        var state = Create();
+        Polls(state, 19);
+        state.Timing.ShouldBeNull();
+        Polls(state, 1);
+        state.Timing.ShouldNotBeNull();
+
+        _h.Clock.Advance(3);
+
+        state.Timing.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_age_of_the_position_and_the_age_it_is_too_old_are_told()
+    {
+        var state = Create();
+        state.SampleAge.ShouldBeNull();
+        state.PollOnce();
+
+        _h.Clock.Advance(1);
+
+        state.SampleAge.ShouldNotBeNull().TotalSeconds.ShouldBe(1, 0.01);
+        state.StaleLimit.ShouldBe(TimeSpan.FromSeconds(2));
+    }
+
+    // The next poll was timed before the mount began to move, so the position may fairly be that old.
+    [Fact]
+    public void A_position_is_aged_against_the_longer_of_the_interval_then_and_now()
+    {
+        var state = Create();
+        state.PollOnce();
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(50));
+        state.SampleInterval.ShouldBe(TimeSpan.FromMilliseconds(250));
+        state.PollOnce();
+
+        state.SampleInterval.ShouldBe(TimeSpan.FromMilliseconds(50));
+    }
+
     [Fact]
     public void A_command_shows_at_once()
     {

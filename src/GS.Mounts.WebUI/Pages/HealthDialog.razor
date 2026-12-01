@@ -1,0 +1,140 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions
+@using GS.Mounts.Abstractions.Health
+@using GS.Mounts.Abstractions.Ui
+
+@* How a mount's colour was reached: every check, the last hour, and where to look further. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm health-dialog" role="dialog" aria-modal="true" aria-label="@Text["Health"]">
+        @if (_view is { } view)
+        {
+            <h3>@Text["Health"] <small>@SlotLabel.ChooserName(Slot)</small></h3>
+            <p class="health-headline health-@view.Current.Overall">
+                <span class="health-dot" aria-hidden="true"></span>
+                <span>@(view.Cause is { } cause
+                           ? Text["HealthBecause", Text["Colour" + view.Current.Overall].Value, cause.Explanation].Value
+                           : view.Current.Reason)</span>
+            </p>
+            <table class="health-checks">
+                <thead>
+                    <tr>
+                        <th>@Text["HealthCheck"]</th><th>@Text["HealthValue"]</th><th>@Text["ColourAmber"]</th>
+                        <th>@Text["ColourRed"]</th><th>@Text["HealthFor"]</th><th>@Text["HealthWhy"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var check in view.Checks)
+                    {
+                        <tr>
+                            <td class="health-@Colour(check.Status)">
+                                <span class="health-dot" aria-hidden="true"></span> @Name(check.Name)
+                                <span class="sr-only">@Text["HealthStatus" + check.Status]</span>
+                            </td>
+                            <td>@Figure(check.Value, check.Unit)</td>
+                            <td>@Figure(check.AmberThreshold, check.Unit)</td>
+                            <td>@Figure(check.RedThreshold, check.Unit)</td>
+                            <td>@Lasted(view.UtcNow - check.SinceUtc)</td>
+                            <td>@check.Explanation</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <h4>@Text["HealthLastHour"]</h4>
+            <div class="health-timeline">
+                @foreach (var segment in view.Timeline)
+                {
+                    <span class="health-segment health-@segment.Overall" title="@Text["Colour" + segment.Overall]"
+                          style="left:@Percent(segment.Start);width:@Percent(segment.Width)"></span>
+                }
+            </div>
+            <p class="health-links">
+                <a href="notices?slot=@Slot">@Text["Alerts"]</a>
+                <a href="logs">@Text["Logs"]</a>
+                <a href="mount/@Slot/charts">@Text["Charts"]</a>
+                <a href="mount/@Slot/setup#health">@Text["HealthAdjust"]</a>
+            </p>
+            <p class="health-note"><strong>@Text["HealthHow"]</strong> @Text["HealthHowText"]</p>
+        }
+        <div class="row">
+            <button type="button" class="go" @ref="_close" @onclick="Closed">@Text["Close"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _close;
+    private MountHealthViewModel? _view;
+    private CancellationTokenSource? _closed;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter]
+    public EventCallback Closed { get; set; }
+
+    /// <summary>The clock.</summary>
+    [Parameter]
+    public TimeProvider Time { get; set; } = TimeProvider.System;
+
+    protected override void OnInitialized() => _view = new MountHealthViewModel(Directory, Slot, Time);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await _close.FocusAsync();
+        _closed = new CancellationTokenSource();
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                _view!.Refresh();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The dialog has closed.
+        }
+    }
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+
+    // The colour that goes with a check's status.
+    private static OverallHealth Colour(HealthStatus status) => status switch
+    {
+        HealthStatus.Ok => OverallHealth.Green,
+        HealthStatus.Warning => OverallHealth.Amber,
+        HealthStatus.Error => OverallHealth.Red,
+        _ => OverallHealth.Grey
+    };
+
+    // A driver's check may have no words here, and is then known by its own name.
+    private string Name(string check)
+    {
+        var words = Text[$"HealthName{char.ToUpperInvariant(check[0])}{check[1..]}"];
+        return words.ResourceNotFound ? check : words.Value;
+    }
+
+    private static string Figure(double? value, string unit) =>
+        value is { } figure ? $"{figure.ToString("0.##", CultureInfo.CurrentCulture)} {unit}" : "—";
+
+    private static string Lasted(TimeSpan time) =>
+        time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
+            : (time > TimeSpan.Zero ? time : TimeSpan.Zero).ToString(@"m\:ss", CultureInfo.InvariantCulture);
+
+    private static string Percent(double fraction) =>
+        (fraction * 100).ToString("0.###", CultureInfo.InvariantCulture) + "%";
+
+    public void Dispose() => _closed?.Cancel();
+}

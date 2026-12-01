@@ -35,6 +35,15 @@ public sealed partial class OverviewViewModel(ISlotDirectory directory) : Observ
 
     public void Refresh() => Slots = directory.Overview();
 
+    /// <summary>The slot whose health is being shown, or null.</summary>
+    public int? HealthSlot { get; private set; }
+
+    /// <summary>Shows how a slot's health was found.</summary>
+    public void ShowHealth(int slot) => HealthSlot = slot;
+
+    /// <summary>Puts it away.</summary>
+    public void CloseHealth() => HealthSlot = null;
+
     [RelayCommand]
     private void StopAll()
     {

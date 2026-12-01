@@ -170,6 +170,6 @@ public sealed class VoiceAnnouncer
     {
         var message = $"Voice: {e.Message}";
         _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, slot, message);
-        _alerts?.Note($"voice.{slot}", AlertSeverity.Warning, slot == 0 ? null : slot, "Voice", message);
+        _alerts?.Note(AlertCatalog.Voice(slot), AlertSeverity.Warning, slot == 0 ? null : slot, "Voice", message);
     }
 }

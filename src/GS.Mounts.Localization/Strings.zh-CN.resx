@@ -14,7 +14,7 @@
   <data name="Port" xml:space="preserve"><value>端口</value></data>
   <data name="Link" xml:space="preserve"><value>链路</value></data>
   <data name="Clients" xml:space="preserve"><value>客户端</value></data>
-  <data name="PollRate" xml:space="preserve"><value>轮询/秒</value></data>
+  <data name="PollRate" xml:space="preserve"><value>轮询（实际 / 目标）</value></data>
   <data name="Control" xml:space="preserve"><value>控制</value></data>
   <data name="Fault" xml:space="preserve"><value>故障</value></data>
   <data name="Name" xml:space="preserve"><value>名称</value></data>
@@ -721,4 +721,86 @@
   <data name="TrayWarning" xml:space="preserve"><value>{0} 个警告</value></data>
   <data name="TrayWarnings" xml:space="preserve"><value>{0} 个警告</value></data>
   <data name="Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="HealthOk" xml:space="preserve"><value>正常 · {0} 个客户端</value></data>
+  <data name="HealthOkOne" xml:space="preserve"><value>正常 · {0} 个客户端连接</value></data>
+  <data name="HealthReasonAmber" xml:space="preserve"><value>黄色：{0}</value></data>
+  <data name="HealthReasonRed" xml:space="preserve"><value>红色：{0}</value></data>
+  <data name="HealthRecovering" xml:space="preserve"><value>{0}（恢复中）</value></data>
+  <data name="HealthNotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="HealthNotConfigured" xml:space="preserve"><value>未配置</value></data>
+  <data name="HealthLinkLost" xml:space="preserve"><value>因故障断开</value></data>
+  <data name="HealthLinkDisconnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="HealthLinkConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="HealthLinkDegraded" xml:space="preserve"><value>链路质量下降</value></data>
+  <data name="HealthLinkSerialFault" xml:space="preserve"><value>串口故障，正在重新连接</value></data>
+  <data name="HealthFreshness" xml:space="preserve"><value>位置数据已过去 {0:0} 毫秒</value></data>
+  <data name="HealthFreshnessNone" xml:space="preserve"><value>尚无位置数据</value></data>
+  <data name="HealthPollRate" xml:space="preserve"><value>轮询速率为目标的 {0:0}%</value></data>
+  <data name="HealthPollRateNone" xml:space="preserve"><value>轮询次数尚不足</value></data>
+  <data name="HealthRoundTrip" xml:space="preserve"><value>95% 的应答在 {0:0.#} 毫秒内</value></data>
+  <data name="HealthRoundTripNone" xml:space="preserve"><value>尚未测得应答</value></data>
+  <data name="HealthLinkErrors" xml:space="preserve"><value>每 100 个请求有 {0:0.##} 个链路错误</value></data>
+  <data name="HealthLinkErrorsNone" xml:space="preserve"><value>尚无请求</value></data>
+  <data name="HealthPulseLatency" xml:space="preserve"><value>脉冲最长等待 {0:0.#} 个轮询周期</value></data>
+  <data name="HealthPulseLatencyNone" xml:space="preserve"><value>尚未测得脉冲</value></data>
+  <data name="HealthPulseAccuracy" xml:space="preserve"><value>脉冲时长偏差在 {0:0.#} 毫秒内</value></data>
+  <data name="HealthPulseAccuracyNone" xml:space="preserve"><value>未在导星</value></data>
+  <data name="HealthAlertsNone" xml:space="preserve"><value>没有活动的警报</value></data>
+  <data name="HealthLimits" xml:space="preserve"><value>距限位 {0:0.#}°</value></data>
+  <data name="HealthLimitsReached" xml:space="preserve"><value>已到达限位</value></data>
+  <data name="HealthLimitsNone" xml:space="preserve"><value>没有适用的限位</value></data>
+  <data name="HealthConfigurationNone" xml:space="preserve"><value>设置完整</value></data>
+  <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>某项设置已重置为默认值</value></data>
+  <data name="HealthConfigurationMissingSite" xml:space="preserve"><value>没有观测地点</value></data>
+  <data name="HealthConfigurationMissingAdapter" xml:space="preserve"><value>找不到串口</value></data>
+  <data name="HealthConfigurationInvalid" xml:space="preserve"><value>设置无法使用</value></data>
+  <data name="HealthClockOk" xml:space="preserve"><value>时钟有时间源</value></data>
+  <data name="HealthClockNoSource" xml:space="preserve"><value>时钟没有时间源</value></data>
+  <data name="HealthClockNotRead" xml:space="preserve"><value>尚未读取时钟</value></data>
+  <data name="HealthDriverFailed" xml:space="preserve"><value>驱动检查失败：{0}</value></data>
+  <data name="Health" xml:space="preserve"><value>健康状态</value></data>
+  <data name="ColumnMount" xml:space="preserve"><value>赤道仪</value></data>
+  <data name="ColumnDetails" xml:space="preserve"><value>赤道仪 · 驱动 · 端口</value></data>
+  <data name="HealthShow" xml:space="preserve"><value>查看判定依据</value></data>
+  <data name="HealthOpenAlerts" xml:space="preserve"><value>此赤道仪的未处理通知</value></data>
+  <data name="HealthBecause" xml:space="preserve"><value>{0}，原因：{1}</value></data>
+  <data name="ColourGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="ColourAmber" xml:space="preserve"><value>黄色</value></data>
+  <data name="ColourRed" xml:space="preserve"><value>红色</value></data>
+  <data name="ColourGrey" xml:space="preserve"><value>灰色</value></data>
+  <data name="HealthCheck" xml:space="preserve"><value>检查项</value></data>
+  <data name="HealthValue" xml:space="preserve"><value>当前值</value></data>
+  <data name="HealthFor" xml:space="preserve"><value>持续时间</value></data>
+  <data name="HealthWhy" xml:space="preserve"><value>说明</value></data>
+  <data name="HealthStatusOk" xml:space="preserve"><value>正常状态</value></data>
+  <data name="HealthStatusWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="HealthStatusError" xml:space="preserve"><value>失败</value></data>
+  <data name="HealthStatusUnknown" xml:space="preserve"><value>未知</value></data>
+  <data name="HealthLastHour" xml:space="preserve"><value>最近一小时</value></data>
+  <data name="HealthAdjust" xml:space="preserve"><value>调整阈值</value></data>
+  <data name="HealthHow" xml:space="preserve"><value>健康状态的计算方式</value></data>
+  <data name="HealthHowText" xml:space="preserve"><value>以最差的检查项为准，忽略未知项。状态好转需持续 30 秒后才会显示。</value></data>
+  <data name="HealthNameLink" xml:space="preserve"><value>链路状态</value></data>
+  <data name="HealthNameFreshness" xml:space="preserve"><value>数据新鲜度</value></data>
+  <data name="HealthNamePollRate" xml:space="preserve"><value>轮询速率</value></data>
+  <data name="HealthNameRoundTrip" xml:space="preserve"><value>往返时间</value></data>
+  <data name="HealthNameLinkErrors" xml:space="preserve"><value>链路错误</value></data>
+  <data name="HealthNamePulseLatency" xml:space="preserve"><value>脉冲延迟</value></data>
+  <data name="HealthNamePulseAccuracy" xml:space="preserve"><value>脉冲精度</value></data>
+  <data name="HealthNameAlerts" xml:space="preserve"><value>警报</value></data>
+  <data name="HealthNameLimits" xml:space="preserve"><value>限位</value></data>
+  <data name="HealthNameConfiguration" xml:space="preserve"><value>配置</value></data>
+  <data name="HealthNameClock" xml:space="preserve"><value>时钟</value></data>
+  <data name="HealthNameDriver" xml:space="preserve"><value>驱动检查</value></data>
+  <data name="HealthThresholds" xml:space="preserve"><value>健康阈值</value></data>
+  <data name="HealthReset" xml:space="preserve"><value>恢复默认值</value></data>
+  <data name="HealthThresholdNote" xml:space="preserve"><value>红色阈值必须比黄色更严重。数据新鲜度的红色框留空时，使用位置数据失效的时间。</value></data>
+  <data name="HealthUnitFreshness" xml:space="preserve"><value>黄色：轮询间隔数；红色：秒</value></data>
+  <data name="HealthUnitPollRate" xml:space="preserve"><value>低于目标的百分比</value></data>
+  <data name="HealthUnitRoundTrip" xml:space="preserve"><value>基准值的倍数</value></data>
+  <data name="HealthUnitLinkErrors" xml:space="preserve"><value>每 100 个请求</value></data>
+  <data name="HealthUnitPulseLatency" xml:space="preserve"><value>轮询周期数</value></data>
+  <data name="HealthUnitPulseAccuracy" xml:space="preserve"><value>偏差毫秒数</value></data>
+  <data name="HealthUnitLimits" xml:space="preserve"><value>距限位的度数</value></data>
+  <data name="HealthNotRead" xml:space="preserve"><value>无法读取健康状态</value></data>
 </root>

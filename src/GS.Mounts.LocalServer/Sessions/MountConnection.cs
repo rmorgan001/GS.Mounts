@@ -143,6 +143,8 @@ internal sealed class MountConnection : IDisposable
                     pulse.Rejected);
                 _services.Pulses?.Add(entry);
                 _services.Monitor.Pulse(entry);
+                if (pulse.Refused && _services.Alerts is { } alerts)
+                    Attempt("noting a refused pulse", () => NotePulseRefused(alerts, _slot));
             };
             return worker;
         }
@@ -166,9 +168,9 @@ internal sealed class MountConnection : IDisposable
         {
             var kind = layer.FaultKind;
             // The safety stops are critical; anything else is something that failed.
-            Alert(AlertWatcher.FaultKey(_slot, kind.ToString()),
-                // As the specification has them: a serial fault is an error, as is anything unforeseen.
-                kind is FaultKind.Other or FaultKind.Link ? AlertSeverity.Error : AlertSeverity.Critical,
+            Alert(AlertCatalog.Fault(_slot, kind.ToString()),
+                // A serial fault is an error; the link's check shows it. Any other fault stops the mount.
+                kind == FaultKind.Link ? AlertSeverity.Error : AlertSeverity.Critical,
                 kind == FaultKind.Link ? "Link" : "Mount", message);
         };
         layer.ParkedChanged += (_, parked) =>
@@ -184,7 +186,7 @@ internal sealed class MountConnection : IDisposable
         // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
         layer.ParkingAtLimit += (_, name) =>
         {
-            Alert(AlertWatcher.FaultKey(_slot, "Park"), AlertSeverity.Critical, "Safety",
+            Alert(AlertCatalog.Fault(_slot, "Park"), AlertSeverity.Critical, "Safety",
                 $"A limit was reached; parking at {name}");
             Save(slot => slot with { Park = slot.Park with { Name = name } });
         };
@@ -192,7 +194,7 @@ internal sealed class MountConnection : IDisposable
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.Error);
         layer.SlewFailed += (_, message) =>
         {
-            Alert($"slot{_slot}.slew", AlertSeverity.Error, "Mount", message);
+            Alert(AlertCatalog.Slew(_slot), AlertSeverity.Error, "Mount", message);
             _services.Voice?.Say(_slot, MountAnnouncement.Error);
         };
         layer.AutoHomeCompleted += (_, _) => Attempt("noting the auto home", NoteAutoHome);
@@ -222,16 +224,16 @@ internal sealed class MountConnection : IDisposable
                     layer.ReportFault("Serial fault: the mount was stopped and the connection reopened",
                         FaultKind.Link);
                 else if (now == LinkState.Degraded)
-                    _services.Alerts?.Raise($"slot{_slot}.link.degraded", AlertSeverity.Warning, _slot, "Link",
+                    _services.Alerts?.Raise(AlertCatalog.LinkDegraded(_slot), AlertSeverity.Warning, _slot, "Link",
                         $"The link to {SlotLabel.ChooserName(_slot)} is poor");
                 else if (now == LinkState.Connected)
                 {
-                    _services.Alerts?.Resolve($"slot{_slot}.link");
-                    _services.Alerts?.Resolve($"slot{_slot}.link.degraded");
+                    _services.Alerts?.Resolve(AlertCatalog.Link(_slot));
+                    _services.Alerts?.Resolve(AlertCatalog.LinkDegraded(_slot));
                 }
                 else if (now == LinkState.Disconnected)
                 {
-                    _services.Alerts?.Raise($"slot{_slot}.link", AlertSeverity.Error, _slot, "Link",
+                    _services.Alerts?.Raise(AlertCatalog.Link(_slot), AlertSeverity.Error, _slot, "Link",
                         $"The connection to {SlotLabel.ChooserName(_slot)} was lost");
                     lost(this);
                 }
@@ -289,13 +291,13 @@ internal sealed class MountConnection : IDisposable
             };
             var resolved = Resolved(settings);
             if (resolved is null)
-                Warn("site.none", "There is no site; the mount keeps the one it has, with the other settings");
+                Warn(AlertCatalog.SiteNone(_slot), "There is no site; the mount keeps the one it has, with the other settings");
             var saved = PointingOptionsFactory.From(resolved ?? kept, now.Geometry.Mode, now.Capabilities);
             var site = resolved is null ? now.Site : saved.Site;
             // The mount's angles run the other way across the equator.
             if (site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0)
             {
-                Warn("site.hemisphere",
+                Warn(AlertCatalog.SiteHemisphere(_slot),
                     "The new site is in the other hemisphere and applies when the mount next connects");
                 site = now.Site;
                 // The default park position too is worked out for the geometry in use.
@@ -346,7 +348,7 @@ internal sealed class MountConnection : IDisposable
     {
         _closing = true;
         // A poor link is no longer a condition once there is none.
-        _services.Alerts?.Resolve($"slot{_slot}.link.degraded");
+        _services.Alerts?.Resolve(AlertCatalog.LinkDegraded(_slot));
         while (_teardown.TryPop(out var step)) Attempt("disconnecting", step);
     }
 
@@ -393,10 +395,15 @@ internal sealed class MountConnection : IDisposable
         else Log(severity == AlertSeverity.Warning ? MonitorType.Warning : MonitorType.Error, message);
     }
 
+    /// <summary>A guide pulse the mount would not start. Counted, and quiet: guiding sends many.</summary>
+    public static void NotePulseRefused(IAlertService alerts, int slot) => alerts.Note(
+        AlertCatalog.PulseRejected(slot), AlertSeverity.Warning, slot, "Mount",
+        $"{SlotLabel.ChooserName(slot)} refused a guide pulse", quiet: true);
+
     private void NoteAutoHome()
     {
         if (_services.Alerts is not { } alerts) return;
-        var key = $"slot{_slot}.autohome";
+        var key = AlertCatalog.AutoHome(_slot);
         // A repeat counts up and stays read, so one already read is closed first: each finish is then seen.
         if (alerts.All().Any(a => a.Key == key && a.Acknowledged)) alerts.Resolve(key);
         alerts.Note(key, AlertSeverity.Info, _slot, "Mount", $"{SlotLabel.ChooserName(_slot)} auto home finished");
@@ -406,7 +413,7 @@ internal sealed class MountConnection : IDisposable
     private void Warn(string key, string message)
     {
         Log(MonitorType.Warning, message);
-        _services.Alerts?.Note($"slot{_slot}.{key}", AlertSeverity.Warning, _slot, "Settings", message);
+        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message);
     }
 
     private void Log(MonitorType type, string message) =>

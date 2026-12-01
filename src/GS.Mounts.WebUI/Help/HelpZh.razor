@@ -10,6 +10,7 @@
         <li><a href="help#sites">观测地点</a></li>
         <li><a href="help#limits">限位与导星速率</a></li>
         <li><a href="help#dashboard">操作赤道仪</a></li>
+        <li><a href="help#health">赤道仪健康状态</a></li>
         <li><a href="help#ascom">ASCOM 应用程序与脚本</a></li>
         <li><a href="help#import">从 GSServer 导入</a></li>
         <li><a href="help#settings">服务器设置与日志</a></li>
@@ -205,6 +206,25 @@
             <dd><strong>快门</strong>标签页包含两个快门端口，用于触发相机快门；须先连接赤道仪。每个端口按曝光时间开启，然后关闭，
                 等待间隔后重复。开启<strong>使用 PHD2 抖动</strong>时，曝光之间由 PHD2 抖动并稳定；抖动失败会显示，序列继续。
                 关闭窗口不会停止序列，断开赤道仪或电脑休眠会停止。<strong>全部停止</strong>只停止赤道仪，不关闭快门。</dd>
+        </dl>
+    </section>
+
+    <section id="health">
+        <h2>赤道仪健康状态</h2>
+        <p>每台赤道仪显示一种颜色并附文字原因，取其各项检查中最差的一项。</p>
+        <dl>
+            <dt>概览</dt>
+            <dd>每台赤道仪一行：健康状态及原因，<strong>⚠</strong> 后为未处理通知数；Chooser 名称和 ProgId；名称、驱动和端口；已连接的 ASCOM 与 API 客户端数；以及轮询间隔的实际值与目标值。</dd>
+            <dt>颜色</dt>
+            <dd><strong>绿色</strong>：已连接且各项检查通过。<strong>黄色</strong>：可工作但有警告。<strong>红色</strong>：有故障，包括因故障断开。<strong>灰色</strong>：主动未连接或未配置。状态变差立即显示；好转需持续 30 秒后才显示。</dd>
+            <dt>健康状态窗口</dt>
+            <dd>点击某台赤道仪的健康状态，可按从差到好查看所有检查项及其数值、阈值和持续时间，最近一小时的颜色变化，以及通知、日志、图表和阈值设置的链接。</dd>
+            <dt>检查项</dt>
+            <dd>链路状态、数据新鲜度、轮询速率、往返时间、链路错误、脉冲延迟、导星时的脉冲精度、通知、限位、配置、计算机时钟，以及驱动添加的检查。无法进行的检查记为未知并忽略。</dd>
+            <dt>通知与颜色</dt>
+            <dd>只有部分通知会影响颜色：该赤道仪的、且其他检查项未覆盖的问题。持续性通知在结束前一直影响颜色，一次性通知影响 10 分钟或直到已读，安全停止在已读前保持红色。紧急停止和 STOP ALL 不影响颜色。</dd>
+            <dt>阈值</dt>
+            <dd>赤道仪的<strong>设置</strong>页有<strong>健康阈值</strong>：各数值变黄、变红的界限，以及<strong>恢复默认值</strong>。它们与其他设置一起保存。</dd>
         </dl>
     </section>
 
