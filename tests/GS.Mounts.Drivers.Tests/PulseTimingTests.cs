@@ -27,7 +27,8 @@ namespace GS.Mounts.Drivers.Tests;
 
 /// <summary>
 /// The Milestone 1 pulse target on the real clock: +/-2 ms at 115200 baud while the mount is polled.
-/// The median is held to the target; single pulses get room for a loaded build machine.
+/// The median is held to the target; single pulses get room for a loaded build machine, and more of it on a shared
+/// CI runner (owner, 2026-11-30).
 /// </summary>
 [Collection(RealClockCollection.Name)]
 public sealed class PulseTimingTests(ITestOutputHelper output)
@@ -85,7 +86,9 @@ public sealed class PulseTimingTests(ITestOutputHelper output)
                          $"express wait max {link.Statistics.Express.MaximumQueueWait.TotalMilliseconds:F3}, " +
                          $"average {link.Statistics.Express.AverageQueueWait.TotalMilliseconds:F3}");
         sorted[sorted.Length / 2].ShouldBeLessThan(2.0);
-        sorted[(int)(sorted.Length * 0.95)].ShouldBeLessThan(5.0);
+        // GitHub and most build services set CI. A shared runner's processors are not the test's alone.
+        var onCi = string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
+        sorted[(int)(sorted.Length * 0.95)].ShouldBeLessThan(onCi ? 20.0 : 5.0);
         // What the mount actually did matches what was recorded.
         var expected = 0.002 * Enumerable.Range(0, 30).Sum(i => 40 + i * 3) / 1000.0;
         var moved = double.Parse(controller.Execute("degrees|1", clock.GetTimestamp())[1..],
