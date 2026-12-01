@@ -97,7 +97,7 @@
                 <strong>Avancé</strong> : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
                 le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
             <dt>Réglages de la monture</dt>
-            <dd><strong>Exporter</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer</strong> les remplace, après confirmation, par ceux d’un fichier, de cette monture ou d’une autre ; déconnectez d’abord la monture. Son état de parc reste inchangé. La page Paramètres fait de même pour les réglages du serveur, sans son code d’accès.</dd>
+            <dd><strong>Exporter</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer des réglages</strong> reprend ceux d’une autre monture, d’un fichier exporté d’une monture ou de GSServer, et montre ce qui changerait, groupe par groupe, avant que rien ne change. La page Paramètres exporte et importe les réglages du serveur, sans son code d’accès, en un seul fichier.</dd>
             <dt>Rétablir les valeurs par défaut</dt>
             <dd>Dans les fenêtres des vitesses de déplacement, des vitesses d’impulsion et des réglages du pilote, ce bouton met les valeurs habituelles dans les champs. Enregistrer les conserve ; Annuler laisse tout en l’état. Les champs verrouillés quand la monture est connectée ne changent pas.</dd>
             <dt>Domaines des annonces</dt>
@@ -302,9 +302,12 @@
 
     <section id="import">
         <h2>Importer depuis GSServer</h2>
-        <p>Sur la page de configuration d’une monture, <strong>Importer depuis GSServer</strong> lit les réglages
-            enregistrés par GSServer et montre ce qui changerait, groupe par groupe : site, positions de parc, guidage,
-            liaison et limites. Rien ne change avant que vous appuyiez sur <strong>Appliquer la sélection</strong>. Les
+        <p>Sur la page de configuration d’une monture, <strong>Importer des réglages</strong> demande d’où : d’une autre
+            monture, d’un fichier exporté d’une monture (<strong>Exporter</strong>, à côté) ou de GSServer, dont il lit les
+            réglages enregistrés. Il montre ce qui changerait, groupe par groupe : site, positions de parc, guidage,
+            liaison, limites et, depuis une monture au même pilote, les options du pilote. La liaison d’une autre monture
+            n’est pas cochée au départ, deux montures ne partageant pas un port ; les positions de parc et les limites ne
+            sont pas reprises d’une monture d’un autre type. Rien ne change avant que vous appuyiez sur <strong>Appliquer la sélection</strong>. Les
             fichiers de GSServer sont seulement lus. Les positions de parc et le site ne peuvent pas être importés
             pendant un pointage.</p>
         <p>Le site importé est relié à un site enregistré correspondant, ou enregistré sous « Imported from GSServer ».

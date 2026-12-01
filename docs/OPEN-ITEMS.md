@@ -61,6 +61,12 @@ What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. De
 - On a window narrower than 900 pixels with nothing kept, the 3D viewer starts and is then disposed.
 - Charts are gathered and their log written only while a mount's page or charts window is open.
 
+## Import from another mount and from a file (2026-12-01)
+
+- Seen in a headless browser with the simulator only; applying and a file chosen in the browser were tested without one.
+- The Settings page's whole-file import for a mount is no longer offered; `ISettingsFiles.ImportSlot` is unused by the pages.
+- Fields of the GSServer path are unchanged; a clashing connection is blocked for mounts and files only, not for GSServer.
+
 ## Build and tests
 
 | Item | What is left |

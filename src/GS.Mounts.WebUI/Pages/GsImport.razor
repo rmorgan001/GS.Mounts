@@ -4,14 +4,42 @@
 @using Microsoft.AspNetCore.Components.Forms
 
 <div class="import">
-    <button type="button" @onclick="View.Start">@Text["ImportFromGsServer"]</button>
+    <div class="row">
+        <button type="button" @onclick="View.Start">@Text["ImportSettings"]</button>
+        <a class="button" href="@ExportAddress" download>@Text["Export"]</a>
+    </div>
     @if (View.Open)
     {
         <section>
-            <h3>@Text["ImportFromGsServer"]</h3>
+            <h3>@Text["ImportSettings"]</h3>
             @if (View.ErrorMessage is { } error)
             {
                 <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(error)">@error</Notice>
+            }
+            @if (View.Preview is null && !View.GsServer)
+            {
+                <p>@Text["ImportFrom"]</p>
+                <div class="import-sources">
+                    <section class="import-source">
+                        <h4>@Text["ImportSourceMount"]</h4>
+                        @if (View.Mounts.Count == 0)
+                        {
+                            <p><small>@Text["ImportNoOtherMounts"]</small></p>
+                        }
+                        @foreach (var mount in View.Mounts)
+                        {
+                            <button type="button" class="import-mount" @onclick="() => View.FromMount(mount)">@mount.Path</button>
+                        }
+                    </section>
+                    <section class="import-source">
+                        <h4>@Text["ImportSourceFile"]</h4>
+                        <label>@Text["ImportChooseMountFile"] <InputFile OnChange="ChosenMountFile" accept=".json" /></label>
+                    </section>
+                    <section class="import-source">
+                        <h4>@Text["ImportSourceGsServer"]</h4>
+                        <button type="button" class="import-gsserver" @onclick="View.FromGsServer">@Text["ImportFromGsServer"]</button>
+                    </section>
+                </div>
             }
             @if (View.NothingFound)
             {
@@ -37,11 +65,14 @@
             }
             @if (View.Preview is null)
             {
-                <label>@Text["ImportBrowse"] <InputFile OnChange="Chosen" accept=".config" /></label>
+                @if (View.GsServer)
+                {
+                    <label>@Text["ImportBrowse"] <InputFile OnChange="Chosen" accept=".config" /></label>
+                }
             }
             else
             {
-                <p><small>@View.Preview.Source.Path (@View.Preview.Source.Version)</small></p>
+                <p><small>@View.Preview.Source.Path@(View.Preview.Source.Version.Length > 0 ? $" ({View.Preview.Source.Version})" : "")</small></p>
                 @foreach (var group in View.Preview.Groups)
                 {
                     <label class="check">
@@ -96,6 +127,10 @@
                 {
                     <button type="button" @onclick="Apply">@Text["ImportApply"]</button>
                 }
+                @if (View.Preview is not null || View.GsServer)
+                {
+                    <button type="button" @onclick="View.Back">@Text["ImportBack"]</button>
+                }
                 <button type="button" @onclick="View.Close">@Text["ImportClose"]</button>
             </div>
         </section>
@@ -103,7 +138,7 @@
 </div>
 
 @code {
-    // A user.config is a few tens of kilobytes.
+    // A user.config is a few tens of kilobytes, and a mount's settings file a few kilobytes.
     private const long LargestFile = 2 * 1024 * 1024;
 
     [Parameter, EditorRequired]
@@ -111,6 +146,23 @@
 
     [Parameter]
     public EventCallback Imported { get; set; }
+
+    /// <summary>Where this mount's settings are exported from.</summary>
+    [Parameter, EditorRequired]
+    public string ExportAddress { get; set; } = "";
+
+    private async Task ChosenMountFile(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestFile));
+            View.ReadMountFile(chosen.File.Name, await reader.ReadToEndAsync());
+        }
+        catch (IOException e)
+        {
+            View.Refuse(e.Message);
+        }
+    }
 
     private async Task Chosen(InputFileChangeEventArgs chosen)
     {

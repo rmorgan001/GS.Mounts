@@ -97,7 +97,7 @@
                 ritardo e la variazione delle risposte. I sensori di posizione iniziale sono segnalati dalla
                 montatura.</dd>
             <dt>Impostazioni della montatura</dt>
-            <dd><strong>Esporta</strong> scrive le impostazioni salvate della montatura in un file JSON. <strong>Importa</strong> le sostituisce, dopo conferma, con quelle di un file, di questa o di un’altra montatura; disconnettere prima la montatura. Lo stato di parcheggio resta com’è. La pagina Impostazioni fa lo stesso per le impostazioni del server, senza il codice di accesso.</dd>
+            <dd><strong>Esporta</strong> scrive le impostazioni salvate della montatura in un file JSON. <strong>Importa impostazioni</strong> prende quelle di un’altra montatura, di un file esportato da una montatura o di GSServer, e mostra cosa cambierebbe, gruppo per gruppo, prima che cambi qualcosa. La pagina Impostazioni esporta e importa le impostazioni del server, senza il codice di accesso, come file unico.</dd>
             <dt>Ripristina i valori predefiniti</dt>
             <dd>Nelle finestre delle velocità di movimento, delle velocità degli impulsi e delle impostazioni del driver, mette nei campi i valori abituali. Salva li conserva; Annulla lascia tutto com’era. I campi bloccati con la montatura connessa non cambiano.</dd>
             <dt>Aree degli annunci</dt>
@@ -300,9 +300,12 @@
 
     <section id="import">
         <h2>Importa da GSServer</h2>
-        <p>Nella pagina di configurazione di una montatura, <strong>Importa da GSServer</strong> legge le impostazioni
-            salvate da GSServer e mostra cosa cambierebbe, gruppo per gruppo: sito, posizioni di parcheggio, guida,
-            connessione e limiti. Nulla cambia finché non si preme <strong>Applica la selezione</strong>. I file di
+        <p>Nella pagina di configurazione di una montatura, <strong>Importa impostazioni</strong> chiede da dove: da
+            un’altra montatura, da un file esportato da una montatura (<strong>Esporta</strong>, accanto) o da GSServer, di
+            cui legge le impostazioni salvate. Mostra cosa cambierebbe, gruppo per gruppo: sito, posizioni di
+            parcheggio, guida, connessione, limiti e, da una montatura con lo stesso driver, le opzioni del driver. La
+            connessione di un’altra montatura non è selezionata all’inizio, perché due montature non condividono una
+            porta; posizioni di parcheggio e limiti non si prendono da una montatura di tipo diverso. Nulla cambia finché non si preme <strong>Applica la selezione</strong>. I file di
             GSServer sono soltanto letti. Le posizioni di parcheggio e il sito non si possono importare mentre la
             montatura sta puntando.</p>
         <p>Il sito importato viene collegato a un sito salvato corrispondente, o salvato come «Imported from GSServer».

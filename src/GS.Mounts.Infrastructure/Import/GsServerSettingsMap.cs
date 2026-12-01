@@ -69,7 +69,7 @@ internal sealed record ImportItem(
 /// </summary>
 internal static class GsServerSettingsMap
 {
-    private const string NotSet = "not set";
+    internal const string NotSet = "not set";
 
     private static double SiderealDegreesPerSecond => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
 
@@ -88,9 +88,9 @@ internal static class GsServerSettingsMap
             .Where(s => driver?.Settings.Fields.Any(f => f.Key == s.Field) == true)
             .Select(s => (Func<GsServerValues, ImportItem?>)(values => DriverSwitch(values, s.Setting, s.Field))));
 
-    private static string Show(double? value) => value?.ToString("0.##########", CultureInfo.InvariantCulture) ?? NotSet;
+    internal static string Show(double? value) => value?.ToString("0.##########", CultureInfo.InvariantCulture) ?? NotSet;
 
-    private static string Show(AxisPosition p) => $"{Show(Math.Round(p.Axis1Degrees, 5))}, {Show(Math.Round(p.Axis2Degrees, 5))}";
+    internal static string Show(AxisPosition p) => $"{Show(Math.Round(p.Axis1Degrees, 5))}, {Show(Math.Round(p.Axis2Degrees, 5))}";
 
     // Latitude, Longitude, Elevation: degrees and metres, as here.
     private static ImportItem? Site(GsServerValues values)
@@ -225,7 +225,7 @@ internal static class GsServerSettingsMap
         ]);
     }
 
-    private static string Rate(double? degreesPerSecond) => degreesPerSecond is { } rate
+    internal static string Rate(double? degreesPerSecond) => degreesPerSecond is { } rate
         ? string.Create(CultureInfo.InvariantCulture,
             $"{rate / SiderealDegreesPerSecond * 100:0.####} % ({rate:0.######} \u00b0/s)")
         : NotSet;
@@ -255,17 +255,20 @@ internal static class GsServerSettingsMap
                 Kind = TransportKind.Udp, Udp = new UdpEndpoint(port[..colon], number), Baud = baud
             };
         }
-        return new ImportItem(ImportGroup.Connection, slot => slot with { Transport = transport },
-        [
-            ("Connection", s => s.Transport is not { } t ? NotSet : t.Kind switch
-            {
-                TransportKind.Serial => t.FallbackPort ?? "USB adapter",
-                TransportKind.Udp => $"{t.Udp?.Address}:{t.Udp?.Port}",
-                _ => t.Kind.ToString()
-            }),
-            ("Baud rate", s => s.Transport is { } t ? Show(t.Baud) : NotSet)
-        ]);
+        return new ImportItem(ImportGroup.Connection, slot => slot with { Transport = transport }, ConnectionFields);
     }
+
+    /// <summary>The fields that show a connection.</summary>
+    internal static IReadOnlyList<(string Field, Func<SlotSettings, string> Show)> ConnectionFields { get; } =
+    [
+        ("Connection", s => s.Transport is not { } t ? NotSet : t.Kind switch
+        {
+            TransportKind.Serial => t.FallbackPort ?? "USB adapter",
+            TransportKind.Udp => $"{t.Udp?.Address}:{t.Udp?.Port}",
+            _ => t.Kind.ToString()
+        }),
+        ("Baud rate", s => s.Transport is { } t ? Show(t.Baud) : NotSet)
+    ];
 
     private static LimitSettings Limits(SlotSettings slot) => slot.Limits ?? new LimitSettings();
 

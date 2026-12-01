@@ -38,7 +38,10 @@ public sealed class SettingsFilePageTests : IDisposable
         var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
             setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers),
-            server: new ServerSetup(_h.Settings, _h.Clock, port), files: Files);
+            server: new ServerSetup(_h.Settings, _h.Clock, port), files: Files,
+            import: new Infrastructure.Import.GsServerImport(
+                _h.Settings, _h.Monitor, slot => _h.Slots[slot].IsRunning,
+                Path.Combine(Path.GetTempPath(), "gsm-no-gsserver-" + port), [], readFile: Files.ReadSlot));
         return (host, new HttpClient { BaseAddress = host.Address });
     }
 
@@ -73,8 +76,6 @@ public sealed class SettingsFilePageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/mount/1/setup", "export/mount/1", false)]
-    [InlineData("/mount/1/setup", "export/mount/1", true)]
     [InlineData("/settings", "export/server", false)]
     public async Task The_page_offers_export_and_import(string path, string export, bool connected)
     {
@@ -94,8 +95,23 @@ public sealed class SettingsFilePageTests : IDisposable
         page.ShouldNotContain("Replace the settings");
     }
 
+    [Fact]
+    public async Task The_setup_page_has_one_import_button_and_an_export_beside_it()
+    {
+        var (host, client) = await Serving();
+        await using var _ = host;
+        using var __ = client;
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
+
+        Regex.Matches(page, @"<button[^>]*>\s*Import settings\s*</button>").Count.ShouldBe(1);
+        Regex.IsMatch(page, "<a [^>]*href=\"export/mount/1\"[^>]*download").ShouldBeTrue("no export link");
+        page.ShouldNotContain("settings-file");
+        page.ShouldNotContain("Replace the settings");
+        page.ShouldNotContain("Import from GSServer"); // that is one of the choices once the button is pressed
+    }
+
     [Theory]
-    [InlineData("/mount/1/setup", "Mount Settings")]
     [InlineData("/settings", "Settings file")]
     public async Task The_section_is_named_for_what_it_holds(string path, string title)
     {

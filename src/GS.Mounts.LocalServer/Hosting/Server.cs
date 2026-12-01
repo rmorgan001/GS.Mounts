@@ -76,12 +76,13 @@ internal static class Server
 
     // The server runs as the person using it, so their folder is where their GSServer saved its settings.
     private static GsServerImport GsServer(SettingsService settings, MountMonitor monitor, SlotManager slots,
-        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers, SiteManager sites) => new(
+        IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> drivers, SiteManager sites,
+        SettingsFiles files) => new(
         settings, monitor, slot => slots[slot].IsRunning,
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
             .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
-        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true);
+        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlot);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
@@ -258,13 +259,13 @@ internal static class Server
                 folder => System.Diagnostics.Process.Start(
                     new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose(),
                 choices);
+            var files = new SettingsFiles(
+                settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers]);
             var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites, monitor), monitor, circuits,
-                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites),
+                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
-                new SettingsFiles(
-                    settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers]),
-                supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn);
+                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn);
             address = ui?.Address;
             var developer = new DeveloperMenu(choices, location.Overridden);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);

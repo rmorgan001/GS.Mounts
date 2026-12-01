@@ -1,0 +1,47 @@
+# Import from another mount, and export (extends gsserver-import.md)
+
+Owner's request, 2026-12-01: change the "Import from GSServer" button so it can also import from the other mounts, and
+add export and import. Choices made with the owner: the old whole-file "Mount settings" card on the setup page goes,
+since this replaces it; positions and limits are blocked between different kinds of mount.
+
+## What there is
+
+- On /mount/{slot}/setup, one button, **Import settings**, with **Export** beside it (the download at
+  `/export/mount/{slot}`, unchanged).
+- Import settings asks where from:
+  - **Another mount**: each other mount that has a driver, as "GS Mount N · name".
+  - **A GS Mounts file**: a file that Export wrote, from any mount.
+  - **GSServer**: as before (finds its settings, or Browse for user.config).
+- All three show the same preview: the groups Site, Park, Guiding, Connection, Limits and Driver, each field
+  "current -> imported", a tick for each group, and **Apply selected**. Nothing changes until then. **Back** returns to
+  the choice of where from.
+
+## What is taken
+
+| Group | From another mount or a file |
+|---|---|
+| Site | The place, as values; linked to a matching saved site or saved as "Imported from <source>" |
+| Park | Park positions and the selected one, and the home sensor positions. Not whether it is parked |
+| Guiding | Guide rates, guide pulses and move rates |
+| Connection | The transport (port and speed, or address) |
+| Limits | Horizon and hour angle limits, largest sync, axis travel, and what happens at a limit |
+| Driver | The driver's options, only when both mounts use the same driver; never its kind of mount or settings version |
+
+Not taken: the name, driver, voice, 3D view, charts, snap, PHD2, health thresholds, poll intervals, control mode.
+
+## Rules
+
+- Park and Limits are blocked when the two mounts are different kinds (German, fork, altazimuth), naming both.
+- Connection is blocked while this mount is connected, and when another mount already has that port or address
+  (no two mounts share one). Blocked groups cannot be ticked. Another mount's connection is not ticked to start with.
+- A file is read as `Export` wrote it and checked as a whole-file import was: it must be a mount file (not the
+  server's), within the version this build reads, with a driver that is installed, and valid. Its driver options are
+  migrated if older. A saved site it names is linked if the place matches.
+- Park positions and the site are refused while the mount is slewing. All chosen groups are saved in one change.
+- The log records the source, the groups, and each value changed.
+
+## Left out on purpose
+
+- The whole-file import that replaced everything (`ISettingsFiles.ImportSlot`) is no longer offered on the setup
+  page; the code stays for the Settings page's server file and for tests.
+- The Settings page's server export and import are unchanged.

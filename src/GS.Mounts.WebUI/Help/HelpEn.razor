@@ -93,7 +93,7 @@
                 <strong>Advanced</strong>: the fastest slew rate and acceleration of the simulated axes, and the delay
                 and variation of its replies. Home sensors are reported by the mount.</dd>
             <dt>Mount Settings</dt>
-            <dd><strong>Export</strong> writes the mount’s saved settings to a JSON file. <strong>Import</strong> replaces them with a file’s, from this mount or another, after asking; disconnect the mount first. Whether it is parked is left as it is. The Settings page does the same for the server’s settings, less its access code.</dd>
+            <dd><strong>Export</strong> writes the mount’s saved settings to a JSON file. <strong>Import settings</strong> takes settings from another mount, from a file exported from a mount, or from GSServer, and shows what would change, group by group, before anything does. The Settings page exports and imports the server’s settings, less its access code, as a whole file.</dd>
             <dt>Reset to defaults</dt>
             <dd>In the Move rates, Pulse rates and driver settings windows, this puts the usual values in the boxes. Save keeps them; Cancel leaves things as they were. Boxes locked while the mount is connected are not changed.</dd>
             <dt>Voice areas</dt>
@@ -285,8 +285,11 @@
 
     <section id="import">
         <h2>Import from GSServer</h2>
-        <p>On a mount's setup page, <strong>Import from GSServer</strong> reads the settings GSServer saved and shows
-            what would change, group by group: site, park positions, guiding, connection and limits. Nothing changes
+        <p>On a mount's setup page, <strong>Import settings</strong> asks where from: another mount, a file exported
+            from a mount (<strong>Export</strong>, beside it), or GSServer, whose saved settings it reads. It shows
+            what would change, group by group: site, park positions, guiding, connection, limits and, from a mount with
+            the same driver, the driver's options. Another mount's connection is not ticked to start with, as no two
+            mounts share a port, and park positions and limits are not taken from a different kind of mount. Nothing changes
             until you press <strong>Apply selected</strong>. GSServer's files are only read. Park positions and the
             site cannot be imported while the mount is slewing.</p>
         <p>The imported site is linked to a matching saved site, or saved as “Imported from GSServer”. Check imported

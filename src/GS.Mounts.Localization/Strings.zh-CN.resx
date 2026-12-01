@@ -177,6 +177,14 @@
   <data name="ImportDone" xml:space="preserve"><value>已导入。</value></data>
   <data name="ImportApply" xml:space="preserve"><value>应用所选项</value></data>
   <data name="ImportClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="ImportSettings" xml:space="preserve"><value>导入设置</value></data>
+  <data name="ImportFrom" xml:space="preserve"><value>导入来源：</value></data>
+  <data name="ImportSourceMount" xml:space="preserve"><value>另一台赤道仪</value></data>
+  <data name="ImportNoOtherMounts" xml:space="preserve"><value>没有已设置的其他赤道仪。</value></data>
+  <data name="ImportSourceFile" xml:space="preserve"><value>GS Mounts 文件</value></data>
+  <data name="ImportChooseMountFile" xml:space="preserve"><value>选择从赤道仪导出的文件</value></data>
+  <data name="ImportSourceGsServer" xml:space="preserve"><value>GSServer 的设置</value></data>
+  <data name="ImportBack" xml:space="preserve"><value>返回</value></data>
   <data name="Settings" xml:space="preserve"><value>设置</value></data>
   <data name="ServerSaved" xml:space="preserve"><value>已保存。</value></data>
   <data name="RestartNeeded" xml:space="preserve"><value>重启服务器后使用新的网页端口。</value></data>

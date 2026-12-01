@@ -32,11 +32,12 @@ public enum ImportGroup
     Driver
 }
 
-/// <summary>A GSServer settings file.</summary>
-/// <param name="Path">Where it is, or its name if the user chose it in the browser.</param>
+/// <summary>Where settings are imported from: a GSServer settings file, another mount, or a GS Mounts file.</summary>
+/// <param name="Path">Where it is, or its name if the user chose it in the browser, or the mount's name.</param>
 /// <param name="Version">The GSServer version that wrote it, if known.</param>
 /// <param name="LastWritten">When it was last written, UTC.</param>
-public sealed record ImportSource(string Path, string Version, DateTime LastWritten);
+/// <param name="Slot">The mount, when the settings are another mount's.</param>
+public sealed record ImportSource(string Path, string Version, DateTime LastWritten, int? Slot = null);
 
 /// <summary>One field as it is and as it would be.</summary>
 public sealed record ImportChange(string Field, string Current, string Imported);
@@ -73,7 +74,10 @@ public interface IImportPreview
     ImportReport Report { get; }
 }
 
-/// <summary>Imports a slot's settings from GSServer, whose files are only ever read.</summary>
+/// <summary>
+/// Imports a slot's settings from GSServer, whose files are only ever read, from another mount, or from a file
+/// that a mount's settings were exported to.
+/// </summary>
 public interface IGsServerImport
 {
     /// <summary>The newest settings file of each GSServer installation found, newest first.</summary>
@@ -86,6 +90,17 @@ public interface IGsServerImport
     /// <summary>Reads a file the user chose.</summary>
     /// <exception cref="Settings.SettingsException">It cannot be read.</exception>
     IImportPreview PreviewContent(int slot, string name, string content);
+
+    /// <summary>The other mounts that are set up, whose settings may be copied to this one.</summary>
+    IReadOnlyList<ImportSource> Mounts(int slot);
+
+    /// <summary>Reads another mount's settings, which are not changed, for the slot.</summary>
+    /// <exception cref="Settings.SettingsException">There is no such mount.</exception>
+    IImportPreview PreviewMount(int slot, ImportSource source);
+
+    /// <summary>Reads a file that a mount's settings were exported to.</summary>
+    /// <exception cref="Settings.SettingsException">It cannot be used.</exception>
+    IImportPreview PreviewFile(int slot, string name, string content);
 
     /// <summary>
     /// Saves the chosen groups to the slot in one change. A blocked group is skipped, except a connection blocked
