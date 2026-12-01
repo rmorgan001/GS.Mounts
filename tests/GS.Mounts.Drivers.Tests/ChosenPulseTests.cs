@@ -64,6 +64,8 @@ public sealed class ChosenPulseTests
         said.ShouldBeEmpty();
 
         h.Layer.Tracking = true; // stopping an axis ended it
+        // Held where it is, or the slew may be over before it is stopped.
+        h.Run.Reset();
         _ = h.Layer.SlewToCoordinatesAsync(h.At(1, 20));
         h.Layer.StopAxis(Axis.Axis1, instant: false);
 

@@ -81,7 +81,9 @@ public sealed class PulseControlTests : IDisposable
         foreach (var status in new[] { ReplyStatus.Ok, ReplyStatus.NoReply, ReplyStatus.NoReply })
             _mount.Results.Enqueue(status);
         using var reported = new ManualResetEventSlim();
-        using var release = new ManualResetEventSlim();
+        // Not disposed: the handler may still be about to wait on it when the test ends, and what a pool thread
+        // throws ends the whole test process.
+        var release = new ManualResetEventSlim();
         string? thread = null;
         _control.Faulted += (_, _) =>
         {

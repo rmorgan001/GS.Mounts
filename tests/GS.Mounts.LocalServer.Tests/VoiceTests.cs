@@ -303,7 +303,10 @@ public sealed class VoiceTests : IDisposable
             server: new ServerSetup(_h.Settings, _h.Clock, port), speech: _speaker);
         using var client = new HttpClient { BaseAddress = host.Address };
 
-        var server = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
+        // Without Blazor's comments, whose encoded state may spell any short word by chance.
+        var server = System.Text.RegularExpressions.Regex.Replace(
+            WebUtility.HtmlDecode(await client.GetStringAsync("/settings")), "<!--.*?-->", "",
+            System.Text.RegularExpressions.RegexOptions.Singleline);
         var setup = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
         foreach (var words in new[] { "Volume", "Anna", "George", "Test voice" }) server.ShouldNotContain(words);
