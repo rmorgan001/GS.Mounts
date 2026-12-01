@@ -23,7 +23,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($Installed) { $Server = "$env:CommonProgramFiles\ASCOM\Telescope\GreenSwampMounts\GS.Mounts.LocalServer.exe" }
 $Server = (Resolve-Path $Server).Path
-$progId = 'ASCOM.GS.Mounts.Telescope1'
+$progId = 'ASCOM.GS.Mount1.Telescope'
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
 $out = Join-Path (Split-Path $PSScriptRoot -Parent) "out\conform\$MountType"

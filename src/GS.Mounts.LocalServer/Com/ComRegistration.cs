@@ -100,6 +100,7 @@ public static class ComRegistration
         using (var byName = classesRoot.CreateSubKey($@"APPID\{ProgramName}"))
             byName.SetValue("AppID", ComIds.AppId);
 
+        RemoveEarlierNames(classesRoot);
         foreach (var served in ComClasses.All)
         {
             var id = Id(served);
@@ -120,6 +121,7 @@ public static class ComRegistration
     {
         classesRoot.DeleteSubKeyTree($@"APPID\{ComIds.AppId}", throwOnMissingSubKey: false);
         classesRoot.DeleteSubKeyTree($@"APPID\{ProgramName}", throwOnMissingSubKey: false);
+        RemoveEarlierNames(classesRoot);
         foreach (var served in ComClasses.All)
         {
             classesRoot.DeleteSubKeyTree($@"CLSID\{Id(served)}", throwOnMissingSubKey: false);
@@ -127,9 +129,19 @@ public static class ComRegistration
         }
     }
 
+    // The names of builds before 2026-12-01 point at the same classes, so they would show twice in the Chooser.
+    private static void RemoveEarlierNames(RegistryKey classesRoot)
+    {
+        foreach (var served in ComClasses.All.Where(c => c.IsTelescope))
+            classesRoot.DeleteSubKeyTree(SlotLabel.EarlierProgId(served.Slot), throwOnMissingSubKey: false);
+        foreach (var served in ComClasses.All.Where(c => !c.IsTelescope))
+            classesRoot.DeleteSubKeyTree(SlotLabel.EarlierApiProgId(served.Slot), throwOnMissingSubKey: false);
+    }
+
     /// <summary>Gives all six telescopes to the Chooser, whether or not their slots are set up.</summary>
     public static void RegisterProfiles(IAscomProfile profile)
     {
+        RemoveEarlierProfiles(profile);
         foreach (var served in ComClasses.All.Where(c => c.IsTelescope))
             profile.Register(served.ProgId, Description(served.Slot));
     }
@@ -137,6 +149,22 @@ public static class ComRegistration
     public static void UnregisterProfiles(IAscomProfile profile)
     {
         foreach (var served in ComClasses.All.Where(c => c.IsTelescope)) profile.Unregister(served.ProgId);
+        RemoveEarlierProfiles(profile);
+    }
+
+    private static void RemoveEarlierProfiles(IAscomProfile profile)
+    {
+        foreach (var served in ComClasses.All.Where(c => c.IsTelescope))
+        {
+            try
+            {
+                profile.Unregister(SlotLabel.EarlierProgId(served.Slot));
+            }
+            catch (Exception)
+            {
+                // Clearing out an old name is a courtesy; it must not stop the names that matter being registered.
+            }
+        }
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ public sealed class ChooserNamesTests : IDisposable
         new RegistrationCheck("server.exe", _profile, () => []), () => _administrator);
 
     [Fact]
-    public void All_six_are_registered_under_their_names_and_none_removed()
+    public void All_six_are_registered_under_their_names_and_only_the_earlier_names_removed()
     {
         // As an earlier build left one.
         _profile.Registered[SlotLabel.ProgId(1)] = "GS Mounts 1";
@@ -63,7 +63,8 @@ public sealed class ChooserNamesTests : IDisposable
 
         _profile.Registered.OrderBy(p => p.Key).Select(p => (p.Key, p.Value)).ShouldBe(
             Enumerable.Range(1, 6).Select(n => (SlotLabel.ProgId(n), SlotLabel.ChooserName(n))));
-        _profile.Unregistered.ShouldBeEmpty();
+        // The names of builds before 2026-12-01 go, so that no mount shows twice; nothing else does.
+        _profile.Unregistered.ShouldBe(Enumerable.Range(1, 6).Select(SlotLabel.EarlierProgId), ignoreOrder: true);
     }
 
     // The page's unsaved boxes are not touched, and nothing is saved.

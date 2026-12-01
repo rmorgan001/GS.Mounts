@@ -202,8 +202,8 @@ if ($Install) {
             if ($run.ExitCode -ne 0) { throw "Uninstall ended with $($run.ExitCode)" }
             Start-Sleep 5
             foreach ($n in 1..6) {
-                foreach ($key in "HKLM:\SOFTWARE\Classes\ASCOM.GS.Mounts.Telescope$n",
-                                 "HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mounts.Telescope$n") {
+                foreach ($key in "HKLM:\SOFTWARE\Classes\ASCOM.GS.Mount$n.Telescope",
+                                 "HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mount$n.Telescope") {
                     if (Test-Path $key) { throw "$key is still there" }
                 }
             }

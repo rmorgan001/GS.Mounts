@@ -26,7 +26,7 @@
         }
         @foreach (var entry in Report.Entries)
         {
-            var telescope = entry.ProgId.StartsWith(GS.Mounts.Abstractions.SlotLabel.ProgIdPrefix);
+            var telescope = entry.ProgId.StartsWith(GS.Mounts.Abstractions.SlotLabel.ProgIdStart) && entry.ProgId.EndsWith(GS.Mounts.Abstractions.SlotLabel.ProgIdEnd);
             <details open="@(entry.Problems.Count > 0)">
                 <summary>
                     <strong>@entry.Name</strong> <code>@entry.ProgId</code>

@@ -42,7 +42,7 @@ public sealed class SlotLabelTests : IDisposable
             ComRegistration.Description(served.Slot).ShouldBe(SlotLabel.ChooserName(served.Slot));
         }
         SlotLabel.ChooserName(3).ShouldBe("GS Mount 3");
-        SlotLabel.ProgId(3).ShouldBe("ASCOM.GS.Mounts.Telescope3");
+        SlotLabel.ProgId(3).ShouldBe("ASCOM.GS.Mount3.Telescope");
     }
 
     [Theory]
@@ -78,9 +78,9 @@ public sealed class SlotLabelTests : IDisposable
 
         var head = Between(page, "h2");
         head.ShouldContain("GS Mount 1");
-        head.ShouldContain("ASCOM.GS.Mounts.Telescope1");
+        head.ShouldContain("ASCOM.GS.Mount1.Telescope");
         head.ShouldContain("EQ6-R · Simulator");
-        if (copy) head.ShouldContain("data-copy=\"ASCOM.GS.Mounts.Telescope1\"");
+        if (copy) head.ShouldContain("data-copy=\"ASCOM.GS.Mount1.Telescope\"");
         Regex.IsMatch(page, @"(?<!GS )\b(Mount|Slot) 1\b").ShouldBeFalse(path);
     }
 
@@ -113,7 +113,7 @@ public sealed class SlotLabelTests : IDisposable
         foreach (var part in new[] { Between(page, "nav"), Between(page, "main") })
         {
             part.ShouldContain("GS Mount 1");
-            part.ShouldContain("ASCOM.GS.Mounts.Telescope6");
+            part.ShouldContain("ASCOM.GS.Mount6.Telescope");
             part.ShouldContain("EQ6-R · Simulator");
         }
         Between(page, "nav").ShouldContain("(not configured)");

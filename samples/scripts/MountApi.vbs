@@ -8,7 +8,7 @@ Dim slot, api, state, positions, start, simulator, n
 slot = 1
 If WScript.Arguments.Count > 0 Then slot = CInt(WScript.Arguments(0))
 
-Set api = CreateObject("GS.Mounts.MountApi" & slot)
+Set api = CreateObject("GS.Mount" & slot & ".MountApi")
 WScript.Echo "Slot " & api.Slot & ": " & api.DriverId & ", " & api.ControlMode
 If api.ControlMode = "AscomOnly" Then
     WScript.Echo "Set Control to Shared or API only on the setup page of mount " & slot & ", then run this again."

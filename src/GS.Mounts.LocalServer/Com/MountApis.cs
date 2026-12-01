@@ -223,26 +223,26 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
         MonitorType.Information, Slot, message);
 }
 
-[ComVisible(true), Guid(ComIds.MountApi1), ProgId("GS.Mounts.MountApi1")]
+[ComVisible(true), Guid(ComIds.MountApi1), ProgId("GS.Mount1.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi1(ComContext context) : MountApiComBase(context, 1), IMountApi;
 
-[ComVisible(true), Guid(ComIds.MountApi2), ProgId("GS.Mounts.MountApi2")]
+[ComVisible(true), Guid(ComIds.MountApi2), ProgId("GS.Mount2.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi2(ComContext context) : MountApiComBase(context, 2), IMountApi;
 
-[ComVisible(true), Guid(ComIds.MountApi3), ProgId("GS.Mounts.MountApi3")]
+[ComVisible(true), Guid(ComIds.MountApi3), ProgId("GS.Mount3.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi3(ComContext context) : MountApiComBase(context, 3), IMountApi;
 
-[ComVisible(true), Guid(ComIds.MountApi4), ProgId("GS.Mounts.MountApi4")]
+[ComVisible(true), Guid(ComIds.MountApi4), ProgId("GS.Mount4.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi4(ComContext context) : MountApiComBase(context, 4), IMountApi;
 
-[ComVisible(true), Guid(ComIds.MountApi5), ProgId("GS.Mounts.MountApi5")]
+[ComVisible(true), Guid(ComIds.MountApi5), ProgId("GS.Mount5.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi5(ComContext context) : MountApiComBase(context, 5), IMountApi;
 
-[ComVisible(true), Guid(ComIds.MountApi6), ProgId("GS.Mounts.MountApi6")]
+[ComVisible(true), Guid(ComIds.MountApi6), ProgId("GS.Mount6.MountApi")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApi))]
 public sealed class MountApi6(ComContext context) : MountApiComBase(context, 6), IMountApi;

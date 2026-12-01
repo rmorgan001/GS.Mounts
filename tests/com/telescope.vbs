@@ -21,7 +21,7 @@ Sub Wait()
     WScript.Echo "FAIL  still slewing"
 End Sub
 
-Set t = CreateObject("ASCOM.GS.Mounts.Telescope1")
+Set t = CreateObject("ASCOM.GS.Mount1.Telescope")
 Expect "InterfaceVersion", t.InterfaceVersion = 4
 Expect "SupportedActions is empty", t.SupportedActions.Count = 0
 

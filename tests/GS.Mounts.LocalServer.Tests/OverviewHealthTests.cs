@@ -130,7 +130,7 @@ public sealed class OverviewHealthTests : IDisposable
 
         rows[0].ShouldContain("href=\"mount/1\"");
         Text(rows[0]).ShouldContain("GS Mount 1");
-        Text(rows[0]).ShouldContain("ASCOM.GS.Mounts.Telescope1");
+        Text(rows[0]).ShouldContain("ASCOM.GS.Mount1.Telescope");
         Text(rows[0]).ShouldContain("EQ6-R \u00b7 Simulator \u00b7 COM5");
         Text(rows[0]).ShouldContain(" 3 ");
         Text(rows[4]).ShouldContain("\u2014");
