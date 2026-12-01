@@ -65,7 +65,7 @@ What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. De
 
 | Item | What is left |
 |---|---|
-| CI | Passes in full on `main` at `967ea82` (2026-11-30), with Conform Universal 4.5.3, in about 35 minutes. A branch with no pull request is not tested. |
+| CI | **For now runs quick only** (2026-12-01): no fault injection or Conform unless started by hand with "full" ticked. The last full pass was of `0bf77ea`, with Conform Universal 4.5.3, in about 35 minutes. A branch with no pull request is not tested. |
 | Pulse timing | On CI, 95 % of pulses need only be within 20 ms; elsewhere 5 ms. Under load a local run can fail this test. |
 
 ## Not built or not ported
