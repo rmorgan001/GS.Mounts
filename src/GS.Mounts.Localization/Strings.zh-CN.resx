@@ -140,6 +140,13 @@
   <data name="SimulatorAcceleration" xml:space="preserve"><value>加速度（°/s²）</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>控制器延迟（毫秒）</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>延迟抖动（毫秒）</value></data>
+  <data name="SkyWatcherMountType" xml:space="preserve"><value>赤道仪类型</value></data>
+  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>南半球</value></data>
+  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>允许高级命令集</value></data>
+  <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>响应超时（毫秒）</value></data>
+  <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
+  <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
+  <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 每圈步数（0 = 取自赤道仪）</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>可寻找原点</value></data>
   <data name="CanPark" xml:space="preserve"><value>可停放</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>可解除停放</value></data>

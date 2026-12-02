@@ -140,6 +140,13 @@
   <data name="SimulatorAcceleration" xml:space="preserve"><value>Acceleration (°/s²)</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>Controller latency (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Latency jitter (ms)</value></data>
+  <data name="SkyWatcherMountType" xml:space="preserve"><value>Mount type</value></data>
+  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Southern hemisphere</value></data>
+  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>Allow advanced command set</value></data>
+  <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Reply timeout (ms)</value></data>
+  <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
+  <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
+  <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Can find home</value></data>
   <data name="CanPark" xml:space="preserve"><value>Can park</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Can unpark</value></data>

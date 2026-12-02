@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Drivers.SkyWatcher;
 using GS.Mounts.Infrastructure.Sites;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Astrometry;
@@ -85,7 +86,7 @@ internal static class Server
         drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlot);
 
     /// <summary>The mounts this server can drive.</summary>
-    public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory()];
+    public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory(), new SkyWatcherDriverFactory()];
 
     // The server works without its icon, as on a machine with nobody signed in.
     private static TrayIcon? ShowTray(
