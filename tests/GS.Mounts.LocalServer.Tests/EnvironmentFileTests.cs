@@ -42,7 +42,7 @@ public sealed class EnvironmentFileTests : IDisposable
                      "Application", "Operating System", "Runtime", "Process", "Culture & Locale", "WPF Environment", "Extended Information (WMI)", "Paths", "Drives"
                  })
             text.ShouldContain($"--- {section} ---");
-        text.ShouldStartWith("=== GSSERVER ENVIRONMENT LOG ===");
+        text.ShouldStartWith("=== GS MOUNTS ENVIRONMENT LOG ===");
         text.ShouldContain("=== END LOG ===");
         text.ShouldContain($"User Name: {EnvironmentFile.Mask(Environment.UserName)}");
         text.ShouldContain($"Machine Name: {EnvironmentFile.Mask(Environment.MachineName)}");
