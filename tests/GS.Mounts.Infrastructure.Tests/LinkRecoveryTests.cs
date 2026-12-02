@@ -75,6 +75,7 @@ public sealed class LinkRecoveryTests
         h.Transport.Expect("j\r");
         h.Transport.Expect("stop\r");
         h.Transport.Expect("stop\r", reply.Length == 0 ? [] : [(1d, reply)]);
+        h.Transport.Expect("stop\r"); // the last stop
 
         h.Send(h.Request("j\r", RequestKind.Poll));
 
@@ -102,7 +103,7 @@ public sealed class LinkRecoveryTests
     {
         using var h = Faulting(tune: o => o with { ReopenAttempts = 3 });
         h.Transport.Expect("j\r");
-        for (var i = 0; i < 4; i++) h.Transport.Expect("stop\r");
+        for (var i = 0; i < 5; i++) h.Transport.Expect("stop\r");
 
         h.Send(h.Request("j\r", RequestKind.Poll));
 
@@ -121,12 +122,49 @@ public sealed class LinkRecoveryTests
         h.Send(h.Request("j\r", RequestKind.Poll));
         Wait(() => h.Transport.Opens == 2 && h.Link.State == LinkState.Connected);
         h.Transport.Expect("j\r");
+        h.Transport.Expect("stop\r");
+        h.Transport.Expect("stop\r"); // the last stop
 
         h.Send(h.Request("j\r", RequestKind.Poll));
 
         Wait(() => h.Link.State == LinkState.Disconnected);
         h.Transport.Opens.ShouldBe(2);
         h.Log.Entries.ShouldContain(e => e.Event == LinkEvent.ReopenFailed);
+    }
+
+    [Fact]
+    public void A_last_stop_is_written_before_the_mount_is_given_up()
+    {
+        using var h = Faulting(tune: o => o with { ReopenAttempts = 2 });
+        h.Transport.Expect("j\r");
+        for (var i = 0; i < 4; i++) h.Transport.Expect("stop\r");
+
+        h.Send(h.Request("j\r", RequestKind.Poll));
+
+        Wait(() => h.Link.State == LinkState.Disconnected);
+        // The poll, then a stop over the faulty line, one after each of two reopens, and the last one.
+        h.Transport.Written.Count(w => w == "stop\r").ShouldBe(4);
+        h.Transport.Written[^1].ShouldBe("stop\r");
+    }
+
+    [Fact]
+    public void A_line_given_up_for_too_many_recoveries_is_still_sent_a_stop()
+    {
+        using var h = Faulting(tune: o => o with { MaximumRecoveries = 1 });
+        h.Transport.Expect("j\r");
+        h.Transport.Expect("stop\r");
+        h.Transport.Expect("stop\r", (1, Ok));
+        h.Send(h.Request("j\r", RequestKind.Poll));
+        Wait(() => h.Transport.Opens == 2 && h.Link.State == LinkState.Connected);
+        h.Transport.Expect("j\r");
+        h.Transport.Expect("stop\r");
+        h.Transport.Expect("stop\r");
+        var before = h.Transport.Written.Count(w => w == "stop\r");
+
+        h.Send(h.Request("j\r", RequestKind.Poll));
+
+        Wait(() => h.Link.State == LinkState.Disconnected);
+        h.Transport.Written.Count(w => w == "stop\r").ShouldBeGreaterThan(before);
     }
 
     [Fact]

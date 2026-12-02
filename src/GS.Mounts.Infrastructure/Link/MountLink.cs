@@ -402,8 +402,7 @@ public sealed class MountLink : IMountLink, IDisposable
         lock (_intake) { }
         try
         {
-            if (TooManyRecoveries()) throw new IOException(
-                $"the link failed {_options.MaximumRecoveries} times within {_options.RecoveryWindow.TotalMinutes:0.#} minutes");
+            var tooMany = TooManyRecoveries();
             // What was waiting was meant for a mount not yet stopped; questions go on waiting.
             for (var left = _normal.Count; left > 0 && _normal.TryDequeue(out var waiting); left--)
             {
@@ -412,6 +411,9 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             // These go over the faulty line, so a failure here does not stop the reopen.
             SendStops();
+            // A line that keeps failing is not reopened again, but the mount was still sent its stops above.
+            if (tooMany) throw new IOException(
+                $"the link failed {_options.MaximumRecoveries} times within {_options.RecoveryWindow.TotalMinutes:0.#} minutes");
             ReopenAndStop();
             _failures = 0;
             SetState(LinkState.Connected);
@@ -419,12 +421,42 @@ public sealed class MountLink : IMountLink, IDisposable
         catch (Exception e)
         {
             // Any failure here, whatever its type, must end in a disconnected slot rather than a dead thread.
+            // Before the mount is given up, one last try to stop it, over whatever line there is.
+            LastStop();
             lock (_intake) SetState(LinkState.Disconnected);
             _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
                 _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
             FailQueued("not connected: " + e.Message);
             _claim?.Dispose();
             _claim = null;
+        }
+    }
+
+    // The last attempt to stop the mount before it is given up: the driver's stops are written without waiting for
+    // answers, over the line as it is, reopened first if it is closed. Nothing here may throw.
+    private void LastStop()
+    {
+        try
+        {
+            if (!_transport.IsOpen)
+            {
+                try { _transport.Open(); }
+                catch (Exception) { /* the stops are still tried, and fail one by one below */ }
+            }
+            _options.EmergencyStop?.Invoke();
+            while (_express.TryDequeue(out var group))
+            {
+                foreach (var request in group)
+                {
+                    if (request.Kind == RequestKind.Stop) WriteEmergency(request);
+                    else Fail(request, SerialFault);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
+                _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes("last stop failed: " + e.Message)));
         }
     }
 

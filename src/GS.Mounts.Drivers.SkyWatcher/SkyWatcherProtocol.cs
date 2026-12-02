@@ -35,24 +35,38 @@ public static class SkyWatcherProtocol
 
     private const string HexDigits = "0123456789ABCDEF";
 
-    // Commands that read a 24-bit value: version, counts per revolution, timer frequency, high-speed ratio,
-    // step period, goto target, position, worm steps, sidereal period and the others the controllers answer in six digits.
-    private const string SixDigitReads = "abcdeghijsD";
+    // What each command answers with, from the controllers' command list (the old command set, which the newer
+    // firmware keeps). The reply is = and this many hex digits.
+    //
+    // Six digits (24-bit, least significant byte first, or a bitmap): a microsteps per revolution, b timer frequency,
+    // c rampdown range, d encoder count, e card version, h goto target, i slew speed, j position, k running count,
+    // m ramp target, q home sensor or capabilities, s worm steps, D sidereal rate.
+    private const string SixDigitReads = "abcdehijkmqsD";
+
+    // Two digits: g high-speed multiplier, n EEPROM byte.
+    private const string TwoDigitReads = "gn";
 
     /// <summary>
     /// What a valid reply to a command looks like. A reply does not repeat its command, so the length and characters
     /// are the only way to tell a stray, cut or garbled reply from the answer: a reply that does not fit is refused
     /// and the link recovers the line instead of passing it on as the answer.
     /// </summary>
-    public static ResponseSpec ReplyFor(char command) => command switch
+    public static ResponseSpec ReplyFor(char command)
     {
-        _ when SixDigitReads.Contains(command, StringComparison.Ordinal) => new(Reply.StartBytes, End, 6, HexDigits, Reply.ErrorPrefix),
-        'f' => new(Reply.StartBytes, End, 3, HexDigits, Reply.ErrorPrefix),
-        // The advanced set's reads and writes (:W, :X, :q) answer in varying lengths, but only in hex.
-        'W' or 'X' or 'q' => new(Reply.StartBytes, End, null, HexDigits, Reply.ErrorPrefix),
-        // Everything else is a command that sets something and is answered with a bare "=".
-        _ => new(Reply.StartBytes, End, 0, HexDigits, Reply.ErrorPrefix)
-    };
+        int? length = command switch
+        {
+            _ when SixDigitReads.Contains(command, StringComparison.Ordinal) => 6,
+            _ when TwoDigitReads.Contains(command, StringComparison.Ordinal) => 2,
+            // The status bitmap: direction and mode, moving, initialised.
+            'f' => 3,
+            // The register peek answers with as many digits as the last data it returned had: two, four or six.
+            // The advanced command set's :X answers with up to eight.
+            'r' or 'X' => null,
+            // Everything else sets something (A C E F G H I J K L M N O P R S T U V W z) and is answered with a bare =.
+            _ => 0
+        };
+        return new(Reply.StartBytes, End, length, HexDigits, Reply.ErrorPrefix);
+    }
 
     /// <summary>The bytes of a command, such as <c>:e1</c> or <c>:G110</c>.</summary>
     /// <param name="axis">The axis it is for.</param>
@@ -61,6 +75,8 @@ public static class SkyWatcherProtocol
     public static byte[] Command(Axis axis, char command, string? data = null)
     {
         if (!char.IsAsciiLetter(command)) throw new ArgumentOutOfRangeException(nameof(command), command, "A command is a letter");
+        // :Q puts the controller in its bootloader mode, which has no way back to the mount's own firmware here.
+        if (command == 'Q') throw new NotSupportedException("The bootloader command is never sent");
         if (data is not null && !data.All(char.IsAsciiHexDigitUpper))
             throw new ArgumentException("Command data is upper-case hex", nameof(data));
         return Encoding.ASCII.GetBytes(string.Create(CultureInfo.InvariantCulture, $":{command}{AxisDigit(axis)}{data}\r"));
