@@ -34,7 +34,7 @@ internal sealed class Unplugged(SessionHarness h) : IMountDriverFactory
     public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter)
     {
         var device = h.Simulator.Create(slot, clock, waiter);
-        return device with { Transport = new Port(device.Transport, this) };
+        return device with { Transport = new Port(device.Transport!, this) };
     }
 
     private sealed class Port(ITransport port, Unplugged owner) : ITransport

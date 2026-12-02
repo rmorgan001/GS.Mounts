@@ -8,7 +8,7 @@ simulator's settings plus whatever GSServer and GreenSwampAlpaca have that it la
 | Phase | What | State |
 |---|---|---|
 | 1 | Wire format: commands, 24-bit and 32-bit hex, error replies (`SkyWatcherProtocol`) | done |
-| 2 | Transports GS.Mounts lacks: serial and UDP (`ITransport`), as GSServer opens them | |
+| 2 | Transports GS.Mounts lacked: serial, UDP and USB-adapter lookup (`Infrastructure/Transports`), built by the host when a driver factory returns no transport | done |
 | 3 | Driver: attach, initialise (versions, steps per revolution, timer frequency, high-speed ratio, model, capabilities), poll, motion, stops, pulses | |
 | 4 | Advanced command set (`:W`, `:X` extended settings, 32-bit counts), chosen by firmware | |
 | 5 | Extras: encoders, alternate PPEC, GoTo Dec pulse, full current, snap ports, polar LED, home sensor, mount information | |
