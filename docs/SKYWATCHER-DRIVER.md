@@ -10,7 +10,7 @@ simulator's settings plus whatever GSServer and GreenSwampAlpaca have that it la
 | 1 | Wire format: commands, 24-bit and 32-bit hex, error replies (`SkyWatcherProtocol`) | done |
 | 2 | Transports GS.Mounts lacked: serial, UDP and USB-adapter lookup (`Infrastructure/Transports`), built by the host when a driver factory returns no transport | done |
 | 3 | Driver: attach, initialise (versions, steps per revolution, timer frequency, high-speed ratio, model, capabilities), poll, motion, stops, pulses | done (old command set; snap ports and home sensor included) |
-| 4 | Advanced command set (`:W`, `:X` extended settings, 32-bit counts), chosen by firmware | |
+| 4 | Advanced command set (`:W`, `:X` extended settings, 32-bit counts), chosen by firmware | done: poll, slew, goto, move, position, pulses, home, snap ports and energise; chosen by firmware and the allow setting |
 | 5 | Extras: encoders, alternate PPEC, GoTo Dec pulse, full current, snap ports, polar LED, home sensor, mount information | |
 | 6 | Settings descriptor and factory, registered in `Server.Drivers()`; settings missing from the simulator's | done for the basics (type, hemisphere, break steps, custom steps, timeout); registered; more to add in phases 4-5 |
 | 7 | Driver API (`ISkyWatcherApi`, COM) beside the ASCOM surface | |
