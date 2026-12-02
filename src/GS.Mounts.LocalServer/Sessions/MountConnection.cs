@@ -106,7 +106,7 @@ internal sealed class MountConnection : IDisposable
         _teardown.Push(() => driver.DisposeAsync().AsTask().Wait());
 
         var link = new MountLink(_slot, device.Transport, _services.Clock, _services.LinkLog, _services.Claims,
-            new MountLinkOptions { EmergencyStop = driver.EmergencyStopAll });
+            new MountLinkOptions { EmergencyStop = driver.EmergencyStopAll, ReopenAttempts = settings.ReconnectAttempts });
         _teardown.Push(link.Dispose);
         link.Start();
         driver.Attach(link, settings, _services.Clock);
