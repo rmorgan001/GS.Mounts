@@ -138,6 +138,8 @@ internal static class Server
         // Then every setting of that mount (or of the server, for slot 0), as GSServer logs its settings.
         monitor.SessionHeader = slot => [.. StartupInformation.Header(typeof(Server).Assembly, slot),
             .. SettingsLines.Of(slot == 0 ? settings.Server : settings.GetSlot(slot))];
+        // A setting changed by a save is logged as it is set, to its mount's session log.
+        using var settingChanges = new SettingsChangeLog(settings, monitor);
         void Log(MonitorType type, string message) =>
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
         using var alerts = new AlertService(
