@@ -107,7 +107,7 @@ public static class EnvironmentFile
             text.AppendLine();
         }
 
-        text.AppendLine("=== GSSERVER ENVIRONMENT LOG ===");
+        text.AppendLine("=== GS MOUNTS ENVIRONMENT LOG ===");
         Line($"Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         Line($"UTC: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         text.AppendLine();
