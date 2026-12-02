@@ -262,8 +262,40 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             var before = MoveRate;
             _chosen = value;
-            if (MoveRate != before) _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
+            if (MoveRate == before) return;
+            _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
+            _panel.NoteHandSpeed(Speed, MoveRate > before);
         }
+    }
+
+    // The rate's place in the list, from 1, which is the hand control's speed in the log.
+    private int Speed
+    {
+        get
+        {
+            var rate = MoveRate;
+            for (var i = 0; i < MoveRates.Count; i++)
+                if (MoveRates[i] == rate) return i + 1;
+            return 1;
+        }
+    }
+
+    // The pad button as drawn, before any flip, as the log names it.
+    private void NoteMove(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        var across = moves.Where(m => m.Axis == Axis.Axis1).Select(m => m.Sign).FirstOrDefault();
+        var upward = moves.Where(m => m.Axis == Axis.Axis2).Select(m => m.Sign).FirstOrDefault();
+        _panel.NoteHandMove((Math.Sign(upward), Math.Sign(across)) switch
+        {
+            (1, 1) => "NW",
+            (1, -1) => "NE",
+            (-1, 1) => "SW",
+            (-1, -1) => "SE",
+            (1, _) => "Up",
+            (-1, _) => "Down",
+            (_, 1) => "Left",
+            _ => "Right"
+        }, Speed);
     }
 
     public void Refresh()
@@ -567,10 +599,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         if (!OneClick)
         {
             _panel.Announce(Direction(moves));
+            NoteMove(moves);
             return StartMoves(turned);
         }
         if (Unlatch() is { } moving) return StopMoves(moving);
         _panel.Announce(Direction(moves));
+        NoteMove(moves);
         var stops = _panel.Stops;
         lock (_gate)
         {
@@ -913,6 +947,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             return Send(() =>
             {
                 _panel.MoveAxis(axis, 0);
+                _panel.NoteHandStop(axis);
                 lock (_gate)
                 {
                     // Not if the button has gone down again meanwhile.

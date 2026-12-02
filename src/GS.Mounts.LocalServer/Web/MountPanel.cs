@@ -84,6 +84,7 @@ public sealed class MountPanel(
 
     public void StartSnap(int port)
     {
+        Ui("StartSnap", $"{port}");
         var mount = session.Mount;
         session.RequireNotHeld();
         var snap = mount.Snap ?? throw new NotSupportedException("This mount has no snap ports");
@@ -94,29 +95,125 @@ public sealed class MountPanel(
         session.RequireNotHeld();
     }
 
-    public void PauseSnap(int port) => session.ActiveOrNull?.Snap?.Pause(port);
+    public void PauseSnap(int port)
+    {
+        Ui("PauseSnap", $"{port}");
+        session.ActiveOrNull?.Snap?.Pause(port);
+    }
 
-    public void StopSnap(int port) => session.ActiveOrNull?.Snap?.Stop(port);
+    public void StopSnap(int port)
+    {
+        Ui("StopSnap", $"{port}");
+        session.ActiveOrNull?.Snap?.Stop(port);
+    }
 
     public PhdState ReadPhd() => session.Phd.Read();
 
-    public void ConnectPhd() => _ = session.Phd.Connect(settings.GetSlot(session.Slot).Phd);
+    public void ConnectPhd()
+    {
+        Ui("ConnectPhd");
+        _ = session.Phd.Connect(settings.GetSlot(session.Slot).Phd);
+    }
 
-    public void DisconnectPhd() => session.Phd.Disconnect();
+    public void DisconnectPhd()
+    {
+        Ui("DisconnectPhd");
+        session.Phd.Disconnect();
+    }
 
     public void LogChart(string chart, IReadOnlyList<string> points) => monitor?.Chart(session.Slot, chart, points);
 
     public void Announce(MountAnnouncement what, string? detail = null) => session.Announce(what, detail);
 
-    public void Connect() => session.Connect(Client);
+    // ---- The hand control, as GSServer's hand controller logs it ----------------------------------------------
 
-    public void Disconnect() => session.Disconnect(Client);
+    // The speed last logged, or 0. Pointer events of one page arrive one at a time, but pages are several.
+    private int _handSpeed;
+
+    private static string Slew(string button) => button switch
+    {
+        "Left" => "SlewLeft",
+        "Right" => "SlewRight",
+        "Up" => "SlewUp",
+        "Down" => "SlewDown",
+        "NE" => "SlewNorthEast",
+        "NW" => "SlewNorthWest",
+        "SE" => "SlewSouthEast",
+        _ => "SlewSouthWest"
+    };
+
+    public void NoteHandMove(string button, int speed)
+    {
+        if (monitor is null) return;
+        Attempt(() =>
+        {
+            if (Interlocked.Exchange(ref _handSpeed, speed) == 0) HandSpeedEntry(speed);
+            // The button's click, by which the log tools know the move came from the pad.
+            Ui($"HcMouseDown{button}Command");
+            HandEntry($"{speed}|Moving|{Slew(button)}");
+        });
+    }
+
+    public void NoteHandStop(Axis axis)
+    {
+        if (monitor is null) return;
+        Attempt(() => HandEntry($"{Math.Max(1, Volatile.Read(ref _handSpeed))}|Moving|" +
+                                (axis == Axis.Axis1 ? "SlewNoneRa" : "SlewNoneDec")));
+    }
+
+    public void NoteHandSpeed(int speed, bool faster)
+    {
+        if (monitor is null) return;
+        Attempt(() =>
+        {
+            Interlocked.Exchange(ref _handSpeed, speed);
+            Ui(faster ? "HcSpeedupCommand" : "HcSpeedDownCommand");
+            HandSpeedEntry(speed);
+        });
+    }
+
+    // HcMoves|speed|state|direction|axis 1 degrees|axis 2 degrees
+    private void HandEntry(string what)
+    {
+        var at = session.ActiveOrNull?.State.Current;
+        monitor!.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, session.Slot,
+            Invariant($"{what}|{at?.Axis1.Degrees}|{at?.Axis2.Degrees}"), "HcMoves");
+    }
+
+    private void HandSpeedEntry(int speed) => monitor!.Log(MonitorDevice.Server, MonitorCategory.Server,
+        MonitorType.Information, session.Slot, $"{speed}", "set_HcSpeed");
+
+    // A log entry that cannot be made must not fail the button.
+    private static void Attempt(Action note)
+    {
+        try
+        {
+            note();
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("Logging the hand control: {0}", e.Message);
+        }
+    }
+
+    public void Connect()
+    {
+        Ui("ClickConnectCommand");
+        session.Connect(Client);
+    }
+
+    public void Disconnect()
+    {
+        Ui("ClickConnectCommand");
+        session.Disconnect(Client);
+    }
 
     public void ChoosePark(string? name)
     {
         // A change takes effect between motions, so a park under way would still go to the old place.
         if (session.ActiveOrNull?.Layer.Slewing == true)
             throw new SettingsException("Choose the park position when the mount is not slewing");
+        Ui("ChoosePark", name ?? "");
         Change(park =>
         {
             if (name is not null) Existing(park, name);
@@ -128,6 +225,7 @@ public sealed class MountPanel(
 
     public void SaveParkPosition(string? previous, ParkPosition park)
     {
+        Ui("SaveParkPosition", Invariant($"{previous}|{park.Name}|{park.Position.Axis1Degrees}|{park.Position.Axis2Degrees}"));
         var name = park.Name?.Trim() ?? "";
         if (name.Length is 0 or > LongestParkName)
             throw new SettingsException($"A park position needs a name of 1 to {LongestParkName} characters");
@@ -158,6 +256,7 @@ public sealed class MountPanel(
 
     public void DeleteParkPosition(string name)
     {
+        Ui("DeleteParkPosition", name);
         Change(park =>
         {
             Existing(park, name);
@@ -200,29 +299,56 @@ public sealed class MountPanel(
         session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar
         && mount.Layer.DestinationSideOfPier(target) != mount.Layer.SideOfPier;
 
-    public void SetTracking(bool on) => Command(layer => layer.Tracking = on);
+    public void SetTracking(bool on)
+    {
+        Ui("ClickTrackingCommand", $"{on}");
+        Command(layer => layer.Tracking = on);
+    }
 
-    public void SetTrackingRate(TrackingRate rate) => Command(layer => layer.TrackingRate = rate);
+    public void SetTrackingRate(TrackingRate rate)
+    {
+        Ui("SetTrackingRate", $"{rate}");
+        Command(layer => layer.TrackingRate = rate);
+    }
 
-    public void Slew(EquatorialCoordinates target) => Command(layer => _ = layer.SlewToCoordinatesAsync(target));
+    public void Slew(EquatorialCoordinates target)
+    {
+        // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
+        Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
+        Command(layer => _ = layer.SlewToCoordinatesAsync(target));
+    }
 
-    public void Sync(EquatorialCoordinates position) => Command(layer => layer.SyncToCoordinates(position));
+    public void Sync(EquatorialCoordinates position)
+    {
+        Ui("SyncCmd", Invariant($"{position.RightAscensionHours}|{position.DeclinationDegrees}"));
+        Command(layer => layer.SyncToCoordinates(position));
+    }
 
-    public void MoveAxis(Axis axis, double degreesPerSecond) =>
+    public void MoveAxis(Axis axis, double degreesPerSecond)
+    {
         Command(layer => layer.MoveAxis(axis, degreesPerSecond));
+    }
 
     public void Abort()
     {
+        Ui("ClickStopCommand");
         session.NoteStop();
         Command(layer => layer.AbortSlew());
     }
 
-    public void EmergencyStop() => session.EmergencyStop();
+    public void EmergencyStop()
+    {
+        Ui("EmergencyStop");
+        session.EmergencyStop();
+    }
 
     public long Stops => session.Stops;
 
-    public void FlipSideOfPier() => Command(layer =>
-        layer.SideOfPier = layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East);
+    public void FlipSideOfPier()
+    {
+        Ui("AcceptFlipDialogCommand");
+        Command(layer => layer.SideOfPier = layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East);
+    }
 
     public MountInformation ReadMountInformation()
     {
@@ -235,34 +361,69 @@ public sealed class MountPanel(
             axes.StepsPerRevolution(Axis.Axis2));
     }
 
-    public void Park() => Command(layer => _ = layer.Park());
+    public void Park()
+    {
+        // GSServer's park click, which says whether the mount was parked.
+        Ui("ClickPark", "False", direct: true);
+        Command(layer => _ = layer.Park());
+    }
 
-    public void Unpark() => Command(layer => layer.Unpark());
+    public void Unpark()
+    {
+        Ui("ClickPark", "True", direct: true);
+        Command(layer => layer.Unpark());
+    }
 
     public void SetPark()
     {
         if (session.ActiveOrNull?.Layer.AtPark == true)
             throw new SettingsException($"Unpark {SlotLabel.ChooserName(session.Slot)} to change its park position");
+        Ui("SetPark");
         Command(layer => layer.SetPark());
     }
 
-    public void FindHome() => Command(layer => _ = layer.FindHome());
+    public void FindHome()
+    {
+        Ui("AcceptHomeDialogCmd");
+        Command(layer => _ = layer.FindHome());
+    }
 
     public void AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0)
     {
         var sensor = settings.GetSlot(session.Slot).AutoHomeSensor ?? new AxisPosition(90, 90);
         // GSServer's entry for the dialog's Start, by which its log tools know who asked.
-        monitor?.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot,
-            "StartAutoHomeDialogCommand", "Execute");
+        Ui("StartAutoHomeDialogCommand");
         Command(layer => _ = layer.AutoHome(maximumDegrees, declinationOffsetDegrees, sensor));
         Announce(MountAnnouncement.AutoHome);
     }
 
-    public void SaveAutoHomeSensor(AxisPosition? sensor) =>
+    public void SaveAutoHomeSensor(AxisPosition? sensor)
+    {
+        Ui("SaveAutoHomeSensor", sensor is { } s ? Invariant($"{s.Axis1Degrees}|{s.Axis2Degrees}") : "");
         settings.UpdateSlot(session.Slot, slot => slot with { AutoHomeSensor = sensor });
+    }
 
-    public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond) =>
+    public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond)
+    {
+        Ui("PulseGuide", Invariant($"{direction}|{milliseconds}|{degreesPerSecond}"), direct: true);
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond));
+    }
 
     private void Command(Action<PointingLayer> command) => session.Command(command);
+
+    /// <summary>
+    /// What the user did on the dashboard, as GSServer's window writes it: device Ui, category Interface. A command
+    /// is Execute with its name first; the clicks and dialog entries GSServer's log tools look for are the method.
+    /// </summary>
+    private void Ui(string command, string detail = "", bool direct = false)
+    {
+        if (monitor is null) return;
+        if (direct)
+            monitor.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot, detail, command);
+        else
+            monitor.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot,
+                detail.Length == 0 ? command : $"{command}|{detail}", "Execute");
+    }
+
+    private static string Invariant(FormattableString text) => FormattableString.Invariant(text);
 }

@@ -68,6 +68,18 @@ public interface IMountPanel
     /// </summary>
     void Announce(MountAnnouncement what, string? detail = null) { }
 
+    /// <summary>
+    /// A direction button of the hand control has gone down, for the log: the button (Left, Right, Up, Down, NE, NW,
+    /// SE or SW, as drawn on the pad) and the speed, counted from 1. Never fails.
+    /// </summary>
+    void NoteHandMove(string button, int speed) { }
+
+    /// <summary>An axis that the hand control set moving has been told to stop, for the log. Never fails.</summary>
+    void NoteHandStop(Axis axis) { }
+
+    /// <summary>The hand control's speed has been changed, for the log. Never fails.</summary>
+    void NoteHandSpeed(int speed, bool faster) { }
+
     /// <summary>Joins the slot's clients, connecting the mount if need be.</summary>
     void Connect();
 

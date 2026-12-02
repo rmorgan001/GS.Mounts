@@ -24,6 +24,9 @@ using GS.Mounts.Infrastructure.Link;
 
 namespace GS.Mounts.Infrastructure.Logging;
 
+/// <summary>One line that begins a session log.</summary>
+public readonly record struct LogHeaderLine(MonitorDevice Device, MonitorCategory Category, string Method, string Message);
+
 /// <summary>
 /// The monitor, structured like GSServer's: errors go to the error and session logs, warnings and
 /// information to the session log, and while it runs, entries passing the device, category and type
@@ -47,10 +50,13 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private readonly AutoResetEvent _wake = new(false);
     private readonly Queue<MonitorEntry> _recent = new();
     private readonly IMountClock _clock;
-    private readonly LogFile _session;
-    private readonly LogFile _errors;
+    // One session log and one error log for each mount, in the mount's own folder; slot 0 is the server's.
+    // Writer thread only.
+    private readonly Dictionary<int, LogFile> _session = [];
+    private readonly Dictionary<int, LogFile> _errors = [];
     private readonly LogFile _monitor;
     private readonly string? _directory;
+    private readonly string _stamp;
     // One file for each slot's chart, so that recordings do not run into each other. Writer thread only.
     private readonly Dictionary<(int Slot, string Chart), LogFile> _charts = [];
     private readonly Thread _writer;
@@ -87,14 +93,17 @@ public sealed class MountMonitor : IMonitor, IDisposable
         _clock = clock;
         _settings = settings;
         _directory = directory;
-        var stamp = DateTime.Now.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
-        string? File(string name) => directory is null ? null : Path.Combine(directory, name + stamp);
-        _session = new LogFile(File("GSSessionLog"));
-        _errors = new LogFile(File("GSErrorLog"));
-        _monitor = new LogFile(File("GSMonitorLog"));
+        _stamp = DateTime.Now.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
+        _monitor = new LogFile(directory is null ? null : Path.Combine(directory, "GSMonitorLog" + _stamp));
         _writer = new Thread(Run) { IsBackground = true, Name = "LogWriter", Priority = ThreadPriority.BelowNormal };
         _writer.Start();
     }
+
+    /// <summary>
+    /// The lines that begin each mount's session log, which say what wrote it, for the mount (0 for the server's).
+    /// Set before anything is logged.
+    /// </summary>
+    public Func<int, IReadOnlyList<LogHeaderLine>>? SessionHeader { get; set; }
 
     /// <summary>Why no logs are written although a folder was given, or null.</summary>
     public string? Unusable { get; }
@@ -208,7 +217,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         foreach (var file in Files()) Guard(file.Dispose);
     }
 
-    private List<LogFile> Files() => [_session, _errors, _monitor, .. _charts.Values];
+    private List<LogFile> Files() => [.. _session.Values, .. _errors.Values, _monitor, .. _charts.Values];
 
     // A full disk or a faulty listener must not end the writer; there is nowhere left to report it.
     private static void Guard(Action action)
@@ -248,11 +257,13 @@ public sealed class MountMonitor : IMonitor, IDisposable
         var session = settings.LogSession
                       && entry.Type is MonitorType.Information or MonitorType.Warning or MonitorType.Error;
         var shown = Shows(settings, entry.Device, entry.Category, entry.Type);
+        // A log begins with its header, which takes the numbers before the entry does.
+        var sessionLog = session ? SessionLog(entry) : null;
         // Only what goes somewhere takes a number.
         if (error || session || shown) entry = entry with { Index = ++_lastId };
 
-        if (error) _errors.Write(entry);
-        if (session) _session.Write(entry);
+        if (error) FileOf(_errors, "GSErrorLog", entry.Slot).Write(entry);
+        sessionLog?.Write(entry);
         if (entry.Type is MonitorType.Warning or MonitorType.Error)
             Guard(() => Alerted?.Invoke(this, entry));
 
@@ -266,14 +277,40 @@ public sealed class MountMonitor : IMonitor, IDisposable
         EntryAdded?.Invoke(this, entry);
     }
 
-    // GSServer's name, GS{chart}ChartLog{year-day-month}.txt, with the slot after it.
+    // The mount's file of that kind: GSSessionLog1-2026-12-02-09.txt in the mount's folder.
+    private LogFile FileOf(Dictionary<int, LogFile> files, string prefix, int slot)
+    {
+        if (!files.TryGetValue(slot, out var file))
+            files[slot] = file = new LogFile(_directory is null
+                ? null
+                : Path.Combine(_directory, LogFiles.FolderOf(slot), $"{prefix}{slot}-{_stamp}"));
+        return file;
+    }
+
+    // The mount's session log, which says what wrote it before anything else.
+    private LogFile SessionLog(MonitorEntry entry)
+    {
+        var known = _session.ContainsKey(entry.Slot);
+        var file = FileOf(_session, "GSSessionLog", entry.Slot);
+        if (known || SessionHeader is not { } header) return file;
+        foreach (var line in header(entry.Slot))
+            file.Write(entry with
+            {
+                Index = ++_lastId, Device = line.Device, Category = line.Category, Type = MonitorType.Information,
+                Method = line.Method, Message = line.Message
+            });
+        return file;
+    }
+
+    // GSServer's name, GS{chart}ChartLog{year-day-month}.txt, with the slot after it, in the mount's folder.
     private void Write(ChartLines chart)
     {
         if (_directory is null) return;
         var key = (chart.Slot, chart.Chart);
         if (!_charts.TryGetValue(key, out var file))
-            _charts[key] = file = new LogFile(Path.Combine(_directory, string.Create(CultureInfo.InvariantCulture,
-                $"GS{chart.Chart}ChartLog{DateTime.Now:yyyy-dd-MM}-{chart.Slot}.txt")));
+            _charts[key] = file = new LogFile(Path.Combine(_directory, LogFiles.FolderOf(chart.Slot),
+                string.Create(CultureInfo.InvariantCulture,
+                    $"GS{chart.Chart}ChartLog{DateTime.Now:yyyy-dd-MM}-{chart.Slot}.txt")));
         foreach (var line in chart.Lines) file.Write(line);
     }
 
@@ -286,7 +323,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         // GSServer's names and its measure of age. Its chart logs are GSPlotChartLog and GSPulsesChartLog.
         foreach (var name in new[]
                      { "GSSessionLog", "GSErrorLog", "GSChartingLog", "GSMonitorLog", "GSPlotChartLog", "GSPulsesChartLog" })
-        foreach (var path in Directory.GetFiles(directory, name + "*.txt"))
+        foreach (var path in Directory.GetFiles(directory, name + "*.txt", SearchOption.AllDirectories))
         {
             Guard(() =>
             {
@@ -305,6 +342,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         public void Write(string line)
         {
             if (path is null) return;
+            if (_stream is null) Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             _stream ??= new StreamWriter(
                 new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(true));
             _stream.WriteLine(line);

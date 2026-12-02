@@ -207,7 +207,7 @@ public sealed class DataFolderTests : IDisposable
         Directory.Exists(_logs).ShouldBeFalse();
         File.ReadAllText(Path.Combine(_support, "settings.json")).ShouldContain("changed");
         File.Exists(Path.Combine(_support, "settings.json.bak")).ShouldBeTrue();
-        Directory.GetFiles(Path.Combine(_support, "Logs"), "GSErrorLog*").ShouldHaveSingleItem();
+        Directory.GetFiles(Path.Combine(_support, "Logs"), "GSErrorLog*", SearchOption.AllDirectories).ShouldHaveSingleItem();
     }
 
     [Fact]
