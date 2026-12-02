@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Globalization;
+using System.Reflection;
+using System.Text.Json.Serialization;
 using GS.Mounts.Abstractions.Monitoring;
 
 namespace GS.Mounts.Infrastructure.Logging;
@@ -20,9 +22,11 @@ public static class SettingsLines
 
     private static void Add(List<LogHeaderLine> lines, string prefix, object value, int depth)
     {
-        foreach (var property in value.GetType().GetProperties())
+        // Only what is saved: instance properties, not the statics (defaults) or those marked [JsonIgnore] (computed).
+        foreach (var property in value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (property.GetIndexParameters().Length > 0 || !property.CanRead) continue;
+            if (property.GetIndexParameters().Length > 0 || !property.CanRead
+                || property.IsDefined(typeof(JsonIgnoreAttribute), inherit: true)) continue;
             object? item;
             try { item = property.GetValue(value); }
             catch (Exception) { continue; }
