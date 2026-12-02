@@ -37,4 +37,13 @@ public sealed class SettingsLinesTests
     [InlineData("PollIntervalIdleMs", false)]
     public void Settings_that_hold_secrets_are_recognised(string name, bool secret) =>
         SettingsLines.IsSecret(name).ShouldBe(secret);
+
+    [Fact]
+    public void Defaults_and_computed_values_are_not_settings()
+    {
+        var lines = SettingsLines.Of(new SlotSettings { Slot = 1 });
+
+        lines.ShouldNotContain(l => l.Method == "set_DefaultMoveRates" || l.Method == "set_DefaultGuidePulses");
+        lines.ShouldNotContain(l => l.Method == "set_IsConfigured");
+    }
 }
