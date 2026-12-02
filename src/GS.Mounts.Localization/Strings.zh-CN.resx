@@ -147,6 +147,11 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 每圈步数（0 = 取自赤道仪）</value></data>
+  <data name="SkyWatcherPPec" xml:space="preserve"><value>周期误差校正 (pPEC)</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>赤经脉冲期间关闭 pPEC</value></data>
+  <data name="SkyWatcherEncoders" xml:space="preserve"><value>编码器</value></data>
+  <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>低速全电流</value></data>
+  <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>赤纬脉冲使用 Goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>可寻找原点</value></data>
   <data name="CanPark" xml:space="preserve"><value>可停放</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>可解除停放</value></data>

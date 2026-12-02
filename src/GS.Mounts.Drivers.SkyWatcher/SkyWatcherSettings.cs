@@ -34,7 +34,22 @@ public sealed record SkyWatcherSettings
     /// Use the advanced command set (:X commands, 32-bit counts) when the firmware has it. Switch off to use the older
     /// commands on any firmware.
     /// </summary>
-    public bool AllowAdvancedCommandSet { get; init; } = true;
+    public bool AdvancedCommandSet { get; init; } = true;
+
+    /// <summary>Turn the periodic error correction (pPEC) on when connecting, where the mount has it.</summary>
+    public bool PPec { get; init; }
+
+    /// <summary>Switch pPEC off while an RA guide pulse runs and on again after, so the correction does not fight it.</summary>
+    public bool AlternatePPec { get; init; }
+
+    /// <summary>Turn the encoders on when connecting, where the mount has them.</summary>
+    public bool Encoders { get; init; }
+
+    /// <summary>Run low-speed motion at full current, where the mount can, for more torque.</summary>
+    public bool FullCurrent { get; init; }
+
+    /// <summary>Make a Dec guide pulse a goto of the steps it covers, which is quicker than a guide rate.</summary>
+    public bool GoToDecPulse { get; init; }
 
     /// <summary>Steps for one turn of axis 1 when the mount's own figure is wrong; 0 uses the mount's.</summary>
     public long CustomStepsAxis1 { get; init; }

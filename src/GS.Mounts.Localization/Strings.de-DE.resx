@@ -147,6 +147,11 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>
+  <data name="SkyWatcherPPec" xml:space="preserve"><value>Periodische Fehlerkorrektur (pPEC)</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>pPEC bei RA-Pulsen ausschalten</value></data>
+  <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
+  <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Voller Strom bei niedriger Geschwindigkeit</value></data>
+  <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Dek-Pulse als Goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Kann Ausgangsposition suchen</value></data>
   <data name="CanPark" xml:space="preserve"><value>Kann parken</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Kann entparken</value></data>

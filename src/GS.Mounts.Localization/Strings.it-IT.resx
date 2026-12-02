@@ -147,6 +147,11 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Passi di frenata del goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Passi per giro, asse 1 (0 = dalla montatura)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Passi per giro, asse 2 (0 = dalla montatura)</value></data>
+  <data name="SkyWatcherPPec" xml:space="preserve"><value>Correzione periodica (pPEC)</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Disattiva la pPEC durante gli impulsi AR</value></data>
+  <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
+  <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Corrente piena a bassa velocità</value></data>
+  <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Impulsi Dec come goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Può trovare la posizione iniziale</value></data>
   <data name="CanPark" xml:space="preserve"><value>Può parcheggiare</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Può uscire dal parcheggio</value></data>

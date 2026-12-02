@@ -30,7 +30,12 @@ public sealed class SkyWatcherSettingsDescriptor : IDriverSettingsDescriptor
     [
         new("mountType", SettingFieldType.Choice, "SkyWatcherMountType", Choices: Enum.GetNames<AlignmentMode>()),
         new("southernHemisphere", SettingFieldType.Boolean, "SkyWatcherSouthernHemisphere"),
-        new("allowAdvancedCommandSet", SettingFieldType.Boolean, "SkyWatcherAllowAdvancedCommandSet"),
+        new("advancedCommandSet", SettingFieldType.Boolean, "SkyWatcherAllowAdvancedCommandSet"),
+        new("pPec", SettingFieldType.Boolean, "SkyWatcherPPec"),
+        new("alternatePPec", SettingFieldType.Boolean, "SkyWatcherAlternatePPec", Advanced: true),
+        new("encoders", SettingFieldType.Boolean, "SkyWatcherEncoders"),
+        new("fullCurrent", SettingFieldType.Boolean, "SkyWatcherFullCurrent", Advanced: true),
+        new("goToDecPulse", SettingFieldType.Boolean, "SkyWatcherGoToDecPulse", Advanced: true),
         new("replyTimeoutMilliseconds", SettingFieldType.Integer, "SkyWatcherReplyTimeout", 50, 5000, Advanced: true),
         new("breakSteps", SettingFieldType.Integer, "SkyWatcherBreakSteps", 0, 100000, Advanced: true),
         new("customStepsAxis1", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis1", 0, 100_000_000, Advanced: true),
