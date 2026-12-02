@@ -135,7 +135,9 @@ internal static class Server
         var settings = data.Settings;
         using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging);
         // Each mount's session log begins by saying that GS.Mounts wrote it and which mount it is.
-        monitor.SessionHeader = slot => StartupInformation.Header(typeof(Server).Assembly, slot);
+        // Then every setting of that mount (or of the server, for slot 0), as GSServer logs its settings.
+        monitor.SessionHeader = slot => [.. StartupInformation.Header(typeof(Server).Assembly, slot),
+            .. SettingsLines.Of(slot == 0 ? settings.Server : settings.GetSlot(slot))];
         void Log(MonitorType type, string message) =>
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
         using var alerts = new AlertService(
