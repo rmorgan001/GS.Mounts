@@ -289,6 +289,9 @@ internal static class Server
                     ClassFactory.Resume();
                 }
                 Log(MonitorType.Information, "Shutting down");
+                // GSServer's entry for it, by which the Tools site lists the shutdown.
+                monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
+                    "GS.Mounts: Shutdown", "Main");
             }
             ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             cleanly = true;

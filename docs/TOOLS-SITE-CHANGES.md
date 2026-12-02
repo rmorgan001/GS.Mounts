@@ -25,7 +25,7 @@ under `src/Tools.GreenSwamp.org`.
 
 ## Added to the logs on 2026-12-02
 
-GS.Mounts now writes these; the site does not use them yet.
+GS.Mounts writes these; the site reads them (see Status below).
 
 | # | Change | Where | Why | How known |
 |---|---|---|---|---|
@@ -44,3 +44,9 @@ GS.Mounts now writes these; the site does not use them yet.
 
 The Sky-Watcher driver does not exist yet. When it does, check the firmware, tracking and axis position checks
 against its logs before changing anything for them.
+
+## Status (2026-12-02)
+
+T1 to T11 are done in the Tools site (T6 and T7 were already done in commit 2b3c816; the rest in d8b4ab0 and 4698c0c).
+For T5, GS.Mounts now also writes `Server|Server|Information|Main|GS.Mounts: Shutdown` as it shuts down, which the site lists
+as "GS.Mounts shutdown"; the start is the slot 0 program entry. None of this has been checked against a live session yet.
