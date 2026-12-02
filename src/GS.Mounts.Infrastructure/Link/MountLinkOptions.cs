@@ -24,6 +24,21 @@ public sealed record MountLinkOptions
     /// <summary>Consecutive failures that stop the mount and reopen the transport.</summary>
     public int FaultAfter { get; init; } = 10;
 
+    /// <summary>How many times a recovery tries to stop the mount over a reopened transport before it gives the mount up.</summary>
+    public int ReopenAttempts { get; init; } = 3;
+
+    /// <summary>Wait before the second attempt; each later one waits twice as long as the one before.</summary>
+    public TimeSpan ReopenDelay { get; init; } = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// Recoveries within <see cref="RecoveryWindow"/> after which the link has failed for good: a line that keeps
+    /// failing again after each reopen is not coming back, so the slot is disconnected rather than reopened for ever.
+    /// </summary>
+    public int MaximumRecoveries { get; init; } = 5;
+
+    /// <summary>The period over which <see cref="MaximumRecoveries"/> is counted.</summary>
+    public TimeSpan RecoveryWindow { get; init; } = TimeSpan.FromMinutes(10);
+
     /// <summary>Longest silence the drain after a failure waits for.</summary>
     public TimeSpan MaximumQuiet { get; init; } = TimeSpan.FromMilliseconds(250);
 

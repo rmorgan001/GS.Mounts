@@ -52,6 +52,8 @@ public sealed class MountLink : IMountLink, IDisposable
     private volatile bool _emergency;
     private volatile LinkState _state = LinkState.Disconnected;
     private int _failures;
+    // When each recent recovery began, for the limit on how often a line may be reopened.
+    private readonly Queue<long> _recoveries = new();
     private static readonly TimeSpan LongestRecovery = TimeSpan.FromSeconds(10);
     // Set except while the link is recovering.
     private readonly ManualResetEventSlim _recovered = new(true);
@@ -400,6 +402,8 @@ public sealed class MountLink : IMountLink, IDisposable
         lock (_intake) { }
         try
         {
+            if (TooManyRecoveries()) throw new IOException(
+                $"the link failed {_options.MaximumRecoveries} times within {_options.RecoveryWindow.TotalMinutes:0.#} minutes");
             // What was waiting was meant for a mount not yet stopped; questions go on waiting.
             for (var left = _normal.Count; left > 0 && _normal.TryDequeue(out var waiting); left--)
             {
@@ -408,10 +412,7 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             // These go over the faulty line, so a failure here does not stop the reopen.
             SendStops();
-            _transport.Close();
-            _transport.Open();
-            _failures = 0;
-            if (!SendStops()) throw new IOException("the mount did not confirm that it stopped");
+            ReopenAndStop();
             _failures = 0;
             SetState(LinkState.Connected);
         }
@@ -424,6 +425,42 @@ public sealed class MountLink : IMountLink, IDisposable
             FailQueued("not connected: " + e.Message);
             _claim?.Dispose();
             _claim = null;
+        }
+    }
+
+    // Counts this recovery; true when the line has been recovered too often lately to be trusted again.
+    private bool TooManyRecoveries()
+    {
+        var now = _clock.GetTimestamp();
+        while (_recoveries.Count > 0 && _clock.GetElapsedTime(_recoveries.Peek(), now) > _options.RecoveryWindow)
+            _recoveries.Dequeue();
+        _recoveries.Enqueue(now);
+        return _recoveries.Count > _options.MaximumRecoveries;
+    }
+
+    // Reopens the transport and has the mount confirm its stops, trying again after a wait that doubles. Each failed
+    // attempt is logged; the last one's failure is thrown, and the caller gives the mount up.
+    private void ReopenAndStop()
+    {
+        var wait = _options.ReopenDelay;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (_transport.IsOpen) _transport.Close();
+                _transport.Open();
+                _failures = 0;
+                if (!SendStops()) throw new IOException("the mount did not confirm that it stopped");
+                return;
+            }
+            catch (Exception e) when (attempt < _options.ReopenAttempts && !_stopping)
+            {
+                _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
+                    _clock.GetTimestamp(), TimeSpan.Zero,
+                    System.Text.Encoding.UTF8.GetBytes($"attempt {attempt} of {_options.ReopenAttempts}: {e.Message}")));
+                Thread.Sleep(wait);
+                wait *= 2;
+            }
         }
     }
 

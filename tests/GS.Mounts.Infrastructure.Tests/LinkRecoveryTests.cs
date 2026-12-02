@@ -33,20 +33,21 @@ public sealed class LinkRecoveryTests
         h.Request("stop\r", RequestKind.Stop, retries, lane: Lane.Express);
 
     // A link that faults at its first failure and stops its mount with one command.
-    private static LinkHarness Faulting(Action<LinkHarness>? during = null)
+    private static LinkHarness Faulting(Action<LinkHarness>? during = null, Func<MountLinkOptions, MountLinkOptions>? tune = null)
     {
         LinkHarness? harness = null;
         var options = new MountLinkOptions
         {
             DegradedAfter = 1,
             FaultAfter = 1,
+            ReopenDelay = TimeSpan.FromMilliseconds(1),
             EmergencyStop = () =>
             {
                 during?.Invoke(harness!);
                 harness!.Link.Submit(Stop(harness));
             }
         };
-        return harness = new LinkHarness(options);
+        return harness = new LinkHarness(tune is null ? options : tune(options));
     }
 
     [Fact]
@@ -70,7 +71,7 @@ public sealed class LinkRecoveryTests
     [InlineData("!0\r")]
     public void A_mount_that_will_not_confirm_the_stop_after_reopening_is_given_up(string reply)
     {
-        using var h = Faulting();
+        using var h = Faulting(tune: o => o with { ReopenAttempts = 1 });
         h.Transport.Expect("j\r");
         h.Transport.Expect("stop\r");
         h.Transport.Expect("stop\r", reply.Length == 0 ? [] : [(1d, reply)]);
@@ -78,6 +79,53 @@ public sealed class LinkRecoveryTests
         h.Send(h.Request("j\r", RequestKind.Poll));
 
         Wait(() => h.Link.State == LinkState.Disconnected);
+        h.Log.Entries.ShouldContain(e => e.Event == LinkEvent.ReopenFailed);
+    }
+
+    [Fact]
+    public void The_line_is_reopened_again_when_the_first_reopen_does_not_confirm_the_stop()
+    {
+        using var h = Faulting();
+        h.Transport.Expect("j\r");
+        h.Transport.Expect("stop\r"); // lost on the faulty line
+        h.Transport.Expect("stop\r"); // first reopen: no answer
+        h.Transport.Expect("stop\r", (1, Ok)); // second reopen: confirmed
+
+        h.Send(h.Request("j\r", RequestKind.Poll));
+
+        Wait(() => h.Transport.Opens == 3 && h.Link.State == LinkState.Connected);
+        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenFailed).ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_mount_still_unconfirmed_after_every_reopen_attempt_is_given_up()
+    {
+        using var h = Faulting(tune: o => o with { ReopenAttempts = 3 });
+        h.Transport.Expect("j\r");
+        for (var i = 0; i < 4; i++) h.Transport.Expect("stop\r");
+
+        h.Send(h.Request("j\r", RequestKind.Poll));
+
+        Wait(() => h.Link.State == LinkState.Disconnected);
+        h.Transport.Opens.ShouldBe(4);
+        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenFailed).ShouldBe(3);
+    }
+
+    [Fact]
+    public void A_line_that_keeps_failing_after_each_reopen_is_given_up_without_another_reopen()
+    {
+        using var h = Faulting(tune: o => o with { MaximumRecoveries = 1 });
+        h.Transport.Expect("j\r");
+        h.Transport.Expect("stop\r");
+        h.Transport.Expect("stop\r", (1, Ok));
+        h.Send(h.Request("j\r", RequestKind.Poll));
+        Wait(() => h.Transport.Opens == 2 && h.Link.State == LinkState.Connected);
+        h.Transport.Expect("j\r");
+
+        h.Send(h.Request("j\r", RequestKind.Poll));
+
+        Wait(() => h.Link.State == LinkState.Disconnected);
+        h.Transport.Opens.ShouldBe(2);
         h.Log.Entries.ShouldContain(e => e.Event == LinkEvent.ReopenFailed);
     }
 

@@ -33,6 +33,27 @@ public static class SkyWatcherProtocol
     /// <summary>What a valid reply looks like: <c>=</c> or <c>!</c>, data, carriage return.</summary>
     public static ResponseSpec Reply { get; } = new("=!"u8.ToArray(), End, ErrorPrefix: (byte)'!');
 
+    private const string HexDigits = "0123456789ABCDEF";
+
+    // Commands that read a 24-bit value: version, counts per revolution, timer frequency, high-speed ratio,
+    // step period, goto target, position, worm steps, sidereal period and the others the controllers answer in six digits.
+    private const string SixDigitReads = "abcdeghijsD";
+
+    /// <summary>
+    /// What a valid reply to a command looks like. A reply does not repeat its command, so the length and characters
+    /// are the only way to tell a stray, cut or garbled reply from the answer: a reply that does not fit is refused
+    /// and the link recovers the line instead of passing it on as the answer.
+    /// </summary>
+    public static ResponseSpec ReplyFor(char command) => command switch
+    {
+        _ when SixDigitReads.Contains(command, StringComparison.Ordinal) => new(Reply.StartBytes, End, 6, HexDigits, Reply.ErrorPrefix),
+        'f' => new(Reply.StartBytes, End, 3, HexDigits, Reply.ErrorPrefix),
+        // The advanced set's reads and writes (:W, :X, :q) answer in varying lengths, but only in hex.
+        'W' or 'X' or 'q' => new(Reply.StartBytes, End, null, HexDigits, Reply.ErrorPrefix),
+        // Everything else is a command that sets something and is answered with a bare "=".
+        _ => new(Reply.StartBytes, End, 0, HexDigits, Reply.ErrorPrefix)
+    };
+
     /// <summary>The bytes of a command, such as <c>:e1</c> or <c>:G110</c>.</summary>
     /// <param name="axis">The axis it is for.</param>
     /// <param name="command">The command letter.</param>
