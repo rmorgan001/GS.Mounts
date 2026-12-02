@@ -26,6 +26,7 @@ using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.Infrastructure.Pointing;
 using GS.Mounts.Infrastructure.Pulse;
 using GS.Mounts.Infrastructure.State;
+using GS.Mounts.Infrastructure.Transports;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -105,7 +106,15 @@ internal sealed class MountConnection : IDisposable
                      ?? throw new NotSupportedException("Mounts that take coordinates are not supported yet");
         _teardown.Push(() => driver.DisposeAsync().AsTask().Wait());
 
-        var link = new MountLink(_slot, device.Transport, _services.Clock, _services.LinkLog, _services.Claims,
+        // A driver that brings no transport of its own uses the slot's serial port, USB adapter or network address.
+        var transport = device.Transport;
+        if (transport is null)
+        {
+            transport = TransportFactory.Create(settings.Transport
+                ?? throw new SlotNotConfiguredException($"{SlotLabel.ChooserName(_slot)} has no connection chosen — open Setup"));
+            _teardown.Push(transport.Dispose);
+        }
+        var link = new MountLink(_slot, transport, _services.Clock, _services.LinkLog, _services.Claims,
             new MountLinkOptions { EmergencyStop = driver.EmergencyStopAll, ReopenAttempts = settings.ReconnectAttempts });
         _teardown.Push(link.Dispose);
         link.Start();

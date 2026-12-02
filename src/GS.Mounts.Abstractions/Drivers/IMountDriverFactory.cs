@@ -21,11 +21,14 @@ namespace GS.Mounts.Abstractions.Drivers;
 
 /// <summary>What a slot needs to talk to its mount.</summary>
 /// <param name="Driver">Protocol knowledge.</param>
-/// <param name="Transport">The connection, not yet open.</param>
+/// <param name="Transport">
+/// The connection, not yet open; or null for a mount reached through the slot's serial port or network address, which
+/// the host opens from the slot's transport settings (a driver does not reference the serial or network libraries).
+/// </param>
 /// <param name="WireTime">Time a number of bytes takes to reach the mount.</param>
 /// <param name="ControllerDelay">Time the controller takes to read its position.</param>
 public sealed record MountDevice(
-    IMountDriver Driver, ITransport Transport, Func<int, TimeSpan> WireTime, TimeSpan ControllerDelay);
+    IMountDriver Driver, ITransport? Transport, Func<int, TimeSpan> WireTime, TimeSpan ControllerDelay);
 
 /// <summary>Creates the driver and transport of one kind of mount.</summary>
 public interface IMountDriverFactory : IDriverSettingsSchema
