@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Api.Contracts;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
@@ -167,5 +168,23 @@ public sealed class SessionLogEntriesTests : IDisposable
 
         // Speed, state, direction and the two axis positions, though the positions are empty with no mount.
         Records.Last(r => r.Method == "HcMoves").Message.Split('|').Length.ShouldBe(5);
+    }
+
+    [Fact]
+    public void A_saved_change_is_logged_as_the_setting_that_changed_and_nothing_else()
+    {
+        _h.Configure(1);
+        using var changes = new SettingsChangeLog(_h.Settings, _h.Monitor);
+        var before = Records.Length;
+
+        _h.Settings.UpdateSlot(1, s => s with { PollIntervalIdleMs = s.PollIntervalIdleMs + 111 });
+        _h.Settings.UpdateSlot(1, s => s);
+
+        var added = Records.Skip(before).ToArray();
+        added.Length.ShouldBe(1);
+        added[0].Device.ShouldBe(MonitorDevice.Server);
+        added[0].Category.ShouldBe(MonitorCategory.Server);
+        added[0].Type.ShouldBe(MonitorType.Information);
+        added[0].Method.ShouldBe("set_PollIntervalIdleMs");
     }
 }
