@@ -147,6 +147,11 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>
+  <data name="SkyWatcherPPec" xml:space="preserve"><value>Periodic error correction (pPEC)</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Switch pPEC off during RA pulses</value></data>
+  <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoders</value></data>
+  <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Full current at low speed</value></data>
+  <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Dec pulses as gotos</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Can find home</value></data>
   <data name="CanPark" xml:space="preserve"><value>Can park</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Can unpark</value></data>

@@ -147,6 +147,11 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Pas de freinage du goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Pas par tour, axe 1 (0 = de la monture)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Pas par tour, axe 2 (0 = de la monture)</value></data>
+  <data name="SkyWatcherPPec" xml:space="preserve"><value>Correction périodique (pPEC)</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Couper la pPEC pendant les impulsions AD</value></data>
+  <data name="SkyWatcherEncoders" xml:space="preserve"><value>Codeurs</value></data>
+  <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Courant maximal à basse vitesse</value></data>
+  <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Impulsions Dec en goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Peut chercher l’origine</value></data>
   <data name="CanPark" xml:space="preserve"><value>Peut parquer</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Peut déparquer</value></data>

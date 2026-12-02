@@ -29,7 +29,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// the slot's link. Like every driver it holds no transport. Ported from GreenSwampAlpaca's and GSServer's Sky-Watcher
 /// code, which are the reference when a controller does something the command list does not say.
 /// </summary>
-public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation
+public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -53,12 +53,16 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private readonly ControllerStatus[] _status = new ControllerStatus[2];
     private readonly double[] _rateDegrees = new double[2];
 
+    private bool _pPecOn;
     private IMountLink? _link;
     private IMountClock? _clock;
     private SkyWatcherSettings _settings = new();
     private TimeSpan _firstByte = TimeSpan.FromMilliseconds(500);
     private long _seq;
-    private (long Ticks, double Axis1, double Axis2)? _previous;
+    private (long Ticks, double Axis1, double Axis2, long? Micro)? _previous;
+
+    // X0F and a mask of what else to capture: both positions and the clock in one reply.
+    private const string PositionsAndTime = "0F00000000";
 
     /// <summary>What an axis's status reply (<c>:f</c>) says, read as the command list gives it.</summary>
     private readonly record struct ControllerStatus(bool Running, bool Goto, bool Backward, bool HighSpeed, bool Initialised)
@@ -83,10 +87,32 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public bool SupportsAdvancedCommandSet { get; private set; }
 
     /// <summary>The advanced commands are in use: the firmware has them and the settings allow them.</summary>
-    public bool AdvancedInUse => SupportsAdvancedCommandSet && _settings.AllowAdvancedCommandSet;
+    public bool AdvancedInUse => SupportsAdvancedCommandSet && _settings.AdvancedCommandSet;
 
     /// <inheritdoc />
     public bool HasHomeSensor { get; private set; }
+
+    /// <summary>The mount has pPEC, periodic error correction trained and kept in the controller.</summary>
+    public bool CanPPec => Capable(1, 0x2);
+
+    /// <summary>The mount has an encoder on each axis.</summary>
+    public bool CanDualEncoders => Capable(1, 0x1);
+
+    /// <summary>The mount can run low-speed motion at full current.</summary>
+    public bool CanFullCurrent => Capable(2, 0x4);
+
+    /// <summary>The mount has a polar-scope LED.</summary>
+    public bool CanPolarLed => Capable(2, 0x1);
+
+    /// <summary>The mount has Wi-Fi of its own.</summary>
+    public bool HasWifi => Capable(2, 0x8);
+
+    /// <summary>pPEC is on.</summary>
+    public bool PPecOn => _pPecOn;
+
+    // A digit of the capabilities (:qx010000): A, B, C, D, E, F, the bits as the command list gives them.
+    private bool Capable(int digit, int mask) =>
+        _capabilityBits[0] is { } bits && bits.Length > digit && (HexDigit(bits[digit]) & mask) != 0;
 
     private IMountLink Link => _link ?? throw new InvalidOperationException("The driver is not attached");
 
@@ -127,7 +153,74 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             }
             _capabilityBits[Index(axis)] = ReadCapabilityBits(axis, cancellationToken);
         }
+        ApplyOptions(cancellationToken);
         HasHomeSensor = Axes.All(a => _capabilityBits[Index(a)] is { Length: >= 2 } bits && (HexDigit(bits[1]) & 4) != 0);
+    }
+
+    // What the owner has asked for, where the mount can: a mount without it is left alone, not refused.
+    private void ApplyOptions(CancellationToken ct)
+    {
+        if (CanPPec && _settings.PPec) SetPPec(true);
+        foreach (var axis in Axes)
+        {
+            if (CanDualEncoders && _settings.Encoders) SetEncoders(axis, true);
+            if (CanFullCurrent && _settings.FullCurrent) SetFullCurrent(axis, true);
+        }
+        ct.ThrowIfCancellationRequested();
+    }
+
+    /// <summary>Turns pPEC on or off (<c>:W</c> 2 and 3), when the mount has it. On axis 1, which turns the worm.</summary>
+    public void SetPPec(bool on)
+    {
+        if (!CanPPec) return;
+        Ask(Axis.Axis1, 'W', SkyWatcherProtocol.Hex24(on ? 2 : 3), RequestKind.Set);
+        _pPecOn = on;
+    }
+
+    /// <summary>Starts or stops training pPEC (<c>:W</c> 0 and 1), when the mount has it.</summary>
+    public void SetPPecTraining(bool on)
+    {
+        if (CanPPec) Ask(Axis.Axis1, 'W', SkyWatcherProtocol.Hex24(on ? 0 : 1), RequestKind.Set);
+    }
+
+    /// <summary>Turns an axis's encoder on or off (<c>:W</c> 4 and 5), when the mount has them.</summary>
+    public void SetEncoders(Axis axis, bool on)
+    {
+        if (CanDualEncoders) Ask(axis, 'W', SkyWatcherProtocol.Hex24(on ? 4 : 5), RequestKind.Set);
+    }
+
+    /// <summary>Full current at low speed (<c>:W</c> 6), when the mount can.</summary>
+    public void SetFullCurrent(Axis axis, bool on)
+    {
+        if (CanFullCurrent) Ask(axis, 'W', on ? "060100" : SkyWatcherProtocol.Hex24(6), RequestKind.Set);
+    }
+
+    /// <summary>The polar-scope LED's brightness, 0 to 255 (<c>:V</c>), when the mount has one.</summary>
+    public void SetPolarLedLevel(int level)
+    {
+        if (level is < 0 or > 255) throw new ArgumentOutOfRangeException(nameof(level), level, "0 to 255");
+        if (CanPolarLed) Ask(Axis.Axis1, 'V', level.ToString("X2", CultureInfo.InvariantCulture), RequestKind.Set);
+    }
+
+    /// <summary>An axis's encoder count (<c>:d</c>).</summary>
+    public long ReadEncoderCount(Axis axis) => Number(Ask(axis, 'd'));
+
+    /// <inheritdoc />
+    public bool PulsesByGoTo(Axis axis) => _settings.GoToDecPulse && axis == Axis.Axis2;
+
+    /// <inheritdoc />
+    public void PulseGoTo(Axis axis, double guideRateDegreesPerSecond, int milliseconds, CancellationToken cancellationToken)
+    {
+        var steps = (long)(guideRateDegreesPerSecond * milliseconds / 1000.0 / 360.0 * StepsPerRevolution(axis));
+        if (steps == 0) return;
+        MoveSteps(axis, steps);
+        // The goto stops itself; wait for it, as long as the longest goto can take.
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(3.5) && ReadStatus(axis).Running)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Thread.Sleep(10);
+        }
     }
 
     /// <inheritdoc />
@@ -139,8 +232,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public IReadOnlyList<MountRequest> BuildPoll() => AdvancedInUse
     ?
     [
-        Request(Axis.Axis1, 'X', "0003", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis2, 'X', "0003", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
+        // One command reads both positions and the controller's clock (X0F).
+        Request(Axis.Axis1, 'X', PositionsAndTime, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
         Request(Axis.Axis1, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
         Request(Axis.Axis2, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None)
     ]
@@ -155,14 +248,21 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public PollResult ParsePoll(IReadOnlyList<MountResponse> responses)
     {
-        if (responses.Count != 4) throw new ArgumentException("A poll has four replies", nameof(responses));
+        var advanced = AdvancedInUse;
+        if (responses.Count != (advanced ? 3 : 4))
+            throw new ArgumentException("A poll has " + (advanced ? "three" : "four") + " replies", nameof(responses));
         long steps1, steps2;
-        if (AdvancedInUse)
+        long? mountMicroseconds = null;
+        if (advanced)
         {
-            steps1 = Signed32(Value(responses[0], 'X')) / _resolution[0];
-            steps2 = Signed32(Value(responses[1], 'X')) / _resolution[1];
-            _status[0] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[0]);
-            _status[1] = ParseAdvancedStatus(Value(responses[3], 'X'), _status[1]);
+            // Eight digits of axis 1, eight of axis 2, sixteen of the controller's clock in microseconds.
+            var both = Value(responses[0], 'X');
+            if (both.Length != 32) throw new FormatException($"The positions reply is 32 digits: '{both}'");
+            steps1 = Signed32(both[..8]) / _resolution[0];
+            steps2 = Signed32(both[8..16]) / _resolution[1];
+            mountMicroseconds = long.Parse(both[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
+            _status[0] = ParseAdvancedStatus(Value(responses[1], 'X'), _status[0]);
+            _status[1] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[1]);
         }
         else
         {
@@ -180,10 +280,13 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         if (_previous is { } last && now > last.Ticks)
         {
             var seconds = _clock.GetElapsedTime(last.Ticks, now).TotalSeconds;
+            // The controller's own clock times both positions exactly, which the wire does not.
+            if (mountMicroseconds is { } micro && last.Micro is { } before && micro > before)
+                seconds = (micro - before) / 1e6;
             rate1 = (degrees1 - last.Axis1) / seconds;
             rate2 = (degrees2 - last.Axis2) / seconds;
         }
-        _previous = (now, degrees1, degrees2);
+        _previous = (now, degrees1, degrees2, mountMicroseconds);
 
         return new PollResult(
             new AxisSample(steps1, degrees1, rate1, ToAxisStatus(_status[0])),
@@ -300,14 +403,20 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
 
     /// <inheritdoc />
     public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRateDegreesPerSecond) =>
-        SubmitExpress(RateRequests(axis, _rateDegrees[Index(axis)] + guideRateDegreesPerSecond));
+        SubmitExpress([.. RateRequests(axis, _rateDegrees[Index(axis)] + guideRateDegreesPerSecond), .. AlternatePPec(axis, on: false)]);
 
     /// <inheritdoc />
     public IReadOnlyList<MountRequest> PulseRestore(Axis axis, double trackingRateDegreesPerSecond)
     {
         _rateDegrees[Index(axis)] = trackingRateDegreesPerSecond;
-        return SubmitExpress(RateRequests(axis, trackingRateDegreesPerSecond));
+        return SubmitExpress([.. RateRequests(axis, trackingRateDegreesPerSecond), .. AlternatePPec(axis, on: true)]);
     }
+
+    // With alternate pPEC the correction is off while the RA axis is pulsed. Sent after the rate, which is what times the pulse.
+    private MountRequest[] AlternatePPec(Axis axis, bool on) =>
+        axis == Axis.Axis1 && _settings.AlternatePPec && _pPecOn
+            ? [Request(axis, 'W', SkyWatcherProtocol.Hex24(on ? 2 : 3), Lane.Express, RequestKind.Pulse, RetryPolicy.None)]
+            : [];
 
     /// <inheritdoc />
     public HomeSensorReading ReadHomeSensor(Axis axis)
@@ -364,11 +473,9 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             ModelName(_model[0]), _versionText[0], turn1, turn2,
             WormSteps(Axis.Axis1), WormSteps(Axis.Axis2), _timerFrequency[0], _timerFrequency[1],
             Capabilities: string.Join(' ', _capabilityBits.Select(c => c ?? "N/A")),
-            CanPPec: Bit(1, 0x2), CanPolarLed: Bit(2, 0x1), CanHomeSensor: HasHomeSensor,
+            CanPPec: CanPPec, CanPolarLed: CanPolarLed, CanHomeSensor: HasHomeSensor,
             CanAdvancedCommandSet: SupportsAdvancedCommandSet,
             Axis1Version: _versionText[0], Axis2Version: _versionText[1]);
-
-        bool Bit(int digit, int mask) => _capabilityBits[0] is { } bits && bits.Length > digit && (HexDigit(bits[digit]) & mask) != 0;
     }
 
     /// <inheritdoc />

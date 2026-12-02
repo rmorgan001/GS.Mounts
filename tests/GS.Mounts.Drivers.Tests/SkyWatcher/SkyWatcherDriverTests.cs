@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Actuators;
@@ -52,7 +53,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
     private SkyWatcherDriver Started(Action<JsonObject>? settings = null)
     {
-        var driverSettings = new JsonObject { ["allowAdvancedCommandSet"] = false };
+        var driverSettings = new JsonObject { ["advancedCommandSet"] = false };
         settings?.Invoke(driverSettings);
         _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings }, _clock);
         _driver.Initialize(CancellationToken.None);
@@ -361,7 +362,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
     private SkyWatcherDriver Advanced()
     {
-        var driver = Started(s => s["allowAdvancedCommandSet"] = true);
+        var driver = Started(s => s["advancedCommandSet"] = true);
         driver.AdvancedInUse.ShouldBeTrue();
         _mount.Received.Clear();
         return driver;
@@ -373,14 +374,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
         using var old = new SkyWatcherDriverTests();
         old._mount.Axis1.VersionMajor = 2;
         old._mount.Axis2.VersionMajor = 2;
-        old.Started(s => s["allowAdvancedCommandSet"] = true).AdvancedInUse.ShouldBeFalse();
+        old.Started(s => s["advancedCommandSet"] = true).AdvancedInUse.ShouldBeFalse();
         Started().AdvancedInUse.ShouldBeFalse();
     }
 
     [Fact]
     public void Advanced_initialising_finds_the_resolution_factor_and_energises_with_X0505()
     {
-        var driver = Started(s => s["allowAdvancedCommandSet"] = true);
+        var driver = Started(s => s["advancedCommandSet"] = true);
 
         driver.StepsPerRevolution(Axis.Axis1).ShouldBe(9_024_000);
         _mount.Commands(":X10505").Length.ShouldBe(1);
@@ -403,7 +404,26 @@ public sealed class SkyWatcherDriverTests : IDisposable
         result.Axis2.Degrees.ShouldBe(-45, 1e-9);
         result.Axis1.Status.FullStop.ShouldBeTrue();
         result.Axis2.Status.FullStop.ShouldBeFalse();
-        _mount.Received.ShouldBe([":X10003", ":X20003", ":X10001", ":X20001"]);
+        _mount.Received.ShouldBe([":X10F00000000", ":X10001", ":X20001"]);
+    }
+
+    [Fact]
+    public async Task The_rate_of_an_advanced_poll_is_timed_by_the_controller_s_clock()
+    {
+        var driver = Advanced();
+        async Task<PollResult> Poll()
+        {
+            var poll = driver.BuildPoll();
+            _link.SubmitGroup([.. poll]);
+            return driver.ParsePoll(await Task.WhenAll(poll.Select(r => r.Done.Task)));
+        }
+        await Poll();
+        _mount.Axis1.Position += 1000;
+
+        var second = await Poll();
+
+        // 1000 steps of 9 024 000 to the turn, in the 1000 microseconds the fake's clock advances between asks.
+        second.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / 0.001, 1e-6);
     }
 
     [Fact]
@@ -475,6 +495,93 @@ public sealed class SkyWatcherDriverTests : IDisposable
         start.Count.ShouldBe(1);
         _mount.Commands(":X102").Length.ShouldBe(1);
         _mount.Axis1.Running.ShouldBeFalse();
+    }
+
+    private void Everything()
+    {
+        _mount.Axis1.Capabilities = "0F7000";
+        _mount.Axis2.Capabilities = "0F7000";
+    }
+
+    [Fact]
+    public void The_owner_s_options_are_applied_where_the_mount_can_and_not_where_it_cannot()
+    {
+        Everything();
+        Started(s => { s["pPec"] = true; s["encoders"] = true; s["fullCurrent"] = true; });
+
+        _mount.Commands(":W").ShouldBe([":W1020000", ":W1040000", ":W1060100", ":W2040000", ":W2060100"]);
+
+        using var plain = new SkyWatcherDriverTests();
+        plain.Started(s => { s["pPec"] = true; s["encoders"] = true; s["fullCurrent"] = true; });
+        // The default capabilities have pPEC and half-current, but no encoders.
+        plain._mount.Commands(":W").ShouldBe([":W1020000", ":W1060100", ":W2060100"]);
+    }
+
+    [Fact]
+    public void Training_the_LED_and_the_encoder_count_are_commands_the_mount_must_have()
+    {
+        Everything();
+        var driver = Started();
+
+        driver.SetPPecTraining(true);
+        driver.SetPPec(false);
+        driver.SetPolarLedLevel(128);
+        driver.ReadEncoderCount(Axis.Axis2).ShouldBe(12345);
+
+        _mount.Commands(":W").ShouldBe([":W1000000", ":W1030000"]);
+        _mount.Commands(":V").ShouldBe([":V180"]);
+        driver.CanDualEncoders.ShouldBeTrue();
+        driver.CanPolarLed.ShouldBeTrue();
+        Should.Throw<ArgumentOutOfRangeException>(() => driver.SetPolarLedLevel(256));
+    }
+
+    [Fact]
+    public void Alternate_pPEC_is_off_for_an_RA_pulse_and_on_after_it_but_Dec_is_left_alone()
+    {
+        var driver = Started(s => { s["pPec"] = true; s["alternatePPec"] = true; });
+        _mount.Received.Clear();
+
+        var start = driver.PulseStart(Axis.Axis1, 0.001);
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        var restore = driver.PulseRestore(Axis.Axis1, 0.004);
+        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        var dec = driver.PulseStart(Axis.Axis2, 0.001);
+        SpinWait.SpinUntil(() => dec.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        _mount.Commands(":W").ShouldBe([":W1030000", ":W1020000"]);
+        start[^1].Payload.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_Dec_pulse_as_a_goto_moves_the_steps_the_pulse_covers_and_waits_for_the_arrival()
+    {
+        var driver = Started(s => s["goToDecPulse"] = true);
+        driver.PulsesByGoTo(Axis.Axis2).ShouldBeTrue();
+        driver.PulsesByGoTo(Axis.Axis1).ShouldBeFalse();
+        _mount.Received.Clear();
+
+        var pulse = Task.Run(() => driver.PulseGoTo(Axis.Axis2, 0.01, 1000, CancellationToken.None));
+        SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        pulse.IsCompleted.ShouldBeFalse();
+        _mount.Finish();
+        await pulse.WaitAsync(TimeSpan.FromSeconds(3));
+
+        // 0.01 degrees of 9 024 000 steps to 360 is 250 steps.
+        _mount.Commands(":H2").ShouldBe([":H2FA0000"]);
+        _mount.Axis2.Mode.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_cancelled_goto_pulse_stops_waiting()
+    {
+        var driver = Started(s => s["goToDecPulse"] = true);
+        using var cancel = new CancellationTokenSource();
+
+        var pulse = Task.Run(() => driver.PulseGoTo(Axis.Axis2, 0.01, 1000, cancel.Token));
+        SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        cancel.Cancel();
+
+        await Should.ThrowAsync<OperationCanceledException>(pulse);
     }
 
     [Fact]

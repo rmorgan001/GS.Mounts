@@ -192,6 +192,23 @@ public sealed class PulseWorker : IDisposable
             {
                 _logger.LogError(e, "A pulse record was not delivered");
             }
+            if (_driver is IGoToPulse byGoTo && byGoTo.PulsesByGoTo(_axis))
+            {
+                job.Started.Set();
+                var began = _clock.GetTimestamp();
+                try
+                {
+                    byGoTo.PulseGoTo(_axis, job.Rate, job.Milliseconds, job.Cancel.Token);
+                    actual = _clock.GetElapsedTime(began, _clock.GetTimestamp()).TotalMilliseconds;
+                }
+                catch (OperationCanceledException)
+                {
+                    // A cancelled pulse leaves the axis stopped, whatever its goto had left to do.
+                    _driver.Stop(_axis, instant: false);
+                    rejected = true;
+                }
+                return;
+            }
             var start = _driver.PulseStart(_axis, job.Rate);
             var failure = FirstFailure(start);
             if (failure is not null)

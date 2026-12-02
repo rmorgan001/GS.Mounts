@@ -73,9 +73,11 @@ public static class SkyWatcherProtocol
     /// its writes with whatever the controller sends.
     /// </summary>
     public static ResponseSpec ReplyFor(char command, string? data) =>
-        command == 'X' && data is { Length: 4 } && data.StartsWith("00", StringComparison.Ordinal)
-            ? ReplyFor(command) with { DataLength = 8 }
-            : ReplyFor(command);
+        command != 'X' || data is null ? ReplyFor(command)
+        : data.Length == 4 && data.StartsWith("00", StringComparison.Ordinal) ? ReplyFor(command) with { DataLength = 8 }
+        // Both positions and the clock: 8 + 8 + 16 digits.
+        : data.Length == 10 && data.StartsWith("0F", StringComparison.Ordinal) ? ReplyFor(command) with { DataLength = 32 }
+        : ReplyFor(command);
 
     /// <summary>The bytes of a command, such as <c>:e1</c> or <c>:G110</c>.</summary>
     /// <param name="axis">The axis it is for.</param>

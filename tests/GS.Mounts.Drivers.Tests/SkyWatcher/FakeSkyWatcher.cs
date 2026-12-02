@@ -51,6 +51,7 @@ public sealed class FakeSkyWatcher : ITransport
 
     private readonly ConcurrentQueue<byte> _out = new();
     private readonly object _gate = new();
+    private long _micro;
     private readonly AxisState[] _axes = [new(), new()];
 
     /// <summary>Every command received, as text such as <c>:G110</c>.</summary>
@@ -128,6 +129,11 @@ public sealed class FakeSkyWatcher : ITransport
                     case "000E": return "=" + Word(axis.StepsPerTurn / 360 * axis.Resolution);
                     default: return "!0";
                 }
+            case "0F":
+                // Both axes' counts and the clock, a thousand microseconds more with each ask.
+                _micro += 1000;
+                return "=" + Word((_axes[0].Position - 0x800000) * _axes[0].Resolution)
+                    + Word((_axes[1].Position - 0x800000) * _axes[1].Resolution) + _micro.ToString("X16");
             case "01": axis.Position = 0x800000 + (int)Convert.ToUInt32(data[2..], 16) / axis.Resolution; return "=";
             case "02":
                 axis.AdvancedRate = (long)Convert.ToUInt64(data[2..], 16);
@@ -174,6 +180,7 @@ public sealed class FakeSkyWatcher : ITransport
                 if (axis.Unsupported) return "!0";
                 return data == "010000" ? "=" + axis.Capabilities : "=000000";
             case 'D': return Hex(1000);
+            case 'd': return Hex(12345);
             case 'E': axis.Position = Parse(); return "=";
             case 'F': axis.Initialised = true; return "=";
             case 'G': axis.Mode = data[0] - '0'; axis.Direction = data[1] - '0'; return axis.Running ? "!2" : "=";
