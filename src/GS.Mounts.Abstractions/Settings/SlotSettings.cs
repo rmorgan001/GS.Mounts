@@ -154,6 +154,12 @@ public sealed record SlotSettings
     /// <summary>Poll interval while idle or tracking.</summary>
     public int PollIntervalIdleMs { get; init; } = 250;
 
+    /// <summary>
+    /// How many times the link tries to reconnect to a mount whose protocol keeps failing, stopping it each time,
+    /// before the slot is disconnected. 1 to 20.
+    /// </summary>
+    public int ReconnectAttempts { get; init; } = 3;
+
     /// <summary>Observing site.</summary>
     public SlotSite? Site { get; init; }
 

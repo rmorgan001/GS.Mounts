@@ -194,6 +194,19 @@ public sealed class SettingsServiceTests : IDisposable
         File.Exists(FilePath).ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(21)]
+    public void Reconnect_attempts_outside_1_to_20_are_refused(int attempts)
+    {
+        Should.Throw<SettingsException>(() => Open().Save(new SlotSettings { Slot = 1, ReconnectAttempts = attempts }));
+        File.Exists(FilePath).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_mount_is_reconnected_three_times_unless_told_otherwise() =>
+        new SlotSettings { Slot = 1 }.ReconnectAttempts.ShouldBe(3);
+
     public static TheoryData<SlotSettings> Invalid => new()
     {
         new SlotSettings { Slot = 1, Site = new ObservingSite(91, 0, 0) },
