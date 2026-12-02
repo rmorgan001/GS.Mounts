@@ -27,4 +27,14 @@ public sealed class SettingsLinesTests
         lines.ShouldContain(l => l.Method.StartsWith("set_Health.", StringComparison.Ordinal));
         lines.ShouldContain(l => l.Method == "set_MoveRates" && l.Message.Contains(", ", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData("DarkSkyKey", true)]
+    [InlineData("ApiToken", true)]
+    [InlineData("WifiPassword", true)]
+    [InlineData("ClientSecret", true)]
+    [InlineData("KeyboardLayout", false)]
+    [InlineData("PollIntervalIdleMs", false)]
+    public void Settings_that_hold_secrets_are_recognised(string name, bool secret) =>
+        SettingsLines.IsSecret(name).ShouldBe(secret);
 }

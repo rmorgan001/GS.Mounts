@@ -26,6 +26,7 @@ public static class SettingsLines
             object? item;
             try { item = property.GetValue(value); }
             catch (Exception) { continue; }
+            if (IsSecret(property.Name)) continue;
             var name = prefix + property.Name;
             if (item is not null && depth < 4 && IsGroup(item))
             {
@@ -35,6 +36,12 @@ public static class SettingsLines
             lines.Add(new LogHeaderLine(MonitorDevice.Server, MonitorCategory.Server, "set_" + name, Text(item)));
         }
     }
+
+    /// <summary>A setting that holds a secret, which the log leaves out altogether (the Tools site hides the same names).</summary>
+    public static bool IsSecret(string name) =>
+        name.EndsWith("Key", StringComparison.OrdinalIgnoreCase)
+        || new[] { "Password", "Passphrase", "Secret", "Token", "Credential" }
+            .Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     // A nested settings record; strings, numbers, enums, dates and lists are values.
     private static bool IsGroup(object item) =>
