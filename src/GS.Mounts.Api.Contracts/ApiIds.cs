@@ -25,5 +25,6 @@ namespace GS.Mounts.Api.Contracts
         public const string LinkStatistics = "37997367-9164-4B6D-AA20-5A6B609A489E";
         public const string LaneStatistics = "A275A150-2608-4A8F-9742-209D96DFE71A";
         public const string Simulator = "196FD18B-2C52-498E-B23C-30EFAD9F2D97";
+        public const string SkyWatcher = "C6869057-C2C4-4E2C-931F-025267EA0F85";
     }
 }

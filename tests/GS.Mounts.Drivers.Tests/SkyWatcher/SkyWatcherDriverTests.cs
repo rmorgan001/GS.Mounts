@@ -585,6 +585,42 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public void The_driver_s_extension_is_its_own_api_and_reports_what_the_mount_is_and_can_do()
+    {
+        Everything();
+        var driver = Started(s => s["advancedCommandSet"] = true);
+
+        var api = driver.Extension.ShouldBeAssignableTo<Api.Contracts.ISkyWatcherApi>()!;
+
+        api.ModelName.ShouldBe("EQ6-R");
+        api.FirmwareVersion(1).ShouldBe("3.39");
+        api.FirmwareHasAdvancedCommandSet.ShouldBeTrue();
+        api.AdvancedCommandSetInUse.ShouldBeTrue();
+        api.CanPPec.ShouldBeTrue();
+        api.CanDualEncoders.ShouldBeTrue();
+        api.CanPolarLed.ShouldBeTrue();
+        api.HasWifi.ShouldBeFalse();
+        Should.Throw<ArgumentOutOfRangeException>(() => api.FirmwareVersion(3));
+    }
+
+    [Fact]
+    public void The_api_s_controls_reach_the_mount()
+    {
+        Everything();
+        var api = (Api.Contracts.ISkyWatcherApi)Started().Extension!;
+        _mount.Received.Clear();
+
+        api.SetPPec(true);
+        api.SetEncoders(2, true);
+        api.SetFullCurrent(1, true);
+        api.SetPolarLedLevel(255);
+
+        _mount.Received.ShouldBe([":W1020000", ":W2040000", ":W1060100", ":V1FF"]);
+        api.PPecOn.ShouldBeTrue();
+        api.ReadEncoderCount(1).ShouldBe(12345);
+    }
+
+    [Fact]
     public void The_factory_leaves_the_transport_to_the_host_and_validates_the_settings()
     {
         var factory = new SkyWatcherDriverFactory();

@@ -81,7 +81,13 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public AlignmentMode Alignment { get; private set; } = AlignmentMode.GermanPolar;
 
     /// <inheritdoc />
-    public object? Extension { get; init; }
+    public object? Extension { get; }
+
+    /// <summary>Creates a driver whose <see cref="Extension"/> is its own API.</summary>
+    public SkyWatcherDriver() => Extension = new SkyWatcherApi(this);
+
+    /// <summary>The firmware version of an axis, such as 3.39; empty before the driver is initialised.</summary>
+    public string FirmwareVersion(Axis axis) => _versionText[Index(axis)];
 
     /// <summary>The firmware supports the advanced command set (:X commands, 32-bit counts).</summary>
     public bool SupportsAdvancedCommandSet { get; private set; }
