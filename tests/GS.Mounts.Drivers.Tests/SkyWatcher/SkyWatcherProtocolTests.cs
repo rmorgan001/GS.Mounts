@@ -81,29 +81,40 @@ public sealed class SkyWatcherProtocolTests
         SkyWatcherProtocol.ErrorMeaning(reply).ShouldContain(meaning);
 
     [Theory]
+    [InlineData('a', 6)]
     [InlineData('e', 6)]
     [InlineData('j', 6)]
+    [InlineData('k', 6)]
+    [InlineData('q', 6)]
+    [InlineData('D', 6)]
+    [InlineData('g', 2)]
+    [InlineData('n', 2)]
     [InlineData('f', 3)]
     [InlineData('G', 0)]
     [InlineData('J', 0)]
     [InlineData('K', 0)]
+    [InlineData('W', 0)]
+    [InlineData('z', 0)]
     public void A_reply_has_the_length_its_command_gives_it(char command, int length) =>
         SkyWatcherProtocol.ReplyFor(command).DataLength.ShouldBe(length);
 
     [Theory]
-    [InlineData('W')]
+    [InlineData('r')]
     [InlineData('X')]
-    [InlineData('q')]
-    public void The_advanced_commands_answer_in_hex_of_any_length(char command)
+    public void A_register_peek_and_the_advanced_command_answer_in_hex_of_any_length(char command)
     {
         SkyWatcherProtocol.ReplyFor(command).DataLength.ShouldBeNull();
         SkyWatcherProtocol.ReplyFor(command).AllowedCharacters.ShouldNotBeNull();
     }
 
     [Fact]
+    public void The_bootloader_command_is_never_built() =>
+        Should.Throw<NotSupportedException>(() => SkyWatcherProtocol.Command(Axis.Axis1, 'Q', "55AA"));
+
+    [Fact]
     public void Every_reply_is_hex_only_and_marks_errors_with_an_exclamation_mark()
     {
-        foreach (var command in "aefjGJKWXq")
+        foreach (var command in "aefgjGJKWXqr")
         {
             var spec = SkyWatcherProtocol.ReplyFor(command);
             spec.AllowedCharacters.ShouldBe("0123456789ABCDEF");
