@@ -36,16 +36,27 @@ public static class LogFiles
     public static string Line(MonitorEntry e) => string.Create(CultureInfo.InvariantCulture,
         $"{e.Utc.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff}|{e.Index:00000}|{e.Slot}|{e.Device}|{e.Category}|{e.Type}|{e.Thread}|{e.Method}|{e.Message}");
 
-    /// <summary>The names of the logs in a folder, newest first.</summary>
+    /// <summary>The folder of a mount's logs, inside the log folder: Mount1, or Server for slot 0.</summary>
+    public static string FolderOf(int slot) => slot == 0 ? "Server" : "Mount" + slot.ToString(CultureInfo.InvariantCulture);
+
+    // The log folder and the folder of each mount, the logs of earlier versions being in the first.
+    private static IEnumerable<FileInfo> Files(string folder) => !Directory.Exists(folder)
+        ? []
+        : new DirectoryInfo(folder).GetFiles("GS*Log*.txt", SearchOption.AllDirectories)
+            .Where(f => f.Directory!.FullName == new DirectoryInfo(folder).FullName
+                        || f.Directory.Parent?.FullName == new DirectoryInfo(folder).FullName);
+
+    /// <summary>The names of the logs in a folder and the mounts' folders in it, newest first.</summary>
     public static IReadOnlyList<string> List(string folder)
     {
         if (!Directory.Exists(folder)) return [];
         return
         [
-            .. new DirectoryInfo(folder).GetFiles("GS*Log*.txt")
+            .. Files(folder)
                 .Where(f => Prefixes.Any(p => f.Name.StartsWith(p, StringComparison.Ordinal)))
                 .OrderByDescending(f => f.LastWriteTimeUtc).ThenBy(f => f.Name, StringComparer.Ordinal)
                 .Select(f => f.Name)
+                .Distinct(StringComparer.Ordinal)
         ];
     }
 
@@ -110,7 +121,8 @@ public static class LogFiles
     }
 
     private static FileStream Open(string folder, string name) => new(
-        Path.Combine(folder, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        Files(folder).First(f => f.Name == name).FullName,
+        FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     // The message is last, so that it may hold further columns.
     private static MonitorEntry? Parse(string line)

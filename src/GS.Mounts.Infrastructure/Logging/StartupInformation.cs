@@ -15,6 +15,7 @@
  */
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using Microsoft.Win32;
 
@@ -36,6 +37,20 @@ public static class StartupInformation
     /// </summary>
     public static void Identify(IMonitor monitor, System.Reflection.Assembly program) => monitor.Log(
         MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, 0, program.FullName ?? "", ".ctor");
+
+    /// <summary>
+    /// What begins a session log: the program's own entry, as <see cref="Identify"/> writes it, and one naming
+    /// GS.Mounts and the mount's ProgIds, which GSServer's logs do not have. Slot 0 is the server's own log.
+    /// </summary>
+    public static IReadOnlyList<LogHeaderLine> Header(System.Reflection.Assembly program, int slot) => slot == 0
+        // The server's log gets its program entry from Identify, as the first thing the server logs.
+        ? [new(MonitorDevice.Server, MonitorCategory.Server, "Identity", "GS.Mounts|Server")]
+        :
+        [
+            new(MonitorDevice.Ui, MonitorCategory.Interface, ".ctor", program.FullName ?? ""),
+            new(MonitorDevice.Server, MonitorCategory.Server, "Identity",
+                $"GS.Mounts|Mount|{slot}|ASCOM ProgID|{SlotLabel.ProgId(slot)}|API ProgID|{SlotLabel.ApiProgId(slot)}")
+        ];
 
     /// <summary>The installed ASCOM Platform's version, or null.</summary>
     public static string? AscomPlatformVersion()

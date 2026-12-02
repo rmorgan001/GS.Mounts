@@ -155,7 +155,7 @@ public sealed partial class SnapshotService : IDisposable
                     if (File.Exists(notices)) Add(zip, notices, "Notices");
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
                     if (Directory.Exists(logFolder))
-                        foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt"))
+                        foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt", SearchOption.AllDirectories))
                             if (File.GetLastWriteTimeUtc(file) >= since)
                                 Add(zip, file, "Logs");
                     if (Directory.Exists(logFolder)

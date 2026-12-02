@@ -23,6 +23,17 @@ under `src/Tools.GreenSwamp.org`.
 | T6 | For a GS.Mounts environment log, do not expect a 32-bit program or the .NET Framework | `Services/EnvironmentLogAnalyzer.cs` | It notes a 64-bit build as unusual, and its runtime wording is about .NET Framework 4.8.1 | From the code |
 | T7 | Name the program as the log's own, not always "GS Server" | `Services/EnvironmentLogAnalyzer.cs` and the pages' text | Findings tell the reader to reinstall or restart GS Server | Seen |
 
+## Added to the logs on 2026-12-02
+
+GS.Mounts now writes these; the site does not use them yet.
+
+| # | Change | Where | Why | How known |
+|---|---|---|---|---|
+| T8 | Take the mount from the file name and folder: `Documents\GS.Mounts\Mount1\GSSessionLog1-2026-12-02-09.txt` (and `GSErrorLog1-…`). Slot 0 is `Server\GSSessionLog0-…` | the file prompts and help text ("GSSessionLog*.txt" still matches) | Each mount has its own session and error log | From the code |
+| T9 | Read the `Identity` entry that begins every session log: `Server\|Server\|Information\|…\|Identity\|GS.Mounts\|Mount\|1\|ASCOM ProgID\|ASCOM.GS.Mount1.Telescope\|API ProgID\|GS.Mount1.MountApi`; each mount's log also begins with the `.ctor` entry (T4) | `Services/GssDiagnosticAnalyzer.cs`, `Services/ActivityAnalyzer.cs` | Tells a GS.Mounts log from GSServer's, and which driver wrote it | From the code |
+| T10 | Mount API calls are `Telescope\|Interface\|Information` entries (`AxisGoTo`, `AxisSlew`, `AxisStop`, `AxisPulse`, …, message `Api\|<instance>\|<arguments>`), refusals are warnings | `Services/ActivityAnalyzer.cs` | Moves made through the API show as "Mount slew" from an unknown source | From the code |
+| T11 | Dashboard actions are `Ui\|Interface` entries as GSServer's: `ClickConnectCommand`, `ClickTrackingCommand`, `ClickPark`, `AcceptRaGoToDialog`, `ClickStopCommand`, `AcceptHomeDialogCmd`, `SyncCmd`, `AcceptFlipDialogCommand`; the rest (`PulseGuide`, snap, PHD, park positions) have no GSServer name and are not read. The hand control writes GSServer's own: `Ui\|Interface\|Execute\|HcMouseDown<Left,Right,Up,Down,NE,NW,SE,SW>Command` and `HcSpeedupCommand`/`HcSpeedDownCommand`, then `Server\|Server\|HcMoves\|<speed>\|Moving\|Slew<direction>\|<axis 1>\|<axis 2>` (ending `SlewNoneRa`/`SlewNoneDec` per axis) and `set_HcSpeed\|<speed>` | `Services/ActivityAnalyzer.cs` | Speeds are the place in the slot's move rates (up to 10). **Done 2026-12-02:** the site now reads speeds 1 to 10 (`TryParseControllerSpeed`) | From the code |
+
 ## No change needed
 
 - The line format with the mount column is read by the session and monitor log readers.

@@ -134,6 +134,8 @@ internal static class Server
             (failed, message) => snapshotNews(failed, message)), clock);
         var settings = data.Settings;
         using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging);
+        // Each mount's session log begins by saying that GS.Mounts wrote it and which mount it is.
+        monitor.SessionHeader = slot => StartupInformation.Header(typeof(Server).Assembly, slot);
         void Log(MonitorType type, string message) =>
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, type, 0, message);
         using var alerts = new AlertService(

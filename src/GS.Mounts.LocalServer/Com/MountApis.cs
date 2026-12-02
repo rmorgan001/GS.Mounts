@@ -45,6 +45,28 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     {
     }
 
+    // Everything that does something is logged, as the telescope driver's commands are: the call before it runs, a
+    // refusal as a warning. Reads are logged by the base class, while the monitor is collecting detail.
+    private protected override void LogStarted(MemberKind kind, string member, string arguments)
+    {
+        // A raw command logs itself, with the sequence number that the traffic log carries.
+        if (kind == MemberKind.Get || member == nameof(SendRaw)) return;
+        Write(MonitorType.Information, kind == MemberKind.Set ? "set_" + member : member,
+            Text($"Api|{InstanceId}|{(arguments.Length > 0 ? arguments : "Started")}"));
+    }
+
+    private protected override void LogFailed(
+        MemberKind kind, string member, string arguments, Exception translated, Exception cause, long start)
+    {
+        base.LogFailed(kind, member, arguments, translated, cause, start);
+        if (kind == MemberKind.Get) return;
+        Write(MonitorType.Warning, kind == MemberKind.Set ? "set_" + member : member,
+            Text($"Api|{InstanceId}|{translated.GetType().Name}: {translated.Message}"));
+    }
+
+    private void Write(MonitorType type, string method, string message) => Context.Monitor.Log(
+        MonitorDevice.Telescope, MonitorCategory.Interface, type, Slot, message, method);
+
     private MountSession Session => Context.Slots[Slot];
 
     private SlotSettings Settings => Context.Settings.GetSlot(Slot);

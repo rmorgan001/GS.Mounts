@@ -48,7 +48,7 @@ public sealed class MonitorTests : IDisposable
 
     private string[] Lines(string name)
     {
-        var files = Directory.GetFiles(_folder.Path, name + "*.txt");
+        var files = Directory.GetFiles(_folder.Path, name + "*.txt", SearchOption.AllDirectories);
         return files.Length == 0 ? [] : File.ReadAllLines(files.ShouldHaveSingleItem());
     }
 
@@ -67,6 +67,46 @@ public sealed class MonitorTests : IDisposable
             .ShouldBe(_clock.ToUtc(_clock.GetTimestamp()).ToLocalTime(), TimeSpan.FromSeconds(1));
         columns[1..].ShouldBe(["00001", "2", "Telescope", "Mount", "Information",
             Environment.CurrentManagedThreadId.ToString(CultureInfo.InvariantCulture), "Move", "hello"]);
+    }
+
+    [Fact]
+    public void Each_mount_has_its_own_session_and_error_log_in_its_own_folder()
+    {
+        using (var monitor = Open())
+        {
+            Log(monitor, MonitorType.Error, "one", slot: 1);
+            Log(monitor, MonitorType.Error, "two", slot: 2);
+            Log(monitor, MonitorType.Information, "server", slot: 0);
+        }
+
+        string Relative(string kind) => string.Join(",", Directory
+            .GetFiles(_folder.Path, kind + "*.txt", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(_folder.Path, f))
+            .Select(f => System.Text.RegularExpressions.Regex.Replace(f, @"\d{4}-\d{2}-\d{2}-\d{2}\.txt$", ""))
+            .Order());
+
+        Relative("GSSessionLog").ShouldBe(@"Mount1\GSSessionLog1-,Mount2\GSSessionLog2-,Server\GSSessionLog0-");
+        Relative("GSErrorLog").ShouldBe(@"Mount1\GSErrorLog1-,Mount2\GSErrorLog2-");
+        // The log page lists them all by name and reads them from their folders.
+        LogFiles.List(_folder.Path).Count.ShouldBe(5);
+        LogFiles.Read(_folder.Path, LogFiles.List(_folder.Path).First(n => n.StartsWith("GSErrorLog1")))
+            .Select(e => e.Message).ShouldBe(["one"]);
+    }
+
+    [Fact]
+    public void A_mount_s_session_log_begins_with_what_wrote_it()
+    {
+        using (var monitor = Open())
+        {
+            monitor.SessionHeader = slot => [new(MonitorDevice.Server, MonitorCategory.Server, "Identity", $"GS.Mounts|{slot}")];
+            Log(monitor, MonitorType.Information, "first", slot: 1);
+            Log(monitor, MonitorType.Information, "second", slot: 1);
+        }
+
+        var lines = Lines("GSSessionLog");
+
+        lines.Select(l => l.Split('|', 9)[7..]).ShouldBe([["Identity", "GS.Mounts|1"], ["Move", "first"], ["Move", "second"]]);
+        Ids(lines).ShouldBe(["00001", "00002", "00003"]);
     }
 
     [Fact]
@@ -115,7 +155,7 @@ public sealed class MonitorTests : IDisposable
 
         using (var monitor = Open()) Log(monitor, MonitorType.Information, "next");
 
-        var session = Directory.GetFiles(_folder.Path, "GSSessionLog*.txt").ShouldHaveSingleItem();
+        var session = Directory.GetFiles(_folder.Path, "GSSessionLog*.txt", SearchOption.AllDirectories).ShouldHaveSingleItem();
         Ids(File.ReadAllLines(session)).ShouldBe(["00042"]);
     }
 
@@ -303,7 +343,7 @@ public sealed class MonitorTests : IDisposable
             monitor.Chart(2, "..\\elsewhere", ["not written"]);
         }
 
-        var file = Directory.GetFiles(_folder.Path, "GS*ChartLog*.txt").ShouldHaveSingleItem();
+        var file = Directory.GetFiles(_folder.Path, "GS*ChartLog*.txt", SearchOption.AllDirectories).ShouldHaveSingleItem();
         Path.GetFileName(file).ShouldStartWith("GSPlotChartLog");
         file.ShouldEndWith("-2.txt");
         File.ReadAllLines(file).ShouldBe(["2|1|2026-01-01 00:00:00.000|Start|Plot"]);

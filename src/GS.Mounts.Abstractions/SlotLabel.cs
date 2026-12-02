@@ -37,6 +37,9 @@ public static class SlotLabel
     /// <summary>The ProgId of a slot's telescope driver.</summary>
     public static string ProgId(int slot) => ProgIdStart + slot + ProgIdEnd;
 
+    /// <summary>The ProgId of a slot's mount API.</summary>
+    public static string ApiProgId(int slot) => $"GS.Mount{slot}.MountApi";
+
     /// <summary>The name builds before 2026-12-01 gave it, which ConformU refuses; removed when registering.</summary>
     public static string EarlierProgId(int slot) => $"ASCOM.GS.Mounts.Telescope{slot}";
 

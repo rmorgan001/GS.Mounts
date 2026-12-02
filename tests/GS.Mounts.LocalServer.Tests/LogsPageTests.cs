@@ -91,7 +91,7 @@ public sealed class LogsPageTests : IDisposable
     {
         Write();
         var source = Source;
-        SessionHarness.Until(() => source.Files().Count == 3, "the files");
+        SessionHarness.Until(() => source.Files().Count == 5, "the files");
         var file = source.Files().Single(f => f.StartsWith("GSMonitorLog"));
         var view = new LogsViewModel(source) { File = file };
 
