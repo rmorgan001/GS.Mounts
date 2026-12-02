@@ -1,0 +1,141 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections.Concurrent;
+using System.Text;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Drivers.SkyWatcher;
+
+namespace GS.Mounts.Drivers.Tests.SkyWatcher;
+
+/// <summary>
+/// A Sky-Watcher motor controller at the wire: it reads <c>:Cbdata\r</c> and answers as the command list says. Motion is
+/// not timed; a test calls <see cref="Finish"/> to bring a goto to its target.
+/// </summary>
+public sealed class FakeSkyWatcher : ITransport
+{
+    public sealed class AxisState
+    {
+        public long Position = 0x800000;
+        public int Mode;            // :G first digit
+        public int Direction;       // :G second digit
+        public long Speed;          // :I
+        public long Increment;      // :H
+        public long Break;          // :M
+        public bool Running;
+        public bool Initialised;
+        public long StepsPerTurn = 9_024_000;
+        public long Frequency = 64_935;
+        public long HighSpeedRatio = 16;
+        public int Model = 0x23;
+        public int VersionMajor = 3, VersionMinor = 0x27;
+        public string Capabilities = "0E6000";
+        public bool Unsupported;    // answers !0 to :q
+    }
+
+    private readonly ConcurrentQueue<byte> _out = new();
+    private readonly object _gate = new();
+    private readonly AxisState[] _axes = [new(), new()];
+
+    /// <summary>Every command received, as text such as <c>:G110</c>.</summary>
+    public List<string> Received { get; } = [];
+
+    /// <summary>Replies to give instead of the controller's own, by command prefix such as <c>:f1</c>; used once.</summary>
+    public Dictionary<string, string> Override { get; } = [];
+
+    public AxisState Axis1 => _axes[0];
+    public AxisState Axis2 => _axes[1];
+
+    public bool IsOpen { get; private set; }
+    public string Description => "Fake Sky-Watcher";
+    public string? ExclusiveKey => null;
+    public int BytesToRead => _out.Count;
+    public void Open() => IsOpen = true;
+    public void Close() => IsOpen = false;
+    public void Dispose() => Close();
+    public void DiscardInput() => _out.Clear();
+
+    /// <summary>Brings every goto to its target and stops its axis, as the mount does.</summary>
+    public void Finish()
+    {
+        lock (_gate)
+        {
+            foreach (var axis in _axes.Where(a => a is { Running: true, Mode: 0 or 2 }))
+            {
+                axis.Position += axis.Direction % 2 == 0 ? axis.Increment : -axis.Increment;
+                axis.Running = false;
+            }
+        }
+    }
+
+    public string[] Commands(string prefix) => [.. Received.Where(c => c.StartsWith(prefix, StringComparison.Ordinal))];
+
+    public void Write(ReadOnlySpan<byte> data)
+    {
+        var text = Encoding.ASCII.GetString(data).TrimEnd('\r');
+        lock (_gate)
+        {
+            Received.Add(text);
+            var reply = Override.Remove(text[..Math.Min(3, text.Length)], out var forced) ? forced : Answer(text);
+            foreach (var b in Encoding.ASCII.GetBytes(reply + "\r")) _out.Enqueue(b);
+        }
+    }
+
+    public int Read(Span<byte> buffer, TimeSpan timeout)
+    {
+        var end = DateTime.UtcNow + timeout;
+        while (_out.IsEmpty && DateTime.UtcNow < end) Thread.Sleep(1);
+        var count = 0;
+        while (count < buffer.Length && _out.TryDequeue(out var b)) buffer[count++] = b;
+        return count;
+    }
+
+    private string Answer(string text)
+    {
+        if (text.Length < 3 || text[0] != ':') return "!1";
+        var command = text[1];
+        var axis = _axes[text[2] == '1' ? 0 : 1];
+        var data = text[3..];
+        string Hex(long value) => "=" + SkyWatcherProtocol.Hex24(value);
+        long Parse() => SkyWatcherProtocol.ParseHex24(data);
+
+        switch (command)
+        {
+            case 'a': return Hex(axis.StepsPerTurn);
+            case 'b': return Hex(axis.Frequency);
+            case 'e': return "=" + SkyWatcherProtocol.Hex24((long)axis.Model << 16 | (long)axis.VersionMinor << 8 | (long)axis.VersionMajor);
+            case 'f':
+                var a = (axis.Mode is 1 or 3 ? 1 : 0) | (axis.Direction % 2 == 1 ? 2 : 0) | (axis.Mode is 0 or 3 ? 4 : 0);
+                return $"={a:X}{(axis.Running ? 1 : 0):X}{(axis.Initialised ? 1 : 0):X}";
+            case 'g': return "=" + axis.HighSpeedRatio.ToString("X2");
+            case 'j': return Hex(axis.Position);
+            case 's': return Hex(axis.StepsPerTurn / 360);
+            case 'q':
+                if (axis.Unsupported) return "!0";
+                return data == "010000" ? "=" + axis.Capabilities : "=000000";
+            case 'D': return Hex(1000);
+            case 'E': axis.Position = Parse(); return "=";
+            case 'F': axis.Initialised = true; return "=";
+            case 'G': axis.Mode = data[0] - '0'; axis.Direction = data[1] - '0'; return axis.Running ? "!2" : "=";
+            case 'H': axis.Increment = Parse(); return "=";
+            case 'I': axis.Speed = Parse(); return "=";
+            case 'J': axis.Running = true; return "=";
+            case 'K': case 'L': axis.Running = false; return "=";
+            case 'M': axis.Break = Parse(); return "=";
+            case 'O': case 'P': case 'V': case 'W': return "=";
+            default: return "!0";
+        }
+    }
+}

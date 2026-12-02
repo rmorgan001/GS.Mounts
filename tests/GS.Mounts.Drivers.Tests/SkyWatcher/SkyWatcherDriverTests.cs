@@ -1,0 +1,378 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Drivers.SkyWatcher;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Timing;
+using Shouldly;
+
+namespace GS.Mounts.Drivers.Tests.SkyWatcher;
+
+/// <summary>The Sky-Watcher driver talking to a fake controller through a real link.</summary>
+public sealed class SkyWatcherDriverTests : IDisposable
+{
+    private sealed class NoLog : ILinkLog
+    {
+        public void Add(in LinkLogEntry entry) { }
+    }
+
+    private readonly MountClock _clock = new();
+    private readonly FakeSkyWatcher _mount = new();
+    private readonly MountLink _link;
+    private readonly SkyWatcherDriver _driver = new();
+
+    public SkyWatcherDriverTests()
+    {
+        _link = new MountLink(1, _mount, _clock, new NoLog(), new TransportClaims(), new MountLinkOptions());
+        _link.Start();
+    }
+
+    public void Dispose()
+    {
+        _link.Dispose();
+        _clock.Dispose();
+    }
+
+    private SkyWatcherDriver Started(Action<JsonObject>? settings = null)
+    {
+        var driverSettings = new JsonObject();
+        settings?.Invoke(driverSettings);
+        _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings }, _clock);
+        _driver.Initialize(CancellationToken.None);
+        return _driver;
+    }
+
+    [Fact]
+    public void Initialising_reads_each_axis_and_energises_one_that_is_not()
+    {
+        var driver = Started();
+
+        driver.StepsPerRevolution(Axis.Axis1).ShouldBe(9_024_000);
+        driver.StepsPerRevolution(Axis.Axis2).ShouldBe(9_024_000);
+        _mount.Commands(":e").ShouldBe([":e1", ":e2"]);
+        _mount.Commands(":F").ShouldBe([":F1", ":F2"]);
+        _mount.Axis1.Initialised.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void An_axis_that_is_already_energised_is_not_started_again()
+    {
+        _mount.Axis1.Initialised = true;
+        _mount.Axis2.Initialised = true;
+
+        Started();
+
+        _mount.Commands(":F").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_capabilities_say_whether_there_are_home_sensors_and_a_mount_without_them_answers_not_supported()
+    {
+        Started().HasHomeSensor.ShouldBeTrue();
+
+        using var other = new SkyWatcherDriverTests();
+        other._mount.Axis1.Unsupported = true;
+        other._mount.Axis2.Unsupported = true;
+        other.Started().HasHomeSensor.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_mount_information_names_the_model_and_the_firmware()
+    {
+        var driver = Started();
+
+        var information = driver.ReadMountInformation();
+
+        information.Name.ShouldBe("EQ6-R");
+        information.Version.ShouldBe("3.39");
+        information.StepsAxis1.ShouldBe(9_024_000);
+        information.FrequencyAxis1.ShouldBe(64_935);
+        information.CanAdvancedCommandSet.ShouldBe(true);
+        information.CanHomeSensor.ShouldBe(true);
+    }
+
+    [Fact]
+    public void The_first_firmware_of_the_GT_mounts_is_given_the_right_steps_for_a_turn()
+    {
+        _mount.Axis1.Model = 0x80;
+        _mount.Axis2.Model = 0x82;
+
+        var driver = Started();
+
+        driver.StepsPerRevolution(Axis.Axis1).ShouldBe(0x162B97);
+        driver.StepsPerRevolution(Axis.Axis2).ShouldBe(0x205318);
+    }
+
+    [Fact]
+    public void Steps_for_a_turn_that_the_owner_has_set_replace_the_mount_s()
+    {
+        var driver = Started(s => s["customStepsAxis1"] = 10_000_000);
+
+        driver.StepsPerRevolution(Axis.Axis1).ShouldBe(10_000_000);
+        driver.StepsPerRevolution(Axis.Axis2).ShouldBe(9_024_000);
+    }
+
+    [Fact]
+    public async Task A_poll_reads_the_position_counters_from_their_zero_and_the_status()
+    {
+        var driver = Started();
+        _mount.Axis1.Position = 0x800000 + 2_256_000;
+        _mount.Axis2.Position = 0x800000 - 1_128_000;
+        var poll = driver.BuildPoll();
+        _link.SubmitGroup([.. poll]);
+
+        var responses = await Task.WhenAll(poll.Select(r => r.Done.Task));
+        var result = driver.ParsePoll(responses);
+
+        result.Axis1.Steps.ShouldBe(2_256_000);
+        result.Axis1.Degrees.ShouldBe(90, 1e-9);
+        result.Axis2.Degrees.ShouldBe(-45, 1e-9);
+        result.Axis1.Status.FullStop.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_goto_is_a_mode_an_increment_a_break_and_a_start_in_the_direction_of_the_target()
+    {
+        var driver = Started();
+        _mount.Received.Clear();
+
+        driver.GoToSteps(Axis.Axis1, 1000);
+
+        // Short, so low-speed goto (mode 2), forward (0).
+        _mount.Received.ShouldBe([":j1", ":f1", ":G120", ":H1E80300", ":M1AC0D00", ":J1"]);
+        _mount.Axis1.Running.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_long_goto_backwards_runs_at_high_speed_and_in_the_southern_hemisphere_turns_the_other_way_round()
+    {
+        var driver = Started(s => s["southernHemisphere"] = true);
+
+        driver.GoToSteps(Axis.Axis2, -4_000_000);
+
+        // High-speed goto (0), backward (1) plus 2 for the southern hemisphere.
+        _mount.Commands(":G2").ShouldBe([":G203"]);
+    }
+
+    [Fact]
+    public void A_goto_that_is_already_there_sends_nothing()
+    {
+        var driver = Started();
+        _mount.Received.Clear();
+
+        driver.GoToSteps(Axis.Axis1, 0);
+
+        _mount.Received.ShouldBe([":j1"]);
+    }
+
+    [Fact]
+    public void Moving_by_steps_goes_to_that_increment_with_no_break()
+    {
+        var driver = Started();
+
+        driver.MoveSteps(Axis.Axis1, -500);
+
+        _mount.Commands(":G1").ShouldBe([":G121"]);
+        _mount.Axis1.Increment.ShouldBe(500);
+        _mount.Axis1.Break.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_goto_stops_an_axis_that_is_running_first()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 1);
+        _mount.Received.Clear();
+
+        driver.GoToSteps(Axis.Axis1, 5000);
+
+        var commands = _mount.Received;
+        commands.IndexOf(":K1").ShouldBeLessThan(commands.IndexOf(":G120"));
+    }
+
+    [Fact]
+    public void A_sidereal_rate_is_low_speed_forward_with_the_step_period_the_timer_gives()
+    {
+        var driver = Started();
+
+        driver.SetAxisRate(Axis.Axis1, 15.0410671787 / 3600);
+
+        _mount.Axis1.Mode.ShouldBe(1);
+        _mount.Axis1.Direction.ShouldBe(0);
+        _mount.Axis1.Running.ShouldBeTrue();
+        // Ticks a second over steps a second: 64935 / (9024000 / 86164.09065) is about 620.
+        _mount.Axis1.Speed.ShouldBeInRange(615, 625);
+    }
+
+    [Fact]
+    public void A_new_rate_in_the_same_direction_is_only_a_new_period()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Received.Clear();
+
+        driver.SetAxisRate(Axis.Axis1, 0.0045);
+
+        _mount.Received.Where(c => c[1] is 'G' or 'J' or 'K' or 'L').ShouldBeEmpty();
+        _mount.Commands(":I").Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_fast_rate_is_high_speed_and_a_reversal_stops_the_axis_first()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Received.Clear();
+
+        driver.SetAxisRate(Axis.Axis1, -2);
+
+        _mount.Axis1.Mode.ShouldBe(3);
+        _mount.Axis1.Direction.ShouldBe(1);
+        _mount.Received.IndexOf(":K1").ShouldBeLessThan(_mount.Received.IndexOf(":G131"));
+    }
+
+    [Fact]
+    public void A_rate_too_slow_to_turn_the_motor_stops_it()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+
+        driver.SetAxisRate(Axis.Axis1, 0);
+
+        _mount.Axis1.Running.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Stops_go_straight_to_the_mount_and_both_axes_are_stopped_at_once_in_an_emergency()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        driver.SetAxisRate(Axis.Axis2, 0.004);
+        _mount.Received.Clear();
+
+        driver.EmergencyStopAll();
+        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        _mount.Axis1.Running.ShouldBeFalse();
+        _mount.Axis2.Running.ShouldBeFalse();
+
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        driver.Stop(Axis.Axis1, instant: false);
+        SpinWait.SpinUntil(() => _mount.Commands(":K").Length > 0, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Redefining_the_position_writes_it_from_the_zero()
+    {
+        var driver = Started();
+
+        driver.SetAxisPosition(Axis.Axis1, 1000);
+
+        _mount.Axis1.Position.ShouldBe(0x800000 + 1000);
+    }
+
+    [Fact]
+    public void A_pulse_on_an_axis_that_is_tracking_is_a_new_period_and_the_restore_puts_the_tracking_period_back()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 15.0410671787 / 3600);
+        _mount.Received.Clear();
+
+        var start = driver.PulseStart(Axis.Axis1, 0.5 * 15.0410671787 / 3600);
+        start.ShouldNotBeEmpty();
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        var faster = _mount.Axis1.Speed;
+        var restore = driver.PulseRestore(Axis.Axis1, 15.0410671787 / 3600);
+        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        start.Count.ShouldBe(1);
+        _mount.Received.Where(c => c[1] is 'G' or 'J').ShouldBeEmpty();
+        faster.ShouldBeLessThan(_mount.Axis1.Speed);
+    }
+
+    [Fact]
+    public void A_pulse_on_an_axis_that_is_stopped_is_a_start()
+    {
+        var driver = Started();
+        _mount.Received.Clear();
+
+        var start = driver.PulseStart(Axis.Axis2, 0.5 * 15.0410671787 / 3600);
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        _mount.Received.Select(c => c[..2]).ShouldBe([":G", ":I", ":J"]);
+        _mount.Axis2.Running.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_snap_ports_are_the_two_axes_O_commands()
+    {
+        var driver = Started();
+
+        driver.SetSnapPort(1, true);
+        driver.SetSnapPort(2, true);
+        driver.SetSnapPort(2, false);
+
+        _mount.Commands(":O").ShouldBe([":O11", ":O21", ":O20"]);
+        Should.Throw<ArgumentOutOfRangeException>(() => driver.SetSnapPort(3, true));
+    }
+
+    [Fact]
+    public void The_home_sensor_reads_which_way_it_lies_or_where_it_tripped()
+    {
+        var driver = Started();
+        _mount.Override[":q1"] = "=000000";
+        driver.ReadHomeSensor(Axis.Axis1).State.ShouldBe(HomeSensorState.AheadOfAxis);
+        _mount.Override[":q1"] = "=FFFFFF";
+        driver.ReadHomeSensor(Axis.Axis1).State.ShouldBe(HomeSensorState.BehindAxis);
+        _mount.Override[":q1"] = "=" + SkyWatcherProtocol.Hex24(0x800000 + 1234);
+
+        var tripped = driver.ReadHomeSensor(Axis.Axis1);
+
+        tripped.State.ShouldBe(HomeSensorState.Tripped);
+        tripped.Steps.ShouldBe(1234);
+    }
+
+    [Fact]
+    public void An_error_reply_is_an_exception_that_says_what_it_means()
+    {
+        var driver = Started();
+        _mount.Override[":f1"] = "!4";
+
+        Should.Throw<Abstractions.Drivers.MountException>(() => driver.GetAxisStatus(Axis.Axis1))
+            .Message.ShouldContain("not energised");
+    }
+
+    [Fact]
+    public void The_factory_leaves_the_transport_to_the_host_and_validates_the_settings()
+    {
+        var factory = new SkyWatcherDriverFactory();
+        var slot = new SlotSettings { Slot = 1, DriverId = "SkyWatcher", Transport = new TransportSettings { Kind = TransportKind.Serial, Baud = 9600 } };
+
+        var device = factory.Create(slot, _clock, null!);
+
+        device.Transport.ShouldBeNull();
+        device.Driver.ShouldBeOfType<SkyWatcherDriver>();
+        device.WireTime(10).ShouldBe(TimeSpan.FromSeconds(100.0 / 9600));
+        factory.Create(slot with { Transport = new TransportSettings { Kind = TransportKind.Udp } }, _clock, null!)
+            .WireTime(10).ShouldBe(TimeSpan.Zero);
+        Should.Throw<ArgumentException>(() => factory.Validate(slot with { DriverSettings = new JsonObject { ["breakSteps"] = -1 } }));
+        Should.NotThrow(() => factory.Validate(slot));
+    }
+}

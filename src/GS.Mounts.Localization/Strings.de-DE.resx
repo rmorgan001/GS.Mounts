@@ -140,6 +140,13 @@
   <data name="SimulatorAcceleration" xml:space="preserve"><value>Beschleunigung (°/s²)</value></data>
   <data name="SimulatorLatency" xml:space="preserve"><value>Latenz der Steuerung (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Latenzschwankung (ms)</value></data>
+  <data name="SkyWatcherMountType" xml:space="preserve"><value>Montierungstyp</value></data>
+  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Südliche Hemisphäre</value></data>
+  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>Erweiterten Befehlssatz zulassen</value></data>
+  <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Antwort-Zeitlimit (ms)</value></data>
+  <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
+  <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
+  <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Kann Ausgangsposition suchen</value></data>
   <data name="CanPark" xml:space="preserve"><value>Kann parken</value></data>
   <data name="CanUnpark" xml:space="preserve"><value>Kann entparken</value></data>

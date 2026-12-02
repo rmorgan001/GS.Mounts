@@ -1,0 +1,65 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.Drivers.SkyWatcher;
+
+/// <summary>Settings of a Sky-Watcher mount, kept in the slot's driver settings.</summary>
+public sealed record SkyWatcherSettings
+{
+    /// <summary>Mechanical arrangement.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter<AlignmentMode>))]
+    public AlignmentMode MountType { get; init; } = AlignmentMode.GermanPolar;
+
+    /// <summary>The site is in the southern hemisphere, which changes the direction the controller turns for a command.</summary>
+    public bool SouthernHemisphere { get; init; }
+
+    /// <summary>
+    /// Use the advanced command set (:X commands, 32-bit counts) when the firmware has it. Switch off to use the older
+    /// commands on any firmware.
+    /// </summary>
+    public bool AllowAdvancedCommandSet { get; init; } = true;
+
+    /// <summary>Steps for one turn of axis 1 when the mount's own figure is wrong; 0 uses the mount's.</summary>
+    public long CustomStepsAxis1 { get; init; }
+
+    /// <summary>Steps for one turn of axis 2 when the mount's own figure is wrong; 0 uses the mount's.</summary>
+    public long CustomStepsAxis2 { get; init; }
+
+    /// <summary>Microsteps from the target where a goto begins to slow down (:M), 0 to 100000.</summary>
+    public int BreakSteps { get; init; } = 3500;
+
+    /// <summary>Longest wait for a reply to begin, in milliseconds; a Wi-Fi adapter needs longer than a cable.</summary>
+    public int ReplyTimeoutMilliseconds { get; init; } = 500;
+
+    /// <summary>Serial speed, from the slot's connection.</summary>
+    [JsonIgnore]
+    public int BaudRate { get; init; } = 115200;
+
+    /// <summary>Time a number of bytes takes on a serial line: ten bits each.</summary>
+    public TimeSpan WireTime(int bytes) => TimeSpan.FromSeconds(bytes * 10.0 / Math.Max(1, BaudRate));
+
+    /// <summary>The settings of a slot, with defaults for whatever it does not say.</summary>
+    public static SkyWatcherSettings From(SlotSettings slot)
+    {
+        var settings = slot.DriverSettings.Deserialize<SkyWatcherSettings>(JsonSerializerOptions.Web) ?? new SkyWatcherSettings();
+        if (slot.Site?.Custom is { LatitudeDeg: < 0 }) settings = settings with { SouthernHemisphere = true };
+        return slot.Transport is { } transport ? settings with { BaudRate = transport.Baud } : settings;
+    }
+}
