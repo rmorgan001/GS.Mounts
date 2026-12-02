@@ -43,6 +43,10 @@ public sealed class FakeSkyWatcher : ITransport
         public int VersionMajor = 3, VersionMinor = 0x27;
         public string Capabilities = "0E6000";
         public bool Unsupported;    // answers !0 to :q
+        public int Resolution = 4;  // advanced counts to an old step
+        public int HomeCounter = int.MinValue; // X000B
+        public long? AdvancedTarget; // counts, X04
+        public long AdvancedRate;    // X02
     }
 
     private readonly ConcurrentQueue<byte> _out = new();
@@ -51,6 +55,9 @@ public sealed class FakeSkyWatcher : ITransport
 
     /// <summary>Every command received, as text such as <c>:G110</c>.</summary>
     public List<string> Received { get; } = [];
+
+    /// <summary>The ports the snap commands last set, by axis.</summary>
+    public bool[] Snap { get; } = new bool[2];
 
     /// <summary>Replies to give instead of the controller's own, by command prefix such as <c>:f1</c>; used once.</summary>
     public Dictionary<string, string> Override { get; } = [];
@@ -74,7 +81,9 @@ public sealed class FakeSkyWatcher : ITransport
         {
             foreach (var axis in _axes.Where(a => a is { Running: true, Mode: 0 or 2 }))
             {
-                axis.Position += axis.Direction % 2 == 0 ? axis.Increment : -axis.Increment;
+                if (axis.AdvancedTarget is { } counts) axis.Position = 0x800000 + counts / axis.Resolution;
+                else axis.Position += axis.Direction % 2 == 0 ? axis.Increment : -axis.Increment;
+                axis.AdvancedTarget = null;
                 axis.Running = false;
             }
         }
@@ -102,6 +111,44 @@ public sealed class FakeSkyWatcher : ITransport
         return count;
     }
 
+    private static string Word(long value) => ((int)value).ToString("X8");
+
+    private string Advanced(AxisState axis, int index, string data)
+    {
+        long Counts() => (axis.Position - 0x800000) * axis.Resolution;
+        switch (data[..2])
+        {
+            case "00":
+                switch (data)
+                {
+                    case "0001": return "=" + Word((axis.Running ? 1 : 0) | (axis.Initialised ? 0x40 : 0));
+                    case "0002": return "=" + Word(axis.StepsPerTurn * axis.Resolution);
+                    case "0003": return "=" + Word(Counts());
+                    case "000B": return "=" + Word(axis.HomeCounter);
+                    case "000E": return "=" + Word(axis.StepsPerTurn / 360 * axis.Resolution);
+                    default: return "!0";
+                }
+            case "01": axis.Position = 0x800000 + (int)Convert.ToUInt32(data[2..], 16) / axis.Resolution; return "=";
+            case "02":
+                axis.AdvancedRate = (long)Convert.ToUInt64(data[2..], 16);
+                axis.Mode = 1; axis.Direction = axis.AdvancedRate < 0 ? 1 : 0; axis.Running = true; axis.AdvancedTarget = null;
+                return "=";
+            case "04":
+                axis.AdvancedTarget = (int)Convert.ToUInt32(data[2..10], 16);
+                axis.Mode = 2; axis.Running = true;
+                return "=";
+            case "05":
+                switch (data)
+                {
+                    case "0505": axis.Initialised = true; return "=";
+                    case "0500": Snap[index] = true; return "=";
+                    case "0501": Snap[index] = false; return "=";
+                    default: return "!0";
+                }
+            default: return "!0";
+        }
+    }
+
     private string Answer(string text)
     {
         if (text.Length < 3 || text[0] != ':') return "!1";
@@ -113,6 +160,7 @@ public sealed class FakeSkyWatcher : ITransport
 
         switch (command)
         {
+            case 'X': return Advanced(axis, text[2] == '1' ? 0 : 1, data);
             case 'a': return Hex(axis.StepsPerTurn);
             case 'b': return Hex(axis.Frequency);
             case 'e': return "=" + SkyWatcherProtocol.Hex24((long)axis.Model << 16 | (long)axis.VersionMinor << 8 | (long)axis.VersionMajor);

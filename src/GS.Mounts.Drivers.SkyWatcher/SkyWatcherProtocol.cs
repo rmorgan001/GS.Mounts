@@ -68,6 +68,15 @@ public static class SkyWatcherProtocol
         return new(Reply.StartBytes, End, length, HexDigits, Reply.ErrorPrefix);
     }
 
+    /// <summary>
+    /// The reply to a command with its data: the advanced set's reads (<c>:X0001</c> and so on) answer with eight digits,
+    /// its writes with whatever the controller sends.
+    /// </summary>
+    public static ResponseSpec ReplyFor(char command, string? data) =>
+        command == 'X' && data is { Length: 4 } && data.StartsWith("00", StringComparison.Ordinal)
+            ? ReplyFor(command) with { DataLength = 8 }
+            : ReplyFor(command);
+
     /// <summary>The bytes of a command, such as <c>:e1</c> or <c>:G110</c>.</summary>
     /// <param name="axis">The axis it is for.</param>
     /// <param name="command">The command letter.</param>

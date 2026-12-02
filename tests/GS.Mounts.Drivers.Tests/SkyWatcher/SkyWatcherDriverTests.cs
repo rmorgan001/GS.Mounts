@@ -52,7 +52,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
     private SkyWatcherDriver Started(Action<JsonObject>? settings = null)
     {
-        var driverSettings = new JsonObject();
+        var driverSettings = new JsonObject { ["allowAdvancedCommandSet"] = false };
         settings?.Invoke(driverSettings);
         _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings }, _clock);
         _driver.Initialize(CancellationToken.None);
@@ -357,6 +357,124 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
         Should.Throw<Abstractions.Drivers.MountException>(() => driver.GetAxisStatus(Axis.Axis1))
             .Message.ShouldContain("not energised");
+    }
+
+    private SkyWatcherDriver Advanced()
+    {
+        var driver = Started(s => s["allowAdvancedCommandSet"] = true);
+        driver.AdvancedInUse.ShouldBeTrue();
+        _mount.Received.Clear();
+        return driver;
+    }
+
+    [Fact]
+    public void The_advanced_set_is_used_when_the_firmware_has_it_and_not_when_it_is_old_or_the_owner_says_no()
+    {
+        using var old = new SkyWatcherDriverTests();
+        old._mount.Axis1.VersionMajor = 2;
+        old._mount.Axis2.VersionMajor = 2;
+        old.Started(s => s["allowAdvancedCommandSet"] = true).AdvancedInUse.ShouldBeFalse();
+        Started().AdvancedInUse.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Advanced_initialising_finds_the_resolution_factor_and_energises_with_X0505()
+    {
+        var driver = Started(s => s["allowAdvancedCommandSet"] = true);
+
+        driver.StepsPerRevolution(Axis.Axis1).ShouldBe(9_024_000);
+        _mount.Commands(":X10505").Length.ShouldBe(1);
+        _mount.Commands(":F").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task An_advanced_poll_reads_signed_counts_in_old_steps_and_the_running_bit()
+    {
+        var driver = Advanced();
+        _mount.Axis1.Position = 0x800000 + 2_256_000;
+        _mount.Axis2.Position = 0x800000 - 1_128_000;
+        _mount.Axis2.Running = true;
+        var poll = driver.BuildPoll();
+        _link.SubmitGroup([.. poll]);
+
+        var result = driver.ParsePoll(await Task.WhenAll(poll.Select(r => r.Done.Task)));
+
+        result.Axis1.Degrees.ShouldBe(90, 1e-9);
+        result.Axis2.Degrees.ShouldBe(-45, 1e-9);
+        result.Axis1.Status.FullStop.ShouldBeTrue();
+        result.Axis2.Status.FullStop.ShouldBeFalse();
+        _mount.Received.ShouldBe([":X10003", ":X20003", ":X10001", ":X20001"]);
+    }
+
+    [Fact]
+    public void An_advanced_goto_sends_the_target_in_counts_and_a_move_by_steps_adds_to_the_position()
+    {
+        var driver = Advanced();
+
+        driver.GoToSteps(Axis.Axis1, 1000);
+        _mount.Axis1.AdvancedTarget.ShouldBe(4000);
+        _mount.Commands(":X104").ShouldBe([":X10400000FA0" + new string((char)48, 16)]);
+        _mount.Finish();
+        driver.MoveSteps(Axis.Axis1, -250);
+
+        _mount.Axis1.AdvancedTarget.ShouldBe(3000);
+        driver.GetAxisStatus(Axis.Axis1).Slewing.ShouldBeTrue();
+        _mount.Finish();
+        driver.GetAxisStatus(Axis.Axis1).FullStop.ShouldBeTrue();
+        driver.GetAxisStatus(Axis.Axis1).Slewing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_advanced_slew_is_a_signed_rate_in_counts_a_1024th_of_a_second()
+    {
+        var driver = Advanced();
+
+        driver.SetAxisRate(Axis.Axis1, -15.0410671787 / 3600);
+
+        _mount.Axis1.AdvancedRate.ShouldBeLessThan(0);
+        // 15.04 arcsec a second is 9024000 / 1296000 * 15.04 = 104.7 old steps, times 4 counts, times 1024.
+        Math.Abs(_mount.Axis1.AdvancedRate).ShouldBeInRange(428_000, 430_500);
+        driver.GetAxisStatus(Axis.Axis1).Forward.ShouldBeFalse();
+        // 16 digits, two's complement.
+        _mount.Commands(":X102")[0].Length.ShouldBe(":X102".Length + 16);
+        _mount.Commands(":X102")[0].ShouldContain("FFFFFFFFFFF");
+    }
+
+    [Fact]
+    public void Advanced_position_snap_home_and_energise_commands()
+    {
+        var driver = Advanced();
+
+        driver.SetAxisPosition(Axis.Axis1, 1000);
+        driver.SetSnapPort(1, true);
+        driver.SetSnapPort(2, true);
+        driver.SetSnapPort(2, false);
+
+        _mount.Axis1.Position.ShouldBe(0x800000 + 1000);
+        _mount.Commands(":X101").ShouldBe([":X10100000FA0"]);
+        _mount.Snap.ShouldBe([true, false]);
+        driver.ReadHomeSensor(Axis.Axis1).State.ShouldBe(HomeSensorState.AheadOfAxis);
+        _mount.Axis1.HomeCounter = int.MaxValue;
+        driver.ReadHomeSensor(Axis.Axis1).State.ShouldBe(HomeSensorState.BehindAxis);
+        _mount.Axis1.HomeCounter = 4000;
+        var tripped = driver.ReadHomeSensor(Axis.Axis1);
+        tripped.State.ShouldBe(HomeSensorState.Tripped);
+        tripped.Steps.ShouldBe(1000);
+    }
+
+    [Fact]
+    public void An_advanced_pulse_is_one_new_rate_and_stops_use_K_and_L_as_before()
+    {
+        var driver = Advanced();
+
+        var start = driver.PulseStart(Axis.Axis1, 0.5 * 15.0410671787 / 3600);
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        driver.EmergencyStopAll();
+        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        start.Count.ShouldBe(1);
+        _mount.Commands(":X102").Length.ShouldBe(1);
+        _mount.Axis1.Running.ShouldBeFalse();
     }
 
     [Fact]

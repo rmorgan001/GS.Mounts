@@ -45,6 +45,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private readonly long[] _lowSpeedGotoMargin = new long[2];
     private readonly double[] _factorRadToStep = new double[2];
     private readonly double[] _factorRadRateToInt = new double[2];
+    private readonly int[] _resolution = [1, 1];
     private readonly int[] _version = new int[2];
     private readonly int[] _model = new int[2];
     private readonly string[] _versionText = ["", ""];
@@ -81,6 +82,9 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <summary>The firmware supports the advanced command set (:X commands, 32-bit counts).</summary>
     public bool SupportsAdvancedCommandSet { get; private set; }
 
+    /// <summary>The advanced commands are in use: the firmware has them and the settings allow them.</summary>
+    public bool AdvancedInUse => SupportsAdvancedCommandSet && _settings.AllowAdvancedCommandSet;
+
     /// <inheritdoc />
     public bool HasHomeSensor { get; private set; }
 
@@ -100,9 +104,9 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public void Initialize(CancellationToken cancellationToken)
     {
+        foreach (var axis in Axes) ReadVersion(axis, cancellationToken);
         foreach (var axis in Axes)
         {
-            ReadVersion(axis, cancellationToken);
             ReadStepsPerRevolution(axis, cancellationToken);
             _timerFrequency[Index(axis)] = Number(Ask(axis, 'b', ct: cancellationToken));
             _highSpeedRatio[Index(axis)] = Number(Ask(axis, 'g', ct: cancellationToken));
@@ -114,9 +118,13 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         }
         foreach (var axis in Axes)
         {
-            _status[Index(axis)] = ParseStatus(Ask(axis, 'f', ct: cancellationToken));
+            _status[Index(axis)] = ReadStatus(axis, cancellationToken);
             // An axis that has not been energised is started; one already running is left alone.
-            if (!_status[Index(axis)].Initialised) Ask(axis, 'F', kind: RequestKind.Set, ct: cancellationToken);
+            if (!_status[Index(axis)].Initialised)
+            {
+                if (AdvancedInUse) AskX(axis, "0505", RequestKind.Set, cancellationToken);
+                else Ask(axis, 'F', kind: RequestKind.Set, ct: cancellationToken);
+            }
             _capabilityBits[Index(axis)] = ReadCapabilityBits(axis, cancellationToken);
         }
         HasHomeSensor = Axes.All(a => _capabilityBits[Index(a)] is { Length: >= 2 } bits && (HexDigit(bits[1]) & 4) != 0);
@@ -128,7 +136,15 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         : throw new InvalidOperationException("The driver is not initialised");
 
     /// <inheritdoc />
-    public IReadOnlyList<MountRequest> BuildPoll() =>
+    public IReadOnlyList<MountRequest> BuildPoll() => AdvancedInUse
+    ?
+    [
+        Request(Axis.Axis1, 'X', "0003", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
+        Request(Axis.Axis2, 'X', "0003", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
+        Request(Axis.Axis1, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
+        Request(Axis.Axis2, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None)
+    ]
+    :
     [
         Request(Axis.Axis1, 'j', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
         Request(Axis.Axis2, 'j', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
@@ -140,10 +156,21 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public PollResult ParsePoll(IReadOnlyList<MountResponse> responses)
     {
         if (responses.Count != 4) throw new ArgumentException("A poll has four replies", nameof(responses));
-        var steps1 = Number(Value(responses[0], 'j')) - Datum;
-        var steps2 = Number(Value(responses[1], 'j')) - Datum;
-        _status[0] = ParseStatus(Value(responses[2], 'f'));
-        _status[1] = ParseStatus(Value(responses[3], 'f'));
+        long steps1, steps2;
+        if (AdvancedInUse)
+        {
+            steps1 = Signed32(Value(responses[0], 'X')) / _resolution[0];
+            steps2 = Signed32(Value(responses[1], 'X')) / _resolution[1];
+            _status[0] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[0]);
+            _status[1] = ParseAdvancedStatus(Value(responses[3], 'X'), _status[1]);
+        }
+        else
+        {
+            steps1 = Number(Value(responses[0], 'j')) - Datum;
+            steps2 = Number(Value(responses[1], 'j')) - Datum;
+            _status[0] = ParseStatus(Value(responses[2], 'f'));
+            _status[1] = ParseStatus(Value(responses[3], 'f'));
+        }
         var degrees1 = Degrees(Axis.Axis1, steps1);
         var degrees2 = Degrees(Axis.Axis2, steps2);
 
@@ -179,6 +206,14 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             return;
         }
 
+        if (AdvancedInUse)
+        {
+            // Signed, in the controller's own (finer) counts a 1024th of a second.
+            Ask(axis, 'X', "02" + RateField(axis, rate), RequestKind.Motion);
+            _status[i] = _status[i] with { Running = true, Goto = false, Backward = !forward, HighSpeed = false };
+            return;
+        }
+
         var high = false;
         if (speed > LowSpeedMargin)
         {
@@ -205,6 +240,11 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public void MoveSteps(Axis axis, long steps)
     {
         if (steps == 0) return;
+        if (AdvancedInUse)
+        {
+            AdvancedGoTo(axis, Position(axis) + steps);
+            return;
+        }
         StopAndWait(axis, onlyIfRunning: true);
         Ask(axis, 'G', Mode(2, steps > 0 ? 0 : 1), RequestKind.Set);
         Ask(axis, 'H', SkyWatcherProtocol.Hex24(Math.Abs(steps)), RequestKind.Set);
@@ -216,6 +256,11 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public void GoToSteps(Axis axis, long target)
     {
+        if (AdvancedInUse)
+        {
+            if (target != Position(axis)) AdvancedGoTo(axis, target);
+            return;
+        }
         var steps = target - (Number(Ask(axis, 'j')) - Datum);
         if (steps == 0) return;
         var i = Index(axis);
@@ -231,8 +276,11 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     }
 
     /// <inheritdoc />
-    public void SetAxisPosition(Axis axis, long steps) =>
-        Ask(axis, 'E', SkyWatcherProtocol.Hex24(steps + Datum), RequestKind.Set);
+    public void SetAxisPosition(Axis axis, long steps)
+    {
+        if (AdvancedInUse) AskX(axis, "01" + Field32(steps * _resolution[Index(axis)]), RequestKind.Set);
+        else Ask(axis, 'E', SkyWatcherProtocol.Hex24(steps + Datum), RequestKind.Set);
+    }
 
     /// <inheritdoc />
     public AxisStatus GetAxisStatus(Axis axis) => ToAxisStatus(ReadStatus(axis));
@@ -264,6 +312,17 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public HomeSensorReading ReadHomeSensor(Axis axis)
     {
+        if (AdvancedInUse)
+        {
+            // 0x80000000 and 0x7FFFFFFF are the advanced set's "not passed" answers, as 0 and 0xFFFFFF are the old set's.
+            var counter = Signed32(Ask(axis, 'X', "000B"));
+            return counter switch
+            {
+                int.MinValue => new(HomeSensorState.AheadOfAxis),
+                int.MaxValue => new(HomeSensorState.BehindAxis),
+                _ => new(HomeSensorState.Tripped, counter / _resolution[Index(axis)])
+            };
+        }
         var value = Number(Ask(axis, 'q', SkyWatcherProtocol.Hex24(0)));
         return value switch
         {
@@ -281,14 +340,19 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public void SetSnapPort(int port, bool on)
     {
         if (port is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(port), port, "Snap ports are 1 and 2");
-        Ask(port == 1 ? Axis.Axis1 : Axis.Axis2, 'O', on ? "1" : "0", on ? RequestKind.Set : RequestKind.Stop);
+        var axis = port == 1 ? Axis.Axis1 : Axis.Axis2;
+        var kind = on ? RequestKind.Set : RequestKind.Stop;
+        if (AdvancedInUse) AskX(axis, on ? "0500" : "0501", kind);
+        else Ask(axis, 'O', on ? "1" : "0", kind);
     }
 
     /// <inheritdoc />
     public void ReleaseSnapPorts()
     {
         foreach (var axis in Axes)
-            Link.Submit(Request(axis, 'O', "0", Lane.Normal, RequestKind.Stop, new RetryPolicy(2)));
+            Link.Submit(AdvancedInUse
+                ? Request(axis, 'X', "0501", Lane.Normal, RequestKind.Stop, new RetryPolicy(2))
+                : Request(axis, 'O', "0", Lane.Normal, RequestKind.Stop, new RetryPolicy(2)));
     }
 
     /// <inheritdoc />
@@ -338,6 +402,12 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         // The first firmware of the GT mounts' controllers gives the wrong figure.
         if (_model[i] == 0x80) steps = 0x162B97;
         else if (_model[i] == 0x82) steps = 0x205318;
+        if (AdvancedInUse)
+        {
+            // The advanced set counts finer: the factor is how many of its counts make one of the old set's.
+            var counts = Signed32(Ask(axis, 'X', "0002", ct: cancellationToken));
+            _resolution[i] = steps > 0 ? (int)Math.Max(1, counts / steps) : 1;
+        }
         var custom = axis == Axis.Axis1 ? _settings.CustomStepsAxis1 : _settings.CustomStepsAxis2;
         _stepsPerRevolution[i] = custom > 0 ? custom : steps;
     }
@@ -359,7 +429,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     {
         try
         {
-            return Number(Ask(axis, 's'));
+            return AdvancedInUse ? Signed32(Ask(axis, 'X', "000E")) / _resolution[Index(axis)] : Number(Ask(axis, 's'));
         }
         catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
         {
@@ -379,9 +449,11 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
 
     // ---- Motion helpers -------------------------------------------------------------------------------------
 
-    private ControllerStatus ReadStatus(Axis axis)
+    private ControllerStatus ReadStatus(Axis axis, CancellationToken ct = default)
     {
-        var status = ParseStatus(Ask(axis, 'f'));
+        var status = AdvancedInUse
+            ? ParseAdvancedStatus(Ask(axis, 'X', "0001", ct: ct), _status[Index(axis)])
+            : ParseStatus(Ask(axis, 'f', ct: ct));
         _status[Index(axis)] = status;
         return status;
     }
@@ -397,6 +469,38 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         return new ControllerStatus(
             Running: (b & 1) != 0, Goto: (a & 1) == 0, Backward: (a & 2) != 0, HighSpeed: (a & 4) != 0, Initialised: (c & 1) != 0);
     }
+
+    // X0001: bit 0 is running, bit 6 initialised. It does not say which way or whether it is a goto, so those stay as
+    // the last command left them.
+    private static ControllerStatus ParseAdvancedStatus(string data, ControllerStatus previous)
+    {
+        var bits = (int)SkyWatcherProtocol.ParseHex32(data);
+        var running = (bits & 1) != 0;
+        return previous with { Running = running, Goto = running && previous.Goto, Initialised = (bits & 0x40) != 0 };
+    }
+
+    // Eight digits of a signed count, most significant first, in the controller's own counts.
+    private static string Field32(long counts) => ((int)counts).ToString("X8", CultureInfo.InvariantCulture);
+
+    // Sixteen digits, a two's complement rate in counts a 1024th of a second: radians a second to the finer counts.
+    private string RateField(Axis axis, double radiansPerSecond) =>
+        ((long)Math.Round(radiansPerSecond * 1024 * _factorRadToStep[Index(axis)] * _resolution[Index(axis)]))
+            .ToString("X16", CultureInfo.InvariantCulture);
+
+    private long Position(Axis axis) => Signed32(Ask(axis, 'X', "0003")) / _resolution[Index(axis)];
+
+    // X04: the target in counts, then the rate the slew is to run at, 0 for the controller's own.
+    private void AdvancedGoTo(Axis axis, long target)
+    {
+        var i = Index(axis);
+        var steps = target - Position(axis);
+        Ask(axis, 'X', "04" + Field32(target * _resolution[i]) + 0L.ToString("X16", CultureInfo.InvariantCulture), RequestKind.Motion);
+        _status[i] = _status[i] with { Running = true, Goto = true, Backward = steps < 0, HighSpeed = false };
+    }
+
+    private string AskX(Axis axis, string data, RequestKind kind, CancellationToken ct = default) => Ask(axis, 'X', data, kind, ct);
+
+    private static long Signed32(string data) => (int)SkyWatcherProtocol.ParseHex32(data);
 
     // :G data: the mode (0 high-speed goto, 1 low-speed slew, 2 low-speed goto, 3 high-speed slew) then the direction,
     // which is 0 forward and 1 backward, plus 2 in the southern hemisphere.
@@ -434,6 +538,11 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         var rate = degreesPerSecond * Math.PI / 180;
         var speed = Math.Abs(rate);
         if (speed <= Sidereal / 1000) return [StopRequest(axis, instant: false)];
+        if (AdvancedInUse)
+        {
+            _status[i] = _status[i] with { Running = true, Goto = false, Backward = rate < 0, HighSpeed = false };
+            return [Request(axis, 'X', "02" + RateField(axis, rate), Lane.Express, RequestKind.Pulse, RetryPolicy.None)];
+        }
         var period = SkyWatcherProtocol.Hex24(StepPeriod(axis, Math.Min(speed, LowSpeedMargin)));
         var forward = rate > 0;
         var status = _status[i];
@@ -461,7 +570,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
 
     private MountRequest Request(Axis axis, char command, string? data, Lane lane, RequestKind kind, RetryPolicy retry) => new(
         Interlocked.Increment(ref _seq), lane, SkyWatcherProtocol.Command(axis, command, data),
-        SkyWatcherProtocol.ReplyFor(command), retry, _firstByte, Gap, kind);
+        SkyWatcherProtocol.ReplyFor(command, data), retry, _firstByte, Gap, kind);
 
     private string Ask(Axis axis, char command, string? data = null, RequestKind kind = RequestKind.Query,
         CancellationToken ct = default)
