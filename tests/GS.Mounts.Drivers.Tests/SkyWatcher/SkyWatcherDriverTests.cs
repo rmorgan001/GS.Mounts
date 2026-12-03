@@ -13,14 +13,17 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.SkyWatcher;
 using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Pulse;
 using GS.Mounts.Infrastructure.Timing;
 using Shouldly;
 
@@ -503,6 +506,266 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Axis2.Capabilities = "0F7000";
     }
 
+    private static void Sent(IReadOnlyList<MountRequest> requests)
+    {
+        SpinWait.SpinUntil(() => requests.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        requests.ShouldAllBe(r => r.Done.Task.Result.IsOk);
+    }
+
+    private PulseWorker Worker(Axis axis, IHighResolutionWaiter waiter, double trackingRate) =>
+        new(axis, _driver, _link, _clock, waiter, _ => TimeSpan.Zero, () => trackingRate);
+
+    [Fact]
+    public void A_Dec_pulse_as_a_goto_puts_the_Dec_rate_back_when_it_has_arrived()
+    {
+        var driver = Started(s => s["goToDecPulse"] = true);
+        driver.SetAxisRate(Axis.Axis2, 0.004);
+        var tracking = _mount.Axis2.Speed;
+        using var waiter = new HighResolutionWaiter(_clock);
+        using var worker = Worker(Axis.Axis2, waiter, 0.004);
+
+        worker.Pulse(0.01, 1000);
+        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        _mount.Finish();
+        worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+
+        _mount.Axis2.Running.ShouldBeTrue();
+        _mount.Axis2.Mode.ShouldBe(1);
+        _mount.Axis2.Speed.ShouldBe(tracking);
+    }
+
+    [Theory]
+    [InlineData(PulseEnd.Restore, true)]
+    [InlineData(PulseEnd.StopAxis, false)]
+    public void A_cancelled_Dec_goto_pulse_ends_as_the_cancel_says(PulseEnd end, bool tracking)
+    {
+        var driver = Started(s => s["goToDecPulse"] = true);
+        driver.SetAxisRate(Axis.Axis2, 0.004);
+        using var waiter = new HighResolutionWaiter(_clock);
+        using var worker = Worker(Axis.Axis2, waiter, 0.004);
+        worker.Pulse(0.01, 1000);
+        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+
+        worker.Cancel(end);
+        worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+
+        SpinWait.SpinUntil(() => _mount.Axis2.Running == tracking, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        if (tracking) _mount.Axis2.Mode.ShouldBe(1);
+    }
+
+    // A Dec axis with a rate of its own, pulsed by goto, and what the worker reports.
+    private (PulseWorker Worker, HighResolutionWaiter Waiter, List<string> Faults) GoToPulses(bool advanced = false)
+    {
+        var driver = Started(s => { s["goToDecPulse"] = true; s["advancedCommandSet"] = advanced; });
+        driver.SetAxisRate(Axis.Axis2, 0.004);
+        var waiter = new HighResolutionWaiter(_clock);
+        var worker = Worker(Axis.Axis2, waiter, 0.004);
+        var faults = new List<string>();
+        worker.Faulted += (_, message) => faults.Add(message);
+        return (worker, waiter, faults);
+    }
+
+    private bool InGoTo() => SpinWait.SpinUntil(
+        () => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_goto_pulse_whose_start_is_refused_or_unanswered_fails_the_call_and_tracking_goes_on(bool lost)
+    {
+        var (worker, waiter, faults) = GoToPulses();
+        using (waiter)
+        using (worker)
+        {
+            if (lost) _mount.LostReply.Add(":J2");
+            else _mount.Override[":J2"] = "!2";
+
+            Should.Throw<MountException>(() => worker.Pulse(0.01, 1000));
+            worker.Idle.Wait(TimeSpan.FromSeconds(8)).ShouldBeTrue();
+
+            worker.LastPulse!.Refused.ShouldBeTrue();
+            faults.ShouldBeEmpty();
+            _mount.Axis2.Running.ShouldBeTrue();
+            _mount.Axis2.Mode.ShouldBe(1);
+        }
+    }
+
+    [Fact]
+    public void A_goto_pulse_that_never_arrives_is_stopped_and_reported_as_failed()
+    {
+        var (worker, waiter, faults) = GoToPulses();
+        using (waiter)
+        using (worker)
+        {
+            worker.Pulse(0.01, 1000);
+
+            worker.Idle.Wait(TimeSpan.FromSeconds(8)).ShouldBeTrue();
+
+            worker.LastPulse!.Rejected.ShouldBeTrue();
+            faults.Count.ShouldBe(1);
+            SpinWait.SpinUntil(() => !_mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        }
+    }
+
+    [Fact]
+    public void A_long_goto_pulse_is_given_the_time_its_travel_needs()
+    {
+        var (worker, waiter, faults) = GoToPulses();
+        using (waiter)
+        using (worker)
+        {
+            // Four degrees, which at 128 times sidereal is more than seven seconds.
+            worker.Pulse(2, 2000);
+            InGoTo().ShouldBeTrue();
+
+            worker.Idle.Wait(TimeSpan.FromSeconds(4.5)).ShouldBeFalse();
+            _mount.Finish();
+            worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+
+            worker.LastPulse!.Rejected.ShouldBeFalse();
+            faults.ShouldBeEmpty();
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_length_of_a_goto_pulse_is_what_its_movement_is_worth_at_the_guide_rate(bool advanced)
+    {
+        var (worker, waiter, _) = GoToPulses(advanced);
+        using (waiter)
+        using (worker)
+        {
+            worker.Pulse(-0.01, 1000);
+            InGoTo().ShouldBeTrue();
+            Thread.Sleep(200);
+            _mount.Finish();
+            worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+
+            // How long it really took is kept too: it says when the pulse began.
+            worker.LastPulse!.ElapsedMilliseconds!.Value.ShouldBeGreaterThan(190);
+            // 250 whole steps of the 250.7 asked for.
+            worker.LastPulse!.ActualMilliseconds.ShouldBe(250 * 360.0 / 9_024_000 / 0.01 * 1000, 0.01);
+        }
+    }
+
+    [Fact]
+    public void No_COM_interface_returns_or_takes_a_64_bit_integer_which_scripts_cannot_hold()
+    {
+        var offending = typeof(Api.Contracts.ISkyWatcherApi).Assembly.GetTypes()
+            .Where(type => type.IsInterface)
+            .SelectMany(type => type.GetMethods())
+            .Where(method => method.GetParameters().Select(p => p.ParameterType).Append(method.ReturnType)
+                .Any(used => used == typeof(long) || used == typeof(ulong)))
+            .Select(method => $"{method.DeclaringType!.Name}.{method.Name}");
+
+        offending.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_pulse_that_reverses_a_moving_axis_stops_it_first_and_so_does_the_restore()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Axis1.RampAsks = 3;
+        _mount.Received.Clear();
+
+        Sent(driver.PulseStart(Axis.Axis1, -0.008));
+        _mount.Axis1.Running.ShouldBeTrue();
+        _mount.Axis1.Direction.ShouldBe(1);
+        var restore = driver.PulseRestore(Axis.Axis1, 0.004);
+        Sent(restore);
+
+        _mount.Axis1.Running.ShouldBeTrue();
+        _mount.Axis1.Direction.ShouldBe(0);
+        // The stop is what ends the pulse, so the restore begins with it.
+        Encoding.ASCII.GetString(restore[0].Payload).ShouldBe(":K1\r");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void The_restore_after_a_pulse_that_stopped_the_axis_starts_it_again(int rampAsks)
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Axis1.RampAsks = rampAsks;
+
+        // The pulse takes away the whole rate, so it is a stop; no poll comes before the restore.
+        Sent(driver.PulseStart(Axis.Axis1, -0.004));
+        Sent(driver.PulseRestore(Axis.Axis1, 0.004));
+        for (var i = 0; i < 5; i++) driver.GetAxisStatus(Axis.Axis1);
+
+        _mount.Axis1.Running.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_rate_given_while_a_stopped_axis_is_still_slowing_starts_it_again()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Axis1.RampAsks = 3;
+        driver.Stop(Axis.Axis1, instant: false);
+
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        for (var i = 0; i < 5; i++) driver.GetAxisStatus(Axis.Axis1);
+
+        _mount.Axis1.Running.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task An_axis_told_to_stop_while_a_pulse_waits_to_reverse_it_is_not_started()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Axis1.RampAsks = 10;
+        _mount.Received.Clear();
+
+        var pulse = Task.Run(() => driver.PulseStart(Axis.Axis1, -0.008));
+        SpinWait.SpinUntil(() => _mount.Commands(":K1").Length > 0, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        driver.Stop(Axis.Axis1, instant: false);
+        Sent(await pulse.WaitAsync(TimeSpan.FromSeconds(5)));
+
+        _mount.Commands(":J1").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Alternate_pPEC_is_put_back_when_an_RA_pulse_ends_in_a_stop(bool emergency)
+    {
+        var driver = Started(s => { s["pPec"] = true; s["alternatePPec"] = true; });
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        _mount.Received.Clear();
+        Sent(driver.PulseStart(Axis.Axis1, 0.001));
+
+        if (emergency)
+        {
+            // Nothing goes between the two stops; the correction comes back with the next rate.
+            driver.EmergencyStopAll();
+            SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+            _mount.Commands(":W").ShouldBe([":W1030000"]);
+            driver.SetAxisRate(Axis.Axis1, 0.004);
+        }
+        else driver.Stop(Axis.Axis1, instant: false);
+
+        SpinWait.SpinUntil(() => _mount.Commands(":W").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        _mount.Commands(":W").ShouldBe([":W1030000", ":W1020000"]);
+    }
+
+    [Fact]
+    public void PPEC_already_on_in_the_controller_is_reported_and_alternated()
+    {
+        // Digit A, bit 1: pPEC on.
+        _mount.Axis1.Capabilities = "2E6000";
+        var driver = Started(s => s["alternatePPec"] = true);
+        _mount.Received.Clear();
+
+        driver.PPecOn.ShouldBeTrue();
+        Sent(driver.PulseStart(Axis.Axis1, 0.001));
+        _mount.Commands(":W").ShouldBe([":W1030000"]);
+    }
+
     [Fact]
     public void The_owner_s_options_are_applied_where_the_mount_can_and_not_where_it_cannot()
     {
@@ -560,7 +823,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         driver.PulsesByGoTo(Axis.Axis1).ShouldBeFalse();
         _mount.Received.Clear();
 
-        var pulse = Task.Run(() => driver.PulseGoTo(Axis.Axis2, 0.01, 1000, CancellationToken.None));
+        var pulse = Task.Run(() => driver.StartPulseGoTo(Axis.Axis2, 0.01, 1000)(CancellationToken.None));
         SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
         pulse.IsCompleted.ShouldBeFalse();
         _mount.Finish();
@@ -577,7 +840,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         var driver = Started(s => s["goToDecPulse"] = true);
         using var cancel = new CancellationTokenSource();
 
-        var pulse = Task.Run(() => driver.PulseGoTo(Axis.Axis2, 0.01, 1000, cancel.Token));
+        var pulse = Task.Run(() => driver.StartPulseGoTo(Axis.Axis2, 0.01, 1000)(cancel.Token));
         SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
         cancel.Cancel();
 
