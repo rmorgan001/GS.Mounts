@@ -99,10 +99,9 @@ public sealed class GsServerImport(
         var driver = DriverOf(number);
         var own = settings.GetSlot(number);
         var items = MountSettingsMap.From(from, from.DriverId == own.DriverId && own.IsConfigured);
-        var (kept, groups, rejected) = Prepare(
+        var (kept, groups, rejected, notes) = Prepare(
             number, items.Select(item => (Func<ImportItem?>)(() => item)), origin,
             (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
-        var notes = new List<string>();
         if (!own.IsConfigured) notes.Add("This mount has no driver yet; choose one before importing its settings");
         else if (from.DriverId != own.DriverId)
             notes.Add($"{origin} uses a different driver, so its driver options are not imported");
@@ -170,7 +169,7 @@ public sealed class GsServerImport(
             program.User.GetValueOrDefault(Sky) ?? []
         ], mode);
 
-        var (items, groups, rejected) = Prepare(
+        var (items, groups, rejected, needed) = Prepare(
             number, GsServerSettingsMap.For(DriverOf(number)).Select(entry => (Func<ImportItem?>)(() => entry(values))),
             GsServer, (group, slot, driver) => Blocked(group, slot, driver, mode));
 
@@ -182,11 +181,12 @@ public sealed class GsServerImport(
             .Order(StringComparer.Ordinal).ToList();
         if (user.User.Keys.Count(k => k.StartsWith(Sky + ".", StringComparison.Ordinal)) > 1)
             notes.Add($"Only the settings of GSServer's current mount type, {mode}, were read");
+        notes.AddRange(needed);
         return new Mapped(number, source, GsServer, groups, new ImportReport(unmapped, rejected, notes), items);
     }
 
     // What each entry would change in the slot, checked as the slot would be saved, and grouped.
-    private (List<ImportItem> Items, List<ImportGroupPreview> Groups, List<string> Rejected) Prepare(
+    private (List<ImportItem> Items, List<ImportGroupPreview> Groups, List<string> Rejected, List<string> Notes) Prepare(
         int number, IEnumerable<Func<ImportItem?>> entries, string origin,
         Func<ImportGroup, SlotSettings, IDriverSettingsSchema?, string?> blocked)
     {
@@ -196,19 +196,31 @@ public sealed class GsServerImport(
         var items = new List<ImportItem>();
         var rejected = new List<string>();
         var withSite = slot;
+        var parks = new List<ImportItem>();
+        var notes = new List<string>();
         foreach (var entry in entries)
         {
             try
             {
                 if (entry() is not { } item) continue;
-                var changed = item.Apply(withSite);
-                var before = SettingsValidator.Check(withSite).Select(p => p.Message).ToHashSet();
-                if (SettingsValidator.Check(changed).FirstOrDefault(p => !before.Contains(p.Message)) is { } problem)
+                SettingsProblem? Problem(SlotSettings onto)
                 {
-                    rejected.Add($"{item.Fields[0].Field} {item.Fields[0].Show(changed)}: {problem.Message}");
+                    var before = SettingsValidator.Check(onto).Select(p => p.Message).ToHashSet();
+                    return SettingsValidator.Check(item.Apply(onto)).FirstOrDefault(p => !before.Contains(p.Message));
+                }
+                // A limit action may park at a position that arrives with it.
+                var together = parks.Aggregate(withSite, (s, i) => i.Apply(s));
+                if (Problem(together) is { } problem)
+                {
+                    rejected.Add($"{item.Fields[0].Field} {item.Fields[0].Show(item.Apply(together))}: {problem.Message}");
                     continue;
                 }
+                const string needsParks = "Import the park positions together with the limits: the limit actions park at one of them";
+                if (item.Group == ImportGroup.Limits && Problem(withSite) is not null && !notes.Contains(needsParks))
+                    notes.Add(needsParks);
+                var changed = item.Apply(withSite);
                 items.Add(item);
+                if (item.Group == ImportGroup.Park) parks.Add(item);
                 // The positions that follow are turned for the site that comes with them.
                 if (item.Group == ImportGroup.Site) withSite = changed;
             }
@@ -232,7 +244,7 @@ public sealed class GsServerImport(
                     Matching(place) is { } match ? $"linked to {match.Name}" : $"new site {UnusedName(origin)}"));
             return new ImportGroupPreview(group.Key, changes, blocked(group.Key, slot, driver), alone);
         }).ToList();
-        return (items, groups, rejected);
+        return (items, groups, rejected, notes);
     }
 
     private IDriverSettingsSchema? DriverOf(int number) =>

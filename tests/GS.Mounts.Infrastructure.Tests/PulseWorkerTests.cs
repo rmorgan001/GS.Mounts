@@ -217,6 +217,17 @@ public sealed class PulseWorkerTests : IDisposable
         faults.ShouldHaveSingleItem().ShouldContain("Axis1");
     }
 
+    [Fact]
+    public void A_refused_start_gives_the_reason_of_the_command_sent_first_whichever_times_the_pulse()
+    {
+        _mount.StartRefusedInOrderSent = true;
+
+        var refused = Should.Throw<MountException>(() => _worker.Pulse(0.002, 100));
+        Finish();
+
+        refused.Message.ShouldContain("the mount said no");
+    }
+
     [Theory]
     [InlineData(-1)]
     [InlineData(30001)]

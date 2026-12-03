@@ -94,6 +94,40 @@ public sealed class MountImportTests : IDisposable
 
     // ---- Which mounts ---------------------------------------------------------------------------------------
 
+    private void SourceParksAtItsLimit() => _settings.UpdateSlot(2, slot => slot with
+    {
+        LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Roof" }
+    });
+
+    [Fact]
+    public void Limit_actions_that_park_at_a_position_coming_with_them_are_imported()
+    {
+        Target();
+        Source();
+        SourceParksAtItsLimit();
+        var preview = PreviewOf();
+
+        preview.Report.Rejected.ShouldBeEmpty();
+        preview.Report.Notes.ShouldContain(n => n.Contains("park positions together with the limits"));
+        Import.Apply(preview, All);
+
+        _settings.GetSlot(1).LimitActions.MeridianPark.ShouldBe("Roof");
+    }
+
+    [Fact]
+    public void Such_limit_actions_without_their_park_positions_are_refused_and_nothing_is_saved()
+    {
+        var before = Target();
+        Source();
+        SourceParksAtItsLimit();
+        var preview = PreviewOf();
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Limits]))
+            .Message.ShouldContain("not a saved park position");
+
+        _settings.GetSlot(1).Limits.ShouldBe(before.Limits);
+    }
+
     [Fact]
     public void Only_the_other_mounts_that_are_set_up_are_offered()
     {
