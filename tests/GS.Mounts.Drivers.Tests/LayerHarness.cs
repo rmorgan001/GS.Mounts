@@ -135,6 +135,9 @@ public sealed class LayerHarness : IDisposable
     /// <summary>Reset to hold a running slew where it is.</summary>
     public ManualResetEventSlim Run { get; } = new(true);
 
+    /// <summary>Told of each wait of a motion before it is taken; <see cref="Run"/> reset here holds that wait.</summary>
+    public Action<TimeSpan>? OnPause { get; set; }
+
     public LayerHarness(
         AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5,
         Func<SlotSettings, SlotSettings>? slot = null, Func<PointingOptions, PointingOptions>? options = null,
@@ -171,6 +174,7 @@ public sealed class LayerHarness : IDisposable
 
     private bool Pause(TimeSpan delay, CancellationToken token)
     {
+        OnPause?.Invoke(delay);
         try
         {
             Run.Wait(token);

@@ -43,6 +43,9 @@ public sealed class MountSync(
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     internal double? LimitDegrees { get; set; } = limitDegrees;
 
+    // Further than a sync is expected to move either axis: GSServer's usual sync limit.
+    private const double NearbyDegrees = 30;
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
     private readonly TimeSpan _stopTimeout = stopTimeout ?? TimeSpan.FromSeconds(5);
 
@@ -72,7 +75,8 @@ public sealed class MountSync(
     private void Apply(AxisPosition primary, bool restoreTracking)
     {
         var current = position();
-        var target = geometry.SlewTarget(primary, current)
+        var target = Nearby(primary, current)
+                     ?? geometry.SlewTarget(primary, current)
                      ?? throw new SyncRefusedException("The position is outside the limits of the mount");
         if (LimitDegrees is { } limit)
         {
@@ -98,6 +102,18 @@ public sealed class MountSync(
             throw;
         }
         if (restoreTracking) setTracking(true);
+    }
+
+    // A sync corrects where a German mount already is. With the counterweight up, past where a slew would put it, a
+    // solution close to the present one is the one meant. Otherwise, and for a larger change, the choice is a slew's.
+    private AxisPosition? Nearby(AxisPosition primary, AxisPosition current)
+    {
+        if (!geometry.IsCounterweightUp(current)) return null;
+        double Change(AxisPosition to) => Math.Max(
+            Apart(to.Axis1Degrees, current.Axis1Degrees), Apart(to.Axis2Degrees, current.Axis2Degrees));
+        var other = geometry.Alternate(primary);
+        var nearer = Change(other) < Change(primary) ? other : primary;
+        return Change(nearer) <= NearbyDegrees ? nearer : null;
     }
 
     private void StopAxes()
