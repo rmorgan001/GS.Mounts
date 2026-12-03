@@ -48,4 +48,36 @@ public sealed class HourAngleExcessTests
 
         excess.HourAngle.ShouldBe(past, 1e-9);
     }
+
+    [Theory]
+    [InlineData(51.5, 2.0, false, false)]    // normal pointing state, well west
+    [InlineData(51.5, -2.0, false, false)]   // normal pointing state, well east
+    [InlineData(51.5, -0.9, false, false)]
+    [InlineData(51.5, 0.9, true, false)]     // flipped side taken 13.5 degrees past the meridian
+    [InlineData(51.5, 1.1, true, true)]      // 16.5 degrees past
+    [InlineData(-33.0, 0.9, true, false)]
+    [InlineData(-33.0, 1.1, true, true)]
+    public void The_limit_follows_the_pointing_state(
+        double latitude, double hourAngleNow, bool stayedOnEasternState, bool past)
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, latitude)
+        {
+            HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 15
+        });
+        // A mount that began tracking east of the meridian keeps that pointing state as the target crosses.
+        var position = geometry.PrimaryFromHourAngle(hourAngleNow, latitude > 0 ? 20 : -20);
+        if (stayedOnEasternState) position = geometry.Alternate(position);
+
+        var excess = LimitExcess.Measure(geometry, position, null, tracking: true);
+
+        (excess.HourAngle > 0).ShouldBe(past);
+    }
+
+    [Fact]
+    public void Only_German_mounts_have_an_hour_angle_limit()
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, 51.5));
+
+        LimitExcess.Measure(geometry, new AxisPosition(170, 20), null, tracking: true).HourAngle.ShouldBe(0);
+    }
 }

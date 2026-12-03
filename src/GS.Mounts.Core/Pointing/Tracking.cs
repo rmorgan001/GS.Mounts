@@ -65,22 +65,6 @@ public static class Tracking
         return new AxisRates(south ? -hourAngleRate : hourAngleRate, north * decOffset / 3600);
     }
 
-    /// <summary>
-    /// True when a German equatorial mount at this position has gone further across the meridian than its
-    /// east or west hour angle limit allows.
-    /// </summary>
-    public static bool IsPastHourAngleLimit(AxisGeometry geometry, AxisPosition mount, double localSiderealHours)
-    {
-        var options = geometry.Options;
-        if (options.Mode != AlignmentMode.GermanPolar) return false;
-        var app = geometry.MountToApp(mount);
-        var pointing = geometry.ToEquatorial(app, localSiderealHours);
-        return Limits.IsPastMeridianLimit(
-            geometry.SideOfPier(app),
-            SiderealTime.HourAngleHours(localSiderealHours, pointing.RightAscensionHours),
-            options.HourAngleLimitEastDegrees, options.HourAngleLimitWestDegrees);
-    }
-
     /// <summary>The offsets in arcseconds per SI second; zero away from the sidereal rate.</summary>
     internal static (double Ra, double Dec) Offsets(TrackingState state) => state.Rate == TrackingRate.Sidereal
         ? (state.RaRateOffset * ArcsecondsPerRaRateUnit, state.DecRateOffset)
