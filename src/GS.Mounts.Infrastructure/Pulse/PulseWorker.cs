@@ -322,7 +322,8 @@ public sealed class PulseWorker : IDisposable
 
     private static MountResponse? FirstFailure(IReadOnlyList<MountRequest> requests)
     {
-        foreach (var request in requests)
+        // In the order sent, which need not be the order given: the first to fail says why the rest did.
+        foreach (var request in requests.OrderBy(r => r.Seq))
         {
             if (!request.Done.Task.Wait(ReplyTimeout))
                 return new MountResponse(request.Seq, ReplyStatus.NoReply, [], "no answer from the link");

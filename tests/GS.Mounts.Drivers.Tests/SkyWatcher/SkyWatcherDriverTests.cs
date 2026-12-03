@@ -800,6 +800,59 @@ public sealed class SkyWatcherDriverTests : IDisposable
         (_mount.Axis1.Direction % 2).ShouldBe(0);
     }
 
+    // A pulse is timed from the request that is returned first, and the axis moves when :J arrives.
+    [Fact]
+    public void A_pulse_that_needs_a_start_is_timed_from_the_start_command_though_it_is_sent_last()
+    {
+        var driver = Started();
+        _mount.Received.Clear();
+
+        var start = driver.PulseStart(Axis.Axis2, 0.001);
+        Sent(start);
+
+        Encoding.ASCII.GetString(start[0].Payload).ShouldBe(":J2\r");
+        _mount.Received.Select(c => c[..2]).ShouldBe([":G", ":I", ":J"]);
+
+        // The pulse stops the axis, and the restore has nothing to stop before starting it again.
+        driver.SetAxisRate(Axis.Axis1, 0.004);
+        Sent(driver.PulseStart(Axis.Axis1, -0.004));
+        SpinWait.SpinUntil(() => !_mount.Axis1.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        var restore = driver.PulseRestore(Axis.Axis1, 0.004);
+        Sent(restore);
+
+        Encoding.ASCII.GetString(restore[0].Payload).ShouldBe(":J1\r");
+        _mount.Axis1.Running.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(2.0)]
+    [InlineData(-1.0)]
+    public void A_pulse_faster_than_low_speed_runs_at_high_speed_at_the_rate_asked(double rate)
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis2, rate);
+        var asRate = (_mount.Axis2.Mode, _mount.Axis2.Direction, _mount.Axis2.Speed);
+        driver.SetAxisRate(Axis.Axis2, 0);
+        // Already moving the same way, slowly: a new period would not be enough.
+        driver.SetAxisRate(Axis.Axis2, Math.Sign(rate) * 0.004);
+
+        Sent(driver.PulseStart(Axis.Axis2, rate - Math.Sign(rate) * 0.004));
+
+        (_mount.Axis2.Mode, _mount.Axis2.Direction, _mount.Axis2.Speed).ShouldBe(asRate);
+        asRate.Mode.ShouldBe(3);
+        _mount.Axis2.Running.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_rate_of_zero_fails_if_the_axis_does_not_stop()
+    {
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis2, 0.5);
+        _mount.Axis2.RampAsks = 1_000_000;
+
+        Should.Throw<MountException>(() => driver.SetAxisRate(Axis.Axis2, 0)).Message.ShouldContain("did not stop");
+    }
+
     [Fact]
     public void PPEC_already_on_in_the_controller_is_reported_and_alternated()
     {

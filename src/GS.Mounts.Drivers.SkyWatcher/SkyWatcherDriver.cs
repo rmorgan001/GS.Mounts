@@ -726,6 +726,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             if (!ReadStatus(axis).Running) return;
             Thread.Sleep(25);
         }
+        throw new MountException($"Axis {SkyWatcherProtocol.AxisDigit(axis)} did not stop", ReplyStatus.NoReply);
     }
 
     // True where the axis may not be doing what was last sent: a stop asked for since, or a start the mount did not take.
@@ -768,12 +769,13 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             _status[i] = _status[i] with { Running = true, Goto = false, Backward = rate < 0, HighSpeed = false };
             return [Request(axis, 'X', "02" + RateField(axis, rate), Lane.Express, RequestKind.Pulse, RetryPolicy.None)];
         }
-        var period = SkyWatcherProtocol.Hex24(StepPeriod(axis, Math.Min(speed, LowSpeedMargin)));
+        var high = speed > LowSpeedMargin;
+        var period = SkyWatcherProtocol.Hex24(StepPeriod(axis, high ? speed / _highSpeedRatio[i] : speed));
         var forward = rate > 0;
         var asked = Volatile.Read(ref _stopsAsked[i]);
         var status = _status[i];
         var pending = StopPending(i);
-        if (!pending && status.Running && !status.Goto && !status.HighSpeed && status.Forward == forward)
+        if (!pending && status.Running && !status.Goto && !high && !status.HighSpeed && status.Forward == forward)
             return [Request(axis, 'I', period, Lane.Express, RequestKind.Pulse, RetryPolicy.None)];
         if (pending || status.Running)
         {
@@ -783,10 +785,10 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             status = _status[i];
         }
         _stopsAtStart[i] = asked;
-        _status[i] = status with { Running = true, Goto = false, Backward = !forward, HighSpeed = false };
+        _status[i] = status with { Running = true, Goto = false, Backward = !forward, HighSpeed = high };
         return _pulseStarts[i] =
         [
-            Request(axis, 'G', Mode(1, forward ? 0 : 1), Lane.Express, RequestKind.Pulse, RetryPolicy.None),
+            Request(axis, 'G', Mode(high ? 3 : 1, forward ? 0 : 1), Lane.Express, RequestKind.Pulse, RetryPolicy.None),
             Request(axis, 'I', period, Lane.Express, RequestKind.Pulse, RetryPolicy.None),
             Request(axis, 'J', null, Lane.Express, RequestKind.Pulse, RetryPolicy.None)
         ];
@@ -795,7 +797,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private IReadOnlyList<MountRequest> SubmitExpress(MountRequest[] requests)
     {
         Link.SubmitGroup(requests);
-        return requests;
+        // The caller times the pulse from the first of what is returned: where an axis is started, :J is what moves it.
+        return [.. requests.OrderBy(r => r.Payload[1] == (byte)'J' ? 0 : 1)];
     }
 
     private MountRequest StopRequest(Axis axis, bool instant)
