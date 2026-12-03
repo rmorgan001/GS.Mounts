@@ -48,7 +48,7 @@ public sealed class MenuTests : IDisposable
 
         var links = Regex.Matches(menu, "<a ([^>]*)>(.*?)</a>", RegexOptions.Singleline);
 
-        links.Count.ShouldBe(11); // overview, six mounts, sites, settings, notices, logs
+        links.Count.ShouldBe(12); // overview, six mounts, sites, settings, notices, logs, donations
         foreach (Match link in links)
         {
             link.Groups[1].Value.ShouldContain("title=\"", customMessage: link.Value);
@@ -128,6 +128,25 @@ public sealed class MenuTests : IDisposable
         Regex.IsMatch(menu,
                 "<div class=\"menu-head\">\\s*(<!--[^>]*-->\\s*)*<span class=\"label menu-name\">Menu</span>\\s*(<!--[^>]*-->\\s*)*<button")
             .ShouldBeTrue(menu[..Math.Min(menu.Length, 400)]);
+    }
+
+    // As GS Test Harness ends its list: the link for donations, just the heart while the menu is folded.
+    [Fact]
+    public async Task The_menu_ends_with_a_link_to_support_the_project_on_GoFundMe()
+    {
+        var (menu, _, style, _) = await Served();
+
+        var last = Regex.Matches(menu, "<a ([^>]*)>(.*?)</a>", RegexOptions.Singleline)[^1];
+
+        foreach (var attribute in new[]
+                 {
+                     "class=\"donate\"", "href=\"https://www.gofundme.com/f/green-swamp-server\"", "target=\"_blank\"",
+                     "rel=\"noopener noreferrer\"", "title=\"Support the GSServer project on GoFundMe (opens in a new tab)\""
+                 })
+            last.Groups[1].Value.ShouldContain(attribute);
+        last.Groups[2].Value.ShouldContain("<svg");
+        last.Groups[2].Value.ShouldContain("<span class=\"label\">Support on GoFundMe</span>");
+        style.ShouldContain(".workspace > nav a.donate {");
     }
 
     [Fact]

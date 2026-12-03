@@ -76,6 +76,11 @@ header > button, header > .confirm > button { padding-top: .15rem; padding-botto
 .workspace > nav a { white-space: nowrap; }
 .workspace > nav a .label { overflow: hidden; text-overflow: ellipsis; }
 .workspace > nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* The GoFundMe link at the foot of the menu, a filled heart. */
+.workspace > nav a.donate { flex: none; justify-content: center; margin-top: auto; padding: 8px 10px; border: 1px solid var(--green); color: var(--green); font-weight: 600; }
+.workspace > nav a.donate:hover { background: var(--green); color: var(--green-ink); }
+.workspace > nav a.donate .icon { fill: currentColor; stroke: none; }
+.menu-collapsed .workspace > nav a.donate { padding: 8px 0; }
 .workspace > nav .picture { position: relative; display: flex; }
 .workspace > nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--green); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
 .menu-collapsed .workspace > nav { width: 62px; padding: 12px 6px; }
