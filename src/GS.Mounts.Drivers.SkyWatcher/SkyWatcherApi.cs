@@ -70,7 +70,8 @@ public sealed class SkyWatcherApi(SkyWatcherDriver driver) : ISkyWatcherApi
     public void SetPolarLedLevel(int level) => driver.SetPolarLedLevel(level);
 
     /// <inheritdoc />
-    public long ReadEncoderCount(int axis) => driver.ReadEncoderCount(ToAxis(axis));
+    // The count is 24 bits, and scripts have no 64-bit integer.
+    public int ReadEncoderCount(int axis) => checked((int)driver.ReadEncoderCount(ToAxis(axis)));
 
     private static Axis ToAxis(int axis) => axis switch
     {

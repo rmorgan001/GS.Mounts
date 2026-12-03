@@ -35,6 +35,8 @@ public sealed class FakeSkyWatcher : ITransport
         public long Increment;      // :H
         public long Break;          // :M
         public bool Running;
+        public int RampAsks;        // :f replies that still say moving after :K
+        public int Ramping;         // of those, how many are left
         public bool Initialised;
         public long StepsPerTurn = 9_024_000;
         public long Frequency = 64_935;
@@ -63,6 +65,9 @@ public sealed class FakeSkyWatcher : ITransport
     /// <summary>Replies to give instead of the controller's own, by command prefix such as <c>:f1</c>; used once.</summary>
     public Dictionary<string, string> Override { get; } = [];
 
+    /// <summary>Commands the controller acts on but whose reply is lost, by prefix; used once.</summary>
+    public HashSet<string> LostReply { get; } = [];
+
     public AxisState Axis1 => _axes[0];
     public AxisState Axis2 => _axes[1];
 
@@ -90,7 +95,10 @@ public sealed class FakeSkyWatcher : ITransport
         }
     }
 
-    public string[] Commands(string prefix) => [.. Received.Where(c => c.StartsWith(prefix, StringComparison.Ordinal))];
+    public string[] Commands(string prefix)
+    {
+        lock (_gate) return [.. Received.Where(c => c.StartsWith(prefix, StringComparison.Ordinal))];
+    }
 
     public void Write(ReadOnlySpan<byte> data)
     {
@@ -99,6 +107,7 @@ public sealed class FakeSkyWatcher : ITransport
         {
             Received.Add(text);
             var reply = Override.Remove(text[..Math.Min(3, text.Length)], out var forced) ? forced : Answer(text);
+            if (LostReply.Remove(text[..Math.Min(3, text.Length)])) return;
             foreach (var b in Encoding.ASCII.GetBytes(reply + "\r")) _out.Enqueue(b);
         }
     }
@@ -172,7 +181,9 @@ public sealed class FakeSkyWatcher : ITransport
             case 'e': return "=" + SkyWatcherProtocol.Hex24((long)axis.Model << 16 | (long)axis.VersionMinor << 8 | (long)axis.VersionMajor);
             case 'f':
                 var a = (axis.Mode is 1 or 3 ? 1 : 0) | (axis.Direction % 2 == 1 ? 2 : 0) | (axis.Mode is 0 or 3 ? 4 : 0);
-                return $"={a:X}{(axis.Running ? 1 : 0):X}{(axis.Initialised ? 1 : 0):X}";
+                var status = $"={a:X}{(axis.Running ? 1 : 0):X}{(axis.Initialised ? 1 : 0):X}";
+                if (axis.Ramping > 0 && --axis.Ramping == 0) axis.Running = false;
+                return status;
             case 'g': return "=" + axis.HighSpeedRatio.ToString("X2");
             case 'j': return Hex(axis.Position);
             case 's': return Hex(axis.StepsPerTurn / 360);
@@ -186,8 +197,12 @@ public sealed class FakeSkyWatcher : ITransport
             case 'G': axis.Mode = data[0] - '0'; axis.Direction = data[1] - '0'; return axis.Running ? "!2" : "=";
             case 'H': axis.Increment = Parse(); return "=";
             case 'I': axis.Speed = Parse(); return "=";
-            case 'J': axis.Running = true; return "=";
-            case 'K': case 'L': axis.Running = false; return "=";
+            case 'J': axis.Running = true; axis.Ramping = 0; return "=";
+            case 'K':
+                if (axis.Running && axis.RampAsks > 0) { if (axis.Ramping == 0) axis.Ramping = axis.RampAsks; }
+                else axis.Running = false;
+                return "=";
+            case 'L': axis.Running = false; axis.Ramping = 0; return "=";
             case 'M': axis.Break = Parse(); return "=";
             case 'O': case 'P': case 'V': case 'W': return "=";
             default: return "!0";
