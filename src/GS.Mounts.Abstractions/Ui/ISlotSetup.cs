@@ -46,6 +46,9 @@ public interface ISlotSetup
     /// <summary>The slot's mount is connected, so its driver and connection cannot change.</summary>
     bool IsConnected(int slot);
 
+    /// <summary>The firmware of the slot's mount, if it is connected and says.</summary>
+    GS.Mounts.Abstractions.Drivers.MountFirmware? Firmware(int slot) => null;
+
     /// <summary>
     /// Saves a change to a slot, made to the settings as they are at that moment, so that nothing saved meanwhile
     /// is lost. A refusal is thrown, with a message fit to show, and nothing is saved.

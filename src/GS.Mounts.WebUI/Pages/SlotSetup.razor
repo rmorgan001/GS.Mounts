@@ -90,6 +90,21 @@ else
                         </label>
                     }
                 }
+                @if (_view.CommandSetField is { } commands)
+                {
+                    <label>@Text[commands.LabelResourceKey]
+                        <select name="CommandSet" value="@_view.CommandSet"
+                                disabled="@(_view.Connected && commands.LockedWhileConnected)"
+                                @onchange="e => _view.CommandSet = e.Value?.ToString() ?? string.Empty">
+                            <option value="True" disabled="@_view.AdvancedUnsupported">@Text["CommandSetAdvanced"]</option>
+                            <option value="False">@Text["CommandSetBasic"]</option>
+                        </select>
+                    </label>
+                    @if (_view.AdvancedUnsupported)
+                    {
+                        <p role="status">@Text["CommandSetUnsupported", _view.FirmwareVersion!]</p>
+                    }
+                }
                 <label>@Text["Control"]
                     <select @bind="_view.ControlMode">
                         @foreach (var mode in Enum.GetValues<ControlMode>())
@@ -346,7 +361,7 @@ else
                 <div class="stack">
                     <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
                     <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)">@Text["PulseRates"]</button>
-                    @if (_view.DriverFields.Count > 0)
+                    @if (_view.DialogFields.Count > 0)
                     {
                         <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
                     }
@@ -403,22 +418,22 @@ else
                          Reset="@(() => _view.ResetPart(SetupPart.Driver))"
                          Cancelled="CancelDialog" Dismissed="_view.ClearError">
             <div class="cards driver">
-                @if (_view.DriverFields.Count > 0)
+                @if (_view.DialogFields.Count > 0)
                 {
                     <section class="wide">
                         <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
                         <div class="fields">
-                            @foreach (var field in _view.DriverFields.Where(f => !f.Advanced))
+                            @foreach (var field in _view.DialogFields.Where(f => !f.Advanced))
                             {
                                 @Editor(field)
                             }
                         </div>
-                        @if (_view.DriverFields.Any(f => f.Advanced))
+                        @if (_view.DialogFields.Any(f => f.Advanced))
                         {
                             <details class="advanced">
                                 <summary>@Text["Advanced"]</summary>
                                 <div class="fields">
-                                    @foreach (var field in _view.DriverFields.Where(f => f.Advanced))
+                                    @foreach (var field in _view.DialogFields.Where(f => f.Advanced))
                                     {
                                         @Editor(field)
                                     }

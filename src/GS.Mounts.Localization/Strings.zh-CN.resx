@@ -142,7 +142,10 @@
   <data name="SimulatorJitter" xml:space="preserve"><value>延迟抖动（毫秒）</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>赤道仪类型</value></data>
   <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>南半球</value></data>
-  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>允许高级命令集</value></data>
+  <data name="CommandSet" xml:space="preserve"><value>指令集</value></data>
+  <data name="CommandSetAdvanced" xml:space="preserve"><value>高级</value></data>
+  <data name="CommandSetBasic" xml:space="preserve"><value>基本</value></data>
+  <data name="CommandSetUnsupported" xml:space="preserve"><value>固件 {0} 不支持高级指令集。</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>响应超时（毫秒）</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
