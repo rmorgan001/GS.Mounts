@@ -60,7 +60,7 @@ public sealed class SlotDirectory(
         var slot = settings.GetSlot(session.Slot);
         var port = !slots.UsesPort(slot.DriverId) ? null : slot.Transport?.Kind switch
         {
-            TransportKind.Serial => slot.Transport.FallbackPort,
+            TransportKind.Serial => slots.SerialPortOf(slot.Transport),
             TransportKind.Udp => slot.Transport.Udp?.Address,
             _ => null
         };

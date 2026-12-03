@@ -204,8 +204,7 @@ public sealed class PulseWorker : IDisposable
                 catch (MountException e)
                 {
                     rejected = refused = true;
-                    job.StartFailure = new MountException($"The {_axis} pulse could not start: {e.Message}", e.Status);
-                    End(job, rejectedStart: true);
+                    Refuse(job, e.Message, e.Status);
                     return;
                 }
                 job.Started.Set();
@@ -222,14 +221,21 @@ public sealed class PulseWorker : IDisposable
                 End(job, rejectedStart: false);
                 return;
             }
-            var start = _driver.PulseStart(_axis, job.Rate);
-            var failure = FirstFailure(start);
-            if (failure is not null)
+            IReadOnlyList<MountRequest> start;
+            try
+            {
+                start = _driver.PulseStart(_axis, job.Rate);
+            }
+            catch (MountException e)
             {
                 rejected = refused = true;
-                job.StartFailure = new MountException($"The {_axis} pulse could not start: {failure.Message ?? failure.Status.ToString()}", failure.Status);
-                // The mount may have received the command even though no valid reply came back.
-                End(job, rejectedStart: true);
+                Refuse(job, e.Message, e.Status);
+                return;
+            }
+            if (FirstFailure(start) is { } failure)
+            {
+                rejected = refused = true;
+                Refuse(job, failure.Message ?? failure.Status.ToString(), failure.Status);
                 return;
             }
             var startArrival = Arrival(start[0]);
@@ -275,6 +281,13 @@ public sealed class PulseWorker : IDisposable
         }
     }
 
+    private void Refuse(Job job, string reason, ReplyStatus status)
+    {
+        job.StartFailure = new MountException($"The {_axis} pulse could not start: {reason}", status);
+        // The mount may have received the command even though no valid reply came back.
+        End(job, rejectedStart: true);
+    }
+
     /// <summary>Restores tracking, or stops the axis. Returns the restore request that succeeded.</summary>
     private MountRequest? End(Job job, bool rejectedStart)
     {
@@ -286,8 +299,15 @@ public sealed class PulseWorker : IDisposable
         for (var attempt = 0; attempt < 2; attempt++)
         {
             // The rate wanted now, not the rate when the pulse began.
-            var restore = _driver.PulseRestore(_axis, _desiredTrackingRate());
-            if (FirstFailure(restore) is null) return restore[0];
+            try
+            {
+                var restore = _driver.PulseRestore(_axis, _desiredTrackingRate());
+                if (FirstFailure(restore) is null) return restore[0];
+            }
+            catch (MountException e)
+            {
+                _logger.LogWarning(e, "The {Axis} pulse restore failed", _axis);
+            }
         }
         _driver.Stop(_axis, instant: false);
         Fault($"The {_axis} pulse could not be ended{(rejectedStart ? " after a failed start" : "")}; the axis was stopped", null);

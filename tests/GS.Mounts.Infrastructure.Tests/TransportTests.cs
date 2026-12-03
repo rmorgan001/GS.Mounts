@@ -127,6 +127,30 @@ public sealed class TransportTests : IDisposable
     public void A_serial_port_needs_a_name() =>
         Should.Throw<ArgumentException>(() => new SerialTransport(" ", 9600));
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_port_is_not_given_the_identity_of_an_adapter_that_is_not_plugged_in(bool presentFirst)
+    {
+        // The registry keeps the port name of every adapter there has been.
+        UsbEntry gone = new("USB", "VID_0403&PID_6001", "GONE", "COM3");
+        UsbEntry here = new("USB", "VID_067B&PID_23D3", "HERE", "COM4");
+        var entries = presentFirst ? new[] { here, gone } : [gone, here];
+
+        var adapters = UsbPorts.AdaptersOn(entries, id => id == @"USB\VID_067B&PID_23D3\HERE");
+
+        adapters.Keys.ShouldBe(["COM4"]);
+        adapters["COM4"].Serial.ShouldBe("HERE");
+    }
+
+    [Fact]
+    public void Windows_is_asked_whether_a_device_is_there_now()
+    {
+        // The root of the device tree is always there.
+        UsbPorts.IsPresent(@"HTREE\ROOT\0").ShouldBeTrue();
+        UsbPorts.IsPresent(@"USB\VID_FFFF&PID_FFFF\NOT-A-REAL-ADAPTER").ShouldBeFalse();
+    }
+
     [Fact]
     public void An_adapter_that_is_not_plugged_in_falls_back_to_the_saved_port_name()
     {

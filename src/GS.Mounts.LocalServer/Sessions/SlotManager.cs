@@ -60,6 +60,9 @@ public sealed class SlotManager : IDisposable
 
     public IReadOnlyList<MountSession> Sessions => _sessions;
 
+    /// <summary>The serial port a connection with these settings would use now.</summary>
+    public string? SerialPortOf(Abstractions.Settings.TransportSettings transport) => _services.SerialPortOf(transport);
+
     /// <summary>Whether a driver's mount is reached through a port; one not installed is taken to be.</summary>
     public bool UsesPort(string? driverId) =>
         _services.Drivers.FirstOrDefault(d => d.DriverId == driverId)?.UsesPort ?? true;

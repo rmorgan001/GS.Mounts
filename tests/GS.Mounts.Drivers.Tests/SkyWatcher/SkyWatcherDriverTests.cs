@@ -753,6 +753,53 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Commands(":W").ShouldBe([":W1030000", ":W1020000"]);
     }
 
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("emergency")]
+    [InlineData("goto")]
+    public void A_pulse_after_the_axis_was_stopped_does_not_bring_back_its_old_rate(string how)
+    {
+        var driver = Started();
+        Sent(driver.PulseStart(Axis.Axis2, 0.001));
+        var alone = _mount.Commands(":I2")[^1];
+        driver.SetAxisRate(Axis.Axis2, 0.5);
+
+        if (how == "stop") driver.Stop(Axis.Axis2, instant: false);
+        else if (how == "emergency") driver.EmergencyStopAll();
+        else
+        {
+            driver.GoToSteps(Axis.Axis2, 1000);
+            _mount.Finish();
+        }
+
+        SpinWait.SpinUntil(() => !_mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        Sent(driver.PulseStart(Axis.Axis2, 0.001));
+
+        _mount.Commands(":I2")[^1].ShouldBe(alone);
+    }
+
+    [Theory]
+    [InlineData(":G1", true)]
+    [InlineData(":J1", false)]
+    public void A_restore_whose_start_failed_is_started_in_full_when_it_is_tried_again(string command, bool lost)
+    {
+        const double sidereal = 15.0410671787 / 3600;
+        var driver = Started();
+        driver.SetAxisRate(Axis.Axis1, sidereal);
+        // Backwards, so that the restore has to stop the axis and start it again.
+        Sent(driver.PulseStart(Axis.Axis1, -2 * sidereal));
+        if (lost) _mount.LostReply.Add(command);
+        else _mount.Override[command] = "!2";
+        var failed = driver.PulseRestore(Axis.Axis1, sidereal);
+        SpinWait.SpinUntil(() => failed.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        failed.ShouldContain(r => !r.Done.Task.Result.IsOk);
+
+        Sent(driver.PulseRestore(Axis.Axis1, sidereal));
+
+        _mount.Axis1.Running.ShouldBeTrue();
+        (_mount.Axis1.Direction % 2).ShouldBe(0);
+    }
+
     [Fact]
     public void PPEC_already_on_in_the_controller_is_reported_and_alternated()
     {

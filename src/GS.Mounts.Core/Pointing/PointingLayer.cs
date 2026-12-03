@@ -297,7 +297,7 @@ public sealed class PointingLayer : IDisposable
         !_options.LimitsOn || _parking.AtPark
             ? null
             : LimitExcess.Margin(
-                _geometry, measured, SiderealTimeHours, _options.MinimumAltitudeDegrees, _tracking);
+                _geometry, measured, _options.MinimumAltitudeDegrees, _tracking);
 
     /// <summary>At the home position.</summary>
     public bool AtHome => _parking.IsAtHome(_options.HomePosition);
@@ -1941,7 +1941,7 @@ public sealed class PointingLayer : IDisposable
     }
 
     private LimitExcess Measure(AxisPosition at, bool tracking) =>
-        LimitExcess.Measure(_geometry, at, SiderealTimeHours, _options.MinimumAltitudeDegrees, tracking);
+        LimitExcess.Measure(_geometry, at, _options.MinimumAltitudeDegrees, tracking);
 
     private EquatorialCoordinates ToTopocentric(EquatorialCoordinates client) =>
         _options.EquatorialSystem == EquatorialSystem.J2000

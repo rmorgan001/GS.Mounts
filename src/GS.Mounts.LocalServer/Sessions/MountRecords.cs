@@ -53,10 +53,10 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
     }
 
     /// <summary>The settings in use, each as GSServer writes a changed one; only what is new since the last time.</summary>
-    public void Settings(SlotSettings saved, PointingOptions options)
+    public void Settings(SlotSettings saved, PointingOptions options, string? serialPort)
     {
         Setting("Mount", saved.DriverId);
-        Setting("Port", saved.Transport?.FallbackPort ?? saved.Transport?.Udp?.Address);
+        Setting("Port", serialPort ?? saved.Transport?.Udp?.Address);
         // By ASCOM's names, as GSServer writes it.
         Setting("AlignmentMode", (AlignmentModes)(int)options.Geometry.Mode);
         Setting("EquatorialCoordinateType", options.EquatorialSystem);
