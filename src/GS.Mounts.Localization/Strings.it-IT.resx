@@ -835,4 +835,5 @@ Fermare le montature e uscire?</value></data>
   <data name="ChoosePort" xml:space="preserve"><value>Scegli una porta</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (non trovata)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
+  <data name="RefreshPorts" xml:space="preserve"><value>Aggiorna porte</value></data>
 </root>

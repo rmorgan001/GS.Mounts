@@ -33,10 +33,13 @@ public sealed class ConnectionSetupTests : IDisposable
     private readonly SessionHarness _h = new();
     private List<SerialPortChoice> _ports = [new("COM1", null), new("COM3", Cable)];
 
+    private bool _fails;
+
     public void Dispose() => _h.Dispose();
 
     private SlotSetup Service() =>
-        new(_h.Slots, _h.Settings, [.. _h.Services.Drivers, new SkyWatcherDriverFactory()], () => _ports);
+        new(_h.Slots, _h.Settings, [.. _h.Services.Drivers, new SkyWatcherDriverFactory()],
+            () => _fails ? throw new InvalidOperationException("The ports cannot be read") : _ports);
 
     private SlotSetupViewModel View(int slot = 6) => new(Service(), slot);
 
@@ -186,6 +189,85 @@ public sealed class ConnectionSetupTests : IDisposable
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         Kept.ShouldBe(Serial("COM1"));
+    }
+
+    [Fact]
+    public void Refreshing_picks_up_a_cable_just_plugged_in_and_leaves_what_has_been_typed()
+    {
+        _ports = [];
+        var view = SkyWatcher();
+        view.NoPorts.ShouldBeTrue();
+        (view.DisplayName, view.Baud) = ("EQ6-R", "9600");
+
+        _ports = [new("COM3", Cable)];
+        view.RefreshPorts();
+
+        view.NoPorts.ShouldBeFalse();
+        view.PortOptions.Select(p => p.Port).ShouldBe(["COM3"]);
+        (view.DriverId, view.DisplayName, view.Baud).ShouldBe(("SkyWatcher", "EQ6-R", "9600"));
+    }
+
+    [Fact]
+    public void Refreshing_follows_a_saved_adapter_to_the_port_it_turns_up_on()
+    {
+        _ports = [];
+        Saved(Serial("COM9", Cable));
+        var view = View();
+        view.SerialPort.ShouldBe("COM9");
+
+        _ports = [new("COM3", Cable)];
+        view.RefreshPorts();
+
+        view.SerialPort.ShouldBe("COM3");
+        view.PortOptions.Select(p => p.Port).ShouldBe(["COM3"]);
+        // Nothing has been chosen, so saving leaves the connection as it was.
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Kept.ShouldBe(Serial("COM9", Cable));
+    }
+
+    [Fact]
+    public void Refreshing_does_not_move_a_port_the_owner_has_just_chosen()
+    {
+        _ports = [new("COM1", null)];
+        Saved(Serial("COM9", Cable));
+        var view = View();
+        view.SerialPort = "COM1";
+
+        _ports = [new("COM1", null), new("COM3", Cable)];
+        view.RefreshPorts();
+
+        view.SerialPort.ShouldBe("COM1");
+    }
+
+    [Fact]
+    public void Ports_that_cannot_be_listed_are_reported()
+    {
+        var view = SkyWatcher();
+        _fails = true;
+
+        view.RefreshPorts();
+
+        view.ErrorMessage.ShouldBe("The ports cannot be read");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_card_can_look_for_ports_again_and_says_when_there_are_none(bool none)
+    {
+        if (none) _ports = [];
+        Saved(null);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), setup: Service());
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/6/setup"));
+
+        var card = Regex.Match(page, "<div class=\"cards settings\">.*?<section>(.*?)</section>",
+            RegexOptions.Singleline).Groups[1].Value;
+        Regex.IsMatch(card, "<button[^>]*>Refresh ports</button>").ShouldBeTrue();
+        card.Contains("No serial ports found").ShouldBe(none);
     }
 
     [Theory]

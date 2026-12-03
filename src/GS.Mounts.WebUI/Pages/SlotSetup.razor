@@ -73,6 +73,13 @@ else
                                 }
                             </select>
                         </label>
+                        @if (_view.NoPorts)
+                        {
+                            <p role="status">@Text["NoSerialPorts"]</p>
+                        }
+                        <div class="row">
+                            <button type="button" @onclick="_view.RefreshPorts" disabled="@_view.Connected">@Text["RefreshPorts"]</button>
+                        </div>
                         <label>@Text["BaudRate"]
                             <select @bind="_view.Baud" disabled="@_view.Connected">
                                 @foreach (var speed in _view.BaudChoices)
