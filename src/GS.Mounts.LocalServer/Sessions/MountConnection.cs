@@ -147,7 +147,7 @@ internal sealed class MountConnection : IDisposable
                 _records.Pulse(pulse, layer!.Options.DecBacklashSteps, ended: true);
                 var entry = new PulseEntry(
                     _slot, pulse.Axis,
-                    _services.Time.GetUtcNow().UtcDateTime.AddMilliseconds(-pulse.ActualMilliseconds),
+                    _services.Time.GetUtcNow().UtcDateTime.AddMilliseconds(-(pulse.ElapsedMilliseconds ?? pulse.ActualMilliseconds)),
                     pulse.RequestedMilliseconds, pulse.ActualMilliseconds, pulse.GuideRateDegreesPerSecond,
                     pulse.Rejected);
                 _services.Pulses?.Add(entry);

@@ -58,6 +58,6 @@ namespace GS.Mounts.Api.Contracts
         [DispId(15)] void SetPolarLedLevel(int level);
 
         /// <summary>The encoder count of an axis (1 or 2).</summary>
-        [DispId(16)] long ReadEncoderCount(int axis);
+        [DispId(16)] int ReadEncoderCount(int axis);
     }
 }
