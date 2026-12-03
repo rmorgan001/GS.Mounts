@@ -61,6 +61,11 @@
             <NavLink href="logs" title="@Text["Logs"]">
                 <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
             </NavLink>
+            @* As in GS Test Harness: donations for the project, at the foot; just the heart while the menu is folded. *@
+            <a class="donate" href="https://www.gofundme.com/f/green-swamp-server" target="_blank" rel="noopener noreferrer"
+               title="@Text["SupportGoFundMeTip"]" aria-label="@Text["SupportGoFundMe"]">
+                <MenuIcon Name="heart" /><span class="label">@Text["SupportGoFundMe"]</span>
+            </a>
         </nav>
         <div class="page">
             <main>@Body</main>

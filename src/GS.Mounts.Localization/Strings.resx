@@ -216,6 +216,8 @@
   <data name="Categories" xml:space="preserve"><value>Categories</value></data>
   <data name="Types" xml:space="preserve"><value>Types</value></data>
   <data name="Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="SupportGoFundMe" xml:space="preserve"><value>Support on GoFundMe</value></data>
+  <data name="SupportGoFundMeTip" xml:space="preserve"><value>Support the GSServer project on GoFundMe (opens in a new tab)</value></data>
   <data name="Source" xml:space="preserve"><value>Source</value></data>
   <data name="LiveMonitor" xml:space="preserve"><value>Live monitor</value></data>
   <data name="Slot" xml:space="preserve"><value>Slot</value></data>
