@@ -825,4 +825,14 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Santé illisible</value></data>
   <data name="PanelShow" xml:space="preserve"><value>Afficher</value></data>
   <data name="PanelTelemetry" xml:space="preserve"><value>Télémétrie</value></data>
+  <data name="Connection" xml:space="preserve"><value>Connexion</value></data>
+  <data name="ConnectionSerial" xml:space="preserve"><value>Port série</value></data>
+  <data name="ConnectionNetwork" xml:space="preserve"><value>Réseau (UDP)</value></data>
+  <data name="SerialPort" xml:space="preserve"><value>Port</value></data>
+  <data name="BaudRate" xml:space="preserve"><value>Débit en bauds</value></data>
+  <data name="NetworkAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="NetworkPort" xml:space="preserve"><value>Port réseau</value></data>
+  <data name="ChoosePort" xml:space="preserve"><value>Choisir un port</value></data>
+  <data name="PortMissing" xml:space="preserve"><value>{0} (introuvable)</value></data>
+  <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
 </root>

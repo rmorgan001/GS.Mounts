@@ -55,7 +55,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             var slot = Slot(node, number.Value, messages);
             try
             {
-                SettingsValidator.RequireFreeConnection(slot, slots.Values);
+                SettingsValidator.RequireFreeConnection(slot, slots.Values, drivers);
             }
             catch (SettingsException e)
             {

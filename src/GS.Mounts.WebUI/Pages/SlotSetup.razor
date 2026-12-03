@@ -48,6 +48,41 @@ else
                         }
                     </select>
                 </label>
+                @if (_view.NeedsConnection)
+                {
+                    <label>@Text["Connection"]
+                        <select @bind="_view.ConnectionKind" disabled="@_view.Connected">
+                            <option value="@TransportKind.Serial">@Text["ConnectionSerial"]</option>
+                            <option value="@TransportKind.Udp">@Text["ConnectionNetwork"]</option>
+                        </select>
+                    </label>
+                    @if (_view.ConnectionKind == TransportKind.Udp)
+                    {
+                        <label>@Text["NetworkAddress"] <input @bind="_view.NetworkAddress" disabled="@_view.Connected" /></label>
+                        <label>@Text["NetworkPort"]
+                            <input @bind="_view.NetworkPort" inputmode="numeric" disabled="@_view.Connected" /></label>
+                    }
+                    else
+                    {
+                        <label>@Text["SerialPort"]
+                            <select @bind="_view.SerialPort" disabled="@_view.Connected">
+                                <option value="">@Text["ChoosePort"]</option>
+                                @foreach (var option in _view.PortOptions)
+                                {
+                                    <option value="@option.Port">@(!option.Present ? Text["PortMissing", option.Port] : option.Usb ? Text["PortUsb", option.Port] : option.Port)</option>
+                                }
+                            </select>
+                        </label>
+                        <label>@Text["BaudRate"]
+                            <select @bind="_view.Baud" disabled="@_view.Connected">
+                                @foreach (var speed in _view.BaudChoices)
+                                {
+                                    <option value="@speed">@speed</option>
+                                }
+                            </select>
+                        </label>
+                    }
+                }
                 <label>@Text["Control"]
                     <select @bind="_view.ControlMode">
                         @foreach (var mode in Enum.GetValues<ControlMode>())

@@ -34,6 +34,12 @@ public enum SetupPart
     Driver
 }
 
+/// <summary>A serial port offered on the setup page.</summary>
+/// <param name="Port">Its name.</param>
+/// <param name="Usb">It is a USB adapter with an identity of its own.</param>
+/// <param name="Present">It is on the computer now.</param>
+public sealed record PortOption(string Port, bool Usb, bool Present);
+
 /// <summary>
 /// One slot's settings as text a person edits. Numbers are in the language of the interface; an empty box means
 /// none, where a setting may be absent.
@@ -143,6 +149,85 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string DriverName => Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.DisplayName ?? DriverId;
 
     public bool Connected { get; private set; }
+
+    // What a connection not yet chosen shows: GSServer's speed, and the usual address of Sky-Watcher's Wi-Fi adapter.
+    private const int UsualBaud = 115200;
+    private const string UsualAddress = "192.168.4.1";
+    private const int UsualNetworkPort = 11880;
+
+    private IReadOnlyList<SerialPortChoice> _present = [];
+    private (TransportKind, string, string, string, string) _shownConnection;
+    private string _shownPort = "";
+
+    /// <summary>The chosen driver's mount is reached through a serial port or a network address.</summary>
+    public bool NeedsConnection => Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.UsesPort ?? false;
+
+    /// <summary>Serial or network.</summary>
+    public TransportKind ConnectionKind { get; set; } = TransportKind.Serial;
+
+    /// <summary>The serial port, or empty for none chosen.</summary>
+    public string SerialPort { get; set; } = "";
+
+    public string Baud { get; set; } = "";
+    public string NetworkAddress { get; set; } = "";
+    public string NetworkPort { get; set; } = "";
+
+    /// <summary>The ports there are, and the saved or chosen one if it is not among them.</summary>
+    public IReadOnlyList<PortOption> PortOptions =>
+    [
+        .. _present.Select(p => new PortOption(p.Port, p.Adapter is not null, Present: true)),
+        .. new[] { _shownPort, SerialPort }.Distinct()
+            .Where(port => port.Length > 0 && _present.All(p => p.Port != port))
+            .Select(port => new PortOption(port, Usb: false, Present: false))
+    ];
+
+    /// <summary>The speeds offered, with the one shown if it is another.</summary>
+    public IReadOnlyList<string> BaudChoices
+    {
+        get
+        {
+            string[] usual = ["9600", "19200", "38400", "57600", "115200", "230400"];
+            return Baud.Length == 0 || usual.Contains(Baud) ? usual : [.. usual, Baud];
+        }
+    }
+
+    private (TransportKind, string, string, string, string) ConnectionBoxes =>
+        (ConnectionKind, SerialPort, Baud, NetworkAddress, NetworkPort);
+
+    private void Show(TransportSettings? saved)
+    {
+        _present = _setup.SerialPorts();
+        var serial = saved is { Kind: TransportKind.Serial } ? saved : null;
+        ConnectionKind = saved?.Kind == TransportKind.Udp ? TransportKind.Udp : TransportKind.Serial;
+        // An adapter is shown on the port it is on now, which need not be the one saved.
+        SerialPort = _present.FirstOrDefault(p => serial?.Usb is { } usb && p.Adapter == usb)?.Port
+                     ?? serial?.FallbackPort ?? "";
+        Baud = Text(serial?.Baud ?? UsualBaud);
+        NetworkAddress = saved?.Udp?.Address ?? UsualAddress;
+        NetworkPort = Text(saved?.Udp?.Port ?? UsualNetworkPort);
+        _shownPort = SerialPort;
+        _shownConnection = ConnectionBoxes;
+    }
+
+    // The connection as the boxes have it, over what is saved.
+    private TransportSettings? TypedConnection(TransportSettings? saved)
+    {
+        if (ConnectionKind == TransportKind.Udp)
+            return new TransportSettings
+            {
+                Kind = TransportKind.Udp, Baud = saved?.Baud ?? UsualBaud,
+                Udp = new UdpEndpoint(NetworkAddress.Trim(), Whole(NetworkPort, "Network port"))
+            };
+        // A port left as shown keeps the adapter saved with it, which may not be plugged in now.
+        var kept = saved is { Kind: TransportKind.Serial } && SerialPort == _shownPort ? saved.Usb : null;
+        var adapter = _present.FirstOrDefault(p => p.Port == SerialPort)?.Adapter ?? kept;
+        if (SerialPort.Length == 0 && adapter is null) return null;
+        return new TransportSettings
+        {
+            Kind = TransportKind.Serial, Usb = adapter, Baud = Whole(Baud, "Baud rate"),
+            FallbackPort = SerialPort.Length == 0 ? null : SerialPort
+        };
+    }
 
     /// <summary>
     /// Looks again whether the mount is connected, leaving what is typed. True if that has changed.
@@ -482,6 +567,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         Axis2Lower = Text(s.AxisTravel?.Axis2LowerDegrees);
         Axis2Upper = Text(s.AxisTravel?.Axis2UpperDegrees);
         Refraction = s.Refraction;
+        Show(s.Transport);
         Voice = s.Voice;
         VoicePrefix = s.VoicePrefix ?? UsualPrefix;
         _muted.Clear();
@@ -650,6 +736,10 @@ public sealed class SlotSetupViewModel : ObservableObject
         return latest with
         {
             DriverId = DriverId.Length == 0 ? null : DriverId,
+            // Boxes left as shown, or not shown, keep the saved connection.
+            Transport = NeedsConnection && ConnectionBoxes != _shownConnection
+                ? TypedConnection(latest.Transport)
+                : latest.Transport,
             DisplayName = DisplayName.Trim(),
             PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
             PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),

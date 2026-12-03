@@ -13,7 +13,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using Microsoft.Win32;
 
 namespace GS.Mounts.Infrastructure.Transports;
@@ -21,13 +23,75 @@ namespace GS.Mounts.Infrastructure.Transports;
 /// <summary>Finds the COM port a USB serial adapter is on now, which changes when it is plugged into another socket.</summary>
 public static class UsbPorts
 {
+    private const string Enumerated = @"SYSTEM\CurrentControlSet\Enum\";
+    private const string Usb = "USB";
+    // FTDI's own driver, as many mount cables use, lists its ports apart.
+    private const string Ftdi = "FTDIBUS";
+
+    /// <summary>The serial ports there are now, each with its USB adapter's identity if the adapter has one.</summary>
+    public static IReadOnlyList<SerialPortChoice> Present()
+    {
+        var names = System.IO.Ports.SerialPort.GetPortNames().Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => p.Length).ThenBy(p => p, StringComparer.Ordinal).ToList();
+        var adapters = Adapters();
+        return [.. names.Select(name => new SerialPortChoice(name, adapters.GetValueOrDefault(name)))];
+    }
+
+    /// <summary>
+    /// The adapter a device entry of the registry is for, or null if it has no serial number of its own: Windows then
+    /// makes up a name with ampersands in it, which belongs to the socket.
+    /// </summary>
+    public static UsbAdapter? AdapterOf(string enumerator, string device, string instance)
+    {
+        var parts = device.Split(enumerator == Ftdi ? '+' : '&');
+        if (parts.Length != (enumerator == Ftdi ? 3 : 2)) return null;
+        var serial = enumerator == Ftdi ? parts[2] : instance;
+        return serial.Length > 0 && !serial.Contains('&') && Id(parts[0], "VID_") is { } vid && Id(parts[1], "PID_") is { } pid
+            ? new UsbAdapter(vid, pid, serial)
+            : null;
+    }
+
+    private static ushort? Id(string part, string prefix) =>
+        part.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+        && ushort.TryParse(part.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id)
+            ? id
+            : null;
+
+    private static Dictionary<string, UsbAdapter> Adapters()
+    {
+        var found = new Dictionary<string, UsbAdapter>(StringComparer.OrdinalIgnoreCase);
+        if (!OperatingSystem.IsWindows()) return found;
+        foreach (var enumerator in new[] { Usb, Ftdi })
+        {
+            using var devices = Registry.LocalMachine.OpenSubKey(Enumerated + enumerator);
+            foreach (var device in devices?.GetSubKeyNames() ?? [])
+            {
+                using var instances = devices!.OpenSubKey(device);
+                foreach (var instance in instances?.GetSubKeyNames() ?? [])
+                {
+                    if (AdapterOf(enumerator, device, instance) is { } adapter
+                        && PortName($@"{enumerator}\{device}\{instance}") is { } port)
+                        found[port] = adapter;
+                }
+            }
+        }
+        return found;
+    }
+
     /// <summary>The adapter's COM port, or null if it is not plugged in or has no port name.</summary>
     public static string? PortOf(UsbAdapter adapter)
     {
         if (!OperatingSystem.IsWindows()) return null;
-        using var device = Registry.LocalMachine.OpenSubKey(
-            $@"SYSTEM\CurrentControlSet\Enum\USB\VID_{adapter.Vid:X4}&PID_{adapter.Pid:X4}\{adapter.Serial}\Device Parameters");
-        return device?.GetValue("PortName") as string is { Length: > 0 } name && IsPlugged(name) ? name : null;
+        var name = PortName($@"{Usb}\VID_{adapter.Vid:X4}&PID_{adapter.Pid:X4}\{adapter.Serial}")
+                   ?? PortName($@"{Ftdi}\VID_{adapter.Vid:X4}+PID_{adapter.Pid:X4}+{adapter.Serial}\0000");
+        return name is not null && IsPlugged(name) ? name : null;
+    }
+
+    private static string? PortName(string instance)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        using var device = Registry.LocalMachine.OpenSubKey(Enumerated + instance + @"\Device Parameters");
+        return device?.GetValue("PortName") as string is { Length: > 0 } name ? name : null;
     }
 
     // The registry keeps the name of an adapter that has been unplugged; only the ports that exist now are real.

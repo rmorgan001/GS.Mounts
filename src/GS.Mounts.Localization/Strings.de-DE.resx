@@ -825,4 +825,14 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Zustand nicht lesbar</value></data>
   <data name="PanelShow" xml:space="preserve"><value>Anzeigen</value></data>
   <data name="PanelTelemetry" xml:space="preserve"><value>Telemetrie</value></data>
+  <data name="Connection" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="ConnectionSerial" xml:space="preserve"><value>Serieller Anschluss</value></data>
+  <data name="ConnectionNetwork" xml:space="preserve"><value>Netzwerk (UDP)</value></data>
+  <data name="SerialPort" xml:space="preserve"><value>Anschluss</value></data>
+  <data name="BaudRate" xml:space="preserve"><value>Baudrate</value></data>
+  <data name="NetworkAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="NetworkPort" xml:space="preserve"><value>Netzwerkport</value></data>
+  <data name="ChoosePort" xml:space="preserve"><value>Anschluss wählen</value></data>
+  <data name="PortMissing" xml:space="preserve"><value>{0} (nicht gefunden)</value></data>
+  <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
 </root>
