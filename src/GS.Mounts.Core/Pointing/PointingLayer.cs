@@ -96,6 +96,8 @@ public sealed class PointingLayer : IDisposable
     private readonly Lock _apply = new();
 
     private volatile Motion? _motion;
+    // The motion has got there and what is left of it is tracking, so a change of tracking is sent at once. Under _apply.
+    private bool _arrived;
     private volatile bool _tracking;
     private volatile string? _fault;
     private volatile Exception? _lastError;
@@ -725,7 +727,7 @@ public sealed class PointingLayer : IDisposable
     private void Refresh(
         TimeSpan? aim = null, bool arriving = false, AxisPosition? polled = null, long sentTimestamp = 0)
     {
-        var idle = arriving || _motion is null;
+        var idle = arriving || _motion is null || _arrived;
         var rates = default(AxisRates);
         if (_tracking && idle)
         {
@@ -905,7 +907,8 @@ public sealed class PointingLayer : IDisposable
         {
             if (!_tracking || token.IsCancellationRequested) return;
             NewTracker(target);
-            Refresh(AltAzSettle, arriving: true);
+            _arrived = true;
+            Refresh(AltAzSettle);
         }
         if (!_pause(AltAzSettle, token)) throw new OperationCanceledException(token);
     }
@@ -916,6 +919,7 @@ public sealed class PointingLayer : IDisposable
         lock (_apply)
         {
             if (AltAz && _tracking && target is { } follow) NewTracker(follow);
+            _arrived = true;
         }
         for (var left = _settleTime; left > TimeSpan.Zero; left -= _options.AltAzInterval)
         {
@@ -1614,6 +1618,7 @@ public sealed class PointingLayer : IDisposable
             CancelPulses();
             foreach (var axis in BothAxes) Superseded(axis);
             _motion = motion;
+            _arrived = false;
         }
     }
 

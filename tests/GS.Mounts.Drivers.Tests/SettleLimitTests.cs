@@ -26,6 +26,39 @@ public sealed class SettleLimitTests
     private const double Latitude = 51.5;
     private const double Lowest = 20;
 
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, 30)]
+    [InlineData(AlignmentMode.AltAz, 30)]
+    [InlineData(AlignmentMode.AltAz, 0)]     // while it takes up what the slew left
+    public async Task Tracking_switched_off_as_a_slew_ends_stops_the_axes_at_once(AlignmentMode mode, int settle)
+    {
+        using var h = new LayerHarness(mode, Latitude);
+        h.Layer.SlewSettleTime = TimeSpan.FromSeconds(settle);
+        // The first wait of the length the mount spends tracking at the end of a slew.
+        var wait = settle > 0 ? h.Options.AltAzInterval : TimeSpan.FromSeconds(1);
+        using var reached = new ManualResetEventSlim();
+        h.OnPause = delay =>
+        {
+            if (delay != wait || reached.IsSet) return;
+            h.Run.Reset();
+            reached.Set();
+        };
+        h.Layer.Tracking = true;
+        var slew = h.Layer.SlewToCoordinatesAsync(h.At(1, 20));
+        reached.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+
+        h.Layer.Tracking = false;
+        var before = h.Position();
+        h.Clock.Advance(60);
+        var after = h.Position();
+        h.Run.Set();
+        await slew.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // A minute of tracking is a quarter of a degree.
+        after.Axis1Degrees.ShouldBe(before.Axis1Degrees, 0.001);
+        after.Axis2Degrees.ShouldBe(before.Axis2Degrees, 0.001);
+    }
+
     [Fact]
     public void Tracking_past_a_limit_while_settling_stops_the_mount()
     {

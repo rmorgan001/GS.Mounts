@@ -184,6 +184,22 @@ public sealed class AxisGeometry(GeometryOptions options)
             _ => AltAzTarget(primary, current, forceFlip)
         };
 
+    // A German mount's counterweight is down, or level, from axis 1 at 0 to 180.
+    internal bool IsCounterweightUp(AxisPosition mount) =>
+        options.Mode == AlignmentMode.GermanPolar
+        && Angles.Normalize360(mount.Axis1Degrees + 90) - 90 is < 0 or > 180;
+
+    // The German solution on the pier side of one already chosen, whatever the flip limits now say of it. Where the
+    // sides cannot tell the solutions apart, and for other mounts, the choice is a slew's.
+    internal AxisPosition? SameSide(AxisPosition primary, AxisPosition chosen, AxisPosition current)
+    {
+        if (options.Mode != AlignmentMode.GermanPolar) return SlewTarget(primary, current);
+        var other = Alternate(primary);
+        var side = SideOfPier(MountToApp(primary));
+        if (side == SideOfPier(MountToApp(other))) return SlewTarget(primary, current);
+        return SideOfPier(MountToApp(chosen)) == side ? primary : other;
+    }
+
     /// <summary>The pier side a slew to this target would end on.</summary>
     public PierSide DestinationSideOfPier(double hourAngleHours, double declinationDegrees, AxisPosition current)
     {
