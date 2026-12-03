@@ -52,6 +52,35 @@ Start with the mount unloaded, the clutches locked and a hand on the power switc
 25. Switch the mount off while connected: same as 23, with no hang when closing the slot.
 26. Wi-Fi: walk away until the signal is poor; replies late or bad cause retries, not wrong positions.
 
+## 7. Checks for the fixes of 2026-12-03
+
+These behaviours were changed after the code review and have only been tested without hardware.
+
+### Guide pulses
+
+27. RA and Dec pulses with tracking on, including an RA pulse backwards faster than sidereal: tracking carries on at sidereal afterwards.
+28. Move an axis, press STOP ALL, then send a raw axis pulse (`AxisPulse`): the axis moves at the pulse's speed alone, not at the earlier move or tracking rate as well.
+29. Old command set, Dec pulses of 100 ms and 500 ms from rest: the position changes by about speed times length.
+30. Old command set, pulses of 1000 ms at 1, 2 and 3 degrees a second: note how far each really moves. They run in high-speed mode, which ramps up and down, so some difference from speed times length is possible.
+
+### Pointing (German mount, watch the mount and cables)
+
+31. Inside the flip limits, a slew keeps the mount's side of the pier; from home it takes the counterweight-down side; a forced flip takes the other side.
+32. Slew to a target just inside a flip limit: it finishes on the side it started for, with no meridian flip during the corrections. The tracking limit may then act.
+33. With the counterweight past the meridian, sync to a position close to where the mount points: accepted, and the declination axis and side of pier read as before.
+34. With a long slew settle time, switch tracking off while the slew is settling: the axes stop at once.
+35. Track through lower culmination inside the flip limits (the simulator is enough): no false hour angle limit.
+
+### USB serial cable
+
+36. Setup page with the cable out: it says no serial ports were found (where there are no others). Plug it in and press **Refresh ports**: the port appears, marked "(USB)".
+37. Save, move the cable to another USB socket, then reload the page: the new port is shown, health does not report the port missing, and the mount connects.
+38. With the cable out, change only the baud rate and save, then plug it back in: the slot still follows that cable.
+
+### Server pages
+
+39. Follow a notice's log link, then press **Logs** in the menu: the page shows the live monitor again.
+
 ## Report back
 
 For anything that fails, keep the session log and note the model, firmware, transport and the step number.
