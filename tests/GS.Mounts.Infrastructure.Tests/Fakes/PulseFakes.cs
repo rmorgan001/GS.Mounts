@@ -65,14 +65,27 @@ public sealed class FakePulseMount(FakeClock clock) : IAxisMountDriver, IMountLi
             TimeSpan.FromMilliseconds(20), RequestKind.Pulse);
         request.QueuedTicks = request.SendStartTicks = request.SendEndTicks = clock.GetTimestamp();
         var status = Results.TryDequeue(out var next) ? next : ReplyStatus.Ok;
-        request.Done.SetResult(new MountResponse(request.Seq, status, []));
+        request.Done.SetResult(new MountResponse(request.Seq, status, [],
+            status == ReplyStatus.DeviceError ? "the mount said no" : null));
         return [request];
     }
 
     /// <summary>Whether successive starts and restores throw before sending, as when the axis cannot be brought to rest.</summary>
     public ConcurrentQueue<bool> Throws { get; } = new();
 
-    public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRate) => Pulse($"start {axis} {guideRate}");
+    /// <summary>The next start fails on the first of two commands, and returns the other, which times it, first.</summary>
+    public bool StartRefusedInOrderSent { get; set; }
+
+    public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRate)
+    {
+        if (!StartRefusedInOrderSent) return Pulse($"start {axis} {guideRate}");
+        StartRefusedInOrderSent = false;
+        Results.Enqueue(ReplyStatus.DeviceError);
+        Results.Enqueue(ReplyStatus.NoReply);
+        var sent = Send("mode");
+        var timing = Send("go");
+        return [.. timing, .. sent];
+    }
     public IReadOnlyList<MountRequest> PulseRestore(Axis axis, double rate) => Pulse($"restore {axis} {rate}");
 
     private IReadOnlyList<MountRequest> Pulse(string command)
