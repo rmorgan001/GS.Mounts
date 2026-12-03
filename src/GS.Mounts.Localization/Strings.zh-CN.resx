@@ -216,6 +216,8 @@
   <data name="Categories" xml:space="preserve"><value>类别</value></data>
   <data name="Types" xml:space="preserve"><value>类型</value></data>
   <data name="Logs" xml:space="preserve"><value>日志</value></data>
+  <data name="SupportGoFundMe" xml:space="preserve"><value>在 GoFundMe 上支持</value></data>
+  <data name="SupportGoFundMeTip" xml:space="preserve"><value>在 GoFundMe 上支持 GSServer 项目（在新标签页中打开）</value></data>
   <data name="Source" xml:space="preserve"><value>来源</value></data>
   <data name="LiveMonitor" xml:space="preserve"><value>实时监视</value></data>
   <data name="Slot" xml:space="preserve"><value>插槽</value></data>
