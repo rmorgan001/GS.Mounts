@@ -20,14 +20,18 @@ namespace GS.Mounts.Infrastructure.Pulse;
 /// <summary>One pulse, for the chart and the log (spec section 8).</summary>
 /// <param name="Axis">Axis pulsed.</param>
 /// <param name="RequestedMilliseconds">Length asked for.</param>
-/// <param name="ActualMilliseconds">Time between the start and the restore reaching the mount.</param>
+/// <param name="ActualMilliseconds">
+/// Time between the start and the restore reaching the mount; for a pulse made as a goto, the length its movement is
+/// worth at the guide rate.
+/// </param>
 /// <param name="GuideRateDegreesPerSecond">Signed guide rate.</param>
 /// <param name="Rejected">The pulse did not run as requested.</param>
 /// <param name="BacklashMilliseconds">The part of the length added to take up backlash.</param>
 /// <param name="Refused">The mount refused the start, or did not answer it.</param>
+/// <param name="ElapsedMilliseconds">How long the pulse took, where that is not its actual length.</param>
 public sealed record PulseRecord(
     Axis Axis, int RequestedMilliseconds, double ActualMilliseconds, double GuideRateDegreesPerSecond, bool Rejected,
-    int BacklashMilliseconds = 0, bool Refused = false);
+    int BacklashMilliseconds = 0, bool Refused = false, double? ElapsedMilliseconds = null);
 
 /// <summary>How a cancelled pulse ends.</summary>
 public enum PulseEnd

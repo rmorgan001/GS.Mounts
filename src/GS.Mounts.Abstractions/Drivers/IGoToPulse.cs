@@ -23,12 +23,18 @@ namespace GS.Mounts.Abstractions.Drivers;
 /// </summary>
 public interface IGoToPulse
 {
-    /// <summary>Pulses on this axis are made by <see cref="PulseGoTo"/>.</summary>
+    /// <summary>Pulses on this axis are made by <see cref="StartPulseGoTo"/>.</summary>
     bool PulsesByGoTo(Axis axis);
 
     /// <summary>
-    /// Moves the axis by the steps a pulse of that rate and length covers, and returns when it has arrived, or
-    /// throws when cancelled. Blocks, so it is called from the pulse worker's own thread.
+    /// Starts moving the axis by the steps a pulse of that rate and length covers, and returns once the mount has
+    /// taken the command. Blocks, so it is called from the pulse worker's own thread.
     /// </summary>
-    void PulseGoTo(Axis axis, double guideRateDegreesPerSecond, int milliseconds, CancellationToken cancellationToken);
+    /// <returns>
+    /// Waits for the axis to arrive and gives the length of pulse its movement is worth at that rate, in
+    /// milliseconds. It throws when cancelled, leaving the axis as it is, and stops the axis and throws a
+    /// <see cref="MountException"/> when the axis does not arrive in the time its travel needs.
+    /// </returns>
+    /// <exception cref="MountException">The mount refused the start, or did not answer it.</exception>
+    Func<CancellationToken, double> StartPulseGoTo(Axis axis, double guideRateDegreesPerSecond, int milliseconds);
 }

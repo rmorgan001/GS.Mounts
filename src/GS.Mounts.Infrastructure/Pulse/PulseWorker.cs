@@ -179,6 +179,7 @@ public sealed class PulseWorker : IDisposable
     private void Execute(Job job)
     {
         var actual = 0.0;
+        double? elapsed = null;
         var rejected = false;
         var refused = false;
         try
@@ -194,19 +195,31 @@ public sealed class PulseWorker : IDisposable
             }
             if (_driver is IGoToPulse byGoTo && byGoTo.PulsesByGoTo(_axis))
             {
-                job.Started.Set();
                 var began = _clock.GetTimestamp();
+                Func<CancellationToken, double> arrival;
                 try
                 {
-                    byGoTo.PulseGoTo(_axis, job.Rate, job.Milliseconds, job.Cancel.Token);
-                    actual = _clock.GetElapsedTime(began, _clock.GetTimestamp()).TotalMilliseconds;
+                    arrival = byGoTo.StartPulseGoTo(_axis, job.Rate, job.Milliseconds);
+                }
+                catch (MountException e)
+                {
+                    rejected = refused = true;
+                    job.StartFailure = new MountException($"The {_axis} pulse could not start: {e.Message}", e.Status);
+                    End(job, rejectedStart: true);
+                    return;
+                }
+                job.Started.Set();
+                try
+                {
+                    actual = arrival(job.Cancel.Token);
                 }
                 catch (OperationCanceledException)
                 {
-                    // A cancelled pulse leaves the axis stopped, whatever its goto had left to do.
-                    _driver.Stop(_axis, instant: false);
                     rejected = true;
                 }
+                elapsed = _clock.GetElapsedTime(began, _clock.GetTimestamp()).TotalMilliseconds;
+                // A goto leaves the axis at rest, or still going if cancelled: end it as any other pulse is ended.
+                End(job, rejectedStart: false);
                 return;
             }
             var start = _driver.PulseStart(_axis, job.Rate);
@@ -243,7 +256,7 @@ public sealed class PulseWorker : IDisposable
         finally
         {
             var record = new PulseRecord(
-                _axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash, refused);
+                _axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash, refused, elapsed);
             LastPulse = record;
             lock (_gate)
             {
