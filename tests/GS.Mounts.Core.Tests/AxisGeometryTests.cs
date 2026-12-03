@@ -196,19 +196,53 @@ public sealed class AxisGeometryTests
         ShouldBeAt(target!.Value, 45, 20);
     }
 
+    // Hour angle 0.5 h, declination 20: normal side (7.5, 20), through the pole (187.5, 160).
     [Theory]
-    [InlineData(0, false, 7.5, 20)]       // stay on the side the mount is on
-    [InlineData(180, false, 187.5, 160)]  // already through the pole: stay there
-    [InlineData(0, true, 187.5, 160)]     // a forced flip takes the farther solution
-    public void In_the_flip_zone_the_nearer_solution_wins_unless_a_flip_is_forced(
-        double currentX, bool forceFlip, double x, double y)
+    [InlineData(0, 20, false, 7.5, 20)]       // keep the normal side
+    [InlineData(180, 160, false, 187.5, 160)] // keep the through-pole side
+    [InlineData(180, 20, false, 7.5, 20)]     // keep the side although the other solution is nearer on axis 1
+    [InlineData(20, 160, false, 187.5, 160)]
+    [InlineData(0, 20, true, 187.5, 160)]     // a forced flip goes to the other side
+    [InlineData(20, 160, true, 7.5, 20)]      // even when that is the nearer one on axis 1
+    [InlineData(60, 90, false, 7.5, 20)]      // at the pole, outside the flip zone: normal side
+    [InlineData(150, 90.5, false, 7.5, 20)]   // within a degree of the pole counts as at it
+    [InlineData(7.5, 90.5, false, 187.5, 160)] // near the pole inside the flip zone the mount has a side
+    [InlineData(90, 90, true, 187.5, 160)]    // a forced flip from the pole leaves the normal side
+    public void In_the_flip_zone_a_German_mount_keeps_its_side_unless_a_flip_is_forced(
+        double currentX, double currentY, bool forceFlip, double x, double y)
     {
         var geometry = Geometry();
 
         var target = geometry.SlewTarget(
-            geometry.PrimaryFromHourAngle(0.5, 20), new AxisPosition(currentX, 0), forceFlip);
+            geometry.PrimaryFromHourAngle(0.5, 20), new AxisPosition(currentX, currentY), forceFlip);
 
         ShouldBeAt(target!.Value, x, y);
+    }
+
+    // In the southern hemisphere mount angles (172.5, 20) are through the pole and (-7.5, 160) are not.
+    [Theory]
+    [InlineData(0, 20, false, 172.5, 20)]
+    [InlineData(180, 160, false, -7.5, 160)]
+    [InlineData(0, 20, true, -7.5, 160)]
+    public void The_southern_hemisphere_keeps_the_side_too(
+        double currentX, double currentY, bool forceFlip, double x, double y)
+    {
+        var geometry = Geometry(latitude: -33);
+
+        var target = geometry.SlewTarget(
+            geometry.PrimaryFromHourAngle(0.5, -20), new AxisPosition(currentX, currentY), forceFlip);
+
+        ShouldBeAt(target!.Value, x, y);
+    }
+
+    [Fact]
+    public void A_target_at_the_pole_has_no_other_side()
+    {
+        var geometry = Geometry();
+        var primary = geometry.PrimaryFromHourAngle(0.5, 90);
+
+        ShouldBeAt(geometry.SlewTarget(primary, new(0, 20), forceFlip: true)!.Value, 7.5, 90);
+        ShouldBeAt(geometry.SlewTarget(primary, new(180, 160))!.Value, 7.5, 90);
     }
 
     [Fact]
@@ -264,13 +298,13 @@ public sealed class AxisGeometryTests
         Geometry(AlignmentMode.Polar, upperY: 80).IsWithinAxisLimits(new AxisPosition(x, y)).ShouldBe(within);
 
     [Theory]
-    [InlineData(0.5, 0, PierSide.East)]
-    [InlineData(0.5, 180, PierSide.West)]
-    [InlineData(3.0, 180, PierSide.East)]
-    [InlineData(-3.0, 0, PierSide.West)]
+    [InlineData(0.5, 0, 20, PierSide.East)]
+    [InlineData(0.5, 180, 160, PierSide.West)]
+    [InlineData(3.0, 180, 160, PierSide.East)]
+    [InlineData(-3.0, 0, 20, PierSide.West)]
     public void Destination_pier_side_is_that_of_the_solution_a_slew_would_take(
-        double ha, double currentX, PierSide expected) =>
-        Geometry().DestinationSideOfPier(ha, 20, new AxisPosition(currentX, 0)).ShouldBe(expected);
+        double ha, double currentX, double currentY, PierSide expected) =>
+        Geometry().DestinationSideOfPier(ha, 20, new AxisPosition(currentX, currentY)).ShouldBe(expected);
 
     [Fact]
     public void Destination_pier_side_is_unknown_for_altazimuth_and_unreachable_targets()
