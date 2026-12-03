@@ -835,4 +835,5 @@ Arrêter les montures et quitter ?</value></data>
   <data name="ChoosePort" xml:space="preserve"><value>Choisir un port</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (introuvable)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
+  <data name="RefreshPorts" xml:space="preserve"><value>Actualiser les ports</value></data>
 </root>

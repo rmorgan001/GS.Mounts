@@ -162,6 +162,31 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The chosen driver's mount is reached through a serial port or a network address.</summary>
     public bool NeedsConnection => Drivers.FirstOrDefault(d => d.DriverId == DriverId)?.UsesPort ?? false;
 
+    /// <summary>There is no serial port on the computer.</summary>
+    public bool NoPorts => _present.Count == 0;
+
+    /// <summary>
+    /// Reads the ports again, leaving what is typed. A saved adapter that turns up on another port is followed, unless
+    /// another port has been chosen meanwhile.
+    /// </summary>
+    public void RefreshPorts()
+    {
+        try
+        {
+            _present = _setup.SerialPorts();
+            var saved = _setup.Get(Slot).Transport is { Kind: TransportKind.Serial, Usb: { } usb } ? usb : null;
+            if (SerialPort != _shownPort || _present.FirstOrDefault(p => saved is not null && p.Adapter == saved) is not { } found)
+                return;
+            // Shown, not chosen: it counts as no change of the owner's.
+            SerialPort = _shownPort = found.Port;
+            _shownConnection.Item2 = found.Port;
+        }
+        catch (Exception e)
+        {
+            ErrorMessage = e.Message;
+        }
+    }
+
     /// <summary>Serial or network.</summary>
     public TransportKind ConnectionKind { get; set; } = TransportKind.Serial;
 
