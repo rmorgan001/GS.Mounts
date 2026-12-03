@@ -59,6 +59,8 @@ public sealed class MountLink : IMountLink, IDisposable
     private readonly ManualResetEventSlim _recovered = new(true);
     private bool _expressSlow, _normalSlow;
     private (long Seq, RequestKind Kind, long Ticks) _lastTimedOut;
+    // Set from a failed exchange until one comes through with nothing behind its reply. Link thread only.
+    private bool _suspect;
 
     /// <summary>Creates a link. Nothing is opened until <see cref="Start"/>.</summary>
     public MountLink(
@@ -258,9 +260,18 @@ public sealed class MountLink : IMountLink, IDisposable
             ? request.Retry.MaxRetries
             : 0;
 
+        var sentAgain = false;
         for (var attempt = 0; ; attempt++)
         {
-            var response = Exchange(request, statistics);
+            var response = Exchange(request, statistics, out var secondReply);
+            // The line is clear now, so what may be retried is asked once more without using up an attempt.
+            if (secondReply && !sentAgain && !_stopping && request.Kind is RequestKind.Query or RequestKind.Set)
+            {
+                sentAgain = true;
+                attempt--;
+                statistics.Retry();
+                continue;
+            }
             var answered = response.Status is ReplyStatus.Ok or ReplyStatus.DeviceError;
             // A refused stop is not an answer to settle for: it is asked again.
             var refusedStop = request.Kind == RequestKind.Stop && response.Status == ReplyStatus.DeviceError;
@@ -284,8 +295,9 @@ public sealed class MountLink : IMountLink, IDisposable
         }
     }
 
-    private MountResponse Exchange(MountRequest request, LaneRecorder statistics)
+    private MountResponse Exchange(MountRequest request, LaneRecorder statistics, out bool secondReply)
     {
+        secondReply = false;
         try
         {
             DrainLateReply(statistics);
@@ -305,9 +317,18 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             if (reply.Status is not (ReplyStatus.Ok or ReplyStatus.DeviceError) || reply.Flagged)
             {
+                _suspect = true;
                 statistics.Resync();
                 _window.Resync();
                 Drain(Min(request.GapTimeout * 2, _options.MaximumQuiet));
+            }
+            // Pulses and stops are not held up; the line stays suspect until another request has checked it.
+            else if (_suspect && request.Kind is not (RequestKind.Pulse or RequestKind.Stop))
+            {
+                var extra = Drain(_options.SecondReplyWait);
+                secondReply = Array.Exists(extra, b => b != 0);
+                if (secondReply) return RefuseSecondReply(request, statistics, [.. reply.Raw, .. extra]);
+                _suspect = false;
             }
             var data = reply.Status is ReplyStatus.Ok or ReplyStatus.DeviceError ? reply.Data : reply.Raw;
             return new MountResponse(request.Seq, reply.Status, data) { Flagged = reply.Flagged };
@@ -315,10 +336,26 @@ public sealed class MountLink : IMountLink, IDisposable
         catch (Exception e)
         {
             // Transports and their drivers throw many types; none may end the link thread.
+            _suspect = true;
             statistics.Resync();
             _window.Resync();
             return new MountResponse(request.Seq, ReplyStatus.NoReply, [], e.Message);
         }
+    }
+
+    // A reply that is followed by another answered an earlier command: which of the two is this command's cannot be
+    // told from either, so neither is passed on.
+    private MountResponse RefuseSecondReply(MountRequest request, LaneRecorder statistics, byte[] bytes)
+    {
+        var now = _clock.GetTimestamp();
+        statistics.Resync();
+        _window.Resync();
+        statistics.LateReply();
+        _window.LateReply();
+        _log.Add(new LinkLogEntry(_slot, LinkEvent.LateReply, request.Seq, request.Kind, ReplyStatus.Overrun, now,
+            _clock.GetElapsedTime(request.SendStartTicks, now), bytes));
+        _lastTimedOut = default;
+        return new MountResponse(request.Seq, ReplyStatus.Overrun, bytes, "a second reply followed");
     }
 
     private void DrainLateReply(LaneRecorder statistics)

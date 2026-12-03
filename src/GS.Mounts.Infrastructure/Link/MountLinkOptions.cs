@@ -42,6 +42,11 @@ public sealed record MountLinkOptions
     /// <summary>Longest silence the drain after a failure waits for.</summary>
     public TimeSpan MaximumQuiet { get; init; } = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>
+    /// Silence that must follow the first reply taken after a failure before it is believed to be the only one.
+    /// </summary>
+    public TimeSpan SecondReplyWait { get; init; } = TimeSpan.FromMilliseconds(100);
+
     /// <summary>Longest the drain reads from a line that never goes quiet.</summary>
     public TimeSpan MaximumDrain { get; init; } = TimeSpan.FromSeconds(2);
 

@@ -26,7 +26,10 @@ Most of it is in `MountLink`, which every driver uses.
 2. **Request retries.** Reads, settings and stops are sent again (the driver sets the count); motion and polls are never
    sent blind. A refused stop is asked again.
 3. **Resync.** After any bad, cut or missing reply the line is drained until quiet; bytes that arrive late are thrown away
-   before the next command is sent, so a late reply cannot be taken for the next answer.
+   before the next command is sent. A reply later than that can still be read as the next answer, so after a failure the
+   link waits `SecondReplyWait` (100 ms) behind the next reply. If another follows, neither is used: a read or setting is
+   sent again without using up a retry, and a poll or motion command fails. Pulses and stops are not held up; the check
+   waits for the next other request.
 4. **Degraded, then fault.** 3 failures in a row mark the link degraded; 10 stop the mount and reopen the transport.
 5. **Reopen attempts.** A reopen that does not get the stops confirmed is tried again, up to `ReopenAttempts` (3), waiting
    `ReopenDelay` (250 ms) and doubling each time. Each failed attempt is logged as `ReopenFailed`.
