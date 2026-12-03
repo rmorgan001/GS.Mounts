@@ -17,16 +17,20 @@ using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Transports;
 using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Web;
 
 /// <summary>Reads and saves slots for the setup page. The settings service holds the rules.</summary>
-public sealed class SlotSetup(SlotManager slots, ISettingsService settings, IReadOnlyList<IMountDriverFactory> drivers)
-    : ISlotSetup
+public sealed class SlotSetup(
+    SlotManager slots, ISettingsService settings, IReadOnlyList<IMountDriverFactory> drivers,
+    Func<IReadOnlyList<SerialPortChoice>>? ports = null) : ISlotSetup
 {
+    public IReadOnlyList<SerialPortChoice> SerialPorts() => (ports ?? UsbPorts.Present)();
+
     public IReadOnlyList<DriverChoice> Drivers =>
-        [.. drivers.Select(d => new DriverChoice(d.DriverId, d.DriverId, d.Settings.Fields))];
+        [.. drivers.Select(d => new DriverChoice(d.DriverId, d.DriverId, d.Settings.Fields, d.UsesPort))];
 
     public SlotSettings Get(int slot) => settings.GetSlot(slot);
 

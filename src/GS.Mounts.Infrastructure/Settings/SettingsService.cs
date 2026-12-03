@@ -188,7 +188,7 @@ public sealed class SettingsService : ISettingsService
             throw new SettingsException($"Disconnect {SlotLabel.ChooserName(settings.Slot)} to change its driver or connection");
         if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
             throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
-        SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values);
+        SettingsValidator.RequireFreeConnection(settings, _store.Value.Slots.Values, _drivers);
         // Saved by someone, so no longer as loading left it.
         _ = ResetSlots;
         var wasReset = _reset!.Contains(settings.Slot);

@@ -33,9 +33,6 @@ public sealed record MountDevice(
 /// <summary>Creates the driver and transport of one kind of mount.</summary>
 public interface IMountDriverFactory : IDriverSettingsSchema
 {
-    /// <summary>Whether the mount is reached through the slot's serial port or network address.</summary>
-    bool UsesPort => true;
-
     /// <summary>Creates a driver and transport for a connection to a slot's mount.</summary>
     MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter);
 }

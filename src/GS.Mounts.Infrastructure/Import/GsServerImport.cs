@@ -120,7 +120,8 @@ public sealed class GsServerImport(
             try
             {
                 SettingsValidator.RequireFreeConnection(
-                    slot with { Transport = transport }, Enumerable.Range(1, SlotSettings.SlotCount).Select(settings.GetSlot));
+                    slot with { Transport = transport }, Enumerable.Range(1, SlotSettings.SlotCount).Select(settings.GetSlot),
+                    drivers);
             }
             catch (SettingsException e)
             {

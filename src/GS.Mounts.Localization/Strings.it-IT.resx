@@ -825,4 +825,14 @@ Fermare le montature e uscire?</value></data>
   <data name="HealthNotRead" xml:space="preserve"><value>Stato non leggibile</value></data>
   <data name="PanelShow" xml:space="preserve"><value>Mostra</value></data>
   <data name="PanelTelemetry" xml:space="preserve"><value>Telemetria</value></data>
+  <data name="Connection" xml:space="preserve"><value>Connessione</value></data>
+  <data name="ConnectionSerial" xml:space="preserve"><value>Porta seriale</value></data>
+  <data name="ConnectionNetwork" xml:space="preserve"><value>Rete (UDP)</value></data>
+  <data name="SerialPort" xml:space="preserve"><value>Porta</value></data>
+  <data name="BaudRate" xml:space="preserve"><value>Velocità (baud)</value></data>
+  <data name="NetworkAddress" xml:space="preserve"><value>Indirizzo</value></data>
+  <data name="NetworkPort" xml:space="preserve"><value>Porta di rete</value></data>
+  <data name="ChoosePort" xml:space="preserve"><value>Scegli una porta</value></data>
+  <data name="PortMissing" xml:space="preserve"><value>{0} (non trovata)</value></data>
+  <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
 </root>
