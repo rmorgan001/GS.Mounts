@@ -114,6 +114,28 @@ public sealed class MountHealthViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task A_status_held_for_more_than_a_day_shows_all_its_hours()
+    {
+        var detail = Amber();
+        _directory.Detail = detail with
+        {
+            Current = detail.Current with
+            {
+                Checks = [new("link", HealthStatus.Ok, null, "", null, null, "connected", Now.AddHours(-25.5))]
+            }
+        };
+        var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISlotDirectory>(_directory).BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(services, services.GetRequiredService<ILoggerFactory>());
+
+        var html = await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<HealthDialog>(ParameterView.FromDictionary(
+                new Dictionary<string, object?> { ["Slot"] = 2, ["Time"] = _time }))).ToHtmlString());
+
+        html.ShouldContain("25:30:00");
+    }
+
+    [Fact]
     public async Task The_dialog_shows_the_checks_the_timeline_the_links_and_how_it_is_worked_out()
     {
         var services = new ServiceCollection().AddLogging().AddLocalization()

@@ -130,7 +130,7 @@
         value is { } figure ? $"{figure.ToString("0.##", CultureInfo.CurrentCulture)} {unit}" : "—";
 
     private static string Lasted(TimeSpan time) =>
-        time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture)
+        time.TotalHours >= 1 ? FormattableString.Invariant($"{(int)time.TotalHours}:{time.Minutes:00}:{time.Seconds:00}")
             : (time > TimeSpan.Zero ? time : TimeSpan.Zero).ToString(@"m\:ss", CultureInfo.InvariantCulture);
 
     private static string Percent(double fraction) =>
