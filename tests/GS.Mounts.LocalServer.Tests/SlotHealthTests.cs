@@ -138,6 +138,50 @@ public sealed class SlotHealthTests : IDisposable
         (check.Status, check.Explanation).ShouldBe((HealthStatus.Error, "there is no site"));
     }
 
+    [Theory]
+    [InlineData("COM77", "COM5", false)]  // the adapter has moved from its saved port
+    [InlineData("COM5", null, false)]     // not found, but there is a port of the saved name, which would be used
+    [InlineData("COM77", null, true)]
+    [InlineData(null, null, true)]        // an adapter alone, unplugged
+    [InlineData(null, "COM5", false)]
+    public void A_USB_adapter_is_looked_for_where_a_connection_would_look(string? saved, string? now, bool missing)
+    {
+        var factory = new Unplugged(_h);
+        _h.Configure(1, s => s with
+        {
+            Transport = new TransportSettings
+            {
+                Kind = TransportKind.Serial, FallbackPort = saved, Usb = new UsbAdapter(0x0403, 0x6001, "A10KXYZA")
+            }
+        });
+        using var session = new MountSession(1,
+            _h.Services with { Drivers = [factory], SerialPorts = () => ["COM5"], AdapterPort = _ => now });
+        session.Connect(1);
+
+        var health = ((MountHealthService)session.Health).Evaluate();
+
+        (Check(health, HealthCheckNames.Configuration).Explanation == "the serial port is not there").ShouldBe(missing);
+    }
+
+    [Fact]
+    public void The_overview_and_the_log_name_the_port_the_adapter_is_on_now()
+    {
+        var factory = new Unplugged(_h);
+        _h.Configure(1, s => s with
+        {
+            Transport = new TransportSettings
+            {
+                Kind = TransportKind.Serial, FallbackPort = "COM77", Usb = new UsbAdapter(0x0403, 0x6001, "A10KXYZA")
+            }
+        });
+        using var slots = new SlotManager(_h.Services with { Drivers = [factory], AdapterPort = _ => "COM5" });
+
+        slots[1].Connect(1);
+
+        new SlotDirectory(slots, _h.Settings).Overview()[0].Port.ShouldBe("COM5");
+        _h.Monitor.Records.ShouldContain(r => r.Method == "set_Port" && r.Message.Contains("COM5"));
+    }
+
     [Fact]
     public void A_saved_serial_port_that_is_not_there_fails_the_configuration_check()
     {

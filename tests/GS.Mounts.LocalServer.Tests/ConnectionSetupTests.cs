@@ -270,6 +270,19 @@ public sealed class ConnectionSetupTests : IDisposable
         card.Contains("No serial ports found").ShouldBe(none);
     }
 
+    [Fact]
+    public void Changing_only_the_speed_keeps_the_saved_adapter_although_another_now_has_its_port()
+    {
+        Saved(Serial("COM3", Cable));
+        _ports = [new("COM3", new UsbAdapter(0x067B, 0x23D3, "OTHER"))];
+        var view = View();
+        view.Baud = "9600";
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        Kept.ShouldBe(Serial("COM3", Cable, 9600));
+    }
+
     [Theory]
     [InlineData("SkyWatcher", true)]
     [InlineData("Simulator", false)]

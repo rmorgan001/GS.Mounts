@@ -19,6 +19,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.Transports;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -53,6 +54,14 @@ public sealed record SessionServices
 
     /// <summary>The serial ports the computer has; null leaves adapters unchecked.</summary>
     public Func<IReadOnlyList<string>>? SerialPorts { get; init; }
+
+    /// <summary>Finds the port a USB adapter is on now; null asks Windows.</summary>
+    public Func<UsbAdapter, string?>? AdapterPort { get; init; }
+
+    /// <summary>The serial port a connection would use: the adapter's if it is found, else the saved one.</summary>
+    public string? SerialPortOf(TransportSettings transport) =>
+        (transport.Usb is { } usb ? (AdapterPort ?? UsbPorts.PortOf)(usb) : null)
+        ?? (transport.FallbackPort is { Length: > 0 } port ? port : null);
 
     /// <summary>Held while a mount is connected; null leaves the computer's sleep alone, as tests do.</summary>
     public IKeepAwake? KeepAwake { get; init; }

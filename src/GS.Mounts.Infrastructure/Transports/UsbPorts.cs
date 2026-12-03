@@ -14,11 +14,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Runtime.InteropServices;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using Microsoft.Win32;
 
 namespace GS.Mounts.Infrastructure.Transports;
+
+/// <summary>A device entry of the registry and the port name kept in it.</summary>
+public sealed record UsbEntry(string Enumerator, string Device, string Instance, string? Port);
 
 /// <summary>Finds the COM port a USB serial adapter is on now, which changes when it is plugged into another socket.</summary>
 public static class UsbPorts
@@ -33,7 +37,7 @@ public static class UsbPorts
     {
         var names = System.IO.Ports.SerialPort.GetPortNames().Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(p => p.Length).ThenBy(p => p, StringComparer.Ordinal).ToList();
-        var adapters = Adapters();
+        var adapters = AdaptersOn(Entries(_ => true), IsPresent);
         return [.. names.Select(name => new SerialPortChoice(name, adapters.GetValueOrDefault(name)))];
     }
 
@@ -51,16 +55,40 @@ public static class UsbPorts
             : null;
     }
 
+    /// <summary>
+    /// The adapters among the entries that are plugged in, by port name. The registry keeps the entry, port name and
+    /// all, of every adapter there has been.
+    /// </summary>
+    /// <param name="entries">Device entries of the registry.</param>
+    /// <param name="present">Whether the device of an instance path is there now.</param>
+    public static IReadOnlyDictionary<string, UsbAdapter> AdaptersOn(IEnumerable<UsbEntry> entries, Func<string, bool> present)
+    {
+        var found = new Dictionary<string, UsbAdapter>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            if (AdapterOf(entry.Enumerator, entry.Device, entry.Instance) is { } adapter && entry.Port is { } port
+                && present($@"{entry.Enumerator}\{entry.Device}\{entry.Instance}"))
+                found[port] = adapter;
+        }
+        return found;
+    }
+
+    /// <summary>Whether Windows has the device of an instance path now.</summary>
+    public static bool IsPresent(string instance) => OperatingSystem.IsWindows() && CM_Locate_DevNode(out _, instance, 0) == 0;
+
+    [DllImport("cfgmgr32.dll", EntryPoint = "CM_Locate_DevNodeW", CharSet = CharSet.Unicode)]
+    private static extern int CM_Locate_DevNode(out uint deviceInstance, string deviceId, int flags);
+
     private static ushort? Id(string part, string prefix) =>
         part.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
         && ushort.TryParse(part.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id)
             ? id
             : null;
 
-    private static Dictionary<string, UsbAdapter> Adapters()
+    // The entries of the adapters wanted that have a serial number.
+    private static IEnumerable<UsbEntry> Entries(Func<UsbAdapter, bool> wanted)
     {
-        var found = new Dictionary<string, UsbAdapter>(StringComparer.OrdinalIgnoreCase);
-        if (!OperatingSystem.IsWindows()) return found;
+        if (!OperatingSystem.IsWindows()) yield break;
         foreach (var enumerator in new[] { Usb, Ftdi })
         {
             using var devices = Registry.LocalMachine.OpenSubKey(Enumerated + enumerator);
@@ -69,21 +97,19 @@ public static class UsbPorts
                 using var instances = devices!.OpenSubKey(device);
                 foreach (var instance in instances?.GetSubKeyNames() ?? [])
                 {
-                    if (AdapterOf(enumerator, device, instance) is { } adapter
-                        && PortName($@"{enumerator}\{device}\{instance}") is { } port)
-                        found[port] = adapter;
+                    if (AdapterOf(enumerator, device, instance) is { } adapter && wanted(adapter))
+                        yield return new(enumerator, device, instance, PortName($@"{enumerator}\{device}\{instance}"));
                 }
             }
         }
-        return found;
     }
 
     /// <summary>The adapter's COM port, or null if it is not plugged in or has no port name.</summary>
     public static string? PortOf(UsbAdapter adapter)
     {
-        if (!OperatingSystem.IsWindows()) return null;
-        var name = PortName($@"{Usb}\VID_{adapter.Vid:X4}&PID_{adapter.Pid:X4}\{adapter.Serial}")
-                   ?? PortName($@"{Ftdi}\VID_{adapter.Vid:X4}+PID_{adapter.Pid:X4}+{adapter.Serial}\0000");
+        bool Same(UsbAdapter other) => other.Vid == adapter.Vid && other.Pid == adapter.Pid
+            && string.Equals(other.Serial, adapter.Serial, StringComparison.OrdinalIgnoreCase);
+        var name = AdaptersOn(Entries(Same), IsPresent).Keys.FirstOrDefault();
         return name is not null && IsPlugged(name) ? name : null;
     }
 
