@@ -510,7 +510,7 @@ public sealed class PointingLayer : IDisposable
                 : Reached(excess);
             if (passed is not null)
             {
-                NoteLimit(passed);
+                NoteLimit(passed, park);
                 fault = StopWithFault($"The {passed} limit was passed; the mount was stopped", FaultKind.Limit);
                 if (!halting)
                 {
@@ -1103,6 +1103,7 @@ public sealed class PointingLayer : IDisposable
                 {
                     TryCancelPulses();
                     _tracking = false;
+                    NoteTracking();
                 }
                 Halt([axis], () =>
                 {
@@ -1472,7 +1473,8 @@ public sealed class PointingLayer : IDisposable
         Require(Can.CanSetGuideRates, name);
         return value > 0 && value <= _options.MaximumAxisRate
             ? value
-            : throw new ArgumentOutOfRangeException(name, value, $"{name} must be above zero");
+            : throw new ArgumentOutOfRangeException(name, value,
+                $"{name} must be above zero and no more than {_options.MaximumAxisRate} degrees a second");
     }
 
     /// <summary>
@@ -1987,15 +1989,13 @@ public sealed class PointingLayer : IDisposable
         Note("SetTracking", $"{mode}|{rate}|0|{_raOffset}|{_decOffset}");
     }
 
-    private void NoteLimit(string passed)
+    // The mount is being stopped; it parks only if what met the limit said where.
+    private void NoteLimit(string passed, LimitPark? park)
     {
         _limitAlarm = true;
         NoteWords("set_LimitAlarm", "True", NoteLevel.Warning);
-        var horizon = passed == "horizon";
-        var action = horizon ? _options.HorizonAction : _options.MeridianAction;
-        var park = horizon ? _options.HorizonPark : _options.MeridianPark;
         Note("CheckAxisLimits",
-            $"{(horizon ? "Horizon" : "Meridian")} Limit Alarm: Park: {action == LimitAction.Park} | Position: {park?.Name} | Stop Tracking: {action != LimitAction.Nothing}",
+            $"{(passed == "horizon" ? "Horizon" : "Meridian")} Limit Alarm: Park: {park is not null} | Position: {park?.Name} | Stop Tracking: True",
             NoteLevel.Warning);
     }
 

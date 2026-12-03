@@ -87,6 +87,27 @@ public sealed class LogsPageTests : IDisposable
     }
 
     [Fact]
+    public void Coming_back_to_the_page_without_a_time_shows_the_live_monitor_again()
+    {
+        Write();
+        // Written once the monitor has its own files, which opening them might otherwise have cleared away.
+        // A log's times are the computer's own.
+        var then = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        File.WriteAllLines(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"),
+            [LogFiles.Line(new MonitorEntry(
+                then, 0, 1, 0, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 1, "M", "long ago"))]);
+        var view = new LogsViewModel(Source);
+        view.Follow("2026-01-01T12:00:00Z");
+        view.File.ShouldNotBeEmpty();
+
+        view.Follow(null);
+
+        view.Around.ShouldBeNull();
+        view.File.ShouldBeEmpty();
+        view.Entries.Count.ShouldBe(4);
+    }
+
+    [Fact]
     public void A_log_file_is_read_while_it_is_being_written()
     {
         Write();

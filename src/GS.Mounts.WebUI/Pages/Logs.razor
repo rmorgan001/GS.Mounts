@@ -173,9 +173,7 @@
     {
         if (_view is null || At == _looked) return;
         _looked = At;
-        if (DateTime.TryParse(At, CultureInfo.InvariantCulture,
-                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var utc))
-            _view.LookAt(utc);
+        _view.Follow(At);
     }
 
     protected override void OnInitialized()

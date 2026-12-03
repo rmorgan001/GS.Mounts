@@ -283,6 +283,39 @@ public sealed class ConnectionSetupTests : IDisposable
         Kept.ShouldBe(Serial("COM3", Cable, 9600));
     }
 
+    [Fact]
+    public void The_page_opens_and_saves_although_the_ports_cannot_be_listed()
+    {
+        Saved(Serial("COM3", Cable));
+        _fails = true;
+
+        var view = View();
+
+        view.ErrorMessage.ShouldBe("The ports cannot be read");
+        view.SerialPort.ShouldBe("COM3");
+        view.DisplayName = "Roof";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Kept.ShouldBe(Serial("COM3", Cable));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_port_saved_in_another_case_is_the_port_that_is_there(bool pluggedInLater)
+    {
+        if (pluggedInLater) _ports = [];
+        Saved(Serial("com3"));
+        var view = View();
+        _ports = [new("COM1", null), new("COM3", Cable)];
+        if (pluggedInLater) view.RefreshPorts();
+
+        view.SerialPort.ShouldBe("COM3");
+        view.PortOptions.Select(p => (p.Port, p.Present)).ShouldBe([("COM1", true), ("COM3", true)]);
+        view.Baud = "9600";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Kept.ShouldBe(Serial("COM3", Cable, 9600));
+    }
+
     [Theory]
     [InlineData("SkyWatcher", true)]
     [InlineData("Simulator", false)]
