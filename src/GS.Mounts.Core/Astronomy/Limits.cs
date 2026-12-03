@@ -17,26 +17,10 @@ using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Core.Astronomy;
 
-/// <summary>Horizon and meridian limit tests (spec section 9.2).</summary>
+/// <summary>The horizon limit test (spec section 9.2).</summary>
 public static class Limits
 {
     /// <summary>True when the position is below the limit.</summary>
     public static bool IsBelowHorizonLimit(HorizontalCoordinates position, double minimumAltitudeDegrees) =>
         position.AltitudeDegrees < minimumAltitudeDegrees;
-
-    /// <summary>
-    /// True when a German equatorial mount is further across the meridian than allowed: on the west side of
-    /// the pier, past the west limit; on the east side of the pier, east of the meridian past the east limit.
-    /// </summary>
-    public static bool IsPastMeridianLimit(
-        PierSide side, double hourAngleHours, double eastLimitDegrees, double westLimitDegrees)
-    {
-        var west = Angles.Normalize12(hourAngleHours) * 15;
-        return side switch
-        {
-            PierSide.West => west > westLimitDegrees,
-            PierSide.East => -west > eastLimitDegrees,
-            _ => false
-        };
-    }
 }
