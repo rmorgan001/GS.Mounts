@@ -140,6 +140,10 @@ model.** Spec sections 9.2 and 19 say so.
   210, axis 2 limits -10 to 80.
 - Differences: a forced flip with no second solution returns nothing (GSServer then slews to the first
   solution); the "flip on next goto" request is an argument, not shared state.
+- 2026-12-03: ported GSServer `09243f2`. Inside the flip limits a German mount keeps its side of the pier, takes the
+  normal side from home or the pole, and takes the other side for a forced flip. Sync and destination pier side use
+  the same choice. Altazimuth and fork mounts are unchanged. The near-pole test of the flip limits uses mount
+  angles (GSServer passes application angles), so that unequal east and west limits apply correctly.
 - GSServer `Axes.RaDecToAxesXy` replaces a supplied sidereal time with zero; the port takes an hour angle.
 - Tests check every solution points back at its target in both hemispheres, and hand-worked axis values.
   They have not been compared against a running GSServer.

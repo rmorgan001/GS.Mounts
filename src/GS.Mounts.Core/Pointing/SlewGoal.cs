@@ -43,7 +43,7 @@ public sealed class SlewGoal
     /// <summary>A fixed altitude and azimuth.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="target">Where to point.</param>
-    /// <param name="forceFlip">Take the farther of two solutions.</param>
+    /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
     public static SlewGoal Horizontal(AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip)
     {
         AxisPosition? Solve(AxisPosition current, bool flip) =>
@@ -58,7 +58,7 @@ public sealed class SlewGoal
     /// <param name="target">Topocentric coordinates.</param>
     /// <param name="localSiderealHours">Local sidereal time of an instant.</param>
     /// <param name="minimumAltitudeDegrees">Horizon limit, if any.</param>
-    /// <param name="forceFlip">Take the farther of two solutions.</param>
+    /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
     public static SlewGoal Equatorial(
         AxisGeometry geometry, EquatorialCoordinates target, Func<DateTime, double> localSiderealHours,
         double? minimumAltitudeDegrees, bool forceFlip)
@@ -76,7 +76,7 @@ public sealed class SlewGoal
                 geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), current, flip);
         }
 
-        // The flip is chosen once; corrections then stay with the solution the mount is nearest.
+        // The flip is chosen once; corrections then make the unforced choice from where the mount is.
         // A correction is never refused for the horizon: the target was accepted when the slew began.
         return new SlewGoal(
             (utc, current) => Solve(utc, current, forceFlip),

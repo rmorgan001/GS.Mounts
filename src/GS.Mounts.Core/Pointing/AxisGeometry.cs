@@ -29,6 +29,8 @@ public sealed class AxisGeometry(GeometryOptions options)
     // Tolerance of the pole tests, as in GSServer, and of the axis limits (one arcsecond).
     private const double PoleEdge = 90.0000000001;
     private const double LimitTolerance = 1.0 / 3600;
+    // Within this many degrees of the pole a German mount outside the flip limits has no side.
+    private const double PoleTolerance = 1.0;
 
     private bool South => options.LatitudeDegrees < 0;
 
@@ -157,14 +159,18 @@ public sealed class AxisGeometry(GeometryOptions options)
         && mount.Axis2Degrees <= options.UpperLimitYDegrees;
 
     /// <summary>
-    /// The mount angles a slew should go to: normally the solution nearest the present position, or the
-    /// farther one for a forced flip. Null when a fork mount has no solution within its limits, or a forced
-    /// flip has no second solution to go to.
+    /// The mount angles a slew should go to. Where there is a choice, a German mount keeps its side of the pier,
+    /// taking the normal (counterweight down) side from the pole, and the others take the nearer solution. A
+    /// forced flip takes the German mount's other side, or the farther solution. Null when a fork mount has no
+    /// solution within its limits, or a forced flip has no second solution to go to.
     /// </summary>
     public AxisPosition? SlewTarget(AxisPosition primary, AxisPosition current, bool forceFlip = false) =>
-        options.Mode == AlignmentMode.Polar
-            ? ForkTarget(primary, current, forceFlip)
-            : WrapTarget(primary, current, forceFlip);
+        options.Mode switch
+        {
+            AlignmentMode.GermanPolar => GermanTarget(primary, current, forceFlip),
+            AlignmentMode.Polar => ForkTarget(primary, current, forceFlip),
+            _ => AltAzTarget(primary, current, forceFlip)
+        };
 
     /// <summary>The pier side a slew to this target would end on.</summary>
     public PierSide DestinationSideOfPier(double hourAngleHours, double declinationDegrees, AxisPosition current)
@@ -174,12 +180,35 @@ public sealed class AxisGeometry(GeometryOptions options)
         return target is { } mount ? SideOfPier(MountToApp(mount)) : PierSide.Unknown;
     }
 
-    // German equatorial and altazimuth: a choice exists only inside the flip limits, and axis 1 decides.
-    private AxisPosition WrapTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    // A choice exists only when both solutions are inside the flip limits. The primary is the normal side.
+    private AxisPosition GermanTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
     {
         if (!IsWithinFlipLimits(primary)) return primary;
         var other = Alternate(primary);
-        if (options.Mode == AlignmentMode.GermanPolar && !IsWithinFlipLimits(other)) return primary;
+        if (!IsWithinFlipLimits(other)) return primary;
+
+        var otherSide = SideOfPier(MountToApp(other));
+        // A target at the pole has no other side.
+        if (otherSide == SideOfPier(MountToApp(primary))) return primary;
+
+        var currentApp = MountToApp(current);
+        var otherIsPresentSide = otherSide == SideOfPier(currentApp);
+        if (forceFlip) return otherIsPresentSide ? primary : other;
+
+        // At home or the pole. Inside the flip limits the mount has slewed to a target near the pole, so has a side.
+        if (IsNearPole(currentApp) && !IsWithinFlipLimits(current)) return primary;
+
+        return otherIsPresentSide ? other : primary;
+    }
+
+    private static bool IsNearPole(AxisPosition app) =>
+        Math.Abs(Math.Abs(app.Axis2Degrees) - 90) < PoleTolerance;
+
+    // A choice exists only inside the flip limits, and axis 1 decides.
+    private AxisPosition AltAzTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    {
+        if (!IsWithinFlipLimits(primary)) return primary;
+        var other = Alternate(primary);
 
         var otherIsNearer = Math.Abs(other.Axis1Degrees - current.Axis1Degrees)
                             < Math.Abs(primary.Axis1Degrees - current.Axis1Degrees);
