@@ -245,7 +245,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             };
         // A port left as shown keeps the adapter saved with it, which may not be plugged in now.
         var kept = saved is { Kind: TransportKind.Serial } && SerialPort == _shownPort ? saved.Usb : null;
-        var adapter = _present.FirstOrDefault(p => p.Port == SerialPort)?.Adapter ?? kept;
+        var adapter = kept ?? _present.FirstOrDefault(p => p.Port == SerialPort)?.Adapter;
         if (SerialPort.Length == 0 && adapter is null) return null;
         return new TransportSettings
         {

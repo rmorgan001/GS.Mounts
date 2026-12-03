@@ -171,6 +171,52 @@ public sealed class PulseWorkerTests : IDisposable
         _worker.IsPulsing.ShouldBeFalse();
     }
 
+    [Fact]
+    public void A_start_that_throws_is_a_refused_pulse_and_not_a_fault()
+    {
+        _mount.Throws.Enqueue(true);
+        var faults = new List<string>();
+        _worker.Faulted += (_, message) => faults.Add(message);
+
+        Should.Throw<MountException>(() => _worker.Pulse(0.002, 100));
+        var record = Finish();
+
+        (record.Rejected, record.Refused).ShouldBe((true, true));
+        _mount.Calls.ShouldBe(["start Axis1 0.002", "restore Axis1 0.004"]);
+        faults.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_restore_that_throws_is_tried_again()
+    {
+        _mount.Throws.Enqueue(false);
+        _mount.Throws.Enqueue(true);
+        var faults = new List<string>();
+        _worker.Faulted += (_, message) => faults.Add(message);
+
+        _worker.Pulse(0.002, 100);
+        Finish().Rejected.ShouldBeFalse();
+
+        _mount.Calls.ShouldBe(["start Axis1 0.002", "restore Axis1 0.004", "restore Axis1 0.004"]);
+        faults.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_restore_that_throws_twice_stops_the_axis_and_raises_a_fault()
+    {
+        _mount.Throws.Enqueue(false);
+        _mount.Throws.Enqueue(true);
+        _mount.Throws.Enqueue(true);
+        var faults = new List<string>();
+        _worker.Faulted += (_, message) => faults.Add(message);
+
+        _worker.Pulse(0.002, 100);
+        Finish();
+
+        _mount.Calls.Last().ShouldBe("stop Axis1");
+        faults.ShouldHaveSingleItem().ShouldContain("Axis1");
+    }
+
     [Theory]
     [InlineData(-1)]
     [InlineData(30001)]

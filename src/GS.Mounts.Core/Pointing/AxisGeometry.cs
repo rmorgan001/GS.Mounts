@@ -152,6 +152,18 @@ public sealed class AxisGeometry(GeometryOptions options)
             : -west < options.HourAngleLimitEastDegrees;
     }
 
+    // How far axis 1 of a German mount has raised the counterweight past an hour angle limit, negative while short of
+    // it. Counted from axis 1 itself: the hour angle pointed at wraps at lower culmination, where the mount does not.
+    internal double PastHourAngleLimit(double axis1Degrees)
+    {
+        // Counterweight down from 0 to 180.
+        var x = Angles.Normalize360(axis1Degrees + 90) - 90;
+        var (below, above) = South
+            ? (options.HourAngleLimitWestDegrees, options.HourAngleLimitEastDegrees)
+            : (options.HourAngleLimitEastDegrees, options.HourAngleLimitWestDegrees);
+        return Math.Max(-x - below, x - 180 - above);
+    }
+
     /// <summary>True when mount angles are within the travel of a fork mount.</summary>
     public bool IsWithinAxisLimits(AxisPosition mount) =>
         Math.Abs(mount.Axis1Degrees) <= options.AxisLimitXDegrees + LimitTolerance

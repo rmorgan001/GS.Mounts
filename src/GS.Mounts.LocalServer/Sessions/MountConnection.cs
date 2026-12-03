@@ -61,6 +61,9 @@ internal sealed class MountConnection : IDisposable
     private readonly MountRecords _records;
     private volatile bool _serialFault;
 
+    private string? SerialPort(SlotSettings settings) =>
+        settings.Transport is { Kind: TransportKind.Serial } serial ? _services.SerialPortOf(serial) : null;
+
     private MountConnection(int slot, SessionServices services)
     {
         _slot = slot;
@@ -167,7 +170,7 @@ internal sealed class MountConnection : IDisposable
         state.Attach(layer);
         _requested = options;
         _records.OfMount("MountStart", settings.DriverId!);
-        _records.Settings(settings, options);
+        _records.Settings(settings, options, SerialPort(settings));
         var actuator = (IAxisActuator)driver;
         _records.OfMount("MountConnect",
             $"StepsPerRevolution|{actuator.StepsPerRevolution(Axis.Axis1)}|{actuator.StepsPerRevolution(Axis.Axis2)}");
@@ -341,7 +344,7 @@ internal sealed class MountConnection : IDisposable
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
                 GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
             };
-            _records.Settings(settings, next);
+            _records.Settings(settings, next, SerialPort(settings));
             if (next == now) return;
             _requested = next;
             Mount.Layer.Reconfigure(next);
