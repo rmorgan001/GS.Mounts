@@ -17,6 +17,8 @@ using GS.Mounts.Abstractions;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
+using GS.Mounts.Abstractions.Drivers;
+
 namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>One value that cannot be used.</summary>
@@ -284,12 +286,17 @@ public static class SettingsValidator
     /// <exception cref="SettingsException">The server settings have a problem.</exception>
     public static void Validate(ServerSettings server) => Refuse(Check(server));
 
-    /// <summary>No two slots may use one adapter, port or network address.</summary>
+    /// <summary>
+    /// No two slots may use one adapter, port or network address. A connection kept by a slot whose driver uses none is
+    /// not in use; a driver that is not among <paramref name="drivers"/> is taken to use its slot's.
+    /// </summary>
     /// <exception cref="SettingsException">Another slot has the connection.</exception>
-    public static void RequireFreeConnection(SlotSettings slot, IEnumerable<SlotSettings> others)
+    public static void RequireFreeConnection(
+        SlotSettings slot, IEnumerable<SlotSettings> others, IReadOnlyList<IDriverSettingsSchema>? drivers = null)
     {
-        if (slot.Transport is not { } mine) return;
-        foreach (var other in others.Where(o => o.Slot != slot.Slot))
+        bool Uses(SlotSettings of) => drivers?.FirstOrDefault(d => d.DriverId == of.DriverId)?.UsesPort ?? true;
+        if (slot.Transport is not { } mine || !Uses(slot)) return;
+        foreach (var other in others.Where(o => o.Slot != slot.Slot && Uses(o)))
         {
             if (other.Transport is not { } theirs || theirs.Kind != mine.Kind) continue;
             var clash = mine.Kind switch

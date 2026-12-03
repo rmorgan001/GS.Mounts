@@ -26,6 +26,9 @@ public interface IDriverSettingsSchema
     /// <summary>The settings a setup page offers for this driver.</summary>
     IDriverSettingsDescriptor Settings { get; }
 
+    /// <summary>Whether the mount is reached through the slot's serial port or network address.</summary>
+    bool UsesPort => true;
+
     /// <summary>The version of the driver's settings object, saved in it as <c>version</c>.</summary>
     int SettingsVersion => 1;
 

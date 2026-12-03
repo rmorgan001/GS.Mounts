@@ -22,13 +22,23 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="DriverId">Identifier saved in the slot.</param>
 /// <param name="DisplayName">Name shown to users.</param>
 /// <param name="Fields">The driver's own settings, in display order.</param>
-public sealed record DriverChoice(string DriverId, string DisplayName, IReadOnlyList<DriverSettingField> Fields);
+/// <param name="UsesPort">The mount is reached through the slot's serial port or network address.</param>
+public sealed record DriverChoice(
+    string DriverId, string DisplayName, IReadOnlyList<DriverSettingField> Fields, bool UsesPort = true);
+
+/// <summary>A serial port there is on the computer.</summary>
+/// <param name="Port">Its name, such as COM3.</param>
+/// <param name="Adapter">The identity of its USB adapter, when it has one that survives a change of port.</param>
+public sealed record SerialPortChoice(string Port, UsbAdapter? Adapter);
 
 /// <summary>What a setup page reads and saves.</summary>
 public interface ISlotSetup
 {
     /// <summary>The installed drivers.</summary>
     IReadOnlyList<DriverChoice> Drivers { get; }
+
+    /// <summary>The serial ports there are now.</summary>
+    IReadOnlyList<SerialPortChoice> SerialPorts() => [];
 
     /// <summary>The saved settings of a slot.</summary>
     SlotSettings Get(int slot);
