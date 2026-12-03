@@ -76,15 +76,19 @@ public sealed class SlewGoal
                 geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), current, flip);
         }
 
-        // The flip is chosen once; corrections then make the unforced choice from where the mount is.
-        // A correction is never refused for the horizon: the target was accepted when the slew began.
+        // The side of pier is chosen once. A correction that chose again could turn into a meridian flip when the target
+        // drifts past a flip limit; the tracking limit deals with that drift. A correction is never refused for the
+        // horizon: the target was accepted when the slew began.
+        AxisPosition? chosen = null;
         return new SlewGoal(
-            (utc, current) => Solve(utc, current, forceFlip),
+            (utc, current) => chosen = Solve(utc, current, forceFlip),
             (utc, current) =>
             {
                 var hourAngle = SiderealTime.HourAngleHours(localSiderealHours(utc), target.RightAscensionHours);
-                return geometry.SlewTarget(
-                    geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), current);
+                var primary = geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees);
+                return chosen is { } side
+                    ? geometry.SameSide(primary, side, current)
+                    : geometry.SlewTarget(primary, current);
             });
     }
 }

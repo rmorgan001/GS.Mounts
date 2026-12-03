@@ -144,6 +144,9 @@ model.** Spec sections 9.2 and 19 say so.
   normal side from home or the pole, and takes the other side for a forced flip. Sync and destination pier side use
   the same choice. Altazimuth and fork mounts are unchanged. The near-pole test of the flip limits uses mount
   angles (GSServer passes application angles), so that unequal east and west limits apply correctly.
+- 2026-12-03: unlike GSServer's choice above, a sync with the counterweight up keeps a solution within 30 degrees of
+  the mount, and slew corrections stay on the side of pier chosen when the slew began. The hour angle limit excess is
+  measured from axis 1.
 - GSServer `Axes.RaDecToAxesXy` replaces a supplied sidereal time with zero; the port takes an hour angle.
 - Tests check every solution points back at its target in both hemispheres, and hand-worked axis values.
   They have not been compared against a running GSServer.
