@@ -835,4 +835,5 @@ Montierungen anhalten und beenden?</value></data>
   <data name="ChoosePort" xml:space="preserve"><value>Anschluss wählen</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (nicht gefunden)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
+  <data name="RefreshPorts" xml:space="preserve"><value>Anschlüsse neu einlesen</value></data>
 </root>
