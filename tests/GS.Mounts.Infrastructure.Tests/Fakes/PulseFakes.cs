@@ -69,8 +69,18 @@ public sealed class FakePulseMount(FakeClock clock) : IAxisMountDriver, IMountLi
         return [request];
     }
 
-    public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRate) => Send($"start {axis} {guideRate}");
-    public IReadOnlyList<MountRequest> PulseRestore(Axis axis, double rate) => Send($"restore {axis} {rate}");
+    /// <summary>Whether successive starts and restores throw before sending, as when the axis cannot be brought to rest.</summary>
+    public ConcurrentQueue<bool> Throws { get; } = new();
+
+    public IReadOnlyList<MountRequest> PulseStart(Axis axis, double guideRate) => Pulse($"start {axis} {guideRate}");
+    public IReadOnlyList<MountRequest> PulseRestore(Axis axis, double rate) => Pulse($"restore {axis} {rate}");
+
+    private IReadOnlyList<MountRequest> Pulse(string command)
+    {
+        if (!Throws.TryDequeue(out var fails) || !fails) return Send(command);
+        Calls.Enqueue(command);
+        throw new MountException("The axis did not stop for a pulse", ReplyStatus.NoReply);
+    }
     public void Stop(Axis axis, bool instant) => Calls.Enqueue($"stop {axis}");
 
     public IDisposable ReserveExpress(long dueTimestamp)

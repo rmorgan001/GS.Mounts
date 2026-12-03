@@ -52,6 +52,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private readonly string?[] _capabilityBits = [null, null];
     private readonly ControllerStatus[] _status = new ControllerStatus[2];
     private readonly double[] _rateDegrees = new double[2];
+    // The requests of each axis's last start for a pulse, which the mount may not have taken.
+    private readonly MountRequest[]?[] _pulseStarts = new MountRequest[]?[2];
 
     // Stops asked of each axis, and how many there had been when it was last started. While they differ the axis may
     // be at rest or slowing whatever its last status said, and a new period alone would not start it.
@@ -392,6 +394,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         Ask(axis, 'I', SkyWatcherProtocol.Hex24(period), RequestKind.Set);
         Ask(axis, 'J', null, RequestKind.Motion);
         _stopsAtStart[i] = asked;
+        _pulseStarts[i] = null;
         _status[i] = status with { Running = true, Goto = false, Backward = !forward, HighSpeed = high };
     }
 
@@ -399,6 +402,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     public void MoveSteps(Axis axis, long steps)
     {
         if (steps == 0) return;
+        _rateDegrees[Index(axis)] = 0;
         if (AdvancedInUse)
         {
             AdvancedGoTo(axis, Position(axis) + steps);
@@ -415,6 +419,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public void GoToSteps(Axis axis, long target)
     {
+        _rateDegrees[Index(axis)] = 0;
         if (AdvancedInUse)
         {
             if (target != Position(axis)) AdvancedGoTo(axis, target);
@@ -449,6 +454,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public void Stop(Axis axis, bool instant)
     {
+        // A later pulse is added to nothing, not to the rate the axis had.
+        _rateDegrees[Index(axis)] = 0;
         Link.Submit(StopRequest(axis, instant));
         // The pulse that turned the correction off may be ending here, with no restore to turn it on.
         if (axis == Axis.Axis1 && _pPecOn && _pPecSuspended) Link.Submit(PPecResume(RequestKind.Set, new RetryPolicy(2)));
@@ -459,6 +466,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     {
         // Separate submissions, so that a failure on one axis does not abandon the other. Nothing goes between them:
         // pPEC that a pulse left off comes back with the axis's next rate.
+        Array.Clear(_rateDegrees);
         foreach (var axis in Axes) Link.Submit(StopRequest(axis, instant: true));
     }
 
@@ -720,7 +728,10 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         }
     }
 
-    private bool StopPending(int index) => Volatile.Read(ref _stopsAsked[index]) != _stopsAtStart[index];
+    // True where the axis may not be doing what was last sent: a stop asked for since, or a start the mount did not take.
+    private bool StopPending(int index) =>
+        Volatile.Read(ref _stopsAsked[index]) != _stopsAtStart[index]
+        || _pulseStarts[index]?.Any(r => r.Done.Task is { IsCompleted: true, Result.IsOk: false }) == true;
 
     // Brings an axis to rest for a pulse, on the express lane: the ordinary lane is held back while a pulse's end is
     // due. Returns the first stop it sent, or null if the axis was already at rest.
@@ -773,7 +784,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         }
         _stopsAtStart[i] = asked;
         _status[i] = status with { Running = true, Goto = false, Backward = !forward, HighSpeed = false };
-        return
+        return _pulseStarts[i] =
         [
             Request(axis, 'G', Mode(1, forward ? 0 : 1), Lane.Express, RequestKind.Pulse, RetryPolicy.None),
             Request(axis, 'I', period, Lane.Express, RequestKind.Pulse, RetryPolicy.None),

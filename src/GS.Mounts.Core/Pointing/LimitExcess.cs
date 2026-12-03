@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Core.Pointing;
@@ -42,18 +41,15 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
     /// <summary>Measures a position against the limits.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="mount">Mount angles.</param>
-    /// <param name="localSiderealHours">Local sidereal time.</param>
     /// <param name="minimumAltitudeDegrees">Horizon limit, if any.</param>
     /// <param name="tracking">
     /// Tracking, not moving by command: a German mount then ignores the horizon on the west side of the pier,
     /// where the sky it follows is rising (as GSServer).
     /// </param>
     public static LimitExcess Measure(
-        AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
-        bool tracking)
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
     {
-        var (hourAngle, horizon, axis) =
-            Past(geometry, mount, localSiderealHours, minimumAltitudeDegrees, tracking);
+        var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
         static double Beyond(double? value) => value > Tolerance ? value.Value : 0;
         return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis));
     }
@@ -63,18 +59,15 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
     /// The arguments are those of <see cref="Measure"/>.
     /// </summary>
     public static double? Margin(
-        AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
-        bool tracking)
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
     {
-        var (hourAngle, horizon, axis) =
-            Past(geometry, mount, localSiderealHours, minimumAltitudeDegrees, tracking);
+        var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
         return new[] { -hourAngle, -horizon, -axis }.Min();
     }
 
     // How far past each limit, negative while short of it, or null where the limit does not apply.
     private static (double? HourAngle, double? Horizon, double? Axis) Past(
-        AxisGeometry geometry, AxisPosition mount, double localSiderealHours, double? minimumAltitudeDegrees,
-        bool tracking)
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
     {
         var options = geometry.Options;
         var app = geometry.MountToApp(mount);
@@ -83,11 +76,7 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
 
         if (german)
         {
-            var pointing = geometry.ToEquatorial(app, localSiderealHours);
-            var west = SiderealTime.HourAngleHours(localSiderealHours, pointing.RightAscensionHours) * 15;
-            hourAngle = geometry.SideOfPier(app) == PierSide.West
-                ? west - options.HourAngleLimitWestDegrees
-                : -west - options.HourAngleLimitEastDegrees;
+            hourAngle = geometry.PastHourAngleLimit(mount.Axis1Degrees);
         }
         else
         {

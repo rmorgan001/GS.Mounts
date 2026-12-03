@@ -77,8 +77,9 @@ internal static class SlotHealthSource
         if (SettingsValidator.Check(settings).Any()) return ConfigurationFault.Invalid;
         var driver = services.Drivers.FirstOrDefault(d => d.DriverId == settings.DriverId);
         if (driver?.UsesPort != false && services.SerialPorts is { } ports
-            && settings.Transport is { Kind: TransportKind.Serial, FallbackPort: { Length: > 0 } port }
-            && !ports().Contains(port, StringComparer.OrdinalIgnoreCase))
+            && settings.Transport is { Kind: TransportKind.Serial } serial
+            && (serial.Usb is not null || serial.FallbackPort is { Length: > 0 })
+            && (services.SerialPortOf(serial) is not { } port || !ports().Contains(port, StringComparer.OrdinalIgnoreCase)))
             return ConfigurationFault.MissingAdapter;
         if (services.Sites.Resolve(settings.Site) is null) return ConfigurationFault.MissingSite;
         return services.Settings.ResetSlots.Contains(slot)
