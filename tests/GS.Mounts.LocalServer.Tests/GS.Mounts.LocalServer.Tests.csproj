@@ -20,6 +20,10 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <!-- The Sky-Watcher controller at the wire, as the driver's own tests use it. -->
+    <Compile Include="..\GS.Mounts.Drivers.Tests\SkyWatcher\FakeSkyWatcher.cs" Link="FakeSkyWatcher.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\GS.Mounts.LocalServer\GS.Mounts.LocalServer.csproj" />
   </ItemGroup>
 </Project>

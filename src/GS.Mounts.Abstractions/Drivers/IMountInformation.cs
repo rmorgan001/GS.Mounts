@@ -43,6 +43,18 @@ public sealed record MountInformation(
     bool? LowVoltageError = null, double? ControllerVoltage = null, string? Axis1Version = null,
     string? Axis2Version = null);
 
+/// <summary>The connected mount's firmware, as far as the command sets go.</summary>
+/// <param name="Version">The firmware version.</param>
+/// <param name="AdvancedCommandSet">It has the advanced command set.</param>
+public sealed record MountFirmware(string Version, bool AdvancedCommandSet);
+
+/// <summary>A driver of mounts whose firmware may or may not have an advanced command set.</summary>
+public interface IFirmwareReport
+{
+    /// <summary>The firmware, once read from the mount; null before. Reads nothing through the link.</summary>
+    MountFirmware? Firmware { get; }
+}
+
 /// <summary>A driver that can describe its mount.</summary>
 public interface IMountInformation
 {

@@ -142,7 +142,10 @@
   <data name="SimulatorJitter" xml:space="preserve"><value>Gigue de latence (ms)</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>Type de monture</value></data>
   <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Hémisphère sud</value></data>
-  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>Autoriser le jeu de commandes avancé</value></data>
+  <data name="CommandSet" xml:space="preserve"><value>Jeu de commandes</value></data>
+  <data name="CommandSetAdvanced" xml:space="preserve"><value>Avancé</value></data>
+  <data name="CommandSetBasic" xml:space="preserve"><value>De base</value></data>
+  <data name="CommandSetUnsupported" xml:space="preserve"><value>Le micrologiciel {0} ne prend pas en charge le jeu de commandes avancé.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Délai de réponse (ms)</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Pas de freinage du goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Pas par tour, axe 1 (0 = de la monture)</value></data>

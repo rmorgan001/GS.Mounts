@@ -142,7 +142,10 @@
   <data name="SimulatorJitter" xml:space="preserve"><value>Variazione di latenza (ms)</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>Tipo di montatura</value></data>
   <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Emisfero australe</value></data>
-  <data name="SkyWatcherAllowAdvancedCommandSet" xml:space="preserve"><value>Consenti il set di comandi avanzato</value></data>
+  <data name="CommandSet" xml:space="preserve"><value>Set di comandi</value></data>
+  <data name="CommandSetAdvanced" xml:space="preserve"><value>Avanzato</value></data>
+  <data name="CommandSetBasic" xml:space="preserve"><value>Base</value></data>
+  <data name="CommandSetUnsupported" xml:space="preserve"><value>Il firmware {0} non supporta il set di comandi avanzato.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Timeout di risposta (ms)</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Passi di frenata del goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Passi per giro, asse 1 (0 = dalla montatura)</value></data>
