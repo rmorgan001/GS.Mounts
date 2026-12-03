@@ -119,6 +119,30 @@ public sealed class SlewPlannerTests
 
     private sealed record LimitSettings(double MinimumAltitudeDegrees);
 
+    // West limit 15 degrees. Each target is just inside it, or at the meridian, when the slew begins, and has
+    // drifted past by the time of the correction.
+    [Theory]
+    [InlineData(15, 14.9, 194.9, false)]  // taken through the pole, keeping that side
+    [InlineData(15, 14.9, 14.9, true)]    // a forced flip to that side
+    [InlineData(0, -0.05, -0.05, false)]  // with no flip zone, across the meridian
+    public void Corrections_stay_on_the_side_of_pier_the_slew_chose(
+        double limit, double hourAngle, double currentX, bool flip)
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, 51.5)
+        {
+            HourAngleLimitEastDegrees = limit, HourAngleLimitWestDegrees = limit
+        });
+        var goal = SlewGoal.Equatorial(geometry, AtHourAngle(hourAngle / 15, 30), Lst, null, flip);
+        var now = _time.GetUtcNow().UtcDateTime;
+        var current = new AxisPosition(currentX, currentX > 90 ? 150 : 30);
+        var first = goal.At(now, current, first: true)!.Value;
+
+        var later = goal.At(now.AddSeconds(40), first, first: false)!.Value;
+
+        later.Axis1Degrees.ShouldBe(first.Axis1Degrees + 40 * 15.0410671787 / 3600, 0.01);
+        later.Axis2Degrees.ShouldBe(first.Axis2Degrees, 0.01);
+    }
+
     [Fact]
     public void A_slew_to_fixed_axis_angles_arrives()
     {

@@ -234,6 +234,27 @@ public sealed class MountSyncTests
         f.Tracking.ShouldBeFalse();
     }
 
+    // Mount angles (200, 150) and (-20, 150) are beyond the flip limits with the counterweight up.
+    [Theory]
+    [InlineData(51.5, 200, 30.0)]
+    [InlineData(51.5, 200, null)]
+    [InlineData(51.5, -20, null)]
+    [InlineData(-33.0, 200, null)]
+    [InlineData(-33.0, -20, 30.0)]
+    public void A_sync_past_a_flip_limit_keeps_the_mount_where_it_is(double latitude, double x, double? limit)
+    {
+        var f = new Fixture(latitude: latitude, limit: limit, tracking: true);
+        (f.Mount.Degrees[0], f.Mount.Degrees[1]) = (x, 150);
+        var at = f.Reading();
+        var target = new EquatorialCoordinates(Angles.Normalize24(at.RightAscensionHours + 0.05), at.DeclinationDegrees);
+
+        f.Sync.ToEquatorial(target, Lst);
+
+        f.Mount.Degrees[1].ShouldBe(150, 1e-3);
+        Math.Abs(f.Mount.Degrees[0] - x).ShouldBe(0.75, 1e-3);
+        (Angles.Normalize12(f.Reading().RightAscensionHours - target.RightAscensionHours) * 15).ShouldBe(0, 1e-3);
+    }
+
     [Fact]
     public void Axes_that_will_not_stop_are_not_redefined()
     {
