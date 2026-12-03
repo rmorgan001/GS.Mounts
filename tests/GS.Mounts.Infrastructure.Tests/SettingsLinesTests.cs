@@ -33,6 +33,7 @@ public sealed class SettingsLinesTests
     [InlineData("ApiToken", true)]
     [InlineData("WifiPassword", true)]
     [InlineData("ClientSecret", true)]
+    [InlineData("AccessCodeHash", true)]
     [InlineData("KeyboardLayout", false)]
     [InlineData("PollIntervalIdleMs", false)]
     public void Settings_that_hold_secrets_are_recognised(string name, bool secret) =>

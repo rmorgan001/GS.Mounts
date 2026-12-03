@@ -44,7 +44,7 @@ public static class SettingsLines
     /// <summary>A setting that holds a secret, which the log leaves out altogether (the Tools site hides the same names).</summary>
     public static bool IsSecret(string name) =>
         name.EndsWith("Key", StringComparison.OrdinalIgnoreCase)
-        || new[] { "Password", "Passphrase", "Secret", "Token", "Credential" }
+        || new[] { "Password", "Passphrase", "Secret", "Token", "Credential", "AccessCode" }
             .Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     // A nested settings record; strings, numbers, enums, dates and lists are values.

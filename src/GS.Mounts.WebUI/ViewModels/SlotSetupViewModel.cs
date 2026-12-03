@@ -55,6 +55,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     private double _temperature = ObservingSite.UsualTemperatureC;
     private string _lastSyncLimit = "30";
     private string? _error;
+    private string? _portsProblem;
     private const string NewSlotDriver = "Simulator";
     private const double NoAltitudeLimit = -90;
     private string _shownAltitude = "";
@@ -174,6 +175,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         try
         {
             _present = _setup.SerialPorts();
+            (_shownPort, SerialPort) = (Spelled(_shownPort), Spelled(SerialPort));
+            _shownConnection.Item2 = Spelled(_shownConnection.Item2);
             var saved = _setup.Get(Slot).Transport is { Kind: TransportKind.Serial, Usb: { } usb } ? usb : null;
             if (SerialPort != _shownPort || _present.FirstOrDefault(p => saved is not null && p.Adapter == saved) is not { } found)
                 return;
@@ -201,8 +204,8 @@ public sealed class SlotSetupViewModel : ObservableObject
     public IReadOnlyList<PortOption> PortOptions =>
     [
         .. _present.Select(p => new PortOption(p.Port, p.Adapter is not null, Present: true)),
-        .. new[] { _shownPort, SerialPort }.Distinct()
-            .Where(port => port.Length > 0 && _present.All(p => p.Port != port))
+        .. new[] { _shownPort, SerialPort }.Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(port => port.Length > 0 && !_present.Any(p => SamePort(p.Port, port)))
             .Select(port => new PortOption(port, Usb: false, Present: false))
     ];
 
@@ -219,14 +222,30 @@ public sealed class SlotSetupViewModel : ObservableObject
     private (TransportKind, string, string, string, string) ConnectionBoxes =>
         (ConnectionKind, SerialPort, Baud, NetworkAddress, NetworkPort);
 
+    // Windows takes no notice of the case of a port's name.
+    private static bool SamePort(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    // The name as the computer writes it, if the port is there.
+    private string Spelled(string port) => _present.FirstOrDefault(p => SamePort(p.Port, port))?.Port ?? port;
+
     private void Show(TransportSettings? saved)
     {
-        _present = _setup.SerialPorts();
+        // A computer whose ports cannot be listed still shows, and saves, the settings.
+        try
+        {
+            _present = _setup.SerialPorts();
+            _portsProblem = null;
+        }
+        catch (Exception e)
+        {
+            _present = [];
+            _portsProblem = e.Message;
+        }
         var serial = saved is { Kind: TransportKind.Serial } ? saved : null;
         ConnectionKind = saved?.Kind == TransportKind.Udp ? TransportKind.Udp : TransportKind.Serial;
         // An adapter is shown on the port it is on now, which need not be the one saved.
         SerialPort = _present.FirstOrDefault(p => serial?.Usb is { } usb && p.Adapter == usb)?.Port
-                     ?? serial?.FallbackPort ?? "";
+                     ?? Spelled(serial?.FallbackPort ?? "");
         Baud = Text(serial?.Baud ?? UsualBaud);
         NetworkAddress = saved?.Udp?.Address ?? UsualAddress;
         NetworkPort = Text(saved?.Udp?.Port ?? UsualNetworkPort);
@@ -617,7 +636,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             foreach (var part in field.Key.Split('.')) node = (node as JsonObject)?[part];
             Fields[field.Key] = node is null ? ShownDefault(field) : AsShown(field, node);
         }
-        ErrorMessage = null;
+        ErrorMessage = _portsProblem;
     }
 
     /// <summary>The health thresholds that can be chosen.</summary>

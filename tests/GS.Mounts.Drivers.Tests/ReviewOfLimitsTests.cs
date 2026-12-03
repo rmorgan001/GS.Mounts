@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using Shouldly;
 
 namespace GS.Mounts.Drivers.Tests;
@@ -44,6 +45,53 @@ public sealed class ReviewOfLimitsTests
 
     private static readonly LimitActionSettings ParkAtSafe =
         new() { Meridian = LimitAction.Park, MeridianPark = "Safe" };
+
+    private static List<LayerNote> Notes(LayerHarness h)
+    {
+        var notes = new List<LayerNote>();
+        h.Layer.Noted += (_, note) =>
+        {
+            lock (notes) notes.Add(note);
+        };
+        return notes;
+    }
+
+    [Fact]
+    public void Tracking_turned_off_by_stopping_an_axis_is_logged_and_so_is_turning_it_on_again()
+    {
+        using var h = new LayerHarness();
+        var notes = Notes(h);
+
+        h.Layer.Tracking = true;
+        h.Layer.StopAxis(Axis.Axis1, instant: false);
+        h.Layer.Tracking = true;
+
+        notes.Where(n => n.Method == "set_Tracking").Select(n => n.Message).ShouldBe(["True", "False", "True"]);
+    }
+
+    [Fact]
+    public void A_limit_met_by_a_move_command_is_not_logged_as_parking()
+    {
+        using var h = NearTheMeridianLimit(ParkAtSafe);
+        var notes = Notes(h);
+        h.Layer.MoveAxis(Axis.Axis1, 0.05);
+
+        h.Elapse(30, 1);
+
+        h.Faults.ShouldHaveSingleItem();
+        notes.Single(n => n.Method == "CheckAxisLimits").Message
+            .ShouldEndWith("Park: False | Position:  | Stop Tracking: True");
+    }
+
+    [Fact]
+    public void A_guide_rate_that_is_too_high_says_how_high_it_may_be()
+    {
+        using var h = new LayerHarness();
+
+        var refused = Should.Throw<ArgumentOutOfRangeException>(() => h.Layer.GuideRateRightAscension = 1000);
+
+        refused.Message.ShouldContain($"no more than {h.Options.MaximumAxisRate}");
+    }
 
     // The stop arrives as the limit is reported, before the park it asked for has begun.
     [Theory]
