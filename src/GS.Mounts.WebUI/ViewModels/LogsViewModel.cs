@@ -17,6 +17,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Ui;
 
+using System.Globalization;
+
 namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>The live monitor or one log file, filtered, newest first.</summary>
@@ -60,6 +62,22 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
         {
             // The refresh that follows says what cannot be read.
         }
+        Refresh();
+    }
+
+    /// <summary>
+    /// Looks at the time a link gives, as <see cref="LookAt"/>; without one, goes back to all of the live monitor.
+    /// </summary>
+    public void Follow(string? at)
+    {
+        if (DateTime.TryParse(at, CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var utc))
+        {
+            LookAt(utc);
+            return;
+        }
+        Around = null;
+        File = "";
         Refresh();
     }
 
