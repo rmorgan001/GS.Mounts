@@ -27,7 +27,8 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - ~~Saving a slot also updates its ASCOM Profile description shown in the Chooser.~~ Replaced 2026-11-28: the
   description is fixed at registration ("GS Mount N") and a save never changes it.
 - Invalid values: reset that value to its default, log old -> new, keep the rest. Never crash on bad settings.
-- Missing file: all slots unconfigured, server defaults.
+- Missing file: all slots unconfigured, server defaults. A first start (neither file) then sets up mount 1:
+  new-install-defaults.md.
 
 ## Migration (upgrades keep the user's old settings)
 - ISettingsMigration { int From; void Apply(JsonObject root); } one class per version step (V1ToV2, V2ToV3...).
