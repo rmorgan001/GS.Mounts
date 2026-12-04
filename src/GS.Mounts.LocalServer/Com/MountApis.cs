@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions;
 using System.Runtime.InteropServices;
 using System.Text;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -184,6 +185,8 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
             if (terminator is not { Length: 1 } || terminator[0] > 127)
                 throw new ArgumentException("The terminator must be one ASCII character");
             ArgumentOutOfRangeException.ThrowIfNegative(expectedLength);
+            if ((mount.Driver as IRawCommandGuard)?.Refusal(payload) is { } refusal)
+                throw new InvalidOperationException(refusal);
 
             var request = new MountRequest(Interlocked.Increment(ref _rawSequence), Lane.Normal,
                 Encoding.ASCII.GetBytes(payload),
