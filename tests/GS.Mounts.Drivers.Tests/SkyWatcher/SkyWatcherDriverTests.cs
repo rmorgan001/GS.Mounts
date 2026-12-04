@@ -113,6 +113,66 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public void The_mount_information_gives_the_controller_s_voltage_as_the_mount_has_it_when_asked()
+    {
+        var driver = Started();
+        _mount.Axis1.Voltage = 1234;
+        _mount.Received.Clear();
+
+        driver.ReadMountInformation().ControllerVoltage.ShouldBe(12.34);
+
+        _mount.Commands(":q").ShouldBe([":q1030000"]);
+        _mount.Axis1.Voltage = 1180;
+        driver.ReadMountInformation().ControllerVoltage.ShouldBe(11.8);
+    }
+
+    // !0 is a controller without the command; any other refusal says no more about the voltage.
+    [Theory]
+    [InlineData("!0")]
+    [InlineData("!3")]
+    [InlineData("=000000")]
+    public void A_mount_that_gives_no_voltage_is_not_said_to_have_none(string reply)
+    {
+        var driver = Started();
+        _mount.Override[":q1"] = reply;
+
+        driver.ReadMountInformation().ControllerVoltage.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_low_voltage_the_status_reports_is_remembered_until_the_next_connection(bool advanced)
+    {
+        var driver = Started(s => s["advancedCommandSet"] = advanced);
+        driver.ReadMountInformation().LowVoltageError.ShouldBe(false);
+
+        _mount.Axis2.LowVoltage = true;
+        driver.GetAxisStatus(Axis.Axis2);
+        _mount.Axis2.LowVoltage = false;
+        driver.GetAxisStatus(Axis.Axis2);
+
+        driver.ReadMountInformation().LowVoltageError.ShouldBe(true);
+        driver.Initialize(CancellationToken.None);
+        driver.ReadMountInformation().LowVoltageError.ShouldBe(false);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_low_voltage_a_poll_reports_is_remembered(bool advanced)
+    {
+        var driver = Started(s => s["advancedCommandSet"] = advanced);
+        _mount.Axis1.LowVoltage = true;
+        var poll = driver.BuildPoll();
+        _link.SubmitGroup([.. poll]);
+
+        driver.ParsePoll(await Task.WhenAll(poll.Select(r => r.Done.Task)));
+
+        driver.ReadMountInformation().LowVoltageError.ShouldBe(true);
+    }
+
+    [Fact]
     public void The_first_firmware_of_the_GT_mounts_is_given_the_right_steps_for_a_turn()
     {
         _mount.Axis1.Model = 0x80;
