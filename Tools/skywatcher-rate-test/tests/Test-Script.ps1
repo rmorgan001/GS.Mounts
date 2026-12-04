@@ -114,6 +114,98 @@ Test 'the bootloader command is never sent' {
     Assert-Equal $s.State.Received.Count 0
 }
 
+# ---- Task 2: moving it safely
+
+function New-Ready { $s, $mount = New-Pair; Initialize-Mount $mount; $s, $mount }
+function Get-Motion($s) { @($s.State.Received | Where-Object { $_ -match '^:(K|L|X[12](02|04|05))' }) }
+$degree = 36096000 / 360
+
+Test 'initialising learns the mount and where it starts' {
+    $s, $mount = New-Ready
+    Assert-Equal $mount.Identity.Firmware '3.47'
+    Assert-Equal $mount.Origin.Axis1 9024002
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'an axis that is not energised is energised' {
+    $s, $mount = New-Pair
+    $s.State.Axes['2'].Energised = $false
+    Initialize-Mount $mount
+    Assert-Equal ((Get-Motion $s) -join ' ') ':X20505'
+}
+
+Test 'a mount that is moving is refused before anything is sent to move it' {
+    $s, $mount = New-Pair
+    $s.State.Axes['1'].Running = $true
+    Assert-Throws { Initialize-Mount $mount } 'moving'
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'a mount without the advanced set is refused' {
+    $s, $mount = New-Pair
+    $s.State.Version = '032200'
+    Assert-Throws { Initialize-Mount $mount } 'advanced'
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'start then stop leaves the axis stopped' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    Assert-Equal $s.State.Axes['1'].Running $true
+    Stop-Axis $mount 1
+    Assert-Equal $s.State.Axes['1'].Running $false
+}
+
+Test 'an axis that will not stop is said so' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.NeverStops = $true
+    Assert-Throws { Stop-Axis $mount 1 -Timeout 1 } 'did not stop'
+}
+
+Test 'twenty degrees is as far as either axis may be' {
+    $s, $mount = New-Ready
+    foreach ($axis in '1', '2') {
+        $s, $mount = New-Ready
+        $s.State.Axes[$axis].Position += 19 * $degree
+        [void](Read-Sample $mount)
+        $s.State.Axes[$axis].Position -= 40 * $degree
+        Assert-Throws { Read-Sample $mount } '20 degrees'
+    }
+}
+
+Test 'an axis far out is brought back no faster than eight times sidereal' {
+    $s, $mount = New-Ready
+    $s.State.TimeScale = 100
+    $s.State.Axes['1'].Position += 16 * $degree
+    $s.State.Axes['2'].Position -= 16 * $degree
+    Reset-Travel $mount
+    Assert-Near ($s.State.Axes['1'].Position - $mount.Origin.Axis1) 0 $degree
+    Assert-Near ($s.State.Axes['2'].Position - $mount.Origin.Axis2) 0 $degree
+    foreach ($c in $s.State.Received | Where-Object { $_ -match '^:X[12]02' }) {
+        $speed = [Math]::Abs([Convert]::ToInt64($c.Substring(5), 16) / 1024)
+        if ($speed -gt 8.001 * $sidereal) { throw "commanded $speed" }
+    }
+    Assert-Equal $s.State.Axes['1'].Running $false
+    Assert-Equal $s.State.Axes['2'].Running $false
+}
+
+Test 'an axis near enough is left where it is' {
+    $s, $mount = New-Ready
+    $s.State.Axes['1'].Position += 14 * $degree
+    Reset-Travel $mount
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'stopping everything falls back to stopping at once, and never throws' {
+    $s, $mount = New-Ready
+    $s.State.RefuseK = $true
+    Stop-All $mount
+    Assert-Equal ((Get-Motion $s) -join ' ') ':K1 :L1 :K2 :L2'
+    $s.State.Silent = '.'
+    Stop-All $mount
+}
+
 # ---- results
 
 foreach ($f in $failures) { Write-Host "FAIL $f" }
