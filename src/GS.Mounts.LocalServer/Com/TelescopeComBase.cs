@@ -507,7 +507,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     // Allowed whoever has control: stopping is always welcome.
     public void AbortSlew() => Invoke(nameof(AbortSlew), "",
-        () => Session.Command(Checked(layer => layer.AbortSlew())));
+        () => Session.Command(Checked(layer => _ = layer.BeginAbortSlew())));
 
     public void MoveAxis(TelescopeAxes Axis, double Rate) => Invoke(nameof(MoveAxis), Text($"{Axis}, {Rate}"), () =>
     {

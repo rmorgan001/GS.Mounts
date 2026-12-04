@@ -1001,9 +1001,44 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    /// <summary>Stops a slew, park, home or move-axis motion, and resumes tracking if it was on.</summary>
+    /// <summary>
+    /// Stops a slew, park, home or move-axis motion, resumes tracking if it was on, and returns when the axes are
+    /// at rest.
+    /// </summary>
     /// <exception cref="MountParkedException">The mount is parked.</exception>
-    public void AbortSlew()
+    public void AbortSlew() => Abort(underWay: null);
+
+    /// <summary>
+    /// The same, but returns once the axes have been told to stop, as an ASCOM client expects.
+    /// <see cref="Slewing"/> reads true until they are at rest, and any command given meanwhile waits for that.
+    /// The task ends when the abort has; a failure after the return is also the <see cref="LastError"/>.
+    /// </summary>
+    /// <exception cref="MountParkedException">The mount is parked.</exception>
+    public Task BeginAbortSlew()
+    {
+        var underWay = new TaskCompletionSource();
+        // A thread of its own: it blocks while the axes brake, and a stop must not queue behind other work.
+        var abort = Task.Factory.StartNew(() =>
+            {
+                try
+                {
+                    Abort(underWay.SetResult);
+                }
+                catch (Exception e) when (underWay.Task.IsCompleted)
+                {
+                    _lastError = e;
+                    System.Diagnostics.Trace.TraceError("Aborting: {0}", e.Message);
+                    throw;
+                }
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        Task.WaitAny(underWay.Task, abort);
+        // What failed before the stop was under way is the caller's to hear.
+        if (!underWay.Task.IsCompleted) abort.GetAwaiter().GetResult();
+        return abort;
+    }
+
+    // "underWay" is called once the axes have been told to stop and no other command can get in before the end.
+    private void Abort(Action? underWay)
     {
         _parking.RequireUnparked(nameof(AbortSlew));
         Note("AbortSlew", $"{Named(_motion?.State)}|{Tracking}");
@@ -1017,6 +1052,7 @@ public sealed class PointingLayer : IDisposable
             StopBoth();
             lock (_commands)
             {
+                underWay?.Invoke();
                 EndMotion();
                 lock (_apply)
                 {
