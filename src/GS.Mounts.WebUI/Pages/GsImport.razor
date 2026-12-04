@@ -83,7 +83,7 @@
                     </label>
                     @if (group.Blocked is { } blocked)
                     {
-                        <Notice About="@(blocked)">@blocked</Notice>
+                        <Notice About="@(blocked)" Here="true">@blocked</Notice>
                     }
                     <table>
                         <tbody>

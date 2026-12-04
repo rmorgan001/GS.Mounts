@@ -1,16 +1,36 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
 @inject IStringLocalizer<Strings> Text
 
-@if (_view.Showing)
+@* Drawn at the foot of the window, by its layout, unless it belongs where it is written. *@
+@if (Foot is null)
 {
-    <div class="@($"{Class} notice")" role="@Role">
-        <div>@ChildContent</div>
-        <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
-    </div>
+    @Box
 }
 
 @code {
     private readonly NoticeViewModel _view = new();
+    private bool _gone;
+
+    [CascadingParameter]
+    private NoticeBoard? Board { get; set; }
+
+    private NoticeBoard? Foot => Here ? null : Board;
+
+    /// <summary>Stays where it is written, as in a dialog, which the foot of the window lies behind.</summary>
+    [Parameter]
+    public bool Here { get; set; }
+
+    internal bool Showing => _view.Showing;
+
+    internal RenderFragment Box => __builder =>
+    {
+        if (!_view.Showing) return;
+        <div @key="this" class="@($"{Class} notice")" role="@Role">
+            <div>@ChildContent</div>
+            <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
+        </div>
+    };
 
     [Parameter]
     public string Class { get; set; } = "message";
@@ -29,11 +49,22 @@
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
-    protected override void OnParametersSet() => _view.Show(About);
+    protected override void OnParametersSet()
+    {
+        _view.Show(About);
+        Foot?.Put(this);
+    }
 
     private async Task Close()
     {
         if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
         else _view.Close();
+        if (!_gone) Foot?.Put(this);
+    }
+
+    public void Dispose()
+    {
+        _gone = true;
+        Foot?.Remove(this);
     }
 }

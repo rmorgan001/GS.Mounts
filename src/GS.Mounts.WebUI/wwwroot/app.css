@@ -371,6 +371,12 @@ td.poll-Error { color: var(--red); }
 .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: .9em 0; }
 .notice button.notice-close { flex: none; min-width: 0; padding: 0 .35rem; border: 0; background: transparent; color: inherit; font-size: 1rem; line-height: 1.4; opacity: .75; }
 .notice button.notice-close:hover { opacity: 1; }
+/* Along the foot of the window, above the status bar, and in sight however long the page is. */
+.page-foot { position: sticky; bottom: 0; z-index: 45; margin-top: auto; }
+.page-notices { zoom: .75; max-height: 40vh; overflow-y: auto; padding: 0 1.5rem; }
+.page-notices .notice { margin: .5em 0; }
+/* Beside the messages in the corner, so that neither covers the other. */
+body:has(.toasts) .page-notices { padding-right: min(31rem, 50%); }
 
 /* ===== Dashboard ===== */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; }

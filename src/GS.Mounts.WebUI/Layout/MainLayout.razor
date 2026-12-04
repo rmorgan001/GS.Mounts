@@ -68,8 +68,13 @@
             </a>
         </nav>
         <div class="page">
-            <main>@Body</main>
-            <SectionOutlet SectionName="@StatusBar" />
+            <CascadingValue Value="_notices" IsFixed="true">
+                <main>@Body</main>
+            </CascadingValue>
+            <div class="page-foot">
+                <NoticeFoot Board="_notices" />
+                <SectionOutlet SectionName="@StatusBar" />
+            </div>
         </div>
     </div>
 </div>
@@ -77,6 +82,8 @@
 @code {
     /// <summary>Where a page puts what lies along the foot of the window.</summary>
     public const string StatusBar = "status-bar";
+
+    private readonly NoticeBoard _notices = new();
 
     private static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
 
