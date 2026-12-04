@@ -251,7 +251,8 @@ Differences from GSServer or the spec, and choices made here, to confirm:
 - Slots do not save axis travel. Forks use GSServer's Polar profile (axis 1 +/-115, axis 2 -90 to 90): with the
   geometry's defaults the fork home position was out of reach. Altazimuth uses +/-210 and -10 to 80.
 - A slew that misses its target is reported in `LastError` without a fault.
-- `MoveAxis(axis, 0)` returns when the axis has stopped.
+- `MoveAxis(axis, 0)` returns when the axis has stopped. It stops only motion started by `MoveAxis` on that axis and
+  restores the earlier tracking, with any rate offsets; it does not end a slew (owner, 2026-12-04).
 - ADR rule 1: the layer holds its own per-session locks while a driver waits for replies. The transport has no
   lock. Emergency stop and abort send their stops before taking them. Confirm this reading of the rule.
 
@@ -388,7 +389,8 @@ Choices made here, where the spec names members but not behaviour, to confirm:
   limit. The path there is not checked.
 - `AxisPulse` adds a rate to an axis; it is refused if it would end further past a limit.
 - Raw commands send the text as given and are not subject to limits. They are logged with their own sequence
-  numbers, from 1,000,000,000.
+  numbers, from 1,000,000,000. The one exception: a driver may refuse text (`IRawCommandGuard`), and the Sky-Watcher
+  driver refuses any holding the bootloader command, `:Q`.
 - Under ASCOM-only control the API cannot move, send raw commands or reach the driver's extension.
 - The simulator API changes the running mount until the slot's settings change.
 - Errors are the same ASCOM exceptions the telescopes raise.

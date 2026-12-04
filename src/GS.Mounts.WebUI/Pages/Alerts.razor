@@ -30,10 +30,21 @@
     [SupplyParameterFromQuery(Name = "slot")]
     private int? OfSlot { get; set; }
 
+    // The mount the address last named: only a new one overrides the filter chosen on the page.
+    private int? _named;
+
     protected override void OnInitialized()
     {
         _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
-        if (_alerts is not null) _view = new AlertsViewModel(_alerts) { Slot = OfSlot };
+        if (_alerts is not null) _view = new AlertsViewModel(_alerts);
+    }
+
+    // Going from one mount's notices to all of them keeps this page, with another address.
+    protected override void OnParametersSet()
+    {
+        if (_view is null || OfSlot == _named) return;
+        _named = OfSlot;
+        _view.Slot = OfSlot;
     }
 
     protected override void OnAfterRender(bool firstRender)
