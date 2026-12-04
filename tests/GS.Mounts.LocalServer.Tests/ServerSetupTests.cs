@@ -114,6 +114,27 @@ public sealed class ServerSetupTests : IDisposable
         view.Has(MonitorType.Debug).ShouldBeFalse();
     }
 
+    // The session log is written whatever is ticked under devices, categories and types: it needs its own box only.
+    [Fact]
+    public void Resetting_the_monitor_s_dialog_leaves_only_what_the_session_log_needs()
+    {
+        var view = new MonitorSettingsViewModel(Setup) { StartMonitor = true, LogMonitor = true, LogSession = false };
+        view.Set(MonitorType.Data, true);
+
+        view.Reset();
+
+        (view.LogSession, view.StartMonitor, view.LogMonitor).ShouldBe((true, false, false));
+        Enum.GetValues<MonitorDevice>().Where(view.Has).ShouldBeEmpty();
+        Enum.GetValues<MonitorCategory>().Where(view.Has).ShouldBeEmpty();
+        Enum.GetValues<MonitorType>().Where(view.Has).ShouldBeEmpty();
+        // The boxes only, until they are saved.
+        _h.Settings.Server.Logging.Types.ShouldNotBeEmpty();
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        var saved = _h.Settings.Server.Logging;
+        (saved.LogSession, saved.StartMonitor, saved.LogMonitor).ShouldBe((true, false, false));
+        (saved.Devices.Count, saved.Categories.Count, saved.Types.Count).ShouldBe((0, 0, 0));
+    }
+
     [Fact]
     public async Task The_logs_page_holds_the_monitor_s_dialog_closed()
     {
@@ -130,7 +151,7 @@ public sealed class ServerSetupTests : IDisposable
             var page = WebUtility.HtmlDecode(await client.GetStringAsync("/logs"));
 
             page.ShouldContain("class=\"confirm-backdrop setup-dialog closed\"");
-            foreach (var words in new[] { "Monitor</button>", "Devices", "Categories", "Types", "Alignment" })
+            foreach (var words in new[] { "Monitor</button>", "Devices", "Categories", "Types", "Alignment", "Reset</button>" })
                 page.ShouldContain(words);
             page.ShouldNotContain("href=\"settings\">Settings</a></div>");
         }
