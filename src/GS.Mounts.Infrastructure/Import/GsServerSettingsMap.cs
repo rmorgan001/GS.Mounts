@@ -95,6 +95,11 @@ internal static class GsServerSettingsMap
 
     internal static string Show(AxisPosition p) => $"{Show(Math.Round(p.Axis1Degrees, 5))}, {Show(Math.Round(p.Axis2Degrees, 5))}";
 
+    // Settings that mean something only together. Some saved without the rest, where GSServer's own defaults were not
+    // found, are told of rather than silently left out.
+    private static RejectedValueException Incomplete(string names) =>
+        new($"SkyTelescope.{names}: not all are saved, so nothing is imported from them");
+
     // Latitude, Longitude, Elevation: degrees and metres, as here.
     private static ImportItem? Site(GsServerValues values)
     {
@@ -103,7 +108,8 @@ internal static class GsServerSettingsMap
         var elevation = values.Number("Elevation");
         // A temperature no site may have is left behind rather than refused with the place.
         var temperature = values.Number("Temperature") is >= -50 and <= 60 and var air ? air : (double?)null;
-        if (latitude is null || longitude is null) return null;
+        if (latitude is null && longitude is null) return null;
+        if (latitude is null || longitude is null) throw Incomplete("Latitude and Longitude");
         return new ImportItem(ImportGroup.Site,
             slot => slot with
             {
@@ -223,7 +229,8 @@ internal static class GsServerSettingsMap
     {
         var ra = values.Number("GuideRateOffsetX");
         var dec = values.Number("GuideRateOffsetY");
-        if (ra is null || dec is null) return null;
+        if (ra is null && dec is null) return null;
+        if (ra is null || dec is null) throw Incomplete("GuideRateOffsetX and GuideRateOffsetY");
         var rates = new GuideRateSettings(ra.Value * SiderealDegreesPerSecond, dec.Value * SiderealDegreesPerSecond);
         return new ImportItem(ImportGroup.Guiding, slot => slot with { GuideRates = rates },
         [
@@ -302,7 +309,7 @@ internal static class GsServerSettingsMap
         var altitude = values.Number("AxisHzTrackingLimit");
         if (tracking is null && slewing is null) return null;
         var on = tracking == true || slewing == true;
-        if (on && altitude is null) return null;
+        if (on && altitude is null) throw Incomplete("AxisHzTrackingLimit and its switches");
         var minimum = on ? altitude!.Value : -90;
         return new ImportItem(ImportGroup.Limits,
             slot => slot with { Limits = Limits(slot) with { MinimumAltitudeDegrees = minimum } },
@@ -313,7 +320,8 @@ internal static class GsServerSettingsMap
     {
         var on = values.Switch("SyncLimitOn");
         var limit = values.Number("SyncLimit");
-        if (on != false && limit is null) return null;
+        if (on == true && limit is null) throw Incomplete("SyncLimitOn and SyncLimit");
+        if (on is null && limit is null) return null;
         var saved = on == false ? null : limit;
         return new ImportItem(ImportGroup.Limits, slot => slot with { SyncLimitDegrees = saved },
             [("Largest sync", s => Show(s.SyncLimitDegrees))]);
@@ -326,7 +334,9 @@ internal static class GsServerSettingsMap
         var x = values.Number("AxisLimitX");
         var lower = values.Number("AxisLowerLimitY");
         var upper = values.Number("AxisUpperLimitY");
-        if (x is null || lower is null || upper is null) return null;
+        if (x is null && lower is null && upper is null) return null;
+        if (x is null || lower is null || upper is null)
+            throw Incomplete("AxisLimitX, AxisLowerLimitY and AxisUpperLimitY");
         var travel = new AxisTravelSettings(x.Value, lower.Value, upper.Value);
         return new ImportItem(ImportGroup.Limits, slot => slot with { AxisTravel = travel },
         [
