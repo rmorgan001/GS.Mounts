@@ -76,11 +76,17 @@ public sealed class LinkRecoveryTests
         h.Transport.Expect("stop\r");
         h.Transport.Expect("stop\r", reply.Length == 0 ? [] : [(1d, reply)]);
         h.Transport.Expect("stop\r"); // the last stop
+        // Looked at as the change is told, on the link's own thread: whoever sees the mount given up can read why.
+        var explained = false;
+        h.Link.StateChanged += (_, state) =>
+        {
+            if (state == LinkState.Disconnected) explained = h.Log.Entries.Any(e => e.Event == LinkEvent.ReopenFailed);
+        };
 
         h.Send(h.Request("j\r", RequestKind.Poll));
 
         Wait(() => h.Link.State == LinkState.Disconnected);
-        h.Log.Entries.ShouldContain(e => e.Event == LinkEvent.ReopenFailed);
+        Wait(() => Volatile.Read(ref explained));
     }
 
     [Fact]

@@ -38,14 +38,16 @@ public sealed class TransportTests : IDisposable
         return transport;
     }
 
-    // Answers the next datagram with the given reply.
-    private Task<string> Answer(string reply) => Task.Run(async () =>
+    // Answers the next datagram with the given reply. On a thread of its own: the tests wait for the reply on theirs,
+    // and the thread pool, busy with other tests, can be longer than that wait in getting round to it.
+    private Task<string> Answer(string reply) => Task.Factory.StartNew(() =>
     {
-        var received = await _mount.ReceiveAsync();
+        var from = new IPEndPoint(IPAddress.Any, 0);
+        var received = _mount.Receive(ref from);
         var bytes = Encoding.ASCII.GetBytes(reply);
-        await _mount.SendAsync(bytes, bytes.Length, received.RemoteEndPoint);
-        return Encoding.ASCII.GetString(received.Buffer);
-    });
+        _mount.Send(bytes, bytes.Length, from);
+        return Encoding.ASCII.GetString(received);
+    }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
     [Fact]
     public async Task A_UDP_command_is_one_datagram_and_its_reply_is_read_back()
