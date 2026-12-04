@@ -232,6 +232,27 @@
         }).catch(function () { /* refused by the browser */ });
     };
 
+    // Opens this window's notices panel for a pop-out of it, or leaves it open. False if there is none to open.
+    window.gsmShowNotices = function () {
+        var badge = document.querySelector('.alert-centre:not(.floating) .alert-badge');
+        if (!badge) return false;
+        if (badge.getAttribute('aria-expanded') !== 'true') badge.click();
+        return true;
+    };
+
+    // A pop-out's notice button: the notices show in the window that opened it, or else in a full-size one.
+    window.gsmOpenNotices = function () {
+        var main = window.opener;
+        try {
+            if (main && !main.closed && main.gsmShowNotices && main.gsmShowNotices()) {
+                main.focus(); // The browser may refuse.
+                return;
+            }
+        } catch (e) { /* the opener has gone to another site */ }
+        var made = window.open('notices', 'gs-mounts-main', 'width=1000,height=800');
+        if (made) made.focus();
+    };
+
     // The menu folded to its pictures.
     var menuKey = 'gsm-menu-collapsed';
 
