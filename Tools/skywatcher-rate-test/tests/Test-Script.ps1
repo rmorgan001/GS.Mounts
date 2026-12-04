@@ -206,6 +206,128 @@ Test 'stopping everything falls back to stopping at once, and never throws' {
     Stop-All $mount
 }
 
+# ---- Task 3: conditions, trials and what is written
+
+$out = Join-Path ([IO.Path]::GetTempPath()) "rate-test-$([guid]::NewGuid().ToString('N'))"
+function Invoke-Run($s, [string] $name, [hashtable] $with = @{}) {
+    $s.State.TimeScale = 20
+    $folder = Join-Path $out $name
+    $arguments = @{ MountIsClear = $true; Transceive = $s.Transceive; OutDir = $folder; Pace = 0.2; MeasureSeconds = 1; Repeats = 1; Seed = 7 }
+    foreach ($k in $with.Keys) { $arguments[$k] = $with[$k] }
+    & $script @arguments 6> $null
+    $folder
+}
+function Get-Trials($folder) { @(Import-Csv (Join-Path $folder 'trials.csv')) }
+
+Test 'a fault given to a running axis is found, sized, and repaired by stopping first' {
+    $s = New-StandIn
+    $s.State.FaultFactor = 1.00167
+    $folder = Invoke-Run $s 'fast' @{ Groups = 'control', 'same', 'workaround'; Repeats = 2 }
+    $trials = Get-Trials $folder
+    foreach ($t in $trials | Where-Object Condition -EQ 'control') { Assert-Equal $t.Result 'ok' }
+    $resent = @($trials | Where-Object Condition -EQ 'resend-3.5')
+    Assert-Equal $resent.Count 2
+    foreach ($t in $resent) {
+        Assert-Equal $t.Result 'WRONG'
+        Assert-Near ([double]$t.ErrorPercent) 0.167 0.01
+        Assert-Equal $t.RepairResult 'ok'
+    }
+    foreach ($t in $trials | Where-Object { $_.Condition -in 'stop-first-same', 'stop-first-change', 'other-axis' }) {
+        Assert-Equal $t.Result 'ok'
+    }
+    $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
+    foreach ($want in '3\.47', 'completed', '\| resend-3\.5 \| 2 \| 2 \| 0 \| \+0\.1[67]\d* \| 2 \|', '\| control \| 2 \| 0 \|') {
+        if ($summary -notmatch $want) { throw "summary lacks $want" }
+    }
+    if (-not (Select-String -Path (Join-Path $folder 'trace.log') -Pattern ':X10F00000000 =' -Quiet)) { throw 'no trace' }
+    Assert-Equal $s.State.Axes['1'].Running $false
+    Assert-Equal $s.State.Axes['2'].Running $false
+}
+
+Test 'a slow fault is recorded with its sign' {
+    $s = New-StandIn
+    $s.State.FaultFactor = 0.99710
+    $trials = Get-Trials (Invoke-Run $s 'slow' @{ Groups = 'same' })
+    foreach ($t in $trials) { Assert-Near ([double]$t.ErrorPercent) -0.29 0.01 }
+}
+
+Test 'every condition runs the asked number of times, in an order its seed fixes' {
+    $names = { param($folder) (Get-Trials $folder | ForEach-Object Condition) -join ',' }
+    $one = & $names (Invoke-Run (New-StandIn) 'order1' @{ Groups = 'control', 'same', 'dec'; Repeats = 2 })
+    $two = & $names (Invoke-Run (New-StandIn) 'order2' @{ Groups = 'control', 'same', 'dec'; Repeats = 2 })
+    Assert-Equal $one $two
+    $counted = @($one -split ',' | Group-Object)
+    Assert-Equal $counted.Count 7
+    foreach ($g in $counted) { Assert-Equal $g.Count 2 }
+}
+
+Test 'without the goto group there is no GoTo and nothing faster than eight times sidereal' {
+    $s = New-StandIn
+    $trials = Get-Trials (Invoke-Run $s 'all')
+    Assert-Equal $trials.Count (@(Get-Conditions | Where-Object Group -NE 'goto').Count)
+    foreach ($t in $trials) { if ($t.Result -ne 'ok') { throw "$($t.Condition) $($t.Result) $($t.ErrorPercent)" } }
+    if ($s.State.Received -match '^:X[12]04') { throw 'sent a GoTo' }
+    foreach ($c in $s.State.Received | Where-Object { $_ -match '^:X[12]02' }) {
+        if ([Math]::Abs([Convert]::ToInt64($c.Substring(5), 16) / 1024) -gt 8.001 * $sidereal) { throw "commanded $c" }
+    }
+}
+
+Test 'the goto group runs when asked' {
+    $s = New-StandIn
+    $trials = Get-Trials (Invoke-Run $s 'goto' @{ Groups = 'goto'; IncludeGoTo = $true })
+    Assert-Equal $trials.Count 2
+    Assert-Equal (@($s.State.Received -match '^:X104')).Count 2
+}
+
+Test 'the goto group is not run by naming it alone, nor an unknown group' {
+    $s = New-StandIn
+    Assert-Throws { Invoke-Run $s 'no-goto' @{ Groups = 'goto' } } 'IncludeGoTo'
+    Assert-Throws { Invoke-Run $s 'unknown' @{ Groups = 'nonsense' } } 'nonsense'
+    Assert-Equal $s.State.Received.Count 0
+}
+
+Test 'without the switch nothing is sent' {
+    $s = New-StandIn
+    Assert-Throws { & $script -Transceive $s.Transceive } 'MountIsClear'
+    Assert-Equal $s.State.Received.Count 0
+}
+
+Test 'a mount that is moving is left moving' {
+    $s = New-StandIn
+    $s.State.Axes['1'].Running = $true
+    Assert-Throws { Invoke-Run $s 'busy' } 'moving'
+    if ($s.State.Received -match '^:(K|L)') { throw 'stopped a mount it had not started' }
+}
+
+Test 'a mount that falls silent ends the run, is told to stop, and keeps what was done' {
+    $s = New-StandIn
+    $s.State.DiesAfter = 150
+    $folder = Join-Path $out 'silent'
+    Assert-Throws { Invoke-Run $s 'silent' @{ Groups = 'control', 'same'; Repeats = 5 } 3> $null } 'no reply'
+    foreach ($want in ':K1', ':L1', ':K2', ':L2') { if ($s.State.Received -cnotcontains $want) { throw "never sent $want" } }
+    if ((Get-Trials $folder).Count -lt 1) { throw 'no finished trials kept' }
+    if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'stopped early') { throw 'summary does not say so' }
+}
+
+Test 'too few readings are unmeasured, not ok' {
+    $s, $mount = New-Ready
+    $slow = New-Mount { param($c) Start-Sleep -Milliseconds 300; & $s.Transceive $c }.GetNewClosure()
+    $slow.Identity = $mount.Identity; $slow.Origin = $mount.Origin
+    $trial = Invoke-Trial $slow (Get-Conditions | Where-Object Name -EQ 'control') -MeasureSeconds 0.7 -Pace 0.1
+    Assert-Equal $trial.Result 'unmeasured'
+}
+
+Test 'groups can be given as one comma separated word, as from a command prompt' {
+    $folder = Invoke-Run (New-StandIn) 'comma' @{ Groups = 'control,dec' }
+    Assert-Equal (Get-Trials $folder).Count 3
+}
+
+Test 'a port that is not there is said plainly' {
+    Assert-Throws { & $script -Port COM250 -MountIsClear -OutDir (Join-Path $out 'noport') } 'COM250'
+}
+
+Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+
 # ---- results
 
 foreach ($f in $failures) { Write-Host "FAIL $f" }

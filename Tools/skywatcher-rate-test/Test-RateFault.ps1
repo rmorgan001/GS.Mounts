@@ -12,6 +12,19 @@ param(
     [int] $Baud = 115200,
     # Confirms that the mount may move and that someone is watching it.
     [switch] $MountIsClear,
+    # Which conditions to run; all but goto unless given.
+    [string[]] $Groups,
+    [ValidateRange(1, 1000)] [int] $Repeats = 10,
+    # Adds the conditions that start with a short GoTo.
+    [switch] $IncludeGoTo,
+    [ValidateRange(0.5, 600)] [double] $MeasureSeconds = 10,
+    # Fixes the order of the trials; one is chosen and recorded otherwise.
+    [int] $Seed,
+    [string] $OutDir,
+    # A stand-in for the serial port, for trying the script without a mount.
+    [scriptblock] $Transceive,
+    # Shortens the waits, for trying the script against a stand-in.
+    [ValidateRange(0.01, 1)] [double] $Pace = 1,
     # Defines the functions and does nothing else.
     [switch] $LoadOnly
 )
@@ -22,6 +35,8 @@ $SiderealDaySeconds = 86164.0905
 $TravelLimitDegrees = 20.0
 $TravelReturnDegrees = 15.0
 $FastestMultiple = 8
+# The faults seen are 0.17 % and 0.29 %; good trials were within 0.003 %.
+$WrongBeyondPercent = 0.05
 
 # ---- Talking to the controller --------------------------------------------------------------------------------
 
@@ -216,4 +231,258 @@ function Initialize-Mount($mount) {
     $mount.Origin = Read-Sample $mount
 }
 
+# ---- Conditions and trials ------------------------------------------------------------------------------------
+
+# A rate is given as a multiple of sidereal; below zero is the other way. Each trial starts an axis from a stop at
+# Start, waits At seconds, takes the Action's steps, and expects the axis then to run at Expect.
+function New-Condition($name, $group, $action = @(), [double] $start = 1, [double] $expect = $start, [double] $at = 3.5,
+    [int] $axis = 1, [double] $goTo = 0) {
+    [pscustomobject]@{ Name = $name; Group = $group; Axis = $axis; Start = $start; At = $at; Action = @($action); Expect = $expect; GoTo = $goTo }
+}
+
+function Get-Conditions {
+    $same = @{ Axis = 1; Rate = 1 }
+    # 0.05 arcseconds a second against sidereal's 15.0410686.
+    $slowDec = @{ Axis = 2; Rate = 0.05 / 15.0410686 }
+
+    New-Condition 'control' 'control'
+    foreach ($after in 0.2, 1, 3.5, 10) { New-Condition "resend-$after" 'same' $same -at $after }
+    New-Condition 'resend-twice' 'repeats' $same, $same
+    New-Condition 'change-up-0.33' 'change' @{ Axis = 1; Rate = 1.0033 } -expect 1.0033
+    New-Condition 'change-down-0.33' 'change' @{ Axis = 1; Rate = 0.9967 } -expect 0.9967
+    New-Condition 'change-up-1' 'change' @{ Axis = 1; Rate = 1.01 } -expect 1.01
+    New-Condition 'change-and-back' 'change' @{ Axis = 1; Rate = 1.01 }, @{ Pause = 2 }, $same
+    foreach ($multiple in 0.5, 2, 8) {
+        New-Condition "control-${multiple}x" 'speed' -start $multiple
+        New-Condition "resend-${multiple}x" 'speed' @{ Axis = 1; Rate = $multiple } -start $multiple
+    }
+    New-Condition 'control-reverse' 'direction' -start -1
+    New-Condition 'resend-reverse' 'direction' @{ Axis = 1; Rate = -1 } -start -1
+    New-Condition 'control-dec' 'dec' -axis 2
+    New-Condition 'resend-dec' 'dec' @{ Axis = 2; Rate = 1 } -axis 2
+    New-Condition 'stop-first-same' 'workaround' @{ Stop = 1 }, $same
+    New-Condition 'stop-first-change' 'workaround' @{ Stop = 1 }, @{ Axis = 1; Rate = 1.0033 } -expect 1.0033
+    New-Condition 'other-axis' 'workaround' $slowDec
+    New-Condition 'goto-control' 'goto' -goTo 2
+    New-Condition 'goto-resend' 'goto' $same -goTo 2
+}
+
+# A short GoTo of axis 1, towards where the run started.
+function Invoke-GoTo($mount, [double] $degrees) {
+    $sample = Read-Sample $mount
+    $towards = (Get-Offset $mount $sample 1) -gt 0 ? -1 : 1
+    $target = [int]($sample.Axis1 + $towards * $degrees * $mount.Identity.CountsPerRev[0] / 360)
+    [void](Send-Mount $mount ('X104{0:X8}{1}' -f $target, ('0' * 16)))
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        Start-Sleep -Milliseconds 200
+        [void](Read-Sample $mount)
+        if ($watch.Elapsed.TotalSeconds -gt 120) { throw 'The GoTo did not finish in two minutes.' }
+    } while (Get-Running $mount 1)
+}
+
+# A speed against what was commanded: its error in percent and what that makes it.
+function Get-Verdict($speed, [double] $commanded) {
+    if ($null -eq $speed) { return [pscustomobject]@{ Error = $null; Result = 'unmeasured' } }
+    $percent = ($speed / $commanded - 1) * 100
+    [pscustomobject]@{ Error = $percent; Result = [Math]::Abs($percent) -gt $WrongBeyondPercent ? 'WRONG' : 'ok' }
+}
+
+# Waits, still watching that the mount answers and stays within its bound.
+function Wait-Watching($mount, [double] $seconds) {
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while ($watch.Elapsed.TotalSeconds -lt $seconds) {
+        [void](Read-Sample $mount)
+        Start-Sleep -Milliseconds ([int][Math]::Max(0, [Math]::Min(500, 1000 * ($seconds - $watch.Elapsed.TotalSeconds))))
+    }
+}
+
+# Pace shortens every wait, for trying the script against a stand-in.
+function Invoke-Trial($mount, $condition, [double] $MeasureSeconds = 10, [double] $Pace = 1) {
+    $axis = $condition.Axis
+    $sidereal = Get-Sidereal $mount $axis
+    $settle = 1.0 * $Pace
+    if ($condition.GoTo) { Invoke-GoTo $mount $condition.GoTo }
+
+    Start-Axis $mount $axis ($condition.Start * $sidereal)
+    $at = $condition.At * $Pace
+    $before = $null
+    # Long enough to measure before acting, once the axis is up to speed.
+    if ($condition.At -ge 2) {
+        Wait-Watching $mount $settle
+        $before = (Measure-Speed $mount $axis ($at - $settle)).Speed
+    }
+    else { Wait-Watching $mount $at }
+
+    foreach ($step in $condition.Action) {
+        if ($step.ContainsKey('Pause')) { Wait-Watching $mount ($step.Pause * $Pace) }
+        elseif ($step.ContainsKey('Stop')) { Stop-Axis $mount $step.Stop }
+        else { Start-Axis $mount $step.Axis ($step.Rate * (Get-Sidereal $mount $step.Axis)) }
+    }
+
+    Wait-Watching $mount $settle
+    $after = (Measure-Speed $mount $axis $MeasureSeconds).Speed
+    $commanded = $condition.Expect * $sidereal
+    $verdict = Get-Verdict $after $commanded
+
+    $repair = $null; $repairVerdict = $null
+    if ($verdict.Result -eq 'WRONG') {
+        Stop-Axis $mount $axis
+        Start-Axis $mount $axis $commanded
+        Wait-Watching $mount $settle
+        $repair = (Measure-Speed $mount $axis $MeasureSeconds).Speed
+        $repairVerdict = Get-Verdict $repair $commanded
+    }
+    foreach ($each in 1, 2) { if (Get-Running $mount $each) { Stop-Axis $mount $each } }
+
+    [pscustomobject]@{
+        Time         = Get-Date -Format 'HH:mm:ss'
+        Condition    = $condition.Name
+        Group        = $condition.Group
+        Axis         = $axis
+        Commanded    = [Math]::Round($commanded, 4)
+        Before       = $null -eq $before ? $null : [Math]::Round($before, 4)
+        After        = $null -eq $after ? $null : [Math]::Round($after, 4)
+        ErrorPercent = $null -eq $verdict.Error ? $null : [Math]::Round($verdict.Error, 4)
+        Result       = $verdict.Result
+        Repair       = $null -eq $repair ? $null : [Math]::Round($repair, 4)
+        RepairResult = $repairVerdict ? $repairVerdict.Result : $null
+    }
+}
+
+# ---- Results --------------------------------------------------------------------------------------------------
+
+function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDictionary] $settings, [string] $outcome) {
+    $id = $mount.Identity
+    $lines = [Collections.Generic.List[string]]::new()
+    $lines.Add('# Rate fault test'); $lines.Add('')
+    $lines.Add("Outcome: $outcome"); $lines.Add('')
+    $lines.Add('## Mount'); $lines.Add('')
+    if ($id) {
+        $lines.Add("- Firmware $($id.Firmware), model code $($id.Model) (reply to :e1 $($id.Version))")
+        $lines.Add("- Steps a revolution $($id.StepsPerRev -join ', '); advanced counts a revolution $($id.CountsPerRev -join ', ')")
+        $lines.Add("- Timer $($id.TimerHz) Hz; capabilities $($id.Capabilities)")
+    }
+    $lines.Add(''); $lines.Add('## Settings'); $lines.Add('')
+    foreach ($key in $settings.Keys) { $lines.Add("- ${key}: $($settings[$key])") }
+    $lines.Add(''); $lines.Add('## Results'); $lines.Add('')
+    $lines.Add("Wrong is a speed more than $WrongBeyondPercent % from the commanded one. Repaired is right again after a stop and a start.")
+    $lines.Add('')
+    $lines.Add('| Condition | Tried | Wrong | Unmeasured | Mean error of the wrong, % | Repaired |')
+    $lines.Add('|---|---|---|---|---|---|')
+    $order = @(Get-Conditions | ForEach-Object Name)
+    foreach ($group in $trials | Group-Object Condition | Sort-Object { $order.IndexOf($_.Name) }) {
+        $wrong = @($group.Group | Where-Object Result -EQ 'WRONG')
+        $mean = $wrong.Count ? ('{0:+0.0000;-0.0000}' -f ($wrong | Measure-Object ErrorPercent -Average).Average) : ''
+        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} |' -f $group.Name, $group.Count, $wrong.Count,
+                @($group.Group | Where-Object Result -EQ 'unmeasured').Count, $mean,
+                @($wrong | Where-Object RepairResult -EQ 'ok').Count))
+    }
+    Set-Content -Path $path -Value $lines
+}
+
+# ---- The serial port ------------------------------------------------------------------------------------------
+
+function Open-Serial([string] $name, [int] $baud) {
+    $serial = [IO.Ports.SerialPort]::new($name, $baud, [IO.Ports.Parity]::None, 8, [IO.Ports.StopBits]::One)
+    $serial.Handshake = [IO.Ports.Handshake]::None
+    $serial.DtrEnable = $false
+    $serial.RtsEnable = $false
+    $serial.NewLine = "`r"
+    $serial.ReadTimeout = 1000
+    $serial.WriteTimeout = 1000
+    try { $serial.Open() }
+    catch {
+        throw "Cannot open $name`: $($_.Exception.Message) Ports on this computer: $([IO.Ports.SerialPort]::GetPortNames() -join ', ')"
+    }
+    $serial
+}
+
+function Get-SerialTransceive($serial) {
+    {
+        param([string] $command)
+        $serial.DiscardInBuffer()
+        $serial.Write("$command`r")
+        try {
+            # Past an echo, and past anything left over.
+            do { $line = $serial.ReadLine() } until ($line -match '^[=!]')
+            "$line`r"
+        }
+        catch [TimeoutException] { $null }
+    }.GetNewClosure()
+}
+
 if ($LoadOnly) { return }
+
+# ---- The run --------------------------------------------------------------------------------------------------
+
+if (-not $MountIsClear) {
+    throw 'This moves the mount. Put it at home, check both axes can turn 20 degrees each way, stay with it, and add -MountIsClear.'
+}
+$known = @(Get-Conditions | ForEach-Object Group | Select-Object -Unique)
+$asked = @($Groups | ForEach-Object { $_ -split ',' } | ForEach-Object Trim | Where-Object { $_ })
+if (-not $asked) { $asked = @($known | Where-Object { $_ -ne 'goto' -or $IncludeGoTo }) }
+foreach ($group in $asked) {
+    if ($group -notin $known) { throw "There is no group '$group'. The groups are: $($known -join ', ')." }
+    if ($group -eq 'goto' -and -not $IncludeGoTo) { throw 'The goto group makes GoTos: add -IncludeGoTo as well.' }
+}
+if ($IncludeGoTo -and 'goto' -notin $asked) { $asked += 'goto' }
+if (-not $Transceive -and -not $Port) { throw "Give the serial port with -Port. Ports on this computer: $([IO.Ports.SerialPort]::GetPortNames() -join ', ')" }
+if (-not $Seed) { $Seed = Get-Random -Minimum 1 -Maximum 100000 }
+
+# Every condition the asked number of times, shuffled so that none is tied to a time of the run.
+$plan = @(foreach ($i in 1..$Repeats) { Get-Conditions | Where-Object Group -In $asked })
+$random = [Random]::new($Seed)
+for ($i = $plan.Count - 1; $i -gt 0; $i--) {
+    $j = $random.Next($i + 1)
+    $plan[$i], $plan[$j] = $plan[$j], $plan[$i]
+}
+
+$serial = $null
+if (-not $Transceive) {
+    $serial = Open-Serial $Port $Baud
+    $Transceive = Get-SerialTransceive $serial
+}
+if (-not $OutDir) { $OutDir = Join-Path (Get-Location).Path "rate-test-$(Get-Date -Format 'yyyy-MM-dd-HHmmss')" }
+[void](New-Item -ItemType Directory -Force -Path $OutDir)
+$OutDir = (Resolve-Path $OutDir).Path
+
+$mount = New-Mount $Transceive
+$trace = [IO.StreamWriter]::new((Join-Path $OutDir 'trace.log'))
+$trace.AutoFlush = $true
+$mount.Trace = $trace
+$trials = [Collections.Generic.List[object]]::new()
+$settings = [ordered]@{
+    Date = Get-Date -Format 'yyyy-MM-dd HH:mm'; Port = $serial ? "$Port at $Baud baud" : 'stand-in'
+    Groups = $asked -join ', '; Repeats = $Repeats; 'Measure seconds' = $MeasureSeconds; Seed = $Seed; Pace = $Pace
+}
+$moving = $false
+$outcome = 'stopped early (Ctrl+C)'
+try {
+    Initialize-Mount $mount
+    Write-Host "Firmware $($mount.Identity.Firmware). $($plan.Count) trials; Ctrl+C stops the mount. Results in $OutDir"
+    $moving = $true
+    $number = 0
+    foreach ($condition in $plan) {
+        $number++
+        Reset-Travel $mount
+        $trial = Invoke-Trial $mount $condition -MeasureSeconds $MeasureSeconds -Pace $Pace
+        $trials.Add($trial)
+        $trial | Export-Csv -Path (Join-Path $OutDir 'trials.csv') -Append -NoTypeInformation
+        Write-Host ('{0} {1,4}/{2} {3,-18} error {4,8} %  {5}{6}' -f $trial.Time, $number, $plan.Count, $trial.Condition,
+            $trial.ErrorPercent, $trial.Result, ($trial.RepairResult ? "  after stop and start: $($trial.RepairResult)" : ''))
+    }
+    $outcome = 'completed'
+}
+catch {
+    $outcome = "stopped early: $($_.Exception.Message)"
+    throw
+}
+finally {
+    # First of all, and only for a mount this run has set moving.
+    if ($moving) { Stop-All $mount }
+    Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome
+    $trace.Dispose()
+    if ($serial) { $serial.Dispose() }
+    Write-Host "Outcome: $outcome. Summary: $(Join-Path $OutDir 'summary.md')"
+}
