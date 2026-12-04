@@ -460,9 +460,10 @@ public sealed class MountLink : IMountLink, IDisposable
             // Any failure here, whatever its type, must end in a disconnected slot rather than a dead thread.
             // Before the mount is given up, one last try to stop it, over whatever line there is.
             LastStop();
-            lock (_intake) SetState(LinkState.Disconnected);
+            // Said why before it is said to be given up, so that whoever sees that can read this.
             _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
                 _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
+            lock (_intake) SetState(LinkState.Disconnected);
             FailQueued("not connected: " + e.Message);
             _claim?.Dispose();
             _claim = null;
