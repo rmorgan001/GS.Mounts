@@ -108,6 +108,45 @@ public sealed class FirstStartTests : IDisposable
         data.Sites.GetAll().ShouldBeEmpty();
     }
 
+    // Loading moves a damaged file aside, and with no backup writes nothing in its place.
+    [Theory]
+    [InlineData("settings.json")]
+    [InlineData("sites.json")]
+    public void The_start_after_a_damaged_file_is_not_a_first_start(string name)
+    {
+        File.WriteAllText(File_(name), "damaged");
+        using (Open()) { }
+
+        using var again = Open();
+
+        again.Settings.GetSlot(1).IsConfigured.ShouldBeFalse();
+        NothingWasSetUp(again);
+    }
+
+    [Theory]
+    [InlineData("settings.json.bak")]
+    [InlineData("settings.v1.bak")]
+    [InlineData("sites.json.bak")]
+    public void A_folder_with_a_backup_left_is_not_new(string name)
+    {
+        File.WriteAllText(File_(name), "{}");
+
+        using var data = Open();
+
+        data.Settings.GetSlot(1).IsConfigured.ShouldBeFalse();
+        NothingWasSetUp(data);
+    }
+
+    [Fact]
+    public void Other_files_in_the_folder_do_not_stop_a_first_start()
+    {
+        File.WriteAllText(File_("support.json"), "{}");
+
+        using var data = Open();
+
+        data.Settings.GetSlot(1).DisplayName.ShouldBe("My-Sim");
+    }
+
     [Fact]
     public void Simulating_every_mount_writes_nothing()
     {

@@ -1320,6 +1320,6 @@ browser.
 
 ## What a new installation starts with (owner, 2026-12-04)
 
-A first start, with neither `settings.json` nor `sites.json`, saves the site Launch Complex 39 and sets up mount 1 as
+A first start, in a folder with no settings or sites file of any kind, saves the site Launch Complex 39 and sets up mount 1 as
 the simulator My-Sim (German equatorial) there, with the voice on and the park position Park Home
 (`docs/specs/new-install-defaults.md`). Existing installations are not touched.
