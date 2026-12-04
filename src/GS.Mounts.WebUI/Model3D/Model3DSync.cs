@@ -78,9 +78,11 @@ public sealed class Model3DSync(
     /// <param name="home">The slot's home position, or null for the usual one.</param>
     /// <param name="heading">The compass element, as the viewer takes it.</param>
     /// <param name="panel">The coordinates panel's element, used when the choices put one there.</param>
+    /// <param name="northernDeclinationMirrored">The mount counts its declination axis the other way.</param>
     public async Task Apply(
         Model3DSettings chosen, AlignmentMode arrangement, double at, (AxisPosition Axes, PierSide Side)? position,
-        AxisPosition? home, object? heading, object? panel = null)
+        AxisPosition? home, object? heading, object? panel = null,
+        bool northernDeclinationMirrored = false)
     {
         var asking = (chosen, arrangement, at);
         if (_failedAt is { } failed && asking == _asked && now() - failed < RetryAfter) return;
@@ -137,7 +139,7 @@ public sealed class Model3DSync(
             _latitude = at;
         }
 
-        var pose = Where(chosen, arrangement, at, position, home);
+        var pose = Where(chosen, arrangement, at, position, home, northernDeclinationMirrored);
         if (pose != _pose)
         {
             await viewer.Pose(pose.X, pose.Y, pose.Z, pose.YCentre);
@@ -149,12 +151,14 @@ public sealed class Model3DSync(
     // A mount that is not connected stands at home: the model would otherwise lie as its parts were made.
     private static (double X, double Y, double Z, double YCentre) Where(
         Model3DSettings chosen, AlignmentMode arrangement, double at, (AxisPosition Axes, PierSide Side)? position,
-        AxisPosition? home)
+        AxisPosition? home, bool northernDeclinationMirrored)
     {
         if (position is { } known)
-            return Model3DScene.Pose(arrangement, at, known.Axes, known.Side, chosen);
-        var geometry = new AxisGeometry(new GeometryOptions(arrangement, at));
+            return Model3DScene.Pose(arrangement, at, known.Axes, known.Side, chosen, northernDeclinationMirrored);
+        var geometry = new AxisGeometry(new GeometryOptions(arrangement, at)
+            { NorthernDeclinationMirrored = northernDeclinationMirrored });
         var axes = home ?? DefaultPositions.Home(geometry);
-        return Model3DScene.Pose(arrangement, at, axes, geometry.SideOfPier(geometry.MountToApp(axes)), chosen);
+        return Model3DScene.Pose(arrangement, at, axes, geometry.SideOfPier(geometry.MountToApp(axes)), chosen,
+            northernDeclinationMirrored);
     }
 }

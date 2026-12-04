@@ -93,6 +93,25 @@ public sealed class AutoHomeTests
         ShouldAgreeWithTheSensors(h, offset);
     }
 
+    // GSServer applies the offset to its application angle, which a Sky-Watcher counts the other way north of the
+    // equator.
+    [Theory]
+    [InlineData(90)]
+    [InlineData(-90)]
+    public async Task A_mirrored_declination_axis_takes_the_offset_the_other_way(int offset)
+    {
+        using var reference = new LayerHarness();
+        using var h = new LayerHarness(
+            options: o => o with { Geometry = o.Geometry with { NorthernDeclinationMirrored = true } },
+            simulator: SwitchedOnAt(reference, 20, -15));
+
+        await h.Layer.AutoHome(declinationOffsetDegrees: offset);
+        h.WaitWhileSlewing();
+
+        h.Layer.LastError.ShouldBeNull();
+        ShouldAgreeWithTheSensors(h, -offset);
+    }
+
     [Theory]
     [InlineData(91)]
     [InlineData(-91)]

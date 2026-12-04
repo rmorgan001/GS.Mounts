@@ -31,12 +31,14 @@ public static class PointingOptionsFactory
     /// <summary>The options of a slot for a mount of a type and capabilities, which come from its driver.</summary>
     /// <exception cref="SettingsException">The slot has no observing site.</exception>
     public static PointingOptions From(
-        SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities, AxisSpeed? speed = null)
+        SlotSettings slot, AlignmentMode mode, MountCapabilities capabilities, AxisSpeed? speed = null,
+        bool northernDeclinationMirrored = false)
     {
         var site = slot.Site?.Custom?.ToObservingSite()
                    ?? throw new SettingsException($"{SlotLabel.ChooserName(slot.Slot)} has no observing site \u2014 open Setup");
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {
+            NorthernDeclinationMirrored = northernDeclinationMirrored,
             HourAngleLimitEastDegrees = (slot.Limits ?? Unchosen).HourAngleLimitEastDegrees,
             HourAngleLimitWestDegrees = (slot.Limits ?? Unchosen).HourAngleLimitWestDegrees
         }, slot.AxisTravel);
