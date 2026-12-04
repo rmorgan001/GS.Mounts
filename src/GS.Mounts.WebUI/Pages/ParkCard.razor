@@ -56,7 +56,7 @@
             <label>@Text["Axis2"] (°) <input @bind="edit.Axis2" inputmode="decimal" /></label>
             @if (Parks.ErrorMessage is { } refused)
             {
-                <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(refused)">@refused</Notice>
+                <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(refused)" Here="true">@refused</Notice>
             }
             <div class="row">
                 <button type="button" @onclick="Parks.UseCurrent">@Text["UseCurrent"]</button>

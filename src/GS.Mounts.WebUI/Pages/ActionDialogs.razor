@@ -13,7 +13,7 @@
             <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" /></label>
             @if (View.ErrorMessage is { } refused)
             {
-                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)">@refused</Notice>
+                <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>
             }
             <div class="row">
                 <button type="button" class="go" disabled="@(!may.CanSlewAsync)" @onclick="() => Off(View.ConfirmSlew)">@Text["Slew"]</button>

@@ -3,5 +3,14 @@
 
 @* For a window to itself, such as the guide or a hand control: no menu and no header. *@
 <DataBanner />
-@Body
+<CascadingValue Value="_notices" IsFixed="true">
+    @Body
+</CascadingValue>
+<div class="page-foot">
+    <NoticeFoot Board="_notices" />
+</div>
 <AlertCentre Floating="true" />
+
+@code {
+    private readonly NoticeBoard _notices = new();
+}

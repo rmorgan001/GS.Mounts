@@ -88,17 +88,56 @@ public sealed class NoticeTests : IDisposable
         notice.Value.ShouldContain("title=\"Close\"");
     }
 
-    // A message written straight into a page would have no X.
     [Fact]
-    public void No_page_writes_a_notification_of_its_own()
+    public async Task A_notification_on_a_page_shows_at_the_foot_of_the_window()
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
+
+        var said = page.IndexOf("Disconnect GS Mount 1", StringComparison.Ordinal);
+        var content = page.IndexOf("</main>", StringComparison.Ordinal);
+        content.ShouldBeGreaterThan(0);
+        said.ShouldBeGreaterThan(content);
+        Regex.IsMatch(page[content..said], "class=\"page-notices\"").ShouldBeTrue();
+        Regex.Matches(page, "Disconnect GS Mount 1").Count.ShouldBe(1);
+    }
+
+    // At the foot of the page it would lie behind the dialog that it is about.
+    [Theory]
+    [InlineData("ActionDialogs", "refused")]
+    [InlineData("AutoHomeDialog", "refused")]
+    [InlineData("GpsDialog", "refused")]
+    [InlineData("SpiralDialog", "refused")]
+    [InlineData("SetupPartDialog", "refused")]
+    [InlineData("ParkCard", "refused")]
+    public void A_dialog_keeps_its_own_notification(string page, string about)
+    {
+        var text = File.ReadAllText(Path.Combine(WebUi(), "Pages", page + ".razor"));
+
+        var notice = text.Split('\n').Single(line => line.Contains("<Notice ") && line.Contains($"About=\"@({about})\""));
+        notice.ShouldContain("Here=\"true\"");
+    }
+
+    private static string WebUi()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "src", "GS.Mounts.WebUI")))
             folder = folder.Parent;
-        folder.ShouldNotBeNull();
+        return Path.Combine(folder.ShouldNotBeNull().FullName, "src", "GS.Mounts.WebUI");
+    }
 
-        var own = Directory.EnumerateFiles(Path.Combine(folder.FullName, "src", "GS.Mounts.WebUI"), "*.razor",
-                SearchOption.AllDirectories)
+    // A message written straight into a page would have no X.
+    [Fact]
+    public void No_page_writes_a_notification_of_its_own()
+    {
+        var own = Directory.EnumerateFiles(WebUi(), "*.razor", SearchOption.AllDirectories)
             .Where(f => Regex.IsMatch(File.ReadAllText(f), "<(p|div) class=\"(message|banner)[ \"]"))
             .Select(Path.GetFileName)
             .ToArray();
