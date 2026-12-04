@@ -339,30 +339,33 @@ public sealed class DataFolderTests : IDisposable
     }
 
     [Fact]
-    public async Task The_settings_page_offers_copies_that_say_they_hold_site_locations()
+    public async Task The_settings_page_offers_a_package_alone_and_says_it_holds_site_locations()
     {
         Fill(_normal, "usual");
         using var snapshots = Taking(_normal);
 
         var page = await Page("/settings", new SupportTools(snapshots, _logs, null, false, _ => { }, Choices));
 
-        page.ShouldContain("Create support copy (includes site locations)");
-        page.ShouldContain("Create support package (includes site locations)");
+        // Said once, above the button, and not again on it.
+        page.ShouldContain("observing site locations");
+        page.ShouldContain("Create support package</button>");
+        page.ShouldNotContain("support copy");
+        page.ShouldNotContain("includes site locations");
         page.ShouldNotContain("Using support data");
-        page.ShouldNotContain("class=\"support-copy\" disabled");
+        page.ShouldNotContain("class=\"support-package\" disabled");
     }
 
     [Fact]
-    public async Task With_an_override_the_copies_are_not_offered()
+    public async Task With_an_override_the_package_is_not_offered()
     {
         var page = await Page("/settings", new SupportTools(null, "", _support, false, _ => { }, Choices));
 
-        page.ShouldContain("class=\"support-copy\" disabled");
+        page.ShouldContain("class=\"support-package\" disabled");
         page.ShouldContain("Not available while using support data");
     }
 
     [Fact]
-    public void A_package_opens_its_folder_and_the_tray_makes_both()
+    public void The_tray_makes_a_package_and_opens_its_folder()
     {
         Fill(_normal, "usual");
         using var snapshots = Taking(_normal);
@@ -371,15 +374,13 @@ public sealed class DataFolderTests : IDisposable
         using var lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
         var tray = new TrayMenu(_h.Slots, lifetime, _ => true, _ => { }, null, support: support);
 
-        tray.CreateSupportCopy().ShouldContain(Path.Combine(_logs, "Snapshots"));
-        opened.ShouldBeEmpty();
         tray.CreateSupportPackage().ShouldContain("GS.Mounts-Support-");
 
         opened.ShouldBe([_logs]);
         var none = new TrayMenu(_h.Slots, lifetime, _ => true, _ => { }, null,
             support: new SupportTools(null, "", _support, false, opened.Add, Choices));
         (none.CanCopy, none.UsingSupportData).ShouldBe((false, true));
-        none.CreateSupportCopy().ShouldContain("Not available");
+        none.CreateSupportPackage().ShouldContain("Not available");
     }
 
     [Theory]

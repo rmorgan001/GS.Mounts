@@ -65,14 +65,11 @@ public sealed class TrayMenu(
         if (ui is not null) open(new Uri(ui, "notices").ToString());
     }
 
-    /// <summary>Support copies can be made.</summary>
+    /// <summary>A support package can be made.</summary>
     public bool CanCopy => support?.CanCopy == true;
 
     /// <summary>Support data is in use.</summary>
     public bool UsingSupportData => support?.SupportDataPath is not null;
-
-    /// <summary>Writes a support copy. Returns what to tell the user.</summary>
-    public string CreateSupportCopy() => Tell(() => TrayText.CopyMade(support!.CreateCopy()));
 
     /// <summary>Writes a support package and shows its folder. Returns what to tell the user.</summary>
     public string CreateSupportPackage() => Tell(() => TrayText.PackageMade(support!.CreatePackage()));

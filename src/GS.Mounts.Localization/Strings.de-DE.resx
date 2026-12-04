@@ -675,10 +675,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SupportData" xml:space="preserve"><value>Supportdaten aus {0} werden verwendet</value></data>
   <data name="SimulatingAll" xml:space="preserve"><value>Alle Montierungen werden simuliert; nichts wird gespeichert</value></data>
   <data name="Support" xml:space="preserve"><value>Support</value></data>
-  <data name="SupportNote" xml:space="preserve"><value>Eine Kopie enthält die Einstellungen und die Beobachtungsstandorte, nie den Zugangscode. Ein Paket enthält zusätzlich die Protokolle der letzten zwei Tage.</value></data>
-  <data name="SupportCopy" xml:space="preserve"><value>Supportkopie erstellen (mit Standorten)</value></data>
-  <data name="SupportPackage" xml:space="preserve"><value>Supportpaket erstellen (mit Standorten)</value></data>
-  <data name="SupportCopyMade" xml:space="preserve"><value>Supportkopie gespeichert in {0}</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>Ein Paket enthält die Einstellungen, die Beobachtungsstandorte und die Protokolle der letzten zwei Tage, nie den Zugangscode.</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>Supportpaket erstellen</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Supportpaket gespeichert in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Nicht verfügbar, solange Supportdaten verwendet oder alle Montierungen simuliert werden.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Entwickleroptionen anzeigen</value></data>

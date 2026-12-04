@@ -4,7 +4,7 @@
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
 
-@* Copies of the settings for support, on the settings page. *@
+@* The package for support, on the settings page. *@
 @if (Services.GetService(typeof(ISupport)) is ISupport support)
 {
     <section class="support-card">
@@ -15,8 +15,6 @@
             <p class="no-admin"><small>@Text["SupportUnavailable"]</small></p>
         }
         <div class="stack">
-            <button type="button" class="support-copy" disabled="@(_busy || !support.CanCopy)"
-                    @onclick="() => Copy(support)">@Text["SupportCopy"]</button>
             <button type="button" class="support-package" disabled="@(_busy || !support.CanCopy)"
                     @onclick="() => Package(support)">@Text["SupportPackage"]</button>
         </div>
@@ -58,8 +56,6 @@
             Fail(e.Message);
         }
     }
-
-    private Task Copy(ISupport support) => Make(support.CreateCopy, "SupportCopyMade");
 
     private Task Package(ISupport support) => Make(support.CreatePackage, "SupportPackageMade");
 
