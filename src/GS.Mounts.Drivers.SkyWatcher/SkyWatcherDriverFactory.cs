@@ -30,6 +30,9 @@ public sealed class SkyWatcherDriverFactory : IMountDriverFactory
     public string DriverId => "SkyWatcher";
 
     /// <inheritdoc />
+    public bool NorthernDeclinationMirrored => true;
+
+    /// <inheritdoc />
     public IDriverSettingsDescriptor Settings { get; } = new SkyWatcherSettingsDescriptor();
 
     /// <inheritdoc />

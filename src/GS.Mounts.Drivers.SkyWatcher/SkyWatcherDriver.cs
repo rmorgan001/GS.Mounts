@@ -84,7 +84,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         ["Base_Mesh", "RA_Axis", "Dec_Axis", "Saddle_Mesh"]);
 
     /// <inheritdoc />
-    public DriverCapabilities Capabilities { get; private set; } = new(DriverTier.Axis, new MountCapabilities());
+    public DriverCapabilities Capabilities { get; private set; } =
+        new(DriverTier.Axis, new MountCapabilities()) { NorthernDeclinationMirrored = true };
 
     /// <inheritdoc />
     public AlignmentMode Alignment { get; private set; } = AlignmentMode.GermanPolar;

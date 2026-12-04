@@ -197,9 +197,11 @@ public static class Model3DScene
     /// <param name="side">The pointing state.</param>
     /// <param name="settings">The adjustments.</param>
     public static (double X, double Y, double Z, double YCentre) Pose(
-        AlignmentMode mode, double latitude, AxisPosition mount, PierSide side, Model3DSettings settings)
+        AlignmentMode mode, double latitude, AxisPosition mount, PierSide side, Model3DSettings settings,
+        bool northernDeclinationMirrored = false)
     {
-        var geometry = new AxisGeometry(new GeometryOptions(mode, latitude));
+        var geometry = new AxisGeometry(new GeometryOptions(mode, latitude)
+            { NorthernDeclinationMirrored = northernDeclinationMirrored });
         var app = geometry.MountToApp(mount);
         double primary, secondary;
         if (mode == AlignmentMode.AltAz) (primary, secondary) = (app.Axis1Degrees, app.Axis2Degrees);

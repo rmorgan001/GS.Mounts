@@ -28,6 +28,11 @@ public sealed record GeometryOptions(AlignmentMode Mode, double LatitudeDegrees)
     /// </summary>
     public double HourAngleLimitEastDegrees { get; init; }
 
+    /// <summary>
+    /// North of the equator the mount counts a German declination axis the other way from the simulator.
+    /// </summary>
+    public bool NorthernDeclinationMirrored { get; init; }
+
     /// <summary>The same limit west of the meridian.</summary>
     public double HourAngleLimitWestDegrees { get; init; }
 

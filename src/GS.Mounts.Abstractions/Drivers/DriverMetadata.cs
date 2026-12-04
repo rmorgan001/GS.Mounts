@@ -46,6 +46,12 @@ public sealed record DriverCapabilities(DriverTier Tier, MountCapabilities Mount
 {
     /// <summary>How fast the mount slews, or null for the usual figures.</summary>
     public AxisSpeed? Speed { get; init; }
+
+    /// <summary>
+    /// In the northern hemisphere a German mount's declination axis counts the other way from the simulator's, as
+    /// a Sky-Watcher mount's does.
+    /// </summary>
+    public bool NorthernDeclinationMirrored { get; init; }
 }
 
 /// <summary>How fast an axis can be driven.</summary>
