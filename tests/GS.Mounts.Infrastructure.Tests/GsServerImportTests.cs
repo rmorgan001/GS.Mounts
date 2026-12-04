@@ -15,8 +15,8 @@
  */
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -207,6 +207,34 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     // ---- Mapping and applying ------------------------------------------------------------------------------
+
+    private sealed class MirroredDriver : IDriverSettingsSchema
+    {
+        public string DriverId => "SkyWatcher";
+        public IDriverSettingsDescriptor Settings { get; } = new NoSettings();
+        public bool NorthernDeclinationMirrored => true;
+        public void Validate(SlotSettings slot) { }
+    }
+
+    private sealed class NoSettings : IDriverSettingsDescriptor
+    {
+        public string DriverId => "SkyWatcher";
+        public IReadOnlyList<DriverSettingField> Fields => [];
+    }
+
+    [Fact]
+    public void Park_positions_are_turned_for_a_mount_whose_declination_axis_is_mirrored()
+    {
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, DriverId = "SkyWatcher" });
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
+        Put("1.0.0.0", change: text => With(text, "Latitude", "33.5"));
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site, ImportGroup.Park]);
+
+        // GSServer's application angles (90, 90) and (60, 70), as a northern Sky-Watcher counts them.
+        _settings.GetSlot(1).Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Default", new AxisPosition(90, 90)), ("Roof", new AxisPosition(60, 110))]);
+    }
 
     [Fact]
     public void Every_group_is_applied_in_one_save()

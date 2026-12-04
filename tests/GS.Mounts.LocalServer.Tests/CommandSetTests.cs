@@ -15,9 +15,7 @@
  */
 using System.Net;
 using System.Text.RegularExpressions;
-using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
-using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Drivers.SkyWatcher;
 using GS.Mounts.Drivers.Tests.SkyWatcher;
@@ -31,25 +29,13 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The advanced or basic command set of a Sky-Watcher mount, chosen in its own card.</summary>
 public sealed class CommandSetTests : IDisposable
 {
-    // A Sky-Watcher whose controller is the fake one.
-    private sealed class Factory(FakeSkyWatcher mount) : IMountDriverFactory
-    {
-        private readonly SkyWatcherDriverFactory _real = new();
-        public string DriverId => _real.DriverId;
-        public IDriverSettingsDescriptor Settings => _real.Settings;
-        public void Validate(SlotSettings slot) => _real.Validate(slot);
-
-        public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter) =>
-            _real.Create(slot, clock, waiter) with { Transport = mount };
-    }
-
     private readonly SessionHarness _h = new();
     private readonly FakeSkyWatcher _mount = new();
     private readonly SlotManager _slots;
 
     public CommandSetTests()
     {
-        _slots = new SlotManager(_h.Services with { Drivers = [.. _h.Services.Drivers, new Factory(_mount)] });
+        _slots = new SlotManager(_h.Services with { Drivers = [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)] });
         _h.Settings.Save(SessionHarness.Simulated(6) with { DriverId = "SkyWatcher" });
     }
 
@@ -59,7 +45,7 @@ public sealed class CommandSetTests : IDisposable
         _h.Dispose();
     }
 
-    private SlotSetup Service() => new(_slots, _h.Settings, [.. _h.Services.Drivers, new Factory(_mount)]);
+    private SlotSetup Service() => new(_slots, _h.Settings, [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)]);
 
     private SlotSetupViewModel View() => new(Service(), 6);
 

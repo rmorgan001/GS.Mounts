@@ -71,7 +71,8 @@ public sealed class MountPanel(
             ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
-            slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome);
+            slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
+            mount?.Driver.Capabilities.NorthernDeclinationMirrored == true);
     }
 
     private static ChartScales Scales(ActiveMount mount)
@@ -326,7 +327,9 @@ public sealed class MountPanel(
 
     public void MoveAxis(Axis axis, double degreesPerSecond)
     {
-        Command(layer => layer.MoveAxis(axis, degreesPerSecond));
+        // The direction buttons move the angle as the model and the sky have it, not as the mount counts it.
+        Command(layer => layer.MoveAxis(axis,
+            axis == Axis.Axis2 && layer.DeclinationMirrored ? -degreesPerSecond : degreesPerSecond));
     }
 
     public void Abort()

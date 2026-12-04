@@ -1035,6 +1035,9 @@ public sealed class PointingLayer : IDisposable
         Commanded?.Invoke(this, MountAnnouncement.Abort);
     }
 
+    /// <summary>See <see cref="AxisGeometry.DeclinationMirrored"/>.</summary>
+    public bool DeclinationMirrored => _geometry.DeclinationMirrored;
+
     /// <summary>
     /// Moves an axis at a rate until set to zero, replacing tracking on that axis. A slew in progress ends.
     /// </summary>
@@ -1315,7 +1318,8 @@ public sealed class PointingLayer : IDisposable
             {
                 // From the sensor to home. The counter then takes the sensor's value there, as in GSServer.
                 var at = _position();
-                Move(at with { Axis2Degrees = at.Axis2Degrees + declinationOffsetDegrees });
+                var offset = _geometry.DeclinationMirrored ? -declinationOffsetDegrees : declinationOffsetDegrees;
+                Move(at with { Axis2Degrees = at.Axis2Degrees + offset });
             }
             token.ThrowIfCancellationRequested();
             Note("AutoHomeAsync", $"Complete: {results[0]}|{results[1]}");
@@ -1555,7 +1559,7 @@ public sealed class PointingLayer : IDisposable
         // Right ascension increases as the hour angle falls.
         if (axis == Axis.Axis1) return positive != south ? -1 : 1;
         var eastSide = SideOfPier == PierSide.East;
-        var north = eastSide != south ? 1 : -1;
+        var north = eastSide != south != _geometry.DeclinationMirrored ? 1 : -1;
         return positive ? north : -north;
     }
 

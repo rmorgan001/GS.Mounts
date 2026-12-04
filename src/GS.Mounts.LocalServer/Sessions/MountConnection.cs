@@ -135,7 +135,8 @@ internal sealed class MountConnection : IDisposable
                 ControllerDelay = device.ControllerDelay
             });
         var options = PointingOptionsFactory.From(
-            settings, driver.Alignment, driver.Capabilities.Mount, driver.Capabilities.Speed);
+            settings, driver.Alignment, driver.Capabilities.Mount, driver.Capabilities.Speed,
+            driver.Capabilities.NorthernDeclinationMirrored);
 
         PointingLayer? layer = null;
         PulseWorker Worker(Axis axis)
@@ -304,7 +305,8 @@ internal sealed class MountConnection : IDisposable
             var resolved = Resolved(settings);
             if (resolved is null)
                 Warn(AlertCatalog.SiteNone(_slot), "There is no site; the mount keeps the one it has, with the other settings");
-            var saved = PointingOptionsFactory.From(resolved ?? kept, now.Geometry.Mode, now.Capabilities);
+            var saved = PointingOptionsFactory.From(resolved ?? kept, now.Geometry.Mode, now.Capabilities,
+                northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
             var site = resolved is null ? now.Site : saved.Site;
             // The mount's angles run the other way across the equator.
             if (site.LatitudeDegrees < 0 != now.Site.LatitudeDegrees < 0)
@@ -313,7 +315,8 @@ internal sealed class MountConnection : IDisposable
                     "The new site is in the other hemisphere and applies when the mount next connects");
                 site = now.Site;
                 // The default park position too is worked out for the geometry in use.
-                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities);
+                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities,
+                    northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
             }
             var next = now with
             {
