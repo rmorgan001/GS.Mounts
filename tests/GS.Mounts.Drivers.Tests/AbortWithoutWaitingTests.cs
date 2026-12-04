@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
+using System.Runtime.ExceptionServices;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using Shouldly;
@@ -77,6 +79,30 @@ public sealed class AbortWithoutWaitingTests
         var from = h.Position();
         h.Elapse(5);
         Math.Abs(h.Position().Axis1Degrees - from.Axis1Degrees).ShouldBeGreaterThan(3);
+    }
+
+    // A debugger takes an exception that leaves code on a thread of its own for unhandled, and stops the server.
+    [Fact]
+    public void A_parked_mount_refuses_on_the_callers_own_thread()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Park();
+        h.WaitWhileSlewing();
+        var raised = new ConcurrentQueue<(Exception Exception, int Thread)>();
+        void See(object? sender, FirstChanceExceptionEventArgs e) =>
+            raised.Enqueue((e.Exception, Environment.CurrentManagedThreadId));
+        AppDomain.CurrentDomain.FirstChanceException += See;
+        try
+        {
+            var refusal = Should.Throw<MountParkedException>(() => { _ = h.Layer.BeginAbortSlew(); });
+
+            raised.Where(r => ReferenceEquals(r.Exception, refusal)).Select(r => r.Thread).Distinct()
+                .ShouldBe([Environment.CurrentManagedThreadId]);
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.FirstChanceException -= See;
+        }
     }
 
     [Fact]
