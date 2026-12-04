@@ -1,6 +1,6 @@
 # A standalone test of the advanced command set's tracking rate fault
 
-Design, 2026-12-04. Status: awaiting the owner's approval.
+Design, 2026-12-04. Status: approved by the owner, 2026-12-04.
 
 ## Intent
 
