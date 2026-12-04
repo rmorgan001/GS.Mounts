@@ -1,0 +1,21 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+
+@if (Board.Notices.Any(notice => notice.Showing))
+{
+    <div class="page-notices">
+        @foreach (var notice in Board.Notices)
+        {
+            @notice.Box
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public NoticeBoard Board { get; set; } = default!;
+
+    protected override void OnInitialized() => Board.Changed += StateHasChanged;
+
+    public void Dispose() => Board.Changed -= StateHasChanged;
+}
