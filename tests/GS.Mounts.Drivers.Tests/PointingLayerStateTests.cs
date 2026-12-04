@@ -71,6 +71,7 @@ public sealed class PointingLayerStateTests
             () => h.Layer.SlewToAltAz(new(150, 40)),
             () => h.Layer.MoveAxis(Axis.Axis1, 1),
             () => h.Layer.AbortSlew(),
+            () => h.Layer.BeginAbortSlew(),
             () => h.Layer.FindHome(),
             () => h.Layer.AutoHome(),
             () => h.Layer.SyncToCoordinates(target),
