@@ -51,6 +51,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private readonly string[] _versionText = ["", ""];
     private readonly string?[] _capabilityBits = [null, null];
     private readonly ControllerStatus[] _status = new ControllerStatus[2];
+    // Kept once a status has said it: a dip in the supply is over long before anyone looks.
+    private volatile bool _lowVoltage;
     private readonly double[] _rateDegrees = new double[2];
     // The requests of each axis's last start for a pulse, which the mount may not have taken.
     private readonly MountRequest[]?[] _pulseStarts = new MountRequest[]?[2];
@@ -150,6 +152,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     /// <inheritdoc />
     public void Initialize(CancellationToken cancellationToken)
     {
+        _lowVoltage = false;
         foreach (var axis in Axes) ReadVersion(axis, cancellationToken);
         foreach (var axis in Axes)
         {
@@ -568,6 +571,7 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
             Capabilities: string.Join(' ', _capabilityBits.Select(c => c ?? "N/A")),
             CanPPec: CanPPec, CanPolarLed: CanPolarLed, CanHomeSensor: HasHomeSensor,
             CanAdvancedCommandSet: SupportsAdvancedCommandSet,
+            LowVoltageError: _lowVoltage, ControllerVoltage: ControllerVoltage(),
             Axis1Version: _versionText[0], Axis2Version: _versionText[1]);
     }
 
@@ -637,6 +641,20 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         }
     }
 
+    // :qx030000 on axis 1, in hundredths of a volt. A controller without it refuses, or answers nothing but zero.
+    private double? ControllerVoltage()
+    {
+        try
+        {
+            var hundredths = Number(Ask(Axis.Axis1, 'q', SkyWatcherProtocol.Hex24(3)));
+            return hundredths > 0 ? hundredths / 100.0 : null;
+        }
+        catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
+        {
+            return null;
+        }
+    }
+
     private static string ModelName(int model) => Models.TryGetValue(model, out var name) ? name : $"Sky-Watcher (model {model})";
 
     private static readonly Dictionary<int, string> Models = new()
@@ -661,21 +679,23 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     private static AxisStatus ToAxisStatus(ControllerStatus status) => new(status.Running && status.Goto, !status.Running, status.Forward);
 
     // =ABC: A bit 0 is 1 for a slew and 0 for a goto, bit 1 is 1 backwards, bit 2 is 1 at high speed; B bit 0 is 1 while
-    // moving; C bit 0 is 1 once the axis is initialised.
-    private static ControllerStatus ParseStatus(string data)
+    // moving; C bit 0 is 1 once the axis is initialised, and bit 2 once the supply has been low.
+    private ControllerStatus ParseStatus(string data)
     {
         if (data.Length != 3) throw new FormatException($"A status is three digits: '{data}'");
         int a = HexDigit(data[0]), b = HexDigit(data[1]), c = HexDigit(data[2]);
+        if ((c & 4) != 0) _lowVoltage = true;
         return new ControllerStatus(
             Running: (b & 1) != 0, Goto: (a & 1) == 0, Backward: (a & 2) != 0, HighSpeed: (a & 4) != 0, Initialised: (c & 1) != 0);
     }
 
-    // X0001: bit 0 is running, bit 6 initialised. It does not say which way or whether it is a goto, so those stay as
-    // the last command left them.
-    private static ControllerStatus ParseAdvancedStatus(string data, ControllerStatus previous)
+    // X0001: bit 0 is running, bit 6 initialised, bit 10 a low supply. It does not say which way or whether it is a
+    // goto, so those stay as the last command left them.
+    private ControllerStatus ParseAdvancedStatus(string data, ControllerStatus previous)
     {
         var bits = (int)SkyWatcherProtocol.ParseHex32(data);
         var running = (bits & 1) != 0;
+        if ((bits & 0x400) != 0) _lowVoltage = true;
         return previous with { Running = running, Goto = running && previous.Goto, Initialised = (bits & 0x40) != 0 };
     }
 
