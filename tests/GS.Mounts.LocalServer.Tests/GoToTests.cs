@@ -37,7 +37,7 @@ public sealed class GoToTests : IDisposable
         view.OpenGoTo();
         // A little way from where the mount points, so it is above the horizon.
         var at = view.State.Snapshot.ShouldNotBeNull().RaDec;
-        view.TargetRightAscension = (at.RightAscensionHours - 0.2).ToString(CultureInfo.CurrentCulture);
+        view.TargetRightAscension = ((at.RightAscensionHours + 23.8) % 24).ToString(CultureInfo.CurrentCulture);
         view.TargetDeclination = 70.ToString(CultureInfo.CurrentCulture);
         return view;
     }
