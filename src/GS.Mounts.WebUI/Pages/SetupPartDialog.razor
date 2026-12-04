@@ -16,7 +16,7 @@
             <button type="button" @onclick="Cancelled">@Text["Cancel"]</button>
             @if (Reset.HasDelegate)
             {
-                <button type="button" @onclick="Reset">@Text["ResetToDefaults"]</button>
+                <button type="button" @onclick="Reset">@Text[ResetLabel]</button>
             }
         </div>
     </div>
@@ -38,9 +38,13 @@
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
-    /// <summary>Puts the defaults back in the boxes; without it there is no button.</summary>
+    /// <summary>Puts the boxes back to a starting choice; without it there is no button.</summary>
     [Parameter]
     public EventCallback Reset { get; set; }
+
+    /// <summary>The name of the words on that button.</summary>
+    [Parameter]
+    public string ResetLabel { get; set; } = "ResetToDefaults";
 
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = default!;
