@@ -675,10 +675,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SupportData" xml:space="preserve"><value>Données d’assistance utilisées depuis {0}</value></data>
   <data name="SimulatingAll" xml:space="preserve"><value>Toutes les montures sont simulées et rien n’est enregistré</value></data>
   <data name="Support" xml:space="preserve"><value>Assistance</value></data>
-  <data name="SupportNote" xml:space="preserve"><value>Une copie contient les réglages et la position des sites d’observation, jamais le code d’accès. Un paquet y ajoute les journaux des deux derniers jours.</value></data>
-  <data name="SupportCopy" xml:space="preserve"><value>Créer une copie d’assistance (avec les sites)</value></data>
-  <data name="SupportPackage" xml:space="preserve"><value>Créer un paquet d’assistance (avec les sites)</value></data>
-  <data name="SupportCopyMade" xml:space="preserve"><value>Copie d’assistance écrite dans {0}</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>Un paquet contient les réglages, la position des sites d’observation et les journaux des deux derniers jours, jamais le code d’accès.</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>Créer un paquet d’assistance</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Paquet d’assistance écrit dans {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Indisponible avec des données d’assistance ou quand toutes les montures sont simulées.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Afficher les options développeur</value></data>

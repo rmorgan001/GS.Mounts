@@ -72,6 +72,39 @@ internal sealed class TrayIcon : IDisposable
         return System.Drawing.Icon.FromHandle(drawn.GetHicon());
     }
 
+    /// <summary>The name at the top of the menu.</summary>
+    internal static ToolStripItem Heading() => new MenuHeading(TrayText.AppName);
+
+    // A menu item for its full width, painted here so that no highlight or shading of the menu's changes its colours.
+    private sealed class MenuHeading : ToolStripMenuItem
+    {
+        private readonly System.Drawing.Font _bold = new(System.Drawing.SystemFonts.MenuFont!, System.Drawing.FontStyle.Bold);
+
+        public MenuHeading(string name) : base(name)
+        {
+            BackColor = System.Drawing.Color.FromArgb(31, 92, 58);
+            ForeColor = System.Drawing.Color.White;
+            Font = _bold;
+        }
+
+        public override bool CanSelect => false;
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var area = new System.Drawing.Rectangle(System.Drawing.Point.Empty, Size);
+            using var back = new System.Drawing.SolidBrush(BackColor);
+            e.Graphics.FillRectangle(back, area);
+            TextRenderer.DrawText(e.Graphics, Text, Font, area, ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing) _bold.Dispose();
+        }
+    }
+
     // Beneath a separator, shown only with developer options on; what they say is read each time the menu opens.
     private static void Developer(ToolStripMenuItem support, TrayMenu actions)
     {
@@ -157,7 +190,7 @@ internal sealed class TrayIcon : IDisposable
             var alertsEntry = new ToolStripMenuItem(actions.AlertsEntry) { Enabled = actions.HasUi };
             alertsEntry.Click += (_, _) => actions.OpenAlerts();
             strip.Opening += (_, _) => alertsEntry.Text = actions.AlertsEntry;
-            strip.Items.AddRange([stop, new ToolStripSeparator(), open, alertsEntry]);
+            strip.Items.AddRange([Heading(), stop, new ToolStripSeparator(), open, alertsEntry]);
             for (var number = 1; number <= Abstractions.Settings.SlotSettings.SlotCount; number++)
             {
                 var slot = number;
@@ -166,9 +199,8 @@ internal sealed class TrayIcon : IDisposable
                 strip.Items.Add(setup);
             }
             var support = new ToolStripMenuItem(TrayText.Support);
-            var copy = new ToolStripMenuItem(TrayText.SupportCopy) { Enabled = actions.CanCopy };
             var package = new ToolStripMenuItem(TrayText.SupportPackage) { Enabled = actions.CanCopy };
-            support.DropDownItems.AddRange([copy, package]);
+            support.DropDownItems.Add(package);
             Developer(support, actions);
             strip.Items.AddRange([new ToolStripSeparator(), support, new ToolStripSeparator(), exit]);
 
@@ -203,11 +235,6 @@ internal sealed class TrayIcon : IDisposable
                             : ToolTipIcon.Error);
                 }
             }
-            copy.Click += (_, _) =>
-            {
-                aboutAlert = false;
-                icon.ShowBalloonTip(5000, TrayText.AppName, actions.CreateSupportCopy(), ToolTipIcon.Info);
-            };
             package.Click += (_, _) =>
             {
                 aboutAlert = false;
