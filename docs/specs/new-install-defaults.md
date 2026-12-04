@@ -20,7 +20,8 @@ configured later.
 
 ## Behaviour
 
-A start is a first start when the data folder has **neither `settings.json` nor `sites.json`**. Then:
+A start is a first start when the data folder has **never held settings or sites**: no `settings.*` or `sites.*`
+file, so neither the files, their backups, nor a damaged one put aside. Then:
 
 | Item | Value |
 |---|---|

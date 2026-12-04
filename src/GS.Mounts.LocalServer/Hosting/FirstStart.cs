@@ -26,9 +26,24 @@ internal static class FirstStart
 {
     private const string Park = "Park Home";
 
-    /// <summary>The folder has neither settings nor sites; asked before either is opened.</summary>
-    public static bool Is(string folder) =>
-        !File.Exists(Path.Combine(folder, "settings.json")) && !File.Exists(Path.Combine(folder, "sites.json"));
+    /// <summary>
+    /// The folder has never held settings or sites: not the files, nor a backup or a damaged one put aside, which
+    /// may be all that loading leaves. Asked before either is opened.
+    /// </summary>
+    public static bool Is(string folder)
+    {
+        try
+        {
+            return !Directory.Exists(folder)
+                   || (!Directory.EnumerateFiles(folder, "settings.*").Any()
+                       && !Directory.EnumerateFiles(folder, "sites.*").Any());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // What cannot be looked into cannot be called new.
+            return false;
+        }
+    }
 
     /// <summary>Saves the launch site, and mount 1 as a simulator that stands there.</summary>
     public static void Create(ISettingsService settings, ISiteManager sites)
