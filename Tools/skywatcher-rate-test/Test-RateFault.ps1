@@ -18,6 +18,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $SiderealDaySeconds = 86164.0905
+# Neither axis goes further than this from where the run started; one further out than the second is brought back.
+$TravelLimitDegrees = 20.0
+$TravelReturnDegrees = 15.0
+$FastestMultiple = 8
 
 # ---- Talking to the controller --------------------------------------------------------------------------------
 
@@ -90,11 +94,13 @@ function Format-Rate([double] $countsPerSecond) {
 function Read-Sample($mount) {
     $data = Send-Mount $mount 'X10F00000000'
     if ($data.Length -ne 32) { throw "The position reply '$data' is not 32 digits" }
-    [pscustomobject]@{
+    $sample = [pscustomobject]@{
         Axis1  = [Convert]::ToInt32($data.Substring(0, 8), 16)
         Axis2  = [Convert]::ToInt32($data.Substring(8, 8), 16)
         Micros = [Convert]::ToUInt64($data.Substring(16, 16), 16)
     }
+    if ($mount.Origin) { Assert-InBounds $mount $sample }
+    $sample
 }
 
 # An axis's speed in counts a second over a window: the least-squares slope of its counts against the controller's
@@ -131,6 +137,83 @@ function Measure-Speed($mount, [int] $axis, [double] $seconds) {
         if ($bottom -gt 0) { $speed = $top / $bottom }
     }
     [pscustomobject]@{ Speed = $speed; Samples = $times.Count }
+}
+
+# ---- Moving ---------------------------------------------------------------------------------------------------
+
+# How far an axis is from where the run started, in degrees.
+function Get-Offset($mount, $sample, [int] $axis) {
+    $counts = $axis -eq 1 ? $sample.Axis1 - $mount.Origin.Axis1 : $sample.Axis2 - $mount.Origin.Axis2
+    $counts * 360.0 / $mount.Identity.CountsPerRev[$axis - 1]
+}
+
+function Assert-InBounds($mount, $sample) {
+    foreach ($axis in 1, 2) {
+        $offset = Get-Offset $mount $sample $axis
+        if ([Math]::Abs($offset) -gt $TravelLimitDegrees) {
+            throw ('Axis {0} is {1:F1} degrees from where it started; the limit is {2} degrees.' -f $axis, $offset, $TravelLimitDegrees)
+        }
+    }
+}
+
+# An axis's sidereal speed in counts a second.
+function Get-Sidereal($mount, [int] $axis) { $mount.Identity.CountsPerRev[$axis - 1] / $SiderealDaySeconds }
+
+function Get-Running($mount, [int] $axis) { ([Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16) -band 1) -ne 0 }
+
+function Start-Axis($mount, [int] $axis, [double] $countsPerSecond) {
+    [void](Send-Mount $mount "X${axis}02$(Format-Rate $countsPerSecond)")
+}
+
+# Stops an axis and waits until the mount says it has.
+function Stop-Axis($mount, [int] $axis, [double] $Timeout = 10) {
+    [void](Send-Mount $mount "K$axis")
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    while (Get-Running $mount $axis) {
+        if ($watch.Elapsed.TotalSeconds -gt $Timeout) { throw "Axis $axis did not stop in $Timeout seconds." }
+        Start-Sleep -Milliseconds 100
+    }
+}
+
+# Tells both axes to stop, by whatever works. Never throws: it is what is done when something else has.
+function Stop-All($mount) {
+    foreach ($axis in 1, 2) {
+        try { [void](Send-Mount $mount "K$axis") }
+        catch {
+            try { [void](Send-Mount $mount "L$axis") }
+            catch { Write-Warning "AXIS $axis MAY STILL BE MOVING: $_ Switch the mount off if it is." }
+        }
+    }
+}
+
+# Brings back an axis that has gone a long way out, until it passes where it started.
+function Reset-Travel($mount) {
+    foreach ($axis in 1, 2) {
+        $offset = Get-Offset $mount (Read-Sample $mount) $axis
+        if ([Math]::Abs($offset) -le $TravelReturnDegrees) { continue }
+        Write-Host ('Bringing axis {0} back {1:F1} degrees; this takes some minutes.' -f $axis, [Math]::Abs($offset))
+        $direction = -[Math]::Sign($offset)
+        Start-Axis $mount $axis ($direction * $FastestMultiple * (Get-Sidereal $mount $axis))
+        while ((Get-Offset $mount (Read-Sample $mount) $axis) * $direction -lt 0) { Start-Sleep -Milliseconds 100 }
+        Stop-Axis $mount $axis
+    }
+}
+
+# Learns the mount, refuses one that cannot or must not be tested, and notes where it starts.
+function Initialize-Mount($mount) {
+    $mount.Identity = Get-Identity $mount
+    if (-not $mount.Identity.Advanced) {
+        throw "Firmware $($mount.Identity.Firmware) (reply $($mount.Identity.Version)) does not have the advanced command set."
+    }
+    $status = @(foreach ($axis in 1, 2) { [Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16) })
+    if (($status[0] -band 1) -or ($status[1] -band 1)) {
+        throw 'An axis is already moving. Stop the mount (and close any other software using it), then run this again.'
+    }
+    foreach ($axis in 1, 2) {
+        if (-not ($status[$axis - 1] -band 0x40)) { [void](Send-Mount $mount "X${axis}0505") }
+    }
+    $mount.Origin = $null
+    $mount.Origin = Read-Sample $mount
 }
 
 if ($LoadOnly) { return }

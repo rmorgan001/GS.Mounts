@@ -11,6 +11,8 @@ function New-StandIn {
         }
         # What a rate given to an axis that is already running is multiplied by; stopping clears it.
         FaultFactor = 1.0
+        # How many of the controller's seconds pass in one of ours.
+        TimeScale   = 1.0
         NeverStops  = $false
         RefuseK     = $false
         Echo        = $false
@@ -27,7 +29,7 @@ function New-StandIn {
         if ($state.Received.Count -gt $state.DiesAfter) { return $null }
         if ($state.Silent -and $command -match $state.Silent) { return $null }
 
-        $now = $state.Clock.Elapsed.TotalSeconds
+        $now = $state.Clock.Elapsed.TotalSeconds * $state.TimeScale
         foreach ($a in $state.Axes.Values) {
             if ($null -ne $a.GoToEnd) {
                 if ($now -ge $a.GoToEnd) { $a.Position = $a.Target; $a.GoToEnd = $null; $a.Running = $false; $a.Speed = 0.0 }
