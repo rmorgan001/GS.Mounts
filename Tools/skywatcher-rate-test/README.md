@@ -1,0 +1,87 @@
+# Sky-Watcher advanced command set: tracking rate fault test
+
+## The fault
+
+On the advanced (`:X`) command set, giving a rate (`:X102`) to an axis that is **already running** at a rate can leave
+it running at the wrong speed. Seen on one mount, controller reply to `:e1` `032F24`:
+
+- about 0.17 % fast in 7 of 24 cases where the same rate was sent again to the right ascension axis, and in none of
+  24 where it was not;
+- sending the rate again did not repair it; stopping the axis and starting it again repaired all 7;
+- on another run, some axes ran about 0.29 % slow.
+
+This program tries that, and variations of it, and records what the controller itself reports: speed is worked out
+from the axis counts and the controller's own microsecond clock (`:X1000F`). Nothing else is involved: it talks to the
+motor controller over the serial port.
+
+## What is needed
+
+- Windows with [PowerShell 7](https://github.com/PowerShell/PowerShell/releases). No installation of this program.
+- A Sky-Watcher mount whose firmware has the advanced command set (after 3.34; the program checks, and refuses others).
+- A serial connection: the mount's USB port, or an EQDIR cable. Not Wi-Fi.
+- **Nothing else using the port.** Close or disconnect GS Mounts, GSServer, EQMOD, the SynScan app and so on.
+
+## Before every run: this moves the mount
+
+- Put the mount in its **home position** and switch it on there.
+- Both axes must be free to turn **20 degrees either way**, with cables and counterweights. The program goes no further:
+  it brings an axis back (at 8 times sidereal, which takes some minutes) once it is 15 degrees out, and stops
+  everything at 20.
+- Nothing moves faster than 8 times sidereal, except the short GoTos of the optional `goto` group.
+- **Stay with the mount. Ctrl+C stops both axes.** If the program says an axis may still be moving, or the cable comes
+  out, switch the mount off.
+
+## Running it
+
+Open PowerShell 7 in this folder. A downloaded script may first need `Unblock-File .\Test-RateFault.ps1`.
+Replace `COM3` with the mount's port (Device Manager lists it). The mount's own USB port usually uses 115200 baud,
+which is assumed; for an EQDIR cable add `-Baud 9600`. A wrong speed shows as "no reply" before anything moves.
+
+Run these in order, and look at each summary before the next.
+
+1. **Check that all is well** (3 trials, about 1 minute). All three should be `ok`.
+
+       pwsh -ExecutionPolicy Bypass -File .\Test-RateFault.ps1 -Port COM3 -MountIsClear -Groups control -Repeats 3
+
+2. **The fault** (50 trials, about 15 to 20 minutes). `control` should have none wrong; the `resend` conditions are
+   the question.
+
+       pwsh -ExecutionPolicy Bypass -File .\Test-RateFault.ps1 -Port COM3 -MountIsClear -Groups control,same
+
+3. **Everything but GoTos** (230 trials, about 1 to 1.5 hours).
+
+       pwsh -ExecutionPolicy Bypass -File .\Test-RateFault.ps1 -Port COM3 -MountIsClear
+
+Optional: add `-IncludeGoTo` to include trials that begin with a 2 degree GoTo of the right ascension axis.
+
+Other settings: `-Repeats` (default 10), `-MeasureSeconds` (default 10), `-Seed` (repeats an earlier order of trials),
+`-OutDir`.
+
+## The conditions
+
+Each trial starts an axis from a stop, waits 3.5 s (or as named), does something, and measures the speed afterwards.
+Wrong means more than 0.05 % from the commanded speed. A wrong axis is then stopped, started again and measured.
+
+| Group | Conditions | What is done to the running axis |
+|---|---|---|
+| control | `control` | nothing |
+| same | `resend-0.2`, `-1`, `-3.5`, `-10` | the same sidereal rate again, after that many seconds |
+| repeats | `resend-twice` | the same rate twice, back to back |
+| change | `change-up-0.33`, `change-down-0.33`, `change-up-1` | a rate that many percent different |
+| | `change-and-back` | 1 % up, and 2 s later back |
+| speed | `control-` and `resend-` `0.5x`, `2x`, `8x` | as above at those multiples of sidereal |
+| direction | `control-reverse`, `resend-reverse` | as above, the other way |
+| dec | `control-dec`, `resend-dec` | as above, on the declination axis |
+| workaround | `stop-first-same`, `stop-first-change` | the axis is stopped before the new rate |
+| | `other-axis` | declination is given a slow rate and right ascension is sent nothing |
+| goto | `goto-control`, `goto-resend` | as `control` and `resend-3.5`, after a short GoTo |
+
+## What to send back
+
+The whole folder the run made, `rate-test-<date and time>`, zipped:
+
+- `summary.md`: the mount's identity, the settings, and wrong out of tried for each condition;
+- `trials.csv`: every trial, with commanded and measured speeds in counts a second;
+- `trace.log`: every command sent and every reply, with this computer's time.
+
+Please also say which mount it is and how it was connected.
