@@ -675,10 +675,8 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportData" xml:space="preserve"><value>In uso i dati di assistenza da {0}</value></data>
   <data name="SimulatingAll" xml:space="preserve"><value>Tutte le montature sono simulate e nulla viene salvato</value></data>
   <data name="Support" xml:space="preserve"><value>Assistenza</value></data>
-  <data name="SupportNote" xml:space="preserve"><value>Una copia contiene le impostazioni e le posizioni dei siti di osservazione, mai il codice di accesso. Un pacchetto aggiunge i log degli ultimi due giorni.</value></data>
-  <data name="SupportCopy" xml:space="preserve"><value>Crea copia di assistenza (con i siti)</value></data>
-  <data name="SupportPackage" xml:space="preserve"><value>Crea pacchetto di assistenza (con i siti)</value></data>
-  <data name="SupportCopyMade" xml:space="preserve"><value>Copia di assistenza scritta in {0}</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>Un pacchetto contiene le impostazioni, le posizioni dei siti di osservazione e i log degli ultimi due giorni, mai il codice di accesso.</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>Crea pacchetto di assistenza</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>

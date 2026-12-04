@@ -697,8 +697,8 @@ rename, and a name that matches none is refused; the monitor runs without logs i
 - `/datadir "<path>"`, or `datadir.override` for a COM-started run (`DataLocation`): everything, logs in
   `<path>\Logs`. A bad override runs on defaults and writes nothing. No snapshots with an override.
 - `/simulate-all` (`ServerData.Simulated`): no settings or sites file is written, and no snapshots are taken.
-- Tray **Support** submenu: copy and package, and with **Show developer options** (`support.json` in the usual
-  folder, off by default): use support data, recent folders (5), simulate all (line 2 of `datadir.override`), use my
+- Tray **Support** submenu: package (no separate copy button, there or on the Settings page), and with
+  **Show developer options** (`support.json` in the usual folder, off by default): use support data, recent folders (5), simulate all (line 2 of `datadir.override`), use my
   own data; then Restart now? (clean shutdown, started again with only the language argument).
   **Differs from the first support spec, to confirm:** `datadir.override` is now read by every run, not only
   COM-started ones, since the restart is not `-Embedding` and "Later" must apply on the next start. The command line

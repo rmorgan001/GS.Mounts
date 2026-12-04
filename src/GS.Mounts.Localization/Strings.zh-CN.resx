@@ -675,10 +675,8 @@
   <data name="SupportData" xml:space="preserve"><value>正在使用来自 {0} 的支持数据</value></data>
   <data name="SimulatingAll" xml:space="preserve"><value>所有赤道仪均为模拟，更改不会保存</value></data>
   <data name="Support" xml:space="preserve"><value>技术支持</value></data>
-  <data name="SupportNote" xml:space="preserve"><value>副本包含设置和观测地点位置，绝不包含访问码。支持包另含最近两天的日志。</value></data>
-  <data name="SupportCopy" xml:space="preserve"><value>创建支持副本（含观测地点）</value></data>
-  <data name="SupportPackage" xml:space="preserve"><value>创建支持包（含观测地点）</value></data>
-  <data name="SupportCopyMade" xml:space="preserve"><value>支持副本已写入 {0}</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>支持包包含设置、观测地点位置和最近两天的日志，绝不包含访问码。</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>创建支持包</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
