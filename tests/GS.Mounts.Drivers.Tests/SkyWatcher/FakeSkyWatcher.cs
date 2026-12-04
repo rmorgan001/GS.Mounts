@@ -45,6 +45,8 @@ public sealed class FakeSkyWatcher : ITransport
         public int VersionMajor = 3, VersionMinor = 0x27;
         public string Capabilities = "0E6000";
         public bool Unsupported;    // answers !0 to :q
+        public long Voltage;         // hundredths of a volt, :q 030000
+        public bool LowVoltage;      // the status flag
         public int Resolution = 4;  // advanced counts to an old step
         public int HomeCounter = int.MinValue; // X000B
         public long? AdvancedTarget; // counts, X04
@@ -131,7 +133,7 @@ public sealed class FakeSkyWatcher : ITransport
             case "00":
                 switch (data)
                 {
-                    case "0001": return "=" + Word((axis.Running ? 1 : 0) | (axis.Initialised ? 0x40 : 0));
+                    case "0001": return "=" + Word((axis.Running ? 1 : 0) | (axis.Initialised ? 0x40 : 0) | (axis.LowVoltage ? 0x400 : 0));
                     case "0002": return "=" + Word(axis.StepsPerTurn * axis.Resolution);
                     case "0003": return "=" + Word(Counts());
                     case "000B": return "=" + Word(axis.HomeCounter);
@@ -181,7 +183,7 @@ public sealed class FakeSkyWatcher : ITransport
             case 'e': return "=" + SkyWatcherProtocol.Hex24((long)axis.Model << 16 | (long)axis.VersionMinor << 8 | (long)axis.VersionMajor);
             case 'f':
                 var a = (axis.Mode is 1 or 3 ? 1 : 0) | (axis.Direction % 2 == 1 ? 2 : 0) | (axis.Mode is 0 or 3 ? 4 : 0);
-                var status = $"={a:X}{(axis.Running ? 1 : 0):X}{(axis.Initialised ? 1 : 0):X}";
+                var status = $"={a:X}{(axis.Running ? 1 : 0):X}{(axis.Initialised ? 1 : 0) | (axis.LowVoltage ? 4 : 0):X}";
                 if (axis.Ramping > 0 && --axis.Ramping == 0) axis.Running = false;
                 return status;
             case 'g': return "=" + axis.HighSpeedRatio.ToString("X2");
@@ -189,6 +191,7 @@ public sealed class FakeSkyWatcher : ITransport
             case 's': return Hex(axis.StepsPerTurn / 360);
             case 'q':
                 if (axis.Unsupported) return "!0";
+                if (data == "030000") return Hex(axis.Voltage);
                 return data == "010000" ? "=" + axis.Capabilities : "=000000";
             case 'D': return Hex(1000);
             case 'd': return Hex(12345);
