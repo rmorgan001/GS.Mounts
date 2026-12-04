@@ -69,13 +69,9 @@ public static class TrayText
         ? Get("TrayRestart")
         : Format("TrayRestartClients", clients) + "\n\n" + Get("TrayRestart");
 
-    public static string SupportCopy => Get("SupportCopy");
-
     public static string SupportPackage => Get("SupportPackage");
 
     public static string CopyUnavailable => Get("SupportUnavailable");
-
-    public static string CopyMade(string path) => Format("SupportCopyMade", path);
 
     public static string PackageMade(string path) => Format("SupportPackageMade", path);
 

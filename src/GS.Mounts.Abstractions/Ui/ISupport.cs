@@ -15,7 +15,7 @@
  */
 namespace GS.Mounts.Abstractions.Ui;
 
-/// <summary>Help for support: copies of the settings, and what a developer's run is using.</summary>
+/// <summary>Help for support: packages to send, and what a developer's run is using.</summary>
 public interface ISupport
 {
     /// <summary>The support data folder in use, or null.</summary>
@@ -27,15 +27,12 @@ public interface ISupport
     /// <summary>The tray's Support menu shows the developer entries. Setting it may throw if it cannot be saved.</summary>
     bool ShowDeveloperOptions { get; set; }
 
-    /// <summary>Copies can be made.</summary>
+    /// <summary>Copies can be made, and so packages.</summary>
     bool CanCopy { get; }
 
-    /// <summary>Writes a support copy now and returns its folder. Failures are thrown, with a message fit to show.</summary>
-    string CreateCopy();
-
     /// <summary>
-    /// Zips the newest copy with the recent logs, opens the folder it is in, and returns the zip's path. Failures are
-    /// thrown, with a message fit to show.
+    /// Copies the settings, zips the copy with the recent logs, opens the folder it is in, and returns the zip's path.
+    /// Failures are thrown, with a message fit to show.
     /// </summary>
     string CreatePackage();
 }

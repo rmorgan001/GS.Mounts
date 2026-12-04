@@ -32,6 +32,47 @@ public sealed class TrayIconTests
         Pixels(drawn).ShouldNotBe(Pixels(blank));
     }
 
+    [Fact]
+    public void The_menu_s_heading_names_the_program_on_a_colour_of_its_own_across_its_width() => OnStaThread(() =>
+    {
+        using var strip = new System.Windows.Forms.ContextMenuStrip();
+        var heading = TrayIcon.Heading();
+        strip.Items.AddRange([heading, new System.Windows.Forms.ToolStripMenuItem("A much longer entry beneath it")]);
+        strip.CreateControl();
+        strip.Size = strip.GetPreferredSize(System.Drawing.Size.Empty);
+        strip.PerformLayout();
+        using var drawn = new System.Drawing.Bitmap(strip.Width, strip.Height);
+        strip.DrawToBitmap(drawn, new System.Drawing.Rectangle(System.Drawing.Point.Empty, strip.Size));
+
+        heading.Text.ShouldBe("GreenSwamp Mounts");
+        // A heading, not an entry: nothing happens to it.
+        heading.CanSelect.ShouldBeFalse();
+        heading.BackColor.ShouldNotBe(strip.BackColor);
+        foreach (var x in new[] { heading.Bounds.Left + 2, heading.Bounds.Right - 3 })
+            drawn.GetPixel(x, heading.Bounds.Top + 1).ToArgb().ShouldBe(heading.BackColor.ToArgb());
+    });
+
+    // Windows' menus belong to a thread of this kind.
+    private static void OnStaThread(Action test)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                test();
+            }
+            catch (Exception e)
+            {
+                failure = e;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+    }
+
     private static int[] Pixels(System.Drawing.Bitmap picture) =>
     [
         .. Enumerable.Range(0, picture.Height).SelectMany(y =>

@@ -18,7 +18,7 @@ using GS.Mounts.Infrastructure.Support;
 
 namespace GS.Mounts.LocalServer.Hosting;
 
-/// <summary>Support copies and packages, for the settings page and the tray.</summary>
+/// <summary>Support packages, for the settings page and the tray.</summary>
 /// <param name="snapshots">Null when none are taken.</param>
 /// <param name="logFolder">The logs a package takes.</param>
 /// <param name="supportPath">The override in use, or null.</param>
@@ -41,10 +41,6 @@ public sealed class SupportTools(
 
     public bool CanCopy => snapshots is not null;
 
-    public string CreateCopy() =>
-        Required().Take("support")
-        ?? throw new IOException("The support copy could not be written; the log says why");
-
     public string CreatePackage()
     {
         var service = Required();
@@ -54,5 +50,5 @@ public sealed class SupportTools(
     }
 
     private SnapshotService Required() => snapshots ?? throw new InvalidOperationException(
-        "Support copies are not made while using support data or simulating all mounts");
+        "Support packages are not made while using support data or simulating all mounts");
 }

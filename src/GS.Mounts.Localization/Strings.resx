@@ -675,10 +675,8 @@ Stop the mounts and exit?</value></data>
   <data name="SupportData" xml:space="preserve"><value>Using support data from {0}</value></data>
   <data name="SimulatingAll" xml:space="preserve"><value>All mounts are simulated and no changes are saved</value></data>
   <data name="Support" xml:space="preserve"><value>Support</value></data>
-  <data name="SupportNote" xml:space="preserve"><value>A copy holds the settings and the observing site locations, never the access code. A package adds the last two days of logs.</value></data>
-  <data name="SupportCopy" xml:space="preserve"><value>Create support copy (includes site locations)</value></data>
-  <data name="SupportPackage" xml:space="preserve"><value>Create support package (includes site locations)</value></data>
-  <data name="SupportCopyMade" xml:space="preserve"><value>Support copy written to {0}</value></data>
+  <data name="SupportNote" xml:space="preserve"><value>A package holds the settings, the observing site locations and the last two days of logs, never the access code.</value></data>
+  <data name="SupportPackage" xml:space="preserve"><value>Create support package</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
