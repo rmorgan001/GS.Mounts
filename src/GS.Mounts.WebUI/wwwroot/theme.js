@@ -44,11 +44,17 @@
         });
         if (name === 'custom') root.style.colorScheme = isLight(own.bg) ? 'light' : 'dark';
         else root.style.removeProperty('color-scheme');
-        document.querySelectorAll('.theme-switch button[data-theme]').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.dataset.theme === name);
-        });
+        press();
         // For what draws in the theme's colours itself, such as the 3D view.
         window.dispatchEvent(new Event('gsthemechange'));
+    }
+
+    // The button of the theme in use says that it is the one.
+    function press() {
+        document.querySelectorAll('.theme-switch button[data-theme]').forEach(function (b) {
+            var pressed = String(b.dataset.theme === root.dataset.theme);
+            if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed);
+        });
     }
 
     function set(name) {
@@ -208,9 +214,13 @@
     };
 
     resize(textSize());
-    // Other windows of these pages follow at once.
+    // Other windows of these pages follow at once, in the size of the text and in the colours.
     window.addEventListener('storage', function (e) {
         if (e.key === sizeKey) resize(textSize());
+        if (e.key === 'gsm-theme' || e.key === 'gsm-colours') {
+            var name = stored('gsm-theme');
+            apply(themes.indexOf(name) < 0 ? 'dark' : name);
+        }
     });
 
     // Copies a ProgId, and says so on the button for a moment.
@@ -244,8 +254,11 @@
         if (bar) barSize.observe(bar, { box: 'border-box' });
     }
 
-    // The bar may be drawn after this script, and drawn again as the page comes to life.
-    new MutationObserver(watchBar).observe(root, { childList: true, subtree: true });
+    // The bar and its theme buttons may be drawn after this script, and drawn again as the page comes to life.
+    new MutationObserver(function () {
+        watchBar();
+        press();
+    }).observe(root, { childList: true, subtree: true });
     watchBar();
 
     window.gsmToggleMenu = function () {

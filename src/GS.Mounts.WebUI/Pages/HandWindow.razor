@@ -56,7 +56,8 @@ else
 @code {
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
 
-    private CancellationTokenSource? _closed;
+    // From the start, so that closing while the first drawing waits for the browser still ends the timer.
+    private readonly CancellationTokenSource _closed = new();
     private MountDashboardViewModel? _view;
 
     [Parameter]
@@ -89,7 +90,6 @@ else
         {
             return; // The window has gone.
         }
-        _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }
 
@@ -116,7 +116,7 @@ else
     public void Dispose()
     {
         Browser.Lost -= ReleaseMoves;
-        _closed?.Cancel();
+        _closed.Cancel();
         _view?.Dispose();
     }
 }

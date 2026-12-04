@@ -100,7 +100,14 @@
         if (key == OneClickKey) View.ChooseOneClick(on);
         else if (key == FlipEwKey) View.ChooseFlipEastWest(on);
         else View.ChooseFlipNorthSouth(on);
-        await Page.InvokeVoidAsync("gsmWindow.keep", key, on);
+        try
+        {
+            await Page.InvokeVoidAsync("gsmWindow.keep", key, on);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
     }
 
     private async Task Recall()

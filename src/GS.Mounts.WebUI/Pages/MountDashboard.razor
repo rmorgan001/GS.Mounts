@@ -215,8 +215,9 @@ else
             _view?.Dispose();
             _panel = Directory.Overview().Any(o => o.Slot == Slot) ? Directory.Panel(Slot) : null;
             _view = _panel is null ? null : new MountDashboardViewModel(_panel) { Failed = Services.FailuresOf(Slot) };
-            // Another mount's charts start empty.
+            // Another mount's charts start empty, and its spiral search is not open.
             _charts = null;
+            _spiralShown = false;
         }
     }
 
@@ -250,6 +251,8 @@ else
                 await InvokeAsync(() =>
                 {
                     _view?.Refresh();
+                    // A disconnection ends the spiral search's window: it does not come back by itself.
+                    if (_view?.State.Connected != true) _spiralShown = false;
                     StateHasChanged();
                 });
             }

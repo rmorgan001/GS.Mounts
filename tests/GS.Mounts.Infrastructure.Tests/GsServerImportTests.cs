@@ -454,6 +454,18 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void Part_of_a_setting_saved_without_the_program_config_is_reported()
+    {
+        File.Delete(Path.Combine(Install, "GS.Server.exe.config"));
+
+        var preview = Preview(t => Without(Without(t, "Longitude"), "GuideRateOffsetY"));
+
+        preview.Report.Rejected.ShouldContain(r => r.Contains("Longitude"));
+        preview.Report.Rejected.ShouldContain(r => r.Contains("GuideRateOffsetY"));
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Site);
+    }
+
+    [Fact]
     public void The_import_is_logged()
     {
         var preview = Preview();

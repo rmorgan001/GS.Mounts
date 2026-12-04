@@ -79,6 +79,10 @@
     [Parameter]
     public int Slot { get; set; }
 
+    /// <summary>The positions have changed: the rest of the page offers them too.</summary>
+    [Parameter]
+    public EventCallback Changed { get; set; }
+
     private static string Degrees(double value) => value.ToString("0.##", CultureInfo.CurrentCulture) + "°";
 
     // A command may wait for the mount, so it runs away from the dispatcher; the page then shows what is saved.
@@ -87,6 +91,7 @@
         await Task.Run(command);
         View.RefreshParks();
         StateHasChanged();
+        await Changed.InvokeAsync();
     }
 
     private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)

@@ -44,3 +44,10 @@ public interface IMountDriver : IMountActuator, IAsyncDisposable
     /// <summary>Turns the replies of one poll cycle into axis samples.</summary>
     PollResult ParsePoll(IReadOnlyList<MountResponse> responses);
 }
+
+/// <summary>A driver of mounts with commands that must not reach them even as a user's raw command.</summary>
+public interface IRawCommandGuard
+{
+    /// <summary>Why the text must not be sent, or null if it may be. Reads nothing through the link.</summary>
+    string? Refusal(string payload);
+}

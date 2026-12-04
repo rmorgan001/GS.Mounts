@@ -98,6 +98,15 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public void The_bootloader_command_is_refused_wherever_it_is_in_a_raw_command()
+    {
+        _driver.Refusal(":Q1\r").ShouldNotBeNull();
+        _driver.Refusal(":j1\r:Q155AA\r").ShouldNotBeNull();
+
+        _driver.Refusal(":q1010000\r").ShouldBeNull();
+    }
+
+    [Fact]
     public void The_mount_information_names_the_model_and_the_firmware()
     {
         var driver = Started();
