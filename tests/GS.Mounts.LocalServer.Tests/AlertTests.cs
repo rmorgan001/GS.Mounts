@@ -448,6 +448,32 @@ public sealed class AlertTests : IDisposable
         Regex.IsMatch(page, "<span class=\"badge amber\">1</span>").ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("/mount/1/hand")]
+    [InlineData("/mount/1/actions")]
+    [InlineData("/mount/1/charts")]
+    [InlineData("/help")]
+    public async Task A_pop_out_s_notice_button_sends_the_notices_to_the_window_that_opened_it(string path)
+    {
+        Raise("e");
+
+        var button = Regex.Match(await Page(path), "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
+
+        button.ShouldContain("onclick=\"gsmOpenNotices()\"");
+        button.ShouldNotContain("aria-expanded");
+    }
+
+    [Fact]
+    public async Task The_main_window_s_notice_button_still_opens_its_own_panel()
+    {
+        Raise("e");
+
+        var button = Regex.Match(await Page("/"), "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
+
+        button.ShouldContain("aria-expanded=\"false\"");
+        button.ShouldNotContain("gsmOpenNotices");
+    }
+
     [Fact]
     public async Task With_nothing_open_there_is_no_badge_and_no_dot()
     {
