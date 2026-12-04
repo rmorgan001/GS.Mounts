@@ -151,6 +151,34 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public bool Connected { get; private set; }
 
+    private MountFirmware? _firmware;
+
+    /// <summary>The chosen driver's choice of command set, offered with the connection; null if it has none.</summary>
+    public DriverSettingField? CommandSetField => DriverFields.FirstOrDefault(f => f.CommandSet);
+
+    /// <summary>The driver's other fields, for the dialog of its settings.</summary>
+    public IReadOnlyList<DriverSettingField> DialogFields => [.. DriverFields.Where(f => !f.CommandSet)];
+
+    /// <summary>The connected mount's firmware lacks the advanced command set, so only the basic one can be used.</summary>
+    public bool AdvancedUnsupported => Connected && _firmware is { AdvancedCommandSet: false };
+
+    /// <summary>The connected mount's firmware version, if it says.</summary>
+    public string? FirmwareVersion => _firmware?.Version;
+
+    /// <summary>
+    /// "True" for the advanced command set, "False" for the basic one: the one chosen, except that a mount without
+    /// the advanced set shows the basic one. What was chosen is kept for a mount that has it.
+    /// </summary>
+    public string CommandSet
+    {
+        get => CommandSetField is not { } chosen ? ""
+            : AdvancedUnsupported ? bool.FalseString : Fields.GetValueOrDefault(chosen.Key, "");
+        set
+        {
+            if (CommandSetField is { } chosen && !AdvancedUnsupported) Fields[chosen.Key] = value;
+        }
+    }
+
     // What a connection not yet chosen shows: GSServer's speed, and the usual address of Sky-Watcher's Wi-Fi adapter.
     private const int UsualBaud = 115200;
     private const string UsualAddress = "192.168.4.1";
@@ -279,8 +307,10 @@ public sealed class SlotSetupViewModel : ObservableObject
     public bool RefreshConnected()
     {
         var now = _setup.IsConnected(Slot);
-        if (now == Connected) return false;
-        Connected = now;
+        // The firmware is read while connecting, so it may be told after the connection is.
+        var firmware = now ? _setup.Firmware(Slot) : null;
+        if (now == Connected && firmware == _firmware) return false;
+        (Connected, _firmware) = (now, firmware);
         return true;
     }
 
@@ -545,7 +575,7 @@ public sealed class SlotSetupViewModel : ObservableObject
                 break;
             default:
                 // A box locked while connected is left alone.
-                foreach (var field in DriverFields.Where(f => !(Connected && f.LockedWhileConnected)))
+                foreach (var field in DialogFields.Where(f => !(Connected && f.LockedWhileConnected)))
                     Fields[field.Key] = ShownDefault(field);
                 break;
         }
@@ -581,6 +611,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         var s = _setup.Get(Slot);
         Connected = _setup.IsConnected(Slot);
+        _firmware = Connected ? _setup.Firmware(Slot) : null;
         // A slot not yet set up is offered the simulator and a name; neither is saved until asked.
         DriverId = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";

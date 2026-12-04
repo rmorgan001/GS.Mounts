@@ -40,6 +40,10 @@ public enum SettingFieldType
 /// <param name="LockedWhileConnected">It cannot change while the slot's mount is connected.</param>
 /// <param name="Default">What the driver uses when the slot saves nothing, as the editor shows it.</param>
 /// <param name="Advanced">Seldom needed, so the editor folds it away.</param>
+/// <param name="CommandSet">
+/// A true or false field choosing the advanced command set (true) or the basic one (false). It is offered with the
+/// connection, and shows basic while the connected mount's firmware lacks the advanced set.
+/// </param>
 public sealed record DriverSettingField(
     string Key,
     SettingFieldType Type,
@@ -49,7 +53,8 @@ public sealed record DriverSettingField(
     IReadOnlyList<string>? Choices = null,
     bool LockedWhileConnected = true,
     string? Default = null,
-    bool Advanced = false);
+    bool Advanced = false,
+    bool CommandSet = false);
 
 /// <summary>Describes a driver's setup fields so that one generic editor can render them.</summary>
 public interface IDriverSettingsDescriptor

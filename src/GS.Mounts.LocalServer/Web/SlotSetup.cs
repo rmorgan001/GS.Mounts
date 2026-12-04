@@ -36,6 +36,8 @@ public sealed class SlotSetup(
 
     public bool IsConnected(int slot) => slots[slot].IsRunning;
 
+    public MountFirmware? Firmware(int slot) => (slots[slot].ActiveOrNull?.Driver as IFirmwareReport)?.Firmware;
+
     public void Announce(int slot, MountAnnouncement what) => slots[slot].Announce(what);
 
     public void Save(int slot, Func<SlotSettings, SlotSettings> change) => settings.UpdateSlot(slot, latest =>

@@ -29,7 +29,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// the slot's link. Like every driver it holds no transport. Ported from GreenSwampAlpaca's and GSServer's Sky-Watcher
 /// code, which are the reference when a controller does something the command list does not say.
 /// </summary>
-public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse
+public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -97,6 +97,10 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
 
     /// <summary>The firmware version of an axis, such as 3.39; empty before the driver is initialised.</summary>
     public string FirmwareVersion(Axis axis) => _versionText[Index(axis)];
+
+    /// <inheritdoc />
+    public MountFirmware? Firmware =>
+        _versionText[1].Length == 0 ? null : new MountFirmware(_versionText[1], SupportsAdvancedCommandSet);
 
     /// <summary>The firmware supports the advanced command set (:X commands, 32-bit counts).</summary>
     public bool SupportsAdvancedCommandSet { get; private set; }
