@@ -23,6 +23,12 @@ public interface IDriverSettingsSchema
     /// <summary>The identifier slots save.</summary>
     string DriverId { get; }
 
+    /// <summary>
+    /// The driver's <see cref="DriverCapabilities.NorthernDeclinationMirrored"/>, for use while no mount
+    /// is connected.
+    /// </summary>
+    bool NorthernDeclinationMirrored => false;
+
     /// <summary>The settings a setup page offers for this driver.</summary>
     IDriverSettingsDescriptor Settings { get; }
 

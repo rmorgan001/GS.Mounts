@@ -61,7 +61,7 @@ public static class Tracking
         var south = geometry.Options.LatitudeDegrees < 0;
         var eastSide = geometry.SideOfPier(geometry.MountToApp(mount)) == PierSide.East;
         // Which way axis 2 turns for north depends on the pointing state and the hemisphere.
-        var north = eastSide != south ? 1 : -1;
+        var north = eastSide != south != geometry.DeclinationMirrored ? 1 : -1;
         return new AxisRates(south ? -hourAngleRate : hourAngleRate, north * decOffset / 3600);
     }
 

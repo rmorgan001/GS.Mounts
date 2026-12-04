@@ -308,7 +308,8 @@
                 State.Snapshot is { } now
                     ? (new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SideOfPier)
                     : null,
-                _home, _heading, _panel);
+                _home, _heading, _panel,
+                State.NorthernDeclinationMirrored);
         }
         catch (JSDisconnectedException)
         {

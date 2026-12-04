@@ -167,7 +167,7 @@ public sealed class GsServerImport(
             program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
             program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
             program.User.GetValueOrDefault(Sky) ?? []
-        ], mode);
+        ], mode) { NorthernDeclinationMirrored = DriverOf(number)?.NorthernDeclinationMirrored == true };
 
         var (items, groups, rejected, needed) = Prepare(
             number, GsServerSettingsMap.For(DriverOf(number)).Select(entry => (Func<ImportItem?>)(() => entry(values))),

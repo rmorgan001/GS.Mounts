@@ -34,6 +34,13 @@ public sealed class AxisGeometry(GeometryOptions options)
 
     private bool South => options.LatitudeDegrees < 0;
 
+    /// <summary>
+    /// Here the declination axis counts the other way from the simulator's: a German mount north of the equator
+    /// that says so (as GSServer converts a Sky-Watcher's).
+    /// </summary>
+    public bool DeclinationMirrored =>
+        options.NorthernDeclinationMirrored && options.Mode == AlignmentMode.GermanPolar && !South;
+
     /// <summary>The settings in use.</summary>
     public GeometryOptions Options => options;
 
@@ -45,6 +52,7 @@ public sealed class AxisGeometry(GeometryOptions options)
     {
         (AlignmentMode.GermanPolar, true) => new(180 - app.Axis1Degrees, app.Axis2Degrees),
         (AlignmentMode.Polar, true) => new(-app.Axis1Degrees, app.Axis2Degrees),
+        _ when DeclinationMirrored => new(app.Axis1Degrees, 180 - app.Axis2Degrees),
         _ => app
     };
 
@@ -53,6 +61,7 @@ public sealed class AxisGeometry(GeometryOptions options)
     {
         (AlignmentMode.GermanPolar, true) => new(-mount.Axis1Degrees, 180 - mount.Axis2Degrees),
         (AlignmentMode.Polar, true) => new(-mount.Axis1Degrees, mount.Axis2Degrees),
+        _ when DeclinationMirrored => new(mount.Axis1Degrees, 180 - mount.Axis2Degrees),
         _ => mount
     };
 

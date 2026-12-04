@@ -37,6 +37,9 @@ internal sealed class GsServerValues(IReadOnlyList<Dictionary<string, string>> c
 
     public AlignmentMode Mode => mode;
 
+    /// <summary>The slot's driver counts a northern declination axis the other way.</summary>
+    public bool NorthernDeclinationMirrored { get; init; }
+
     public string? Text(string name)
     {
         var found = chain.FirstOrDefault(section => section.ContainsKey(name));
@@ -157,10 +160,14 @@ internal static class GsServerSettingsMap
         var latitude = values.Number("Latitude") ?? 0;
         var mode = values.Mode;
 
+        var mirrored = values.NorthernDeclinationMirrored;
         SlotSettings Apply(SlotSettings slot)
         {
-            // Axis angles depend on the hemisphere the mount will be used in.
-            var geometry = new AxisGeometry(new GeometryOptions(mode, slot.Site?.Custom?.LatitudeDeg ?? latitude));
+            // Axis angles depend on the hemisphere the mount will be used in, and on how it counts.
+            var geometry = new AxisGeometry(new GeometryOptions(mode, slot.Site?.Custom?.LatitudeDeg ?? latitude)
+            {
+                NorthernDeclinationMirrored = mirrored
+            });
             ParkPosition[] positions =
                 [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X, p.Y)))];
             return slot with
