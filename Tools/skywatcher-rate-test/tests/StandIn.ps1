@@ -11,6 +11,11 @@ function New-StandIn {
         }
         # What a rate given to an axis that is already running is multiplied by; stopping clears it.
         FaultFactor = 1.0
+        # What a rate given to a stopped axis is multiplied by.
+        StartFactor = 1.0
+        # Counts are reported with up to this much either way, at random.
+        Noise       = 0
+        Capabilities = '007000'
         # How many of the controller's seconds pass in one of ours.
         TimeScale   = 1.0
         NeverStops  = $false
@@ -46,7 +51,7 @@ function New-StandIn {
             'a' { '=00B289' }
             'b' { '=0024F4' }
             'g' { '=01' }
-            'q' { '=007000' }
+            'q' { "=$($state.Capabilities)" }
             'K' { if ($state.RefuseK) { '!2' } else { if (-not $state.NeverStops) { $axis.Running = $false; $axis.Speed = 0.0; $axis.GoToEnd = $null }; '=' } }
             'L' { $axis.Running = $false; $axis.Speed = 0.0; $axis.GoToEnd = $null; '=' }
             'X' {
@@ -55,12 +60,13 @@ function New-StandIn {
                 elseif ($data -eq '0505') { $axis.Energised = $true; '=' }
                 elseif ($data -like '0F*') {
                     $micros = [uint64](3913267418 + [Math]::Round($now * 1e6))
-                    '={0:X8}{1:X8}{2:X16}' -f [int][Math]::Round($state.Axes['1'].Position),
-                        [int][Math]::Round($state.Axes['2'].Position), $micros
+                    $noise = $state.Noise ? (Get-Random -Minimum (-$state.Noise) -Maximum $state.Noise) : 0
+                    '={0:X8}{1:X8}{2:X16}' -f [int][Math]::Round($state.Axes['1'].Position + $noise),
+                        [int][Math]::Round($state.Axes['2'].Position + $noise), $micros
                 }
                 elseif ($data -like '02*') {
                     $speed = [Convert]::ToInt64($data.Substring(2), 16) / 1024.0
-                    if ($axis.Running) { $speed *= $state.FaultFactor }
+                    $speed *= $axis.Running ? $state.FaultFactor : $state.StartFactor
                     $axis.Speed = $speed; $axis.Running = $true; $axis.GoToEnd = $null; '='
                 }
                 elseif ($data -like '04*') {

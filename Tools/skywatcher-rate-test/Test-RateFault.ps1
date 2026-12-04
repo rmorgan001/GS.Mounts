@@ -37,6 +37,12 @@ $TravelReturnDegrees = 15.0
 $FastestMultiple = 8
 # The faults seen are 0.17 % and 0.29 %; good trials were within 0.003 %.
 $WrongBeyondPercent = 0.05
+# A fitted speed is judged only when its standard error is this small. After an action the window is long and a fifth
+# of the limit is asked; the short window before one allows half.
+$MostUncertainPercent = $WrongBeyondPercent / 5
+$MostUncertainBeforePercent = $WrongBeyondPercent / 2
+# A finished run brings back an axis further than this from where it started.
+$HomeWithinDegrees = 0.05
 
 # ---- Talking to the controller --------------------------------------------------------------------------------
 
@@ -137,10 +143,10 @@ function Measure-Speed($mount, [int] $axis, [double] $seconds) {
         $lastMicros = $micros
         $times.Add($elapsed)
         $counts.Add($axis -eq 1 ? $sample.Axis1 : $sample.Axis2)
-        Start-Sleep -Milliseconds 100
+        Start-Sleep -Milliseconds 50
     } while ($watch.Elapsed.TotalSeconds -lt $seconds)
 
-    $speed = $null
+    $speed = $null; $standardError = $null
     if ($times.Count -ge 6) {
         $meanT = [Linq.Enumerable]::Average($times)
         $meanC = [Linq.Enumerable]::Average($counts)
@@ -149,9 +155,17 @@ function Measure-Speed($mount, [int] $axis, [double] $seconds) {
             $top += ($times[$i] - $meanT) * ($counts[$i] - $meanC)
             $bottom += ($times[$i] - $meanT) * ($times[$i] - $meanT)
         }
-        if ($bottom -gt 0) { $speed = $top / $bottom }
+        if ($bottom -gt 0) {
+            $speed = $top / $bottom
+            $residual = 0.0
+            for ($i = 0; $i -lt $times.Count; $i++) {
+                $miss = $counts[$i] - $meanC - $speed * ($times[$i] - $meanT)
+                $residual += $miss * $miss
+            }
+            $standardError = [Math]::Sqrt($residual / ($times.Count - 2) / $bottom)
+        }
     }
-    [pscustomobject]@{ Speed = $speed; Samples = $times.Count }
+    [pscustomobject]@{ Speed = $speed; StandardError = $standardError; Samples = $times.Count }
 }
 
 # ---- Moving ---------------------------------------------------------------------------------------------------
@@ -201,17 +215,31 @@ function Stop-All($mount) {
     }
 }
 
-# Brings back an axis that has gone a long way out, until it passes where it started.
-function Reset-Travel($mount) {
+# Brings back an axis that has gone further out than asked, until it passes where it started.
+function Reset-Travel($mount, [double] $Beyond = $TravelReturnDegrees) {
     foreach ($axis in 1, 2) {
         $offset = Get-Offset $mount (Read-Sample $mount) $axis
-        if ([Math]::Abs($offset) -le $TravelReturnDegrees) { continue }
-        Write-Host ('Bringing axis {0} back {1:F1} degrees; this takes some minutes.' -f $axis, [Math]::Abs($offset))
+        if ([Math]::Abs($offset) -le $Beyond) { continue }
+        Write-Host ('Bringing axis {0} back {1:F1} degrees at {2} times sidereal.' -f $axis, [Math]::Abs($offset), $FastestMultiple)
         $direction = -[Math]::Sign($offset)
         Start-Axis $mount $axis ($direction * $FastestMultiple * (Get-Sidereal $mount $axis))
-        while ((Get-Offset $mount (Read-Sample $mount) $axis) * $direction -lt 0) { Start-Sleep -Milliseconds 100 }
+        while ((Get-Offset $mount (Read-Sample $mount) $axis) * $direction -lt 0) { Start-Sleep -Milliseconds 50 }
         Stop-Axis $mount $axis
     }
+}
+
+# Where the axes are from where the run started, in words. Read even when that is out of bounds.
+function Get-Whereabouts($mount) {
+    $origin = $mount.Origin
+    try {
+        $mount.Origin = $null
+        $sample = Read-Sample $mount
+        $mount.Origin = $origin
+        'axis 1 {0:+0.00;-0.00} degrees, axis 2 {1:+0.00;-0.00} degrees from where the run started' -f
+            (Get-Offset $mount $sample 1), (Get-Offset $mount $sample 2)
+    }
+    catch { 'unknown, the mount could not be read' }
+    finally { $mount.Origin = $origin }
 }
 
 # Learns the mount, refuses one that cannot or must not be tested, and notes where it starts.
@@ -219,6 +247,12 @@ function Initialize-Mount($mount) {
     $mount.Identity = Get-Identity $mount
     if (-not $mount.Identity.Advanced) {
         throw "Firmware $($mount.Identity.Firmware) (reply $($mount.Identity.Version)) does not have the advanced command set."
+    }
+    # Digit B bit 1: the mount has pPEC. Digit A bits 1 and 0: it is on, or training. It changes the speed by design.
+    $bits = $mount.Identity.Capabilities
+    if ($bits -match '^[0-9A-Fa-f]{2}' -and ([Convert]::ToInt32($bits.Substring(1, 1), 16) -band 2) -and
+        ([Convert]::ToInt32($bits.Substring(0, 1), 16) -band 3)) {
+        throw 'pPEC (the periodic error correction kept in the mount) is on or training, and changes the speed by design. Turn it off in your mount software or hand controller, close that, then run this again.'
     }
     $status = @(foreach ($axis in 1, 2) { [Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16) })
     if (($status[0] -band 1) -or ($status[1] -band 1)) {
@@ -247,6 +281,8 @@ function Get-Conditions {
 
     New-Condition 'control' 'control'
     foreach ($after in 0.2, 1, 3.5, 10) { New-Condition "resend-$after" 'same' $same -at $after }
+    # As seen on the mount that showed the fault: the same rate, then at once a slow rate to the other axis.
+    New-Condition 'resend-as-seen' 'same' $same, $slowDec
     New-Condition 'resend-twice' 'repeats' $same, $same
     New-Condition 'change-up-0.33' 'change' @{ Axis = 1; Rate = 1.0033 } -expect 1.0033
     New-Condition 'change-down-0.33' 'change' @{ Axis = 1; Rate = 0.9967 } -expect 0.9967
@@ -281,12 +317,18 @@ function Invoke-GoTo($mount, [double] $degrees) {
     } while (Get-Running $mount 1)
 }
 
-# A speed against what was commanded: its error in percent and what that makes it.
-function Get-Verdict($speed, [double] $commanded) {
-    if ($null -eq $speed) { return [pscustomobject]@{ Error = $null; Result = 'unmeasured' } }
-    $percent = ($speed / $commanded - 1) * 100
-    [pscustomobject]@{ Error = $percent; Result = [Math]::Abs($percent) -gt $WrongBeyondPercent ? 'WRONG' : 'ok' }
+# A measured speed against what was commanded: its error and uncertainty in percent, and what that makes it.
+function Get-Verdict($measured, [double] $commanded, [double] $mostUncertain = $MostUncertainPercent) {
+    if ($null -eq $measured.StandardError) { return [pscustomobject]@{ Error = $null; Uncertainty = $null; Result = 'unmeasured' } }
+    $percent = ($measured.Speed / $commanded - 1) * 100
+    $uncertainty = [Math]::Abs($measured.StandardError / $commanded) * 100
+    $result = if ($uncertainty -gt $mostUncertain) { 'unmeasured' }
+    elseif ([Math]::Abs($percent) -gt $WrongBeyondPercent) { 'WRONG' }
+    else { 'ok' }
+    [pscustomobject]@{ Error = $percent; Uncertainty = $uncertainty; Result = $result }
 }
+
+function Get-Rounded($value) { $null -eq $value ? $null : [Math]::Round($value, 4) }
 
 # Waits, still watching that the mount answers and stays within its bound.
 function Wait-Watching($mount, [double] $seconds) {
@@ -310,7 +352,7 @@ function Invoke-Trial($mount, $condition, [double] $MeasureSeconds = 10, [double
     # Long enough to measure before acting, once the axis is up to speed.
     if ($condition.At -ge 2) {
         Wait-Watching $mount $settle
-        $before = (Measure-Speed $mount $axis ($at - $settle)).Speed
+        $before = Measure-Speed $mount $axis ($at - $settle)
     }
     else { Wait-Watching $mount $at }
 
@@ -321,42 +363,48 @@ function Invoke-Trial($mount, $condition, [double] $MeasureSeconds = 10, [double
     }
 
     Wait-Watching $mount $settle
-    $after = (Measure-Speed $mount $axis $MeasureSeconds).Speed
+    $after = Measure-Speed $mount $axis $MeasureSeconds
     $commanded = $condition.Expect * $sidereal
     $verdict = Get-Verdict $after $commanded
+    $beforeVerdict = $before ? (Get-Verdict $before ($condition.Start * $sidereal) $MostUncertainBeforePercent) : $null
 
     $repair = $null; $repairVerdict = $null
     if ($verdict.Result -eq 'WRONG') {
         Stop-Axis $mount $axis
         Start-Axis $mount $axis $commanded
         Wait-Watching $mount $settle
-        $repair = (Measure-Speed $mount $axis $MeasureSeconds).Speed
+        $repair = Measure-Speed $mount $axis $MeasureSeconds
         $repairVerdict = Get-Verdict $repair $commanded
     }
     foreach ($each in 1, 2) { if (Get-Running $mount $each) { Stop-Axis $mount $each } }
 
     [pscustomobject]@{
-        Time         = Get-Date -Format 'HH:mm:ss'
-        Condition    = $condition.Name
-        Group        = $condition.Group
-        Axis         = $axis
-        Commanded    = [Math]::Round($commanded, 4)
-        Before       = $null -eq $before ? $null : [Math]::Round($before, 4)
-        After        = $null -eq $after ? $null : [Math]::Round($after, 4)
-        ErrorPercent = $null -eq $verdict.Error ? $null : [Math]::Round($verdict.Error, 4)
-        Result       = $verdict.Result
-        Repair       = $null -eq $repair ? $null : [Math]::Round($repair, 4)
-        RepairResult = $repairVerdict ? $repairVerdict.Result : $null
+        Time               = Get-Date -Format 'HH:mm:ss'
+        Condition          = $condition.Name
+        Group              = $condition.Group
+        Axis               = $axis
+        Commanded          = Get-Rounded $commanded
+        Before             = Get-Rounded $before.Speed
+        BeforeErrorPercent = Get-Rounded $beforeVerdict.Error
+        BeforeResult       = $beforeVerdict.Result
+        After              = Get-Rounded $after.Speed
+        ErrorPercent       = Get-Rounded $verdict.Error
+        UncertaintyPercent = Get-Rounded $verdict.Uncertainty
+        Samples            = $after.Samples
+        Result             = $verdict.Result
+        Repair             = Get-Rounded $repair.Speed
+        RepairResult       = $repairVerdict.Result
     }
 }
 
 # ---- Results --------------------------------------------------------------------------------------------------
 
-function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDictionary] $settings, [string] $outcome) {
+function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDictionary] $settings, [string] $outcome, [string] $leftAt) {
     $id = $mount.Identity
     $lines = [Collections.Generic.List[string]]::new()
     $lines.Add('# Rate fault test'); $lines.Add('')
     $lines.Add("Outcome: $outcome"); $lines.Add('')
+    if ($leftAt) { $lines.Add("Left at: $leftAt"); $lines.Add('') }
     $lines.Add('## Mount'); $lines.Add('')
     if ($id) {
         $lines.Add("- Firmware $($id.Firmware), model code $($id.Model) (reply to :e1 $($id.Version))")
@@ -366,16 +414,27 @@ function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDic
     $lines.Add(''); $lines.Add('## Settings'); $lines.Add('')
     foreach ($key in $settings.Keys) { $lines.Add("- ${key}: $($settings[$key])") }
     $lines.Add(''); $lines.Add('## Results'); $lines.Add('')
-    $lines.Add("Wrong is a speed more than $WrongBeyondPercent % from the commanded one. Repaired is right again after a stop and a start.")
+    $lines.Add("Wrong is a speed more than $WrongBeyondPercent % from the commanded one, fitted with a standard error of no more than $MostUncertainPercent %;")
+    $lines.Add('a looser fit is unmeasured. A trial already wrong before its action cannot be put down to the action. Fast and')
+    $lines.Add('slow give how many of the wrong ran that way and the range of their errors. Repaired is right again after a stop')
+    $lines.Add('and a start.')
     $lines.Add('')
-    $lines.Add('| Condition | Tried | Wrong | Unmeasured | Mean error of the wrong, % | Repaired |')
-    $lines.Add('|---|---|---|---|---|---|')
+    $lines.Add('| Condition | Tried | Wrong | Wrong before the action | Fast, % | Slow, % | Unmeasured | Repaired |')
+    $lines.Add('|---|---|---|---|---|---|---|---|')
+    $spread = {
+        param($errors)
+        if (-not $errors) { return '0' }
+        $range = $errors | Measure-Object -Minimum -Maximum
+        '{0} ({1:+0.0000;-0.0000} to {2:+0.0000;-0.0000})' -f $range.Count, $range.Minimum, $range.Maximum
+    }
     $order = @(Get-Conditions | ForEach-Object Name)
     foreach ($group in $trials | Group-Object Condition | Sort-Object { $order.IndexOf($_.Name) }) {
         $wrong = @($group.Group | Where-Object Result -EQ 'WRONG')
-        $mean = $wrong.Count ? ('{0:+0.0000;-0.0000}' -f ($wrong | Measure-Object ErrorPercent -Average).Average) : ''
-        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} |' -f $group.Name, $group.Count, $wrong.Count,
-                @($group.Group | Where-Object Result -EQ 'unmeasured').Count, $mean,
+        $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |' -f $group.Name, $group.Count, $wrong.Count,
+                @($group.Group | Where-Object BeforeResult -EQ 'WRONG').Count,
+                (& $spread @($wrong | Where-Object ErrorPercent -GT 0 | ForEach-Object ErrorPercent)),
+                (& $spread @($wrong | Where-Object ErrorPercent -LT 0 | ForEach-Object ErrorPercent)),
+                @($group.Group | Where-Object Result -EQ 'unmeasured').Count,
                 @($wrong | Where-Object RepairResult -EQ 'ok').Count))
     }
     Set-Content -Path $path -Value $lines
@@ -472,6 +531,7 @@ try {
         Write-Host ('{0} {1,4}/{2} {3,-18} error {4,8} %  {5}{6}' -f $trial.Time, $number, $plan.Count, $trial.Condition,
             $trial.ErrorPercent, $trial.Result, ($trial.RepairResult ? "  after stop and start: $($trial.RepairResult)" : ''))
     }
+    Reset-Travel $mount -Beyond $HomeWithinDegrees
     $outcome = 'completed'
 }
 catch {
@@ -480,8 +540,13 @@ catch {
 }
 finally {
     # First of all, and only for a mount this run has set moving.
-    if ($moving) { Stop-All $mount }
-    Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome
+    $leftAt = $null
+    if ($moving) {
+        Stop-All $mount
+        $leftAt = Get-Whereabouts $mount
+        Write-Host "Left at: $leftAt"
+    }
+    Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome $leftAt
     $trace.Dispose()
     if ($serial) { $serial.Dispose() }
     Write-Host "Outcome: $outcome. Summary: $(Join-Path $OutDir 'summary.md')"

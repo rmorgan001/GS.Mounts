@@ -236,7 +236,7 @@ Test 'a fault given to a running axis is found, sized, and repaired by stopping 
         Assert-Equal $t.Result 'ok'
     }
     $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
-    foreach ($want in '3\.47', 'completed', '\| resend-3\.5 \| 2 \| 2 \| 0 \| \+0\.1[67]\d* \| 2 \|', '\| control \| 2 \| 0 \|') {
+    foreach ($want in '3\.47', 'completed', '\| resend-3\.5 \| 2 \| 2 \| 0 \| 2 \(\+0\.1[67]\d* to \+0\.1[67]\d*\) \| 0 \| 0 \| 2 \|', '\| control \| 2 \| 0 \|') {
         if ($summary -notmatch $want) { throw "summary lacks $want" }
     }
     if (-not (Select-String -Path (Join-Path $folder 'trace.log') -Pattern ':X10F00000000 =' -Quiet)) { throw 'no trace' }
@@ -257,7 +257,7 @@ Test 'every condition runs the asked number of times, in an order its seed fixes
     $two = & $names (Invoke-Run (New-StandIn) 'order2' @{ Groups = 'control', 'same', 'dec'; Repeats = 2 })
     Assert-Equal $one $two
     $counted = @($one -split ',' | Group-Object)
-    Assert-Equal $counted.Count 7
+    Assert-Equal $counted.Count 8
     foreach ($g in $counted) { Assert-Equal $g.Count 2 }
 }
 
@@ -323,7 +323,76 @@ Test 'groups can be given as one comma separated word, as from a command prompt'
 }
 
 Test 'a port that is not there is said plainly' {
-    Assert-Throws { & $script -Port COM250 -MountIsClear -OutDir (Join-Path $out 'noport') } 'COM250'
+    Assert-Throws { & $script -Port NOSUCHPORT -MountIsClear -OutDir (Join-Path $out 'noport') } 'NOSUCHPORT'
+}
+
+# ---- what the review found
+
+Test 'a speed fitted too loosely to judge is unmeasured, never wrong or ok' {
+    $s = New-StandIn
+    $s.State.Noise = 400
+    $trials = Get-Trials (Invoke-Run $s 'noisy' @{ Groups = 'control'; Repeats = 3 })
+    foreach ($t in $trials) {
+        Assert-Equal $t.Result 'unmeasured'
+        if ([double]$t.UncertaintyPercent -le 0.01) { throw "uncertainty $($t.UncertaintyPercent)" }
+        if ([int]$t.Samples -lt 6) { throw "samples $($t.Samples)" }
+    }
+}
+
+Test 'an axis already wrong before the action is shown as such, fast and slow apart' {
+    $s = New-StandIn
+    $s.State.StartFactor = 0.99710
+    $folder = Invoke-Run $s 'startslow' @{ Groups = 'same' }
+    $t = Get-Trials $folder | Where-Object Condition -EQ 'resend-3.5'
+    Assert-Equal $t.BeforeResult 'WRONG'
+    Assert-Near ([double]$t.BeforeErrorPercent) -0.29 0.01
+    $s = New-StandIn
+    $s.State.StartFactor = 0.99710
+    $folder = Invoke-Run $s 'startslow2' @{ Groups = 'control'; Repeats = 2 }
+    $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
+    $want = '\| control \| 2 \| 2 \| 2 \| 0 \| 2 \(-0\.(28|29)\d* to -0\.(28|29)\d*\) \| 0 \|'
+    if ($summary -notmatch $want) { throw "summary: $summary" }
+}
+
+Test 'the sequence the mount was seen to fail on is tried: the rate again, then a slow declination rate' {
+    $s = New-StandIn
+    $condition = Get-Conditions | Where-Object Name -EQ 'resend-as-seen'
+    Assert-Equal $condition.Group 'same'
+    Invoke-Run $s 'seen' @{ Groups = 'same' } | Out-Null
+    $motion = (Get-Motion $s) -join ' '
+    if ($motion -cnotmatch ':X1020000000000068BB0 :X2020000000000000592') { throw $motion }
+}
+
+Test 'pPEC on or training is refused before anything moves' {
+    foreach ($bits in '227000', '127000') {
+        $s = New-StandIn
+        $s.State.Capabilities = $bits
+        Assert-Throws { Invoke-Run $s "ppec$bits" @{ Groups = 'control' } } 'pPEC'
+        Assert-Equal (Get-Motion $s).Count 0
+    }
+    $s = New-StandIn
+    $s.State.Capabilities = '027000'
+    Assert-Equal (Get-Trials (Invoke-Run $s 'ppecoff' @{ Groups = 'control' })).Count 1
+}
+
+Test 'a finished run brings the mount back to where it started and says where it left it' {
+    $s = New-StandIn
+    $folder = Invoke-Run $s 'home' @{ Groups = 'control'; Repeats = 4 }
+    foreach ($axis in '1', '2') {
+        $start = $axis -eq '1' ? 9024002 : 9024000
+        Assert-Near (($s.State.Axes[$axis].Position - $start) / $degree) 0 0.15
+        Assert-Equal $s.State.Axes[$axis].Running $false
+    }
+    $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
+    if ($summary -notmatch 'Left at: axis 1 [+-]?\d\.\d+ degrees, axis 2 [+-]?\d\.\d+ degrees from where the run started') { throw $summary }
+}
+
+Test 'a run that stops early says it does not know where the mount was left when it cannot read it' {
+    $s = New-StandIn
+    $s.State.DiesAfter = 30
+    $folder = Join-Path $out 'lost'
+    Assert-Throws { Invoke-Run $s 'lost' @{ Groups = 'control' } 3> $null } 'no reply'
+    if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'Left at: unknown') { throw 'not said' }
 }
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
