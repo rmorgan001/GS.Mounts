@@ -5,7 +5,8 @@
 @using GS.Mounts.Abstractions.Monitoring
 @using GS.Mounts.WebUI.ViewModels
 
-@* The badge, the panel it opens and the messages in the corner, on every page. *@
+@* The badge, the panel it opens and the messages in the corner, on every page. A pop-out has no room for the panel:
+   its buttons are script alone, and show the notices in the window that opened it. *@
 @if (_view is not null)
 {
     var errors = _view.Errors;
@@ -14,9 +15,9 @@
     <div class="alert-centre @(Floating ? "floating" : "")" @onkeydown="Key">
         @if (errors + warnings + infos > 0)
         {
-            <button type="button" class="alert-badge" aria-expanded="@(_open ? "true" : "false")"
+            <button type="button" class="alert-badge" aria-expanded="@(Floating ? null : _open ? "true" : "false")"
                     aria-label="@Text["AlertsOpen", errors, warnings, infos]" title="@Text["AlertsOpen", errors, warnings, infos]"
-                    @onclick="Toggle">
+                    @attributes="Click(Toggle)">
                 @if (errors > 0)
                 {
                     <span class="badge red">@errors</span>
@@ -62,7 +63,7 @@
                 }
                 @if (_toasts.More > 0)
                 {
-                    <button type="button" class="toast-more" @onclick="Open">@Text["AlertMore", _toasts.More]</button>
+                    <button type="button" class="toast-more" @attributes="Click(Open)">@Text["AlertMore", _toasts.More]</button>
                 }
             </div>
         }
@@ -135,6 +136,12 @@
             // The page has closed.
         }
     }
+
+    // In a pop-out the click never comes to the server, so that a window it opens is not taken for an unwanted one.
+    private Dictionary<string, object> Click(Action here) => new()
+    {
+        ["onclick"] = Floating ? "gsmOpenNotices()" : EventCallback.Factory.Create(this, here)
+    };
 
     private void Open() => _open = _focus = true;
 
