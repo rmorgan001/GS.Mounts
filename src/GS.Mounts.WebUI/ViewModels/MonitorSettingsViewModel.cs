@@ -74,6 +74,17 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         ErrorMessage = null;
     }
 
+    /// <summary>Leaves ticked only what the session log needs; nothing is saved until asked.</summary>
+    public void Reset()
+    {
+        // The session log takes information, warnings and errors whatever is ticked under the rest.
+        _devices.Clear();
+        _categories.Clear();
+        _types.Clear();
+        (StartMonitor, LogMonitor, LogSession) = (false, false, true);
+        ErrorMessage = null;
+    }
+
     /// <summary>Saves them. False, with a message, if they cannot be saved.</summary>
     public bool Save()
     {

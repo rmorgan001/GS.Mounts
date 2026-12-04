@@ -108,7 +108,8 @@
     @if (_monitor is not null)
     {
         <SetupPartDialog Open="_monitorShown" Error="@_monitor.ErrorMessage" Saved="SaveMonitor"
-                         Cancelled="CancelMonitor" Dismissed="_monitor.ClearError">
+                         Cancelled="CancelMonitor" Dismissed="_monitor.ClearError"
+                         Reset="ResetMonitor" ResetLabel="Reset">
             <div class="cards monitor-choices">
             <section>
                 <h3>@Text["Monitor"]</h3>
@@ -224,6 +225,8 @@
         _monitorShown = false;
         _view!.Refresh();
     }
+
+    private void ResetMonitor() => _monitor!.Reset();
 
     private void CancelMonitor()
     {
