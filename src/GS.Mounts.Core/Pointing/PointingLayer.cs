@@ -1006,7 +1006,19 @@ public sealed class PointingLayer : IDisposable
     /// at rest.
     /// </summary>
     /// <exception cref="MountParkedException">The mount is parked.</exception>
-    public void AbortSlew() => Abort(underWay: null);
+    public void AbortSlew()
+    {
+        var halt = BeginStop();
+        try
+        {
+            FinishStop(underWay: null);
+        }
+        finally
+        {
+            EndStop(halt);
+        }
+        Commanded?.Invoke(this, MountAnnouncement.Abort);
+    }
 
     /// <summary>
     /// The same, but returns once the axes have been told to stop, as an ASCOM client expects.
@@ -1016,33 +1028,46 @@ public sealed class PointingLayer : IDisposable
     /// <exception cref="MountParkedException">The mount is parked.</exception>
     public Task BeginAbortSlew()
     {
+        // What can be refused is refused here, on the caller's thread.
+        var halt = BeginStop();
         var underWay = new TaskCompletionSource();
+        var rest = new TaskCompletionSource();
         // A thread of its own: it blocks while the axes brake, and a stop must not queue behind other work.
-        var abort = Task.Factory.StartNew(() =>
+        _ = Task.Factory.StartNew(() =>
             {
                 try
                 {
-                    Abort(underWay.SetResult);
+                    try
+                    {
+                        FinishStop(underWay.SetResult);
+                    }
+                    finally
+                    {
+                        EndStop(halt);
+                    }
+                    Commanded?.Invoke(this, MountAnnouncement.Abort);
+                    rest.SetResult();
                 }
-                catch (Exception e) when (underWay.Task.IsCompleted)
+                catch (Exception e)
                 {
+                    // Not thrown on: nothing on this thread is there to take it.
                     _lastError = e;
                     System.Diagnostics.Trace.TraceError("Aborting: {0}", e.Message);
-                    throw;
+                    underWay.TrySetResult();
+                    rest.SetException(e);
                 }
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        Task.WaitAny(underWay.Task, abort);
-        // What failed before the stop was under way is the caller's to hear.
-        if (!underWay.Task.IsCompleted) abort.GetAwaiter().GetResult();
-        return abort;
+        // Until no other command can get in before the abort has finished.
+        underWay.Task.Wait();
+        return rest.Task;
     }
 
-    // "underWay" is called once the axes have been told to stop and no other command can get in before the end.
-    private void Abort(Action? underWay)
+    // Refuses, or tells the axes to stop. What it returns goes to EndStop.
+    private Stopping BeginStop()
     {
         _parking.RequireUnparked(nameof(AbortSlew));
         Note("AbortSlew", $"{Named(_motion?.State)}|{Tracking}");
-        using var halt = new Stopping(this);
+        var halt = new Stopping(this);
         // Counted before anything stops, so that Slewing never reads false while an axis is still braking.
         Interlocked.Increment(ref _stopping);
         try
@@ -1050,25 +1075,37 @@ public sealed class PointingLayer : IDisposable
             // Stop before waiting for any command in progress.
             _motion?.Cancel.Cancel();
             StopBoth();
-            lock (_commands)
-            {
-                underWay?.Invoke();
-                EndMotion();
-                lock (_apply)
-                {
-                    TryCancelPulses();
-                    ClearMoves();
-                }
-                Halt(BothAxes, () => _tracker = null);
-                lock (_apply) Refresh();
-                MarkSettled();
-            }
         }
-        finally
+        catch
         {
-            Interlocked.Decrement(ref _stopping);
+            EndStop(halt);
+            throw;
         }
-        Commanded?.Invoke(this, MountAnnouncement.Abort);
+        return halt;
+    }
+
+    // "underWay" is called once no other command can get in before the end.
+    private void FinishStop(Action? underWay)
+    {
+        lock (_commands)
+        {
+            underWay?.Invoke();
+            EndMotion();
+            lock (_apply)
+            {
+                TryCancelPulses();
+                ClearMoves();
+            }
+            Halt(BothAxes, () => _tracker = null);
+            lock (_apply) Refresh();
+            MarkSettled();
+        }
+    }
+
+    private void EndStop(Stopping halt)
+    {
+        Interlocked.Decrement(ref _stopping);
+        halt.Dispose();
     }
 
     /// <summary>See <see cref="AxisGeometry.DeclinationMirrored"/>.</summary>
