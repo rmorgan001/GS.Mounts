@@ -78,13 +78,14 @@
             }
         </select>
     </label>
+    @* Bound, so that a figure cut to the range is put back in the box even when it is the one already saved. *@
     <label>@Text["Model3DRaAdjust"]
         <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
-               value="@Settings.RaAdjust" @onchange="e => Number(e, (s, v) => s with { RaAdjust = Within(v) })" />
+               @bind:get="Settings.RaAdjust" @bind:set="v => Change(s => s with { RaAdjust = Within(v) })" />
     </label>
     <label>@Text["Model3DDecAdjust"]
         <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
-               value="@Settings.DecAdjust" @onchange="e => Number(e, (s, v) => s with { DecAdjust = Within(v) })" />
+               @bind:get="Settings.DecAdjust" @bind:set="v => Change(s => s with { DecAdjust = Within(v) })" />
     </label>
     <fieldset class="front-choices">
         <legend>@Text["Model3DCoordinates"]</legend>

@@ -162,6 +162,40 @@ public sealed class PointingLayerTrackingTests
         h.ErrorArcseconds(moved).ShouldBeLessThan(8);
     }
 
+    [Theory]
+    [InlineData(Axis.Axis1)]
+    [InlineData(Axis.Axis2)]
+    public void Move_axis_set_to_zero_restores_tracking_with_its_offsets(Axis axis)
+    {
+        using var h = new LayerHarness();
+        h.SlewTo(Easy(h));
+        h.Layer.RightAscensionRate = 0.1;
+        h.Layer.DeclinationRate = 1.5;
+        var before = h.Layer.DesiredRate(axis);
+
+        h.Layer.MoveAxis(axis, 0.5);
+        h.Elapse(2);
+        h.Layer.MoveAxis(axis, 0);
+
+        h.Layer.Tracking.ShouldBeTrue();
+        h.Layer.DesiredRate(axis).ShouldBe(before, 1e-9);
+    }
+
+    [Fact]
+    public async Task Move_axis_set_to_zero_leaves_a_slew_going()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Tracking = true;
+        h.Run.Reset();
+        var slew = h.Layer.SlewToCoordinatesAsync(h.At(3, 20));
+
+        h.Layer.MoveAxis(Axis.Axis2, 0);
+
+        h.Layer.Slewing.ShouldBeTrue();
+        h.Layer.SlewState.ShouldNotBe(SlewState.MoveAxis);
+        await h.Interrupt(slew, h.Layer.AbortSlew);
+    }
+
     [Fact]
     public void The_tracking_rate_can_be_changed_while_tracking()
     {

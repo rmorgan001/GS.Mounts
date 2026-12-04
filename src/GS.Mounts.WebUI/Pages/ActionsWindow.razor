@@ -60,7 +60,8 @@ else
 @code {
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(200);
 
-    private CancellationTokenSource? _closed;
+    // From the start, so that closing while the first drawing waits for the browser still ends the timer.
+    private readonly CancellationTokenSource _closed = new();
     private MountDashboardViewModel? _view;
     private bool _spiralShown;
 
@@ -93,7 +94,6 @@ else
         {
             return; // The window has gone.
         }
-        _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }
 
@@ -107,6 +107,8 @@ else
                 await InvokeAsync(() =>
                 {
                     _view?.Refresh();
+                    // A disconnection ends the spiral search's window: it does not come back by itself.
+                    if (_view?.State.Connected != true) _spiralShown = false;
                     StateHasChanged();
                 });
             }
@@ -120,7 +122,7 @@ else
     public void Dispose()
     {
         Browser.Lost -= ReleaseMoves;
-        _closed?.Cancel();
+        _closed.Cancel();
         _view?.Dispose();
     }
 }
