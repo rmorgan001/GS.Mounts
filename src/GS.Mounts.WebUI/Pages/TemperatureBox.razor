@@ -52,6 +52,13 @@
     {
         var fahrenheit = e.Value?.ToString() == "F";
         await FahrenheitChanged.InvokeAsync(fahrenheit);
-        await Page.InvokeVoidAsync("gsmWindow.keep", Unit, fahrenheit);
+        try
+        {
+            await Page.InvokeVoidAsync("gsmWindow.keep", Unit, fahrenheit);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
     }
 }

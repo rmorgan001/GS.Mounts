@@ -366,20 +366,23 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private MountSnapshot Placed(MountSnapshot snapshot)
     {
         var pointing = Layer.Options;
-        // The site and limits can change while connected.
-        if (_geometry?.Options != pointing.Geometry) _geometry = new AxisGeometry(pointing.Geometry);
+        // The site and limits can change while connected. Readers on other threads come through here too, so the one
+        // geometry taken is used throughout.
+        var geometry = _geometry;
+        if (geometry is null || geometry.Options != pointing.Geometry)
+            _geometry = geometry = new AxisGeometry(pointing.Geometry);
         var utc = _clock.ToUtc(snapshot.SampleTicks);
         var sidereal = SiderealTime.LocalApparentHours(JulianDate.FromUtc(utc), pointing.Site.LongitudeDegrees);
         var position = new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);
-        var app = _geometry!.MountToApp(position);
-        var equatorial = _geometry.ToEquatorial(app, sidereal);
+        var app = geometry.MountToApp(position);
+        var equatorial = geometry.ToEquatorial(app, sidereal);
         if (pointing.EquatorialSystem == EquatorialSystem.J2000)
             equatorial = _celestial.TopocentricToJ2000(equatorial, pointing.Site, utc, pointing.Refraction);
         return snapshot with
         {
             SampleUtc = utc,
             RaDec = equatorial,
-            AltAz = _geometry.ToHorizontal(app),
+            AltAz = geometry.ToHorizontal(app),
             SiderealTimeHours = sidereal,
             SideOfPier = Layer.SideOfPierAt(position),
             AtHome = Layer.IsAtHome(position)

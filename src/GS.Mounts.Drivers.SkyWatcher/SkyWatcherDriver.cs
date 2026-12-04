@@ -29,7 +29,8 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// the slot's link. Like every driver it holds no transport. Ported from GreenSwampAlpaca's and GSServer's Sky-Watcher
 /// code, which are the reference when a controller does something the command list does not say.
 /// </summary>
-public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport
+public sealed class SkyWatcherDriver
+    : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -91,6 +92,12 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
 
     /// <inheritdoc />
     public AlignmentMode Alignment { get; private set; } = AlignmentMode.GermanPolar;
+
+    /// <inheritdoc />
+    // Anywhere in the text, as one send may carry several commands.
+    public string? Refusal(string payload) => payload.Contains(":Q", StringComparison.Ordinal)
+        ? "The bootloader command, :Q, is never sent"
+        : null;
 
     /// <inheritdoc />
     public object? Extension { get; }
@@ -624,7 +631,8 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
         }
         catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
         {
-            // An EQ6 has no capabilities command and answers !0.
+            // A refusal other than !0 leaves nothing known. An EQ6, which has no capabilities command, answers !0,
+            // and Value gives that as all zeroes.
             return null;
         }
     }
@@ -633,7 +641,10 @@ public sealed class SkyWatcherDriver : IAxisMountDriver, IHomeSensor, ISnapPorts
     {
         try
         {
-            return AdvancedInUse ? Signed32(Ask(axis, 'X', "000E")) / _resolution[Index(axis)] : Number(Ask(axis, 's'));
+            // A worm's turn need not be a whole number of steps.
+            return AdvancedInUse
+                ? Signed32(Ask(axis, 'X', "000E")) / (double)_resolution[Index(axis)]
+                : Number(Ask(axis, 's'));
         }
         catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
         {

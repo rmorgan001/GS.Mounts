@@ -68,7 +68,8 @@
 @code {
     private ElementReference _close;
     private MountHealthViewModel? _view;
-    private CancellationTokenSource? _closed;
+    // From the start, so that closing while the first drawing waits for the browser still ends the timer.
+    private readonly CancellationTokenSource _closed = new();
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }
@@ -86,7 +87,6 @@
     {
         if (!firstRender) return;
         await _close.FocusAsync();
-        _closed = new CancellationTokenSource();
         _ = KeepCurrent(_closed.Token);
     }
 
@@ -136,5 +136,5 @@
     private static string Percent(double fraction) =>
         (fraction * 100).ToString("0.###", CultureInfo.InvariantCulture) + "%";
 
-    public void Dispose() => _closed?.Cancel();
+    public void Dispose() => _closed.Cancel();
 }

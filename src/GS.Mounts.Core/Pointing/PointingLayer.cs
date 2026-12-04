@@ -1112,7 +1112,9 @@ public sealed class PointingLayer : IDisposable
     public bool DeclinationMirrored => _geometry.DeclinationMirrored;
 
     /// <summary>
-    /// Moves an axis at a rate until set to zero, replacing tracking on that axis. A slew in progress ends.
+    /// Moves an axis at a rate until set to zero, replacing tracking on that axis. A rate other than zero ends a slew
+    /// in progress. Zero stops only a motion this started on the axis, which then goes back to tracking as before, with
+    /// any rate offsets; on an axis not moved this way it does nothing.
     /// </summary>
     public void MoveAxis(Axis axis, double degreesPerSecond)
     {
