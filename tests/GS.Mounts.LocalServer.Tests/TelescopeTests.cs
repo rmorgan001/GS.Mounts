@@ -400,7 +400,20 @@ public sealed class TelescopeTests : IDisposable
 
         telescope.AbortSlew();
 
-        telescope.Slewing.ShouldBeFalse();
+        Wait(() => !telescope.Slewing, "the abort");
+    }
+
+    [Fact] // ASCOM: AbortSlew only begins the stop, and Slewing reads true until the mount is at rest
+    public void Abort_returns_while_the_axes_are_still_braking()
+    {
+        var telescope = Simulating("acceleration", 0.5);
+        telescope.SlewToAltAzAsync(150, 40);
+        Thread.Sleep(3000); // up to about 1.5 degrees a second, which takes 3 seconds to lose
+
+        telescope.AbortSlew();
+
+        telescope.Slewing.ShouldBeTrue();
+        Wait(() => !telescope.Slewing, "the abort");
     }
 
     [Fact]
