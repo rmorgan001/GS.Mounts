@@ -265,7 +265,7 @@ public sealed class ParkCardTests : IDisposable
     }
 
     private static string Card(string page, string name) => Regex.Match(
-        page, $"<section class=\"{name}\">(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
+        page, $"<section class=\"{name}\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
 
     [Fact]
     public async Task The_mount_page_has_the_names_beside_park_and_unpark_and_no_park_card()

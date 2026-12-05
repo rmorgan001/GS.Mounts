@@ -5,18 +5,22 @@
 
 @* Everything about parking, on a mount's setup page. The choice and the tick are saved with the page; the
    positions as they are changed. *@
-<section class="card-park">
+<section class="card-park" data-card="park">
     <h3>@Text["Park"]</h3>
-    <label>@Text["ParkPosition"]
-        <select @bind="View.ParkName">
-            <option value="">@Text["DefaultPark"]</option>
-            @foreach (var name in View.ParkNames)
-            {
-                <option value="@name">@name</option>
-            }
-        </select>
-    </label>
-    <label class="check"><input type="checkbox" @bind="View.TrackAfterUnpark" /> @Text["TrackAfterUnpark"]</label>
+    <FieldHelp About="@(Text["ParkPosition"])" Note="@Text["TipParkPosition"]">
+        <label>@Text["ParkPosition"]
+            <select @bind="View.ParkName">
+                <option value="">@Text["DefaultPark"]</option>
+                @foreach (var name in View.ParkNames)
+                {
+                    <option value="@name">@name</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["TrackAfterUnpark"])" Note="@Text["TipTrackAfterUnpark"]">
+        <label class="check"><input type="checkbox" @bind="View.TrackAfterUnpark" /> @Text["TrackAfterUnpark"]</label>
+    </FieldHelp>
     @if (Parks.Positions.Count > 0)
     {
         <ul class="parks">
