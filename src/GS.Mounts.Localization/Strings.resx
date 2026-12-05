@@ -668,6 +668,7 @@ Stop the mounts and exit?</value></data>
   <data name="GaugeAlt" xml:space="preserve"><value>Altitude</value></data>
   <data name="FlipSop" xml:space="preserve"><value>Flip SoP</value></data>
   <data name="FlipSopTip" xml:space="preserve"><value>Flip side of pier</value></data>
+  <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>
   <data name="FlipAzTip" xml:space="preserve"><value>Flip azimuth slew direction</value></data>
