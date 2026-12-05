@@ -1005,6 +1005,33 @@ public sealed class PointingLayer : IDisposable
             topocentric.DeclinationDegrees, _position());
     }
 
+    /// <summary>
+    /// The mount stands where it can be flipped: idle, unparked, and with the same position in reach from the other
+    /// side. Asking moves nothing.
+    /// </summary>
+    public bool CanFlipSideOfPier
+    {
+        get
+        {
+            if (!Can.CanSetPierSide || AtPark || Slewing) return false;
+            var current = _position();
+            if (!_geometry.IsWithinFlipLimits(current)) return false;
+            var app = _geometry.MountToApp(current);
+            return FlipFrom(app, current).There is { } there
+                   && _geometry.SideOfPier(_geometry.MountToApp(there)) != _geometry.SideOfPier(app);
+        }
+    }
+
+    // The slew that would flip the mount from here, and where it would end; null there means it cannot.
+    private (SlewGoal Goal, EquatorialCoordinates Pointing, AxisPosition? There) FlipFrom(AxisPosition app, AxisPosition current)
+    {
+        var pointing = _geometry.ToEquatorial(app, SiderealTimeHours);
+        var goal = _tracking
+            ? SlewGoal.Equatorial(_geometry, pointing, Lst, null, forceFlip: true)
+            : SlewGoal.Horizontal(_geometry, _geometry.ToHorizontal(app), forceFlip: true);
+        return (goal, pointing, goal.At(Now(), current, first: true));
+    }
+
     /// <summary>The pointing state. Setting it flips the mount onto the same position, within the limits.</summary>
     public PierSide SideOfPier
     {
@@ -1023,11 +1050,7 @@ public sealed class PointingLayer : IDisposable
                 if (!_geometry.IsWithinFlipLimits(current))
                     throw new InvalidOperationException($"SideOfPier: {value} is outside the limits of the mount");
 
-                var pointing = _geometry.ToEquatorial(app, SiderealTimeHours);
-                var goal = _tracking
-                    ? SlewGoal.Equatorial(_geometry, pointing, Lst, null, forceFlip: true)
-                    : SlewGoal.Horizontal(_geometry, _geometry.ToHorizontal(app), forceFlip: true);
-                var flipped = goal.At(Now(), current, first: true);
+                var (goal, pointing, flipped) = FlipFrom(app, current);
                 if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
                     throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
                 Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null);

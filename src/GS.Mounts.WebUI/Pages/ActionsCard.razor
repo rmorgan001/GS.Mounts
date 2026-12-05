@@ -46,9 +46,15 @@
                 };
                 var cannotFlip = !Can.CanSetPierSide || snapshot.AtPark || snapshot.Slew != SlewState.None;
             }
-            <span class="flip-sop" title="@Text[flip + "Tip"]">
+            @{ var ready = !cannotFlip && View.State.FlipAvailable; }
+            <span class="@(ready ? "flip-sop flip-ready" : "flip-sop")"
+                  title="@(ready ? $"{Text[flip + "Tip"]}. {Text["FlipAvailable"]}" : Text[flip + "Tip"].Value)">
                 <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
                                Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />
+                @if (ready)
+                {
+                    <span class="action-mark" role="img" aria-label="@Text["FlipAvailable"]">✔</span>
+                }
             </span>
             <select class="park-name" @bind:get="View.ParkName" @bind:set="ParkChosen" disabled="@snapshot.AtPark" aria-label="@Text["ParkPosition"]"
                     title="@Text["ParkPosition"]">
@@ -58,7 +64,14 @@
                     <option value="@park.Name">@park.Name</option>
                 }
             </select>
-            <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+            <span class="@(snapshot.AtPark ? "park-state park-parked" : "park-state")"
+                  title="@(snapshot.AtPark ? Text["Parked"].Value : null)">
+                <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+                @if (snapshot.AtPark)
+                {
+                    <span class="action-mark" role="img" aria-label="@Text["Parked"]">✔</span>
+                }
+            </span>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
             <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
             <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>
