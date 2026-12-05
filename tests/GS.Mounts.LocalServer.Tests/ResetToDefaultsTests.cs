@@ -78,10 +78,11 @@ public sealed class ResetToDefaultsTests : IDisposable
 
         view.ResetPart(SetupPart.Driver);
 
-        view.Fields["maximumRate"].ShouldBe(fields.Single(f => f.Key == "maximumRate").Default ?? "");
+        // The advanced settings are on the page, with a button of their own.
+        view.Fields["maximumRate"].ShouldBe("9");
         view.Fields["capabilities.canPark"].ShouldBe(fields.Single(f => f.Key == "capabilities.canPark").Default ?? "");
         view.Save().ShouldBeTrue(view.ErrorMessage);
-        View().Fields["maximumRate"].ShouldBe(view.Fields["maximumRate"]);
+        View().Fields["capabilities.canPark"].ShouldBe(view.Fields["capabilities.canPark"]);
         ((int)Saved.DriverSettings["unlisted"]!).ShouldBe(1);
     }
 
@@ -108,7 +109,7 @@ public sealed class ResetToDefaultsTests : IDisposable
         var view = View();
         view.DriverFields.Single(f => f.Key == "maximumRate").LockedWhileConnected.ShouldBeTrue();
 
-        view.ResetPart(SetupPart.Driver);
+        view.ResetAdvanced();
 
         view.Fields["maximumRate"].ShouldBe("9");
     }
@@ -123,7 +124,7 @@ public sealed class ResetToDefaultsTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        // And the health thresholds' own.
-        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(4);
+        // And the health thresholds' and the advanced section's own.
+        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(5);
     }
 }

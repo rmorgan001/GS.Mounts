@@ -471,7 +471,7 @@ Stop the mounts and exit?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Use current position</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Rates and driver</value></data>
+  <data name="Rates" xml:space="preserve"><value>Rates</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Temperature unit</value></data>
   <data name="Refraction" xml:space="preserve"><value>Refraction</value></data>

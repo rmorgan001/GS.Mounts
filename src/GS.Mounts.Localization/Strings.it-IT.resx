@@ -471,7 +471,7 @@ Fermare le montature e uscire?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Usa la posizione attuale</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Eliminare la posizione di parcheggio {0}?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Stop</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Velocità e driver</value></data>
+  <data name="Rates" xml:space="preserve"><value>Velocità</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperatura</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Unità di temperatura</value></data>
   <data name="Refraction" xml:space="preserve"><value>Rifrazione</value></data>
