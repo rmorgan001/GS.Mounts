@@ -12,9 +12,18 @@
     }
     <span class="cp-meta"><b>@Text["PierSide"]</b> @Text["Pier" + Snapshot.SideOfPier]</span>
     <span class="cp-meta"><b>UTC</b> @Snapshot.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</span>
+    @if (Coordinates is { } system)
+    {
+        @* Shown only: it is chosen on the mount's setup page. *@
+        <span class="cp-meta"><b>@Text["EquatorialSystem"]</b> @Text["Equatorial" + system]</span>
+    }
 </div>
 
 @code {
     [Parameter, EditorRequired]
     public MountSnapshot Snapshot { get; set; } = default!;
+
+    /// <summary>The coordinates the positions are given in, or null to say nothing.</summary>
+    [Parameter]
+    public EquatorialSystem? Coordinates { get; set; }
 }
