@@ -70,6 +70,18 @@ public sealed class FakeSkyWatcher : ITransport
     /// <summary>Commands the controller acts on but whose reply is lost, by prefix; used once.</summary>
     public HashSet<string> LostReply { get; } = [];
 
+    /// <summary>Replies given once to the second command with a prefix such as <c>:X10003</c>.</summary>
+    public Dictionary<string, string> OverrideAfter { get; } = [];
+
+    /// <summary>Commands, by prefix, answered <c>!0</c> every time.</summary>
+    public HashSet<string> Refused { get; } = [];
+
+    /// <summary>Commands, by prefix, that never reach the controller.</summary>
+    public HashSet<string> Dropped { get; } = [];
+
+    /// <summary>Commands, by prefix, never answered.</summary>
+    public HashSet<string> Silent { get; } = [];
+
     public AxisState Axis1 => _axes[0];
     public AxisState Axis2 => _axes[1];
 
@@ -108,8 +120,18 @@ public sealed class FakeSkyWatcher : ITransport
         lock (_gate)
         {
             Received.Add(text);
+            if (Dropped.Any(p => text.StartsWith(p, StringComparison.Ordinal))) return;
             var reply = Override.Remove(text[..Math.Min(3, text.Length)], out var forced) ? forced : Answer(text);
-            if (LostReply.Remove(text[..Math.Min(3, text.Length)])) return;
+            if (LostReply.FirstOrDefault(p => text.StartsWith(p, StringComparison.Ordinal)) is { } lost && LostReply.Remove(lost))
+                return;
+            if (Silent.Any(p => text.StartsWith(p, StringComparison.Ordinal))) return;
+            if (Refused.Any(p => text.StartsWith(p, StringComparison.Ordinal))) reply = "!0";
+            foreach (var (prefix, later) in OverrideAfter.ToArray())
+                if (text.StartsWith(prefix, StringComparison.Ordinal) && Commands(prefix).Length == 2)
+                {
+                    reply = later;
+                    OverrideAfter.Remove(prefix);
+                }
             foreach (var b in Encoding.ASCII.GetBytes(reply + "\r")) _out.Enqueue(b);
         }
     }
