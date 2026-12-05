@@ -50,6 +50,9 @@ registration has to be removed and the data folder renamed for the harness run, 
 Tests changed to match: the two-sample limit (`MountStateServiceTests`), the older goto's command order, and a
 goto pulse whose reply is lost (now confirmed; the failing case is a start that never arrived).
 
+The setting **Position jump allowance (°)**, under Advanced on a mount's first card, loosens the position check if it
+rejects good reads. Check that it shows on the setup page, saves, and that the help entry reads well.
+
 ## 3. Simulator
 
 `dotnet run --project src/GS.Mounts.LocalServer`, then choose the simulator for a slot.
@@ -77,6 +80,7 @@ Unloaded, clutches locked, a hand on the power switch. Keep the session log. Sto
 | 3 | Switch `advancedCommandSet` off, goto while tracking | `:K1`, `:f1`, then `:j1` twice, then `:G1` |
 | 4 | Fast slew each way, then abort at speed | No `Position rejected`, no stop for a lost position |
 | 5 | Move with the handset, if one can be connected beside the program | `The position jumped and stayed`, then the position follows |
+| 5a | Sync while tracking, then sync again a few degrees off | The position follows at once; no `Position rejected` |
 | 6 | Track and guide for an hour | No timeouts or resyncs beyond what `bc7b77a` shows; a `Summary` line each minute |
 
 If step 6 shows new timeouts, switch off **Shorten the wait for reads to suit the mount** and note the `Summary` figures.

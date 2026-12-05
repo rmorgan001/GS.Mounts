@@ -92,6 +92,19 @@
             <dd>Permet à un script d’envoyer les commandes propres à la monture. Laissez décoché sauf besoin.</dd>
             <dt>Intervalle d’interrogation</dt>
             <dd>La fréquence de lecture de la position quand la monture bouge et quand elle est au repos.</dd>
+            <dt>Saut de position toléré (°)</dt>
+            <dd>Sous <strong>Avancé</strong> dans la première carte de la monture, pour tout type de monture. Une position
+                lue peut être fausse, par exemple à cause d’une réponse brouillée ou décalée sur une mauvaise liaison.
+                Chaque lecture est donc comparée à la distance que les axes ont pu parcourir depuis la dernière lecture
+                valable, et ce chiffre est la distance supplémentaire tolérée. Une lecture plus éloignée est
+                <em>retenue</em> : la dernière position valable reste affichée, rien, limites comprises, n’agit sur cette
+                lecture, et le journal indique <samp>Position rejected</samp>. Si trois lectures s’accordent sur le
+                nouvel endroit, il est adopté, par exemple quand une raquette a déplacé la monture, et le journal indique
+                <samp>The position jumped and stayed</samp>. Une monture en pointage sans position valable depuis deux
+                secondes ou plus est arrêtée. La valeur habituelle de 0,5° convient à la plupart des montures. Ne
+                l’augmentez, par petites étapes, que si des lectures sont rejetées alors que la monture fonctionne
+                correctement ; plus elle est grande, plus grosse est l’erreur qui passe. De 0,1 à 10. S’applique aussitôt
+                à une monture connectée.</dd>
             <dt>Réglages du pilote Simulator</dt>
             <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Sous
                 <strong>Avancé</strong> : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
