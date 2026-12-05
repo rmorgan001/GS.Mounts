@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Link;
+
 namespace GS.Mounts.Infrastructure.Link;
 
 /// <summary>Tuning of one link (spec sections 7 and 8).</summary>
@@ -59,6 +61,34 @@ public sealed record MountLinkOptions
     /// <summary>Longest reply, in data bytes, when a request gives no exact length.</summary>
     public int MaximumDataLength { get; init; } = 256;
 
+    /// <summary>
+    /// The least a read is waited for once the mount's own speed is known: twice its slowest recent answers, but no
+    /// less than this and no more than the request asks. Null waits as long as each request asks.
+    /// </summary>
+    public TimeSpan? ReplyWaitFloor { get; init; }
+
+    /// <summary>How often the log is told how fast each read is answered; null never.</summary>
+    public TimeSpan? SummaryInterval { get; init; }
+
     /// <summary>Submits the driver's emergency stop when the link faults. Called on the link thread.</summary>
     public Action? EmergencyStop { get; init; }
+
+    /// <summary>
+    /// How a recovery makes sure of the mount. Without it, a stop the mount accepts is taken to have stopped it.
+    /// </summary>
+    public IStopSafety? Safety { get; init; }
+
+    /// <summary>The wait before each round of stops on the line that failed; one round for each.</summary>
+    public IReadOnlyList<TimeSpan> SafeStopDelays { get; init; } =
+    [
+        TimeSpan.Zero, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500)
+    ];
+
+    /// <summary>The wait between rounds once the line is given up with the mount not confirmed at rest.</summary>
+    public TimeSpan UnconfirmedStopInterval { get; init; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// How long a reply to a read may be overdue before a waiting stop stops waiting for it.
+    /// </summary>
+    public TimeSpan PreemptAfter { get; init; } = TimeSpan.FromMilliseconds(50);
 }

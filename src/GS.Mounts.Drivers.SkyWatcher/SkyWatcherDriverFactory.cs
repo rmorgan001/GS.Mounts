@@ -60,7 +60,10 @@ public sealed class SkyWatcherDriverFactory : IMountDriverFactory
     {
         var settings = SkyWatcherSettings.From(slot);
         // A UDP adapter has no serial line, so its bytes take no time of their own.
-        Func<int, TimeSpan> wire = slot.Transport?.Kind == TransportKind.Udp ? _ => TimeSpan.Zero : settings.WireTime;
-        return new MountDevice(new SkyWatcherDriver(), Transport: null, wire, TimeSpan.FromMilliseconds(5));
+        var udp = slot.Transport?.Kind == TransportKind.Udp;
+        Func<int, TimeSpan> wire = udp ? _ => TimeSpan.Zero : settings.WireTime;
+        // Wide enough for a USB serial adapter's own delays, and for a datagram over Wi-Fi.
+        TimeSpan? floor = settings.AdaptiveReplyTimeout ? TimeSpan.FromMilliseconds(udp ? 150 : 100) : null;
+        return new MountDevice(new SkyWatcherDriver(), Transport: null, wire, TimeSpan.FromMilliseconds(5), floor);
     }
 }

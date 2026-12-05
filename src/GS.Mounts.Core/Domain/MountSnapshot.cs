@@ -15,6 +15,19 @@
  */
 namespace GS.Mounts.Core.Domain;
 
+/// <summary>How far the position in a snapshot is to be trusted. Only a good one is acted on.</summary>
+public enum PositionQuality
+{
+    /// <summary>Read whole and where the mount can have got to.</summary>
+    Good,
+
+    /// <summary>Its two axes were read too far apart to be taken as one position.</summary>
+    Degraded,
+
+    /// <summary>The latest read could not be right; this is the last that could.</summary>
+    Held
+}
+
 /// <summary>Immutable state of one mount, replaced atomically after every poll and command (spec section 10).</summary>
 /// <param name="Version">Increases with every replacement.</param>
 /// <param name="SampleTicks">MountClock timestamp at which the mount measured its position.</param>
@@ -37,6 +50,7 @@ namespace GS.Mounts.Core.Domain;
 /// <param name="IsPulseGuidingDec">A declination pulse is active.</param>
 /// <param name="Link">Connection health.</param>
 /// <param name="FaultMessage">The current fault, if any.</param>
+/// <param name="Quality">How far the position is to be trusted.</param>
 public sealed record MountSnapshot(
     long Version,
     long SampleTicks,
@@ -58,4 +72,5 @@ public sealed record MountSnapshot(
     bool IsPulseGuidingRa,
     bool IsPulseGuidingDec,
     LinkState Link,
-    string? FaultMessage);
+    string? FaultMessage,
+    PositionQuality Quality = PositionQuality.Good);

@@ -118,7 +118,15 @@ internal sealed class MountConnection : IDisposable
             _teardown.Push(transport.Dispose);
         }
         var link = new MountLink(_slot, transport, _services.Clock, _services.LinkLog, _services.Claims,
-            new MountLinkOptions { EmergencyStop = driver.EmergencyStopAll, ReopenAttempts = settings.ReconnectAttempts });
+            new MountLinkOptions
+            {
+                EmergencyStop = driver.EmergencyStopAll, Safety = driver as IStopSafety,
+                ReopenAttempts = settings.ReconnectAttempts,
+                ReplyWaitFloor = device.ReplyWaitFloor, SummaryInterval = TimeSpan.FromMinutes(1)
+            });
+        // Raised on the link thread.
+        link.StopConfirmationChanged += (_, unconfirmed) => ThreadPool.QueueUserWorkItem(_ =>
+            Attempt("noting whether the mount stopped", () => NoteStop(unconfirmed)));
         _teardown.Push(link.Dispose);
         link.Start();
         driver.Attach(link, settings, _services.Clock);
@@ -422,6 +430,21 @@ internal sealed class MountConnection : IDisposable
         // A repeat counts up and stays read, so one already read is closed first: each finish is then seen.
         if (alerts.All().Any(a => a.Key == key && a.Acknowledged)) alerts.Resolve(key);
         alerts.Note(key, AlertSeverity.Info, _slot, "Mount", $"{SlotLabel.ChooserName(_slot)} auto home finished");
+    }
+
+    private void NoteStop(bool unconfirmed)
+    {
+        var key = AlertCatalog.StopUnconfirmed(_slot);
+        if (!unconfirmed)
+        {
+            _services.Alerts?.Resolve(key);
+            Log(MonitorType.Information, "The mount confirmed that it has stopped");
+            return;
+        }
+        Alert(key, AlertSeverity.Critical, "Safety",
+            $"{SlotLabel.ChooserName(_slot)} has not confirmed that it stopped and may still be moving. " +
+            "Check it, or switch it off");
+        _services.Voice?.Say(_slot, MountAnnouncement.Error);
     }
 
     // Logged, and noted for the owner to read.

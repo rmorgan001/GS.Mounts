@@ -147,6 +147,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>基本</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>固件 {0} 不支持高级指令集。</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>响应超时（毫秒）</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>按赤道仪速度缩短读取等待</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 每圈步数（0 = 取自赤道仪）</value></data>
