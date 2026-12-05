@@ -5,7 +5,7 @@
 
 <div class="import">
     <div class="row">
-        <button type="button" @onclick="View.Start">@Text["ImportSettings"]</button>
+        <button type="button" @onclick="View.Start" title="@Text["HintImportStart"]">@Text["ImportSettings"]</button>
         <a class="button" href="@ExportAddress" download>@Text["Export"]</a>
     </div>
     @if (View.Open)
@@ -28,7 +28,7 @@
                         }
                         @foreach (var mount in View.Mounts)
                         {
-                            <button type="button" class="import-mount" @onclick="() => View.FromMount(mount)">@mount.Path</button>
+                            <button type="button" class="import-mount" @onclick="() => View.FromMount(mount)" title="@Text["HintImportMount"]">@mount.Path</button>
                         }
                     </section>
                     <section class="import-source">
@@ -37,7 +37,7 @@
                     </section>
                     <section class="import-source">
                         <h4>@Text["ImportSourceGsServer"]</h4>
-                        <button type="button" class="import-gsserver" @onclick="View.FromGsServer">@Text["ImportFromGsServer"]</button>
+                        <button type="button" class="import-gsserver" @onclick="View.FromGsServer" title="@Text["HintImportGsServer"]">@Text["ImportFromGsServer"]</button>
                     </section>
                 </div>
             }
@@ -57,7 +57,7 @@
                                 <td>@source.Path</td>
                                 <td>@source.Version</td>
                                 <td>@source.LastWritten.ToLocalTime().ToString("g")</td>
-                                <td><button type="button" @onclick="() => View.Pick(source)">@Text["ImportChoose"]</button></td>
+                                <td><button type="button" @onclick="() => View.Pick(source)" title="@Text["HintImportPick"]">@Text["ImportChoose"]</button></td>
                             </tr>
                         }
                     </tbody>
@@ -125,13 +125,13 @@
             <div class="row actions">
                 @if (View.Preview is not null && !View.Applied)
                 {
-                    <button type="button" @onclick="Apply">@Text["ImportApply"]</button>
+                    <button type="button" @onclick="Apply" title="@Text["HintImportApply"]">@Text["ImportApply"]</button>
                 }
                 @if (View.Preview is not null || View.GsServer)
                 {
-                    <button type="button" @onclick="View.Back">@Text["ImportBack"]</button>
+                    <button type="button" @onclick="View.Back" title="@Text["HintImportBack"]">@Text["ImportBack"]</button>
                 }
-                <button type="button" @onclick="View.Close">@Text["ImportClose"]</button>
+                <button type="button" @onclick="View.Close" title="@Text["HintClose"]">@Text["ImportClose"]</button>
             </div>
         </section>
     }

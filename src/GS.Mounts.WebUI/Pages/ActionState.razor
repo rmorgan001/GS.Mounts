@@ -1,12 +1,14 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 
+@using GS.Mounts.WebUI.Layout
+
 @* A button of the Actions card that has something to say: while it has, it is framed and shows a big tick, and the
    words are said as well as shown. *@
-<span class="@(Show ? $"action-state {Class} {Shown}" : $"action-state {Class}")" title="@(Show ? Title ?? Words : Title)">
+<span class="@(Show ? $"action-state {Class} {Shown}" : $"action-state {Class}")" title="@(Show ? Title ?? Words : Title ?? Hint)">
     @ChildContent
     @if (Show)
     {
-        <span class="action-mark" role="img" aria-label="@Words">@Mark</span>
+        <span class="action-mark" role="img" aria-label="@Words">@(Icon is null ? "✔" : "")@if (Icon is { } icon){<MenuIcon Name="@icon" />}</span>
     }
 </span>
 
@@ -27,13 +29,17 @@
     [Parameter, EditorRequired]
     public string Words { get; set; } = "";
 
-    /// <summary>The sign shown while marked.</summary>
+    /// <summary>The icon shown while marked, or null for a tick.</summary>
     [Parameter]
-    public string Mark { get; set; } = "✔";
+    public string? Icon { get; set; }
 
     /// <summary>The tooltip: while marked the words unless given, otherwise this, if any.</summary>
     [Parameter]
     public string? Title { get; set; }
+
+    /// <summary>What the button does, shown while it is not marked.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

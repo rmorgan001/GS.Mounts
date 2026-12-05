@@ -73,22 +73,10 @@ public sealed class MountPanel(
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
             mount?.Driver.Capabilities.NorthernDeclinationMirrored == true,
-            mount is not null && !stale && snapshot is not null && FlipAvailable(mount),
-            mount?.Options.EquatorialSystem,
-            mount?.Layer.Flipping == true);
-    }
-
-    // Not known of a mount whose position has just been lost.
-    private static bool FlipAvailable(ActiveMount mount)
-    {
-        try
-        {
-            return mount.Layer.CanFlipSideOfPier;
-        }
-        catch (PositionStaleException)
-        {
-            return false;
-        }
+            // From the position the snapshot already has: drawing a page asks the mount nothing.
+            mount is not null && !stale && snapshot is not null
+            && mount.Layer.CanFlipSideOfPier(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
+            mount?.Options.EquatorialSystem);
     }
 
     private static ChartScales Scales(ActiveMount mount)

@@ -12,11 +12,11 @@
             <Notice Role="alert" Dismissed="Dismissed" About="@(refused)" Here="true">@refused</Notice>
         }
         <div class="row">
-            <button type="button" class="go" @onclick="Saved">@Text["Save"]</button>
-            <button type="button" @onclick="Cancelled">@Text["Cancel"]</button>
+            <button type="button" class="go" @onclick="Saved" title="@Text["HintSave"]">@Text["Save"]</button>
+            <button type="button" @onclick="Cancelled" title="@Text["HintCancel"]">@Text["Cancel"]</button>
             @if (Reset.HasDelegate)
             {
-                <button type="button" @onclick="Reset">@Text[ResetLabel]</button>
+                <button type="button" @onclick="Reset" title="@Text["HintDefaults"]">@Text[ResetLabel]</button>
             }
         </div>
     </div>

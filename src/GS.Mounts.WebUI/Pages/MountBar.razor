@@ -6,11 +6,11 @@
 <div class="bar toolbar">
     @if (View.State.ConnectedHere)
     {
-        <button type="button" @onclick="() => Off(() => View.DisconnectCommand.Execute(null))">@Text["Disconnect"]</button>
+        <button type="button" @onclick="() => Off(() => View.DisconnectCommand.Execute(null))" title="@Text["HintDisconnect"]">@Text["Disconnect"]</button>
     }
     else
     {
-        <button type="button" @onclick="() => Off(() => View.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+        <button type="button" @onclick="() => Off(() => View.ConnectCommand.Execute(null))" title="@Text["HintConnect"]">@Text["Connect"]</button>
     }
     <span class="chip @(View.State.Clients > 0 ? "live" : "")">@Text["Clients"]: @View.State.Clients</span>
     <nav class="mount-tabs" aria-label="@Text["Mount", Slot]">

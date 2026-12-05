@@ -16,7 +16,7 @@
             {
                 <li>
                     <button type="button" class="@(language == _view.Current ? "current" : "")" lang="@language"
-                            @onclick="() => Choose(language)">@LanguageMenuViewModel.NameOf(language)</button>
+                            @onclick="() => Choose(language)" title="@Text["HintLanguage", LanguageMenuViewModel.NameOf(language)]">@LanguageMenuViewModel.NameOf(language)</button>
                 </li>
             }
         </ul>

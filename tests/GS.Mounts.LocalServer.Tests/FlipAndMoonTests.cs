@@ -86,7 +86,7 @@ public sealed class FlipAndMoonTests : IDisposable
 
         Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-ready\" title=\"[^\"]*A flip is possible from here\"").ShouldBeTrue(page);
         // Said as well as shown, for those who hear the page.
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">OK</span>").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">\\s*<svg class=\"icon thumbs-up\"").ShouldBeTrue(page);
     }
 
     [Theory]
@@ -181,7 +181,12 @@ public sealed class FlipAndMoonTests : IDisposable
         (await Page(path)).ShouldNotContain("auto-homing");
 
         panel.AutoHome();
-        SessionHarness.Until(() => panel.Read().AutoHomeProgress is not null, "the auto home");
+        SessionHarness.Until(() =>
+        {
+            var seen = panel.Read().Snapshot!;
+            if (seen.Slew == SlewState.Home) seen.AutoHoming.ShouldBeTrue();
+            return seen.AutoHoming;
+        }, "the auto home");
         var page = await Page(path);
 
         Regex.IsMatch(page, "<span class=\"action-state auto-home-state auto-homing\" title=\"Auto home running\"").ShouldBeTrue(page);
@@ -218,7 +223,7 @@ public sealed class FlipAndMoonTests : IDisposable
         SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 90);
 
         panel.FlipSideOfPier();
-        SessionHarness.Until(() => panel.Read().Flipping, "the flip to start");
+        SessionHarness.Until(() => panel.Read().Snapshot is { Flipping: true }, "the flip to start");
         var page = await Page(path);
 
         Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-running\" title=\"[^\"]*Flip in progress\"").ShouldBeTrue(page);
@@ -226,7 +231,13 @@ public sealed class FlipAndMoonTests : IDisposable
         // The slew is the flip, not a goto of its own.
         page.ShouldNotContain("goto-running");
 
-        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, Flipping: false }, "the flip to end", 120);
+        SessionHarness.Until(() =>
+        {
+            var seen = panel.Read().Snapshot!;
+            // Never a slew without its kind, which would mark GoTo for a moment.
+            if (seen.Slew is SlewState.RaDec or SlewState.AltAz) seen.Flipping.ShouldBeTrue();
+            return seen is { Slew: SlewState.None, Flipping: false };
+        }, "the flip to end", 120);
         (await Page(path)).ShouldNotContain("flip-running");
     }
 

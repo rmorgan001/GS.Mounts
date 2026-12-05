@@ -1,7 +1,7 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
 
-<button type="button" class="@Class" disabled="@Disabled" @onclick="Ask">@Label</button>
+<button type="button" class="@Class" disabled="@Disabled" @onclick="Ask" title="@Hint">@Label</button>
 @if (_view.Asking)
 {
     @* Drawn by the page, not the browser, so that it keeps the night theme. *@
@@ -9,8 +9,8 @@
         <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Question">
             <p>@Question</p>
             <div class="row">
-                <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync">@(Yes ?? Text["Abort"])</button>
-                <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>
+                <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync" title="@Text["HintConfirmYes"]">@(Yes ?? Text["Abort"])</button>
+                <button type="button" @onclick="_view.Cancel" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
             </div>
         </div>
     </div>
@@ -29,6 +29,10 @@
 
     [Parameter]
     public string Class { get; set; } = "stop";
+
+    /// <summary>What the button does, shown when pointed at.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
 
     /// <summary>The button cannot be pressed.</summary>
     [Parameter]

@@ -39,14 +39,14 @@
                     @foreach (var kind in Enum.GetValues<ChartKind>())
                     {
                         <button type="button" class="@(Chosen.Showing == kind ? "selected" : "")" aria-pressed="@(Chosen.Showing == kind ? "true" : "false")"
-                                @onclick="() => Change(c => c with { Showing = kind })">@Text["Chart" + kind]</button>
+                                @onclick="() => Change(c => c with { Showing = kind })" title="@Text["HintChartKind", Text["Chart" + kind].Value]">@Text["Chart" + kind]</button>
                     }
                 </div>
                 <button type="button" class="run @(Run == ChartRun.Stopped ? "go" : "")"
-                        @onclick="() => _view.StartStop(Chosen.Showing, State, Panel.ReadPhd())">@Text[Run == ChartRun.Stopped ? "Start" : "Stop"]</button>
+                        @onclick="() => _view.StartStop(Chosen.Showing, State, Panel.ReadPhd())" title="@Text[Run == ChartRun.Stopped ? "HintChartStart" : "HintChartStop"]">@Text[Run == ChartRun.Stopped ? "Start" : "Stop"]</button>
                 <button type="button" class="pause" disabled="@(Run == ChartRun.Stopped)"
-                        @onclick="() => _view.PauseResume(Chosen.Showing, State, Panel.ReadPhd())">@Text[Run == ChartRun.Paused ? "Resume" : "Pause"]</button>
-                <button type="button" @onclick="() => _view.Clear(Chosen.Showing)">@Text["Clear"]</button>
+                        @onclick="() => _view.PauseResume(Chosen.Showing, State, Panel.ReadPhd())" title="@Text[Run == ChartRun.Paused ? "HintChartResume" : "HintChartPause"]">@Text[Run == ChartRun.Paused ? "Resume" : "Pause"]</button>
+                <button type="button" @onclick="() => _view.Clear(Chosen.Showing)" title="@Text["HintChartClear"]">@Text["Clear"]</button>
                 <button type="button" title="@Text["ChartFitTip"]" @onclick="() => _view.Fit(Chosen.Showing)">@Text["ChartFit"]</button>
                 <button type="button" class="zoom" aria-label="@Text["ChartZoomOut"]" title="@Text["ChartZoomOut"]" @onclick="() => _view.Zoom(Chosen.Showing, ZoomWay, false)">&#8722;</button>
                 <button type="button" class="zoom" aria-label="@Text["ChartZoomIn"]" title="@Text["ChartZoomIn"]" @onclick="() => _view.Zoom(Chosen.Showing, ZoomWay, true)">+</button>
@@ -133,11 +133,11 @@
                         <div class="row">
                             @if (phd.Link is PhdLink.Connected or PhdLink.Connecting)
                             {
-                                <button type="button" class="phd-disconnect" @onclick="Panel.DisconnectPhd">@Text["Disconnect"]</button>
+                                <button type="button" class="phd-disconnect" @onclick="Panel.DisconnectPhd" title="@Text["HintPhdDisconnect"]">@Text["Disconnect"]</button>
                             }
                             else
                             {
-                                <button type="button" class="go phd-connect" @onclick="Panel.ConnectPhd">@Text["Connect"]</button>
+                                <button type="button" class="go phd-connect" @onclick="Panel.ConnectPhd" title="@Text["HintPhdConnect"]">@Text["Connect"]</button>
                             }
                             <span class="chip @(phd.Link == PhdLink.Connected ? "live" : "")">@Text["Phd" + phd.Link]</span>
                         </div>
@@ -152,7 +152,7 @@
                         <p><small>@Text["ChartBacklashNote"]</small></p>
                     </fieldset>
                     <div class="row">
-                        <button type="button" @onclick="Defaults">@Text["ResetToDefaults"]</button>
+                        <button type="button" @onclick="Defaults" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
                     </div>
                 </div>
             }

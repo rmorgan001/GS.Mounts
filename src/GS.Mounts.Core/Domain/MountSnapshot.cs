@@ -51,6 +51,8 @@ public enum PositionQuality
 /// <param name="Link">Connection health.</param>
 /// <param name="FaultMessage">The current fault, if any.</param>
 /// <param name="Quality">How far the position is to be trusted.</param>
+/// <param name="Flipping">The slew in progress is a flip to the other side.</param>
+/// <param name="AutoHoming">The slew in progress is an auto home.</param>
 public sealed record MountSnapshot(
     long Version,
     long SampleTicks,
@@ -73,4 +75,6 @@ public sealed record MountSnapshot(
     bool IsPulseGuidingDec,
     LinkState Link,
     string? FaultMessage,
-    PositionQuality Quality = PositionQuality.Good);
+    PositionQuality Quality = PositionQuality.Good,
+    bool Flipping = false,
+    bool AutoHoming = false);

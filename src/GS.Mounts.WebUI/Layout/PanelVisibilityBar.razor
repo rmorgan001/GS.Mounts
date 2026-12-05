@@ -9,7 +9,7 @@
     {
         var shown = Layout.IsShown(panel);
         <button type="button" data-panel="@panel" aria-pressed="@(shown ? "true" : "false")" class="@(shown ? "on" : "")"
-                @onclick="() => Layout.Toggle(panel)">
+                @onclick="() => Layout.Toggle(panel)" title="@Text["HintPanel"]">
             <span class="tick" aria-hidden="true">@(shown ? "\u2713" : "")</span> @Text[Name(panel)]
         </button>
     }
