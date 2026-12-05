@@ -456,14 +456,20 @@ public sealed class PointingLayerMotionTests
         h.SlewTo(h.At(0.5, 20));
         h.Layer.Motions.Flip.ShouldBeFalse();
 
+        // Held, or on a busy machine the pretend clock can run the slew out before it is looked at.
+        h.Run.Reset();
+
         h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
 
         h.Layer.Motions.Flip.ShouldBeTrue();
+        h.Run.Set();
         h.WaitWhileSlewing();
         h.Layer.Motions.Flip.ShouldBeFalse();
+        h.Run.Reset();
         _ = h.Layer.SlewToCoordinatesAsync(h.At(2, 20));
         h.Layer.Slewing.ShouldBeTrue();
         h.Layer.Motions.Flip.ShouldBeFalse();
+        h.Run.Set();
         h.WaitWhileSlewing();
     }
 
@@ -474,9 +480,11 @@ public sealed class PointingLayerMotionTests
         h.SlewTo(h.At(0.5, 20));
         h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 
+        h.Run.Reset();
         h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
 
         h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeFalse();
+        h.Run.Set();
         h.WaitWhileSlewing();
         h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
     }
