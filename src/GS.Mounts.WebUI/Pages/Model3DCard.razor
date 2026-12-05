@@ -13,7 +13,7 @@
 
 @* The mount drawn in 3D as it stands, on the mount's page and in a window of its own. The card turns over to its
    options. The page redraws it as the mount moves; what has changed is then passed on to the viewer. *@
-<section class="model3d-card @(_turned ? "turned" : null)">
+<section class="model3d-card @(_turned ? "turned" : null)" data-card="model">
     <h3>@Text["Model3D"]</h3>
     <div class="tools">
         @if (_setup is not null)

@@ -311,8 +311,8 @@ public sealed class PanelSwitchTests : IDisposable
         var buttons = Regex.Matches(bar, "<button[^>]*data-panel=\"(\\w+)\"[^>]*aria-pressed=\"(\\w+)\"");
         buttons.Select(b => b.Groups[1].Value).ShouldBe(["actions", "hand", "gauges", "model3d"]);
         buttons.ShouldAllBe(b => b.Groups[2].Value == "true");
-        // The four switches and no other button.
-        Regex.Matches(bar, "<button").Count.ShouldBe(4);
+        // The four switches, and the button that puts the card order back.
+        Regex.Matches(bar, "<button").Count.ShouldBe(5);
         bar.ShouldContain("Hand control");
         bar.ShouldContain("\u2713");
         var at = page.IndexOf("class=\"panel-bar\"", StringComparison.Ordinal);

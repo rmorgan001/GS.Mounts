@@ -87,7 +87,7 @@ public sealed class LayoutRequestTests : IDisposable
     {
         var page = await Page("/mount/1");
 
-        var card = Regex.Match(page, "<section class=\"card-actions\">(.*?)</section>", RegexOptions.Singleline)
+        var card = Regex.Match(page, "<section class=\"card-actions\"[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value;
         card.ShouldContain("class=\"breakout\"");
         card.ShouldContain("href=\"mount/1/actions\"");
@@ -136,7 +136,7 @@ public sealed class LayoutRequestTests : IDisposable
 
         page.ShouldNotContain("<nav");
         page.ShouldNotContain("<header");
-        var card = Regex.Match(page, "<section class=\"card-actions\">(.*?)</section>", RegexOptions.Singleline)
+        var card = Regex.Match(page, "<section class=\"card-actions\"[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value;
         foreach (var words in new[] { "Stop", "GoTo", "Spiral search", "Park", "Unpark", "Find home" })
             card.ShouldContain(words);

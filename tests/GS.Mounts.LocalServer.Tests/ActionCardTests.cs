@@ -40,7 +40,7 @@ public sealed class ActionCardTests : IDisposable
     }
 
     private static string Card(string page, string name) =>
-        Regex.Match(page, $"<section class=\"{name}\">(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
+        Regex.Match(page, $"<section class=\"{name}\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
 
     private static string[] Buttons(string html) =>
         [.. Regex.Matches(html, "<button[^>]*>(.*?)</button>", RegexOptions.Singleline)

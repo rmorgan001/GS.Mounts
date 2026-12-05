@@ -7,7 +7,7 @@
 @* The card draws itself after its own clicks, by when the mount may have gone. *@
 @if (View.State.Snapshot is { } snapshot)
 {
-    <section class="card-actions">
+    <section class="card-actions" data-card="actions">
         <h3>@Text["Actions"]</h3>
         @if (Breakout)
         {
