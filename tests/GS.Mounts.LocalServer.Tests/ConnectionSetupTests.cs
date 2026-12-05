@@ -264,7 +264,7 @@ public sealed class ConnectionSetupTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/6/setup"));
 
-        var card = Regex.Match(page, "<div class=\"cards settings\">.*?<section>(.*?)</section>",
+        var card = Regex.Match(page, "<div class=\"cards settings\"[^>]*>.*?<section[^>]*>(.*?)</section>",
             RegexOptions.Singleline).Groups[1].Value;
         Regex.IsMatch(card, "<button[^>]*>Refresh ports</button>").ShouldBeTrue();
         card.Contains("No serial ports found").ShouldBe(none);
@@ -331,7 +331,7 @@ public sealed class ConnectionSetupTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/6/setup"));
 
-        var card = Regex.Match(page, "<div class=\"cards settings\">.*?<section>(.*?)</section>",
+        var card = Regex.Match(page, "<div class=\"cards settings\"[^>]*>.*?<section[^>]*>(.*?)</section>",
             RegexOptions.Singleline).Groups[1].Value;
         card.ShouldContain("Driver");
         card.Contains("Connection").ShouldBe(shown);

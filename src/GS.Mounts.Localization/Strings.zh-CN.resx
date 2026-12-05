@@ -471,7 +471,8 @@
   <data name="UseCurrent" xml:space="preserve"><value>使用当前位置</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>删除停放位置 {0}？</value></data>
   <data name="AbortShort" xml:space="preserve"><value>停止</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>速率与驱动</value></data>
+  <data name="ResetCardOrder" xml:space="preserve"><value>恢复卡片顺序</value></data>
+  <data name="Rates" xml:space="preserve"><value>速率</value></data>
   <data name="Temperature" xml:space="preserve"><value>温度</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>温度单位</value></data>
   <data name="Refraction" xml:space="preserve"><value>大气折射</value></data>
@@ -842,4 +843,71 @@
   <data name="PortMissing" xml:space="preserve"><value>{0}（未找到）</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
   <data name="RefreshPorts" xml:space="preserve"><value>刷新端口</value></data>
+  <data name="TipName" xml:space="preserve"><value>您为这台赤道仪起的名称。显示在应用程序于 ASCOM 选择器中看到的名称下方。</value></data>
+  <data name="TipDriver" xml:space="preserve"><value>赤道仪的类型，决定服务器与它通信的方式。选择“未配置”则不使用此位置。更改前请先断开连接。</value></data>
+  <data name="TipConnection" xml:space="preserve"><value>赤道仪的连接方式：串口（或 USB）线，或网络（例如 Wi-Fi 适配器）。更改前请先断开连接。</value></data>
+  <data name="TipNetworkAddress" xml:space="preserve"><value>赤道仪或适配器的网络地址。Sky-Watcher 的 Wi-Fi 适配器通常使用 192.168.4.1。</value></data>
+  <data name="TipNetworkPort" xml:space="preserve"><value>赤道仪监听的网络端口。Sky-Watcher 的 Wi-Fi 适配器通常使用 11880。</value></data>
+  <data name="TipSerialPort" xml:space="preserve"><value>服务器电脑上连接赤道仪线缆的串口。插入线缆后点击刷新可重新查找端口。</value></data>
+  <data name="TipBaudRate" xml:space="preserve"><value>串口线路的速率，须与赤道仪或线缆一致：内置 USB 端口常为 115200，手控器线缆常为 9600。</value></data>
+  <data name="TipCommandSet" xml:space="preserve"><value>使用赤道仪的哪套指令。“高级”更精确，需要较新的固件；“基本”适用于任何固件。更改前请先断开连接。</value></data>
+  <data name="TipControl" xml:space="preserve"><value>谁可以控制赤道仪。仅 ASCOM：脚本只能读取，不能移动。仅 API：ASCOM 应用程序不能移动它。共享：两者均可。本页面始终可以控制。</value></data>
+  <data name="TipAllowRaw" xml:space="preserve"><value>允许脚本直接向赤道仪发送其原生指令。这些指令绕过服务器的安全检查，如无需要请保持关闭。</value></data>
+  <data name="TipActiveInterval" xml:space="preserve"><value>赤道仪运动时读取位置的间隔。间隔越短跟随越紧，但线路负担越重；9600 波特的串口读取一次约需 30 至 50 毫秒。</value></data>
+  <data name="TipIdleInterval" xml:space="preserve"><value>赤道仪静止时读取位置的间隔（毫秒）。</value></data>
+  <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>模拟轴的最大转向速率（度/秒）。0.1 至 20。</value></data>
+  <data name="TipSimulatorAcceleration" xml:space="preserve"><value>模拟轴加速和减速的快慢（度/秒²）。0.1 至 20。</value></data>
+  <data name="TipSimulatorLatency" xml:space="preserve"><value>模拟控制器回复前的延迟，如同真实设备。0 至 150 毫秒。</value></data>
+  <data name="TipSimulatorJitter" xml:space="preserve"><value>该延迟在各次回复之间的波动幅度。0 至 50 毫秒。</value></data>
+  <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>开启周期误差修正时，在赤经导星脉冲期间暂时关闭修正，结束后再开启，避免两者相互干扰。</value></data>
+  <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>在支持的赤道仪上，低速时以全电流驱动电机以获得更大扭矩。电机耗电增加。</value></data>
+  <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>将每个赤纬导星脉冲改为相同距离的短 GoTo，响应比改变导星速率更快。</value></data>
+  <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>服务器等待赤道仪开始回复的最长时间。Wi-Fi 适配器可能比线缆需要更久。50 至 5000 毫秒，通常为 500。</value></data>
+  <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>读取位置时只按赤道仪近期回复速度决定等待时间（不超过回复超时），从而更早发现线路中断。</value></data>
+  <data name="TipSkyWatcherBreakSteps" xml:space="preserve"><value>GoTo 在距目标多少微步时开始减速。0 至 100000，通常为 3500。</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 转一整圈的电机步数，用于赤道仪报告值不正确的情况（例如更换齿轮后）。0 表示使用赤道仪自身的值。</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 转一整圈的电机步数，用于赤道仪报告值不正确的情况（例如更换齿轮后）。0 表示使用赤道仪自身的值。</value></data>
+  <data name="TipSavedSite" xml:space="preserve"><value>本赤道仪所跟随的“地点”页面中的命名地点；选择“自定义”则在下方填写自己的值。</value></data>
+  <data name="TipLatitude" xml:space="preserve"><value>赤道仪位于赤道以北的度数；南纬为负值。以度分秒输入时会换算为度。</value></data>
+  <data name="TipLongitude" xml:space="preserve"><value>赤道仪位于格林尼治以东的度数；西经为负值。以度分秒输入时会换算为度。</value></data>
+  <data name="TipElevation" xml:space="preserve"><value>观测地点的海拔高度（米）。</value></data>
+  <data name="TipTemperature" xml:space="preserve"><value>观测地点的常见气温，用于大气折射修正。-50 至 60 °C，可用 °C 或 °F 显示。</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>这组值的名称。“另存为新地点”可将其保存为其他赤道仪可共享的地点。</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>允许 ASCOM 应用程序向本赤道仪写入不同的地点。赤道仪将获得自己的副本；已保存的地点不会被更改。</value></data>
+  <data name="TipEquatorialSystem" xml:space="preserve"><value>ASCOM 应用程序与赤道仪交换的坐标：站心坐标（当前历元，从观测点看）或 J2000。</value></data>
+  <data name="TipRefraction" xml:space="preserve"><value>在与 J2000 坐标相互换算时考虑大气折射。使用站心坐标时无效。</value></data>
+  <data name="TipVoiceAnnouncements" xml:space="preserve"><value>由服务器电脑语音播报本赤道仪的动作，例如停放、转向、跟踪和错误。</value></data>
+  <data name="TipVoicePrefix" xml:space="preserve"><value>语音在本赤道仪每条播报前所说的内容，默认是其编号。最多 20 个字符；留空则不加前缀。</value></data>
+  <data name="TipVoiceAreas" xml:space="preserve"><value>选择播报哪些类型的事件。不想听到的请取消勾选。</value></data>
+  <data name="TipVoice" xml:space="preserve"><value>为本赤道仪播报的 Windows 已安装语音。保存前可用“测试语音”试听。</value></data>
+  <data name="TipVolume" xml:space="preserve"><value>本赤道仪播报的音量，0 至 100。</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。“默认”为常用停放位置；命名位置列于下方。赤道仪停放中时，须解除停放后才能更改。</value></data>
+  <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
+  <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>德式赤道仪在东侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>德式赤道仪在西侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
+  <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
+  <data name="TipSyncLimit" xml:space="preserve"><value>会使位置偏移超过此值的同步将被拒绝，以防对错误目标同步。</value></data>
+  <data name="TipLimitsOn" xml:space="preserve"><value>关闭后，跟踪或运动中的赤道仪会越过所有限位。转向和同步仍会检查。</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>德式赤道仪跟踪时可超过翻转角多少度后才执行限位动作。通常为 0°。</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>到达子午线限位（或叉臂式、经纬仪的轴限位）时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
+  <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
+  <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。</value></data>
+  <data name="TipGuideRateRa" xml:space="preserve"><value>导星脉冲在赤经方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
+  <data name="TipGuideRateDec" xml:space="preserve"><value>导星脉冲在赤纬方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
+  <data name="TipRateSidereal" xml:space="preserve"><value>恒星跟踪速率（角秒/秒）。10 至 20；仅在需要校正赤道仪时更改。</value></data>
+  <data name="TipRateSolar" xml:space="preserve"><value>太阳跟踪速率（角秒/秒）。10 至 20。未装合格的太阳滤镜时切勿对准太阳。</value></data>
+  <data name="TipRateLunar" xml:space="preserve"><value>月球跟踪速率（角秒/秒）。10 至 20。</value></data>
+  <data name="TipRateKing" xml:space="preserve"><value>King 跟踪速率，即经大气折射修正的恒星速率（角秒/秒）。10 至 20。</value></data>
+  <data name="TipHealthFreshness" xml:space="preserve"><value>最后一次位置数据允许的时长。超过这么多个轮询间隔显示黄色，超过这么多秒显示红色；红色留空则使用位置失效的时长。</value></data>
+  <data name="TipHealthPollRate" xml:space="preserve"><value>位置读取是否达到要求的频率。低于这些百分比时显示黄色或红色。</value></data>
+  <data name="TipHealthRoundTrip" xml:space="preserve"><value>回复耗时与本连接通常耗时的比较。超过通常值的这么多倍时显示黄色或红色。</value></data>
+  <data name="TipHealthLinkErrors" xml:space="preserve"><value>每 100 次请求中与赤道仪通信失败的次数。达到这些数值时显示黄色或红色。</value></data>
+  <data name="TipHealthPulseLatency" xml:space="preserve"><value>导星脉冲发送前的等待时间（以轮询次数计）。超过这些值时显示黄色或红色。</value></data>
+  <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>导星脉冲时长与要求值的偏差（毫秒，正负均计）。超过这些值时显示黄色或红色。</value></data>
+  <data name="TipHealthLimits" xml:space="preserve"><value>赤道仪距某个限位不足此角度时显示黄色。</value></data>
 </root>

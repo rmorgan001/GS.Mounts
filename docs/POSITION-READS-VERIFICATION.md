@@ -50,8 +50,9 @@ registration has to be removed and the data folder renamed for the harness run, 
 Tests changed to match: the two-sample limit (`MountStateServiceTests`), the older goto's command order, and a
 goto pulse whose reply is lost (now confirmed; the failing case is a start that never arrived).
 
-The setting **Position jump allowance (°)**, under Advanced on a mount's first card, loosens the position check if it
-rejects good reads. Check that it shows on the setup page, saves, and that the help entry reads well.
+The setting **Position jump allowance (°)**, in the Advanced section of a mount's setup page, loosens the position
+check if it rejects good reads. Check that it shows there with the driver's other advanced settings, that its **?** button
+shows the description, that it saves, and that the help entry reads well.
 
 ## 3. Simulator
 

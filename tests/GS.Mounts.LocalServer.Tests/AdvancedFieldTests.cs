@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json.Nodes;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
@@ -43,7 +44,37 @@ public sealed class AdvancedFieldTests : IDisposable
     }
 
     [Fact]
-    public async Task The_page_folds_them_away_until_asked_for()
+    public void The_advanced_settings_are_the_page_s_and_not_the_driver_dialog_s()
+    {
+        var view = new SlotSetupViewModel(Setup, 1);
+
+        view.AdvancedFields.Select(f => f.Key).ShouldBe(Numbers);
+        view.DialogFields.ShouldAllBe(f => !f.Advanced);
+        view.DialogFields.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public void Resetting_the_advanced_section_leaves_the_driver_dialog_s_settings_alone()
+    {
+        _h.Configure(1, s => s with
+        {
+            PositionJumpAllowanceDegrees = 3,
+            DriverSettings = new JsonObject { ["maximumRate"] = 9, ["capabilities"] = new JsonObject { ["canPark"] = false } }
+        });
+        var view = new SlotSetupViewModel(Setup, 1);
+
+        view.ResetAdvanced();
+
+        view.PositionJumpAllowance.ShouldBe("0.5");
+        view.Fields["maximumRate"].ShouldBe(view.AdvancedFields.Single(f => f.Key == "maximumRate").Default ?? "");
+        view.Fields["capabilities.canPark"].ShouldBe("False");
+        _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(3); // nothing is saved yet
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(0.5);
+    }
+
+    [Fact]
+    public async Task The_page_has_a_section_of_its_own_for_them_with_help_for_the_jump_allowance()
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
@@ -52,23 +83,26 @@ public sealed class AdvancedFieldTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        var folds = Regex.Matches(page, "<details class=\"advanced\"([^>]*)>(.*?)</details>", RegexOptions.Singleline);
-        // The mount's own seldom needed setting has a fold of its own, with what it is for.
-        var own = folds.Single(f => f.Value.Contains("Position jump allowance"));
-        own.Groups[1].Value.ShouldNotContain("open");
-        own.Value.ShouldContain("Position rejected");
-        var folded = folds.Single(f => f.Value.Contains("Fastest rate"));
-        folded.Groups[1].Value.ShouldNotContain("open");
-        folded.Groups[2].Value.ShouldContain("<summary>Advanced</summary>");
-        var outside = page.Remove(folded.Index, folded.Length);
+        var section = Regex.Match(page, "<section id=\"advanced\"[^>]*>(.*?)</section>", RegexOptions.Singleline);
+        section.Success.ShouldBeTrue();
+        section.Value.ShouldContain("<h3>Advanced</h3>");
+        var outside = page.Remove(section.Index, section.Length);
         foreach (var label in new[]
                  {
-                     "Fastest rate", "Acceleration", "Controller latency", "Latency jitter"
+                     "Position jump allowance", "Fastest rate", "Acceleration", "Controller latency", "Latency jitter"
                  })
         {
-            folded.Groups[2].Value.ShouldContain(label);
+            section.Value.ShouldContain(label);
             outside.ShouldNotContain(label);
         }
+        page.ShouldNotContain("<details class=\"advanced\"");
+        // The description waits behind a button beside the setting.
+        var help = Regex.Match(section.Value, "<details class=\"help-tip\"([^>]*)>(.*?)</details>", RegexOptions.Singleline);
+        help.Success.ShouldBeTrue();
+        help.Groups[1].Value.ShouldNotContain("open");
+        Regex.IsMatch(help.Value, "<summary[^>]*aria-label=\"Help[^\"]*\"[^>]*>\\?</summary>").ShouldBeTrue(help.Value);
+        help.Value.ShouldContain("Position rejected");
+        Regex.Count(section.Value, "Position rejected").ShouldBe(1);
         outside.ShouldContain("Mount type");
         outside.ShouldContain("Can park");
     }

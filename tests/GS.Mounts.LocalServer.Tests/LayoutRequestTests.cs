@@ -20,7 +20,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>Guide rates in a card of their own, text size buttons, and the Actions card's own window.</summary>
+/// <summary>The rates card, text size buttons, and the Actions card's own window.</summary>
 public sealed class LayoutRequestTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -40,16 +40,32 @@ public sealed class LayoutRequestTests : IDisposable
     }
 
     [Fact]
-    public async Task Guide_rates_have_a_card_of_their_own()
+    public async Task Guide_and_tracking_rates_share_the_rates_card_with_the_rate_buttons()
     {
         var page = await Page("/mount/1/setup");
 
         var cards = Regex.Matches(page, "<section[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Select(m => m.Groups[1].Value).ToList();
-        var guide = cards.Single(c => c.Contains("Guide rates</h3>"));
-        Regex.Matches(guide, "<h3>").Count.ShouldBe(1);
-        guide.ShouldNotContain("Sync limit");
+        var rates = cards.Single(c => c.Contains("<h3>Rates</h3>"));
+        Regex.Matches(rates, "<h3>").Count.ShouldBe(1);
+        rates.ShouldContain("<h4>Guide rates</h4>");
+        rates.ShouldContain("<h4>Tracking rates (″/s)</h4>");
+        foreach (var words in new[] { "Move rates", "Pulse rates" })
+            Regex.IsMatch(rates, $"<button[^>]*>{words}[^<]*</button>").ShouldBeTrue(words);
+        rates.ShouldNotContain("Sync limit");
+        rates.ShouldNotContain("driver settings");
         cards.Single(c => c.Contains("Limits</h3>")).ShouldNotContain("Guide rates");
+        page.ShouldNotContain("Rates and driver");
+    }
+
+    [Fact]
+    public async Task The_driver_settings_button_is_in_the_advanced_section()
+    {
+        var page = await Page("/mount/1/setup");
+
+        var advanced = Regex.Match(page, "<section id=\"advanced\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Value;
+        Regex.IsMatch(advanced, "<button[^>]*>Simulator driver settings</button>").ShouldBeTrue(advanced);
+        Regex.Count(page, "<button[^>]*>Simulator driver settings</button>").ShouldBe(1);
     }
 
     [Fact]
