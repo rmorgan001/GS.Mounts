@@ -36,6 +36,22 @@ Results on 2026-12-05:
 On a computer where the server is registered for the machine and has settings, as the development computer does, the
 registration has to be removed and the data folder renamed for the harness run, and both put back afterwards.
 
+### ConformU on the real mount
+
+2026-12-05, 14:49 to 15:20, ConformU 4.6.0 on slot 6 (Sky-Watcher), with the server built from `949d9f5`:
+**0 errors, 14 issues, 0 configuration alerts, 0 timing issues** (119 members timed). The pier side write flipped the
+mount. The session log shows no rejected positions, safe stops, lost link or timeouts; its warnings seen were
+refusals of ConformU's deliberately wrong requests.
+
+All 14 issues are the smallest offset rate, 0.05 arc seconds a second for 10 seconds, against a 5% tolerance:
+
+| Axis | Issues | Out by | Cause |
+|---|---|---|---|
+| Declination | 8 | 14 to 15% | Probably encoder resolution: the readings are 0.0431 or 0.0574, about one step apart over the test |
+| Right ascension | 6 | 6 to 58% | Not established; most are about two steps over the test. Not compared with a run before the position-read change |
+
+Reads checks 1 to 6 and the failure checks of section 4 have not been done as such.
+
 ## 2. Review these changes in behaviour
 
 | Change | Before |

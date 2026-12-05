@@ -71,6 +71,7 @@ public sealed class PointingLayer : IDisposable
         }
 
         public bool IsAutoHome => Progress is not null;
+        public bool IsFlip { get; init; }
         public Task Task { get; set; } = Task.CompletedTask;
     }
 
@@ -324,6 +325,9 @@ public sealed class PointingLayer : IDisposable
 
     // An axis told to stop is still moving.
     private bool NotStopping => Volatile.Read(ref _stopFailed[0]) || Volatile.Read(ref _stopFailed[1]);
+
+    /// <summary>The slew in progress is a flip to the other side, asked for through <see cref="SideOfPier"/>.</summary>
+    public bool Flipping => _motion is { IsFlip: true };
 
     /// <summary>What kind of motion is in progress.</summary>
     public SlewState SlewState => _motion?.State
@@ -917,10 +921,10 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Called with _commands held. Returns once the mount is moving.
-    private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target)
+    private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target, bool flip = false)
     {
         var started = new TaskCompletionSource();
-        var motion = new Motion(state, target) { Aim = at => goal.At(Now(), at, first: true) };
+        var motion = new Motion(state, target) { Aim = at => goal.At(Now(), at, first: true), IsFlip = flip };
         var task = Begin(motion, token =>
         {
             if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
@@ -1053,7 +1057,7 @@ public sealed class PointingLayer : IDisposable
                 var (goal, pointing, flipped) = FlipFrom(app, current);
                 if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
                     throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
-                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null);
+                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null, flip: true);
             }
         }
     }
