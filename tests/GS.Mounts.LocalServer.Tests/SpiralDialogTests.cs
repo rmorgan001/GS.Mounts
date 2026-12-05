@@ -269,7 +269,7 @@ public sealed class SpiralDialogTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
 
-        string Card(string name) => Regex.Match(page, $"<section class=\"{name}\">(.*?)</section>",
+        string Card(string name) => Regex.Match(page, $"<section class=\"{name}\"[^>]*>(.*?)</section>",
             RegexOptions.Singleline).Groups[1].Value;
         var button = Regex.Match(Card("card-actions"), "<button[^>]*class=\"spiral-open\"[^>]*>(.*?)</button>",
             RegexOptions.Singleline);

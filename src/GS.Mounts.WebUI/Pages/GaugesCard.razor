@@ -7,7 +7,7 @@
 @using GS.Mounts.WebUI.ViewModels
 
 @* GSServer's gauges: the mount's two axes, and where it points in azimuth and altitude. *@
-<section class="gauges-card">
+<section class="gauges-card" data-card="gauges">
     <h3>@Text["Gauges"]</h3>
     <label class="check" title="@Text["GaugeOpticsTip"]"><input type="checkbox" checked="@_flipped" @onchange="Flip" /> @Text["GaugeOptics"]</label>
     <div class="gauges">

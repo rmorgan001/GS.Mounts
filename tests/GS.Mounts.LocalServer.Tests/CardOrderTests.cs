@@ -60,6 +60,21 @@ public sealed class CardOrderTests : IDisposable
     }
 
     [Fact]
+    public async Task The_cards_of_the_Main_tab_can_be_moved_and_put_back()
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+
+        var page = await Get("/mount/1");
+
+        page.ShouldContain("data-cards=\"main\"");
+        var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
+        cards.ShouldBe(["actions", "hand", "gauges", "model"]);
+        Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('main'\\)\"[^>]*>Reset card order</button>")
+            .ShouldBeTrue(page);
+    }
+
+    [Fact]
     public async Task The_script_that_moves_them_is_served()
     {
         var script = await Get("/_content/GS.Mounts.WebUI/cards.js");

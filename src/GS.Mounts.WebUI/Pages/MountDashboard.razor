@@ -73,7 +73,8 @@ else
         }
 
         @* Put out of sight on the Setup tab, not taken away, so that charts once opened go on gathering. *@
-        <div class="@(setup ? "kept-tabs" : $"cards dash tab-{Shown}{(state.Connected ? "" : " offline")}")" hidden="@setup">
+        <div class="@(setup ? "kept-tabs" : $"cards dash tab-{Shown}{(state.Connected ? "" : " offline")}")" hidden="@setup"
+             data-cards="@(setup ? null : "main")">
             @if (!setup && Shown == MountBar.Main && can is not null)
             {
                 <SwitchablePanel PanelId="actions">
