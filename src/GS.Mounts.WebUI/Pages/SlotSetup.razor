@@ -123,13 +123,6 @@ else
                     </select>
                 </label>
                 <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
-                <details class="advanced">
-                    <summary>@Text["Advanced"]</summary>
-                    <label>@Text["PositionJumpAllowance"]
-                        <input name="PositionJumpAllowance" inputmode="decimal" @bind="_view.PositionJumpAllowance" />
-                    </label>
-                    <p><small>@Text["PositionJumpAllowanceNote"]</small></p>
-                </details>
             </section>
 
             <section>
@@ -308,8 +301,9 @@ else
                 </fieldset>
             </section>
 
-            <section>
-                <h3>@Text["GuideRates"]</h3>
+            <section id="rates">
+                <h3>@Text["Rates"]</h3>
+                <h4>@Text["GuideRates"]</h4>
                 <label title="@Text["GuideRateNote"]">@Text["RightAscension"] (%)
                     <select @bind="_view.GuideRateRa">
                         @foreach (var percent in _view.GuideRateChoices(_view.GuideRateRa))
@@ -326,15 +320,16 @@ else
                         }
                     </select></label>
                 <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"{_view.GuideRateDecDegrees} °/s" : "")</p>
-            </section>
-
-            <section>
-                <h3>@Text["BaseRates"]</h3>
+                <h4>@Text["BaseRates"]</h4>
                 <label>@Text["RateSidereal"] <input @bind="_view.SiderealRate" inputmode="decimal" /></label>
                 <label>@Text["RateSolar"] <input @bind="_view.SolarRate" inputmode="decimal" /></label>
                 <label>@Text["RateLunar"] <input @bind="_view.LunarRate" inputmode="decimal" /></label>
                 <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
                 <div class="row"><button type="button" @onclick="_view.ResetRates">@Text["Reset"]</button></div>
+                <div class="stack">
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)">@Text["PulseRates"]</button>
+                </div>
             </section>
 
             <section id="health">
@@ -363,16 +358,28 @@ else
                 <button type="button" @onclick="_view.ResetHealth">@Text["HealthReset"]</button>
             </section>
 
-            <section>
-                <h3>@Text["MoreSettings"]</h3>
-                <div class="stack">
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)">@Text["PulseRates"]</button>
-                    @if (_view.DialogFields.Count > 0)
-                    {
-                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
-                    }
+            <section id="advanced">
+                <h3>@Text["Advanced"]</h3>
+                <div class="setting-help">
+                    <label>@Text["PositionJumpAllowance"]
+                        <input name="PositionJumpAllowance" inputmode="decimal" @bind="_view.PositionJumpAllowance" />
+                    </label>
+                    <details class="help-tip">
+                        <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @Text["PositionJumpAllowance"]">?</summary>
+                        <p>@Text["PositionJumpAllowanceNote"]</p>
+                    </details>
                 </div>
+                @foreach (var field in _view.AdvancedFields)
+                {
+                    @Editor(field)
+                }
+                <div class="row"><button type="button" @onclick="_view.ResetAdvanced">@Text["ResetToDefaults"]</button></div>
+                @if (_view.DialogFields.Count > 0)
+                {
+                    <div class="stack">
+                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
+                    </div>
+                }
             </section>
         </div>
 
@@ -430,23 +437,11 @@ else
                     <section class="wide">
                         <h3>@Text["DriverSettingsFor", _view.DriverName]</h3>
                         <div class="fields">
-                            @foreach (var field in _view.DialogFields.Where(f => !f.Advanced))
+                            @foreach (var field in _view.DialogFields)
                             {
                                 @Editor(field)
                             }
                         </div>
-                        @if (_view.DialogFields.Any(f => f.Advanced))
-                        {
-                            <details class="advanced">
-                                <summary>@Text["Advanced"]</summary>
-                                <div class="fields">
-                                    @foreach (var field in _view.DialogFields.Where(f => f.Advanced))
-                                    {
-                                        @Editor(field)
-                                    }
-                                </div>
-                            </details>
-                        }
                     </section>
                 }
             </div>
