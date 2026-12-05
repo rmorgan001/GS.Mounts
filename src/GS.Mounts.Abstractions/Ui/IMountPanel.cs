@@ -47,6 +47,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="AutoHomeOutcome">How the last auto home ended, or null if none has or one is under way.</param>
 /// <param name="NorthernDeclinationMirrored">See <see cref="Drivers.DriverCapabilities.NorthernDeclinationMirrored"/>.</param>
 /// <param name="FlipAvailable">The mount stands where it can be flipped to the other side now.</param>
+/// <param name="Coordinates">The coordinates the connected mount's positions are given in, or null.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -55,7 +56,7 @@ public sealed record MountPanelState(
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
     bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
     AutoHomeOutcome? AutoHomeOutcome = null, bool NorthernDeclinationMirrored = false,
-    bool FlipAvailable = false);
+    bool FlipAvailable = false, EquatorialSystem? Coordinates = null);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs

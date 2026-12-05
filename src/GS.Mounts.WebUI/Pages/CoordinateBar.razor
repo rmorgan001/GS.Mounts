@@ -31,7 +31,7 @@
     </div>
     @if (Snapshot is { } s)
     {
-        <MountStateBar Snapshot="s" />
+        <MountStateBar Snapshot="s" Coordinates="Coordinates" />
     }
 </aside>
 
@@ -46,6 +46,10 @@
 
     [Parameter]
     public bool Stale { get; set; }
+
+    /// <summary>The coordinates the positions are given in, or null to say nothing.</summary>
+    [Parameter]
+    public EquatorialSystem? Coordinates { get; set; }
 
     /// <summary>The slot whose coordinates may be opened in a window of their own, or null to offer none.</summary>
     [Parameter]
