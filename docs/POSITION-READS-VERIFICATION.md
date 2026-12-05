@@ -31,7 +31,7 @@ Results on 2026-12-05:
 |---|---|
 | Fault soak, ten minutes | Passed |
 | `Test-Harness.ps1`, on `main` after the merge: tier 1 with motion and extended checks, simulator slot | 242 passed, 0 failed, 0 errors, 0 warnings |
-| Conform | Not run |
+| Full CI workflow on `main` at `c911409` (run 47554802691), with the ten minute fault soak and Conform Universal | Passed |
 
 On a computer where the server is registered for the machine and has settings, as the development computer does, the
 registration has to be removed and the data folder renamed for the harness run, and both put back afterwards.
@@ -65,6 +65,9 @@ shows the description, that it saves, and that the help entry reads well.
 | 3 | Hand control: move fast each way, stop | No rejected positions, including as it slows |
 | 4 | Track into the meridian limit | Stops, or parks if so chosen |
 | 5 | Pulse guide from PHD2 for 15 minutes | As before |
+
+Results on 2026-12-05, by hand, with the server built from the code of `c911409`: steps 1 to 4 work. Step 5 not run
+(no guiding available).
 
 The simulator does not take part in the confirmed safe stop; that is Sky-Watcher only.
 
