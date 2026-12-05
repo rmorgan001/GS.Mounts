@@ -779,6 +779,7 @@ Stop the mounts and exit?</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Choose how to register the server</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Acknowledge the notices of the mount chosen</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Acknowledge the server’s notices</value></data>
+  <data name="GaugesOpenWindow" xml:space="preserve"><value>Open the gauges in a window of their own</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

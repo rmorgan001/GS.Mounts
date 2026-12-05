@@ -779,6 +779,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Scegli come registrare il server</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Conferma gli avvisi della montatura scelta</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Conferma gli avvisi del server</value></data>
+  <data name="GaugesOpenWindow" xml:space="preserve"><value>Apri gli indicatori in una finestra propria</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>

@@ -872,6 +872,8 @@ main > .mount-page > .cards.dash > section { align-self: stretch; }
 
 /* The gauges. */
 .cards.dash > section.gauges-card { flex: 0 1 19rem; display: flex; flex-direction: column; padding-left: 14px; padding-right: 14px; }
+.cards.dash > section.gauges-card { position: relative; }
+.gauges-window .cards.dash > section.gauges-card { flex: 1 1 100%; overflow: auto; }
 .gauges-card label.check { margin-bottom: 4px; }
 .gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; align-content: start; }
 .gauge { margin: 0; text-align: center; }

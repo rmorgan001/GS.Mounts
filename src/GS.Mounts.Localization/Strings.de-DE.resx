@@ -779,6 +779,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Die Art der Serverregistrierung wählen</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Die Meldungen der gewählten Montierung bestätigen</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Die Meldungen des Servers bestätigen</value></data>
+  <data name="GaugesOpenWindow" xml:space="preserve"><value>Die Anzeigen in einem eigenen Fenster öffnen</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>
