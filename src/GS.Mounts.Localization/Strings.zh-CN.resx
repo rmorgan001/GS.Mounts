@@ -130,6 +130,8 @@
   <data name="HourAngleEast" xml:space="preserve"><value>子午线以东翻转角（°）</value></data>
   <data name="HourAngleWest" xml:space="preserve"><value>子午线以西翻转角（°）</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>最大同步量（°）</value></data>
+  <data name="PositionJumpAllowance" xml:space="preserve"><value>位置跳变容差（°）</value></data>
+  <data name="PositionJumpAllowanceNote" xml:space="preserve"><value>从赤道仪读取的每个位置，都会与自上一个有效位置以来各轴可能移动的距离进行比较。此值是在读数被判为错误之前额外允许的距离；错误的读数既不显示也不使用。请保持 0.5；只有当赤道仪工作正常而日志中出现 &quot;Position rejected&quot; 时，才逐步少量调大。数值越大，放过的错误也越大。范围 0.1 到 10。</value></data>
   <data name="GuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="Default" xml:space="preserve"><value>默认</value></data>
   <data name="Save" xml:space="preserve"><value>保存</value></data>

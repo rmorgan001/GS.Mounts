@@ -23,7 +23,8 @@ Every step lands with tests against the simulated or scripted mount. Nothing is 
 
 ## Differences from the plan and the ideal
 
-Kept up to date: every departure goes here when it is made.
+Kept up to date: every departure goes here when it is made. The full list against the ideal, section by section, is
+`../POSITION-READS-AMENDMENTS.md`.
 
 | Phase | Planned or ideal | Built | Why |
 |---|---|---|---|
@@ -41,5 +42,7 @@ Kept up to date: every departure goes here when it is made.
 | 5 | Shortest wait 30 ms serial, 150 ms Wi-Fi | 100 ms serial, 150 ms Wi-Fi | USB serial adapters add delays of their own |
 | 5 | Measured waits for reads, settings and stops | Reads only; a retry and a late reply go back to the full timeout | Cutting a setting or stop short gains little and risks more |
 | 5 | Wire time added to the wait; resync quiet time derived | Neither: the measured latency is used as it is, quiet time unchanged | |
+| 2 | | **Position jump allowance (°)** setting on every mount (added 2026-12-05, branch `sync-position-gap`) | A mount that trips the check can be allowed for |
+| 2 | The filter resets after a sync | Reads are also held, unjudged, while the counters are being written, and the reset covers a write that fails (added 2026-12-05) | A poll in the middle of a sync looked like a bad read |
 | All | Baud auto-detect, quality on the pages, further figures and log replay, capability table, `!2` answered by stop and status, halved poll rate | Not built | |
 | Tests | Each step test first | The position filter, the driver's stop checks, the wait settings and the recovery test were written with or after their code | |

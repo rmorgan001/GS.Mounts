@@ -123,6 +123,13 @@ else
                     </select>
                 </label>
                 <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
+                <details class="advanced">
+                    <summary>@Text["Advanced"]</summary>
+                    <label>@Text["PositionJumpAllowance"]
+                        <input name="PositionJumpAllowance" inputmode="decimal" @bind="_view.PositionJumpAllowance" />
+                    </label>
+                    <p><small>@Text["PositionJumpAllowanceNote"]</small></p>
+                </details>
             </section>
 
             <section>

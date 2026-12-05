@@ -88,6 +88,17 @@
             <dd>Lets a script send the mount's own commands. Leave it off unless you need it.</dd>
             <dt>Poll interval</dt>
             <dd>How often the position is read while the mount moves and while it is idle.</dd>
+            <dt>Position jump allowance (°)</dt>
+            <dd>Under <strong>Advanced</strong> on the mount's first card, for every kind of mount. A position read from a
+                mount can be wrong: a garbled or misplaced reply on a poor line, for example. Each read is therefore
+                compared with how far the axes could have moved since the last good one, and this figure is the extra
+                distance allowed on top. A read further out is <em>held</em>: the last good position stays on show and
+                nothing, limits included, acts on the read; the log says <samp>Position rejected</samp>. If three reads
+                agree on the new place it is believed, as when a hand controller has moved the mount, and the log says
+                <samp>The position jumped and stayed</samp>. A slewing mount with no good position for two seconds or
+                more is stopped. The usual 0.5° suits most mounts. Raise it, a little at a time, only if reads are
+                rejected while the mount is working properly; the larger it is, the larger the error that gets through.
+                From 0.1 to 10. It applies to a connected mount straight away.</dd>
             <dt>Simulator driver settings</dt>
             <dd>The kind of mount (German equatorial, fork or altazimuth) and which features it offers. Under
                 <strong>Advanced</strong>: the fastest slew rate and acceleration of the simulated axes, and the delay

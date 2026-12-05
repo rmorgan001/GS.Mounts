@@ -39,8 +39,6 @@ public enum PositionVerdict
 /// </summary>
 public sealed class PositionFilter
 {
-    // How far a read may stray beyond what the rate allows: the rounding of the sample time.
-    private const double Margin = 0.5; // degrees
     private const int AgreeingReads = 3;
     // How long a mount found to be moving without being asked is given the benefit of the doubt.
     private static readonly TimeSpan Following = TimeSpan.FromSeconds(2);
@@ -49,6 +47,12 @@ public sealed class PositionFilter
     private (AxisPosition At, TimeSpan Time)? _doubted;
     private int _agreeing;
     private TimeSpan _followingUntil = TimeSpan.MinValue;
+
+    /// <summary>
+    /// How far, in degrees, an axis may be found beyond where its rate could have taken it before the read is
+    /// rejected. It covers the rounding of the sample time and the mount's own unevenness.
+    /// </summary>
+    public double AllowanceDegrees { get; set; } = 0.5;
 
     /// <summary>Forgets the position, after the counters have been redefined.</summary>
     public void Reset()
@@ -97,11 +101,11 @@ public sealed class PositionFilter
         _agreeing = 0;
     }
 
-    private static bool Within((AxisPosition At, TimeSpan Time) from, AxisPosition read, TimeSpan time,
+    private bool Within((AxisPosition At, TimeSpan Time) from, AxisPosition read, TimeSpan time,
         double rate1, double rate2)
     {
         var seconds = Math.Abs((time - from.Time).TotalSeconds);
-        return Math.Abs(read.Axis1Degrees - from.At.Axis1Degrees) <= Math.Abs(rate1) * seconds + Margin
-               && Math.Abs(read.Axis2Degrees - from.At.Axis2Degrees) <= Math.Abs(rate2) * seconds + Margin;
+        return Math.Abs(read.Axis1Degrees - from.At.Axis1Degrees) <= Math.Abs(rate1) * seconds + AllowanceDegrees
+               && Math.Abs(read.Axis2Degrees - from.At.Axis2Degrees) <= Math.Abs(rate2) * seconds + AllowanceDegrees;
     }
 }

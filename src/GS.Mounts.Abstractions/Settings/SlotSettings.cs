@@ -190,6 +190,12 @@ public sealed record SlotSettings
     /// <summary>Park positions and the parked state.</summary>
     public ParkSettings Park { get; init; } = new();
 
+    /// <summary>
+    /// How far, in degrees, a position read from the mount may be beyond where the axes could have moved since the
+    /// last good one before it is taken to be wrong.
+    /// </summary>
+    public double PositionJumpAllowanceDegrees { get; init; } = 0.5;
+
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     public double? SyncLimitDegrees { get; init; } = 30;
 
