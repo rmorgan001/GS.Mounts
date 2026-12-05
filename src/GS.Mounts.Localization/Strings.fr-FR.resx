@@ -779,6 +779,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Choisir comment inscrire le serveur</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Acquitter les avis de la monture choisie</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Acquitter les avis du serveur</value></data>
+  <data name="GaugesOpenWindow" xml:space="preserve"><value>Ouvrir les cadrans dans leur propre fenêtre</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>
