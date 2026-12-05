@@ -5,10 +5,20 @@
 @using Microsoft.JSInterop
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.ViewModels
+@using GS.Mounts.WebUI.Layout
 
 @* GSServer's gauges: the mount's two axes, and where it points in azimuth and altitude. *@
 <section class="gauges-card" data-card="gauges">
     <h3>@Text["Gauges"]</h3>
+    @if (Breakout)
+    {
+        var address = $"mount/{Slot}/gauges";
+        <a class="breakout" href="@address" target="@($"gs-mounts-gauges-{Slot}")" title="@Text["GaugesOpenWindow"]"
+           aria-label="@Text["GaugesOpenWindow"]"
+           onclick="window.open(this.href, this.target, 'popup,width=340,height=520'); return false;">
+            <MenuIcon Name="popout" />
+        </a>
+    }
     <label class="check" title="@Text["GaugeOpticsTip"]"><input type="checkbox" checked="@_flipped" @onchange="Flip" /> @Text["GaugeOptics"]</label>
     <div class="gauges">
         @foreach (var gauge in Gauges.Of(State.Snapshot, State.Mode ?? AlignmentMode.GermanPolar, State.Latitude ?? 0, _flipped))
@@ -54,6 +64,10 @@
 
     // The sides are words to translate, or figures as they are.
     private string Word(string side) => side.Length == 0 || char.IsDigit(side[0]) ? side : Text["Guide" + side];
+
+    /// <summary>Offers the card in a window of its own.</summary>
+    [Parameter]
+    public bool Breakout { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
