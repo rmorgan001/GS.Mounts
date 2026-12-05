@@ -30,7 +30,8 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// code, which are the reference when a controller does something the command list does not say.
 /// </summary>
 public sealed class SkyWatcherDriver
-    : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard
+    : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard,
+        IStopSafety
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -76,6 +77,21 @@ public sealed class SkyWatcherDriver
     // X0F and a mask of what else to capture: both positions and the clock in one reply.
     private const string PositionsAndTime = "0F00000000";
 
+    // The furthest two readings of an axis that is to be moved from them may lie apart.
+    private const double ReadingsAgreeWithin = 0.1; // degrees
+
+    // How many polls in a row the mount must refuse, or answer out of shape, before the poll asks another way.
+    private const int PollStrikes = 3;
+
+    // How the poll asks for positions on a mount run on the advanced set.
+    private enum PollReads { Both, EachAxis, Older }
+
+    private readonly Lock _pollGate = new();
+    private PollReads _pollReads;
+    private int _pollStrikes;
+    private MountRequest? _lastPoll;
+    private volatile bool _bothAxesRefused;
+
     /// <summary>What an axis's status reply (<c>:f</c>) says, read as the command list gives it.</summary>
     private readonly record struct ControllerStatus(bool Running, bool Goto, bool Backward, bool HighSpeed, bool Initialised)
     {
@@ -115,8 +131,11 @@ public sealed class SkyWatcherDriver
     /// <summary>The firmware supports the advanced command set (:X commands, 32-bit counts).</summary>
     public bool SupportsAdvancedCommandSet { get; private set; }
 
-    /// <summary>The advanced commands are in use: the firmware has them and the settings allow them.</summary>
-    public bool AdvancedInUse => SupportsAdvancedCommandSet && _settings.AdvancedCommandSet;
+    /// <summary>
+    /// The advanced commands are in use: the firmware has them, the settings allow them and the mount answered the
+    /// read of both axes when it was connected.
+    /// </summary>
+    public bool AdvancedInUse => SupportsAdvancedCommandSet && _settings.AdvancedCommandSet && !_bothAxesRefused;
 
     /// <inheritdoc />
     public bool HasHomeSensor { get; private set; }
@@ -160,7 +179,10 @@ public sealed class SkyWatcherDriver
     public void Initialize(CancellationToken cancellationToken)
     {
         _lowVoltage = false;
+        _bothAxesRefused = false;
+        ResetPollReads();
         foreach (var axis in Axes) ReadVersion(axis, cancellationToken);
+        if (AdvancedInUse) ProbeBothAxes(cancellationToken);
         foreach (var axis in Axes)
         {
             ReadStepsPerRevolution(axis, cancellationToken);
@@ -252,7 +274,7 @@ public sealed class SkyWatcherDriver
             if (AdvancedInUse)
             {
                 origin = ReadSteps(axis);
-                AdvancedGoTo(axis, origin + steps);
+                AdvancedGoTo(axis, origin + steps, origin);
             }
             else
             {
@@ -294,31 +316,85 @@ public sealed class SkyWatcherDriver
         : throw new InvalidOperationException("The driver is not initialised");
 
     /// <inheritdoc />
-    public IReadOnlyList<MountRequest> BuildPoll() => AdvancedInUse
-    ?
+    public IReadOnlyList<MountRequest> BuildPoll()
+    {
+        if (!AdvancedInUse) return OlderPoll();
+        lock (_pollGate)
+        {
+            JudgeLastPoll();
+            if (_pollReads == PollReads.Older) return OlderPoll();
+            MountRequest[] poll = _pollReads == PollReads.Both
+                ?
+                [
+                    // One command reads both positions and the controller's clock (X0F).
+                    PollRequest(Axis.Axis1, 'X', PositionsAndTime),
+                    PollRequest(Axis.Axis1, 'X', "0001"),
+                    PollRequest(Axis.Axis2, 'X', "0001")
+                ]
+                :
+                [
+                    PollRequest(Axis.Axis1, 'X', "0003"),
+                    PollRequest(Axis.Axis2, 'X', "0003"),
+                    PollRequest(Axis.Axis1, 'X', "0001"),
+                    PollRequest(Axis.Axis2, 'X', "0001")
+                ];
+            _lastPoll = poll[0];
+            return poll;
+        }
+    }
+
+    /// <inheritdoc />
+    public bool PositionsArePaired(IReadOnlyList<MountRequest> poll) => poll[0].Payload[1] == (byte)'j';
+
+    private MountRequest[] OlderPoll() =>
     [
-        // One command reads both positions and the controller's clock (X0F).
-        Request(Axis.Axis1, 'X', PositionsAndTime, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis1, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis2, 'X', "0001", Lane.Normal, RequestKind.Poll, RetryPolicy.None)
-    ]
-    :
-    [
-        Request(Axis.Axis1, 'j', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis2, 'j', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis1, 'f', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None),
-        Request(Axis.Axis2, 'f', null, Lane.Normal, RequestKind.Poll, RetryPolicy.None)
+        PollRequest(Axis.Axis1, 'j', null),
+        PollRequest(Axis.Axis2, 'j', null),
+        PollRequest(Axis.Axis1, 'f', null),
+        PollRequest(Axis.Axis2, 'f', null)
     ];
+
+    private MountRequest PollRequest(Axis axis, char command, string? data) =>
+        Request(axis, command, data, Lane.Normal, RequestKind.Poll, RetryPolicy.None);
+
+    // A mount that keeps refusing the way it is asked for positions is asked an older way. Silence says nothing about
+    // the command, and is left to the link. Called with _pollGate held.
+    private void JudgeLastPoll()
+    {
+        if (_lastPoll?.Done.Task is not { IsCompleted: true } done) return;
+        _lastPoll = null;
+        switch (done.Result.Status)
+        {
+            case ReplyStatus.Ok:
+                _pollStrikes = 0;
+                break;
+            case ReplyStatus.DeviceError or ReplyStatus.BadLength or ReplyStatus.BadChars:
+                if (++_pollStrikes < PollStrikes) break;
+                _pollStrikes = 0;
+                _pollReads++;
+                System.Diagnostics.Trace.TraceWarning("The mount keeps refusing the position read; now reading {0}",
+                    _pollReads == PollReads.EachAxis ? "each axis by itself" : "with the older commands");
+                break;
+        }
+    }
+
+    private void ResetPollReads()
+    {
+        lock (_pollGate) (_pollReads, _pollStrikes, _lastPoll) = (PollReads.Both, 0, null);
+    }
 
     /// <inheritdoc />
     public PollResult ParsePoll(IReadOnlyList<MountResponse> responses)
     {
+        // The replies say which way they were asked for: three are the read of both axes, four are one axis each, with
+        // eight digits of position in the advanced set and six in the older.
         var advanced = AdvancedInUse;
-        if (responses.Count != (advanced ? 3 : 4))
-            throw new ArgumentException("A poll has " + (advanced ? "three" : "four") + " replies", nameof(responses));
+        var both3 = responses.Count == 3;
+        if (!(both3 ? advanced : responses.Count == 4))
+            throw new ArgumentException("A poll has three or four replies", nameof(responses));
         long steps1, steps2;
         long? mountMicroseconds = null;
-        if (advanced)
+        if (both3)
         {
             // Eight digits of axis 1, eight of axis 2, sixteen of the controller's clock in microseconds.
             var both = Value(responses[0], 'X');
@@ -328,6 +404,13 @@ public sealed class SkyWatcherDriver
             mountMicroseconds = long.Parse(both[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
             _status[0] = ParseAdvancedStatus(Value(responses[1], 'X'), _status[0]);
             _status[1] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[1]);
+        }
+        else if (advanced && responses[0].Data.Length == 8)
+        {
+            steps1 = Signed32(Value(responses[0], 'X')) / _resolution[0];
+            steps2 = Signed32(Value(responses[1], 'X')) / _resolution[1];
+            _status[0] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[0]);
+            _status[1] = ParseAdvancedStatus(Value(responses[3], 'X'), _status[1]);
         }
         else
         {
@@ -407,7 +490,7 @@ public sealed class SkyWatcherDriver
         if (status.Running) StopAndWait(axis);
         Ask(axis, 'G', Mode(high ? 3 : 1, forward ? 0 : 1), RequestKind.Set);
         Ask(axis, 'I', SkyWatcherProtocol.Hex24(period), RequestKind.Set);
-        Ask(axis, 'J', null, RequestKind.Motion);
+        Begin(axis);
         _stopsAtStart[i] = asked;
         _pulseStarts[i] = null;
         _status[i] = status with { Running = true, Goto = false, Backward = !forward, HighSpeed = high };
@@ -420,14 +503,15 @@ public sealed class SkyWatcherDriver
         _rateDegrees[Index(axis)] = 0;
         if (AdvancedInUse)
         {
-            AdvancedGoTo(axis, Position(axis) + steps);
+            var from = ReadSteps(axis);
+            AdvancedGoTo(axis, from + steps, from);
             return;
         }
         StopAndWait(axis, onlyIfRunning: true);
         Ask(axis, 'G', Mode(2, steps > 0 ? 0 : 1), RequestKind.Set);
         Ask(axis, 'H', SkyWatcherProtocol.Hex24(Math.Abs(steps)), RequestKind.Set);
         Ask(axis, 'M', SkyWatcherProtocol.Hex24(0), RequestKind.Set);
-        Ask(axis, 'J', null, RequestKind.Motion);
+        Begin(axis);
         _status[Index(axis)] = _status[Index(axis)] with { Running = true, Goto = true, Backward = steps < 0, HighSpeed = false };
     }
 
@@ -437,20 +521,23 @@ public sealed class SkyWatcherDriver
         _rateDegrees[Index(axis)] = 0;
         if (AdvancedInUse)
         {
-            if (target != Position(axis)) AdvancedGoTo(axis, target);
+            var from = ReadSteps(axis);
+            if (target != from) AdvancedGoTo(axis, target, from);
             return;
         }
-        var steps = target - ReadSteps(axis);
-        if (steps == 0) return;
+        // The distance is worked out from where the axis rests, read twice: the older replies do not say which axis
+        // they are for, and a wrong one would be a wrong target.
         var i = Index(axis);
         StopAndWait(axis, onlyIfRunning: true);
+        var steps = target - ReadTwice(axis, () => ReadSteps(axis));
+        if (steps == 0) return;
         var distance = Math.Abs(steps);
         // A long goto runs at high speed, a short one at low speed.
         var high = distance > _lowSpeedGotoMargin[i];
         Ask(axis, 'G', Mode(high ? 0 : 2, steps > 0 ? 0 : 1), RequestKind.Set);
         Ask(axis, 'H', SkyWatcherProtocol.Hex24(distance), RequestKind.Set);
         Ask(axis, 'M', SkyWatcherProtocol.Hex24(_settings.BreakSteps), RequestKind.Set);
-        Ask(axis, 'J', null, RequestKind.Motion);
+        Begin(axis);
         _status[i] = _status[i] with { Running = true, Goto = true, Backward = steps < 0, HighSpeed = high };
     }
 
@@ -463,6 +550,53 @@ public sealed class SkyWatcherDriver
 
     /// <inheritdoc />
     public AxisStatus GetAxisStatus(Axis axis) => ToAxisStatus(ReadStatus(axis));
+
+    // ---- Being sure of the mount over a failing line ------------------------------------------------------
+
+    /// <inheritdoc />
+    public IReadOnlyList<MountRequest> BuildRestCheck() => [.. Axes.Select(StatusQuestion)];
+
+    /// <inheritdoc />
+    public bool IsAtRest(IReadOnlyList<MountResponse> responses) => responses.All(r => !StatusIn(r).Running);
+
+    /// <inheritdoc />
+    public IReadOnlyList<MountRequest> BuildMountCheck()
+    {
+        // The line has been reopened, perhaps to another mount: the positions are asked for the usual way again.
+        ResetPollReads();
+        return
+        [
+            .. Axes.Select(StatusQuestion),
+            .. AdvancedInUse
+                ? new[] { Question(Axis.Axis1, 'X', PositionsAndTime) }
+                : [Question(Axis.Axis1, 'j', null), Question(Axis.Axis2, 'j', null)]
+        ];
+    }
+
+    /// <inheritdoc />
+    public string? MountLost(IReadOnlyList<MountResponse> responses)
+    {
+        const string reconnect = "; connect it again";
+        if (responses.Take(2).Any(r => !StatusIn(r).Initialised))
+            return "The mount lost power: an axis is no longer energised" + reconnect;
+        var positions = AdvancedInUse
+            ? BothAxes(Value(responses[2], 'X'))
+            : [Number(Value(responses[2], 'j')) - Datum, Number(Value(responses[3], 'j')) - Datum];
+        // Counters at zero are those of a mount just switched on. An altazimuth mount may rest there honestly.
+        return Alignment != AlignmentMode.AltAz && positions.All(p => p == 0)
+            ? "The mount lost power: both position counters read zero" + reconnect
+            : null;
+    }
+
+    private MountRequest StatusQuestion(Axis axis) =>
+        AdvancedInUse ? Question(axis, 'X', "0001") : Question(axis, 'f', null);
+
+    private MountRequest Question(Axis axis, char command, string? data) =>
+        Request(axis, command, data, Lane.Express, RequestKind.Query, new RetryPolicy(2));
+
+    private ControllerStatus StatusIn(MountResponse response) => AdvancedInUse
+        ? ParseAdvancedStatus(Value(response, 'X'), default)
+        : ParseStatus(Value(response, 'f'));
 
     // Stops are submitted without waiting: they are also sent from the link's own thread and during shutdown.
 
@@ -597,7 +731,8 @@ public sealed class SkyWatcherDriver
         _model[i] = HexByte(data, 2);
         _version[i] = (first << 16) | (second << 8) | _model[i];
         _versionText[i] = $"{first}.{second:D2}";
-        SupportsAdvancedCommandSet = AdvancedSupported(_version[i], _model[i], first, second);
+        // Axis 1 speaks for the mount.
+        if (axis == Axis.Axis1) SupportsAdvancedCommandSet = AdvancedSupported(_version[i], _model[i], first, second);
     }
 
     // The firmware has the advanced commands after 3.34.00, except where Sky-Watcher says not to use them.
@@ -721,15 +856,69 @@ public sealed class SkyWatcherDriver
     private long Position(Axis axis) => Signed32(Ask(axis, 'X', "0003")) / _resolution[Index(axis)];
 
     // The position in steps from zero, by whichever command set is in use.
-    private long ReadSteps(Axis axis) => AdvancedInUse ? Position(axis) : Number(Ask(axis, 'j')) - Datum;
+    private long ReadSteps(Axis axis) => AdvancedInUse ? AdvancedSteps(axis) : Number(Ask(axis, 'j')) - Datum;
+
+    // Both axes in one reply, which no other reply can be taken for. Only a mount that refuses that is asked for the
+    // axis by itself, whose reply looks like any other eight digits, and so is asked twice. A read that gets no
+    // answer, or a garbled one, is a failure: nothing else is tried.
+    private long AdvancedSteps(Axis axis)
+    {
+        try
+        {
+            return BothAxes(Ask(Axis.Axis1, 'X', PositionsAndTime))[Index(axis)];
+        }
+        catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
+        {
+            return ReadTwice(axis, () => Position(axis));
+        }
+    }
+
+    private long[] BothAxes(string data) => data.Length == 32
+        ? [Signed32(data[..8]) / _resolution[0], Signed32(data[8..16]) / _resolution[1]]
+        : throw new MountException($"The positions reply is 32 digits: '{data}'", ReplyStatus.BadLength);
+
+    private long ReadTwice(Axis axis, Func<long> read)
+    {
+        var first = read();
+        var second = read();
+        if (Math.Abs(Degrees(axis, second - first)) > ReadingsAgreeWithin)
+            throw new MountException(
+                $"Two readings of {axis} disagree, {first} and {second} steps; it is not moved", ReplyStatus.BadChars);
+        return second;
+    }
+
+    // A mount whose firmware says it has the advanced set is asked for both axes once. One that refuses, or answers
+    // out of shape, is run on the older set. No answer at all fails the connection, as any other question would.
+    private void ProbeBothAxes(CancellationToken ct)
+    {
+        try
+        {
+            Ask(Axis.Axis1, 'X', PositionsAndTime, ct: ct);
+        }
+        catch (MountException e) when (e.Status is ReplyStatus.DeviceError or ReplyStatus.BadLength or ReplyStatus.BadChars)
+        {
+            _bothAxesRefused = true;
+            System.Diagnostics.Trace.TraceWarning(
+                "The mount did not answer the read of both axes ({0}); the older commands are used", e.Message);
+        }
+    }
 
     // X04: the target in counts, then the rate the slew is to run at, 0 for the controller's own.
-    private void AdvancedGoTo(Axis axis, long target)
+    private void AdvancedGoTo(Axis axis, long target, long from)
     {
         var i = Index(axis);
-        var steps = target - Position(axis);
-        Ask(axis, 'X', "04" + Field32(target * _resolution[i]) + 0L.ToString("X16", CultureInfo.InvariantCulture), RequestKind.Motion);
-        _status[i] = _status[i] with { Running = true, Goto = true, Backward = steps < 0, HighSpeed = false };
+        var goTo = "04" + Field32(target * _resolution[i]) + 0L.ToString("X16", CultureInfo.InvariantCulture);
+        try
+        {
+            Ask(axis, 'X', goTo, RequestKind.Motion);
+        }
+        catch (MountException e) when (e.Status != ReplyStatus.DeviceError)
+        {
+            // The target is a place, so asking again moves the axis no further. Its status could not say whether the
+            // first was taken: an axis that was tracking runs either way.
+            Ask(axis, 'X', goTo, RequestKind.Motion);
+        }
+        _status[i] = _status[i] with { Running = true, Goto = true, Backward = target < from, HighSpeed = false };
     }
 
     private string AskX(Axis axis, string data, RequestKind kind, CancellationToken ct = default) => Ask(axis, 'X', data, kind, ct);
@@ -749,6 +938,21 @@ public sealed class SkyWatcherDriver
         // One firmware of the EQ6 runs three ticks fast.
         if (_version[0] is 0x010600 or 0x010601) period -= 3;
         return Math.Clamp(period, 3, 0xFFFFFF);
+    }
+
+    // :J, which starts an axis of the older set that was brought to rest to be set up. A start is never sent twice, as
+    // a move already finished would be made again; if its reply is lost, a running axis shows that it was taken.
+    private void Begin(Axis axis)
+    {
+        try
+        {
+            Ask(axis, 'J', null, RequestKind.Motion);
+        }
+        catch (MountException e) when (e.Status != ReplyStatus.DeviceError)
+        {
+            if (!ReadStatus(axis).Running) throw;
+            System.Diagnostics.Trace.TraceWarning("The start of {0} was confirmed by its status: {1}", axis, e.Message);
+        }
     }
 
     // Stops the axis and waits for it to stop, asking again if it does not.

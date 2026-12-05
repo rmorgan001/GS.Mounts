@@ -54,7 +54,12 @@ public sealed class MountLink : IMountLink, IDisposable
     private int _failures;
     // When each recent recovery began, for the limit on how often a line may be reopened.
     private readonly Queue<long> _recoveries = new();
-    private static readonly TimeSpan LongestRecovery = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan LongestRecovery = TimeSpan.FromSeconds(30);
+    // The mount has said it is at rest since the recovery under way began. Link thread only.
+    private bool _atRest;
+    // Link thread only.
+    private readonly LatencyBook _latency = new();
+    private long _summarisedAt;
     // Set except while the link is recovering.
     private readonly ManualResetEventSlim _recovered = new(true);
     private bool _expressSlow, _normalSlow;
@@ -79,6 +84,12 @@ public sealed class MountLink : IMountLink, IDisposable
 
     /// <summary>Raised on the link thread, or the starting thread, when <see cref="State"/> changes.</summary>
     public event EventHandler<LinkState>? StateChanged;
+
+    /// <summary>
+    /// Raised on the link thread with true when the line is given up but the mount has not confirmed that it is at
+    /// rest, and with false when it then does.
+    /// </summary>
+    public event EventHandler<bool>? StopConfirmationChanged;
 
     /// <inheritdoc />
     public LinkState State => _state;
@@ -105,6 +116,7 @@ public sealed class MountLink : IMountLink, IDisposable
             throw;
         }
         SetState(LinkState.Connected);
+        _summarisedAt = _clock.GetTimestamp();
         _thread = new Thread(Run) { IsBackground = true, Name = $"Link-{_slot}", Priority = ThreadPriority.AboveNormal };
         _thread.Start();
     }
@@ -189,6 +201,7 @@ public sealed class MountLink : IMountLink, IDisposable
         _wake.Set();
         if (_thread is not null && _thread != Thread.CurrentThread) _thread.Join(TimeSpan.FromSeconds(5));
         FailQueued("link closed");
+        if (_thread is null || !_thread.IsAlive) Summarise();
         if (_transport.IsOpen) _transport.Close();
         _claim?.Dispose();
         _claim = null;
@@ -199,6 +212,8 @@ public sealed class MountLink : IMountLink, IDisposable
     {
         while (!_stopping)
         {
+            if (_options.SummaryInterval is { } often && _clock.GetElapsedTime(_summarisedAt, _clock.GetTimestamp()) >= often)
+                Summarise();
             if (_express.TryDequeue(out var group) || TryTakeNormal(out group))
             {
                 Process(group);
@@ -247,7 +262,7 @@ public sealed class MountLink : IMountLink, IDisposable
     }
 
     /// <summary>Runs one request, with its retries. True when the mount gave a valid answer.</summary>
-    private bool Execute(MountRequest request, bool first)
+    private bool Execute(MountRequest request, bool first, bool once = false)
     {
         var statistics = Recorder(request.Lane);
         var wait = _clock.GetElapsedTime(request.QueuedTicks, _clock.GetTimestamp());
@@ -260,10 +275,25 @@ public sealed class MountLink : IMountLink, IDisposable
             ? request.Retry.MaxRetries
             : 0;
 
+        if (once) retries = 0;
+
         var sentAgain = false;
         for (var attempt = 0; ; attempt++)
         {
-            var response = Exchange(request, statistics, out var secondReply);
+            // A second try is given all the time asked: the first may have been given too little.
+            var response = Exchange(request, statistics, learnt: attempt == 0, out var secondReply, out var abandoned);
+            if (abandoned)
+            {
+                // A question is asked again after the stop; a poll is simply missed. Neither says the line is poor.
+                if (request.Kind == RequestKind.Query)
+                {
+                    (request.Lane == Lane.Express ? _express : _normal).Enqueue([request]);
+                    return true;
+                }
+                request.CompleteTicks = _clock.GetTimestamp();
+                request.Done.TrySetResult(response);
+                return false;
+            }
             // The line is clear now, so what may be retried is asked once more without using up an attempt.
             if (secondReply && !sentAgain && !_stopping && request.Kind is RequestKind.Query or RequestKind.Set)
             {
@@ -295,9 +325,11 @@ public sealed class MountLink : IMountLink, IDisposable
         }
     }
 
-    private MountResponse Exchange(MountRequest request, LaneRecorder statistics, out bool secondReply)
+    private MountResponse Exchange(MountRequest request, LaneRecorder statistics, bool learnt, out bool secondReply,
+        out bool abandoned)
     {
         secondReply = false;
+        abandoned = false;
         try
         {
             DrainLateReply(statistics);
@@ -308,7 +340,24 @@ public sealed class MountLink : IMountLink, IDisposable
             _transport.Write(request.Payload);
             request.SendEndTicks = _clock.GetTimestamp();
 
-            var reply = _reader.Read(request);
+            // Only a read is given up for a stop: it can be asked again, and tells nothing that a stop depends on.
+            var wait = learnt && _options.ReplyWaitFloor is { } floor && LatencyBook.IsRead(request)
+                ? _latency.Wait(request, floor)
+                : request.FirstByteTimeout;
+            var reply = _reader.Read(request, wait,
+                request.Kind is RequestKind.Query or RequestKind.Poll && _state != LinkState.SerialFault
+                    ? () => StopOverdue(request)
+                    : null);
+            if (reply.Abandoned)
+            {
+                abandoned = true;
+                // Its reply may yet come.
+                _suspect = true;
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks);
+                return new MountResponse(request.Seq, ReplyStatus.NoReply, reply.Raw, "given up for a stop");
+            }
+            if (reply.Status == ReplyStatus.Ok && LatencyBook.IsRead(request) && request.FirstByteTicks > request.SendEndTicks)
+                _latency.Add(request, _clock.GetElapsedTime(request.SendEndTicks, request.FirstByteTicks));
             if (reply.Status is ReplyStatus.NoReply or ReplyStatus.Partial)
             {
                 statistics.Timeout();
@@ -343,6 +392,11 @@ public sealed class MountLink : IMountLink, IDisposable
         }
     }
 
+    private bool StopOverdue(MountRequest waiting) =>
+        !_express.IsEmpty
+        && _clock.GetElapsedTime(waiting.SendEndTicks, _clock.GetTimestamp()) >= _options.PreemptAfter
+        && _express.Any(group => group[0].Kind == RequestKind.Stop);
+
     // A reply that is followed by another answered an earlier command: which of the two is this command's cannot be
     // told from either, so neither is passed on.
     private MountResponse RefuseSecondReply(MountRequest request, LaneRecorder statistics, byte[] bytes)
@@ -368,6 +422,7 @@ public sealed class MountLink : IMountLink, IDisposable
         _window.Resync();
         if (seq != 0)
         {
+            _latency.Clear();
             statistics.LateReply();
             _window.LateReply();
         }
@@ -432,8 +487,18 @@ public sealed class MountLink : IMountLink, IDisposable
         }
     }
 
+    private void Summarise()
+    {
+        _summarisedAt = _clock.GetTimestamp();
+        if (_options.SummaryInterval is null || _latency.Summary() is not { } summary) return;
+        _log.Add(new LinkLogEntry(_slot, LinkEvent.Summary, 0, RequestKind.Query, ReplyStatus.Ok, _summarisedAt,
+            TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(summary)));
+    }
+
     private void RecoverLine()
     {
+        Summarise();
+        _atRest = false;
         SetState(LinkState.SerialFault);
         // Waits for a submission that saw the old state: after this nothing but a stop is queued.
         lock (_intake) { }
@@ -447,11 +512,13 @@ public sealed class MountLink : IMountLink, IDisposable
                 else foreach (var request in waiting) Fail(request, SerialFault);
             }
             // These go over the faulty line, so a failure here does not stop the reopen.
-            SendStops();
+            if (_options.Safety is null) SendStops();
+            else StopOnTheLine();
             // A line that keeps failing is not reopened again, but the mount was still sent its stops above.
             if (tooMany) throw new IOException(
                 $"the link failed {_options.MaximumRecoveries} times within {_options.RecoveryWindow.TotalMinutes:0.#} minutes");
             ReopenAndStop();
+            CheckMount();
             _failures = 0;
             SetState(LinkState.Connected);
         }
@@ -460,6 +527,7 @@ public sealed class MountLink : IMountLink, IDisposable
             // Any failure here, whatever its type, must end in a disconnected slot rather than a dead thread.
             // Before the mount is given up, one last try to stop it, over whatever line there is.
             LastStop();
+            if (_options.Safety is not null && !_atRest) StopUntilConfirmed(e.Message);
             // Said why before it is said to be given up, so that whoever sees that can read this.
             _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
                 _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
@@ -520,7 +588,7 @@ public sealed class MountLink : IMountLink, IDisposable
                 if (_transport.IsOpen) _transport.Close();
                 _transport.Open();
                 _failures = 0;
-                if (!SendStops()) throw new IOException("the mount did not confirm that it stopped");
+                if (!StoppedOnTheNewLine()) throw new IOException("the mount did not confirm that it stopped");
                 return;
             }
             catch (Exception e) when (attempt < _options.ReopenAttempts && !_stopping)
@@ -534,8 +602,135 @@ public sealed class MountLink : IMountLink, IDisposable
         }
     }
 
+    private bool StoppedOnTheNewLine()
+    {
+        if (_options.Safety is null) return SendStops();
+        if (StopRound("reopened line")) return true;
+        Thread.Sleep(_options.SafeStopDelays.Count > 1 ? _options.SafeStopDelays[1] : TimeSpan.Zero);
+        return StopRound("reopened line");
+    }
+
+    // Rounds of stops over the line that failed, which may still carry a command even when no reply comes back whole.
+    private void StopOnTheLine()
+    {
+        foreach (var delay in _options.SafeStopDelays)
+        {
+            if (_stopping) return;
+            Thread.Sleep(delay);
+            if (StopRound("failed line")) return;
+        }
+    }
+
+    // One round: every stop once, then whether the mount says it is at rest. The rounds are the retries.
+    private bool StopRound(string where)
+    {
+        var accepted = SendStops(once: true);
+        var rest = Ask(_options.Safety!.BuildRestCheck(), once: true) is { } answers && Judged(answers);
+        _atRest |= rest;
+        _log.Add(new LinkLogEntry(_slot, LinkEvent.SafeStop, 0, RequestKind.Stop, ReplyStatus.Ok,
+            _clock.GetTimestamp(), TimeSpan.Zero,
+            System.Text.Encoding.UTF8.GetBytes($"{where}|accepted:{accepted}|at rest:{rest}")));
+        return rest;
+
+        bool Judged(MountResponse[] answers)
+        {
+            try
+            {
+                return _options.Safety!.IsAtRest(answers);
+            }
+            catch (Exception)
+            {
+                // An answer that cannot be read says nothing of rest.
+                return false;
+            }
+        }
+    }
+
+    // The answers to every question, or null if one went unanswered.
+    private MountResponse[]? Ask(IReadOnlyList<MountRequest> questions, bool once = false)
+    {
+        var answers = new MountResponse[questions.Count];
+        for (var i = 0; i < questions.Count; i++)
+        {
+            questions[i].QueuedTicks = _clock.GetTimestamp();
+            Execute(questions[i], first: true, once);
+            answers[i] = questions[i].Done.Task.Result;
+            if (!answers[i].IsOk) return null;
+        }
+        return answers;
+    }
+
+    // A mount that was switched off and on is at rest, but no longer where it was said to be.
+    private void CheckMount()
+    {
+        if (_options.Safety is not { } safety) return;
+        var answers = Ask(safety.BuildMountCheck())
+                      ?? throw new IOException("the mount did not answer over the reopened line");
+        if (safety.MountLost(answers) is { } why) throw new IOException(why);
+    }
+
+    // A mount that may be moving is not left: the line is opened and the stops sent, again and again, until it says
+    // it is at rest or the link is closed. Only stops are taken meanwhile.
+    private void StopUntilConfirmed(string why)
+    {
+        _log.Add(new LinkLogEntry(_slot, LinkEvent.StopUnconfirmed, 0, RequestKind.Stop, ReplyStatus.NoReply,
+            _clock.GetTimestamp(), TimeSpan.Zero,
+            System.Text.Encoding.UTF8.GetBytes("the mount may still be moving: " + why)));
+        TellOfStop(unconfirmed: true);
+        // Closing the link ends this, and need not wait for it.
+        _recovered.Set();
+        var last = _clock.GetTimestamp();
+        while (!_stopping)
+        {
+            RefuseAllButStops();
+            if (_clock.GetElapsedTime(last, _clock.GetTimestamp()) >= _options.UnconfirmedStopInterval)
+            {
+                try
+                {
+                    if (!_transport.IsOpen) _transport.Open();
+                    if (StopRound("unconfirmed"))
+                    {
+                        TellOfStop(unconfirmed: false);
+                        return;
+                    }
+                    _transport.Close();
+                }
+                catch (Exception e)
+                {
+                    System.Diagnostics.Trace.TraceWarning("Trying to stop the mount of slot {0}: {1}", _slot, e.Message);
+                }
+                last = _clock.GetTimestamp();
+            }
+            _wake.WaitOne(10);
+        }
+    }
+
+    private void RefuseAllButStops()
+    {
+        while (_normal.TryDequeue(out var group))
+            foreach (var request in group) Fail(request, SerialFault);
+        for (var left = _express.Count; left > 0 && _express.TryDequeue(out var group); left--)
+        {
+            if (group.All(r => r.Kind == RequestKind.Stop)) _express.Enqueue(group);
+            else foreach (var request in group) Fail(request, SerialFault);
+        }
+    }
+
+    private void TellOfStop(bool unconfirmed)
+    {
+        try
+        {
+            StopConfirmationChanged?.Invoke(this, unconfirmed);
+        }
+        catch (Exception e)
+        {
+            _log.Add(new LinkLogEntry(_slot, LinkEvent.ListenerFailed, 0, RequestKind.Stop, ReplyStatus.Ok,
+                _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
+        }
+    }
+
     // Asks the driver for its stops and runs them. True if the mount accepted every one.
-    private bool SendStops()
+    private bool SendStops(bool once = false)
     {
         _options.EmergencyStop?.Invoke();
         // A driver that should have sent stops and sent none has stopped nothing.
@@ -545,7 +740,7 @@ public sealed class MountLink : IMountLink, IDisposable
             foreach (var request in group)
             {
                 if (request.Kind != RequestKind.Stop) Fail(request, SerialFault);
-                else stopped &= Execute(request, first: true) && request.Done.Task.Result.IsOk;
+                else stopped &= Execute(request, first: true, once) && request.Done.Task.Result.IsOk;
             }
         }
         return stopped;

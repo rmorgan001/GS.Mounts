@@ -147,6 +147,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>Basis</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Die Firmware {0} unterstützt den erweiterten Befehlssatz nicht.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Antwort-Zeitlimit (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Wartezeit beim Lesen an die Montierung anpassen</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>

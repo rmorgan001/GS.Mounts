@@ -147,6 +147,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>Basic</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Firmware {0} does not support the advanced command set.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Reply timeout (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Shorten the wait for reads to suit the mount</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>

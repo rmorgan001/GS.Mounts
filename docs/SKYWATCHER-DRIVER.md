@@ -35,3 +35,22 @@ Most of it is in `MountLink`, which every driver uses.
    `ReopenDelay` (250 ms) and doubling each time. Each failed attempt is logged as `ReopenFailed`.
 6. **Total failure.** More than `MaximumRecoveries` (5) recoveries within `RecoveryWindow` (10 minutes), or a final reopen
    attempt that fails, disconnects the slot and fails what is queued.
+7. **Sure of the mount** (Sky-Watcher). A recovery stops in four rounds on the failed line, then up to two on each
+   reopened one, and a round counts only when both axes say they are not running. A reopened line is also asked
+   whether the mount kept its power. A mount that never confirms is not let go: the line is opened and told to stop
+   every five seconds, with a critical alert, until it confirms or the slot is disconnected.
+8. **Stops do not wait** for a read whose reply is more than 50 ms overdue.
+9. **Lost start replies.** `:J` is confirmed from the status and never sent twice. An advanced goto (`:X04`), whose
+   target is a place, is sent once more. Rates are not resent.
+
+## Positions
+
+- Moves read both axes with one `:X10F`. Only a mount that refuses it is asked for an axis by itself, twice. The
+  older set stops an axis before reading where a goto starts, and reads twice.
+- `:X10F` is tried at connect; a refusal means the older set. Three refused polls in a row step to `:X0003` per axis,
+  three more to `:j`.
+- Every read is held against how far the mount can have moved. A rejected read leaves the last good position, marked
+  held; three that agree are taken up. Limits act on good reads only, two in a row while tracking.
+- A slew or move with no good position for the stale limit (two seconds or more) is stopped.
+- Reads are waited for by the mount's measured speed (at least 100 ms serial, 150 ms Wi-Fi, at most the reply
+  timeout); `adaptiveReplyTimeout` switches that off. Latency percentiles are logged each minute.
