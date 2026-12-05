@@ -895,6 +895,8 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .card-actions .stack .action-state:has(> .action-mark) { position: relative; }
 .card-actions .stack .action-state:has(> .action-mark) > button, .card-actions .stack .action-state:has(> .action-mark) button.flip-pier { border: 2px solid var(--green); box-shadow: 0 0 10px -2px var(--green); padding-left: 2.2rem; padding-right: 2.2rem; }
 .card-actions .action-mark { position: absolute; top: 0; right: .45rem; height: 2.3rem; display: flex; align-items: center; font-size: 1.7rem; font-weight: 700; color: var(--green); pointer-events: none; }
+/* A flip on offer says OK on the left of its button; one under way has the tick, on the right as the others. */
+.card-actions .flip-ready .action-mark { right: auto; left: .55rem; font-size: 1.05rem; }
 
 /* A server running on support data, or simulating every mount, says so on every page. */
 .data-banner { padding: .25rem 1rem; background: var(--yellow); color: #1b1300; font-weight: 600; font-size: .8rem; text-align: center; overflow-wrap: anywhere; }
