@@ -672,6 +672,113 @@
   <data name="FindingHome" xml:space="preserve"><value>正在寻找原点</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>正在自动归位</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>正在翻转</value></data>
+  <data name="PadHoldTip" xml:space="preserve"><value>按住以向{0}移动</value></data>
+  <data name="PadClickTip" xml:space="preserve"><value>单击向{0}移动；再次单击停止</value></data>
+  <data name="GuideHoldTip" xml:space="preserve"><value>按住发送导星脉冲：{0}</value></data>
+  <data name="AbortTip" xml:space="preserve"><value>立即结束运动，不询问</value></data>
+  <data name="Pad-up" xml:space="preserve"><value>上</value></data>
+  <data name="Pad-down" xml:space="preserve"><value>下</value></data>
+  <data name="Pad-left" xml:space="preserve"><value>左</value></data>
+  <data name="Pad-right" xml:space="preserve"><value>右</value></data>
+  <data name="Pad-up-left" xml:space="preserve"><value>左上</value></data>
+  <data name="Pad-up-right" xml:space="preserve"><value>右上</value></data>
+  <data name="Pad-down-left" xml:space="preserve"><value>左下</value></data>
+  <data name="Pad-down-right" xml:space="preserve"><value>右下</value></data>
+  <data name="HintCloseNotices" xml:space="preserve"><value>关闭通知</value></data>
+  <data name="HintDismiss" xml:space="preserve"><value>关闭此通知</value></data>
+  <data name="HintOpenNotices" xml:space="preserve"><value>打开全部通知</value></data>
+  <data name="HintUnread" xml:space="preserve"><value>显示未读通知</value></data>
+  <data name="HintAllNotices" xml:space="preserve"><value>显示所有通知</value></data>
+  <data name="HintAckAll" xml:space="preserve"><value>确认所有通知</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>从列表中移除已解决的通知</value></data>
+  <data name="HintAckMount" xml:space="preserve"><value>确认该赤道仪的通知</value></data>
+  <data name="HintAck" xml:space="preserve"><value>确认此通知</value></data>
+  <data name="HintConfirmYes" xml:space="preserve"><value>确定执行</value></data>
+  <data name="HintConfirmNo" xml:space="preserve"><value>关闭且不执行任何操作</value></data>
+  <data name="HintLanguage" xml:space="preserve"><value>以{0}显示页面</value></data>
+  <data name="HintStopAll" xml:space="preserve"><value>确认后停止所有赤道仪</value></data>
+  <data name="HintPanel" xml:space="preserve"><value>显示或隐藏此卡片</value></data>
+  <data name="HintThemeDone" xml:space="preserve"><value>关闭颜色编辑器</value></data>
+  <data name="HintSlew" xml:space="preserve"><value>将赤道仪转向该坐标</value></data>
+  <data name="HintSync" xml:space="preserve"><value>不移动赤道仪，告知它当前指向此处</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>关闭且不保存更改</value></data>
+  <data name="HintClose" xml:space="preserve"><value>关闭此窗口</value></data>
+  <data name="HintStopMount" xml:space="preserve"><value>确认后停止该赤道仪的运动</value></data>
+  <data name="HintGoTo" xml:space="preserve"><value>输入要转向或同步的坐标</value></data>
+  <data name="HintSpiral" xml:space="preserve"><value>沿方形螺旋搜索目标</value></data>
+  <data name="HintTracking" xml:space="preserve"><value>开启或关闭跟踪</value></data>
+  <data name="HintPark" xml:space="preserve"><value>移动到所选停放位置</value></data>
+  <data name="HintUnpark" xml:space="preserve"><value>解除停放</value></data>
+  <data name="HintFindHome" xml:space="preserve"><value>移动到原点</value></data>
+  <data name="HintAutoHome" xml:space="preserve"><value>使用原点传感器寻找原点</value></data>
+  <data name="HintMountInfo" xml:space="preserve"><value>显示赤道仪报告的信息</value></data>
+  <data name="HintConnect" xml:space="preserve"><value>连接赤道仪</value></data>
+  <data name="HintDisconnect" xml:space="preserve"><value>断开赤道仪</value></data>
+  <data name="HintAutoHomeStart" xml:space="preserve"><value>开始寻找原点</value></data>
+  <data name="HintAutoHomeCancel" xml:space="preserve"><value>停止搜索并关闭</value></data>
+  <data name="HintChartKind" xml:space="preserve"><value>显示此图表：{0}</value></data>
+  <data name="HintChartStart" xml:space="preserve"><value>开始记录图表</value></data>
+  <data name="HintChartStop" xml:space="preserve"><value>停止记录图表</value></data>
+  <data name="HintChartPause" xml:space="preserve"><value>暂停图表</value></data>
+  <data name="HintChartResume" xml:space="preserve"><value>继续图表</value></data>
+  <data name="HintChartClear" xml:space="preserve"><value>清空图表</value></data>
+  <data name="HintPhdConnect" xml:space="preserve"><value>连接 PHD2</value></data>
+  <data name="HintPhdDisconnect" xml:space="preserve"><value>断开 PHD2</value></data>
+  <data name="HintDefaults" xml:space="preserve"><value>将这些设置恢复为默认值</value></data>
+  <data name="HintGpsRead" xml:space="preserve"><value>从 GPS 接收器读取位置</value></data>
+  <data name="HintGpsAccept" xml:space="preserve"><value>将此位置用于观测地</value></data>
+  <data name="HintImportStart" xml:space="preserve"><value>开始导入设置</value></data>
+  <data name="HintImportMount" xml:space="preserve"><value>复制该赤道仪的设置</value></data>
+  <data name="HintImportGsServer" xml:space="preserve"><value>读取本机 GSServer 的设置</value></data>
+  <data name="HintImportPick" xml:space="preserve"><value>选择这些设置并查看更改内容</value></data>
+  <data name="HintImportApply" xml:space="preserve"><value>应用显示的设置</value></data>
+  <data name="HintImportBack" xml:space="preserve"><value>返回上一步</value></data>
+  <data name="HintLogsAll" xml:space="preserve"><value>重新显示所有条目</value></data>
+  <data name="HintLogsReload" xml:space="preserve"><value>重新读取日志</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>打开实时监视器</value></data>
+  <data name="HintSaveView" xml:space="preserve"><value>保存模型的当前视角</value></data>
+  <data name="HintRaHours" xml:space="preserve"><value>以小时显示赤经</value></data>
+  <data name="HintRaDegrees" xml:space="preserve"><value>以度显示赤经</value></data>
+  <data name="HintParkEdit" xml:space="preserve"><value>修改此停放位置</value></data>
+  <data name="HintParkDelete" xml:space="preserve"><value>确认后删除此停放位置</value></data>
+  <data name="HintParkAdd" xml:space="preserve"><value>添加停放位置</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>将当前位置保存为所选停放位置</value></data>
+  <data name="HintParkUseCurrent" xml:space="preserve"><value>填入赤道仪当前位置</value></data>
+  <data name="HintSave" xml:space="preserve"><value>保存更改</value></data>
+  <data name="HintDiscard" xml:space="preserve"><value>放弃尚未保存的更改</value></data>
+  <data name="HintRegister" xml:space="preserve"><value>按显示内容在本机注册服务器</value></data>
+  <data name="HintCheckRegistration" xml:space="preserve"><value>查看服务器的注册情况</value></data>
+  <data name="HintImportFile" xml:space="preserve"><value>用文件中的设置替换当前设置</value></data>
+  <data name="HintDetachDelete" xml:space="preserve"><value>为使用该观测地的赤道仪保留副本后删除</value></data>
+  <data name="HintSiteEdit" xml:space="preserve"><value>修改此观测地</value></data>
+  <data name="HintSiteDelete" xml:space="preserve"><value>删除此观测地</value></data>
+  <data name="HintSiteAdd" xml:space="preserve"><value>添加观测地</value></data>
+  <data name="HintRefreshPorts" xml:space="preserve"><value>重新查找串口</value></data>
+  <data name="HintDriverSettings" xml:space="preserve"><value>打开驱动程序设置</value></data>
+  <data name="HintGps" xml:space="preserve"><value>从 GPS 接收器填写观测地</value></data>
+  <data name="HintSaveNewSite" xml:space="preserve"><value>将这些坐标保存为新观测地</value></data>
+  <data name="HintTryVoice" xml:space="preserve"><value>试听所选语音</value></data>
+  <data name="HintMoveRates" xml:space="preserve"><value>设置方向键速度</value></data>
+  <data name="HintPulseRates" xml:space="preserve"><value>设置导星脉冲</value></data>
+  <data name="HintLeaveSetup" xml:space="preserve"><value>不保存并退出设置</value></data>
+  <data name="HintCardOrder" xml:space="preserve"><value>将卡片恢复默认顺序</value></data>
+  <data name="HintSnapStart" xml:space="preserve"><value>启动此快门端口的序列</value></data>
+  <data name="HintSnapStop" xml:space="preserve"><value>停止此快门端口的序列</value></data>
+  <data name="HintSnapPause" xml:space="preserve"><value>暂停序列</value></data>
+  <data name="HintSnapResume" xml:space="preserve"><value>继续序列</value></data>
+  <data name="HintEyepiece" xml:space="preserve"><value>根据目镜计算步长</value></data>
+  <data name="HintCamera" xml:space="preserve"><value>根据相机计算步长</value></data>
+  <data name="HintUseSize" xml:space="preserve"><value>将此步长用于下一个螺旋</value></data>
+  <data name="HintSpiralPoint" xml:space="preserve"><value>转向该点</value></data>
+  <data name="HintSpiralIn" xml:space="preserve"><value>向中心退回一个点</value></data>
+  <data name="HintSpiralOut" xml:space="preserve"><value>向外转到下一个点</value></data>
+  <data name="HintSpiralNew" xml:space="preserve"><value>以当前指向为中心生成新螺旋</value></data>
+  <data name="HintSpiralClear" xml:space="preserve"><value>清除螺旋</value></data>
+  <data name="HintCalculate" xml:space="preserve"><value>根据设备计算步长</value></data>
+  <data name="HintSupport" xml:space="preserve"><value>收集寻求帮助所需的资料</value></data>
+  <data name="HintOpenRegister" xml:space="preserve"><value>选择服务器的注册方式</value></data>
+  <data name="HintAckShown" xml:space="preserve"><value>确认所选赤道仪的通知</value></data>
+  <data name="HintAckServer" xml:space="preserve"><value>确认服务器的通知</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>

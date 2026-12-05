@@ -48,7 +48,7 @@ else
         }
         else
         {
-            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))" title="@Text["HintConnect"]">@Text["Connect"]</button>
         }
     </div>
 }

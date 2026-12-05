@@ -128,7 +128,7 @@
                             <p>@Text["Model3DNoSavedView"]</p>
                         }
                         <div class="row">
-                            <button type="button" class="go" @onclick="SaveView">@Text["Model3DSaveView"]</button>
+                            <button type="button" class="go" @onclick="SaveView" title="@Text["HintSaveView"]">@Text["Model3DSaveView"]</button>
                             <button type="button" title="@Text["Model3DResetViewTip"]" @onclick="ResetView">@Text["Model3DResetView"]</button>
                             <button type="button" title="@Text["Model3DClearViewTip"]" disabled="@(Settings.Camera is null)"
                                     @onclick="ClearView">@Text["Model3DClearView"]</button>
@@ -226,7 +226,7 @@
     private RenderFragment ConnectButton => __builder =>
     {
         var here = State.ConnectedHere;
-        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="ToggleConnection">@Text[here ? "Disconnect" : "Connect"]</button>
+        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="ToggleConnection" title="@Text[here ? "HintDisconnect" : "HintConnect"]">@Text[here ? "Disconnect" : "Connect"]</button>
     };
 
     // Waits for the mount, so it runs away from the dispatcher that handles the page's clicks.

@@ -53,15 +53,15 @@
                     <div class="row">
                         @if (status.Running)
                         {
-                            <button type="button" class="stop-snap" @onclick="() => Act(() => Panel.StopSnap(port))">@Text["Stop"]</button>
+                            <button type="button" class="stop-snap" @onclick="() => Act(() => Panel.StopSnap(port))" title="@Text["HintSnapStop"]">@Text["Stop"]</button>
                         }
                         else
                         {
                             <button type="button" class="go start-snap" disabled="@(State.Snap is null)"
-                                    @onclick="() => Act(() => Panel.StartSnap(port))">@Text["Start"]</button>
+                                    @onclick="() => Act(() => Panel.StartSnap(port))" title="@Text["HintSnapStart"]">@Text["Start"]</button>
                         }
                         <button type="button" class="pause-snap @(status.PauseWanted ? "on" : "")" disabled="@(!status.Running)"
-                                @onclick="() => Act(() => Panel.PauseSnap(port))">@Text[status.PauseWanted ? "Resume" : "Pause"]</button>
+                                @onclick="() => Act(() => Panel.PauseSnap(port))" title="@Text[status.PauseWanted ? "HintSnapResume" : "HintSnapPause"]">@Text[status.PauseWanted ? "Resume" : "Pause"]</button>
                         <span class="chip @(status.Running ? "live" : "")">@Text["Snap" + status.Phase]</span>
                     </div>
                     <progress max="@Math.Max(loops, 1)" value="@status.Taken" aria-label="@Text["SnapTaken", status.Taken, loops]"></progress>
@@ -99,7 +99,7 @@
                     </fieldset>
                     <p><small>@Text["SnapNote"]</small></p>
                     <div class="row">
-                        <button type="button" @onclick="() => Save(s => s with { Snap = new SnapSettings(), Phd = new PhdSettings() })">@Text["ResetToDefaults"]</button>
+                        <button type="button" @onclick="() => Save(s => s with { Snap = new SnapSettings(), Phd = new PhdSettings() })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
                     </div>
                 </div>
             }

@@ -29,8 +29,8 @@
             <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Text["ImportFile"]">
                 <p>@Text["ConfirmImportFile", name]</p>
                 <div class="row">
-                    <button type="button" class="stop" @onclick="Confirm">@Text["ImportFile"]</button>
-                    <button type="button" @ref="_cancel" @onclick="View.Cancel">@Text["Cancel"]</button>
+                    <button type="button" class="stop" @onclick="Confirm" title="@Text["HintImportFile"]">@Text["ImportFile"]</button>
+                    <button type="button" @ref="_cancel" @onclick="View.Cancel" title="@Text["HintCancel"]">@Text["Cancel"]</button>
                 </div>
             </div>
         </div>

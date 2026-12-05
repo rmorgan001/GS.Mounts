@@ -136,9 +136,9 @@
                 <span>@Text["Model3DRaShownIn"]</span>
                 <div class="segmented" role="group" aria-label="@Text["Model3DRaShownIn"]">
                     <button type="button" class="@(Settings.RaInDegrees ? "" : "selected")" aria-pressed="@(Settings.RaInDegrees ? "false" : "true")"
-                            @onclick="() => Change(s => s with { RaInDegrees = false })">@Text["Model3DHours"]</button>
+                            @onclick="() => Change(s => s with { RaInDegrees = false })" title="@Text["HintRaHours"]">@Text["Model3DHours"]</button>
                     <button type="button" class="@(Settings.RaInDegrees ? "selected" : "")" aria-pressed="@(Settings.RaInDegrees ? "true" : "false")"
-                            @onclick="() => Change(s => s with { RaInDegrees = true })">@Text["Model3DDegrees"]</button>
+                            @onclick="() => Change(s => s with { RaInDegrees = true })" title="@Text["HintRaDegrees"]">@Text["Model3DDegrees"]</button>
                 </div>
                 <small>@Text["Model3DLstNote"]</small>
             </div>
@@ -164,7 +164,7 @@
     @ChildContent
     <div class="row">
         @* The saved view is not one of these choices. *@
-        <button type="button" @onclick="() => Change(s => new Model3DSettings { Camera = s.Camera })">@Text["ResetToDefaults"]</button>
+        <button type="button" @onclick="() => Change(s => new Model3DSettings { Camera = s.Camera })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
     </div>
 </div>
 
