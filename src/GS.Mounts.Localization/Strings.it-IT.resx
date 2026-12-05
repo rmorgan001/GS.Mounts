@@ -668,6 +668,7 @@ Fermare le montature e uscire?</value></data>
   <data name="GaugeAlt" xml:space="preserve"><value>Altezza</value></data>
   <data name="FlipSop" xml:space="preserve"><value>Inv. meridiano</value></data>
   <data name="FlipSopTip" xml:space="preserve"><value>Inversione al meridiano</value></data>
+  <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>
   <data name="FlipAzTip" xml:space="preserve"><value>Inverti la direzione di rotazione dell’azimut</value></data>

@@ -66,6 +66,46 @@ public sealed class FlipAndMoonTests : IDisposable
         Regex.IsMatch(await Page("/mount/1"), "<button [^>]*class=\"flip-pier\"[^>]*disabled").ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_button_is_marked_while_the_mount_is_where_it_can_be_flipped(string path)
+    {
+        _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        // At home there is nothing to flip to.
+        panel.Read().FlipAvailable.ShouldBeFalse();
+        (await Page(path)).ShouldNotContain("flip-ready");
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40));
+        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 90);
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"flip-sop flip-ready\" title=\"[^\"]*A flip is possible from here\"").ShouldBeTrue(page);
+        // Said as well as shown, for those who hear the page.
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">✔</span>").ShouldBeTrue(page);
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_park_button_is_marked_while_the_mount_is_parked(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        (await Page(path)).ShouldNotContain("park-parked");
+
+        Panel().Park();
+        SessionHarness.Until(() => Panel().Read().Snapshot is { AtPark: true }, "the park", 60);
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"park-state park-parked\" title=\"Parked\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Parked\">✔</span>").ShouldBeTrue(page);
+        Regex.Count(page, "class=\"action-mark\"").ShouldBe(1);
+    }
+
     [Fact]
     public void Flipping_slews_to_the_same_place_from_the_other_side()
     {
