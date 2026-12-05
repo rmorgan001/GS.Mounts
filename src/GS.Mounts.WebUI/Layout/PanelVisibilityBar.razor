@@ -13,6 +13,8 @@
             <span class="tick" aria-hidden="true">@(shown ? "\u2713" : "")</span> @Text[Name(panel)]
         </button>
     }
+    @* The cards are dragged by their headings (cards.js); the order is this browser's. *@
+    <button type="button" class="reset-cards" onclick="gsmCards.reset('main')" title="@Text["HintCardOrder"]">@Text["ResetCardOrder"]</button>
 </div>
 
 @code {

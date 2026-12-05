@@ -80,7 +80,7 @@ public sealed class StopOneMountTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
 
-        var actions = Regex.Match(page, "<section class=\"card-actions\">(.*?)</section>", RegexOptions.Singleline)
+        var actions = Regex.Match(page, "<section class=\"card-actions\"[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value;
         var first = Regex.Match(actions, "<button[^>]*>(.*?)</button>", RegexOptions.Singleline);
         first.Value.ShouldContain("class=\"stop stop-one\"");

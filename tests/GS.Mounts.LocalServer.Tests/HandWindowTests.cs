@@ -40,7 +40,7 @@ public sealed class HandWindowTests : IDisposable
     }
 
     private static string Card(string page) =>
-        Regex.Match(page, "<section class=\"move\">(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
+        Regex.Match(page, "<section class=\"move\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
 
     [Fact]
     public async Task The_card_has_an_icon_at_the_top_that_opens_the_window()
