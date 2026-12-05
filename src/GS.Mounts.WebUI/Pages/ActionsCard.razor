@@ -22,14 +22,19 @@
             @* Never disabled: whoever connected the mount, it can be stopped from here. *@
             <ConfirmButton Class="stop stop-one" Label="@Text["Abort"]"
                            Question="@Text["ConfirmStopMount", Slot]" Confirmed="() => Off(View.Stop)" />
-            <button type="button" disabled="@(!Can.CanSlewAsync && !Can.CanSync)" @onclick="View.OpenGoTo">@Text["GoTo"]</button>
+            @{ var going = snapshot.Slew is SlewState.RaDec or SlewState.AltAz; }
+            <ActionState Show="going" Class="goto-state" Shown="goto-running" Words="@Text["GoToRunning"]">
+                <button type="button" disabled="@(!Can.CanSlewAsync && !Can.CanSync)" @onclick="View.OpenGoTo">@Text["GoTo"]</button>
+            </ActionState>
             <button type="button" class="spiral-open" disabled="@(!Can.CanSlewAsync)" @onclick="() => SpiralWanted.InvokeAsync()">
                 <MenuIcon Name="spiral" />@Text["SpiralSearch"]
             </button>
-            <button type="button" class="@(snapshot.Tracking ? "on" : "")" disabled="@(!Can.CanSetTracking)"
-                    @onclick="() => Off(() => View.ToggleTrackingCommand.Execute(null))">
-                @(snapshot.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
-            </button>
+            <ActionState Show="snapshot.Tracking" Class="tracking-state" Shown="tracking-on" Words="@Text["TrackingOn"]">
+                <button type="button" class="@(snapshot.Tracking ? "on" : "")" disabled="@(!Can.CanSetTracking)"
+                        @onclick="() => Off(() => View.ToggleTrackingCommand.Execute(null))">
+                    @(snapshot.Tracking ? Text["TrackingOn"] : Text["TrackingOff"])
+                </button>
+            </ActionState>
             <select @bind:get="snapshot.TrackingRate" @bind:set="RateChosen" aria-label="@Text["TrackingRate"]">
                 @foreach (var rate in Enum.GetValues<TrackingRate>())
                 {
@@ -46,10 +51,12 @@
                 };
                 var cannotFlip = !Can.CanSetPierSide || snapshot.AtPark || snapshot.Slew != SlewState.None;
             }
-            <span class="flip-sop" title="@Text[flip + "Tip"]">
+            @{ var ready = !cannotFlip && View.State.FlipAvailable; }
+            <ActionState Show="ready" Class="flip-sop" Shown="flip-ready" Words="@Text["FlipAvailable"]"
+                         Title="@(ready ? $"{Text[flip + "Tip"]}. {Text["FlipAvailable"]}" : Text[flip + "Tip"].Value)">
                 <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
                                Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />
-            </span>
+            </ActionState>
             <select class="park-name" @bind:get="View.ParkName" @bind:set="ParkChosen" disabled="@snapshot.AtPark" aria-label="@Text["ParkPosition"]"
                     title="@Text["ParkPosition"]">
                 <option value="">@Text["DefaultPark"]</option>
@@ -58,10 +65,21 @@
                     <option value="@park.Name">@park.Name</option>
                 }
             </select>
-            <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+            <ActionState Show="snapshot.AtPark" Class="park-state" Shown="park-parked" Words="@Text["Parked"]">
+                <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+            </ActionState>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))">@Text["Unpark"]</button>
-            <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
-            <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>
+            @{
+                // An auto home is a way home too, so its progress tells the two apart.
+                var autoHoming = View.State.AutoHomeProgress is not null;
+                var homing = !autoHoming && snapshot.Slew == SlewState.Home;
+            }
+            <ActionState Show="homing" Class="home-state" Shown="homing" Words="@Text["FindingHome"]">
+                <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+            </ActionState>
+            <ActionState Show="autoHoming" Class="auto-home-state" Shown="auto-homing" Words="@Text["AutoHomeRunning"]">
+                <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>
+            </ActionState>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))">@Text["MountInfo"]</button>
         </div>
     </section>

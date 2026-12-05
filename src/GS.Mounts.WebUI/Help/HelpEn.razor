@@ -226,9 +226,11 @@
             <dd>The icon at the top of the Actions card opens it in a window of its own.</dd>
             <dt>GoTo</dt>
             <dd>In the Actions card. Enter the right ascension and declination, then confirm with <strong>Slew</strong>
-                or <strong>Sync</strong>; <strong>Cancel</strong> or Escape closes without doing either.</dd>
-            <dt>Hand control</dt>
-            <dd>The axis moves while a button is held, at the chosen rate; a corner button moves both axes.</dd>
+                or <strong>Sync</strong>; <strong>Cancel</strong> or Escape closes without doing either. While the mount is on its way to a target, the button has a big tick and a frame.</dd>
+            <dt>Coordinates, beside UTC</dt>
+  <dd>Which coordinates the positions are given in, Topocentric or J2000. Shown only: it is chosen on the setup page.</dd>
+  <dt>Hand control</dt>
+            <dd>The axis moves while a button is held, at the chosen rate; a corner button moves both axes. A button fills while it is held down, and a ring spreads from it as it is let go; the guide buttons do the same.</dd>
             <dt>Abort</dt>
             <dd>In the middle of the direction pad: ends the motion at once, without asking. Tracking carries on.</dd>
             <dt>Hand control window</dt>
@@ -246,7 +248,9 @@
                 <strong>Limits On</strong>, a point needing a meridian flip is refused, and after a move well outside the
                 spiral a new one begins. Tracking is turned on. Leaving the page forgets the search.</dd>
             <dt>Flip SoP</dt>
-            <dd>On the Actions card, as GSServer: after asking, slews to the same position from the other side of the pier, within the limits. A fork mount shows <strong>Flip Polar</strong> and an altazimuth one <strong>Flip Az</strong>. Not offered while parked or slewing.</dd>
+            <dd>On the Actions card, as GSServer: after asking, slews to the same position from the other side of the pier, within the limits. A fork mount shows <strong>Flip Polar</strong> and an altazimuth one <strong>Flip Az</strong>. Not offered while parked or slewing. A big tick and a frame on the button show that the mount stands where it can be flipped now.</dd>
+            <dt>Parked</dt>
+            <dd>While the mount is parked, the <strong>Park</strong> button on the Actions card has a big tick and a frame. So do <strong>Find home</strong> while the mount looks for home, <strong>Auto home</strong> while an auto home runs, and <strong>Tracking</strong> while it is on.</dd>
             <dt>Mount info</dt>
             <dd>Under the Actions buttons, as GSServer’s dialog: what the mount says of itself, such as its name, version, steps and supported features. Values it does not report show as --.</dd>
             <dt>Guide pulse</dt>
