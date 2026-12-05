@@ -1,6 +1,6 @@
 # Position reads: what to verify
 
-Branch `position-reads` (worktree `..\GS.Mounts-position-reads`), from `main` at `bc7b77a`; pull request #26.
+Branch `position-reads` (worktree `..\GS.Mounts-position-reads`), from `main` at `bc7b77a`; merged into `main` by pull request #26.
 Everything below was tested against fake and simulated mounts only.
 
 ## 1. Automated (about 5 minutes)
@@ -25,8 +25,16 @@ tests\Test-Harness.ps1     # GS.TestHarness against a simulator slot, with motio
 already registered or `%ProgramData%\GreenSwampMounts` exists. Its reports go to `out\harness`. It shows the
 position filter and limit changes as an ASCOM client sees them, not the Sky-Watcher ones.
 
-The fault soak passed on 2026-12-05. Conform and the harness have not been run on this branch; the harness could not
-be on the development computer, where the server is registered for the machine and has settings.
+Results on 2026-12-05:
+
+| Check | Result |
+|---|---|
+| Fault soak, ten minutes | Passed |
+| `Test-Harness.ps1`, on `main` after the merge: tier 1 with motion and extended checks, simulator slot | 242 passed, 0 failed, 0 errors, 0 warnings |
+| Conform | Not run |
+
+On a computer where the server is registered for the machine and has settings, as the development computer does, the
+registration has to be removed and the data folder renamed for the harness run, and both put back afterwards.
 
 ## 2. Review these changes in behaviour
 
