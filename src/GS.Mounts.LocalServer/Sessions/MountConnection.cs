@@ -140,7 +140,8 @@ internal sealed class MountConnection : IDisposable
                 ActiveInterval = TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 IdleInterval = TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs),
                 WireTime = device.WireTime,
-                ControllerDelay = device.ControllerDelay
+                ControllerDelay = device.ControllerDelay,
+                PositionJumpAllowanceDegrees = settings.PositionJumpAllowanceDegrees
             });
         var options = PointingOptionsFactory.From(
             settings, driver.Alignment, driver.Capabilities.Mount, driver.Capabilities.Speed,
@@ -304,6 +305,7 @@ internal sealed class MountConnection : IDisposable
             var settings = _services.Settings.GetSlot(_slot);
             Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));
+            Mount.State.SetPositionJumpAllowance(settings.PositionJumpAllowanceDegrees);
             var now = _requested!;
             var kept = settings with
             {

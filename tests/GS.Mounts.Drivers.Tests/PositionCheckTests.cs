@@ -69,6 +69,19 @@ public sealed class PositionCheckTests : IDisposable
     }
 
     [Fact]
+    public void A_wider_allowance_takes_up_at_once_a_read_that_would_have_been_held()
+    {
+        Poll();
+        _state.SetPositionJumpAllowance(5);
+        _axis1 = 93;
+
+        Poll();
+
+        _state.Current.Quality.ShouldBe(PositionQuality.Good);
+        _state.Current.Axis1.Degrees.ShouldBe(93, 1e-6);
+    }
+
+    [Fact]
     public void A_single_wrong_read_past_a_limit_stops_nothing()
     {
         _h.Layer.Tracking = true;
@@ -118,6 +131,110 @@ public sealed class PositionCheckTests : IDisposable
 
         _state.Current.Quality.ShouldBe(PositionQuality.Good);
         Math.Abs(_state.Current.Axis2.Degrees - 90).ShouldBeGreaterThan(1);
+    }
+
+    // Syncs, doing something once when the mount is first sent a command that starts this way after the sync began.
+    private void SyncDuring(string commandStart, int occurrence, Action during)
+    {
+        var seen = 0;
+        _h.Link.Sending = command =>
+        {
+            if (!command.StartsWith(commandStart, StringComparison.Ordinal) || ++seen != occurrence) return;
+            _h.Link.Sending = null;
+            _h.Clock.Advance(0.25);
+            during();
+        };
+        _h.Layer.SyncToCoordinates(_h.At(-3, 70));
+        seen.ShouldBeGreaterThanOrEqualTo(occurrence, "the sync did not send the command");
+    }
+
+    [Fact]
+    public void A_poll_between_the_two_axes_of_a_sync_is_held_without_being_called_wrong()
+    {
+        _h.Layer.Tracking = true;
+        Poll();
+        using var warnings = new Warnings();
+        MountSnapshot? during = null;
+
+        SyncDuring("setdegrees|1", 1, () =>
+        {
+            _state.PollOnce();
+            during = _state.Current;
+        });
+
+        during.ShouldNotBeNull().Quality.ShouldBe(PositionQuality.Held);
+        during.Axis1.Degrees.ShouldBe(90, 0.1);
+        warnings.Text.ShouldNotContain("Position rejected");
+    }
+
+    // The counters are written before tracking is started again.
+    [Fact]
+    public void A_poll_after_a_sync_has_written_the_counters_reads_the_new_position()
+    {
+        _h.Layer.Tracking = true;
+        Poll();
+        var written = false;
+        MountSnapshot? during = null;
+        _h.Link.Sending = command =>
+        {
+            if (command.StartsWith("setdegrees|2", StringComparison.Ordinal)) written = true;
+            else if (written && command.StartsWith("tracking|", StringComparison.Ordinal) && during is null)
+            {
+                _h.Link.Sending = null;
+                _h.Clock.Advance(0.25);
+                _state.PollOnce();
+                during = _state.Current;
+            }
+        };
+
+        _h.Layer.SyncToCoordinates(_h.At(-3, 70));
+
+        during.ShouldNotBeNull().Quality.ShouldBe(PositionQuality.Good);
+        Math.Abs(during.Axis2.Degrees - 90).ShouldBeGreaterThan(1);
+    }
+
+    [Fact]
+    public void A_sync_that_fails_with_one_axis_redefined_does_not_leave_that_axis_looking_wrong()
+    {
+        _h.Layer.Tracking = true;
+        Poll();
+        var first = 0;
+        // The second axis is refused, and so is putting the first one back.
+        _h.Link.Alter = command =>
+            command.StartsWith("setdegrees|2", StringComparison.Ordinal)
+            || command.StartsWith("setdegrees|1", StringComparison.Ordinal) && ++first > 1
+                ? "nonsense"
+                : command;
+
+        Should.Throw<Exception>(() => _h.Layer.SyncToCoordinates(_h.At(-3, 70)));
+        Poll();
+
+        _state.Current.Quality.ShouldBe(PositionQuality.Good);
+        Math.Abs(_state.Current.Axis1.Degrees - 90).ShouldBeGreaterThan(1);
+    }
+
+    // The warnings written on this thread while it lasts.
+    private sealed class Warnings : System.Diagnostics.TraceListener
+    {
+        private readonly int _thread = Environment.CurrentManagedThreadId;
+        private readonly System.Text.StringBuilder _text = new();
+
+        public Warnings() => System.Diagnostics.Trace.Listeners.Add(this);
+
+        public string Text => _text.ToString();
+
+        public override void Write(string? message)
+        {
+            if (Environment.CurrentManagedThreadId == _thread) _text.Append(message);
+        }
+
+        public override void WriteLine(string? message) => Write(message + "\n");
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) System.Diagnostics.Trace.Listeners.Remove(this);
+            base.Dispose(disposing);
+        }
     }
 
     [Fact]

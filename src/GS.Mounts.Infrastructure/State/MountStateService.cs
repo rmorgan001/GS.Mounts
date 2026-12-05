@@ -37,6 +37,11 @@ public sealed record MountStateOptions
 
     /// <summary>Time the controller takes to read its position.</summary>
     public TimeSpan ControllerDelay { get; init; }
+
+    /// <summary>
+    /// How far, in degrees, a position read may be beyond where the axes could have moved before it is held.
+    /// </summary>
+    public double PositionJumpAllowanceDegrees { get; init; } = 0.5;
 }
 
 /// <summary>How the latest polls compare with what was asked.</summary>
@@ -131,6 +136,10 @@ public sealed class MountStateService : IMountStateService, IDisposable
     /// <see cref="ReadFreshPosition"/>, so it is created after the service.
     /// </summary>
     public void Attach(PointingLayer layer) => _layer = layer;
+
+    /// <summary>Takes up a changed position jump allowance.</summary>
+    public void SetPositionJumpAllowance(double degrees) =>
+        _options = _options with { PositionJumpAllowanceDegrees = degrees };
 
     /// <summary>Changes how often the mount is polled, from the next poll on.</summary>
     public void SetIntervals(TimeSpan active, TimeSpan idle) =>
@@ -298,6 +307,8 @@ public sealed class MountStateService : IMountStateService, IDisposable
         {
             if (TrySample() is not { } sample) return null;
             var verdict = Judge(sample);
+            // Read while the counters were being written: of no use, and nothing wrong with the mount.
+            if (verdict is null) return sample with { Quality = PositionQuality.Held };
             if (verdict == PositionVerdict.Unconfirmed && read < FreshReads) continue;
             if (verdict == PositionVerdict.ConfirmedJump)
                 System.Diagnostics.Trace.TraceWarning("The position jumped and stayed: {0}", sample.Position);
@@ -312,11 +323,13 @@ public sealed class MountStateService : IMountStateService, IDisposable
         }
     }
 
-    private PositionVerdict Judge(Sample sample)
+    private PositionVerdict? Judge(Sample sample)
     {
         lock (_judging)
         {
             var layer = Layer;
+            // Asked before the time of the last change: the change is marked before the writing is said to be over.
+            if (layer.RedefiningPositions) return null;
             var redefined = layer.PositionsChangedTimestamp;
             if (redefined != _redefinedAt)
             {
@@ -330,6 +343,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
             var settled = layer.SettledTimestamp;
             var free = layer.Slewing || (settled != 0 && _clock.GetElapsedTime(settled, sample.SentTicks) < RunOn);
             double Expected(Axis axis) => free ? fastest : Math.Abs(layer.DesiredRate(axis)) * RateAllowance;
+            _filter.AllowanceDegrees = _options.PositionJumpAllowanceDegrees;
             return _filter.Check(sample.Position, _clock.GetElapsedTime(_origin, sample.Ticks),
                 Expected(Axis.Axis1), Expected(Axis.Axis2), fastest);
         }

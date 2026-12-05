@@ -103,6 +103,20 @@ public sealed class PositionFilterTests
         Check(30, 5).ShouldBe(PositionVerdict.Rejected);
     }
 
+    [Theory]
+    [InlineData(5, PositionVerdict.Accepted)]
+    [InlineData(0.1, PositionVerdict.Rejected)]
+    public void The_allowance_says_how_far_beyond_its_rate_an_axis_may_be_found(double degrees, PositionVerdict verdict)
+    {
+        Baseline();
+        _filter.AllowanceDegrees = degrees;
+
+        Check(10.3 + (degrees > 1 ? 3 : 0), 0.2).ShouldBe(verdict);
+    }
+
+    [Fact]
+    public void The_usual_allowance_is_half_a_degree() => new PositionFilter().AllowanceDegrees.ShouldBe(0.5);
+
     [Fact]
     public void After_a_reset_the_position_is_found_afresh()
     {
