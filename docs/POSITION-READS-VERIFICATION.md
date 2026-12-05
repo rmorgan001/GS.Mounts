@@ -1,12 +1,12 @@
 # Position reads: what to verify
 
-Branch `position-reads` (worktree `..\GS.Mounts-position-reads`), from `main` at `bc7b77a`; merged into `main` by pull request #26.
+On `main` since pull request #26. "Before" below means `main` at `bc7b77a`, without the change.
 Everything below was tested against fake and simulated mounts only.
 
 ## 1. Automated (about 5 minutes)
 
 ```powershell
-cd C:\Users\Robert\source\repos\GS.Mounts-position-reads
+cd C:\Users\Robert\source\repos\GS.Mounts
 dotnet build GS.Mounts.sln -c Release
 dotnet test GS.Mounts.sln -c Release --no-build -m:1
 ```
@@ -21,7 +21,7 @@ tests\Test-Conform.ps1     # registers the server; read the notes at its top fir
 tests\Test-Harness.ps1     # GS.TestHarness against a simulator slot, with motion and the extended checks
 ```
 
-`Test-Harness.ps1` needs a clone of GS.TestHarness beside this worktree. It refuses to start where the server is
+`Test-Harness.ps1` needs a clone of GS.TestHarness beside this repository. It refuses to start where the server is
 already registered or `%ProgramData%\GreenSwampMounts` exists. Its reports go to `out\harness`. It shows the
 position filter and limit changes as an ASCOM client sees them, not the Sky-Watcher ones.
 
@@ -60,7 +60,7 @@ goto pulse whose reply is lost (now confirmed; the failing case is a start that 
 | 2 | Sync, then sync again a few degrees off | Position follows at once |
 | 3 | Hand control: move fast each way, stop | No rejected positions, including as it slows |
 | 4 | Track into the meridian limit | Stops, or parks if so chosen |
-| 5 | Pulse guide from PHD2 for 15 minutes | As on `main` |
+| 5 | Pulse guide from PHD2 for 15 minutes | As before |
 
 The simulator does not take part in the confirmed safe stop; that is Sky-Watcher only.
 
@@ -77,7 +77,7 @@ Unloaded, clutches locked, a hand on the power switch. Keep the session log. Sto
 | 3 | Switch `advancedCommandSet` off, goto while tracking | `:K1`, `:f1`, then `:j1` twice, then `:G1` |
 | 4 | Fast slew each way, then abort at speed | No `Position rejected`, no stop for a lost position |
 | 5 | Move with the handset, if one can be connected beside the program | `The position jumped and stayed`, then the position follows |
-| 6 | Track and guide for an hour | No timeouts or resyncs beyond what `main` shows; a `Summary` line each minute |
+| 6 | Track and guide for an hour | No timeouts or resyncs beyond what `bc7b77a` shows; a `Summary` line each minute |
 
 If step 6 shows new timeouts, switch off **Shorten the wait for reads to suit the mount** and note the `Summary` figures.
 
