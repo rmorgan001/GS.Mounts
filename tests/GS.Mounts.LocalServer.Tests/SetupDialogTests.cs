@@ -89,7 +89,7 @@ public sealed class SetupDialogTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        var cards = Regex.Match(page, "<div class=\"cards settings\">(.*?)<div class=\"confirm-backdrop",
+        var cards = Regex.Match(page, "<div class=\"cards settings\"[^>]*>(.*?)<div class=\"confirm-backdrop",
             RegexOptions.Singleline).Groups[1].Value;
         cards.ShouldNotBeEmpty();
         foreach (var words in new[] { "Move rates", "Pulse rates", "Simulator driver settings" })
