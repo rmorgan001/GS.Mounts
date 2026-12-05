@@ -38,7 +38,7 @@
                 <header class="alert-panel-head">
                     <h2>@Text["Alerts"]</h2>
                     <a class="open-all" href="notices" @onclick="Close">@Text["AlertOpenFull"]</a>
-                    <button type="button" class="close" @ref="_closer" aria-label="@Text["Close"]" @onclick="Close">✕</button>
+                    <button type="button" class="close" @ref="_closer" aria-label="@Text["Close"]" @onclick="Close" title="@Text["HintCloseNotices"]">✕</button>
                 </header>
                 <AlertList View="_view" Left="Close" Changed="StateHasChanged" />
             </aside>
@@ -58,12 +58,12 @@
                             }
                             <p>@toast.Alert.Message</p>
                         </div>
-                        <button type="button" aria-label="@Text["Close"]" @onclick="() => _toasts.Dismiss(toast.Alert.Id)">✕</button>
+                        <button type="button" aria-label="@Text["Close"]" @onclick="() => _toasts.Dismiss(toast.Alert.Id)" title="@Text["HintDismiss"]">✕</button>
                     </div>
                 }
                 @if (_toasts.More > 0)
                 {
-                    <button type="button" class="toast-more" @attributes="Click(Open)">@Text["AlertMore", _toasts.More]</button>
+                    <button type="button" class="toast-more" @attributes="Click(Open)" title="@Text["HintOpenNotices"]">@Text["AlertMore", _toasts.More]</button>
                 }
             </div>
         }

@@ -9,7 +9,7 @@
     <div class="confirm spiral-dialog" role="dialog" aria-modal="true" aria-label="@Text["SpiralSearch"]">
         <div class="spiral-head">
             <h3>@Text["SpiralSearch"] <small>@Text["Mount", Slot]</small></h3>
-            <button type="button" @onclick="() => Closed.InvokeAsync()">@Text["Close"]</button>
+            <button type="button" @onclick="() => Closed.InvokeAsync()" title="@Text["HintClose"]">@Text["Close"]</button>
         </div>
         @if (View.ErrorMessage is { } refused)
         {
@@ -24,13 +24,13 @@
                 <label>@Text["EyepieceStopMm"] <input type="number" min="0" step="any" @bind="View.EyepieceStopMm" /></label>
                 <label>@Text["FocalLengthMm"] <input type="number" min="0" step="any" @bind="View.FocalLengthMm" /></label>
                 <div class="row">
-                    <button type="button" @onclick="View.CalculateEyepiece">@Text["Eyepiece"]</button>
-                    <button type="button" @onclick="View.CalculateCamera">@Text["Camera"]</button>
+                    <button type="button" @onclick="View.CalculateEyepiece" title="@Text["HintEyepiece"]">@Text["Eyepiece"]</button>
+                    <button type="button" @onclick="View.CalculateCamera" title="@Text["HintCamera"]">@Text["Camera"]</button>
                 </div>
                 <p>@Text["WidthArcsec"]: <b>@View.CalculatedWidth</b> &#160; @Text["HeightArcsec"]: <b>@View.CalculatedHeight</b></p>
                 <div class="row">
-                    <button type="button" class="go" disabled="@(View.CalculatedWidth == 0)" @onclick="Accept">@Text["Accept"]</button>
-                    <button type="button" @onclick="() => _calculating = false">@Text["Cancel"]</button>
+                    <button type="button" class="go" disabled="@(View.CalculatedWidth == 0)" @onclick="Accept" title="@Text["HintUseSize"]">@Text["Accept"]</button>
+                    <button type="button" @onclick="() => _calculating = false" title="@Text["HintCancel"]">@Text["Cancel"]</button>
                 </div>
             </div>
         }
@@ -41,8 +41,8 @@
                 <p>@Text["RightAscension"]: <b>@at.RightAscensionHours.ToString("F4", CultureInfo.CurrentCulture) h</b></p>
                 <p>@Text["Declination"]: <b>@at.DeclinationDegrees.ToString("F4", CultureInfo.CurrentCulture)°</b></p>
                 <div class="row">
-                    <button type="button" class="go" @onclick="() => GoTo(point)">@Text["Accept"]</button>
-                    <button type="button" @onclick="() => _asked = null">@Text["Cancel"]</button>
+                    <button type="button" class="go" @onclick="() => GoTo(point)" title="@Text["HintSpiralPoint"]">@Text["Accept"]</button>
+                    <button type="button" @onclick="() => _asked = null" title="@Text["HintCancel"]">@Text["Cancel"]</button>
                 </div>
             </div>
         }
@@ -51,13 +51,13 @@
             <div class="spiral-body">
                 <div class="spiral-commands">
                     <p class="spiral-slewing">@(Slewing ? Text["Slewing"].Value : "")</p>
-                    <button type="button" @onclick="() => Off(View.SpiralIn)">@Text["SpiralIn"]</button>
-                    <button type="button" @onclick="() => Off(View.SpiralOut)">@Text["SpiralOut"]</button>
+                    <button type="button" @onclick="() => Off(View.SpiralIn)" title="@Text["HintSpiralIn"]">@Text["SpiralIn"]</button>
+                    <button type="button" @onclick="() => Off(View.SpiralOut)" title="@Text["HintSpiralOut"]">@Text["SpiralOut"]</button>
                     <ConfirmButton Label="@Text["Abort"]" Question="@Text["ConfirmStopMotion", Slot]"
-                                   Confirmed="() => Off(() => View.AbortCommand.Execute(null))" />
-                    <button type="button" @onclick="() => Off(View.SpiralNew)">@Text["SpiralNew"]</button>
-                    <button type="button" @onclick="View.SpiralClear">@Text["SpiralClear"]</button>
-                    <button type="button" @onclick="() => _calculating = true">@Text["Calculate"]</button>
+                                   Confirmed="() => Off(() => View.AbortCommand.Execute(null))" Hint="@Text["HintStopMount"]" />
+                    <button type="button" @onclick="() => Off(View.SpiralNew)" title="@Text["HintSpiralNew"]">@Text["SpiralNew"]</button>
+                    <button type="button" @onclick="View.SpiralClear" title="@Text["HintSpiralClear"]">@Text["SpiralClear"]</button>
+                    <button type="button" @onclick="() => _calculating = true" title="@Text["HintCalculate"]">@Text["Calculate"]</button>
                     <label>@Text["WidthArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralWidthArcseconds" /></label>
                     <label>@Text["HeightArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralHeightArcseconds" /></label>
                     <label class="check"><input type="checkbox" @bind="View.SpiralLimits" /> @Text["LimitsOn"]</label>

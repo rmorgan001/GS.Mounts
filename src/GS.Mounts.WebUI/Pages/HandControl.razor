@@ -32,10 +32,11 @@
                     @onpointerdown="e => { if (e.Button == 0) _ = View.Press(moves); }"
                     @onpointerup="() => View.Release(moves)"
                     @onpointerleave="() => View.Release(moves)"
-                    @onpointercancel="() => View.Release(moves)">@label</button>
+                    @onpointercancel="() => View.Release(moves)"
+                    title="@Text[View.OneClick ? "PadClickTip" : "PadHoldTip", Text["Pad-" + place].Value]">@label</button>
         }
         @* In the middle, where the hand already is. It acts at once, and is never disabled. *@
-        <button type="button" class="stop abort" @onclick="() => Off(() => View.AbortCommand.Execute(null))">@Text["AbortShort"]</button>
+        <button type="button" class="stop abort" title="@Text["AbortTip"]" @onclick="() => Off(() => View.AbortCommand.Execute(null))">@Text["AbortShort"]</button>
     </div>
     <div class="switches">
         <label class="check"><input type="checkbox" checked="@View.OneClick" @onchange="e => Switch(OneClickKey, e)" /> @Text["OneClick"]</label>
@@ -61,7 +62,8 @@
                     @onpointerup="() => View.StopPulses(direction)"
                     @onpointerleave="() => View.StopPulses(direction)"
                     @onpointercancel="() => View.StopPulses(direction)"
-                    @onclick="e => PulseFromKeys(e, direction)">@Text["Guide" + direction]</button>
+                    @onclick="e => PulseFromKeys(e, direction)"
+                    title="@Text["GuideHoldTip", Text["Guide" + direction].Value]">@Text["Guide" + direction]</button>
         }
     </div>
 </section>

@@ -65,8 +65,8 @@
                 <p class="no-admin"><small>@Text["DisconnectToRegister", string.Join(", ", connected)]</small></p>
             }
             <div class="row">
-                <button type="button" class="register" disabled="@(_busy || connected.Count > 0)" @onclick="OpenRegister">@Text["Register"]</button>
-                <button type="button" class="check-registration" disabled="@_busy" @onclick="ShowRegistration">@Text["CheckRegistration"]</button>
+                <button type="button" class="register" disabled="@(_busy || connected.Count > 0)" @onclick="OpenRegister" title="@Text["HintOpenRegister"]">@Text["Register"]</button>
+                <button type="button" class="check-registration" disabled="@_busy" @onclick="ShowRegistration" title="@Text["HintCheckRegistration"]">@Text["CheckRegistration"]</button>
             </div>
             @if (_waiting)
             {
@@ -94,8 +94,8 @@
     }
 
     <div class="row actions sticky">
-        <button type="button" @onclick="() => _saved = _view.Save()">@Text["Save"]</button>
-        <button type="button" @onclick="Discard">@Text["Discard"]</button>
+        <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>
+        <button type="button" @onclick="Discard" title="@Text["HintDiscard"]">@Text["Discard"]</button>
     </div>
 }
 

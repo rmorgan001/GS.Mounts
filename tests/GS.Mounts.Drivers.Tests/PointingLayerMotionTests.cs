@@ -435,9 +435,12 @@ public sealed class PointingLayerMotionTests
             var other = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
             h.Link.Sent.Clear();
 
-            var can = h.Layer.CanFlipSideOfPier;
+            var here = h.Position();
+            h.Link.Sent.Clear();
 
-            h.Link.Sent.ShouldNotContain(c => c.StartsWith("gototarget")); // asking moves nothing
+            var can = h.Layer.CanFlipSideOfPier(here);
+
+            h.Link.Sent.ShouldBeEmpty(); // asked from a position already measured, the mount is asked nothing
             var refused = Record.Exception(() => h.Layer.SideOfPier = other);
             can.ShouldBe(refused is null, $"hour angle {hourAngle}: {refused?.Message}");
             offered.Add(can);
@@ -451,16 +454,16 @@ public sealed class PointingLayerMotionTests
     {
         using var h = new LayerHarness();
         h.SlewTo(h.At(0.5, 20));
-        h.Layer.Flipping.ShouldBeFalse();
+        h.Layer.Motions.Flip.ShouldBeFalse();
 
         h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
 
-        h.Layer.Flipping.ShouldBeTrue();
+        h.Layer.Motions.Flip.ShouldBeTrue();
         h.WaitWhileSlewing();
-        h.Layer.Flipping.ShouldBeFalse();
+        h.Layer.Motions.Flip.ShouldBeFalse();
         _ = h.Layer.SlewToCoordinatesAsync(h.At(2, 20));
         h.Layer.Slewing.ShouldBeTrue();
-        h.Layer.Flipping.ShouldBeFalse();
+        h.Layer.Motions.Flip.ShouldBeFalse();
         h.WaitWhileSlewing();
     }
 
@@ -469,12 +472,12 @@ public sealed class PointingLayerMotionTests
     {
         using var h = new LayerHarness();
         h.SlewTo(h.At(0.5, 20));
-        h.Layer.CanFlipSideOfPier.ShouldBeTrue();
+        h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 
         h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
 
-        h.Layer.CanFlipSideOfPier.ShouldBeFalse();
+        h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeFalse();
         h.WaitWhileSlewing();
-        h.Layer.CanFlipSideOfPier.ShouldBeTrue();
+        h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
     }
 }

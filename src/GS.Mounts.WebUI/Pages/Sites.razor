@@ -17,8 +17,8 @@
         <Notice Role="alert" About="@(used.Message)" Dismissed="@(_view.CancelDelete)">
             <p>@used.Message</p>
             <div class="row">
-                <button type="button" @onclick="_view.DetachAndDelete">@Text["DetachAndDelete"]</button>
-                <button type="button" @onclick="_view.CancelDelete">@Text["Cancel"]</button>
+                <button type="button" @onclick="_view.DetachAndDelete" title="@Text["HintDetachDelete"]">@Text["DetachAndDelete"]</button>
+                <button type="button" @onclick="_view.CancelDelete" title="@Text["HintCancel"]">@Text["Cancel"]</button>
             </div>
         </Notice>
     }
@@ -37,8 +37,8 @@
                     <td>@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
                     <td>
                         <div class="row">
-                            <button type="button" @onclick="() => _view.Edit(site.Id)">@Text["EditSite"]</button>
-                            <button type="button" @onclick="() => _view.Delete(site.Id)">@Text["DeleteSite"]</button>
+                            <button type="button" @onclick="() => _view.Edit(site.Id)" title="@Text["HintSiteEdit"]">@Text["EditSite"]</button>
+                            <button type="button" @onclick="() => _view.Delete(site.Id)" title="@Text["HintSiteDelete"]">@Text["DeleteSite"]</button>
                         </div>
                     </td>
                 </tr>
@@ -47,7 +47,7 @@
     </table>
     @if (!_view.Editing)
     {
-        <div class="row actions"><button type="button" @onclick="_view.Add">@Text["AddSite"]</button></div>
+        <div class="row actions"><button type="button" @onclick="_view.Add" title="@Text["HintSiteAdd"]">@Text["AddSite"]</button></div>
     }
     else
     {
@@ -70,8 +70,8 @@
                 <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
                 <p class="fault">@Fault(nameof(SiteInput.TemperatureC))</p>
                 <div class="row">
-                    <button type="button" @onclick="() => _view.Save()">@Text["Save"]</button>
-                    <button type="button" @onclick="_view.Cancel">@Text["Cancel"]</button>
+                    <button type="button" @onclick="() => _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>
+                    <button type="button" @onclick="_view.Cancel" title="@Text["HintCancel"]">@Text["Cancel"]</button>
                 </div>
             </section>
         </div>

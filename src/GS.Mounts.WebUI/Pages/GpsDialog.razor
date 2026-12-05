@@ -31,7 +31,7 @@
         <div class="row">
             <label class="check"><input type="checkbox" @bind="View.Gga" disabled="@View.Busy" /> GGA</label>
             <label class="check"><input type="checkbox" @bind="View.Rmc" disabled="@View.Busy" /> RMC</label>
-            <button type="button" disabled="@View.Busy" @onclick="Retrieve">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
+            <button type="button" disabled="@View.Busy" @onclick="Retrieve" title="@Text["HintGpsRead"]">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
         </div>
         @if (View.ErrorMessage is { } refused)
         {
@@ -50,8 +50,8 @@
             </dl>
         }
         <div class="row">
-            <button type="button" class="go" disabled="@(View.Fix is null)" @onclick="Accept">@Text["Accept"]</button>
-            <button type="button" @onclick="Close">@Text["Cancel"]</button>
+            <button type="button" class="go" disabled="@(View.Fix is null)" @onclick="Accept" title="@Text["HintGpsAccept"]">@Text["Accept"]</button>
+            <button type="button" @onclick="Close" title="@Text["HintCancel"]">@Text["Cancel"]</button>
         </div>
     </div>
 </div>

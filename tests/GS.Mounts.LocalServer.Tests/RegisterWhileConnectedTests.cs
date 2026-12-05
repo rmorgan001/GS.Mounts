@@ -149,6 +149,7 @@ public sealed class RegisterWhileConnectedTests : IDisposable
         page.ShouldContain("All mounts must be disconnected");
         var register = Regex.Match(page, "<button[^>]*class=\"register\"[^>]*>").Value;
         register.ShouldNotBeEmpty();
+        register.ShouldContain("title=\"Choose how to register the server\"");
         register.Contains("disabled").ShouldBe(connected);
         page.Contains("Disconnect GS Mount 1 to register").ShouldBe(connected);
         Regex.Match(page, "<button[^>]*class=\"check-registration\"[^>]*>").Value.ShouldNotContain("disabled");

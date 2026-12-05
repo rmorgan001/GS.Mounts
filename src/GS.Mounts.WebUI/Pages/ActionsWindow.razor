@@ -50,7 +50,7 @@ else
         }
         else
         {
-            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))">@Text["Connect"]</button>
+            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))" title="@Text["HintConnect"]">@Text["Connect"]</button>
             @* A search cut short by the disconnection still says so. *@
             <AutoHomeResultDialog View="_view" Slot="Slot" />
         }

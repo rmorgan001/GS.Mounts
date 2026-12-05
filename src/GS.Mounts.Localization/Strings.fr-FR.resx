@@ -672,6 +672,113 @@ Arrêter les montures et quitter ?</value></data>
   <data name="FindingHome" xml:space="preserve"><value>Recherche de l’origine en cours</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>Origine automatique en cours</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>Retournement en cours</value></data>
+  <data name="PadHoldTip" xml:space="preserve"><value>Maintenir pour déplacer : {0}</value></data>
+  <data name="PadClickTip" xml:space="preserve"><value>Cliquer pour déplacer : {0} ; cliquer à nouveau pour arrêter</value></data>
+  <data name="GuideHoldTip" xml:space="preserve"><value>Maintenir pour envoyer des impulsions de guidage : {0}</value></data>
+  <data name="AbortTip" xml:space="preserve"><value>Arrêter le mouvement aussitôt, sans confirmation</value></data>
+  <data name="Pad-up" xml:space="preserve"><value>haut</value></data>
+  <data name="Pad-down" xml:space="preserve"><value>bas</value></data>
+  <data name="Pad-left" xml:space="preserve"><value>gauche</value></data>
+  <data name="Pad-right" xml:space="preserve"><value>droite</value></data>
+  <data name="Pad-up-left" xml:space="preserve"><value>haut et gauche</value></data>
+  <data name="Pad-up-right" xml:space="preserve"><value>haut et droite</value></data>
+  <data name="Pad-down-left" xml:space="preserve"><value>bas et gauche</value></data>
+  <data name="Pad-down-right" xml:space="preserve"><value>bas et droite</value></data>
+  <data name="HintCloseNotices" xml:space="preserve"><value>Fermer les avis</value></data>
+  <data name="HintDismiss" xml:space="preserve"><value>Masquer cet avis</value></data>
+  <data name="HintOpenNotices" xml:space="preserve"><value>Ouvrir tous les avis</value></data>
+  <data name="HintUnread" xml:space="preserve"><value>Afficher les avis non lus</value></data>
+  <data name="HintAllNotices" xml:space="preserve"><value>Afficher tous les avis</value></data>
+  <data name="HintAckAll" xml:space="preserve"><value>Acquitter tous les avis</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>Retirer de la liste les avis résolus</value></data>
+  <data name="HintAckMount" xml:space="preserve"><value>Acquitter les avis de cette monture</value></data>
+  <data name="HintAck" xml:space="preserve"><value>Acquitter cet avis</value></data>
+  <data name="HintConfirmYes" xml:space="preserve"><value>Oui, le faire</value></data>
+  <data name="HintConfirmNo" xml:space="preserve"><value>Fermer sans rien faire</value></data>
+  <data name="HintLanguage" xml:space="preserve"><value>Afficher les pages en {0}</value></data>
+  <data name="HintStopAll" xml:space="preserve"><value>Arrêter toutes les montures, après confirmation</value></data>
+  <data name="HintPanel" xml:space="preserve"><value>Afficher ou masquer cette carte</value></data>
+  <data name="HintThemeDone" xml:space="preserve"><value>Fermer l’éditeur de couleurs</value></data>
+  <data name="HintSlew" xml:space="preserve"><value>Pointer la monture sur ces coordonnées</value></data>
+  <data name="HintSync" xml:space="preserve"><value>Indiquer à la monture qu’elle pointe ici, sans la déplacer</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>Fermer sans enregistrer les changements</value></data>
+  <data name="HintClose" xml:space="preserve"><value>Fermer cette fenêtre</value></data>
+  <data name="HintStopMount" xml:space="preserve"><value>Arrêter le mouvement de cette monture, après confirmation</value></data>
+  <data name="HintGoTo" xml:space="preserve"><value>Saisir des coordonnées à pointer ou à synchroniser</value></data>
+  <data name="HintSpiral" xml:space="preserve"><value>Chercher un objet le long d’une spirale carrée</value></data>
+  <data name="HintTracking" xml:space="preserve"><value>Activer ou arrêter le suivi</value></data>
+  <data name="HintPark" xml:space="preserve"><value>Aller à la position de parc choisie</value></data>
+  <data name="HintUnpark" xml:space="preserve"><value>Sortir la monture du parc</value></data>
+  <data name="HintFindHome" xml:space="preserve"><value>Aller à la position d’origine</value></data>
+  <data name="HintAutoHome" xml:space="preserve"><value>Chercher l’origine à l’aide des capteurs de la monture</value></data>
+  <data name="HintMountInfo" xml:space="preserve"><value>Afficher ce que la monture dit d’elle-même</value></data>
+  <data name="HintConnect" xml:space="preserve"><value>Se connecter à la monture</value></data>
+  <data name="HintDisconnect" xml:space="preserve"><value>Se déconnecter de la monture</value></data>
+  <data name="HintAutoHomeStart" xml:space="preserve"><value>Lancer la recherche de l’origine</value></data>
+  <data name="HintAutoHomeCancel" xml:space="preserve"><value>Arrêter la recherche et fermer</value></data>
+  <data name="HintChartKind" xml:space="preserve"><value>Afficher ce graphique : {0}</value></data>
+  <data name="HintChartStart" xml:space="preserve"><value>Démarrer l’enregistrement du graphique</value></data>
+  <data name="HintChartStop" xml:space="preserve"><value>Arrêter l’enregistrement du graphique</value></data>
+  <data name="HintChartPause" xml:space="preserve"><value>Figer le graphique un moment</value></data>
+  <data name="HintChartResume" xml:space="preserve"><value>Reprendre le graphique</value></data>
+  <data name="HintChartClear" xml:space="preserve"><value>Vider le graphique</value></data>
+  <data name="HintPhdConnect" xml:space="preserve"><value>Se connecter à PHD2</value></data>
+  <data name="HintPhdDisconnect" xml:space="preserve"><value>Se déconnecter de PHD2</value></data>
+  <data name="HintDefaults" xml:space="preserve"><value>Rétablir les réglages habituels</value></data>
+  <data name="HintGpsRead" xml:space="preserve"><value>Lire la position sur le récepteur GPS</value></data>
+  <data name="HintGpsAccept" xml:space="preserve"><value>Utiliser cette position pour le site</value></data>
+  <data name="HintImportStart" xml:space="preserve"><value>Commencer à reprendre des réglages</value></data>
+  <data name="HintImportMount" xml:space="preserve"><value>Reprendre les réglages de cette monture</value></data>
+  <data name="HintImportGsServer" xml:space="preserve"><value>Lire les réglages de GSServer sur cet ordinateur</value></data>
+  <data name="HintImportPick" xml:space="preserve"><value>Choisir ces réglages et voir ce qui changerait</value></data>
+  <data name="HintImportApply" xml:space="preserve"><value>Appliquer les réglages affichés</value></data>
+  <data name="HintImportBack" xml:space="preserve"><value>Revenir à l’étape précédente</value></data>
+  <data name="HintLogsAll" xml:space="preserve"><value>Afficher à nouveau toutes les entrées</value></data>
+  <data name="HintLogsReload" xml:space="preserve"><value>Relire le journal</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>Ouvrir le moniteur en direct</value></data>
+  <data name="HintSaveView" xml:space="preserve"><value>Mémoriser cette vue du modèle</value></data>
+  <data name="HintRaHours" xml:space="preserve"><value>Afficher l’ascension droite en heures</value></data>
+  <data name="HintRaDegrees" xml:space="preserve"><value>Afficher l’ascension droite en degrés</value></data>
+  <data name="HintParkEdit" xml:space="preserve"><value>Modifier cette position de parc</value></data>
+  <data name="HintParkDelete" xml:space="preserve"><value>Supprimer cette position de parc, après confirmation</value></data>
+  <data name="HintParkAdd" xml:space="preserve"><value>Ajouter une position de parc</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Enregistrer la position actuelle comme position de parc choisie</value></data>
+  <data name="HintParkUseCurrent" xml:space="preserve"><value>Reprendre la position actuelle de la monture</value></data>
+  <data name="HintSave" xml:space="preserve"><value>Enregistrer les changements</value></data>
+  <data name="HintDiscard" xml:space="preserve"><value>Abandonner les changements non enregistrés</value></data>
+  <data name="HintRegister" xml:space="preserve"><value>Inscrire le serveur sur cet ordinateur comme indiqué</value></data>
+  <data name="HintCheckRegistration" xml:space="preserve"><value>Afficher l’inscription du serveur</value></data>
+  <data name="HintImportFile" xml:space="preserve"><value>Remplacer les réglages par ceux du fichier</value></data>
+  <data name="HintDetachDelete" xml:space="preserve"><value>Donner aux montures leur propre copie, puis supprimer le site</value></data>
+  <data name="HintSiteEdit" xml:space="preserve"><value>Modifier ce site</value></data>
+  <data name="HintSiteDelete" xml:space="preserve"><value>Supprimer ce site</value></data>
+  <data name="HintSiteAdd" xml:space="preserve"><value>Ajouter un site d’observation</value></data>
+  <data name="HintRefreshPorts" xml:space="preserve"><value>Rechercher à nouveau les ports série</value></data>
+  <data name="HintDriverSettings" xml:space="preserve"><value>Ouvrir les réglages du pilote</value></data>
+  <data name="HintGps" xml:space="preserve"><value>Remplir le site à partir d’un récepteur GPS</value></data>
+  <data name="HintSaveNewSite" xml:space="preserve"><value>Enregistrer ces coordonnées comme nouveau site</value></data>
+  <data name="HintTryVoice" xml:space="preserve"><value>Écouter la voix choisie</value></data>
+  <data name="HintMoveRates" xml:space="preserve"><value>Régler les vitesses des boutons de direction</value></data>
+  <data name="HintPulseRates" xml:space="preserve"><value>Régler les impulsions de guidage</value></data>
+  <data name="HintLeaveSetup" xml:space="preserve"><value>Quitter la configuration sans enregistrer</value></data>
+  <data name="HintCardOrder" xml:space="preserve"><value>Remettre les cartes dans leur ordre habituel</value></data>
+  <data name="HintSnapStart" xml:space="preserve"><value>Démarrer la séquence de ce port de déclenchement</value></data>
+  <data name="HintSnapStop" xml:space="preserve"><value>Arrêter la séquence de ce port de déclenchement</value></data>
+  <data name="HintSnapPause" xml:space="preserve"><value>Mettre la séquence en pause</value></data>
+  <data name="HintSnapResume" xml:space="preserve"><value>Reprendre la séquence</value></data>
+  <data name="HintEyepiece" xml:space="preserve"><value>Calculer les pas à partir d’un oculaire</value></data>
+  <data name="HintCamera" xml:space="preserve"><value>Calculer les pas à partir d’une caméra</value></data>
+  <data name="HintUseSize" xml:space="preserve"><value>Utiliser ces pas pour la prochaine spirale</value></data>
+  <data name="HintSpiralPoint" xml:space="preserve"><value>Pointer ce point</value></data>
+  <data name="HintSpiralIn" xml:space="preserve"><value>Revenir d’un point vers le centre</value></data>
+  <data name="HintSpiralOut" xml:space="preserve"><value>Pointer le point suivant vers l’extérieur</value></data>
+  <data name="HintSpiralNew" xml:space="preserve"><value>Tracer une nouvelle spirale autour du point visé</value></data>
+  <data name="HintSpiralClear" xml:space="preserve"><value>Effacer la spirale</value></data>
+  <data name="HintCalculate" xml:space="preserve"><value>Calculer les pas d’après le matériel</value></data>
+  <data name="HintSupport" xml:space="preserve"><value>Rassembler ce qu’il faut pour demander de l’aide</value></data>
+  <data name="HintOpenRegister" xml:space="preserve"><value>Choisir comment inscrire le serveur</value></data>
+  <data name="HintAckShown" xml:space="preserve"><value>Acquitter les avis de la monture choisie</value></data>
+  <data name="HintAckServer" xml:space="preserve"><value>Acquitter les avis du serveur</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>
