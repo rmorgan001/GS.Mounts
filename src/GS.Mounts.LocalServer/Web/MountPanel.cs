@@ -74,7 +74,8 @@ public sealed class MountPanel(
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
             mount?.Driver.Capabilities.NorthernDeclinationMirrored == true,
             mount is not null && !stale && snapshot is not null && FlipAvailable(mount),
-            mount?.Options.EquatorialSystem);
+            mount?.Options.EquatorialSystem,
+            mount?.Layer.Flipping == true);
     }
 
     // Not known of a mount whose position has just been lost.
