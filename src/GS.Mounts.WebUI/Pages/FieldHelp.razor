@@ -1,0 +1,23 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@* A field with a button beside it that shows what the field is for. *@
+<div class="setting-help">
+    @ChildContent
+    <details class="help-tip">
+        <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @About">?</summary>
+        <p>@Note</p>
+    </details>
+</div>
+
+@code {
+    /// <summary>The field's name, for those who hear the page.</summary>
+    [Parameter, EditorRequired]
+    public string About { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Note { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+}

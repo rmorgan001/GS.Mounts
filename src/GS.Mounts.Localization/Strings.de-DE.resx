@@ -471,7 +471,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Aktuelle Position verwenden</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Parkposition {0} löschen?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Stopp</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Raten und Treiber</value></data>
+  <data name="ResetCardOrder" xml:space="preserve"><value>Kartenreihenfolge zurücksetzen</value></data>
+  <data name="Rates" xml:space="preserve"><value>Raten</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperatur</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Temperatureinheit</value></data>
   <data name="Refraction" xml:space="preserve"><value>Refraktion</value></data>
@@ -842,4 +843,71 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (nicht gefunden)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
   <data name="RefreshPorts" xml:space="preserve"><value>Anschlüsse neu einlesen</value></data>
+  <data name="TipName" xml:space="preserve"><value>Ihr eigener Name für diese Montierung. Er erscheint unter dem Namen, den Anwendungen im ASCOM-Chooser sehen.</value></data>
+  <data name="TipDriver" xml:space="preserve"><value>Die Art der Montierung; sie bestimmt, wie der Server mit ihr spricht. Mit „Nicht konfiguriert“ bleibt der Platz ungenutzt. Vor dem Ändern trennen.</value></data>
+  <data name="TipConnection" xml:space="preserve"><value>Wie die Montierung angeschlossen ist: über ein serielles (oder USB-)Kabel oder über das Netzwerk, etwa einen WLAN-Adapter. Vor dem Ändern trennen.</value></data>
+  <data name="TipNetworkAddress" xml:space="preserve"><value>Die Netzwerkadresse der Montierung oder des Adapters. Der WLAN-Adapter von Sky-Watcher verwendet meist 192.168.4.1.</value></data>
+  <data name="TipNetworkPort" xml:space="preserve"><value>Der Netzwerkport, auf dem die Montierung lauscht. Der WLAN-Adapter von Sky-Watcher verwendet meist 11880.</value></data>
+  <data name="TipSerialPort" xml:space="preserve"><value>Der serielle Anschluss am Server-Computer, an dem das Kabel der Montierung steckt. „Aktualisieren“ sucht nach dem Einstecken erneut.</value></data>
+  <data name="TipBaudRate" xml:space="preserve"><value>Die Geschwindigkeit der seriellen Leitung. Sie muss zur Montierung oder zum Kabel passen: oft 115200 beim eingebauten USB-Anschluss, 9600 beim Kabel zur Handsteuerung.</value></data>
+  <data name="TipCommandSet" xml:space="preserve"><value>Welche Befehle der Montierung verwendet werden. „Erweitert“ ist genauer und braucht neuere Firmware; „Basis“ funktioniert mit jeder. Vor dem Ändern trennen.</value></data>
+  <data name="TipControl" xml:space="preserve"><value>Wer die Montierung steuern darf. Nur ASCOM: Skripte dürfen lesen, aber nicht bewegen. Nur API: ASCOM-Anwendungen können sie nicht bewegen. Gemeinsam: beide. Diese Seiten dürfen immer steuern.</value></data>
+  <data name="TipAllowRaw" xml:space="preserve"><value>Erlaubt Skripten, eigene Befehle der Montierung direkt zu senden. Sie umgehen die Sicherheitsprüfungen des Servers; nur bei Bedarf einschalten.</value></data>
+  <data name="TipActiveInterval" xml:space="preserve"><value>Wie oft die Position gelesen wird, während sich die Montierung bewegt. Kürzer folgt genauer, belastet aber die Leitung; bei 9600 Baud dauert eine Abfrage etwa 30 bis 50 ms.</value></data>
+  <data name="TipIdleInterval" xml:space="preserve"><value>Wie oft die Position gelesen wird, während sich die Montierung nicht bewegt, in Millisekunden.</value></data>
+  <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>Die höchste Schwenkgeschwindigkeit der simulierten Achsen in Grad je Sekunde. 0,1 bis 20.</value></data>
+  <data name="TipSimulatorAcceleration" xml:space="preserve"><value>Wie schnell die simulierten Achsen beschleunigen und bremsen, in Grad je Sekunde². 0,1 bis 20.</value></data>
+  <data name="TipSimulatorLatency" xml:space="preserve"><value>Die Verzögerung, bis die simulierte Steuerung antwortet, wie bei einer echten. 0 bis 150 ms.</value></data>
+  <data name="TipSimulatorJitter" xml:space="preserve"><value>Wie stark diese Verzögerung von Antwort zu Antwort schwankt. 0 bis 50 ms.</value></data>
+  <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>Schaltet bei aktiver periodischer Fehlerkorrektur diese während eines Korrekturimpulses in Rektaszension aus und danach wieder ein, damit sich beide nicht stören.</value></data>
+  <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Betreibt die Motoren bei niedriger Geschwindigkeit mit vollem Strom, sofern die Montierung das kann, für mehr Drehmoment. Der Stromverbrauch steigt.</value></data>
+  <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Führt jeden Korrekturimpuls in Deklination als kurzes GoTo über dieselbe Strecke aus; das reagiert schneller als ein Wechsel der Korrekturrate.</value></data>
+  <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>So lange wartet der Server höchstens auf den Beginn einer Antwort. Ein WLAN-Adapter braucht eventuell mehr als ein Kabel. 50 bis 5000 ms; üblich 500.</value></data>
+  <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Wartet bei Positionsabfragen nur so lange, wie die letzten Antworten nahelegen, nie länger als die Antwortzeitgrenze; eine tote Leitung fällt so früher auf.</value></data>
+  <data name="TipSkyWatcherBreakSteps" xml:space="preserve"><value>Wie viele Mikroschritte vor dem Ziel ein GoTo zu bremsen beginnt. 0 bis 100000; üblich 3500.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Motorschritte für eine volle Umdrehung der Achse 1, falls der von der Montierung gemeldete Wert falsch ist, etwa nach einem Getriebeumbau. 0 verwendet den eigenen Wert.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Motorschritte für eine volle Umdrehung der Achse 2, falls der von der Montierung gemeldete Wert falsch ist, etwa nach einem Getriebeumbau. 0 verwendet den eigenen Wert.</value></data>
+  <data name="TipSavedSite" xml:space="preserve"><value>Ein benannter Ort von der Seite „Standorte“, dem diese Montierung folgt, oder „Benutzerdefiniert“ für eigene Werte darunter.</value></data>
+  <data name="TipLatitude" xml:space="preserve"><value>Wie weit nördlich des Äquators die Montierung steht, in Grad; Süden ist negativ. Eingaben in Grad, Minuten und Sekunden werden umgerechnet.</value></data>
+  <data name="TipLongitude" xml:space="preserve"><value>Wie weit östlich von Greenwich die Montierung steht, in Grad; Westen ist negativ. Eingaben in Grad, Minuten und Sekunden werden umgerechnet.</value></data>
+  <data name="TipElevation" xml:space="preserve"><value>Höhe des Standorts über dem Meeresspiegel in Metern.</value></data>
+  <data name="TipTemperature" xml:space="preserve"><value>Die übliche Lufttemperatur am Standort, für die Refraktion verwendet. -50 bis 60 °C, Anzeige in °C oder °F.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>Ein Name für diese Werte. „Als neuen Standort speichern“ macht daraus einen gespeicherten Standort, den andere Montierungen teilen können.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Erlaubt ASCOM-Anwendungen, dieser Montierung einen anderen Standort zu schreiben. Sie erhält dann eine eigene Kopie; gespeicherte Standorte bleiben unverändert.</value></data>
+  <data name="TipEquatorialSystem" xml:space="preserve"><value>Die Koordinaten, die ASCOM-Anwendungen mit der Montierung austauschen: topozentrisch (aktuelle Epoche, vom Standort aus) oder J2000.</value></data>
+  <data name="TipRefraction" xml:space="preserve"><value>Berücksichtigt die Lichtbrechung der Luft beim Umrechnen von und nach J2000. Ohne Wirkung bei topozentrischen Koordinaten.</value></data>
+  <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Der Server-Computer sagt an, was diese Montierung tut, etwa Parken, Schwenken, Nachführen und Fehler.</value></data>
+  <data name="TipVoicePrefix" xml:space="preserve"><value>Was die Stimme vor jeder Ansage dieser Montierung sagt: anfangs ihre Nummer. Bis zu 20 Zeichen; leer sagt nichts davor.</value></data>
+  <data name="TipVoiceAreas" xml:space="preserve"><value>Welche Arten von Ereignissen angesagt werden. Entfernen Sie den Haken bei allem, was Sie nicht hören möchten.</value></data>
+  <data name="TipVoice" xml:space="preserve"><value>Welche in Windows installierte Stimme für diese Montierung spricht. „Stimme testen“ probiert sie vor dem Speichern aus.</value></data>
+  <data name="TipVolume" xml:space="preserve"><value>Wie laut die Ansagen dieser Montierung sind, von 0 bis 100.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. „Standard“ ist die übliche Parkposition; benannte Positionen stehen darunter. Bei geparkter Montierung erst nach dem Entparken änderbar.</value></data>
+  <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Startet die Nachführung, sobald die Montierung entparkt wird.</value></data>
+  <data name="TipHorizonLimit" xml:space="preserve"><value>Wie tief das Teleskop höchstens zeigen darf. Schwenks darunter werden abgelehnt, Bewegungen dorthin gestoppt. „Keine Grenze“ schaltet sie aus.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung auf der Ostseite über den Meridian hinaus fahren darf. An der Grenze stoppt die Nachführung.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung auf der Westseite über den Meridian hinaus fahren darf. An der Grenze stoppt die Nachführung.</value></data>
+  <data name="TipSyncLimitOn" xml:space="preserve"><value>Schaltet die Prüfung der größten Synchronisation ein oder aus. Der Wert bleibt erhalten.</value></data>
+  <data name="TipSyncLimit" xml:space="preserve"><value>Eine Synchronisation, die die Position weiter verschieben würde, wird abgelehnt: Schutz vor dem Synchronisieren auf das falsche Objekt.</value></data>
+  <data name="TipLimitsOn" xml:space="preserve"><value>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiter geprüft.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung beim Nachführen über den Umschlagwinkel hinaus darf, bevor die Grenzaktion greift. Üblich 0°.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>Was die Nachführung an der Meridiangrenze (oder Achsgrenze bei Gabel- und azimutalen Montierungen) tut: stoppen (üblich), nichts oder parken. Handbewegungen stoppen immer.</value></data>
+  <data name="TipHorizonAction" xml:space="preserve"><value>Was die Nachführung an der Mindesthöhe tut: stoppen (üblich), nichts oder parken. Handbewegungen in eine Grenze stoppen immer.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>Die gespeicherte Position, an der die Montierung beim Erreichen dieser Grenze parkt. Sie wird auch zur gewählten Parkposition.</value></data>
+  <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Angehakt darf kein Schwenk unterhalb der Mindesthöhe enden.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: wie weit Achse 1 aus der Mitte in jede Richtung drehen darf, in Grad. Alle drei Felder leer lassen für den üblichen Bereich.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der kleinste Winkel, den Achse 2 erreichen darf, in Grad.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der größte Winkel, den Achse 2 erreichen darf, in Grad.</value></data>
+  <data name="TipGuideRateRa" xml:space="preserve"><value>Wie schnell Korrekturimpulse die Montierung in Rektaszension bewegen, in Prozent der siderischen Rate. Üblich 50 %. Anwendungen korrigieren mit dieser Rate.</value></data>
+  <data name="TipGuideRateDec" xml:space="preserve"><value>Wie schnell Korrekturimpulse die Montierung in Deklination bewegen, in Prozent der siderischen Rate. Üblich 50 %. Anwendungen korrigieren mit dieser Rate.</value></data>
+  <data name="TipRateSidereal" xml:space="preserve"><value>Die Nachführgeschwindigkeit für Sterne in Bogensekunden je Sekunde. 10 bis 20; nur zum Korrigieren Ihrer Montierung ändern.</value></data>
+  <data name="TipRateSolar" xml:space="preserve"><value>Die Nachführgeschwindigkeit für die Sonne in Bogensekunden je Sekunde. 10 bis 20. Nie ohne geeigneten Sonnenfilter auf die Sonne richten.</value></data>
+  <data name="TipRateLunar" xml:space="preserve"><value>Die Nachführgeschwindigkeit für den Mond in Bogensekunden je Sekunde. 10 bis 20.</value></data>
+  <data name="TipRateKing" xml:space="preserve"><value>Die King-Rate, eine um die Refraktion korrigierte siderische Rate, in Bogensekunden je Sekunde. 10 bis 20.</value></data>
+  <data name="TipHealthFreshness" xml:space="preserve"><value>Wie alt die letzte Position sein darf. Gelb nach so vielen Abfrageintervallen, rot nach so vielen Sekunden; leeres Rot verwendet das Alter, ab dem eine Position verworfen wird.</value></data>
+  <data name="TipHealthPollRate" xml:space="preserve"><value>Wie gut Positionen in der gewünschten Häufigkeit gelesen werden. Gelb oder rot, wenn die Rate unter diese Prozentwerte fällt.</value></data>
+  <data name="TipHealthRoundTrip" xml:space="preserve"><value>Wie lange eine Antwort im Vergleich zum Üblichen dieser Verbindung dauert. Gelb oder rot ab diesem Vielfachen.</value></data>
+  <data name="TipHealthLinkErrors" xml:space="preserve"><value>Fehlgeschlagene Abfragen je 100 Anfragen. Gelb oder rot ab diesen Werten.</value></data>
+  <data name="TipHealthPulseLatency" xml:space="preserve"><value>Wie lange ein Korrekturimpuls bis zum Senden wartet, in Abfragen. Gelb oder rot darüber.</value></data>
+  <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>Wie weit die Dauer der Korrekturimpulse vom Sollwert abweicht, in Millisekunden in beide Richtungen. Gelb oder rot darüber.</value></data>
+  <data name="TipHealthLimits" xml:space="preserve"><value>Zeigt Gelb, wenn die Montierung sich einer Grenze bis auf so viele Grad nähert.</value></data>
 </root>

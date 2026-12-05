@@ -471,7 +471,8 @@ Stop the mounts and exit?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Use current position</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Delete park position {0}?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Abort</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Rates and driver</value></data>
+  <data name="ResetCardOrder" xml:space="preserve"><value>Reset card order</value></data>
+  <data name="Rates" xml:space="preserve"><value>Rates</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Temperature unit</value></data>
   <data name="Refraction" xml:space="preserve"><value>Refraction</value></data>
@@ -842,4 +843,71 @@ Stop the mounts and exit?</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (not found)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
   <data name="RefreshPorts" xml:space="preserve"><value>Refresh ports</value></data>
+  <data name="TipName" xml:space="preserve"><value>Your own name for this mount. It shows under the name applications see in the ASCOM Chooser.</value></data>
+  <data name="TipDriver" xml:space="preserve"><value>The kind of mount this is, which decides how the server talks to it. Choose Not configured to leave the slot unused. Disconnect before changing it.</value></data>
+  <data name="TipConnection" xml:space="preserve"><value>How the mount is wired: a serial (or USB) cable, or the network, such as a Wi-Fi adapter. Disconnect before changing it.</value></data>
+  <data name="TipNetworkAddress" xml:space="preserve"><value>The mount’s or adapter’s address on the network. Sky-Watcher’s Wi-Fi adapter usually uses 192.168.4.1.</value></data>
+  <data name="TipNetworkPort" xml:space="preserve"><value>The network port the mount listens on. Sky-Watcher’s Wi-Fi adapter usually uses 11880.</value></data>
+  <data name="TipSerialPort" xml:space="preserve"><value>The serial port the mount’s cable is on, on the server’s computer. Refresh looks for ports again after you plug one in.</value></data>
+  <data name="TipBaudRate" xml:space="preserve"><value>The speed of the serial line. It must match the mount or cable: often 115200 for a built-in USB port and 9600 for a hand-controller cable.</value></data>
+  <data name="TipCommandSet" xml:space="preserve"><value>Which of the mount’s commands are used. Advanced is more precise and needs recent firmware; Basic works with any. Disconnect before changing it.</value></data>
+  <data name="TipControl" xml:space="preserve"><value>Who may command the mount. ASCOM only: scripts may read it but not move it. API only: ASCOM applications cannot move it. Shared: both may. These pages can always command it.</value></data>
+  <data name="TipAllowRaw" xml:space="preserve"><value>Lets a script send the mount’s own commands straight to it. These skip the server’s safety checks, so leave it off unless you need it.</value></data>
+  <data name="TipActiveInterval" xml:space="preserve"><value>How often the position is read while the mount is moving. Shorter follows it more closely but loads the line more; a serial line at 9600 baud needs about 30 to 50 ms for a read.</value></data>
+  <data name="TipIdleInterval" xml:space="preserve"><value>How often the position is read while the mount is not moving, in milliseconds.</value></data>
+  <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>The fastest the simulated axes slew, in degrees a second. 0.1 to 20.</value></data>
+  <data name="TipSimulatorAcceleration" xml:space="preserve"><value>How quickly the simulated axes speed up and slow down, in degrees a second each second. 0.1 to 20.</value></data>
+  <data name="TipSimulatorLatency" xml:space="preserve"><value>The delay before the simulated controller answers, as a real one has. 0 to 150 ms.</value></data>
+  <data name="TipSimulatorJitter" xml:space="preserve"><value>How much that delay varies from one reply to the next. 0 to 50 ms.</value></data>
+  <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>With periodic error correction on, switches it off while a right ascension guide pulse runs and on again afterwards, so the two do not fight.</value></data>
+  <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Drives the motors at full current at low speeds, on mounts that can, for more torque. The motors use more power.</value></data>
+  <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Makes each declination guide pulse a short goto of the same distance, which responds quicker than changing the guide rate.</value></data>
+  <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>The longest the server waits for the mount to begin a reply. A Wi-Fi adapter may need more than a cable. 50 to 5000 ms; usually 500.</value></data>
+  <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Waits for position reads only as long as the mount’s recent replies suggest, never longer than the reply timeout, so a dead line is noticed sooner.</value></data>
+  <data name="TipSkyWatcherBreakSteps" xml:space="preserve"><value>How many microsteps before the target a goto begins to slow down. 0 to 100000; usually 3500.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Motor steps for one full turn of axis 1, for when the figure the mount reports is wrong, such as after changing gears. 0 uses the mount’s own.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Motor steps for one full turn of axis 2, for when the figure the mount reports is wrong, such as after changing gears. 0 uses the mount’s own.</value></data>
+  <data name="TipSavedSite" xml:space="preserve"><value>A named place from the Sites page that this mount follows, or Custom to give the mount its own values below.</value></data>
+  <data name="TipLatitude" xml:space="preserve"><value>How far north of the equator the mount stands, in degrees; south is negative. Degrees, minutes and seconds typed here are turned into degrees.</value></data>
+  <data name="TipLongitude" xml:space="preserve"><value>How far east of Greenwich the mount stands, in degrees; west is negative. Degrees, minutes and seconds typed here are turned into degrees.</value></data>
+  <data name="TipElevation" xml:space="preserve"><value>Height of the site above sea level, in metres.</value></data>
+  <data name="TipTemperature" xml:space="preserve"><value>The usual air temperature at the site, used to allow for refraction. -50 to 60 °C, shown in °C or °F.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>A name for these values. Save as new site turns them into a saved site that other mounts can share.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Lets an ASCOM application write a different site to this mount. The mount then gets its own copy; saved sites are never changed.</value></data>
+  <data name="TipEquatorialSystem" xml:space="preserve"><value>The coordinates ASCOM applications exchange with the mount: Topocentric (of today, as seen from the site) or J2000.</value></data>
+  <data name="TipRefraction" xml:space="preserve"><value>Allows for the air bending light when converting coordinates from and to J2000. It has no effect while the coordinates are topocentric.</value></data>
+  <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Has the server’s computer say what this mount does, such as parking, slewing, tracking and errors.</value></data>
+  <data name="TipVoicePrefix" xml:space="preserve"><value>What the voice says before each announcement from this mount: its number to start with. Up to 20 characters; blank says nothing first.</value></data>
+  <data name="TipVoiceAreas" xml:space="preserve"><value>Which kinds of event are spoken. Untick what you do not want to hear.</value></data>
+  <data name="TipVoice" xml:space="preserve"><value>Which of the voices installed in Windows speaks for this mount. Test voice tries it before you save.</value></data>
+  <data name="TipVolume" xml:space="preserve"><value>How loud this mount’s announcements are, from 0 to 100.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Where Park sends the mount. Default is the usual park position; named positions are listed below. A parked mount’s choice cannot be changed until it is unparked.</value></data>
+  <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Starts tracking as soon as the mount is unparked.</value></data>
+  <data name="TipHorizonLimit" xml:space="preserve"><value>The lowest the telescope may point. Slews below it are refused and motion that goes below it is stopped. No limit switches it off.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>How far past the meridian, on the east side, a German equatorial mount may go. Tracking stops at the limit.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>How far past the meridian, on the west side, a German equatorial mount may go. Tracking stops at the limit.</value></data>
+  <data name="TipSyncLimitOn" xml:space="preserve"><value>Switches the largest sync check on or off. The figure is kept and comes back when switched on again.</value></data>
+  <data name="TipSyncLimit" xml:space="preserve"><value>A sync that would move the reported position further than this is refused, as a guard against syncing on the wrong object.</value></data>
+  <data name="TipLimitsOn" xml:space="preserve"><value>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>How far past the flip angle a German equatorial mount may go on tracking before the limit below acts. Usually 0°.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>What tracking does at the meridian limit, or a fork or altazimuth mount’s axis limit: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
+  <data name="TipHorizonAction" xml:space="preserve"><value>What tracking does at the lowest altitude: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>The saved position the mount parks at when it reaches this limit. It also becomes the chosen park position.</value></data>
+  <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Ticked, a slew may not end below the lowest altitude.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees.</value></data>
+  <data name="TipGuideRateRa" xml:space="preserve"><value>How fast guide pulses move the mount in right ascension, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
+  <data name="TipGuideRateDec" xml:space="preserve"><value>How fast guide pulses move the mount in declination, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
+  <data name="TipRateSidereal" xml:space="preserve"><value>The tracking speed for stars, in arc seconds a second. 10 to 20; change it only to correct your mount.</value></data>
+  <data name="TipRateSolar" xml:space="preserve"><value>The tracking speed for the Sun, in arc seconds a second. 10 to 20. Never point at the Sun without a proper solar filter.</value></data>
+  <data name="TipRateLunar" xml:space="preserve"><value>The tracking speed for the Moon, in arc seconds a second. 10 to 20.</value></data>
+  <data name="TipRateKing" xml:space="preserve"><value>The King tracking speed, a sidereal rate adjusted for refraction, in arc seconds a second. 10 to 20.</value></data>
+  <data name="TipHealthFreshness" xml:space="preserve"><value>How old the last position may be. Amber after this many poll intervals, red after this many seconds; empty red uses the age at which a position is no longer used.</value></data>
+  <data name="TipHealthPollRate" xml:space="preserve"><value>How well positions are read at the rate asked for. Amber or red when the rate falls below these percentages of it.</value></data>
+  <data name="TipHealthRoundTrip" xml:space="preserve"><value>How long a reply takes compared with what is usual for this connection. Amber or red past this many times the usual.</value></data>
+  <data name="TipHealthLinkErrors" xml:space="preserve"><value>Failed exchanges with the mount in every 100 requests. Amber or red from these figures.</value></data>
+  <data name="TipHealthPulseLatency" xml:space="preserve"><value>How long a guide pulse waits before it is sent, counted in polls. Amber or red past these.</value></data>
+  <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>How far guide pulse lengths are from what was asked, in milliseconds either way. Amber or red beyond these.</value></data>
+  <data name="TipHealthLimits" xml:space="preserve"><value>Shows amber when the mount comes within this many degrees of one of its limits.</value></data>
 </root>

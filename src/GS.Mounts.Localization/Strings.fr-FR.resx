@@ -471,7 +471,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Utiliser la position actuelle</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Supprimer la position de parc {0} ?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Stop</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Vitesses et pilote</value></data>
+  <data name="ResetCardOrder" xml:space="preserve"><value>Rétablir l’ordre des cartes</value></data>
+  <data name="Rates" xml:space="preserve"><value>Vitesses</value></data>
   <data name="Temperature" xml:space="preserve"><value>Température</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Unité de température</value></data>
   <data name="Refraction" xml:space="preserve"><value>Réfraction</value></data>
@@ -842,4 +843,71 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PortMissing" xml:space="preserve"><value>{0} (introuvable)</value></data>
   <data name="PortUsb" xml:space="preserve"><value>{0} (USB)</value></data>
   <data name="RefreshPorts" xml:space="preserve"><value>Actualiser les ports</value></data>
+  <data name="TipName" xml:space="preserve"><value>Votre propre nom pour cette monture. Il s’affiche sous le nom que les applications voient dans le sélecteur ASCOM.</value></data>
+  <data name="TipDriver" xml:space="preserve"><value>Le type de monture, qui détermine la façon dont le serveur communique avec elle. « Non configuré » laisse l’emplacement inutilisé. Déconnectez avant de changer.</value></data>
+  <data name="TipConnection" xml:space="preserve"><value>La liaison avec la monture : un câble série (ou USB), ou le réseau, par exemple un adaptateur Wi-Fi. Déconnectez avant de changer.</value></data>
+  <data name="TipNetworkAddress" xml:space="preserve"><value>L’adresse de la monture ou de l’adaptateur sur le réseau. L’adaptateur Wi-Fi de Sky-Watcher utilise en général 192.168.4.1.</value></data>
+  <data name="TipNetworkPort" xml:space="preserve"><value>Le port réseau sur lequel la monture écoute. L’adaptateur Wi-Fi de Sky-Watcher utilise en général 11880.</value></data>
+  <data name="TipSerialPort" xml:space="preserve"><value>Le port série de l’ordinateur serveur où est branché le câble de la monture. L’actualisation cherche à nouveau les ports après un branchement.</value></data>
+  <data name="TipBaudRate" xml:space="preserve"><value>La vitesse de la liaison série. Elle doit correspondre à la monture ou au câble : souvent 115200 pour un port USB intégré et 9600 pour un câble de raquette.</value></data>
+  <data name="TipCommandSet" xml:space="preserve"><value>Le jeu de commandes utilisé. « Avancé » est plus précis et demande un micrologiciel récent ; « De base » fonctionne avec tous. Déconnectez avant de changer.</value></data>
+  <data name="TipControl" xml:space="preserve"><value>Qui peut commander la monture. ASCOM seul : les scripts la lisent sans la déplacer. API seule : les applications ASCOM ne peuvent pas la déplacer. Partagé : les deux. Ces pages peuvent toujours la commander.</value></data>
+  <data name="TipAllowRaw" xml:space="preserve"><value>Permet à un script d’envoyer directement les commandes propres à la monture. Elles échappent aux contrôles de sécurité du serveur : laissez décoché sauf besoin.</value></data>
+  <data name="TipActiveInterval" xml:space="preserve"><value>La fréquence de lecture de la position pendant les mouvements. Plus court suit mieux mais charge la liaison ; à 9600 bauds une lecture prend environ 30 à 50 ms.</value></data>
+  <data name="TipIdleInterval" xml:space="preserve"><value>La fréquence de lecture de la position quand la monture ne bouge pas, en millisecondes.</value></data>
+  <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>La vitesse de pointage maximale des axes simulés, en degrés par seconde. De 0,1 à 20.</value></data>
+  <data name="TipSimulatorAcceleration" xml:space="preserve"><value>La rapidité avec laquelle les axes simulés accélèrent et freinent, en degrés par seconde². De 0,1 à 20.</value></data>
+  <data name="TipSimulatorLatency" xml:space="preserve"><value>Le délai avant la réponse du contrôleur simulé, comme pour un vrai. De 0 à 150 ms.</value></data>
+  <data name="TipSimulatorJitter" xml:space="preserve"><value>La variation de ce délai d’une réponse à l’autre. De 0 à 50 ms.</value></data>
+  <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>Avec la correction d’erreur périodique active, la coupe pendant une impulsion de guidage en ascension droite puis la rétablit, pour éviter qu’elles se contrarient.</value></data>
+  <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Alimente les moteurs à plein courant à basse vitesse, sur les montures qui le permettent, pour plus de couple. La consommation augmente.</value></data>
+  <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Transforme chaque impulsion de guidage en déclinaison en un court GoTo de même distance, plus réactif qu’un changement de vitesse.</value></data>
+  <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>L’attente maximale du début d’une réponse de la monture. Un adaptateur Wi-Fi peut demander plus qu’un câble. De 50 à 5000 ms ; en général 500.</value></data>
+  <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>N’attend les lectures de position que le temps suggéré par les réponses récentes, jamais plus que le délai de réponse, pour repérer plus tôt une liaison coupée.</value></data>
+  <data name="TipSkyWatcherBreakSteps" xml:space="preserve"><value>Le nombre de micropas avant la cible à partir duquel un GoTo commence à ralentir. De 0 à 100000 ; en général 3500.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Pas moteur pour un tour complet de l’axe 1, si la valeur annoncée par la monture est fausse, par exemple après un changement d’engrenages. 0 garde la sienne.</value></data>
+  <data name="TipSkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Pas moteur pour un tour complet de l’axe 2, si la valeur annoncée par la monture est fausse, par exemple après un changement d’engrenages. 0 garde la sienne.</value></data>
+  <data name="TipSavedSite" xml:space="preserve"><value>Un lieu nommé de la page des sites que suit cette monture, ou « Personnalisé » pour lui donner ses propres valeurs ci-dessous.</value></data>
+  <data name="TipLatitude" xml:space="preserve"><value>La position de la monture au nord de l’équateur, en degrés ; le sud est négatif. Une saisie en degrés, minutes et secondes est convertie.</value></data>
+  <data name="TipLongitude" xml:space="preserve"><value>La position de la monture à l’est de Greenwich, en degrés ; l’ouest est négatif. Une saisie en degrés, minutes et secondes est convertie.</value></data>
+  <data name="TipElevation" xml:space="preserve"><value>L’altitude du site au-dessus du niveau de la mer, en mètres.</value></data>
+  <data name="TipTemperature" xml:space="preserve"><value>La température habituelle de l’air sur le site, utilisée pour la réfraction. De -50 à 60 °C, en °C ou °F.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>Un nom pour ces valeurs. L’enregistrement comme nouveau site en fait un site que d’autres montures peuvent partager.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Permet à une application ASCOM d’écrire un autre site dans cette monture. Elle reçoit alors sa propre copie ; les sites enregistrés ne changent jamais.</value></data>
+  <data name="TipEquatorialSystem" xml:space="preserve"><value>Les coordonnées échangées entre les applications ASCOM et la monture : topocentriques (du jour, vues du site) ou J2000.</value></data>
+  <data name="TipRefraction" xml:space="preserve"><value>Tient compte de la déviation de la lumière par l’air lors des conversions depuis et vers J2000. Sans effet avec des coordonnées topocentriques.</value></data>
+  <data name="TipVoiceAnnouncements" xml:space="preserve"><value>L’ordinateur serveur annonce ce que fait cette monture : mise au parc, pointage, suivi, erreurs, etc.</value></data>
+  <data name="TipVoicePrefix" xml:space="preserve"><value>Ce que la voix dit avant chaque annonce de cette monture : son numéro au départ. Jusqu’à 20 caractères ; vide, rien n’est dit avant.</value></data>
+  <data name="TipVoiceAreas" xml:space="preserve"><value>Les types d’événements annoncés. Décochez ce que vous ne voulez pas entendre.</value></data>
+  <data name="TipVoice" xml:space="preserve"><value>La voix installée dans Windows qui parle pour cette monture. Le test permet de l’essayer avant d’enregistrer.</value></data>
+  <data name="TipVolume" xml:space="preserve"><value>Le volume des annonces de cette monture, de 0 à 100.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>L’endroit où la mise au parc envoie la monture. « Par défaut » est la position habituelle ; les positions nommées figurent dessous. Non modifiable tant que la monture est au parc.</value></data>
+  <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Démarre le suivi dès que la monture quitte le parc.</value></data>
+  <data name="TipHorizonLimit" xml:space="preserve"><value>La hauteur minimale de pointage. Les pointages en dessous sont refusés et tout mouvement qui passe dessous est arrêté. « Aucune limite » la désactive.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>Jusqu’où une monture équatoriale allemande peut dépasser le méridien côté est. Le suivi s’arrête à la limite.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>Jusqu’où une monture équatoriale allemande peut dépasser le méridien côté ouest. Le suivi s’arrête à la limite.</value></data>
+  <data name="TipSyncLimitOn" xml:space="preserve"><value>Active ou désactive le contrôle de la synchronisation maximale. La valeur est conservée.</value></data>
+  <data name="TipSyncLimit" xml:space="preserve"><value>Une synchronisation qui déplacerait la position de plus que cette valeur est refusée, par précaution contre une erreur d’objet.</value></data>
+  <data name="TipLimitsOn" xml:space="preserve"><value>Désactivé, une monture en suivi ou en mouvement franchit toutes les limites. Pointages et synchronisations restent contrôlés.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>Jusqu’où une monture équatoriale allemande peut continuer le suivi au-delà de l’angle de retournement avant l’action de limite. En général 0°.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>Ce que fait le suivi à la limite du méridien, ou à la limite d’axe d’une monture à fourche ou altazimutale : arrêt (habituel), rien, ou parc. Un mouvement manuel s’arrête toujours.</value></data>
+  <data name="TipHorizonAction" xml:space="preserve"><value>Ce que fait le suivi à la hauteur minimale : arrêt (habituel), rien, ou parc. Un mouvement manuel vers une limite s’arrête toujours.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>La position enregistrée où la monture se met au parc à cette limite. Elle devient aussi la position de parc choisie.</value></data>
+  <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Coché, un pointage ne peut pas finir sous la hauteur minimale.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Montures à fourche et altazimutales : la rotation permise de l’axe 1 de chaque côté du milieu, en degrés. Laissez les trois cases vides pour la course habituelle.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Montures à fourche et altazimutales : l’angle le plus bas que l’axe 2 peut atteindre, en degrés.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Montures à fourche et altazimutales : l’angle le plus haut que l’axe 2 peut atteindre, en degrés.</value></data>
+  <data name="TipGuideRateRa" xml:space="preserve"><value>La vitesse des impulsions de guidage en ascension droite, en pourcentage de la vitesse sidérale. En général 50 %. Les applications guident à cette vitesse.</value></data>
+  <data name="TipGuideRateDec" xml:space="preserve"><value>La vitesse des impulsions de guidage en déclinaison, en pourcentage de la vitesse sidérale. En général 50 %. Les applications guident à cette vitesse.</value></data>
+  <data name="TipRateSidereal" xml:space="preserve"><value>La vitesse de suivi des étoiles, en secondes d’arc par seconde. De 10 à 20 ; à modifier seulement pour corriger votre monture.</value></data>
+  <data name="TipRateSolar" xml:space="preserve"><value>La vitesse de suivi du Soleil, en secondes d’arc par seconde. De 10 à 20. Ne visez jamais le Soleil sans filtre solaire adapté.</value></data>
+  <data name="TipRateLunar" xml:space="preserve"><value>La vitesse de suivi de la Lune, en secondes d’arc par seconde. De 10 à 20.</value></data>
+  <data name="TipRateKing" xml:space="preserve"><value>La vitesse de suivi King, vitesse sidérale corrigée de la réfraction, en secondes d’arc par seconde. De 10 à 20.</value></data>
+  <data name="TipHealthFreshness" xml:space="preserve"><value>L’ancienneté permise de la dernière position. Orange après ce nombre d’intervalles, rouge après ce nombre de secondes ; vide, l’âge auquel une position n’est plus utilisée.</value></data>
+  <data name="TipHealthPollRate" xml:space="preserve"><value>La régularité des lectures par rapport à la fréquence demandée. Orange ou rouge sous ces pourcentages.</value></data>
+  <data name="TipHealthRoundTrip" xml:space="preserve"><value>La durée d’une réponse comparée à l’habitude de cette liaison. Orange ou rouge au-delà de ce multiple.</value></data>
+  <data name="TipHealthLinkErrors" xml:space="preserve"><value>Les échanges en échec pour 100 demandes. Orange ou rouge à partir de ces valeurs.</value></data>
+  <data name="TipHealthPulseLatency" xml:space="preserve"><value>L’attente d’une impulsion de guidage avant son envoi, en intervalles de lecture. Orange ou rouge au-delà.</value></data>
+  <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>L’écart entre la durée des impulsions de guidage et la durée demandée, en millisecondes dans les deux sens. Orange ou rouge au-delà.</value></data>
+  <data name="TipHealthLimits" xml:space="preserve"><value>Passe à l’orange quand la monture approche d’une limite à moins de ce nombre de degrés.</value></data>
 </root>

@@ -181,15 +181,15 @@
         }
     };
 
-    // The language menu closes on a click elsewhere, or Escape, as a list would.
+    // The language menu, and a field’s help, close on a click elsewhere, or Escape, as a list would.
     document.addEventListener('click', function (e) {
-        document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) {
+        document.querySelectorAll('details.lang-menu[open], details.help-tip[open]').forEach(function (menu) {
             if (!menu.contains(e.target)) menu.open = false;
         });
     });
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
-        document.querySelectorAll('details.lang-menu[open]').forEach(function (menu) { menu.open = false; });
+        document.querySelectorAll('details.lang-menu[open], details.help-tip[open]').forEach(function (menu) { menu.open = false; });
     });
 
     // The size of the text: everything measured in rem follows the root's.
