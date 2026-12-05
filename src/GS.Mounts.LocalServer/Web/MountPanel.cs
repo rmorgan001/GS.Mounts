@@ -73,7 +73,8 @@ public sealed class MountPanel(
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
             mount?.Driver.Capabilities.NorthernDeclinationMirrored == true,
-            mount is not null && !stale && snapshot is not null && FlipAvailable(mount));
+            mount is not null && !stale && snapshot is not null && FlipAvailable(mount),
+            mount?.Options.EquatorialSystem);
     }
 
     // Not known of a mount whose position has just been lost.
