@@ -668,6 +668,10 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GaugeAlt" xml:space="preserve"><value>Höhe</value></data>
   <data name="FlipSop" xml:space="preserve"><value>SdP umkehren</value></data>
   <data name="FlipSopTip" xml:space="preserve"><value>Pierseite wechseln</value></data>
+  <data name="GoToRunning" xml:space="preserve"><value>GoTo läuft</value></data>
+  <data name="FindingHome" xml:space="preserve"><value>Ausgangsposition wird gesucht</value></data>
+  <data name="AutoHomeRunning" xml:space="preserve"><value>Automatische Referenzfahrt läuft</value></data>
+  <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>
   <data name="FlipAzTip" xml:space="preserve"><value>Azimut-Schwenkrichtung umkehren</value></data>

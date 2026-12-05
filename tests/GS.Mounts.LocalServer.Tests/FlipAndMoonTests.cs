@@ -66,6 +66,144 @@ public sealed class FlipAndMoonTests : IDisposable
         Regex.IsMatch(await Page("/mount/1"), "<button [^>]*class=\"flip-pier\"[^>]*disabled").ShouldBeTrue();
     }
 
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_button_is_marked_while_the_mount_is_where_it_can_be_flipped(string path)
+    {
+        _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        // At home there is nothing to flip to.
+        panel.Read().FlipAvailable.ShouldBeFalse();
+        (await Page(path)).ShouldNotContain("flip-ready");
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40));
+        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 90);
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-ready\" title=\"[^\"]*A flip is possible from here\"").ShouldBeTrue(page);
+        // Said as well as shown, for those who hear the page.
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">✔</span>").ShouldBeTrue(page);
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_park_button_is_marked_while_the_mount_is_parked(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        (await Page(path)).ShouldNotContain("park-parked");
+
+        Panel().Park();
+        SessionHarness.Until(() => Panel().Read().Snapshot is { AtPark: true }, "the park", 60);
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state park-state park-parked\" title=\"Parked\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Parked\">✔</span>").ShouldBeTrue(page);
+        Regex.Count(page, "class=\"action-mark\"").ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_GoTo_button_is_marked_while_a_goto_is_under_way(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+        (await Page(path)).ShouldNotContain("goto-running");
+
+        // Far from home, so that the page is read while the mount is still on its way.
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 4) % 24, 0));
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.RaDec }, "the slew to start");
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state goto-state goto-running\" title=\"GoTo in progress\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"GoTo in progress\">✔</span>").ShouldBeTrue(page);
+
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the slew to end", 120);
+        (await Page(path)).ShouldNotContain("goto-running");
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_tracking_button_is_marked_while_tracking(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        (await Page(path)).ShouldNotContain("tracking-on");
+
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state tracking-state tracking-on\" title=\"Tracking on\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Tracking on\">✔</span>").ShouldBeTrue(page);
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_Find_home_button_is_marked_while_the_mount_goes_home(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 4) % 24, 0));
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the slew away", 120);
+        (await Page(path)).ShouldNotContain("homing");
+
+        panel.FindHome();
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.Home }, "the way home");
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state home-state homing\" title=\"Finding home\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Finding home\">✔</span>").ShouldBeTrue(page);
+        page.ShouldNotContain("auto-homing");
+
+        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "home", 120);
+        (await Page(path)).ShouldNotContain("homing");
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_Auto_home_button_is_marked_while_an_auto_home_runs(string path)
+    {
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        (await Page(path)).ShouldNotContain("auto-homing");
+
+        panel.AutoHome();
+        SessionHarness.Until(() => panel.Read().AutoHomeProgress is not null, "the auto home");
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state auto-home-state auto-homing\" title=\"Auto home running\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Auto home running\">✔</span>").ShouldBeTrue(page);
+        // Find home is not what is under way.
+        page.ShouldNotContain("title=\"Finding home\"");
+        panel.Abort();
+    }
+
+    [Theory]
+    [InlineData("/mount/1", EquatorialSystem.Topocentric, "Topocentric")]
+    [InlineData("/mount/1/coordinates", EquatorialSystem.J2000, "J2000")]
+    public async Task The_coordinates_in_use_are_shown_beside_the_time(string path, EquatorialSystem system, string words)
+    {
+        _h.Settings.UpdateSlot(1, s => s with { EquatorialSystem = system });
+        _h.Slots[1].Connect(MountPanel.Client);
+
+        var page = await Page(path);
+
+        Regex.IsMatch(page, $"<b>UTC</b>[^<]*</span>\\s*<span class=\"cp-meta\"><b>Coordinates</b> {words}</span>").ShouldBeTrue(page);
+    }
+
     [Fact]
     public void Flipping_slews_to_the_same_place_from_the_other_side()
     {

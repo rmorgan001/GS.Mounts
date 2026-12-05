@@ -668,6 +668,10 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GaugeAlt" xml:space="preserve"><value>Hauteur</value></data>
   <data name="FlipSop" xml:space="preserve"><value>Retournement</value></data>
   <data name="FlipSopTip" xml:space="preserve"><value>Retournement au méridien vers l’autre côté du pied</value></data>
+  <data name="GoToRunning" xml:space="preserve"><value>GoTo en cours</value></data>
+  <data name="FindingHome" xml:space="preserve"><value>Recherche de l’origine en cours</value></data>
+  <data name="AutoHomeRunning" xml:space="preserve"><value>Origine automatique en cours</value></data>
+  <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>
   <data name="FlipAzTip" xml:space="preserve"><value>Inverser le sens de pointage en azimut</value></data>

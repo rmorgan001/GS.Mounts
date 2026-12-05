@@ -421,4 +421,42 @@ public sealed class PointingLayerMotionTests
 
         Should.Throw<InvalidOperationException>(() => h.Layer.SideOfPier = other);
     }
+
+    [Theory]
+    [InlineData(51.5)]
+    [InlineData(-33)]
+    public void A_flip_is_offered_exactly_where_it_would_be_accepted(double latitude)
+    {
+        var offered = new List<bool>();
+        foreach (var hourAngle in new[] { -4.0, -0.5, 0.5, 4.0 })
+        {
+            using var h = new LayerHarness(latitude: latitude);
+            h.SlewTo(h.At(hourAngle, 20));
+            var other = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
+            h.Link.Sent.Clear();
+
+            var can = h.Layer.CanFlipSideOfPier;
+
+            h.Link.Sent.ShouldNotContain(c => c.StartsWith("gototarget")); // asking moves nothing
+            var refused = Record.Exception(() => h.Layer.SideOfPier = other);
+            can.ShouldBe(refused is null, $"hour angle {hourAngle}: {refused?.Message}");
+            offered.Add(can);
+        }
+        offered.ShouldContain(true);
+        offered.ShouldContain(false);
+    }
+
+    [Fact]
+    public void No_flip_is_offered_during_a_slew()
+    {
+        using var h = new LayerHarness();
+        h.SlewTo(h.At(0.5, 20));
+        h.Layer.CanFlipSideOfPier.ShouldBeTrue();
+
+        h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
+
+        h.Layer.CanFlipSideOfPier.ShouldBeFalse();
+        h.WaitWhileSlewing();
+        h.Layer.CanFlipSideOfPier.ShouldBeTrue();
+    }
 }

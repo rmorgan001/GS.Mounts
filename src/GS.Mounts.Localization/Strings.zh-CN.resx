@@ -668,6 +668,10 @@
   <data name="GaugeAlt" xml:space="preserve"><value>高度角</value></data>
   <data name="FlipSop" xml:space="preserve"><value>翻转镜筒偏向</value></data>
   <data name="FlipSopTip" xml:space="preserve"><value>翻转镜筒偏向</value></data>
+  <data name="GoToRunning" xml:space="preserve"><value>正在执行 GoTo</value></data>
+  <data name="FindingHome" xml:space="preserve"><value>正在寻找原点</value></data>
+  <data name="AutoHomeRunning" xml:space="preserve"><value>正在自动归位</value></data>
+  <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>
   <data name="FlipAzTip" xml:space="preserve"><value>翻转方位角转动方向</value></data>

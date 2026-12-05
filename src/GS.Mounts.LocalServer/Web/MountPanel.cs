@@ -72,7 +72,22 @@ public sealed class MountPanel(
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
-            mount?.Driver.Capabilities.NorthernDeclinationMirrored == true);
+            mount?.Driver.Capabilities.NorthernDeclinationMirrored == true,
+            mount is not null && !stale && snapshot is not null && FlipAvailable(mount),
+            mount?.Options.EquatorialSystem);
+    }
+
+    // Not known of a mount whose position has just been lost.
+    private static bool FlipAvailable(ActiveMount mount)
+    {
+        try
+        {
+            return mount.Layer.CanFlipSideOfPier;
+        }
+        catch (PositionStaleException)
+        {
+            return false;
+        }
     }
 
     private static ChartScales Scales(ActiveMount mount)
