@@ -87,7 +87,7 @@ behaviour stands in its place).
 | Quality Good, Degraded, Held, Stale | Good, Degraded, Held. A stale position raises the existing error and drives the lost-position stop | Changed | |
 | Held publishes the last good values with the new time | The last good sample stays, with its own time, marked held | Changed | An old position should look old |
 | Expected speed from what was commanded, including the goto limit | Tracking and axis rates as commanded; while slewing, and 2 s after, the mount's fastest. Both with half as much again | Changed | |
-| Margin covers timer jitter | **Position jump allowance (°)**, a setting on every mount: 0.5 by default, 0.1 to 10, on the setup page under Advanced | Added (setting) | A mount that trips the check can be allowed for without a code change |
+| Margin covers timer jitter | **Position jump allowance (°)**, a setting on every mount: 0.5 by default, 0.1 to 10, in the Advanced section of the setup page, with a help button | Added (setting) | A mount that trips the check can be allowed for without a code change |
 | Three agreeing rejects become the baseline | As written, not adjustable. The mount is then given the benefit of the doubt for 2 s | Added (2 s) | A hand controller moves the mount unasked |
 | The first read after a reset needs a second within one poll period | The second is read at once, up to 4 reads | Changed | |
 | Baseline resets on connect, sync, set-position, home and reconnect | Reset whenever the program writes the position counters. While they are being written, reads are held and not judged; a write that fails part way also resets it | Added (held while writing) | A poll in the middle of a sync must not look like a bad read |

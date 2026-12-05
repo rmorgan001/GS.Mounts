@@ -93,7 +93,8 @@
             <dt>Intervalle d’interrogation</dt>
             <dd>La fréquence de lecture de la position quand la monture bouge et quand elle est au repos.</dd>
             <dt>Saut de position toléré (°)</dt>
-            <dd>Sous <strong>Avancé</strong> dans la première carte de la monture, pour tout type de monture. Une position
+            <dd>Dans la section <strong>Avancé</strong> de la page de configuration, pour tout type de monture ; le bouton
+                <strong>?</strong> à côté en dit brièvement l’utilité. Une position
                 lue peut être fausse, par exemple à cause d’une réponse brouillée ou décalée sur une mauvaise liaison.
                 Chaque lecture est donc comparée à la distance que les axes ont pu parcourir depuis la dernière lecture
                 valable, et ce chiffre est la distance supplémentaire tolérée. Une lecture plus éloignée est
@@ -106,8 +107,8 @@
                 correctement ; plus elle est grande, plus grosse est l’erreur qui passe. De 0,1 à 10. S’applique aussitôt
                 à une monture connectée.</dd>
             <dt>Réglages du pilote Simulator</dt>
-            <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Sous
-                <strong>Avancé</strong> : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
+            <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Dans la section
+                <strong>Avancé</strong> de la page, qui a son propre bouton de retour aux valeurs par défaut : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
                 le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
             <dt>Réglages de la monture</dt>
             <dd><strong>Exporter</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer des réglages</strong> reprend ceux d’une autre monture, d’un fichier exporté d’une monture ou de GSServer, et montre ce qui changerait, groupe par groupe, avant que rien ne change. La page Paramètres exporte et importe les réglages du serveur, sans son code d’accès, en un seul fichier.</dd>
@@ -195,10 +196,12 @@
             <dt>Vitesses de suivi</dt>
             <dd>Les vitesses, en secondes d’arc par seconde, du suivi sidéral, solaire, lunaire et King (10 à 20).
                 <strong>Réinitialiser</strong> rétablit les valeurs habituelles.</dd>
-            <dt>Vitesses et pilote</dt>
-            <dd>Les vitesses de déplacement, les vitesses d’impulsion et les réglages du pilote s’ouvrent chacun dans une
-                boîte de dialogue. Son <strong>Enregistrer</strong> enregistre toute la page ;
-                <strong>Annuler</strong> rétablit les cases de la boîte.</dd>
+            <dt>Vitesses, déplacement, impulsion et réglages du pilote</dt>
+            <dd>La carte <strong>Vitesses</strong> contient les vitesses de guidage et de suivi, avec les boutons des
+                vitesses de déplacement et d’impulsion ; le bouton des réglages du pilote est dans la section
+                <strong>Avancé</strong>. Les trois s’ouvrent chacun dans une boîte de dialogue. Son
+                <strong>Enregistrer</strong> enregistre toute la page ; <strong>Annuler</strong> rétablit les cases de
+                la boîte.</dd>
             <dt>Vitesses de déplacement</dt>
             <dd>Les dix vitesses, en degrés par seconde, proposées à côté des boutons de direction. Chacune est
                 au-dessus de 0 et au plus 20 ; une monture refuse une vitesse supérieure à ses possibilités.</dd>

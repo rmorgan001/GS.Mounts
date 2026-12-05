@@ -156,8 +156,26 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The chosen driver's choice of command set, offered with the connection; null if it has none.</summary>
     public DriverSettingField? CommandSetField => DriverFields.FirstOrDefault(f => f.CommandSet);
 
-    /// <summary>The driver's other fields, for the dialog of its settings.</summary>
-    public IReadOnlyList<DriverSettingField> DialogFields => [.. DriverFields.Where(f => !f.CommandSet)];
+    /// <summary>The driver's other everyday fields, for the dialog of its settings.</summary>
+    public IReadOnlyList<DriverSettingField> DialogFields => [.. DriverFields.Where(f => !f.CommandSet && !f.Advanced)];
+
+    /// <summary>The driver's seldom needed fields, for the page's advanced section.</summary>
+    public IReadOnlyList<DriverSettingField> AdvancedFields => [.. DriverFields.Where(f => !f.CommandSet && f.Advanced)];
+
+    /// <summary>Puts the advanced section's defaults in its boxes, to be saved like anything typed.</summary>
+    public void ResetAdvanced()
+    {
+        PositionJumpAllowance = Text(new SlotSettings { Slot = Slot }.PositionJumpAllowanceDegrees);
+        ResetFields(AdvancedFields);
+        _setup.Announce(Slot, MountAnnouncement.DefaultsReset);
+    }
+
+    // A box locked while connected is left alone.
+    private void ResetFields(IEnumerable<DriverSettingField> fields)
+    {
+        foreach (var field in fields.Where(f => !(Connected && f.LockedWhileConnected)))
+            Fields[field.Key] = ShownDefault(field);
+    }
 
     /// <summary>The connected mount's firmware lacks the advanced command set, so only the basic one can be used.</summary>
     public bool AdvancedUnsupported => Connected && _firmware is { AdvancedCommandSet: false };
@@ -577,9 +595,7 @@ public sealed class SlotSetupViewModel : ObservableObject
                 Show(unchosen.GuidePulses);
                 break;
             default:
-                // A box locked while connected is left alone.
-                foreach (var field in DialogFields.Where(f => !(Connected && f.LockedWhileConnected)))
-                    Fields[field.Key] = ShownDefault(field);
+                ResetFields(DialogFields);
                 break;
         }
         _setup.Announce(Slot, MountAnnouncement.DefaultsReset);

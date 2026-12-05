@@ -471,7 +471,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Aktuelle Position verwenden</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Parkposition {0} löschen?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Stopp</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Raten und Treiber</value></data>
+  <data name="Rates" xml:space="preserve"><value>Raten</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperatur</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Temperatureinheit</value></data>
   <data name="Refraction" xml:space="preserve"><value>Refraktion</value></data>

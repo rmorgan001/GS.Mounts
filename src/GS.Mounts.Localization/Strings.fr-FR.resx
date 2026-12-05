@@ -471,7 +471,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="UseCurrent" xml:space="preserve"><value>Utiliser la position actuelle</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>Supprimer la position de parc {0} ?</value></data>
   <data name="AbortShort" xml:space="preserve"><value>Stop</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>Vitesses et pilote</value></data>
+  <data name="Rates" xml:space="preserve"><value>Vitesses</value></data>
   <data name="Temperature" xml:space="preserve"><value>Température</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Unité de température</value></data>
   <data name="Refraction" xml:space="preserve"><value>Réfraction</value></data>

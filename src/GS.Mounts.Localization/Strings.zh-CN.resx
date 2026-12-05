@@ -471,7 +471,7 @@
   <data name="UseCurrent" xml:space="preserve"><value>使用当前位置</value></data>
   <data name="ConfirmDeletePark" xml:space="preserve"><value>删除停放位置 {0}？</value></data>
   <data name="AbortShort" xml:space="preserve"><value>停止</value></data>
-  <data name="MoreSettings" xml:space="preserve"><value>速率与驱动</value></data>
+  <data name="Rates" xml:space="preserve"><value>速率</value></data>
   <data name="Temperature" xml:space="preserve"><value>温度</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>温度单位</value></data>
   <data name="Refraction" xml:space="preserve"><value>大气折射</value></data>
