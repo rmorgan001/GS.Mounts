@@ -26,8 +26,8 @@
         }
         <div class="row">
             <button type="button" class="stop" disabled="@(View.Chosen == RegistrationNeed.Nothing)"
-                    @onclick="Confirmed">@Text["Register"]</button>
-            <button type="button" @ref="_cancel" @onclick="Cancelled">@Text["Cancel"]</button>
+                    @onclick="Confirmed" title="@Text["HintRegister"]">@Text["Register"]</button>
+            <button type="button" @ref="_cancel" @onclick="Cancelled" title="@Text["HintCancel"]">@Text["Cancel"]</button>
         </div>
     </div>
 </div>

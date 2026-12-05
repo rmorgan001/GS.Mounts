@@ -326,13 +326,17 @@ public sealed class PointingLayer : IDisposable
     // An axis told to stop is still moving.
     private bool NotStopping => Volatile.Read(ref _stopFailed[0]) || Volatile.Read(ref _stopFailed[1]);
 
-    /// <summary>The slew in progress is a flip to the other side, asked for through <see cref="SideOfPier"/>.</summary>
-    public bool Flipping => _motion is { IsFlip: true };
-
     /// <summary>What kind of motion is in progress.</summary>
-    public SlewState SlewState => _motion?.State
-        ?? (MovingByCommand ? SlewState.MoveAxis
-            : Volatile.Read(ref _stopping) > 0 || NotStopping ? SlewState.Settling : SlewState.None);
+    public SlewState SlewState => Motions.State;
+
+    /// <summary>
+    /// <see cref="SlewState"/>, and whether it is a flip asked for through <see cref="SideOfPier"/> or an auto home,
+    /// all of the one motion.
+    /// </summary>
+    public (SlewState State, bool Flip, bool AutoHome) Motions =>
+        _motion is { } motion ? (motion.State, motion.IsFlip, motion.IsAutoHome)
+        : (MovingByCommand ? SlewState.MoveAxis
+            : Volatile.Read(ref _stopping) > 0 || NotStopping ? SlewState.Settling : SlewState.None, false, false);
 
     /// <summary>A guide pulse is in progress on either axis.</summary>
     public bool IsPulseGuiding => BothAxes.Any(IsPulsing);
@@ -1011,19 +1015,15 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// The mount stands where it can be flipped: idle, unparked, and with the same position in reach from the other
-    /// side. Asking moves nothing.
+    /// side.
     /// </summary>
-    public bool CanFlipSideOfPier
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public bool CanFlipSideOfPier(AxisPosition measured)
     {
-        get
-        {
-            if (!Can.CanSetPierSide || AtPark || Slewing) return false;
-            var current = _position();
-            if (!_geometry.IsWithinFlipLimits(current)) return false;
-            var app = _geometry.MountToApp(current);
-            return FlipFrom(app, current).There is { } there
-                   && _geometry.SideOfPier(_geometry.MountToApp(there)) != _geometry.SideOfPier(app);
-        }
+        if (!Can.CanSetPierSide || AtPark || Slewing || !_geometry.IsWithinFlipLimits(measured)) return false;
+        var app = _geometry.MountToApp(measured);
+        return FlipFrom(app, measured).There is { } there
+               && _geometry.SideOfPier(_geometry.MountToApp(there)) != _geometry.SideOfPier(app);
     }
 
     // The slew that would flip the mount from here, and where it would end; null there means it cannot.

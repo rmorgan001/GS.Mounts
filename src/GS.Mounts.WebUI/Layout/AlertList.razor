@@ -9,9 +9,9 @@
 <div class="alert-filters">
     <span class="notice-tabs">
         <button type="button" class="tab-unread" aria-pressed="@(View.Tab == NoticeTab.Unread ? "true" : "false")"
-                @onclick="() => Show(() => View.Tab = NoticeTab.Unread)">@Text["AlertTabUnread", View.Unread]</button>
+                @onclick="() => Show(() => View.Tab = NoticeTab.Unread)" title="@Text["HintUnread"]">@Text["AlertTabUnread", View.Unread]</button>
         <button type="button" class="tab-all" aria-pressed="@(View.Tab == NoticeTab.All ? "true" : "false")"
-                @onclick="() => Show(() => View.Tab = NoticeTab.All)">@Text["AlertTabAll"]</button>
+                @onclick="() => Show(() => View.Tab = NoticeTab.All)" title="@Text["HintAllNotices"]">@Text["AlertTabAll"]</button>
     </span>
     <select aria-label="@Text["Slot"]" @onchange="e => Show(() => View.Slot = int.TryParse(e.Value?.ToString(), out var n) ? n : null)">
         <option value="" selected="@(View.Slot is null)">@Text["All"]</option>
@@ -28,8 +28,8 @@
             <option value="@severity" selected="@(View.Severity == severity)">@Text["Alert" + severity]</option>
         }
     </select>
-    <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)">@Text["AlertAcknowledgeAll"]</button>
-    <button type="button" class="clear-read" @onclick="() => Show(View.ClearRead)">@Text["AlertClearResolved"]</button>
+    <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)" title="@Text[View.Slot is null ? "HintAckAll" : "HintAckShown"]">@Text["AlertAcknowledgeAll"]</button>
+    <button type="button" class="clear-read" @onclick="() => Show(View.ClearRead)" title="@Text["HintClearResolved"]">@Text["AlertClearResolved"]</button>
 </div>
 @{
     var groups = View.Groups;
@@ -45,7 +45,7 @@
             <h3>@group.Label</h3>
             @if (group.Rows.Any(a => a.Unread || a.ColoursAgain))
             {
-                <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))">@Text["AlertAcknowledge"]</button>
+                <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))" title="@Text[group.Slot is null ? "HintAckServer" : "HintAckMount"]">@Text["AlertAcknowledge"]</button>
             }
         </div>
         <ul class="alert-rows">
@@ -72,7 +72,7 @@
                     <div class="alert-actions">
                         @if (alert.Unread || alert.ColoursAgain)
                         {
-                            <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))">@Text["AlertAcknowledge"]</button>
+                            <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))" title="@Text["HintAck"]">@Text["AlertAcknowledge"]</button>
                         }
                         @if (alert.Slot is { } slot)
                         {

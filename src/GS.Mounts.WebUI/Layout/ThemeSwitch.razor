@@ -29,7 +29,7 @@
             <input type="color" data-colour="@key" oninput="gsmTheme.colour(this.dataset.colour, this.value)" />
         </label>
     }
-    <div class="row"><button type="button" onclick="gsmTheme.edit()">@Text["Done"]</button></div>
+    <div class="row"><button type="button" onclick="gsmTheme.edit()" title="@Text["HintThemeDone"]">@Text["Done"]</button></div>
 </section>
 
 @code {

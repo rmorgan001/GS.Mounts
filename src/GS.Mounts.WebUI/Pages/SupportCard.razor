@@ -16,7 +16,7 @@
         }
         <div class="stack">
             <button type="button" class="support-package" disabled="@(_busy || !support.CanCopy)"
-                    @onclick="() => Package(support)">@Text["SupportPackage"]</button>
+                    @onclick="() => Package(support)" title="@Text["HintSupport"]">@Text["SupportPackage"]</button>
         </div>
         <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@support.ShowDeveloperOptions"
                                     @onchange="e => ShowDeveloper(support, e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>

@@ -90,7 +90,7 @@ else
                             <p role="status">@Text["NoSerialPorts"]</p>
                         }
                         <div class="row">
-                            <button type="button" @onclick="_view.RefreshPorts" disabled="@_view.Connected">@Text["RefreshPorts"]</button>
+                            <button type="button" @onclick="_view.RefreshPorts" disabled="@_view.Connected" title="@Text["HintRefreshPorts"]">@Text["RefreshPorts"]</button>
                         </div>
                         <FieldHelp About="@(Text["BaudRate"])" Note="@Text["TipBaudRate"]">
                             <label>@Text["BaudRate"]
@@ -162,11 +162,11 @@ else
                         @Editor(field)
                     </FieldHelp>
                 }
-                <div class="row"><button type="button" @onclick="_view.ResetAdvanced">@Text["ResetToDefaults"]</button></div>
+                <div class="row"><button type="button" @onclick="_view.ResetAdvanced" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button></div>
                 @if (_view.DialogFields.Count > 0)
                 {
                     <div class="stack">
-                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
+                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)" title="@Text["HintDriverSettings"]">@Text["DriverSettingsFor", _view.DriverName]</button>
                     </div>
                 }
             </section>
@@ -175,7 +175,7 @@ else
                 <h3>@Text["Site"]</h3>
                 @if (_gps is not null)
                 {
-                    <div class="row"><button type="button" @onclick="_gps.Open">GPS</button></div>
+                    <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGps"]">GPS</button></div>
                 }
                 <FieldHelp About="@(Text["SavedSite"])" Note="@Text["TipSavedSite"]">
                     <label>@Text["SavedSite"]
@@ -238,7 +238,7 @@ else
                     <FieldHelp About="@(Text["SiteName"])" Note="@Text["TipSiteName"]">
                         <label>@Text["SiteName"] <input @bind="_view.SiteName" maxlength="64" /></label>
                     </FieldHelp>
-                    <div class="row"><button type="button" @onclick="SaveAsNewSite">@Text["SaveAsNewSite"]</button></div>
+                    <div class="row"><button type="button" @onclick="SaveAsNewSite" title="@Text["HintSaveNewSite"]">@Text["SaveAsNewSite"]</button></div>
                 }
                 <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]">
                     <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
@@ -311,7 +311,7 @@ else
                     </FieldHelp>
                     <p><small>@Text["VoiceNote"]</small></p>
                     <div class="row">
-                        <button type="button" @onclick='() => _view.TryVoice(_view.Spoken(Text["SayOfMount"].Value, Text["SayVoiceActive"].Value))'>@Text["TestVoice"]</button>
+                        <button type="button" @onclick='() => _view.TryVoice(_view.Spoken(Text["SayOfMount"].Value, Text["SayVoiceActive"].Value))' title="@Text["HintTryVoice"]">@Text["TestVoice"]</button>
                     </div>
                 }
             </section>
@@ -441,10 +441,10 @@ else
                 <FieldHelp About="@(Text["RateKing"])" Note="@Text["TipRateKing"]">
                     <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
                 </FieldHelp>
-                <div class="row"><button type="button" @onclick="_view.ResetRates">@Text["Reset"]</button></div>
+                <div class="row"><button type="button" @onclick="_view.ResetRates" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
                 <div class="stack">
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)">@Text["PulseRates"]</button>
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)" title="@Text["HintMoveRates"]">@Text["MoveRates"]</button>
+                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)" title="@Text["HintPulseRates"]">@Text["PulseRates"]</button>
                 </div>
             </section>
 
@@ -475,7 +475,7 @@ else
                     </tbody>
                 </table>
                 <p><small>@Text["HealthThresholdNote"]</small></p>
-                <button type="button" @onclick="_view.ResetHealth">@Text["HealthReset"]</button>
+                <button type="button" @onclick="_view.ResetHealth" title="@Text["HintDefaults"]">@Text["HealthReset"]</button>
             </section>
         </div>
 
@@ -555,16 +555,16 @@ else
         }
 
         <div class="row actions sticky">
-            <button type="button" @onclick="Save">@Text["Save"]</button>
+            <button type="button" @onclick="Save" title="@Text["HintSave"]">@Text["Save"]</button>
             @if (_asked is not null && !_answered)
             {
-                <button type="button" @onclick="Cancel">@Text["Cancel"]</button>
+                <button type="button" @onclick="Cancel" title="@Text["HintLeaveSetup"]">@Text["Cancel"]</button>
             }
             else
             {
-                <button type="button" @onclick="Reload">@Text["Discard"]</button>
+                <button type="button" @onclick="Reload" title="@Text["HintDiscard"]">@Text["Discard"]</button>
             }
-            <button type="button" onclick="gsmCards.reset('setup')">@Text["ResetCardOrder"]</button>
+            <button type="button" onclick="gsmCards.reset('setup')" title="@Text["HintCardOrder"]">@Text["ResetCardOrder"]</button>
         </div>
 }
 

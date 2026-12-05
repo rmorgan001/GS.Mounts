@@ -672,6 +672,113 @@ Stop the mounts and exit?</value></data>
   <data name="FindingHome" xml:space="preserve"><value>Finding home</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>Auto home running</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>Flip in progress</value></data>
+  <data name="PadHoldTip" xml:space="preserve"><value>Hold to move {0}</value></data>
+  <data name="PadClickTip" xml:space="preserve"><value>Click to move {0}; click again to stop</value></data>
+  <data name="GuideHoldTip" xml:space="preserve"><value>Hold to send guide pulses: {0}</value></data>
+  <data name="AbortTip" xml:space="preserve"><value>Stop the motion at once, without asking</value></data>
+  <data name="Pad-up" xml:space="preserve"><value>up</value></data>
+  <data name="Pad-down" xml:space="preserve"><value>down</value></data>
+  <data name="Pad-left" xml:space="preserve"><value>left</value></data>
+  <data name="Pad-right" xml:space="preserve"><value>right</value></data>
+  <data name="Pad-up-left" xml:space="preserve"><value>up and left</value></data>
+  <data name="Pad-up-right" xml:space="preserve"><value>up and right</value></data>
+  <data name="Pad-down-left" xml:space="preserve"><value>down and left</value></data>
+  <data name="Pad-down-right" xml:space="preserve"><value>down and right</value></data>
+  <data name="HintCloseNotices" xml:space="preserve"><value>Close the notices</value></data>
+  <data name="HintDismiss" xml:space="preserve"><value>Dismiss this notice</value></data>
+  <data name="HintOpenNotices" xml:space="preserve"><value>Open all the notices</value></data>
+  <data name="HintUnread" xml:space="preserve"><value>Show the notices not yet read</value></data>
+  <data name="HintAllNotices" xml:space="preserve"><value>Show every notice</value></data>
+  <data name="HintAckAll" xml:space="preserve"><value>Acknowledge every notice</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>Remove the resolved notices from the list</value></data>
+  <data name="HintAckMount" xml:space="preserve"><value>Acknowledge this mount’s notices</value></data>
+  <data name="HintAck" xml:space="preserve"><value>Acknowledge this notice</value></data>
+  <data name="HintConfirmYes" xml:space="preserve"><value>Yes, do it</value></data>
+  <data name="HintConfirmNo" xml:space="preserve"><value>Close without doing anything</value></data>
+  <data name="HintLanguage" xml:space="preserve"><value>Show the pages in {0}</value></data>
+  <data name="HintStopAll" xml:space="preserve"><value>Stop every mount, after asking</value></data>
+  <data name="HintPanel" xml:space="preserve"><value>Show or hide this card</value></data>
+  <data name="HintThemeDone" xml:space="preserve"><value>Close the colour editor</value></data>
+  <data name="HintSlew" xml:space="preserve"><value>Move the mount to these coordinates</value></data>
+  <data name="HintSync" xml:space="preserve"><value>Tell the mount it is pointing here, without moving it</value></data>
+  <data name="HintCancel" xml:space="preserve"><value>Close without saving the changes</value></data>
+  <data name="HintClose" xml:space="preserve"><value>Close this window</value></data>
+  <data name="HintStopMount" xml:space="preserve"><value>Stop this mount’s motion, after asking</value></data>
+  <data name="HintGoTo" xml:space="preserve"><value>Enter coordinates to slew or sync to</value></data>
+  <data name="HintSpiral" xml:space="preserve"><value>Search for an object along a square spiral</value></data>
+  <data name="HintTracking" xml:space="preserve"><value>Turn tracking on or off</value></data>
+  <data name="HintPark" xml:space="preserve"><value>Move to the chosen park position</value></data>
+  <data name="HintUnpark" xml:space="preserve"><value>Release the mount from park</value></data>
+  <data name="HintFindHome" xml:space="preserve"><value>Move to the home position</value></data>
+  <data name="HintAutoHome" xml:space="preserve"><value>Find home using the mount’s home sensors</value></data>
+  <data name="HintMountInfo" xml:space="preserve"><value>Show what the mount reports about itself</value></data>
+  <data name="HintConnect" xml:space="preserve"><value>Connect to the mount</value></data>
+  <data name="HintDisconnect" xml:space="preserve"><value>Disconnect from the mount</value></data>
+  <data name="HintAutoHomeStart" xml:space="preserve"><value>Start the search for home</value></data>
+  <data name="HintAutoHomeCancel" xml:space="preserve"><value>Stop the search and close</value></data>
+  <data name="HintChartKind" xml:space="preserve"><value>Show this chart: {0}</value></data>
+  <data name="HintChartStart" xml:space="preserve"><value>Start recording the chart</value></data>
+  <data name="HintChartStop" xml:space="preserve"><value>Stop recording the chart</value></data>
+  <data name="HintChartPause" xml:space="preserve"><value>Hold the chart still for a while</value></data>
+  <data name="HintChartResume" xml:space="preserve"><value>Carry on with the chart</value></data>
+  <data name="HintChartClear" xml:space="preserve"><value>Empty the chart</value></data>
+  <data name="HintPhdConnect" xml:space="preserve"><value>Connect to PHD2</value></data>
+  <data name="HintPhdDisconnect" xml:space="preserve"><value>Disconnect from PHD2</value></data>
+  <data name="HintDefaults" xml:space="preserve"><value>Put these settings back to the usual ones</value></data>
+  <data name="HintGpsRead" xml:space="preserve"><value>Read the position from the GPS receiver</value></data>
+  <data name="HintGpsAccept" xml:space="preserve"><value>Use this position for the site</value></data>
+  <data name="HintImportStart" xml:space="preserve"><value>Begin copying settings from elsewhere</value></data>
+  <data name="HintImportMount" xml:space="preserve"><value>Copy the settings of this mount</value></data>
+  <data name="HintImportGsServer" xml:space="preserve"><value>Read the settings of GSServer on this computer</value></data>
+  <data name="HintImportPick" xml:space="preserve"><value>Choose these settings and see what would change</value></data>
+  <data name="HintImportApply" xml:space="preserve"><value>Take over the settings shown</value></data>
+  <data name="HintImportBack" xml:space="preserve"><value>Go back a step</value></data>
+  <data name="HintLogsAll" xml:space="preserve"><value>Show all the entries again</value></data>
+  <data name="HintLogsReload" xml:space="preserve"><value>Read the log again</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>Open the live monitor</value></data>
+  <data name="HintSaveView" xml:space="preserve"><value>Remember this view of the model</value></data>
+  <data name="HintRaHours" xml:space="preserve"><value>Show right ascension in hours</value></data>
+  <data name="HintRaDegrees" xml:space="preserve"><value>Show right ascension in degrees</value></data>
+  <data name="HintParkEdit" xml:space="preserve"><value>Change this park position</value></data>
+  <data name="HintParkDelete" xml:space="preserve"><value>Delete this park position, after asking</value></data>
+  <data name="HintParkAdd" xml:space="preserve"><value>Add a park position</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Save where the mount is now as the chosen park position</value></data>
+  <data name="HintParkUseCurrent" xml:space="preserve"><value>Fill in where the mount is now</value></data>
+  <data name="HintSave" xml:space="preserve"><value>Save the changes</value></data>
+  <data name="HintDiscard" xml:space="preserve"><value>Drop the changes not yet saved</value></data>
+  <data name="HintRegister" xml:space="preserve"><value>Register the server on this computer as shown</value></data>
+  <data name="HintCheckRegistration" xml:space="preserve"><value>Show how the server is registered</value></data>
+  <data name="HintImportFile" xml:space="preserve"><value>Replace the settings with those of the file</value></data>
+  <data name="HintDetachDelete" xml:space="preserve"><value>Give the mounts using this site their own copy, then delete it</value></data>
+  <data name="HintSiteEdit" xml:space="preserve"><value>Change this site</value></data>
+  <data name="HintSiteDelete" xml:space="preserve"><value>Delete this site</value></data>
+  <data name="HintSiteAdd" xml:space="preserve"><value>Add an observing site</value></data>
+  <data name="HintRefreshPorts" xml:space="preserve"><value>Look for serial ports again</value></data>
+  <data name="HintDriverSettings" xml:space="preserve"><value>Open the driver’s own settings</value></data>
+  <data name="HintGps" xml:space="preserve"><value>Fill in the site from a GPS receiver</value></data>
+  <data name="HintSaveNewSite" xml:space="preserve"><value>Save these coordinates as a new site</value></data>
+  <data name="HintTryVoice" xml:space="preserve"><value>Hear the chosen voice</value></data>
+  <data name="HintMoveRates" xml:space="preserve"><value>Set the speeds of the direction buttons</value></data>
+  <data name="HintPulseRates" xml:space="preserve"><value>Set the guide pulses</value></data>
+  <data name="HintLeaveSetup" xml:space="preserve"><value>Leave setup without saving</value></data>
+  <data name="HintCardOrder" xml:space="preserve"><value>Put the cards back in their usual order</value></data>
+  <data name="HintSnapStart" xml:space="preserve"><value>Start this snap port’s sequence</value></data>
+  <data name="HintSnapStop" xml:space="preserve"><value>Stop this snap port’s sequence</value></data>
+  <data name="HintSnapPause" xml:space="preserve"><value>Pause the sequence</value></data>
+  <data name="HintSnapResume" xml:space="preserve"><value>Carry on with the sequence</value></data>
+  <data name="HintEyepiece" xml:space="preserve"><value>Work out the steps from an eyepiece</value></data>
+  <data name="HintCamera" xml:space="preserve"><value>Work out the steps from a camera</value></data>
+  <data name="HintUseSize" xml:space="preserve"><value>Use these steps for the next spiral</value></data>
+  <data name="HintSpiralPoint" xml:space="preserve"><value>Slew to this point</value></data>
+  <data name="HintSpiralIn" xml:space="preserve"><value>Slew one point back towards the middle</value></data>
+  <data name="HintSpiralOut" xml:space="preserve"><value>Slew to the next point outwards</value></data>
+  <data name="HintSpiralNew" xml:space="preserve"><value>Lay a new spiral around where the mount points</value></data>
+  <data name="HintSpiralClear" xml:space="preserve"><value>Forget the spiral</value></data>
+  <data name="HintCalculate" xml:space="preserve"><value>Work out the steps from your equipment</value></data>
+  <data name="HintSupport" xml:space="preserve"><value>Gather what is needed to ask for help</value></data>
+  <data name="HintOpenRegister" xml:space="preserve"><value>Choose how to register the server</value></data>
+  <data name="HintAckShown" xml:space="preserve"><value>Acknowledge the notices of the mount chosen</value></data>
+  <data name="HintAckServer" xml:space="preserve"><value>Acknowledge the server’s notices</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

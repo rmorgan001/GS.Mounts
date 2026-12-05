@@ -479,15 +479,18 @@ public sealed class MountStateService : IMountStateService, IDisposable
     {
         var layer = Layer;
         // Slewing is read before parked: a park is marked done before it stops counting as a slew.
-        var slew = layer.Slewing
-            ? layer.SlewState is var state && state != SlewState.None ? state : SlewState.Park
+        var slewing = layer.Slewing;
+        // The slew and its kind are taken together, so that neither is ever seen without the other.
+        var motion = slewing ? layer.Motions : default;
+        var slew = slewing
+            ? motion.State != SlewState.None ? motion.State : SlewState.Park
             // The motion has ended, but this position was measured before it did.
             : sample.SentTicks < layer.SettledTimestamp ? SlewState.Settling : SlewState.None;
         return Placed(new MountSnapshot(
             version, sample.Ticks, sample.UncertaintyMs, default, sample.Axis1, sample.Axis2, default, default, 0,
             PierSide.Unknown, layer.Tracking, layer.TrackingRate, layer.RightAscensionRate, layer.DeclinationRate,
             slew, layer.AtPark, false, layer.IsPulsing(Axis.Axis1), layer.IsPulsing(Axis.Axis2), _link.State,
-            layer.Fault, _quality));
+            layer.Fault, _quality, motion.Flip, motion.AutoHome));
     }
 
     // Everything that follows from the axis angles and the time.

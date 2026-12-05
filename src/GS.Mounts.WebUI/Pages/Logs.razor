@@ -15,7 +15,7 @@
     {
         <Notice>
             @Text["LogsAround", around.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
-            <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)">@Text["All"]</button>
+            <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)" title="@Text["HintLogsAll"]">@Text["All"]</button>
         </Notice>
     }
     <div class="row filters">
@@ -62,11 +62,11 @@
         </label>
         @if (_view.File.Length > 0)
         {
-            <button type="button" @onclick="() => _view.Refresh()">@Text["Reload"]</button>
+            <button type="button" @onclick="() => _view.Refresh()" title="@Text["HintLogsReload"]">@Text["Reload"]</button>
         }
         @if (_monitor is not null)
         {
-            <button type="button" class="monitor-open" @onclick="OpenMonitor">@Text["Monitor"]</button>
+            <button type="button" class="monitor-open" @onclick="OpenMonitor" title="@Text["HintMonitor"]">@Text["Monitor"]</button>
         }
     </div>
 
@@ -76,7 +76,7 @@
             @Text["MonitorStopped"]
             @if (_monitor is not null)
             {
-                <button type="button" class="link" @onclick="OpenMonitor">@Text["Monitor"]</button>
+                <button type="button" class="link" @onclick="OpenMonitor" title="@Text["HintMonitor"]">@Text["Monitor"]</button>
             }
         </Notice>
     }

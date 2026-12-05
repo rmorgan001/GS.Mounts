@@ -32,9 +32,9 @@
                     <span class="park-title">@name</span>
                     <span class="park-angles">@Degrees(park.Position.Axis1Degrees) / @Degrees(park.Position.Axis2Degrees)</span>
                     <span class="park-commands">
-                        <button type="button" @onclick="() => Parks.Open(name)">@Text["Edit"]</button>
+                        <button type="button" @onclick="() => Parks.Open(name)" title="@Text["HintParkEdit"]">@Text["Edit"]</button>
                         <ConfirmButton Class="park-delete" Label="@Text["Delete"]" Yes="@Text["Delete"]"
-                                       Question="@Text["ConfirmDeletePark", name]" Confirmed="() => Do(() => Parks.Delete(name))" />
+                                       Question="@Text["ConfirmDeletePark", name]" Confirmed="() => Do(() => Parks.Delete(name))" Hint="@Text["HintParkDelete"]" />
                     </span>
                 </li>
             }
@@ -45,8 +45,8 @@
         <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(error)">@error</Notice>
     }
     <div class="row">
-        <button type="button" @onclick="Parks.Add">@Text["Add"]</button>
-        <button type="button" @onclick="() => Do(Parks.SetHere)">@Text["SetPark"]</button>
+        <button type="button" @onclick="Parks.Add" title="@Text["HintParkAdd"]">@Text["Add"]</button>
+        <button type="button" @onclick="() => Do(Parks.SetHere)" title="@Text["HintParkSetHere"]">@Text["SetPark"]</button>
     </div>
 </section>
 
@@ -63,11 +63,11 @@
                 <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(refused)" Here="true">@refused</Notice>
             }
             <div class="row">
-                <button type="button" @onclick="Parks.UseCurrent">@Text["UseCurrent"]</button>
+                <button type="button" @onclick="Parks.UseCurrent" title="@Text["HintParkUseCurrent"]">@Text["UseCurrent"]</button>
             </div>
             <div class="row">
-                <button type="button" class="go" @onclick="() => Do(Parks.Save)">@Text["Save"]</button>
-                <button type="button" @onclick="Parks.Cancel">@Text["Cancel"]</button>
+                <button type="button" class="go" @onclick="() => Do(Parks.Save)" title="@Text["HintSave"]">@Text["Save"]</button>
+                <button type="button" @onclick="Parks.Cancel" title="@Text["HintCancel"]">@Text["Cancel"]</button>
             </div>
         </div>
     </div>
