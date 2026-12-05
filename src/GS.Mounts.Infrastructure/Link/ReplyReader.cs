@@ -23,9 +23,16 @@ internal sealed class ReplyReader(ITransport transport, IMountClock clock, int m
 {
     private readonly byte[] _buffer = new byte[256];
 
-    internal readonly record struct Reply(ReplyStatus Status, byte[] Data, byte[] Raw, bool Flagged = false);
+    internal readonly record struct Reply(
+        ReplyStatus Status, byte[] Data, byte[] Raw, bool Flagged = false, bool Abandoned = false);
 
-    internal Reply Read(MountRequest request)
+    // How often a wait that may be given up looks for a reason to.
+    private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(5);
+
+    /// <param name="request">What was sent.</param>
+    /// <param name="abandon">Asked while the reply is awaited; true gives the wait up. Null waits to the end.</param>
+    /// <param name="firstByte">How long to wait for the reply to begin.</param>
+    internal Reply Read(MountRequest request, TimeSpan firstByte, Func<bool>? abandon = null)
     {
         var spec = request.Expect;
         var raw = new List<byte>();
@@ -34,13 +41,18 @@ internal sealed class ReplyReader(ITransport transport, IMountClock clock, int m
         var isError = false;
         var graceUsed = false;
         var limit = spec.DataLength ?? maximumDataLength;
-        var deadline = After(request.SendEndTicks, request.FirstByteTimeout);
+        var deadline = After(request.SendEndTicks, firstByte);
 
         Reply Result(ReplyStatus status, bool flagged = false) => new(status, [.. data], [.. raw], flagged);
 
         while (true)
         {
             var remaining = clock.GetElapsedTime(clock.GetTimestamp(), deadline);
+            if (abandon is not null)
+            {
+                if (abandon()) return new Reply(ReplyStatus.NoReply, [], [.. raw], Abandoned: true);
+                if (remaining > Look) remaining = Look;
+            }
             var count = remaining > TimeSpan.Zero ? transport.Read(_buffer, remaining) : 0;
             if (count == 0)
             {

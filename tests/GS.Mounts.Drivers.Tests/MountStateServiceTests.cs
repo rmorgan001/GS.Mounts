@@ -348,6 +348,8 @@ public sealed class MountStateServiceTests : IDisposable
         _h.SlewTo(_h.At(2.5, 20));
         _h.Clock.Advance(2 * 3600);
 
+        // A tracking mount is stopped by the second reading past a limit.
+        state.PollOnce();
         state.PollOnce();
 
         state.Current.Tracking.ShouldBeFalse();
@@ -421,6 +423,8 @@ public sealed class MountStateServiceTests : IDisposable
     {
         var state = Create();
         _h.Layer.Tracking = true;
+        // A first poll reads twice; this is not it.
+        state.PollOnce();
         _h.Run.Reset();
         var slew = _h.Layer.SlewToCoordinatesAsync(_h.At(1, 20));
         // The slew finishes after the last command of the poll has reached the mount.

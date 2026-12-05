@@ -67,6 +67,7 @@ public static class AlertCatalog
         new("slot{n}.fault.Pulse", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.fault.Other", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.fault.Link", AlertSeverity.Error, Condition, None),
+        new("slot{n}.stop.unconfirmed", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.slew", AlertSeverity.Error, Event, Amber),
         new("slot{n}.pulse.rejected", AlertSeverity.Warning, Event, Amber),
         new("slot{n}.device.errors", AlertSeverity.Warning, Event, Amber),
@@ -153,6 +154,8 @@ public static class AlertCatalog
     public static string Link(int slot) => $"slot{slot}.link";
     /// <summary>The key: link degraded.</summary>
     public static string LinkDegraded(int slot) => $"slot{slot}.link.degraded";
+    /// <summary>The key: a mount not confirmed at rest.</summary>
+    public static string StopUnconfirmed(int slot) => $"slot{slot}.stop.unconfirmed";
     /// <summary>The key: connect.</summary>
     public static string Connect(int slot) => $"slot{slot}.connect";
     /// <summary>The key: stale.</summary>

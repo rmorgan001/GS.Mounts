@@ -63,6 +63,12 @@ public sealed record SkyWatcherSettings
     /// <summary>Longest wait for a reply to begin, in milliseconds; a Wi-Fi adapter needs longer than a cable.</summary>
     public int ReplyTimeoutMilliseconds { get; init; } = 500;
 
+    /// <summary>
+    /// Wait for reads by how fast the mount has been answering, up to the reply timeout, so that a dead line is found
+    /// sooner. Switch off to wait the whole timeout every time.
+    /// </summary>
+    public bool AdaptiveReplyTimeout { get; init; } = true;
+
     /// <summary>Serial speed, from the slot's connection.</summary>
     [JsonIgnore]
     public int BaudRate { get; init; } = 115200;

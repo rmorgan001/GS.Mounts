@@ -287,6 +287,9 @@ public sealed class PointingLayer : IDisposable
 
     // ---- State -------------------------------------------------------------------------------------------
 
+    // The last reading of a tracking mount was past a limit. Written with _apply held.
+    private bool _pastLimit;
+
     /// <summary>Parked.</summary>
     public bool AtPark => _parking.AtPark;
 
@@ -353,7 +356,12 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public long SettledTimestamp => Interlocked.Read(ref _settledAt);
 
-    private void MarkSettled() => Interlocked.Exchange(ref _settledAt, _time.GetTimestamp());
+    private void MarkSettled()
+    {
+        // A reading from before the motion says nothing of where the mount is after it.
+        _pastLimit = false;
+        Interlocked.Exchange(ref _settledAt, _time.GetTimestamp());
+    }
 
     // ---- Start, update and stop --------------------------------------------------------------------------
 
@@ -410,6 +418,15 @@ public sealed class PointingLayer : IDisposable
         Report(unstopped);
         Report(fault);
         ParkIfAsked(fault);
+    }
+
+    /// <summary>What a poll with no position to act on still does: asks again for any stop not yet obeyed.</summary>
+    public void UpdateWithoutPosition()
+    {
+        ApplyNext();
+        string? unstopped;
+        lock (_apply) unstopped = ConfirmStops();
+        Report(unstopped);
     }
 
     // Away from the caller, which may be a poll that a command is waiting for.
@@ -496,7 +513,11 @@ public sealed class PointingLayer : IDisposable
     {
         string? fault = null;
         if (polled is { } seen) NoteSide(seen);
-        if (_parking.AtPark || _motion is not null) return null;
+        if (_parking.AtPark || _motion is not null)
+        {
+            _pastLimit = false;
+            return null;
+        }
         var moving = MovingByCommand;
         if (moving || _tracking)
         {
@@ -508,7 +529,11 @@ public sealed class PointingLayer : IDisposable
             var (passed, park) = !_options.LimitsOn ? default
                 : moving ? ReachedWhileMoving(at, excess)
                 : Reached(excess);
-            if (passed is not null)
+            // A tracking mount creeps, and one reading past a limit may be wrong: the next one decides. A mount
+            // being moved cannot be given that long.
+            var doubted = passed is not null && !moving && !_pastLimit;
+            _pastLimit = doubted;
+            if (passed is not null && !doubted)
             {
                 NoteLimit(passed, park);
                 fault = StopWithFault($"The {passed} limit was passed; the mount was stopped", FaultKind.Limit);
@@ -518,9 +543,11 @@ public sealed class PointingLayer : IDisposable
                     _limitPark = park;
                 }
             }
-            else
+            else if (passed is null)
                 (_moveExcess, _movedFrom) = (excess, at);
         }
+        else
+            _pastLimit = false;
         if (fault is null)
         {
             if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
