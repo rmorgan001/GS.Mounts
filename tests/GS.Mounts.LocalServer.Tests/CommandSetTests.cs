@@ -68,7 +68,7 @@ public sealed class CommandSetTests : IDisposable
             port, new SlotDirectory(_slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), setup: Service());
         using var client = new HttpClient { BaseAddress = host.Address };
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/6/setup"));
-        return (Regex.Match(page, "<div class=\"cards settings\">.*?<section>(.*?)</section>", RegexOptions.Singleline)
+        return (Regex.Match(page, "<div class=\"cards settings\"[^>]*>.*?<section[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value, page);
     }
 
