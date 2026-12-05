@@ -94,7 +94,8 @@
             <dt>Abfrageintervall</dt>
             <dd>Wie oft die Position gelesen wird, während die Montierung sich bewegt und während sie ruht.</dd>
             <dt>Zulässiger Positionssprung (°)</dt>
-            <dd>Unter <strong>Erweitert</strong> in der ersten Karte der Montierung, für jede Art von Montierung. Eine
+            <dd>Im Abschnitt <strong>Erweitert</strong> der Einrichtungsseite, für jede Art von Montierung; die Schaltfläche
+                <strong>?</strong> daneben erklärt kurz den Zweck. Eine
                 gelesene Position kann falsch sein, etwa durch eine verstümmelte oder vertauschte Antwort auf einer
                 schlechten Leitung. Jede Ablesung wird deshalb damit verglichen, wie weit sich die Achsen seit der
                 letzten gültigen bewegt haben können; dieser Wert ist der zusätzlich erlaubte Abstand. Eine weiter
@@ -107,8 +108,8 @@
                 die Montierung richtig arbeitet; je größer der Wert, desto größere Fehler kommen durch. Von 0,1 bis 10.
                 Gilt bei verbundener Montierung sofort.</dd>
             <dt>Einstellungen des Simulatortreibers</dt>
-            <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Unter
-                <strong>Erweitert</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
+            <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Im Abschnitt
+                <strong>Erweitert</strong> der Seite, mit eigenem <strong>Auf Standardwerte zurücksetzen</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
                 Verzögerung und Streuung der Antworten. Referenzsensoren meldet die Montierung.</dd>
             <dt>Montierungseinstellungen</dt>
             <dd><strong>Exportieren</strong> schreibt die gespeicherten Einstellungen der Montierung in eine JSON-Datei. <strong>Einstellungen importieren</strong> übernimmt Einstellungen einer anderen Montierung, einer aus einer Montierung exportierten Datei oder von GSServer und zeigt gruppenweise, was sich ändern würde, bevor sich etwas ändert. Die Seite Einstellungen exportiert und importiert die Einstellungen des Servers, ohne dessen Zugangscode, als ganze Datei.</dd>
@@ -195,10 +196,11 @@
             <dt>Nachführgeschwindigkeiten</dt>
             <dd>Die Geschwindigkeiten in Bogensekunden je Sekunde für siderische, solare, lunare und King-Nachführung
                 (10 bis 20). <strong>Zurücksetzen</strong> stellt die üblichen Werte wieder her.</dd>
-            <dt>Raten und Treiber</dt>
-            <dd>Bewegungsraten, Impulsraten und Treibereinstellungen öffnen sich jeweils in einem Dialog. Dessen
-                <strong>Speichern</strong> speichert die ganze Seite; <strong>Abbrechen</strong> setzt die Felder des
-                Dialogs zurück.</dd>
+            <dt>Raten, Bewegungsraten, Impulsraten und Treibereinstellungen</dt>
+            <dd>Die Karte <strong>Raten</strong> enthält die Korrektur- und Nachführraten sowie Schaltflächen für
+                Bewegungs- und Impulsraten; die Schaltfläche für die Treibereinstellungen steht im Abschnitt
+                <strong>Erweitert</strong>. Alle drei öffnen sich in einem Dialog. Dessen <strong>Speichern</strong>
+                speichert die ganze Seite; <strong>Abbrechen</strong> setzt die Felder des Dialogs zurück.</dd>
             <dt>Bewegungsraten</dt>
             <dd>Die zehn Geschwindigkeiten in Grad je Sekunde neben den Richtungstasten. Jede liegt über 0 und bei
                 höchstens 20; eine Montierung lehnt eine schnellere ab, als sie fahren kann.</dd>
