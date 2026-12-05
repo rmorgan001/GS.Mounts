@@ -183,7 +183,7 @@ public sealed class MoveRateTests : IDisposable
         var dashboard = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
         var setup = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        var move = Regex.Match(dashboard, "<section class=\"move\">.*?<select[^>]*>(.*?)</select>",
+        var move = Regex.Match(dashboard, "<section class=\"move\"[^>]*>.*?<select[^>]*>(.*?)</select>",
             RegexOptions.Singleline).Groups[1].Value;
         Regex.Matches(move, "<option").Count.ShouldBe(10);
         setup.ShouldContain("Move rates (°/s)");

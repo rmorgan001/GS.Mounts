@@ -322,7 +322,7 @@ public sealed class HandControlOptionTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
 
-        var card = Regex.Match(page, "<section class=\"move\">(.*?)</section>", RegexOptions.Singleline)
+        var card = Regex.Match(page, "<section class=\"move\"[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value;
         foreach (var words in new[] { "One click", "Flip E/W", "Flip N/S" })
             Regex.IsMatch(card, $"<input type=\"checkbox\"[^>]*>\\s*{words}").ShouldBeTrue(words);

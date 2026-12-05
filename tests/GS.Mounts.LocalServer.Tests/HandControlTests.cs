@@ -40,7 +40,7 @@ public sealed class HandControlTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1"));
 
-        var card = Regex.Match(page, "<section class=\"move\">(.*?)</section>", RegexOptions.Singleline)
+        var card = Regex.Match(page, "<section class=\"move\"[^>]*>(.*?)</section>", RegexOptions.Singleline)
             .Groups[1].Value;
         card.TrimStart().ShouldStartWith("<h3>Hand control</h3>");
         var rate = card.IndexOf("<select", StringComparison.Ordinal);
