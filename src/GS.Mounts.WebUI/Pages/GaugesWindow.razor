@@ -1,0 +1,18 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/gauges"
+@layout HelpLayout
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+<PageTitle>@Text["Gauges"] - @Text["Mount", Slot]</PageTitle>
+
+<CardWindow Slot="Slot" Kind="gauges-window">
+    <ChildContent Context="view">
+        <GaugesCard Slot="Slot" State="view.State" />
+    </ChildContent>
+</CardWindow>
+
+@code {
+    [Parameter]
+    public int Slot { get; set; }
+}
