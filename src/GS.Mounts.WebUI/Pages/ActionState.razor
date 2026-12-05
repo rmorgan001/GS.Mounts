@@ -6,7 +6,7 @@
     @ChildContent
     @if (Show)
     {
-        <span class="action-mark" role="img" aria-label="@Words">✔</span>
+        <span class="action-mark" role="img" aria-label="@Words">@Mark</span>
     }
 </span>
 
@@ -26,6 +26,10 @@
     /// <summary>What the mark says.</summary>
     [Parameter, EditorRequired]
     public string Words { get; set; } = "";
+
+    /// <summary>The sign shown while marked.</summary>
+    [Parameter]
+    public string Mark { get; set; } = "✔";
 
     /// <summary>The tooltip: while marked the words unless given, otherwise this, if any.</summary>
     [Parameter]

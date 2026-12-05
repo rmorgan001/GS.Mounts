@@ -671,6 +671,7 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToRunning" xml:space="preserve"><value>GoTo in corso</value></data>
   <data name="FindingHome" xml:space="preserve"><value>Ricerca della posizione iniziale in corso</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>Posizione iniziale automatica in corso</value></data>
+  <data name="FlipRunning" xml:space="preserve"><value>Ribaltamento in corso</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>

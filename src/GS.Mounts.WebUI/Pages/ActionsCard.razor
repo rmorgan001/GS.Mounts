@@ -22,7 +22,8 @@
             @* Never disabled: whoever connected the mount, it can be stopped from here. *@
             <ConfirmButton Class="stop stop-one" Label="@Text["Abort"]"
                            Question="@Text["ConfirmStopMount", Slot]" Confirmed="() => Off(View.Stop)" />
-            @{ var going = snapshot.Slew is SlewState.RaDec or SlewState.AltAz; }
+            @* A flip is a slew too, but it is marked on its own button. *@
+            @{ var going = !View.State.Flipping && snapshot.Slew is SlewState.RaDec or SlewState.AltAz; }
             <ActionState Show="going" Class="goto-state" Shown="goto-running" Words="@Text["GoToRunning"]">
                 <button type="button" disabled="@(!Can.CanSlewAsync && !Can.CanSync)" @onclick="View.OpenGoTo">@Text["GoTo"]</button>
             </ActionState>
@@ -51,9 +52,13 @@
                 };
                 var cannotFlip = !Can.CanSetPierSide || snapshot.AtPark || snapshot.Slew != SlewState.None;
             }
-            @{ var ready = !cannotFlip && View.State.FlipAvailable; }
-            <ActionState Show="ready" Class="flip-sop" Shown="flip-ready" Words="@Text["FlipAvailable"]"
-                         Title="@(ready ? $"{Text[flip + "Tip"]}. {Text["FlipAvailable"]}" : Text[flip + "Tip"].Value)">
+            @{
+                var flipping = View.State.Flipping;
+                var ready = !cannotFlip && View.State.FlipAvailable;
+                var flipWords = Text[flipping ? "FlipRunning" : "FlipAvailable"].Value;
+            }
+            <ActionState Show="flipping || ready" Class="flip-sop" Shown="@(flipping ? "flip-running" : "flip-ready")" Words="@flipWords" Mark="@(flipping ? "✔" : "OK")"
+                         Title="@(flipping || ready ? $"{Text[flip + "Tip"]}. {flipWords}" : Text[flip + "Tip"].Value)">
                 <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
                                Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />
             </ActionState>

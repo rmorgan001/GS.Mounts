@@ -671,6 +671,7 @@ Stop the mounts and exit?</value></data>
   <data name="GoToRunning" xml:space="preserve"><value>GoTo in progress</value></data>
   <data name="FindingHome" xml:space="preserve"><value>Finding home</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>Auto home running</value></data>
+  <data name="FlipRunning" xml:space="preserve"><value>Flip in progress</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

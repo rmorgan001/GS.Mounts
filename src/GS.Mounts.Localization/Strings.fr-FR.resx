@@ -671,6 +671,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GoToRunning" xml:space="preserve"><value>GoTo en cours</value></data>
   <data name="FindingHome" xml:space="preserve"><value>Recherche de l’origine en cours</value></data>
   <data name="AutoHomeRunning" xml:space="preserve"><value>Origine automatique en cours</value></data>
+  <data name="FlipRunning" xml:space="preserve"><value>Retournement en cours</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

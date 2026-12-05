@@ -86,7 +86,7 @@ public sealed class FlipAndMoonTests : IDisposable
 
         Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-ready\" title=\"[^\"]*A flip is possible from here\"").ShouldBeTrue(page);
         // Said as well as shown, for those who hear the page.
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">✔</span>").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"A flip is possible from here\">OK</span>").ShouldBeTrue(page);
     }
 
     [Theory]
@@ -202,6 +202,32 @@ public sealed class FlipAndMoonTests : IDisposable
         var page = await Page(path);
 
         Regex.IsMatch(page, $"<b>UTC</b>[^<]*</span>\\s*<span class=\"cp-meta\"><b>Coordinates</b> {words}</span>").ShouldBeTrue(page);
+    }
+
+    [Theory]
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/actions")]
+    public async Task The_button_is_marked_while_the_mount_is_being_flipped(string path)
+    {
+        _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
+        _h.Slots[1].Connect(MountPanel.Client);
+        var panel = Panel();
+        panel.SetTracking(true);
+        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40));
+        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 90);
+
+        panel.FlipSideOfPier();
+        SessionHarness.Until(() => panel.Read().Flipping, "the flip to start");
+        var page = await Page(path);
+
+        Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-running\" title=\"[^\"]*Flip in progress\"").ShouldBeTrue(page);
+        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Flip in progress\">✔</span>").ShouldBeTrue(page);
+        // The slew is the flip, not a goto of its own.
+        page.ShouldNotContain("goto-running");
+
+        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, Flipping: false }, "the flip to end", 120);
+        (await Page(path)).ShouldNotContain("flip-running");
     }
 
     [Fact]

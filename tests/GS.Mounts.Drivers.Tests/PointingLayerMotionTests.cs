@@ -447,6 +447,24 @@ public sealed class PointingLayerMotionTests
     }
 
     [Fact]
+    public void A_flip_under_way_is_told_apart_from_other_slews()
+    {
+        using var h = new LayerHarness();
+        h.SlewTo(h.At(0.5, 20));
+        h.Layer.Flipping.ShouldBeFalse();
+
+        h.Layer.SideOfPier = h.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
+
+        h.Layer.Flipping.ShouldBeTrue();
+        h.WaitWhileSlewing();
+        h.Layer.Flipping.ShouldBeFalse();
+        _ = h.Layer.SlewToCoordinatesAsync(h.At(2, 20));
+        h.Layer.Slewing.ShouldBeTrue();
+        h.Layer.Flipping.ShouldBeFalse();
+        h.WaitWhileSlewing();
+    }
+
+    [Fact]
     public void No_flip_is_offered_during_a_slew()
     {
         using var h = new LayerHarness();
