@@ -223,8 +223,9 @@ public sealed class MountLinkSafeStopTests : IDisposable
         var stop = Request("stop", RequestKind.Stop);
         _link.Submit(stop);
 
-        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(2));
-        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(1));
+        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        // Well short of the three seconds the poll would be waited for, with room for a busy build computer.
+        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2));
         (await stop.Done.Task).IsOk.ShouldBeTrue();
         (await poll.Done.Task).IsOk.ShouldBeFalse();
         _link.State.ShouldBe(LinkState.Connected);

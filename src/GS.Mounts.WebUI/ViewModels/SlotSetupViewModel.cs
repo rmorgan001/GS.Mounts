@@ -441,6 +441,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string HourAngleWest { get; set; } = "";
     public string SyncLimit { get; set; } = "";
 
+    /// <summary>The position jump allowance in degrees, as typed.</summary>
+    public string PositionJumpAllowance { get; set; } = "";
+
     /// <summary>A tracking or moving mount is watched for limits.</summary>
     public bool LimitsOn { get; set; } = true;
     /// <summary>Degrees of tracking past the hour angle limit.</summary>
@@ -617,6 +620,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
+        PositionJumpAllowance = Text(s.PositionJumpAllowanceDegrees);
         _choice = s.Site is { Mode: SiteMode.Linked, SiteId: { } linked }
             ? linked.ToString(CultureInfo.InvariantCulture)
             : "";
@@ -818,6 +822,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             DisplayName = DisplayName.Trim(),
             PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
             PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),
+            PositionJumpAllowanceDegrees = Number(PositionJumpAllowance, "Position jump allowance"),
             // Left as they were shown, these keep what a client or the mount has saved since.
             Site = SiteBoxes == _shownSite ? latest.Site : site,
             AllowClientSiteChanges = AllowClientSiteChanges,

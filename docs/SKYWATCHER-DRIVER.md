@@ -49,7 +49,8 @@ Most of it is in `MountLink`, which every driver uses.
   older set stops an axis before reading where a goto starts, and reads twice.
 - `:X10F` is tried at connect; a refusal means the older set. Three refused polls in a row step to `:X0003` per axis,
   three more to `:j`.
-- Every read is held against how far the mount can have moved. A rejected read leaves the last good position, marked
+- Every read is held against how far the mount can have moved, plus the mount's position jump allowance (0.5 degrees
+  unless set otherwise). A rejected read leaves the last good position, marked
   held; three that agree are taken up. Limits act on good reads only, two in a row while tracking.
 - A slew or move with no good position for the stale limit (two seconds or more) is stopped.
 - Reads are waited for by the mount's measured speed (at least 100 ms serial, 150 ms Wi-Fi, at most the reply

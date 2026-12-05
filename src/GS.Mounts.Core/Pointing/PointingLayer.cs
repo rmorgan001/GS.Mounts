@@ -125,6 +125,7 @@ public sealed class PointingLayer : IDisposable
     private AltAzTracker? _tracker;
     private long _refreshedAt;
     private long _positionsChangedAt = long.MinValue;
+    private int _redefining;
     private volatile bool _closed;
     private long _settledAt = long.MinValue;
     // Stops that are still waiting for the axes to come to rest.
@@ -193,7 +194,7 @@ public sealed class PointingLayer : IDisposable
             () => ApplyTracking(false), options.AtPark);
         _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
-            options.SyncLimitDegrees);
+            options.SyncLimitDegrees, redefine: Redefine);
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
@@ -349,6 +350,12 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>When the position counters were last redefined, by a sync, a connection or auto-home.</summary>
     public long PositionsChangedTimestamp => Interlocked.Read(ref _positionsChangedAt);
+
+    /// <summary>
+    /// Whether the position counters are being written now. A position read meanwhile may be of either place, or of
+    /// one axis in each.
+    /// </summary>
+    public bool RedefiningPositions => Volatile.Read(ref _redefining) > 0;
 
     /// <summary>
     /// When a motion last ended. A position measured before then may be of a mount still on its way, so it must
@@ -1976,11 +1983,26 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private void SetPosition(AxisPosition at)
+    private void SetPosition(AxisPosition at) => Redefine(() =>
     {
         _mount.SetAxisPosition(Axis.Axis1, Steps(Axis.Axis1, at.Axis1Degrees));
         _mount.SetAxisPosition(Axis.Axis2, Steps(Axis.Axis2, at.Axis2Degrees));
-        PositionsChanged();
+    });
+
+    // Writes the position counters. They are marked as changed even if the writing fails part of the way, and before
+    // they stop counting as being written, so that a reader sees one or the other.
+    private void Redefine(Action write)
+    {
+        Interlocked.Increment(ref _redefining);
+        try
+        {
+            write();
+        }
+        finally
+        {
+            PositionsChanged();
+            Interlocked.Decrement(ref _redefining);
+        }
     }
 
     private void PositionsChanged()

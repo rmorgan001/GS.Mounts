@@ -38,7 +38,7 @@ internal static class MountSettingsMap
         var items = new List<ImportItem?>
         {
             Site(from), Park(from), AutoHome(from), GuideRates(from), GuidePulses(from), MoveRates(from),
-            Connection(from), Limits(from), SyncLimit(from), AxisTravel(from), LimitActions(from)
+            Connection(from), Limits(from), SyncLimit(from), PositionJumpAllowance(from), AxisTravel(from), LimitActions(from)
         };
         if (sameDriver) items.Add(Driver(from));
         return [.. items.OfType<ImportItem>()];
@@ -114,6 +114,10 @@ internal static class MountSettingsMap
             ("Flip Angle East of meridian", s => Show(s.Limits?.HourAngleLimitEastDegrees)),
             ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees))
         ]);
+
+    private static ImportItem PositionJumpAllowance(SlotSettings from) => new(ImportGroup.Limits,
+        slot => slot with { PositionJumpAllowanceDegrees = from.PositionJumpAllowanceDegrees },
+        [("Position jump allowance", s => Show(s.PositionJumpAllowanceDegrees))]);
 
     private static ImportItem SyncLimit(SlotSettings from) => new(ImportGroup.Limits,
         slot => slot with { SyncLimitDegrees = from.SyncLimitDegrees }, [("Largest sync", s => Show(s.SyncLimitDegrees))]);
