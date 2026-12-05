@@ -1,6 +1,6 @@
 # Position reads: what to verify
 
-Branch `position-reads` (worktree `..\GS.Mounts-position-reads`), from `main` at `bc7b77a`. Nothing is committed.
+Branch `position-reads` (worktree `..\GS.Mounts-position-reads`), from `main` at `bc7b77a`; pull request #26.
 Everything below was tested against fake and simulated mounts only.
 
 ## 1. Automated (about 5 minutes)
@@ -18,9 +18,15 @@ $env:GSM_FAULT_SECONDS = "600"
 dotnet test tests/GS.Mounts.Drivers.Tests -c Release --no-build --filter FullyQualifiedName~FaultSoakTests
 Remove-Item Env:GSM_FAULT_SECONDS
 tests\Test-Conform.ps1     # registers the server; read the notes at its top first
+tests\Test-Harness.ps1     # GS.TestHarness against a simulator slot, with motion and the extended checks
 ```
 
-Conform was not run here.
+`Test-Harness.ps1` needs a clone of GS.TestHarness beside this worktree. It refuses to start where the server is
+already registered or `%ProgramData%\GreenSwampMounts` exists. Its reports go to `out\harness`. It shows the
+position filter and limit changes as an ASCOM client sees them, not the Sky-Watcher ones.
+
+The fault soak passed on 2026-12-05. Conform and the harness have not been run on this branch; the harness could not
+be on the development computer, where the server is registered for the machine and has settings.
 
 ## 2. Review these changes in behaviour
 
