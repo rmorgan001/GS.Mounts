@@ -27,8 +27,12 @@ namespace GS.Mounts.Abstractions.Drivers;
 /// </param>
 /// <param name="WireTime">Time a number of bytes takes to reach the mount.</param>
 /// <param name="ControllerDelay">Time the controller takes to read its position.</param>
+/// <param name="ReplyWaitFloor">
+/// The least a read may be waited for once the mount's speed is known, or null to wait as long as each request asks.
+/// </param>
 public sealed record MountDevice(
-    IMountDriver Driver, ITransport? Transport, Func<int, TimeSpan> WireTime, TimeSpan ControllerDelay);
+    IMountDriver Driver, ITransport? Transport, Func<int, TimeSpan> WireTime, TimeSpan ControllerDelay,
+    TimeSpan? ReplyWaitFloor = null);
 
 /// <summary>Creates the driver and transport of one kind of mount.</summary>
 public interface IMountDriverFactory : IDriverSettingsSchema

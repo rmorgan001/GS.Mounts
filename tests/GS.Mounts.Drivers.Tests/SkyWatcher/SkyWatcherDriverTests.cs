@@ -229,7 +229,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         driver.GoToSteps(Axis.Axis1, 1000);
 
         // Short, so low-speed goto (mode 2), forward (0).
-        _mount.Received.ShouldBe([":j1", ":f1", ":G120", ":H1E80300", ":M1AC0D00", ":J1"]);
+        _mount.Received.ShouldBe([":f1", ":j1", ":j1", ":G120", ":H1E80300", ":M1AC0D00", ":J1"]);
         _mount.Axis1.Running.ShouldBeTrue();
     }
 
@@ -245,14 +245,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
-    public void A_goto_that_is_already_there_sends_nothing()
+    public void A_goto_that_is_already_there_only_looks()
     {
         var driver = Started();
         _mount.Received.Clear();
 
         driver.GoToSteps(Axis.Axis1, 0);
 
-        _mount.Received.ShouldBe([":j1"]);
+        _mount.Received.ShouldBe([":f1", ":j1", ":j1"]);
     }
 
     [Fact]
@@ -640,13 +640,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_goto_pulse_whose_start_is_refused_or_unanswered_fails_the_call_and_tracking_goes_on(bool lost)
+    public void A_goto_pulse_whose_start_is_refused_or_never_arrives_fails_the_call_and_tracking_goes_on(bool garbled)
     {
         var (worker, waiter, faults) = GoToPulses();
         using (waiter)
         using (worker)
         {
-            if (lost) _mount.LostReply.Add(":J2");
+            // A garbled reply from a controller that never took the command.
+            if (garbled) _mount.Override[":J2"] = "?";
             else _mount.Override[":J2"] = "!2";
 
             Should.Throw<MountException>(() => worker.Pulse(0.01, 1000));

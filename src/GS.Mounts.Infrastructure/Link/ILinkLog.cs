@@ -35,7 +35,13 @@ public enum LinkEvent
     /// <summary>The transport could not be reopened; the bytes hold the reason as text.</summary>
     ReopenFailed,
     /// <summary>A state listener threw; the bytes hold the reason as text.</summary>
-    ListenerFailed
+    ListenerFailed,
+    /// <summary>One round of stopping a mount over a failing line; the bytes say how it went.</summary>
+    SafeStop,
+    /// <summary>The line is given up on but the mount has not confirmed that it is at rest.</summary>
+    StopUnconfirmed,
+    /// <summary>How fast each read has been answered; the bytes hold the figures as text.</summary>
+    Summary
 }
 
 /// <summary>One hot-path log record.</summary>

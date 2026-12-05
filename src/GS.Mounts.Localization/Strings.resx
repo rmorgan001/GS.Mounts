@@ -130,6 +130,8 @@
   <data name="HourAngleEast" xml:space="preserve"><value>Flip Angle East of meridian (°)</value></data>
   <data name="HourAngleWest" xml:space="preserve"><value>Flip Angle West of meridian (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Largest sync (°)</value></data>
+  <data name="PositionJumpAllowance" xml:space="preserve"><value>Position jump allowance (°)</value></data>
+  <data name="PositionJumpAllowanceNote" xml:space="preserve"><value>Each position read from the mount is checked against how far the axes could have moved since the last good one. This is the extra distance allowed before a reading is treated as wrong; a wrong reading is not shown or acted on. Leave it at 0.5 unless the log shows &quot;Position rejected&quot; while the mount is working properly, then raise it a little at a time. A larger figure lets bigger errors through. 0.1 to 10.</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Guide rates</value></data>
   <data name="Default" xml:space="preserve"><value>Default</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
@@ -147,6 +149,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>Basic</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Firmware {0} does not support the advanced command set.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Reply timeout (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Shorten the wait for reads to suit the mount</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>

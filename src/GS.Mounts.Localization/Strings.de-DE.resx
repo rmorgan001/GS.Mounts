@@ -130,6 +130,8 @@
   <data name="HourAngleEast" xml:space="preserve"><value>Wendewinkel östlich des Meridians (°)</value></data>
   <data name="HourAngleWest" xml:space="preserve"><value>Wendewinkel westlich des Meridians (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Größte Synchronisation (°)</value></data>
+  <data name="PositionJumpAllowance" xml:space="preserve"><value>Zulässiger Positionssprung (°)</value></data>
+  <data name="PositionJumpAllowanceNote" xml:space="preserve"><value>Jede von der Montierung gelesene Position wird damit verglichen, wie weit sich die Achsen seit der letzten gültigen bewegt haben können. Dies ist der zusätzlich erlaubte Abstand, bevor eine Ablesung als falsch gilt; eine falsche Ablesung wird weder angezeigt noch verwendet. Bei 0,5 belassen, außer das Protokoll zeigt &quot;Position rejected&quot;, obwohl die Montierung richtig arbeitet; dann in kleinen Schritten erhöhen. Ein größerer Wert lässt größere Fehler durch. 0,1 bis 10.</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Korrekturraten</value></data>
   <data name="Default" xml:space="preserve"><value>Standard</value></data>
   <data name="Save" xml:space="preserve"><value>Speichern</value></data>
@@ -147,6 +149,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>Basis</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Die Firmware {0} unterstützt den erweiterten Befehlssatz nicht.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Antwort-Zeitlimit (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Wartezeit beim Lesen an die Montierung anpassen</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>
