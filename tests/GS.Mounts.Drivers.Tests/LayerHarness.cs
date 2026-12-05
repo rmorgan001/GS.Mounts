@@ -36,6 +36,9 @@ public sealed class DirectLink(VirtualController controller, FakeClock clock) : 
     /// <summary>Changes a command on its way to the controller, to make the mount misbehave.</summary>
     public Func<string, string>? Alter { get; set; }
 
+    /// <summary>Changes a reply on its way back, given the command it answers.</summary>
+    public Func<string, string, string>? AlterReply { get; set; }
+
     /// <summary>Every command sent, in order.</summary>
     public List<string> Sent { get; } = [];
 
@@ -51,6 +54,7 @@ public sealed class DirectLink(VirtualController controller, FakeClock clock) : 
         {
             Sent.Add(command);
             reply = controller.Execute(Alter?.Invoke(command) ?? command, clock.GetTimestamp());
+            reply = AlterReply?.Invoke(command, reply) ?? reply;
         }
         Sending?.Invoke(command);
         var ok = reply[0] == '=';

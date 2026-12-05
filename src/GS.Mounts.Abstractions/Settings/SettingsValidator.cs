@@ -117,6 +117,8 @@ public static class SettingsValidator
             yield return new("pollIntervalIdleMs", "The idle poll interval must be 10 to 500 ms");
         if (slot.ReconnectAttempts is < 1 or > 20)
             yield return new("reconnectAttempts", "The reconnect attempts must be 1 to 20");
+        if (slot.PositionJumpAllowanceDegrees is not (>= 0.1 and <= 10))
+            yield return new("positionJumpAllowanceDegrees", "The position jump allowance must be 0.1 to 10 degrees");
         if (slot.SyncLimitDegrees is not (null or >= 20 and <= 60))
             yield return new("syncLimitDegrees", "The largest sync must be 20 to 60 degrees");
         if (slot.Site is { } site)

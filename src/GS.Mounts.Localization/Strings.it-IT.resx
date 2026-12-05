@@ -130,6 +130,8 @@
   <data name="HourAngleEast" xml:space="preserve"><value>Angolo di inversione a est del meridiano (°)</value></data>
   <data name="HourAngleWest" xml:space="preserve"><value>Angolo di inversione a ovest del meridiano (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Sincronizzazione massima (°)</value></data>
+  <data name="PositionJumpAllowance" xml:space="preserve"><value>Salto di posizione tollerato (°)</value></data>
+  <data name="PositionJumpAllowanceNote" xml:space="preserve"><value>Ogni posizione letta dalla montatura viene confrontata con quanto gli assi possono essersi mossi dall'ultima posizione valida. Questa è la distanza in più consentita prima che una lettura sia considerata errata; una lettura errata non viene mostrata né usata. Lasciare 0,5, a meno che il registro mostri &quot;Position rejected&quot; mentre la montatura funziona correttamente; in tal caso aumentare poco alla volta. Un valore più grande lascia passare errori più grandi. Da 0,1 a 10.</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Velocità di guida</value></data>
   <data name="Default" xml:space="preserve"><value>Predefinito</value></data>
   <data name="Save" xml:space="preserve"><value>Salva</value></data>
@@ -147,6 +149,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>Base</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Il firmware {0} non supporta il set di comandi avanzato.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Timeout di risposta (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Adatta l'attesa delle letture alla montatura</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Passi di frenata del goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Passi per giro, asse 1 (0 = dalla montatura)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Passi per giro, asse 2 (0 = dalla montatura)</value></data>

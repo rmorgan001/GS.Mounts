@@ -29,10 +29,11 @@ public sealed class MonitorLinkLog(MountMonitor monitor) : ILinkLog
     {
         var type = entry.Event switch
         {
-            LinkEvent.ReopenFailed => MonitorType.Error,
+            LinkEvent.ReopenFailed or LinkEvent.StopUnconfirmed => MonitorType.Error,
+            LinkEvent.SafeStop => MonitorType.Warning,
             LinkEvent.LateReply or LinkEvent.Drained or LinkEvent.LaneSlow or LinkEvent.ListenerFailed
                 => MonitorType.Warning,
-            LinkEvent.LaneRecovered => MonitorType.Information,
+            LinkEvent.LaneRecovered or LinkEvent.Summary => MonitorType.Information,
             LinkEvent.Completed when entry.Status != ReplyStatus.Ok => MonitorType.Warning,
             _ => MonitorType.Data
         };
@@ -55,7 +56,8 @@ public sealed class MonitorLinkLog(MountMonitor monitor) : ILinkLog
             Method = "ReceiveResponse",
             Message = $"{Text(link.Request)}|Abnormal Response|Received|{Text(link.Bytes)}|{link.Status}"
         },
-        LinkEvent.ReopenFailed or LinkEvent.ListenerFailed => header with
+        LinkEvent.ReopenFailed or LinkEvent.ListenerFailed or LinkEvent.SafeStop or LinkEvent.StopUnconfirmed
+            or LinkEvent.Summary => header with
         {
             Method = link.Event.ToString(), Message = Encoding.UTF8.GetString(link.Bytes)
         },

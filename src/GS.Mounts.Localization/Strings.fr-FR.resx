@@ -130,6 +130,8 @@
   <data name="HourAngleEast" xml:space="preserve"><value>Angle de retournement à l’est du méridien (°)</value></data>
   <data name="HourAngleWest" xml:space="preserve"><value>Angle de retournement à l’ouest du méridien (°)</value></data>
   <data name="SyncLimit" xml:space="preserve"><value>Synchronisation maximale (°)</value></data>
+  <data name="PositionJumpAllowance" xml:space="preserve"><value>Saut de position toléré (°)</value></data>
+  <data name="PositionJumpAllowanceNote" xml:space="preserve"><value>Chaque position lue sur la monture est comparée à la distance que les axes ont pu parcourir depuis la dernière position valable. Ceci est la distance supplémentaire tolérée avant qu'une lecture soit jugée fausse ; une lecture fausse n'est ni affichée ni utilisée. Laissez 0,5, sauf si le journal indique &quot;Position rejected&quot; alors que la monture fonctionne correctement ; augmentez alors par petites étapes. Une valeur plus grande laisse passer de plus grosses erreurs. De 0,1 à 10.</value></data>
   <data name="GuideRates" xml:space="preserve"><value>Vitesses de guidage</value></data>
   <data name="Default" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Save" xml:space="preserve"><value>Enregistrer</value></data>
@@ -147,6 +149,7 @@
   <data name="CommandSetBasic" xml:space="preserve"><value>De base</value></data>
   <data name="CommandSetUnsupported" xml:space="preserve"><value>Le micrologiciel {0} ne prend pas en charge le jeu de commandes avancé.</value></data>
   <data name="SkyWatcherReplyTimeout" xml:space="preserve"><value>Délai de réponse (ms)</value></data>
+  <data name="SkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Adapter l'attente des lectures à la monture</value></data>
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Pas de freinage du goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Pas par tour, axe 1 (0 = de la monture)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Pas par tour, axe 2 (0 = de la monture)</value></data>

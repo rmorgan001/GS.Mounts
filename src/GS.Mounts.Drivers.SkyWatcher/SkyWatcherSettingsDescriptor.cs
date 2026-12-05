@@ -37,6 +37,7 @@ public sealed class SkyWatcherSettingsDescriptor : IDriverSettingsDescriptor
         new("fullCurrent", SettingFieldType.Boolean, "SkyWatcherFullCurrent", Advanced: true),
         new("goToDecPulse", SettingFieldType.Boolean, "SkyWatcherGoToDecPulse", Advanced: true),
         new("replyTimeoutMilliseconds", SettingFieldType.Integer, "SkyWatcherReplyTimeout", 50, 5000, Advanced: true),
+        new("adaptiveReplyTimeout", SettingFieldType.Boolean, "SkyWatcherAdaptiveTimeout", Advanced: true),
         new("breakSteps", SettingFieldType.Integer, "SkyWatcherBreakSteps", 0, 100000, Advanced: true),
         new("customStepsAxis1", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis1", 0, 100_000_000, Advanced: true),
         new("customStepsAxis2", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis2", 0, 100_000_000, Advanced: true)

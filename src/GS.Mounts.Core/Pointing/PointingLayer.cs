@@ -125,6 +125,7 @@ public sealed class PointingLayer : IDisposable
     private AltAzTracker? _tracker;
     private long _refreshedAt;
     private long _positionsChangedAt = long.MinValue;
+    private int _redefining;
     private volatile bool _closed;
     private long _settledAt = long.MinValue;
     // Stops that are still waiting for the axes to come to rest.
@@ -193,7 +194,7 @@ public sealed class PointingLayer : IDisposable
             () => ApplyTracking(false), options.AtPark);
         _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
-            options.SyncLimitDegrees);
+            options.SyncLimitDegrees, redefine: Redefine);
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
@@ -287,6 +288,9 @@ public sealed class PointingLayer : IDisposable
 
     // ---- State -------------------------------------------------------------------------------------------
 
+    // The last reading of a tracking mount was past a limit. Written with _apply held.
+    private bool _pastLimit;
+
     /// <summary>Parked.</summary>
     public bool AtPark => _parking.AtPark;
 
@@ -348,12 +352,23 @@ public sealed class PointingLayer : IDisposable
     public long PositionsChangedTimestamp => Interlocked.Read(ref _positionsChangedAt);
 
     /// <summary>
+    /// Whether the position counters are being written now. A position read meanwhile may be of either place, or of
+    /// one axis in each.
+    /// </summary>
+    public bool RedefiningPositions => Volatile.Read(ref _redefining) > 0;
+
+    /// <summary>
     /// When a motion last ended. A position measured before then may be of a mount still on its way, so it must
     /// not be reported as where the mount arrived.
     /// </summary>
     public long SettledTimestamp => Interlocked.Read(ref _settledAt);
 
-    private void MarkSettled() => Interlocked.Exchange(ref _settledAt, _time.GetTimestamp());
+    private void MarkSettled()
+    {
+        // A reading from before the motion says nothing of where the mount is after it.
+        _pastLimit = false;
+        Interlocked.Exchange(ref _settledAt, _time.GetTimestamp());
+    }
 
     // ---- Start, update and stop --------------------------------------------------------------------------
 
@@ -410,6 +425,15 @@ public sealed class PointingLayer : IDisposable
         Report(unstopped);
         Report(fault);
         ParkIfAsked(fault);
+    }
+
+    /// <summary>What a poll with no position to act on still does: asks again for any stop not yet obeyed.</summary>
+    public void UpdateWithoutPosition()
+    {
+        ApplyNext();
+        string? unstopped;
+        lock (_apply) unstopped = ConfirmStops();
+        Report(unstopped);
     }
 
     // Away from the caller, which may be a poll that a command is waiting for.
@@ -496,7 +520,11 @@ public sealed class PointingLayer : IDisposable
     {
         string? fault = null;
         if (polled is { } seen) NoteSide(seen);
-        if (_parking.AtPark || _motion is not null) return null;
+        if (_parking.AtPark || _motion is not null)
+        {
+            _pastLimit = false;
+            return null;
+        }
         var moving = MovingByCommand;
         if (moving || _tracking)
         {
@@ -508,7 +536,11 @@ public sealed class PointingLayer : IDisposable
             var (passed, park) = !_options.LimitsOn ? default
                 : moving ? ReachedWhileMoving(at, excess)
                 : Reached(excess);
-            if (passed is not null)
+            // A tracking mount creeps, and one reading past a limit may be wrong: the next one decides. A mount
+            // being moved cannot be given that long.
+            var doubted = passed is not null && !moving && !_pastLimit;
+            _pastLimit = doubted;
+            if (passed is not null && !doubted)
             {
                 NoteLimit(passed, park);
                 fault = StopWithFault($"The {passed} limit was passed; the mount was stopped", FaultKind.Limit);
@@ -518,9 +550,11 @@ public sealed class PointingLayer : IDisposable
                     _limitPark = park;
                 }
             }
-            else
+            else if (passed is null)
                 (_moveExcess, _movedFrom) = (excess, at);
         }
+        else
+            _pastLimit = false;
         if (fault is null)
         {
             if (_tracking && AltAz && _time.GetElapsedTime(_refreshedAt) >= _refreshAfter)
@@ -1949,11 +1983,26 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private void SetPosition(AxisPosition at)
+    private void SetPosition(AxisPosition at) => Redefine(() =>
     {
         _mount.SetAxisPosition(Axis.Axis1, Steps(Axis.Axis1, at.Axis1Degrees));
         _mount.SetAxisPosition(Axis.Axis2, Steps(Axis.Axis2, at.Axis2Degrees));
-        PositionsChanged();
+    });
+
+    // Writes the position counters. They are marked as changed even if the writing fails part of the way, and before
+    // they stop counting as being written, so that a reader sees one or the other.
+    private void Redefine(Action write)
+    {
+        Interlocked.Increment(ref _redefining);
+        try
+        {
+            write();
+        }
+        finally
+        {
+            PositionsChanged();
+            Interlocked.Decrement(ref _redefining);
+        }
     }
 
     private void PositionsChanged()

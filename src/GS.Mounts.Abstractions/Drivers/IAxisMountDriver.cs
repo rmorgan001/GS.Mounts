@@ -26,6 +26,12 @@ public interface IAxisMountDriver : IMountDriver, IAxisActuator
     AlignmentMode Alignment { get; }
 
     /// <summary>
+    /// The first two requests of a poll read one axis each, in replies that do not say which: they are sent with
+    /// nothing between them, and are one position only if they come close together.
+    /// </summary>
+    bool PositionsArePaired(IReadOnlyList<MountRequest> poll) => false;
+
+    /// <summary>
     /// Submits the express requests that begin a pulse and returns them without waiting, so that the
     /// caller can time the pulse. The first request is the one whose arrival starts it.
     /// </summary>

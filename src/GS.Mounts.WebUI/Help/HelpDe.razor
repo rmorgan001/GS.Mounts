@@ -93,6 +93,19 @@
                 brauchen.</dd>
             <dt>Abfrageintervall</dt>
             <dd>Wie oft die Position gelesen wird, während die Montierung sich bewegt und während sie ruht.</dd>
+            <dt>Zulässiger Positionssprung (°)</dt>
+            <dd>Unter <strong>Erweitert</strong> in der ersten Karte der Montierung, für jede Art von Montierung. Eine
+                gelesene Position kann falsch sein, etwa durch eine verstümmelte oder vertauschte Antwort auf einer
+                schlechten Leitung. Jede Ablesung wird deshalb damit verglichen, wie weit sich die Achsen seit der
+                letzten gültigen bewegt haben können; dieser Wert ist der zusätzlich erlaubte Abstand. Eine weiter
+                entfernte Ablesung wird <em>zurückgehalten</em>: die letzte gültige Position bleibt angezeigt, nichts,
+                auch keine Grenze, reagiert auf die Ablesung, und das Protokoll meldet <samp>Position rejected</samp>.
+                Stimmen drei Ablesungen über den neuen Ort überein, wird er übernommen, etwa wenn eine Handsteuerung die
+                Montierung bewegt hat; das Protokoll meldet <samp>The position jumped and stayed</samp>. Eine schwenkende
+                Montierung ohne gültige Position seit zwei Sekunden oder länger wird gestoppt. Die üblichen 0,5° passen
+                für die meisten Montierungen. Nur in kleinen Schritten erhöhen, wenn Ablesungen verworfen werden, obwohl
+                die Montierung richtig arbeitet; je größer der Wert, desto größere Fehler kommen durch. Von 0,1 bis 10.
+                Gilt bei verbundener Montierung sofort.</dd>
             <dt>Einstellungen des Simulatortreibers</dt>
             <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Unter
                 <strong>Erweitert</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie

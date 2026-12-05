@@ -37,6 +37,11 @@ public sealed record MountStateOptions
 
     /// <summary>Time the controller takes to read its position.</summary>
     public TimeSpan ControllerDelay { get; init; }
+
+    /// <summary>
+    /// How far, in degrees, a position read may be beyond where the axes could have moved before it is held.
+    /// </summary>
+    public double PositionJumpAllowanceDegrees { get; init; } = 0.5;
 }
 
 /// <summary>How the latest polls compare with what was asked.</summary>
@@ -56,8 +61,21 @@ public sealed class MountStateService : IMountStateService, IDisposable
     // Samples closer together than this say nothing about the rate.
     private static readonly TimeSpan ShortestRateBase = TimeSpan.FromMilliseconds(5);
 
+    // The most any mount is taken to be able to turn at, where its driver claims less, and the allowance over what it
+    // claims or is asked for.
+    private const double LeastFastest = 5; // degrees a second
+    private const double RateAllowance = 1.5;
+    // How long after a motion ends the axes may still be moving faster than what is now asked of them.
+    private static readonly TimeSpan RunOn = TimeSpan.FromSeconds(2);
+    private const int FreshReads = 4;
+
     private sealed record Sample(AxisSample Axis1, AxisSample Axis2, long Ticks, double UncertaintyMs, long SentTicks)
     {
+        public PositionQuality Quality { get; init; }
+
+        // The two axes were read too far apart to be one position.
+        public bool Apart { get; init; }
+
         public AxisPosition Position => new(Axis1.Degrees, Axis2.Degrees);
     }
 
@@ -74,7 +92,15 @@ public sealed class MountStateService : IMountStateService, IDisposable
     private PointingLayer? _layer;
     private AxisGeometry? _geometry;
     private Sample? _sample;
+    private PositionQuality _quality;
     private volatile MountSnapshot? _current;
+    private readonly Lock _judging = new();
+    private readonly PositionFilter _filter = new();
+    private readonly long _origin;
+    private long _redefinedAt;
+    // The last good position a poll gave, and whether its loss has already stopped the mount.
+    private long _goodAt;
+    private bool _lost;
     private long _version;
     private Thread? _thread;
     // When the latest polls were sent, for the rate achieved.
@@ -93,6 +119,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
         _waiter = waiter;
         _celestial = celestial;
         _options = options;
+        _origin = clock.GetTimestamp();
     }
 
     /// <inheritdoc />
@@ -109,6 +136,10 @@ public sealed class MountStateService : IMountStateService, IDisposable
     /// <see cref="ReadFreshPosition"/>, so it is created after the service.
     /// </summary>
     public void Attach(PointingLayer layer) => _layer = layer;
+
+    /// <summary>Takes up a changed position jump allowance.</summary>
+    public void SetPositionJumpAllowance(double degrees) =>
+        _options = _options with { PositionJumpAllowanceDegrees = degrees };
 
     /// <summary>Changes how often the mount is polled, from the next poll on.</summary>
     public void SetIntervals(TimeSpan active, TimeSpan idle) =>
@@ -193,7 +224,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
     /// <summary>One poll: measure, let the pointing layer act on it, publish. False if the mount did not answer.</summary>
     public bool PollOnce()
     {
-        var sample = TrySample();
+        var sample = TryMeasure();
         if (sample is not null)
         {
             lock (_polls)
@@ -208,27 +239,115 @@ public sealed class MountStateService : IMountStateService, IDisposable
             }
             try
             {
-                Layer.Update(sample.Position, sample.SentTicks);
+                if (sample.Quality == PositionQuality.Good) Layer.Update(sample.Position, sample.SentTicks);
+                else Layer.UpdateWithoutPosition();
             }
             catch (Exception e)
             {
                 System.Diagnostics.Trace.TraceError("Updating the pointing layer: {0}", e.Message);
             }
         }
+        WatchForLoss(sample);
         Publish(sample);
         return sample is not null;
     }
 
+    // A mount in motion whose position is not known cannot be kept within its limits: after the age past which a
+    // position is no longer used, it is stopped. A tracking mount is left to the link until the link is in trouble.
+    private void WatchForLoss(Sample? sample)
+    {
+        var now = _clock.GetTimestamp();
+        if (sample is { Quality: PositionQuality.Good } || _goodAt == 0)
+        {
+            (_goodAt, _lost) = (now, false);
+            return;
+        }
+        var layer = Layer;
+        if (_lost || !(layer.Slewing || (layer.Tracking && _link.State == LinkState.Degraded))) return;
+        var without = _clock.GetElapsedTime(_goodAt, now);
+        if (without <= StaleLimit) return;
+        _lost = true;
+        // Away from this thread: ending a motion waits for it, and it may be waiting for the link.
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try
+            {
+                layer.ReportFault(
+                    $"There was no good position for {without.TotalSeconds:0.#} seconds while the mount was moving; it was stopped");
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.TraceError("Stopping for a lost position: {0}", e.Message);
+            }
+        });
+    }
+
     /// <summary>Measures and publishes at once, so that the effect of a command can be read straight after it.</summary>
-    public void Refresh() => Publish(TrySample());
+    public void Refresh() => Publish(TryMeasure());
 
     /// <summary>
     /// Asks the mount where it is now. For the pointing layer, which must not act on a position measured before
     /// its last command.
     /// </summary>
     /// <exception cref="MountException">The mount did not answer.</exception>
-    public AxisPosition ReadFreshPosition() => TrySample()?.Position
-        ?? throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
+    public AxisPosition ReadFreshPosition()
+    {
+        for (var read = 0; read < FreshReads; read++)
+        {
+            var sample = TryMeasure() ?? throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
+            if (sample.Quality != PositionQuality.Held) return sample.Position;
+        }
+        throw new MountException("The positions the mount reports cannot be right", ReplyStatus.BadChars);
+    }
+
+    // A read and what it is worth. The first after the counters are redefined is read again at once, to be borne out.
+    private Sample? TryMeasure()
+    {
+        for (var read = 1; ; read++)
+        {
+            if (TrySample() is not { } sample) return null;
+            var verdict = Judge(sample);
+            // Read while the counters were being written: of no use, and nothing wrong with the mount.
+            if (verdict is null) return sample with { Quality = PositionQuality.Held };
+            if (verdict == PositionVerdict.Unconfirmed && read < FreshReads) continue;
+            if (verdict == PositionVerdict.ConfirmedJump)
+                System.Diagnostics.Trace.TraceWarning("The position jumped and stayed: {0}", sample.Position);
+            if (verdict == PositionVerdict.Rejected)
+                System.Diagnostics.Trace.TraceWarning("Position rejected: {0}", sample.Position);
+            return sample with
+            {
+                Quality = verdict is PositionVerdict.Rejected or PositionVerdict.Unconfirmed ? PositionQuality.Held
+                    : sample.Apart ? PositionQuality.Degraded
+                    : PositionQuality.Good
+            };
+        }
+    }
+
+    private PositionVerdict? Judge(Sample sample)
+    {
+        lock (_judging)
+        {
+            var layer = Layer;
+            // Asked before the time of the last change: the change is marked before the writing is said to be over.
+            if (layer.RedefiningPositions) return null;
+            var redefined = layer.PositionsChangedTimestamp;
+            if (redefined != _redefinedAt)
+            {
+                _filter.Reset();
+                _redefinedAt = redefined;
+            }
+            // Measured before the counters were redefined: it is of no use to anyone, and the layer knows.
+            if (sample.SentTicks < redefined) return PositionVerdict.Accepted;
+
+            var fastest = Math.Max(_driver.Capabilities.Speed?.MaximumDegreesPerSecond ?? 0, LeastFastest) * RateAllowance;
+            var settled = layer.SettledTimestamp;
+            var free = layer.Slewing || (settled != 0 && _clock.GetElapsedTime(settled, sample.SentTicks) < RunOn);
+            double Expected(Axis axis) => free ? fastest : Math.Abs(layer.DesiredRate(axis)) * RateAllowance;
+            _filter.AllowanceDegrees = _options.PositionJumpAllowanceDegrees;
+            return _filter.Check(sample.Position, _clock.GetElapsedTime(_origin, sample.Ticks),
+                Expected(Axis.Axis1), Expected(Axis.Axis2), fastest);
+        }
+    }
 
     /// <summary>
     /// The state to report now: the latest snapshot, or the position projected forward from it if it is older
@@ -283,7 +402,9 @@ public sealed class MountStateService : IMountStateService, IDisposable
         try
         {
             var requests = _driver.BuildPoll();
-            foreach (var request in requests) _link.Submit(request);
+            var paired = _driver.PositionsArePaired(requests);
+            if (paired) _link.SubmitGroup([requests[0], requests[1]]);
+            foreach (var request in requests.Skip(paired ? 2 : 0)) _link.Submit(request);
             var responses = new MountResponse[requests.Count];
             for (var i = 0; i < requests.Count; i++)
             {
@@ -301,7 +422,10 @@ public sealed class MountStateService : IMountStateService, IDisposable
             var uncertainty = first.FirstByteTicks > first.SendEndTicks
                 ? _clock.GetElapsedTime(first.SendEndTicks, first.FirstByteTicks).TotalMilliseconds
                 : 0;
-            return new Sample(result.Axis1, result.Axis2, ticks, uncertainty, first.SendStartTicks);
+            return new Sample(result.Axis1, result.Axis2, ticks, uncertainty, first.SendStartTicks)
+            {
+                Apart = paired && PairedRead.IsApart(requests[0], requests[1], _clock)
+            };
         }
         catch (Exception e)
         {
@@ -318,7 +442,11 @@ public sealed class MountStateService : IMountStateService, IDisposable
         {
             // A sample overtaken by a newer one is dropped.
             if (sample is not null && (_sample is null || sample.SentTicks >= _sample.SentTicks))
-                _sample = WithRates(sample, _sample);
+            {
+                _quality = sample.Quality;
+                // A read that cannot be right replaces nothing; the last good one goes on ageing.
+                if (sample.Quality != PositionQuality.Held) _sample = WithRates(sample, _sample);
+            }
             if (_sample is null) return;
             snapshot = Compose(_sample, ++_version);
             _current = snapshot;
@@ -359,7 +487,7 @@ public sealed class MountStateService : IMountStateService, IDisposable
             version, sample.Ticks, sample.UncertaintyMs, default, sample.Axis1, sample.Axis2, default, default, 0,
             PierSide.Unknown, layer.Tracking, layer.TrackingRate, layer.RightAscensionRate, layer.DeclinationRate,
             slew, layer.AtPark, false, layer.IsPulsing(Axis.Axis1), layer.IsPulsing(Axis.Axis2), _link.State,
-            layer.Fault));
+            layer.Fault, _quality));
     }
 
     // Everything that follows from the axis angles and the time.

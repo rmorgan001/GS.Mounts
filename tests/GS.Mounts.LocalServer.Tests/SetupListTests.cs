@@ -46,6 +46,32 @@ public sealed class SetupListTests : IDisposable
         [.. Enumerable.Range(from, to - from + 1).Select(i => i.ToString(CultureInfo.InvariantCulture))];
 
     [Fact]
+    public void The_position_jump_allowance_starts_at_half_a_degree_and_is_saved_as_typed()
+    {
+        var view = View();
+        view.PositionJumpAllowance.ShouldBe("0.5");
+        view.PositionJumpAllowance = "1.5";
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(1.5);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("11")]
+    [InlineData("half")]
+    public void A_position_jump_allowance_that_cannot_be_used_is_not_saved(string typed)
+    {
+        var view = View();
+        view.PositionJumpAllowance = typed;
+
+        view.Save().ShouldBeFalse();
+
+        _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(0.5);
+    }
+
+    [Fact]
     public void Guide_rates_run_from_0_to_100_percent_and_start_at_50()
     {
         var view = View();

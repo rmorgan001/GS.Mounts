@@ -52,8 +52,12 @@ public sealed class AdvancedFieldTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        var folded = Regex.Match(page, "<details class=\"advanced\"([^>]*)>(.*?)</details>", RegexOptions.Singleline);
-        folded.Success.ShouldBeTrue();
+        var folds = Regex.Matches(page, "<details class=\"advanced\"([^>]*)>(.*?)</details>", RegexOptions.Singleline);
+        // The mount's own seldom needed setting has a fold of its own, with what it is for.
+        var own = folds.Single(f => f.Value.Contains("Position jump allowance"));
+        own.Groups[1].Value.ShouldNotContain("open");
+        own.Value.ShouldContain("Position rejected");
+        var folded = folds.Single(f => f.Value.Contains("Fastest rate"));
         folded.Groups[1].Value.ShouldNotContain("open");
         folded.Groups[2].Value.ShouldContain("<summary>Advanced</summary>");
         var outside = page.Remove(folded.Index, folded.Length);

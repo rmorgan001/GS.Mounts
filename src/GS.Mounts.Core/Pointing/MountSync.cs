@@ -35,10 +35,11 @@ public sealed class SyncRefusedException(string message) : InvalidOperationExcep
 /// <param name="pause">Waits for a time; returns false if cancelled first.</param>
 /// <param name="limitDegrees">Largest change allowed on either axis, or null for no limit.</param>
 /// <param name="stopTimeout">Longest wait for the axes to stop.</param>
+/// <param name="redefine">Runs the writing of the axis positions, so that reads taken meanwhile can be told apart.</param>
 public sealed class MountSync(
     AxisGeometry geometry, IAxisActuator mount, Func<AxisPosition> position, Action<string> requireUnparked,
     Func<bool> isTracking, Action<bool> setTracking, Func<TimeSpan, CancellationToken, bool> pause,
-    double? limitDegrees, TimeSpan? stopTimeout = null)
+    double? limitDegrees, TimeSpan? stopTimeout = null, Action<Action>? redefine = null)
 {
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     internal double? LimitDegrees { get; set; } = limitDegrees;
@@ -90,17 +91,20 @@ public sealed class MountSync(
         StopAxes();
         // Read again: the mount may have moved while it was stopping, and this is what an undo returns to.
         var stopped = position();
-        Set(Axis.Axis1, target.Axis1Degrees);
-        try
+        Redefine(() =>
         {
-            Set(Axis.Axis2, target.Axis2Degrees);
-        }
-        catch
-        {
-            // One axis redefined and the other not would point nowhere real.
-            Set(Axis.Axis1, stopped.Axis1Degrees);
-            throw;
-        }
+            Set(Axis.Axis1, target.Axis1Degrees);
+            try
+            {
+                Set(Axis.Axis2, target.Axis2Degrees);
+            }
+            catch
+            {
+                // One axis redefined and the other not would point nowhere real.
+                Set(Axis.Axis1, stopped.Axis1Degrees);
+                throw;
+            }
+        });
         if (restoreTracking) setTracking(true);
     }
 
@@ -127,6 +131,12 @@ public sealed class MountSync(
                 throw new SlewException(SlewFailure.TimedOut, "The axes did not stop for the sync");
             if (!pause(PollInterval, CancellationToken.None)) throw new OperationCanceledException();
         }
+    }
+
+    private void Redefine(Action write)
+    {
+        if (redefine is null) write();
+        else redefine(write);
     }
 
     private void Set(Axis axis, double degrees) =>
