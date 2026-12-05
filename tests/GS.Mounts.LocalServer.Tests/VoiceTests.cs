@@ -318,10 +318,10 @@ public sealed class VoiceTests : IDisposable
         voice.ShouldNotContain(">Name <input");
         // The name heads the first card, named for the slot.
         var first = System.Text.RegularExpressions.Regex.Match(
-            setup, "<div class=\"cards settings\">\\s*<section[^>]*>(.*?)</section>",
+            setup, "<div class=\"cards settings\"[^>]*>\\s*<section[^>]*>(.*?)</section>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
         first.ShouldContain("GS Mount 1</h3>");
-        System.Text.RegularExpressions.Regex.IsMatch(first, "</h3>\\s*<label[^>]*>Name <input").ShouldBeTrue(first);
+        System.Text.RegularExpressions.Regex.IsMatch(first, "</h3>(?:\\s|<!--.*?-->|<div class=\"setting-help\"[^>]*>)*<label[^>]*>Name <input").ShouldBeTrue(first);
         System.Text.RegularExpressions.Regex.Matches(setup, ">Name <input").Count.ShouldBe(1);
     }
 }

@@ -35,44 +35,56 @@ else
             <Notice>@Text["DisconnectToChange", Slot]</Notice>
         }
 
-        <div class="cards settings">
-            <section>
+        <div class="cards settings" data-cards="setup">
+            <section data-card="mount">
                 <h3>@Text["Mount", Slot]</h3>
-                <label>@Text["Name"] <input @bind="_view.DisplayName" /></label>
-                <label>@Text["Driver"]
-                    <select @bind="_view.DriverId" disabled="@_view.Connected">
-                        <option value="">@Text["NotConfigured"]</option>
-                        @foreach (var driver in _view.Drivers)
-                        {
-                            <option value="@driver.DriverId">@driver.DisplayName</option>
-                        }
-                    </select>
-                </label>
-                @if (_view.NeedsConnection)
-                {
-                    <label>@Text["Connection"]
-                        <select @bind="_view.ConnectionKind" disabled="@_view.Connected">
-                            <option value="@TransportKind.Serial">@Text["ConnectionSerial"]</option>
-                            <option value="@TransportKind.Udp">@Text["ConnectionNetwork"]</option>
+                <FieldHelp About="@(Text["Name"])" Note="@Text["TipName"]">
+                    <label>@Text["Name"] <input @bind="_view.DisplayName" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["Driver"])" Note="@Text["TipDriver"]">
+                    <label>@Text["Driver"]
+                        <select @bind="_view.DriverId" disabled="@_view.Connected">
+                            <option value="">@Text["NotConfigured"]</option>
+                            @foreach (var driver in _view.Drivers)
+                            {
+                                <option value="@driver.DriverId">@driver.DisplayName</option>
+                            }
                         </select>
                     </label>
+                </FieldHelp>
+                @if (_view.NeedsConnection)
+                {
+                    <FieldHelp About="@(Text["Connection"])" Note="@Text["TipConnection"]">
+                        <label>@Text["Connection"]
+                            <select @bind="_view.ConnectionKind" disabled="@_view.Connected">
+                                <option value="@TransportKind.Serial">@Text["ConnectionSerial"]</option>
+                                <option value="@TransportKind.Udp">@Text["ConnectionNetwork"]</option>
+                            </select>
+                        </label>
+                    </FieldHelp>
                     @if (_view.ConnectionKind == TransportKind.Udp)
                     {
-                        <label>@Text["NetworkAddress"] <input @bind="_view.NetworkAddress" disabled="@_view.Connected" /></label>
-                        <label>@Text["NetworkPort"]
-                            <input @bind="_view.NetworkPort" inputmode="numeric" disabled="@_view.Connected" /></label>
+                        <FieldHelp About="@(Text["NetworkAddress"])" Note="@Text["TipNetworkAddress"]">
+                            <label>@Text["NetworkAddress"] <input @bind="_view.NetworkAddress" disabled="@_view.Connected" /></label>
+                        </FieldHelp>
+                        <FieldHelp About="@(Text["NetworkPort"])" Note="@Text["TipNetworkPort"]">
+                            <label>@Text["NetworkPort"]
+                                <input @bind="_view.NetworkPort" inputmode="numeric" disabled="@_view.Connected" /></label>
+                        </FieldHelp>
                     }
                     else
                     {
-                        <label>@Text["SerialPort"]
-                            <select @bind="_view.SerialPort" disabled="@_view.Connected">
-                                <option value="">@Text["ChoosePort"]</option>
-                                @foreach (var option in _view.PortOptions)
-                                {
-                                    <option value="@option.Port">@(!option.Present ? Text["PortMissing", option.Port] : option.Usb ? Text["PortUsb", option.Port] : option.Port)</option>
-                                }
-                            </select>
-                        </label>
+                        <FieldHelp About="@(Text["SerialPort"])" Note="@Text["TipSerialPort"]">
+                            <label>@Text["SerialPort"]
+                                <select @bind="_view.SerialPort" disabled="@_view.Connected">
+                                    <option value="">@Text["ChoosePort"]</option>
+                                    @foreach (var option in _view.PortOptions)
+                                    {
+                                        <option value="@option.Port">@(!option.Present ? Text["PortMissing", option.Port] : option.Usb ? Text["PortUsb", option.Port] : option.Port)</option>
+                                    }
+                                </select>
+                            </label>
+                        </FieldHelp>
                         @if (_view.NoPorts)
                         {
                             <p role="status">@Text["NoSerialPorts"]</p>
@@ -80,153 +92,223 @@ else
                         <div class="row">
                             <button type="button" @onclick="_view.RefreshPorts" disabled="@_view.Connected">@Text["RefreshPorts"]</button>
                         </div>
-                        <label>@Text["BaudRate"]
-                            <select @bind="_view.Baud" disabled="@_view.Connected">
-                                @foreach (var speed in _view.BaudChoices)
-                                {
-                                    <option value="@speed">@speed</option>
-                                }
-                            </select>
-                        </label>
+                        <FieldHelp About="@(Text["BaudRate"])" Note="@Text["TipBaudRate"]">
+                            <label>@Text["BaudRate"]
+                                <select @bind="_view.Baud" disabled="@_view.Connected">
+                                    @foreach (var speed in _view.BaudChoices)
+                                    {
+                                        <option value="@speed">@speed</option>
+                                    }
+                                </select>
+                            </label>
+                        </FieldHelp>
                     }
                 }
                 @if (_view.CommandSetField is { } commands)
                 {
-                    <label>@Text[commands.LabelResourceKey]
-                        <select name="CommandSet" value="@_view.CommandSet"
-                                disabled="@(_view.Connected && commands.LockedWhileConnected)"
-                                @onchange="e => _view.CommandSet = e.Value?.ToString() ?? string.Empty">
-                            <option value="True" disabled="@_view.AdvancedUnsupported">@Text["CommandSetAdvanced"]</option>
-                            <option value="False">@Text["CommandSetBasic"]</option>
-                        </select>
-                    </label>
+                    <FieldHelp About="@(Text[commands.LabelResourceKey])" Note="@Text["TipCommandSet"]">
+                        <label>@Text[commands.LabelResourceKey]
+                            <select name="CommandSet" value="@_view.CommandSet"
+                                    disabled="@(_view.Connected && commands.LockedWhileConnected)"
+                                    @onchange="e => _view.CommandSet = e.Value?.ToString() ?? string.Empty">
+                                <option value="True" disabled="@_view.AdvancedUnsupported">@Text["CommandSetAdvanced"]</option>
+                                <option value="False">@Text["CommandSetBasic"]</option>
+                            </select>
+                        </label>
+                    </FieldHelp>
                     @if (_view.AdvancedUnsupported)
                     {
                         <p role="status">@Text["CommandSetUnsupported", _view.FirmwareVersion!]</p>
                     }
                 }
-                <label>@Text["Control"]
-                    <select @bind="_view.ControlMode">
-                        @foreach (var mode in Enum.GetValues<ControlMode>())
-                        {
-                            <option value="@mode">@Text["Control" + mode]</option>
-                        }
-                    </select>
-                </label>
-                <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
-                <label title="@Text["PollNote"]">@Text["ActiveInterval"]
-                    <select @bind="_view.ActiveIntervalMs">
-                        @foreach (var interval in _view.ActiveIntervalChoices)
-                        {
-                            <option value="@interval">@interval ms</option>
-                        }
-                    </select>
-                </label>
-                <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
+                <FieldHelp About="@(Text["Control"])" Note="@Text["TipControl"]">
+                    <label>@Text["Control"]
+                        <select @bind="_view.ControlMode">
+                            @foreach (var mode in Enum.GetValues<ControlMode>())
+                            {
+                                <option value="@mode">@Text["Control" + mode]</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["AllowRaw"])" Note="@Text["TipAllowRaw"]">
+                    <label class="check"><input type="checkbox" @bind="_view.AllowRawCommands" /> @Text["AllowRaw"]</label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["ActiveInterval"])" Note="@Text["TipActiveInterval"]">
+                    <label title="@Text["PollNote"]">@Text["ActiveInterval"]
+                        <select @bind="_view.ActiveIntervalMs">
+                            @foreach (var interval in _view.ActiveIntervalChoices)
+                            {
+                                <option value="@interval">@interval ms</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["IdleInterval"])" Note="@Text["TipIdleInterval"]">
+                    <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
+                </FieldHelp>
             </section>
 
-            <section>
+            <section id="advanced" data-card="advanced">
+                <h3>@Text["Advanced"]</h3>
+                <FieldHelp About="@(Text["PositionJumpAllowance"])" Note="@Text["PositionJumpAllowanceNote"]">
+                    <label>@Text["PositionJumpAllowance"]
+                        <input name="PositionJumpAllowance" inputmode="decimal" @bind="_view.PositionJumpAllowance" />
+                    </label>
+                </FieldHelp>
+                @foreach (var field in _view.AdvancedFields)
+                {
+                    <FieldHelp @key="field.Key" About="@(Text[field.LabelResourceKey])" Note="@Text["Tip" + field.LabelResourceKey]">
+                        @Editor(field)
+                    </FieldHelp>
+                }
+                <div class="row"><button type="button" @onclick="_view.ResetAdvanced">@Text["ResetToDefaults"]</button></div>
+                @if (_view.DialogFields.Count > 0)
+                {
+                    <div class="stack">
+                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
+                    </div>
+                }
+            </section>
+
+            <section data-card="site">
                 <h3>@Text["Site"]</h3>
                 @if (_gps is not null)
                 {
                     <div class="row"><button type="button" @onclick="_gps.Open">GPS</button></div>
                 }
-                <label>@Text["SavedSite"]
-                    <select @bind="_view.SiteChoice">
-                        <option value="">@Text["CustomSite"]</option>
-                        @foreach (var site in _view.Sites)
-                        {
-                            <option value="@site.Id">@site.Name</option>
-                        }
-                        @if (_view.SiteMissing)
-                        {
-                            <option value="@_view.SiteChoice">@Text["SiteGone", _view.SiteChoice]</option>
-                        }
-                    </select>
-                </label>
+                <FieldHelp About="@(Text["SavedSite"])" Note="@Text["TipSavedSite"]">
+                    <label>@Text["SavedSite"]
+                        <select @bind="_view.SiteChoice">
+                            <option value="">@Text["CustomSite"]</option>
+                            @foreach (var site in _view.Sites)
+                            {
+                                <option value="@site.Id">@site.Name</option>
+                            }
+                            @if (_view.SiteMissing)
+                            {
+                                <option value="@_view.SiteChoice">@Text["SiteGone", _view.SiteChoice]</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
                 @if (_view.IsLinked)
                 {
                     @if (_view.Chosen is { } linked)
                     {
                         var culture = System.Globalization.CultureInfo.CurrentCulture;
-                        <label>@Text["Latitude"] <input value="@linked.LatitudeDeg.ToString("0.######", culture)" disabled /></label>
+                        <FieldHelp About="@(Text["Latitude"])" Note="@Text["TipLatitude"]">
+                            <label>@Text["Latitude"] <input value="@linked.LatitudeDeg.ToString("0.######", culture)" disabled /></label>
+                        </FieldHelp>
                         <p class="equals">@CoordinateText.Dms(linked.LatitudeDeg, CoordinateAxis.Latitude, culture)</p>
-                        <label>@Text["Longitude"] <input value="@linked.LongitudeDeg.ToString("0.######", culture)" disabled /></label>
+                        <FieldHelp About="@(Text["Longitude"])" Note="@Text["TipLongitude"]">
+                            <label>@Text["Longitude"] <input value="@linked.LongitudeDeg.ToString("0.######", culture)" disabled /></label>
+                        </FieldHelp>
                         <p class="equals">@CoordinateText.Dms(linked.LongitudeDeg, CoordinateAxis.Longitude, culture)</p>
-                        <label>@Text["Elevation"] <input value="@linked.ElevationM.ToString("0.######", culture)" disabled /></label>
-                        <TemperatureBox Disabled="true" Fahrenheit="_view.Fahrenheit"
-                                        FahrenheitChanged="@((bool f) => _view.Fahrenheit = f)"
-                                        Value="@_view.TemperatureOf(linked)" />
+                        <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
+                            <label>@Text["Elevation"] <input value="@linked.ElevationM.ToString("0.######", culture)" disabled /></label>
+                        </FieldHelp>
+                        <FieldHelp About="@(Text["Temperature"])" Note="@Text["TipTemperature"]">
+                            <TemperatureBox Disabled="true" Fahrenheit="_view.Fahrenheit"
+                                            FahrenheitChanged="@((bool f) => _view.Fahrenheit = f)"
+                                            Value="@_view.TemperatureOf(linked)" />
+                        </FieldHelp>
                     }
                 }
                 else
                 {
-                    <label>@Text["Latitude"]
-                        <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
-                               inputmode="decimal" placeholder="51.5" /></label>
+                    <FieldHelp About="@(Text["Latitude"])" Note="@Text["TipLatitude"]">
+                        <label>@Text["Latitude"]
+                            <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                                   inputmode="decimal" placeholder="51.5" /></label>
+                    </FieldHelp>
                     <p class="equals">@_view.LatitudeAlso</p>
-                    <label>@Text["Longitude"]
-                        <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
-                               inputmode="decimal" placeholder="-1.5" /></label>
+                    <FieldHelp About="@(Text["Longitude"])" Note="@Text["TipLongitude"]">
+                        <label>@Text["Longitude"]
+                            <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                                   inputmode="decimal" placeholder="-1.5" /></label>
+                    </FieldHelp>
                     <p class="equals">@_view.LongitudeAlso</p>
-                    <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
-                    <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
-                    <label>@Text["SiteName"] <input @bind="_view.SiteName" maxlength="64" /></label>
+                    <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
+                        <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["Temperature"])" Note="@Text["TipTemperature"]">
+                        <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["SiteName"])" Note="@Text["TipSiteName"]">
+                        <label>@Text["SiteName"] <input @bind="_view.SiteName" maxlength="64" /></label>
+                    </FieldHelp>
                     <div class="row"><button type="button" @onclick="SaveAsNewSite">@Text["SaveAsNewSite"]</button></div>
                 }
-                <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
-                <label>@Text["EquatorialSystem"]
-                    <select @bind="_view.EquatorialSystem">
-                        @foreach (var system in Enum.GetValues<EquatorialSystem>())
-                        {
-                            <option value="@system">@Text["Equatorial" + system]</option>
-                        }
-                    </select>
-                </label>
-                <label class="check" title="@Text["RefractionNote"]">
-                    <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
+                <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]">
+                    <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["EquatorialSystem"])" Note="@Text["TipEquatorialSystem"]">
+                    <label>@Text["EquatorialSystem"]
+                        <select @bind="_view.EquatorialSystem">
+                            @foreach (var system in Enum.GetValues<EquatorialSystem>())
+                            {
+                                <option value="@system">@Text["Equatorial" + system]</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["Refraction"])" Note="@Text["TipRefraction"]">
+                    <label class="check" title="@Text["RefractionNote"]">
+                        <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
+                </FieldHelp>
             </section>
 
-            <section>
+            <section data-card="voice">
                 <h3>@Text["Voice"]</h3>
-                <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
-                <label>@Text["VoicePrefix"]
-                    <input @bind="_view.VoicePrefix" maxlength="@GS.Mounts.Abstractions.Settings.SlotSettings.LongestVoicePrefix" />
-                </label>
-                <fieldset class="voice-areas" disabled="@(!_view.Voice)">
-                    <legend>@Text["VoiceAreas"]</legend>
-                    @foreach (var area in Enum.GetValues<GS.Mounts.Core.Domain.VoiceArea>())
-                    {
-                        <label class="check">
-                            <input type="checkbox" checked="@_view.Speaks(area)"
-                                   @onchange="e => _view.SetSpeaks(area, e.Value is true)" />
-                            @Text["VoiceArea" + area]
-                        </label>
-                    }
-                </fieldset>
+                <FieldHelp About="@(Text["VoiceAnnouncements"])" Note="@Text["TipVoiceAnnouncements"]">
+                    <label class="check"><input type="checkbox" @bind="_view.Voice" /> @Text["VoiceAnnouncements"]</label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["VoicePrefix"])" Note="@Text["TipVoicePrefix"]">
+                    <label>@Text["VoicePrefix"]
+                        <input @bind="_view.VoicePrefix" maxlength="@GS.Mounts.Abstractions.Settings.SlotSettings.LongestVoicePrefix" />
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["VoiceAreas"])" Note="@Text["TipVoiceAreas"]">
+                    <fieldset class="voice-areas" disabled="@(!_view.Voice)">
+                        <legend>@Text["VoiceAreas"]</legend>
+                        @foreach (var area in Enum.GetValues<GS.Mounts.Core.Domain.VoiceArea>())
+                        {
+                            <label class="check">
+                                <input type="checkbox" checked="@_view.Speaks(area)"
+                                       @onchange="e => _view.SetSpeaks(area, e.Value is true)" />
+                                @Text["VoiceArea" + area]
+                            </label>
+                        }
+                    </fieldset>
+                </FieldHelp>
                 @if (_view.CanSpeak)
                 {
-                    <label>@Text["Voice"]
-                        <select @bind="_view.VoiceName">
-                            <option value="">@Text["Default"]</option>
-                            @foreach (var voice in _view.Voices)
-                            {
-                                <option value="@voice">@voice</option>
-                            }
-                        </select>
-                    </label>
-                    <label>@Text["Volume"]
-                        <select @bind="_view.VoiceVolume">
-                            @for (var volume = 0; volume <= 100; volume += 10)
-                            {
-                                <option value="@volume">@volume</option>
-                            }
-                            @if (_view.VoiceVolume % 10 != 0)
-                            {
-                                <option value="@_view.VoiceVolume">@_view.VoiceVolume</option>
-                            }
-                        </select>
-                    </label>
+                    <FieldHelp About="@(Text["Voice"])" Note="@Text["TipVoice"]">
+                        <label>@Text["Voice"]
+                            <select @bind="_view.VoiceName">
+                                <option value="">@Text["Default"]</option>
+                                @foreach (var voice in _view.Voices)
+                                {
+                                    <option value="@voice">@voice</option>
+                                }
+                            </select>
+                        </label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["Volume"])" Note="@Text["TipVolume"]">
+                        <label>@Text["Volume"]
+                            <select @bind="_view.VoiceVolume">
+                                @for (var volume = 0; volume <= 100; volume += 10)
+                                {
+                                    <option value="@volume">@volume</option>
+                                }
+                                @if (_view.VoiceVolume % 10 != 0)
+                                {
+                                    <option value="@_view.VoiceVolume">@_view.VoiceVolume</option>
+                                }
+                            </select>
+                        </label>
+                    </FieldHelp>
                     <p><small>@Text["VoiceNote"]</small></p>
                     <div class="row">
                         <button type="button" @onclick='() => _view.TryVoice(_view.Spoken(Text["SayOfMount"].Value, Text["SayVoiceActive"].Value))'>@Text["TestVoice"]</button>
@@ -239,92 +321,126 @@ else
                 <ParkCard View="_view" Parks="_parks" Slot="Slot" Changed="StateHasChanged" />
             }
 
-            <section>
+            <section data-card="limits">
                 <h3>@Text["Limits"]</h3>
-                <label>@Text["HorizonLimit"]
-                    <select @bind="_view.MinimumAltitude">
-                        <option value="">@Text["NoLimit"]</option>
-                        @foreach (var degrees in _view.AltitudeChoices)
-                        {
-                            <option value="@degrees">@degrees°</option>
-                        }
-                    </select>
-                </label>
-                <label>@Text["HourAngleEast"]
-                    <select @bind="_view.HourAngleEast">
-                        @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleEast))
-                        {
-                            <option value="@degrees">@degrees°</option>
-                        }
-                    </select>
-                </label>
-                <label>@Text["HourAngleWest"]
-                    <select @bind="_view.HourAngleWest">
-                        @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleWest))
-                        {
-                            <option value="@degrees">@degrees°</option>
-                        }
-                    </select>
-                </label>
-                <label class="check"><input type="checkbox" @bind="_view.SyncLimitOn" /> @Text["SyncLimitOn"]</label>
-                <label>@Text["SyncLimit"]
-                    <select @bind="_view.SyncLimit" disabled="@(!_view.SyncLimitOn)">
-                        <option value="">@Text["NoLimit"]</option>
-                        @foreach (var degrees in _view.SyncLimitChoices)
-                        {
-                            <option value="@degrees">@degrees°</option>
-                        }
-                    </select>
-                </label>
-                <label class="check"><input type="checkbox" name="LimitsOn" @bind="_view.LimitsOn" /> @Text["LimitsOn"]</label>
+                <FieldHelp About="@(Text["HorizonLimit"])" Note="@Text["TipHorizonLimit"]">
+                    <label>@Text["HorizonLimit"]
+                        <select @bind="_view.MinimumAltitude">
+                            <option value="">@Text["NoLimit"]</option>
+                            @foreach (var degrees in _view.AltitudeChoices)
+                            {
+                                <option value="@degrees">@degrees°</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["HourAngleEast"])" Note="@Text["TipHourAngleEast"]">
+                    <label>@Text["HourAngleEast"]
+                        <select @bind="_view.HourAngleEast">
+                            @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleEast))
+                            {
+                                <option value="@degrees">@degrees°</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["HourAngleWest"])" Note="@Text["TipHourAngleWest"]">
+                    <label>@Text["HourAngleWest"]
+                        <select @bind="_view.HourAngleWest">
+                            @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleWest))
+                            {
+                                <option value="@degrees">@degrees°</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["SyncLimitOn"])" Note="@Text["TipSyncLimitOn"]">
+                    <label class="check"><input type="checkbox" @bind="_view.SyncLimitOn" /> @Text["SyncLimitOn"]</label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["SyncLimit"])" Note="@Text["TipSyncLimit"]">
+                    <label>@Text["SyncLimit"]
+                        <select @bind="_view.SyncLimit" disabled="@(!_view.SyncLimitOn)">
+                            <option value="">@Text["NoLimit"]</option>
+                            @foreach (var degrees in _view.SyncLimitChoices)
+                            {
+                                <option value="@degrees">@degrees°</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipLimitsOn"]">
+                    <label class="check"><input type="checkbox" name="LimitsOn" @bind="_view.LimitsOn" /> @Text["LimitsOn"]</label>
+                </FieldHelp>
                 @if (!_view.LimitsOn)
                 {
                     <p class="limit-warning">@Text["LimitsOffWarning"]</p>
                 }
-                <label title="@Text["TrackingLimitNote"]">@Text["TrackingLimit"]
-                    <select name="TrackingLimit" @bind="_view.TrackingLimit">
-                        @foreach (var degrees in _view.TrackingLimitChoices)
-                        {
-                            <option value="@degrees">@degrees°</option>
-                        }
-                    </select>
-                </label>
+                <FieldHelp About="@(Text["TrackingLimit"])" Note="@Text["TipTrackingLimit"]">
+                    <label title="@Text["TrackingLimitNote"]">@Text["TrackingLimit"]
+                        <select name="TrackingLimit" @bind="_view.TrackingLimit">
+                            @foreach (var degrees in _view.TrackingLimitChoices)
+                            {
+                                <option value="@degrees">@degrees°</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
                 @AtLimit("MeridianAction", _view.MeridianAction, v => _view.MeridianAction = v, _view.MeridianPark, v => _view.MeridianPark = v)
                 @AtLimit("HorizonAction", _view.HorizonAction, v => _view.HorizonAction = v, _view.HorizonPark, v => _view.HorizonPark = v)
-                <label class="check"><input type="checkbox" name="HorizonLimitsSlews" @bind="_view.HorizonLimitsSlews" /> @Text["HorizonLimitsSlews"]</label>
+                <FieldHelp About="@(Text["HorizonLimitsSlews"])" Note="@Text["TipHorizonLimitsSlews"]">
+                    <label class="check"><input type="checkbox" name="HorizonLimitsSlews" @bind="_view.HorizonLimitsSlews" /> @Text["HorizonLimitsSlews"]</label>
+                </FieldHelp>
                 <fieldset class="axis-travel">
                     <legend>@Text["AxisTravel"]</legend>
-                    <label>@Text["Axis1Travel"] <input name="Axis1Travel" inputmode="decimal" @bind="_view.Axis1Travel" /></label>
-                    <label>@Text["Axis2Lower"] <input name="Axis2Lower" inputmode="decimal" @bind="_view.Axis2Lower" /></label>
-                    <label>@Text["Axis2Upper"] <input name="Axis2Upper" inputmode="decimal" @bind="_view.Axis2Upper" /></label>
+                    <FieldHelp About="@(Text["Axis1Travel"])" Note="@Text["TipAxis1Travel"]">
+                        <label>@Text["Axis1Travel"] <input name="Axis1Travel" inputmode="decimal" @bind="_view.Axis1Travel" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["Axis2Lower"])" Note="@Text["TipAxis2Lower"]">
+                        <label>@Text["Axis2Lower"] <input name="Axis2Lower" inputmode="decimal" @bind="_view.Axis2Lower" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["Axis2Upper"])" Note="@Text["TipAxis2Upper"]">
+                        <label>@Text["Axis2Upper"] <input name="Axis2Upper" inputmode="decimal" @bind="_view.Axis2Upper" /></label>
+                    </FieldHelp>
                     <p><small>@Text["AxisTravelNote"]</small></p>
                 </fieldset>
             </section>
 
-            <section id="rates">
+            <section id="rates" data-card="rates">
                 <h3>@Text["Rates"]</h3>
                 <h4>@Text["GuideRates"]</h4>
-                <label title="@Text["GuideRateNote"]">@Text["RightAscension"] (%)
-                    <select @bind="_view.GuideRateRa">
-                        @foreach (var percent in _view.GuideRateChoices(_view.GuideRateRa))
-                        {
-                            <option value="@percent">@percent %</option>
-                        }
-                    </select></label>
+                <FieldHelp About="@(Text["RightAscension"])" Note="@Text["TipGuideRateRa"]">
+                    <label title="@Text["GuideRateNote"]">@Text["RightAscension"] (%)
+                        <select @bind="_view.GuideRateRa">
+                            @foreach (var percent in _view.GuideRateChoices(_view.GuideRateRa))
+                            {
+                                <option value="@percent">@percent %</option>
+                            }
+                        </select></label>
+                </FieldHelp>
                 <p class="equals">@(_view.GuideRateRaDegrees.Length > 0 ? $"{_view.GuideRateRaDegrees} °/s" : "")</p>
-                <label title="@Text["GuideRateNote"]">@Text["Declination"] (%)
-                    <select @bind="_view.GuideRateDec">
-                        @foreach (var percent in _view.GuideRateChoices(_view.GuideRateDec))
-                        {
-                            <option value="@percent">@percent %</option>
-                        }
-                    </select></label>
+                <FieldHelp About="@(Text["Declination"])" Note="@Text["TipGuideRateDec"]">
+                    <label title="@Text["GuideRateNote"]">@Text["Declination"] (%)
+                        <select @bind="_view.GuideRateDec">
+                            @foreach (var percent in _view.GuideRateChoices(_view.GuideRateDec))
+                            {
+                                <option value="@percent">@percent %</option>
+                            }
+                        </select></label>
+                </FieldHelp>
                 <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"{_view.GuideRateDecDegrees} °/s" : "")</p>
                 <h4>@Text["BaseRates"]</h4>
-                <label>@Text["RateSidereal"] <input @bind="_view.SiderealRate" inputmode="decimal" /></label>
-                <label>@Text["RateSolar"] <input @bind="_view.SolarRate" inputmode="decimal" /></label>
-                <label>@Text["RateLunar"] <input @bind="_view.LunarRate" inputmode="decimal" /></label>
-                <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
+                <FieldHelp About="@(Text["RateSidereal"])" Note="@Text["TipRateSidereal"]">
+                    <label>@Text["RateSidereal"] <input @bind="_view.SiderealRate" inputmode="decimal" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["RateSolar"])" Note="@Text["TipRateSolar"]">
+                    <label>@Text["RateSolar"] <input @bind="_view.SolarRate" inputmode="decimal" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["RateLunar"])" Note="@Text["TipRateLunar"]">
+                    <label>@Text["RateLunar"] <input @bind="_view.LunarRate" inputmode="decimal" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["RateKing"])" Note="@Text["TipRateKing"]">
+                    <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
+                </FieldHelp>
                 <div class="row"><button type="button" @onclick="_view.ResetRates">@Text["Reset"]</button></div>
                 <div class="stack">
                     <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)">@Text["MoveRates"]</button>
@@ -332,7 +448,7 @@ else
                 </div>
             </section>
 
-            <section id="health">
+            <section id="health" data-card="health">
                 <h3>@Text["HealthThresholds"]</h3>
                 <table class="health-thresholds">
                     <thead><tr><th>@Text["HealthCheck"]</th><th>@Text["ColourAmber"]</th><th>@Text["ColourRed"]</th></tr></thead>
@@ -342,7 +458,11 @@ else
                             var name = Text[$"HealthName{char.ToUpperInvariant(row.Name[0])}{row.Name[1..]}"];
                             var unit = Text[$"HealthUnit{char.ToUpperInvariant(row.Name[0])}{row.Name[1..]}"];
                             <tr>
-                                <td>@name <small>@unit</small></td>
+                                <td>
+                                    <FieldHelp About="@(name)" Note="@Text[$"TipHealth{char.ToUpperInvariant(row.Name[0])}{row.Name[1..]}"]">
+                                        <span>@name <small>@unit</small></span>
+                                    </FieldHelp>
+                                </td>
                                 <td><input inputmode="decimal" aria-label="@name @Text["ColourAmber"]" @bind="row.Amber" /></td>
                                 <td>
                                     @if (row.HasRed)
@@ -356,30 +476,6 @@ else
                 </table>
                 <p><small>@Text["HealthThresholdNote"]</small></p>
                 <button type="button" @onclick="_view.ResetHealth">@Text["HealthReset"]</button>
-            </section>
-
-            <section id="advanced">
-                <h3>@Text["Advanced"]</h3>
-                <div class="setting-help">
-                    <label>@Text["PositionJumpAllowance"]
-                        <input name="PositionJumpAllowance" inputmode="decimal" @bind="_view.PositionJumpAllowance" />
-                    </label>
-                    <details class="help-tip">
-                        <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @Text["PositionJumpAllowance"]">?</summary>
-                        <p>@Text["PositionJumpAllowanceNote"]</p>
-                    </details>
-                </div>
-                @foreach (var field in _view.AdvancedFields)
-                {
-                    @Editor(field)
-                }
-                <div class="row"><button type="button" @onclick="_view.ResetAdvanced">@Text["ResetToDefaults"]</button></div>
-                @if (_view.DialogFields.Count > 0)
-                {
-                    <div class="stack">
-                        <button type="button" @onclick="() => OpenDialog(SetupPart.Driver)">@Text["DriverSettingsFor", _view.DriverName]</button>
-                    </div>
-                }
             </section>
         </div>
 
@@ -468,6 +564,7 @@ else
             {
                 <button type="button" @onclick="Reload">@Text["Discard"]</button>
             }
+            <button type="button" onclick="gsmCards.reset('setup')">@Text["ResetCardOrder"]</button>
         </div>
 }
 
@@ -476,26 +573,30 @@ else
     private RenderFragment AtLimit(
         string key, LimitAction action, Action<LimitAction> chosen, string park, Action<string> parkChosen) => __builder =>
     {
-        <label>@Text[key]
-            <select name="@key" value="@action"
-                    @onchange="e => { if (Enum.TryParse<LimitAction>(e.Value?.ToString(), out var v)) chosen(v); }">
-                @foreach (var choice in new[] { LimitAction.Nothing, LimitAction.StopTracking, LimitAction.Park })
-                {
-                    <option value="@choice">@Text["Limit" + choice]</option>
-                }
-            </select>
-        </label>
-        @if (action == LimitAction.Park)
-        {
-            <label>@Text["LimitParkAt"]
-                <select name="@(key)Park" value="@park" @onchange="e => parkChosen(e.Value?.ToString() ?? string.Empty)">
-                    <option value="">@Text["LimitChoosePark"]</option>
-                    @foreach (var name in _view!.ParkNames)
+        <FieldHelp About="@(Text[key])" Note="@Text["Tip" + key]">
+            <label>@Text[key]
+                <select name="@key" value="@action"
+                        @onchange="e => { if (Enum.TryParse<LimitAction>(e.Value?.ToString(), out var v)) chosen(v); }">
+                    @foreach (var choice in new[] { LimitAction.Nothing, LimitAction.StopTracking, LimitAction.Park })
                     {
-                        <option value="@name">@name</option>
+                        <option value="@choice">@Text["Limit" + choice]</option>
                     }
                 </select>
             </label>
+        </FieldHelp>
+        @if (action == LimitAction.Park)
+        {
+            <FieldHelp About="@(Text["LimitParkAt"])" Note="@Text["TipLimitParkAt"]">
+                <label>@Text["LimitParkAt"]
+                    <select name="@(key)Park" value="@park" @onchange="e => parkChosen(e.Value?.ToString() ?? string.Empty)">
+                        <option value="">@Text["LimitChoosePark"]</option>
+                        @foreach (var name in _view!.ParkNames)
+                        {
+                            <option value="@name">@name</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
         }
         @if (action == LimitAction.Nothing)
         {

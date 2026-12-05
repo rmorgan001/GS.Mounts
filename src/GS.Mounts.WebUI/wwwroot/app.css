@@ -692,10 +692,25 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 /* ===== Arrangement ===== */
 /* A setting with a button beside it that shows what the setting is for, over what follows. */
 .setting-help { display: flex; align-items: center; gap: 8px; position: relative; }
-.setting-help > label { flex: 1; }
-details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; }
+.setting-help > :first-child { flex: 1; min-width: 0; }
+.setting-help > details.help-tip { flex: none; margin-bottom: 8px; }
+details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; width: 1.35rem; height: 1.35rem; font-size: .8rem; }
 details.help-tip > summary::-webkit-details-marker { display: none; }
-details.help-tip > p { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 4px 0 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .9); }
+details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); top: 100%; z-index: 5; margin: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .9); font-size: .9rem; font-weight: 400; color: var(--moon); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; }
+.cards.settings { grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); }
+.cards.settings .setting-help label:not(.check) > input, .cards.settings .setting-help label:not(.check) > select { width: 10rem; flex-basis: 10rem; }
+.cards.settings .setting-help label:not(.check) > .temperature { width: 10rem; flex-basis: 10rem; }
+.cards.settings p.equals { margin-right: calc(1.35rem + 8px); }
+/* In the table of thresholds the words span the card, not the cell they are asked for in; the buttons come first, clear of them. */
+.cards.settings section[data-card="health"] { position: relative; }
+.health-thresholds .setting-help { position: static; }
+.health-thresholds .setting-help > details.help-tip { margin: 0; order: -1; }
+.health-thresholds details.help-tip > p { top: auto; left: calc(18px + 1.35rem + 14px); right: 18px; margin-top: 4px; }
+/* Cards dragged by their headings into another order. */
+[data-cards] > [data-card] > h3 { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cards [data-card][data-card-dragging] { opacity: .5; }
+[data-card-dragging] > h3 { cursor: grabbing; }
+.cards [data-card][data-card-target] { outline: 2px dashed var(--green); outline-offset: 2px; }
 details.advanced { margin-top: 8px; }
 details.advanced summary { cursor: pointer; padding: 6px 0; color: var(--yellow); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 main { width: 100%; max-width: 1360px; margin: 0 auto; }
