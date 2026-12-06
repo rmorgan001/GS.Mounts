@@ -28,11 +28,11 @@ public sealed class SkyWatcherSettingsDescriptor : IDriverSettingsDescriptor
     /// <inheritdoc />
     public IReadOnlyList<DriverSettingField> Fields { get; } = Described(
     [
-        new("mountType", SettingFieldType.Choice, "SkyWatcherMountType", Choices: Enum.GetNames<AlignmentMode>()),
-        new("southernHemisphere", SettingFieldType.Boolean, "SkyWatcherSouthernHemisphere"),
+        new("mountType", SettingFieldType.Choice, "SkyWatcherMountType", Choices: Enum.GetNames<AlignmentMode>(),
+            OnPage: true),
         new("advancedCommandSet", SettingFieldType.Boolean, "CommandSet", CommandSet: true),
         new("alternatePPec", SettingFieldType.Boolean, "SkyWatcherAlternatePPec", Advanced: true),
-        new("encoders", SettingFieldType.Boolean, "SkyWatcherEncoders"),
+        new("encoders", SettingFieldType.Boolean, "SkyWatcherEncoders", OnPage: true),
         new("fullCurrent", SettingFieldType.Boolean, "SkyWatcherFullCurrent", Advanced: true),
         new("goToDecPulse", SettingFieldType.Boolean, "SkyWatcherGoToDecPulse", Advanced: true),
         new("replyTimeoutMilliseconds", SettingFieldType.Integer, "SkyWatcherReplyTimeout", 50, 5000, Advanced: true),

@@ -25,8 +25,8 @@ using GS.Mounts.Infrastructure.Support;
 namespace GS.Mounts.LocalServer.Hosting;
 
 /// <summary>
-/// The account of the computer written at each start, as GSServer writes: GSSEnvironment{date}_{time}.log in the log
-/// folder, the last three kept. The user's, computer's and domain's names are masked, in paths too.
+/// The account of the computer written at each start, as GSServer writes: GSSEnvironment{date}_{time}.log in the
+/// server's folder of the log folder, the last three kept, those of earlier versions in the log folder itself included. The user's, computer's and domain's names are masked, in paths too.
 /// </summary>
 public static class EnvironmentFile
 {
@@ -39,11 +39,12 @@ public static class EnvironmentFile
     private static readonly TimeSpan Allowed = TimeSpan.FromSeconds(30);
 
     /// <summary>Writes the file and removes the oldest beyond three. Returns its path.</summary>
-    /// <param name="folder">The log folder.</param>
+    /// <param name="logFolder">The log folder.</param>
     /// <param name="arguments">The server's arguments.</param>
     /// <exception cref="IOException">It cannot be written.</exception>
-    public static string Write(string folder, IReadOnlyList<string> arguments)
+    public static string Write(string logFolder, IReadOnlyList<string> arguments)
     {
+        var folder = Path.Combine(logFolder, GS.Mounts.Infrastructure.Logging.LogFiles.FolderOf(0));
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder,
             string.Create(CultureInfo.InvariantCulture,
@@ -52,8 +53,7 @@ public static class EnvironmentFile
         File.WriteAllText(temporary, Text(arguments), new UTF8Encoding(true));
         File.Move(temporary, path, overwrite: true);
         // Their names give their order.
-        foreach (var old in Directory.GetFiles(folder, SnapshotService.EnvironmentPrefix + "*.log")
-                     .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).Skip(Kept))
+        foreach (var old in SnapshotService.EnvironmentFiles(logFolder).Skip(Kept))
         {
             try
             {

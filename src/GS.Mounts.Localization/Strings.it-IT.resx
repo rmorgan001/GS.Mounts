@@ -143,7 +143,6 @@
   <data name="SimulatorLatency" xml:space="preserve"><value>Latenza del controllore (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Variazione di latenza (ms)</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>Tipo di montatura</value></data>
-  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Emisfero australe</value></data>
   <data name="CommandSet" xml:space="preserve"><value>Set di comandi</value></data>
   <data name="CommandSetAdvanced" xml:space="preserve"><value>Avanzato</value></data>
   <data name="CommandSetBasic" xml:space="preserve"><value>Base</value></data>
@@ -783,18 +782,18 @@ Fermare le montature e uscire?</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Prende le impostazioni da un file JSON</value></data>
   <data name="SayPPecTrainingOn" xml:space="preserve"><value>Peck Training on</value></data>
   <data name="SayPPecTrainingOff" xml:space="preserve"><value>Peck Training off</value></data>
-  <data name="PPecOnOff" xml:space="preserve"><value>PPEC On/Off</value></data>
-  <data name="PPecTraining" xml:space="preserve"><value>PPEC Apprendimento</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>On/Off</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>Apprendimento</value></data>
   <data name="PPecStartQuestion" xml:space="preserve"><value>Accetta per iniziare l’apprendimento</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Accetta per terminare l’apprendimento</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Accetta</value></data>
-  <data name="PPecInTraining" xml:space="preserve"><value>Apprendimento in corso</value></data>
-  <data name="PPecNotTraining" xml:space="preserve"><value>Nessun apprendimento</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>L’inseguimento deve essere attivo</value></data>
   <data name="NoPPec" xml:space="preserve"><value>Richiede una montatura collegata che abbia il pPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Attiva o disattiva la correzione dell’errore periodico conservata nella montatura</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Avvia o termina l’apprendimento: la montatura impara l’errore periodico durante l’inseguimento guidato</value></data>
-  <data name="HintPPecState" xml:space="preserve"><value>Indica quando la montatura è in apprendimento PPEC</value></data>
+  <data name="TipSkyWatcherMountType" xml:space="preserve"><value>Com’è fatta la montatura: equatoriale tedesca, a forcella (polare) o altazimutale. Scollegare prima di cambiarla.</value></data>
+  <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Attiva gli encoder degli assi al collegamento, su una montatura che li ha. Scollegare prima di cambiare.</value></data>
+  <data name="HintPPecInTraining" xml:space="preserve"><value>La montatura sta imparando. Premere per fermarla</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>

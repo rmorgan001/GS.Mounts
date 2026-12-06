@@ -114,6 +114,8 @@
                 l’augmentez, par petites étapes, que si des lectures sont rejetées alors que la monture fonctionne
                 correctement ; plus elle est grande, plus grosse est l’erreur qui passe. De 0,1 à 10. S’applique aussitôt
                 à une monture connectée.</dd>
+            <dt>Type de monture et codeurs</dt>
+            <dd>Pour une Sky-Watcher, sur la carte de la monture de la page de configuration : la construction de la monture, et l’activation de ses codeurs à la connexion, si elle en a. Déconnectez avant de les changer.</dd>
             <dt>Réglages du pilote Simulator</dt>
             <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Dans la section
                 <strong>Avancé</strong> de la page, qui a son propre bouton de retour aux valeurs par défaut : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
@@ -255,7 +257,7 @@
             <dd>L’icône en haut de la carte ouvre la raquette dans une fenêtre séparée. Fermer la fenêtre arrête tout
                 déplacement qu’elle a lancé.</dd>
             <dt>pPEC</dt>
-            <dd>Au bas de la raquette, pour une Sky-Watcher connectée disposant de la correction d’erreur périodique dans son contrôleur ; sinon les boutons sont inactifs. <strong>PPEC On/Off</strong> active la correction, et le choix est conservé pour les connexions suivantes. <strong>Apprentissage PPEC</strong> demande confirmation et exige le suivi : la monture apprend alors son erreur périodique, guidage en marche, et la ligne en dessous affiche <strong>Apprentissage en cours</strong> jusqu’à la fin, où une correction active est coupée puis remise. Appuyez de nouveau pour arrêter avant.</dd>
+            <dd>Au bas de la raquette, pour une Sky-Watcher connectée disposant de la correction d’erreur périodique dans son contrôleur ; sinon les boutons sont inactifs. <strong>On/Off</strong> active la correction, et le choix est conservé pour les connexions suivantes. <strong>Apprentissage</strong> demande confirmation et exige le suivi : la monture apprend alors son erreur périodique, guidage en marche. Une coche sur un bouton indique que la correction est active ou que la monture apprend ; à la fin, une correction active est coupée puis remise. Appuyez de nouveau sur Apprentissage pour arrêter avant.</dd>
             <dt>Un seul clic, Inverser E/O, Inverser N/S</dt>
             <dd>Avec <strong>Un seul clic</strong>, un clic lance le déplacement et le clic suivant sur une direction
                 quelconque l’arrête ; un bouton d’arrêt ou le fait de quitter la page l’arrête aussi.
@@ -412,7 +414,7 @@
         <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
         <p>Les journaux de session, d’erreurs, du moniteur et des graphiques sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours. La désinstallation les conserve. Les lignes sont disposées comme celles de GSServer ; après l’heure viennent un numéro d’identification, qui désigne l’entrée dans chaque journal, puis la monture. Chaque monture a ses propres journaux de session et d’erreurs, numérotés selon l’emplacement et rangés dans un dossier à part, par exemple <code>Mount1\GSSessionLog1-…</code> ; <code>Server</code> contient ceux du serveur lui-même.</p>
         <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>Latest</code> et les 20 dernières dans <code>Snapshots</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, et à l’arrêt normal. <strong>Créer un paquet d’assistance</strong>, dans les réglages et le menu de la zone de notification, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
-        <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….log</code>, est écrit avec les journaux à chaque démarrage (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
+        <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….log</code>, est écrit à chaque démarrage dans le dossier Server des journaux (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
     </section>
 
     <section id="trouble">

@@ -100,7 +100,10 @@ internal sealed class MountConnection : IDisposable
         var settings = _services.Settings.GetSlot(_slot);
         if (!settings.IsConfigured)
             throw new SlotNotConfiguredException($"{SlotLabel.ChooserName(_slot)} is not configured \u2014 open Setup");
-        if (settings.Site is not null) settings = Resolved(settings)
+        // The site gives the hemisphere and the angles, so there is no connecting without one.
+        if (settings.Site is null)
+            throw new SlotNotConfiguredException($"{SlotLabel.ChooserName(_slot)} has no site \u2014 choose a site in Setup");
+        settings = Resolved(settings)
             ?? throw new SlotNotConfiguredException(
                 $"{SlotLabel.ChooserName(_slot)}'s site no longer exists \u2014 choose a site in Setup");
         var factory = _services.Drivers.FirstOrDefault(d => d.DriverId == settings.DriverId)

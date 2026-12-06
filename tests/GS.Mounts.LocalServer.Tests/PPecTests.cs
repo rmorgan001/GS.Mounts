@@ -188,6 +188,25 @@ public sealed class PPecTests : IDisposable
         Button(card, "ppec-training").ShouldContain("Tracking must be on first");
     }
 
+    private static string Text(string card, string name) =>
+        Regex.Match(card, $"<button[^>]*class=\"{name}[^\"]*\"[^>]*>(.*?)</button>", RegexOptions.Singleline).Groups[1].Value;
+
+    // Short words, the tick saying what is on; no second line of words.
+    [Theory]
+    [InlineData(Off, "On/Off", "Training")]
+    [InlineData("2E6000", "\u2713 On/Off", "Training")]
+    [InlineData(Training, "On/Off", "\u2713 Training")]
+    public async Task The_buttons_are_short_and_a_tick_says_what_is_on(string capabilities, string on, string training)
+    {
+        Connected(capabilities);
+
+        var card = await HandCard(6);
+
+        Text(card, "ppec-on").ShouldBe(on);
+        Text(card, "ppec-training").ShouldBe(training);
+        card.ShouldNotContain("ppec-state");
+    }
+
     [Fact]
     public async Task On_a_mount_without_it_the_buttons_cannot_be_pressed()
     {
