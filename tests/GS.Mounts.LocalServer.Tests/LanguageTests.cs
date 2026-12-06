@@ -49,7 +49,7 @@ public sealed class LanguageTests : IDisposable
         // Telescope designs are called after their makers.
         "Model3DOtaSchmidtCassegrain", "Model3DOtaRitcheyChretien", "Model3DOtaMaksutovCassegrain", "Model3DZoom",
         // Product and borrowed words.
-        "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "InfoVersion", "InfoVersionX",
+        "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "PPecOnOff", "PPecTraining", "InfoVersion", "InfoVersionX",
         "InfoVersionY", "Ok", "AlertInfo", "PortUsb"
     ];
 

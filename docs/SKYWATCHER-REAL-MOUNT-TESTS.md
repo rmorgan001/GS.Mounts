@@ -29,7 +29,7 @@ Start with the mount unloaded, the clutches locked and a hand on the power switc
 11. Slow slew each way on each axis; reverse direction without stopping (the driver stops first).
 12. Fast slew (above 128 times sidereal) each way; stop from speed (`Stop`, then instant stop).
 13. Short goto (under 640 times sidereal's steps) and a long one; the mount lands on target and stops. Check the break steps if it overshoots or crawls.
-14. Southern hemisphere: set `southernHemisphere`; directions agree with the handset. Wrong way round means the switch is wrong.
+14. Southern hemisphere: give the mount a site south of the equator (the hemisphere comes from the site, and a mount with no site does not connect); directions agree with the handset. Wrong way round means the site is wrong.
 15. Move by steps, small and large, both ways.
 
 ## 4. Guide pulses

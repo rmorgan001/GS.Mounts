@@ -142,7 +142,7 @@ public sealed class MountSessionTests : IDisposable
         _h.Configure(1, s => s with { Site = null });
         var session = _h.Session();
 
-        Should.Throw<SettingsException>(() => session.Connect(1));
+        Should.Throw<SlotNotConfiguredException>(() => session.Connect(1)).Message.ShouldContain("has no site");
         session.IsConnected(1).ShouldBeFalse();
         session.IsOpen.ShouldBeFalse();
 

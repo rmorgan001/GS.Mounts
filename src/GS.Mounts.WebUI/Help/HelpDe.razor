@@ -115,6 +115,8 @@
                 für die meisten Montierungen. Nur in kleinen Schritten erhöhen, wenn Ablesungen verworfen werden, obwohl
                 die Montierung richtig arbeitet; je größer der Wert, desto größere Fehler kommen durch. Von 0,1 bis 10.
                 Gilt bei verbundener Montierung sofort.</dd>
+            <dt>Montierungstyp und Encoder</dt>
+            <dd>Bei einer Sky-Watcher auf der Karte der Montierung in der Einrichtung: die Bauart der Montierung, und ob beim Verbinden ihre Achsen-Encoder eingeschaltet werden, wenn sie welche hat. Vor dem Ändern trennen.</dd>
             <dt>Einstellungen des Simulatortreibers</dt>
             <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Im Abschnitt
                 <strong>Erweitert</strong> der Seite, mit eigenem <strong>Auf Standardwerte zurücksetzen</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
@@ -255,7 +257,7 @@
             <dd>Das Symbol oben an der Karte öffnet die Handsteuerung in einem eigenen Fenster. Das Schließen des
                 Fensters beendet jede von ihm gestartete Bewegung.</dd>
             <dt>pPEC</dt>
-            <dd>Unten an der Handsteuerung, für eine verbundene Sky-Watcher mit periodischer Fehlerkorrektur in der Steuerung; sonst lassen sich die Tasten nicht drücken. <strong>PPEC Ein/Aus</strong> schaltet die Korrektur, und die Wahl bleibt für spätere Verbindungen erhalten. <strong>PPEC Training</strong> fragt zuerst nach und braucht eingeschaltete Nachführung: Die Montierung lernt dann bei laufendem Guiding ihren periodischen Fehler, und die Zeile darunter zeigt <strong>Training läuft</strong>, bis sie fertig ist; eine eingeschaltete Korrektur wird dann aus- und wieder eingeschaltet. Erneutes Drücken beendet das Training vorzeitig.</dd>
+            <dd>Unten an der Handsteuerung, für eine verbundene Sky-Watcher mit periodischer Fehlerkorrektur in der Steuerung; sonst lassen sich die Tasten nicht drücken. <strong>Ein/Aus</strong> schaltet die Korrektur, und die Wahl bleibt für spätere Verbindungen erhalten. <strong>Training</strong> fragt zuerst nach und braucht eingeschaltete Nachführung: Die Montierung lernt dann bei laufendem Guiding ihren periodischen Fehler. Ein Haken auf einer Taste zeigt, dass die Korrektur an ist oder die Montierung trainiert; danach wird eine eingeschaltete Korrektur aus- und wieder eingeschaltet. Erneutes Drücken von Training beendet es vorzeitig.</dd>
             <dt>Ein Klick, O/W tauschen, N/S tauschen</dt>
             <dd>Mit <strong>Ein Klick</strong> startet ein Klick die Bewegung und der nächste Klick auf eine beliebige
                 Richtung beendet sie; auch eine Stopp-Taste oder das Verlassen der Seite beendet sie. <strong>O/W
@@ -415,7 +417,7 @@
         <p>Die Deinstallation behält diesen Ordner, außer Sie wählen, Ihre Einstellungen zu entfernen.</p>
         <p>Sitzungs-, Fehler-, Monitor- und Diagrammprotokolle liegen in <code>Dokumente\GS.Mounts</code> und werden 7 Tage aufbewahrt. Die Deinstallation lässt sie liegen. Die Zeilen sind wie bei GSServer aufgebaut; nach der Zeit folgen eine ID-Nummer, die den Eintrag in jedem Protokoll bezeichnet, und die Montierung. Jede Montierung hat eigene Sitzungs- und Fehlerprotokolle, nach dem Steckplatz nummeriert und in einem eigenen Ordner abgelegt, etwa <code>Mount1\GSSessionLog1-…</code>; <code>Server</code> enthält die des Servers selbst.</p>
         <p>Dort liegen auch Kopien der Einstellungen und Standorte: die neueste in <code>Latest</code>, die letzten 20 in <code>Snapshots</code>, angelegt beim Start, nach dem Speichern, vor einer Aktualisierung, und beim geordneten Beenden. <strong>Supportpaket erstellen</strong>, in den Einstellungen und im Infobereich, legt eine neue Kopie an und packt sie mit den Protokollen zweier Tage. Kopien und Paket enthalten Ihre Standorte, nie den Zugangscode.</p>
-        <p>Eine Datei zur Beschreibung des Computers, <code>GSSEnvironment….log</code>, wird bei jedem Start zu den Protokollen geschrieben (Namen verdeckt, die letzten drei bleiben) und kommt ins Supportpaket. Mit <strong>Entwickleroptionen anzeigen</strong> kann das <strong>Support</strong>-Menü im Infobereich den Server mit einem anderen Ordner voller Supportdaten starten oder alle Montierungen simulieren; solange zeigt ein Banner darauf hin.</p>
+        <p>Eine Datei zur Beschreibung des Computers, <code>GSSEnvironment….log</code>, wird bei jedem Start in den Ordner Server der Protokolle geschrieben (Namen verdeckt, die letzten drei bleiben) und kommt ins Supportpaket. Mit <strong>Entwickleroptionen anzeigen</strong> kann das <strong>Support</strong>-Menü im Infobereich den Server mit einem anderen Ordner voller Supportdaten starten oder alle Montierungen simulieren; solange zeigt ein Banner darauf hin.</p>
     </section>
 
     <section id="trouble">

@@ -143,7 +143,6 @@
   <data name="SimulatorLatency" xml:space="preserve"><value>Latence du contrôleur (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Gigue de latence (ms)</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>Type de monture</value></data>
-  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Hémisphère sud</value></data>
   <data name="CommandSet" xml:space="preserve"><value>Jeu de commandes</value></data>
   <data name="CommandSetAdvanced" xml:space="preserve"><value>Avancé</value></data>
   <data name="CommandSetBasic" xml:space="preserve"><value>De base</value></data>
@@ -783,18 +782,18 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Reprendre les réglages d’un fichier JSON</value></data>
   <data name="SayPPecTrainingOn" xml:space="preserve"><value>Entrainement Peck on</value></data>
   <data name="SayPPecTrainingOff" xml:space="preserve"><value>Entrainement Peck off</value></data>
-  <data name="PPecOnOff" xml:space="preserve"><value>PPEC On/Off</value></data>
-  <data name="PPecTraining" xml:space="preserve"><value>Apprentissage PPEC</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>On/Off</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>Apprentissage</value></data>
   <data name="PPecStartQuestion" xml:space="preserve"><value>Démarrer l’apprentissage ?</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Arrêter l’apprentissage ?</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Accepter</value></data>
-  <data name="PPecInTraining" xml:space="preserve"><value>Apprentissage en cours</value></data>
-  <data name="PPecNotTraining" xml:space="preserve"><value>Pas d’apprentissage</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>Le suivi doit d’abord être activé</value></data>
   <data name="NoPPec" xml:space="preserve"><value>Nécessite une monture connectée disposant du pPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Activer ou désactiver la correction d’erreur périodique gardée dans la monture</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Démarrer ou arrêter l’apprentissage : la monture apprend son erreur périodique pendant le suivi guidé</value></data>
-  <data name="HintPPecState" xml:space="preserve"><value>Indique que la monture est en apprentissage PPEC</value></data>
+  <data name="TipSkyWatcherMountType" xml:space="preserve"><value>La construction de la monture : équatoriale allemande, à fourche (polaire) ou altazimutale. Déconnectez avant de la changer.</value></data>
+  <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Activer les codeurs des axes à la connexion, sur une monture qui en a. Déconnectez avant de le changer.</value></data>
+  <data name="HintPPecInTraining" xml:space="preserve"><value>La monture est en apprentissage. Appuyez pour l’arrêter</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

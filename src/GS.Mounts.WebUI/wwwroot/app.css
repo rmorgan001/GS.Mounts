@@ -707,9 +707,10 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; width: 1.35rem; height: 1.35rem; font-size: .8rem; }
 details.help-tip > summary::-webkit-details-marker { display: none; }
 details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); top: 100%; z-index: 5; margin: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .9); font-size: .9rem; font-weight: 400; color: var(--moon); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; }
-.cards.settings { grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); }
-.cards.settings .setting-help label:not(.check) > input, .cards.settings .setting-help label:not(.check) > select { width: 10rem; flex-basis: 10rem; }
-.cards.settings .setting-help label:not(.check) > .temperature { width: 10rem; flex-basis: 10rem; }
+/* Wide enough for a label and its box on one line. */
+.cards.settings { grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
+.cards.settings .setting-help label:not(.check) > input, .cards.settings .setting-help label:not(.check) > select { width: 8.5rem; flex-basis: 8.5rem; }
+.cards.settings .setting-help label:not(.check) > .temperature { width: 8.5rem; flex-basis: 8.5rem; }
 .cards.settings p.equals { margin-right: calc(1.35rem + 8px); }
 /* In the table of thresholds the words span the card, not the cell they are asked for in; the buttons come first, clear of them. */
 .cards.settings section[data-card="health"] { position: relative; }
@@ -728,10 +729,9 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* In a card every box is one width, so that they stand in a column. */
 .cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: 0 1 11rem; min-width: 0; }
 .cards { align-items: start; }
-.cards .ppec { display: flex; flex-direction: column; gap: 8px; }
+.cards .ppec { display: flex; gap: 6px; }
+.cards .ppec button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .cards .ppec button.on { border-color: var(--green); color: var(--green); }
-.cards .ppec p.ppec-state { margin: 0; text-align: center; font-size: .8rem; color: var(--mare); }
-.cards .ppec p.ppec-state.on { color: var(--green); }
 /* The server's settings stand as tall as one another. */
 .cards.server-settings { align-items: stretch; }
 .toolbar { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; }

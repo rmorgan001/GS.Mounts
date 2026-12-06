@@ -156,8 +156,12 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The chosen driver's choice of command set, offered with the connection; null if it has none.</summary>
     public DriverSettingField? CommandSetField => DriverFields.FirstOrDefault(f => f.CommandSet);
 
+    /// <summary>The driver's fields offered on the mount card itself.</summary>
+    public IReadOnlyList<DriverSettingField> PageFields => [.. DriverFields.Where(f => f.OnPage)];
+
     /// <summary>The driver's other everyday fields, for the dialog of its settings.</summary>
-    public IReadOnlyList<DriverSettingField> DialogFields => [.. DriverFields.Where(f => !f.CommandSet && !f.Advanced)];
+    public IReadOnlyList<DriverSettingField> DialogFields =>
+        [.. DriverFields.Where(f => !f.CommandSet && !f.Advanced && !f.OnPage)];
 
     /// <summary>The driver's seldom needed fields, for the page's advanced section.</summary>
     public IReadOnlyList<DriverSettingField> AdvancedFields => [.. DriverFields.Where(f => !f.CommandSet && f.Advanced)];

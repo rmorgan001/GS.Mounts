@@ -44,6 +44,7 @@ public enum SettingFieldType
 /// A true or false field choosing the advanced command set (true) or the basic one (false). It is offered with the
 /// connection, and shows basic while the connected mount's firmware lacks the advanced set.
 /// </param>
+/// <param name="OnPage">Chosen often enough to be on the setup page's mount card, not in the driver's dialog.</param>
 public sealed record DriverSettingField(
     string Key,
     SettingFieldType Type,
@@ -54,7 +55,8 @@ public sealed record DriverSettingField(
     bool LockedWhileConnected = true,
     string? Default = null,
     bool Advanced = false,
-    bool CommandSet = false);
+    bool CommandSet = false,
+    bool OnPage = false);
 
 /// <summary>Describes a driver's setup fields so that one generic editor can render them.</summary>
 public interface IDriverSettingsDescriptor

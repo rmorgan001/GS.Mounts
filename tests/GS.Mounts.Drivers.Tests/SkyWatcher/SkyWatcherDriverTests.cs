@@ -54,11 +54,11 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _clock.Dispose();
     }
 
-    private SkyWatcherDriver Started(Action<JsonObject>? settings = null)
+    private SkyWatcherDriver Started(Action<JsonObject>? settings = null, ObservingSite? site = null)
     {
         var driverSettings = new JsonObject { ["advancedCommandSet"] = false };
         settings?.Invoke(driverSettings);
-        _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings }, _clock);
+        _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings, Site = site }, _clock);
         _driver.Initialize(CancellationToken.None);
         return _driver;
     }
@@ -236,7 +236,8 @@ public sealed class SkyWatcherDriverTests : IDisposable
     [Fact]
     public void A_long_goto_backwards_runs_at_high_speed_and_in_the_southern_hemisphere_turns_the_other_way_round()
     {
-        var driver = Started(s => s["southernHemisphere"] = true);
+        // The site is in the south.
+        var driver = Started(site: new ObservingSite(-33.9, 151.2, 0));
 
         driver.GoToSteps(Axis.Axis2, -4_000_000);
 
@@ -934,6 +935,22 @@ public sealed class SkyWatcherDriverTests : IDisposable
         driver.PPecOn.ShouldBeTrue();
         Sent(driver.PulseStart(Axis.Axis1, 0.001));
         _mount.Commands(":W").ShouldBe([":W1030000"]);
+    }
+
+    [Theory]
+    [InlineData(-33.9, false, true)]
+    [InlineData(-33.9, true, true)]
+    [InlineData(51.5, true, false)]
+    [InlineData(51.5, false, false)]
+    public void The_hemisphere_is_the_site_s_whatever_was_saved(double latitude, bool saved, bool southern)
+    {
+        var slot = new SlotSettings
+        {
+            Slot = 1, DriverId = "SkyWatcher", Site = new ObservingSite(latitude, 151, 0),
+            DriverSettings = new JsonObject { ["southernHemisphere"] = saved }
+        };
+
+        SkyWatcherSettings.From(slot).SouthernHemisphere.ShouldBe(southern);
     }
 
     [Fact]

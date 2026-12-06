@@ -76,13 +76,13 @@
         }
         <button type="button" class="@(ppec?.On == true ? "ppec-on on" : "ppec-on")" disabled="@(ppec is null)"
                 aria-pressed="@(ppec?.On == true ? "true" : "false")" @onclick="() => Off(() => View.TogglePPecCommand.Execute(null))"
-                title="@Text[ppec is null ? "NoPPec" : "HintPPec"]">@Text["PPecOnOff"]</button>
-        <ConfirmButton Class="@(training ? "ppec-training on" : "ppec-training")" Label="@Text["PPecTraining"]"
+                title="@Text[ppec is null ? "NoPPec" : "HintPPec"]">@(ppec?.On == true ? "\u2713 " : "")@Text["PPecOnOff"]</button>
+        <ConfirmButton Class="@(training ? "ppec-training on" : "ppec-training")"
+                       Label="@((training ? "\u2713 " : "") + Text["PPecTraining"])"
                        Question="@Text[training ? "PPecStopQuestion" : "PPecStartQuestion"]" Yes="@Text["PPecAccept"]"
                        Disabled="@(ppec is null || waiting)"
-                       Hint="@Text[ppec is null ? "NoPPec" : waiting ? "PPecNeedsTracking" : "HintPPecTraining"]"
+                       Hint="@Text[ppec is null ? "NoPPec" : waiting ? "PPecNeedsTracking" : training ? "HintPPecInTraining" : "HintPPecTraining"]"
                        Confirmed="@(() => Off(() => View.SetPPecTraining(!training)))" />
-        <p class="@(training ? "ppec-state on" : "ppec-state")" title="@Text["HintPPecState"]">@Text[training ? "PPecInTraining" : "PPecNotTraining"]</p>
     </div>
 </section>
 
