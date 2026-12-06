@@ -57,19 +57,19 @@ public sealed class LogsPageTests : IDisposable
     }
 
     [Fact]
-    public void The_live_monitor_is_shown_newest_first()
+    public void The_live_monitor_is_shown_in_the_order_of_its_numbers()
     {
         Write();
         var view = new LogsViewModel(Source);
 
         view.Refresh();
 
-        view.Entries.Select(e => e.Message).ShouldBe(["broken", "careful | now", "sent one", "started"]);
+        view.Entries.Select(e => e.Message).ShouldBe(["started", "sent one", "careful | now", "broken"]);
         view.MonitorRunning.ShouldBeTrue();
     }
 
     [Theory]
-    [InlineData(1, null, null, false, "broken,sent one")]
+    [InlineData(1, null, null, false, "sent one,broken")]
     [InlineData(0, null, null, false, "started")]
     [InlineData(null, MonitorCategory.Driver, null, false, "careful | now")]
     [InlineData(null, null, MonitorType.Error, false, "broken")]
@@ -122,7 +122,7 @@ public sealed class LogsPageTests : IDisposable
             return view.Entries.Count == 4;
         }, "the lines");
 
-        var first = view.Entries[^1];
+        var first = view.Entries[0];
         (first.Slot, first.Device, first.Category, first.Type, first.Method, first.Message).ShouldBe(
             (0, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, "Run", "started"));
         (first.Utc - DateTime.UtcNow).Duration().ShouldBeLessThan(TimeSpan.FromMinutes(1));
@@ -142,7 +142,9 @@ public sealed class LogsPageTests : IDisposable
 
         view.Matching.ShouldBe(1200);
         view.Entries.Count.ShouldBe(LogsViewModel.Shown);
-        view.Entries[0].Message.ShouldBe("line 1200");
+        // The oldest of those kept comes first, and the newest last.
+        view.Entries[0].Message.ShouldBe("line 701");
+        view.Entries[^1].Message.ShouldBe("line 1200");
     }
 
     [Theory]

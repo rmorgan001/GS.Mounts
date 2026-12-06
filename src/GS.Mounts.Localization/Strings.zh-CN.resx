@@ -781,6 +781,7 @@
   <data name="SaveSettings" xml:space="preserve"><value>保存设置</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>导出设置</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>将已保存的设置写入 JSON 文件</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>从 JSON 文件读取设置</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>

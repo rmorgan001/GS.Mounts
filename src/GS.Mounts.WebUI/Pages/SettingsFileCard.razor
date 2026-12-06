@@ -30,7 +30,7 @@
     @if (View is not null)
     {
         @* A new box after each file, so that the same file may be chosen again. *@
-        <label class="button file" title="@Text["HintImportFile"]">@Text["ImportSettings"]<InputFile @key="_choices" OnChange="Chosen" accept=".json" /></label>
+        <label class="button file" title="@Text["HintImportServer"]">@Text["ImportSettings"]<InputFile @key="_choices" OnChange="Chosen" accept=".json" /></label>
         <a class="button" href="@ExportAddress" download title="@Text["HintExportSettings"]">@Text["ExportSettings"]</a>
     }
 </div>

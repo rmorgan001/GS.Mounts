@@ -781,6 +781,7 @@ Stop the mounts and exit?</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Save settings</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Export settings</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Write the saved settings to a JSON file</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>Take the settings from a JSON file</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

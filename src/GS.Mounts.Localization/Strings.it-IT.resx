@@ -781,6 +781,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Salva impostazioni</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Esporta impostazioni</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Scrive le impostazioni salvate in un file JSON</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>Prende le impostazioni da un file JSON</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>

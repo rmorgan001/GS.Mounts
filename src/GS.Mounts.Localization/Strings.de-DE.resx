@@ -781,6 +781,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Einstellungen exportieren</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Die gespeicherten Einstellungen in eine JSON-Datei schreiben</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>Die Einstellungen aus einer JSON-Datei übernehmen</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>
