@@ -56,8 +56,12 @@ public sealed record SimulatorSettings
     [JsonConverter(typeof(JsonStringEnumConverter<AlignmentMode>))]
     public AlignmentMode MountType { get; init; } = AlignmentMode.GermanPolar;
 
-    /// <summary>Features offered; switch one off to exercise the unsupported path.</summary>
+    /// <summary>
+    /// Features offered, for tests that exercise the unsupported path. Setup shows any saved from an earlier build in the
+    /// Can section and drops them when the page is saved.
+    /// </summary>
     public MountCapabilities Capabilities { get; init; } = new();
+
 
     /// <summary>The mount has home sensors.</summary>
     public bool HomeSensor { get; init; } = true;

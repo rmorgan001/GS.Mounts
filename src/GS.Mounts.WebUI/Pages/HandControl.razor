@@ -28,7 +28,7 @@
         @foreach (var (label, place, moves) in Pad)
         {
             <button type="button" class="@(View.IsLatched(moves) ? place + " on" : place)"
-                    disabled="@(!moves.All(m => m.Axis == Axis.Axis1 ? Can.CanMoveAxis1 : Can.CanMoveAxis2))"
+                    disabled="@(View.KeysDisabled || !moves.All(m => m.Axis == Axis.Axis1 ? Can.CanMoveAxis1 : Can.CanMoveAxis2))"
                     @onpointerdown="e => { if (e.Button == 0) _ = View.Press(moves); }"
                     @onpointerup="() => View.Release(moves)"
                     @onpointerleave="() => View.Release(moves)"

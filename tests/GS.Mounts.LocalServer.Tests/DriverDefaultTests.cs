@@ -13,15 +13,15 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Text.Json.Nodes;
-using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>A switch of a driver shows what it does when the slot saves nothing.</summary>
+/// <summary>The Can switches of a mount show what is in use when nothing is saved.</summary>
 public sealed class DriverDefaultTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -35,50 +35,27 @@ public sealed class DriverDefaultTests : IDisposable
     {
         var view = View();
 
-        var capabilities = view.DriverFields.Where(f => f.Key.StartsWith("capabilities.")).ToList();
-
-        capabilities.Count.ShouldBe(18);
-        capabilities.ShouldAllBe(f => f.Type == SettingFieldType.Boolean && f.Default == "True");
-        foreach (var field in capabilities) view.Fields[field.Key].ShouldBe("True", field.Key);
+        view.CanFlags.Count.ShouldBe(18);
+        view.CanFlags.Values.ShouldAllBe(on => on);
     }
 
     [Fact]
     public void A_saved_switch_is_shown_as_saved()
     {
-        _h.Configure(1, s => s with
-        {
-            DriverSettings = new JsonObject { ["capabilities"] = new JsonObject { ["canPark"] = false } }
-        });
+        _h.Configure(1, s => s with { Can = new MountCapabilities { CanPark = false } });
 
-        View().Fields["capabilities.canPark"].ShouldBe("False");
-    }
-
-    // Showing a default must not pin it: a driver may change what it offers.
-    [Fact]
-    public void Saving_a_switch_left_at_its_default_saves_nothing_for_it()
-    {
-        var view = View();
-        view.Fields["capabilities.canSync"] = "False";
-
-        view.Save().ShouldBeTrue(view.ErrorMessage);
-
-        var capabilities = _h.Settings.GetSlot(1).DriverSettings["capabilities"]!.AsObject();
-        capabilities.Select(p => p.Key).ShouldBe(["canSync"]);
-        _h.Settings.GetSlot(1).DriverSettings.ContainsKey("homeSensor").ShouldBeFalse();
+        View().CanFlags["CanPark"].ShouldBeFalse();
     }
 
     [Fact]
-    public void A_saved_switch_put_back_to_True_stays_saved_as_True()
+    public void A_switch_put_back_on_is_saved_on()
     {
-        _h.Configure(1, s => s with
-        {
-            DriverSettings = new JsonObject { ["capabilities"] = new JsonObject { ["canPark"] = false } }
-        });
+        _h.Configure(1, s => s with { Can = new MountCapabilities { CanPark = false } });
         var view = View();
-        view.Fields["capabilities.canPark"] = "True";
+        view.CanFlags["CanPark"] = true;
 
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
-        _h.Settings.GetSlot(1).DriverSettings["capabilities"]!["canPark"]!.GetValue<bool>().ShouldBeTrue();
+        _h.Settings.GetSlot(1).Can.CanPark.ShouldBeTrue();
     }
 }

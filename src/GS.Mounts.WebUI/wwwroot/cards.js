@@ -2,7 +2,8 @@
 
 // Cards that can be dragged by their headings into another order, which this browser keeps. A container says it
 // allows this with data-cards="name", and each of its cards is named with data-card. The cards are not moved in
-// the page, whose parts the server keeps track of: only the order they are shown in is changed.
+// the page, whose parts the server keeps track of: only the order they are shown in is changed. A click on a
+// heading, which is not a drag, folds the card to its heading or opens it again; this is kept too.
 (function () {
     // What is taken hold of: a card's heading, or the whole of one that says it is its own handle.
     var heading = '[data-cards] > [data-card] > h3, [data-cards] > [data-card][data-handle]';
@@ -25,6 +26,33 @@
             if (order.length) localStorage.setItem(key(name), JSON.stringify(order));
             else localStorage.removeItem(key(name));
         } catch (e) { /* not remembered */ }
+    }
+
+    var shut = function (name) { return 'gsm-collapsed.' + name; };
+
+    function readShut(name) {
+        try {
+            var value = JSON.parse(localStorage.getItem(shut(name)));
+            if (Array.isArray(value)) return value;
+        } catch (e) { return kept['shut.' + name] || []; }
+        return [];
+    }
+
+    function writeShut(name, ids) {
+        kept['shut.' + name] = ids;
+        try {
+            if (ids.length) localStorage.setItem(shut(name), JSON.stringify(ids));
+            else localStorage.removeItem(shut(name));
+        } catch (e) { /* not remembered */ }
+    }
+
+    // Folds or opens a card, and remembers which are folded.
+    function fold(card) {
+        var container = card.parentElement, name = container.dataset.cards;
+        var ids = readShut(name).filter(function (id) { return id !== card.dataset.card; });
+        if (!card.hasAttribute('data-collapsed')) ids.push(card.dataset.card);
+        writeShut(name, ids);
+        arrange();
     }
 
     function cards(container) {
@@ -51,6 +79,16 @@
             cards(container).forEach(function (card) {
                 var place = chosen ? String(order.indexOf(card.dataset.card)) : '';
                 if (card.style.order !== place) card.style.order = place;
+            });
+            var folded = readShut(container.dataset.cards);
+            cards(container).forEach(function (card) {
+                var title = card.querySelector(':scope > h3');
+                if (!title) return;
+                var shutNow = folded.indexOf(card.dataset.card) >= 0;
+                if (card.hasAttribute('data-collapsed') !== shutNow) card.toggleAttribute('data-collapsed', shutNow);
+                if (title.getAttribute('aria-expanded') !== String(!shutNow)) title.setAttribute('aria-expanded', String(!shutNow));
+                if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '0');
+                if (!title.hasAttribute('role')) title.setAttribute('role', 'button');
             });
         });
     }
@@ -121,16 +159,26 @@
 
     document.addEventListener('pointerup', function (e) {
         if (!held || e.pointerId !== held.pointer) return;
-        var card = held.card, target = held.target;
+        var card = held.card, target = held.target, dragged = held.moving;
+        var title = e.target.closest && e.target.closest('[data-cards] > [data-card] > h3');
         let_go();
         if (target) move(card, target);
+        else if (!dragged && title && title.parentElement === card && !card.hasAttribute('data-handle')) fold(card);
     });
     document.addEventListener('pointercancel', let_go);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') let_go(); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') let_go();
+        var title = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-cards] > [data-card] > h3');
+        if (title) {
+            e.preventDefault();
+            fold(e.target.parentElement);
+        }
+    });
 
     window.gsmCards = {
         reset: function (name) {
             write(name, []);
+            writeShut(name, []);
             arrange();
         }
     };
@@ -138,5 +186,7 @@
     // The cards may be drawn after this script, and drawn again as the page changes.
     new MutationObserver(arrange).observe(document.documentElement, { childList: true, subtree: true });
     // Other windows of these pages follow at once.
-    window.addEventListener('storage', function (e) { if (e.key && e.key.indexOf('gsm-cards.') === 0) arrange(); });
+    window.addEventListener('storage', function (e) {
+        if (e.key && (e.key.indexOf('gsm-cards.') === 0 || e.key.indexOf('gsm-collapsed.') === 0)) arrange();
+    });
 })();

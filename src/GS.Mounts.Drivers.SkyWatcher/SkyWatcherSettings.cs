@@ -64,6 +64,12 @@ public sealed record SkyWatcherSettings
     /// <summary>Steps for one turn of axis 2 when the mount's own figure is wrong; 0 uses the mount's.</summary>
     public long CustomStepsAxis2 { get; init; }
 
+    /// <summary>
+    /// With custom steps for axis 1: how much to add to the sidereal register value (:I) to work out an extra tracking
+    /// rate, as GSServer's custom RA tracking offset. 0 adds nothing.
+    /// </summary>
+    public int CustomRaTrackingOffset { get; init; }
+
     /// <summary>Microsteps from the target where a goto begins to slow down (:M), 0 to 100000.</summary>
     public int BreakSteps { get; init; } = 3500;
 

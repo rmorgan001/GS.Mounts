@@ -97,4 +97,13 @@ public sealed record PointingOptions
 
     /// <summary>Time between altazimuth tracking updates.</summary>
     public TimeSpan AltAzInterval { get; init; } = AltAzTracker.DefaultInterval;
+
+    /// <summary>The least right ascension guide pulse; a shorter one is left out.</summary>
+    public int MinPulseRaMilliseconds { get; init; } = 20;
+
+    /// <summary>The least declination guide pulse; a shorter one is left out.</summary>
+    public int MinPulseDecMilliseconds { get; init; } = 20;
+
+    /// <summary>Right ascension tracking is sped up by this many hundred-thousandths.</summary>
+    public int RaTrackingOffset { get; init; }
 }

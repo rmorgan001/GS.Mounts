@@ -31,7 +31,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// </summary>
 public sealed class SkyWatcherDriver
     : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard,
-        IStopSafety, IPPec
+        IStopSafety, IPPec, ITrackingOffset
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -328,6 +328,23 @@ public sealed class SkyWatcherDriver
     }
 
     /// <inheritdoc />
+    // As GSServer's CalcCustomTrackingOffset: with custom steps, the sidereal register value plus the offset gives a rate,
+    // and the sidereal rate less that rate is added to the tracking rate. Only right ascension is used there.
+    public double TrackingOffsetDegreesPerSecond(Axis axis)
+    {
+        if (axis != Axis.Axis1 || _settings.CustomStepsAxis1 <= 0 || _settings.CustomRaTrackingOffset == 0
+            || _timerFrequency[0] <= 0) return 0;
+        const double siderealArcsecondsPerSecond = 15.0410671787;
+        var ratio = (double)_timerFrequency[0] / _stepsPerRevolution[0] * 1296000.0;
+        var register = ratio / siderealArcsecondsPerSecond + _settings.CustomRaTrackingOffset;
+        // An offset that takes the register to nothing or below has no rate to give.
+        if (register <= 0) return 0;
+        var offset = (siderealArcsecondsPerSecond - ratio / register) / 3600;
+        return double.IsFinite(offset) ? offset : 0;
+    }
+
+    /// <inheritdoc />
+
     public long StepsPerRevolution(Axis axis) => _stepsPerRevolution[Index(axis)] > 0
         ? _stepsPerRevolution[Index(axis)]
         : throw new InvalidOperationException("The driver is not initialised");

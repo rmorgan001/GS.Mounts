@@ -49,6 +49,16 @@
                 <dt>@Text["GpsDifference"]</dt><dd>@((fix.Utc - fix.PcUtc).TotalSeconds.ToString("0.000", CultureInfo.CurrentCulture)) s</dd>
             </dl>
         }
+        @if (View.CanSetClock)
+        {
+            <div class="row">
+                <button type="button" @onclick="View.SetClock" title="@Text["HintGpsClock"]">@Text["GpsSetClock"]</button>
+                @if (View.ClockMessage is { } set)
+                {
+                    <span role="status">@Text["GpsClockSet", set]</span>
+                }
+            </div>
+        }
         <div class="row">
             <button type="button" class="go" disabled="@(View.Fix is null)" @onclick="Accept" title="@Text["HintGpsAccept"]">@Text["Accept"]</button>
             <button type="button" @onclick="Close" title="@Text["HintCancel"]">@Text["Cancel"]</button>

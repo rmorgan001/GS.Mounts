@@ -953,6 +953,50 @@ public sealed class SkyWatcherDriverTests : IDisposable
         SkyWatcherSettings.From(slot).SouthernHemisphere.ShouldBe(southern);
     }
 
+    private const double SiderealArcsecondsPerSecond = 15.0410671787;
+
+    [Fact]
+    public void A_custom_right_ascension_offset_is_the_sidereal_rate_less_the_rate_the_changed_register_gives()
+    {
+        var driver = Started(s =>
+        {
+            s["customStepsAxis1"] = 9_000_000;
+            s["customRaTrackingOffset"] = 50;
+        });
+
+        var ratio = (double)_mount.Axis1.Frequency / 9_000_000 * 1296000.0;
+        var expected = (SiderealArcsecondsPerSecond - ratio / (ratio / SiderealArcsecondsPerSecond + 50)) / 3600;
+        driver.TrackingOffsetDegreesPerSecond(Axis.Axis1).ShouldBe(expected, 1e-12);
+        driver.TrackingOffsetDegreesPerSecond(Axis.Axis1).ShouldBeGreaterThan(0);
+        driver.TrackingOffsetDegreesPerSecond(Axis.Axis2).ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(-100_000)]
+    [InlineData(-50_000)]
+    public void An_offset_that_takes_the_register_to_nothing_or_below_gives_no_rate(int offset)
+    {
+        var driver = Started(s =>
+        {
+            s["customStepsAxis1"] = 9_000_000;
+            s["customRaTrackingOffset"] = offset;
+        });
+
+        driver.TrackingOffsetDegreesPerSecond(Axis.Axis1).ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_custom_offset_does_nothing_without_custom_steps_or_without_an_offset()
+    {
+        Started(s => s["customRaTrackingOffset"] = 50).TrackingOffsetDegreesPerSecond(Axis.Axis1).ShouldBe(0);
+    }
+
+    [Fact]
+    public void No_offset_is_none()
+    {
+        Started(s => s["customStepsAxis1"] = 9_000_000).TrackingOffsetDegreesPerSecond(Axis.Axis1).ShouldBe(0);
+    }
+
     [Fact]
     public void Whether_it_is_training_is_read_from_the_mount()
     {

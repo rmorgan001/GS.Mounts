@@ -110,13 +110,11 @@
             <dt>Mount type and Encoders</dt>
             <dd>For a Sky-Watcher, on the mount’s card of the setup page: how the mount is built, and whether its axis encoders are switched on when connecting, where it has them. Disconnect before changing either.</dd>
             <dt>Simulator driver settings</dt>
-            <dd>The kind of mount (German equatorial, fork or altazimuth) and which features it offers. In the page's
-                <strong>Advanced</strong> section, which has its own <strong>Reset to defaults</strong>: the fastest slew rate
-                and acceleration of the simulated axes, and the delay and variation of its replies. Home sensors are reported by the mount.</dd>
+            <dd>The kind of mount is on the mount card of the setup page, and the Can properties are in the card of mount abilities, for every driver. The Simulator’s fastest slew rate, acceleration and reply delay and variation are in the <strong>Advanced</strong> section.</dd>
             <dt>Mount Settings</dt>
             <dd><strong>Export settings</strong> writes the mount’s saved settings to a JSON file. <strong>Import settings</strong> takes settings from another mount, from a file exported from a mount, or from GSServer, and shows what would change, group by group, before anything does. The Settings page exports and imports the server’s settings, less its access code, as a whole file.</dd>
             <dt>Reset to defaults</dt>
-            <dd>In the Move rates, Pulse rates and driver settings windows, this puts the usual values in the boxes. Save keeps them; Cancel leaves things as they were. Boxes locked while the mount is connected are not changed.</dd>
+            <dd>In the Advanced section and the driver settings window, this puts the usual values in the boxes. Save keeps them; Cancel leaves things as they were. Boxes locked while the mount is connected are not changed.</dd>
             <dt>Voice areas</dt>
             <dd>With voice announcements on, the boxes under <strong>Announce</strong> choose what is spoken: connection, slewing, tracking, park and home, hand control, guide pulses, sync and pier side, errors and setup. All start ticked. Slews, tracking and the like are spoken whichever application asked for them; hand control and guide buttons only when pressed on these pages.</dd>
             <dt>Prefix</dt>
@@ -189,16 +187,35 @@
             <dt>Refraction</dt>
             <dd>Allows for the air's bending of light when coordinates are converted from and to J2000, as GSServer does.
                 It has no effect while the mount's coordinates are topocentric.</dd>
+        <dt>Telescope</dt>
+        <dd>Sizes ASCOM applications ask for: the aperture, in millimetres here and metres to the application, with the aperture area worked out from it, and the focal length. The eyepiece field stop and the camera’s sensor size start the spiral search’s calculator. A size left empty is not known: ASCOM says the property is not implemented. The name and description given to ASCOM applications can be changed; empty gives the usual ones.</dd>
+        <dt>Prompts and keys</dt>
+        <dd>Park, Find home and Connect on these pages can ask first (Connect asks whether the mount is at its home position), the hand control’s direction keys can be disabled while a go to is under way, and an altazimuth mount’s update interval can be set. ASCOM applications are never asked.</dd>
+        <dt>Least pulses, tracking offset and go to precision</dt>
+        <dd>In the rates card: the shortest guide pulse sent for each axis (a shorter one is left out), a right ascension tracking offset, and how near the target a go to ends. The two that change tracking, the offset and a Sky-Watcher’s custom RA tracking offset in the Advanced card, should be left alone unless a known drift is being corrected.</dd>
+            <dt>Visible tabs</dt>
+            <dd>On the setup page, untick Charts, Snap, 3D model or Stats to hide that tab from this mount’s pages. Main and Setup always show.</dd>
+            <dt>Beeps</dt>
+            <dd>In the server settings: a beep when any mount’s slew is complete, whether or not its voice is on, with the pitch (37 to 32767 hertz) and length (0 to 5000 milliseconds) of the tone.</dd>
+            <dt>Remembered values</dt>
+            <dd>The spiral search keeps its two steps and its limits switch for each mount, and the GPS dialog opens on the port and speed last read with. In the GPS dialog, Set computer clock sets the computer’s clock to the receiver’s time, carried forward by the time since it was read; this needs the server to run as an administrator.</dd>
+            <dt>Cartes du Ciel</dt>
+            <dd>The Cartes du Ciel button in the setup page’s Site card takes the observatory from that program (Get) or sends it this site (Send site; save it in the program afterwards). Its address and port are kept for the server; 127.0.0.1 and 3292 are usual.</dd>
+            <dt>3D pier height and pivot</dt>
+            <dd>On the back of the 3D card: the height of the pier drawn under models not assembled from parts, and the pivot arm of a German equatorial’s pier, in millimetres.</dd>
+            <dt>Mount abilities</dt>
+            <dd>On the setup page, a card of the Can properties the mount tells ASCOM clients and the pages it has, for any driver. All are on to start with; a driver’s own limits stay, so a Can the driver lacks cannot be switched on. <strong>Reset</strong> turns them all on.</dd>
+            <dt>Folding cards</dt>
+            <dd>Click the heading of a card on the setup page or the Main tab to fold it to its heading, and again to open it. This browser keeps which are folded; <strong>Reset card order</strong> on the setup page opens them all.</dd>
+            <dt>Gamepad</dt>
+            <dd>On the Settings page, and in a window of its own, the server’s one gamepad: switch it on, choose the mount it drives (a pad cannot be shared, so one at a time) and the pad to read, and give each action a button with <strong>Learn</strong>. Buttons only, as the hand control’s: the direction keys while held, stop, abort, tracking, park, find home, the move speed up or down, the tracking rates and the spiral search. The hat starts as the four directions.</dd>
             <dt>Sync limit on</dt>
             <dd>Switches the largest sync on or off; its figure comes back when switched on again.</dd>
             <dt>Tracking rates</dt>
             <dd>The speeds, in arc seconds a second, of sidereal, solar, lunar and King tracking (10 to 20).
                 <strong>Reset</strong> puts the usual figures back.</dd>
-            <dt>Rates, move rates, pulse rates and driver settings</dt>
-            <dd>The <strong>Rates</strong> card has the guide and tracking rates, with buttons for the move rates and
-                pulse rates; the button for the driver settings is in the <strong>Advanced</strong> section. Each of
-                the three opens in a dialog. Its <strong>Save</strong> saves the whole page; <strong>Cancel</strong>
-                puts the dialog's boxes back as they were.</dd>
+            <dt>Rates, move rates and pulse rates</dt>
+            <dd>The <strong>Rates</strong> card has the guide and tracking rates. The move rates and the pulse rates are cards of their own, each with a <strong>Reset</strong> that puts the usual figures in the boxes; <strong>Save settings</strong> keeps them.</dd>
             <dt>Move rates</dt>
             <dd>The ten speeds, in degrees a second, offered beside the direction buttons on the mount's page. Each is
                 above 0 and at most 20; a mount refuses one faster than it can go.</dd>
@@ -210,13 +227,13 @@
         <p>The <strong>X</strong> on a message closes it. It comes back if there is something new to say.</p>
         <dl>
             <dt>Moving the cards of the Main tab</dt>
-            <dd>Drag a card by its heading and drop it on another to move it there; Escape lets go. This browser keeps the order, for every mount. <strong>Reset card order</strong>, beside the panel switches, puts the usual order back.</dd>
+            <dd>Drag a card by its heading and drop it on another to move it there; Escape lets go. This browser keeps the order, for every mount.</dd>
             <dt>Showing and hiding</dt>
             <dd>The <strong>Show</strong> switches above the Main tab’s cards take the actions, the hand control, the gauges or the 3D model away, or bring them back. Switching the hand control off stops what its buttons set moving; <strong>STOP ALL MOUNTS</strong> is always at the top of the page. A part switched off is not drawn at all, so a hidden 3D model uses no graphics power; the 3D model’s own tab always shows it. Each browser remembers it.</dd>
             <dt>Coordinates bar</dt>
             <dd>Beneath the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
                 and under them the mount's state, side of pier and time. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
-                connection is poor. Drag a coordinate along the bar onto another to move it there; the browser keeps the order, and <strong>Reset card order</strong> on the Main tab puts it back.</dd>
+                connection is poor. Drag a coordinate along the bar onto another to move it there; the browser keeps the order.</dd>
             <dt>Coordinates window</dt>
             <dd>The icon at the right of the coordinates bar opens it in a window of its own.</dd>
             <dt>Status bar</dt>

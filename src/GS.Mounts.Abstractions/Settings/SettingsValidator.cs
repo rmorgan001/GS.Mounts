@@ -38,6 +38,8 @@ public static class SettingsValidator
         && Enum.IsDefined(view.Coordinates) && Enum.IsDefined(view.GridSide)
         && Model3DSettings.OtaSizes.Contains(view.OtaSize) && Model3DSettings.Backgrounds.Contains(view.Background)
         && view.Color is { Length: 7 } color && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit)
+        && view.PierHeight is >= Model3DSettings.ShortestPier and <= Model3DSettings.TallestPier
+        && view.PierPivot is >= 0 and <= Model3DSettings.LongestPivot
         && Math.Abs((long)view.RaAdjust) <= Model3DSettings.LargestAdjustment
         && Math.Abs((long)view.DecAdjust) <= Model3DSettings.LargestAdjustment
         && (view.Camera is not { } c || new[] { c.Alpha, c.Beta, c.Radius, c.TargetX, c.TargetY, c.TargetZ }
@@ -119,6 +121,28 @@ public static class SettingsValidator
             yield return new("reconnectAttempts", "The reconnect attempts must be 1 to 20");
         if (slot.PositionJumpAllowanceDegrees is not (>= 0.1 and <= 10))
             yield return new("positionJumpAllowanceDegrees", "The position jump allowance must be 0.1 to 10 degrees");
+        foreach (var (name, size) in new[]
+                 {
+                     ("apertureMm", slot.Optics.ApertureMm), ("focalLengthMm", slot.Optics.FocalLengthMm),
+                     ("eyepieceStopMm", slot.Optics.EyepieceStopMm), ("cameraWidthMm", slot.Optics.CameraWidthMm),
+                     ("cameraHeightMm", slot.Optics.CameraHeightMm)
+                 })
+            if (size is not (>= 0 and <= 100_000))
+                yield return new("optics." + name, "A size must be 0 to 100000 millimetres");
+        if (slot.MinPulseRaMs is < 0 or > 1000)
+            yield return new("minPulseRaMs", "The least right ascension pulse must be 0 to 1000 ms");
+        if (slot.MinPulseDecMs is < 0 or > 1000)
+            yield return new("minPulseDecMs", "The least declination pulse must be 0 to 1000 ms");
+        if (slot.GotoPrecisionDegrees is not (>= 0.0001 and <= 1))
+            yield return new("gotoPrecisionDegrees", "The go to precision must be 0.0001 to 1 degree");
+        if (slot.RaTrackingOffset is < 0 or > 10000)
+            yield return new("raTrackingOffset", "The right ascension tracking offset must be 0 to 10000");
+        if (slot.Spiral.WidthArcseconds is < 1 or > 1_296_000)
+            yield return new("spiral.widthArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
+        if (slot.Spiral.HeightArcseconds is < 1 or > 1_296_000)
+            yield return new("spiral.heightArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
+        if (slot.AltAzIntervalMs is < 100 or > 10000)
+            yield return new("altAzIntervalMs", "The altazimuth update interval must be 100 to 10000 ms");
         if (slot.SyncLimitDegrees is not (null or >= 20 and <= 60))
             yield return new("syncLimitDegrees", "The largest sync must be 20 to 60 degrees");
         if (slot.Site is { } site)
@@ -270,6 +294,19 @@ public static class SettingsValidator
         if (!Languages.Contains(server.Language))
             yield return new("language", $"{server.Language} is not a supported language");
         if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
+        if (server.BeepFrequency is < 37 or > 32767) yield return new("beepFrequency", "The beep's pitch must be 37 to 32767 hertz");
+        if (server.BeepDuration is < 0 or > 5000) yield return new("beepDuration", "The beep's length must be 0 to 5000 milliseconds");
+        if (server.GamepadMount is < 0 or > SlotSettings.SlotCount)
+            yield return new("gamepadMount", "The gamepad's mount must be none, or 1 to 6");
+        if (server.GamepadButtons is null
+            || server.GamepadButtons.Keys.Any(k => !Enum.TryParse<Gamepad.GamepadAction>(k, out _))
+            || server.GamepadButtons.Values.Any(string.IsNullOrWhiteSpace)
+            || server.GamepadButtons.Values.Distinct().Count() != server.GamepadButtons.Count)
+            yield return new("gamepadButtons", "Each gamepad action needs a button of its own");
+        if (!System.Net.IPAddress.TryParse(server.CdcAddress, out _))
+            yield return new("cdcAddress", "The Cartes du Ciel address must be an IP address");
+        if (server.CdcPort is < 1 or > 65535) yield return new("cdcPort", "The Cartes du Ciel port must be 1 to 65535");
+        if (server.GpsBaud is < 300 or > 4_000_000) yield return new("gpsBaud", "The GPS speed must be 300 to 4000000");
         if (server.Logging is null) yield return new("logging", "The monitor switches are missing");
         else
         {

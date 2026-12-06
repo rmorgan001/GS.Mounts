@@ -99,6 +99,46 @@ public sealed class Model3DTests : IDisposable
         (adjusted.X - plain.X, adjusted.Y - plain.Y).ShouldBe((-3, 5));
     }
 
+    [Fact]
+    public void The_pier_is_the_viewer_s_to_build_at_the_height_and_pivot_chosen()
+    {
+        var usual = Model3DScene.MountInfo(new Model3DSettings(), AlignmentMode.GermanPolar, 51.5);
+        var chosen = Model3DScene.MountInfo(new Model3DSettings { PierHeight = 700, PierPivot = 200 }, AlignmentMode.GermanPolar, 51.5);
+
+        ((int)usual.GetType().GetProperty("pierHeight")!.GetValue(usual)!).ShouldBe(500);
+        ((int)usual.GetType().GetProperty("pierPivot")!.GetValue(usual)!).ShouldBe(130);
+        ((int)chosen.GetType().GetProperty("pierHeight")!.GetValue(chosen)!).ShouldBe(700);
+        ((int)chosen.GetType().GetProperty("pierPivot")!.GetValue(chosen)!).ShouldBe(200);
+    }
+
+    [Fact]
+    public void A_new_pier_loads_the_model_again()
+    {
+        var plain = new Model3DSettings { Mount = Model3DMount.Fork };
+        Model3DScene.ModelKey(plain with { PierHeight = 600 }, AlignmentMode.GermanPolar, 51.5)
+            .ShouldNotBe(Model3DScene.ModelKey(plain, AlignmentMode.GermanPolar, 51.5));
+        Model3DScene.ModelKey(plain with { PierPivot = 90 }, AlignmentMode.GermanPolar, 51.5)
+            .ShouldNotBe(Model3DScene.ModelKey(plain, AlignmentMode.GermanPolar, 51.5));
+    }
+
+    [Theory]
+    [InlineData(99, false)]
+    [InlineData(100, true)]
+    [InlineData(1000, true)]
+    [InlineData(1001, false)]
+    public void The_pier_height_has_limits(int height, bool allowed) =>
+        SettingsValidator.Check(SessionHarness.Simulated(1) with { Model3D = new Model3DSettings { PierHeight = height } })
+            .Any(p => p.Path == "model3d").ShouldBe(!allowed);
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(0, true)]
+    [InlineData(500, true)]
+    [InlineData(501, false)]
+    public void The_pier_pivot_has_limits(int pivot, bool allowed) =>
+        SettingsValidator.Check(SessionHarness.Simulated(1) with { Model3D = new Model3DSettings { PierPivot = pivot } })
+            .Any(p => p.Path == "model3d").ShouldBe(!allowed);
+
     private static double Turn(double degrees) => Math.Round(((degrees % 360) + 360) % 360, 6) % 360;
 
     // ---- Which model ------------------------------------------------------------------------------------
