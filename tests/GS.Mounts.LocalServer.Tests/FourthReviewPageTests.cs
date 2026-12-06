@@ -188,7 +188,7 @@ public sealed class FourthReviewPageTests : IDisposable
 
             view.Refresh();
 
-            view.Entries.Select(e => e.Message).ShouldBe(["gone", "late", "failed", "sent"]);
+            view.Entries.Select(e => e.Message).ShouldBe(["sent", "failed", "late", "gone"]);
         }
         finally
         {

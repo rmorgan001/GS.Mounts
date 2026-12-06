@@ -18,10 +18,11 @@
         <span class="cp-live @(Snapshot?.Link == LinkState.Connected ? "on" : "")">
             <span class="dot" aria-hidden="true"></span>@LinkText
         </span>
-        <dl class="cp-rows">
+        @* Dragged into another order, which the browser keeps (cards.js). *@
+        <dl class="cp-rows" data-cards="coordinates">
             @foreach (var item in _view.Coordinates(Snapshot))
             {
-                <div class="cp-row @(item.IsRa ? "ra" : "")" title="@(item.IsRa ? Text["RaUnitsNote"].Value : null)"
+                <div class="cp-row @(item.IsRa ? "ra" : "")" data-card="@item.Label.ToLowerInvariant()" data-handle title="@(item.IsRa ? Text["RaUnitsNote"].Value : null)"
                      @ondblclick="() => Switch(item)">
                     <dt>@item.Label</dt>
                     <dd>@item.Value</dd>

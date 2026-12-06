@@ -312,7 +312,6 @@ Fermare le montature e uscire?</value></data>
   <data name="AscomChooser" xml:space="preserve"><value>Registrazioni ASCOM e Windows</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>Registra mostra cosa serve e consente di scegliere cosa registrare. Le impostazioni delle montature non cambiano. Prima di qualsiasi registrazione tutte le montature devono essere disconnesse.</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>I sei nomi sono stati registrati nel Chooser ASCOM.</value></data>
-  <data name="SettingsFile" xml:space="preserve"><value>File delle impostazioni</value></data>
   <data name="Model3D" xml:space="preserve"><value>Modello 3D</value></data>
   <data name="Model3DOptions" xml:space="preserve"><value>Opzioni della vista 3D</value></data>
   <data name="Model3DBack" xml:space="preserve"><value>Torna al modello</value></data>
@@ -400,7 +399,6 @@ Fermare le montature e uscire?</value></data>
   <data name="Model3DLargePier" xml:space="preserve"><value>Colonna grande</value></data>
   <data name="MountSettings" xml:space="preserve"><value>Impostazioni della montatura</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Ripristina i valori predefiniti</value></data>
-  <data name="SettingsFileNote" xml:space="preserve"><value>Esporta scrive le impostazioni salvate in un file JSON. Importa le sostituisce con quelle di un file.</value></data>
   <data name="Export" xml:space="preserve"><value>Esporta</value></data>
   <data name="ImportFile" xml:space="preserve"><value>Importa</value></data>
   <data name="ConfirmImportFile" xml:space="preserve"><value>Sostituire le impostazioni con quelle di {0}? Le modifiche non salvate di questa pagina andranno perse.</value></data>
@@ -780,6 +778,10 @@ Fermare le montature e uscire?</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Conferma gli avvisi della montatura scelta</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Conferma gli avvisi del server</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Apri gli indicatori in una finestra propria</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Salva impostazioni</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>Esporta impostazioni</value></data>
+  <data name="HintExportSettings" xml:space="preserve"><value>Scrive le impostazioni salvate in un file JSON</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>Prende le impostazioni da un file JSON</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>

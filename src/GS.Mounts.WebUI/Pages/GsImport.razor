@@ -3,14 +3,11 @@
 @using GS.Mounts.Abstractions.Ui
 @using Microsoft.AspNetCore.Components.Forms
 
+@* The button that opens this is at the foot of the page. *@
 <div class="import">
-    <div class="row">
-        <button type="button" @onclick="View.Start" title="@Text["HintImportStart"]">@Text["ImportSettings"]</button>
-        <a class="button" href="@ExportAddress" download>@Text["Export"]</a>
-    </div>
     @if (View.Open)
     {
-        <section>
+        <section @ref="_panel" tabindex="-1">
             <h3>@Text["ImportSettings"]</h3>
             @if (View.ErrorMessage is { } error)
             {
@@ -147,9 +144,16 @@
     [Parameter]
     public EventCallback Imported { get; set; }
 
-    /// <summary>Where this mount's settings are exported from.</summary>
-    [Parameter, EditorRequired]
-    public string ExportAddress { get; set; } = "";
+    private ElementReference _panel;
+    private bool _wasOpen;
+
+    // Opened from the foot of the page, it may be far from what can be seen: taking the keyboard there shows it.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var opened = View.Open && !_wasOpen;
+        _wasOpen = View.Open;
+        if (opened) await _panel.FocusAsync();
+    }
 
     private async Task ChosenMountFile(InputFileChangeEventArgs chosen)
     {
