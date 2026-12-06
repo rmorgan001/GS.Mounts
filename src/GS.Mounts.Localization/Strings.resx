@@ -904,6 +904,7 @@ Stop the mounts and exit?</value></data>
   <data name="GamepadUse" xml:space="preserve"><value>Use gamepad</value></data>
   <data name="HintGamepadUse" xml:space="preserve"><value>Makes the gamepad drive this mount; a pad drives one mount at a time</value></data>
   <data name="HintGamepadRelease" xml:space="preserve"><value>The gamepad drives this mount. Press to let it go</value></data>
+  <data name="ConnectAskPark" xml:space="preserve"><value>Is the mount at its park position? The server takes the mount’s position to be where it was parked.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

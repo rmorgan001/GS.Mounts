@@ -198,6 +198,16 @@ public sealed class MountSessionTests : IDisposable
     }
 
     [Fact]
+    public void The_connect_question_does_not_name_the_park_position_for_a_simulator_left_parked()
+    {
+        // A simulator is switched on afresh and stands at home, so the question stays about home.
+        _h.Configure(1, s => s with { Park = s.Park with { AtPark = true } });
+        var session = _h.Session();
+
+        session.StartsAtHome.ShouldBeTrue();
+        new GS.Mounts.LocalServer.Web.SlotDirectory(_h.Slots, _h.Settings).Panel(1).Read().Choices!.ParkedOnReturn.ShouldBeFalse();
+    }
+    [Fact]
     public void A_simulator_left_anywhere_else_starts_at_home()
     {
         var session = Connected();

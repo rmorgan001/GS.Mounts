@@ -239,6 +239,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public void Announce(MountAnnouncement what, string? detail = null) => services.Voice?.Say(slot, what, detail);
 
     /// <summary>This client is connected, and the mount with it.</summary>
+    /// <summary>
+    /// The slot's mount is switched on afresh at each connection and stands at home, whatever was saved of its being
+    /// parked: a simulated one.
+    /// </summary>
+    public bool StartsAtHome =>
+        services.Drivers.FirstOrDefault(d => d.DriverId == services.Settings.GetSlot(slot).DriverId)?.StartsAtHome == true;
+
+    /// <summary>Whether the client's connection is open.</summary>
+    /// <param name="client">The client.</param>
     public bool IsConnected(long client) => _connection is not null && _clients.Contains(client);
 
     /// <summary>A connection or disconnection this client asked for has not finished.</summary>

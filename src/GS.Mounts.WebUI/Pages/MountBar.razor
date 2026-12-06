@@ -10,7 +10,7 @@
     }
     else
     {
-        <ActionButton Label="@Text["Connect"]" Question="@Text["ConnectAsk"]" Ask="@(View.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
+        <ActionButton Label="@Text["Connect"]" Question="@Text[View.State.Choices?.ParkedOnReturn == true ? "ConnectAskPark" : "ConnectAsk"]" Ask="@(View.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
                           Act="() => Off(() => View.ConnectCommand.Execute(null))" />
     }
     <span class="chip @(View.State.Clients > 0 ? "live" : "")">@Text["Clients"]: @View.State.Clients</span>
