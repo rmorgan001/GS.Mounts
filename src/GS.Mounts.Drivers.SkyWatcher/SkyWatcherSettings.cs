@@ -27,7 +27,11 @@ public sealed record SkyWatcherSettings
     [JsonConverter(typeof(JsonStringEnumConverter<AlignmentMode>))]
     public AlignmentMode MountType { get; init; } = AlignmentMode.GermanPolar;
 
-    /// <summary>The site is in the southern hemisphere, which changes the direction the controller turns for a command.</summary>
+    /// <summary>
+    /// The site is in the southern hemisphere, which changes the direction the controller turns for a command. It is
+    /// the site's, never a choice of its own.
+    /// </summary>
+    [JsonIgnore]
     public bool SouthernHemisphere { get; init; }
 
     /// <summary>
@@ -83,7 +87,7 @@ public sealed record SkyWatcherSettings
     public static SkyWatcherSettings From(SlotSettings slot)
     {
         var settings = slot.DriverSettings.Deserialize<SkyWatcherSettings>(JsonSerializerOptions.Web) ?? new SkyWatcherSettings();
-        if (slot.Site?.Custom is { LatitudeDeg: < 0 }) settings = settings with { SouthernHemisphere = true };
+        settings = settings with { SouthernHemisphere = slot.Site?.Custom is { LatitudeDeg: < 0 } };
         return slot.Transport is { } transport ? settings with { BaudRate = transport.Baud } : settings;
     }
 }

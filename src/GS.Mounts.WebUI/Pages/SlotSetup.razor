@@ -121,6 +121,12 @@ else
                         <p role="status">@Text["CommandSetUnsupported", _view.FirmwareVersion!]</p>
                     }
                 }
+                @foreach (var field in _view.PageFields)
+                {
+                    <FieldHelp @key="field.Key" About="@(Text[field.LabelResourceKey])" Note="@Text["Tip" + field.LabelResourceKey]">
+                        @Editor(field)
+                    </FieldHelp>
+                }
                 <FieldHelp About="@(Text["Control"])" Note="@Text["TipControl"]">
                     <label>@Text["Control"]
                         <select @bind="_view.ControlMode">
@@ -615,7 +621,7 @@ else
             <label>@Text[field.LabelResourceKey]
                 @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
                 {
-                    <select value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
+                    <select name="@field.Key" value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
                             @onchange="e => view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
                         @if (field.Default is null)
                         {

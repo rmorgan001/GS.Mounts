@@ -143,7 +143,6 @@
   <data name="SimulatorLatency" xml:space="preserve"><value>Latenz der Steuerung (ms)</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>Latenzschwankung (ms)</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>Montierungstyp</value></data>
-  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>Südliche Hemisphäre</value></data>
   <data name="CommandSet" xml:space="preserve"><value>Befehlssatz</value></data>
   <data name="CommandSetAdvanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="CommandSetBasic" xml:space="preserve"><value>Basis</value></data>
@@ -783,18 +782,18 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Die Einstellungen aus einer JSON-Datei übernehmen</value></data>
   <data name="SayPPecTrainingOn" xml:space="preserve"><value>Peck Training an</value></data>
   <data name="SayPPecTrainingOff" xml:space="preserve"><value>Peck Training aus</value></data>
-  <data name="PPecOnOff" xml:space="preserve"><value>PPEC Ein/Aus</value></data>
-  <data name="PPecTraining" xml:space="preserve"><value>PPEC Training</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>Ein/Aus</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>Training</value></data>
   <data name="PPecStartQuestion" xml:space="preserve"><value>Akzeptieren zum Start des Trainings</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Akzeptieren zum Beenden des Trainings</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Akzeptieren</value></data>
-  <data name="PPecInTraining" xml:space="preserve"><value>Training läuft</value></data>
-  <data name="PPecNotTraining" xml:space="preserve"><value>Kein Training</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>Nachführung muss eingeschaltet sein</value></data>
   <data name="NoPPec" xml:space="preserve"><value>Braucht eine verbundene Montierung mit pPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Die in der Montierung gespeicherte periodische Fehlerkorrektur ein- oder ausschalten</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Das Training starten oder beenden: Die Montierung lernt ihren periodischen Fehler beim Nachführen mit Guiding</value></data>
-  <data name="HintPPecState" xml:space="preserve"><value>Zeigt an, wenn die Montierung im PPEC-Training ist</value></data>
+  <data name="TipSkyWatcherMountType" xml:space="preserve"><value>Die Bauart der Montierung: deutsche, Gabel- (polar) oder azimutale Montierung. Vor dem Ändern trennen.</value></data>
+  <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Beim Verbinden die Achsen-Encoder einschalten, wenn die Montierung welche hat. Vor dem Ändern trennen.</value></data>
+  <data name="HintPPecInTraining" xml:space="preserve"><value>Die Montierung trainiert. Drücken zum Beenden</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>

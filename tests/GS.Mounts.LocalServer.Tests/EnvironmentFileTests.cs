@@ -36,6 +36,8 @@ public sealed class EnvironmentFileTests : IDisposable
         var path = EnvironmentFile.Write(_folder, [$@"/datadir", $@"C:\Users\{Environment.UserName}\copy"]);
 
         Path.GetFileName(path).ShouldMatch(@"^GSSEnvironment\d{4}-\d{2}-\d{2}_\d{6}\.log$");
+        // In the server's folder of the logs.
+        Path.GetDirectoryName(path).ShouldBe(Path.Combine(_folder, "Server"));
         var text = File.ReadAllText(path);
         foreach (var section in new[]
                  {
@@ -69,14 +71,18 @@ public sealed class EnvironmentFileTests : IDisposable
     [Fact]
     public void The_last_three_are_kept_and_logs_are_left()
     {
-        Directory.CreateDirectory(_folder);
-        foreach (var day in new[] { "01", "02", "03", "04" })
+        var server = Directory.CreateDirectory(Path.Combine(_folder, "Server")).FullName;
+        // Earlier versions wrote them in the log folder itself; those count too, and go first.
+        foreach (var day in new[] { "01", "02" })
             File.WriteAllText(Path.Combine(_folder, $"GSSEnvironment2026-01-{day}_000000.log"), day);
+        foreach (var day in new[] { "03", "04" })
+            File.WriteAllText(Path.Combine(server, $"GSSEnvironment2026-01-{day}_000000.log"), day);
         File.WriteAllText(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"), "log");
 
         var path = EnvironmentFile.Write(_folder, []);
 
-        Directory.GetFiles(_folder, "GSSEnvironment*").Select(Path.GetFileName).Order().ShouldBe(
+        Directory.GetFiles(_folder, "GSSEnvironment*").ShouldBeEmpty();
+        Directory.GetFiles(server, "GSSEnvironment*").Select(Path.GetFileName).Order().ShouldBe(
         [
             "GSSEnvironment2026-01-03_000000.log", "GSSEnvironment2026-01-04_000000.log", Path.GetFileName(path)
         ]);
