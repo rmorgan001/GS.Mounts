@@ -312,7 +312,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="AscomChooser" xml:space="preserve"><value>ASCOM- und Windows-Registrierungen</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>Registrieren zeigt, was nötig ist, und lässt Sie wählen, was registriert wird. Die Einstellungen der Montierungen bleiben unverändert. Vor jeder Registrierung müssen alle Montierungen getrennt sein.</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>Die sechs Namen wurden im ASCOM Chooser registriert.</value></data>
-  <data name="SettingsFile" xml:space="preserve"><value>Einstellungsdatei</value></data>
   <data name="Model3D" xml:space="preserve"><value>3D-Modell</value></data>
   <data name="Model3DOptions" xml:space="preserve"><value>Optionen der 3D-Ansicht</value></data>
   <data name="Model3DBack" xml:space="preserve"><value>Zurück zum Modell</value></data>
@@ -400,7 +399,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Model3DLargePier" xml:space="preserve"><value>Große Säule</value></data>
   <data name="MountSettings" xml:space="preserve"><value>Montierungseinstellungen</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Auf Standardwerte zurücksetzen</value></data>
-  <data name="SettingsFileNote" xml:space="preserve"><value>Exportieren schreibt die gespeicherten Einstellungen in eine JSON-Datei. Importieren ersetzt sie durch die einer Datei.</value></data>
   <data name="Export" xml:space="preserve"><value>Exportieren</value></data>
   <data name="ImportFile" xml:space="preserve"><value>Importieren</value></data>
   <data name="ConfirmImportFile" xml:space="preserve"><value>Einstellungen durch die aus {0} ersetzen? Noch nicht gespeicherte Änderungen auf dieser Seite gehen verloren.</value></data>
@@ -780,6 +778,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Die Meldungen der gewählten Montierung bestätigen</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Die Meldungen des Servers bestätigen</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Die Anzeigen in einem eigenen Fenster öffnen</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Einstellungen speichern</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>Einstellungen exportieren</value></data>
+  <data name="HintExportSettings" xml:space="preserve"><value>Die gespeicherten Einstellungen in eine JSON-Datei schreiben</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>

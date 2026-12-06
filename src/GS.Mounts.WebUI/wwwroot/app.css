@@ -135,8 +135,12 @@ h2 .slot-label .slot-details { font-size: 1rem; }
 /* ===== Settings files ===== */
 a.button { display: inline-flex; align-items: center; justify-content: center; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel-raised); color: var(--moon); font-weight: 500; line-height: 1.3; text-decoration: none; }
 a.button:hover { border-color: var(--mare); }
-.cards .settings-file label.file { flex-direction: column; align-items: flex-start; gap: .35rem; margin-top: .8rem; }
-.cards .settings-file label.file:not(.check) > input { width: 100%; flex: none; }
+/* A file chooser drawn as a button: the box itself is out of sight but still takes the keyboard. */
+label.button.file { position: relative; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; margin: 0; padding: .45rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel-raised); color: var(--moon); font-weight: 500; line-height: 1.3; cursor: pointer; }
+label.button.file:hover { border-color: var(--mare); }
+label.button.file:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+label.button.file > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.actions.sticky .button { min-width: 8rem; box-sizing: border-box; text-align: center; }
 
 /* ===== A slot's name on one line ===== */
 .slot-label.line { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 1.1rem; }
@@ -396,7 +400,7 @@ dl.stale dd { opacity: .45; }
 
 /* ===== Import and logs ===== */
 .import { margin-top: 16px; }
-.import section { margin-top: 10px; }
+.import section { margin-top: 10px; scroll-margin-bottom: 6rem; }
 .import table { margin-bottom: 12px; }
 .import label.check { display: flex; gap: 8px; justify-content: flex-start; align-items: center; margin: 10px 0 4px; }
 .filters { flex-wrap: wrap; gap: 14px; }

@@ -111,20 +111,6 @@ public sealed class SettingsFilePageTests : IDisposable
         page.ShouldNotContain("Import from GSServer"); // that is one of the choices once the button is pressed
     }
 
-    [Theory]
-    [InlineData("/settings", "Settings file")]
-    public async Task The_section_is_named_for_what_it_holds(string path, string title)
-    {
-        var (host, client) = await Serving();
-        await using var _ = host;
-        using var __ = client;
-
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync(path));
-
-        Regex.Match(page, "<section class=\"settings-file\"[^>]*>\\s*<h3[^>]*>([^<]*)</h3>").Groups[1].Value
-            .ShouldBe(title);
-    }
-
     // ---- Import asks first -----------------------------------------------------------------------------
 
     private string MountFile(string name)

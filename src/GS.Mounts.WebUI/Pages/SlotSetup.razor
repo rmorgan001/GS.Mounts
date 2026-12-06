@@ -545,7 +545,7 @@ else
 
         @if (_import is not null)
         {
-            <GsImport View="_import" Imported="Imported" ExportAddress="@($"export/mount/{Slot}")" />
+            <GsImport View="_import" Imported="Imported" />
         }
 
         @if (_gps is { IsOpen: true })
@@ -555,7 +555,7 @@ else
         }
 
         <div class="row actions sticky">
-            <button type="button" @onclick="Save" title="@Text["HintSave"]">@Text["Save"]</button>
+            <button type="button" @onclick="Save" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
             @if (_asked is not null && !_answered)
             {
                 <button type="button" @onclick="Cancel" title="@Text["HintLeaveSetup"]">@Text["Cancel"]</button>
@@ -565,6 +565,11 @@ else
                 <button type="button" @onclick="Reload" title="@Text["HintDiscard"]">@Text["Discard"]</button>
             }
             <button type="button" onclick="gsmCards.reset('setup')" title="@Text["HintCardOrder"]">@Text["ResetCardOrder"]</button>
+            @if (_import is not null)
+            {
+                <button type="button" @onclick="_import.Start" title="@Text["HintImportStart"]">@Text["ImportSettings"]</button>
+                <a class="button" href="@($"export/mount/{Slot}")" download title="@Text["HintExportSettings"]">@Text["ExportSettings"]</a>
+            }
         </div>
 }
 

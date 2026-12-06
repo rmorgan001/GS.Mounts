@@ -312,7 +312,6 @@ Stop the mounts and exit?</value></data>
   <data name="AscomChooser" xml:space="preserve"><value>ASCOM and Windows registrations</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>Register shows what is needed and lets you choose what to register. The mounts’ settings are not changed. All mounts must be disconnected before anything is registered.</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>The six names were registered with the ASCOM Chooser.</value></data>
-  <data name="SettingsFile" xml:space="preserve"><value>Settings file</value></data>
   <data name="Model3D" xml:space="preserve"><value>3D Model</value></data>
   <data name="Model3DOptions" xml:space="preserve"><value>3D view options</value></data>
   <data name="Model3DBack" xml:space="preserve"><value>Back to the model</value></data>
@@ -400,7 +399,6 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DLargePier" xml:space="preserve"><value>Large pier</value></data>
   <data name="MountSettings" xml:space="preserve"><value>Mount Settings</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Reset to defaults</value></data>
-  <data name="SettingsFileNote" xml:space="preserve"><value>Export writes the saved settings to a JSON file. Import replaces them with a file’s.</value></data>
   <data name="Export" xml:space="preserve"><value>Export</value></data>
   <data name="ImportFile" xml:space="preserve"><value>Import</value></data>
   <data name="ConfirmImportFile" xml:space="preserve"><value>Replace the settings with those in {0}? Changes not yet saved on this page are lost.</value></data>
@@ -780,6 +778,9 @@ Stop the mounts and exit?</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Acknowledge the notices of the mount chosen</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Acknowledge the server’s notices</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Open the gauges in a window of their own</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Save settings</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>Export settings</value></data>
+  <data name="HintExportSettings" xml:space="preserve"><value>Write the saved settings to a JSON file</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>
