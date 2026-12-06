@@ -243,6 +243,22 @@ public sealed class GamepadTests : IDisposable
         _controller.Pressed.ShouldBe(["Button 4", "Hat Up"], ignoreOrder: true);
     }
 
+    [Fact]
+    public async Task The_window_shows_the_panel_with_its_choices_and_its_buttons()
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            gamepad: _controller, settings: _h.Settings);
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = await client.GetStringAsync("/gamepad");
+
+        page.ShouldContain("name=\"gamepadOn\"");
+        page.ShouldContain("name=\"gamepadMount\"");
+        page.ShouldContain("gamepad-map");
+    }
+
     // ---- The settings page and window ----------------------------------------------------------------------
 
     [Fact]

@@ -50,7 +50,8 @@ public sealed class WebUiHost : IAsyncDisposable
         Abstractions.Sites.ISiteManager? sites = null, IWindowPin? pin = null, IGpsReader? gps = null,
         ISpeech? speech = null, ISettingsFiles? files = null, ISupport? support = null,
         IAlertService? alerts = null, AlertPreferences? alertPreferences = null, IComputerClock? clock = null,
-        ICartesDuCiel? cartes = null, Abstractions.Gamepad.IGamepadControl? gamepad = null)
+        ICartesDuCiel? cartes = null, Abstractions.Gamepad.IGamepadControl? gamepad = null,
+        Abstractions.Settings.ISettingsService? settings = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -78,6 +79,7 @@ public sealed class WebUiHost : IAsyncDisposable
         if (clock is not null) builder.Services.AddSingleton(clock);
         if (cartes is not null) builder.Services.AddSingleton(cartes);
         if (gamepad is not null) builder.Services.AddSingleton(gamepad);
+        if (settings is not null) builder.Services.AddSingleton(settings);
         if (speech is not null) builder.Services.AddSingleton(speech);
         if (files is not null) builder.Services.AddSingleton(files);
         if (support is not null) builder.Services.AddSingleton(support);
