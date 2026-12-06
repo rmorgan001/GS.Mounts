@@ -50,11 +50,12 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private readonly AutoResetEvent _wake = new(false);
     private readonly Queue<MonitorEntry> _recent = new();
     private readonly IMountClock _clock;
-    // One session log and one error log for each mount, in the mount's own folder; slot 0 is the server's.
+    // One session log, one error log and one monitor log for each mount, in the mount's own folder; slot 0 is the
+    // server's.
     // Writer thread only.
     private readonly Dictionary<int, LogFile> _session = [];
     private readonly Dictionary<int, LogFile> _errors = [];
-    private readonly LogFile _monitor;
+    private readonly Dictionary<int, LogFile> _monitors = [];
     private readonly string? _directory;
     private readonly string _stamp;
     // One file for each slot's chart, so that recordings do not run into each other. Writer thread only.
@@ -94,7 +95,6 @@ public sealed class MountMonitor : IMonitor, IDisposable
         _settings = settings;
         _directory = directory;
         _stamp = DateTime.Now.ToString("yyyy-MM-dd-HH", CultureInfo.InvariantCulture) + ".txt";
-        _monitor = new LogFile(directory is null ? null : Path.Combine(directory, "GSMonitorLog" + _stamp));
         _writer = new Thread(Run) { IsBackground = true, Name = "LogWriter", Priority = ThreadPriority.BelowNormal };
         _writer.Start();
     }
@@ -217,7 +217,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         foreach (var file in Files()) Guard(file.Dispose);
     }
 
-    private List<LogFile> Files() => [.. _session.Values, .. _errors.Values, _monitor, .. _charts.Values];
+    private List<LogFile> Files() => [.. _session.Values, .. _errors.Values, .. _monitors.Values, .. _charts.Values];
 
     // A full disk or a faulty listener must not end the writer; there is nowhere left to report it.
     private static void Guard(Action action)
@@ -273,7 +273,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
             if (_recent.Count == RecentCapacity) _recent.Dequeue();
             _recent.Enqueue(entry);
         }
-        if (settings.LogMonitor) _monitor.Write(entry);
+        if (settings.LogMonitor) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
         EntryAdded?.Invoke(this, entry);
     }
 

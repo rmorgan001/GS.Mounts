@@ -136,6 +136,24 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void The_monitor_log_of_a_mount_is_in_its_own_folder()
+    {
+        using (var monitor = Open(Everything))
+        {
+            Log(monitor, MonitorType.Data, "two", slot: 2);
+            Log(monitor, MonitorType.Data, "three", slot: 3);
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, "the server");
+        }
+
+        Directory.GetFiles(_folder.Path, "GSMonitorLog*.txt").ShouldBeEmpty();
+        foreach (var (folder, slot) in new[] { ("Mount2", 2), ("Mount3", 3), ("Server", 0) })
+            Directory.GetFiles(Path.Combine(_folder.Path, folder), $"GSMonitorLog{slot}-*.txt").ShouldHaveSingleItem();
+        // One entry to a mount's file.
+        File.ReadAllLines(Directory.GetFiles(Path.Combine(_folder.Path, "Mount2"), "GSMonitorLog*.txt").Single())
+            .ShouldHaveSingleItem().ShouldContain("|two");
+    }
+
+    [Fact]
     public void An_entry_that_goes_nowhere_takes_no_ID_number()
     {
         using (var monitor = Open(new() { LogSession = false }))

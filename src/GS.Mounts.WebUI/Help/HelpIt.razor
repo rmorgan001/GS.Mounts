@@ -113,6 +113,8 @@
                 Aumentarlo, poco alla volta, solo se vengono scartate letture mentre la montatura funziona correttamente;
                 più è grande, più grande è l’errore che passa. Da 0,1 a 10. Si applica subito a una montatura
                 connessa.</dd>
+            <dt>Tipo di montatura ed encoder</dt>
+            <dd>Per una Sky-Watcher, nella scheda della montatura della pagina di configurazione: com’è fatta la montatura, e se al collegamento si attivano i suoi encoder, se li ha. Scollegare prima di cambiarli.</dd>
             <dt>Impostazioni del driver Simulator</dt>
             <dd>Il tipo di montatura (equatoriale tedesca, a forcella o altazimutale) e le funzioni offerte. Nella sezione
                 <strong>Avanzate</strong> della pagina, che ha un proprio pulsante per i valori predefiniti: la massima velocità di puntamento e l’accelerazione degli assi simulati, il
@@ -253,7 +255,7 @@
             <dd>L’icona in cima alla scheda apre la pulsantiera in una finestra separata. Chiudendo la finestra si ferma
                 ogni movimento da essa avviato.</dd>
             <dt>pPEC</dt>
-            <dd>In fondo alla pulsantiera, per una Sky-Watcher collegata che abbia la correzione dell’errore periodico nel controller; altrimenti i pulsanti non si possono premere. <strong>PPEC On/Off</strong> attiva la correzione, e la scelta resta per i collegamenti successivi. <strong>PPEC Apprendimento</strong> chiede conferma e richiede l’inseguimento attivo: la montatura impara il suo errore periodico con la guida in funzione, e la riga sotto mostra <strong>Apprendimento in corso</strong> fino alla fine, quando una correzione attiva viene spenta e riaccesa. Premere di nuovo per fermare prima.</dd>
+            <dd>In fondo alla pulsantiera, per una Sky-Watcher collegata che abbia la correzione dell’errore periodico nel controller; altrimenti i pulsanti non si possono premere. <strong>On/Off</strong> attiva la correzione, e la scelta resta per i collegamenti successivi. <strong>Apprendimento</strong> chiede conferma e richiede l’inseguimento attivo: la montatura impara il suo errore periodico con la guida in funzione. Un segno di spunta su un pulsante indica che la correzione è attiva o che la montatura sta imparando; alla fine una correzione attiva viene spenta e riaccesa. Premere di nuovo Apprendimento per fermare prima.</dd>
             <dt>Un clic, Inverti E/O, Inverti N/S</dt>
             <dd>Con <strong>Un clic</strong> un clic avvia il movimento e il clic successivo su qualsiasi direzione lo
                 ferma; lo fermano anche un pulsante di arresto o l’uscita dalla pagina. <strong>Inverti E/O</strong> e
@@ -410,7 +412,7 @@
         <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
         <p>I log di sessione, degli errori, del monitor e dei grafici sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni. La disinstallazione li lascia. Le righe sono disposte come quelle di GSServer; dopo l’ora vengono un numero ID, che identifica la voce in ogni log, e la montatura. Ogni montatura ha i propri log di sessione e degli errori, numerati secondo lo slot e conservati in una cartella a parte, ad esempio <code>Mount1\GSSessionLog1-…</code>; <code>Server</code> contiene quelli del server stesso.</p>
         <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>Latest</code> e le ultime 20 in <code>Snapshots</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, e alla chiusura regolare. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni e nel menu dell’area di notifica, crea una nuova copia e la comprime con due giorni di log. Le copie e il pacchetto contengono i siti, mai il codice di accesso.</p>
-        <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto con i log a ogni avvio (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
+        <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto a ogni avvio nella cartella Server dei log (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
     </section>
 
     <section id="trouble">

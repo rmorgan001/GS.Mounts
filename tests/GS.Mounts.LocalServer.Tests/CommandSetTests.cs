@@ -54,6 +54,26 @@ public sealed class CommandSetTests : IDisposable
         foreach (var axis in new[] { _mount.Axis1, _mount.Axis2 }) (axis.VersionMajor, axis.VersionMinor) = (2, 0x10);
     }
 
+    [Fact]
+    public async Task The_mount_type_and_encoders_are_on_the_mount_card()
+    {
+        var view = View();
+        // Nothing is left for a dialog: the hemisphere is the site's.
+        view.DialogFields.ShouldBeEmpty();
+        view.PageFields.Select(f => f.Key).ShouldBe(["mountType", "encoders"]);
+
+        var (card, page) = await Served();
+
+        page.ShouldNotContain("Sky-Watcher driver settings");
+        card.ShouldContain("Mount type");
+        card.ShouldContain("name=\"mountType\"");
+        card.ShouldContain("name=\"encoders\"");
+        // Saved with the rest of the page.
+        view.Fields["encoders"] = "True";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.GetSlot(6).DriverSettings["encoders"]!.GetValue<bool>().ShouldBeTrue();
+    }
+
     private bool? Saved => _h.Settings.GetSlot(6).DriverSettings?["advancedCommandSet"]?.GetValue<bool>();
 
     private bool Sent(string prefix)

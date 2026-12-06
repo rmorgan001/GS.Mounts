@@ -39,6 +39,16 @@ public sealed partial class SnapshotService : IDisposable
     /// <summary>The start of the name of the file describing the computer, in the log folder.</summary>
     public const string EnvironmentPrefix = "GSSEnvironment";
 
+    /// <summary>
+    /// The files that account for the computer, newest first: those in the server's folder of the logs, and those
+    /// an earlier version left in the log folder itself.
+    /// </summary>
+    public static IEnumerable<string> EnvironmentFiles(string logFolder) =>
+        new[] { logFolder, Path.Combine(logFolder, "Server") }
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.GetFiles(folder, EnvironmentPrefix + "*.log"))
+            .OrderByDescending(Path.GetFileName, StringComparer.Ordinal);
+
     /// <summary>The newest timestamped snapshots kept.</summary>
     public const int Kept = 20;
 
@@ -158,9 +168,7 @@ public sealed partial class SnapshotService : IDisposable
                         foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt", SearchOption.AllDirectories))
                             if (File.GetLastWriteTimeUtc(file) >= since)
                                 Add(zip, file, "Logs");
-                    if (Directory.Exists(logFolder)
-                        && Directory.GetFiles(logFolder, EnvironmentPrefix + "*.log")
-                            .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).FirstOrDefault() is { } computer)
+                    if (EnvironmentFiles(logFolder).FirstOrDefault() is { } computer)
                         Add(zip, computer, "Environment");
                 }
                 File.Move(temporary, path);

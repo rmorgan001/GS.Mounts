@@ -143,7 +143,6 @@
   <data name="SimulatorLatency" xml:space="preserve"><value>控制器延迟（毫秒）</value></data>
   <data name="SimulatorJitter" xml:space="preserve"><value>延迟抖动（毫秒）</value></data>
   <data name="SkyWatcherMountType" xml:space="preserve"><value>赤道仪类型</value></data>
-  <data name="SkyWatcherSouthernHemisphere" xml:space="preserve"><value>南半球</value></data>
   <data name="CommandSet" xml:space="preserve"><value>指令集</value></data>
   <data name="CommandSetAdvanced" xml:space="preserve"><value>高级</value></data>
   <data name="CommandSetBasic" xml:space="preserve"><value>基本</value></data>
@@ -783,18 +782,18 @@
   <data name="HintImportServer" xml:space="preserve"><value>从 JSON 文件读取设置</value></data>
   <data name="SayPPecTrainingOn" xml:space="preserve"><value>PEC 训练开启</value></data>
   <data name="SayPPecTrainingOff" xml:space="preserve"><value>PEC 训练关闭</value></data>
-  <data name="PPecOnOff" xml:space="preserve"><value>PPEC 开/关</value></data>
-  <data name="PPecTraining" xml:space="preserve"><value>PPEC 训练</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>开/关</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>训练</value></data>
   <data name="PPecStartQuestion" xml:space="preserve"><value>确认开始训练</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>确认停止训练</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>确认</value></data>
-  <data name="PPecInTraining" xml:space="preserve"><value>训练中</value></data>
-  <data name="PPecNotTraining" xml:space="preserve"><value>未在训练</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>必须先开启跟踪</value></data>
   <data name="NoPPec" xml:space="preserve"><value>需要已连接且支持 pPEC 的赤道仪</value></data>
   <data name="HintPPec" xml:space="preserve"><value>开启或关闭赤道仪中保存的周期误差修正</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>开始或停止训练：赤道仪在导星跟踪时学习其周期误差</value></data>
-  <data name="HintPPecState" xml:space="preserve"><value>显示赤道仪是否处于 PPEC 训练中</value></data>
+  <data name="TipSkyWatcherMountType" xml:space="preserve"><value>赤道仪的结构：德式赤道仪、叉臂（赤道式）或经纬仪。更改前请先断开连接。</value></data>
+  <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>连接时开启轴编码器（若赤道仪配有）。更改前请先断开连接。</value></data>
+  <data name="HintPPecInTraining" xml:space="preserve"><value>赤道仪正在训练。按下可停止</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>
