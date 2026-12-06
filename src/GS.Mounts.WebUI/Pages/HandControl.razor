@@ -12,7 +12,7 @@
         var address = $"mount/{Slot}/hand";
         <a class="breakout" href="@address" target="@($"gs-mounts-hand-{Slot}")" title="@Text["OpenHandWindow"]"
            aria-label="@Text["OpenHandWindow"]"
-           onclick="window.open(this.href, this.target, 'popup,width=240,height=600'); return false;">
+           onclick="window.open(this.href, this.target, 'popup,width=240,height=720'); return false;">
             <MenuIcon Name="popout" />
         </a>
     }
@@ -65,6 +65,24 @@
                     @onclick="e => PulseFromKeys(e, direction)"
                     title="@Text["GuideHoldTip", Text["Guide" + direction].Value]">@Text["Guide" + direction]</button>
         }
+    </div>
+    <h3>pPEC</h3>
+    <div class="ppec">
+        @{
+            var ppec = View.State.PPec;
+            var training = ppec?.Training == true;
+            // A training under way can always be stopped.
+            var waiting = ppec is not null && !training && View.State.Snapshot?.Tracking != true;
+        }
+        <button type="button" class="@(ppec?.On == true ? "ppec-on on" : "ppec-on")" disabled="@(ppec is null)"
+                aria-pressed="@(ppec?.On == true ? "true" : "false")" @onclick="() => Off(() => View.TogglePPecCommand.Execute(null))"
+                title="@Text[ppec is null ? "NoPPec" : "HintPPec"]">@Text["PPecOnOff"]</button>
+        <ConfirmButton Class="@(training ? "ppec-training on" : "ppec-training")" Label="@Text["PPecTraining"]"
+                       Question="@Text[training ? "PPecStopQuestion" : "PPecStartQuestion"]" Yes="@Text["PPecAccept"]"
+                       Disabled="@(ppec is null || waiting)"
+                       Hint="@Text[ppec is null ? "NoPPec" : waiting ? "PPecNeedsTracking" : "HintPPecTraining"]"
+                       Confirmed="@(() => Off(() => View.SetPPecTraining(!training)))" />
+        <p class="@(training ? "ppec-state on" : "ppec-state")" title="@Text["HintPPecState"]">@Text[training ? "PPecInTraining" : "PPecNotTraining"]</p>
     </div>
 </section>
 

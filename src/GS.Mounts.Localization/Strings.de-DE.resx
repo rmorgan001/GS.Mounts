@@ -153,7 +153,6 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>
-  <data name="SkyWatcherPPec" xml:space="preserve"><value>Periodische Fehlerkorrektur (pPEC)</value></data>
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>pPEC bei RA-Pulsen ausschalten</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Voller Strom bei niedriger Geschwindigkeit</value></data>
@@ -782,6 +781,20 @@ Montierungen anhalten und beenden?</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Einstellungen exportieren</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Die gespeicherten Einstellungen in eine JSON-Datei schreiben</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Die Einstellungen aus einer JSON-Datei übernehmen</value></data>
+  <data name="SayPPecTrainingOn" xml:space="preserve"><value>Peck Training an</value></data>
+  <data name="SayPPecTrainingOff" xml:space="preserve"><value>Peck Training aus</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>PPEC Ein/Aus</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>PPEC Training</value></data>
+  <data name="PPecStartQuestion" xml:space="preserve"><value>Akzeptieren zum Start des Trainings</value></data>
+  <data name="PPecStopQuestion" xml:space="preserve"><value>Akzeptieren zum Beenden des Trainings</value></data>
+  <data name="PPecAccept" xml:space="preserve"><value>Akzeptieren</value></data>
+  <data name="PPecInTraining" xml:space="preserve"><value>Training läuft</value></data>
+  <data name="PPecNotTraining" xml:space="preserve"><value>Kein Training</value></data>
+  <data name="PPecNeedsTracking" xml:space="preserve"><value>Nachführung muss eingeschaltet sein</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Braucht eine verbundene Montierung mit pPEC</value></data>
+  <data name="HintPPec" xml:space="preserve"><value>Die in der Montierung gespeicherte periodische Fehlerkorrektur ein- oder ausschalten</value></data>
+  <data name="HintPPecTraining" xml:space="preserve"><value>Das Training starten oder beenden: Die Montierung lernt ihren periodischen Fehler beim Nachführen mit Guiding</value></data>
+  <data name="HintPPecState" xml:space="preserve"><value>Zeigt an, wenn die Montierung im PPEC-Training ist</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>
@@ -799,7 +812,12 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Supportpaket gespeichert in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Nicht verfügbar, solange Supportdaten verwendet oder alle Montierungen simuliert werden.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Entwickleroptionen anzeigen</value></data>
-  <data name="ShowDeveloperNote" xml:space="preserve"><value>Ergänzt das Support-Menü im Infobereich: Supportdaten verwenden, alle Montierungen simulieren und zu den eigenen Daten zurückkehren.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Ergänzt das Support-Menü im Infobereich: Supportdaten verwenden, alle Montierungen simulieren und zu den eigenen Daten zurückkehren.
+Supportdaten verwenden...: den Server mit einem Ordner voller Supportdaten starten, der eine settings.json enthält.
+Letzte Supportordner: einen schon benutzten Ordner wählen.
+Alle Montierungen simulieren: jede Montierung zum Simulator machen.
+Eigene Daten verwenden: zu den eigenen Daten zurückkehren; erscheint, solange eines davon gewählt oder in Gebrauch ist.
+Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Supportdaten verwenden...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Letzte Supportordner</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>

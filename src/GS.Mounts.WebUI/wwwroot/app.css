@@ -728,6 +728,12 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* In a card every box is one width, so that they stand in a column. */
 .cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: 0 1 11rem; min-width: 0; }
 .cards { align-items: start; }
+.cards .ppec { display: flex; flex-direction: column; gap: 8px; }
+.cards .ppec button.on { border-color: var(--green); color: var(--green); }
+.cards .ppec p.ppec-state { margin: 0; text-align: center; font-size: .8rem; color: var(--mare); }
+.cards .ppec p.ppec-state.on { color: var(--green); }
+/* The server's settings stand as tall as one another. */
+.cards.server-settings { align-items: stretch; }
 .toolbar { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; }
 .toolbar button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 .chip { padding: .15rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--mare); font-size: .85rem; }
@@ -909,7 +915,6 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 
 /* A server running on support data, or simulating every mount, says so on every page. */
 .data-banner { padding: .25rem 1rem; background: var(--yellow); color: #1b1300; font-weight: 600; font-size: .8rem; text-align: center; overflow-wrap: anywhere; }
-.support-card .stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
 
 /* The mount's account of itself, in GSServer's two columns. */
 .confirm.info-dialog { max-width: min(46rem, 100%); width: 46rem; max-height: 100%; overflow: auto; box-sizing: border-box; border-color: var(--green); }

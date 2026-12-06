@@ -105,7 +105,7 @@ public sealed class AlertHealthTests : IDisposable
     }
 
     [Fact]
-    public void A_repeat_after_reading_colours_again_and_stays_read()
+    public void A_repeat_after_reading_is_listed_again_and_colours_again()
     {
         Raise(AlertCatalog.Slew(1));
         Read();
@@ -114,14 +114,14 @@ public sealed class AlertHealthTests : IDisposable
         Raise(AlertCatalog.Slew(1));
 
         Impact().ShouldBe(HealthImpact.Amber);
-        _alerts.All().Single().Unread.ShouldBeFalse();
+        _alerts.All().Select(a => a.Unread).ShouldBe([false, true], ignoreOrder: true);
         Later(TimeSpan.FromSeconds(1));
         Read();
         Impact().ShouldBe(HealthImpact.None);
     }
 
     [Fact]
-    public void What_colours_again_is_listed_as_unread_and_can_be_read_there()
+    public void What_happens_again_is_listed_as_unread_and_can_be_read_there()
     {
         var view = new WebUI.ViewModels.AlertsViewModel(_alerts);
         Raise(AlertCatalog.Slew(1));
@@ -131,7 +131,7 @@ public sealed class AlertHealthTests : IDisposable
         Raise(AlertCatalog.Slew(1));
 
         var again = view.Shown.ShouldHaveSingleItem();
-        (again.ColoursAgain, again.Unread).ShouldBe((true, false));
+        again.Unread.ShouldBeTrue();
         Later(TimeSpan.FromSeconds(1));
         view.Acknowledge(again.Id);
 

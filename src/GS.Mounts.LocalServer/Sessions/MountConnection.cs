@@ -39,6 +39,9 @@ public sealed record ActiveMount(
 
     /// <summary>The snap port sequences, or null for a mount without snap ports.</summary>
     public SnapSequencer? Snap { get; init; }
+
+    /// <summary>The periodic error correction, or null for a mount without it.</summary>
+    public PPecControl? PPec { get; init; }
 }
 
 /// <summary>
@@ -273,7 +276,15 @@ internal sealed class MountConnection : IDisposable
             // Taken down first, while the link can still switch the ports off.
             _teardown.Push(snap.Dispose);
         }
-        _mount = new ActiveMount(driver, link, state, layer) { Snap = snap };
+        PPecControl? correction = null;
+        if (driver is IPPec { CanPPec: true } trainable)
+        {
+            correction = new PPecControl(trainable, message => Log(MonitorType.Information, message),
+                () => _services.Voice?.Say(_slot, MountAnnouncement.PPecTrainingOff, null));
+            // Taken down first: it asks the mount things.
+            _teardown.Push(correction.Dispose);
+        }
+        _mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction };
         // Taken down first: the log says the mount is stopping before it is.
         _teardown.Push(() => _records.Server("MountStop", settings.DriverId!));
         // An idle computer going to sleep would end a night's tracking.

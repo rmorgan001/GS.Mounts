@@ -937,6 +937,23 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public void Whether_it_is_training_is_read_from_the_mount()
+    {
+        // Digit A, bit 0: training.
+        _mount.Axis1.Capabilities = "1E6000";
+        var driver = Started();
+        driver.PPecTraining.ShouldBeTrue();
+
+        // What the mount says of pPEC being on is left alone: a pulse may have it off for the moment.
+        _mount.Axis1.Capabilities = "2E6000";
+
+        driver.ReadPPecTraining().ShouldBeFalse();
+        (driver.PPecTraining, driver.PPecOn).ShouldBe((false, false));
+        driver.SetPPecTraining(true);
+        driver.PPecTraining.ShouldBeTrue();
+    }
+
+    [Fact]
     public void The_owner_s_options_are_applied_where_the_mount_can_and_not_where_it_cannot()
     {
         Everything();

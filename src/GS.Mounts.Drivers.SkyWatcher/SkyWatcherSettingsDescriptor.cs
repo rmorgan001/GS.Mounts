@@ -31,7 +31,6 @@ public sealed class SkyWatcherSettingsDescriptor : IDriverSettingsDescriptor
         new("mountType", SettingFieldType.Choice, "SkyWatcherMountType", Choices: Enum.GetNames<AlignmentMode>()),
         new("southernHemisphere", SettingFieldType.Boolean, "SkyWatcherSouthernHemisphere"),
         new("advancedCommandSet", SettingFieldType.Boolean, "CommandSet", CommandSet: true),
-        new("pPec", SettingFieldType.Boolean, "SkyWatcherPPec"),
         new("alternatePPec", SettingFieldType.Boolean, "SkyWatcherAlternatePPec", Advanced: true),
         new("encoders", SettingFieldType.Boolean, "SkyWatcherEncoders"),
         new("fullCurrent", SettingFieldType.Boolean, "SkyWatcherFullCurrent", Advanced: true),
