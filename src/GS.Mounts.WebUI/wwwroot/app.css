@@ -661,8 +661,8 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 /* ===== Abort in the middle of the pad ===== */
 .cards.dash > section.move .pad > button.abort { grid-area: 2 / 2; padding: 0; font-size: .8rem; letter-spacing: 0; }
 
-/* ===== Setup: every card as tall as the tallest ===== */
-.setup-page .cards.settings { grid-auto-rows: 1fr; align-items: stretch; }
+/* ===== Setup: the cards of a row as tall as the tallest of the row; a row of folded cards shrinks ===== */
+.setup-page .cards.settings { grid-auto-rows: auto; align-items: stretch; }
 
 /* ===== Temperature and its unit ===== */
 .cards label:not(.check) > .temperature { display: flex; gap: 6px; width: 11rem; flex: 0 1 11rem; min-width: 0; }
@@ -733,6 +733,7 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* In a card every box is one width, so that they stand in a column. */
 .cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: 0 1 11rem; min-width: 0; }
 .cards { align-items: start; }
+.gamepad-dialog { max-height: 85vh; overflow: auto; }
 .cards .ppec { display: flex; gap: 6px; }
 .cards .ppec button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .cards .ppec button.on { border-color: var(--green); color: var(--green); }

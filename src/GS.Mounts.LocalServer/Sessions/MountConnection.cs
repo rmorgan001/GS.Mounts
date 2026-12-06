@@ -110,6 +110,12 @@ internal sealed class MountConnection : IDisposable
                       ?? throw new SlotNotConfiguredException(
                           $"{SlotLabel.ChooserName(_slot)} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
 
+        // A mount switched on afresh stands at home, whatever was saved of its being parked.
+        if (factory.StartsAtHome && settings.Park.AtPark)
+        {
+            Save(slot => slot with { Park = slot.Park with { AtPark = false } });
+            settings = settings with { Park = settings.Park with { AtPark = false } };
+        }
         var device = factory.Create(settings, _services.Clock, _services.Waiter);
         var driver = device.Driver as IAxisMountDriver
                      ?? throw new NotSupportedException("Mounts that take coordinates are not supported yet");

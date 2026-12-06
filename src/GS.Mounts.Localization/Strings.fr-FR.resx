@@ -899,6 +899,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="Model3DPierPivot" xml:space="preserve"><value>Bras pivot du pilier (mm)</value></data>
   <data name="Model3DPierNote" xml:space="preserve"><value>Le pilier est dessiné sous les modèles qui ne sont pas assemblés à partir de pièces. Le bras pivot concerne une monture équatoriale allemande.</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} n’a plus de bouton.</value></data>
+  <data name="GamepadAssign" xml:space="preserve"><value>Affectation des boutons</value></data>
+  <data name="HintGamepadAssign" xml:space="preserve"><value>Choisir ce que fait chaque bouton</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

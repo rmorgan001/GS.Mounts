@@ -256,7 +256,9 @@ public sealed class GamepadTests : IDisposable
 
         page.ShouldContain("name=\"gamepadOn\"");
         page.ShouldContain("name=\"gamepadMount\"");
-        page.ShouldContain("gamepad-map");
+        // The assignments are in a dialog behind a button.
+        page.ShouldContain("name=\"gamepadAssign\"");
+        page.ShouldNotContain("gamepad-map");
     }
 
     // ---- The settings page and window ----------------------------------------------------------------------

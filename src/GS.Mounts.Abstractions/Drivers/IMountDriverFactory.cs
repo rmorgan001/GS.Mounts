@@ -39,4 +39,10 @@ public interface IMountDriverFactory : IDriverSettingsSchema
 {
     /// <summary>Creates a driver and transport for a connection to a slot's mount.</summary>
     MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter);
+
+    /// <summary>
+    /// The mount is switched on afresh at each connection and stands at home, parked or not when it was left: a
+    /// simulated mount. A saved parked state is dropped at connecting.
+    /// </summary>
+    bool StartsAtHome => false;
 }

@@ -899,6 +899,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Model3DPierPivot" xml:space="preserve"><value>Schwenkarm des Pfeilers (mm)</value></data>
   <data name="Model3DPierNote" xml:space="preserve"><value>Der Pfeiler wird unter Modellen gezeichnet, die nicht aus Teilen zusammengesetzt sind. Der Schwenkarm gilt für eine deutsche Montierung.</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} hat jetzt keine Taste.</value></data>
+  <data name="GamepadAssign" xml:space="preserve"><value>Tastenbelegung</value></data>
+  <data name="HintGamepadAssign" xml:space="preserve"><value>Wählen, welche Taste was tut</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>
