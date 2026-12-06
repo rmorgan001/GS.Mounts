@@ -1,0 +1,80 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Gamepad
+@using GS.Mounts.WebUI.ViewModels
+
+@* The server's gamepad: which mount it drives, which pad, and the button of each action. Buttons only. *@
+@if (_view is not null)
+{
+    <label class="check" title="@Text["HintGamepadOn"]"><input type="checkbox" name="gamepadOn" checked="@_view.On" @onchange="e => { _view.SetOn(e.Value is true); }" /> @Text["GamepadOn"]</label>
+    <label title="@Text["HintGamepadMount"]">@Text["GamepadMount"]
+        <select name="gamepadMount" value="@_view.Mount" @onchange="e => { _view.ChooseMount(int.Parse((string)e.Value!)); }">
+            <option value="0">@Text["GamepadNone"]</option>
+            @for (var slot = 1; slot <= 6; slot++)
+            {
+                <option value="@slot">@Text["Mount", slot]</option>
+            }
+        </select>
+    </label>
+    <label title="@Text["HintGamepadDevice"]">@Text["GamepadDevice"]
+        <select name="gamepadDevice" value="@(_view.Device ?? "")" @onchange="e => { _view.ChooseDevice((string?)e.Value); }">
+            <option value="">@Text["GamepadFirst"]</option>
+            @foreach (var device in _view.Devices)
+            {
+                <option value="@device">@device</option>
+            }
+        </select>
+    </label>
+    @if (_view.Devices.Count == 0)
+    {
+        <p role="status">@Text["GamepadNoPad"]</p>
+    }
+    <p class="gamepad-pressed" aria-live="off">@Text["GamepadPressed"]: @(_view.Pressed.Count == 0 ? "-" : string.Join(", ", _view.Pressed))</p>
+    @if (_view.LostButton is { } lost)
+{
+    <p role="status">@Text["GamepadLostButton", Text["GamepadAction" + lost]]</p>
+}
+<table class="gamepad-map">
+        <tbody>
+            @foreach (var action in GamepadViewModel.Actions)
+            {
+                var a = action;
+                <tr>
+                    <th scope="row">@Text["GamepadAction" + a]</th>
+                    <td>@(_view.Learning == a ? Text["GamepadPress"].Value : _view.ButtonOf(a) ?? "-")</td>
+                    <td>
+                        <button type="button" @onclick="() => Learn(a)" title="@Text["HintGamepadLearn"]">@(_view.Learning == a ? Text["Cancel"] : Text["GamepadLearn"])</button>
+                        <button type="button" @onclick="() => _view.Clear(a)" title="@Text["HintGamepadClear"]">@Text["GamepadClear"]</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="row"><button type="button" @onclick="_view.ResetButtons" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
+}
+
+@code {
+    private GamepadViewModel? _view;
+    private Timer? _look;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(IGamepadControl)) is IGamepadControl control
+            && Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) is GS.Mounts.Abstractions.Settings.ISettingsService settings)
+        {
+            _view = new GamepadViewModel(settings, control);
+            // Shows the buttons as they are pressed.
+            _look = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, 300, 300);
+        }
+    }
+
+    private void Learn(GamepadAction action)
+    {
+        if (_view!.Learning == action) _view.CancelLearn();
+        else _view.Learn(action);
+    }
+
+    public void Dispose() => _look?.Dispose();
+}

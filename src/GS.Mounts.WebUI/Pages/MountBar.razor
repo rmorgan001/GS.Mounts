@@ -10,12 +10,13 @@
     }
     else
     {
-        <button type="button" @onclick="() => Off(() => View.ConnectCommand.Execute(null))" title="@Text["HintConnect"]">@Text["Connect"]</button>
+        <ActionButton Label="@Text["Connect"]" Question="@Text["ConnectAsk"]" Ask="@(View.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
+                          Act="() => Off(() => View.ConnectCommand.Execute(null))" />
     }
     <span class="chip @(View.State.Clients > 0 ? "live" : "")">@Text["Clients"]: @View.State.Clients</span>
     <nav class="mount-tabs" aria-label="@Text["Mount", Slot]">
         @* Until the mount is connected there is only its setup to see. *@
-        @foreach (var (tab, key) in Tabs.Where(t => t.Tab == Setup || View.State.Connected))
+        @foreach (var (tab, key) in Tabs.Where(t => View.TabShown(t.Tab) && (t.Tab == Setup || View.State.Connected)))
         {
             var address = tab switch
             {

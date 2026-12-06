@@ -118,9 +118,7 @@
             <dt>Montierungstyp und Encoder</dt>
             <dd>Bei einer Sky-Watcher auf der Karte der Montierung in der Einrichtung: die Bauart der Montierung, und ob beim Verbinden ihre Achsen-Encoder eingeschaltet werden, wenn sie welche hat. Vor dem Ändern trennen.</dd>
             <dt>Einstellungen des Simulatortreibers</dt>
-            <dd>Die Art der Montierung (deutsch-parallaktisch, Gabel oder azimutal) und ihre Funktionen. Im Abschnitt
-                <strong>Erweitert</strong> der Seite, mit eigenem <strong>Auf Standardwerte zurücksetzen</strong>: höchste Schwenkrate und Beschleunigung der simulierten Achsen sowie
-                Verzögerung und Streuung der Antworten. Referenzsensoren meldet die Montierung.</dd>
+            <dd>Die Bauart steht auf der Karte der Montierung, die Can-Eigenschaften in der Karte der Fähigkeiten, für jeden Treiber. Höchstgeschwindigkeit, Beschleunigung und Antwortverzögerung des Simulators stehen im Abschnitt <strong>Erweitert</strong>.</dd>
             <dt>Montierungseinstellungen</dt>
             <dd><strong>Einstellungen exportieren</strong> schreibt die gespeicherten Einstellungen der Montierung in eine JSON-Datei. <strong>Einstellungen importieren</strong> übernimmt Einstellungen einer anderen Montierung, einer aus einer Montierung exportierten Datei oder von GSServer und zeigt gruppenweise, was sich ändern würde, bevor sich etwas ändert. Die Seite Einstellungen exportiert und importiert die Einstellungen des Servers, ohne dessen Zugangscode, als ganze Datei.</dd>
             <dt>Auf Standardwerte zurücksetzen</dt>
@@ -201,16 +199,35 @@
             <dt>Refraktion</dt>
             <dd>Berücksichtigt die Lichtbrechung der Luft bei der Umrechnung von und nach J2000, wie GSServer. Bei
                 topozentrischen Koordinaten der Montierung hat sie keine Wirkung.</dd>
+        <dt>Teleskop</dt>
+        <dd>Größen, nach denen ASCOM-Anwendungen fragen: die Öffnung, hier in Millimetern und für die Anwendung in Metern, daraus wird die Öffnungsfläche berechnet, und die Brennweite. Die Feldblende des Okulars und die Sensorgröße der Kamera gehen in den Rechner der Spiralsuche ein. Eine leere Größe ist unbekannt: ASCOM meldet die Eigenschaft als nicht implementiert. Name und Beschreibung für ASCOM-Anwendungen lassen sich ändern; leer ergibt die üblichen.</dd>
+        <dt>Rückfragen und Tasten</dt>
+        <dd>Parken, Home suchen und Verbinden auf diesen Seiten können zuerst nachfragen (Verbinden fragt, ob die Montierung in der Home-Position steht), die Richtungstasten der Handsteuerung lassen sich während eines GoTo sperren, und das Aktualisierungsintervall einer azimutalen Montierung ist einstellbar. ASCOM-Anwendungen werden nie gefragt.</dd>
+        <dt>Kürzeste Impulse, Nachführversatz und GoTo-Genauigkeit</dt>
+        <dd>In der Karte Raten: der kürzeste gesendete Guide-Impuls je Achse (ein kürzerer wird ausgelassen), ein Nachführversatz in Rektaszension und wie nah am Ziel ein GoTo endet. Die beiden, die die Nachführung ändern, der Versatz und der eigene RA-Nachführversatz einer Sky-Watcher in der Karte Erweitert, sollten nur zum Ausgleich einer bekannten Drift verändert werden.</dd>
+            <dt>Sichtbare Reiter</dt>
+            <dd>In der Einrichtung Diagramme, Snap, 3D-Modell oder Statistik abwählen, um den Reiter auf den Seiten dieser Montierung auszublenden. Haupt- und Einrichtungsreiter bleiben immer sichtbar.</dd>
+            <dt>Signaltöne</dt>
+            <dd>In den Servereinstellungen: ein Signalton, wenn der Schwenk einer Montierung beendet ist, auch bei ausgeschalteter Stimme, mit Tonhöhe (37 bis 32767 Hertz) und Dauer (0 bis 5000 Millisekunden).</dd>
+            <dt>Gemerkte Werte</dt>
+            <dd>Die Spiralsuche behält ihre beiden Schritte und den Grenzschalter je Montierung, und der GPS-Dialog öffnet mit dem zuletzt gelesenen Anschluss und der Geschwindigkeit. Im GPS-Dialog stellt Computeruhr stellen die Uhr auf die Zeit des Empfängers, fortgeschrieben um die seit dem Lesen vergangene Zeit; der Server muss dafür als Administrator laufen.</dd>
+            <dt>Cartes du Ciel</dt>
+            <dd>Die Taste Cartes du Ciel in der Standortkarte der Einrichtung übernimmt den Beobachtungsort aus dem Programm (Holen) oder sendet ihm diesen Standort (Standort senden; danach im Programm speichern). Adresse und Anschluss werden für den Server gemerkt; üblich sind 127.0.0.1 und 3292.</dd>
+            <dt>3D-Pfeilerhöhe und Schwenkarm</dt>
+            <dd>Auf der Rückseite der 3D-Karte: die Höhe des Pfeilers unter Modellen, die nicht aus Teilen zusammengesetzt sind, und der Schwenkarm des Pfeilers einer deutschen Montierung, in Millimetern.</dd>
+            <dt>Fähigkeiten der Montierung</dt>
+            <dd>In der Einrichtung eine Karte mit den Can-Eigenschaften, die die Montierung ASCOM-Clients und den Seiten meldet, für jeden Treiber. Zuerst sind alle an; die Grenzen des Treibers bleiben, ein Can, das er nicht hat, lässt sich nicht einschalten. <strong>Zurücksetzen</strong> schaltet alle ein.</dd>
+            <dt>Karten einklappen</dt>
+            <dd>Ein Klick auf die Überschrift einer Karte der Einrichtung oder des Hauptreiters klappt sie auf die Überschrift zusammen, ein weiterer öffnet sie. Dieser Browser merkt sich die eingeklappten; <strong>Kartenreihenfolge zurücksetzen</strong> in der Einrichtung öffnet alle.</dd>
+            <dt>Gamepad</dt>
+            <dd>In den Einstellungen und in einem eigenen Fenster: das eine Gamepad des Servers. Einschalten, die Montierung wählen, die es steuert (ein Pad lässt sich nicht teilen, also eine zugleich), das Pad wählen und jeder Aktion mit <strong>Lernen</strong> eine Taste geben. Nur Tasten, wie die Handsteuerung: Richtungstasten solange gehalten, Stopp, Abbruch, Nachführung, Parken, Referenz suchen, Geschwindigkeit hoch oder runter, Nachführraten und Spiralsuche. Das Steuerkreuz beginnt als die vier Richtungen.</dd>
             <dt>Synchronisationsgrenze ein</dt>
             <dd>Schaltet die größte Synchronisation ein oder aus; ihr Wert kehrt beim Einschalten zurück.</dd>
             <dt>Nachführgeschwindigkeiten</dt>
             <dd>Die Geschwindigkeiten in Bogensekunden je Sekunde für siderische, solare, lunare und King-Nachführung
                 (10 bis 20). <strong>Zurücksetzen</strong> stellt die üblichen Werte wieder her.</dd>
-            <dt>Raten, Bewegungsraten, Impulsraten und Treibereinstellungen</dt>
-            <dd>Die Karte <strong>Raten</strong> enthält die Korrektur- und Nachführraten sowie Schaltflächen für
-                Bewegungs- und Impulsraten; die Schaltfläche für die Treibereinstellungen steht im Abschnitt
-                <strong>Erweitert</strong>. Alle drei öffnen sich in einem Dialog. Dessen <strong>Speichern</strong>
-                speichert die ganze Seite; <strong>Abbrechen</strong> setzt die Felder des Dialogs zurück.</dd>
+            <dt>Raten, Bewegungsraten und Impulsraten</dt>
+            <dd>Die Karte <strong>Raten</strong> hat die Guiding- und Nachführraten. Bewegungs- und Impulsraten sind eigene Karten, jede mit <strong>Zurücksetzen</strong>, das die üblichen Werte einsetzt; <strong>Einstellungen speichern</strong> behält sie.</dd>
             <dt>Bewegungsraten</dt>
             <dd>Die zehn Geschwindigkeiten in Grad je Sekunde neben den Richtungstasten. Jede liegt über 0 und bei
                 höchstens 20; eine Montierung lehnt eine schnellere ab, als sie fahren kann.</dd>
@@ -222,13 +239,13 @@
         <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
         <dl>
             <dt>Karten des Hauptreiters verschieben</dt>
-            <dd>Eine Karte an ihrer Überschrift ziehen und auf einer anderen ablegen; Escape lässt los. Der Browser merkt sich die Reihenfolge für alle Montierungen. <strong>Kartenreihenfolge zurücksetzen</strong> neben den Schaltern stellt die übliche wieder her.</dd>
+            <dd>Eine Karte an ihrer Überschrift ziehen und auf einer anderen ablegen; Escape lässt los. Der Browser merkt sich die Reihenfolge für alle Montierungen.</dd>
             <dt>Ein- und Ausblenden</dt>
             <dd>Die Schalter <strong>Anzeigen</strong> über den Karten des Hauptreiters nehmen die Aktionen, die Handsteuerung, die Anzeigen oder das 3D-Modell weg oder holen sie zurück. Das Ausschalten der Handsteuerung hält an, was ihre Tasten in Bewegung gesetzt haben; <strong>ALLE MONTIERUNGEN STOPPEN</strong> steht immer oben auf der Seite. Ein ausgeschalteter Teil wird gar nicht gezeichnet; ein ausgeblendetes 3D-Modell braucht also keine Grafikleistung; auf seinem eigenen Reiter ist es immer zu sehen. Jeder Browser merkt sie sich.</dd>
             <dt>Koordinatenleiste</dt>
             <dd>Unter dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
                 darunter Zustand, Säulenseite und Uhrzeit. Ein Doppelklick auf die Rektaszension wechselt zwischen
-                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge, und <strong>Kartenreihenfolge zurücksetzen</strong> auf dem Hauptreiter stellt sie wieder her.</dd>
+                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge.</dd>
             <dt>Koordinatenfenster</dt>
             <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
             <dt>Statusleiste</dt>

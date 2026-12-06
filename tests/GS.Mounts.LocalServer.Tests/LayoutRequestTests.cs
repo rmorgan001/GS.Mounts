@@ -50,8 +50,13 @@ public sealed class LayoutRequestTests : IDisposable
         Regex.Matches(rates, "<h3>").Count.ShouldBe(1);
         rates.ShouldContain("<h4>Guide rates</h4>");
         rates.ShouldContain("<h4>Tracking rates (″/s)</h4>");
+        // The move and pulse rates are cards of their own, each with a reset.
         foreach (var words in new[] { "Move rates", "Pulse rates" })
-            Regex.IsMatch(rates, $"<button[^>]*>{words}[^<]*</button>").ShouldBeTrue(words);
+        {
+            Regex.IsMatch(rates, $"<button[^>]*>{words}[^<]*</button>").ShouldBeFalse(words);
+            var card = cards.Single(c => c.Contains($"<h3>{words}"));
+            Regex.IsMatch(card, "<button[^>]*>Reset</button>").ShouldBeTrue(words);
+        }
         rates.ShouldNotContain("Sync limit");
         rates.ShouldNotContain("driver settings");
         cards.Single(c => c.Contains("Limits</h3>")).ShouldNotContain("Guide rates");
@@ -59,13 +64,12 @@ public sealed class LayoutRequestTests : IDisposable
     }
 
     [Fact]
-    public async Task The_driver_settings_button_is_in_the_advanced_section()
+    public async Task A_driver_with_nothing_left_for_a_dialog_has_no_driver_settings_button()
     {
         var page = await Page("/mount/1/setup");
 
-        var advanced = Regex.Match(page, "<section id=\"advanced\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Value;
-        Regex.IsMatch(advanced, "<button[^>]*>Simulator driver settings</button>").ShouldBeTrue(advanced);
-        Regex.Count(page, "<button[^>]*>Simulator driver settings</button>").ShouldBe(1);
+        Regex.Count(page, "<button[^>]*>Simulator driver settings</button>").ShouldBe(0);
+        page.ShouldContain("<section id=\"advanced\"");
     }
 
     [Fact]

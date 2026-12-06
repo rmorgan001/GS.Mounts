@@ -49,8 +49,8 @@ public sealed class AdvancedFieldTests : IDisposable
         var view = new SlotSetupViewModel(Setup, 1);
 
         view.AdvancedFields.Select(f => f.Key).ShouldBe(Numbers);
-        view.DialogFields.ShouldAllBe(f => !f.Advanced);
-        view.DialogFields.ShouldNotBeEmpty();
+        // Nothing else of the simulator's is left for a dialog: its mount type is on the mount card.
+        view.DialogFields.ShouldBeEmpty();
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class AdvancedFieldTests : IDisposable
         _h.Configure(1, s => s with
         {
             PositionJumpAllowanceDegrees = 3,
-            DriverSettings = new JsonObject { ["maximumRate"] = 9, ["capabilities"] = new JsonObject { ["canPark"] = false } }
+            DriverSettings = new JsonObject { ["maximumRate"] = 9 }
         });
         var view = new SlotSetupViewModel(Setup, 1);
 
@@ -67,7 +67,6 @@ public sealed class AdvancedFieldTests : IDisposable
 
         view.PositionJumpAllowance.ShouldBe("0.5");
         view.Fields["maximumRate"].ShouldBe(view.AdvancedFields.Single(f => f.Key == "maximumRate").Default ?? "");
-        view.Fields["capabilities.canPark"].ShouldBe("False");
         _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(3); // nothing is saved yet
         view.Save().ShouldBeTrue(view.ErrorMessage);
         _h.Settings.GetSlot(1).PositionJumpAllowanceDegrees.ShouldBe(0.5);

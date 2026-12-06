@@ -51,15 +51,18 @@ public sealed class VoiceAnnouncer
     private int _waiting;
 
     private readonly Func<string>? _language;
+    private readonly IBeeper? _beeper;
 
     /// <param name="settings">The slots' voices.</param>
     /// <param name="speech">The speakers.</param>
     /// <param name="monitor">The log.</param>
     /// <param name="language">The language the server is using; the saved one if not given.</param>
     /// <param name="alerts">Where a failure is noted.</param>
+    /// <param name="beeper">What sounds the beep for a completed slew, where beeps are allowed.</param>
     public VoiceAnnouncer(ISettingsService settings, ISpeech speech, IMonitor monitor, Func<string>? language = null,
-        IAlertService? alerts = null)
+        IAlertService? alerts = null, IBeeper? beeper = null)
     {
+        _beeper = beeper;
         _alerts = alerts;
         _language = language;
         _settings = settings;
@@ -80,14 +83,19 @@ public sealed class VoiceAnnouncer
             for (var slot = 1; slot <= SlotSettings.SlotCount; slot++)
             {
                 var narrator = _narrators[slot - 1];
-                if (slots[slot].ActiveOrNull is not { } mount || !_settings.GetSlot(slot).Voice)
+                var beeping = _beeper is not null && _settings.Server.AllowBeeps;
+                if (slots[slot].ActiveOrNull is not { } mount || !(_settings.GetSlot(slot).Voice || beeping))
                 {
                     narrator.Forget();
                     continue;
                 }
                 try
                 {
-                    foreach (var said in narrator.Next(mount.State.Current)) Say(slot, said);
+                    foreach (var said in narrator.Next(mount.State.Current))
+                    {
+                        Say(slot, said);
+                        if (said == MountAnnouncement.SlewComplete) Beep();
+                    }
                 }
                 catch (PositionStaleException)
                 {
@@ -117,10 +125,10 @@ public sealed class VoiceAnnouncer
         try
         {
             var mount = _settings.GetSlot(slot);
-            if (!mount.Voice) return;
-            // After any of these, the slew under way has not completed.
+            // After any of these, the slew under way has not completed, spoken of or not.
             if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error)
                 _narrators[slot - 1].Interrupted();
+            if (!mount.Voice) return;
             if (mount.VoiceMuted.Contains(what.Area())) return;
             var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
             var said = Word("Say" + what, culture);
@@ -134,6 +142,19 @@ public sealed class VoiceAnnouncer
         catch (Exception e)
         {
             Log(slot, e);
+        }
+    }
+
+    private void Beep()
+    {
+        try
+        {
+            var server = _settings.Server;
+            if (server.AllowBeeps) _beeper?.Beep(server.BeepFrequency, server.BeepDuration);
+        }
+        catch (Exception e)
+        {
+            Log(0, e);
         }
     }
 

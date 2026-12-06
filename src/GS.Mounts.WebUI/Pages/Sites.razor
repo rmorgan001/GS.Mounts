@@ -53,6 +53,10 @@
     {
         <div class="cards actions">
             <section>
+                @if (_gps is not null)
+                {
+                    <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGpsLookup"]">GPS</button></div>
+                }
                 <label>@Text["Name"] <input @bind="_view.Name" maxlength="64" /></label>
                 <p class="fault">@Fault(nameof(SiteInput.Name))</p>
                 <label>@Text["Latitude"]
@@ -76,14 +80,36 @@
             </section>
         </div>
     }
+    @if (_gps is { IsOpen: true })
+    {
+        <GpsDialog View="_gps" Accepted="@((GS.Mounts.Core.Domain.GpsFix fix) => _view.UsePlace(fix))" Closed="@(() => { })" />
+    }
 }
 
 @code {
     private SitesViewModel? _view;
+    private GpsViewModel? _gps;
 
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(ISiteManager)) is ISiteManager sites) _view = new SitesViewModel(sites) { Failed = Services.FailuresOf(null) };
+        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGpsReader)) is GS.Mounts.Abstractions.Ui.IGpsReader reader)
+        {
+            var saved = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
+            _gps = new GpsViewModel(reader, Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IComputerClock)) as GS.Mounts.Abstractions.Ui.IComputerClock)
+            {
+                Failed = Services.FailuresOf(null),
+                RememberedPort = saved?.Server.GpsPort,
+                RememberedBaud = saved?.Server.GpsBaud,
+                Remember = saved is null
+                    ? null
+                    : (port, baud) =>
+                    {
+                        if (saved.Server.GpsPort != port || saved.Server.GpsBaud != baud)
+                            saved.UpdateServer(saved.Server with { GpsPort = port, GpsBaud = baud });
+                    }
+            };
+        }
     }
 
     private string? Fault(string field) => _view!.FieldErrors.GetValueOrDefault(field);

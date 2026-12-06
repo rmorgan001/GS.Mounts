@@ -65,7 +65,7 @@ public sealed class MountPanel(
         }
         return new MountPanelState(
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
-            slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Driver.Capabilities.Mount,
+            slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
             slot.MoveRates, slot.GuidePulses, slot.Park,
             mount?.Options.Geometry.LatitudeDegrees
@@ -77,7 +77,10 @@ public sealed class MountPanel(
             // From the position the snapshot already has: drawing a page asks the mount nothing.
             mount is not null && !stale && snapshot is not null
             && mount.Layer.CanFlipSideOfPier(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            mount?.Options.EquatorialSystem, mount?.PPec?.Read());
+            mount?.Options.EquatorialSystem, mount?.PPec?.Read(), slot.Optics,
+            new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
+                slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab),
+            slot.Spiral);
     }
 
     private static ChartScales Scales(ActiveMount mount)
@@ -431,6 +434,12 @@ public sealed class MountPanel(
         Ui("StartAutoHomeDialogCommand");
         Command(layer => _ = layer.AutoHome(maximumDegrees, declinationOffsetDegrees, sensor));
         Announce(MountAnnouncement.AutoHome);
+    }
+
+    public void SaveSpiral(SpiralSettings spiral)
+    {
+        Ui("SaveSpiral", Invariant($"{spiral.WidthArcseconds}|{spiral.HeightArcseconds}|{spiral.Limits}"));
+        settings.UpdateSlot(session.Slot, slot => slot with { Spiral = spiral });
     }
 
     public void SaveAutoHomeSensor(AxisPosition? sensor)

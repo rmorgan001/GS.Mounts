@@ -47,7 +47,7 @@ public static class PointingOptionsFactory
         {
             Geometry = geometry,
             Site = site,
-            Capabilities = capabilities,
+            Capabilities = capabilities.Limited(slot.Can),
             HomePosition = slot.HomePosition ?? DefaultPositions.Home(axes),
             ParkPosition = slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position
                            ?? DefaultPositions.Park(axes),
@@ -81,6 +81,11 @@ public static class PointingOptionsFactory
         options = options with
         {
             DecBacklashSteps = slot.DecBacklashSteps,
+            AltAzInterval = TimeSpan.FromMilliseconds(slot.AltAzIntervalMs),
+            MinPulseRaMilliseconds = slot.MinPulseRaMs,
+            MinPulseDecMilliseconds = slot.MinPulseDecMs,
+            RaTrackingOffset = slot.RaTrackingOffset,
+            Slew = options.Slew with { PrecisionDegrees = slot.GotoPrecisionDegrees },
             LimitsOn = actions.On,
             TrackingLimitDegrees = actions.TrackingLimitDegrees,
             MeridianAction = actions.Meridian,

@@ -73,4 +73,30 @@ public sealed record MountCapabilities
 
     /// <summary>CanMoveAxis for the secondary axis.</summary>
     public bool CanMoveAxis2 { get; init; } = true;
+
+    /// <summary>
+    /// What is left when this, which a driver reports, is limited by what a mount's setup allows: a Can is on only if
+    /// both have it on.
+    /// </summary>
+    public MountCapabilities Limited(MountCapabilities allowed) => this with
+    {
+        CanFindHome = CanFindHome && allowed.CanFindHome,
+        CanPark = CanPark && allowed.CanPark,
+        CanUnpark = CanUnpark && allowed.CanUnpark,
+        CanSetPark = CanSetPark && allowed.CanSetPark,
+        CanPulseGuide = CanPulseGuide && allowed.CanPulseGuide,
+        CanSetGuideRates = CanSetGuideRates && allowed.CanSetGuideRates,
+        CanSetTracking = CanSetTracking && allowed.CanSetTracking,
+        CanSetRightAscensionRate = CanSetRightAscensionRate && allowed.CanSetRightAscensionRate,
+        CanSetDeclinationRate = CanSetDeclinationRate && allowed.CanSetDeclinationRate,
+        CanSetPierSide = CanSetPierSide && allowed.CanSetPierSide,
+        CanSlew = CanSlew && allowed.CanSlew,
+        CanSlewAsync = CanSlewAsync && allowed.CanSlewAsync,
+        CanSlewAltAz = CanSlewAltAz && allowed.CanSlewAltAz,
+        CanSlewAltAzAsync = CanSlewAltAzAsync && allowed.CanSlewAltAzAsync,
+        CanSync = CanSync && allowed.CanSync,
+        CanSyncAltAz = CanSyncAltAz && allowed.CanSyncAltAz,
+        CanMoveAxis1 = CanMoveAxis1 && allowed.CanMoveAxis1,
+        CanMoveAxis2 = CanMoveAxis2 && allowed.CanMoveAxis2
+    };
 }

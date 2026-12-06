@@ -87,6 +87,15 @@
         <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
                @bind:get="Settings.DecAdjust" @bind:set="v => Change(s => s with { DecAdjust = Within(v) })" />
     </label>
+    <label>@Text["Model3DPierHeight"]
+        <input type="number" min="@Model3DSettings.ShortestPier" max="@Model3DSettings.TallestPier" step="10"
+               @bind:get="Settings.PierHeight" @bind:set="v => Change(s => s with { PierHeight = Math.Clamp(v, Model3DSettings.ShortestPier, Model3DSettings.TallestPier) })" />
+    </label>
+    <label>@Text["Model3DPierPivot"]
+        <input type="number" min="0" max="@Model3DSettings.LongestPivot" step="10"
+               @bind:get="Settings.PierPivot" @bind:set="v => Change(s => s with { PierPivot = Math.Clamp(v, 0, Model3DSettings.LongestPivot) })" />
+    </label>
+    <p><small>@Text["Model3DPierNote"]</small></p>
     <fieldset class="front-choices">
         <legend>@Text["Model3DCoordinates"]</legend>
         @* One choice: each coordinate on its own, all in a panel on an edge, or none. *@

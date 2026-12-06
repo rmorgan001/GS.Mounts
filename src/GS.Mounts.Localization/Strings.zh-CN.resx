@@ -794,6 +794,111 @@
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>赤道仪的结构：德式赤道仪、叉臂（赤道式）或经纬仪。更改前请先断开连接。</value></data>
   <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>连接时开启轴编码器（若赤道仪配有）。更改前请先断开连接。</value></data>
   <data name="HintPPecInTraining" xml:space="preserve"><value>赤道仪正在训练。按下可停止</value></data>
+  <data name="Telescope" xml:space="preserve"><value>望远镜</value></data>
+  <data name="ApertureMm" xml:space="preserve"><value>口径（mm）</value></data>
+  <data name="InstrumentName" xml:space="preserve"><value>ASCOM 名称</value></data>
+  <data name="InstrumentNameUsual" xml:space="preserve"><value>默认名称</value></data>
+  <data name="InstrumentDescription" xml:space="preserve"><value>ASCOM 描述</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>望远镜口径，单位毫米。ASCOM 应用以米为单位读取，并由此算出口径面积。未知时留空。</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>望远镜焦距，单位毫米。ASCOM 应用以米为单位读取，螺旋搜索也以此为起点。未知时留空。</value></data>
+  <data name="TipEyepieceStopMm" xml:space="preserve"><value>目镜视场光阑，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
+  <data name="TipCameraWidthMm" xml:space="preserve"><value>相机传感器宽度，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
+  <data name="TipCameraHeightMm" xml:space="preserve"><value>相机传感器高度，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
+  <data name="TipInstrumentName" xml:space="preserve"><value>ASCOM 应用得到的此赤道仪名称。留空则使用默认名称。</value></data>
+  <data name="TipInstrumentDescription" xml:space="preserve"><value>ASCOM 应用得到的此赤道仪描述。留空则使用默认描述。</value></data>
+  <data name="PromptsAndKeys" xml:space="preserve"><value>确认与按键</value></data>
+  <data name="ConfirmPark" xml:space="preserve"><value>停靠前先询问</value></data>
+  <data name="ConfirmFindHome" xml:space="preserve"><value>寻找原点前先询问</value></data>
+  <data name="HomeWarning" xml:space="preserve"><value>连接时询问原点位置</value></data>
+  <data name="DisableKeysOnGoTo" xml:space="preserve"><value>转到期间禁用方向键</value></data>
+  <data name="AltAzInterval" xml:space="preserve"><value>地平式更新间隔（ms）</value></data>
+  <data name="TipConfirmPark" xml:space="preserve"><value>“停靠”按钮会先询问“停靠赤道仪？”，以免误点后开始转向停靠位置。</value></data>
+  <data name="TipConfirmFindHome" xml:space="preserve"><value>“寻找原点”按钮会先询问，以免误点后开始转向原点。</value></data>
+  <data name="TipHomeWarning" xml:space="preserve"><value>从这些页面连接时，会先询问赤道仪是否在原点位置。服务器以赤道仪开机时的位置为准。ASCOM 应用不会被询问。</value></data>
+  <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>转到进行期间，手控器的方向键不起作用，以免误触接管转动。中止仍然有效。</value></data>
+  <data name="TipAltAzInterval" xml:space="preserve"><value>地平式赤道仪跟踪时多久收到一次目标位置，单位毫秒，100 到 10000。越短越贴近天空，发送的命令越多。</value></data>
+  <data name="ParkAsk" xml:space="preserve"><value>停靠赤道仪？</value></data>
+  <data name="FindHomeAsk" xml:space="preserve"><value>将赤道仪移到原点位置？</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>赤道仪是否在原点位置？服务器以它当前所在位置为准。</value></data>
+  <data name="MinPulseRa" xml:space="preserve"><value>赤经最短脉冲（ms）</value></data>
+  <data name="MinPulseDec" xml:space="preserve"><value>赤纬最短脉冲（ms）</value></data>
+  <data name="RaTrackingOffset" xml:space="preserve"><value>赤经跟踪偏移</value></data>
+  <data name="GotoPrecision" xml:space="preserve"><value>转到精度（°）</value></data>
+  <data name="SkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>自定义赤经跟踪偏移</value></data>
+  <data name="TipMinPulseRa" xml:space="preserve"><value>发送的最短赤经导星脉冲，单位毫秒。更短的会被略去。GSServer 使用 20。</value></data>
+  <data name="TipMinPulseDec" xml:space="preserve"><value>发送的最短赤纬导星脉冲，单位毫秒。更短的会被略去。GSServer 使用 20。</value></data>
+  <data name="TipRaTrackingOffset" xml:space="preserve"><value>将赤经跟踪加快其速率的这么多十万分之一，0 到 10000。0 表示不加。它会改变赤道仪的跟踪：仅用于纠正已知的漂移。</value></data>
+  <data name="TipGotoPrecision" xml:space="preserve"><value>转到必须在离目标多近的位置结束，单位度，0.0001 到 1。GSServer 使用 0.001。</value></data>
+  <data name="TipSkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>轴 1 使用自定义步数时：与赤道仪的恒星计时值相加，算出额外的赤经跟踪速率，与 GSServer 相同。0 表示不加。它会改变跟踪。</value></data>
+  <data name="GpsSetClock" xml:space="preserve"><value>设置计算机时钟</value></data>
+  <data name="HintGpsClock" xml:space="preserve"><value>将本计算机时钟设为接收器时间，并加上读取后经过的时间。需要服务器以管理员身份运行。</value></data>
+  <data name="GpsClockSet" xml:space="preserve"><value>时钟已设为 {0} UTC</value></data>
+  <data name="Beeps" xml:space="preserve"><value>提示音</value></data>
+  <data name="AllowBeeps" xml:space="preserve"><value>转动完成时发出提示音</value></data>
+  <data name="HintAllowBeeps" xml:space="preserve"><value>任一赤道仪转动完成时发出提示音，无论语音是否开启</value></data>
+  <data name="BeepFrequency" xml:space="preserve"><value>音调 (Hz)</value></data>
+  <data name="HintBeepFrequency" xml:space="preserve"><value>提示音的音调，37 至 32767 赫兹</value></data>
+  <data name="BeepDuration" xml:space="preserve"><value>时长 (ms)</value></data>
+  <data name="HintBeepDuration" xml:space="preserve"><value>提示音的时长，0 至 5000 毫秒</value></data>
+  <data name="VisibleTabs" xml:space="preserve"><value>可见标签页</value></data>
+  <data name="TipShowTab" xml:space="preserve"><value>取消勾选可在此赤道仪的页面中隐藏该标签页。主页和设置标签页始终显示。</value></data>
+  <data name="CdcAddress" xml:space="preserve"><value>地址</value></data>
+  <data name="CdcGet" xml:space="preserve"><value>从 Cartes du Ciel 获取</value></data>
+  <data name="CdcSend" xml:space="preserve"><value>发送站点</value></data>
+  <data name="CdcSent" xml:space="preserve"><value>已发送。请打开 Cartes du Ciel 并保存观测地点。</value></data>
+  <data name="HintCdc" xml:space="preserve"><value>从 Cartes du Ciel 获取观测地点，或把此站点发送给它</value></data>
+  <data name="HintCdcGet" xml:space="preserve"><value>向此地址和端口上的程序询问其观测地点</value></data>
+  <data name="HintCdcSend" xml:space="preserve"><value>把本页的站点交给该程序；之后请在其中保存</value></data>
+  <data name="HintCdcAccept" xml:space="preserve"><value>将程序给出的地点用作此站点</value></data>
+  <data name="HintGpsLookup" xml:space="preserve"><value>读取 GPS 接收器并据此填写此站点的位置</value></data>
+  <data name="Gamepad" xml:space="preserve"><value>游戏手柄</value></data>
+  <data name="GamepadOn" xml:space="preserve"><value>启用游戏手柄</value></data>
+  <data name="GamepadMount" xml:space="preserve"><value>控制</value></data>
+  <data name="GamepadNone" xml:space="preserve"><value>无</value></data>
+  <data name="GamepadDevice" xml:space="preserve"><value>手柄</value></data>
+  <data name="GamepadFirst" xml:space="preserve"><value>第一个</value></data>
+  <data name="GamepadNoPad" xml:space="preserve"><value>此计算机上未找到游戏手柄。</value></data>
+  <data name="GamepadPressed" xml:space="preserve"><value>已按下</value></data>
+  <data name="GamepadPress" xml:space="preserve"><value>请按一个按钮…</value></data>
+  <data name="GamepadLearn" xml:space="preserve"><value>学习</value></data>
+  <data name="GamepadClear" xml:space="preserve"><value>清除</value></data>
+  <data name="GamepadOpenWindow" xml:space="preserve"><value>在单独窗口中打开游戏手柄</value></data>
+  <data name="HintGamepadOn" xml:space="preserve"><value>让游戏手柄控制此处选择的赤道仪</value></data>
+  <data name="HintGamepadMount" xml:space="preserve"><value>游戏手柄控制的唯一赤道仪；手柄不能共享</value></data>
+  <data name="HintGamepadDevice" xml:space="preserve"><value>读取哪个已连接的手柄</value></data>
+  <data name="HintGamepadLearn" xml:space="preserve"><value>然后按下要分配给此操作的手柄按钮</value></data>
+  <data name="HintGamepadClear" xml:space="preserve"><value>取消此操作的按钮</value></data>
+  <data name="GamepadActionUp" xml:space="preserve"><value>北</value></data>
+  <data name="GamepadActionDown" xml:space="preserve"><value>南</value></data>
+  <data name="GamepadActionLeft" xml:space="preserve"><value>西</value></data>
+  <data name="GamepadActionRight" xml:space="preserve"><value>东</value></data>
+  <data name="GamepadActionNorthEast" xml:space="preserve"><value>东北</value></data>
+  <data name="GamepadActionNorthWest" xml:space="preserve"><value>西北</value></data>
+  <data name="GamepadActionSouthEast" xml:space="preserve"><value>东南</value></data>
+  <data name="GamepadActionSouthWest" xml:space="preserve"><value>西南</value></data>
+  <data name="GamepadActionSpeedUp" xml:space="preserve"><value>加速</value></data>
+  <data name="GamepadActionSpeedDown" xml:space="preserve"><value>减速</value></data>
+  <data name="GamepadActionStop" xml:space="preserve"><value>停止</value></data>
+  <data name="GamepadActionAbort" xml:space="preserve"><value>中止转动</value></data>
+  <data name="GamepadActionTracking" xml:space="preserve"><value>跟踪开/关</value></data>
+  <data name="GamepadActionPark" xml:space="preserve"><value>停靠</value></data>
+  <data name="GamepadActionHome" xml:space="preserve"><value>寻找原点</value></data>
+  <data name="GamepadActionRateSidereal" xml:space="preserve"><value>恒星速率</value></data>
+  <data name="GamepadActionRateLunar" xml:space="preserve"><value>月球速率</value></data>
+  <data name="GamepadActionRateSolar" xml:space="preserve"><value>太阳速率</value></data>
+  <data name="GamepadActionRateKing" xml:space="preserve"><value>King 速率</value></data>
+  <data name="GamepadActionSpiralIn" xml:space="preserve"><value>螺旋向内</value></data>
+  <data name="GamepadActionSpiralOut" xml:space="preserve"><value>螺旋向外</value></data>
+  <data name="GamepadActionNewSpiral" xml:space="preserve"><value>新螺旋</value></data>
+  <data name="CanSection" xml:space="preserve"><value>赤道仪能力（Can 属性）</value></data>
+  <data name="TipCan" xml:space="preserve"><value>取消勾选即告知 ASCOM 客户端和页面：无论驱动如何，赤道仪都不能执行此操作。驱动自身的限制仍有效：驱动不具备时无法开启。</value></data>
+  <data name="TipMoveRate" xml:space="preserve"><value>方向按钮旁提供的十种速度之一，单位为度每秒。大于 0 且不超过 20。</value></data>
+  <data name="TipPulseRate" xml:space="preserve"><value>手控的十种脉冲设置之一：速率、每个脉冲的时长以及脉冲之间的间隔。</value></data>
+  <data name="TipSimulatorMountType" xml:space="preserve"><value>模拟赤道仪的结构：德式赤道仪、叉臂（赤道式）或经纬仪。更改前请先断开连接。</value></data>
+  <data name="Model3DPierHeight" xml:space="preserve"><value>立柱高度（毫米）</value></data>
+  <data name="Model3DPierPivot" xml:space="preserve"><value>立柱枢轴臂（毫米）</value></data>
+  <data name="Model3DPierNote" xml:space="preserve"><value>立柱绘制在非零件组装的模型下方。枢轴臂适用于德式赤道仪。</value></data>
+  <data name="GamepadLostButton" xml:space="preserve"><value>{0} 现在没有按钮。</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>

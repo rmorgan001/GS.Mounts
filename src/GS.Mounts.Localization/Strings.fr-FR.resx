@@ -794,6 +794,111 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>La construction de la monture : équatoriale allemande, à fourche (polaire) ou altazimutale. Déconnectez avant de la changer.</value></data>
   <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Activer les codeurs des axes à la connexion, sur une monture qui en a. Déconnectez avant de le changer.</value></data>
   <data name="HintPPecInTraining" xml:space="preserve"><value>La monture est en apprentissage. Appuyez pour l’arrêter</value></data>
+  <data name="Telescope" xml:space="preserve"><value>Télescope</value></data>
+  <data name="ApertureMm" xml:space="preserve"><value>Ouverture (mm)</value></data>
+  <data name="InstrumentName" xml:space="preserve"><value>Nom pour ASCOM</value></data>
+  <data name="InstrumentNameUsual" xml:space="preserve"><value>Le nom habituel</value></data>
+  <data name="InstrumentDescription" xml:space="preserve"><value>Description pour ASCOM</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>Le diamètre de l’ouverture du télescope, en millimètres. Les applications ASCOM le demandent en mètres, avec la surface calculée. Laissez vide si inconnu.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>La focale du télescope, en millimètres. Les applications ASCOM la demandent en mètres et la recherche en spirale en part. Laissez vide si inconnue.</value></data>
+  <data name="TipEyepieceStopMm" xml:space="preserve"><value>Le diaphragme de champ de votre oculaire, en millimètres. La recherche en spirale s’en sert pour ses pas. Laissez vide si inconnu.</value></data>
+  <data name="TipCameraWidthMm" xml:space="preserve"><value>La largeur du capteur de la caméra, en millimètres. La recherche en spirale s’en sert pour ses pas. Laissez vide si inconnue.</value></data>
+  <data name="TipCameraHeightMm" xml:space="preserve"><value>La hauteur du capteur de la caméra, en millimètres. La recherche en spirale s’en sert pour ses pas. Laissez vide si inconnue.</value></data>
+  <data name="TipInstrumentName" xml:space="preserve"><value>Le nom que les applications ASCOM reçoivent pour cette monture. Vide, le nom habituel.</value></data>
+  <data name="TipInstrumentDescription" xml:space="preserve"><value>La description que les applications ASCOM reçoivent pour cette monture. Vide, la description habituelle.</value></data>
+  <data name="PromptsAndKeys" xml:space="preserve"><value>Questions et touches</value></data>
+  <data name="ConfirmPark" xml:space="preserve"><value>Demander avant de parquer</value></data>
+  <data name="ConfirmFindHome" xml:space="preserve"><value>Demander avant de chercher la position d’origine</value></data>
+  <data name="HomeWarning" xml:space="preserve"><value>Demander la position d’origine à la connexion</value></data>
+  <data name="DisableKeysOnGoTo" xml:space="preserve"><value>Désactiver les touches de direction pendant un goto</value></data>
+  <data name="AltAzInterval" xml:space="preserve"><value>Mise à jour altazimutale (ms)</value></data>
+  <data name="TipConfirmPark" xml:space="preserve"><value>Le bouton Parquer demande d’abord « Parquer la monture ? », pour qu’un clic involontaire ne lance pas un pointage vers la position de parking.</value></data>
+  <data name="TipConfirmFindHome" xml:space="preserve"><value>Le bouton Chercher l’origine demande d’abord confirmation, pour qu’un clic involontaire ne lance pas un pointage vers la position d’origine.</value></data>
+  <data name="TipHomeWarning" xml:space="preserve"><value>Connecter depuis ces pages demande d’abord si la monture est à sa position d’origine. Le serveur prend la position de la monture à sa mise sous tension. Les applications ASCOM ne sont pas interrogées.</value></data>
+  <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>Pendant un goto, les touches de direction de la raquette ne font rien, pour qu’un contact ne reprenne pas le pointage. Abandonner fonctionne toujours.</value></data>
+  <data name="TipAltAzInterval" xml:space="preserve"><value>La fréquence à laquelle une monture altazimutale reçoit sa destination pendant le suivi, en millisecondes, de 100 à 10000. Plus court suit mieux le ciel et envoie plus de commandes.</value></data>
+  <data name="ParkAsk" xml:space="preserve"><value>Parquer la monture ?</value></data>
+  <data name="FindHomeAsk" xml:space="preserve"><value>Déplacer la monture vers sa position d’origine ?</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>La monture est-elle à sa position d’origine ? Le serveur prend sa position de l’endroit où elle se trouve.</value></data>
+  <data name="MinPulseRa" xml:space="preserve"><value>Impulsion AD minimale (ms)</value></data>
+  <data name="MinPulseDec" xml:space="preserve"><value>Impulsion Déc minimale (ms)</value></data>
+  <data name="RaTrackingOffset" xml:space="preserve"><value>Décalage du suivi en AD</value></data>
+  <data name="GotoPrecision" xml:space="preserve"><value>Précision du goto (°)</value></data>
+  <data name="SkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>Décalage de suivi AD personnalisé</value></data>
+  <data name="TipMinPulseRa" xml:space="preserve"><value>La plus courte impulsion de guidage en AD envoyée, en millisecondes. Une plus courte est omise. GSServer utilise 20.</value></data>
+  <data name="TipMinPulseDec" xml:space="preserve"><value>La plus courte impulsion de guidage en Déc envoyée, en millisecondes. Une plus courte est omise. GSServer utilise 20.</value></data>
+  <data name="TipRaTrackingOffset" xml:space="preserve"><value>Accélère le suivi en AD de ce nombre de cent-millièmes de sa vitesse, de 0 à 10000. 0 n’ajoute rien. Cela change le suivi : ne le modifiez que pour corriger une dérive connue.</value></data>
+  <data name="TipGotoPrecision" xml:space="preserve"><value>La proximité de la cible à laquelle un goto doit finir, en degrés, de 0,0001 à 1. GSServer utilise 0,001.</value></data>
+  <data name="TipSkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>Avec un nombre de pas personnalisé pour l’axe 1 : ajouté à la valeur sidérale du minuteur de la monture pour calculer une vitesse de suivi AD supplémentaire, comme GSServer. 0 n’ajoute rien. Cela change le suivi.</value></data>
+  <data name="GpsSetClock" xml:space="preserve"><value>Régler l’horloge de l’ordinateur</value></data>
+  <data name="HintGpsClock" xml:space="preserve"><value>Règle l’horloge de cet ordinateur sur l’heure du récepteur, avancée du temps écoulé depuis la lecture. Le serveur doit s’exécuter en administrateur.</value></data>
+  <data name="GpsClockSet" xml:space="preserve"><value>Horloge réglée sur {0} UTC</value></data>
+  <data name="Beeps" xml:space="preserve"><value>Bips</value></data>
+  <data name="AllowBeeps" xml:space="preserve"><value>Bip quand un pointage est terminé</value></data>
+  <data name="HintAllowBeeps" xml:space="preserve"><value>Émet un bip quand le pointage d’une monture est terminé, voix active ou non</value></data>
+  <data name="BeepFrequency" xml:space="preserve"><value>Hauteur (Hz)</value></data>
+  <data name="HintBeepFrequency" xml:space="preserve"><value>La hauteur du bip, de 37 à 32767 hertz</value></data>
+  <data name="BeepDuration" xml:space="preserve"><value>Durée (ms)</value></data>
+  <data name="HintBeepDuration" xml:space="preserve"><value>La durée du bip, de 0 à 5000 millisecondes</value></data>
+  <data name="VisibleTabs" xml:space="preserve"><value>Onglets visibles</value></data>
+  <data name="TipShowTab" xml:space="preserve"><value>Décochez pour masquer cet onglet des pages de cette monture. Les onglets Principal et Configuration restent toujours visibles.</value></data>
+  <data name="CdcAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="CdcGet" xml:space="preserve"><value>Prendre dans Cartes du Ciel</value></data>
+  <data name="CdcSend" xml:space="preserve"><value>Envoyer le site</value></data>
+  <data name="CdcSent" xml:space="preserve"><value>Envoyé. Ouvrez Cartes du Ciel et enregistrez le lieu d’observation.</value></data>
+  <data name="HintCdc" xml:space="preserve"><value>Prendre le lieu d’observation dans Cartes du Ciel, ou lui envoyer ce site</value></data>
+  <data name="HintCdcGet" xml:space="preserve"><value>Demande au programme, à cette adresse et ce port, où est son observatoire</value></data>
+  <data name="HintCdcSend" xml:space="preserve"><value>Donne au programme le site de cette page ; enregistrez-le ensuite là-bas</value></data>
+  <data name="HintCdcAccept" xml:space="preserve"><value>Utiliser le lieu donné par le programme comme ce site</value></data>
+  <data name="HintGpsLookup" xml:space="preserve"><value>Lire un récepteur GPS et en remplir le lieu de ce site</value></data>
+  <data name="Gamepad" xml:space="preserve"><value>Manette</value></data>
+  <data name="GamepadOn" xml:space="preserve"><value>Manette activée</value></data>
+  <data name="GamepadMount" xml:space="preserve"><value>Pilote</value></data>
+  <data name="GamepadNone" xml:space="preserve"><value>Aucune</value></data>
+  <data name="GamepadDevice" xml:space="preserve"><value>Manette</value></data>
+  <data name="GamepadFirst" xml:space="preserve"><value>La première</value></data>
+  <data name="GamepadNoPad" xml:space="preserve"><value>Aucune manette trouvée sur cet ordinateur.</value></data>
+  <data name="GamepadPressed" xml:space="preserve"><value>Appuyé</value></data>
+  <data name="GamepadPress" xml:space="preserve"><value>Appuyez sur un bouton…</value></data>
+  <data name="GamepadLearn" xml:space="preserve"><value>Apprendre</value></data>
+  <data name="GamepadClear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="GamepadOpenWindow" xml:space="preserve"><value>Ouvrir la manette dans sa propre fenêtre</value></data>
+  <data name="HintGamepadOn" xml:space="preserve"><value>Permet à la manette de piloter la monture choisie ici</value></data>
+  <data name="HintGamepadMount" xml:space="preserve"><value>La seule monture pilotée par la manette ; une manette ne se partage pas</value></data>
+  <data name="HintGamepadDevice" xml:space="preserve"><value>Quelle manette connectée lire</value></data>
+  <data name="HintGamepadLearn" xml:space="preserve"><value>Appuyez ensuite sur le bouton de la manette à donner à cette action</value></data>
+  <data name="HintGamepadClear" xml:space="preserve"><value>Retire le bouton de cette action</value></data>
+  <data name="GamepadActionUp" xml:space="preserve"><value>Nord</value></data>
+  <data name="GamepadActionDown" xml:space="preserve"><value>Sud</value></data>
+  <data name="GamepadActionLeft" xml:space="preserve"><value>Ouest</value></data>
+  <data name="GamepadActionRight" xml:space="preserve"><value>Est</value></data>
+  <data name="GamepadActionNorthEast" xml:space="preserve"><value>Nord-est</value></data>
+  <data name="GamepadActionNorthWest" xml:space="preserve"><value>Nord-ouest</value></data>
+  <data name="GamepadActionSouthEast" xml:space="preserve"><value>Sud-est</value></data>
+  <data name="GamepadActionSouthWest" xml:space="preserve"><value>Sud-ouest</value></data>
+  <data name="GamepadActionSpeedUp" xml:space="preserve"><value>Plus vite</value></data>
+  <data name="GamepadActionSpeedDown" xml:space="preserve"><value>Moins vite</value></data>
+  <data name="GamepadActionStop" xml:space="preserve"><value>Arrêt</value></data>
+  <data name="GamepadActionAbort" xml:space="preserve"><value>Abandonner le pointage</value></data>
+  <data name="GamepadActionTracking" xml:space="preserve"><value>Suivi activé/désactivé</value></data>
+  <data name="GamepadActionPark" xml:space="preserve"><value>Parquer</value></data>
+  <data name="GamepadActionHome" xml:space="preserve"><value>Chercher l’origine</value></data>
+  <data name="GamepadActionRateSidereal" xml:space="preserve"><value>Vitesse sidérale</value></data>
+  <data name="GamepadActionRateLunar" xml:space="preserve"><value>Vitesse lunaire</value></data>
+  <data name="GamepadActionRateSolar" xml:space="preserve"><value>Vitesse solaire</value></data>
+  <data name="GamepadActionRateKing" xml:space="preserve"><value>Vitesse King</value></data>
+  <data name="GamepadActionSpiralIn" xml:space="preserve"><value>Spirale vers l’intérieur</value></data>
+  <data name="GamepadActionSpiralOut" xml:space="preserve"><value>Spirale vers l’extérieur</value></data>
+  <data name="GamepadActionNewSpiral" xml:space="preserve"><value>Nouvelle spirale</value></data>
+  <data name="CanSection" xml:space="preserve"><value>Capacités de la monture (propriétés Can)</value></data>
+  <data name="TipCan" xml:space="preserve"><value>Décochez pour dire aux clients ASCOM et aux pages que la monture ne peut pas le faire, quel que soit son pilote. Les limites du pilote restent : impossible de l’activer s’il ne l’a pas.</value></data>
+  <data name="TipMoveRate" xml:space="preserve"><value>Une des dix vitesses, en degrés par seconde, proposées près des boutons de direction. Au-dessus de 0 et au plus 20.</value></data>
+  <data name="TipPulseRate" xml:space="preserve"><value>Un des dix réglages d’impulsion de la commande manuelle : la vitesse, la durée de chaque impulsion et l’intervalle entre elles.</value></data>
+  <data name="TipSimulatorMountType" xml:space="preserve"><value>La construction de la monture simulée : équatoriale allemande, à fourche (polaire) ou altazimutale. Déconnectez avant de la changer.</value></data>
+  <data name="Model3DPierHeight" xml:space="preserve"><value>Hauteur du pilier (mm)</value></data>
+  <data name="Model3DPierPivot" xml:space="preserve"><value>Bras pivot du pilier (mm)</value></data>
+  <data name="Model3DPierNote" xml:space="preserve"><value>Le pilier est dessiné sous les modèles qui ne sont pas assemblés à partir de pièces. Le bras pivot concerne une monture équatoriale allemande.</value></data>
+  <data name="GamepadLostButton" xml:space="preserve"><value>{0} n’a plus de bouton.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

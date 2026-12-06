@@ -1051,12 +1051,12 @@ class TelescopeViewer {
     }
 
     /** Port of GSServer Model3DVM.LoadPierModel. */
-    buildPier(mode, latitude) {
+    buildPier(mode, latitude, pierHeight = PIER_HEIGHT, pierPivot = PIER_PIVOT) {
         const B = window.BABYLON;
         this.pierMeshes.forEach(m => m.dispose());
         this.pierMeshes = [];
 
-        const h = PIER_HEIGHT, bw = BEAM_WIDTH, half = bw / 2;
+        const h = pierHeight, bw = BEAM_WIDTH, half = bw / 2;
         let lowerLength = h, lowerAngle = 90;
         let upperLength = 0, upperAngle = 90;
 
@@ -1075,7 +1075,7 @@ class TelescopeViewer {
             lowerAngle = 90 - angleBetween;
         } else if (mode !== ALT_AZ) {
             // German polar: vertical pier with a 90 degree pivot arm
-            upperLength = PIER_PIVOT;
+            upperLength = pierPivot;
         }
 
         this.addBeam('LowerPierBeam', new B.Vector3(bw, lowerLength, bw),
@@ -1120,7 +1120,7 @@ class TelescopeViewer {
         this.modelMeshes.forEach(m => m.dispose());
         this.modelMeshes = [];
         this.modelMaterials.forEach(m => m.dispose(false, true));   // with their textures (labels)
-        this.buildPier(mount?.mode ?? 2, mount?.latitude ?? 0);
+        this.buildPier(mount?.mode ?? 2, mount?.latitude ?? 0, mount?.pierHeight ?? PIER_HEIGHT, mount?.pierPivot ?? PIER_PIVOT);
 
         // As GSServer: object 0 is the OTA, 1 the counterweights (German polar) or a second OTA,
         // 2 the bar.

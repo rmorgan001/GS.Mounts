@@ -9,7 +9,7 @@
     <div class="confirm spiral-dialog" role="dialog" aria-modal="true" aria-label="@Text["SpiralSearch"]">
         <div class="spiral-head">
             <h3>@Text["SpiralSearch"] <small>@Text["Mount", Slot]</small></h3>
-            <button type="button" @onclick="() => Closed.InvokeAsync()" title="@Text["HintClose"]">@Text["Close"]</button>
+            <button type="button" @onclick="Close" title="@Text["HintClose"]">@Text["Close"]</button>
         </div>
         @if (View.ErrorMessage is { } refused)
         {
@@ -87,6 +87,20 @@
     private bool _calculating;
     private int? _asked;
 
+    // The sizes saved in setup are the starting figures.
+    protected override void OnInitialized()
+    {
+        View.UseSavedSpiral();
+        View.UseSavedOptics();
+    }
+
+    // What was chosen is kept for the next time.
+    private Task Close()
+    {
+        // Figures that cannot be saved are shown as refused, and the dialog stays for them to be put right.
+        return View.SaveSpiral() ? Closed.InvokeAsync() : Task.CompletedTask;
+    }
+
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
 
@@ -133,5 +147,5 @@
     }
 
     private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
-        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+        e.Key == "Escape" ? Close() : Task.CompletedTask;
 }

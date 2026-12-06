@@ -21,7 +21,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The move rates, pulse rates and driver settings are each edited in a dialog.</summary>
+/// <summary>The driver settings are edited in a dialog; the move and pulse rates are cards of the page.</summary>
 public sealed class SetupDialogTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -92,14 +92,14 @@ public sealed class SetupDialogTests : IDisposable
         var cards = Regex.Match(page, "<div class=\"cards settings\"[^>]*>(.*?)<div class=\"confirm-backdrop",
             RegexOptions.Singleline).Groups[1].Value;
         cards.ShouldNotBeEmpty();
-        foreach (var words in new[] { "Move rates", "Pulse rates", "Simulator driver settings" })
-            Regex.IsMatch(cards, $"<button[^>]*>{words}[^<]*</button>").ShouldBeTrue(words);
-        cards.ShouldNotContain("pulse-chart");
-        cards.ShouldNotContain("class=\"rates\"");
+        // The simulator has nothing left for its dialog.
+        Regex.IsMatch(cards, "<button[^>]*>Simulator driver settings[^<]*</button>").ShouldBeFalse();
+        // The move and pulse rates are cards of their own, not dialogs.
+        foreach (var words in new[] { "Move rates", "Pulse rates" })
+            Regex.IsMatch(cards, $"<button[^>]*>{words}[^<]*</button>").ShouldBeFalse(words);
+        cards.ShouldContain("pulse-chart");
+        cards.ShouldContain("class=\"rates\"");
         var dialogs = Regex.Matches(page, "<div class=\"confirm-backdrop setup-dialog closed\"").Count;
-        dialogs.ShouldBe(3);
-        page.ShouldContain("pulse-chart");
-        page.ShouldContain("class=\"rates\"");
-        page.ShouldContain("<h3>Simulator driver settings</h3>");
+        dialogs.ShouldBe(1);
     }
 }
