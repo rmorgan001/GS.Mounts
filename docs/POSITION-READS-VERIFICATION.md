@@ -36,6 +36,22 @@ Results on 2026-12-05:
 On a computer where the server is registered for the machine and has settings, as the development computer does, the
 registration has to be removed and the data folder renamed for the harness run, and both put back afterwards.
 
+### Later on 2026-12-05, with CI turned off
+
+The GitHub `build` workflow has been disabled since `c3aa832`, at the owner's request. `gh workflow enable build.yml`
+turns it back on.
+
+| Check | Result |
+|---|---|
+| CI build on `main` at `efb691a` (run 47575133977) | Failed: 1 of 546 driver tests, a race in the test itself (the simulated slew could end before the test looked). Fixed in `d6fdb3b` |
+| CI build on `main` at `c3aa832` (run 47580705064) | Cancelled; no result |
+| On the development computer, `c3aa832`: Release build, then the ten minute fault soak | No warnings; passed |
+| On the development computer, `c3aa832`: publish and installer build | Succeeded; the installer was not run |
+| On the development computer, `408c4df`: Debug build and all tests | No warnings; 3,308 passed |
+
+Not run since the full CI workflow at `c911409`: installing and uninstalling on a clean computer, and Conform
+Universal against the installed server.
+
 ### ConformU on the real mount
 
 2026-12-05, 14:49 to 15:20, ConformU 4.6.0 on slot 6 (Sky-Watcher), with the server built from `949d9f5`:
@@ -50,7 +66,9 @@ All 14 issues are the smallest offset rate, 0.05 arc seconds a second for 10 sec
 | Declination | 8 | 14 to 15% | Probably encoder resolution: the readings are 0.0431 or 0.0574, about one step apart over the test |
 | Right ascension | 6 | 6 to 58% | Not established; most are about two steps over the test. Not compared with a run before the position-read change |
 
-Reads checks 1 to 6 and the failure checks of section 4 have not been done as such.
+Reads checks 1 to 6 and the failure checks of section 4 have not been done as such. The changes made after
+`949d9f5` have not been run on the real mount; among them, the position snapshot now says whether a slew is a flip or
+an auto home.
 
 ## 2. Review these changes in behaviour
 
