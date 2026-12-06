@@ -79,7 +79,8 @@ public sealed class MountPanel(
             && mount.Layer.CanFlipSideOfPier(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
             mount?.Options.EquatorialSystem, mount?.PPec?.Read(), slot.Optics,
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
-                slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab),
+                slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
+                slot.Park.AtPark && !session.StartsAtHome),
             slot.Spiral);
     }
 

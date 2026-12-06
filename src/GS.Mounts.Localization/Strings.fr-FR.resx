@@ -904,6 +904,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GamepadUse" xml:space="preserve"><value>Utiliser la manette</value></data>
   <data name="HintGamepadUse" xml:space="preserve"><value>La manette pilote cette monture ; une manette pilote une monture à la fois</value></data>
   <data name="HintGamepadRelease" xml:space="preserve"><value>La manette pilote cette monture. Appuyez pour la relâcher</value></data>
+  <data name="ConnectAskPark" xml:space="preserve"><value>La monture est-elle à sa position de parcage ? Le serveur prend pour position celle où elle a été parquée.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

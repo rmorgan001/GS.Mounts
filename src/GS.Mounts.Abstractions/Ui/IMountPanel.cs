@@ -73,9 +73,10 @@ public sealed record MountPanelState(
 /// <param name="ShowModelTab">The 3D model tab is shown.</param>
 /// <param name="ShowStatsTab">The Stats tab is shown.</param>
 /// <param name="HomeWarning">Connecting asks about the home position first.</param>
+/// <param name="ParkedOnReturn">The mount was left parked and will be taken to be at its park position.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
-    bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true);
+    bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>

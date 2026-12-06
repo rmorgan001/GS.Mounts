@@ -50,7 +50,7 @@ else
         }
         else
         {
-            <ActionButton Label="@Text["Connect"]" Question="@Text["ConnectAsk"]" Ask="@(_view.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
+            <ActionButton Label="@Text["Connect"]" Question="@Text[_view.State.Choices?.ParkedOnReturn == true ? "ConnectAskPark" : "ConnectAsk"]" Ask="@(_view.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
                           Act="() => Off(() => _view.ConnectCommand.Execute(null))" />
             @* A search cut short by the disconnection still says so. *@
             <AutoHomeResultDialog View="_view" Slot="Slot" />

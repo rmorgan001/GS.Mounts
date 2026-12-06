@@ -904,6 +904,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GamepadUse" xml:space="preserve"><value>Gamepad nutzen</value></data>
   <data name="HintGamepadUse" xml:space="preserve"><value>Lässt das Gamepad diese Montierung steuern; ein Pad steuert jeweils eine Montierung</value></data>
   <data name="HintGamepadRelease" xml:space="preserve"><value>Das Gamepad steuert diese Montierung. Drücken, um es freizugeben</value></data>
+  <data name="ConnectAskPark" xml:space="preserve"><value>Steht die Montierung in der Parkposition? Der Server nimmt als Position die an, in der sie geparkt wurde.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>

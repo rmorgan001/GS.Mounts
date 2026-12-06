@@ -904,6 +904,7 @@
   <data name="GamepadUse" xml:space="preserve"><value>使用游戏手柄</value></data>
   <data name="HintGamepadUse" xml:space="preserve"><value>让游戏手柄控制此赤道仪；一个手柄一次只控制一台</value></data>
   <data name="HintGamepadRelease" xml:space="preserve"><value>游戏手柄正在控制此赤道仪。按下可释放</value></data>
+  <data name="ConnectAskPark" xml:space="preserve"><value>赤道仪是否在停靠位置？服务器会把它停靠时的位置当作当前位置。</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>
