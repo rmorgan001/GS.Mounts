@@ -901,6 +901,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} n’a plus de bouton.</value></data>
   <data name="GamepadAssign" xml:space="preserve"><value>Affectation des boutons</value></data>
   <data name="HintGamepadAssign" xml:space="preserve"><value>Choisir ce que fait chaque bouton</value></data>
+  <data name="GamepadUse" xml:space="preserve"><value>Utiliser la manette</value></data>
+  <data name="HintGamepadUse" xml:space="preserve"><value>La manette pilote cette monture ; une manette pilote une monture à la fois</value></data>
+  <data name="HintGamepadRelease" xml:space="preserve"><value>La manette pilote cette monture. Appuyez pour la relâcher</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

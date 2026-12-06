@@ -733,7 +733,21 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* In a card every box is one width, so that they stand in a column. */
 .cards label:not(.check) > input, .cards label:not(.check) > select { width: 11rem; flex: 0 1 11rem; min-width: 0; }
 .cards { align-items: start; }
-.gamepad-dialog { max-height: 85vh; overflow: auto; }
+.gamepad-dialog { width: min(64rem, 96vw); max-width: none; max-height: 90vh; display: flex; flex-direction: column; gap: 10px; }
+.gamepad-dialog h3, .gamepad-dialog p { margin: 0; }
+.gamepad-dialog .gamepad-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; overflow: auto; min-height: 0; align-items: start; }
+.gamepad-dialog .gamepad-map { width: 100%; }
+.gamepad-dialog .gamepad-map th { width: 34%; white-space: nowrap; }
+.gamepad-dialog .gamepad-map td.gamepad-button { white-space: nowrap; }
+.gamepad-dialog .gamepad-map td.gamepad-do { text-align: right; white-space: nowrap; }
+.gamepad-dialog .gamepad-map td.gamepad-do button { padding: 3px 10px; margin-left: 4px; }
+.gamepad-dialog .gamepad-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 52rem) { .gamepad-dialog .gamepad-columns { grid-template-columns: 1fr; } }
+/* The gamepad button of the hand control is framed with a big tick while the pad is this mount's, as the action buttons are. */
+.cards .move .action-state { display: flex; flex-direction: column; align-items: stretch; position: relative; margin-top: 6px; }
+.cards .move .action-state > button { width: 100%; }
+.cards .move .action-state:has(> .action-mark) > button { border: 2px solid var(--green); box-shadow: 0 0 10px -2px var(--green); padding-left: 2.2rem; padding-right: 2.2rem; }
+.cards .move .action-mark { position: absolute; top: 0; bottom: 0; right: .45rem; display: flex; align-items: center; font-size: 1.5rem; font-weight: 700; color: var(--green); pointer-events: none; }
 .cards .ppec { display: flex; gap: 6px; }
 .cards .ppec button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
 .cards .ppec button.on { border-color: var(--green); color: var(--green); }

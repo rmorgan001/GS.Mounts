@@ -30,25 +30,39 @@
 
     var shut = function (name) { return 'gsm-collapsed.' + name; };
 
+    // The cards of a container that has data-shut-default are all folded until the browser has kept a choice.
+    function container(name) { return document.querySelector('[data-cards="' + name + '"]'); }
+
+    function shutByDefault(name) {
+        var c = container(name);
+        return c !== null && c.hasAttribute('data-shut-default');
+    }
+
+    function allIds(name) {
+        return cards(container(name)).map(function (card) { return card.dataset.card; });
+    }
+
     function readShut(name) {
+        var value = null;
         try {
-            var value = JSON.parse(localStorage.getItem(shut(name)));
-            if (Array.isArray(value)) return value;
-        } catch (e) { return kept['shut.' + name] || []; }
-        return [];
+            value = JSON.parse(localStorage.getItem(shut(name)));
+        } catch (e) { value = kept['shut.' + name]; }
+        if (Array.isArray(value)) return value;
+        return shutByDefault(name) ? allIds(name) : [];
     }
 
     function writeShut(name, ids) {
         kept['shut.' + name] = ids;
         try {
-            if (ids.length) localStorage.setItem(shut(name), JSON.stringify(ids));
+            // A choice of none folded is a choice too, where the usual is all folded.
+            if (ids.length || shutByDefault(name)) localStorage.setItem(shut(name), JSON.stringify(ids));
             else localStorage.removeItem(shut(name));
         } catch (e) { /* not remembered */ }
     }
 
     // Folds or opens a card, and remembers which are folded.
     function fold(card) {
-        var container = card.parentElement, name = container.dataset.cards;
+        var name = card.parentElement.dataset.cards;
         var ids = readShut(name).filter(function (id) { return id !== card.dataset.card; });
         if (!card.hasAttribute('data-collapsed')) ids.push(card.dataset.card);
         writeShut(name, ids);
@@ -178,7 +192,9 @@
     window.gsmCards = {
         reset: function (name) {
             write(name, []);
-            writeShut(name, []);
+            // Back to the usual: all folded where that is usual, none where it is not.
+            delete kept['shut.' + name];
+            try { localStorage.removeItem(shut(name)); } catch (e) { /* not remembered */ }
             arrange();
         }
     };

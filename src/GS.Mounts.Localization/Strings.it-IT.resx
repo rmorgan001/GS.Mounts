@@ -901,6 +901,9 @@ Fermare le montature e uscire?</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} non ha più un pulsante.</value></data>
   <data name="GamepadAssign" xml:space="preserve"><value>Assegnazione dei pulsanti</value></data>
   <data name="HintGamepadAssign" xml:space="preserve"><value>Scegliere cosa fa ogni pulsante</value></data>
+  <data name="GamepadUse" xml:space="preserve"><value>Usa il gamepad</value></data>
+  <data name="HintGamepadUse" xml:space="preserve"><value>Il gamepad comanda questa montatura; un pad ne comanda una alla volta</value></data>
+  <data name="HintGamepadRelease" xml:space="preserve"><value>Il gamepad comanda questa montatura. Premere per rilasciarlo</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>
