@@ -77,11 +77,6 @@
                 <Notice Class="message ok" Dismissed="@(() => _done = null)">@Text[done]</Notice>
             }
         </section>
-
-        @if (_file is not null)
-        {
-            <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard" />
-        }
     </div>
 
     @if (_view.RegisterOpen)
@@ -93,10 +88,10 @@
         <RegistrationDialog Report="report" Closed="_view.CloseRegistration" />
     }
 
-    <div class="row actions sticky">
-        <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>
+    <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard">
+        <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
         <button type="button" @onclick="Discard" title="@Text["HintDiscard"]">@Text["Discard"]</button>
-    </div>
+    </SettingsFileCard>
 }
 
 @code {

@@ -68,7 +68,7 @@
 
     <section id="setup">
         <h2>Setting up a mount</h2>
-        <p>Changes take effect when you press <strong>Save</strong>. The driver and its connection cannot be changed
+        <p>Changes take effect when you press <strong>Save settings</strong>. The driver and its connection cannot be changed
             while the mount is connected; disconnect first. Site, limits, poll intervals, guide rates and control
             apply to a connected mount straight away, or when a slew in progress ends.</p>
         <dl>
@@ -77,8 +77,8 @@
                 else, to close it.</dd>
             <dt>Moving the cards</dt>
             <dd>Drag a card of the setup page by its heading and drop it on another to move it there; Escape lets go.
-                This browser keeps the order, for every mount, without <strong>Save</strong>. <strong>Reset card
-                order</strong>, beside <strong>Save</strong>, puts the usual order back.</dd>
+                This browser keeps the order, for every mount, without <strong>Save settings</strong>. <strong>Reset card
+                order</strong>, beside <strong>Save settings</strong>, puts the usual order back.</dd>
             <dt>Name</dt>
             <dd>At the top of the mount's first card. It shows under the mount's Chooser name.</dd>
             <dt>Control</dt>
@@ -112,7 +112,7 @@
                 <strong>Advanced</strong> section, which has its own <strong>Reset to defaults</strong>: the fastest slew rate
                 and acceleration of the simulated axes, and the delay and variation of its replies. Home sensors are reported by the mount.</dd>
             <dt>Mount Settings</dt>
-            <dd><strong>Export</strong> writes the mount’s saved settings to a JSON file. <strong>Import settings</strong> takes settings from another mount, from a file exported from a mount, or from GSServer, and shows what would change, group by group, before anything does. The Settings page exports and imports the server’s settings, less its access code, as a whole file.</dd>
+            <dd><strong>Export settings</strong> writes the mount’s saved settings to a JSON file. <strong>Import settings</strong> takes settings from another mount, from a file exported from a mount, or from GSServer, and shows what would change, group by group, before anything does. The Settings page exports and imports the server’s settings, less its access code, as a whole file.</dd>
             <dt>Reset to defaults</dt>
             <dd>In the Move rates, Pulse rates and driver settings windows, this puts the usual values in the boxes. Save keeps them; Cancel leaves things as they were. Boxes locked while the mount is connected are not changed.</dd>
             <dt>Voice areas</dt>
@@ -214,7 +214,7 @@
             <dt>Coordinates bar</dt>
             <dd>Beneath the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
                 and under them the mount's state, side of pier and time. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
-                connection is poor.</dd>
+                connection is poor. Drag a coordinate along the bar onto another to move it there; the browser keeps the order, and <strong>Reset card order</strong> on the Main tab puts it back.</dd>
             <dt>Coordinates window</dt>
             <dd>The icon at the right of the coordinates bar opens it in a window of its own.</dd>
             <dt>Status bar</dt>
@@ -313,7 +313,7 @@
     <section id="import">
         <h2>Import from GSServer</h2>
         <p>On a mount's setup page, <strong>Import settings</strong> asks where from: another mount, a file exported
-            from a mount (<strong>Export</strong>, beside it), or GSServer, whose saved settings it reads. It shows
+            from a mount (<strong>Export settings</strong>, beside it), or GSServer, whose saved settings it reads. It shows
             what would change, group by group: site, park positions, guiding, connection, limits and, from a mount with
             the same driver, the driver's options. Another mount's connection is not ticked to start with, as no two
             mounts share a port, and park positions and limits are not taken from a different kind of mount. Nothing changes

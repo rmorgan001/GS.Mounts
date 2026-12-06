@@ -312,7 +312,6 @@
   <data name="AscomChooser" xml:space="preserve"><value>ASCOM 与 Windows 注册</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>“注册”会显示需要处理的项目，并让您选择注册内容。赤道仪设置不会改变。注册前必须断开所有赤道仪。</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>六个名称已注册到 ASCOM Chooser。</value></data>
-  <data name="SettingsFile" xml:space="preserve"><value>设置文件</value></data>
   <data name="Model3D" xml:space="preserve"><value>3D 模型</value></data>
   <data name="Model3DOptions" xml:space="preserve"><value>3D 视图选项</value></data>
   <data name="Model3DBack" xml:space="preserve"><value>返回模型</value></data>
@@ -400,7 +399,6 @@
   <data name="Model3DLargePier" xml:space="preserve"><value>大立柱</value></data>
   <data name="MountSettings" xml:space="preserve"><value>赤道仪设置</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>恢复默认值</value></data>
-  <data name="SettingsFileNote" xml:space="preserve"><value>“导出”将已保存的设置写入 JSON 文件。“导入”用文件中的设置替换它们。</value></data>
   <data name="Export" xml:space="preserve"><value>导出</value></data>
   <data name="ImportFile" xml:space="preserve"><value>导入</value></data>
   <data name="ConfirmImportFile" xml:space="preserve"><value>用 {0} 中的设置替换当前设置？本页面尚未保存的更改将丢失。</value></data>
@@ -780,6 +778,10 @@
   <data name="HintAckShown" xml:space="preserve"><value>确认所选赤道仪的通知</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>确认服务器的通知</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>在单独的窗口中打开仪表</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>保存设置</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>导出设置</value></data>
+  <data name="HintExportSettings" xml:space="preserve"><value>将已保存的设置写入 JSON 文件</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>从 JSON 文件读取设置</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>

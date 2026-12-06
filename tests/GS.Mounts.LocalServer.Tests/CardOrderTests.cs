@@ -70,8 +70,23 @@ public sealed class CardOrderTests : IDisposable
         page.ShouldContain("data-cards=\"main\"");
         var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
         cards.ShouldBe(["actions", "hand", "gauges", "model"]);
-        Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('main'\\)\"[^>]*>Reset card order</button>")
+        Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('main'\\)[^\"]*\"[^>]*>Reset card order</button>")
             .ShouldBeTrue(page);
+    }
+
+    [Fact]
+    public async Task The_coordinates_can_be_dragged_along_their_bar()
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+
+        var page = await Get("/mount/1");
+
+        page.ShouldContain("data-cards=\"coordinates\"");
+        var items = Regex.Matches(page, "<div class=\"cp-row[^\"]*\"[^>]*data-card=\"([a-z]+)\"[^>]*data-handle");
+        items.Select(m => m.Groups[1].Value).ShouldBe(["ra", "dec", "az", "alt", "lha", "lst"]);
+        // The one button puts both orders back.
+        page.ShouldContain("gsmCards.reset('coordinates')");
     }
 
     [Fact]

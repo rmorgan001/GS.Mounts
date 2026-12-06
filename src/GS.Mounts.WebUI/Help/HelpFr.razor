@@ -70,7 +70,7 @@
 
     <section id="setup">
         <h2>Configurer une monture</h2>
-        <p>Les changements prennent effet quand vous appuyez sur <strong>Enregistrer</strong>. Le pilote et sa liaison
+        <p>Les changements prennent effet quand vous appuyez sur <strong>Enregistrer les réglages</strong>. Le pilote et sa liaison
             ne peuvent pas être modifiés tant que la monture est connectée ; déconnectez-la d’abord. Le site, les
             limites, les intervalles d’interrogation, les vitesses de guidage et le contrôle s’appliquent aussitôt à une
             monture connectée, ou à la fin d’un pointage en cours.</p>
@@ -81,8 +81,8 @@
             <dt>Déplacer les cartes</dt>
             <dd>Faites glisser une carte de la page de configuration par son titre et déposez-la sur une autre pour
                 l’y placer ; Échap abandonne. Ce navigateur garde l’ordre, pour toutes les montures, sans
-                <strong>Enregistrer</strong>. <strong>Rétablir l’ordre des cartes</strong>, à côté
-                d’<strong>Enregistrer</strong>, remet l’ordre habituel.</dd>
+                <strong>Enregistrer les réglages</strong>. <strong>Rétablir l’ordre des cartes</strong>, à côté
+                d’<strong>Enregistrer les réglages</strong>, remet l’ordre habituel.</dd>
             <dt>Nom</dt>
             <dd>En haut de la première carte de la monture. Il apparaît sous le nom du Chooser.</dd>
             <dt>Contrôle</dt>
@@ -119,7 +119,7 @@
                 <strong>Avancé</strong> de la page, qui a son propre bouton de retour aux valeurs par défaut : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
                 le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
             <dt>Réglages de la monture</dt>
-            <dd><strong>Exporter</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer des réglages</strong> reprend ceux d’une autre monture, d’un fichier exporté d’une monture ou de GSServer, et montre ce qui changerait, groupe par groupe, avant que rien ne change. La page Paramètres exporte et importe les réglages du serveur, sans son code d’accès, en un seul fichier.</dd>
+            <dd><strong>Exporter les réglages</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer des réglages</strong> reprend ceux d’une autre monture, d’un fichier exporté d’une monture ou de GSServer, et montre ce qui changerait, groupe par groupe, avant que rien ne change. La page Paramètres exporte et importe les réglages du serveur, sans son code d’accès, en un seul fichier.</dd>
             <dt>Rétablir les valeurs par défaut</dt>
             <dd>Dans les fenêtres des vitesses de déplacement, des vitesses d’impulsion et des réglages du pilote, ce bouton met les valeurs habituelles dans les champs. Enregistrer les conserve ; Annuler laisse tout en l’état. Les champs verrouillés quand la monture est connectée ne changent pas.</dd>
             <dt>Domaines des annonces</dt>
@@ -227,7 +227,7 @@
             <dt>Barre des coordonnées</dt>
             <dd>Sous le nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
                 sidéral, et dessous l’état de la monture, le côté du pilier et l’heure. Un double-clic sur l’ascension
-                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise.</dd>
+                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre, et la réinitialisation de l’ordre des cartes, sur l’onglet principal, le rétablit.</dd>
             <dt>Fenêtre des coordonnées</dt>
             <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
             <dt>Barre d’état</dt>
@@ -333,7 +333,7 @@
     <section id="import">
         <h2>Importer depuis GSServer</h2>
         <p>Sur la page de configuration d’une monture, <strong>Importer des réglages</strong> demande d’où : d’une autre
-            monture, d’un fichier exporté d’une monture (<strong>Exporter</strong>, à côté) ou de GSServer, dont il lit les
+            monture, d’un fichier exporté d’une monture (<strong>Exporter les réglages</strong>, à côté) ou de GSServer, dont il lit les
             réglages enregistrés. Il montre ce qui changerait, groupe par groupe : site, positions de parc, guidage,
             liaison, limites et, depuis une monture au même pilote, les options du pilote. La liaison d’une autre monture
             n’est pas cochée au départ, deux montures ne partageant pas un port ; les positions de parc et les limites ne
