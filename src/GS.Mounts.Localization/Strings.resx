@@ -901,6 +901,9 @@ Stop the mounts and exit?</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} has no button now.</value></data>
   <data name="GamepadAssign" xml:space="preserve"><value>Button assignments</value></data>
   <data name="HintGamepadAssign" xml:space="preserve"><value>Choose which button does what</value></data>
+  <data name="GamepadUse" xml:space="preserve"><value>Use gamepad</value></data>
+  <data name="HintGamepadUse" xml:space="preserve"><value>Makes the gamepad drive this mount; a pad drives one mount at a time</value></data>
+  <data name="HintGamepadRelease" xml:space="preserve"><value>The gamepad drives this mount. Press to let it go</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

@@ -901,6 +901,9 @@
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} 现在没有按钮。</value></data>
   <data name="GamepadAssign" xml:space="preserve"><value>按钮分配</value></data>
   <data name="HintGamepadAssign" xml:space="preserve"><value>选择每个按钮的功能</value></data>
+  <data name="GamepadUse" xml:space="preserve"><value>使用游戏手柄</value></data>
+  <data name="HintGamepadUse" xml:space="preserve"><value>让游戏手柄控制此赤道仪；一个手柄一次只控制一台</value></data>
+  <data name="HintGamepadRelease" xml:space="preserve"><value>游戏手柄正在控制此赤道仪。按下可释放</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>

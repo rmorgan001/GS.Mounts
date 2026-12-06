@@ -261,6 +261,35 @@ public sealed class GamepadTests : IDisposable
         page.ShouldNotContain("gamepad-map");
     }
 
+    private async Task<string> HandCard(int slot)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            gamepad: _controller, settings: _h.Settings);
+        using var client = new HttpClient { BaseAddress = host.Address };
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync($"/mount/{slot}"));
+        return System.Text.RegularExpressions.Regex.Match(page, "<span class=\"action-state gamepad-state.*?</span>(?=\\s*</section>)", System.Text.RegularExpressions.RegexOptions.Singleline).Value;
+    }
+
+    [Fact]
+    public async Task The_hand_control_has_a_button_to_give_the_pad_to_this_mount_and_ticks_when_it_has_it()
+    {
+        _h.Slots[1].Connect(1);
+        Use(2);
+        var button = await HandCard(1);
+        // Another mount has it.
+        button.ShouldContain("aria-pressed=\"false\"");
+        button.ShouldContain("Use gamepad");
+        button.ShouldNotContain("action-mark");
+
+        Use(1);
+        button = await HandCard(1);
+        button.ShouldContain("aria-pressed=\"true\"");
+        button.ShouldContain("action-mark");
+        button.ShouldContain("gamepad-on");
+    }
+
     // ---- The settings page and window ----------------------------------------------------------------------
 
     [Fact]

@@ -1,6 +1,7 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
 @inject IJSRuntime Page
+@inject IServiceProvider Services
 @using GS.Mounts.Core.Domain
 @using Microsoft.JSInterop
 
@@ -84,9 +85,39 @@
                        Hint="@Text[ppec is null ? "NoPPec" : waiting ? "PPecNeedsTracking" : training ? "HintPPecInTraining" : "HintPPecTraining"]"
                        Confirmed="@(() => Off(() => View.SetPPecTraining(!training)))" />
     </div>
+    @if (_gamepad is not null)
+    {
+        // The one gamepad drives one mount; this makes it this one, or lets it go.
+        var mine = _gamepad.On && _gamepad.Mount == Slot;
+        <ActionState Show="mine" Class="gamepad-state" Shown="gamepad-on" Hint="@Text["HintGamepadUse"]" Words="@Text["HintGamepadRelease"]">
+            <button type="button" class="gamepad-use" aria-pressed="@(mine ? "true" : "false")" @onclick="UseGamepad"
+                    title="@Text[mine ? "HintGamepadRelease" : "HintGamepadUse"]">@Text["GamepadUse"]</button>
+        </ActionState>
+    }
 </section>
 
 @code {
+    private GamepadViewModel? _gamepad;
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(GS.Mounts.Abstractions.Gamepad.IGamepadControl)) is GS.Mounts.Abstractions.Gamepad.IGamepadControl control
+            && Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) is GS.Mounts.Abstractions.Settings.ISettingsService settings)
+            _gamepad = new GamepadViewModel(settings, control);
+    }
+
+    private void UseGamepad()
+    {
+        if (_gamepad is null) return;
+        if (_gamepad.On && _gamepad.Mount == Slot)
+        {
+            _gamepad.ChooseMount(0);
+            return;
+        }
+        _gamepad.ChooseMount(Slot);
+        _gamepad.SetOn(true);
+    }
+
     // North and south drive axis 2; east and west drive axis 1; a diagonal drives both.
     private static readonly (string Label, string Place, (Axis Axis, int Sign)[] Moves)[] Pad =
     [

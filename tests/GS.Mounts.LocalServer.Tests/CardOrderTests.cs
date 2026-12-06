@@ -57,8 +57,9 @@ public sealed class CardOrderTests : IDisposable
         page.ShouldContain("data-collapsed");
         page.ShouldContain("gsm-collapsed.");
         page.ShouldContain("aria-expanded");
-        // Putting the order back opens every card.
-        Regex.Match(page, "reset: function \\(name\\) \\{.*?\\}", RegexOptions.Singleline).Value.ShouldContain("writeShut(name, [])");
+        // Putting the order back puts the usual folding back too.
+        Regex.Match(page, "reset: function \\(name\\) \\{.*?\\}\\s*\\}", RegexOptions.Singleline).Value.ShouldContain("removeItem(shut(name))");
+        page.ShouldContain("data-shut-default");
         css.ShouldContain("[data-collapsed] > :not(h3) { display: none; }");
     }
 
@@ -67,7 +68,7 @@ public sealed class CardOrderTests : IDisposable
     {
         var page = await Get("/mount/1/setup");
 
-        page.ShouldContain("data-cards=\"setup\"");
+        page.ShouldContain("data-cards=\"setup\" data-shut-default");
         page.ShouldContain("_content/GS.Mounts.WebUI/cards.js");
         Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('setup'\\)\"[^>]*>Reset card order</button>")
             .ShouldBeTrue();
