@@ -794,6 +794,111 @@ Stop the mounts and exit?</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>How the mount is built: German equatorial, fork (polar) or altazimuth. Disconnect before changing it.</value></data>
   <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Switch the axis encoders on when connecting, on a mount that has them. Disconnect before changing it.</value></data>
   <data name="HintPPecInTraining" xml:space="preserve"><value>The mount is training. Press to stop it</value></data>
+  <data name="Telescope" xml:space="preserve"><value>Telescope</value></data>
+  <data name="ApertureMm" xml:space="preserve"><value>Aperture (mm)</value></data>
+  <data name="InstrumentName" xml:space="preserve"><value>Name for ASCOM</value></data>
+  <data name="InstrumentNameUsual" xml:space="preserve"><value>The usual name</value></data>
+  <data name="InstrumentDescription" xml:space="preserve"><value>Description for ASCOM</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>The width of the telescope’s opening, in millimetres. ASCOM applications ask for it, in metres, with the aperture area worked out from it. Leave empty if unknown.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>The telescope’s focal length, in millimetres. ASCOM applications ask for it, in metres, and the spiral search starts from it. Leave empty if unknown.</value></data>
+  <data name="TipEyepieceStopMm" xml:space="preserve"><value>The field stop of your eyepiece, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
+  <data name="TipCameraWidthMm" xml:space="preserve"><value>The width of the camera’s sensor, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
+  <data name="TipCameraHeightMm" xml:space="preserve"><value>The height of the camera’s sensor, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
+  <data name="TipInstrumentName" xml:space="preserve"><value>The name ASCOM applications are told for this mount. Empty gives the usual one.</value></data>
+  <data name="TipInstrumentDescription" xml:space="preserve"><value>The description ASCOM applications are told for this mount. Empty gives the usual one.</value></data>
+  <data name="PromptsAndKeys" xml:space="preserve"><value>Prompts and keys</value></data>
+  <data name="ConfirmPark" xml:space="preserve"><value>Ask before parking</value></data>
+  <data name="ConfirmFindHome" xml:space="preserve"><value>Ask before finding home</value></data>
+  <data name="HomeWarning" xml:space="preserve"><value>Ask about the home position when connecting</value></data>
+  <data name="DisableKeysOnGoTo" xml:space="preserve"><value>Disable the direction keys during a go to</value></data>
+  <data name="AltAzInterval" xml:space="preserve"><value>Altazimuth update (ms)</value></data>
+  <data name="TipConfirmPark" xml:space="preserve"><value>The Park button asks “Park the mount?” first, so a stray click does not start a slew to the park position.</value></data>
+  <data name="TipConfirmFindHome" xml:space="preserve"><value>The Find home button asks first, so a stray click does not start a slew to the home position.</value></data>
+  <data name="TipHomeWarning" xml:space="preserve"><value>Connect from these pages asks whether the mount is at its home position first. The server takes its position from where the mount stands when it is switched on. It does not ask for ASCOM applications.</value></data>
+  <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>While a go to is under way the hand control’s direction keys do nothing, so a touch cannot take the slew over. Abort still works.</value></data>
+  <data name="TipAltAzInterval" xml:space="preserve"><value>How often an altazimuth mount is told where to go while it tracks, in milliseconds, 100 to 10000. Shorter follows the sky more closely and sends more commands.</value></data>
+  <data name="ParkAsk" xml:space="preserve"><value>Park the mount?</value></data>
+  <data name="FindHomeAsk" xml:space="preserve"><value>Move the mount to its home position?</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>Is the mount at its home position? The server takes the mount’s position from where it stands now.</value></data>
+  <data name="MinPulseRa" xml:space="preserve"><value>Least RA pulse (ms)</value></data>
+  <data name="MinPulseDec" xml:space="preserve"><value>Least Dec pulse (ms)</value></data>
+  <data name="RaTrackingOffset" xml:space="preserve"><value>RA tracking offset</value></data>
+  <data name="GotoPrecision" xml:space="preserve"><value>Go to precision (°)</value></data>
+  <data name="SkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>Custom RA tracking offset</value></data>
+  <data name="TipMinPulseRa" xml:space="preserve"><value>The shortest right ascension guide pulse sent, in milliseconds. A shorter one is left out. GSServer uses 20.</value></data>
+  <data name="TipMinPulseDec" xml:space="preserve"><value>The shortest declination guide pulse sent, in milliseconds. A shorter one is left out. GSServer uses 20.</value></data>
+  <data name="TipRaTrackingOffset" xml:space="preserve"><value>Speeds right ascension tracking up by this many hundred-thousandths of its rate, 0 to 10000. 0 adds nothing. It changes how the mount tracks: change it only to correct a known drift.</value></data>
+  <data name="TipGotoPrecision" xml:space="preserve"><value>How near the target a go to must end, in degrees, 0.0001 to 1. GSServer uses 0.001.</value></data>
+  <data name="TipSkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>With a custom number of steps for axis 1: added to the mount’s sidereal timer value to work out an extra right ascension tracking rate, as GSServer does. 0 adds nothing. It changes how the mount tracks.</value></data>
+  <data name="GpsSetClock" xml:space="preserve"><value>Set computer clock</value></data>
+  <data name="HintGpsClock" xml:space="preserve"><value>Sets this computer’s clock to the receiver’s time, carried forward by the time since it was read. It needs the server to run as an administrator.</value></data>
+  <data name="GpsClockSet" xml:space="preserve"><value>Clock set to {0} UTC</value></data>
+  <data name="Beeps" xml:space="preserve"><value>Beeps</value></data>
+  <data name="AllowBeeps" xml:space="preserve"><value>Beep when a slew is complete</value></data>
+  <data name="HintAllowBeeps" xml:space="preserve"><value>Sounds a beep when any mount’s slew is complete, whether or not its voice is on</value></data>
+  <data name="BeepFrequency" xml:space="preserve"><value>Pitch (Hz)</value></data>
+  <data name="HintBeepFrequency" xml:space="preserve"><value>The beep’s pitch, 37 to 32767 hertz</value></data>
+  <data name="BeepDuration" xml:space="preserve"><value>Length (ms)</value></data>
+  <data name="HintBeepDuration" xml:space="preserve"><value>The beep’s length, 0 to 5000 milliseconds</value></data>
+  <data name="VisibleTabs" xml:space="preserve"><value>Visible tabs</value></data>
+  <data name="TipShowTab" xml:space="preserve"><value>Untick to hide this tab from this mount’s pages. The Main and Setup tabs always show.</value></data>
+  <data name="CdcAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="CdcGet" xml:space="preserve"><value>Get from Cartes du Ciel</value></data>
+  <data name="CdcSend" xml:space="preserve"><value>Send site</value></data>
+  <data name="CdcSent" xml:space="preserve"><value>Sent. Open Cartes du Ciel and save the observatory location.</value></data>
+  <data name="HintCdc" xml:space="preserve"><value>Take the observatory from Cartes du Ciel, or send it this site</value></data>
+  <data name="HintCdcGet" xml:space="preserve"><value>Asks the program, at this address and port, where its observatory is</value></data>
+  <data name="HintCdcSend" xml:space="preserve"><value>Gives the program the site on this page; save it there afterwards</value></data>
+  <data name="HintCdcAccept" xml:space="preserve"><value>Use the place the program gave as this site</value></data>
+  <data name="HintGpsLookup" xml:space="preserve"><value>Read a GPS receiver and fill in this site’s place from it</value></data>
+  <data name="Gamepad" xml:space="preserve"><value>Gamepad</value></data>
+  <data name="GamepadOn" xml:space="preserve"><value>Gamepad on</value></data>
+  <data name="GamepadMount" xml:space="preserve"><value>Drives</value></data>
+  <data name="GamepadNone" xml:space="preserve"><value>None</value></data>
+  <data name="GamepadDevice" xml:space="preserve"><value>Pad</value></data>
+  <data name="GamepadFirst" xml:space="preserve"><value>The first</value></data>
+  <data name="GamepadNoPad" xml:space="preserve"><value>No gamepad found on this computer.</value></data>
+  <data name="GamepadPressed" xml:space="preserve"><value>Pressed</value></data>
+  <data name="GamepadPress" xml:space="preserve"><value>Press a button…</value></data>
+  <data name="GamepadLearn" xml:space="preserve"><value>Learn</value></data>
+  <data name="GamepadClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="GamepadOpenWindow" xml:space="preserve"><value>Open the gamepad in its own window</value></data>
+  <data name="HintGamepadOn" xml:space="preserve"><value>Lets the gamepad drive the mount chosen here</value></data>
+  <data name="HintGamepadMount" xml:space="preserve"><value>The one mount the gamepad drives; a pad cannot be shared</value></data>
+  <data name="HintGamepadDevice" xml:space="preserve"><value>Which connected pad to read</value></data>
+  <data name="HintGamepadLearn" xml:space="preserve"><value>Then press the pad button to give this action</value></data>
+  <data name="HintGamepadClear" xml:space="preserve"><value>Takes the button off this action</value></data>
+  <data name="GamepadActionUp" xml:space="preserve"><value>North</value></data>
+  <data name="GamepadActionDown" xml:space="preserve"><value>South</value></data>
+  <data name="GamepadActionLeft" xml:space="preserve"><value>West</value></data>
+  <data name="GamepadActionRight" xml:space="preserve"><value>East</value></data>
+  <data name="GamepadActionNorthEast" xml:space="preserve"><value>North-east</value></data>
+  <data name="GamepadActionNorthWest" xml:space="preserve"><value>North-west</value></data>
+  <data name="GamepadActionSouthEast" xml:space="preserve"><value>South-east</value></data>
+  <data name="GamepadActionSouthWest" xml:space="preserve"><value>South-west</value></data>
+  <data name="GamepadActionSpeedUp" xml:space="preserve"><value>Speed up</value></data>
+  <data name="GamepadActionSpeedDown" xml:space="preserve"><value>Speed down</value></data>
+  <data name="GamepadActionStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="GamepadActionAbort" xml:space="preserve"><value>Abort slew</value></data>
+  <data name="GamepadActionTracking" xml:space="preserve"><value>Tracking on/off</value></data>
+  <data name="GamepadActionPark" xml:space="preserve"><value>Park</value></data>
+  <data name="GamepadActionHome" xml:space="preserve"><value>Find home</value></data>
+  <data name="GamepadActionRateSidereal" xml:space="preserve"><value>Sidereal rate</value></data>
+  <data name="GamepadActionRateLunar" xml:space="preserve"><value>Lunar rate</value></data>
+  <data name="GamepadActionRateSolar" xml:space="preserve"><value>Solar rate</value></data>
+  <data name="GamepadActionRateKing" xml:space="preserve"><value>King rate</value></data>
+  <data name="GamepadActionSpiralIn" xml:space="preserve"><value>Spiral in</value></data>
+  <data name="GamepadActionSpiralOut" xml:space="preserve"><value>Spiral out</value></data>
+  <data name="GamepadActionNewSpiral" xml:space="preserve"><value>New spiral</value></data>
+  <data name="CanSection" xml:space="preserve"><value>Mount abilities (Can properties)</value></data>
+  <data name="TipCan" xml:space="preserve"><value>Untick to tell ASCOM clients and the pages that the mount cannot do this, whatever its driver. A driver’s own limits stay: it cannot be switched on if the driver lacks it.</value></data>
+  <data name="TipMoveRate" xml:space="preserve"><value>One of the ten speeds, in degrees a second, offered beside the direction buttons. Above 0 and at most 20.</value></data>
+  <data name="TipPulseRate" xml:space="preserve"><value>One of the ten pulse settings of the hand control: the rate, how long each pulse lasts and the gap between pulses.</value></data>
+  <data name="TipSimulatorMountType" xml:space="preserve"><value>How the simulated mount is built: German equatorial, fork (polar) or altazimuth. Disconnect before changing it.</value></data>
+  <data name="Model3DPierHeight" xml:space="preserve"><value>Pier height (mm)</value></data>
+  <data name="Model3DPierPivot" xml:space="preserve"><value>Pier pivot arm (mm)</value></data>
+  <data name="Model3DPierNote" xml:space="preserve"><value>The pier is drawn under the models that are not assembled from parts. The pivot arm is for a German equatorial.</value></data>
+  <data name="GamepadLostButton" xml:space="preserve"><value>{0} has no button now.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

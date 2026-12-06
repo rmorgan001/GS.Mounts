@@ -50,7 +50,7 @@ public sealed class LanguageTests : IDisposable
         "Model3DOtaSchmidtCassegrain", "Model3DOtaRitcheyChretien", "Model3DOtaMaksutovCassegrain", "Model3DZoom",
         // Product and borrowed words.
         "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "PPecOnOff", "PPecTraining", "InfoVersion", "InfoVersionX",
-        "InfoVersionY", "Ok", "AlertInfo", "PortUsb"
+        "InfoVersionY", "Ok", "AlertInfo", "PortUsb", "Gamepad"
     ];
 
     [Theory]
@@ -131,15 +131,12 @@ public sealed class LanguageTests : IDisposable
             {
                 DriverSettings = new JsonObject
                 {
-                    ["maximumRate"] = 3.5, ["mountType"] = "polar",
-                    ["capabilities"] = new JsonObject { ["canPark"] = true, ["canSync"] = false }
+                    ["maximumRate"] = 3.5, ["mountType"] = "polar"
                 }
             });
             var view = new SlotSetupViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
 
             view.Fields["maximumRate"].ShouldBe(shown);
-            view.Fields["capabilities.canPark"].ShouldBe("True");
-            view.Fields["capabilities.canSync"].ShouldBe("False");
             view.Fields["mountType"].ShouldBe("Polar");
             view.Save().ShouldBeTrue(view.ErrorMessage);
 

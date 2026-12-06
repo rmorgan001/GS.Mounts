@@ -226,6 +226,64 @@ public sealed record SlotSettings
     /// <summary>Allow for refraction when converting from and to J2000 coordinates; on as in GSServer.</summary>
     public bool Refraction { get; init; } = true;
 
+    /// <summary>Ask before parking, as GSServer's park dialog does.</summary>
+    public bool ConfirmPark { get; init; } = true;
+
+    /// <summary>Ask before finding home, as GSServer's home dialog does.</summary>
+    public bool ConfirmFindHome { get; init; } = true;
+
+    /// <summary>Ask whether the mount is at its home position before connecting from the pages.</summary>
+    public bool HomeWarning { get; init; } = true;
+
+    /// <summary>The hand control's direction keys do nothing while a go to is under way.</summary>
+    public bool DisableKeysOnGoTo { get; init; }
+
+    /// <summary>How often an altazimuth mount is told where to go while tracking, in milliseconds.</summary>
+    public int AltAzIntervalMs { get; init; } = 2500;
+
+    /// <summary>The least right ascension guide pulse, in milliseconds; a shorter one is left out. GSServer's is 20.</summary>
+    public int MinPulseRaMs { get; init; } = 20;
+
+    /// <summary>The least declination guide pulse, in milliseconds; a shorter one is left out. GSServer's is 20.</summary>
+    public int MinPulseDecMs { get; init; } = 20;
+
+    /// <summary>How near the target, in degrees, a go to must end.</summary>
+    public double GotoPrecisionDegrees { get; init; } = 0.001;
+
+    /// <summary>
+    /// A speeding up of right ascension tracking, in hundred-thousandths of the rate. GSServer's RA tracking offset.
+    /// </summary>
+    public int RaTrackingOffset { get; init; }
+
+    /// <summary>
+    /// What the mount may say it can do to ASCOM clients and the pages, for any driver. A driver's own limits stay.
+    /// </summary>
+    public MountCapabilities Can { get; init; } = new();
+
+    /// <summary>The Charts tab is shown on the mount's pages.</summary>
+    public bool ShowChartsTab { get; init; } = true;
+
+    /// <summary>The Snap tab is shown on the mount's pages.</summary>
+    public bool ShowSnapTab { get; init; } = true;
+
+    /// <summary>The 3D model tab is shown on the mount's pages.</summary>
+    public bool ShowModelTab { get; init; } = true;
+
+    /// <summary>The Stats tab is shown on the mount's pages.</summary>
+    public bool ShowStatsTab { get; init; } = true;
+
+    /// <summary>The spiral search's steps and limits.</summary>
+    public SpiralSettings Spiral { get; init; } = new();
+
+    /// <summary>The telescope's sizes, which ASCOM applications and the spiral search use.</summary>
+    public OpticsSettings Optics { get; init; } = new();
+
+    /// <summary>The name ASCOM applications are told; null gives the usual one.</summary>
+    public string? InstrumentName { get; init; }
+
+    /// <summary>The description ASCOM applications are told; null gives the usual one.</summary>
+    public string? InstrumentDescription { get; init; }
+
     /// <summary>The speeds the tracking rates stand for.</summary>
     public BaseTrackingRates BaseRates { get; init; } = new();
 

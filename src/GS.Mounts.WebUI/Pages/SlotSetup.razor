@@ -153,6 +153,20 @@ else
                 <FieldHelp About="@(Text["IdleInterval"])" Note="@Text["TipIdleInterval"]">
                     <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
                 </FieldHelp>
+                <FieldHelp About="@(Text["EquatorialSystem"])" Note="@Text["TipEquatorialSystem"]">
+                    <label>@Text["EquatorialSystem"]
+                        <select @bind="_view.EquatorialSystem">
+                            @foreach (var system in Enum.GetValues<EquatorialSystem>())
+                            {
+                                <option value="@system">@Text["Equatorial" + system]</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["Refraction"])" Note="@Text["TipRefraction"]">
+                    <label class="check" title="@Text["RefractionNote"]">
+                        <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
+                </FieldHelp>
             </section>
 
             <section id="advanced" data-card="advanced">
@@ -179,9 +193,9 @@ else
 
             <section data-card="site">
                 <h3>@Text["Site"]</h3>
-                @if (_gps is not null)
+                @if (_cdc is not null)
                 {
-                    <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGps"]">GPS</button></div>
+                    <div class="row"><button type="button" @onclick="() => _cdc.Open()" title="@Text["HintCdc"]">Cartes du Ciel</button></div>
                 }
                 <FieldHelp About="@(Text["SavedSite"])" Note="@Text["TipSavedSite"]">
                     <label>@Text["SavedSite"]
@@ -249,19 +263,73 @@ else
                 <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]">
                     <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
                 </FieldHelp>
-                <FieldHelp About="@(Text["EquatorialSystem"])" Note="@Text["TipEquatorialSystem"]">
-                    <label>@Text["EquatorialSystem"]
-                        <select @bind="_view.EquatorialSystem">
-                            @foreach (var system in Enum.GetValues<EquatorialSystem>())
-                            {
-                                <option value="@system">@Text["Equatorial" + system]</option>
-                            }
-                        </select>
-                    </label>
+            </section>
+
+            <section data-card="telescope">
+                <h3>@Text["Telescope"]</h3>
+                @foreach (var (key, label) in new[]
+                          {
+                              ("apertureMm", "ApertureMm"), ("focalLengthMm", "FocalLengthMm"), ("eyepieceStopMm", "EyepieceStopMm"),
+                              ("cameraWidthMm", "CameraWidthMm"), ("cameraHeightMm", "CameraHeightMm")
+                          })
+                {
+                    <FieldHelp @key="key" About="@Text[label]" Note="@Text["Tip" + label]">
+                        <label>@Text[label]
+                            <input type="text" inputmode="decimal" name="@key" value="@Optic(key)" @onchange="e => SetOptic(key, e.Value?.ToString() ?? string.Empty)" /></label>
+                    </FieldHelp>
+                }
+                <FieldHelp About="@Text["InstrumentName"]" Note="@Text["TipInstrumentName"]">
+                    <label>@Text["InstrumentName"] <input type="text" name="instrumentName" placeholder="@Text["InstrumentNameUsual"]" @bind="_view.InstrumentName" /></label>
                 </FieldHelp>
-                <FieldHelp About="@(Text["Refraction"])" Note="@Text["TipRefraction"]">
-                    <label class="check" title="@Text["RefractionNote"]">
-                        <input type="checkbox" @bind="_view.Refraction" /> @Text["Refraction"]</label>
+                <FieldHelp About="@Text["InstrumentDescription"]" Note="@Text["TipInstrumentDescription"]">
+                    <label>@Text["InstrumentDescription"] <input type="text" name="instrumentDescription" @bind="_view.InstrumentDescription" /></label>
+                </FieldHelp>
+            </section>
+
+            <section data-card="can">
+                <h3>@Text["CanSection"]</h3>
+                @foreach (var name in _view.CanFlags.Keys.ToList())
+                {
+                    var can = name;
+                    <FieldHelp @key="can" About="@Text[can]" Note="@Text["TipCan"]">
+                        <label class="check"><input type="checkbox" name="@(char.ToLowerInvariant(can[0]) + can[1..])" @bind="_view.CanFlags[can]" /> @Text[can]</label>
+                    </FieldHelp>
+                }
+                <div class="row"><button type="button" @onclick="_view.ResetCan" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
+            </section>
+
+            <section data-card="prompts">
+                <h3>@Text["PromptsAndKeys"]</h3>
+                <FieldHelp About="@Text["ConfirmPark"]" Note="@Text["TipConfirmPark"]">
+                    <label class="check"><input type="checkbox" name="confirmPark" @bind="_view.ConfirmPark" /> @Text["ConfirmPark"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["ConfirmFindHome"]" Note="@Text["TipConfirmFindHome"]">
+                    <label class="check"><input type="checkbox" name="confirmFindHome" @bind="_view.ConfirmFindHome" /> @Text["ConfirmFindHome"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["HomeWarning"]" Note="@Text["TipHomeWarning"]">
+                    <label class="check"><input type="checkbox" name="homeWarning" @bind="_view.HomeWarning" /> @Text["HomeWarning"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["DisableKeysOnGoTo"]" Note="@Text["TipDisableKeysOnGoTo"]">
+                    <label class="check"><input type="checkbox" name="disableKeysOnGoTo" @bind="_view.DisableKeysOnGoTo" /> @Text["DisableKeysOnGoTo"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["AltAzInterval"]" Note="@Text["TipAltAzInterval"]">
+                    <label>@Text["AltAzInterval"] <input type="text" inputmode="numeric" name="altAzInterval" @bind="_view.AltAzInterval" /></label>
+                </FieldHelp>
+            </section>
+
+            <section data-card="tabs">
+                <h3>@Text["VisibleTabs"]</h3>
+                <FieldHelp About="@Text["Charts"]" Note="@Text["TipShowTab"]">
+                    <label class="check"><input type="checkbox" name="showChartsTab" @bind="_view.ShowChartsTab" /> @Text["Charts"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["Snap"]" Note="@Text["TipShowTab"]">
+                    <label class="check"><input type="checkbox" name="showSnapTab" @bind="_view.ShowSnapTab" /> @Text["Snap"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["Model3D"]" Note="@Text["TipShowTab"]">
+                    <label class="check"><input type="checkbox" name="showModelTab" @bind="_view.ShowModelTab" /> @Text["Model3D"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["TabStats"]" Note="@Text["TipShowTab"]">
+                    <label class="check"><input type="checkbox" name="showStatsTab" @bind="_view.ShowStatsTab" /> @Text["TabStats"]</label>
                 </FieldHelp>
             </section>
 
@@ -434,6 +502,12 @@ else
                         </select></label>
                 </FieldHelp>
                 <p class="equals">@(_view.GuideRateDecDegrees.Length > 0 ? $"{_view.GuideRateDecDegrees} °/s" : "")</p>
+                <FieldHelp About="@Text["MinPulseRa"]" Note="@Text["TipMinPulseRa"]">
+                    <label>@Text["MinPulseRa"] <input name="minPulseRa" @bind="_view.MinPulseRa" inputmode="numeric" /></label>
+                </FieldHelp>
+                <FieldHelp About="@Text["MinPulseDec"]" Note="@Text["TipMinPulseDec"]">
+                    <label>@Text["MinPulseDec"] <input name="minPulseDec" @bind="_view.MinPulseDec" inputmode="numeric" /></label>
+                </FieldHelp>
                 <h4>@Text["BaseRates"]</h4>
                 <FieldHelp About="@(Text["RateSidereal"])" Note="@Text["TipRateSidereal"]">
                     <label>@Text["RateSidereal"] <input @bind="_view.SiderealRate" inputmode="decimal" /></label>
@@ -447,11 +521,50 @@ else
                 <FieldHelp About="@(Text["RateKing"])" Note="@Text["TipRateKing"]">
                     <label>@Text["RateKing"] <input @bind="_view.KingRate" inputmode="decimal" /></label>
                 </FieldHelp>
+                <FieldHelp About="@Text["RaTrackingOffset"]" Note="@Text["TipRaTrackingOffset"]">
+                    <label>@Text["RaTrackingOffset"] <input name="raTrackingOffset" @bind="_view.RaTrackingOffset" inputmode="numeric" /></label>
+                </FieldHelp>
+                <FieldHelp About="@Text["GotoPrecision"]" Note="@Text["TipGotoPrecision"]">
+                    <label>@Text["GotoPrecision"] <input name="gotoPrecision" @bind="_view.GotoPrecision" inputmode="decimal" /></label>
+                </FieldHelp>
                 <div class="row"><button type="button" @onclick="_view.ResetRates" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
-                <div class="stack">
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.MoveRates)" title="@Text["HintMoveRates"]">@Text["MoveRates"]</button>
-                    <button type="button" @onclick="() => OpenDialog(SetupPart.PulseRates)" title="@Text["HintPulseRates"]">@Text["PulseRates"]</button>
+            </section>
+
+            <section id="moverates" data-card="moverates">
+                <h3>@Text["MoveRates"]</h3>
+                <div class="rates">
+                    @for (var i = 0; i < _view.MoveRates.Count; i++)
+                    {
+                        var n = i;
+                        <FieldHelp @key="n" About="@Text["MoveRateNumber", n + 1].Value" Note="@Text["TipMoveRate"]">
+                            <label>@Text["MoveRateNumber", n + 1] <input @bind="_view.MoveRates[n]" inputmode="decimal" /></label>
+                        </FieldHelp>
+                    }
                 </div>
+                <div class="row"><button type="button" @onclick="() => _view.ResetPart(SetupPart.MoveRates)" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
+            </section>
+
+            <section id="pulserates" data-card="pulserates">
+                <h3>@Text["PulseRates"]</h3>
+                <table class="pulse-chart">
+                    <thead>
+                        <tr><th></th><th>@Text["RateHeading"]</th><th>@Text["DurationHeading"]</th><th>@Text["IntervalHeading"]</th></tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < _view.PulseRows.Count; i++)
+                        {
+                            var row = _view.PulseRows[i];
+                            var name = Text["PulseRateNumber", i + 1].Value;
+                            <tr>
+                                <th scope="row"><FieldHelp About="@name" Note="@Text["TipPulseRate"]"><span>@name</span></FieldHelp></th>
+                                <td><input @bind="row.Rate" inputmode="decimal" aria-label="@name @Text["RateHeading"]" /></td>
+                                <td><input @bind="row.Duration" inputmode="numeric" aria-label="@name @Text["DurationHeading"]" /></td>
+                                <td><input @bind="row.Interval" inputmode="numeric" aria-label="@name @Text["IntervalHeading"]" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="row"><button type="button" @onclick="() => _view.ResetPart(SetupPart.PulseRates)" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
             </section>
 
             <section id="health" data-card="health">
@@ -485,51 +598,6 @@ else
             </section>
         </div>
 
-        <SetupPartDialog Open="@(_dialog == SetupPart.MoveRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
-                         Reset="@(() => _view.ResetPart(SetupPart.MoveRates))"
-                         Cancelled="CancelDialog" Dismissed="_view.ClearError">
-            <div class="cards">
-                <section>
-                    <h3>@Text["MoveRates"]</h3>
-                    <div class="rates">
-                        @for (var i = 0; i < _view.MoveRates.Count; i++)
-                        {
-                            var n = i;
-                            <label>@Text["MoveRateNumber", n + 1] <input @bind="_view.MoveRates[n]" inputmode="decimal" /></label>
-                        }
-                    </div>
-                </section>
-            </div>
-        </SetupPartDialog>
-
-        <SetupPartDialog Open="@(_dialog == SetupPart.PulseRates)" Error="@_view.ErrorMessage" Saved="SaveDialog"
-                         Reset="@(() => _view.ResetPart(SetupPart.PulseRates))"
-                         Cancelled="CancelDialog" Dismissed="_view.ClearError">
-            <div class="cards">
-                <section>
-                    <h3>@Text["PulseRates"]</h3>
-                    <table class="pulse-chart">
-                        <thead>
-                            <tr><th></th><th>@Text["RateHeading"]</th><th>@Text["DurationHeading"]</th><th>@Text["IntervalHeading"]</th></tr>
-                        </thead>
-                        <tbody>
-                            @for (var i = 0; i < _view.PulseRows.Count; i++)
-                            {
-                                var row = _view.PulseRows[i];
-                                var name = Text["PulseRateNumber", i + 1].Value;
-                                <tr>
-                                    <th scope="row">@name</th>
-                                    <td><input @bind="row.Rate" inputmode="decimal" aria-label="@name @Text["RateHeading"]" /></td>
-                                    <td><input @bind="row.Duration" inputmode="numeric" aria-label="@name @Text["DurationHeading"]" /></td>
-                                    <td><input @bind="row.Interval" inputmode="numeric" aria-label="@name @Text["IntervalHeading"]" /></td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </section>
-            </div>
-        </SetupPartDialog>
-
         <SetupPartDialog Open="@(_dialog == SetupPart.Driver)" Error="@_view.ErrorMessage" Saved="SaveDialog"
                          Reset="@(() => _view.ResetPart(SetupPart.Driver))"
                          Cancelled="CancelDialog" Dismissed="_view.ClearError">
@@ -554,9 +622,9 @@ else
             <GsImport View="_import" Imported="Imported" />
         }
 
-        @if (_gps is { IsOpen: true })
+        @if (_cdc is { IsOpen: true })
         {
-            <GpsDialog View="_gps" Accepted="@((GS.Mounts.Core.Domain.GpsFix fix) => _view.UsePlace(fix))"
+            <CdcDialog View="_cdc" Site="@_view.PlaceOrNull()" Accepted="@((GS.Mounts.Core.Domain.GpsFix fix) => _view.UsePlace(fix))"
                        Closed="@(() => { })" />
         }
 
@@ -646,11 +714,32 @@ else
     private SlotSetupViewModel? _view;
     private GsImportViewModel? _import;
     private ParkViewModel? _parks;
-    private GpsViewModel? _gps;
+    private CdcViewModel? _cdc;
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
     private SetupPart? _dialog;
+
+    private string Optic(string key) => key switch
+    {
+        "apertureMm" => _view!.ApertureMm,
+        "focalLengthMm" => _view!.FocalLengthMm,
+        "eyepieceStopMm" => _view!.EyepieceStopMm,
+        "cameraWidthMm" => _view!.CameraWidthMm,
+        _ => _view!.CameraHeightMm
+    };
+
+    private void SetOptic(string key, string value)
+    {
+        switch (key)
+        {
+            case "apertureMm": _view!.ApertureMm = value; break;
+            case "focalLengthMm": _view!.FocalLengthMm = value; break;
+            case "eyepieceStopMm": _view!.EyepieceStopMm = value; break;
+            case "cameraWidthMm": _view!.CameraWidthMm = value; break;
+            default: _view!.CameraHeightMm = value; break;
+        }
+    }
     private Action? _restore;
     private bool _watching;
     private readonly CancellationTokenSource _closed = new();
@@ -679,9 +768,23 @@ else
         if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISlotDirectory)) is
             GS.Mounts.Abstractions.Ui.ISlotDirectory directory)
             _parks = new ParkViewModel(directory.Panel(Slot)) { Failed = Services.FailuresOf(Slot) };
-        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IGpsReader)) is
-            GS.Mounts.Abstractions.Ui.IGpsReader reader)
-            _gps = new GpsViewModel(reader) { Failed = Services.FailuresOf(Slot) };
+        if (_view is not null && Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ICartesDuCiel)) is
+            GS.Mounts.Abstractions.Ui.ICartesDuCiel program)
+        {
+            var saved = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
+            _cdc = new CdcViewModel(program)
+            {
+                Address = saved?.Server.CdcAddress ?? "127.0.0.1",
+                Port = (saved?.Server.CdcPort ?? 3292).ToString(System.Globalization.CultureInfo.CurrentCulture),
+                Remember = saved is null
+                    ? null
+                    : (address, port) =>
+                    {
+                        if (saved.Server.CdcAddress != address || saved.Server.CdcPort != port)
+                            saved.UpdateServer(saved.Server with { CdcAddress = address, CdcPort = port });
+                    }
+            };
+        }
         _asked = Guid.TryParse(Session, out var id) ? id : null;
     }
 
@@ -790,7 +893,7 @@ else
     public void Dispose()
     {
         _closed.Cancel();
-        _gps?.Close();
+        _cdc?.Close();
         Browser.Lost -= Lost;
         Browser.Back -= Returned;
         Lost();

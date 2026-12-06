@@ -48,7 +48,8 @@ else
         }
         else
         {
-            <button type="button" @onclick="() => Off(() => _view.ConnectCommand.Execute(null))" title="@Text["HintConnect"]">@Text["Connect"]</button>
+            <ActionButton Label="@Text["Connect"]" Question="@Text["ConnectAsk"]" Ask="@(_view.State.Choices?.HomeWarning == true)" Hint="@Text["HintConnect"]"
+                          Act="() => Off(() => _view.ConnectCommand.Execute(null))" />
         }
     </div>
 }

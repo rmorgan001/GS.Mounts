@@ -171,7 +171,7 @@ public sealed class GpsDialogTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task The_observing_site_has_a_GPS_button_where_there_is_a_reader(bool reader)
+    public async Task The_mount_setup_page_has_no_GPS_button_the_sites_page_has_it(bool reader)
     {
         _h.Configure(1);
         var port = TestPort.Next();
@@ -182,7 +182,8 @@ public sealed class GpsDialogTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        Regex.IsMatch(page, "<button[^>]*>GPS</button>").ShouldBe(reader);
+        // The GPS is a lookup on the sites page, not on the mount's card.
+        Regex.IsMatch(page, "<button[^>]*>GPS</button>").ShouldBeFalse();
         page.ShouldNotContain("gps-dialog");
     }
 }

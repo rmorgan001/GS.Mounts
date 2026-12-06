@@ -32,7 +32,7 @@ public sealed class ResetToDefaultsTests : IDisposable
     {
         MoveRates = [.. Enumerable.Repeat(0.5, SlotSettings.MoveRateCount)],
         GuidePulses = [.. Enumerable.Repeat(new GuidePulse(0.5, 250, 300), SlotSettings.MoveRateCount)],
-        DriverSettings = new JsonObject { ["maximumRate"] = 9, ["capabilities"] = new JsonObject { ["canPark"] = false }, ["unlisted"] = 1 }
+        DriverSettings = new JsonObject { ["maximumRate"] = 9, ["unlisted"] = 1 }
     });
 
     public void Dispose() => _h.Dispose();
@@ -74,15 +74,11 @@ public sealed class ResetToDefaultsTests : IDisposable
     public void Driver_settings_go_back_to_the_driver_s_defaults_keeping_what_it_does_not_list()
     {
         var view = View();
-        var fields = view.DriverFields;
-
         view.ResetPart(SetupPart.Driver);
 
         // The advanced settings are on the page, with a button of their own.
         view.Fields["maximumRate"].ShouldBe("9");
-        view.Fields["capabilities.canPark"].ShouldBe(fields.Single(f => f.Key == "capabilities.canPark").Default ?? "");
         view.Save().ShouldBeTrue(view.ErrorMessage);
-        View().Fields["capabilities.canPark"].ShouldBe(view.Fields["capabilities.canPark"]);
         ((int)Saved.DriverSettings["unlisted"]!).ShouldBe(1);
     }
 
@@ -115,7 +111,7 @@ public sealed class ResetToDefaultsTests : IDisposable
     }
 
     [Fact]
-    public async Task Each_of_the_three_dialogs_has_the_button()
+    public async Task The_driver_dialog_the_health_thresholds_and_the_advanced_section_have_the_button()
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
@@ -124,7 +120,7 @@ public sealed class ResetToDefaultsTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        // And the health thresholds' and the advanced section's own.
-        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(5);
+        // The driver dialog, the health thresholds and the advanced section; the rate cards have a plain Reset.
+        Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(3);
     }
 }

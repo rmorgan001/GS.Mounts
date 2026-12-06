@@ -116,14 +116,11 @@
             <dt>Tipo di montatura ed encoder</dt>
             <dd>Per una Sky-Watcher, nella scheda della montatura della pagina di configurazione: com’è fatta la montatura, e se al collegamento si attivano i suoi encoder, se li ha. Scollegare prima di cambiarli.</dd>
             <dt>Impostazioni del driver Simulator</dt>
-            <dd>Il tipo di montatura (equatoriale tedesca, a forcella o altazimutale) e le funzioni offerte. Nella sezione
-                <strong>Avanzate</strong> della pagina, che ha un proprio pulsante per i valori predefiniti: la massima velocità di puntamento e l’accelerazione degli assi simulati, il
-                ritardo e la variazione delle risposte. I sensori di posizione iniziale sono segnalati dalla
-                montatura.</dd>
+            <dd>Il tipo di montatura è nella scheda della montatura e le proprietà Can nella scheda delle capacità, per ogni driver. Velocità massima, accelerazione e ritardo di risposta del simulatore sono nella sezione <strong>Avanzate</strong>.</dd>
             <dt>Impostazioni della montatura</dt>
             <dd><strong>Esporta impostazioni</strong> scrive le impostazioni salvate della montatura in un file JSON. <strong>Importa impostazioni</strong> prende quelle di un’altra montatura, di un file esportato da una montatura o di GSServer, e mostra cosa cambierebbe, gruppo per gruppo, prima che cambi qualcosa. La pagina Impostazioni esporta e importa le impostazioni del server, senza il codice di accesso, come file unico.</dd>
             <dt>Ripristina i valori predefiniti</dt>
-            <dd>Nelle finestre delle velocità di movimento, delle velocità degli impulsi e delle impostazioni del driver, mette nei campi i valori abituali. Salva li conserva; Annulla lascia tutto com’era. I campi bloccati con la montatura connessa non cambiano.</dd>
+            <dd>Nella sezione Avanzate e nella finestra delle impostazioni del driver, mette nei campi i valori abituali. Salva li conserva; Annulla lascia tutto com’era. I campi bloccati con la montatura connessa non cambiano.</dd>
             <dt>Aree degli annunci</dt>
             <dd>Con gli annunci vocali attivi, le caselle sotto <strong>Annuncia</strong> scelgono che cosa viene detto: connessione, puntamento, inseguimento, parcheggio e posizione iniziale, pulsantiera, impulsi di guida, sincronizzazione e lato del pilastro, errori e configurazione. All’inizio sono tutte selezionate. Puntamenti, inseguimento e simili vengono annunciati qualunque applicazione li richieda; pulsantiera e tasti di guida solo quando premuti in queste pagine.</dd>
             <dt>Prefisso</dt>
@@ -201,16 +198,35 @@
             <dt>Rifrazione</dt>
             <dd>Tiene conto della deviazione della luce nell’aria nella conversione delle coordinate da e verso J2000,
                 come GSServer. Non ha effetto finché le coordinate della montatura sono topocentriche.</dd>
+        <dt>Telescopio</dt>
+        <dd>Le misure che chiedono le applicazioni ASCOM: l’apertura, qui in millimetri e in metri per l’applicazione, da cui si calcola l’area, e la focale. Il diaframma di campo dell’oculare e la dimensione del sensore alimentano il calcolatore della ricerca a spirale. Una misura vuota è ignota: ASCOM dice che la proprietà non è implementata. Nome e descrizione dati alle applicazioni ASCOM si possono cambiare; vuoti, restano quelli soliti.</dd>
+        <dt>Domande e tasti</dt>
+        <dd>Parcheggia, Cerca posizione iniziale e Collega in queste pagine possono chiedere prima (Collega chiede se la montatura è nella posizione iniziale), i tasti direzione della pulsantiera si possono disattivare durante un goto, e l’intervallo di aggiornamento di una montatura altazimutale è regolabile. Alle applicazioni ASCOM non si chiede mai nulla.</dd>
+        <dt>Impulsi minimi, scarto di inseguimento e precisione del goto</dt>
+        <dd>Nella scheda Velocità: il più breve impulso di guida inviato per ogni asse (uno più breve viene omesso), uno scarto di inseguimento in AR e quanto vicino al bersaglio finisce un goto. I due che cambiano l’inseguimento, lo scarto e lo scarto AR personalizzato di una Sky-Watcher nella scheda Avanzate, si modificano solo per correggere una deriva nota.</dd>
+            <dt>Schede visibili</dt>
+            <dd>Nella configurazione, deselezionare Grafici, Snap, Modello 3D o Statistiche per nascondere la scheda dalle pagine della montatura. Principale e Configurazione restano sempre visibili.</dd>
+            <dt>Segnali acustici</dt>
+            <dd>Nelle impostazioni del server: un segnale quando il puntamento di una montatura è terminato, con o senza voce, con tono (da 37 a 32767 hertz) e durata (da 0 a 5000 millisecondi).</dd>
+            <dt>Valori ricordati</dt>
+            <dd>La ricerca a spirale conserva i due passi e l’interruttore dei limiti per ogni montatura, e il dialogo GPS si apre sulla porta e velocità dell’ultima lettura. Nel dialogo GPS, Imposta l’orologio del computer imposta l’orologio sull’ora del ricevitore, portata avanti del tempo trascorso dalla lettura; il server deve essere eseguito come amministratore.</dd>
+            <dt>Cartes du Ciel</dt>
+            <dd>Il pulsante Cartes du Ciel nella scheda Sito della configurazione prende il luogo di osservazione da quel programma (Prendi) o gli invia questo sito (Invia il sito; poi salvarlo nel programma). Indirizzo e porta restano per il server; di solito 127.0.0.1 e 3292.</dd>
+            <dt>Altezza e perno del pilastro 3D</dt>
+            <dd>Sul retro della scheda 3D: l’altezza del pilastro sotto i modelli non assemblati da parti, e il braccio del perno del pilastro di una montatura equatoriale tedesca, in millimetri.</dd>
+            <dt>Capacità della montatura</dt>
+            <dd>Nella pagina di configurazione, una scheda delle proprietà Can che la montatura dichiara ai client ASCOM e alle pagine, per ogni driver. All’inizio sono tutte attive; i limiti del driver restano, quindi un Can che manca al driver non si può attivare. <strong>Ripristina</strong> le attiva tutte.</dd>
+            <dt>Schede comprimibili</dt>
+            <dd>Un clic sul titolo di una scheda della configurazione o della pagina principale la riduce al titolo, un altro la riapre. Questo browser ricorda quali sono ridotte; <strong>Ripristina l’ordine delle schede</strong> nella configurazione le riapre tutte.</dd>
+            <dt>Gamepad</dt>
+            <dd>Nelle impostazioni e in una finestra propria: l’unico gamepad del server. Attivarlo, scegliere la montatura che comanda (un pad non si condivide, quindi una alla volta) e il pad da leggere, e dare a ogni azione un pulsante con <strong>Impara</strong>. Solo pulsanti, come il controllo manuale: direzioni finché premute, stop, interruzione, inseguimento, parcheggio, cerca posizione iniziale, velocità più o meno alta, velocità di inseguimento e spirale. Il cappello parte come le quattro direzioni.</dd>
             <dt>Limite di sincronizzazione attivo</dt>
             <dd>Attiva o disattiva la sincronizzazione massima; il valore ritorna alla riattivazione.</dd>
             <dt>Velocità di inseguimento</dt>
             <dd>Le velocità, in secondi d’arco al secondo, dell’inseguimento siderale, solare, lunare e King (da 10 a
                 20). <strong>Ripristina</strong> rimette i valori consueti.</dd>
-            <dt>Velocità, movimento, impulsi e impostazioni del driver</dt>
-            <dd>La scheda <strong>Velocità</strong> contiene le velocità di guida e di inseguimento, con i pulsanti per
-                le velocità di movimento e degli impulsi; il pulsante delle impostazioni del driver è nella sezione
-                <strong>Avanzate</strong>. Le tre si aprono ciascuna in una finestra di dialogo. Il suo
-                <strong>Salva</strong> salva tutta la pagina; <strong>Annulla</strong> rimette le caselle com’erano.</dd>
+            <dt>Velocità, velocità di movimento e di impulso</dt>
+            <dd>La scheda <strong>Velocità</strong> ha le velocità di guida e di inseguimento. Quelle di movimento e di impulso sono schede a parte, ciascuna con un pulsante <strong>Ripristina</strong> che rimette i valori consueti; <strong>Salva impostazioni</strong> li conserva.</dd>
             <dt>Velocità di movimento</dt>
             <dd>Le dieci velocità, in gradi al secondo, proposte accanto ai pulsanti di direzione. Ognuna è sopra 0 e al
                 massimo 20; una montatura rifiuta una velocità superiore alle sue possibilità.</dd>
@@ -222,13 +238,13 @@
         <p>La <strong>X</strong> su un messaggio lo chiude. Ritorna se c’è qualcosa di nuovo da dire.</p>
         <dl>
             <dt>Spostare le schede della pagina principale</dt>
-            <dd>Trascinare una scheda per il titolo e rilasciarla su un’altra; Esc annulla. Il browser conserva l’ordine per tutte le montature. Il pulsante per ripristinare l’ordine, accanto agli interruttori, rimette quello predefinito.</dd>
+            <dd>Trascinare una scheda per il titolo e rilasciarla su un’altra; Esc annulla. Il browser conserva l’ordine per tutte le montature.</dd>
             <dt>Mostrare e nascondere</dt>
             <dd>Gli interruttori <strong>Mostra</strong> sopra le schede della pagina principale tolgono o riportano le azioni, il controllo manuale, i quadranti o il modello 3D. Spegnere il controllo manuale ferma ciò che i suoi pulsanti hanno messo in moto; <strong>FERMA TUTTE LE MONTATURE</strong> resta sempre in cima alla pagina. Una parte spenta non viene disegnata: un modello 3D nascosto non usa la scheda grafica; nella sua scheda è sempre visibile. Ogni browser la ricorda.</dd>
             <dt>Barra delle coordinate</dt>
             <dd>Sotto il nome della montatura: ascensione retta, declinazione, azimut, altezza, angolo orario e tempo
                 siderale, e sotto lo stato della montatura, il lato del pilastro e l’ora. Un doppio clic sull’ascensione
-                retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa. Trascinare una coordinata su un’altra per spostarla; il browser conserva l’ordine, e il pulsante di ripristino dell’ordine nella pagina principale lo rimette.</dd>
+                retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa. Trascinare una coordinata su un’altra per spostarla; il browser conserva l’ordine.</dd>
             <dt>Finestra delle coordinate</dt>
             <dd>L’icona a destra della barra delle coordinate la apre in una finestra separata.</dd>
             <dt>Barra di stato</dt>

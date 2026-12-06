@@ -794,6 +794,111 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>Die Bauart der Montierung: deutsche, Gabel- (polar) oder azimutale Montierung. Vor dem Ändern trennen.</value></data>
   <data name="TipSkyWatcherEncoders" xml:space="preserve"><value>Beim Verbinden die Achsen-Encoder einschalten, wenn die Montierung welche hat. Vor dem Ändern trennen.</value></data>
   <data name="HintPPecInTraining" xml:space="preserve"><value>Die Montierung trainiert. Drücken zum Beenden</value></data>
+  <data name="Telescope" xml:space="preserve"><value>Teleskop</value></data>
+  <data name="ApertureMm" xml:space="preserve"><value>Öffnung (mm)</value></data>
+  <data name="InstrumentName" xml:space="preserve"><value>Name für ASCOM</value></data>
+  <data name="InstrumentNameUsual" xml:space="preserve"><value>Der übliche Name</value></data>
+  <data name="InstrumentDescription" xml:space="preserve"><value>Beschreibung für ASCOM</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>Der Durchmesser der Teleskopöffnung in Millimetern. ASCOM-Anwendungen fragen ihn in Metern ab, die Öffnungsfläche wird daraus berechnet. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>Die Brennweite des Teleskops in Millimetern. ASCOM-Anwendungen fragen sie in Metern ab, und die Spiralsuche geht von ihr aus. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipEyepieceStopMm" xml:space="preserve"><value>Die Feldblende Ihres Okulars in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipCameraWidthMm" xml:space="preserve"><value>Die Breite des Kamerasensors in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipCameraHeightMm" xml:space="preserve"><value>Die Höhe des Kamerasensors in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipInstrumentName" xml:space="preserve"><value>Der Name, den ASCOM-Anwendungen für diese Montierung erfahren. Leer ergibt den üblichen.</value></data>
+  <data name="TipInstrumentDescription" xml:space="preserve"><value>Die Beschreibung, die ASCOM-Anwendungen für diese Montierung erfahren. Leer ergibt die übliche.</value></data>
+  <data name="PromptsAndKeys" xml:space="preserve"><value>Rückfragen und Tasten</value></data>
+  <data name="ConfirmPark" xml:space="preserve"><value>Vor dem Parken nachfragen</value></data>
+  <data name="ConfirmFindHome" xml:space="preserve"><value>Vor der Suche der Home-Position nachfragen</value></data>
+  <data name="HomeWarning" xml:space="preserve"><value>Beim Verbinden nach der Home-Position fragen</value></data>
+  <data name="DisableKeysOnGoTo" xml:space="preserve"><value>Richtungstasten während eines GoTo sperren</value></data>
+  <data name="AltAzInterval" xml:space="preserve"><value>Aktualisierung Altazimut (ms)</value></data>
+  <data name="TipConfirmPark" xml:space="preserve"><value>Die Taste Parken fragt zuerst „Montierung parken?“, damit ein versehentlicher Klick keinen Schwenk zur Parkposition startet.</value></data>
+  <data name="TipConfirmFindHome" xml:space="preserve"><value>Die Taste Home suchen fragt zuerst nach, damit ein versehentlicher Klick keinen Schwenk zur Home-Position startet.</value></data>
+  <data name="TipHomeWarning" xml:space="preserve"><value>Verbinden auf diesen Seiten fragt zuerst, ob die Montierung in der Home-Position steht. Der Server übernimmt die Position vom Stand beim Einschalten. ASCOM-Anwendungen werden nicht gefragt.</value></data>
+  <data name="TipDisableKeysOnGoTo" xml:space="preserve"><value>Während eines GoTo reagieren die Richtungstasten der Handsteuerung nicht, damit eine Berührung den Schwenk nicht übernimmt. Abbrechen funktioniert weiter.</value></data>
+  <data name="TipAltAzInterval" xml:space="preserve"><value>Wie oft eine azimutale Montierung beim Nachführen neue Ziele erhält, in Millisekunden, 100 bis 10000. Kürzer folgt dem Himmel genauer und sendet mehr Befehle.</value></data>
+  <data name="ParkAsk" xml:space="preserve"><value>Montierung parken?</value></data>
+  <data name="FindHomeAsk" xml:space="preserve"><value>Montierung zur Home-Position fahren?</value></data>
+  <data name="ConnectAsk" xml:space="preserve"><value>Steht die Montierung in der Home-Position? Der Server übernimmt die Position vom jetzigen Stand.</value></data>
+  <data name="MinPulseRa" xml:space="preserve"><value>Kürzester RA-Impuls (ms)</value></data>
+  <data name="MinPulseDec" xml:space="preserve"><value>Kürzester Dek-Impuls (ms)</value></data>
+  <data name="RaTrackingOffset" xml:space="preserve"><value>RA-Nachführversatz</value></data>
+  <data name="GotoPrecision" xml:space="preserve"><value>GoTo-Genauigkeit (°)</value></data>
+  <data name="SkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>Eigener RA-Nachführversatz</value></data>
+  <data name="TipMinPulseRa" xml:space="preserve"><value>Der kürzeste gesendete Guide-Impuls in Rektaszension, in Millisekunden. Ein kürzerer wird ausgelassen. GSServer nimmt 20.</value></data>
+  <data name="TipMinPulseDec" xml:space="preserve"><value>Der kürzeste gesendete Guide-Impuls in Deklination, in Millisekunden. Ein kürzerer wird ausgelassen. GSServer nimmt 20.</value></data>
+  <data name="TipRaTrackingOffset" xml:space="preserve"><value>Beschleunigt die Nachführung in Rektaszension um so viele Hunderttausendstel ihrer Rate, 0 bis 10000. 0 ändert nichts. Es ändert die Nachführung: nur zum Ausgleich einer bekannten Drift ändern.</value></data>
+  <data name="TipGotoPrecision" xml:space="preserve"><value>Wie nah am Ziel ein GoTo enden muss, in Grad, 0,0001 bis 1. GSServer nimmt 0,001.</value></data>
+  <data name="TipSkyWatcherCustomRaTrackingOffset" xml:space="preserve"><value>Bei eigener Schrittzahl für Achse 1: wird zum siderischen Timerwert der Montierung addiert, um eine zusätzliche Nachführrate in Rektaszension zu berechnen, wie bei GSServer. 0 ändert nichts. Es ändert die Nachführung.</value></data>
+  <data name="GpsSetClock" xml:space="preserve"><value>Computeruhr stellen</value></data>
+  <data name="HintGpsClock" xml:space="preserve"><value>Stellt die Uhr dieses Computers auf die Zeit des Empfängers, fortgeschrieben um die seit dem Lesen vergangene Zeit. Der Server muss als Administrator laufen.</value></data>
+  <data name="GpsClockSet" xml:space="preserve"><value>Uhr gestellt auf {0} UTC</value></data>
+  <data name="Beeps" xml:space="preserve"><value>Signaltöne</value></data>
+  <data name="AllowBeeps" xml:space="preserve"><value>Signalton, wenn ein Schwenk beendet ist</value></data>
+  <data name="HintAllowBeeps" xml:space="preserve"><value>Gibt einen Signalton aus, wenn der Schwenk einer Montierung beendet ist, auch bei ausgeschalteter Stimme</value></data>
+  <data name="BeepFrequency" xml:space="preserve"><value>Tonhöhe (Hz)</value></data>
+  <data name="HintBeepFrequency" xml:space="preserve"><value>Die Tonhöhe, 37 bis 32767 Hertz</value></data>
+  <data name="BeepDuration" xml:space="preserve"><value>Dauer (ms)</value></data>
+  <data name="HintBeepDuration" xml:space="preserve"><value>Die Dauer, 0 bis 5000 Millisekunden</value></data>
+  <data name="VisibleTabs" xml:space="preserve"><value>Sichtbare Reiter</value></data>
+  <data name="TipShowTab" xml:space="preserve"><value>Abwählen, um diesen Reiter auf den Seiten dieser Montierung auszublenden. Haupt- und Einrichtungsreiter bleiben immer sichtbar.</value></data>
+  <data name="CdcAddress" xml:space="preserve"><value>Adresse</value></data>
+  <data name="CdcGet" xml:space="preserve"><value>Von Cartes du Ciel holen</value></data>
+  <data name="CdcSend" xml:space="preserve"><value>Standort senden</value></data>
+  <data name="CdcSent" xml:space="preserve"><value>Gesendet. Cartes du Ciel öffnen und den Beobachtungsort speichern.</value></data>
+  <data name="HintCdc" xml:space="preserve"><value>Den Beobachtungsort aus Cartes du Ciel übernehmen oder diesen Standort senden</value></data>
+  <data name="HintCdcGet" xml:space="preserve"><value>Fragt das Programm unter dieser Adresse und diesem Anschluss nach seinem Beobachtungsort</value></data>
+  <data name="HintCdcSend" xml:space="preserve"><value>Gibt dem Programm den Standort dieser Seite; danach dort speichern</value></data>
+  <data name="HintCdcAccept" xml:space="preserve"><value>Den vom Programm genannten Ort als diesen Standort übernehmen</value></data>
+  <data name="HintGpsLookup" xml:space="preserve"><value>Einen GPS-Empfänger lesen und den Ort dieses Standorts daraus füllen</value></data>
+  <data name="Gamepad" xml:space="preserve"><value>Gamepad</value></data>
+  <data name="GamepadOn" xml:space="preserve"><value>Gamepad ein</value></data>
+  <data name="GamepadMount" xml:space="preserve"><value>Steuert</value></data>
+  <data name="GamepadNone" xml:space="preserve"><value>Keine</value></data>
+  <data name="GamepadDevice" xml:space="preserve"><value>Gerät</value></data>
+  <data name="GamepadFirst" xml:space="preserve"><value>Das erste</value></data>
+  <data name="GamepadNoPad" xml:space="preserve"><value>Auf diesem Computer wurde kein Gamepad gefunden.</value></data>
+  <data name="GamepadPressed" xml:space="preserve"><value>Gedrückt</value></data>
+  <data name="GamepadPress" xml:space="preserve"><value>Taste drücken …</value></data>
+  <data name="GamepadLearn" xml:space="preserve"><value>Lernen</value></data>
+  <data name="GamepadClear" xml:space="preserve"><value>Löschen</value></data>
+  <data name="GamepadOpenWindow" xml:space="preserve"><value>Das Gamepad in einem eigenen Fenster öffnen</value></data>
+  <data name="HintGamepadOn" xml:space="preserve"><value>Lässt das Gamepad die hier gewählte Montierung steuern</value></data>
+  <data name="HintGamepadMount" xml:space="preserve"><value>Die eine Montierung, die das Gamepad steuert; ein Pad kann nicht geteilt werden</value></data>
+  <data name="HintGamepadDevice" xml:space="preserve"><value>Welches angeschlossene Pad gelesen wird</value></data>
+  <data name="HintGamepadLearn" xml:space="preserve"><value>Danach die Taste des Pads drücken, die diese Aktion bekommen soll</value></data>
+  <data name="HintGamepadClear" xml:space="preserve"><value>Nimmt der Aktion ihre Taste</value></data>
+  <data name="GamepadActionUp" xml:space="preserve"><value>Norden</value></data>
+  <data name="GamepadActionDown" xml:space="preserve"><value>Süden</value></data>
+  <data name="GamepadActionLeft" xml:space="preserve"><value>Westen</value></data>
+  <data name="GamepadActionRight" xml:space="preserve"><value>Osten</value></data>
+  <data name="GamepadActionNorthEast" xml:space="preserve"><value>Nordosten</value></data>
+  <data name="GamepadActionNorthWest" xml:space="preserve"><value>Nordwesten</value></data>
+  <data name="GamepadActionSouthEast" xml:space="preserve"><value>Südosten</value></data>
+  <data name="GamepadActionSouthWest" xml:space="preserve"><value>Südwesten</value></data>
+  <data name="GamepadActionSpeedUp" xml:space="preserve"><value>Schneller</value></data>
+  <data name="GamepadActionSpeedDown" xml:space="preserve"><value>Langsamer</value></data>
+  <data name="GamepadActionStop" xml:space="preserve"><value>Stopp</value></data>
+  <data name="GamepadActionAbort" xml:space="preserve"><value>Schwenk abbrechen</value></data>
+  <data name="GamepadActionTracking" xml:space="preserve"><value>Nachführung ein/aus</value></data>
+  <data name="GamepadActionPark" xml:space="preserve"><value>Parken</value></data>
+  <data name="GamepadActionHome" xml:space="preserve"><value>Referenzposition suchen</value></data>
+  <data name="GamepadActionRateSidereal" xml:space="preserve"><value>Siderische Rate</value></data>
+  <data name="GamepadActionRateLunar" xml:space="preserve"><value>Mondrate</value></data>
+  <data name="GamepadActionRateSolar" xml:space="preserve"><value>Sonnenrate</value></data>
+  <data name="GamepadActionRateKing" xml:space="preserve"><value>King-Rate</value></data>
+  <data name="GamepadActionSpiralIn" xml:space="preserve"><value>Spirale hinein</value></data>
+  <data name="GamepadActionSpiralOut" xml:space="preserve"><value>Spirale hinaus</value></data>
+  <data name="GamepadActionNewSpiral" xml:space="preserve"><value>Neue Spirale</value></data>
+  <data name="CanSection" xml:space="preserve"><value>Fähigkeiten der Montierung (Can-Eigenschaften)</value></data>
+  <data name="TipCan" xml:space="preserve"><value>Abwählen, damit ASCOM-Clients und die Seiten erfahren, dass die Montierung dies nicht kann, unabhängig vom Treiber. Die Grenzen des Treibers bleiben: Hat er es nicht, lässt es sich nicht einschalten.</value></data>
+  <data name="TipMoveRate" xml:space="preserve"><value>Eine der zehn Geschwindigkeiten in Grad pro Sekunde neben den Richtungstasten. Über 0 und höchstens 20.</value></data>
+  <data name="TipPulseRate" xml:space="preserve"><value>Eine der zehn Impulseinstellungen der Handsteuerung: die Rate, die Dauer jedes Impulses und die Pause dazwischen.</value></data>
+  <data name="TipSimulatorMountType" xml:space="preserve"><value>Die Bauart der simulierten Montierung: deutsche, Gabel- (polar) oder azimutale Montierung. Vor dem Ändern trennen.</value></data>
+  <data name="Model3DPierHeight" xml:space="preserve"><value>Pfeilerhöhe (mm)</value></data>
+  <data name="Model3DPierPivot" xml:space="preserve"><value>Schwenkarm des Pfeilers (mm)</value></data>
+  <data name="Model3DPierNote" xml:space="preserve"><value>Der Pfeiler wird unter Modellen gezeichnet, die nicht aus Teilen zusammengesetzt sind. Der Schwenkarm gilt für eine deutsche Montierung.</value></data>
+  <data name="GamepadLostButton" xml:space="preserve"><value>{0} hat jetzt keine Taste.</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Ein Umschlagen ist von hier aus möglich</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Akzeptieren, um die Montierung umzukehren</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Az-Seite umkehren</value></data>

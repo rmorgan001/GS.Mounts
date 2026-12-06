@@ -95,7 +95,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     public IMountApiCapabilities Capabilities => Get(nameof(Capabilities), () =>
     {
         var mount = Mount;
-        return (IMountApiCapabilities)new ApiCapabilities(mount.Driver.Capabilities.Mount,
+        return (IMountApiCapabilities)new ApiCapabilities(mount.Options.Capabilities,
             (int)mount.Options.Geometry.Mode, mount.Driver is IHomeSensor { HasHomeSensor: true });
     });
 

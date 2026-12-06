@@ -39,7 +39,9 @@ public sealed class SkyWatcherSettingsDescriptor : IDriverSettingsDescriptor
         new("adaptiveReplyTimeout", SettingFieldType.Boolean, "SkyWatcherAdaptiveTimeout", Advanced: true),
         new("breakSteps", SettingFieldType.Integer, "SkyWatcherBreakSteps", 0, 100000, Advanced: true),
         new("customStepsAxis1", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis1", 0, 100_000_000, Advanced: true),
-        new("customStepsAxis2", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis2", 0, 100_000_000, Advanced: true)
+        new("customStepsAxis2", SettingFieldType.Integer, "SkyWatcherCustomStepsAxis2", 0, 100_000_000, Advanced: true),
+        new("customRaTrackingOffset", SettingFieldType.Integer, "SkyWatcherCustomRaTrackingOffset", -100_000, 100_000,
+            Advanced: true)
     ]);
 
     // Every field shows what is in use when nothing is saved.

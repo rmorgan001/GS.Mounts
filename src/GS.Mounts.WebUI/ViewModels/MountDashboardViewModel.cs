@@ -595,9 +595,16 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         lock (_gate) return ReferenceEquals(_latched, moves);
     }
 
+    /// <summary>
+    /// The direction keys do nothing: setup says so, and the mount is slewing to a place rather than being moved by
+    /// hand.
+    /// </summary>
+    public bool KeysDisabled => State is { Choices.DisableKeysOnGoTo: true, Snapshot.Slew: not (SlewState.None or SlewState.Settling or SlewState.MoveAxis) };
+
     /// <summary>A direction button of the pad has gone down.</summary>
     public Task Press(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
+        if (KeysDisabled) return Task.CompletedTask;
         (Axis Axis, int Sign)[] turned =
         [
             .. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))
@@ -821,6 +828,38 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public double CameraHeightMm { get; set; }
     public double EyepieceStopMm { get; set; }
     public double FocalLengthMm { get; set; } = 1260;
+
+    /// <summary>Whether a tab (its address word) is on the mount's pages; the main and setup tabs always are.</summary>
+    public bool TabShown(string tab) => tab switch
+    {
+        "charts" => State.Choices?.ShowChartsTab != false,
+        "snap" => State.Choices?.ShowSnapTab != false,
+        "model" => State.Choices?.ShowModelTab != false,
+        "stats" => State.Choices?.ShowStatsTab != false,
+        _ => true
+    };
+
+    /// <summary>Takes the spiral search's steps and limits kept for the mount.</summary>
+    public void UseSavedSpiral()
+    {
+        if (State.Spiral is not { } spiral) return;
+        (SpiralWidthArcseconds, SpiralHeightArcseconds, SpiralLimits) = (spiral.WidthArcseconds, spiral.HeightArcseconds, spiral.Limits);
+    }
+
+    /// <summary>Keeps the spiral search's steps and limits for the mount.</summary>
+    public bool SaveSpiral() => Try(
+        () => _panel.SaveSpiral(new SpiralSettings(SpiralWidthArcseconds, SpiralHeightArcseconds, SpiralLimits)),
+        announce: false);
+
+    /// <summary>Takes the focal length, eyepiece and camera sizes saved in setup; a size not saved is left as it is.</summary>
+    public void UseSavedOptics()
+    {
+        if (State.Optics is not { } optics) return;
+        if (optics.FocalLengthMm > 0) FocalLengthMm = optics.FocalLengthMm;
+        if (optics.EyepieceStopMm > 0) EyepieceStopMm = optics.EyepieceStopMm;
+        if (optics.CameraWidthMm > 0) CameraWidthMm = optics.CameraWidthMm;
+        if (optics.CameraHeightMm > 0) CameraHeightMm = optics.CameraHeightMm;
+    }
 
     /// <summary>The step the calculator last found, in seconds of arc; 0 before it has.</summary>
     public int CalculatedWidth { get; private set; }

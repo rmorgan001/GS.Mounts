@@ -173,7 +173,7 @@ public sealed class SetupTests : IDisposable
         view.Longitude = Text(150.5);
         view.Elevation = Text(40);
         view.Fields["mountType"] = "Polar";
-        view.Fields["capabilities.canPark"] = "False";
+        view.CanFlags["CanPark"] = false;
         view.Save().ShouldBeTrue();
 
         view.ErrorMessage.ShouldBeNull();
@@ -182,7 +182,7 @@ public sealed class SetupTests : IDisposable
         slot.Site!.Custom!.LatitudeDeg.ShouldBe(-33);
         _h.Slots[3].Connect(1);
         _h.Slots[3].Mount.Options.Geometry.Mode.ShouldBe(AlignmentMode.Polar);
-        _h.Slots[3].Mount.Driver.Capabilities.Mount.CanPark.ShouldBeFalse();
+        _h.Slots[3].Mount.Options.Capabilities.CanPark.ShouldBeFalse();
     }
 
     [Fact]

@@ -43,6 +43,15 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public bool NotifyErrors { get; set; } = true;
     public string Port { get; set; } = "";
 
+    /// <summary>A beep is sounded when a slew is complete.</summary>
+    public bool AllowBeeps { get; set; }
+
+    /// <summary>The beep's pitch in hertz, as typed.</summary>
+    public string BeepFrequency { get; set; } = "800";
+
+    /// <summary>The beep's length in milliseconds, as typed.</summary>
+    public string BeepDuration { get; set; } = "200";
+
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
 
@@ -200,6 +209,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
+        AllowBeeps = saved.AllowBeeps;
+        BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
+        BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
         ErrorMessage = null;
     }
 
@@ -211,6 +223,16 @@ public sealed class ServerSettingsViewModel : ObservableObject
             ErrorMessage = "The web port must be a whole number";
             return false;
         }
+        if (!int.TryParse(BeepFrequency, NumberStyles.Integer, CultureInfo.CurrentCulture, out var pitch))
+        {
+            ErrorMessage = "The beep's pitch must be a whole number";
+            return false;
+        }
+        if (!int.TryParse(BeepDuration, NumberStyles.Integer, CultureInfo.CurrentCulture, out var length))
+        {
+            ErrorMessage = "The beep's length must be a whole number";
+            return false;
+        }
         try
         {
             // Laid over the saved settings, which hold more than this page edits.
@@ -219,7 +241,10 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 Language = Language,
                 ToastWarnings = ToastWarnings,
                 NotifyErrors = NotifyErrors,
-                KestrelPort = port
+                KestrelPort = port,
+                AllowBeeps = AllowBeeps,
+                BeepFrequency = pitch,
+                BeepDuration = length
             });
             Load();
             return true;

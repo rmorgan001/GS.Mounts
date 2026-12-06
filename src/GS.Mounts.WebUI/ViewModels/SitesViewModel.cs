@@ -204,6 +204,14 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
         return double.NaN;
     }
 
+    /// <summary>Takes the place a GPS read; the name and the air are left as they are.</summary>
+    public void UsePlace(GpsFix fix)
+    {
+        Latitude = Number(fix.LatitudeDeg);
+        Longitude = Number(fix.LongitudeDeg);
+        if (fix.ElevationM is { } elevation) Elevation = Number(elevation);
+    }
+
     private static string Number(double value) => value.ToString("0.######", Culture);
 
     private void Try(Action action)

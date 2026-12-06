@@ -62,6 +62,39 @@ public sealed record ServerSettings
     /// <summary>Warnings show as messages in the corner of the pages, as errors always do.</summary>
     public bool ToastWarnings { get; init; }
 
+    /// <summary>A beep is sounded when a slew is complete, whether or not the voice is on.</summary>
+    public bool AllowBeeps { get; init; }
+
+    /// <summary>The beep's pitch in hertz.</summary>
+    public int BeepFrequency { get; init; } = 800;
+
+    /// <summary>The beep's length in milliseconds.</summary>
+    public int BeepDuration { get; init; } = 200;
+
+    /// <summary>The gamepad drives the mount in <see cref="GamepadMount"/>.</summary>
+    public bool GamepadOn { get; init; }
+
+    /// <summary>The mount the gamepad drives, 1 to 6; 0 is none. A pad cannot be shared, so it is one at a time.</summary>
+    public int GamepadMount { get; init; }
+
+    /// <summary>The pad to read; null is the first.</summary>
+    public string? GamepadDevice { get; init; }
+
+    /// <summary>The button of each action, for every mount: action name to button name.</summary>
+    public Dictionary<string, string> GamepadButtons { get; init; } = Gamepad.GamepadDefaults.Buttons();
+
+    /// <summary>The address Cartes du Ciel is reached at.</summary>
+    public string CdcAddress { get; init; } = "127.0.0.1";
+
+    /// <summary>The port Cartes du Ciel's server listens on.</summary>
+    public int CdcPort { get; init; } = 3292;
+
+    /// <summary>The serial port the GPS dialog read last; null before it has read.</summary>
+    public string? GpsPort { get; init; }
+
+    /// <summary>The speed the GPS dialog read at last.</summary>
+    public int GpsBaud { get; init; } = 4800;
+
     /// <summary>Windows is told of errors, as it always is of critical alerts.</summary>
     public bool NotifyErrors { get; init; } = true;
 }

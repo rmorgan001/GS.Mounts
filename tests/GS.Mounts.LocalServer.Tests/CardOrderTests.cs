@@ -45,7 +45,21 @@ public sealed class CardOrderTests : IDisposable
 
         var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
         // The harness has no park positions to manage, so no park card.
-        cards.Where(c => c != "park").ShouldBe(["mount", "advanced", "site", "voice", "limits", "rates", "health"]);
+        cards.Where(c => c != "park").ShouldBe(["mount", "advanced", "site", "telescope", "can", "prompts", "tabs", "voice", "limits", "rates", "moverates", "pulserates", "health"]);
+    }
+
+    [Fact]
+    public async Task A_card_can_be_folded_to_its_heading_and_opened_again()
+    {
+        var page = await Get("/_content/GS.Mounts.WebUI/cards.js");
+        var css = await Get("/_content/GS.Mounts.WebUI/app.css");
+
+        page.ShouldContain("data-collapsed");
+        page.ShouldContain("gsm-collapsed.");
+        page.ShouldContain("aria-expanded");
+        // Putting the order back opens every card.
+        Regex.Match(page, "reset: function \\(name\\) \\{.*?\\}", RegexOptions.Singleline).Value.ShouldContain("writeShut(name, [])");
+        css.ShouldContain("[data-collapsed] > :not(h3) { display: none; }");
     }
 
     [Fact]
@@ -70,8 +84,8 @@ public sealed class CardOrderTests : IDisposable
         page.ShouldContain("data-cards=\"main\"");
         var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
         cards.ShouldBe(["actions", "hand", "gauges", "model"]);
-        Regex.IsMatch(page, "<button [^>]*onclick=\"gsmCards.reset\\('main'\\)[^\"]*\"[^>]*>Reset card order</button>")
-            .ShouldBeTrue(page);
+        // The Show bar has no button for putting the order back.
+        page.ShouldNotContain("Reset card order");
     }
 
     [Fact]
@@ -85,8 +99,6 @@ public sealed class CardOrderTests : IDisposable
         page.ShouldContain("data-cards=\"coordinates\"");
         var items = Regex.Matches(page, "<div class=\"cp-row[^\"]*\"[^>]*data-card=\"([a-z]+)\"[^>]*data-handle");
         items.Select(m => m.Groups[1].Value).ShouldBe(["ra", "dec", "az", "alt", "lha", "lst"]);
-        // The one button puts both orders back.
-        page.ShouldContain("gsmCards.reset('coordinates')");
     }
 
     [Fact]

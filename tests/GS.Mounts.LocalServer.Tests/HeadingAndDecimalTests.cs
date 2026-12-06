@@ -94,11 +94,11 @@ public sealed class HeadingAndDecimalTests : IDisposable
     }
 
     [Fact]
-    public async Task The_driver_settings_heading_names_the_driver_and_the_boxes_ask_for_decimal()
+    public async Task The_boxes_ask_for_decimal_and_the_simulator_has_no_dialog_of_settings()
     {
         var page = await Page();
 
-        page.ShouldContain("Simulator driver settings");
+        page.ShouldNotContain("Simulator driver settings");
         page.ShouldContain("placeholder=\"51.5\"");
         page.ShouldContain("placeholder=\"-1.5\"");
         page.ShouldNotContain("placeholder=\"51:30:00 N\"");

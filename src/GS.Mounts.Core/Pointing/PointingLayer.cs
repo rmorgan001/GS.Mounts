@@ -785,7 +785,9 @@ public sealed class PointingLayer : IDisposable
             }
             else
             {
-                rates = Pointing.Tracking.EquatorialRates(_geometry, _position(), State);
+                rates = Pointing.Tracking.Offset(
+                    Pointing.Tracking.EquatorialRates(_geometry, _position(), State), _options.RaTrackingOffset,
+                    (_mount as ITrackingOffset)?.TrackingOffsetDegreesPerSecond(Axis.Axis1) ?? 0);
             }
         }
         Volatile.Write(ref _trackingRates[0], rates.Axis1DegreesPerSecond);
@@ -1674,6 +1676,13 @@ public sealed class PointingLayer : IDisposable
                     var degrees = _options.DecBacklashSteps * 360.0 / _mount.StepsPerRevolution(axis);
                     var extra = Math.Min(MaximumBacklashMilliseconds, Math.Round(degrees / Math.Abs(signed) * 1000));
                     length = (int)Math.Min(MaximumPulseMilliseconds, milliseconds + extra);
+                }
+                // As GSServer: one shorter than the mount can use is left out, and does not count as a direction.
+                var least = declination ? _options.MinPulseDecMilliseconds : _options.MinPulseRaMilliseconds;
+                if (length < least)
+                {
+                    Note("PulseGuide", $"leftOut|{length}|{least}", NoteLevel.Data, ofMount: true);
+                    return;
                 }
                 // A guiding pulse moves arc seconds; one at a chosen speed can move degrees, so its end is checked.
                 if (degreesPerSecond is not null) RequireWithinLimits(axis, signed * milliseconds / 1000.0);
