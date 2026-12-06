@@ -312,7 +312,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="AscomChooser" xml:space="preserve"><value>Inscriptions ASCOM et Windows</value></data>
   <data name="ChooserNote" xml:space="preserve"><value>Inscrire montre ce qui est nécessaire et vous laisse choisir quoi inscrire. Les réglages des montures ne changent pas. Toutes les montures doivent être déconnectées avant toute inscription.</value></data>
   <data name="NamesRegistered" xml:space="preserve"><value>Les six noms ont été inscrits dans le Chooser ASCOM.</value></data>
-  <data name="SettingsFile" xml:space="preserve"><value>Fichier de réglages</value></data>
   <data name="Model3D" xml:space="preserve"><value>Modèle 3D</value></data>
   <data name="Model3DOptions" xml:space="preserve"><value>Options de la vue 3D</value></data>
   <data name="Model3DBack" xml:space="preserve"><value>Revenir au modèle</value></data>
@@ -400,7 +399,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="Model3DLargePier" xml:space="preserve"><value>Grande colonne</value></data>
   <data name="MountSettings" xml:space="preserve"><value>Réglages de la monture</value></data>
   <data name="ResetToDefaults" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
-  <data name="SettingsFileNote" xml:space="preserve"><value>Exporter écrit les réglages enregistrés dans un fichier JSON. Importer les remplace par ceux d’un fichier.</value></data>
   <data name="Export" xml:space="preserve"><value>Exporter</value></data>
   <data name="ImportFile" xml:space="preserve"><value>Importer</value></data>
   <data name="ConfirmImportFile" xml:space="preserve"><value>Remplacer les réglages par ceux de {0} ? Les changements non enregistrés de cette page seront perdus.</value></data>
@@ -780,6 +778,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Acquitter les avis de la monture choisie</value></data>
   <data name="HintAckServer" xml:space="preserve"><value>Acquitter les avis du serveur</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Ouvrir les cadrans dans leur propre fenêtre</value></data>
+  <data name="SaveSettings" xml:space="preserve"><value>Enregistrer les réglages</value></data>
+  <data name="ExportSettings" xml:space="preserve"><value>Exporter les réglages</value></data>
+  <data name="HintExportSettings" xml:space="preserve"><value>Écrire les réglages enregistrés dans un fichier JSON</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>
