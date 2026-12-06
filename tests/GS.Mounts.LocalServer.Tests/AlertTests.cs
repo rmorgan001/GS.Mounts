@@ -59,6 +59,24 @@ public sealed class AlertTests : IDisposable
     // ---- The service ------------------------------------------------------------------------------------
 
     [Fact]
+    public void A_repeat_after_it_was_read_is_listed_again()
+    {
+        var first = Raise("a", message: "once");
+        _alerts.Acknowledge(first.Id);
+        Later(5);
+
+        var again = Raise("a", message: "twice");
+        var more = Raise("a", message: "thrice");
+
+        again.Id.ShouldNotBe(first.Id);
+        // Further repeats are counted on the new one, and the read one is left as it was.
+        (more.Id, more.Count, more.Acknowledged).ShouldBe((again.Id, 2, false));
+        var read = _alerts.All().Single(a => a.Id == first.Id);
+        (read.Count, read.Acknowledged, read.Message).ShouldBe((1, true, "once"));
+        _alerts.All().Count.ShouldBe(2);
+    }
+
+    [Fact]
     public void An_unresolved_key_raised_again_is_counted_not_repeated()
     {
         var first = Raise("a", message: "once");

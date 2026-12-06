@@ -36,7 +36,10 @@ public sealed record SkyWatcherSettings
     /// </summary>
     public bool AdvancedCommandSet { get; init; } = true;
 
-    /// <summary>Turn the periodic error correction (pPEC) on when connecting, where the mount has it.</summary>
+    /// <summary>
+    /// Turn the periodic error correction (pPEC) on when connecting, where the mount has it. Chosen with the hand
+    /// control's switch, not on the setup page.
+    /// </summary>
     public bool PPec { get; init; }
 
     /// <summary>Switch pPEC off while an RA guide pulse runs and on again after, so the correction does not fight it.</summary>

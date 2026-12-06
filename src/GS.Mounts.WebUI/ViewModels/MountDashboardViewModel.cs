@@ -371,6 +371,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     [RelayCommand]
+    private void TogglePPec() => Try(() => _panel.SetPPec(!(State.PPec?.On ?? false)));
+
+    /// <summary>Starts or stops pPEC training.</summary>
+    public void SetPPecTraining(bool on) => Try(() => _panel.SetPPecTraining(on));
+
+    [RelayCommand]
     private void FlipSideOfPier() => Try(_panel.FlipSideOfPier);
 
     /// <summary>What the mount said of itself when last asked, while its dialog is open.</summary>

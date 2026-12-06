@@ -33,6 +33,7 @@
         <label class="button file" title="@Text["HintImportServer"]">@Text["ImportSettings"]<InputFile @key="_choices" OnChange="Chosen" accept=".json" /></label>
         <a class="button" href="@ExportAddress" download title="@Text["HintExportSettings"]">@Text["ExportSettings"]</a>
     }
+    @Last
 </div>
 
 @code {
@@ -50,6 +51,10 @@
     /// <summary>The page's own buttons, which come first.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The page's buttons that come after those of the file.</summary>
+    [Parameter]
+    public RenderFragment? Last { get; set; }
 
     [Parameter, EditorRequired]
     public string ExportAddress { get; set; } = "";
