@@ -182,7 +182,7 @@ public sealed class MountSessionTests : IDisposable
     }
 
     [Fact]
-    public async Task Parking_is_saved_and_survives_a_reconnection()
+    public async Task A_simulator_parked_when_left_starts_at_home_and_unparked()
     {
         var session = Connected();
 
@@ -191,9 +191,25 @@ public sealed class MountSessionTests : IDisposable
         session.Disconnect(1);
         session.Connect(1);
 
-        session.Mount.State.Read().AtPark.ShouldBeTrue();
-        session.Command(layer => layer.Unpark());
+        var state = session.Mount.State.Read();
+        state.AtPark.ShouldBeFalse();
+        state.AtHome.ShouldBeTrue();
         _h.Settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_simulator_left_anywhere_else_starts_at_home()
+    {
+        var session = Connected();
+        session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        Thread.Sleep(300);
+        session.Command(layer => layer.MoveAxis(Axis.Axis2, 0));
+        session.Mount.State.ReadFreshPosition().Axis2Degrees.ShouldBeLessThan(89.9);
+
+        session.Disconnect(1);
+        session.Connect(1);
+
+        session.Mount.State.Read().AtHome.ShouldBeTrue();
     }
 
     [Theory]
@@ -223,7 +239,7 @@ public sealed class MountSessionTests : IDisposable
         slot.Park.Positions.Single(p => p.Name == "Wall").Position.ShouldBe(new AxisPosition(1, 2));
     }
 
-    // Disconnecting must leave the mount still, and a reconnected simulator is where it was left.
+    // Disconnecting must leave the mount still: the simulator it left is looked at, for a new connection starts at home.
     // On a slow connection the stops are still queued when the link is about to close.
     [Theory]
     [InlineData(2)]
@@ -239,13 +255,9 @@ public sealed class MountSessionTests : IDisposable
         session.Disconnect(1);
         // Long enough to tell: connecting stops a mount too, so it must not have moved in between.
         Thread.Sleep(3000);
-        session.Connect(1);
-        var first = session.Mount.State.Current.Axis2.Degrees;
-        Thread.Sleep(300);
 
         leaving.ShouldBeLessThan(89.9);
-        first.ShouldBe(leaving, 1.2);
-        session.Mount.State.Current.Axis2.Degrees.ShouldBe(first, 1e-4);
+        _h.Simulator.Controller(1).Execute("axisstatus|2", _h.Clock.GetTimestamp()).ShouldStartWith("=False|True");
     }
 
     [Fact]

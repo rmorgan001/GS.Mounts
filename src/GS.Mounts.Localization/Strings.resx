@@ -899,6 +899,8 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DPierPivot" xml:space="preserve"><value>Pier pivot arm (mm)</value></data>
   <data name="Model3DPierNote" xml:space="preserve"><value>The pier is drawn under the models that are not assembled from parts. The pivot arm is for a German equatorial.</value></data>
   <data name="GamepadLostButton" xml:space="preserve"><value>{0} has no button now.</value></data>
+  <data name="GamepadAssign" xml:space="preserve"><value>Button assignments</value></data>
+  <data name="HintGamepadAssign" xml:space="preserve"><value>Choose which button does what</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>

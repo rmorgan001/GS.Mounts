@@ -22,8 +22,8 @@ using GS.Mounts.Abstractions.Timing;
 namespace GS.Mounts.Drivers.Simulator;
 
 /// <summary>
-/// Creates simulated mounts. The controller of each slot lasts as long as the factory, so that a simulated mount
-/// keeps its position between connections, as a real one does. It is replaced when its settings change.
+/// Creates simulated mounts. Each connection is a mount switched on afresh, standing at home: what was left parked,
+/// or anywhere else, is not kept. The slot's latest controller stays for the tests and the fault controls to reach.
 /// </summary>
 public sealed class SimulatorDriverFactory : IMountDriverFactory
 {
@@ -36,6 +36,9 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
 
     /// <inheritdoc />
     public bool UsesPort => false;
+
+    /// <inheritdoc />
+    public bool StartsAtHome => true;
 
     /// <inheritdoc />
     public IDriverSettingsDescriptor Settings { get; } = new SimulatorSettingsDescriptor();
@@ -78,12 +81,9 @@ public sealed class SimulatorDriverFactory : IMountDriverFactory
     {
         var settings = SimulatorSettings.From(slot);
         var key = JsonSerializer.Serialize(settings);
-        Mount? mount;
+        Mount mount;
         lock (_mounts)
-        {
-            if (!_mounts.TryGetValue(slot.Slot, out mount) || mount.Key != key)
-                _mounts[slot.Slot] = mount = new Mount(key, settings, new VirtualController(clock, settings));
-        }
+            _mounts[slot.Slot] = mount = new Mount(key, settings, new VirtualController(clock, settings));
         return new MountDevice(
             new SimulatorDriver { Extension = new SimulatorApi(mount.Settings) },
             new SimulatedTransport(mount.Controller, mount.Settings, clock, waiter),
