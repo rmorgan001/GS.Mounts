@@ -153,7 +153,6 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 每圈步数（0 = 取自赤道仪）</value></data>
-  <data name="SkyWatcherPPec" xml:space="preserve"><value>周期误差校正 (pPEC)</value></data>
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>赤经脉冲期间关闭 pPEC</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>编码器</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>低速全电流</value></data>
@@ -782,6 +781,20 @@
   <data name="ExportSettings" xml:space="preserve"><value>导出设置</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>将已保存的设置写入 JSON 文件</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>从 JSON 文件读取设置</value></data>
+  <data name="SayPPecTrainingOn" xml:space="preserve"><value>PEC 训练开启</value></data>
+  <data name="SayPPecTrainingOff" xml:space="preserve"><value>PEC 训练关闭</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>PPEC 开/关</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>PPEC 训练</value></data>
+  <data name="PPecStartQuestion" xml:space="preserve"><value>确认开始训练</value></data>
+  <data name="PPecStopQuestion" xml:space="preserve"><value>确认停止训练</value></data>
+  <data name="PPecAccept" xml:space="preserve"><value>确认</value></data>
+  <data name="PPecInTraining" xml:space="preserve"><value>训练中</value></data>
+  <data name="PPecNotTraining" xml:space="preserve"><value>未在训练</value></data>
+  <data name="PPecNeedsTracking" xml:space="preserve"><value>必须先开启跟踪</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>需要已连接且支持 pPEC 的赤道仪</value></data>
+  <data name="HintPPec" xml:space="preserve"><value>开启或关闭赤道仪中保存的周期误差修正</value></data>
+  <data name="HintPPecTraining" xml:space="preserve"><value>开始或停止训练：赤道仪在导星跟踪时学习其周期误差</value></data>
+  <data name="HintPPecState" xml:space="preserve"><value>显示赤道仪是否处于 PPEC 训练中</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>当前位置可以翻转</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>确认翻转赤道仪</value></data>
   <data name="FlipAz" xml:space="preserve"><value>翻转方位角</value></data>
@@ -799,7 +812,12 @@
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
-  <data name="ShowDeveloperNote" xml:space="preserve"><value>在托盘“技术支持”菜单中加入：使用支持数据、模拟全部赤道仪、恢复自己的数据。</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>在托盘“技术支持”菜单中加入：使用支持数据、模拟全部赤道仪、恢复自己的数据。
+使用支持数据...：用一个包含 settings.json 的支持数据文件夹启动服务器。
+最近的支持文件夹：选择以前用过的文件夹。
+模拟全部赤道仪：把每台赤道仪都变为模拟器。
+使用自己的数据：恢复自己的数据；仅在上述某项已选或正在使用时显示。
+更改在服务器重新启动后生效。</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>

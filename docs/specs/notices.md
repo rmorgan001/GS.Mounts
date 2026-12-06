@@ -75,7 +75,8 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 
 - **Unread** is any notice not marked read, whether or not its condition has ended. "Acknowledge" is renamed
   **Mark read**.
-- A notice that grows worse becomes unread again. A repeat at the same level counts up and stays as it was.
+- A repeat of an unread notice counts up. Once a notice is marked read, the same thing happening again is listed
+  as a new, unread notice (owner, 2026-12-05).
 - **Clear read** removes notices that are read and over (events, and ended conditions). A read condition still
   present stays.
 - Opening the page marks nothing read.

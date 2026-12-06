@@ -153,7 +153,6 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Passi di frenata del goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Passi per giro, asse 1 (0 = dalla montatura)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Passi per giro, asse 2 (0 = dalla montatura)</value></data>
-  <data name="SkyWatcherPPec" xml:space="preserve"><value>Correzione periodica (pPEC)</value></data>
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Disattiva la pPEC durante gli impulsi AR</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Corrente piena a bassa velocità</value></data>
@@ -782,6 +781,20 @@ Fermare le montature e uscire?</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Esporta impostazioni</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Scrive le impostazioni salvate in un file JSON</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Prende le impostazioni da un file JSON</value></data>
+  <data name="SayPPecTrainingOn" xml:space="preserve"><value>Peck Training on</value></data>
+  <data name="SayPPecTrainingOff" xml:space="preserve"><value>Peck Training off</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>PPEC On/Off</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>PPEC Apprendimento</value></data>
+  <data name="PPecStartQuestion" xml:space="preserve"><value>Accetta per iniziare l’apprendimento</value></data>
+  <data name="PPecStopQuestion" xml:space="preserve"><value>Accetta per terminare l’apprendimento</value></data>
+  <data name="PPecAccept" xml:space="preserve"><value>Accetta</value></data>
+  <data name="PPecInTraining" xml:space="preserve"><value>Apprendimento in corso</value></data>
+  <data name="PPecNotTraining" xml:space="preserve"><value>Nessun apprendimento</value></data>
+  <data name="PPecNeedsTracking" xml:space="preserve"><value>L’inseguimento deve essere attivo</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Richiede una montatura collegata che abbia il pPEC</value></data>
+  <data name="HintPPec" xml:space="preserve"><value>Attiva o disattiva la correzione dell’errore periodico conservata nella montatura</value></data>
+  <data name="HintPPecTraining" xml:space="preserve"><value>Avvia o termina l’apprendimento: la montatura impara l’errore periodico durante l’inseguimento guidato</value></data>
+  <data name="HintPPecState" xml:space="preserve"><value>Indica quando la montatura è in apprendimento PPEC</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Da qui è possibile il ribaltamento</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accetta l’inversione al meridiano</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inv. lato Az</value></data>
@@ -799,7 +812,12 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
-  <data name="ShowDeveloperNote" xml:space="preserve"><value>Aggiunge al menu Assistenza nell’area di notifica: usare i dati di assistenza, simulare tutte le montature e tornare ai propri dati.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Aggiunge al menu Assistenza nell’area di notifica: usare i dati di assistenza, simulare tutte le montature e tornare ai propri dati.
+Usa dati di assistenza...: avvia il server su una cartella di dati di assistenza, che contiene un settings.json.
+Cartelle di assistenza recenti: sceglie una cartella già usata.
+Simula tutte le montature: rende ogni montatura un simulatore.
+Usa i miei dati: torna ai propri dati; compare finché una delle scelte precedenti è fatta o in uso.
+Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>

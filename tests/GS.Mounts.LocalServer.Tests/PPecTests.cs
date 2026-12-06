@@ -1,0 +1,204 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Drivers.Tests.SkyWatcher;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>pPEC and its training, GSServer's pPEC bar, at the foot of the hand control.</summary>
+public sealed class PPecTests : IDisposable
+{
+    // Digit A: 2 is pPEC on, 1 training. Digit B: this mount has pPEC.
+    private const string Off = "0E6000";
+    private const string Training = "1E6000";
+
+    private readonly SessionHarness _h = new();
+    private readonly FakeSkyWatcher _mount = new();
+    private readonly SlotManager _slots;
+
+    public PPecTests() =>
+        _slots = new SlotManager(_h.Services with
+        {
+            Drivers = [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)]
+        });
+
+    public void Dispose()
+    {
+        _slots.Dispose();
+        _h.Dispose();
+    }
+
+    private IMountPanel Connected(string capabilities = Off)
+    {
+        _mount.Axis1.Capabilities = _mount.Axis2.Capabilities = capabilities;
+        _h.Settings.Save(SessionHarness.Simulated(6) with { DriverId = "SkyWatcher" });
+        _slots[6].Connect(1);
+        return new SlotDirectory(_slots, _h.Settings).Panel(6);
+    }
+
+    // The :W commands sent to the RA axis for pPEC: 0 and 1 train and stop, 2 and 3 switch on and off.
+    private List<string> Sent()
+    {
+        lock (_mount.Received)
+            return [.. _mount.Received.Where(c => Regex.IsMatch(c, "^:W10[0-3]0000")).Select(c => c.Substring(4, 1))];
+    }
+
+    private bool Saved() => _h.Settings.GetSlot(6).DriverSettings["pPec"]?.GetValue<bool>() == true;
+
+    [Fact]
+    public void It_is_switched_on_and_off_and_the_choice_is_kept()
+    {
+        var panel = Connected();
+        panel.Read().PPec.ShouldBe(new PPecState(false, false));
+
+        panel.SetPPec(true);
+
+        (panel.Read().PPec!.On, Saved()).ShouldBe((true, true));
+        panel.SetPPec(false);
+        (panel.Read().PPec!.On, Saved()).ShouldBe((false, false));
+        Sent().ShouldBe(["2", "3"]);
+    }
+
+    [Fact]
+    public void Training_needs_tracking_to_be_on()
+    {
+        var panel = Connected();
+
+        Should.Throw<InvalidOperationException>(() => panel.SetPPecTraining(true))
+            .Message.ShouldBe("Tracking must be on first");
+
+        Sent().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Training_is_started_and_can_be_stopped()
+    {
+        var panel = Connected();
+        panel.SetTracking(true);
+        _mount.Axis1.Capabilities = Training;
+
+        panel.SetPPecTraining(true);
+
+        panel.Read().PPec!.Training.ShouldBeTrue();
+        _slots[6].Mount.PPec!.Look();
+        panel.Read().PPec!.Training.ShouldBeTrue();
+        panel.SetPPecTraining(false);
+        panel.Read().PPec!.Training.ShouldBeFalse();
+        Sent().ShouldBe(["0", "1"]);
+    }
+
+    // As GSServer, which switches the correction off and on again so that the new training is taken up.
+    [Fact]
+    public void When_the_mount_finishes_training_pPEC_is_restarted_if_it_was_on()
+    {
+        var panel = Connected();
+        panel.SetTracking(true);
+        panel.SetPPec(true);
+        _mount.Axis1.Capabilities = Training;
+        panel.SetPPecTraining(true);
+
+        _mount.Axis1.Capabilities = Off;
+
+        SessionHarness.Until(() => Sent().Count == 4, "pPEC to be restarted");
+        Sent().ShouldBe(["2", "0", "3", "2"]);
+        panel.Read().PPec.ShouldBe(new PPecState(true, false));
+    }
+
+    [Fact]
+    public void Training_already_under_way_is_seen_on_connecting()
+    {
+        var panel = Connected(Training);
+
+        panel.Read().PPec.ShouldBe(new PPecState(false, true));
+    }
+
+    [Theory]
+    [InlineData("0C6000")]
+    [InlineData("000000")]
+    public void A_mount_without_it_offers_nothing(string capabilities)
+    {
+        var panel = Connected(capabilities);
+
+        panel.Read().PPec.ShouldBeNull();
+        Should.Throw<NotSupportedException>(() => panel.SetPPec(true));
+    }
+
+    // The hand control has the switch, so the driver's dialog does not; saving the setup page keeps the choice.
+    [Fact]
+    public void The_driver_s_settings_leave_it_to_the_hand_control()
+    {
+        var panel = Connected();
+        panel.SetPPec(true);
+        var view = new SlotSetupViewModel(
+            new SlotSetup(_slots, _h.Settings, [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)]), 6);
+
+        view.DriverFields.Select(field => field.Key).ShouldNotContain("pPec");
+        view.DriverFields.Select(field => field.Key).ShouldContain("alternatePPec");
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        Saved().ShouldBeTrue();
+    }
+
+    private async Task<string> HandCard(int slot)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync($"/mount/{slot}"));
+        return Regex.Match(page, "<section class=\"move\".*?</section>", RegexOptions.Singleline).Value;
+    }
+
+    private static string Button(string card, string name) =>
+        Regex.Match(card, $"<button[^>]*class=\"{name}[^\"]*\"[^>]*>").Value;
+
+    [Fact]
+    public async Task The_hand_control_has_its_buttons_at_the_foot()
+    {
+        Connected();
+
+        var card = await HandCard(6);
+
+        var guide = card.IndexOf("class=\"pad guide\"", StringComparison.Ordinal);
+        card.IndexOf(">pPEC</h3>", StringComparison.Ordinal).ShouldBeGreaterThan(guide);
+        Button(card, "ppec-on").ShouldNotBeEmpty();
+        Button(card, "ppec-on").ShouldNotContain("disabled");
+        // Not tracking yet.
+        Button(card, "ppec-training").ShouldContain("disabled");
+        Button(card, "ppec-training").ShouldContain("Tracking must be on first");
+    }
+
+    [Fact]
+    public async Task On_a_mount_without_it_the_buttons_cannot_be_pressed()
+    {
+        Connected("000000");
+
+        var card = await HandCard(6);
+
+        foreach (var name in new[] { "ppec-on", "ppec-training" })
+        {
+            Button(card, name).ShouldContain("disabled");
+            Button(card, name).ShouldContain("Needs a connected mount that has pPEC");
+        }
+    }
+}

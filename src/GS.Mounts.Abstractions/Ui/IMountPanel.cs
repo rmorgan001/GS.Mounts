@@ -48,6 +48,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="NorthernDeclinationMirrored">See <see cref="Drivers.DriverCapabilities.NorthernDeclinationMirrored"/>.</param>
 /// <param name="FlipAvailable">The mount stands where it can be flipped to the other side now.</param>
 /// <param name="Coordinates">The coordinates the connected mount's positions are given in, or null.</param>
+/// <param name="PPec">The periodic error correction, or null when not connected or the mount has none.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -56,7 +57,12 @@ public sealed record MountPanelState(
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
     bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
     AutoHomeOutcome? AutoHomeOutcome = null, bool NorthernDeclinationMirrored = false,
-    bool FlipAvailable = false, EquatorialSystem? Coordinates = null);
+    bool FlipAvailable = false, EquatorialSystem? Coordinates = null, PPecState? PPec = null);
+
+/// <summary>A mount's periodic error correction.</summary>
+/// <param name="On">The correction is on.</param>
+/// <param name="Training">The mount is training.</param>
+public sealed record PPecState(bool On, bool Training);
 
 /// <summary>
 /// What a dashboard can do with its slot. The user interface commands whatever the control mode, which governs
@@ -183,6 +189,12 @@ public interface IMountPanel
 
     /// <summary>Disconnects from PHD2.</summary>
     void DisconnectPhd() { }
+
+    /// <summary>Switches periodic error correction, and keeps the choice for later connections.</summary>
+    void SetPPec(bool on) => throw new NotSupportedException("This mount has no pPEC");
+
+    /// <summary>Starts training periodic error correction, for which the mount must be tracking, or stops it.</summary>
+    void SetPPecTraining(bool on) => throw new NotSupportedException("This mount has no pPEC");
 
     /// <summary>Writes points of a chart to the log.</summary>
     void LogChart(string chart, IReadOnlyList<string> points) { }

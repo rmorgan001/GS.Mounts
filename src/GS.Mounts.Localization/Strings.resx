@@ -153,7 +153,6 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>
-  <data name="SkyWatcherPPec" xml:space="preserve"><value>Periodic error correction (pPEC)</value></data>
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Switch pPEC off during RA pulses</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoders</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Full current at low speed</value></data>
@@ -782,6 +781,20 @@ Stop the mounts and exit?</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Export settings</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Write the saved settings to a JSON file</value></data>
   <data name="HintImportServer" xml:space="preserve"><value>Take the settings from a JSON file</value></data>
+  <data name="SayPPecTrainingOn" xml:space="preserve"><value>Peck Training on</value></data>
+  <data name="SayPPecTrainingOff" xml:space="preserve"><value>Peck Training off</value></data>
+  <data name="PPecOnOff" xml:space="preserve"><value>PPEC on/off</value></data>
+  <data name="PPecTraining" xml:space="preserve"><value>PPEC training</value></data>
+  <data name="PPecStartQuestion" xml:space="preserve"><value>Accept to start training</value></data>
+  <data name="PPecStopQuestion" xml:space="preserve"><value>Accept to stop training</value></data>
+  <data name="PPecAccept" xml:space="preserve"><value>Accept</value></data>
+  <data name="PPecInTraining" xml:space="preserve"><value>In training</value></data>
+  <data name="PPecNotTraining" xml:space="preserve"><value>Not training</value></data>
+  <data name="PPecNeedsTracking" xml:space="preserve"><value>Tracking must be on first</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Needs a connected mount that has pPEC</value></data>
+  <data name="HintPPec" xml:space="preserve"><value>Switch the periodic error correction kept in the mount on or off</value></data>
+  <data name="HintPPecTraining" xml:space="preserve"><value>Start or stop training: the mount learns its periodic error while tracking and guided</value></data>
+  <data name="HintPPecState" xml:space="preserve"><value>Shows when the mount is in pPEC training</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>A flip is possible from here</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Accept to flip mount</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Flip Az</value></data>
@@ -799,7 +812,12 @@ Stop the mounts and exit?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
-  <data name="ShowDeveloperNote" xml:space="preserve"><value>Adds to the tray’s Support menu: use support data, simulate all mounts and go back to your own data.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Adds to the tray’s Support menu: use support data, simulate all mounts and go back to your own data.
+Use support data...: start the server on a folder of support data, one that holds a settings.json.
+Recent support folders: pick a folder used before.
+Simulate all mounts: make every mount a simulator.
+Use my own data: go back to your own data; shown while one of the above is chosen or in use.
+A change takes effect when the server restarts.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Use support data...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Recent support folders</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>

@@ -313,7 +313,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
 
     private static bool ReadAndOver(Alert a) => a.Acknowledged && a.Over;
 
-    // Called with _gate held. An unresolved alert of the key is brought up to date and counted; otherwise one is made.
+    // Called with _gate held. An unread, unresolved alert of the key is brought up to date and counted; otherwise one is made.
     // News is true for a new one, and for one grown worse.
     private (Alert Alert, bool News) Hold(
         string key, AlertSeverity severity, int? slot, string category, string message, string? details, DateTime now,
@@ -324,7 +324,8 @@ public sealed partial class AlertService : IAlertService, IDisposable
         if (known is null) System.Diagnostics.Trace.TraceWarning("The alert {0} is not in the catalogue", key);
         else lasting = known.Kind == AlertKind.Condition;
         // What an earlier run saved is history: what happens now is new.
-        var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved && a.Id > LastSaved);
+        // And one marked read is done with: happening again, it is listed again.
+        var at = _alerts.FindLastIndex(a => a.Key == key && !a.Resolved && !a.Acknowledged && a.Id > LastSaved);
         if (at < 0)
         {
             var made = new Alert(

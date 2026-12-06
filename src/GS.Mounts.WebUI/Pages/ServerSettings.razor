@@ -5,6 +5,7 @@
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
 @using GS.Mounts.WebUI.Layout
+@using GS.Mounts.Abstractions.Ui
 
 <PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
 <h2 class="full-page">@Text["Settings"]</h2>
@@ -23,7 +24,7 @@
         <Notice>@Text["RestartNeeded"]</Notice>
     }
 
-    <div class="cards">
+    <div class="cards server-settings">
         <section>
             <h3>@Text["Server"]</h3>
             <label>@Text["Language"]
@@ -36,8 +37,12 @@
             </label>
             <label>@Text["WebPort"] <input @bind="_view.Port" /></label>
             <p><small>@Text["PortNote"]</small></p>
-            <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
-            <p><small>@Text["LanNote"]</small></p>
+            <label class="check" title="@Text["LanNote"]"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
+            @if (_support is not null)
+            {
+                <label class="check" title="@Text["HintDeveloperOptions"]"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
+                                            @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+            }
             <h3>@Text["Alerts"]</h3>
             <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
             <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
@@ -47,8 +52,6 @@
                 <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
             </dl>
         </section>
-
-        <SupportCard />
 
         <section>
             <h3>@Text["AscomChooser"]</h3>
@@ -88,14 +91,36 @@
         <RegistrationDialog Report="report" Closed="_view.CloseRegistration" />
     }
 
+    @if (_packageError is { } failed)
+    {
+        <Notice Role="alert" Dismissed="@(() => _packageError = null)" About="@(failed)">@failed</Notice>
+    }
+    @if (_packageMade is { } made)
+    {
+        <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)">@made</Notice>
+    }
+
     <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard">
-        <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
-        <button type="button" @onclick="Discard" title="@Text["HintDiscard"]">@Text["Discard"]</button>
+        <ChildContent>
+            <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
+            <button type="button" @onclick="Discard" title="@Text["HintDiscard"]">@Text["Discard"]</button>
+        </ChildContent>
+        <Last>
+            @if (_support is not null)
+            {
+                <button type="button" class="support-package" disabled="@(_packing || !_support.CanCopy)"
+                        @onclick="Package" title="@PackageTip">@Text["SupportPackage"]</button>
+            }
+        </Last>
     </SettingsFileCard>
 }
 
 @code {
     private ServerSettingsViewModel? _view;
+    private ISupport? _support;
+    private bool _packing;
+    private string? _packageMade;
+    private string? _packageError;
     private SettingsFileViewModel? _file;
     private bool _saved;
     // Mounts connect and disconnect while the page is open.
@@ -111,6 +136,7 @@
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
+        _support = Services.GetService(typeof(ISupport)) as ISupport;
         if (Services.GetService(typeof(ISettingsFiles)) is ISettingsFiles files)
             _file = new SettingsFileViewModel(files, null) { Failed = Services.FailuresOf(null) };
     }
@@ -179,6 +205,52 @@
         finally
         {
             _busy = false;
+        }
+    }
+
+    // What the package holds, and why it cannot be made when it cannot.
+    private string PackageTip => string.Join('\n', new[]
+    {
+        Text["HintSupport"].Value, Text["SupportNote"].Value,
+        _support!.CanCopy ? null : Text["SupportUnavailable"].Value
+    }.OfType<string>());
+
+    private void ShowDeveloper(bool on)
+    {
+        try
+        {
+            _support!.ShowDeveloperOptions = on;
+            _packageError = null;
+        }
+        catch (Exception e)
+        {
+            Fail(e.Message);
+        }
+    }
+
+    // Shown on the page, and told to the notices.
+    private void Fail(string message)
+    {
+        _packageError = message;
+        Services.FailuresOf(null)(message);
+    }
+
+    // Copying and zipping take a moment, so they run away from the dispatcher that handles the page's clicks.
+    private async Task Package()
+    {
+        (_packing, _packageMade, _packageError) = (true, null, null);
+        try
+        {
+            var path = await Task.Run(_support!.CreatePackage);
+            _packageMade = Text["SupportPackageMade", path];
+        }
+        catch (Exception e)
+        {
+            Fail(e.Message);
+        }
+        finally
+        {
+            _packing = false;
         }
     }
 
