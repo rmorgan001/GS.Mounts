@@ -55,6 +55,7 @@ public sealed class ServerData : IDisposable
             ? snapshots?.Invoke(own)
             : null;
         Action? upgrading = taking is null ? null : () => taking.Take("migration");
+        var first = !simulateAll && location.DataFolder is { } fresh && FirstStart.Is(fresh);
         var settings = location.DataFolder is { } folder
             ? new SettingsService(folder, drivers, upgrading, memoryOnly: simulateAll)
             : SettingsService.InMemory(drivers, location.Error);
@@ -62,6 +63,8 @@ public sealed class ServerData : IDisposable
             ? new SiteManager(at, settings, time, upgrading, memoryOnly: simulateAll)
             : SiteManager.InMemory(settings);
         if (simulateAll) settings.ChangeInMemory(Simulated);
+        // Before anything listens: it is how the installation starts, not a change to take a snapshot of.
+        if (first && !settings.IsReadOnly && !sites.IsReadOnly) FirstStart.Create(settings, sites);
         if (taking is not null)
         {
             settings.SlotChanged += (_, _) => taking.Saved();

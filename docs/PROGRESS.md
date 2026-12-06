@@ -1317,3 +1317,9 @@ click racing Start; an old reading closing the dialog; the keyboard leaving the 
 sensor position; the Actions window's width; log numbers following the computer's region; a second outcome entry; and
 sensor angles shown rounded. The keyboard and window width fixes have no automated test and were not seen in a
 browser.
+
+## What a new installation starts with (owner, 2026-12-04)
+
+A first start, in a folder with no settings or sites file of any kind, saves the site Launch Complex 39 and sets up mount 1 as
+the simulator My-Sim (German equatorial) there, with the voice on and the park position Park Home
+(`docs/specs/new-install-defaults.md`). Existing installations are not touched.
