@@ -30,15 +30,11 @@ public sealed class SimulatorSettingsDescriptor : IDriverSettingsDescriptor
     public IReadOnlyList<DriverSettingField> Fields { get; } = Described(
     [
         new("mountType", SettingFieldType.Choice, "SimulatorMountType",
-            Choices: Enum.GetNames<AlignmentMode>()),
+            Choices: Enum.GetNames<AlignmentMode>(), OnPage: true),
         new("maximumRate", SettingFieldType.Number, "SimulatorMaximumRate", 0.1, 20, Advanced: true),
         new("acceleration", SettingFieldType.Number, "SimulatorAcceleration", 0.1, 20, Advanced: true),
         new("latencyMilliseconds", SettingFieldType.Number, "SimulatorLatency", 0, 150, Advanced: true),
-        new("jitterMilliseconds", SettingFieldType.Number, "SimulatorJitter", 0, 50, Advanced: true),
-        .. typeof(MountCapabilities).GetProperties()
-            .Where(p => p.PropertyType == typeof(bool))
-            .Select(p => new DriverSettingField(
-                "capabilities." + JsonNamingPolicy.CamelCase.ConvertName(p.Name), SettingFieldType.Boolean, p.Name))
+        new("jitterMilliseconds", SettingFieldType.Number, "SimulatorJitter", 0, 50, Advanced: true)
     ]);
 
     // Every field shows what is in use when nothing is saved.

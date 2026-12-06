@@ -19,8 +19,43 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>The GPS dialog: reads a position for the observing site.</summary>
-public sealed class GpsViewModel(IGpsReader reader)
+public sealed class GpsViewModel(IGpsReader reader, IComputerClock? clock = null)
 {
+    private bool _applied;
+
+    /// <summary>The port and speed read with last time, put on show when the dialog first opens.</summary>
+    public string? RememberedPort { get; init; }
+
+    public int? RememberedBaud { get; init; }
+
+    /// <summary>Told the port and speed a read is made with.</summary>
+    public Action<string, int>? Remember { get; init; }
+
+    /// <summary>A fix has been read and the computer can be told the time.</summary>
+    public bool CanSetClock => clock is not null && Fix is not null;
+
+    /// <summary>The time the computer's clock was set to, shown as hours, minutes and seconds in UTC; null if it was not.</summary>
+    public string? ClockMessage { get; private set; }
+
+    /// <summary>
+    /// Sets the computer's clock to the time the receiver gave, carried forward by the time since the computer read it.
+    /// </summary>
+    public void SetClock()
+    {
+        ClockMessage = null;
+        if (clock is null || Fix is not { } fix) return;
+        try
+        {
+            var utc = fix.Utc + (clock.UtcNow - fix.PcUtc);
+            clock.Set(utc);
+            ClockMessage = utc.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (Exception e)
+        {
+            ErrorMessage = e.Message;
+        }
+    }
+
     private CancellationTokenSource? _reading;
 
     public bool IsOpen { get; private set; }
@@ -61,6 +96,7 @@ public sealed class GpsViewModel(IGpsReader reader)
     {
         IsOpen = true;
         Fix = null;
+        ClockMessage = null;
         ErrorMessage = null;
         NoPorts = false;
         try
@@ -72,6 +108,12 @@ public sealed class GpsViewModel(IGpsReader reader)
         {
             Ports = [];
             ErrorMessage = e.Message;
+        }
+        if (!_applied)
+        {
+            _applied = true;
+            if (RememberedBaud is { } baud) Baud = baud;
+            if (Port.Length == 0 && RememberedPort is { } port) Port = port;
         }
         if (!Ports.Contains(Port)) Port = Ports.Count > 0 ? Ports[0] : "";
     }
@@ -95,6 +137,8 @@ public sealed class GpsViewModel(IGpsReader reader)
             ErrorMessage = Port.Length == 0 ? "A serial port is needed" : "Choose GGA, RMC or both";
             return;
         }
+        Remember?.Invoke(Port, Baud);
+        ClockMessage = null;
         using var reading = new CancellationTokenSource();
         _reading = reading;
         try

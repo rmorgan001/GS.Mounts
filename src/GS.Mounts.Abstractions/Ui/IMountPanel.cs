@@ -49,6 +49,9 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="FlipAvailable">The mount stands where it can be flipped to the other side now.</param>
 /// <param name="Coordinates">The coordinates the connected mount's positions are given in, or null.</param>
 /// <param name="PPec">The periodic error correction, or null when not connected or the mount has none.</param>
+/// <param name="Optics">The telescope's saved sizes.</param>
+/// <param name="Spiral">The spiral search's saved steps and limits.</param>
+/// <param name="Choices">What the mount's pages ask first and disable, as set up.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -57,7 +60,22 @@ public sealed record MountPanelState(
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
     bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
     AutoHomeOutcome? AutoHomeOutcome = null, bool NorthernDeclinationMirrored = false,
-    bool FlipAvailable = false, EquatorialSystem? Coordinates = null, PPecState? PPec = null);
+    bool FlipAvailable = false, EquatorialSystem? Coordinates = null, PPecState? PPec = null,
+    OpticsSettings? Optics = null, PanelChoices? Choices = null,
+    SpiralSettings? Spiral = null);
+
+/// <summary>The setup choices that change what a mount's pages do.</summary>
+/// <param name="ConfirmPark">Park asks first.</param>
+/// <param name="ConfirmFindHome">Find home asks first.</param>
+/// <param name="DisableKeysOnGoTo">The direction keys do nothing during a go to.</param>
+/// <param name="ShowChartsTab">The Charts tab is shown.</param>
+/// <param name="ShowSnapTab">The Snap tab is shown.</param>
+/// <param name="ShowModelTab">The 3D model tab is shown.</param>
+/// <param name="ShowStatsTab">The Stats tab is shown.</param>
+/// <param name="HomeWarning">Connecting asks about the home position first.</param>
+public sealed record PanelChoices(
+    bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
+    bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>
@@ -154,6 +172,9 @@ public interface IMountPanel
     /// <param name="maximumDegrees">How far to search on each axis.</param>
     /// <param name="declinationOffsetDegrees">The side saddle offset of a German equatorial mount, or 0.</param>
     void AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0);
+
+    /// <summary>Keeps the spiral search's steps and limits for the mount.</summary>
+    void SaveSpiral(SpiralSettings spiral) => throw new NotSupportedException();
 
     /// <summary>Saves where a German equatorial mount's home sensors are; null is 90, 90.</summary>
     void SaveAutoHomeSensor(AxisPosition? sensor) =>

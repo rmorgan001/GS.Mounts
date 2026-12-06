@@ -127,7 +127,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         ? Session.Mount
         : throw new MountNotConnectedException($"{SlotLabel.ChooserName(Slot)} is not connected");
 
-    private MountCapabilities Can => Mount.Driver.Capabilities.Mount;
+    private MountCapabilities Can => Mount.Options.Capabilities;
 
     private PointingLayer Layer => Mount.Layer;
 
@@ -180,9 +180,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     // ---- Identity ----------------------------------------------------------------------------------------
 
-    public string Name => Get(nameof(Name), () => ComRegistration.Description(Slot));
+    public string Name => Get(nameof(Name), () => Named(Context.Settings.GetSlot(Slot).InstrumentName) ?? ComRegistration.Description(Slot));
 
-    public string Description => Get(nameof(Description), () => $"GreenSwamp Mounts telescope driver, {SlotLabel.ChooserName(Slot)}");
+    public string Description => Get(nameof(Description), () =>
+        Named(Context.Settings.GetSlot(Slot).InstrumentDescription) ?? $"GreenSwamp Mounts telescope driver, {SlotLabel.ChooserName(Slot)}");
+
+    private static string? Named(string? chosen) => string.IsNullOrWhiteSpace(chosen) ? null : chosen.Trim();
 
     public string DriverInfo => Get(nameof(DriverInfo), () => $"GreenSwamp Mounts {Version}, GPL v3");
 
@@ -336,11 +339,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
                 site => site with { ElevationM = value }));
     }
 
-    public double ApertureArea => Absent<double>(nameof(ApertureArea));
+    // Saved in millimetres; ASCOM wants metres. A size not saved is not implemented.
+    public double ApertureArea => Optic(nameof(ApertureArea), o => o.ApertureMm, mm => Math.PI * mm * mm / 4e6);
 
-    public double ApertureDiameter => Absent<double>(nameof(ApertureDiameter));
+    public double ApertureDiameter => Optic(nameof(ApertureDiameter), o => o.ApertureMm, mm => mm / 1000);
 
-    public double FocalLength => Absent<double>(nameof(FocalLength));
+    public double FocalLength => Optic(nameof(FocalLength), o => o.FocalLengthMm, mm => mm / 1000);
 
     public bool DoesRefraction
     {
@@ -543,6 +547,11 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     private void Motion(string method, string arguments, Action<PointingLayer> command) =>
         Invoke(method, arguments, () => Move(command));
+
+    private double Optic(string property, Func<OpticsSettings, double> size, Func<double, double> metres) =>
+        Get(property, () => size(Context.Settings.GetSlot(Slot).Optics) is > 0 and var mm
+            ? metres(mm)
+            : throw new PropertyNotImplementedException(property, false));
 
     private T Absent<T>(string property) =>
         Get<T>(property, () => throw new PropertyNotImplementedException(property, false));

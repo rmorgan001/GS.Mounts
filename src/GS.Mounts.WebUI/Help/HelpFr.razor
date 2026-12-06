@@ -117,13 +117,11 @@
             <dt>Type de monture et codeurs</dt>
             <dd>Pour une Sky-Watcher, sur la carte de la monture de la page de configuration : la construction de la monture, et l’activation de ses codeurs à la connexion, si elle en a. Déconnectez avant de les changer.</dd>
             <dt>Réglages du pilote Simulator</dt>
-            <dd>Le type de monture (équatoriale allemande, à fourche ou altazimutale) et les fonctions offertes. Dans la section
-                <strong>Avancé</strong> de la page, qui a son propre bouton de retour aux valeurs par défaut : la vitesse de pointage maximale et l’accélération des axes simulés, ainsi que
-                le retard et la variation de ses réponses. Les capteurs d’origine sont signalés par la monture.</dd>
+            <dd>Le type de monture est sur la carte de la monture, et les propriétés Can dans la carte des capacités, pour tout pilote. La vitesse maximale, l’accélération et le délai de réponse du simulateur sont dans la section <strong>Avancé</strong>.</dd>
             <dt>Réglages de la monture</dt>
             <dd><strong>Exporter les réglages</strong> écrit les réglages enregistrés de la monture dans un fichier JSON. <strong>Importer des réglages</strong> reprend ceux d’une autre monture, d’un fichier exporté d’une monture ou de GSServer, et montre ce qui changerait, groupe par groupe, avant que rien ne change. La page Paramètres exporte et importe les réglages du serveur, sans son code d’accès, en un seul fichier.</dd>
             <dt>Rétablir les valeurs par défaut</dt>
-            <dd>Dans les fenêtres des vitesses de déplacement, des vitesses d’impulsion et des réglages du pilote, ce bouton met les valeurs habituelles dans les champs. Enregistrer les conserve ; Annuler laisse tout en l’état. Les champs verrouillés quand la monture est connectée ne changent pas.</dd>
+            <dd>Dans la section Avancé et la fenêtre des réglages du pilote, ce bouton met les valeurs habituelles dans les champs. Enregistrer les conserve ; Annuler laisse tout en l’état. Les champs verrouillés quand la monture est connectée ne changent pas.</dd>
             <dt>Domaines des annonces</dt>
             <dd>Quand les annonces vocales sont activées, les cases sous <strong>Annoncer</strong> choisissent ce qui est dit : connexion, pointage, suivi, parc et origine, raquette, impulsions de guidage, synchronisation et côté du pilier, erreurs et configuration. Toutes sont cochées au départ. Pointages, suivi et autres sont annoncés quelle que soit l’application qui les demande ; la raquette et les boutons de guidage seulement quand on les actionne sur ces pages.</dd>
             <dt>Préfixe</dt>
@@ -201,17 +199,35 @@
             <dt>Réfraction</dt>
             <dd>Tient compte de la déviation de la lumière par l’air lors de la conversion des coordonnées depuis et vers
                 J2000, comme GSServer. Sans effet tant que les coordonnées de la monture sont topocentriques.</dd>
+        <dt>Télescope</dt>
+        <dd>Les tailles que demandent les applications ASCOM : l’ouverture, en millimètres ici et en mètres pour l’application, dont la surface est calculée, et la focale. Le diaphragme de champ de l’oculaire et la taille du capteur servent au calculateur de la recherche en spirale. Une taille vide est inconnue : ASCOM indique que la propriété n’est pas implémentée. Le nom et la description donnés aux applications ASCOM peuvent être changés ; vides, ils sont ceux d’usage.</dd>
+        <dt>Questions et touches</dt>
+        <dd>Parquer, Chercher l’origine et Connecter sur ces pages peuvent demander d’abord (Connecter demande si la monture est à sa position d’origine), les touches de direction de la raquette peuvent être désactivées pendant un goto, et l’intervalle de mise à jour d’une monture altazimutale se règle. Les applications ASCOM ne sont jamais interrogées.</dd>
+        <dt>Impulsions minimales, décalage de suivi et précision du goto</dt>
+        <dd>Dans la carte Vitesses : la plus courte impulsion de guidage envoyée pour chaque axe (une plus courte est omise), un décalage du suivi en AD, et la proximité de la cible où finit un goto. Les deux qui changent le suivi, le décalage et le décalage AD personnalisé d’une Sky-Watcher dans la carte Avancé, ne se modifient que pour corriger une dérive connue.</dd>
+            <dt>Onglets visibles</dt>
+            <dd>Dans la configuration, décochez Graphiques, Snap, Modèle 3D ou Statistiques pour masquer cet onglet des pages de la monture. Principal et Configuration restent visibles.</dd>
+            <dt>Bips</dt>
+            <dd>Dans les réglages du serveur : un bip quand le pointage d’une monture est terminé, voix active ou non, avec la hauteur (37 à 32767 hertz) et la durée (0 à 5000 millisecondes).</dd>
+            <dt>Valeurs conservées</dt>
+            <dd>La recherche en spirale garde ses deux pas et son interrupteur de limites pour chaque monture, et le dialogue GPS s’ouvre sur le port et la vitesse de la dernière lecture. Dans le dialogue GPS, Régler l’horloge de l’ordinateur règle l’horloge sur l’heure du récepteur, avancée du temps écoulé depuis la lecture ; le serveur doit s’exécuter en administrateur.</dd>
+            <dt>Cartes du Ciel</dt>
+            <dd>Le bouton Cartes du Ciel de la carte Site de la configuration prend le lieu d’observation dans ce programme (Prendre) ou lui envoie ce site (Envoyer le site ; enregistrez-le ensuite dans le programme). L’adresse et le port sont conservés pour le serveur ; 127.0.0.1 et 3292 sont habituels.</dd>
+            <dt>Hauteur et pivot du pilier 3D</dt>
+            <dd>Au dos de la carte 3D : la hauteur du pilier sous les modèles non assemblés à partir de pièces, et le bras pivot du pilier d’une monture équatoriale allemande, en millimètres.</dd>
+            <dt>Capacités de la monture</dt>
+            <dd>Sur la page de configuration, une carte des propriétés Can que la monture annonce aux clients ASCOM et aux pages, pour tout pilote. Toutes sont activées au départ ; les limites du pilote restent, un Can qu’il n’a pas ne peut pas être activé. <strong>Réinitialiser</strong> les active toutes.</dd>
+            <dt>Replier les cartes</dt>
+            <dd>Un clic sur le titre d’une carte de la configuration ou de l’onglet principal la replie sur son titre, un autre la rouvre. Ce navigateur garde celles qui sont repliées ; <strong>Rétablir l’ordre des cartes</strong> dans la configuration les rouvre toutes.</dd>
+            <dt>Manette</dt>
+            <dd>Dans les réglages et dans une fenêtre à part : l’unique manette du serveur. Activez-la, choisissez la monture qu’elle pilote (une manette ne se partage pas, donc une à la fois) et la manette à lire, puis donnez un bouton à chaque action avec <strong>Apprendre</strong>. Boutons seulement, comme la commande manuelle : directions tant qu’elles sont tenues, arrêt, abandon, suivi, parquer, chercher l’origine, vitesse plus ou moins grande, vitesses de suivi et spirale. Le chapeau commence comme les quatre directions.</dd>
             <dt>Limite de synchronisation activée</dt>
             <dd>Active ou désactive la synchronisation maximale ; sa valeur revient à la réactivation.</dd>
             <dt>Vitesses de suivi</dt>
             <dd>Les vitesses, en secondes d’arc par seconde, du suivi sidéral, solaire, lunaire et King (10 à 20).
                 <strong>Réinitialiser</strong> rétablit les valeurs habituelles.</dd>
-            <dt>Vitesses, déplacement, impulsion et réglages du pilote</dt>
-            <dd>La carte <strong>Vitesses</strong> contient les vitesses de guidage et de suivi, avec les boutons des
-                vitesses de déplacement et d’impulsion ; le bouton des réglages du pilote est dans la section
-                <strong>Avancé</strong>. Les trois s’ouvrent chacun dans une boîte de dialogue. Son
-                <strong>Enregistrer</strong> enregistre toute la page ; <strong>Annuler</strong> rétablit les cases de
-                la boîte.</dd>
+            <dt>Vitesses, vitesses de déplacement et d’impulsion</dt>
+            <dd>La carte <strong>Vitesses</strong> contient les vitesses de guidage et de suivi. Les vitesses de déplacement et d’impulsion sont des cartes à part, chacune avec un bouton <strong>Réinitialiser</strong> qui remet les valeurs habituelles ; <strong>Enregistrer les réglages</strong> les conserve.</dd>
             <dt>Vitesses de déplacement</dt>
             <dd>Les dix vitesses, en degrés par seconde, proposées à côté des boutons de direction. Chacune est
                 au-dessus de 0 et au plus 20 ; une monture refuse une vitesse supérieure à ses possibilités.</dd>
@@ -223,13 +239,13 @@
         <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
         <dl>
             <dt>Déplacer les cartes de l’onglet principal</dt>
-            <dd>Faites glisser une carte par son titre et déposez-la sur une autre ; Échap relâche. Ce navigateur garde l’ordre pour toutes les montures. Le bouton de réinitialisation de l’ordre, près des interrupteurs, rétablit l’ordre habituel.</dd>
+            <dd>Faites glisser une carte par son titre et déposez-la sur une autre ; Échap relâche. Ce navigateur garde l’ordre pour toutes les montures.</dd>
             <dt>Afficher et masquer</dt>
             <dd>Les interrupteurs <strong>Afficher</strong> au-dessus des cartes de l’onglet principal retirent les actions, la commande manuelle, les cadrans ou le modèle 3D, ou les ramènent. Désactiver la commande manuelle arrête ce que ses boutons ont mis en mouvement ; <strong>ARRÊTER TOUTES LES MONTURES</strong> reste toujours en haut de la page. Une partie désactivée n’est pas du tout dessinée : un modèle 3D masqué ne consomme rien sur la carte graphique ; son propre onglet le montre toujours. Chaque navigateur le retient.</dd>
             <dt>Barre des coordonnées</dt>
             <dd>Sous le nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
                 sidéral, et dessous l’état de la monture, le côté du pilier et l’heure. Un double-clic sur l’ascension
-                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre, et la réinitialisation de l’ordre des cartes, sur l’onglet principal, le rétablit.</dd>
+                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre.</dd>
             <dt>Fenêtre des coordonnées</dt>
             <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
             <dt>Barre d’état</dt>

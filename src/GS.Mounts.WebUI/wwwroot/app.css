@@ -722,6 +722,10 @@ details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); 
 .cards [data-card][data-card-dragging], [data-handle][data-card-dragging] { opacity: .5; }
 [data-handle][data-card-target] { outline: 2px dashed var(--green); outline-offset: -2px; }
 [data-card-dragging] > h3 { cursor: grabbing; }
+/* A card folded to its heading. */
+[data-cards] > [data-card][data-collapsed] > :not(h3) { display: none; }
+[data-cards] > [data-card]:not([data-handle]) > h3[aria-expanded]::after { content: " \25BE"; opacity: .6; }
+[data-cards] > [data-card][data-collapsed]:not([data-handle]) > h3[aria-expanded]::after { content: " \25B8"; }
 .cards [data-card][data-card-target] { outline: 2px dashed var(--green); outline-offset: 2px; }
 details.advanced { margin-top: 8px; }
 details.advanced summary { cursor: pointer; padding: 6px 0; color: var(--yellow); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }

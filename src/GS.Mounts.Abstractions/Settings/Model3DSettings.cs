@@ -139,8 +139,26 @@ public sealed record Model3DSettings
     /// <summary>The largest adjustment of an axis, in degrees either way.</summary>
     public const int LargestAdjustment = 90;
 
+    /// <summary>The usual height of the pier drawn under a model that is not assembled, in millimetres.</summary>
+    public const int UsualPierHeight = 500;
+
+    /// <summary>The usual length of the pivot arm of a German equatorial's pier, in millimetres.</summary>
+    public const int UsualPierPivot = 130;
+
+    /// <summary>The shortest and tallest pier, in millimetres.</summary>
+    public const int ShortestPier = 100, TallestPier = 1000;
+
+    /// <summary>The longest pivot arm, in millimetres.</summary>
+    public const int LongestPivot = 500;
+
     /// <summary>The mount.</summary>
     public Model3DMount Mount { get; init; } = Model3DMount.Eq6rPro;
+    /// <summary>The height of the pier drawn under a model that is not assembled from parts, in millimetres.</summary>
+    public int PierHeight { get; init; } = UsualPierHeight;
+
+    /// <summary>The length of the pivot arm of a German equatorial's pier, in millimetres.</summary>
+    public int PierPivot { get; init; } = UsualPierPivot;
+
     /// <summary>The telescope.</summary>
     public Model3DOta Ota { get; init; } = Model3DOta.Refractor;
     /// <summary>The tripod or pier.</summary>

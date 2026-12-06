@@ -52,14 +52,15 @@ internal static class Server
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
         LogSource logs, Func<string> language, SiteManager sites, Abstractions.Ui.ISpeech speech,
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
-        Action<string, AlertSeverity, string, string> warn)
+        Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad)
     {
         try
         {
             var host = WebUiHost.StartAsync(
                 port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
-                files, support, alerts, preferences).GetAwaiter().GetResult();
+                files, support, alerts, preferences, new WindowsComputerClock(),
+                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -229,7 +230,7 @@ internal static class Server
             var pulses = new PulseHistory();
             using var clockSync = new Health.WindowsClockSync();
             using var speech = new Voice.WindowsSpeech();
-            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts);
+            var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts, new Voice.ConsoleBeeper());
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses,
@@ -268,11 +269,14 @@ internal static class Server
                 choices);
             var files = new SettingsFiles(
                 settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers]);
-            var ui = StartUi(settings.Server.KestrelPort, new SlotDirectory(slots, settings, pulses, sites, monitor), monitor, circuits,
+            var slotDirectory = new SlotDirectory(slots, settings, pulses, sites, monitor);
+            using var gamepad = new Gamepad.GamepadController(settings, slotDirectory, new Gamepad.WinmmGamepad());
+            using var looking = new Gamepad.GamepadLoop(gamepad);
+            var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
-                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn);
+                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad);
             address = ui?.Address;
             var developer = new DeveloperMenu(choices, location.Overridden);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);

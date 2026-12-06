@@ -141,6 +141,8 @@ public static class Model3DScene
     {
         mode = (int)mode,
         latitude,
+        pierHeight = settings.PierHeight,
+        pierPivot = settings.PierPivot,
         assembly = ShowsAssembly(mode, settings.Mount)
             ? new
             {
@@ -157,7 +159,7 @@ public static class Model3DScene
         ShowsAssembly(mode, settings.Mount)
             // An assembled model is only tilted by the latitude.
             ? $"{(int)mode}|{settings.Support}|{settings.Mount}|{settings.Ota}|{settings.OtaSize}"
-            : $"{ModelUrl(settings, mode)}|{(int)mode}|{latitude}";
+            : $"{ModelUrl(settings, mode)}|{(int)mode}|{latitude}|{settings.PierHeight}|{settings.PierPivot}";
 
     /// <summary>The southern compass only for equatorial mounts in the south.</summary>
     public static bool NorthCompass(AlignmentMode mode, double latitude) =>

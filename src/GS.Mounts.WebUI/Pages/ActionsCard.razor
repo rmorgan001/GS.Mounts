@@ -71,7 +71,8 @@
                 }
             </select>
             <ActionState Show="snapshot.AtPark" Class="park-state" Shown="park-parked" Hint="@Text["HintPark"]" Words="@Text["Parked"]">
-                <button type="button" disabled="@(!Can.CanPark)" @onclick="() => Off(() => View.ParkCommand.Execute(null))">@Text["Park"]</button>
+                <ActionButton Label="@Text["Park"]" Question="@Text["ParkAsk"]" Ask="@(View.State.Choices?.ConfirmPark == true)" Disabled="@(!Can.CanPark)"
+                              Act="() => Off(() => View.ParkCommand.Execute(null))" />
             </ActionState>
             <button type="button" disabled="@(!Can.CanUnpark)" @onclick="() => Off(() => View.UnparkCommand.Execute(null))" title="@Text["HintUnpark"]">@Text["Unpark"]</button>
             @{
@@ -80,7 +81,8 @@
                 var homing = !autoHoming && snapshot.Slew == SlewState.Home;
             }
             <ActionState Show="homing" Class="home-state" Shown="homing" Hint="@Text["HintFindHome"]" Words="@Text["FindingHome"]">
-                <button type="button" disabled="@(!Can.CanFindHome)" @onclick="() => Off(() => View.FindHomeCommand.Execute(null))">@Text["FindHome"]</button>
+                <ActionButton Label="@Text["FindHome"]" Question="@Text["FindHomeAsk"]" Ask="@(View.State.Choices?.ConfirmFindHome == true)" Disabled="@(!Can.CanFindHome)"
+                              Act="() => Off(() => View.FindHomeCommand.Execute(null))" />
             </ActionState>
             <ActionState Show="autoHoming" Class="auto-home-state" Shown="auto-homing" Hint="@Text["HintAutoHome"]" Words="@Text["AutoHomeRunning"]">
                 <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>

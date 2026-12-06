@@ -47,6 +47,22 @@ public static class Tracking
     // keeps offsets and tracking consistent.
     private static double ArcsecondsPerRaRateUnit => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal);
 
+    /// <summary>
+    /// Speeds up right ascension tracking as GSServer's CalcRaRate does: the extra rate a custom gearing gives is added
+    /// in the direction the axis turns, then the offset takes its hundred-thousandths of the sum. A stopped axis stays
+    /// stopped.
+    /// </summary>
+    /// <param name="rates">The tracking rates.</param>
+    /// <param name="raTrackingOffset">Hundred-thousandths of the rate to add.</param>
+    /// <param name="extraDegreesPerSecond">A rate the mount's gearing adds.</param>
+    public static AxisRates Offset(AxisRates rates, int raTrackingOffset, double extraDegreesPerSecond)
+    {
+        if (rates.Axis1DegreesPerSecond == 0) return rates;
+        var axis1 = rates.Axis1DegreesPerSecond + Math.Sign(rates.Axis1DegreesPerSecond) * extraDegreesPerSecond;
+        if (raTrackingOffset > 0) axis1 *= 1 + raTrackingOffset / 100_000.0;
+        return rates with { Axis1DegreesPerSecond = axis1 };
+    }
+
     /// <summary>Axis rates for a German or fork equatorial mount at a position.</summary>
     /// <exception cref="InvalidOperationException">The mount is altazimuth; use <see cref="AltAzTracker"/>.</exception>
     public static AxisRates EquatorialRates(AxisGeometry geometry, AxisPosition mount, TrackingState state)

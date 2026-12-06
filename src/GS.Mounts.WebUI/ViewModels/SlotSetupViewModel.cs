@@ -397,6 +397,63 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public bool Refraction { get; set; }
 
+    // What the pages ask first, and the keys.
+    public bool ConfirmPark { get; set; }
+    public bool ConfirmFindHome { get; set; }
+    public bool HomeWarning { get; set; }
+    public bool DisableKeysOnGoTo { get; set; }
+
+    private static readonly System.Reflection.PropertyInfo[] CanProperties =
+        [.. typeof(MountCapabilities).GetProperties().Where(p => p.PropertyType == typeof(bool))];
+
+    /// <summary>Each Can the mount may say it has, by its name; they apply whatever the driver.</summary>
+    public Dictionary<string, bool> CanFlags { get; } = CanProperties.ToDictionary(p => p.Name, _ => true);
+
+    /// <summary>Turns every Can on, to be saved or not like anything typed.</summary>
+    public void ResetCan()
+    {
+        foreach (var name in CanFlags.Keys.ToList()) CanFlags[name] = true;
+        _setup.Announce(Slot, MountAnnouncement.DefaultsReset);
+    }
+
+    private MountCapabilities Allowed()
+    {
+        var can = new MountCapabilities();
+        foreach (var property in CanProperties) property.SetValue(can, CanFlags[property.Name]);
+        return can;
+    }
+
+    /// <summary>The Charts tab is shown.</summary>
+    public bool ShowChartsTab { get; set; } = true;
+
+    /// <summary>The Snap tab is shown.</summary>
+    public bool ShowSnapTab { get; set; } = true;
+
+    /// <summary>The 3D model tab is shown.</summary>
+    public bool ShowModelTab { get; set; } = true;
+
+    /// <summary>The Stats tab is shown.</summary>
+    public bool ShowStatsTab { get; set; } = true;
+
+    // Guiding and go to figures.
+    public string MinPulseRa { get; set; } = "";
+    public string MinPulseDec { get; set; } = "";
+    public string GotoPrecision { get; set; } = "";
+    public string RaTrackingOffset { get; set; } = "";
+
+    /// <summary>How often an altazimuth mount is told where to go, in milliseconds.</summary>
+    public string AltAzInterval { get; set; } = "";
+
+    // The telescope's sizes in millimetres, empty when not known.
+    public string ApertureMm { get; set; } = "";
+    public string FocalLengthMm { get; set; } = "";
+    public string EyepieceStopMm { get; set; } = "";
+    public string CameraWidthMm { get; set; } = "";
+    public string CameraHeightMm { get; set; } = "";
+
+    /// <summary>What ASCOM applications are told; empty gives the usual.</summary>
+    public string InstrumentName { get; set; } = "";
+    public string InstrumentDescription { get; set; } = "";
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; set; }
 
@@ -617,10 +674,21 @@ public sealed class SlotSetupViewModel : ObservableObject
                 (Text(pulses[i].DegreesPerSecond), Text(pulses[i].DurationMs), Text(pulses[i].IntervalMs));
     }
 
+    /// <summary>The site as typed, to send to another program; null while the latitude or longitude is not a number.</summary>
+    public (double Latitude, double Longitude, double Elevation)? PlaceOrNull()
+    {
+        if (!double.TryParse(Latitude, NumberStyles.Float, CultureInfo.CurrentCulture, out var latitude)
+            || !double.TryParse(Longitude, NumberStyles.Float, CultureInfo.CurrentCulture, out var longitude))
+            return null;
+        double.TryParse(Elevation, NumberStyles.Float, CultureInfo.CurrentCulture, out var elevation);
+        return (latitude, longitude, elevation);
+    }
+
     /// <summary>
     /// Puts a GPS position in the slot's own site, to be saved with the page. Its temperature and name stay, and so
     /// does the elevation if the receiver gave none.
     /// </summary>
+    /// <param name="fix">The position.</param>
     public void UsePlace(GpsFix fix)
     {
         SiteChoice = "";
@@ -666,7 +734,20 @@ public sealed class SlotSetupViewModel : ObservableObject
         Axis2Lower = Text(s.AxisTravel?.Axis2LowerDegrees);
         Axis2Upper = Text(s.AxisTravel?.Axis2UpperDegrees);
         Refraction = s.Refraction;
-        Show(s.Transport);
+        (ConfirmPark, ConfirmFindHome, HomeWarning, DisableKeysOnGoTo) = (s.ConfirmPark, s.ConfirmFindHome, s.HomeWarning, s.DisableKeysOnGoTo);
+        (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
+        foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
+        // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
+        if (s.DriverSettings["capabilities"] is JsonObject old)
+            foreach (var property in CanProperties)
+                if (old[char.ToLowerInvariant(property.Name[0]) + property.Name[1..]] is JsonValue v && v.TryGetValue<bool>(out var on) && !on)
+                    CanFlags[property.Name] = false;
+        AltAzInterval = s.AltAzIntervalMs.ToString(CultureInfo.CurrentCulture);
+        (MinPulseRa, MinPulseDec) = (s.MinPulseRaMs.ToString(CultureInfo.CurrentCulture), s.MinPulseDecMs.ToString(CultureInfo.CurrentCulture));
+        (GotoPrecision, RaTrackingOffset) = (Text(s.GotoPrecisionDegrees), s.RaTrackingOffset.ToString(CultureInfo.CurrentCulture));
+        (ApertureMm, FocalLengthMm, EyepieceStopMm) = (Size(s.Optics.ApertureMm), Size(s.Optics.FocalLengthMm), Size(s.Optics.EyepieceStopMm));
+        (CameraWidthMm, CameraHeightMm) = (Size(s.Optics.CameraWidthMm), Size(s.Optics.CameraHeightMm));
+        (InstrumentName, InstrumentDescription) = (s.InstrumentName ?? "", s.InstrumentDescription ?? "");        Show(s.Transport);
         Voice = s.Voice;
         VoicePrefix = s.VoicePrefix ?? UsualPrefix;
         _muted.Clear();
@@ -847,7 +928,30 @@ public sealed class SlotSetupViewModel : ObservableObject
             Site = SiteBoxes == _shownSite ? latest.Site : site,
             AllowClientSiteChanges = AllowClientSiteChanges,
             Refraction = Refraction,
-            Voice = Voice,
+            ConfirmPark = ConfirmPark,
+            ConfirmFindHome = ConfirmFindHome,
+            HomeWarning = HomeWarning,
+            DisableKeysOnGoTo = DisableKeysOnGoTo,
+            Can = Allowed(),
+            ShowChartsTab = ShowChartsTab,
+            ShowSnapTab = ShowSnapTab,
+            ShowModelTab = ShowModelTab,
+            ShowStatsTab = ShowStatsTab,
+            AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
+            MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),
+            MinPulseDecMs = Whole(MinPulseDec, "Least declination pulse"),
+            GotoPrecisionDegrees = Number(GotoPrecision, "Go to precision"),
+            RaTrackingOffset = Whole(RaTrackingOffset, "Right ascension tracking offset"),
+            Optics = new OpticsSettings
+            {
+                ApertureMm = Optional(ApertureMm, "Aperture") ?? 0,
+                FocalLengthMm = Optional(FocalLengthMm, "Focal length") ?? 0,
+                EyepieceStopMm = Optional(EyepieceStopMm, "Eyepiece field stop") ?? 0,
+                CameraWidthMm = Optional(CameraWidthMm, "Camera width") ?? 0,
+                CameraHeightMm = Optional(CameraHeightMm, "Camera height") ?? 0
+            },
+            InstrumentName = InstrumentName.Trim().Length == 0 ? null : InstrumentName.Trim(),
+            InstrumentDescription = InstrumentDescription.Trim().Length == 0 ? null : InstrumentDescription.Trim(),            Voice = Voice,
             VoiceMuted = [.. _muted.Order()],
             // The number left on show is not a choice.
             VoicePrefix = VoicePrefix.Trim() == UsualPrefix ? null : VoicePrefix.Trim(),
@@ -895,6 +999,8 @@ public sealed class SlotSetupViewModel : ObservableObject
     private JsonObject DriverValues(JsonObject saved)
     {
         var values = (JsonObject)saved.DeepClone();
+        // The simulator's old switches are in the Can section now.
+        values.Remove("capabilities");
         foreach (var field in DriverFields)
         {
             var text = Fields.GetValueOrDefault(field.Key, "").Trim();
@@ -948,6 +1054,9 @@ public sealed class SlotSetupViewModel : ObservableObject
             _ => saved
         };
     }
+
+    // Nothing known shows as an empty box.
+    private static string Size(double millimetres) => millimetres > 0 ? Text(millimetres) : "";
 
     private (string, string, string, string, string, string) SiteBoxes =>
         (_choice, Latitude, Longitude, Elevation, SiteName, Temperature);
