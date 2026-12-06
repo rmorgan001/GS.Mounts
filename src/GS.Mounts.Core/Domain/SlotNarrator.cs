@@ -129,7 +129,11 @@ public enum MountAnnouncement
     /// <summary>Defaults were put back.</summary>
     DefaultsReset,
     /// <summary>A command from a page was refused; whatever the mount is doing goes on.</summary>
-    Refused
+    Refused,
+    /// <summary>pPEC training began.</summary>
+    PPecTrainingOn,
+    /// <summary>pPEC training ended.</summary>
+    PPecTrainingOff
 }
 
 /// <summary>The groups of announcements a mount can leave unsaid.</summary>
@@ -166,7 +170,8 @@ public static class VoiceAreas
             or MountAnnouncement.Stop or MountAnnouncement.SpiralNew or MountAnnouncement.SpiralIn
             or MountAnnouncement.SpiralOut or MountAnnouncement.SpiralClear => VoiceArea.Slewing,
         MountAnnouncement.TrackingOn or MountAnnouncement.TrackingOff or MountAnnouncement.Sidereal
-            or MountAnnouncement.Lunar or MountAnnouncement.Solar or MountAnnouncement.King => VoiceArea.Tracking,
+            or MountAnnouncement.Lunar or MountAnnouncement.Solar or MountAnnouncement.King
+            or MountAnnouncement.PPecTrainingOn or MountAnnouncement.PPecTrainingOff => VoiceArea.Tracking,
         MountAnnouncement.Parked or MountAnnouncement.Unparked or MountAnnouncement.SlewPark
             or MountAnnouncement.SlewHome or MountAnnouncement.Home or MountAnnouncement.ParkSet
             or MountAnnouncement.ParkChosen or MountAnnouncement.ParkChosenUsual or MountAnnouncement.ParkSaved

@@ -157,7 +157,7 @@ public sealed class PageFailureTests : IDisposable
     public void No_card_sets_its_error_without_reporting_it()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
-        foreach (var card in new[] { "SnapCard", "ChartsCard", "Model3DCard", "SupportCard" })
+        foreach (var card in new[] { "SnapCard", "ChartsCard", "Model3DCard", "ServerSettings" })
         {
             var text = File.ReadAllText(Path.Combine(pages, card + ".razor"));
             text.ShouldNotContain("_error = e.Message", customMessage: card);

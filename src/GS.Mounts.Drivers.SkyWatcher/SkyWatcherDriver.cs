@@ -31,7 +31,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// </summary>
 public sealed class SkyWatcherDriver
     : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard,
-        IStopSafety
+        IStopSafety, IPPec
 {
     // Counter zero is 0x800000 on the wire.
     private const long Datum = 0x800000;
@@ -65,6 +65,7 @@ public sealed class SkyWatcherDriver
     private readonly int[] _stopsAtStart = new int[2];
 
     private bool _pPecOn;
+    private volatile bool _pPecTraining;
     // Alternate pPEC has turned the correction off for a pulse and the mount has not yet taken it back on.
     private volatile bool _pPecSuspended;
     private IMountLink? _link;
@@ -158,6 +159,9 @@ public sealed class SkyWatcherDriver
     /// <summary>pPEC is on.</summary>
     public bool PPecOn => _pPecOn;
 
+    /// <inheritdoc />
+    public bool PPecTraining => _pPecTraining;
+
     // A digit of the capabilities (:qx010000): A, B, C, D, E, F, the bits as the command list gives them.
     private bool Capable(int digit, int mask) =>
         _capabilityBits[0] is { } bits && bits.Length > digit && (HexDigit(bits[digit]) & mask) != 0;
@@ -207,6 +211,8 @@ public sealed class SkyWatcherDriver
         }
         // The controller keeps pPEC on from whoever turned it on: digit A, bit 1.
         _pPecOn = CanPPec && Capable(0, 0x2);
+        // Digit A, bit 0: a training goes on in the controller, whoever is connected.
+        _pPecTraining = CanPPec && Capable(0, 0x1);
         ApplyOptions(cancellationToken);
         HasHomeSensor = Axes.All(a => _capabilityBits[Index(a)] is { Length: >= 2 } bits && (HexDigit(bits[1]) & 4) != 0);
     }
@@ -235,7 +241,18 @@ public sealed class SkyWatcherDriver
     /// <summary>Starts or stops training pPEC (<c>:W</c> 0 and 1), when the mount has it.</summary>
     public void SetPPecTraining(bool on)
     {
-        if (CanPPec) Ask(Axis.Axis1, 'W', SkyWatcherProtocol.Hex24(on ? 0 : 1), RequestKind.Set);
+        if (!CanPPec) return;
+        Ask(Axis.Axis1, 'W', SkyWatcherProtocol.Hex24(on ? 0 : 1), RequestKind.Set);
+        _pPecTraining = on;
+    }
+
+    /// <inheritdoc />
+    public bool ReadPPecTraining()
+    {
+        // A mount that does not answer is taken to be as it was.
+        if (CanPPec && ReadCapabilityBits(Axis.Axis1, CancellationToken.None) is { Length: > 0 } bits)
+            _pPecTraining = (HexDigit(bits[0]) & 0x1) != 0;
+        return _pPecTraining;
     }
 
     /// <summary>Turns an axis's encoder on or off (<c>:W</c> 4 and 5), when the mount has them.</summary>

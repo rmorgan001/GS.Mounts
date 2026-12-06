@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
@@ -76,7 +77,7 @@ public sealed class MountPanel(
             // From the position the snapshot already has: drawing a page asks the mount nothing.
             mount is not null && !stale && snapshot is not null
             && mount.Layer.CanFlipSideOfPier(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            mount?.Options.EquatorialSystem);
+            mount?.Options.EquatorialSystem, mount?.PPec?.Read());
     }
 
     private static ChartScales Scales(ActiveMount mount)
@@ -110,6 +111,34 @@ public sealed class MountPanel(
     {
         Ui("StopSnap", $"{port}");
         session.ActiveOrNull?.Snap?.Stop(port);
+    }
+
+    public void SetPPec(bool on)
+    {
+        Ui("SetPPec", $"{on}");
+        Correction().SetOn(on);
+        settings.UpdateSlot(session.Slot, slot =>
+        {
+            var driver = (JsonObject)slot.DriverSettings.DeepClone();
+            driver["pPec"] = on;
+            return slot with { DriverSettings = driver };
+        });
+    }
+
+    public void SetPPecTraining(bool on)
+    {
+        Ui("SetPPecTraining", $"{on}");
+        var correction = Correction();
+        if (on && session.Mount.Layer.Tracking != true) throw new InvalidOperationException("Tracking must be on first");
+        correction.SetTraining(on);
+        Announce(on ? MountAnnouncement.PPecTrainingOn : MountAnnouncement.PPecTrainingOff);
+    }
+
+    private PPecControl Correction()
+    {
+        var mount = session.Mount;
+        session.RequireNotHeld();
+        return mount.PPec ?? throw new NotSupportedException("This mount has no pPEC");
     }
 
     public PhdState ReadPhd() => session.Phd.Read();

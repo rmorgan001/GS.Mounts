@@ -237,6 +237,8 @@
             <dd>In the middle of the direction pad: ends the motion at once, without asking. Tracking carries on.</dd>
             <dt>Hand control window</dt>
             <dd>The icon at the top of the card opens the hand control in a window of its own. Closing the window stops any move it started.</dd>
+            <dt>pPEC</dt>
+            <dd>At the foot of the hand control, for a connected Sky-Watcher that has periodic error correction in its controller; otherwise the buttons cannot be pressed. <strong>PPEC on/off</strong> switches the correction, and the choice is kept for later connections. <strong>PPEC training</strong> asks first, and needs tracking to be on: the mount then learns its periodic error, with guiding running, and the line below shows <strong>In training</strong> until it has finished, when a correction that is on is switched off and on again to take it up. Press it again to stop early.</dd>
             <dt>One click, Flip E/W, Flip N/S</dt>
             <dd>With <strong>One click</strong> a click starts the move and the next click on any direction stops it;
                 a Stop button or leaving the page also stops it. <strong>Flip E/W</strong> and <strong>Flip N/S</strong>
@@ -344,7 +346,7 @@
 
     <section id="notices">
         <h2>Notices</h2>
-        <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again.</p>
+        <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again, until the notice is marked read; after that it is listed anew.</p>
         <dl>
             <dt>Menu and badge</dt>
             <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page shows them by level: errors and critical ones in red, warnings in amber, information in grey; it opens a panel of notices. In a window of its own, such as the hand control, it opens the panel in the window that opened it, or the Notices page in a new window if there is none.</dd>
