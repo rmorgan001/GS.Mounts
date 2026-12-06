@@ -21,7 +21,7 @@ using System.Globalization;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
-/// <summary>The live monitor or one log file, filtered, newest first.</summary>
+/// <summary>The live monitor or one log file, filtered, in the order written: the newest last.</summary>
 public sealed class LogsViewModel(ILogSource source) : ObservableObject
 {
     // What the link logs of its exchanges, whatever their level.
@@ -117,7 +117,7 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
             var all = File.Length == 0 ? source.Live() : source.Read(File);
             var matching = all.Where(Passes).ToList();
             Matching = matching.Count;
-            Entries = [.. Enumerable.Reverse(matching).Take(Shown)];
+            Entries = [.. matching.TakeLast(Shown)];
             _reported = null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

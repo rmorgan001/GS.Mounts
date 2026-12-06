@@ -781,6 +781,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Enregistrer les réglages</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Exporter les réglages</value></data>
   <data name="HintExportSettings" xml:space="preserve"><value>Écrire les réglages enregistrés dans un fichier JSON</value></data>
+  <data name="HintImportServer" xml:space="preserve"><value>Reprendre les réglages d’un fichier JSON</value></data>
   <data name="FlipAvailable" xml:space="preserve"><value>Un retournement est possible d’ici</value></data>
   <data name="FlipSopAsk" xml:space="preserve"><value>Valider le retournement ?</value></data>
   <data name="FlipAz" xml:space="preserve"><value>Inverser l’azimut</value></data>

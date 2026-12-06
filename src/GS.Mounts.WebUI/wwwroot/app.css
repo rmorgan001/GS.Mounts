@@ -491,7 +491,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-live.on .dot { background: var(--green); }
 .coord-panel dl.cp-rows { display: flex; flex-wrap: wrap; flex: 1; margin: 0; }
 .cp-row { flex: 1 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .45rem; padding: .15rem .75rem; border-radius: var(--radius-sm); }
-.cp-row + .cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }
+.cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }
 .cp-row dt { font-size: .92rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cp-row.ra { cursor: pointer; user-select: none; min-width: 11rem; }
@@ -717,8 +717,9 @@ details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); 
 .health-thresholds .setting-help > details.help-tip { margin: 0; order: -1; }
 .health-thresholds details.help-tip > p { top: auto; left: calc(18px + 1.35rem + 14px); right: 18px; margin-top: 4px; }
 /* Cards dragged by their headings into another order. */
-[data-cards] > [data-card] > h3 { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.cards [data-card][data-card-dragging] { opacity: .5; }
+[data-cards] > [data-card][data-handle], [data-cards] > [data-card] > h3 { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cards [data-card][data-card-dragging], [data-handle][data-card-dragging] { opacity: .5; }
+[data-handle][data-card-target] { outline: 2px dashed var(--green); outline-offset: -2px; }
 [data-card-dragging] > h3 { cursor: grabbing; }
 .cards [data-card][data-card-target] { outline: 2px dashed var(--green); outline-offset: 2px; }
 details.advanced { margin-top: 8px; }

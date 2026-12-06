@@ -4,7 +4,8 @@
 // allows this with data-cards="name", and each of its cards is named with data-card. The cards are not moved in
 // the page, whose parts the server keeps track of: only the order they are shown in is changed.
 (function () {
-    var heading = '[data-cards] > [data-card] > h3';
+    // What is taken hold of: a card's heading, or the whole of one that says it is its own handle.
+    var heading = '[data-cards] > [data-card] > h3, [data-cards] > [data-card][data-handle]';
     var kept = {}; // for a browser that keeps nothing: the order lasts until the page is left
     var held = null; // the card being dragged
 
@@ -83,7 +84,7 @@
     document.addEventListener('pointerdown', function (e) {
         var handle = e.button === 0 && e.target.closest && e.target.closest(heading);
         if (!handle) return;
-        held = { card: handle.parentElement, pointer: e.pointerId, x: e.clientX, y: e.clientY, moving: false, target: null };
+        held = { card: handle.hasAttribute('data-handle') ? handle : handle.parentElement, pointer: e.pointerId, x: e.clientX, y: e.clientY, moving: false, target: null };
     });
 
     document.addEventListener('pointermove', function (e) {
