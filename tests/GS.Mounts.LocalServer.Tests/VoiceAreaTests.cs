@@ -114,7 +114,7 @@ public sealed class VoiceAreaTests : IDisposable
     [InlineData(MountAnnouncement.GuideNorth, VoiceArea.GuidePulses)]
     [InlineData(MountAnnouncement.PierEast, VoiceArea.SyncAndPier)]
     [InlineData(MountAnnouncement.Error, VoiceArea.Errors)]
-    [InlineData(MountAnnouncement.LimitReached, VoiceArea.Errors)]
+    [InlineData(MountAnnouncement.LimitReached, VoiceArea.Limits)]
     [InlineData(MountAnnouncement.SettingsImported, VoiceArea.Setup)]
     public void Each_is_in_the_area_expected(MountAnnouncement what, VoiceArea area) => what.Area().ShouldBe(area);
 
@@ -131,6 +131,23 @@ public sealed class VoiceAreaTests : IDisposable
 
         Times("synced").ShouldBe(1);
         Times("tracking on").ShouldBe(0);
+    }
+
+    // A limit stop is a safety event: errors can be muted and it still heard, or the other way about.
+    [Theory]
+    [InlineData(VoiceArea.Errors, 1)]
+    [InlineData(VoiceArea.Limits, 0)]
+    public void A_limit_is_muted_with_its_own_area_and_not_with_errors(VoiceArea muted, int heard)
+    {
+        _h.Settings.UpdateSlot(1, s => s with { VoiceMuted = [muted] });
+        _slots[1].Connect(1);
+
+        Directory.Panel(1).Announce(MountAnnouncement.LimitReached);
+        Directory.Panel(1).Announce(MountAnnouncement.Synced);
+        Settle();
+
+        Times("limit").ShouldBe(heard);
+        Times("synced").ShouldBe(1);
     }
 
     [Fact]
@@ -347,12 +364,12 @@ public sealed class VoiceAreaTests : IDisposable
         group.Success.ShouldBeTrue();
         group.Groups[1].Value.Contains("disabled").ShouldBe(!voice);
         var boxes = Regex.Matches(group.Groups[2].Value, "<input [^>]*type=\"checkbox\"[^>]*>");
-        boxes.Count.ShouldBe(9);
+        boxes.Count.ShouldBe(10);
         boxes.ShouldAllBe(b => b.Value.Contains("checked"));
         foreach (var name in new[]
                  {
                      "Connection", "Slewing", "Tracking", "Park and home", "Hand control", "Guide pulses",
-                     "Sync and pier side", "Errors", "Setup"
+                     "Sync and pier side", "Errors", "Limits", "Setup"
                  })
             group.Groups[2].Value.ShouldContain(name);
     }

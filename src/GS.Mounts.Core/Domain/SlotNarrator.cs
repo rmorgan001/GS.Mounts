@@ -157,6 +157,8 @@ public enum VoiceArea
     SyncAndPier,
     /// <summary>Faults and refused commands.</summary>
     Errors,
+    /// <summary>An axis limit passed or reached.</summary>
+    Limits,
     /// <summary>The setup page.</summary>
     Setup
 }
@@ -181,7 +183,8 @@ public static class VoiceAreas
         >= MountAnnouncement.MoveUp and <= MountAnnouncement.FlipNorthSouthOff => VoiceArea.HandControl,
         >= MountAnnouncement.GuideNorth and <= MountAnnouncement.PulseRateUsual => VoiceArea.GuidePulses,
         MountAnnouncement.Synced or MountAnnouncement.PierEast or MountAnnouncement.PierWest => VoiceArea.SyncAndPier,
-        MountAnnouncement.Error or MountAnnouncement.Refused or MountAnnouncement.LimitReached => VoiceArea.Errors,
+        MountAnnouncement.Error or MountAnnouncement.Refused => VoiceArea.Errors,
+        MountAnnouncement.LimitReached => VoiceArea.Limits,
         MountAnnouncement.SettingsSaved or MountAnnouncement.SettingsImported
             or MountAnnouncement.DefaultsReset => VoiceArea.Setup,
         _ => throw new ArgumentOutOfRangeException(nameof(what), what, "No area has been given to it")

@@ -784,7 +784,7 @@ The notification area shows GSServer's Green Swamp icon (`LocalServer/Resources/
 
 ## Voice areas (owner, 2026-11-28)
 
-Spoken announcements now cover the pages' buttons, in nine areas ticked under **Announce** in a mount's Voice card
+Spoken announcements now cover the pages' buttons, in ten areas ticked under **Announce** in a mount's Voice card
 (`voiceMuted` lists the unticked ones; empty by default, so all are spoken). The master switch is still off by default.
 
 | Area | Spoken |
@@ -797,6 +797,7 @@ Spoken announcements now cover the pages' buttons, in nine areas ticked under **
 | Guide pulses | guide buttons (once a press) and pulse rate: page buttons only |
 | Sync and pier side | synced, pier east and west |
 | Errors | faults, failed slews and commands refused on the mount's pages |
+| Limits | an axis limit passed or reached, said "limit" (its own area since 2026-12-07, so that errors can be muted and it still heard) |
 | Setup | saved, imported, reset to defaults |
 
 Silent: theme, text size, breakout, help, dialog openers and Cancel, Sites, Logs, Settings page, STOP ALL's button itself
