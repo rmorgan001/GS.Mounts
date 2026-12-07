@@ -1044,14 +1044,24 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Commands(":P").ShouldBe([command]);
     }
 
+    // As GSServer does: half of sidereal, set whether or not it was asked for.
     [Fact]
-    public void The_ST4_guide_rate_is_left_as_the_mount_has_it_unless_one_is_chosen()
+    public void The_ST4_guide_rate_is_half_of_sidereal_unless_another_is_chosen()
     {
         Everything();
         Started();
 
+        _mount.Commands(":P").ShouldBe([":P12"]);
+        SkyWatcherSettingsDescriptor.Default("st4GuideRate").ShouldBe("0.5");
+    }
+
+    [Fact]
+    public void The_ST4_guide_rate_is_left_as_the_mount_has_it_when_its_own_is_chosen()
+    {
+        Everything();
+        Started(s => s["st4GuideRate"] = "Mount's own");
+
         _mount.Commands(":P").ShouldBeEmpty();
-        SkyWatcherSettingsDescriptor.Default("st4GuideRate").ShouldBe("Mount's own");
     }
 
     [Fact]
