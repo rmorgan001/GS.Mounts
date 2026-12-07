@@ -1323,3 +1323,26 @@ browser.
 A first start, in a folder with no settings or sites file of any kind, saves the site Launch Complex 39 and sets up mount 1 as
 the simulator My-Sim (German equatorial) there, with the voice on and the park position Park Home
 (`docs/specs/new-install-defaults.md`). Existing installations are not touched.
+
+## Gamepad, GPS and a review (owner, 2026-12-06)
+
+- **Learn found nothing** (`aa37eaf`): Windows' joystick interface names every pad "Microsoft PC-joystick driver", and the
+  server picked a pad by name, so it always read the first, an ASUS pad with no buttons; the Xbox 360 pad beside it could
+  not be chosen. Pads are now labelled with maker and product (`045E:028E`), and for two alike their place; with no
+  choice made, the first pad that has buttons is read.
+- **Handles** (`e94811a`): each call into the joystick interface leaves handles behind (measured about 9 for
+  `joyGetPosEx` on a pad and for `joyGetDevCapsW`), and the pad was looked at 30 times a second with every pad
+  enumerated each time. The pads are found every two seconds now; the handle count still rose about 13 a second, down
+  from about 80.
+- **"Rejoining server" after Retrieve** was not a defect: the server was run under Visual Studio, whose debugger stopped
+  every thread at the GPS read's `TimeoutException`. Untick "Break when thrown" for `System.TimeoutException`.
+- **GPS dialog** (`c8251b7`): the wait is 20 seconds to start, 5 to 120, and is kept with the port and speed; the
+  settings are side by side. The receiver needed more than 10 seconds for a position.
+- **Origin check** (`ef201cb`): the web server's circuit hub accepted a web socket from any origin (a page of another site
+  could open one to 127.0.0.1); a request whose `Origin` is not the server's own address is now refused with 403.
+- **Xbox pads through XInput** (`346c3f3`): leaves no handles behind (20,000 polls left the count unchanged); buttons keep
+  the names they had. Not yet tried on a real pad; other pads still use the joystick interface.
+- **Review**: no warnings suppressed, no `async void`, no empty catches, no vulnerable packages, translations complete.
+  Open: `PointingLayer.EndMotion` waits without a limit under the command lock (not shown to be a defect); gaps against
+  GSServer are in `GSSERVER-GAPS.md`. Documents brought up to date: the README warning, `OPEN-ITEMS.md`,
+  `GSSERVER-GAPS.md`.

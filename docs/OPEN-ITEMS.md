@@ -1,9 +1,28 @@
 # Open items
 
-What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. Detail is in `PROGRESS.md`.
+What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; the items named under "Changed on
+2026-12-06" below were brought up to date at `346c3f3`. Detail is in `PROGRESS.md`.
 
 **Checked** says an item was looked at again on 2026-11-30 and still holds. Items without it are carried over from
-2026-11-28 and have not been looked at since.
+2026-11-28 and have not been looked at since. Items not named under 2026-12-06 have not been looked at since.
+
+## Changed on 2026-12-06
+
+- The Sky-Watcher driver exists (see `SKYWATCHER-DRIVER.md`) and is tested against a protocol-level fake controller
+  only. The Celestron project is still empty.
+- The GPS reader has been run against a receiver by the owner (COM4): it gave a position once the wait was 20 seconds.
+  The wait is now 20 seconds to start, 5 to 120, and remembered.
+- The gamepad's Learn works on a real Xbox 360 pad through Windows' joystick interface. The Xbox pad is now read through
+  XInput instead (`346c3f3`), which has **not yet been tried on a real pad**; other pads still use the joystick
+  interface, which leaves handles behind (about 13 a second while running).
+- The web server refuses a request whose `Origin` is not its own address (`ef201cb`); before, a page of another site
+  could open a circuit's web socket to it. Tested; nothing in the browser was seen.
+- Found in a review of 2026-12-06, not yet looked at: `PointingLayer.EndMotion` waits on the motion's task with no limit
+  while holding the command lock (`PointingLayer.cs`, about line 1866). Whether a driver that hangs can keep Abort from
+  running is **not shown either way**.
+- GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: the ST-4 guide rate,
+  a maximum slew rate setting, and Notes. See that file.
+- The tests use xunit 2.9.3, which NuGet lists as legacy (xunit.v3 is its successor).
 
 ## Safety choices to revisit
 
@@ -21,13 +40,13 @@ What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. De
 
 | Item | Checked |
 |---|---|
-| Nothing has run on a real mount. The Sky-Watcher and Celestron driver projects are empty. | Yes |
+| Nothing has run on a real mount. The Sky-Watcher driver is written and tested against a fake controller; the Celestron project is empty. (Rewritten 2026-12-06.) | Yes |
 | The installer is built, installed silently and uninstalled by CI. It has **not been run by hand** on a desktop. | Yes |
 | The COM test scripts (`tests/Test-Com.ps1`) are not run by CI, and have not run since the site properties became writable and the names changed. | CI part |
 | Self-elevation, and elevated with non-elevated clients, are untested on the present server. | |
 | Milestone 1 checks are not done. The express-wait criterion was missed earlier and awaits the owner. | |
 | The Windows voice has not been heard; tests use a stand-in. Voices were only listed. | |
-| The GPS reader has not been run against a receiver. | |
+| ~~The GPS reader has not been run against a receiver.~~ Run by the owner on 2026-12-06; see above. | |
 | The auto home pop-up, Mount health and the Main tab's switches have been run on the simulator only; the pop-up has not been seen in a browser. | Yes |
 | Sleep and wake: the power registration is accepted by Windows, but the computer has **not been slept or woken** with it, attended or by a timer. | |
 | Serial fault: a mount that does not confirm its stop after the line reopens is **disconnected** rather than resumed. Proven with stand-in transports only. | |
@@ -76,11 +95,12 @@ What is known and not done, to look at later. As of 2026-11-30, at `967ea82`. De
 
 ## Not built or not ported
 
-- Encoders, alternate PPEC, GoTo Dec pulse and full current: left out until a Sky-Watcher driver exists.
-- GPS: setting the computer's clock.
+- Encoders, alternate PPEC, GoTo Dec pulse and full current: built in the Sky-Watcher driver (2026-12-02), not tried on a
+  real mount.
+- GPS: setting the computer's clock is built (it needs the server to run as an administrator).
 - Voice: spiral search messages, a separate limit warning, hand control speed, PEC, alignment, gamepad and
   mouse-lock messages, and a server-wide on/off.
-- Spiral search: step sizes, limits and camera figures are not remembered; GPS port and speed likewise.
+- Spiral search: step sizes, limits and camera figures are remembered now, and so are the GPS port, speed and wait.
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is off and not implemented.
 

@@ -28,7 +28,12 @@ locator and Plot tabs; trace logger.
 - 3D model axis offsets: the existing RA and Dec adjust boxes stand for GSServer's offsets. Pier height (100 to 1000 mm, usually 500) and pivot arm (0 to 500 mm, usually 130) are added to the 3D options; they shape the pier drawn under models not assembled from parts.
 
 - Gamepad: buttons only, one pad for the server, mapped once for every mount, with a selector for the one mount it
-  drives (a pad cannot be shared). It is read through Windows' joystick interface, not DirectX as GSServer does.
+  drives (a pad cannot be shared). An Xbox pad is read through XInput, as GSServer does (2026-12-06; first it was
+  through Windows' joystick interface, which leaves handles behind at every look), named as the joystick interface
+  names it so that earlier assignments hold. Any other pad is still read through the joystick interface, which lists
+  two pads of one make under one name, so a pad's label carries its maker and product (`045E:028E`) and, for two alike,
+  its place. While an Xbox pad is connected the joystick interface's own entry for a Microsoft pad is left out of the
+  list.
   Left out: sync (it has no target here), the focus actions, the volume actions, start-on-startup, the delay and
   the double-click speed. The pad does not ask first where a button would ask on the page (park, find home).
   The Settings page and a window of its own hold the mapping, with Learn for each action.
@@ -38,6 +43,8 @@ locator and Plot tabs; trace logger.
 - Move rates and pulse rates are cards of the setup page, each with a Reset, not dialogs.
 - Setup cards (and the Main tab's) fold to their headings with a click; the Main tab has no reset of its order.
 - The GPS lookup is on the Sites page when adding or editing a site, not on the mount's site card.
+- GPS wait (2026-12-06): GSServer's is not kept; here it is 20 seconds to start, 5 to 120 (a receiver can take more
+  than 10 seconds to give a position), and is kept with the port and speed in the server settings (`gpsTimeout`).
 
 - Batch 1: the sizes are saved in millimetres, as the spiral search shows them; GSServer saved metres. The area is worked
   out from the aperture, with no allowance for a central obstruction (GSServer has none either).
@@ -45,7 +52,7 @@ locator and Plot tabs; trace logger.
 - Batch 2, **global stop**: not built. GSServer's is a keyboard hook on the whole computer that stops the mount on any
   key press. A web server should not listen to every key typed on the machine, and STOP ALL is on every page.
 - Batch 2, **RA gauge flip**: already there as the gauges' "flip" box, kept per browser.
-- Batch 5, **beeps**: done as server settings (allow, pitch 37 to 32767 Hz, length 0 to 5000 ms); the beep sounds when a slew is complete even with the voice off. Still to do in batch 5: Cartes du Ciel address, gamepad mapping, alignment model, 3D model offsets, front graphic.
+- Batch 5, **beeps**: done as server settings (allow, pitch 37 to 32767 Hz, length 0 to 5000 ms); the beep sounds when a slew is complete even with the voice off. The rest of batch 5 is done too, but for the alignment model and the front graphic, which are under Differences above.
 - Added at the owner's request during the work: a **Visible tabs** card on the setup page hides the Charts, Snap, 3D model and Stats tabs for a mount (Main and Setup always show).
 - Batch 4: the spiral search keeps its two steps and its limits switch. GSServer's distance is the search's reach, a
   result, so it is not kept; GSServer's pause and speed have no counterpart here. The GPS port and speed are kept for
@@ -59,3 +66,21 @@ locator and Plot tabs; trace logger.
   logged in the monitor and does not change the last declination direction.
 - Batch 2, the park, find home and connect questions are per mount and on by default, as in GSServer. They ask on these
   pages only; ASCOM applications are never asked. The Model 3D page's connect button does not ask.
+
+## Found missing on 2026-12-06 (review; not on the "Left out" list, not built)
+
+Compared by name and by use against GSServer's `SkySettings` and `Settings`, and then by hand where the names differ.
+
+- **ST-4 guide rate**: GSServer sends it to the mount when it connects (`SkySetSt4GuideRate`, 1, 0.75, 0.5, 0.25 or
+  0.125). Nothing here sets it.
+- **Maximum slew rate**: GSServer's `MaxSlewRate` (2 to 8 degrees a second) limits a goto's speed. No such setting
+  was found here.
+- **Notes**: GSServer's Notes page (templates, a rich text log, printing). Not here.
+- **Not found by name, not checked further**: the 3D model's beam width and intensity factor, and the chart's Y axis
+  centre. They may be here under other names.
+- **Voice**: messages for the spiral search, a separate limit warning, hand control speed, PEC, alignment, gamepad and
+  mouse lock (as in `OPEN-ITEMS.md`).
+- **Gamepad**: sync, the focus and volume actions, start on startup, the delay and the double-click speed (see the
+  gamepad difference above).
+- Worth asking the owner again: PEC, RA backlash and the focuser are on the "Left out" list but are what imaging
+  users often rely on.
