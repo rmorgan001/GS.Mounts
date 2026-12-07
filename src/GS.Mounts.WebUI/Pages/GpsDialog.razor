@@ -7,31 +7,35 @@
 <div class="confirm-backdrop" @onkeydown="Key">
     <div class="confirm gps-dialog" role="dialog" aria-modal="true" aria-label="GPS">
         <h3>GPS</h3>
-        <label>@Text["Port"]
-            <select @bind="View.Port" disabled="@View.Busy">
-                @foreach (var port in View.Ports)
-                {
-                    <option value="@port">@port</option>
-                }
-            </select>
-        </label>
+        <div class="gps-settings">
+            <label>@Text["Port"]
+                <select @bind="View.Port" disabled="@View.Busy">
+                    @foreach (var port in View.Ports)
+                    {
+                        <option value="@port">@port</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["Baud"]
+                <select @bind="View.Baud" disabled="@View.Busy">
+                    @foreach (var baud in Speeds)
+                    {
+                        <option value="@baud">@baud</option>
+                    }
+                </select>
+            </label>
+            <label>@Text["GpsTimeout"]
+                <input type="number" min="5" max="120" @bind="View.TimeoutSeconds" disabled="@View.Busy" />
+            </label>
+        </div>
         @if (View.NoPorts)
         {
             <p role="status">@Text["NoSerialPorts"]</p>
         }
-        <label>@Text["Baud"]
-            <select @bind="View.Baud" disabled="@View.Busy">
-                @foreach (var baud in Speeds)
-                {
-                    <option value="@baud">@baud</option>
-                }
-            </select>
-        </label>
-        <label>@Text["GpsTimeout"] <input type="number" min="1" max="120" @bind="View.TimeoutSeconds" disabled="@View.Busy" /></label>
-        <div class="row">
+        <div class="gps-read">
             <label class="check"><input type="checkbox" @bind="View.Gga" disabled="@View.Busy" /> GGA</label>
             <label class="check"><input type="checkbox" @bind="View.Rmc" disabled="@View.Busy" /> RMC</label>
-            <button type="button" disabled="@View.Busy" @onclick="Retrieve" title="@Text["HintGpsRead"]">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
+            <button type="button" class="gps-retrieve" disabled="@View.Busy" @onclick="Retrieve" title="@Text["HintGpsRead"]">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
         </div>
         @if (View.ErrorMessage is { } refused)
         {
@@ -39,7 +43,7 @@
         }
         @if (View.Fix is { } fix)
         {
-            <dl>
+            <dl class="gps-fix">
                 <dt>NMEA</dt><dd>@fix.Tag</dd>
                 <dt>@Text["Latitude"]</dt><dd>@fix.LatitudeDeg.ToString("0.#####", CultureInfo.CurrentCulture)</dd>
                 <dt>@Text["Longitude"]</dt><dd>@fix.LongitudeDeg.ToString("0.#####", CultureInfo.CurrentCulture)</dd>
@@ -51,7 +55,7 @@
         }
         @if (View.CanSetClock)
         {
-            <div class="row">
+            <div class="row gps-clock">
                 <button type="button" @onclick="View.SetClock" title="@Text["HintGpsClock"]">@Text["GpsSetClock"]</button>
                 @if (View.ClockMessage is { } set)
                 {
@@ -59,7 +63,7 @@
                 }
             </div>
         }
-        <div class="row">
+        <div class="row gps-foot">
             <button type="button" class="go" disabled="@(View.Fix is null)" @onclick="Accept" title="@Text["HintGpsAccept"]">@Text["Accept"]</button>
             <button type="button" @onclick="Close" title="@Text["HintCancel"]">@Text["Cancel"]</button>
         </div>

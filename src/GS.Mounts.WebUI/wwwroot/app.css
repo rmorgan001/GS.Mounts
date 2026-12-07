@@ -669,10 +669,21 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 .temperature input { flex: 1; min-width: 0; }
 
 /* ===== GPS ===== */
-.confirm.gps-dialog { width: min(26rem, 100%); max-height: 100%; overflow: auto; border-color: var(--green); }
-.gps-dialog h3 { margin: 0 0 .8rem; }
-.gps-dialog > label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-.gps-dialog dl { margin: .8rem 0; }
+.confirm.gps-dialog { width: min(36rem, 100%); max-height: 100%; overflow: auto; border-color: var(--green); display: flex; flex-direction: column; gap: 12px; }
+.gps-dialog h3, .gps-dialog p { margin: 0; }
+/* Port, speed and wait side by side, each over its box. */
+.gps-dialog .gps-settings { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+.gps-dialog .gps-settings > label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gps-dialog .gps-settings select, .gps-dialog .gps-settings input { width: 100%; flex: none; min-width: 0; }
+/* What to listen for, and the button that listens. */
+.gps-dialog .gps-read { display: flex; align-items: center; gap: 16px; }
+.gps-dialog .gps-read .gps-retrieve { margin-left: auto; }
+/* The position read: names and values in two columns. */
+.gps-dialog dl.gps-fix { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-raised); }
+.gps-dialog dl.gps-fix dt, .gps-dialog dl.gps-fix dd { margin: 0; padding: 0; }
+.gps-dialog .gps-clock { justify-content: flex-start; align-items: center; gap: 10px; }
+.gps-dialog .gps-foot { padding-top: 10px; border-top: 1px solid var(--line); }
+@media (max-width: 30rem) { .gps-dialog .gps-settings { grid-template-columns: 1fr; } }
 .gps-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 
 /* ===== Setup dialogs ===== */

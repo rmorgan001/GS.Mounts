@@ -20,7 +20,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <summary>How to read a GPS receiver.</summary>
 /// <param name="Port">The serial port.</param>
 /// <param name="Baud">Its speed.</param>
-/// <param name="TimeoutSeconds">How long to wait for a position, 1 to 120.</param>
+/// <param name="TimeoutSeconds">How long to wait for a position, 5 to 120.</param>
 /// <param name="Gga">Take GGA sentences.</param>
 /// <param name="Rmc">Take RMC sentences.</param>
 public sealed record GpsRequest(string Port, int Baud, int TimeoutSeconds, bool Gga, bool Rmc);

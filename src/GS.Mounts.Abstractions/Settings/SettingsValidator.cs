@@ -307,6 +307,7 @@ public static class SettingsValidator
             yield return new("cdcAddress", "The Cartes du Ciel address must be an IP address");
         if (server.CdcPort is < 1 or > 65535) yield return new("cdcPort", "The Cartes du Ciel port must be 1 to 65535");
         if (server.GpsBaud is < 300 or > 4_000_000) yield return new("gpsBaud", "The GPS speed must be 300 to 4000000");
+        if (server.GpsTimeout is < 5 or > 120) yield return new("gpsTimeout", "The GPS wait must be 5 to 120 seconds");
         if (server.Logging is null) yield return new("logging", "The monitor switches are missing");
         else
         {

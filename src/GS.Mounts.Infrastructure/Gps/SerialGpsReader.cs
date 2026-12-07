@@ -24,6 +24,7 @@ public sealed class SerialGpsReader(TimeProvider? time = null) : IGpsReader
 {
     // So that giving up is noticed soon, whatever the receiver does.
     private const int ReadTimeoutMs = 500;
+    private const int ShortestSeconds = 5;
     private const int LongestSeconds = 120;
     private const int LongestLine = 512;
 
@@ -40,8 +41,8 @@ public sealed class SerialGpsReader(TimeProvider? time = null) : IGpsReader
             return Task.FromException<GpsFix>(new ArgumentException("A serial port is needed"));
         if (request.Baud <= 0)
             return Task.FromException<GpsFix>(new ArgumentException("The baud rate must be above zero"));
-        if (request.TimeoutSeconds is < 1 or > LongestSeconds)
-            return Task.FromException<GpsFix>(new ArgumentException($"Wait 1 to {LongestSeconds} seconds"));
+        if (request.TimeoutSeconds is < ShortestSeconds or > LongestSeconds)
+            return Task.FromException<GpsFix>(new ArgumentException($"Wait {ShortestSeconds} to {LongestSeconds} seconds"));
         // A serial read blocks, so it has a thread of its own.
         return Task.Factory.StartNew(() => Read(request, cancellationToken), cancellationToken,
             TaskCreationOptions.LongRunning, TaskScheduler.Default);

@@ -113,7 +113,11 @@ public sealed class RememberedValuesTests : IDisposable
     {
         var server = new ServerSettings();
 
-        (server.GpsPort, server.GpsBaud).ShouldBe((null, 4800));
+        (server.GpsPort, server.GpsBaud, server.GpsTimeout).ShouldBe((null, 4800, 20));
+        SettingsValidator.Check(new ServerSettings { GpsTimeout = 4 }).Any(p => p.Path == "gpsTimeout").ShouldBeTrue();
+        SettingsValidator.Check(new ServerSettings { GpsTimeout = 121 }).Any(p => p.Path == "gpsTimeout").ShouldBeTrue();
+        SettingsValidator.Check(new ServerSettings { GpsTimeout = 5 }).Any(p => p.Path == "gpsTimeout").ShouldBeFalse();
+        SettingsValidator.Check(new ServerSettings { GpsTimeout = 120 }).Any(p => p.Path == "gpsTimeout").ShouldBeFalse();
         SettingsValidator.Check(new ServerSettings { GpsBaud = 299 }).Any(p => p.Path == "gpsBaud").ShouldBeTrue();
         SettingsValidator.Check(new ServerSettings { GpsBaud = 115200 }).Any(p => p.Path == "gpsBaud").ShouldBeFalse();
     }
@@ -121,11 +125,11 @@ public sealed class RememberedValuesTests : IDisposable
     [Fact]
     public void The_dialog_opens_on_the_port_and_speed_used_last()
     {
-        var gps = new GpsViewModel(new Receiver()) { RememberedPort = "COM7", RememberedBaud = 9600 };
+        var gps = new GpsViewModel(new Receiver()) { RememberedPort = "COM7", RememberedBaud = 9600, RememberedTimeout = 45 };
 
         gps.Open();
 
-        (gps.Port, gps.Baud).ShouldBe(("COM7", 9600));
+        (gps.Port, gps.Baud, gps.TimeoutSeconds).ShouldBe(("COM7", 9600, 45));
     }
 
     [Fact]
@@ -141,23 +145,24 @@ public sealed class RememberedValuesTests : IDisposable
     [Fact]
     public async Task Reading_remembers_what_it_read_with()
     {
-        (string Port, int Baud)? kept = null;
-        var gps = new GpsViewModel(new Receiver()) { Remember = (port, baud) => kept = (port, baud) };
+        (string Port, int Baud, int Seconds)? kept = null;
+        var gps = new GpsViewModel(new Receiver()) { Remember = (port, baud, seconds) => kept = (port, baud, seconds) };
         gps.Open();
-        (gps.Port, gps.Baud) = ("COM7", 38400);
+        (gps.Port, gps.Baud, gps.TimeoutSeconds) = ("COM7", 38400, 30);
 
         await gps.RetrieveAsync();
 
-        kept.ShouldBe(("COM7", 38400));
+        kept.ShouldBe(("COM7", 38400, 30));
     }
 
     [Fact]
     public async Task The_server_settings_hold_them()
     {
         var server = _h.Settings.Server;
-        _h.Settings.UpdateServer(server with { GpsPort = "COM7", GpsBaud = 9600 });
+        _h.Settings.UpdateServer(server with { GpsPort = "COM7", GpsBaud = 9600, GpsTimeout = 45 });
 
         _h.Settings.Server.GpsPort.ShouldBe("COM7");
+        _h.Settings.Server.GpsTimeout.ShouldBe(45);
         await Task.CompletedTask;
     }
 

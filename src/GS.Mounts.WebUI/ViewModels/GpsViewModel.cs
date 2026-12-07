@@ -28,8 +28,11 @@ public sealed class GpsViewModel(IGpsReader reader, IComputerClock? clock = null
 
     public int? RememberedBaud { get; init; }
 
-    /// <summary>Told the port and speed a read is made with.</summary>
-    public Action<string, int>? Remember { get; init; }
+    /// <summary>The seconds waited for a position last time.</summary>
+    public int? RememberedTimeout { get; init; }
+
+    /// <summary>Told the port, the speed and the seconds a read is made with.</summary>
+    public Action<string, int, int>? Remember { get; init; }
 
     /// <summary>A fix has been read and the computer can be told the time.</summary>
     public bool CanSetClock => clock is not null && Fix is not null;
@@ -65,7 +68,7 @@ public sealed class GpsViewModel(IGpsReader reader, IComputerClock? clock = null
     /// <summary>The computer was asked for its serial ports and has none.</summary>
     public bool NoPorts { get; private set; }
     public int Baud { get; set; } = 4800;
-    public int TimeoutSeconds { get; set; } = 10;
+    public int TimeoutSeconds { get; set; } = 20;
     public bool Gga { get; set; } = true;
     public bool Rmc { get; set; } = true;
     public bool Busy => _reading is not null;
@@ -113,6 +116,7 @@ public sealed class GpsViewModel(IGpsReader reader, IComputerClock? clock = null
         {
             _applied = true;
             if (RememberedBaud is { } baud) Baud = baud;
+            if (RememberedTimeout is { } seconds) TimeoutSeconds = seconds;
             if (Port.Length == 0 && RememberedPort is { } port) Port = port;
         }
         if (!Ports.Contains(Port)) Port = Ports.Count > 0 ? Ports[0] : "";
@@ -137,7 +141,8 @@ public sealed class GpsViewModel(IGpsReader reader, IComputerClock? clock = null
             ErrorMessage = Port.Length == 0 ? "A serial port is needed" : "Choose GGA, RMC or both";
             return;
         }
-        Remember?.Invoke(Port, Baud);
+        // A wait that cannot be used is not kept; the read says so.
+        Remember?.Invoke(Port, Baud, Math.Clamp(TimeoutSeconds, 5, 120));
         ClockMessage = null;
         using var reading = new CancellationTokenSource();
         _reading = reading;
