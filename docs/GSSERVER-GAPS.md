@@ -8,7 +8,7 @@ plan are recorded under "Differences" as they happen.
 
 PEC beyond pPEC (on, mode, worm file, 360 file, offset); no sync past meridian; hand control anti RA/Dec, mode and
 speed; RA backlash; focuser and rotator; DarkSky key; sleep mode, start minimized, hardware acceleration switch; pole
-locator and Plot tabs; trace logger.
+locator and Plot tabs; trace logger; the Notes page (templates, a rich text log, printing).
 
 ## Batches
 
@@ -84,11 +84,11 @@ Compared by name and by use against GSServer's `SkySettings` and `Settings`, and
 - **Maximum slew rate**: GSServer's `MaxSlewRate` (2 to 8 degrees a second) limits a goto's speed. Not wanted: a
   Sky-Watcher controller sets its own goto speed and it cannot be changed, and the move rates (`SlotSettings.MoveRates`,
   now set in setup) cover manual moves. The simulator has its own `MaximumRate`.
-- **Notes**: GSServer's Notes page (templates, a rich text log, printing). Not here.
 - **Not found by name, not checked further**: the 3D model's beam width and intensity factor, and the chart's Y axis
   centre. They may be here under other names.
-- **Voice**: messages for the spiral search, a separate limit warning, hand control speed, PEC, alignment, gamepad and
-  mouse lock (as in `OPEN-ITEMS.md`).
+- **Voice**: the spiral search, hand control rate, pPEC training and limit messages are built (`SlotNarrator`; a limit
+  is spoken as "limit", as GSServer's alarm does, and no longer as "error"). Still without a message: the gamepad and
+  mouse lock (alignment is left out with the model).
 - **Gamepad**: sync, the focus and volume actions, start on startup, the delay and the double-click speed (see the
   gamepad difference above).
 - Worth asking the owner again: PEC, RA backlash and the focuser are on the "Left out" list but are what imaging

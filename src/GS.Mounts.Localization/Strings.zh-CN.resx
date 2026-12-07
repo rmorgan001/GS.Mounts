@@ -512,6 +512,7 @@
   <data name="SaySynced" xml:space="preserve"><value>已同步</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>停放位置已设定</value></data>
   <data name="SayError" xml:space="preserve"><value>错误</value></data>
+  <data name="SayLimitReached" xml:space="preserve"><value>限位</value></data>
   <data name="SayRefused" xml:space="preserve"><value>错误</value></data>
   <data name="SayConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="SayDisconnected" xml:space="preserve"><value>已断开</value></data>

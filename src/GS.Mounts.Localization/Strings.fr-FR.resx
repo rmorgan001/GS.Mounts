@@ -512,6 +512,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisé</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>position de parc définie</value></data>
   <data name="SayError" xml:space="preserve"><value>erreur</value></data>
+  <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>erreur</value></data>
   <data name="SayConnected" xml:space="preserve"><value>connectée</value></data>
   <data name="SayDisconnected" xml:space="preserve"><value>déconnectée</value></data>

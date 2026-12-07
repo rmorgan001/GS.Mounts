@@ -222,10 +222,13 @@ internal sealed class MountConnection : IDisposable
         {
             Alert(AlertCatalog.Fault(_slot, "Park"), AlertSeverity.Critical, "Safety",
                 $"A limit was reached; parking at {name}");
+            _services.Voice?.Say(_slot, MountAnnouncement.LimitReached);
             Save(slot => slot with { Park = slot.Park with { Name = name } });
         };
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
-        layer.Faulted += (_, _) => _services.Voice?.Say(_slot, MountAnnouncement.Error);
+        // A limit passed is spoken as one, as GSServer's alarm is, and not as a general error.
+        layer.Faulted += (_, _) => _services.Voice?.Say(_slot,
+            layer.FaultKind == FaultKind.Limit ? MountAnnouncement.LimitReached : MountAnnouncement.Error);
         layer.SlewFailed += (_, message) =>
         {
             Alert(AlertCatalog.Slew(_slot), AlertSeverity.Error, "Mount", message);

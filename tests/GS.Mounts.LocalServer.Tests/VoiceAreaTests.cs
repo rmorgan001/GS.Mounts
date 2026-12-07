@@ -114,6 +114,7 @@ public sealed class VoiceAreaTests : IDisposable
     [InlineData(MountAnnouncement.GuideNorth, VoiceArea.GuidePulses)]
     [InlineData(MountAnnouncement.PierEast, VoiceArea.SyncAndPier)]
     [InlineData(MountAnnouncement.Error, VoiceArea.Errors)]
+    [InlineData(MountAnnouncement.LimitReached, VoiceArea.Errors)]
     [InlineData(MountAnnouncement.SettingsImported, VoiceArea.Setup)]
     public void Each_is_in_the_area_expected(MountAnnouncement what, VoiceArea area) => what.Area().ShouldBe(area);
 

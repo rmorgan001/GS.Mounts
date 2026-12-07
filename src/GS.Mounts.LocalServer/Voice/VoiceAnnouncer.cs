@@ -126,7 +126,8 @@ public sealed class VoiceAnnouncer
         {
             var mount = _settings.GetSlot(slot);
             // After any of these, the slew under way has not completed, spoken of or not.
-            if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error)
+            if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error
+                or MountAnnouncement.LimitReached)
                 _narrators[slot - 1].Interrupted();
             if (!mount.Voice) return;
             if (mount.VoiceMuted.Contains(what.Area())) return;
@@ -136,7 +137,8 @@ public sealed class VoiceAnnouncer
             // The mount's prefix, its number unless changed; a blank one leaves the words alone.
             var prefix = (mount.VoicePrefix ?? slot.ToString(culture)).Trim();
             var text = prefix.Length == 0 ? said : string.Format(culture, Word("SayOfMount", culture), prefix, said);
-            var urgent = what is MountAnnouncement.Error or MountAnnouncement.Stop or MountAnnouncement.Abort;
+            var urgent = what is MountAnnouncement.Error or MountAnnouncement.Stop or MountAnnouncement.Abort
+                or MountAnnouncement.LimitReached;
             Queue(slot, text, mount.VoiceName, mount.VoiceVolume, urgent);
         }
         catch (Exception e)
