@@ -24,20 +24,44 @@ public sealed class WinmmGamepad : IGamepadDevice
     private const uint ReturnAll = 0xFF;
     private const uint Centred = 0xFFFF;
 
+    // Every call into the joystick interface leaves handles behind, and the pad is looked at thirty times a second, so
+    // the pads that are present are found now and then, and only the one in use is looked at between.
+    private const long LookAgainMs = 2000;
+    private const long Never = -1_000_000;
+    private readonly object _lock = new();
+    private long _foundAt = Never;
+    private Dictionary<int, string> _labels = [];
+    private HashSet<int> _withButtons = [];
+
     /// <inheritdoc />
-    public IReadOnlyList<string> Devices() => [.. Labels().Values];
+    public IReadOnlyList<string> Devices()
+    {
+        lock (_lock)
+        {
+            Find();
+            return [.. _labels.Values];
+        }
+    }
 
     /// <inheritdoc />
     public IReadOnlySet<string>? Read(string? device)
     {
-        var ids = Present().ToList();
-        if (ids.Count == 0) return null;
-        var labels = Labels();
-        // Without a choice, the first pad that has buttons: a pad with none cannot be assigned anything.
-        var id = labels.FirstOrDefault(l => l.Value == device, new KeyValuePair<int, string>(-1, "")).Key;
-        if (id < 0) id = device is null ? ids.FirstOrDefault(i => ButtonsOf(i) > 0, ids[0]) : ids[0];
+        int id;
+        lock (_lock)
+        {
+            Find();
+            if (_labels.Count == 0) return null;
+            id = _labels.FirstOrDefault(l => l.Value == device, new KeyValuePair<int, string>(-1, "")).Key;
+            // Without a choice, the first pad that has buttons: a pad with none cannot be assigned anything.
+            if (id < 0) id = device is null ? _labels.Keys.FirstOrDefault(_withButtons.Contains, _labels.Keys.First()) : _labels.Keys.First();
+        }
         var info = new JoyInfoEx { Size = (uint)Marshal.SizeOf<JoyInfoEx>(), Flags = ReturnAll };
-        if (joyGetPosEx((uint)id, ref info) != 0) return null;
+        if (joyGetPosEx((uint)id, ref info) != 0)
+        {
+            // The pad has gone; the next look finds what is there now.
+            lock (_lock) _foundAt = Never;
+            return null;
+        }
         var held = new HashSet<string>();
         for (var bit = 0; bit < 32; bit++)
             if ((info.Buttons & (1u << bit)) != 0) held.Add($"Button {bit + 1}");
@@ -53,26 +77,25 @@ public sealed class WinmmGamepad : IGamepadDevice
         return held;
     }
 
-    private static IEnumerable<int> Present()
+    private void Find()
     {
+        if (Environment.TickCount64 - _foundAt < LookAgainMs) return;
+        _foundAt = Environment.TickCount64;
+        var found = new List<(int Id, string Name, ushort Mid, ushort Pid)>();
+        var withButtons = new HashSet<int>();
         var count = (int)joyGetNumDevs();
         for (var id = 0; id < count; id++)
         {
             var info = new JoyInfoEx { Size = (uint)Marshal.SizeOf<JoyInfoEx>(), Flags = ReturnAll };
-            if (joyGetPosEx((uint)id, ref info) == 0) yield return id;
+            if (joyGetPosEx((uint)id, ref info) != 0) continue;
+            var caps = new JoyCaps();
+            if (joyGetDevCapsW((uint)id, ref caps, (uint)Marshal.SizeOf<JoyCaps>()) != 0) caps = default;
+            found.Add((id, caps.Name ?? "", caps.Mid, caps.Pid));
+            if (caps.NumButtons > 0) withButtons.Add(id);
         }
+        _labels = Label(found);
+        _withButtons = withButtons;
     }
-
-    private static JoyCaps CapsOf(int id)
-    {
-        var caps = new JoyCaps();
-        return joyGetDevCapsW((uint)id, ref caps, (uint)Marshal.SizeOf<JoyCaps>()) == 0 ? caps : default;
-    }
-
-    private static uint ButtonsOf(int id) => CapsOf(id).NumButtons;
-
-    private static Dictionary<int, string> Labels() =>
-        Label([.. Present().Select(id => { var c = CapsOf(id); return (id, c.Name ?? "", c.Mid, c.Pid); })]);
 
     /// <summary>
     /// A name for each pad that tells it from the others. Windows calls every pad "Microsoft PC-joystick driver", so
