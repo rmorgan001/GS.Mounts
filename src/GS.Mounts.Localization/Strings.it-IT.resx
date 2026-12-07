@@ -559,6 +559,7 @@ Fermare le montature e uscire?</value></data>
   <data name="VoiceAreaGuidePulses" xml:space="preserve"><value>Impulsi di guida</value></data>
   <data name="VoiceAreaSyncAndPier" xml:space="preserve"><value>Sincronizzazione e lato del pilastro</value></data>
   <data name="VoiceAreaErrors" xml:space="preserve"><value>Errori</value></data>
+  <data name="VoiceAreaLimits" xml:space="preserve"><value>Limiti</value></data>
   <data name="VoiceAreaSetup" xml:space="preserve"><value>Configurazione</value></data>
   <data name="Charts" xml:space="preserve"><value>Grafici</value></data>
   <data name="ChartsOpenWindow" xml:space="preserve"><value>Apri i grafici in una finestra propria</value></data>
