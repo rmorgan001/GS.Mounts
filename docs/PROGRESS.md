@@ -1348,6 +1348,6 @@ the simulator My-Sim (German equatorial) there, with the voice on and the park p
   GSServer are in `GSSERVER-GAPS.md`. Documents brought up to date: the README warning, `OPEN-ITEMS.md`,
   `GSSERVER-GAPS.md`.
 - **ST-4 guide rate** (owner asked 2026-12-06): a Sky-Watcher advanced setting, "Mount's own" or 1 to 0.125 of sidereal,
-  sent as `:P` on axis 1 when connecting, 0.5 unless changed (as GSServer's default of 2), and not at all for "Mount's own"; a `!0` reply is tolerated; carried across by the
+  sent as `:P` on axis 1 when connecting and not at all unless chosen ("Mount's own" is the default, for the user to set when a guider is connected); a `!0` reply is tolerated; carried across by the
   GSServer import. Not tried on a real mount (real-mount list 22a). Details under "Built after the review" in
   `GSSERVER-GAPS.md`.

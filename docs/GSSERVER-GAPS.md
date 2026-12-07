@@ -70,8 +70,9 @@ locator and Plot tabs; trace logger; the Notes page (templates, a rich text log,
 ## Built after the review of 2026-12-06
 
 - **ST-4 guide rate** (Sky-Watcher setup, advanced): "Mount's own" or 1, 0.75, 0.5, 0.25, 0.125 of sidereal, sent as `:P`
-  on axis 1 when the mount connects. It is 0.5 unless changed, sent at every connection as
-  GSServer does (its own default is 2, which is 0.5); "Mount's own" sends nothing. Departures from GSServer: a change while connected takes effect at the next connection (GSServer's is at once); a controller that answers
+  on axis 1 when the mount connects. It is **not sent unless chosen**, so "Mount's own" is the default and a user sets a rate
+  when a guider is connected (GSServer sends 0.5, its default of 2, to every mount at every connection). Departures
+  from GSServer: a change while connected takes effect at the next connection (GSServer's is at once); a controller that answers
   `:P` with `!0` still connects, as one without `:W` does. The GSServer import carries a saved rate across (its 0 to 4
   become the fractions; GSServer saves only what was changed, so a profile that never changed it brings none, and a
   value outside 0 to 4 is reported and left out). Not tried on a real mount (`SKYWATCHER-REAL-MOUNT-TESTS.md`, 22a).
