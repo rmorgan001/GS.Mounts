@@ -5,9 +5,9 @@ pages. It sits in the notification area, serves ASCOM clients over COM, offers s
 user interface in a browser.
 
 > [!WARNING]
-> **Early development: simulator only.** The Sky-Watcher and Celestron driver projects are empty, and nothing has
-> run on a real mount. The installer has not been run by hand; CI builds, installs and uninstalls it. See
-> [open items](docs/OPEN-ITEMS.md).
+> **Early development: simulator only.** The Sky-Watcher driver is written and tested against a stand-in controller,
+> and the Celestron driver project is empty. Nothing has run on a real mount. The installer has not been run by hand;
+> CI builds, installs and uninstalls it. See [open items](docs/OPEN-ITEMS.md).
 
 ## Requirements
 
@@ -91,7 +91,7 @@ removes what it added. Read the notes at the top of a script before running it.
 | `GS.Mounts.Core` | Domain model, pointing, tracking and slewing |
 | `GS.Mounts.Abstractions` | Interfaces between the layers, and settings types |
 | `GS.Mounts.Infrastructure` | Settings, logging, alerts, GPS and support files |
-| `GS.Mounts.Drivers.*` | Mount drivers: Simulator, Sky-Watcher, Celestron |
+| `GS.Mounts.Drivers.*` | Mount drivers: Simulator and Sky-Watcher; the Celestron project is empty |
 | `GS.Mounts.Api.Contracts` | Mount API interfaces (.NET Standard 2.0) |
 | `GS.Mounts.LocalServer` | The server: COM, mount sessions, tray icon and web host |
 | `GS.Mounts.WebUI` | The web pages |
