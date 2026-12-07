@@ -271,7 +271,8 @@ internal static class Server
             var files = new SettingsFiles(
                 settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers]);
             var slotDirectory = new SlotDirectory(slots, settings, pulses, sites, monitor);
-            using var gamepad = new Gamepad.GamepadController(settings, slotDirectory, new Gamepad.WinmmGamepad());
+            using var gamepad = new Gamepad.GamepadController(
+                settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()));
             using var looking = new Gamepad.GamepadLoop(gamepad);
             var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
