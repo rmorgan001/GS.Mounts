@@ -20,8 +20,8 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 - Found in a review of 2026-12-06, not yet looked at: `PointingLayer.EndMotion` waits on the motion's task with no limit
   while holding the command lock (`PointingLayer.cs`, about line 1866). Whether a driver that hangs can keep Abort from
   running is **not shown either way**.
-- GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: a maximum slew rate
-  setting and Notes (the ST-4 guide rate is built, untried on a real mount). See that file.
+- GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: Notes (a maximum slew rate is not
+  wanted, as a Sky-Watcher controller sets its own goto speed; the ST-4 guide rate is built, untried on a real mount). See that file.
 - The tests use xunit 2.9.3, which NuGet lists as legacy (xunit.v3 is its successor).
 
 ## Safety choices to revisit

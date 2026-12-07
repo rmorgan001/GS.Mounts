@@ -81,8 +81,9 @@ locator and Plot tabs; trace logger.
 
 Compared by name and by use against GSServer's `SkySettings` and `Settings`, and then by hand where the names differ.
 
-- **Maximum slew rate**: GSServer's `MaxSlewRate` (2 to 8 degrees a second) limits a goto's speed. No such setting
-  was found here.
+- **Maximum slew rate**: GSServer's `MaxSlewRate` (2 to 8 degrees a second) limits a goto's speed. Not wanted: a
+  Sky-Watcher controller sets its own goto speed and it cannot be changed, and the move rates (`SlotSettings.MoveRates`,
+  now set in setup) cover manual moves. The simulator has its own `MaximumRate`.
 - **Notes**: GSServer's Notes page (templates, a rich text log, printing). Not here.
 - **Not found by name, not checked further**: the 3D model's beam width and intensity factor, and the chart's Y axis
   centre. They may be here under other names.
