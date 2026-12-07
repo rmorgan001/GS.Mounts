@@ -62,10 +62,10 @@ public sealed record SkyWatcherSettings
     public static IReadOnlyList<string> St4Rates { get; } = ["Mount's own", "1", "0.75", "0.5", "0.25", "0.125"];
 
     /// <summary>
-    /// The speed the ST-4 autoguide port moves the mount at, as a fraction of sidereal, set when connecting. The mount
-    /// keeps its own unless one is chosen, as GSServer's 0.5 is sent to every mount whether asked for or not.
+    /// The speed the ST-4 autoguide port moves the mount at, as a fraction of sidereal, set when connecting. Half of
+    /// sidereal unless another is chosen, as GSServer sends to every mount; the first choice leaves the mount's own.
     /// </summary>
-    public string St4GuideRate { get; init; } = St4Rates[0];
+    public string St4GuideRate { get; init; } = "0.5";
 
     /// <summary>The controller's digit for the chosen ST-4 rate (0 to 4), or null to leave the mount's own.</summary>
     [JsonIgnore]

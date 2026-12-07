@@ -44,7 +44,7 @@ Start with the mount unloaded, the clutches locked and a hand on the power switc
 20. Encoders on; encoder count changes as the axis turns.
 21. Full current at low speed on and off; polar LED brightness.
 22. Snap ports: port 1 and 2 on and off with a multimeter or camera.
-22a. ST-4 guide rate (setup, advanced): leave it at "Mount's own" and connect (the log shows no `:P`). Choose 0.25, reconnect
+22a. ST-4 guide rate (setup, advanced): leave it at the usual 0.5 and connect (the log shows `:P12`); choose "Mount's own" and connect (no `:P`). Choose 0.25, reconnect
     (`:P13` is sent and answered `=`), and guide through the ST-4 port: the mount should move at a quarter of sidereal. Try
     1 and 0.125 as well. A controller that answers `:P` with `!0` still connects.
 
