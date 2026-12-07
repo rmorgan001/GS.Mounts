@@ -308,3 +308,23 @@ public sealed class GamepadTests : IDisposable
         view.ButtonOf(GamepadAction.Up).ShouldBeNull();
     }
 }
+/// <summary>Windows gives every pad the same name, so the pads are told apart by what else is known of them.</summary>
+public sealed class PadLabelTests
+{
+    [Fact]
+    public void Pads_with_one_name_get_labels_that_differ()
+    {
+        var labels = WinmmGamepad.Label([(1, "Microsoft PC-joystick driver", 0x0B05, 0x4500), (2, "Microsoft PC-joystick driver", 0x045E, 0x028E)]);
+
+        labels[1].ShouldNotBe(labels[2]);
+        labels[2].ShouldContain("045E:028E");
+    }
+
+    [Fact]
+    public void The_same_make_twice_is_told_apart_by_its_place()
+    {
+        var labels = WinmmGamepad.Label([(1, "Pad", 1, 2), (2, "Pad", 1, 2)]);
+
+        labels[1].ShouldNotBe(labels[2]);
+    }
+}
