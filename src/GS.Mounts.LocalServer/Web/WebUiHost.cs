@@ -90,6 +90,8 @@ public sealed class WebUiHost : IAsyncDisposable
         builder.Services.AddMountWebUi();
 
         var app = builder.Build();
+        // Before anything is served: a page of another site must not reach the pages' circuits or their files.
+        app.Use(OriginGuard.Check);
         if (language is not null)
         {
             // Read for each request, so that a change shows when the page is next loaded. A page keeps the
