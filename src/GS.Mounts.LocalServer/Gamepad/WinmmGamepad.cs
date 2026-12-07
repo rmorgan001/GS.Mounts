@@ -25,15 +25,17 @@ public sealed class WinmmGamepad : IGamepadDevice
     private const uint Centred = 0xFFFF;
 
     /// <inheritdoc />
-    public IReadOnlyList<string> Devices() =>
-        [.. Present().Select(id => NameOf(id))];
+    public IReadOnlyList<string> Devices() => [.. Labels().Values];
 
     /// <inheritdoc />
     public IReadOnlySet<string>? Read(string? device)
     {
         var ids = Present().ToList();
         if (ids.Count == 0) return null;
-        var id = device is null ? ids[0] : ids.Cast<int?>().FirstOrDefault(i => NameOf(i!.Value) == device) ?? ids[0];
+        var labels = Labels();
+        // Without a choice, the first pad that has buttons: a pad with none cannot be assigned anything.
+        var id = labels.FirstOrDefault(l => l.Value == device, new KeyValuePair<int, string>(-1, "")).Key;
+        if (id < 0) id = device is null ? ids.FirstOrDefault(i => ButtonsOf(i) > 0, ids[0]) : ids[0];
         var info = new JoyInfoEx { Size = (uint)Marshal.SizeOf<JoyInfoEx>(), Flags = ReturnAll };
         if (joyGetPosEx((uint)id, ref info) != 0) return null;
         var held = new HashSet<string>();
@@ -61,12 +63,28 @@ public sealed class WinmmGamepad : IGamepadDevice
         }
     }
 
-    private static string NameOf(int id)
+    private static JoyCaps CapsOf(int id)
     {
         var caps = new JoyCaps();
-        return joyGetDevCapsW((uint)id, ref caps, (uint)Marshal.SizeOf<JoyCaps>()) == 0 && caps.Name.Length > 0
-            ? caps.Name
-            : $"Pad {id + 1}";
+        return joyGetDevCapsW((uint)id, ref caps, (uint)Marshal.SizeOf<JoyCaps>()) == 0 ? caps : default;
+    }
+
+    private static uint ButtonsOf(int id) => CapsOf(id).NumButtons;
+
+    private static Dictionary<int, string> Labels() =>
+        Label([.. Present().Select(id => { var c = CapsOf(id); return (id, c.Name ?? "", c.Mid, c.Pid); })]);
+
+    /// <summary>
+    /// A name for each pad that tells it from the others. Windows calls every pad "Microsoft PC-joystick driver", so
+    /// the maker and product are added, and the place where two are the same.
+    /// </summary>
+    internal static Dictionary<int, string> Label(IReadOnlyList<(int Id, string Name, ushort Mid, ushort Pid)> pads)
+    {
+        var labels = pads.ToDictionary(p => p.Id, p =>
+            $"{(p.Name.Length > 0 ? p.Name : $"Pad {p.Id + 1}")} ({p.Mid:X4}:{p.Pid:X4})");
+        foreach (var same in labels.GroupBy(l => l.Value).Where(g => g.Count() > 1).ToList())
+            foreach (var l in same) labels[l.Key] = $"{l.Value} #{l.Key + 1}";
+        return labels;
     }
 
     [StructLayout(LayoutKind.Sequential)]
