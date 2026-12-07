@@ -55,6 +55,22 @@ public sealed record SkyWatcherSettings
     /// <summary>Run low-speed motion at full current, where the mount can, for more torque.</summary>
     public bool FullCurrent { get; init; }
 
+    /// <summary>
+    /// The choices for the ST-4 guide rate: the first leaves the mount's own, the others are a fraction of the sidereal
+    /// rate, in the order the controller numbers them (0 to 4).
+    /// </summary>
+    public static IReadOnlyList<string> St4Rates { get; } = ["Mount's own", "1", "0.75", "0.5", "0.25", "0.125"];
+
+    /// <summary>
+    /// The speed the ST-4 autoguide port moves the mount at, as a fraction of sidereal, set when connecting. The mount
+    /// keeps its own unless one is chosen, as GSServer's 0.5 is sent to every mount whether asked for or not.
+    /// </summary>
+    public string St4GuideRate { get; init; } = St4Rates[0];
+
+    /// <summary>The controller's digit for the chosen ST-4 rate (0 to 4), or null to leave the mount's own.</summary>
+    [JsonIgnore]
+    public int? St4Digit => St4Rates.ToList().IndexOf(St4GuideRate) is > 0 and var at ? at - 1 : null;
+
     /// <summary>Make a Dec guide pulse a goto of the steps it covers, which is quicker than a guide rate.</summary>
     public bool GoToDecPulse { get; init; }
 

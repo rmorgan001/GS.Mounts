@@ -155,6 +155,7 @@
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Switch pPEC off during RA pulses</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoders</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Full current at low speed</value></data>
+  <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4 guide rate (× sidereal)</value></data>
   <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Dec pulses as gotos</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Can find home</value></data>
   <data name="CanPark" xml:space="preserve"><value>Can park</value></data>
@@ -1104,6 +1105,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipSimulatorJitter" xml:space="preserve"><value>How much that delay varies from one reply to the next. 0 to 50 ms.</value></data>
   <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>With periodic error correction on, switches it off while a right ascension guide pulse runs and on again afterwards, so the two do not fight.</value></data>
   <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Drives the motors at full current at low speeds, on mounts that can, for more torque. The motors use more power.</value></data>
+  <data name="TipSkyWatcherSt4GuideRate" xml:space="preserve"><value>The speed the ST-4 autoguide port moves the mount at, as a fraction of the sidereal rate. "Mount's own" leaves what the mount has. Set when the mount connects.</value></data>
   <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Makes each declination guide pulse a short goto of the same distance, which responds quicker than changing the guide rate.</value></data>
   <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>The longest the server waits for the mount to begin a reply. A Wi-Fi adapter may need more than a cable. 50 to 5000 ms; usually 500.</value></data>
   <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Waits for position reads only as long as the mount’s recent replies suggest, never longer than the reply timeout, so a dead line is noticed sooner.</value></data>

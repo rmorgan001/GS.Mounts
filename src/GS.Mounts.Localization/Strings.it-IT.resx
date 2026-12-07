@@ -155,6 +155,7 @@
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Disattiva la pPEC durante gli impulsi AR</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Corrente piena a bassa velocità</value></data>
+  <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>Velocità guida ST-4 (× siderale)</value></data>
   <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Impulsi Dec come goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Può trovare la posizione iniziale</value></data>
   <data name="CanPark" xml:space="preserve"><value>Può parcheggiare</value></data>
@@ -1104,6 +1105,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipSimulatorJitter" xml:space="preserve"><value>Quanto varia quel ritardo da una risposta all’altra. Da 0 a 50 ms.</value></data>
   <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>Con la correzione dell’errore periodico attiva, la sospende durante un impulso di guida in ascensione retta e poi la ripristina, perché non si contrastino.</value></data>
   <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Alimenta i motori a piena corrente alle basse velocità, sulle montature che lo consentono, per avere più coppia. I motori consumano di più.</value></data>
+  <data name="TipSkyWatcherSt4GuideRate" xml:space="preserve"><value>La velocità con cui la porta di autoguida ST-4 muove la montatura, come frazione della velocità siderale. «Mount's own» lascia quella della montatura. Applicata alla connessione.</value></data>
   <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Trasforma ogni impulso di guida in declinazione in un breve GoTo della stessa distanza, più pronto di un cambio di velocità.</value></data>
   <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>L’attesa massima dell’inizio di una risposta della montatura. Un adattatore Wi-Fi può richiedere più di un cavo. Da 50 a 5000 ms; di solito 500.</value></data>
   <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Attende le letture di posizione solo quanto suggeriscono le risposte recenti, mai oltre il tempo massimo, così una linea interrotta si nota prima.</value></data>

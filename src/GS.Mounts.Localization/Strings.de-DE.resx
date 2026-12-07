@@ -155,6 +155,7 @@
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>pPEC bei RA-Pulsen ausschalten</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Voller Strom bei niedriger Geschwindigkeit</value></data>
+  <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4-Nachführrate (× siderisch)</value></data>
   <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Dek-Pulse als Goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Kann Ausgangsposition suchen</value></data>
   <data name="CanPark" xml:space="preserve"><value>Kann parken</value></data>
@@ -1104,6 +1105,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipSimulatorJitter" xml:space="preserve"><value>Wie stark diese Verzögerung von Antwort zu Antwort schwankt. 0 bis 50 ms.</value></data>
   <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>Schaltet bei aktiver periodischer Fehlerkorrektur diese während eines Korrekturimpulses in Rektaszension aus und danach wieder ein, damit sich beide nicht stören.</value></data>
   <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Betreibt die Motoren bei niedriger Geschwindigkeit mit vollem Strom, sofern die Montierung das kann, für mehr Drehmoment. Der Stromverbrauch steigt.</value></data>
+  <data name="TipSkyWatcherSt4GuideRate" xml:space="preserve"><value>Die Geschwindigkeit, mit der der ST-4-Autoguider-Anschluss die Montierung bewegt, als Bruchteil der siderischen Rate. „Mount's own“ lässt den Wert der Montierung unverändert. Wird beim Verbinden gesetzt.</value></data>
   <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Führt jeden Korrekturimpuls in Deklination als kurzes GoTo über dieselbe Strecke aus; das reagiert schneller als ein Wechsel der Korrekturrate.</value></data>
   <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>So lange wartet der Server höchstens auf den Beginn einer Antwort. Ein WLAN-Adapter braucht eventuell mehr als ein Kabel. 50 bis 5000 ms; üblich 500.</value></data>
   <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>Wartet bei Positionsabfragen nur so lange, wie die letzten Antworten nahelegen, nie länger als die Antwortzeitgrenze; eine tote Leitung fällt so früher auf.</value></data>

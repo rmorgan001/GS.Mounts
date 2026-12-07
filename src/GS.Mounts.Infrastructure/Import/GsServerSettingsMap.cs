@@ -89,7 +89,14 @@ internal static class GsServerSettingsMap
     public static IEnumerable<Func<GsServerValues, ImportItem?>> For(IDriverSettingsSchema? driver) => Entries.Concat(
         DriverSwitches
             .Where(s => driver?.Settings.Fields.Any(f => f.Key == s.Field) == true)
-            .Select(s => (Func<GsServerValues, ImportItem?>)(values => DriverSwitch(values, s.Setting, s.Field))));
+            .Select(s => (Func<GsServerValues, ImportItem?>)(values => DriverSwitch(values, s.Setting, s.Field))))
+        .Concat(driver?.Settings.Fields.Any(f => f.Key == St4Field) == true ? [St4Rate] : []);
+
+    private const string St4Field = "st4GuideRate";
+
+    // GSServer keeps the ST-4 guide rate as 0 to 4, which the controller numbers for 1, 0.75, 0.5, 0.25 and 0.125 of
+    // sidereal; the driver's field holds the fraction.
+    private static readonly string[] St4Rates = ["1", "0.75", "0.5", "0.25", "0.125"];
 
     internal static string Show(double? value) => value?.ToString("0.##########", CultureInfo.InvariantCulture) ?? NotSet;
 
@@ -344,6 +351,23 @@ internal static class GsServerSettingsMap
             ("Axis 2 lower", s => Show(s.AxisTravel?.Axis2LowerDegrees)),
             ("Axis 2 upper", s => Show(s.AxisTravel?.Axis2UpperDegrees))
         ]);
+    }
+
+    // St4Guiderate: 0 to 4, the controller's own numbers.
+    private static ImportItem? St4Rate(GsServerValues values)
+    {
+        if (values.Number("St4Guiderate") is not { } number) return null;
+        if (number != Math.Floor(number) || number < 0 || number >= St4Rates.Length)
+            throw new RejectedValueException($"SkyTelescope.St4Guiderate: {Show(number)} is not an ST-4 rate (0 to 4)");
+        var rate = St4Rates[(int)number];
+        return new ImportItem(ImportGroup.Driver,
+            slot =>
+            {
+                var driver = (JsonObject)slot.DriverSettings.DeepClone();
+                driver[St4Field] = rate;
+                return slot with { DriverSettings = driver };
+            },
+            [("St4Guiderate", s => s.DriverSettings[St4Field]?.ToString() ?? NotSet)]);
     }
 
     private static ImportItem? DriverSwitch(GsServerValues values, string setting, string field)
