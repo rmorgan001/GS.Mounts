@@ -155,6 +155,7 @@
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Couper la pPEC pendant les impulsions AD</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Codeurs</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Courant maximal à basse vitesse</value></data>
+  <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>Vitesse de guidage ST-4 (× sidéral)</value></data>
   <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>Impulsions Dec en goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>Peut chercher l’origine</value></data>
   <data name="CanPark" xml:space="preserve"><value>Peut parquer</value></data>
@@ -1104,6 +1105,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipSimulatorJitter" xml:space="preserve"><value>La variation de ce délai d’une réponse à l’autre. De 0 à 50 ms.</value></data>
   <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>Avec la correction d’erreur périodique active, la coupe pendant une impulsion de guidage en ascension droite puis la rétablit, pour éviter qu’elles se contrarient.</value></data>
   <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>Alimente les moteurs à plein courant à basse vitesse, sur les montures qui le permettent, pour plus de couple. La consommation augmente.</value></data>
+  <data name="TipSkyWatcherSt4GuideRate" xml:space="preserve"><value>Vitesse à laquelle le port d'autoguidage ST-4 déplace la monture, en fraction de la vitesse sidérale. « Mount's own » laisse celle de la monture. Appliquée à la connexion.</value></data>
   <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>Transforme chaque impulsion de guidage en déclinaison en un court GoTo de même distance, plus réactif qu’un changement de vitesse.</value></data>
   <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>L’attente maximale du début d’une réponse de la monture. Un adaptateur Wi-Fi peut demander plus qu’un câble. De 50 à 5000 ms ; en général 500.</value></data>
   <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>N’attend les lectures de position que le temps suggéré par les réponses récentes, jamais plus que le délai de réponse, pour repérer plus tôt une liaison coupée.</value></data>

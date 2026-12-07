@@ -155,6 +155,7 @@
   <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>赤经脉冲期间关闭 pPEC</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>编码器</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>低速全电流</value></data>
+  <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4 导星速率（× 恒星速率）</value></data>
   <data name="SkyWatcherGoToDecPulse" xml:space="preserve"><value>赤纬脉冲使用 Goto</value></data>
   <data name="CanFindHome" xml:space="preserve"><value>可寻找原点</value></data>
   <data name="CanPark" xml:space="preserve"><value>可停放</value></data>
@@ -1104,6 +1105,7 @@
   <data name="TipSimulatorJitter" xml:space="preserve"><value>该延迟在各次回复之间的波动幅度。0 至 50 毫秒。</value></data>
   <data name="TipSkyWatcherAlternatePPec" xml:space="preserve"><value>开启周期误差修正时，在赤经导星脉冲期间暂时关闭修正，结束后再开启，避免两者相互干扰。</value></data>
   <data name="TipSkyWatcherFullCurrent" xml:space="preserve"><value>在支持的赤道仪上，低速时以全电流驱动电机以获得更大扭矩。电机耗电增加。</value></data>
+  <data name="TipSkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4 自动导星接口移动赤道仪的速度，为恒星速率的倍数。“Mount's own”表示保持赤道仪自身的设置。连接时生效。</value></data>
   <data name="TipSkyWatcherGoToDecPulse" xml:space="preserve"><value>将每个赤纬导星脉冲改为相同距离的短 GoTo，响应比改变导星速率更快。</value></data>
   <data name="TipSkyWatcherReplyTimeout" xml:space="preserve"><value>服务器等待赤道仪开始回复的最长时间。Wi-Fi 适配器可能比线缆需要更久。50 至 5000 毫秒，通常为 500。</value></data>
   <data name="TipSkyWatcherAdaptiveTimeout" xml:space="preserve"><value>读取位置时只按赤道仪近期回复速度决定等待时间（不超过回复超时），从而更早发现线路中断。</value></data>

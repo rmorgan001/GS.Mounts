@@ -98,6 +98,12 @@ public sealed class GsServerImportTests : IDisposable
         return text.Remove(start, end - start);
     }
 
+    // A setting the fixture does not have, among the SkyTelescope ones.
+    private static string Added(string text, string setting, string value) => text.Replace(
+        "<setting name=\"Latitude\"",
+        $"<setting name=\"{setting}\" serializeAs=\"String\"><value>{value}</value></setting>\r\n      <setting name=\"Latitude\"",
+        StringComparison.Ordinal);
+
     private static string With(string text, string setting, string value)
     {
         var start = text.IndexOf($"<setting name=\"{setting}\"", StringComparison.Ordinal);
@@ -220,6 +226,60 @@ public sealed class GsServerImportTests : IDisposable
     {
         public string DriverId => "SkyWatcher";
         public IReadOnlyList<DriverSettingField> Fields => [];
+    }
+
+    private sealed class St4Driver : IDriverSettingsSchema
+    {
+        public string DriverId => "SkyWatcher";
+        public IDriverSettingsDescriptor Settings { get; } = new St4Settings();
+        public bool NorthernDeclinationMirrored => false;
+        public void Validate(SlotSettings slot) { }
+    }
+
+    private sealed class St4Settings : IDriverSettingsDescriptor
+    {
+        public string DriverId => "SkyWatcher";
+
+        public IReadOnlyList<DriverSettingField> Fields { get; } =
+            [new("st4GuideRate", SettingFieldType.Choice, "SkyWatcherSt4GuideRate")];
+    }
+
+    // GSServer keeps the ST-4 rate as 0 to 4 for 1, 0.75, 0.5, 0.25 and 0.125 of sidereal.
+    [Theory]
+    [InlineData("0", "1")]
+    [InlineData("1", "0.75")]
+    [InlineData("2", "0.5")]
+    [InlineData("3", "0.25")]
+    [InlineData("4", "0.125")]
+    public void The_ST4_guide_rate_goes_to_a_driver_that_has_one_as_a_fraction_of_sidereal(string saved, string rate)
+    {
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, DriverId = "SkyWatcher" });
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new St4Driver()]);
+        Put("1.0.0.0", change: text => Added(text, "St4Guiderate", saved));
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Driver]);
+
+        _settings.GetSlot(1).DriverSettings["st4GuideRate"]!.ToString().ShouldBe(rate);
+    }
+
+    [Fact]
+    public void An_ST4_guide_rate_the_controller_does_not_have_is_rejected_and_left_out()
+    {
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, DriverId = "SkyWatcher" });
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new St4Driver()]);
+        Put("1.0.0.0", change: text => Added(text, "St4Guiderate", "7"));
+
+        var preview = import.Preview(1, import.Find().Single());
+
+        preview.Report.Rejected.ShouldContain(r => r.Contains("St4Guiderate"));
+        import.Apply(preview, [ImportGroup.Driver]);
+        _settings.GetSlot(1).DriverSettings["st4GuideRate"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_ST4_guide_rate_has_nowhere_to_go_for_a_driver_without_one()
+    {
+        Preview(text => Added(text, "St4Guiderate", "3")).Report.Unmapped.ShouldContain("SkyTelescope.St4Guiderate");
     }
 
     [Fact]

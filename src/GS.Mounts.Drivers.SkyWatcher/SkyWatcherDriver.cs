@@ -226,6 +226,8 @@ public sealed class SkyWatcherDriver
             if (CanDualEncoders && _settings.Encoders) SetEncoders(axis, true);
             if (CanFullCurrent && _settings.FullCurrent) SetFullCurrent(axis, true);
         }
+        // The ST-4 port's speed (:P on axis 1) is for the mount, whichever axis the port moves.
+        if (_settings.St4Digit is { } st4) Ask(Axis.Axis1, 'P', st4.ToString(CultureInfo.InvariantCulture), RequestKind.Set, ct);
         ct.ThrowIfCancellationRequested();
     }
 
@@ -1108,9 +1110,10 @@ public sealed class SkyWatcherDriver
         if (response.Status == ReplyStatus.DeviceError)
         {
             var reply = "!" + Encoding.ASCII.GetString(response.Data);
-            // Controllers that lack a command answer !0; for these two that is the same as an empty answer.
+            // Controllers that lack a command answer !0; for these that is the same as an empty answer. A controller
+            // without :P (the ST-4 speed) or :W (switches) is left as it is, not refused.
             if (reply == "!0" && command == 'q') return "000000";
-            if (reply == "!0" && command == 'W') return "";
+            if (reply == "!0" && command is 'W' or 'P') return "";
             throw new MountException($":{command} failed: {SkyWatcherProtocol.ErrorMeaning(reply)}", ReplyStatus.DeviceError);
         }
         throw new MountException($"Request {response.Seq} failed: {response.Message ?? response.Status.ToString()}", response.Status);

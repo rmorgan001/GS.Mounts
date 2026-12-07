@@ -1028,6 +1028,44 @@ public sealed class SkyWatcherDriverTests : IDisposable
         plain._mount.Commands(":W").ShouldBe([":W1020000", ":W1060100", ":W2060100"]);
     }
 
+    // The ST-4 port's guide rate, a fraction of sidereal, is :P on axis 1 with a digit: 0 is 1.0, 1 is 0.75, 2 is 0.5,
+    // 3 is 0.25 and 4 is 0.125.
+    [Theory]
+    [InlineData("1", ":P10")]
+    [InlineData("0.75", ":P11")]
+    [InlineData("0.5", ":P12")]
+    [InlineData("0.25", ":P13")]
+    [InlineData("0.125", ":P14")]
+    public void The_ST4_guide_rate_chosen_is_sent_when_connecting(string rate, string command)
+    {
+        Everything();
+        Started(s => s["st4GuideRate"] = rate);
+
+        _mount.Commands(":P").ShouldBe([command]);
+    }
+
+    [Fact]
+    public void The_ST4_guide_rate_is_left_as_the_mount_has_it_unless_one_is_chosen()
+    {
+        Everything();
+        Started();
+
+        _mount.Commands(":P").ShouldBeEmpty();
+        SkyWatcherSettingsDescriptor.Default("st4GuideRate").ShouldBe("Mount's own");
+    }
+
+    [Fact]
+    public void A_controller_that_does_not_know_the_ST4_command_still_connects()
+    {
+        Everything();
+        _mount.Refused.Add(":P");
+
+        var driver = Started(s => s["st4GuideRate"] = "0.25");
+
+        driver.ShouldNotBeNull();
+        _mount.Commands(":P").ShouldBe([":P13"]);
+    }
+
     [Fact]
     public void Training_the_LED_and_the_encoder_count_are_commands_the_mount_must_have()
     {

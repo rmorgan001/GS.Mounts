@@ -67,12 +67,20 @@ locator and Plot tabs; trace logger.
 - Batch 2, the park, find home and connect questions are per mount and on by default, as in GSServer. They ask on these
   pages only; ASCOM applications are never asked. The Model 3D page's connect button does not ask.
 
+## Built after the review of 2026-12-06
+
+- **ST-4 guide rate** (Sky-Watcher setup, advanced): "Mount's own" or 1, 0.75, 0.5, 0.25, 0.125 of sidereal, sent as `:P`
+  on axis 1 when the mount connects. Departures from GSServer: it is **not sent unless chosen** (GSServer sends 0.5 to
+  every mount at every connection, whether asked for or not, and nothing here can show whether a controller refuses
+  `:P`); a change while connected takes effect at the next connection (GSServer's is at once); a controller that answers
+  `:P` with `!0` still connects, as one without `:W` does. The GSServer import carries a saved rate across (its 0 to 4
+  become the fractions; GSServer saves only what was changed, so a profile that never changed it brings none, and a
+  value outside 0 to 4 is reported and left out). Not tried on a real mount (`SKYWATCHER-REAL-MOUNT-TESTS.md`, 22a).
+
 ## Found missing on 2026-12-06 (review; not on the "Left out" list, not built)
 
 Compared by name and by use against GSServer's `SkySettings` and `Settings`, and then by hand where the names differ.
 
-- **ST-4 guide rate**: GSServer sends it to the mount when it connects (`SkySetSt4GuideRate`, 1, 0.75, 0.5, 0.25 or
-  0.125). Nothing here sets it.
 - **Maximum slew rate**: GSServer's `MaxSlewRate` (2 to 8 degrees a second) limits a goto's speed. No such setting
   was found here.
 - **Notes**: GSServer's Notes page (templates, a rich text log, printing). Not here.
