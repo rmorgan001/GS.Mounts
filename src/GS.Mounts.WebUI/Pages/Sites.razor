@@ -101,12 +101,13 @@
                 Failed = Services.FailuresOf(null),
                 RememberedPort = saved?.Server.GpsPort,
                 RememberedBaud = saved?.Server.GpsBaud,
+                RememberedTimeout = saved?.Server.GpsTimeout,
                 Remember = saved is null
                     ? null
-                    : (port, baud) =>
+                    : (port, baud, seconds) =>
                     {
-                        if (saved.Server.GpsPort != port || saved.Server.GpsBaud != baud)
-                            saved.UpdateServer(saved.Server with { GpsPort = port, GpsBaud = baud });
+                        if (saved.Server.GpsPort != port || saved.Server.GpsBaud != baud || saved.Server.GpsTimeout != seconds)
+                            saved.UpdateServer(saved.Server with { GpsPort = port, GpsBaud = baud, GpsTimeout = seconds });
                     }
             };
         }

@@ -104,6 +104,7 @@ public sealed class SerialGpsReaderTests
     [InlineData("", 4800, 10)]
     [InlineData("COM3", 0, 10)]
     [InlineData("COM3", 4800, 0)]
+    [InlineData("COM3", 4800, 4)]
     [InlineData("COM3", 4800, 121)]
     public async Task A_request_that_cannot_be_made_is_refused(string port, int baud, int seconds)
     {

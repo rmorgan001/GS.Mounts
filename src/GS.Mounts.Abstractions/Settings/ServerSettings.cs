@@ -95,6 +95,9 @@ public sealed record ServerSettings
     /// <summary>The speed the GPS dialog read at last.</summary>
     public int GpsBaud { get; init; } = 4800;
 
+    /// <summary>The seconds the GPS dialog waits for a position, as it was last set.</summary>
+    public int GpsTimeout { get; init; } = 20;
+
     /// <summary>Windows is told of errors, as it always is of critical alerts.</summary>
     public bool NotifyErrors { get; init; } = true;
 }

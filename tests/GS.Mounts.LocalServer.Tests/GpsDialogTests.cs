@@ -68,7 +68,7 @@ public sealed class GpsDialogTests : IDisposable
 
         gps.IsOpen.ShouldBeTrue();
         gps.Ports.ShouldBe(["COM3", "COM7"]);
-        (gps.Port, gps.Baud, gps.Gga, gps.Rmc).ShouldBe(("COM3", 4800, true, true));
+        (gps.Port, gps.Baud, gps.Gga, gps.Rmc, gps.TimeoutSeconds).ShouldBe(("COM3", 4800, true, true, 20));
         gps.Fix.ShouldBeNull();
     }
 
