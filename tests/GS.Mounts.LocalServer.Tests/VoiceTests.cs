@@ -69,11 +69,11 @@ public sealed class VoiceTests : IDisposable
         _voice.Watch(_slots);
     }
 
-    private void Hear(string text) => SessionHarness.Until(() =>
+    private void Hear(string text, int seconds = 10) => SessionHarness.Until(() =>
     {
         _voice.Watch(_slots);
         return Said.Any(s => s.Contains(text, StringComparison.Ordinal));
-    }, $"\"{text}\" to be said; heard {string.Join(" | ", Said)}");
+    }, $"\"{text}\" to be said; heard {string.Join(" | ", Said)}", seconds);
 
     [Fact]
     public void It_is_off_unless_turned_on()
@@ -221,6 +221,7 @@ public sealed class VoiceTests : IDisposable
     [InlineData(MountAnnouncement.Error, "error")]
     [InlineData(MountAnnouncement.Stop, "stop")]
     [InlineData(MountAnnouncement.Abort, "abort")]
+    [InlineData(MountAnnouncement.LimitReached, "limit")]
     public void A_fault_or_a_stop_has_room_after_button_presses_have_filled_the_queue(
         MountAnnouncement what, string words)
     {
@@ -235,6 +236,28 @@ public sealed class VoiceTests : IDisposable
         SessionHarness.Until(() => stuck.Said.Count == 13, "twelve presses and what followed them");
         stuck.Said.Last().ShouldBe(($"1, {words}", true));
         stuck.Said.Take(12).ShouldAllBe(s => !s.Urgent);
+    }
+
+    // GSServer speaks "limit" when an axis limit is passed; here that stop was only "error".
+    [Fact]
+    public void A_passed_limit_is_spoken_as_a_limit_and_not_as_an_error()
+    {
+        Connect(1);
+        var panel = new MountPanel(_slots[1], _h.Settings, new PulseHistory());
+        panel.SetTracking(true);
+        var west = (panel.Read().Snapshot!.SiderealTimeHours - 4.5 + 24) % 24;
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings(30, 45, 45),
+            LimitActions = new LimitActionSettings { HorizonLimitsSlews = false }
+        });
+        _slots[1].ApplySettings();
+
+        panel.Slew(new EquatorialCoordinates(west, 10));
+
+        // The slew has to get there first.
+        Hear("1, limit", 90);
+        Said.ShouldNotContain("1, error");
     }
 
     // When Windows' speech has too much waiting, what is old gives way, but not a fault or a stop.

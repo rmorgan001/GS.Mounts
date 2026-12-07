@@ -512,6 +512,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SaySynced" xml:space="preserve"><value>sincronizzata</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio impostata</value></data>
   <data name="SayError" xml:space="preserve"><value>errore</value></data>
+  <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>errore</value></data>
   <data name="SayConnected" xml:space="preserve"><value>connessa</value></data>
   <data name="SayDisconnected" xml:space="preserve"><value>disconnessa</value></data>

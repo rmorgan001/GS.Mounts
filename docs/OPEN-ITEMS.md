@@ -20,8 +20,9 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 - Found in a review of 2026-12-06, not yet looked at: `PointingLayer.EndMotion` waits on the motion's task with no limit
   while holding the command lock (`PointingLayer.cs`, about line 1866). Whether a driver that hangs can keep Abort from
   running is **not shown either way**.
-- GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: Notes (a maximum slew rate is not
-  wanted, as a Sky-Watcher controller sets its own goto speed; the ST-4 guide rate is built, untried on a real mount). See that file.
+- GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: a few voice messages only. The Notes page
+  is left out by the owner, and a maximum slew rate is not wanted, as a Sky-Watcher controller sets its own goto speed.
+  The ST-4 guide rate is built, untried on a real mount. See that file.
 - The tests use xunit 2.9.3, which NuGet lists as legacy (xunit.v3 is its successor).
 
 ## Safety choices to revisit
@@ -98,8 +99,8 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 - Encoders, alternate PPEC, GoTo Dec pulse and full current: built in the Sky-Watcher driver (2026-12-02), not tried on a
   real mount.
 - GPS: setting the computer's clock is built (it needs the server to run as an administrator).
-- Voice: spiral search messages, a separate limit warning, hand control speed, PEC, alignment, gamepad and
-  mouse-lock messages, and a server-wide on/off.
+- Voice: gamepad and mouse-lock messages (spiral search, hand control rate, pPEC training and the limit message are
+  built), and a server-wide on/off.
 - Spiral search: step sizes, limits and camera figures are remembered now, and so are the GPS port, speed and wait.
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is off and not implemented.

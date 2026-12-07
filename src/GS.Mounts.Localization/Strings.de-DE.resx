@@ -512,6 +512,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisiert</value></data>
   <data name="SayParkSet" xml:space="preserve"><value>Parkposition gesetzt</value></data>
   <data name="SayError" xml:space="preserve"><value>Fehler</value></data>
+  <data name="SayLimitReached" xml:space="preserve"><value>Limit</value></data>
   <data name="SayRefused" xml:space="preserve"><value>Fehler</value></data>
   <data name="SayConnected" xml:space="preserve"><value>verbunden</value></data>
   <data name="SayDisconnected" xml:space="preserve"><value>getrennt</value></data>

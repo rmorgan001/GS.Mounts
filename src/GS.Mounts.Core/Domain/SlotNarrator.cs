@@ -133,7 +133,9 @@ public enum MountAnnouncement
     /// <summary>pPEC training began.</summary>
     PPecTrainingOn,
     /// <summary>pPEC training ended.</summary>
-    PPecTrainingOff
+    PPecTrainingOff,
+    /// <summary>An axis limit was passed, or reached, and the mount was stopped or sent to park.</summary>
+    LimitReached
 }
 
 /// <summary>The groups of announcements a mount can leave unsaid.</summary>
@@ -179,7 +181,7 @@ public static class VoiceAreas
         >= MountAnnouncement.MoveUp and <= MountAnnouncement.FlipNorthSouthOff => VoiceArea.HandControl,
         >= MountAnnouncement.GuideNorth and <= MountAnnouncement.PulseRateUsual => VoiceArea.GuidePulses,
         MountAnnouncement.Synced or MountAnnouncement.PierEast or MountAnnouncement.PierWest => VoiceArea.SyncAndPier,
-        MountAnnouncement.Error or MountAnnouncement.Refused => VoiceArea.Errors,
+        MountAnnouncement.Error or MountAnnouncement.Refused or MountAnnouncement.LimitReached => VoiceArea.Errors,
         MountAnnouncement.SettingsSaved or MountAnnouncement.SettingsImported
             or MountAnnouncement.DefaultsReset => VoiceArea.Setup,
         _ => throw new ArgumentOutOfRangeException(nameof(what), what, "No area has been given to it")
