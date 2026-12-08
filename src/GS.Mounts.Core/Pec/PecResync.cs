@@ -82,7 +82,7 @@ public static class PecResync
         var scale = Math.Max(1, kept.Max(s => Math.Abs(s.Seconds - t0)));
         var t = kept.Select(s => (s.Seconds - t0) / scale).ToArray();
         var e = kept.Select(s => s.ErrorArcseconds).ToArray();
-        var drifting = Squares(t, e, null);
+        var drifting = Squares(t, e);
 
         var all = new (double Squares, double Gain)[360];
         for (var degree = 0; degree < 360; degree++) all[degree] = Fit(model, kept, t, e, degree);
@@ -161,7 +161,7 @@ public static class PecResync
     }
 
     // The squares left by offset and drift alone.
-    private static double Squares(double[] t, double[] e, double[]? _)
+    private static double Squares(double[] t, double[] e)
     {
         var normal = new double[2, 2];
         var right = new double[2];
