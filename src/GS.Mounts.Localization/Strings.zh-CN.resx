@@ -1222,6 +1222,8 @@
   <data name="TipPecGain" xml:space="preserve"><value>校正曲线的比例：1 为全部。若校正过度请调低。0 到 1.2。</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>相位偏移（°）</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>沿蜗杆移动曲线；正值使其提前。可边看 PHD2 图边微调。-180 到 180。</value></data>
+  <data name="PecGainHelp" xml:space="preserve"><value>是什么：发送给赤道仪的曲线修正量所占的比例。&#10;作用：回放时，赤道仪按曲线的速率乘以该值加速和减速。1 为全部修正，0 为不发送，超过 1 则过度修正。&#10;用法：若误差过冲或回放时更差，请降到 0.5 至 0.8；修正证明正确后再升向 1。更改立即生效。</value></data>
+  <data name="PecPhaseShiftHelp" xml:space="preserve"><value>是什么：曲线在蜗杆上读取的位置，以蜗杆一圈的度数表示（360 为整圈）。&#10;作用：正值使曲线提前回放，负值使其推后。赤道仪自身的蜗杆位置仍被跟踪，这只是相对于它移动曲线。&#10;用法：若修正略早于或略晚于误差，请一次改几度，同时观察误差图或 PHD2，保留误差最小的设置。完全失步的曲线应改用“重新同步”。</value></data>
   <data name="PecLive" xml:space="preserve"><value>近期赤经误差：{1} 内 RMS {0}″</value></data>
   <data name="PecLiveIdle" xml:space="preserve"><value>回放、捕获、重新同步或观察进行时，赤道仪的误差会绘制在此处。</value></data>
   <data name="PecWatch" xml:space="preserve"><value>观察</value></data>

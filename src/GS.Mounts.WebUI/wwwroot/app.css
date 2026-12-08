@@ -1116,3 +1116,6 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 
 /* A question may hold several lines, one to a warning */
 .confirm > p { white-space: pre-line; }
+
+/* The help beside a slider sits in the narrow label cell: its note is wider than that, and opens over the slider */
+.pec-slider .setting-help > details.help-tip > p { right: auto; width: min(30rem, 80vw); white-space: pre-line; }
