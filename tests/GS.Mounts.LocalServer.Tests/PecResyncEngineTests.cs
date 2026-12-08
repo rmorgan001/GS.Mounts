@@ -183,7 +183,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
-    public void The_live_error_is_drawn_only_while_something_runs_and_starts_afresh_after_tracking_stops()
+    public void The_live_error_is_drawn_only_while_something_runs_and_is_kept_when_tracking_stops_and_starts_afresh_when_it_resumes()
     {
         var pec = ConnectAndTrack(out var session);
         // Nothing runs: nothing is recorded.
@@ -194,10 +194,19 @@ public sealed class PecResyncEngineTests : IDisposable
         pec.SetPlayback(true);
         Wait(() => pec.Read().Playback.Running && pec.Read().Trace.Count > 3, "playback to be recorded");
 
+        // Tracking stops: what was drawn stays as it was, and is no longer added to.
         session.Command(layer => layer.Tracking = false);
-        Wait(() => pec.Read().Trace.Count == 0, "the recording to start again");
+        Thread.Sleep(1500);
+        var held = pec.Read().Trace;
+        held.Count.ShouldBeGreaterThan(3);
+        Thread.Sleep(1500);
+        pec.Read().Trace.Count.ShouldBe(held.Count);
+
+        // Tracking again: drawn afresh, not over the old.
         session.Command(layer => layer.Tracking = true);
-        Wait(() => pec.Read().Trace.Count > 3, "the recording to resume");
+        Wait(() => pec.Read().Trace is { Count: > 0 } now && now[0].Seconds < held[^1].Seconds
+                   || pec.Read().Trace.Count > 3, "the recording to resume");
+        Wait(() => pec.Read().Trace.Count > 3, "the recording to gather");
 
         // One line, left to right: not the old samples drawn over again from a new start.
         var seconds = pec.Read().Trace.Select(t => t.Seconds).ToArray();
