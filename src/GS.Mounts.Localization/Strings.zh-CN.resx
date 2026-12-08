@@ -1255,6 +1255,10 @@
   <data name="SimulatorPeriodicError" xml:space="preserve"><value>周期误差（″）</value></data>
   <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>模拟蜗杆在基频上的误差（± 角秒），另带较小的二次和三次谐波，便于在室内试用 PEC。0 到 60；0 为完美蜗杆。</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC 开</value></data>
+  <data name="PecAboutCapture" xml:space="preserve"><value>您即将开始 {0}，来源：{1}。结束前请勿动赤道仪。</value></data>
+  <data name="PecWarnTracking" xml:space="preserve"><value>跟踪已关闭或赤道仪正在转动：在跟踪之前将拒绝捕获。</value></data>
+  <data name="PecWarnPlaying" xml:space="preserve"><value>PEC 回放正在进行，将被停止。</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 未连接：请先在“图表”选项卡中连接。</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC 关</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>回放或停止所选 PEC 曲线。曲线在 PEC 页创建和选择。</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>请先选择一条曲线：在 PEC 选项卡中用 Tonight's PEC 制作，或导入一条。</value></data>

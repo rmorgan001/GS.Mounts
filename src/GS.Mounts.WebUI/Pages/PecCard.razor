@@ -4,6 +4,7 @@
 @using System.Globalization
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
 @using GS.Mounts.Core.Pec
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
@@ -93,8 +94,9 @@
                         <FieldHelp About="@Text["PecTonight"]" Note="@Text["TipPecTonight"]"><strong>@Text["PecTonight"]</strong></FieldHelp>
                         <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
                         <div class="row">
-                            <button type="button" class="go pec-tonight-start" disabled="@(!pec.Available || capturing)"
-                                    @onclick="() => Act(() => Panel.StartPecCapture(_source, 1, true))" title="@Text["HintPecTonight"]">@Text["PecTonightStart"]</button>
+                            <ConfirmButton Class="go pec-tonight-start" Label="@Text["PecTonightStart"]" Question="@CaptureQuestion(Text["PecTonight"], pec)"
+                                           Yes="@Text["PecTonightStart"]" Hint="@Text["HintPecTonight"]" Disabled="@(!pec.Available || capturing)"
+                                           Confirmed="() => Act(() => Panel.StartPecCapture(_source, 1, true))" />
                         </div>
                     </div>
                     <div class="pec-full" role="group" aria-label="@Text["PecFullCapture"]">
@@ -107,7 +109,9 @@
                             }
                             else
                             {
-                                <button type="button" class="go" disabled="@(!pec.Available)" @onclick="() => Act(() => Panel.StartPecCapture(_source, Cycles))" title="@Text["HintPecStartCapture"]">@Text["PecStartCapture"]</button>
+                                <ConfirmButton Class="go" Label="@Text["PecStartCapture"]" Question="@CaptureQuestion(Text["PecFullCapture"], pec)"
+                                               Yes="@Text["PecStartCapture"]" Hint="@Text["HintPecStartCapture"]" Disabled="@(!pec.Available)"
+                                               Confirmed="() => Act(() => Panel.StartPecCapture(_source, Cycles))" />
                             }
                             <span class="chip @(capturing ? "live" : "")">@Text["PecStage" + capture.Stage]</span>
                         </div>
@@ -232,8 +236,9 @@
                                     <option value="1">@Text["PecOneTurn"]</option>
                                 </select>
                             </label>
-                            <button type="button" class="go pec-resync-start" disabled="@(!pec.Available || capturing)"
-                                    @onclick="() => Act(() => Panel.StartPecResync(_source, _resyncTurns))" title="@Text["HintPecResync"]">@Text["PecResyncStart"]</button>
+                            <ConfirmButton Class="go pec-resync-start" Label="@Text["PecResyncStart"]" Question="@CaptureQuestion(Text["PecResyncStart"], pec)"
+                                           Yes="@Text["PecResyncStart"]" Hint="@Text["HintPecResync"]" Disabled="@(!pec.Available || capturing)"
+                                           Confirmed="() => Act(() => Panel.StartPecResync(_source, _resyncTurns))" />
                         </div>
                         @if (capture.Resync is { } found && !capturing)
                         {
@@ -492,6 +497,18 @@
 
     // Read each time: the settings may have changed in another window.
     protected override void OnParametersSet() => _slot = _setup?.Get(Slot) ?? new SlotSettings { Slot = Slot };
+
+    // What a capture asks of the mount, and what stands in its way now, put to the owner before it starts.
+    private string CaptureQuestion(string what, PecPanelState pec)
+    {
+        var words = new List<string> { Text["PecAboutCapture", what, Text["PecSource" + _source]] };
+        var snapshot = State.Snapshot;
+        if (snapshot is not null && (!snapshot.Tracking || snapshot.Slew != SlewState.None)) words.Add(Text["PecWarnTracking"]);
+        if (pec.Playback.Running) words.Add(Text["PecWarnPlaying"]);
+        if (_source is PecSource.PhdUnguided or PecSource.PhdGuided && Panel.ReadPhd().Link != PhdLink.Connected)
+            words.Add(Text["PecWarnPhd"]);
+        return string.Join(Environment.NewLine, words);
+    }
 
     // Shown on the card, and told to the notices.
     private void Fail(string message)
