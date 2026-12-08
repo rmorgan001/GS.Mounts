@@ -67,6 +67,8 @@ public sealed class PecEngine : IDisposable
     private Capture? _capture;
     private PecCaptureState _captureState = PecCaptureState.None;
     private PecPlaybackController? _playback;
+    // The last auto home seen to succeed on the present connection, so that each is taken up once.
+    private AutoHomeOutcome? _lastHome;
     // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
@@ -111,7 +113,11 @@ public sealed class PecEngine : IDisposable
                 _worm?.StepsPerCycle, phase, _captureState, models, selected, playback)
             {
                 Trace = [.. _trace],
-                OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name)
+                OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name),
+                SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
+                HomeWouldSync = selected is not null && _playback is null && OutOfSync(selected.Name)
+                                && selected.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal)
+                                && _mount?.Driver is IHomeSensor { HasHomeSensor: true }
             };
         }
     }
@@ -140,6 +146,31 @@ public sealed class PecEngine : IDisposable
     public void StartCapture(PecSource source, int cycles, bool tonight = false)
     {
         if (cycles is < 1 or > 5) throw new ArgumentOutOfRangeException(nameof(cycles), cycles, "1 to 5 worm turns");
+        Begin(source, cycles, cycles, tonight, null);
+    }
+
+    /// <summary>
+    /// Starts a resync of the chosen curve: errors are gathered for part of a worm turn, the curve is slid along the
+    /// worm to where it fits them, saved there and played.
+    /// </summary>
+    /// <param name="source">Where the errors come from.</param>
+    /// <param name="turns">Worm turns to gather: a half or one.</param>
+    public void StartResync(PecSource source, double turns)
+    {
+        if (!(turns >= 0.5 && turns <= 1))
+            throw new ArgumentOutOfRangeException(nameof(turns), turns, "A half or one worm turn");
+        string name;
+        lock (_gate)
+        {
+            Load();
+            name = (_models.GetValueOrDefault(Settings.Model)
+                    ?? throw new InvalidOperationException("Choose the curve to resync first")).Name;
+        }
+        Begin(source, 1, turns, false, name);
+    }
+
+    private void Begin(PecSource source, int cycles, double turns, bool tonight, string? resyncOf)
+    {
         var mount = _session.Mount;
         _session.RequireNotHeld();
         StopPlayback();
@@ -157,14 +188,23 @@ public sealed class PecEngine : IDisposable
                     when _session.Phd.Read().Link != PhdLink.Connected:
                     throw new InvalidOperationException("Connect to PHD2 first, on the Charts tab");
             }
+            if (resyncOf is not null && _models.GetValueOrDefault(resyncOf) is { StepsPerWormCycle: > 0 } curve
+                && Math.Abs(curve.StepsPerWormCycle - worm.StepsPerCycle) > 1)
+                throw new InvalidOperationException(
+                    $"{resyncOf} was made for a worm of {curve.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
             var snapshot = mount.State.Current;
             _capture = new Capture(source, cycles, worm.Period, worm.StepsPerCycle, Base(mount, snapshot),
-                _services.Time.GetTimestamp(), LastPhd()) { Tonight = tonight };
+                _services.Time.GetTimestamp(), LastPhd()) { Tonight = tonight, Turns = turns, ResyncOf = resyncOf };
             _captureState = new PecCaptureState(PecCaptureStage.Capturing, source, cycles, 0, 0, [],
-                WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, worm.StepsPerCycle), null, null);
-            if (!tonight) Settle(s => s with { CaptureCycles = cycles });
+                WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, worm.StepsPerCycle), null, null)
+            {
+                TargetTurns = turns, ResyncOf = resyncOf
+            };
+            if (!tonight && resyncOf is null) Settle(s => s with { CaptureCycles = cycles });
         }
-        Log($"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}");
+        Log(resyncOf is not null
+            ? $"PEC resync of {resyncOf} started: {turns:0.#} worm turn from {source}"
+            : $"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}");
     }
 
     /// <summary>Ends a capture without a model.</summary>
@@ -295,7 +335,8 @@ public sealed class PecEngine : IDisposable
         {
             Load();
             var name = Unique(Clean(string.IsNullOrWhiteSpace(model.Name) ? fallback : model.Name));
-            model = model with { Name = name, Points = model.Points ?? [] };
+            // Made against some other step count: out of step until resynced here.
+            model = model with { Name = name, Points = model.Points ?? [], Lineage = ImportedLineage };
             Write(model);
             _models[name] = model;
             Log($"PEC model {name} imported");
@@ -429,6 +470,10 @@ public sealed class PecEngine : IDisposable
             _worm = null;
             _unavailable = null;
             _madeNow.Clear();
+            _lastHome = mount?.Layer.AutoHomeOutcome;
+            // Not parked, the step count may have started afresh: it counts from something new until an auto home.
+            if (mount is not null && !_session.ConnectedAtPark)
+                Settle(s => s with { Lineage = "run:" + Guid.NewGuid().ToString("N")[..12] });
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -454,6 +499,25 @@ public sealed class PecEngine : IDisposable
         catch (PositionStaleException)
         {
             return (stop, start);
+        }
+        // An auto home sets the step count from the home sensor: it now counts from the sensor's place.
+        if (mount.Layer.AutoHomeOutcome is { End: AutoHomeEnd.Succeeded } home && !ReferenceEquals(home, _lastHome))
+        {
+            _lastHome = home;
+            var lineage = SensorPlace();
+            // The counters were set afresh: what was made or resynced this connection counted from before.
+            _madeNow.Clear();
+            if (Settings.Lineage != lineage)
+            {
+                Settle(s => s with { Lineage = lineage });
+                Log("PEC: auto home set the step count from the home sensor; curves made after an auto home are in step again");
+            }
+            // A curve playing that does not count from the sensor is now out of step with the worm.
+            if (_playback is { } playing && playing.Model.Lineage != lineage)
+            {
+                stop = true;
+                Log(MonitorType.Warning, "PEC playback stopped: auto home moved the step count from under the curve playing");
+            }
         }
         if (_capture is { } capture) Gather(mount, snapshot, capture);
         Trace(mount, snapshot);
@@ -513,11 +577,16 @@ public sealed class PecEngine : IDisposable
             CyclesDone = done, ElapsedSeconds = _services.Time.GetElapsedTime(capture.Started).TotalSeconds,
             Samples = [.. capture.Samples]
         };
-        if (done >= capture.Cycles) Finish(capture);
+        if (done >= capture.Turns) Finish(capture);
     }
 
     private void Finish(Capture capture)
     {
+        if (capture.ResyncOf is { } curve)
+        {
+            Resync(capture, curve);
+            return;
+        }
         try
         {
             var fit = PecCurveFitter.Fit(capture.Samples, Settings.Harmonics);
@@ -526,7 +595,8 @@ public sealed class PecEngine : IDisposable
                 ? $"Tonight {DateTime.Now:yyyy-MM-dd HH.mm}"
                 : $"{DateTime.Now:yyyy-MM-dd HH.mm} {capture.Source} {capture.Cycles}x");
             var model = PecCurveFitter.ToModel(fit, name, _services.Time.GetUtcNow().UtcDateTime,
-                capture.Source.ToString(), capture.Period, capture.StepsPerCycle, 0, direction, capture.Cycles);
+                capture.Source.ToString(), capture.Period, capture.StepsPerCycle, 0, direction, capture.Cycles)
+                with { Lineage = Settings.Lineage };
             Write(model);
             _models[name] = model;
             _madeNow.Add(name);
@@ -540,6 +610,46 @@ public sealed class PecEngine : IDisposable
         {
             End(PecCaptureStage.Failed, e.Message, null);
             Log(MonitorType.Warning, $"PEC capture could not be fitted: {e.Message}");
+        }
+    }
+
+    // Slides the curve along the worm to where the errors just gathered say it now is.
+    private void Resync(Capture capture, string name)
+    {
+        try
+        {
+            var model = _models.GetValueOrDefault(name)
+                        ?? throw new InvalidOperationException($"{name} was deleted during the resync");
+            var steps = model.StepsPerWormCycle > 0 ? model.StepsPerWormCycle : capture.StepsPerCycle;
+            // The samples count turns from step zero; the curve counts them from its own phase zero.
+            var zero = model.ZeroPhaseSteps / steps;
+            var found = PecResync.Find(model, [.. capture.Samples.Select(s => s with { Cycles = s.Cycles - zero })]);
+            _captureState = _captureState with { Resync = found };
+            if (!found.Good)
+            {
+                var why = found.Inverted ? "The errors fit the curve only upside down: the source's sign is the other way"
+                    : found.Ambiguous ? "The curve fits in more than one place: resync over a whole worm turn"
+                    : found.Explained < PecResyncResult.LeastExplained
+                        ? $"The curve explains only {found.Explained:P0} of the errors: capture a new one"
+                        : $"The errors are {found.Gain:0.00} times the curve's size: capture a new one";
+                End(PecCaptureStage.Failed, why, null);
+                Log(MonitorType.Warning, $"PEC resync of {name} not used: {why}");
+                return;
+            }
+            var moved = PecResync.Apply(model, found.ShiftDegrees, steps) with { Lineage = Settings.Lineage };
+            Write(moved);
+            _models[name] = moved;
+            // In step with the worm again, for this connection and, the mount parked, the next.
+            _madeNow.Add(name);
+            Settle(s => s with { Model = name });
+            End(PecCaptureStage.Done, null, name);
+            _playWhenFree = 1;
+            Log($"PEC curve {name} resynced: moved {found.ShiftDegrees:0.0} degrees along the worm, explaining {found.Explained:P0} of the errors at {found.Gain:0.00} times its size");
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
+        {
+            End(PecCaptureStage.Failed, e.Message, null);
+            Log(MonitorType.Warning, $"PEC resync of {name} could not be made: {e.Message}");
         }
     }
 
@@ -590,8 +700,25 @@ public sealed class PecEngine : IDisposable
 
     // A curve not made during this connection, with a mount that was not parked when it connected: the step count
     // started afresh, or the axis may have been moved, so the worm's phase is probably not the curve's.
-    private bool OutOfSync(string name) =>
-        _mount is not null && !_session.ConnectedAtPark && !_madeNow.Contains(name);
+    // A curve knows what its step count counted from; one made before that was kept falls back to whether the mount
+    // was parked when it connected.
+    private bool OutOfSync(string name)
+    {
+        if (_mount is null || _madeNow.Contains(name)) return false;
+        var lineage = _models.GetValueOrDefault(name)?.Lineage ?? "";
+        return lineage.Length == 0 ? !_session.ConnectedAtPark : lineage != Settings.Lineage;
+    }
+
+    /// <summary>What a step count set by an auto home counts from: the home sensor, at the place saved for it.</summary>
+    public const string SensorLineage = "sensor:";
+
+    /// <summary>What an imported curve's step count counted from: unknown here.</summary>
+    public const string ImportedLineage = "imported";
+
+    // The sensor's saved place is part of it: moved, the counters it sets mean something else.
+    private string SensorPlace() => _services.Settings.GetSlot(_slot).AutoHomeSensor is { } at
+        ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{SensorLineage}{at.Axis1Degrees:0.####},{at.Axis2Degrees:0.####}")
+        : SensorLineage + "90,90";
 
     // ---- The worm -------------------------------------------------------------------------------------------
 
@@ -793,6 +920,8 @@ public sealed class PecEngine : IDisposable
         public long Started { get; } = started;
         public long LastPhd { get; set; } = lastPhd;
         public bool Tonight { get; init; }
+        public double Turns { get; init; } = cycles;
+        public string? ResyncOf { get; init; }
         public List<Position> Positions { get; } = [];
         public List<PecSample> Samples { get; } = [];
     }

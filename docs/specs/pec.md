@@ -49,3 +49,17 @@ Added by the owner while it was built (2026-12-08):
 - The EQMOD file's motor column is written from this server's step count; a curve read into EQMOD or PEMPro may need its
   phase shifted there, as PEMPro offers.
 - PEC needs an equatorial mount.
+
+## Resync and the home sensor (added 2026-12-08)
+
+- Resync finds where along the worm the chosen curve now is from a half or one worm turn of fresh errors, from the
+  same sources as a capture. Every whole degree is tried, with the offset, drift and size fitted by least squares at
+  each, then the best is refined to a tenth of a degree. It is used only if the curve explains at least half of the
+  error left once drift is out, at 0.4 to 2.5 times its size, right way up, and no place 30 degrees or more away fits
+  within 15 % as well. Then the curve's phase zero is moved, the curve saved and played.
+- Each slot keeps what its step count counts from (`PecSettings.Lineage`): "sensor:" and the sensor's saved place after
+  a successful auto home, kept through parked sessions, and a new name whenever the mount connects without being
+  parked. Each curve keeps the same (`PecModel.Lineage`) from its capture or resync; "imported" for an imported one.
+  A curve is in step while the two agree. A curve from before this was kept falls back to whether the mount was parked.
+- So a curve captured after an auto home comes back in step after any later start, parked or not, at the next auto
+  home, with no resync. An auto home stops a curve playing that does not count from the sensor.

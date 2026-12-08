@@ -1259,6 +1259,7 @@
   <data name="PecTonightNote" xml:space="preserve"><value>采集一圈蜗杆（约 {0}），随即选用该曲线并开始回放。仅适用于今晚：下次观测请重新采集。</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>采集 1 圈并回放</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>请先跟踪一颗星。一圈结束后曲线保存为 Tonight 并立即回放。</value></data>
+  <data name="TipPecTonight" xml:space="preserve"><value>当您还没有曲线，或已保存的曲线已不同步，并希望为今晚校正周期误差时使用。请先让赤道仪以恒星速率跟踪，并连接 PHD2（或选择模拟器作为来源）；使用非导星来源时请关闭导星修正。然后按下按钮，让赤道仪跟踪一个蜗杆周期。曲线会以带日期的 Tonight 为名保存、被选中并立即播放。下次观测时请重新采集；若要长期保存的曲线，请使用完整曲线。</value></data>
   <data name="PecOutOfSync" xml:space="preserve"><value>赤道仪连接时未处于停放状态，此曲线很可能已与蜗杆不同步。请重新采集（今晚 PEC 最快），或在确定赤道仪未被移动时仍然使用。</value></data>
   <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>赤道仪连接时未停放，{0} 很可能与蜗杆不同步，应重新采集。仍要使用吗？</value></data>
   <data name="PecOutOfSyncShort" xml:space="preserve"><value>赤道仪连接时未停放：PEC 曲线很可能不同步，应重新采集。仍要使用吗？</value></data>
@@ -1266,4 +1267,25 @@
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>蜗杆周期（秒）</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>模拟蜗杆转一圈所需秒数，便于在几分钟内试用 PEC 采集与回放。0 保持约 431 秒的常规蜗杆；否则为 20 到 1200。下次连接时生效；以其他周期制作的曲线将不再适用。</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>显示用于采集和回放周期误差校正的 PEC 页，以及操作卡上的 PEC 按钮。默认关闭；关闭时正在回放的曲线会停止。</value></data>
+  <data name="PecResync" xml:space="preserve"><value>重新同步</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>通过短时间观测误差，找到所选曲线现在位于蜗杆上的位置，将其移到该处并回放。用于赤道仪未停放即启动而导致不同步的曲线。</value></data>
+  <data name="PecResyncTurns" xml:space="preserve"><value>观测</value></data>
+  <data name="PecHalfTurn" xml:space="preserve"><value>半圈蜗杆</value></data>
+  <data name="PecOneTurn" xml:space="preserve"><value>一圈蜗杆</value></data>
+  <data name="PecResyncStart" xml:space="preserve"><value>重新同步曲线</value></data>
+  <data name="HintPecResync" xml:space="preserve"><value>在所选时间内采集误差，找到所选曲线的吻合位置，保存并开始回放。使用“采集”中所选的来源。</value></data>
+  <data name="PecResyncFound" xml:space="preserve"><value>沿蜗杆移动 {0}°；以 {2} 倍幅度解释了 {1}% 的误差。</value></data>
+  <data name="PecResyncing" xml:space="preserve"><value>正在重新同步 {0}：{1}%</value></data>
+  <data name="PecResyncHowTo" xml:space="preserve"><value>如何重新同步</value></data>
+  <data name="PecResyncStep1" xml:space="preserve"><value>在“曲线列表”中选择要重新同步的曲线，按钮作用于该曲线。</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>以恒星速跟踪一颗星。使用 PHD2 时，在“图表”页连接 PHD2，关闭导星输出循环曝光一颗星；或正常导星并选择“PHD2（导星中）”。使用模拟器时选择“模拟器自带误差”。</value></data>
+  <data name="PecResyncStep3" xml:space="preserve"><value>在“采集”中选择该来源，重新同步与采集一样使用它。</value></data>
+  <data name="PecResyncStep4" xml:space="preserve"><value>选择半圈（更快）或一圈（更可靠）：曲线基本是单一平滑波形，或半圈结果提示有多个吻合位置时，请用一圈。然后按“重新同步曲线”。</value></data>
+  <data name="PecResyncStep5" xml:space="preserve"><value>完成前不要转动、停止跟踪或触碰赤道仪。进度条显示进度；“停止”会结束且不做任何更改。</value></data>
+  <data name="PecResyncStep6" xml:space="preserve"><value>完成后，曲线被移到吻合的位置、保存并立即回放。按钮下方一行显示移动量、解释的误差比例及相对曲线的幅度。</value></data>
+  <data name="PecResyncStep7" xml:space="preserve"><value>若提示曲线不吻合（解释不到一半、多处吻合、幅度不对或上下颠倒），请用一圈重新同步或重新采集。使用 PHD2 时出现颠倒，表示需更改卡片背面的“反转 PHD2 赤经方向”。</value></data>
+  <data name="PecResyncStep8" xml:space="preserve"><value>有归位传感器时：采集前先执行自动归位，曲线即与传感器绑定。之后无论是否停放启动，执行自动归位即可恢复同步，无需重新同步。</value></data>
+  <data name="PecSensorTied" xml:space="preserve"><value>已绑定归位传感器</value></data>
+  <data name="TipPecSensorTied" xml:space="preserve"><value>在自动归位后制作：任何启动后执行自动归位即可恢复同步。</value></data>
+  <data name="PecHomeWouldSync" xml:space="preserve"><value>此曲线在自动归位后制作：在操作卡上执行自动归位即可恢复同步，无需重新同步。</value></data>
 </root>

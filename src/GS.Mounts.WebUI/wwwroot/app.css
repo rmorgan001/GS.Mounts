@@ -1024,6 +1024,13 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 6px 0; }
 .pec-starts > div { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .pec-starts > .pec-tonight { border-color: var(--green); }
+.pec-resync { margin-top: 8px; padding: 6px 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); }
+.pec-resync.wanted { border: 2px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
+.pec-resync .pec-home { color: var(--green); }
+.pec-howto { margin-top: 6px; font-size: .85rem; }
+.pec-howto summary { cursor: pointer; color: var(--yellow); }
+.pec-howto ol { margin: 6px 0 0; padding-left: 1.3rem; }
+.pec-howto li { margin-bottom: 3px; }
 .pec-starts .row { margin: 0; }
 .pec-starts .pec-hint { margin: 0; }
 .pec-sync { margin: 4px 0; padding: 4px 10px; border-left: 4px solid var(--red); color: var(--red); font-size: .85rem; }
@@ -1075,8 +1082,9 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-dial .big { font-size: 1.15rem; color: var(--moon); }
 .pec-dial .small { font-size: .7rem; color: var(--mare); }
 .pec-controls { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 16rem; }
-.pec-slider { display: grid; grid-template-columns: 9rem minmax(8rem, 1fr) 4.5rem; align-items: center; gap: 8px; max-width: 36rem; font-size: .9rem; }
+.pec-slider { display: grid; grid-template-columns: 9rem auto minmax(8rem, 1fr) auto 4.5rem; align-items: center; gap: 8px; max-width: 42rem; font-size: .9rem; }
 .pec-slider label { margin: 0; }
+.pec-slider .step { min-width: 2rem; padding: 2px 8px; line-height: 1.2; }
 .pec-slider output { text-align: right; font-family: var(--font-code); color: var(--yellow); }
 .pec-slider input[type=range] { accent-color: var(--green); width: 100%; }
 .pec-options { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
