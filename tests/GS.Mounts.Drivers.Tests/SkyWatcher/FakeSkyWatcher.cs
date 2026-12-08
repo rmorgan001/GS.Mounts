@@ -58,6 +58,12 @@ public sealed class FakeSkyWatcher : ITransport
     private long _micro;
     private readonly AxisState[] _axes = [new(), new()];
 
+    /// <summary>Microseconds the controller's clock gains with each X0F ask; 0 is a reply that repeats.</summary>
+    public long ClockStep { get; set; } = 1000;
+
+    /// <summary>Sets the controller's clock, as a restart would.</summary>
+    public long Clock { set => _micro = value; }
+
     /// <summary>Every command received, as text such as <c>:G110</c>.</summary>
     public List<string> Received { get; } = [];
 
@@ -164,7 +170,7 @@ public sealed class FakeSkyWatcher : ITransport
                 }
             case "0F":
                 // Both axes' counts and the clock, a thousand microseconds more with each ask.
-                _micro += 1000;
+                _micro += ClockStep;
                 return "=" + Word((_axes[0].Position - 0x800000) * _axes[0].Resolution)
                     + Word((_axes[1].Position - 0x800000) * _axes[1].Resolution) + _micro.ToString("X16");
             case "01": axis.Position = 0x800000 + (int)Convert.ToUInt32(data[2..], 16) / axis.Resolution; return "=";

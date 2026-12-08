@@ -74,6 +74,8 @@ public sealed class SkyWatcherDriver
     private TimeSpan _firstByte = TimeSpan.FromMilliseconds(500);
     private long _seq;
     private (long Ticks, double Axis1, double Axis2, long? Micro)? _previous;
+    private int _clockBackwards;
+    private const int ClockRestartReads = 3;
 
     // X0F and a mask of what else to capture: both positions and the clock in one reply.
     private const string PositionsAndTime = "0F00000000";
@@ -414,8 +416,32 @@ public sealed class SkyWatcherDriver
         }
     }
 
+    // A controller's clock only goes forward, so a read that carries the same time as the last, or an earlier one, is an
+    // old reply taken for a new one: refused, and the last good read stays the one that times the next. A clock that
+    // goes back three reads running is a controller that restarted, and is followed from its new time.
+    private void CheckClockMoved(long micro)
+    {
+        if (_previous is not { Micro: { } before }) return;
+        if (micro > before)
+        {
+            _clockBackwards = 0;
+            return;
+        }
+        if (micro < before && ++_clockBackwards >= ClockRestartReads)
+        {
+            _clockBackwards = 0;
+            _previous = null;
+            System.Diagnostics.Trace.TraceWarning("The controller's clock went back from {0} to {1}; taken as a restart", before, micro);
+            return;
+        }
+        throw new InvalidOperationException(
+            $"The controller's clock has not moved forward ({micro} after {before} microseconds): an old position reply");
+    }
+
     private void ResetPollReads()
     {
+        _previous = null;
+        _clockBackwards = 0;
         lock (_pollGate) (_pollReads, _pollStrikes, _lastPoll) = (PollReads.Both, 0, null);
     }
 
@@ -438,6 +464,7 @@ public sealed class SkyWatcherDriver
             steps1 = Signed32(both[..8]) / _resolution[0];
             steps2 = Signed32(both[8..16]) / _resolution[1];
             mountMicroseconds = long.Parse(both[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
+            CheckClockMoved(mountMicroseconds.Value);
             _status[0] = ParseAdvancedStatus(Value(responses[1], 'X'), _status[0]);
             _status[1] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[1]);
         }

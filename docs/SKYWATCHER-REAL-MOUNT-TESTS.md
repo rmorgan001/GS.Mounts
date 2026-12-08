@@ -15,7 +15,7 @@ Start with the mount unloaded, the clutches locked and a hand on the power switc
 | 3 | Same over UDP (Wi-Fi adapter, usually 192.168.4.1 port 11880) | Same replies; no timeouts |
 | 4 | USB adapter chosen by vendor and product id | The right COM port is found; with the cable out, the slot says so |
 | 5 | Firmware before 3.34: `advancedCommandSet` is irrelevant | Old commands only (`:j`, `:f`), no `:X` |
-| 6 | Firmware 3.34 or later, `advancedCommandSet` on | Polls are `:X0F…` and `:X0001`; off, they are `:j` and `:f` |
+| 6 | Firmware 3.34 or later, `advancedCommandSet` on | Polls are `:X0F…` and `:X0001`; off, they are `:j` and `:f`. The monitor shows no "controller's clock has not moved forward" warnings in normal running |
 
 ## 2. Reads only
 
