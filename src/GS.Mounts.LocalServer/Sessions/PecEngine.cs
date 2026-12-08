@@ -282,7 +282,10 @@ public sealed class PecEngine : IDisposable
             }
             catch (JsonException e)
             {
-                throw new InvalidOperationException($"That is neither a PEC model nor an EQMOD PEC file: {e.Message}");
+                // The parser's own words (a literal, a line and byte) mean nothing to the person importing; they go to the log.
+                Log(MonitorType.Warning, $"PEC import refused{(fileName is null ? "" : $" ({fileName})")}: {e.Message}");
+                throw new InvalidOperationException(
+                    "That is neither a PEC model saved by this server nor an EQMOD PEC file from PEMPro or PECPrep");
             }
         }
         if (model is null || !(model.WormPeriodSeconds > 0) || model.Harmonics == 0
