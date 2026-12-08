@@ -1856,14 +1856,22 @@ public sealed class PointingLayer : IDisposable
         Report(fault);
     }
 
-    // Cancels the motion in progress and waits for it to end. Called with _commands held and _apply not held.
+    // Cancels the motion in progress and waits for it to end, for no longer than the limit: a motion stuck where
+    // cancelling cannot reach it is let go of, so that a stop is not held for ever under the command lock. Its own end,
+    // if it comes, is ignored (Finish does nothing for a motion that is no longer the one in progress). Called with
+    // _commands held and _apply not held.
     private bool EndMotion()
     {
         if (_motion is not { } motion) return false;
         motion.Cancel.Cancel();
         try
         {
-            motion.Task.Wait();
+            if (!motion.Task.Wait(_options.MotionEndLimit))
+            {
+                System.Diagnostics.Trace.TraceError("A motion did not end within {0}; let go of", _options.MotionEndLimit);
+                NoteWords("EndMotion", $"The motion did not end within {_options.MotionEndLimit.TotalSeconds:0.#} s; let go of",
+                    NoteLevel.Warning);
+            }
         }
         catch (AggregateException)
         {

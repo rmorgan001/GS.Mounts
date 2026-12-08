@@ -17,9 +17,10 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
   interface, which leaves handles behind (about 13 a second while running).
 - The web server refuses a request whose `Origin` is not its own address (`ef201cb`); before, a page of another site
   could open a circuit's web socket to it. Tested; nothing in the browser was seen.
-- Found in a review of 2026-12-06, not yet looked at: `PointingLayer.EndMotion` waits on the motion's task with no limit
-  while holding the command lock (`PointingLayer.cs`, about line 1866). Whether a driver that hangs can keep Abort from
-  running is **not shown either way**.
+- `PointingLayer.EndMotion` (found in the review of 2026-12-06) waited on the motion's task with no limit while holding
+  the command lock. It now waits `PointingOptions.MotionEndLimit` (10 s) and then lets go of a motion that will not end,
+  with a warning. Tested with a motion stuck where cancelling cannot reach it. Whether a real driver can hang that way
+  was never shown.
 - GSServer features found missing that are not on the "left out" list of `GSSERVER-GAPS.md`: a few voice messages only. The Notes page
   is left out by the owner, and a maximum slew rate is not wanted, as a Sky-Watcher controller sets its own goto speed.
   The ST-4 guide rate is built, untried on a real mount. See that file.
