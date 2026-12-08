@@ -120,7 +120,8 @@ internal static class MountSettingsMap
         [("Position jump allowance", s => Show(s.PositionJumpAllowanceDegrees))]);
 
     private static ImportItem SyncLimit(SlotSettings from) => new(ImportGroup.Limits,
-        slot => slot with { SyncLimitDegrees = from.SyncLimitDegrees }, [("Largest sync", s => Show(s.SyncLimitDegrees))]);
+        slot => slot with { SyncLimitDegrees = from.SyncLimitDegrees, NoSyncPastMeridian = from.NoSyncPastMeridian },
+        [("Largest sync", s => Show(s.SyncLimitDegrees)), ("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
 
     private static ImportItem? AxisTravel(SlotSettings from) => from.AxisTravel is not { } travel
         ? null

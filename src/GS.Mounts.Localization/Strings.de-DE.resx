@@ -1142,6 +1142,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipHourAngleWest" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung auf der Westseite über den Meridian hinaus fahren darf. An der Grenze stoppt die Nachführung.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Schaltet die Prüfung der größten Synchronisation ein oder aus. Der Wert bleibt erhalten.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>Eine Synchronisation, die die Position weiter verschieben würde, wird abgelehnt: Schutz vor dem Synchronisieren auf das falsche Objekt.</value></data>
+  <data name="NoSyncPastMeridian" xml:space="preserve"><value>Keine Synchronisation über den Meridian</value></data>
+  <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>Eine Synchronisation auf Koordinaten, die die Position auf die andere Seite des Meridians setzen würde als die, auf die die Montierung zeigt, wird abgelehnt. Synchronisationen auf Höhe und Azimut sind nicht betroffen.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiter geprüft.</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung beim Nachführen über den Umschlagwinkel hinaus darf, bevor die Grenzaktion greift. Üblich 0°.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Was die Nachführung an der Meridiangrenze (oder Achsgrenze bei Gabel- und azimutalen Montierungen) tut: stoppen (üblich), nichts oder parken. Handbewegungen stoppen immer.</value></data>

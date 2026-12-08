@@ -196,7 +196,7 @@ public sealed class PointingLayer : IDisposable
             () => ApplyTracking(false), options.AtPark);
         _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
-            options.SyncLimitDegrees, redefine: Redefine);
+            options.SyncLimitDegrees, redefine: Redefine) { NoSyncPastMeridian = options.NoSyncPastMeridian };
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
@@ -262,6 +262,7 @@ public sealed class PointingLayer : IDisposable
                 _options = next;
                 _geometry.Use(next.Geometry);
                 _sync.LimitDegrees = next.SyncLimitDegrees;
+                _sync.NoSyncPastMeridian = next.NoSyncPastMeridian;
                 if (next.ParkPosition != old.ParkPosition) _parkPosition = next.ParkPosition;
                 // A rate a client has set stays, unless the saved one has changed.
                 if (next.GuideRateRightAscensionDegreesPerSecond != old.GuideRateRightAscensionDegreesPerSecond)

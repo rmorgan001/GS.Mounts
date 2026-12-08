@@ -327,11 +327,17 @@ internal static class GsServerSettingsMap
     {
         var on = values.Switch("SyncLimitOn");
         var limit = values.Number("SyncLimit");
+        var meridian = values.Switch("NoSyncPastMeridian");
         if (on == true && limit is null) throw Incomplete("SyncLimitOn and SyncLimit");
-        if (on is null && limit is null) return null;
+        if (on is null && limit is null && meridian is null) return null;
         var saved = on == false ? null : limit;
-        return new ImportItem(ImportGroup.Limits, slot => slot with { SyncLimitDegrees = saved },
-            [("Largest sync", s => Show(s.SyncLimitDegrees))]);
+        return new ImportItem(ImportGroup.Limits,
+            slot => slot with
+            {
+                SyncLimitDegrees = on is null && limit is null ? slot.SyncLimitDegrees : saved,
+                NoSyncPastMeridian = meridian ?? slot.NoSyncPastMeridian
+            },
+            [("Largest sync", s => Show(s.SyncLimitDegrees)), ("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
     }
 
     // The travel of a fork or altazimuth mount's axes.

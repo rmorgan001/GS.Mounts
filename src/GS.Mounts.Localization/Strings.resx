@@ -1142,6 +1142,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipHourAngleWest" xml:space="preserve"><value>How far past the meridian, on the west side, a German equatorial mount may go. Tracking stops at the limit.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Switches the largest sync check on or off. The figure is kept and comes back when switched on again.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>A sync that would move the reported position further than this is refused, as a guard against syncing on the wrong object.</value></data>
+  <data name="NoSyncPastMeridian" xml:space="preserve"><value>No sync past meridian</value></data>
+  <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>A sync to coordinates that would put the position on the other side of the meridian from where the mount points is refused. Syncs to altitude and azimuth are not affected.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>How far past the flip angle a German equatorial mount may go on tracking before the limit below acts. Usually 0°.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>What tracking does at the meridian limit, or a fork or altazimuth mount’s axis limit: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>

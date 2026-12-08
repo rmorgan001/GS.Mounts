@@ -199,6 +199,9 @@ public sealed record SlotSettings
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     public double? SyncLimitDegrees { get; init; } = 30;
 
+    /// <summary>A sync to coordinates is refused if it is on the other side of the meridian from where the mount points.</summary>
+    public bool NoSyncPastMeridian { get; init; }
+
     /// <summary>Limits, or null for the driver's defaults.</summary>
     public LimitSettings? Limits { get; init; }
 

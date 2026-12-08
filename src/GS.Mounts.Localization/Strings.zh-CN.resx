@@ -1142,6 +1142,8 @@
   <data name="TipHourAngleWest" xml:space="preserve"><value>德式赤道仪在西侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>会使位置偏移超过此值的同步将被拒绝，以防对错误目标同步。</value></data>
+  <data name="NoSyncPastMeridian" xml:space="preserve"><value>不允许越过子午线同步</value></data>
+  <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>若按坐标同步会使位置落在赤道仪所指方向的子午线另一侧，则该同步会被拒绝。按高度和方位的同步不受影响。</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>关闭后，跟踪或运动中的赤道仪会越过所有限位。转向和同步仍会检查。</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>德式赤道仪跟踪时可超过翻转角多少度后才执行限位动作。通常为 0°。</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>到达子午线限位（或叉臂式、经纬仪的轴限位）时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>

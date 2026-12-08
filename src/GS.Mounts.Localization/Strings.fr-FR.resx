@@ -1142,6 +1142,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipHourAngleWest" xml:space="preserve"><value>Jusqu’où une monture équatoriale allemande peut dépasser le méridien côté ouest. Le suivi s’arrête à la limite.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Active ou désactive le contrôle de la synchronisation maximale. La valeur est conservée.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>Une synchronisation qui déplacerait la position de plus que cette valeur est refusée, par précaution contre une erreur d’objet.</value></data>
+  <data name="NoSyncPastMeridian" xml:space="preserve"><value>Pas de synchronisation au-delà du méridien</value></data>
+  <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>Une synchronisation sur des coordonnées qui placerait la position de l'autre côté du méridien par rapport à celui où pointe la monture est refusée. Les synchronisations sur l'altitude et l'azimut ne sont pas concernées.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Désactivé, une monture en suivi ou en mouvement franchit toutes les limites. Pointages et synchronisations restent contrôlés.</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>Jusqu’où une monture équatoriale allemande peut continuer le suivi au-delà de l’angle de retournement avant l’action de limite. En général 0°.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Ce que fait le suivi à la limite du méridien, ou à la limite d’axe d’une monture à fourche ou altazimutale : arrêt (habituel), rien, ou parc. Un mouvement manuel s’arrête toujours.</value></data>
