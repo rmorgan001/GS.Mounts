@@ -499,6 +499,61 @@ public sealed class SkyWatcherDriverTests : IDisposable
         second.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / 0.001, 1e-6);
     }
 
+    private async Task<PollResult> PollOnce(SkyWatcherDriver driver)
+    {
+        var poll = driver.BuildPoll();
+        _link.SubmitGroup([.. poll]);
+        return driver.ParsePoll(await Task.WhenAll(poll.Select(r => r.Done.Task)));
+    }
+
+    [Fact]
+    public async Task A_position_reply_whose_controller_clock_has_not_moved_is_refused_as_stale()
+    {
+        var driver = Advanced();
+        await PollOnce(driver);
+        _mount.ClockStep = 0;
+
+        var again = async () => await PollOnce(driver);
+
+        (await again.ShouldThrowAsync<InvalidOperationException>()).Message.ShouldContain("clock");
+    }
+
+    [Fact]
+    public async Task A_refused_stale_reply_leaves_the_last_good_one_to_time_the_next()
+    {
+        var driver = Advanced();
+        await PollOnce(driver);
+        _mount.ClockStep = 0;
+        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        _mount.ClockStep = 1000;
+        _mount.Axis1.Position += 1000;
+
+        var next = await PollOnce(driver);
+
+        // 1000 microseconds the controller's clock gained since the last good reply, as a refused one is not a baseline.
+        next.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / 0.001, 1e-6);
+    }
+
+    [Fact]
+    public async Task A_controller_clock_that_goes_back_is_a_restart_once_it_has_done_so_three_times_running()
+    {
+        var driver = Advanced();
+        _mount.Clock = 5_000_000;
+        await PollOnce(driver);
+        _mount.Clock = 1000;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        _mount.Clock = 1000;
+        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        _mount.Clock = 1000;
+        var restarted = await PollOnce(driver);
+        var after = await PollOnce(driver);
+
+        // No rate is made across a restart; the next read is timed from the new clock.
+        restarted.Axis1.RateDegreesPerSecond.ShouldBe(0);
+        after.Axis1.Degrees.ShouldBe(restarted.Axis1.Degrees, 1e-9);
+    }
+
     [Fact]
     public void An_advanced_goto_sends_the_target_in_counts_and_a_move_by_steps_adds_to_the_position()
     {
