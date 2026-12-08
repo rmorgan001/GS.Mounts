@@ -837,6 +837,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintGpsClock" xml:space="preserve"><value>Règle l’horloge de cet ordinateur sur l’heure du récepteur, avancée du temps écoulé depuis la lecture. Le serveur doit s’exécuter en administrateur.</value></data>
   <data name="GpsClockSet" xml:space="preserve"><value>Horloge réglée sur {0} UTC</value></data>
   <data name="Beeps" xml:space="preserve"><value>Bips</value></data>
+  <data name="VoiceOn" xml:space="preserve"><value>Voix active pour toutes les montures</value></data>
+  <data name="HintVoiceOn" xml:space="preserve"><value>L’interrupteur général : désactivé, aucune monture ne parle, quel que soit son réglage de voix. Chaque monture garde son réglage, et les bips ne sont pas touchés</value></data>
   <data name="AllowBeeps" xml:space="preserve"><value>Bip quand un pointage est terminé</value></data>
   <data name="HintAllowBeeps" xml:space="preserve"><value>Émet un bip quand le pointage d’une monture est terminé, voix active ou non</value></data>
   <data name="BeepFrequency" xml:space="preserve"><value>Hauteur (Hz)</value></data>

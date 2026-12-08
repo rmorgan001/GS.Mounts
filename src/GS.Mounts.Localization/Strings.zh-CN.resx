@@ -837,6 +837,8 @@
   <data name="HintGpsClock" xml:space="preserve"><value>将本计算机时钟设为接收器时间，并加上读取后经过的时间。需要服务器以管理员身份运行。</value></data>
   <data name="GpsClockSet" xml:space="preserve"><value>时钟已设为 {0} UTC</value></data>
   <data name="Beeps" xml:space="preserve"><value>提示音</value></data>
+  <data name="VoiceOn" xml:space="preserve"><value>所有赤道仪的语音</value></data>
+  <data name="HintVoiceOn" xml:space="preserve"><value>总开关：关闭后，无论各赤道仪自身的语音设置如何，都不会发声。各赤道仪保留自己的设置，提示音不受影响</value></data>
   <data name="AllowBeeps" xml:space="preserve"><value>转动完成时发出提示音</value></data>
   <data name="HintAllowBeeps" xml:space="preserve"><value>任一赤道仪转动完成时发出提示音，无论语音是否开启</value></data>
   <data name="BeepFrequency" xml:space="preserve"><value>音调 (Hz)</value></data>

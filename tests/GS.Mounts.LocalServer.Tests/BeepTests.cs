@@ -175,6 +175,19 @@ public sealed class BeepTests : IDisposable
     }
 
     [Fact]
+    public void The_settings_page_keeps_the_voice_switch()
+    {
+        var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),
+            new RegistrationCheck("server.exe", new Profile(), () => []), () => true));
+        view.VoiceOn.ShouldBeTrue();
+
+        view.VoiceOn = false;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.Server.VoiceOn.ShouldBeFalse();
+    }
+
+    [Fact]
     public void A_pitch_that_is_not_a_number_is_refused()
     {
         var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),

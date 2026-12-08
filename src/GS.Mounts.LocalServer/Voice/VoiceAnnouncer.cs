@@ -129,7 +129,7 @@ public sealed class VoiceAnnouncer
             if (what is MountAnnouncement.Abort or MountAnnouncement.Stop or MountAnnouncement.Error
                 or MountAnnouncement.LimitReached)
                 _narrators[slot - 1].Interrupted();
-            if (!mount.Voice) return;
+            if (!_settings.Server.VoiceOn || !mount.Voice) return;
             if (mount.VoiceMuted.Contains(what.Area())) return;
             var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
             var said = Word("Say" + what, culture);

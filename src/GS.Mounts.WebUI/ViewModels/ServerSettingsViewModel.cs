@@ -43,6 +43,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public bool NotifyErrors { get; set; } = true;
     public string Port { get; set; } = "";
 
+    /// <summary>The master switch for the voice of every mount.</summary>
+    public bool VoiceOn { get; set; } = true;
+
     /// <summary>A beep is sounded when a slew is complete.</summary>
     public bool AllowBeeps { get; set; }
 
@@ -209,6 +212,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
+        VoiceOn = saved.VoiceOn;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
@@ -242,6 +246,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 ToastWarnings = ToastWarnings,
                 NotifyErrors = NotifyErrors,
                 KestrelPort = port,
+                VoiceOn = VoiceOn,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,
                 BeepDuration = length
