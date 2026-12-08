@@ -456,7 +456,9 @@
     // Commands may wait for the mount, so they run away from the dispatcher that handles the page's clicks.
     private async Task Act(Action command)
     {
+        // Whatever a command was last told is out of date once another is given; an import sets its own news after.
         _error = null;
+        _news = null;
         try
         {
             await Task.Run(command);
