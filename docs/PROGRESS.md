@@ -1347,7 +1347,7 @@ the simulator My-Sim (German equatorial) there, with the voice on and the park p
 - **Xbox pads through XInput** (`346c3f3`): leaves no handles behind (20,000 polls left the count unchanged); buttons keep
   the names they had. Not yet tried on a real pad; other pads still use the joystick interface.
 - **Review**: no warnings suppressed, no `async void`, no empty catches, no vulnerable packages, translations complete.
-  Open: `PointingLayer.EndMotion` waits without a limit under the command lock (not shown to be a defect); gaps against
+  `PointingLayer.EndMotion` waited without a limit under the command lock; it is now limited to 10 s (2026-12-07). Gaps against
   GSServer are in `GSSERVER-GAPS.md`. Documents brought up to date: the README warning, `OPEN-ITEMS.md`,
   `GSSERVER-GAPS.md`.
 - **ST-4 guide rate** (owner asked 2026-12-06): a Sky-Watcher advanced setting, "Mount's own" or 1 to 0.125 of sidereal,

@@ -44,6 +44,12 @@ public sealed record PointingOptions
     /// <summary>Start tracking when an equatorial mount is unparked.</summary>
     public bool TrackAfterUnpark { get; init; } = true;
 
+    /// <summary>
+    /// The longest a stop or a new command waits for a motion to end after it has been told to. A motion stuck where
+    /// cancelling cannot reach it is let go of then, and the mount is free for what comes next.
+    /// </summary>
+    public TimeSpan MotionEndLimit { get; init; } = TimeSpan.FromSeconds(10);
+
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     public double? SyncLimitDegrees { get; init; } = 30;
 
