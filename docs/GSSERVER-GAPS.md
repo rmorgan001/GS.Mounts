@@ -87,8 +87,8 @@ Compared by name and by use against GSServer's `SkySettings` and `Settings`, and
 - **Not found by name, not checked further**: the 3D model's beam width and intensity factor, and the chart's Y axis
   centre. They may be here under other names.
 - **Voice**: the spiral search, hand control rate, pPEC training and limit messages are built (`SlotNarrator`; a limit
-  is spoken as "limit", as GSServer's alarm does, and no longer as "error"). Still without a message: the gamepad and
-  mouse lock (alignment is left out with the model).
+  is spoken as "limit", as GSServer's alarm does, and no longer as "error"). Still without a message: the mouse lock
+  (alignment is left out with the model). Gamepad voice messages are not wanted (owner, 2026-12-07).
 - **Gamepad**: sync, the focus and volume actions, start on startup, the delay and the double-click speed (see the
   gamepad difference above).
 - Worth asking the owner again: PEC, RA backlash and the focuser are on the "Left out" list but are what imaging
