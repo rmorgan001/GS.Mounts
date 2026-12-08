@@ -140,6 +140,31 @@ public sealed class PecTests
     }
 
     [Fact]
+    public void Playback_holds_a_fast_curve_to_the_most_the_mount_takes_and_goes_on()
+    {
+        // The Simulator's 20 s worm: ±10" at its own frequency slopes up to 3.1"/s, twice what a mount takes.
+        const double fast = 20;
+        var samples = new List<PecSample>();
+        for (double t = 0; t < fast; t += 0.5)
+            samples.Add(new PecSample(t, t / fast, 10 * Math.Sin(2 * Math.PI * t / fast)));
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(samples), "t", DateTime.UtcNow, "Test", fast, 51_200, 0, 1, 1);
+        var time = new FakeTimeProvider();
+        var mount = new FakeMount { Limit = 1.5 };
+        var playback = new PecPlaybackController(mount, model, time);
+        double largest = 0;
+        for (double t = 0; t < 2 * fast; t += 0.25)
+        {
+            time.Advance(TimeSpan.FromSeconds(0.25));
+            mount.Steps = (long)Math.Round(t / fast * 51_200);
+            playback.Step();
+            playback.State.Problem.ShouldBeNull();
+            largest = Math.Max(largest, Math.Abs(mount.Rate));
+        }
+
+        largest.ShouldBe(1.5, 1e-9);
+    }
+
+    [Fact]
     public void Playback_stands_aside_while_slewing()
     {
         var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(2)), "t", DateTime.UtcNow, "Test", Period,
@@ -227,7 +252,10 @@ public sealed class PecTests
         public double Rate { get; private set; }
         public bool Slewing { get; set; }
         public long GetRaMotorSteps() => Steps;
-        public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec) => Rate = arcsecPerSec;
+        /// <summary>The most a mount takes, as the pointing layer's; refused above it, as it does.</summary>
+        public double Limit { get; init; } = double.MaxValue;
+        public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec) =>
+            Rate = Math.Abs(arcsecPerSec) > Limit ? throw new ArgumentOutOfRangeException(nameof(arcsecPerSec)) : arcsecPerSec;
         public bool IsTracking => true;
         public bool IsSlewing => Slewing;
     }

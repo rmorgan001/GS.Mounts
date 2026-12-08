@@ -170,7 +170,10 @@ public sealed class PecPlaybackController : IAsyncDisposable
             var ramp = Math.Clamp(_time.GetElapsedTime(_resumedAt.Value).TotalSeconds / RampSeconds, 0, 1);
             // Aimed half a look ahead, as the rate sent holds until the next.
             var lead = Interval.TotalSeconds / 2 / model.WormPeriodSeconds * model.PhaseDirection;
-            var correction = -gain * ramp * model.Rate(phase + lead + shift / 360);
+            // Held to the most the pointing layer takes: a quick worm or a high gain asks for more at the curve's steepest,
+            // and a rate refused would stop the whole correction rather than trim its peaks.
+            var correction = Math.Clamp(-gain * ramp * model.Rate(phase + lead + shift / 360),
+                -Pointing.PointingLayer.MaximumPecRate, Pointing.PointingLayer.MaximumPecRate);
             if (Math.Abs(correction - _sent) >= MinimumChange || (correction == 0 && _sent != 0)) Send(correction);
             Publish(true, phase, null);
         }
