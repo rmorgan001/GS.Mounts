@@ -1008,3 +1008,74 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .panel-bar button[aria-pressed="false"] { color: var(--mare); border-style: dashed; }
 .panel-bar button.on { border-color: var(--green); }
 .panel-bar .tick { display: inline-block; width: .8em; color: var(--green); }
+
+/* ---- PEC tab: capture, curve, playback and models ---- */
+.pec-card { --turn-0: var(--green); --turn-1: var(--yellow); --turn-2: #5fa8d3; --turn-3: #c77dff; --turn-4: var(--red); }
+.pec-card h4 { margin: 0 0 6px; }
+.pec-warning { padding: 6px 12px; border: 1px solid var(--yellow); border-left-width: 4px; border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--yellow) 10%, transparent); font-size: .85rem; }
+.pec-warning strong { color: var(--yellow); }
+.pec-warning ul { margin: 4px 0 0; padding-left: 1.2rem; }
+.card-options > .pec-warning { grid-column: 1 / -1; margin-bottom: 8px; }
+.pec-tonight { border-color: var(--green); }
+.pec-sync { margin: 4px 0; padding: 4px 10px; border-left: 4px solid var(--red); color: var(--red); font-size: .85rem; }
+.pec-part { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pec-part .row, .pec-facts { flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pec-part progress { width: 100%; accent-color: var(--green); }
+.pec-note, .pec-count, .pec-hint { margin: 4px 0; color: var(--mare); font-size: .85rem; }
+.cards .pec-part p.fault { text-align: left; margin: 4px 0; }
+.pec-plot { display: flex; gap: 6px; height: 13rem; }
+.pec-plot.short { height: 8rem; }
+.pec-plot .y-labels { display: flex; flex-direction: column; justify-content: space-between; min-width: 3rem; text-align: right;
+    font-family: var(--font-code); font-size: .72rem; color: var(--mare); }
+.pec-plot svg { flex: 1; min-width: 0; height: 100%; border-radius: var(--radius-sm); background: var(--well); }
+.pec-plot path { fill: none; vector-effect: non-scaling-stroke; }
+.pec-plot path.rule { stroke: var(--line); stroke-width: 1; }
+.pec-plot path.zero { stroke: var(--line-strong); stroke-width: 1; }
+.pec-band.even { fill: color-mix(in srgb, var(--moon) 3%, transparent); }
+.pec-band.odd { fill: color-mix(in srgb, var(--moon) 7%, transparent); }
+.pec-band.now { fill: var(--green-soft); }
+.pec-line { stroke-width: 1.5; stroke-linejoin: round; }
+.pec-line.turn-0, .pec-points.turn-0 { stroke: var(--turn-0); }
+.pec-line.turn-1, .pec-points.turn-1 { stroke: var(--turn-1); }
+.pec-line.turn-2, .pec-points.turn-2 { stroke: var(--turn-2); }
+.pec-line.turn-3, .pec-points.turn-3 { stroke: var(--turn-3); }
+.pec-line.turn-4, .pec-points.turn-4 { stroke: var(--turn-4); }
+.pec-points { stroke-width: 3; stroke-linecap: round; opacity: .55; }
+.pec-fit { stroke: var(--moon); stroke-width: 2.5; }
+.pec-cursor { stroke: var(--mare); stroke-width: 1; stroke-dasharray: 4 3; }
+.pec-cursor.active { stroke: var(--yellow); stroke-dasharray: none; }
+.pec-here { stroke: var(--yellow); stroke-width: 10; stroke-linecap: round; }
+.pec-trace { stroke: var(--mare); stroke-width: 1.5; }
+.pec-trace.active { stroke: var(--green); }
+.pec-turns { display: flex; margin-left: calc(3rem + 6px); font-size: .75rem; }
+.pec-turns span { flex: 1; text-align: center; border-top: 3px solid; padding-top: 2px; color: var(--mare); }
+.pec-turns .turn-0 { border-color: var(--turn-0); } .pec-turns .turn-1 { border-color: var(--turn-1); }
+.pec-turns .turn-2 { border-color: var(--turn-2); } .pec-turns .turn-3 { border-color: var(--turn-3); }
+.pec-turns .turn-4 { border-color: var(--turn-4); }
+.pec-turns .now { color: var(--moon); font-weight: 600; }
+.pec-degrees { display: flex; justify-content: space-between; margin-left: calc(3rem + 6px); font-family: var(--font-code); font-size: .72rem; color: var(--mare); }
+.pec-legend { margin-bottom: 4px; }
+.pec-playback { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.pec-dial { position: relative; width: 8rem; height: 8rem; flex: none; }
+.pec-dial svg { width: 100%; height: 100%; }
+.pec-dial .dial-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-code); pointer-events: none; }
+.pec-dial .ring { fill: var(--well); stroke: var(--line-strong); stroke-width: 6; }
+.pec-dial .arc { fill: none; stroke: var(--mare); stroke-width: 6; stroke-linecap: round; }
+.pec-dial .arc.active { stroke: var(--green); }
+.pec-dial .needle { stroke: var(--yellow); stroke-width: 2.5; stroke-linecap: round; }
+.pec-dial .big { font-size: 1.15rem; color: var(--moon); }
+.pec-dial .small { font-size: .7rem; color: var(--mare); }
+.pec-controls { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 16rem; }
+.pec-slider { display: grid; grid-template-columns: 8rem 4rem 1fr; align-items: center; gap: 8px; font-size: .9rem; }
+.pec-slider output { font-family: var(--font-code); color: var(--yellow); }
+.pec-slider input[type=range] { accent-color: var(--green); width: 100%; }
+.pec-import input[type=file] { margin-left: 8px; }
+.pec-models { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.pec-models th, .pec-models td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.pec-models th { color: var(--mare); font-weight: 500; }
+.pec-models tr.selected td { background: var(--green-soft); }
+.pec-models td.pec-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.pec-models td.pec-actions button, .pec-models td.pec-actions a.button { padding: 2px 8px; font-size: .8rem; }
+.pec-models input[type=text] { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .pec-band { transition: none; } }

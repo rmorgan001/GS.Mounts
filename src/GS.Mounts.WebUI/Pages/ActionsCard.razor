@@ -42,6 +42,23 @@
                     <option value="@rate">@Text["Rate" + rate]</option>
                 }
             </select>
+            @* Only once a curve is chosen that this mount can play; switched on and off from here as from the PEC tab. *@
+            @if (View.Pec.Ready || View.Pec.Playing)
+            {
+                <ActionState Show="View.Pec.Playing" Class="pec-state" Shown="pec-on" Hint="@Text["HintPecButton"]" Words="@Text["PecOn"]">
+                    @if (View.Pec.OutOfSync && !View.Pec.Playing)
+                    {
+                        <ConfirmButton Class="pec-toggle pec-out-of-sync" Label="@Text["PecOff"]" Question="@Text["PecOutOfSyncShort"]"
+                                       Yes="@Text["PecUseAnyway"]" Hint="@Text["HintPecButton"]" Confirmed="() => Off(View.StartPecAnyway)" />
+                    }
+                    else
+                    {
+                        <button type="button" class="pec-toggle @(View.Pec.Playing ? "on" : "")" @onclick="() => Off(View.TogglePec)">
+                            @(View.Pec.Playing ? Text["PecOn"] : Text["PecOff"])
+                        </button>
+                    }
+                </ActionState>
+            }
             @{
                 // As GSServer, named for how the mount is built.
                 var flip = View.State.Mode switch

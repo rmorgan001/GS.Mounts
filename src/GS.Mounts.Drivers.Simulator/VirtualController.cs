@@ -54,8 +54,8 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
                 "mountname" => "=SimScope",
                 "mountversion" => "=0100",
                 "getrevsteps" or "spr" => $"={settings.StepsPerRevolution}",
-                // GSServer's simulator's worm.
-                "spw" => "=64800",
+                // GSServer's simulator's worm, or one turning in the period asked for, to try PEC quickly.
+                "spw" => "=" + settings.WormSteps.ToString("R", CultureInfo.InvariantCulture),
                 "initialize" or "shutdown" => "=ok",
                 // GSServer's list; only the home sensors can be switched.
                 "capabilities" => $"=False|False|False|False|{settings.HomeSensor}|False|False|False|SimScope|0100",

@@ -50,7 +50,10 @@ public sealed class LanguageTests : IDisposable
         "Model3DOtaSchmidtCassegrain", "Model3DOtaRitcheyChretien", "Model3DOtaMaksutovCassegrain", "Model3DZoom",
         // Product and borrowed words.
         "Snap", "ChartRaPhd", "ChartDecPhd", "ChartZoom", "Support", "InfoPPec", "PPecOnOff", "PPecTraining", "InfoVersion", "InfoVersionX",
-        "InfoVersionY", "Ok", "AlertInfo", "PortUsb", "Gamepad"
+        "InfoVersionY", "Ok", "AlertInfo", "PortUsb", "Gamepad",
+        // PEC: an acronym, a unit, file formats, and words German or French spell as English does.
+        "TabPec", "PecSeconds", "PecExportJson", "PecExportPemPro", "PecPhase", "PecDrift", "PecName", "PecSource",
+        "PecCorrection", "PecGain"
     ];
 
     [Theory]

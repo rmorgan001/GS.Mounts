@@ -40,6 +40,14 @@ public sealed class VirtualControllerTests
         Send("getrevsteps").ShouldBe("=12960000");
     }
 
+    [Theory]
+    [InlineData(0, "=64800")]
+    [InlineData(60, "=9024.641")]
+    [InlineData(5, "=3008.214")]
+    public void The_worm_turns_in_the_period_asked_for_and_never_under_twenty_seconds(double seconds, string steps) =>
+        new VirtualController(_clock, new SimulatorSettings { WormPeriodSeconds = seconds })
+            .Execute("spw", _clock.GetTimestamp()).ShouldBe(steps);
+
     [Fact]
     public void Tracking_moves_in_proportion_to_elapsed_time_per_axis()
     {

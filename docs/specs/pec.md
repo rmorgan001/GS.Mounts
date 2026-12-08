@@ -1,0 +1,51 @@
+# Software periodic error correction (PEC)
+
+Date: 2026-12-08. Status: built, for the owner to try.
+
+From the owner's text: each mount can create and play back a PEC model, on a tab of its own, capturing 1 to 5 worm
+cycles, showing the capture periods as they are gathered, charting the curve, and showing playback's progress. The
+owner's blueprint ("Option 2, Software PEC Engine") gave the design; GSServer's PEC code was not used.
+
+Added by the owner while it was built (2026-12-08):
+
+- Every model can be created, read, renamed and deleted.
+- Import and export: this server's JSON, and EQMOD's PEC file, which PEMPro reads and writes on its EQMOD tab
+  ("From File", "To File") and PECPrep makes.
+- A flip card, with every PEC setting on its back, and a window of its own.
+- A PEC on/off button on the Actions card, shown only when a chosen curve can be played.
+- Warnings, always shown, that the mount must be parked before it is switched off and never moved by hand or with the
+  clutches loose, or the curve no longer fits.
+- Tonight's PEC: one button captures one worm turn, saves it as "Tonight …", chooses it and starts playing it.
+- A Simulator worm period (Setup, Advanced; 0 keeps its 431 s worm, otherwise 20 to 1200 s), to try it all in minutes.
+- The PEC tab is switched on in Setup with the other tabs, and is off to start with. Off, the Actions card has no PEC
+  button, nothing is captured or played, and a curve playing stops.
+
+## How it works
+
+- Phase is the right ascension motor's step count modulo the worm's steps (from the mount: `:s` or the advanced
+  set's `X000E`, or from a worm period set in the card's settings). Slews keep it; a power cycle or a slipped clutch
+  loses it unless the step count is kept by parking.
+- A capture gathers (time, worm turns, error) samples. The error is west positive: how far the axis is ahead of where
+  tracking should have it.
+  - PHD2, guide output off: PHD2's right ascension distance, in arcseconds.
+  - PHD2, guiding: that, less how far the motor itself has been moved ahead of pure sidereal tracking.
+  - Simulator: its own periodic error (`periodicErrorArcseconds`, ±10″ by default, with 1/3 and 1/8 at 2× and 3×),
+    plus the motor's own lead, seeing and a slow drift.
+- A slew, tracking stopping, a rate other than sidereal or a disconnection ends a capture without a model.
+- The fit is one ordinary least squares solution of c0 + m·t + Σ (aₙ sin nθ + bₙ cos nθ), n = 1 to 5 by default, with a
+  small Gaussian elimination solver and one 3.5σ clipping pass. The drift (step A of the blueprint) is fitted with the
+  harmonics rather than before them, so that a single turn is not bent by it.
+- Playback looks every 250 ms, aims half a look ahead, and sends −gain · dE/dt as a separate PEC term of the pointing
+  layer's tracking rate (`PointingLayer.PecRate`, arcseconds a second, west positive). ASCOM `RightAscensionRate` is
+  left to the clients. Changes under 0.002″/s are not sent. It stands aside with no correction while slewing or not
+  tracking, and ramps back over 5 s.
+- Gain 0 to 1.2; phase shift −180° to 180°.
+- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
+
+## Limits
+
+- PHD2's right ascension sign is taken as west positive. If playback makes it worse, "Reverse PHD2's right ascension"
+  is on the card's back.
+- The EQMOD file's motor column is written from this server's step count; a curve read into EQMOD or PEMPro may need its
+  phase shifted there, as PEMPro offers.
+- PEC needs an equatorial mount.

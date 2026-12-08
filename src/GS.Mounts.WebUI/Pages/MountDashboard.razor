@@ -113,6 +113,11 @@ else
                 <SnapCard Slot="Slot" Panel="_panel!" State="state" Breakout="true" />
             }
 
+            @if (Shown == MountBar.Pec)
+            {
+                <PecCard Slot="Slot" Panel="_panel!" State="state" Breakout="true" />
+            }
+
             @if (Shown == MountBar.Stats)
             {
                 <section class="wide statistics">
@@ -188,7 +193,9 @@ else
 
     // The tab asked for, or Main for none, one there is not, or while the mount is not connected.
     private string Shown => _view?.State.Connected == true
-                            && Tab is MountBar.Charts or MountBar.Snap or MountBar.Model or MountBar.Stats
+                            && Tab is MountBar.Charts or MountBar.Snap or MountBar.Model or MountBar.Pec
+                                   or MountBar.Stats
+                            && _view.TabShown(Tab)
         ? Tab
         : MountBar.Main;
 

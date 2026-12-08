@@ -1,0 +1,821 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.State;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pec;
+using GS.Mounts.Core.Pointing;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>Playback of a curve that is probably out of step with the worm was asked for without the owner agreeing.</summary>
+public sealed class PecOutOfSyncException(string model) : InvalidOperationException(
+    $"The mount was not parked when it connected, so the PEC curve {model} is probably out of step with the worm. " +
+    "Capture a new one, or confirm that it should be used anyway.");
+
+/// <summary>
+/// A slot's software periodic error correction: it captures the worm's error over 1 to 5 turns, fits and keeps
+/// curves as model files, and plays the chosen one back through the pointing layer. Lives as long as the slot, so that
+/// its models and choices outlast a connection; a capture or playback ends with the connection.
+/// </summary>
+public sealed class PecEngine : IDisposable
+{
+    /// <summary>Seconds in a sidereal day: the time one turn of the right ascension axis takes when tracking.</summary>
+    public const double SiderealDaySeconds = 86164.0905;
+
+    /// <summary>The live trace keeps this many points.</summary>
+    public const int TraceKept = 1200;
+
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web) { WriteIndented = true };
+    private static readonly char[] Allowed = [' ', '-', '_', '.'];
+
+    private readonly int _slot;
+    private readonly SessionServices _services;
+    private readonly MountSession _session;
+    private readonly Lock _gate = new();
+    private readonly Timer _timer;
+    private readonly Random _seeing = new();
+    private readonly Dictionary<string, PecModel> _models = new(StringComparer.OrdinalIgnoreCase);
+    private bool _loaded;
+    private bool _disposed;
+
+    // The mount last seen, and what was learned of it.
+    private ActiveMount? _mount;
+    private (double Period, double StepsPerCycle)? _worm;
+    private string? _unavailable;
+
+    private Capture? _capture;
+    private PecCaptureState _captureState = PecCaptureState.None;
+    private PecPlaybackController? _playback;
+    // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
+    private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
+    // 1 when tonight's curve is made and is to start playing.
+    private int _playWhenFree;
+
+    // The live trace, for watching playback work.
+    private readonly Queue<PecSample> _trace = new();
+    private Baseline? _traceBase;
+    private long _lastPhdNumber;
+
+    /// <summary>Starts looking after the slot's PEC.</summary>
+    public PecEngine(int slot, SessionServices services, MountSession session)
+    {
+        (_slot, _services, _session) = (slot, services, session);
+        _timer = new Timer(_ => Tick(), null, Every, Every);
+    }
+
+    private string? Folder => _services.PecFolder is { } root
+        ? Path.Combine(root, Infrastructure.Logging.LogFiles.FolderOf(_slot))
+        : null;
+
+    private PecSettings Settings => _services.Settings.GetSlot(_slot).Pec;
+
+    // ---- What the tab reads ----------------------------------------------------------------------------------
+
+    /// <summary>Everything the tab shows.</summary>
+    public PecPanelState Read()
+    {
+        lock (_gate)
+        {
+            Load();
+            var selected = _models.GetValueOrDefault(Settings.Model);
+            var playback = _playback?.State ?? default;
+            double? phase = null;
+            if (_mount is { } mount && _worm is { } worm)
+                phase = TryPhase(mount, worm.StepsPerCycle);
+            var models = _models.Values.OrderByDescending(m => m.CreatedUtc)
+                .Select(m => new PecModelSummary(m.Name, m.CreatedUtc, m.Source, m.Cycles, m.PeakToPeak(),
+                    m.ResidualRmsArcseconds))
+                .ToList();
+            return new PecPanelState(_mount is not null && _unavailable is null, _unavailable, _worm?.Period,
+                _worm?.StepsPerCycle, phase, _captureState, models, selected, playback)
+            {
+                Trace = [.. _trace],
+                OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name)
+            };
+        }
+    }
+
+    /// <summary>Whether playback can start, and whether it runs: for the Actions card's button.</summary>
+    public PecStatus Status()
+    {
+        lock (_gate)
+        {
+            if (_playback is not null) return new PecStatus(true, true);
+            Load();
+            var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null
+                        && _models.ContainsKey(Settings.Model);
+            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model));
+        }
+    }
+
+    // ---- Capture --------------------------------------------------------------------------------------------
+
+    /// <summary>Starts a capture of 1 to 5 worm turns.</summary>
+    /// <param name="source">Where the errors come from.</param>
+    /// <param name="cycles">Worm turns.</param>
+    /// <param name="tonight">
+    /// A curve for tonight only: named for it, and chosen and played as soon as it is made.
+    /// </param>
+    public void StartCapture(PecSource source, int cycles, bool tonight = false)
+    {
+        if (cycles is < 1 or > 5) throw new ArgumentOutOfRangeException(nameof(cycles), cycles, "1 to 5 worm turns");
+        var mount = _session.Mount;
+        _session.RequireNotHeld();
+        StopPlayback();
+        lock (_gate)
+        {
+            if (_capture is not null) throw new InvalidOperationException("A capture is already under way");
+            var worm = Worm(mount) ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known");
+            RequireTracking(mount);
+            switch (source)
+            {
+                case PecSource.Simulator when mount.Driver is not ISimulatedPeriodicError { HasPeriodicError: true }:
+                    throw new InvalidOperationException(
+                        "Only the Simulator, with its periodic error above 0, can be its own source");
+                case PecSource.PhdUnguided or PecSource.PhdGuided
+                    when _session.Phd.Read().Link != PhdLink.Connected:
+                    throw new InvalidOperationException("Connect to PHD2 first, on the Charts tab");
+            }
+            var snapshot = mount.State.Current;
+            _capture = new Capture(source, cycles, worm.Period, worm.StepsPerCycle, Base(mount, snapshot),
+                _services.Time.GetTimestamp(), LastPhd()) { Tonight = tonight };
+            _captureState = new PecCaptureState(PecCaptureStage.Capturing, source, cycles, 0, 0, [],
+                WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, worm.StepsPerCycle), null, null);
+            if (!tonight) Settle(s => s with { CaptureCycles = cycles });
+        }
+        Log($"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}");
+    }
+
+    /// <summary>Ends a capture without a model.</summary>
+    public void StopCapture()
+    {
+        lock (_gate)
+        {
+            if (_capture is null) return;
+            End(PecCaptureStage.Failed, "Stopped", null);
+        }
+        Log("PEC capture stopped");
+    }
+
+    // ---- Models ---------------------------------------------------------------------------------------------
+
+    /// <summary>Chooses the model played back; a playback under way takes it up at once.</summary>
+    public void Select(string name)
+    {
+        lock (_gate)
+        {
+            Load();
+            var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
+            Settle(s => s with { Model = model.Name });
+            if (_playback is { } playback) playback.Model = model;
+        }
+    }
+
+    /// <summary>Renames a model.</summary>
+    public void Rename(string name, string newName)
+    {
+        lock (_gate)
+        {
+            Load();
+            var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
+            var clean = Clean(newName);
+            if (string.Equals(clean, model.Name, StringComparison.Ordinal)) return;
+            if (!string.Equals(clean, model.Name, StringComparison.OrdinalIgnoreCase) && _models.ContainsKey(clean))
+                throw new InvalidOperationException($"There is already a model called {clean}");
+            var renamed = model with { Name = clean };
+            Write(renamed);
+            Erase(model.Name);
+            _models.Remove(model.Name);
+            _models[clean] = renamed;
+            if (_madeNow.Remove(model.Name)) _madeNow.Add(clean);
+            if (string.Equals(Settings.Model, model.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                Settle(s => s with { Model = clean });
+                if (_playback is { } playback) playback.Model = renamed;
+            }
+        }
+    }
+
+    /// <summary>Deletes a model, stopping playback first if it is the one playing.</summary>
+    public void Delete(string name)
+    {
+        bool playing;
+        lock (_gate)
+        {
+            Load();
+            if (!_models.ContainsKey(name)) throw new KeyNotFoundException($"No PEC model {name}");
+            playing = _playback is not null
+                      && string.Equals(_playback.Model.Name, name, StringComparison.OrdinalIgnoreCase);
+        }
+        if (playing) StopPlayback();
+        lock (_gate)
+        {
+            Erase(name);
+            _models.Remove(name);
+            if (string.Equals(Settings.Model, name, StringComparison.OrdinalIgnoreCase)) Settle(s => s with { Model = "" });
+        }
+        Log($"PEC model {name} deleted");
+    }
+
+    /// <summary>A model as a file: this server's JSON, or EQMOD's PEC file that PEMPro reads.</summary>
+    /// <returns>The file's name and its contents.</returns>
+    public (string FileName, string Contents) Export(string name, bool pemPro)
+    {
+        lock (_gate)
+        {
+            Load();
+            var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
+            return pemPro
+                ? (model.Name + EqmodPecFile.Extension, EqmodPecFile.Write(model))
+                : (model.Name + ".json", JsonSerializer.Serialize(model, Json));
+        }
+    }
+
+    /// <summary>
+    /// Takes a model file in, under a name of its own, and returns that name: this server's JSON, or an EQMOD PEC file
+    /// from PEMPro or PECPrep.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">It is neither.</exception>
+    public string Import(string contents, string? fileName = null)
+    {
+        ArgumentNullException.ThrowIfNull(contents);
+        var fallback = Path.GetFileNameWithoutExtension(fileName ?? "Imported");
+        PecModel? model;
+        if (EqmodPecFile.Looks(contents))
+        {
+            try
+            {
+                model = EqmodPecFile.Read(contents, fallback, _services.Time.GetUtcNow().UtcDateTime,
+                    Settings.Harmonics);
+            }
+            catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException)
+            {
+                throw new InvalidOperationException($"That PEC file cannot be used: {e.Message}");
+            }
+        }
+        else
+        {
+            try
+            {
+                model = JsonSerializer.Deserialize<PecModel>(contents, Json);
+            }
+            catch (JsonException e)
+            {
+                throw new InvalidOperationException($"That is neither a PEC model nor an EQMOD PEC file: {e.Message}");
+            }
+        }
+        if (model is null || !(model.WormPeriodSeconds > 0) || model.Harmonics == 0
+            || !(model.StepsPerWormCycle >= 0) || model.A.Concat(model.B).Any(v => !double.IsFinite(v)))
+            throw new InvalidOperationException("That is not a PEC model this server can play");
+        lock (_gate)
+        {
+            Load();
+            var name = Unique(Clean(string.IsNullOrWhiteSpace(model.Name) ? fallback : model.Name));
+            model = model with { Name = name, Points = model.Points ?? [] };
+            Write(model);
+            _models[name] = model;
+            Log($"PEC model {name} imported");
+            return name;
+        }
+    }
+
+    // ---- Playback -------------------------------------------------------------------------------------------
+
+    /// <summary>Starts or stops playback of the chosen model.</summary>
+    /// <param name="on">Start, or stop.</param>
+    /// <param name="evenIfOutOfSync">Start a curve that is probably out of step, as the owner agreed to.</param>
+    /// <exception cref="PecOutOfSyncException">The curve is probably out of step and that was not agreed to.</exception>
+    public void SetPlayback(bool on, bool evenIfOutOfSync = false)
+    {
+        if (!on)
+        {
+            StopPlayback();
+            return;
+        }
+        var mount = _session.Mount;
+        _session.RequireNotHeld();
+        lock (_gate)
+        {
+            if (_capture is not null) throw new InvalidOperationException("A capture is under way");
+            if (_playback is not null) return;
+            Load();
+            var model = _models.GetValueOrDefault(Settings.Model)
+                        ?? throw new InvalidOperationException("Choose a PEC model first");
+            if (!evenIfOutOfSync && OutOfSync(model.Name))
+                throw new PecOutOfSyncException(model.Name);
+            var worm = Worm(mount) ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known");
+            if (model.StepsPerWormCycle > 0 && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1)
+                throw new InvalidOperationException(
+                    $"The model was made for a worm of {model.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
+            // A model made from time alone is played from steps here.
+            if (model.StepsPerWormCycle <= 0) model = model with { StepsPerWormCycle = worm.StepsPerCycle };
+            var pec = Settings;
+            _playback = new PecPlaybackController(new SessionMount(_session, mount), model, _services.Time)
+            {
+                Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees
+            };
+            _playback.Start();
+            ResetTrace();
+        }
+        Log(evenIfOutOfSync ? "PEC playback started, though the curve may be out of step: the owner chose to"
+            : "PEC playback started");
+    }
+
+    /// <summary>How much of the curve playback corrects.</summary>
+    public void SetGain(double gain)
+    {
+        if (!double.IsFinite(gain) || gain is < PecSettings.LeastGain or > PecSettings.MostGain)
+            throw new ArgumentOutOfRangeException(nameof(gain), gain, "Gain is from 0 to 1.2");
+        lock (_gate)
+        {
+            Settle(s => s with { Gain = gain });
+            if (_playback is { } playback) playback.Gain = gain;
+        }
+    }
+
+    /// <summary>Moves the played curve along the worm.</summary>
+    public void SetPhaseShift(double degrees)
+    {
+        if (!double.IsFinite(degrees) || degrees is < -180 or > 180)
+            throw new ArgumentOutOfRangeException(nameof(degrees), degrees, "-180 to 180 degrees");
+        lock (_gate)
+        {
+            Settle(s => s with { PhaseShiftDegrees = degrees });
+            if (_playback is { } playback) playback.PhaseShiftDegrees = degrees;
+        }
+    }
+
+    /// <summary>Stops everything.</summary>
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+        }
+        _timer.Dispose();
+        StopPlayback();
+    }
+
+    private void StopPlayback()
+    {
+        PecPlaybackController? playback;
+        lock (_gate) (playback, _playback) = (_playback, null);
+        if (playback is null) return;
+        // Waits for the loop, which takes the correction away as it ends.
+        playback.StopAsync().Wait(TimeSpan.FromSeconds(5));
+        Log("PEC playback stopped");
+    }
+
+    // ---- The look every half second -------------------------------------------------------------------------
+
+    private void Tick()
+    {
+        if (!_gate.TryEnter()) return;
+        (bool Stop, bool Start) wanted = default;
+        try
+        {
+            if (_disposed) return;
+            wanted = Look();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Warning, $"PEC: {e.Message}");
+        }
+        finally
+        {
+            _gate.Exit();
+        }
+        // Outside the lock: stopping waits for playback's loop, and starting takes the lock itself.
+        if (wanted.Stop) StopPlayback();
+        if (wanted.Start) Attempt("starting PEC playback on connecting", () => SetPlayback(true));
+        if (Interlocked.Exchange(ref _playWhenFree, 0) == 1)
+            Attempt("starting tonight's PEC", () => SetPlayback(true));
+    }
+
+    // Called with the lock held: follows the connection, gathers a capture and keeps the trace.
+    private (bool Stop, bool Start) Look()
+    {
+        var (stop, start) = (false, false);
+        var mount = _session.ActiveOrNull;
+        if (!ReferenceEquals(mount, _mount))
+        {
+            // A new connection: its worm is learned afresh, and what belonged to the last one ends.
+            _mount = mount;
+            _worm = null;
+            _unavailable = null;
+            _madeNow.Clear();
+            ResetTrace();
+            if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
+            stop = _playback is not null;
+            if (mount is not null)
+            {
+                Worm(mount);
+                start = _unavailable is null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
+                if (start && OutOfSync(Settings.Model))
+                {
+                    // Not played by itself: the owner is asked on the PEC tab or the Actions card.
+                    start = false;
+                    Log(MonitorType.Warning,
+                        "PEC playback not started on connecting: the mount was not parked, so the curve is probably out of step");
+                }
+            }
+        }
+        if (mount is null) return (stop, start);
+        MountSnapshot snapshot;
+        try
+        {
+            snapshot = mount.State.Current;
+        }
+        catch (PositionStaleException)
+        {
+            return (stop, start);
+        }
+        if (_capture is { } capture) Gather(mount, snapshot, capture);
+        Trace(mount, snapshot);
+        return (stop, start);
+    }
+
+    private void Gather(ActiveMount mount, MountSnapshot snapshot, Capture capture)
+    {
+        var interrupted = snapshot.Slew != SlewState.None ? "A slew interrupted the capture"
+            : !snapshot.Tracking ? "Tracking stopped during the capture"
+            : snapshot.TrackingRate != TrackingRate.Sidereal ? "The capture needs the sidereal rate"
+            : null;
+        if (interrupted is not null)
+        {
+            End(PecCaptureStage.Failed, interrupted, null);
+            Log(MonitorType.Warning, $"PEC capture ended: {interrupted}");
+            return;
+        }
+        capture.Positions.Add(Where(snapshot, capture.Base));
+        if (capture.Positions.Count > 40) capture.Positions.RemoveAt(0);
+        var seconds = Seconds(snapshot.SampleUtc, capture.Base);
+        switch (capture.Source)
+        {
+            case PecSource.Simulator:
+            {
+                var simulated = (ISimulatedPeriodicError)mount.Driver;
+                var at = capture.Positions[^1];
+                // What a guide camera would see: the worm's error, where the motor has taken the axis, some
+                // seeing, and a slow drift as from polar misalignment.
+                var error = simulated.PeriodicErrorArcseconds(WormPhaseTracker.Wrap(at.Cycles)) + at.Ahead
+                            + Gaussian(0.4) + 0.02 * seconds;
+                capture.Samples.Add(new PecSample(seconds, at.Cycles, error));
+                break;
+            }
+            default:
+            {
+                var sign = Settings.ReversePhd ? -1 : 1;
+                foreach (var step in _session.Phd.Read().Steps.Where(s => s.Number > capture.LastPhd))
+                {
+                    capture.LastPhd = step.Number;
+                    if (step.Utc < capture.Base.Utc) continue;
+                    var at = Interpolate(capture.Positions, step.Utc, capture.Base);
+                    if (at is null) continue;
+                    var seen = sign * step.RaArcseconds;
+                    // Guiding, the star stays put while the mount's own movement takes the error out: the error is
+                    // what is left less what the mount was moved.
+                    var error = capture.Source == PecSource.PhdGuided ? seen - at.Value.Ahead : seen;
+                    capture.Samples.Add(new PecSample(Seconds(step.Utc, capture.Base), at.Value.Cycles, error));
+                }
+                break;
+            }
+        }
+        var startCycles = capture.Base.Cycles;
+        var done = Math.Abs(capture.Positions[^1].Cycles - startCycles);
+        _captureState = _captureState with
+        {
+            CyclesDone = done, ElapsedSeconds = _services.Time.GetElapsedTime(capture.Started).TotalSeconds,
+            Samples = [.. capture.Samples]
+        };
+        if (done >= capture.Cycles) Finish(capture);
+    }
+
+    private void Finish(Capture capture)
+    {
+        try
+        {
+            var fit = PecCurveFitter.Fit(capture.Samples, Settings.Harmonics);
+            var direction = Math.Sign(capture.Positions[^1].Cycles - capture.Base.Cycles);
+            var name = Unique(capture.Tonight
+                ? $"Tonight {DateTime.Now:yyyy-MM-dd HH.mm}"
+                : $"{DateTime.Now:yyyy-MM-dd HH.mm} {capture.Source} {capture.Cycles}x");
+            var model = PecCurveFitter.ToModel(fit, name, _services.Time.GetUtcNow().UtcDateTime,
+                capture.Source.ToString(), capture.Period, capture.StepsPerCycle, 0, direction, capture.Cycles);
+            Write(model);
+            _models[name] = model;
+            _madeNow.Add(name);
+            Settle(s => s with { Model = name });
+            End(PecCaptureStage.Done, null, name);
+            // Started once the look that finished the capture has let go of the engine.
+            if (capture.Tonight) _playWhenFree = 1;
+            Log($"PEC model {name}: {model.PeakToPeak():0.0}\" peak to peak, {model.ResidualRmsArcseconds:0.00}\" RMS left, drift {model.DriftArcsecondsPerSecond:0.000}\"/s");
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
+        {
+            End(PecCaptureStage.Failed, e.Message, null);
+            Log(MonitorType.Warning, $"PEC capture could not be fitted: {e.Message}");
+        }
+    }
+
+    private void End(PecCaptureStage stage, string? message, string? model)
+    {
+        _captureState = _captureState with { Stage = stage, Message = message, ModelName = model };
+        _capture = null;
+    }
+
+    // The error now, west positive, for watching the correction at work.
+    private void Trace(ActiveMount mount, MountSnapshot snapshot)
+    {
+        if (_worm is not { } worm || snapshot.Slew != SlewState.None || !snapshot.Tracking)
+        {
+            // A slew moves the axis: what it is ahead by starts again afterwards.
+            _traceBase = null;
+            return;
+        }
+        _traceBase ??= Base(mount, snapshot, worm.StepsPerCycle);
+        var at = Where(snapshot, _traceBase);
+        if (mount.Driver is ISimulatedPeriodicError { HasPeriodicError: true } simulated)
+        {
+            Add(new PecSample(Seconds(snapshot.SampleUtc, _traceBase), at.Cycles,
+                simulated.PeriodicErrorArcseconds(WormPhaseTracker.Wrap(at.Cycles)) + at.Ahead + Gaussian(0.4)));
+            return;
+        }
+        var sign = Settings.ReversePhd ? -1 : 1;
+        foreach (var step in _session.Phd.Read().Steps.Where(s => s.Number > _lastPhdNumber))
+        {
+            _lastPhdNumber = step.Number;
+            if (step.Utc >= _traceBase.Utc)
+                Add(new PecSample(Seconds(step.Utc, _traceBase), at.Cycles, sign * step.RaArcseconds));
+        }
+
+        void Add(PecSample sample)
+        {
+            _trace.Enqueue(sample);
+            if (_trace.Count > TraceKept) _trace.Dequeue();
+        }
+    }
+
+    private void ResetTrace()
+    {
+        _trace.Clear();
+        _traceBase = null;
+        _lastPhdNumber = LastPhd();
+    }
+
+    // A curve not made during this connection, with a mount that was not parked when it connected: the step count
+    // started afresh, or the axis may have been moved, so the worm's phase is probably not the curve's.
+    private bool OutOfSync(string name) =>
+        _mount is not null && !_session.ConnectedAtPark && !_madeNow.Contains(name);
+
+    // ---- The worm -------------------------------------------------------------------------------------------
+
+    // The worm's period and steps, asked of the mount once a connection, or worked out from the period set.
+    private (double Period, double StepsPerCycle)? Worm(ActiveMount mount)
+    {
+        if (_worm is not null || _unavailable is not null) return _worm;
+        if (mount.Options.Geometry.Mode == AlignmentMode.AltAz)
+        {
+            _unavailable = "PEC needs an equatorial mount";
+            return null;
+        }
+        var revolution = ((IAxisActuator)mount.Driver).StepsPerRevolution(Axis.Axis1);
+        double? steps = null;
+        try
+        {
+            steps = (mount.Driver as IMountInformation)?.ReadMountInformation().WormStepsAxis1;
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Warning, $"PEC: the mount did not say how many steps its worm has: {e.Message}");
+        }
+        var period = Settings.WormPeriodSeconds;
+        if (period > 0) steps = revolution * period / SiderealDaySeconds;
+        if (steps is not > 0)
+        {
+            _unavailable = "The mount does not say how many steps its worm has: set its worm period in Setup";
+            return null;
+        }
+        _worm = (steps.Value / revolution * SiderealDaySeconds, steps.Value);
+        return _worm;
+    }
+
+    private static double? TryPhase(ActiveMount mount, double stepsPerCycle)
+    {
+        try
+        {
+            return WormPhaseTracker.Phase(mount.State.Current.Axis1.Steps, 0, stepsPerCycle);
+        }
+        catch (PositionStaleException)
+        {
+            return null;
+        }
+    }
+
+    private static void RequireTracking(ActiveMount mount)
+    {
+        var snapshot = mount.State.Current;
+        if (!snapshot.Tracking || snapshot.Slew != SlewState.None)
+            throw new InvalidOperationException("Track a star first: the mount must be tracking and not slewing");
+        if (snapshot.TrackingRate != TrackingRate.Sidereal)
+            throw new InvalidOperationException("A capture needs the sidereal tracking rate");
+    }
+
+    // ---- Where the axis is ----------------------------------------------------------------------------------
+
+    /// <summary>Where a capture or trace started.</summary>
+    private sealed record Baseline(DateTime Utc, double Degrees, double Cycles, double StepsPerCycle, int West);
+
+    /// <summary>The axis at a moment: its worm turns and how far the motor has it ahead of pure sidereal tracking.</summary>
+    private readonly record struct Position(DateTime Utc, double Cycles, double Ahead);
+
+    private Baseline Base(ActiveMount mount, MountSnapshot snapshot, double? stepsPerCycle = null) =>
+        new(snapshot.SampleUtc, snapshot.Axis1.Degrees,
+            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, stepsPerCycle ?? _worm!.Value.StepsPerCycle),
+            stepsPerCycle ?? _worm!.Value.StepsPerCycle,
+            // Axis 1 turns the other way in the south.
+            mount.Options.Geometry.LatitudeDegrees < 0 ? -1 : 1);
+
+    private static Position Where(MountSnapshot snapshot, Baseline base_)
+    {
+        var seconds = Seconds(snapshot.SampleUtc, base_);
+        var ahead = base_.West * (snapshot.Axis1.Degrees - base_.Degrees) * 3600
+                    - TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) * seconds;
+        return new Position(snapshot.SampleUtc,
+            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, base_.StepsPerCycle), ahead);
+    }
+
+    // Where the axis was at a moment between two polls.
+    private static Position? Interpolate(List<Position> positions, DateTime utc, Baseline base_)
+    {
+        if (positions.Count == 0) return null;
+        if (utc <= positions[0].Utc) return positions[0];
+        for (var i = 1; i < positions.Count; i++)
+        {
+            if (utc > positions[i].Utc) continue;
+            var (a, b) = (positions[i - 1], positions[i]);
+            var f = (utc - a.Utc).TotalSeconds / Math.Max(1e-6, (b.Utc - a.Utc).TotalSeconds);
+            return new Position(utc, a.Cycles + f * (b.Cycles - a.Cycles), a.Ahead + f * (b.Ahead - a.Ahead));
+        }
+        // A frame newer than the latest poll: carried on at the worm's rate.
+        var last = positions[^1];
+        var on = (utc - last.Utc).TotalSeconds;
+        var rate = positions.Count > 1
+            ? (last.Cycles - positions[0].Cycles) / Math.Max(1e-6, (last.Utc - positions[0].Utc).TotalSeconds)
+            : 0;
+        _ = base_;
+        return last with { Utc = utc, Cycles = last.Cycles + rate * on };
+    }
+
+    private static double Seconds(DateTime utc, Baseline base_) => (utc - base_.Utc).TotalSeconds;
+
+    private long LastPhd() => _session.Phd.Read().Steps is { Count: > 0 } steps ? steps[^1].Number : 0;
+
+    private double Gaussian(double sigma)
+    {
+        var u = 1 - _seeing.NextDouble();
+        var v = _seeing.NextDouble();
+        return sigma * Math.Sqrt(-2 * Math.Log(u)) * Math.Cos(2 * Math.PI * v);
+    }
+
+    // ---- Files ----------------------------------------------------------------------------------------------
+
+    private void Load()
+    {
+        if (_loaded) return;
+        _loaded = true;
+        if (Folder is not { } folder || !Directory.Exists(folder)) return;
+        foreach (var file in Directory.EnumerateFiles(folder, "*.json"))
+        {
+            try
+            {
+                if (JsonSerializer.Deserialize<PecModel>(File.ReadAllText(file), Json) is { Harmonics: > 0 } model)
+                {
+                    // The file's name is the model's, so that renaming and deleting find the file again.
+                    var name = Path.GetFileNameWithoutExtension(file);
+                    _models[name] = model with { Name = name, Points = model.Points ?? [] };
+                }
+            }
+            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+            {
+                Log(MonitorType.Warning, $"PEC: {Path.GetFileName(file)} could not be read: {e.Message}");
+            }
+        }
+    }
+
+    private void Write(PecModel model)
+    {
+        if (Folder is not { } folder) return;
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, model.Name + ".json");
+        var temporary = path + ".tmp";
+        File.WriteAllText(temporary, JsonSerializer.Serialize(model, Json));
+        File.Move(temporary, path, overwrite: true);
+    }
+
+    private void Erase(string name)
+    {
+        if (Folder is not { } folder) return;
+        // The name is the file's, as loaded or as written.
+        var path = Path.Combine(folder, name + ".json");
+        if (File.Exists(path)) File.Delete(path);
+    }
+
+    // A model's name is its file's: letters, digits, spaces and . - _ only.
+    private static string Clean(string name)
+    {
+        var kept = new string([.. (name ?? "").Where(c => char.IsLetterOrDigit(c) || Allowed.Contains(c))]).Trim(' ', '.');
+        if (kept.Length == 0) throw new ArgumentException("A PEC model needs a name of letters, digits, spaces and . - _");
+        return kept.Length > 80 ? kept[..80].TrimEnd(' ', '.') : kept;
+    }
+
+    private string Unique(string name)
+    {
+        var candidate = name;
+        // A number after a space: brackets are not kept in a model's name, and the name is its file's.
+        for (var n = 2; _models.ContainsKey(candidate); n++) candidate = $"{name} {n}";
+        return candidate;
+    }
+
+    private void Settle(Func<PecSettings, PecSettings> change) =>
+        _services.Settings.UpdateSlot(_slot, s => s with { Pec = change(s.Pec) });
+
+    private void Attempt(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Warning, $"PEC: {what}: {e.Message}");
+        }
+    }
+
+    private void Log(string message) => Log(MonitorType.Information, message);
+
+    private void Log(MonitorType type, string message) =>
+        _services.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Server, type, _slot, message);
+
+    private sealed class Capture(
+        PecSource source, int cycles, double period, double stepsPerCycle, Baseline base_, long started, long lastPhd)
+    {
+        public PecSource Source { get; } = source;
+        public int Cycles { get; } = cycles;
+        public double Period { get; } = period;
+        public double StepsPerCycle { get; } = stepsPerCycle;
+        public Baseline Base { get; } = base_;
+        public long Started { get; } = started;
+        public long LastPhd { get; set; } = lastPhd;
+        public bool Tonight { get; init; }
+        public List<Position> Positions { get; } = [];
+        public List<PecSample> Samples { get; } = [];
+    }
+
+    /// <summary>The slot's mount as playback sees it.</summary>
+    private sealed class SessionMount(MountSession session, ActiveMount mount) : IPecMount
+    {
+        public long GetRaMotorSteps()
+        {
+            var sample = mount.State.Current;
+            // Carried on to now at the axis's rate, as the sample may be most of a poll old.
+            var age = (DateTime.UtcNow - sample.SampleUtc).TotalSeconds;
+            var revolution = ((IAxisActuator)mount.Driver).StepsPerRevolution(Axis.Axis1);
+            return sample.Axis1.Steps + (long)Math.Round(sample.Axis1.RateDegreesPerSecond * Math.Clamp(age, 0, 2)
+                                                         / 360 * revolution);
+        }
+
+        public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec)
+        {
+            // Zero is always allowed: it is how playback lets go.
+            if (arcsecPerSec != 0) session.RequireNotHeld();
+            mount.Layer.PecRate = arcsecPerSec;
+        }
+
+        public bool IsTracking => mount.Layer.Tracking && !mount.Layer.AtPark;
+
+        public bool IsSlewing => mount.State.Current.Slew != SlewState.None;
+    }
+}

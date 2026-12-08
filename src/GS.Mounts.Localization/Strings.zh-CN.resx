@@ -1159,4 +1159,109 @@
   <data name="TipHealthPulseLatency" xml:space="preserve"><value>导星脉冲发送前的等待时间（以轮询次数计）。超过这些值时显示黄色或红色。</value></data>
   <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>导星脉冲时长与要求值的偏差（毫秒，正负均计）。超过这些值时显示黄色或红色。</value></data>
   <data name="TipHealthLimits" xml:space="preserve"><value>赤道仪距某个限位不足此角度时显示黄色。</value></data>
+  <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
+  <data name="Pec" xml:space="preserve"><value>周期误差校正</value></data>
+  <data name="PecOptions" xml:space="preserve"><value>PEC 设置</value></data>
+  <data name="PecBack" xml:space="preserve"><value>返回 PEC</value></data>
+  <data name="PecOpenWindow" xml:space="preserve"><value>在单独窗口中打开 PEC</value></data>
+  <data name="PecOffline" xml:space="preserve"><value>连接赤道仪后才能采集或回放 PEC。</value></data>
+  <data name="PecWorm" xml:space="preserve"><value>蜗杆</value></data>
+  <data name="PecSeconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="PecWormSteps" xml:space="preserve"><value>每转步数</value></data>
+  <data name="PecPhase" xml:space="preserve"><value>相位</value></data>
+  <data name="PecCapture" xml:space="preserve"><value>采集</value></data>
+  <data name="PecSource" xml:space="preserve"><value>来源</value></data>
+  <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2（关闭导星输出）</value></data>
+  <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2（导星中）</value></data>
+  <data name="PecSourceSimulator" xml:space="preserve"><value>模拟器自带误差</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>PHD2 循环曝光并关闭导星输出来跟踪一颗星：星点漂移即蜗杆误差。最适合第一次采集。</value></data>
+  <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>正常导星：把赤道仪被导星修正的移动量加回 PHD2 仍看到的误差。</value></data>
+  <data name="PecSourceTipSimulator" xml:space="preserve"><value>模拟器内置的蜗杆误差，如同导星相机所见。在设置中调整其大小。</value></data>
+  <data name="PecCycles" xml:space="preserve"><value>蜗杆圈数</value></data>
+  <data name="PecStartCapture" xml:space="preserve"><value>开始采集</value></data>
+  <data name="HintPecStartCapture" xml:space="preserve"><value>在所选圈数内采集蜗杆误差，然后拟合并保存曲线。采集期间回放会停止。</value></data>
+  <data name="HintPecStopCapture" xml:space="preserve"><value>结束采集，不生成曲线</value></data>
+  <data name="PecStageIdle" xml:space="preserve"><value>空闲</value></data>
+  <data name="PecStageCapturing" xml:space="preserve"><value>采集中</value></data>
+  <data name="PecStageDone" xml:space="preserve"><value>完成</value></data>
+  <data name="PecStageFailed" xml:space="preserve"><value>已结束</value></data>
+  <data name="PecCaptureProgress" xml:space="preserve"><value>第 {0} / {1} 圈</value></data>
+  <data name="PecCaptureEnded" xml:space="preserve"><value>{0} / {1} 圈</value></data>
+  <data name="PecElapsed" xml:space="preserve"><value>已用 {0}</value></data>
+  <data name="PecSamples" xml:space="preserve"><value>{0} 个样本</value></data>
+  <data name="PecMade" xml:space="preserve"><value>已保存为 {0}</value></data>
+  <data name="PecCaptureChart" xml:space="preserve"><value>采集到的误差，每圈蜗杆一个色带</value></data>
+  <data name="PecTurn" xml:space="preserve"><value>第 {0} 圈</value></data>
+  <data name="PecCurve" xml:space="preserve"><value>曲线</value></data>
+  <data name="PecNoModel" xml:space="preserve"><value>未选择曲线：请采集、导入或在下方选择一条。</value></data>
+  <data name="PecPeakToPeak" xml:space="preserve"><value>峰峰值</value></data>
+  <data name="PecResidual" xml:space="preserve"><value>残差</value></data>
+  <data name="PecDrift" xml:space="preserve"><value>漂移</value></data>
+  <data name="PecCurveChart" xml:space="preserve"><value>一圈蜗杆内的拟合曲线及其数据点</value></data>
+  <data name="PecPlayback" xml:space="preserve"><value>回放</value></data>
+  <data name="PecPlaybackStart" xml:space="preserve"><value>开始回放</value></data>
+  <data name="PecPlaybackStop" xml:space="preserve"><value>停止回放</value></data>
+  <data name="HintPecPlaybackOn" xml:space="preserve"><value>随蜗杆转动校正所选曲线</value></data>
+  <data name="HintPecPlaybackOff" xml:space="preserve"><value>停止校正；跟踪照常进行</value></data>
+  <data name="PecPlaybackOff" xml:space="preserve"><value>关闭</value></data>
+  <data name="PecDial" xml:space="preserve"><value>蜗杆相位 {0}%</value></data>
+  <data name="PecTurnsPlayed" xml:space="preserve"><value>{0} 圈</value></data>
+  <data name="PecStateOff" xml:space="preserve"><value>关闭</value></data>
+  <data name="PecStateCorrecting" xml:space="preserve"><value>校正中</value></data>
+  <data name="PecStateWaiting" xml:space="preserve"><value>等待跟踪</value></data>
+  <data name="PecCorrection" xml:space="preserve"><value>校正量</value></data>
+  <data name="PecGain" xml:space="preserve"><value>增益</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>校正曲线的比例：1 为全部。若校正过度请调低。0 到 1.2。</value></data>
+  <data name="PecPhaseShift" xml:space="preserve"><value>相位偏移（°）</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>沿蜗杆移动曲线；正值使其提前。可边看 PHD2 图边微调。-180 到 180。</value></data>
+  <data name="PecLive" xml:space="preserve"><value>近期赤经误差：{1} 内 RMS {0}″</value></data>
+  <data name="PecLiveChart" xml:space="preserve"><value>近期赤经误差</value></data>
+  <data name="PecModels" xml:space="preserve"><value>曲线列表</value></data>
+  <data name="PecNoModels" xml:space="preserve"><value>尚无曲线。</value></data>
+  <data name="PecImport" xml:space="preserve"><value>导入 JSON 或 PEMPro 文件</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>导入曲线：本服务器的 JSON，或 PEMPro / PECPrep 保存的 EQMOD PEC 文件</value></data>
+  <data name="PecImported" xml:space="preserve"><value>已导入为 {0}</value></data>
+  <data name="PecName" xml:space="preserve"><value>名称</value></data>
+  <data name="PecMadeOn" xml:space="preserve"><value>创建时间</value></data>
+  <data name="PecChoose" xml:space="preserve"><value>回放 {0}</value></data>
+  <data name="PecRename" xml:space="preserve"><value>重命名</value></data>
+  <data name="HintPecRename" xml:space="preserve"><value>为曲线重新命名</value></data>
+  <data name="HintPecRenameSave" xml:space="preserve"><value>保存新名称</value></data>
+  <data name="PecExportJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="HintPecExportJson" xml:space="preserve"><value>以本服务器 JSON 格式下载曲线</value></data>
+  <data name="PecExportPemPro" xml:space="preserve"><value>PEMPro</value></data>
+  <data name="HintPecExportPemPro" xml:space="preserve"><value>以 EQMOD PEC 文件下载曲线，可在 PEMPro 的 EQMOD 页用 From File 读取</value></data>
+  <data name="HintPecDelete" xml:space="preserve"><value>删除曲线文件</value></data>
+  <data name="PecDeleteQuestion" xml:space="preserve"><value>删除曲线 {0}？其文件将被删除且无法恢复。</value></data>
+  <data name="PecCaptureCycles" xml:space="preserve"><value>采集圈数</value></data>
+  <data name="TipPecCaptureCycles" xml:space="preserve"><value>每次采集的蜗杆圈数。圈数越多越能平均掉视宁度影响。1 到 5。</value></data>
+  <data name="PecHarmonics" xml:space="preserve"><value>谐波数</value></data>
+  <data name="TipPecHarmonics" xml:space="preserve"><value>拟合的蜗杆频率倍数。5 可覆盖大多数赤道仪的蜗杆和齿轮误差。1 到 10。</value></data>
+  <data name="PecWormPeriod" xml:space="preserve"><value>蜗杆周期（秒）</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>蜗杆一圈的秒数，用于不报告蜗杆参数的赤道仪。0 表示向赤道仪查询。下次连接时生效。</value></data>
+  <data name="PecReversePhd" xml:space="preserve"><value>反转 PHD2 赤经方向</value></data>
+  <data name="TipPecReversePhd" xml:space="preserve"><value>如果回放使 PHD2 的赤经变差，请在此反转后重新采集。</value></data>
+  <data name="PecPlayOnConnect" xml:space="preserve"><value>连接时自动回放</value></data>
+  <data name="TipPecPlayOnConnect" xml:space="preserve"><value>每次连接时开始回放所选曲线。只有在赤道仪保持步数计数时蜗杆相位才保持有效。</value></data>
+  <data name="PecNote" xml:space="preserve"><value>相位来自赤经电机步数，因此转动不会丢失相位。关闭赤道仪电源或松开离合器会丢失相位：请重新采集或调整相位偏移。</value></data>
+  <data name="SimulatorPeriodicError" xml:space="preserve"><value>周期误差（″）</value></data>
+  <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>模拟蜗杆在基频上的误差（± 角秒），另带较小的二次和三次谐波，便于在室内试用 PEC。0 到 60；0 为完美蜗杆。</value></data>
+  <data name="PecOn" xml:space="preserve"><value>PEC 开</value></data>
+  <data name="PecOff" xml:space="preserve"><value>PEC 关</value></data>
+  <data name="HintPecButton" xml:space="preserve"><value>回放或停止所选 PEC 曲线。曲线在 PEC 页创建和选择。</value></data>
+  <data name="PecWarningTitle" xml:space="preserve"><value>保持蜗杆位置与曲线一致</value></data>
+  <data name="PecWarningPark" xml:space="preserve"><value>关机前务必让赤道仪归位停放，开机后从这里解除停放。</value></data>
+  <data name="PecWarningMove" xml:space="preserve"><value>切勿手动转动、松开离合器转动，或在本服务器未连接时用手控器移动。</value></data>
+  <data name="PecWarningInvalid" xml:space="preserve"><value>一旦发生，蜗杆相位即丢失，曲线不再有效：回放前请重新采集。</value></data>
+  <data name="PecTonight" xml:space="preserve"><value>今晚 PEC</value></data>
+  <data name="PecTonightNote" xml:space="preserve"><value>采集一圈蜗杆（约 {0}），随即选用该曲线并开始回放。仅适用于今晚：下次观测请重新采集。</value></data>
+  <data name="PecTonightStart" xml:space="preserve"><value>采集 1 圈并回放</value></data>
+  <data name="HintPecTonight" xml:space="preserve"><value>请先跟踪一颗星。一圈结束后曲线保存为 Tonight 并立即回放。</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>赤道仪连接时未处于停放状态，此曲线很可能已与蜗杆不同步。请重新采集（今晚 PEC 最快），或在确定赤道仪未被移动时仍然使用。</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>赤道仪连接时未停放，{0} 很可能与蜗杆不同步，应重新采集。仍要使用吗？</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>赤道仪连接时未停放：PEC 曲线很可能不同步，应重新采集。仍要使用吗？</value></data>
+  <data name="PecUseAnyway" xml:space="preserve"><value>仍然使用</value></data>
+  <data name="SimulatorWormPeriod" xml:space="preserve"><value>蜗杆周期（秒）</value></data>
+  <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>模拟蜗杆转一圈所需秒数，便于在几分钟内试用 PEC 采集与回放。0 保持约 431 秒的常规蜗杆；否则为 20 到 1200。下次连接时生效；以其他周期制作的曲线将不再适用。</value></data>
+  <data name="TipShowPecTab" xml:space="preserve"><value>显示用于采集和回放周期误差校正的 PEC 页，以及操作卡上的 PEC 按钮。默认关闭；关闭时正在回放的曲线会停止。</value></data>
 </root>

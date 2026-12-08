@@ -40,6 +40,8 @@ public sealed class SimulatorNumberTests : IDisposable
     [InlineData("acceleration", "2")]
     [InlineData("latencyMilliseconds", "2")]
     [InlineData("jitterMilliseconds", "1")]
+    [InlineData("periodicErrorArcseconds", "10")]
+    [InlineData("wormPeriodSeconds", "0")]
     public void Each_box_starts_with_the_value_in_use(string key, string value) =>
         View().Fields[key].ShouldBe(value);
 

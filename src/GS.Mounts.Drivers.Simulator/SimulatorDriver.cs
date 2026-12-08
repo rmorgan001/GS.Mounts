@@ -25,7 +25,8 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.Drivers.Simulator;
 
 /// <summary>The driver of the simulated mount. Like every driver it speaks only through its link.</summary>
-public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation
+public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation,
+    ISimulatedPeriodicError
 {
     private static readonly ResponseSpec Reply = new("=!"u8.ToArray(), (byte)'\r', ErrorPrefix: (byte)'!');
     private static readonly TimeSpan FirstByte = TimeSpan.FromMilliseconds(200);
@@ -37,6 +38,7 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts,
     private long _stepsPerRevolution;
     private long _seq;
     private (long Ticks, double Axis1, double Axis2)? _previous;
+    private double _periodicError;
 
     /// <inheritdoc />
     public MountMetadata Metadata { get; } = new("Simulator", "Simulator", "Green Swamp", null,
@@ -98,6 +100,17 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts,
     }
 
     /// <inheritdoc />
+    public bool HasPeriodicError => _periodicError > 0;
+
+    /// <inheritdoc />
+    public double PeriodicErrorArcseconds(double wormPhase)
+    {
+        var theta = 2 * Math.PI * wormPhase;
+        // A worm's error is mostly at its own frequency, with a little at two and three times it.
+        return _periodicError * (Math.Sin(theta) + Math.Sin(2 * theta + 1.0) / 3 + Math.Sin(3 * theta - 0.5) / 8);
+    }
+
+    /// <inheritdoc />
     public object? Extension { get; init; }
 
     private IMountLink Link => _link ?? throw new InvalidOperationException("The driver is not attached");
@@ -109,6 +122,7 @@ public sealed class SimulatorDriver : IAxisMountDriver, IHomeSensor, ISnapPorts,
         _clock = clock;
         var simulator = SimulatorSettings.From(settings);
         Alignment = simulator.MountType;
+        _periodicError = simulator.PeriodicErrorArcseconds;
         Capabilities = Capabilities with
         {
             Mount = simulator.Capabilities,

@@ -1159,4 +1159,109 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipHealthPulseLatency" xml:space="preserve"><value>Quanto un impulso di guida attende prima di essere inviato, in letture. Giallo o rosso oltre questi valori.</value></data>
   <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>Quanto la durata degli impulsi di guida si discosta da quella richiesta, in millisecondi in più o in meno. Giallo o rosso oltre questi valori.</value></data>
   <data name="TipHealthLimits" xml:space="preserve"><value>Diventa giallo quando la montatura arriva a meno di questi gradi da un limite.</value></data>
+  <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
+  <data name="Pec" xml:space="preserve"><value>Correzione dell'errore periodico</value></data>
+  <data name="PecOptions" xml:space="preserve"><value>Impostazioni PEC</value></data>
+  <data name="PecBack" xml:space="preserve"><value>Torna al PEC</value></data>
+  <data name="PecOpenWindow" xml:space="preserve"><value>Apri il PEC in una finestra propria</value></data>
+  <data name="PecOffline" xml:space="preserve"><value>Collega la montatura per registrare o riprodurre il PEC.</value></data>
+  <data name="PecWorm" xml:space="preserve"><value>Vite senza fine</value></data>
+  <data name="PecSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="PecWormSteps" xml:space="preserve"><value>Passi per giro</value></data>
+  <data name="PecPhase" xml:space="preserve"><value>Fase</value></data>
+  <data name="PecCapture" xml:space="preserve"><value>Acquisizione</value></data>
+  <data name="PecSource" xml:space="preserve"><value>Sorgente</value></data>
+  <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, uscita di guida spenta</value></data>
+  <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, in guida</value></data>
+  <data name="PecSourceSimulator" xml:space="preserve"><value>Errore del simulatore</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Segui una stella con PHD2 in loop e l'uscita di guida spenta: la sua deriva è l'errore della vite. Ideale per una prima curva.</value></data>
+  <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Guida come al solito: il movimento della montatura viene sommato a ciò che PHD2 vede ancora.</value></data>
+  <data name="PecSourceTipSimulator" xml:space="preserve"><value>L'errore della vite integrato nel simulatore, come lo vedrebbe una camera di guida. Impostane l'ampiezza nel Setup.</value></data>
+  <data name="PecCycles" xml:space="preserve"><value>Giri della vite</value></data>
+  <data name="PecStartCapture" xml:space="preserve"><value>Avvia acquisizione</value></data>
+  <data name="HintPecStartCapture" xml:space="preserve"><value>Raccogli l'errore della vite sui giri scelti, poi adatta e salva una curva. La riproduzione si ferma nel frattempo.</value></data>
+  <data name="HintPecStopCapture" xml:space="preserve"><value>Termina l'acquisizione senza creare una curva</value></data>
+  <data name="PecStageIdle" xml:space="preserve"><value>Inattivo</value></data>
+  <data name="PecStageCapturing" xml:space="preserve"><value>Acquisizione</value></data>
+  <data name="PecStageDone" xml:space="preserve"><value>Completato</value></data>
+  <data name="PecStageFailed" xml:space="preserve"><value>Terminato</value></data>
+  <data name="PecCaptureProgress" xml:space="preserve"><value>Giro {0} di {1}</value></data>
+  <data name="PecCaptureEnded" xml:space="preserve"><value>{0} giri su {1}</value></data>
+  <data name="PecElapsed" xml:space="preserve"><value>{0} trascorso</value></data>
+  <data name="PecSamples" xml:space="preserve"><value>{0} campioni</value></data>
+  <data name="PecMade" xml:space="preserve"><value>salvato come {0}</value></data>
+  <data name="PecCaptureChart" xml:space="preserve"><value>Errore acquisito, una banda per giro della vite</value></data>
+  <data name="PecTurn" xml:space="preserve"><value>Giro {0}</value></data>
+  <data name="PecCurve" xml:space="preserve"><value>Curva</value></data>
+  <data name="PecNoModel" xml:space="preserve"><value>Nessuna curva scelta: acquisiscine una, importala o sceglila qui sotto.</value></data>
+  <data name="PecPeakToPeak" xml:space="preserve"><value>Picco-picco</value></data>
+  <data name="PecResidual" xml:space="preserve"><value>Residuo</value></data>
+  <data name="PecDrift" xml:space="preserve"><value>Deriva</value></data>
+  <data name="PecCurveChart" xml:space="preserve"><value>Curva adattata su un giro della vite, con i punti di misura</value></data>
+  <data name="PecPlayback" xml:space="preserve"><value>Riproduzione</value></data>
+  <data name="PecPlaybackStart" xml:space="preserve"><value>Avvia riproduzione</value></data>
+  <data name="PecPlaybackStop" xml:space="preserve"><value>Ferma riproduzione</value></data>
+  <data name="HintPecPlaybackOn" xml:space="preserve"><value>Correggi la curva scelta mentre la vite gira</value></data>
+  <data name="HintPecPlaybackOff" xml:space="preserve"><value>Ferma la correzione; l'inseguimento continua</value></data>
+  <data name="PecPlaybackOff" xml:space="preserve"><value>Spento</value></data>
+  <data name="PecDial" xml:space="preserve"><value>Fase della vite {0} %</value></data>
+  <data name="PecTurnsPlayed" xml:space="preserve"><value>{0} giri</value></data>
+  <data name="PecStateOff" xml:space="preserve"><value>Spento</value></data>
+  <data name="PecStateCorrecting" xml:space="preserve"><value>Correzione</value></data>
+  <data name="PecStateWaiting" xml:space="preserve"><value>In attesa dell'inseguimento</value></data>
+  <data name="PecCorrection" xml:space="preserve"><value>Correzione</value></data>
+  <data name="PecGain" xml:space="preserve"><value>Guadagno</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>Quanta parte della curva viene corretta: 1 è tutta. Riducilo se la correzione eccede. Da 0 a 1,2.</value></data>
+  <data name="PecPhaseShift" xml:space="preserve"><value>Spostamento di fase (°)</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Sposta la curva lungo la vite; un valore positivo la anticipa. Regolalo guardando il grafico di PHD2. Da -180 a 180.</value></data>
+  <data name="PecLive" xml:space="preserve"><value>Errore in ascensione retta recente: {0}″ RMS su {1}</value></data>
+  <data name="PecLiveChart" xml:space="preserve"><value>Errore recente in ascensione retta</value></data>
+  <data name="PecModels" xml:space="preserve"><value>Curve</value></data>
+  <data name="PecNoModels" xml:space="preserve"><value>Ancora nessuna curva.</value></data>
+  <data name="PecImport" xml:space="preserve"><value>Importa file JSON o PEMPro</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Importa una curva: JSON di questo server o un file PEC EQMOD salvato da PEMPro o PECPrep</value></data>
+  <data name="PecImported" xml:space="preserve"><value>Importato come {0}</value></data>
+  <data name="PecName" xml:space="preserve"><value>Nome</value></data>
+  <data name="PecMadeOn" xml:space="preserve"><value>Creato</value></data>
+  <data name="PecChoose" xml:space="preserve"><value>Riproduci {0}</value></data>
+  <data name="PecRename" xml:space="preserve"><value>Rinomina</value></data>
+  <data name="HintPecRename" xml:space="preserve"><value>Dai un nuovo nome alla curva</value></data>
+  <data name="HintPecRenameSave" xml:space="preserve"><value>Mantieni il nuovo nome</value></data>
+  <data name="PecExportJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="HintPecExportJson" xml:space="preserve"><value>Scarica la curva come JSON di questo server</value></data>
+  <data name="PecExportPemPro" xml:space="preserve"><value>PEMPro</value></data>
+  <data name="HintPecExportPemPro" xml:space="preserve"><value>Scarica la curva come file PEC EQMOD, che la scheda EQMOD di PEMPro legge con From File</value></data>
+  <data name="HintPecDelete" xml:space="preserve"><value>Elimina il file della curva</value></data>
+  <data name="PecDeleteQuestion" xml:space="preserve"><value>Eliminare la curva {0}? Il suo file viene rimosso e non può essere recuperato.</value></data>
+  <data name="PecCaptureCycles" xml:space="preserve"><value>Giri della vite da acquisire</value></data>
+  <data name="TipPecCaptureCycles" xml:space="preserve"><value>Quanti giri della vite acquisire. Più giri mediano il seeing. Da 1 a 5.</value></data>
+  <data name="PecHarmonics" xml:space="preserve"><value>Armoniche</value></data>
+  <data name="TipPecHarmonics" xml:space="preserve"><value>Multipli della frequenza della vite adattati. 5 copre l'errore di vite e ingranaggi della maggior parte delle montature. Da 1 a 10.</value></data>
+  <data name="PecWormPeriod" xml:space="preserve"><value>Periodo della vite (s)</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondi di un giro della vite, per montature che non lo indicano. 0 lo chiede alla montatura. Valido dalla connessione successiva.</value></data>
+  <data name="PecReversePhd" xml:space="preserve"><value>Inverti l'ascensione retta di PHD2</value></data>
+  <data name="TipPecReversePhd" xml:space="preserve"><value>Se la riproduzione peggiora l'ascensione retta in PHD2, invertila qui e acquisisci di nuovo.</value></data>
+  <data name="PecPlayOnConnect" xml:space="preserve"><value>Riproduci alla connessione</value></data>
+  <data name="TipPecPlayOnConnect" xml:space="preserve"><value>Avvia la riproduzione della curva scelta a ogni connessione. La fase della vite si conserva solo finché la montatura mantiene il conteggio dei passi.</value></data>
+  <data name="PecNote" xml:space="preserve"><value>La fase deriva dai passi del motore AR, quindi gli spostamenti non la perdono. Spegnere la montatura o allentare la frizione la perde: acquisisci di nuovo o regola lo spostamento di fase.</value></data>
+  <data name="SimulatorPeriodicError" xml:space="preserve"><value>Errore periodico (″)</value></data>
+  <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Errore della vite simulata alla sua frequenza, ± secondi d'arco, con seconda e terza armonica minori, per provare il PEC in casa. Da 0 a 60; 0 è una vite perfetta.</value></data>
+  <data name="PecOn" xml:space="preserve"><value>PEC attivo</value></data>
+  <data name="PecOff" xml:space="preserve"><value>PEC spento</value></data>
+  <data name="HintPecButton" xml:space="preserve"><value>Riproduci la curva PEC scelta o fermala. Le curve si creano e si scelgono nella scheda PEC.</value></data>
+  <data name="PecWarningTitle" xml:space="preserve"><value>Mantieni la vite dove è stata creata la curva</value></data>
+  <data name="PecWarningPark" xml:space="preserve"><value>Parcheggia sempre la montatura prima di spegnerla e riattivala da qui alla riaccensione.</value></data>
+  <data name="PecWarningMove" xml:space="preserve"><value>Non muoverla mai a mano, con le frizioni allentate o con la sua pulsantiera quando questo server non è collegato.</value></data>
+  <data name="PecWarningInvalid" xml:space="preserve"><value>In questi casi la fase della vite è persa e la curva non è più valida: acquisiscine una nuova prima di riprodurla.</value></data>
+  <data name="PecTonight" xml:space="preserve"><value>PEC per stanotte</value></data>
+  <data name="PecTonightNote" xml:space="preserve"><value>Acquisisce un giro della vite (circa {0}), poi sceglie la curva e la riproduce subito. Vale per stanotte: acquisiscine una nuova alla prossima sessione.</value></data>
+  <data name="PecTonightStart" xml:space="preserve"><value>Acquisisci 1 giro e riproduci</value></data>
+  <data name="HintPecTonight" xml:space="preserve"><value>Prima insegui una stella. Finito il giro, la curva viene salvata come Tonight e riprodotta subito.</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi questa curva è probabilmente sfasata rispetto alla vite. Acquisiscine una nuova (il PEC per stanotte è il più rapido), oppure riproducila comunque se sai che la montatura non è stata mossa.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi {0} è probabilmente sfasata rispetto alla vite e andrebbe riacquisita. Usarla comunque?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione: la curva PEC è probabilmente sfasata e andrebbe riacquisita. Usarla comunque?</value></data>
+  <data name="PecUseAnyway" xml:space="preserve"><value>Usala comunque</value></data>
+  <data name="SimulatorWormPeriod" xml:space="preserve"><value>Periodo della vite (s)</value></data>
+  <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondi per un giro della vite simulata, per provare acquisizione e riproduzione PEC in pochi minuti. 0 mantiene la vite usuale di circa 431 s; altrimenti da 20 a 1200. Valido dalla connessione successiva; una curva fatta con un altro periodo non è più valida.</value></data>
+  <data name="TipShowPecTab" xml:space="preserve"><value>Mostra la scheda PEC, per acquisire e riprodurre la correzione dell'errore periodico, e il pulsante PEC della scheda Azioni. Spento all'inizio; spegnendolo, una curva in riproduzione si ferma.</value></data>
 </root>

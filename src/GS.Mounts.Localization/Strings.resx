@@ -1159,4 +1159,109 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipHealthPulseLatency" xml:space="preserve"><value>How long a guide pulse waits before it is sent, counted in polls. Amber or red past these.</value></data>
   <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>How far guide pulse lengths are from what was asked, in milliseconds either way. Amber or red beyond these.</value></data>
   <data name="TipHealthLimits" xml:space="preserve"><value>Shows amber when the mount comes within this many degrees of one of its limits.</value></data>
+  <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
+  <data name="Pec" xml:space="preserve"><value>Periodic error correction</value></data>
+  <data name="PecOptions" xml:space="preserve"><value>PEC settings</value></data>
+  <data name="PecBack" xml:space="preserve"><value>Back to PEC</value></data>
+  <data name="PecOpenWindow" xml:space="preserve"><value>Open PEC in a window of its own</value></data>
+  <data name="PecOffline" xml:space="preserve"><value>Connect the mount to capture or play back PEC.</value></data>
+  <data name="PecWorm" xml:space="preserve"><value>Worm</value></data>
+  <data name="PecSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="PecWormSteps" xml:space="preserve"><value>Steps a turn</value></data>
+  <data name="PecPhase" xml:space="preserve"><value>Phase</value></data>
+  <data name="PecCapture" xml:space="preserve"><value>Capture</value></data>
+  <data name="PecSource" xml:space="preserve"><value>Source</value></data>
+  <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, guide output off</value></data>
+  <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, guiding</value></data>
+  <data name="PecSourceSimulator" xml:space="preserve"><value>Simulator's own error</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Track a star with PHD2 looping and its guide output switched off: its drift is the worm's error. Best for a first curve.</value></data>
+  <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Guide as usual: what the mount was moved is added back to what PHD2 still sees.</value></data>
+  <data name="PecSourceTipSimulator" xml:space="preserve"><value>The Simulator's built-in worm error, as a guide camera would see it. Set its size in Setup.</value></data>
+  <data name="PecCycles" xml:space="preserve"><value>Worm turns</value></data>
+  <data name="PecStartCapture" xml:space="preserve"><value>Start capture</value></data>
+  <data name="HintPecStartCapture" xml:space="preserve"><value>Gather the worm's error over the turns chosen, then fit and save a curve. Playback stops while it runs.</value></data>
+  <data name="HintPecStopCapture" xml:space="preserve"><value>End the capture without making a curve</value></data>
+  <data name="PecStageIdle" xml:space="preserve"><value>Idle</value></data>
+  <data name="PecStageCapturing" xml:space="preserve"><value>Capturing</value></data>
+  <data name="PecStageDone" xml:space="preserve"><value>Done</value></data>
+  <data name="PecStageFailed" xml:space="preserve"><value>Ended</value></data>
+  <data name="PecCaptureProgress" xml:space="preserve"><value>Turn {0} of {1}</value></data>
+  <data name="PecCaptureEnded" xml:space="preserve"><value>{0} of {1} turns</value></data>
+  <data name="PecElapsed" xml:space="preserve"><value>{0} elapsed</value></data>
+  <data name="PecSamples" xml:space="preserve"><value>{0} samples</value></data>
+  <data name="PecMade" xml:space="preserve"><value>saved as {0}</value></data>
+  <data name="PecCaptureChart" xml:space="preserve"><value>The error captured, one band for each worm turn</value></data>
+  <data name="PecTurn" xml:space="preserve"><value>Turn {0}</value></data>
+  <data name="PecCurve" xml:space="preserve"><value>Curve</value></data>
+  <data name="PecNoModel" xml:space="preserve"><value>No curve chosen: capture one, import one, or choose one below.</value></data>
+  <data name="PecPeakToPeak" xml:space="preserve"><value>Peak to peak</value></data>
+  <data name="PecResidual" xml:space="preserve"><value>Left over</value></data>
+  <data name="PecDrift" xml:space="preserve"><value>Drift</value></data>
+  <data name="PecCurveChart" xml:space="preserve"><value>The fitted curve over one worm turn, with the points it was fitted to</value></data>
+  <data name="PecPlayback" xml:space="preserve"><value>Playback</value></data>
+  <data name="PecPlaybackStart" xml:space="preserve"><value>Start playback</value></data>
+  <data name="PecPlaybackStop" xml:space="preserve"><value>Stop playback</value></data>
+  <data name="HintPecPlaybackOn" xml:space="preserve"><value>Correct the chosen curve as the worm turns</value></data>
+  <data name="HintPecPlaybackOff" xml:space="preserve"><value>Stop correcting; tracking goes on as before</value></data>
+  <data name="PecPlaybackOff" xml:space="preserve"><value>Off</value></data>
+  <data name="PecDial" xml:space="preserve"><value>Worm phase {0} %</value></data>
+  <data name="PecTurnsPlayed" xml:space="preserve"><value>{0} turns</value></data>
+  <data name="PecStateOff" xml:space="preserve"><value>Off</value></data>
+  <data name="PecStateCorrecting" xml:space="preserve"><value>Correcting</value></data>
+  <data name="PecStateWaiting" xml:space="preserve"><value>Waiting for tracking</value></data>
+  <data name="PecCorrection" xml:space="preserve"><value>Correction</value></data>
+  <data name="PecGain" xml:space="preserve"><value>Gain</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>How much of the curve is corrected: 1 is all of it. Lower it if the correction overshoots. 0 to 1.2.</value></data>
+  <data name="PecPhaseShift" xml:space="preserve"><value>Phase shift (°)</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Moves the curve along the worm; positive plays it earlier. Nudge it while watching PHD2's graph. -180 to 180.</value></data>
+  <data name="PecLive" xml:space="preserve"><value>Right ascension error lately: {0}″ RMS over {1}</value></data>
+  <data name="PecLiveChart" xml:space="preserve"><value>The right ascension error lately</value></data>
+  <data name="PecModels" xml:space="preserve"><value>Curves</value></data>
+  <data name="PecNoModels" xml:space="preserve"><value>No curves yet.</value></data>
+  <data name="PecImport" xml:space="preserve"><value>Import JSON or PEMPro file</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Take in a curve: this server's JSON, or an EQMOD PEC file saved by PEMPro or PECPrep</value></data>
+  <data name="PecImported" xml:space="preserve"><value>Imported as {0}</value></data>
+  <data name="PecName" xml:space="preserve"><value>Name</value></data>
+  <data name="PecMadeOn" xml:space="preserve"><value>Made</value></data>
+  <data name="PecChoose" xml:space="preserve"><value>Play {0}</value></data>
+  <data name="PecRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="HintPecRename" xml:space="preserve"><value>Give the curve a new name</value></data>
+  <data name="HintPecRenameSave" xml:space="preserve"><value>Keep the new name</value></data>
+  <data name="PecExportJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="HintPecExportJson" xml:space="preserve"><value>Download the curve as this server's JSON</value></data>
+  <data name="PecExportPemPro" xml:space="preserve"><value>PEMPro</value></data>
+  <data name="HintPecExportPemPro" xml:space="preserve"><value>Download the curve as an EQMOD PEC file, which PEMPro's EQMOD tab reads with From File</value></data>
+  <data name="HintPecDelete" xml:space="preserve"><value>Delete the curve's file</value></data>
+  <data name="PecDeleteQuestion" xml:space="preserve"><value>Delete the curve {0}? Its file is removed and cannot be brought back.</value></data>
+  <data name="PecCaptureCycles" xml:space="preserve"><value>Worm turns to capture</value></data>
+  <data name="TipPecCaptureCycles" xml:space="preserve"><value>How many worm turns a capture gathers. More turns average out seeing. 1 to 5.</value></data>
+  <data name="PecHarmonics" xml:space="preserve"><value>Harmonics</value></data>
+  <data name="TipPecHarmonics" xml:space="preserve"><value>Multiples of the worm's frequency fitted. 5 covers most mounts' worm and gear error. 1 to 10.</value></data>
+  <data name="PecWormPeriod" xml:space="preserve"><value>Worm period (s)</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Seconds of one worm turn, for a mount that does not report its worm. 0 asks the mount. Taken up at the next connection.</value></data>
+  <data name="PecReversePhd" xml:space="preserve"><value>Reverse PHD2's right ascension</value></data>
+  <data name="TipPecReversePhd" xml:space="preserve"><value>If playback makes PHD2's right ascension worse, not better, reverse it here and capture again.</value></data>
+  <data name="PecPlayOnConnect" xml:space="preserve"><value>Play back on connecting</value></data>
+  <data name="TipPecPlayOnConnect" xml:space="preserve"><value>Start playback of the chosen curve whenever the mount connects. The worm's phase is kept only while the mount keeps its step count.</value></data>
+  <data name="PecNote" xml:space="preserve"><value>Phase comes from the right ascension motor's steps, so slews do not lose it. Power the mount off or slip the clutch and the phase is lost: capture again, or nudge the phase shift.</value></data>
+  <data name="SimulatorPeriodicError" xml:space="preserve"><value>Periodic error (″)</value></data>
+  <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>The simulated worm's error at its own frequency, ± arcseconds, with smaller second and third harmonics, for trying PEC indoors. 0 to 60; 0 is a perfect worm.</value></data>
+  <data name="PecOn" xml:space="preserve"><value>PEC on</value></data>
+  <data name="PecOff" xml:space="preserve"><value>PEC off</value></data>
+  <data name="HintPecButton" xml:space="preserve"><value>Play back the chosen PEC curve, or stop it. Curves are made and chosen on the PEC tab.</value></data>
+  <data name="PecWarningTitle" xml:space="preserve"><value>Keep the worm where the curve was made</value></data>
+  <data name="PecWarningPark" xml:space="preserve"><value>Always park the mount before switching it off, and unpark it from here when it comes back.</value></data>
+  <data name="PecWarningMove" xml:space="preserve"><value>Never move it by hand, with the clutches loose, or with its own hand controller while this server is not connected.</value></data>
+  <data name="PecWarningInvalid" xml:space="preserve"><value>If either happens the worm's phase is lost and the curve no longer fits: capture a new one before playing back.</value></data>
+  <data name="PecTonight" xml:space="preserve"><value>Tonight's PEC</value></data>
+  <data name="PecTonightNote" xml:space="preserve"><value>Captures one worm turn (about {0}), then chooses the curve and starts playing it at once. It is made for tonight: capture a new one at your next session.</value></data>
+  <data name="PecTonightStart" xml:space="preserve"><value>Capture 1 turn and play</value></data>
+  <data name="HintPecTonight" xml:space="preserve"><value>Track a star first. When the turn is done the curve is saved as Tonight and plays at once.</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>The mount was not parked when it connected, so this curve is probably out of step with the worm. Capture a new one (Tonight's PEC is quickest), or play it anyway if you know the mount was not moved.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>The mount was not parked when it connected, so {0} is probably out of step with the worm and should be captured again. Use it anyway?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>The mount was not parked when it connected: the PEC curve is probably out of step and should be captured again. Use it anyway?</value></data>
+  <data name="PecUseAnyway" xml:space="preserve"><value>Use it anyway</value></data>
+  <data name="SimulatorWormPeriod" xml:space="preserve"><value>Worm period (s)</value></data>
+  <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Seconds the simulated worm takes to turn once, so that PEC captures and playback can be tried in minutes. 0 keeps the usual worm of about 431 s; otherwise 20 to 1200. Taken up at the next connection, and a curve made with another period no longer fits.</value></data>
+  <data name="TipShowPecTab" xml:space="preserve"><value>Shows the PEC tab, for capturing and playing back periodic error correction, and the PEC button on the Actions card. Off to start with; switched off, a curve playing stops.</value></data>
 </root>

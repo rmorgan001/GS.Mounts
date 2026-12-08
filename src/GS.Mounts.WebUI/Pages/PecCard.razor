@@ -1,0 +1,537 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Pec
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+@using Microsoft.AspNetCore.Components.Forms
+
+@* Software periodic error correction: capture the worm's error, see the curve, play it back. The card turns over to
+   its settings. *@
+<section class="pec-card flip-card wide @(_turned ? "turned" : null)">
+    <h3>@Text["Pec"]</h3>
+    <div class="tools">
+        <button type="button" class="turn" @onclick="() => _turned = !_turned" aria-pressed="@(_turned ? "true" : "false")"
+                title="@Text[_turned ? "PecBack" : "PecOptions"]" aria-label="@Text[_turned ? "PecBack" : "PecOptions"]">
+            <MenuIcon Name="@(_turned ? "mount" : "settings")" />
+        </button>
+        @if (Breakout)
+        {
+            var address = $"mount/{Slot}/pec";
+            <a class="breakout" href="@address" target="@($"gs-mounts-pec-{Slot}")" title="@Text["PecOpenWindow"]"
+               aria-label="@Text["PecOpenWindow"]"
+               onclick="window.open(this.href, this.target, 'popup,width=900,height=900'); return false;">
+                <MenuIcon Name="popout" />
+            </a>
+        }
+    </div>
+    @if (_error is { } error)
+    {
+        <Notice Role="alert" Dismissed="@(() => _error = null)" About="@(error)">@error</Notice>
+    }
+    @if (_news is { } news)
+    {
+        <Notice Dismissed="@(() => _news = null)" About="@(news)">@news</Notice>
+    }
+    @{
+        var pec = Panel.ReadPec();
+        var capture = pec.Capture;
+        var capturing = capture.Stage == PecCaptureStage.Capturing;
+        var playback = pec.Playback;
+        var model = pec.Selected;
+    }
+    <div class="flip">
+        <div class="face front" inert="@_turned">
+            @* Always shown: the curve is tied to the worm's place, which only the motor's own steps keep. *@
+            <div class="pec-warning" role="note">
+                <strong>@Text["PecWarningTitle"]</strong>
+                <ul>
+                    <li>@Text["PecWarningPark"]</li>
+                    <li>@Text["PecWarningMove"]</li>
+                    <li>@Text["PecWarningInvalid"]</li>
+                </ul>
+            </div>
+            @if (!State.Connected)
+            {
+                <p class="pec-note">@Text["PecOffline"]</p>
+            }
+            else if (!pec.Available && pec.Unavailable is { } why)
+            {
+                <p class="pec-note">@why</p>
+            }
+            <div class="row pec-facts">
+                <span class="chip">@Text["PecWorm"]: @(pec.WormPeriodSeconds is { } period ? Text["PecSeconds", Figure(period, "0.0")] : "--")</span>
+                <span class="chip">@Text["PecWormSteps"]: @(pec.StepsPerWormCycle is { } steps ? Figure(steps, "0") : "--")</span>
+                <span class="chip @(pec.Phase is null ? "" : "live")">@Text["PecPhase"]: @(pec.Phase is { } phase ? $"{Figure(phase * 360, "0")}°" : "--")</span>
+            </div>
+
+            @* ---- Tonight's PEC: one turn, then straight into playback ---- *@
+            <div class="pec-part pec-tonight" role="group" aria-label="@Text["PecTonight"]">
+                <h4>@Text["PecTonight"]</h4>
+                <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
+                <div class="row">
+                    <label>@Text["PecSource"]
+                        <select value="@_source" disabled="@capturing" @onchange="ChooseSource">
+                            @foreach (var source in Enum.GetValues<PecSource>())
+                            {
+                                <option value="@source">@Text["PecSource" + source]</option>
+                            }
+                        </select>
+                    </label>
+                    <button type="button" class="go pec-tonight-start" disabled="@(!pec.Available || capturing)"
+                            @onclick="() => Act(() => Panel.StartPecCapture(_source, 1, true))" title="@Text["HintPecTonight"]">@Text["PecTonightStart"]</button>
+                </div>
+            </div>
+
+            @* ---- Capture ---- *@
+            <div class="pec-part" role="group" aria-label="@Text["PecCapture"]">
+                <h4>@Text["PecCapture"]</h4>
+                <div class="row">
+                    <label>@Text["PecSource"]
+                        <select value="@_source" disabled="@capturing" @onchange="ChooseSource">
+                            @foreach (var source in Enum.GetValues<PecSource>())
+                            {
+                                <option value="@source">@Text["PecSource" + source]</option>
+                            }
+                        </select>
+                    </label>
+                    <label>@Text["PecCycles"]
+                        <select value="@Cycles" disabled="@capturing" @onchange="ChooseCycles">
+                            @for (var n = 1; n <= 5; n++)
+                            {
+                                <option value="@n">@n</option>
+                            }
+                        </select>
+                    </label>
+                    @if (capturing)
+                    {
+                        <button type="button" class="stop" @onclick="() => Act(Panel.StopPecCapture)" title="@Text["HintPecStopCapture"]">@Text["Stop"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="go" disabled="@(!pec.Available)" @onclick="() => Act(() => Panel.StartPecCapture(_source, Cycles))" title="@Text["HintPecStartCapture"]">@Text["PecStartCapture"]</button>
+                    }
+                    <span class="chip @(capturing ? "live" : "")">@Text["PecStage" + capture.Stage]</span>
+                </div>
+                <p class="pec-hint"><small>@Text["PecSourceTip" + _source]</small></p>
+                @if (capture.Stage != PecCaptureStage.Idle)
+                {
+                    var target = Math.Max(1, capture.TargetCycles);
+                    var done = Math.Min(capture.CyclesDone, target);
+                    var range = PecDrawing.Range(PecDrawing.Relative(capture.Samples));
+                    var turn = Math.Min((int)Math.Floor(done) + 1, target);
+                    <progress max="@target" value="@Figure(done, "0.###")" aria-label="@Text["PecCaptureProgress", turn, target]"></progress>
+                    <p class="pec-count">
+                        @(capturing ? Text["PecCaptureProgress", turn, target] : Text["PecCaptureEnded", Figure(done, "0.00"), target])
+                        · @Text["PecElapsed", TimeSpan.FromSeconds(Math.Round(capture.ElapsedSeconds)).ToString("c", CultureInfo.InvariantCulture)]
+                        · @Text["PecSamples", capture.Samples.Count]
+                        @if (capture.ModelName is { } made) { <text> · @Text["PecMade", made]</text> }
+                    </p>
+                    @if (capture.Message is { } message)
+                    {
+                        <p class="fault">@message</p>
+                    }
+                    @* One band for each worm turn asked for; the turn under way is lit. *@
+                    <div class="pec-plot">
+                        <div class="y-labels" aria-hidden="true"><span>+@Figure(range, "0")″</span><span>0</span><span>−@Figure(range, "0")″</span></div>
+                        <svg viewBox="0 0 @PecDrawing.Width @PecDrawing.Height" preserveAspectRatio="none" role="img" aria-label="@Text["PecCaptureChart"]">
+                            @for (var k = 0; k < target; k++)
+                            {
+                                var x = k * (double)PecDrawing.Width / target;
+                                var lit = capturing && k == turn - 1;
+                                <rect class="pec-band @(k % 2 == 0 ? "even" : "odd") @(lit ? "now" : "") @(k < Math.Floor(done) ? "done" : "")"
+                                      x="@PecDrawing.N(x)" y="0" width="@PecDrawing.N(PecDrawing.Width / (double)target)" height="@PecDrawing.Height" />
+                            }
+                            <path class="zero" d="M0 @(PecDrawing.Height / 2)H@(PecDrawing.Width)" />
+                            @{ var byTurn = PecDrawing.CaptureByTurn(capture.Samples, capture.StartCycles, target, range); }
+                            @for (var k = 0; k < byTurn.Count; k++)
+                            {
+                                <path class="pec-line turn-@(k % PecDrawing.Turns)" d="@byTurn[k]" />
+                            }
+                            @if (capturing)
+                            {
+                                <path class="pec-cursor" d="M@(PecDrawing.N(done / target * PecDrawing.Width)) 0V@(PecDrawing.Height)" />
+                            }
+                        </svg>
+                    </div>
+                    <div class="pec-turns" aria-hidden="true">
+                        @for (var k = 1; k <= target; k++)
+                        {
+                            <span class="turn-@((k - 1) % PecDrawing.Turns) @(capturing && k == turn ? "now" : "")">@Text["PecTurn", k]</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            @* ---- The curve ---- *@
+            <div class="pec-part" role="group" aria-label="@Text["PecCurve"]">
+                <h4>@Text["PecCurve"]@(model is null ? "" : $": {model.Name}")</h4>
+                @if (model is null)
+                {
+                    <p class="pec-note">@Text["PecNoModel"]</p>
+                }
+                else if (pec.OutOfSync)
+                {
+                    <p class="pec-sync" role="alert">@Text["PecOutOfSync"]</p>
+                }
+                else
+                {
+                    var range = PecDrawing.Range(model.Points.Select(p => p.ErrorArcseconds - model.C0)
+                        .Concat(Enumerable.Range(0, 72).Select(i => model.Error(i / 72.0))));
+                    var marker = playback.Phase is { } now ? PecDrawing.N(WormPhaseTracker.Wrap(now) * PecDrawing.Width) : null;
+                    <ul class="chart-legend pec-legend">
+                        <li>@Text["PecPeakToPeak"] <span class="value">@Figure(model.PeakToPeak(), "0.0")″</span></li>
+                        <li>@Text["PecResidual"] <span class="value">@Figure(model.ResidualRmsArcseconds, "0.00")″</span></li>
+                        <li>@Text["PecDrift"] <span class="value">@Figure(model.DriftArcsecondsPerSecond, "0.000")″/s</span></li>
+                        @for (var n = 1; n <= model.Harmonics; n++)
+                        {
+                            <li>@(n)× <span class="value">±@Figure(model.Amplitude(n), "0.0")″</span></li>
+                        }
+                    </ul>
+                    <div class="pec-plot">
+                        <div class="y-labels" aria-hidden="true"><span>+@Figure(range, "0")″</span><span>0</span><span>−@Figure(range, "0")″</span></div>
+                        <svg viewBox="0 0 @PecDrawing.Width @PecDrawing.Height" preserveAspectRatio="none" role="img" aria-label="@Text["PecCurveChart"]">
+                            <path class="rule" d="M250 0V300M500 0V300M750 0V300" />
+                            <path class="zero" d="M0 @(PecDrawing.Height / 2)H@(PecDrawing.Width)" />
+                            @{ var points = PecDrawing.PointsByTurn(model, range); }
+                            @for (var k = 0; k < points.Count; k++)
+                            {
+                                <path class="pec-points turn-@k" d="@points[k]" />
+                            }
+                            <path class="pec-fit" d="@PecDrawing.Curve(model, range)" />
+                            @if (playback.Running && marker is not null && playback.Phase is { } at)
+                            {
+                                <path class="pec-cursor @(playback.Active ? "active" : "")" d="M@(marker) 0V@(PecDrawing.Height)" />
+                                <path class="pec-here" d="M@(marker) @PecDrawing.N(PecDrawing.Y(model.Error(at), range))h0" />
+                            }
+                        </svg>
+                    </div>
+                    <div class="x-labels pec-degrees" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+                }
+            </div>
+
+            @* ---- Playback ---- *@
+            <div class="pec-part" role="group" aria-label="@Text["PecPlayback"]">
+                <h4>@Text["PecPlayback"]</h4>
+                <div class="pec-playback">
+                    @* The words sit over the dial: Razor keeps the name of SVG's text element for itself. *@
+                    <div class="pec-dial" role="img" aria-label="@Text["PecDial", playback.Phase is { } p ? Figure(p * 100, "0") : "--"]">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="ring" cx="60" cy="60" r="48" />
+                            @if (playback.Running && playback.Phase is { } dial)
+                            {
+                                var (nx, ny) = PecDrawing.OnDial(dial, 60, 48);
+                                <path class="arc @(playback.Active ? "active" : "")" d="@PecDrawing.Arc(dial, 60, 48)" />
+                                <path class="needle" d="M60 60L@(PecDrawing.N(nx)) @(PecDrawing.N(ny))" />
+                            }
+                        </svg>
+                        <div class="dial-words" aria-hidden="true">
+                            @if (playback.Running && playback.Phase is { } shown)
+                            {
+                                <span class="big">@Figure(shown * 100, "0")%</span>
+                                <span class="small">@Text["PecTurnsPlayed", playback.Cycles]</span>
+                            }
+                            else
+                            {
+                                <span class="small">@Text["PecPlaybackOff"]</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="pec-controls">
+                        <div class="row">
+                            @if (playback.Running)
+                            {
+                                <button type="button" class="stop" @onclick="() => Act(() => Panel.SetPecPlayback(false))" title="@Text["HintPecPlaybackOff"]">@Text["PecPlaybackStop"]</button>
+                            }
+                            else if (pec.OutOfSync && model is not null)
+                            {
+                                @* Asked first: the owner may know the mount was not moved, or may rather capture again. *@
+                                <ConfirmButton Class="go pec-out-of-sync" Label="@Text["PecPlaybackStart"]" Question="@Text["PecOutOfSyncQuestion", model.Name]"
+                                               Yes="@Text["PecUseAnyway"]" Hint="@Text["HintPecPlaybackOn"]" Disabled="@(capturing || !pec.Available)"
+                                               Confirmed="() => Act(() => Panel.SetPecPlayback(true, true))" />
+                            }
+                            else
+                            {
+                                <button type="button" class="go" disabled="@(model is null || capturing || !pec.Available)" @onclick="() => Act(() => Panel.SetPecPlayback(true))" title="@Text["HintPecPlaybackOn"]">@Text["PecPlaybackStart"]</button>
+                            }
+                            <span class="chip @(playback.Active ? "live" : "")">@Text[!playback.Running ? "PecStateOff" : playback.Active ? "PecStateCorrecting" : "PecStateWaiting"]</span>
+                            <span class="chip">@Text["PecCorrection"]: @Figure(playback.CorrectionArcsecondsPerSecond, "+0.000;-0.000;0.000")″/s</span>
+                        </div>
+                        @if (playback.Problem is { } problem)
+                        {
+                            <p class="fault">@problem</p>
+                        }
+                        <label class="pec-slider">@Text["PecGain"] <output>@Figure(_slot.Pec.Gain, "0.00")</output>
+                            <input type="range" name="PecGain" min="0" max="1.2" step="0.05" value="@Figure(_slot.Pec.Gain, "0.00")"
+                                   @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecGain(v)))" title="@Text["TipPecGain"]" />
+                        </label>
+                        <label class="pec-slider">@Text["PecPhaseShift"] <output>@Figure(_slot.Pec.PhaseShiftDegrees, "+0;-0;0")°</output>
+                            <input type="range" name="PecPhaseShift" min="-180" max="180" step="1" value="@Figure(_slot.Pec.PhaseShiftDegrees, "0")"
+                                   @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecPhaseShift(v)))" title="@Text["TipPecPhaseShift"]" />
+                        </label>
+                    </div>
+                </div>
+                @if (pec.Trace.Count > 1)
+                {
+                    var range = PecDrawing.Range(PecDrawing.Centred(pec.Trace));
+                    var path = PecDrawing.Trace(pec.Trace, range, out var span);
+                    <p class="pec-count">@Text["PecLive", Figure(PecDrawing.Rms(pec.Trace), "0.00"), TimeSpan.FromSeconds(Math.Round(span)).ToString("c", CultureInfo.InvariantCulture)]</p>
+                    <div class="pec-plot short">
+                        <div class="y-labels" aria-hidden="true"><span>+@Figure(range, "0")″</span><span>0</span><span>−@Figure(range, "0")″</span></div>
+                        <svg viewBox="0 0 @PecDrawing.Width @PecDrawing.Height" preserveAspectRatio="none" role="img" aria-label="@Text["PecLiveChart"]">
+                            <path class="zero" d="M0 @(PecDrawing.Height / 2)H@(PecDrawing.Width)" />
+                            <path class="pec-trace @(playback.Active ? "active" : "")" d="@path" />
+                        </svg>
+                    </div>
+                }
+            </div>
+
+            @* ---- Models ---- *@
+            <div class="pec-part" role="group" aria-label="@Text["PecModels"]">
+                <h4>@Text["PecModels"]</h4>
+                <div class="row">
+                    <label class="button pec-import" title="@Text["HintPecImport"]">@Text["PecImport"]
+                        <InputFile OnChange="Import" accept=".json,.txt" />
+                    </label>
+                </div>
+                @if (pec.Models.Count == 0)
+                {
+                    <p class="pec-note">@Text["PecNoModels"]</p>
+                }
+                else
+                {
+                    <table class="pec-models">
+                        <thead>
+                            <tr><th></th><th>@Text["PecName"]</th><th>@Text["PecMadeOn"]</th><th>@Text["PecSource"]</th><th>@Text["PecCycles"]</th><th>@Text["PecPeakToPeak"]</th><th>@Text["PecResidual"]</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in pec.Models)
+                            {
+                                var chosen = model is not null && string.Equals(model.Name, m.Name, StringComparison.OrdinalIgnoreCase);
+                                <tr class="@(chosen ? "selected" : null)" @key="m.Name">
+                                    <td><input type="radio" name="PecModel@(Slot)" checked="@chosen" aria-label="@Text["PecChoose", m.Name]"
+                                               @onchange="() => Act(() => Panel.SelectPecModel(m.Name))" /></td>
+                                    <td>
+                                        @if (_renaming == m.Name)
+                                        {
+                                            <input type="text" name="PecNewName" value="@_newName" maxlength="80" @oninput="e => _newName = e.Value?.ToString() ?? string.Empty"
+                                                   @onkeydown="e => RenameKey(e, m.Name)" />
+                                        }
+                                        else
+                                        {
+                                            @m.Name
+                                        }
+                                    </td>
+                                    <td>@m.CreatedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                                    <td>@m.Source</td>
+                                    <td>@m.Cycles</td>
+                                    <td>@Figure(m.PeakToPeakArcseconds, "0.0")″</td>
+                                    <td>@Figure(m.ResidualRmsArcseconds, "0.00")″</td>
+                                    <td class="pec-actions">
+                                        @if (_renaming == m.Name)
+                                        {
+                                            <button type="button" class="go" @onclick="() => Rename(m.Name)" title="@Text["HintPecRenameSave"]">@Text["Save"]</button>
+                                            <button type="button" @onclick="() => _renaming = null" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" @onclick="() => { _renaming = m.Name; _newName = m.Name; }" title="@Text["HintPecRename"]">@Text["PecRename"]</button>
+                                            <a class="button" href="@Export(m.Name, false)" download title="@Text["HintPecExportJson"]">@Text["PecExportJson"]</a>
+                                            <a class="button" href="@Export(m.Name, true)" download title="@Text["HintPecExportPemPro"]">@Text["PecExportPemPro"]</a>
+                                            <ConfirmButton Label="@Text["Delete"]" Question="@Text["PecDeleteQuestion", m.Name]" Yes="@Text["Delete"]"
+                                                           Hint="@Text["HintPecDelete"]" Confirmed="() => Act(() => Panel.DeletePecModel(m.Name))" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+
+        @* ---- Settings ---- *@
+        <div class="face back" inert="@(!_turned)">
+            @if (_setup is not null)
+            {
+                var set = _slot.Pec;
+                <div class="card-options pec-options" @key="_refusals">
+                    <fieldset>
+                        <legend>@Text["PecCapture"]</legend>
+                        @Field("PecCaptureCycles", set.CaptureCycles, 1, 5, 1, v => Pec(p => p with { CaptureCycles = Whole(v) }))
+                        @Field("PecHarmonics", set.Harmonics, 1, 10, 1, v => Pec(p => p with { Harmonics = Whole(v) }))
+                        @Field("PecWormPeriod", set.WormPeriodSeconds, 0, 7200, 0.001, v => Pec(p => p with { WormPeriodSeconds = v }))
+                        <FieldHelp About="@Text["PecReversePhd"]" Note="@Text["TipPecReversePhd"]">
+                            <label class="check"><input type="checkbox" name="PecReversePhd" checked="@set.ReversePhd" @onchange="e => Pec(p => p with { ReversePhd = e.Value is true })" /> @Text["PecReversePhd"]</label>
+                        </FieldHelp>
+                        <PhdAddress Phd="_slot.Phd" Changed="Save" />
+                    </fieldset>
+                    <fieldset>
+                        <legend>@Text["PecPlayback"]</legend>
+                        @Field("PecGain", set.Gain, 0, 1.2, 0.05, v => _ = Act(() => Panel.SetPecGain(v)))
+                        @Field("PecPhaseShift", set.PhaseShiftDegrees, -180, 180, 1, v => _ = Act(() => Panel.SetPecPhaseShift(v)))
+                        <FieldHelp About="@Text["PecPlayOnConnect"]" Note="@Text["TipPecPlayOnConnect"]">
+                            <label class="check"><input type="checkbox" name="PecPlayOnConnect" checked="@set.PlayOnConnect" @onchange="e => Pec(p => p with { PlayOnConnect = e.Value is true })" /> @Text["PecPlayOnConnect"]</label>
+                        </FieldHelp>
+                    </fieldset>
+                    <div class="pec-warning" role="note">
+                        <strong>@Text["PecWarningTitle"]</strong>
+                        <ul>
+                            <li>@Text["PecWarningPark"]</li>
+                            <li>@Text["PecWarningMove"]</li>
+                            <li>@Text["PecWarningInvalid"]</li>
+                        </ul>
+                    </div>
+                    <p><small>@Text["PecNote"]</small></p>
+                    <div class="row">
+                        <button type="button" @onclick="() => Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model } })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private const long LargestFile = 2 * 1024 * 1024;
+
+    private ISlotSetup? _setup;
+    private SlotSettings _slot = new() { Slot = 1 };
+    private bool _turned;
+    private string? _error;
+    private string? _news;
+    private PecSource _source = PecSource.PhdUnguided;
+    private int? _cycles;
+    private string? _renaming;
+    private string _newName = "";
+    // Changes draw the options afresh, so that a box shows what is saved and not what was refused.
+    private int _refusals;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>Offer the window of its own.</summary>
+    [Parameter]
+    public bool Breakout { get; set; }
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    // The turns chosen here, or those saved.
+    private int Cycles => _cycles ?? _slot.Pec.CaptureCycles;
+
+    protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+
+    // Read each time: the settings may have changed in another window.
+    protected override void OnParametersSet() => _slot = _setup?.Get(Slot) ?? new SlotSettings { Slot = Slot };
+
+    // Shown on the card, and told to the notices.
+    private void Fail(string message)
+    {
+        _error = message;
+        Services.FailuresOf(Slot)(message);
+    }
+
+    // Commands may wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+    private async Task Act(Action command)
+    {
+        _error = null;
+        try
+        {
+            await Task.Run(command);
+        }
+        catch (Exception e)
+        {
+            Fail(e.Message);
+        }
+        if (_setup is not null) _slot = _setup.Get(Slot);
+    }
+
+    private void ChooseSource(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<PecSource>(e.Value?.ToString(), out var source)) _source = source;
+    }
+
+    private void ChooseCycles(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cycles)) _cycles = cycles;
+    }
+
+    private async Task RenameKey(KeyboardEventArgs e, string name)
+    {
+        if (e.Key == "Enter") await Rename(name);
+        else if (e.Key == "Escape") _renaming = null;
+    }
+
+    private async Task Rename(string name)
+    {
+        var to = _newName;
+        _renaming = null;
+        await Act(() => Panel.RenamePecModel(name, to));
+    }
+
+    private async Task Import(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestFile));
+            var contents = await reader.ReadToEndAsync();
+            var file = chosen.File.Name;
+            string? name = null;
+            await Act(() => name = Panel.ImportPecModel(contents, file));
+            if (name is not null) _news = Text["PecImported", name];
+        }
+        catch (IOException e)
+        {
+            Fail(e.Message);
+        }
+    }
+
+    private string Export(string name, bool pemPro) =>
+        $"export/pec/{Slot}/{Uri.EscapeDataString(name)}{(pemPro ? "?format=pempro" : "")}";
+
+    // Saved as it is chosen: the card has no Save of its own.
+    private void Save(Func<SlotSettings, SlotSettings> change)
+    {
+        if (_setup is null) return;
+        try
+        {
+            _setup.Save(Slot, change);
+            _error = null;
+        }
+        catch (Exception e)
+        {
+            Fail(e.Message);
+            _refusals++;
+        }
+        _slot = _setup.Get(Slot);
+    }
+
+    private void Pec(Func<PecSettings, PecSettings> change) => Save(s => s with { Pec = change(s.Pec) });
+
+    // A fraction or an absurd figure is left for the settings to refuse.
+    private static int Whole(double value) => value == Math.Floor(value) && Math.Abs(value) <= int.MaxValue ? (int)value : -1;
+
+    private static void Number(object? value, Action<double> chosen)
+    {
+        if (double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) chosen(v);
+    }
+
+    private RenderFragment Field(string key, double value, double least, double most, double step, Action<double> chosen) => __builder =>
+    {
+        <FieldHelp About="@Text[key]" Note="@Text["Tip" + key]">
+            <label>@Text[key]
+                <input type="number" name="@key" min="@Figure(least, "0.###")" max="@Figure(most, "0.###")" step="@Figure(step, "0.###")"
+                       value="@Figure(value, "0.###")" @onchange="e => Number(e.Value, chosen)" />
+            </label>
+        </FieldHelp>
+    };
+
+    private static string Figure(double value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
+}

@@ -98,6 +98,25 @@ public sealed record SimulatorSettings
     /// <summary>Random variation of that time, either way.</summary>
     public double JitterMilliseconds { get; set; } = 1;
 
+    /// <summary>
+    /// The simulated worm's periodic error at its own frequency, ± arcseconds; its second and third harmonics are a
+    /// third and an eighth of it. 0 makes a perfect worm.
+    /// </summary>
+    public double PeriodicErrorArcseconds { get; init; } = 10;
+
+    /// <summary>
+    /// Seconds the simulated worm takes to turn once while tracking, to try periodic error correction quickly; 0 keeps
+    /// GSServer's simulator's worm of 64800 steps, about 431 seconds. Less than 20 is taken as 20, the shortest turn a
+    /// capture can fit a curve to.
+    /// </summary>
+    public double WormPeriodSeconds { get; init; }
+
+    /// <summary>The worm's steps for one turn, as the controller reports them.</summary>
+    [JsonIgnore]
+    public double WormSteps => WormPeriodSeconds > 0
+        ? Math.Round(StepsPerRevolution * Math.Max(20, WormPeriodSeconds) / 86164.0905, 3)
+        : 64_800;
+
     /// <summary>Injected faults.</summary>
     public SimulatorFaults Faults { get; init; } = new();
 

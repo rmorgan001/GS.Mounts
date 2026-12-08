@@ -80,7 +80,7 @@ public sealed class MountPanel(
             mount?.Options.EquatorialSystem, mount?.PPec?.Read(), slot.Optics,
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
-                slot.Park.AtPark && !session.StartsAtHome),
+                slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab),
             slot.Spiral);
     }
 
@@ -146,6 +146,70 @@ public sealed class MountPanel(
     }
 
     public PhdState ReadPhd() => session.Phd.Read();
+
+    public PecPanelState ReadPec() => session.Pec.Read();
+
+    public PecStatus ReadPecStatus() => session.Pec.Status();
+
+    public void StartPecCapture(PecSource source, int cycles, bool tonight = false)
+    {
+        Ui("StartPecCapture", $"{source}|{cycles}{(tonight ? "|Tonight" : "")}");
+        session.Pec.StartCapture(source, cycles, tonight);
+    }
+
+    public void StopPecCapture()
+    {
+        Ui("StopPecCapture");
+        session.Pec.StopCapture();
+    }
+
+    public void SelectPecModel(string name)
+    {
+        Ui("SelectPecModel", name);
+        session.Pec.Select(name);
+    }
+
+    public void RenamePecModel(string name, string newName)
+    {
+        Ui("RenamePecModel", $"{name}|{newName}");
+        session.Pec.Rename(name, newName);
+    }
+
+    public void DeletePecModel(string name)
+    {
+        Ui("DeletePecModel", name);
+        session.Pec.Delete(name);
+    }
+
+    public (string FileName, string Contents) ExportPecModel(string name, bool pemPro)
+    {
+        Ui("ExportPecModel", $"{name}|{(pemPro ? "PEMPro" : "Json")}");
+        return session.Pec.Export(name, pemPro);
+    }
+
+    public string ImportPecModel(string contents, string fileName)
+    {
+        Ui("ImportPecModel", fileName);
+        return session.Pec.Import(contents, fileName);
+    }
+
+    public void SetPecPlayback(bool on, bool evenIfOutOfSync = false)
+    {
+        Ui("SetPecPlayback", $"{on}{(evenIfOutOfSync ? "|OutOfSyncAccepted" : "")}");
+        session.Pec.SetPlayback(on, evenIfOutOfSync);
+    }
+
+    public void SetPecGain(double gain)
+    {
+        Ui("SetPecGain", gain.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        session.Pec.SetGain(gain);
+    }
+
+    public void SetPecPhaseShift(double degrees)
+    {
+        Ui("SetPecPhaseShift", degrees.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        session.Pec.SetPhaseShift(degrees);
+    }
 
     public void ConnectPhd()
     {
