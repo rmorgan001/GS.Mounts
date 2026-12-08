@@ -1257,6 +1257,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC actif</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC arrêté</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Lire la courbe PEC choisie, ou l'arrêter. Les courbes se créent et se choisissent dans l'onglet PEC.</value></data>
+  <data name="HintPecNoCurve" xml:space="preserve"><value>Choisissez d'abord une courbe : créez-en une avec Tonight's PEC, ou importez-en une, sur l'onglet PEC.</value></data>
+  <data name="HintPecBusy" xml:space="preserve"><value>Une capture ou une resynchronisation est en cours ; le PEC pourra être joué à sa fin.</value></data>
   <data name="PecWarningTitle" xml:space="preserve"><value>Gardez la vis là où la courbe a été faite</value></data>
   <data name="PecWarningPark" xml:space="preserve"><value>Parquez toujours la monture avant de l'éteindre, puis sortez-la du parking d'ici au retour.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Ne la déplacez jamais à la main, embrayages desserrés, ni avec sa raquette quand ce serveur n'est pas connecté.</value></data>

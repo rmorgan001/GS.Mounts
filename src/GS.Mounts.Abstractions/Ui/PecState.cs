@@ -76,7 +76,23 @@ public sealed record PecCaptureState(
 /// The chosen curve was made before this connection and the mount was not parked when it connected: its worm phase is
 /// probably lost.
 /// </param>
-public readonly record struct PecStatus(bool Ready, bool Playing, bool OutOfSync = false);
+/// <param name="Why">Why playback cannot be started, when it cannot.</param>
+/// <param name="Unavailable">The words for <see cref="PecWhy.Unavailable"/>.</param>
+public readonly record struct PecStatus(
+    bool Ready, bool Playing, bool OutOfSync = false, PecWhy Why = PecWhy.None, string? Unavailable = null);
+
+/// <summary>Why playback cannot be started, when it cannot.</summary>
+public enum PecWhy
+{
+    /// <summary>Nothing in particular: it can be started, or the mount is not yet read.</summary>
+    None,
+    /// <summary>The mount cannot have PEC; <see cref="PecStatus.Unavailable"/> says why.</summary>
+    Unavailable,
+    /// <summary>A capture or resync is under way.</summary>
+    Busy,
+    /// <summary>No curve is chosen.</summary>
+    NoCurve
+}
 
 /// <summary>A saved model, as listed.</summary>
 public sealed record PecModelSummary(

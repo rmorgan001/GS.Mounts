@@ -1257,6 +1257,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC on</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC off</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Play back the chosen PEC curve, or stop it. Curves are made and chosen on the PEC tab.</value></data>
+  <data name="HintPecNoCurve" xml:space="preserve"><value>Choose a curve first: make one with Tonight's PEC, or import one, on the PEC tab.</value></data>
+  <data name="HintPecBusy" xml:space="preserve"><value>A capture or resync is under way; PEC can be played when it ends.</value></data>
   <data name="PecWarningTitle" xml:space="preserve"><value>Keep the worm where the curve was made</value></data>
   <data name="PecWarningPark" xml:space="preserve"><value>Always park the mount before switching it off, and unpark it from here when it comes back.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Never move it by hand, with the clutches loose, or with its own hand controller while this server is not connected.</value></data>
