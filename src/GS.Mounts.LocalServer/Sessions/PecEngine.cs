@@ -130,9 +130,14 @@ public sealed class PecEngine : IDisposable
         {
             if (_playback is not null) return new PecStatus(true, true);
             Load();
-            var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null
-                        && _models.ContainsKey(Settings.Model);
-            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model));
+            var chosen = _models.ContainsKey(Settings.Model);
+            var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null && chosen;
+            var why = ready || _mount is null ? PecWhy.None
+                : _unavailable is not null ? PecWhy.Unavailable
+                : _capture is not null ? PecWhy.Busy
+                : !chosen ? PecWhy.NoCurve
+                : PecWhy.None;
+            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable);
         }
     }
 

@@ -1257,6 +1257,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC an</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC aus</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Gewählte PEC-Kurve abspielen oder stoppen. Kurven werden im PEC-Reiter erstellt und gewählt.</value></data>
+  <data name="HintPecNoCurve" xml:space="preserve"><value>Zuerst eine Kurve wählen: auf dem PEC-Reiter mit Tonight's PEC erstellen oder importieren.</value></data>
+  <data name="HintPecBusy" xml:space="preserve"><value>Eine Aufnahme oder ein Abgleich läuft; PEC kann danach abgespielt werden.</value></data>
   <data name="PecWarningTitle" xml:space="preserve"><value>Die Schnecke dort halten, wo die Kurve entstand</value></data>
   <data name="PecWarningPark" xml:space="preserve"><value>Die Montierung vor dem Ausschalten immer parken und danach hier wieder entparken.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Nie von Hand, mit gelösten Kupplungen oder mit der eigenen Handsteuerung bewegen, solange dieser Server nicht verbunden ist.</value></data>

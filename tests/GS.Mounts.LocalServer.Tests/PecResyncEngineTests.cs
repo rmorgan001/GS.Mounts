@@ -167,6 +167,22 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    public void The_status_says_why_playback_cannot_start()
+    {
+        var pec = ConnectAndTrack(out _);
+        pec.Status().ShouldBe(new PecStatus(false, false, false, PecWhy.NoCurve, null));
+
+        pec.StartCapture(PecSource.Simulator, 1);
+        pec.Status().Why.ShouldBe(PecWhy.Busy);
+        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
+        Quiet(pec);
+
+        var ready = pec.Status();
+        ready.Ready.ShouldBeTrue();
+        ready.Why.ShouldBe(PecWhy.None);
+    }
+
+    [Fact]
     public void An_imported_curve_starts_out_of_step_where_one_made_here_is_not()
     {
         var pec = ConnectAndTrack(out _);

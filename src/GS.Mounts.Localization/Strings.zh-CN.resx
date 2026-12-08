@@ -1257,6 +1257,8 @@
   <data name="PecOn" xml:space="preserve"><value>PEC 开</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC 关</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>回放或停止所选 PEC 曲线。曲线在 PEC 页创建和选择。</value></data>
+  <data name="HintPecNoCurve" xml:space="preserve"><value>请先选择一条曲线：在 PEC 选项卡中用 Tonight's PEC 制作，或导入一条。</value></data>
+  <data name="HintPecBusy" xml:space="preserve"><value>正在捕获或重新同步；结束后即可回放 PEC。</value></data>
   <data name="PecWarningTitle" xml:space="preserve"><value>保持蜗杆位置与曲线一致</value></data>
   <data name="PecWarningPark" xml:space="preserve"><value>关机前务必让赤道仪归位停放，开机后从这里解除停放。</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>切勿手动转动、松开离合器转动，或在本服务器未连接时用手控器移动。</value></data>

@@ -42,8 +42,12 @@
                     <option value="@rate">@Text["Rate" + rate]</option>
                 }
             </select>
-            @* Only once a curve is chosen that this mount can play; switched on and off from here as from the PEC tab. *@
-            @if (View.Pec.Ready || View.Pec.Playing)
+            @* Switched on and off from here as from the PEC tab. Shown whenever the PEC tab is, and disabled, with the reason, until a curve is chosen that this mount can play. *@
+            @if (View.State.Connected && View.State.Choices?.ShowPecTab == true && !View.Pec.Ready && !View.Pec.Playing)
+            {
+                <button type="button" class="pec-toggle" disabled="disabled" title="@PecWhy()">@Text["PecOff"]</button>
+            }
+            else if (View.Pec.Ready || View.Pec.Playing)
             {
                 <ActionState Show="View.Pec.Playing" Class="pec-state" Shown="pec-on" Hint="@Text["HintPecButton"]" Words="@Text["PecOn"]">
                     @if (View.Pec.OutOfSync && !View.Pec.Playing)
@@ -111,6 +115,16 @@
 }
 
 @code {
+    // Why the PEC button is disabled: the engine's reason, in words.
+    private string PecWhy() => View.Pec.Why switch
+    {
+        GS.Mounts.Abstractions.Ui.PecWhy.Unavailable => View.Pec.Unavailable ?? Text["HintPecButton"],
+        GS.Mounts.Abstractions.Ui.PecWhy.Busy => Text["HintPecBusy"],
+        GS.Mounts.Abstractions.Ui.PecWhy.NoCurve => Text["HintPecNoCurve"],
+        _ => Text["HintPecButton"]
+    };
+
+
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
 

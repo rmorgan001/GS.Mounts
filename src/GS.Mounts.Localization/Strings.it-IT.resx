@@ -1257,6 +1257,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC attivo</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC spento</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Riproduci la curva PEC scelta o fermala. Le curve si creano e si scelgono nella scheda PEC.</value></data>
+  <data name="HintPecNoCurve" xml:space="preserve"><value>Scegli prima una curva: creane una con Tonight's PEC, o importala, nella scheda PEC.</value></data>
+  <data name="HintPecBusy" xml:space="preserve"><value>Una cattura o una risincronizzazione è in corso; il PEC si potrà riprodurre al termine.</value></data>
   <data name="PecWarningTitle" xml:space="preserve"><value>Mantieni la vite dove è stata creata la curva</value></data>
   <data name="PecWarningPark" xml:space="preserve"><value>Parcheggia sempre la montatura prima di spegnerla e riattivala da qui alla riaccensione.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Non muoverla mai a mano, con le frizioni allentate o con la sua pulsantiera quando questo server non è collegato.</value></data>
