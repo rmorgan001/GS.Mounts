@@ -8,19 +8,21 @@
     <div class="confirm resync-dialog" role="dialog" aria-modal="true" aria-label="@Text["ReSync"]">
         <h3>@Text["ReSync"] <small>@Text["Mount", Slot]</small></h3>
         <p class="pec-hint">@Text["ReSyncNote"]</p>
-        <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncHome"
-                                    checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncHome)"
-                                    @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /> @Text["ReSyncHome"]</label>
-        <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncUsualPark"
-                                    checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncUsualPark)"
-                                    @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /> @Text["ReSyncPark"]: @Text["DefaultPark"]</label>
-        @foreach (var park in View.ParkPositions)
-        {
-            var value = MountDashboardViewModel.ReSyncParkPrefix + park.Name;
-            <label class="check"><input type="radio" name="resync-to" value="@value"
-                                        checked="@(View.ReSyncChoice == value)"
-                                        @onchange="e => Choose(value)" /> @Text["ReSyncPark"]: @park.Name</label>
-        }
+        <div class="choices" role="radiogroup">
+            <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncHome"
+                                        checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncHome)"
+                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /><span>@Text["ReSyncHome"]</span></label>
+            <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncUsualPark"
+                                        checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncUsualPark)"
+                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /><span>@Text["ReSyncPark"]: @Text["DefaultPark"]</span></label>
+            @foreach (var park in View.ParkPositions)
+            {
+                var value = MountDashboardViewModel.ReSyncParkPrefix + park.Name;
+                <label class="check"><input type="radio" name="resync-to" value="@value"
+                                            checked="@(View.ReSyncChoice == value)"
+                                            @onchange="e => Choose(value)" /><span>@Text["ReSyncPark"]: @park.Name</span></label>
+            }
+        </div>
         @if (View.ErrorMessage is { } refused)
         {
             <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>

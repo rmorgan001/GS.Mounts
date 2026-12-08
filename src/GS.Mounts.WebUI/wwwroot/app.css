@@ -1099,3 +1099,17 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-models td.pec-actions button, .pec-models td.pec-actions a.button { padding: 2px 8px; font-size: .8rem; }
 .pec-models input[type=text] { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .pec-band { transition: none; } }
+
+/* ===== ReSync dialog: one choice to a line, the chosen one marked ===== */
+.confirm.resync-dialog { width: min(30rem, 100%); max-height: 100%; overflow: auto; border-color: var(--green); }
+.resync-dialog h3 { margin: 0 0 .6rem; }
+.resync-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
+.resync-dialog > p.pec-hint { margin: 0 0 .8rem; }
+.resync-dialog .choices { display: flex; flex-direction: column; gap: 6px; max-height: 16rem; overflow: auto; }
+.resync-dialog .choices label.check { display: flex; justify-content: flex-start; align-items: center; gap: 10px; margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; text-align: left; }
+.resync-dialog .choices label.check input { flex: 0 0 auto; width: 1.1rem; min-width: 0; height: 1.1rem; margin: 0; padding: 0; accent-color: var(--green); }
+.resync-dialog .choices label.check span { flex: 1; text-align: left; }
+.resync-dialog .choices label.check:has(input:checked) { border-color: var(--green); }
+.resync-dialog .choices label.check:hover { border-color: var(--mare); }
+.resync-dialog .row { justify-content: flex-end; margin-top: .9rem; }
+.resync-dialog button.go { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
