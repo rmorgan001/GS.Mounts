@@ -1162,6 +1162,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
   <data name="Pec" xml:space="preserve"><value>Periodic error correction</value></data>
   <data name="PecOptions" xml:space="preserve"><value>PEC settings</value></data>
+  <data name="PecHelp" xml:space="preserve"><value>Step-by-step help with PEC</value></data>
   <data name="PecBack" xml:space="preserve"><value>Back to PEC</value></data>
   <data name="PecOpenWindow" xml:space="preserve"><value>Open PEC in a window of its own</value></data>
   <data name="PecOffline" xml:space="preserve"><value>Connect the mount to capture or play back PEC.</value></data>

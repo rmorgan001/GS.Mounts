@@ -1162,6 +1162,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
   <data name="Pec" xml:space="preserve"><value>Correction d'erreur périodique</value></data>
   <data name="PecOptions" xml:space="preserve"><value>Réglages PEC</value></data>
+  <data name="PecHelp" xml:space="preserve"><value>Aide pas à pas pour la PEC</value></data>
   <data name="PecBack" xml:space="preserve"><value>Retour au PEC</value></data>
   <data name="PecOpenWindow" xml:space="preserve"><value>Ouvrir le PEC dans sa propre fenêtre</value></data>
   <data name="PecOffline" xml:space="preserve"><value>Connectez la monture pour enregistrer ou lire un PEC.</value></data>

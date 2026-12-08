@@ -10,6 +10,7 @@
         <li><a href="help#sites">Sites d’observation</a></li>
         <li><a href="help#limits">Limites et vitesses de guidage</a></li>
         <li><a href="help#dashboard">Piloter une monture</a></li>
+        <li><a href="help#pec">Correction d’erreur périodique (PEC)</a></li>
         <li><a href="help#health">Santé des montures</a></li>
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
@@ -314,6 +315,38 @@
                 affiché et la séquence continue. Fermer la fenêtre ne l’arrête pas ; déconnecter la monture ou mettre
                 l’ordinateur en veille, si. <strong>Tout arrêter</strong> arrête la monture, pas l’obturateur.</dd>
         </dl>
+    </section>
+
+    <section id="pec">
+        <h2>Correction d’erreur périodique (PEC)</h2>
+        <p>La PEC retire par logiciel l’erreur périodique de la vis sans fin du suivi. Le serveur observe de combien la monture dérive pendant un tour de vis, ajuste une courbe sur cette dérive, puis la rejoue comme une petite correction, en changement continu, de la vitesse de suivi. Il faut une monture équatoriale. L’onglet est désactivé au départ : cochez <strong>PEC</strong> sous <strong>Onglets visibles</strong> dans <strong>Configuration</strong>, puis enregistrez.</p>
+        <p><strong>Gardez la vis là où la courbe a été faite.</strong> Parquez toujours la monture avant de l’éteindre, et déparquez-la d’ici à son retour. Ne la déplacez jamais à la main, avec les blocages desserrés, ni avec sa propre raquette tant que ce serveur n’est pas connecté. Si l’un de ces cas se produit, la phase de la vis est perdue et la courbe ne convient plus : enregistrez-en une nouvelle avant la lecture.</p>
+        <h3>Faire une courbe</h3>
+        <ol>
+            <li>Connectez la monture et activez le <strong>suivi</strong> à la vitesse sidérale. Un enregistrement s’arrête, sans courbe, si la monture pointe un autre objet, si le suivi s’arrête, si la vitesse n’est pas sidérale ou si la monture se déconnecte.</li>
+            <li>Ouvrez l’onglet <strong>PEC</strong>. <strong>Vis sans fin</strong>, <strong>Pas par tour</strong> et <strong>Phase</strong> indiquent la période de la vis et sa position actuelle. Si la PEC n’est pas disponible pour cette monture, la carte en donne la raison.</li>
+            <li>Sous <strong>Enregistrement</strong>, choisissez une <strong>Source</strong>. <em>PHD2, sortie de guidage coupée</em> convient le mieux à une première courbe : connectez-vous à PHD2 dans l’onglet Graphiques, puis bouclez ou guidez sur une étoile avec la sortie de guidage de PHD2 coupée ; la dérive qu’il voit est alors l’erreur de la vis. <em>PHD2, en guidage</em> permet de guider comme d’habitude ; le serveur rajoute ce dont la monture a elle-même bougé. <em>Erreur du simulateur</em> sert pour le simulateur.</li>
+            <li>Choisissez le nombre de <strong>tours de vis</strong>, de 1 à 5, puis appuyez sur <strong>Démarrer l’enregistrement</strong>. Chaque tour dure une période de la vis, indiquée sous <strong>Vis sans fin</strong> ; plus de tours moyennent mieux le seeing. La barre de progression et le graphique montrent chaque tour au fur et à mesure, et <strong>Arrêter</strong> met fin à l’enregistrement sans courbe.</li>
+            <li>Après le dernier tour, la courbe est ajustée, enregistrée sous <strong>Courbes</strong> et choisie. Sous <strong>Courbe</strong>, <strong>Crête à crête</strong> est l’amplitude de l’erreur et <strong>Résidu</strong> ce que l’ajustement n’a pas expliqué. Le résidu doit être faible devant la crête à crête, et les points doivent suivre la ligne. Sinon, recommencez, par une nuit plus calme ou avec plus de tours.</li>
+            <li>Peu de temps ? <strong>PEC de la nuit</strong> enregistre un tour de vis, le sauvegarde sous « Tonight » avec la date, le choisit et le lit aussitôt. Elle est faite pour cette nuit : enregistrez-en une nouvelle à la prochaine session.</li>
+        </ol>
+        <h3>Lecture et réglage</h3>
+        <ol>
+            <li>Choisissez la courbe sous <strong>Courbes</strong> et appuyez sur <strong>Démarrer la lecture</strong>. Le bouton <strong>PEC</strong> de la carte Commandes fait de même ; il apparaît dès qu’une courbe choisie peut être lue.</li>
+            <li>Si le serveur juge la courbe décalée par rapport à la vis, parce que la monture a été éteinte ou a perdu sa position depuis, il le signale et demande confirmation avant de démarrer. Enregistrez plutôt une nouvelle courbe si vous le pouvez.</li>
+            <li>La lecture s’installe en cinq secondes. Elle s’efface, sans correction, tant que la monture pointe un autre objet ou ne suit pas, puis revient doucement. Le cadran montre la position de la vis et les tours comptés ; <strong>Correction</strong> est ce qui est ajouté à l’instant.</li>
+            <li>Surveillez <em>Erreur en ascension droite récente</em> sous le cadran : elle doit être plus faible qu’avant. Ne changez qu’un réglage à la fois.</li>
+            <li><strong>Gain</strong>, de 0 à 1,2, est la part de la courbe qui est jouée. <strong>Décalage de phase</strong>, de −180° à 180°, la déplace le long de la vis : essayez un petit décalage si l’erreur ne diminue pas beaucoup. La correction ne dépasse jamais 1,5 seconde d’arc par seconde ; une courbe très rapide est donc écrêtée à son point le plus raide.</li>
+            <li>Si la lecture aggrave au lieu d’améliorer une courbe faite avec PHD2, retournez la carte avec son bouton de réglages, cochez <strong>Inverser l’ascension droite de PHD2</strong> et enregistrez à nouveau. <strong>Lire à la connexion</strong> démarre la courbe choisie à chaque connexion de la monture. <strong>Arrêter la lecture</strong> y met fin.</li>
+        </ol>
+        <h3>Courbes et fichiers</h3>
+        <ol>
+            <li><strong>Courbes</strong> liste chaque courbe enregistrée pour cette monture : sa date, sa source, ses tours, sa crête à crête et son résidu. Le bouton à gauche choisit celle qui est lue.</li>
+            <li><strong>Renommer</strong> donne un nouveau nom à une courbe ; appuyez sur <strong>Enregistrer</strong> pour le garder. <strong>Supprimer</strong> demande d’abord, et arrête la lecture si cette courbe était lue.</li>
+            <li><strong>JSON</strong> télécharge la courbe dans le fichier propre à ce serveur. <strong>PEMPro</strong> la télécharge en fichier PEC EQMOD, que PEMPro lit dans son onglet EQMOD avec <em>From File</em>.</li>
+            <li><strong>Importer un fichier JSON ou PEMPro</strong> accepte un fichier JSON de ce serveur, ou un fichier PEC EQMOD créé par PEMPro (<em>To File</em>) ou PECPrep. Une courbe faite ailleurs peut demander un décalage de phase pour convenir à la vis d’ici ; utilisez le <strong>décalage de phase</strong>.</li>
+            <li>Les courbes sont gardées une par fichier, au nom de la courbe, dans le dossier <code>Pec</code> du dossier de données du serveur, avec un dossier par monture.</li>
+        </ol>
     </section>
 
     <section id="health">

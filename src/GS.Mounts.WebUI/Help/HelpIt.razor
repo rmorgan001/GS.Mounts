@@ -10,6 +10,7 @@
         <li><a href="help#sites">Siti di osservazione</a></li>
         <li><a href="help#limits">Limiti e velocità di guida</a></li>
         <li><a href="help#dashboard">Usare una montatura</a></li>
+        <li><a href="help#pec">Correzione dell’errore periodico (PEC)</a></li>
         <li><a href="help#health">Stato delle montature</a></li>
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
@@ -311,6 +312,38 @@
                 sequenza continua. Chiudere la finestra non la ferma; scollegare la montatura o la sospensione del
                 computer sì. <strong>Ferma tutto</strong> ferma la montatura, non l’otturatore.</dd>
         </dl>
+    </section>
+
+    <section id="pec">
+        <h2>Correzione dell’errore periodico (PEC)</h2>
+        <p>La PEC toglie via software l’errore periodico della vite senza fine dall’inseguimento. Il server osserva quanto la montatura devia durante un giro della vite, adatta una curva alla deriva e la riproduce come una piccola correzione, che varia con continuità, della velocità di inseguimento. Serve una montatura equatoriale. La scheda è disattivata all’inizio: spunta <strong>PEC</strong> sotto <strong>Schede visibili</strong> in <strong>Configurazione</strong> e salva.</p>
+        <p><strong>Tieni la vite dove è stata fatta la curva.</strong> Parcheggia sempre la montatura prima di spegnerla e sparcheggiala da qui quando torna. Non muoverla mai a mano, con le frizioni allentate o con la sua pulsantiera finché questo server non è connesso. Se accade una di queste cose, la fase della vite si perde e la curva non va più bene: acquisiscine una nuova prima di riprodurre.</p>
+        <h3>Creare una curva</h3>
+        <ol>
+            <li>Connetti la montatura e attiva l’<strong>inseguimento</strong> alla velocità siderale. Un’acquisizione termina, senza curva, se la montatura punta un altro oggetto, l’inseguimento si ferma, la velocità non è siderale o la montatura si disconnette.</li>
+            <li>Apri la scheda <strong>PEC</strong>. <strong>Vite senza fine</strong>, <strong>Passi per giro</strong> e <strong>Fase</strong> mostrano il periodo della vite e dove si trova ora. Se la PEC non è disponibile per questa montatura, la scheda ne spiega il motivo.</li>
+            <li>Sotto <strong>Acquisizione</strong> scegli una <strong>Sorgente</strong>. <em>PHD2, uscita di guida spenta</em> è la migliore per una prima curva: connettiti a PHD2 nella scheda Grafici e fai il loop o la guida su una stella con l’uscita di guida di PHD2 disattivata; la deriva che vede è l’errore della vite. <em>PHD2, in guida</em> permette di guidare come al solito; il server riaggiunge quanto la montatura stessa è stata mossa. <em>Errore del simulatore</em> è per il simulatore.</li>
+            <li>Scegli il numero di <strong>giri della vite</strong>, da 1 a 5, e premi <strong>Avvia acquisizione</strong>. Ogni giro dura un periodo della vite, indicato sotto <strong>Vite senza fine</strong>; più giri mediano meglio il seeing. La barra di avanzamento e il grafico mostrano ogni giro mentre viene raccolto, e <strong>Ferma</strong> termina l’acquisizione senza curva.</li>
+            <li>Finito l’ultimo giro, la curva viene adattata, salvata sotto <strong>Curve</strong> e scelta. Sotto <strong>Curva</strong>, <strong>Picco-picco</strong> è l’ampiezza dell’errore e <strong>Residuo</strong> ciò che l’adattamento non ha spiegato. Il residuo deve essere piccolo rispetto al picco-picco e i punti devono stare sulla linea. In caso contrario acquisisci di nuovo, in una notte più stabile o con più giri.</li>
+            <li>Poco tempo? <strong>PEC per stanotte</strong> acquisisce un giro della vite, lo salva come «Tonight» con la data, lo sceglie e lo riproduce subito. È fatta per stanotte: acquisiscine una nuova alla prossima sessione.</li>
+        </ol>
+        <h3>Riproduzione e regolazione</h3>
+        <ol>
+            <li>Scegli la curva sotto <strong>Curve</strong> e premi <strong>Avvia riproduzione</strong>. Il pulsante <strong>PEC</strong> della scheda Azioni fa lo stesso; compare appena una curva scelta può essere riprodotta.</li>
+            <li>Se il server ritiene la curva fuori passo con la vite, perché nel frattempo la montatura è stata spenta o ha perso la posizione, lo dice e chiede conferma prima di avviare. Se puoi, acquisisci invece una nuova curva.</li>
+            <li>La riproduzione entra gradualmente in cinque secondi. Si ritira, senza correzione, mentre la montatura si sposta o non insegue, e rientra gradualmente dopo. Il quadrante mostra la posizione della vite e i giri contati; <strong>Correzione</strong> è ciò che viene aggiunto ora.</li>
+            <li>Osserva <em>Errore di ascensione retta recente</em> sotto il quadrante: dovrebbe essere più piccolo di prima. Cambia un’impostazione alla volta.</li>
+            <li><strong>Guadagno</strong>, da 0 a 1,2, è quanta parte della curva viene riprodotta. <strong>Spostamento di fase</strong>, da −180° a 180°, la sposta lungo la vite: prova un piccolo spostamento se l’errore non diminuisce molto. La correzione non supera mai 1,5 secondi d’arco al secondo; una curva molto veloce viene quindi tagliata nel punto più ripido.</li>
+            <li>Se la riproduzione peggiora invece di migliorare una curva fatta con PHD2, gira la scheda con il pulsante delle impostazioni, spunta <strong>Inverti l’ascensione retta di PHD2</strong> e acquisisci di nuovo. <strong>Riproduci alla connessione</strong> avvia la curva scelta a ogni connessione della montatura. <strong>Ferma riproduzione</strong> la termina.</li>
+        </ol>
+        <h3>Curve e file</h3>
+        <ol>
+            <li><strong>Curve</strong> elenca ogni curva salvata per questa montatura: quando è stata fatta, la sorgente, i giri, il picco-picco e il residuo. Il pulsante a sinistra sceglie quella che viene riprodotta.</li>
+            <li><strong>Rinomina</strong> dà alla curva un nuovo nome; premi <strong>Salva</strong> per tenerlo. <strong>Elimina</strong> chiede prima e ferma la riproduzione se quella curva era in riproduzione.</li>
+            <li><strong>JSON</strong> scarica la curva come file proprio di questo server. <strong>PEMPro</strong> la scarica come file PEC di EQMOD, che PEMPro legge nella sua scheda EQMOD con <em>From File</em>.</li>
+            <li><strong>Importa file JSON o PEMPro</strong> accetta un file JSON di questo server o un file PEC di EQMOD creato da PEMPro (<em>To File</em>) o PECPrep. Una curva fatta altrove può richiedere uno spostamento di fase per adattarsi alla vite di qui; usa lo <strong>spostamento di fase</strong>.</li>
+            <li>Le curve sono conservate una per file, con il nome della curva, nella cartella <code>Pec</code> della cartella dati del server, con una cartella per ogni montatura.</li>
+        </ol>
     </section>
 
     <section id="health">

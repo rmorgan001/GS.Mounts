@@ -12,6 +12,7 @@
         <li><a href="help#sites">Observing sites</a></li>
         <li><a href="help#limits">Limits and guide rates</a></li>
         <li><a href="help#dashboard">Operating a mount</a></li>
+        <li><a href="help#pec">Periodic error correction (PEC)</a></li>
         <li><a href="help#health">Mount health</a></li>
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
@@ -296,6 +297,38 @@
                 fails is shown and the sequence goes on. Closing the window does not stop a sequence; disconnecting the
                 mount or the computer sleeping does. <strong>Stop All</strong> stops the mount, not the shutter.</dd>
         </dl>
+    </section>
+
+    <section id="pec">
+        <h2>Periodic error correction (PEC)</h2>
+        <p>PEC takes the worm's periodic error out of tracking in software. The server watches how far the mount drifts as the worm turns, fits a curve to it, and plays that curve back as a small, steadily changing correction to the tracking rate. It needs an equatorial mount. Its tab is off to start with: tick <strong>PEC</strong> under <strong>Visible tabs</strong> in <strong>Setup</strong> and save.</p>
+        <p><strong>Keep the worm where the curve was made.</strong> Always park the mount before switching it off, and unpark it from here when it comes back. Never move it by hand, with the clutches loose, or with its own hand controller while this server is not connected. If any of these happens, the worm's phase is lost and the curve no longer fits: capture a new one before playing back.</p>
+        <h3>Making a curve</h3>
+        <ol>
+            <li>Connect the mount and switch <strong>Tracking</strong> on at the sidereal rate. A capture ends, without a curve, if the mount slews, tracking stops, the rate is not sidereal or the mount disconnects.</li>
+            <li>Open the <strong>PEC</strong> tab. <strong>Worm</strong>, <strong>Steps a turn</strong> and <strong>Phase</strong> show the worm's period and where it is now. If PEC is not available for this mount, the card says why.</li>
+            <li>Under <strong>Capture</strong>, choose a <strong>Source</strong>. <em>PHD2, guide output off</em> is best for a first curve: connect to PHD2 on the Charts tab and loop or guide on a star with PHD2's guide output switched off, and the drift it sees is the worm's error. <em>PHD2, guiding</em> lets you guide as usual; the server adds back what the mount itself was moved. <em>Simulator's own error</em> is for the Simulator.</li>
+            <li>Choose the number of <strong>Worm turns</strong>, 1 to 5, and press <strong>Start capture</strong>. Each turn takes one worm period, shown under <strong>Worm</strong>; more turns average out the seeing. The progress bar and chart show each turn as it is gathered, and <strong>Stop</strong> ends the capture without a curve.</li>
+            <li>When the last turn is done the curve is fitted, saved under <strong>Curves</strong> and chosen. Under <strong>Curve</strong>, <strong>Peak to peak</strong> is the size of the error and <strong>Left over</strong> is what the fit could not explain. It should be small beside the peak to peak, and the dots should lie on the line. If not, capture again, on a steadier night or with more turns.</li>
+            <li>Short of time? <strong>Tonight's PEC</strong> captures one worm turn, saves it as “Tonight” with the date, chooses it and starts playing it at once. It is made for tonight: capture a new one at your next session.</li>
+        </ol>
+        <h3>Playback and tuning</h3>
+        <ol>
+            <li>Choose the curve under <strong>Curves</strong> and press <strong>Start playback</strong>. The <strong>PEC</strong> button on the Actions card does the same; it appears once a chosen curve can be played.</li>
+            <li>If the server thinks the curve is out of step with the worm, because the mount has been switched off or lost its position since, it says so and asks before starting. Capture a new curve instead if you can.</li>
+            <li>Playback eases in over five seconds. It stands aside, with no correction, while the mount slews or is not tracking, and eases back in afterwards. The dial shows the worm's place and the turns counted; <strong>Correction</strong> is what is being added now.</li>
+            <li>Watch <em>Right ascension error lately</em> below the dial: it should be smaller than before. Change one setting at a time.</li>
+            <li><strong>Gain</strong>, 0 to 1.2, is how much of the curve is played. <strong>Phase shift</strong>, −180° to 180°, moves it along the worm: try a small shift if the error is not much smaller. The correction is never more than 1.5 arc seconds a second, so a very fast curve is trimmed at its steepest.</li>
+            <li>If playback makes a curve made from PHD2 worse instead of better, turn the card over with its settings button, tick <strong>Reverse PHD2's right ascension</strong> and capture again. <strong>Play back on connecting</strong> starts the chosen curve whenever the mount connects. <strong>Stop playback</strong> ends it.</li>
+        </ol>
+        <h3>Curves and files</h3>
+        <ol>
+            <li><strong>Curves</strong> lists every curve saved for this mount: when it was made, its source, its turns, its peak to peak and what was left over. The button at the left chooses the one that is played.</li>
+            <li><strong>Rename</strong> gives a curve a new name; press <strong>Save</strong> to keep it. <strong>Delete</strong> asks first, and stops playback if that curve was playing.</li>
+            <li><strong>JSON</strong> downloads the curve as this server's own file. <strong>PEMPro</strong> downloads it as an EQMOD PEC file, which PEMPro reads on its EQMOD tab with <em>From File</em>.</li>
+            <li><strong>Import JSON or PEMPro file</strong> takes in a JSON file from this server, or an EQMOD PEC file made by PEMPro (<em>To File</em>) or PECPrep. A curve made elsewhere may need its phase shifted to fit the worm here; use <strong>Phase shift</strong>.</li>
+            <li>Curves are kept one to a file, named for the curve, in the <code>Pec</code> folder of the server's data folder, with a folder for each mount.</li>
+        </ol>
     </section>
 
     <section id="health">

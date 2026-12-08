@@ -10,6 +10,7 @@
         <li><a href="help#sites">Beobachtungsorte</a></li>
         <li><a href="help#limits">Grenzen und Korrekturraten</a></li>
         <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
+        <li><a href="help#pec">Periodische Fehlerkorrektur (PEC)</a></li>
         <li><a href="help#health">Zustand der Montierungen</a></li>
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
@@ -317,6 +318,38 @@
                 Trennen der Montierung oder der Ruhezustand schon. <strong>Alle stoppen</strong> hält die Montierung an,
                 nicht den Verschluss.</dd>
         </dl>
+    </section>
+
+    <section id="pec">
+        <h2>Periodische Fehlerkorrektur (PEC)</h2>
+        <p>PEC nimmt den periodischen Fehler der Schnecke per Software aus der Nachführung. Der Server beobachtet, wie weit die Montierung während einer Schneckenumdrehung abweicht, legt eine Kurve hindurch und spielt sie als kleine, sich stetig ändernde Korrektur der Nachführgeschwindigkeit wieder ab. Gebraucht wird eine äquatoriale Montierung. Der Reiter ist zunächst aus: Haken bei <strong>PEC</strong> unter <strong>Sichtbare Reiter</strong> in der <strong>Einrichtung</strong> setzen und speichern.</p>
+        <p><strong>Die Schnecke muss dort bleiben, wo die Kurve entstand.</strong> Die Montierung immer parken, bevor sie ausgeschaltet wird, und von hier aus entparken, wenn sie wieder läuft. Sie nie von Hand, mit gelösten Klemmen oder mit ihrem eigenen Handcontroller bewegen, solange dieser Server nicht verbunden ist. Geschieht eines davon, ist die Phase der Schnecke verloren und die Kurve passt nicht mehr: vor dem Abspielen eine neue aufzeichnen.</p>
+        <h3>Eine Kurve erstellen</h3>
+        <ol>
+            <li>Die Montierung verbinden und die <strong>Nachführung</strong> mit der siderischen Rate einschalten. Eine Aufzeichnung endet ohne Kurve, wenn die Montierung schwenkt, die Nachführung stoppt, die Rate nicht siderisch ist oder die Verbindung getrennt wird.</li>
+            <li>Den Reiter <strong>PEC</strong> öffnen. <strong>Schnecke</strong>, <strong>Schritte je Umdrehung</strong> und <strong>Phase</strong> zeigen die Periode der Schnecke und wo sie jetzt steht. Ist PEC für diese Montierung nicht verfügbar, nennt die Karte den Grund.</li>
+            <li>Unter <strong>Aufzeichnung</strong> eine <strong>Quelle</strong> wählen. <em>PHD2, Guiding-Ausgabe aus</em> eignet sich am besten für die erste Kurve: auf dem Reiter Diagramme mit PHD2 verbinden und auf einem Stern loopen oder guiden, mit ausgeschalteter Guiding-Ausgabe von PHD2; die Drift, die PHD2 sieht, ist dann der Fehler der Schnecke. Bei <em>PHD2, guidend</em> wird wie gewohnt geguidet; der Server rechnet hinzu, was die Montierung selbst bewegt wurde. <em>Fehler des Simulators</em> ist für den Simulator.</li>
+            <li>Die Zahl der <strong>Schneckenumdrehungen</strong> wählen, 1 bis 5, und <strong>Aufzeichnung starten</strong> drücken. Jede Umdrehung dauert eine Schneckenperiode, zu sehen unter <strong>Schnecke</strong>; mehr Umdrehungen mitteln das Seeing heraus. Fortschrittsbalken und Diagramm zeigen jede Umdrehung beim Sammeln, und <strong>Stoppen</strong> beendet die Aufzeichnung ohne Kurve.</li>
+            <li>Nach der letzten Umdrehung wird die Kurve angepasst, unter <strong>Kurven</strong> gespeichert und gewählt. Unter <strong>Kurve</strong> ist <strong>Spitze-Spitze</strong> die Größe des Fehlers und <strong>Rest</strong> das, was die Anpassung nicht erklären konnte. Der Rest sollte neben Spitze-Spitze klein sein, und die Punkte sollten auf der Linie liegen. Wenn nicht, noch einmal aufzeichnen, in einer ruhigeren Nacht oder mit mehr Umdrehungen.</li>
+            <li>Wenig Zeit? <strong>PEC für heute Nacht</strong> zeichnet eine Schneckenumdrehung auf, speichert sie mit dem Datum als „Tonight“, wählt sie und spielt sie sofort ab. Sie ist für heute Nacht gedacht: bei der nächsten Sitzung eine neue aufzeichnen.</li>
+        </ol>
+        <h3>Wiedergabe und Feinabstimmung</h3>
+        <ol>
+            <li>Die Kurve unter <strong>Kurven</strong> wählen und <strong>Wiedergabe starten</strong> drücken. Die Schaltfläche <strong>PEC</strong> auf der Karte Aktionen tut dasselbe; sie erscheint, sobald eine gewählte Kurve abgespielt werden kann.</li>
+            <li>Hält der Server die Kurve für nicht mehr passend zur Schnecke, weil die Montierung inzwischen ausgeschaltet war oder ihre Position verloren hat, sagt er es und fragt vor dem Start. Besser eine neue Kurve aufzeichnen, wenn möglich.</li>
+            <li>Die Wiedergabe setzt innerhalb von fünf Sekunden sanft ein. Solange die Montierung schwenkt oder nicht nachführt, hält sie sich ohne Korrektur zurück und setzt danach wieder sanft ein. Die Anzeige zeigt die Stellung der Schnecke und die gezählten Umdrehungen; <strong>Korrektur</strong> ist das, was gerade hinzugefügt wird.</li>
+            <li><em>Rektaszensionsfehler zuletzt</em> unter der Anzeige beobachten: er sollte kleiner sein als vorher. Immer nur eine Einstellung ändern.</li>
+            <li><strong>Verstärkung</strong>, 0 bis 1,2, bestimmt, wie viel der Kurve abgespielt wird. <strong>Phasenverschiebung</strong>, −180° bis 180°, schiebt sie längs der Schnecke: eine kleine Verschiebung probieren, wenn der Fehler nicht deutlich kleiner wird. Die Korrektur beträgt nie mehr als 1,5 Bogensekunden pro Sekunde; eine sehr schnelle Kurve wird daher an ihrer steilsten Stelle gekappt.</li>
+            <li>Macht die Wiedergabe eine mit PHD2 erstellte Kurve schlechter statt besser, die Karte mit ihrer Einstellungstaste umdrehen, <strong>PHD2-Rektaszension umkehren</strong> ankreuzen und neu aufzeichnen. <strong>Beim Verbinden abspielen</strong> startet die gewählte Kurve bei jeder Verbindung der Montierung. <strong>Wiedergabe stoppen</strong> beendet sie.</li>
+        </ol>
+        <h3>Kurven und Dateien</h3>
+        <ol>
+            <li><strong>Kurven</strong> listet jede für diese Montierung gespeicherte Kurve auf: wann sie entstand, ihre Quelle, ihre Umdrehungen, ihr Spitze-Spitze und den Rest. Der Knopf links wählt die Kurve, die abgespielt wird.</li>
+            <li><strong>Umbenennen</strong> gibt einer Kurve einen neuen Namen; mit <strong>Speichern</strong> wird er übernommen. <strong>Löschen</strong> fragt vorher und stoppt die Wiedergabe, wenn diese Kurve lief.</li>
+            <li><strong>JSON</strong> lädt die Kurve als eigene Datei dieses Servers herunter. <strong>PEMPro</strong> lädt sie als EQMOD-PEC-Datei herunter, die PEMPro auf seinem EQMOD-Reiter mit <em>From File</em> liest.</li>
+            <li><strong>JSON- oder PEMPro-Datei importieren</strong> nimmt eine JSON-Datei dieses Servers oder eine EQMOD-PEC-Datei von PEMPro (<em>To File</em>) oder PECPrep auf. Eine anderswo erstellte Kurve muss unter Umständen in der Phase verschoben werden, um zur Schnecke hier zu passen; dafür gibt es die <strong>Phasenverschiebung</strong>.</li>
+            <li>Kurven werden einzeln in Dateien, benannt nach der Kurve, im Ordner <code>Pec</code> im Datenordner des Servers gespeichert, mit einem Unterordner je Montierung.</li>
+        </ol>
     </section>
 
     <section id="health">
