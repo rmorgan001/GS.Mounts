@@ -90,7 +90,7 @@
                 <p class="pec-hint"><small>@Text["PecSourceTip" + _source]</small></p>
                 <div class="pec-starts">
                     <div class="pec-tonight" role="group" aria-label="@Text["PecTonight"]">
-                        <strong>@Text["PecTonight"]</strong>
+                        <FieldHelp About="@Text["PecTonight"]" Note="@Text["TipPecTonight"]"><strong>@Text["PecTonight"]</strong></FieldHelp>
                         <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
                         <div class="row">
                             <button type="button" class="go pec-tonight-start" disabled="@(!pec.Available || capturing)"
@@ -99,16 +99,7 @@
                     </div>
                     <div class="pec-full" role="group" aria-label="@Text["PecFullCapture"]">
                         <strong>@Text["PecFullCapture"]</strong>
-                        <div class="row">
-                            <label>@Text["PecCycles"]
-                                <select value="@Cycles" disabled="@capturing" @onchange="ChooseCycles">
-                                    @for (var n = 1; n <= 5; n++)
-                                    {
-                                        <option value="@n">@n</option>
-                                    }
-                                </select>
-                            </label>
-                        </div>
+                        <p class="pec-hint">@Text["PecCycles"]: <strong>@Cycles</strong></p>
                         <div class="row">
                             @if (capturing)
                             {
@@ -125,12 +116,15 @@
                 @if (capture.Stage != PecCaptureStage.Idle)
                 {
                     var target = Math.Max(1, capture.TargetCycles);
-                    var done = Math.Min(capture.CyclesDone, target);
+                    // A resync may gather only half a turn.
+                    var goal = capture.TargetTurns > 0 ? capture.TargetTurns : target;
+                    var done = Math.Min(capture.CyclesDone, goal);
                     var range = PecDrawing.Range(PecDrawing.Relative(capture.Samples));
                     var turn = Math.Min((int)Math.Floor(done) + 1, target);
-                    <progress max="@target" value="@Figure(done, "0.###")" aria-label="@Text["PecCaptureProgress", turn, target]"></progress>
+                    <progress max="@Figure(goal, "0.###")" value="@Figure(done, "0.###")" aria-label="@Text["PecCaptureProgress", turn, target]"></progress>
                     <p class="pec-count">
-                        @(capturing ? Text["PecCaptureProgress", turn, target] : Text["PecCaptureEnded", Figure(done, "0.00"), target])
+                        @(capture.ResyncOf is { } resyncing ? Text["PecResyncing", resyncing, Figure(done / goal * 100, "0")]
+                          : capturing ? Text["PecCaptureProgress", turn, target] : Text["PecCaptureEnded", Figure(done, "0.00"), target])
                         · @Text["PecElapsed", TimeSpan.FromSeconds(Math.Round(capture.ElapsedSeconds)).ToString("c", CultureInfo.InvariantCulture)]
                         · @Text["PecSamples", capture.Samples.Count]
                         @if (capture.ModelName is { } made) { <text> · @Text["PecMade", made]</text> }
@@ -216,6 +210,47 @@
                         </svg>
                     </div>
                     <div class="x-labels pec-degrees" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
+
+                    @* ---- Resync: the curve's shape kept, its place along the worm found again ---- *@
+                    <div class="pec-resync @(pec.OutOfSync ? "wanted" : null)" role="group" aria-label="@Text["PecResync"]">
+                        <div class="row">
+                            <strong>@Text["PecResync"]</strong>
+                            @if (pec.SensorTied)
+                            {
+                                <span class="chip" title="@Text["TipPecSensorTied"]">@Text["PecSensorTied"]</span>
+                            }
+                        </div>
+                        @if (pec.HomeWouldSync)
+                        {
+                            <p class="pec-hint pec-home"><strong>@Text["PecHomeWouldSync"]</strong></p>
+                        }
+                        <p class="pec-hint">@Text["PecResyncNote"]</p>
+                        <div class="row">
+                            <label>@Text["PecResyncTurns"]
+                                <select value="@Figure(_resyncTurns, "0.#")" disabled="@capturing" @onchange="ChooseResyncTurns">
+                                    <option value="0.5">@Text["PecHalfTurn"]</option>
+                                    <option value="1">@Text["PecOneTurn"]</option>
+                                </select>
+                            </label>
+                            <button type="button" class="go pec-resync-start" disabled="@(!pec.Available || capturing)"
+                                    @onclick="() => Act(() => Panel.StartPecResync(_source, _resyncTurns))" title="@Text["HintPecResync"]">@Text["PecResyncStart"]</button>
+                        </div>
+                        @if (capture.Resync is { } found && !capturing)
+                        {
+                            <p class="@(found.Good ? "pec-count" : "fault")">
+                                @Text["PecResyncFound", Figure(found.ShiftDegrees, "0.0"), Figure(found.Explained * 100, "0"), Figure(found.Gain, "0.00")]
+                            </p>
+                        }
+                        <details class="pec-howto">
+                            <summary>@Text["PecResyncHowTo"]</summary>
+                            <ol>
+                                @for (var step = 1; step <= ResyncSteps; step++)
+                                {
+                                    <li>@Text["PecResyncStep" + step]</li>
+                                }
+                            </ol>
+                        </details>
+                    </div>
                 }
             </div>
 
@@ -274,14 +309,22 @@
                         }
                         <div class="pec-slider">
                             <label for="pec-gain">@Text["PecGain"]</label>
+                            <button type="button" class="step" aria-label="@Text["PecGain"] −" title="−0.05" disabled="@(_slot.Pec.Gain <= 0)"
+                                    @onclick="() => _ = Act(() => Panel.SetPecGain(Nudge(_slot.Pec.Gain, -0.05, 0, 1.2)))">−</button>
                             <input id="pec-gain" type="range" name="PecGain" min="0" max="1.2" step="0.05" value="@Figure(_slot.Pec.Gain, "0.00")"
                                    @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecGain(v)))" title="@Text["TipPecGain"]" />
+                            <button type="button" class="step" aria-label="@Text["PecGain"] +" title="+0.05" disabled="@(_slot.Pec.Gain >= 1.2)"
+                                    @onclick="() => _ = Act(() => Panel.SetPecGain(Nudge(_slot.Pec.Gain, 0.05, 0, 1.2)))">+</button>
                             <output for="pec-gain">@Figure(_slot.Pec.Gain, "0.00")</output>
                         </div>
                         <div class="pec-slider">
                             <label for="pec-shift">@Text["PecPhaseShift"]</label>
+                            <button type="button" class="step" aria-label="@Text["PecPhaseShift"] −" title="−1" disabled="@(_slot.Pec.PhaseShiftDegrees <= -180)"
+                                    @onclick="() => _ = Act(() => Panel.SetPecPhaseShift(Nudge(_slot.Pec.PhaseShiftDegrees, -1, -180, 180)))">−</button>
                             <input id="pec-shift" type="range" name="PecPhaseShift" min="-180" max="180" step="1" value="@Figure(_slot.Pec.PhaseShiftDegrees, "0")"
                                    @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecPhaseShift(v)))" title="@Text["TipPecPhaseShift"]" />
+                            <button type="button" class="step" aria-label="@Text["PecPhaseShift"] +" title="+1" disabled="@(_slot.Pec.PhaseShiftDegrees >= 180)"
+                                    @onclick="() => _ = Act(() => Panel.SetPecPhaseShift(Nudge(_slot.Pec.PhaseShiftDegrees, 1, -180, 180)))">+</button>
                             <output for="pec-shift">@Figure(_slot.Pec.PhaseShiftDegrees, "+0;-0;0")°</output>
                         </div>
                     </div>
@@ -419,7 +462,9 @@
     private string? _error;
     private string? _news;
     private PecSource _source = PecSource.PhdUnguided;
-    private int? _cycles;
+    private double _resyncTurns = 0.5;
+    // The numbered steps of the card's "How to resync".
+    private const int ResyncSteps = 8;
     private string? _renaming;
     private string _newName = "";
     // Changes draw the options afresh, so that a box shows what is saved and not what was refused.
@@ -438,8 +483,8 @@
     [Parameter, EditorRequired]
     public MountPanelState State { get; set; } = default!;
 
-    // The turns chosen here, or those saved.
-    private int Cycles => _cycles ?? _slot.Pec.CaptureCycles;
+    // The turns saved on the back of the card.
+    private int Cycles => _slot.Pec.CaptureCycles;
 
     protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
 
@@ -475,9 +520,9 @@
         if (Enum.TryParse<PecSource>(e.Value?.ToString(), out var source)) _source = source;
     }
 
-    private void ChooseCycles(ChangeEventArgs e)
+    private void ChooseResyncTurns(ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cycles)) _cycles = cycles;
+        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var turns)) _resyncTurns = turns;
     }
 
     private async Task RenameKey(KeyboardEventArgs e, string name)
@@ -549,6 +594,10 @@
             </label>
         </FieldHelp>
     };
+
+    // One step of a slider's, kept inside its range and free of the rounding a run of steps would gather.
+    private static double Nudge(double value, double step, double least, double most) =>
+        Math.Clamp(Math.Round(Math.Round((value + step) / Math.Abs(step)) * Math.Abs(step), 4), least, most);
 
     private static string Figure(double value, string format) => value.ToString(format, CultureInfo.InvariantCulture);
 }

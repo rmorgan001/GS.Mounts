@@ -339,6 +339,18 @@
             <li><strong>Gain</strong>, de 0 à 1,2, est la part de la courbe qui est jouée. <strong>Décalage de phase</strong>, de −180° à 180°, la déplace le long de la vis : essayez un petit décalage si l’erreur ne diminue pas beaucoup. La correction ne dépasse jamais 1,5 seconde d’arc par seconde ; une courbe très rapide est donc écrêtée à son point le plus raide.</li>
             <li>Si la lecture aggrave au lieu d’améliorer une courbe faite avec PHD2, retournez la carte avec son bouton de réglages, cochez <strong>Inverser l’ascension droite de PHD2</strong> et enregistrez à nouveau. <strong>Lire à la connexion</strong> démarre la courbe choisie à chaque connexion de la monture. <strong>Arrêter la lecture</strong> y met fin.</li>
         </ol>
+        <h3 id="pec-resync">Resynchroniser une courbe</h3>
+        <p>Si la monture démarre sans être parquée, ou est déplacée quand ce serveur n'est pas connecté, le compteur de pas du moteur ne correspond plus à celui de la courbe. La courbe est alors décalée par rapport à la vis, et la carte l'indique. Sa forme reste juste ; seule sa place sur la vis est perdue. <strong>Resynchroniser</strong>, sous la courbe, retrouve cette place d'après un court relevé de l'erreur : une bonne courbe faite sur plusieurs tours peut ainsi resservir sans nouvel enregistrement.</p>
+        <ol>
+            <li>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</li>
+            <li>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Graphiques et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</li>
+            <li>Sous Enregistrement, choisissez cette source. La resynchronisation l'utilise comme un enregistrement.</li>
+            <li>Choisissez un demi-tour, plus rapide, ou un tour, plus sûr : un tour pour une courbe qui est surtout une onde régulière, ou quand un demi-tour indique plusieurs positions possibles. Appuyez sur Resynchroniser la courbe.</li>
+            <li>Ne pointez pas, n'arrêtez pas le suivi et ne touchez pas la monture avant la fin. La barre de progression indique l'avancement ; Arrêt termine sans rien changer.</li>
+            <li>À la fin, la courbe est déplacée là où elle s'ajuste, enregistrée et lue aussitôt. La ligne sous le bouton indique le déplacement, la part de l'erreur expliquée et la taille par rapport à la courbe.</li>
+            <li>Si elle indique que la courbe ne convient pas (moins de la moitié expliquée, plusieurs positions, mauvaise taille ou inversée), resynchronisez sur un tour ou enregistrez une nouvelle courbe. Inversée avec PHD2 signifie qu'il faut changer Inverser l'ascension droite de PHD2, au dos de la carte.</li>
+            <li>Avec un capteur de référence : lancez Auto Home avant l'enregistrement, et la courbe est liée au capteur. Après tout démarrage ultérieur, parqué ou non, Auto Home la remet en phase sans resynchronisation.</li>
+        </ol>
         <h3>Courbes et fichiers</h3>
         <ol>
             <li><strong>Courbes</strong> liste chaque courbe enregistrée pour cette monture : sa date, sa source, ses tours, sa crête à crête et son résidu. Le bouton à gauche choisit celle qui est lue.</li>

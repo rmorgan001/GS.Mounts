@@ -1259,6 +1259,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Captures one worm turn (about {0}), then chooses the curve and starts playing it at once. It is made for tonight: capture a new one at your next session.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Capture 1 turn and play</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Track a star first. When the turn is done the curve is saved as Tonight and plays at once.</value></data>
+  <data name="TipPecTonight" xml:space="preserve"><value>Use it when you have no curve yet, or the saved one is out of step, and want periodic error corrected for tonight. First get the mount tracking at the sidereal rate with PHD2 connected (or choose the Simulator as the source), and leave guiding corrections off for the unguided source. Then press the button and let the mount track for one worm turn. The curve is saved as Tonight with the date, chosen, and plays at once. Capture a new one at your next session; for a curve you can keep, use A full curve.</value></data>
   <data name="PecOutOfSync" xml:space="preserve"><value>The mount was not parked when it connected, so this curve is probably out of step with the worm. Capture a new one (Tonight's PEC is quickest), or play it anyway if you know the mount was not moved.</value></data>
   <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>The mount was not parked when it connected, so {0} is probably out of step with the worm and should be captured again. Use it anyway?</value></data>
   <data name="PecOutOfSyncShort" xml:space="preserve"><value>The mount was not parked when it connected: the PEC curve is probably out of step and should be captured again. Use it anyway?</value></data>
@@ -1266,4 +1267,25 @@ A change takes effect when the server restarts.</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Worm period (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Seconds the simulated worm takes to turn once, so that PEC captures and playback can be tried in minutes. 0 keeps the usual worm of about 431 s; otherwise 20 to 1200. Taken up at the next connection, and a curve made with another period no longer fits.</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>Shows the PEC tab, for capturing and playing back periodic error correction, and the PEC button on the Actions card. Off to start with; switched off, a curve playing stops.</value></data>
+  <data name="PecResync" xml:space="preserve"><value>Resync</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>Finds where along the worm the chosen curve now is, from a short look at the error, moves it there and plays it. For a curve out of step because the mount was started without being parked.</value></data>
+  <data name="PecResyncTurns" xml:space="preserve"><value>Look for</value></data>
+  <data name="PecHalfTurn" xml:space="preserve"><value>Half a worm turn</value></data>
+  <data name="PecOneTurn" xml:space="preserve"><value>One worm turn</value></data>
+  <data name="PecResyncStart" xml:space="preserve"><value>Resync curve</value></data>
+  <data name="HintPecResync" xml:space="preserve"><value>Gather the error for the time chosen, find where the chosen curve fits it, save the curve there and start playing it. Uses the Source chosen under Capture.</value></data>
+  <data name="PecResyncFound" xml:space="preserve"><value>Moved {0}° along the worm; explains {1} % of the error at {2}× its size.</value></data>
+  <data name="PecResyncing" xml:space="preserve"><value>Resyncing {0}: {1} %</value></data>
+  <data name="PecResyncHowTo" xml:space="preserve"><value>How to resync</value></data>
+  <data name="PecResyncStep1" xml:space="preserve"><value>Choose the curve to resync under Curves. It is the one the button works on.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Track a star at the sidereal rate. For PHD2, connect it on the Charts tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</value></data>
+  <data name="PecResyncStep3" xml:space="preserve"><value>Under Capture, choose that Source. Resync uses it as a capture does.</value></data>
+  <data name="PecResyncStep4" xml:space="preserve"><value>Choose half a turn, which is quicker, or one turn, which is surer: use one turn for a curve that is mostly one smooth wave, or when half a turn says it fits in more than one place. Press Resync curve.</value></data>
+  <data name="PecResyncStep5" xml:space="preserve"><value>Do not slew, stop tracking or touch the mount until it finishes. The progress bar shows how far it has got; Stop ends it with nothing changed.</value></data>
+  <data name="PecResyncStep6" xml:space="preserve"><value>When it finishes, the curve is moved to where it fits, saved there and played at once. The line under the button says how far it moved, how much of the error it explains and its size against the curve.</value></data>
+  <data name="PecResyncStep7" xml:space="preserve"><value>If it says the curve does not fit (under half the error explained, fitting in more than one place, the wrong size, or upside down), resync over one turn or capture a new curve. Upside down with PHD2 means Reverse PHD2's right ascension, on the card's back, needs changing.</value></data>
+  <data name="PecResyncStep8" xml:space="preserve"><value>With a home sensor: run Auto Home before capturing, and the curve is tied to the sensor. After any later start, parked or not, Auto Home puts it back in step with no resync.</value></data>
+  <data name="PecSensorTied" xml:space="preserve"><value>Tied to the home sensor</value></data>
+  <data name="TipPecSensorTied" xml:space="preserve"><value>Made after an Auto Home: an Auto Home brings it back in step after any start.</value></data>
+  <data name="PecHomeWouldSync" xml:space="preserve"><value>This curve was made after an Auto Home: run Auto Home on the Actions card and it is in step again, with no resync.</value></data>
 </root>

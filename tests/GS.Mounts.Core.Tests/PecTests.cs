@@ -270,6 +270,86 @@ public sealed class PecTests
         Should.Throw<FormatException>(() => EqmodPecFile.Read("0 1 2\n1 2 3\n", "x", DateTime.UtcNow));
     }
 
+    // Fresh errors of a curve's shape, a phase shift along: what a mount powered on elsewhere on its worm shows.
+    private static List<PecSample> Moved(PecModel model, double shiftDegrees, double turns, double gain = 1, int seed = 3)
+    {
+        var random = new Random(seed);
+        var samples = new List<PecSample>();
+        for (double t = 0; t < turns * Period; t += 2)
+        {
+            var cycles = 0.61 + t / Period;
+            var seen = gain * model.Error(WormPhaseTracker.Wrap(cycles + shiftDegrees / 360)) + 0.03 * t - 4
+                       + (random.NextDouble() * 2 - 1);
+            samples.Add(new PecSample(t, cycles, seen));
+        }
+        return samples;
+    }
+
+    private static PecModel Made() =>
+        PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(3)), "t", DateTime.UtcNow, "Test", Period, 51_200, 0, 1, 3);
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(73, 1)]
+    [InlineData(200, 0.5)]
+    [InlineData(331, 0.5)]
+    public void A_resync_finds_how_far_along_the_worm_the_curve_has_moved(double shift, double turns)
+    {
+        var model = Made();
+
+        var found = PecResync.Find(model, Moved(model, shift, turns));
+
+        found.Good.ShouldBeTrue();
+        Math.Min(Math.Abs(found.ShiftDegrees - shift), 360 - Math.Abs(found.ShiftDegrees - shift)).ShouldBeLessThan(3);
+        found.Gain.ShouldBe(1, 0.1);
+        found.Explained.ShouldBeGreaterThan(0.8);
+    }
+
+    [Fact]
+    public void A_resynced_curve_plays_where_the_errors_now_are()
+    {
+        var model = Made();
+        var samples = Moved(model, 120, 1);
+
+        var moved = PecResync.Apply(model, PecResync.Find(model, samples).ShiftDegrees);
+
+        // At each step count the moved curve gives what was seen there, less noise, drift and offset.
+        foreach (var s in samples.Where((_, i) => i % 20 == 0))
+        {
+            var steps = (long)Math.Round(s.Cycles * 51_200);
+            var phase = WormPhaseTracker.Phase(steps, moved.ZeroPhaseSteps, moved.StepsPerWormCycle);
+            moved.Error(phase).ShouldBe(model.Error(WormPhaseTracker.Wrap(s.Cycles + 120 / 360.0)), 0.6);
+        }
+    }
+
+    [Fact]
+    public void Errors_that_are_not_the_curve_are_not_taken_for_it()
+    {
+        var random = new Random(9);
+        var noise = Enumerable.Range(0, 240).Select(i => new PecSample(i * 2, 0.2 + i * 2 / Period,
+            random.NextDouble() * 6 - 3 + 0.02 * i)).ToList();
+
+        PecResync.Find(Made(), noise).Good.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_source_of_the_other_sign_is_named_rather_than_fitted()
+    {
+        var model = Made();
+
+        var found = PecResync.Find(model, Moved(model, 40, 1, gain: -1));
+
+        found.Inverted.ShouldBeTrue();
+        found.Good.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Too_little_of_a_turn_is_refused()
+    {
+        var model = Made();
+        Should.Throw<ArgumentException>(() => PecResync.Find(model, Moved(model, 10, 0.2)));
+    }
+
     private sealed class FakeMount : IPecMount
     {
         public long Steps { get; set; }

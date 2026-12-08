@@ -227,6 +227,13 @@ public interface IMountPanel
     void StartPecCapture(PecSource source, int cycles, bool tonight = false) =>
         throw new NotSupportedException("This mount has no software PEC");
 
+    /// <summary>
+    /// Finds where along the worm the chosen curve now is, from a half or one worm turn of errors, moves it there and
+    /// plays it.
+    /// </summary>
+    void StartPecResync(PecSource source, double turns) =>
+        throw new NotSupportedException("This mount has no software PEC");
+
     /// <summary>Ends a capture without making a model.</summary>
     void StopPecCapture() { }
 

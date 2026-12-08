@@ -55,6 +55,15 @@ public sealed record PecCaptureState(
     PecCaptureStage Stage, PecSource Source, int TargetCycles, double CyclesDone, double ElapsedSeconds,
     IReadOnlyList<PecSample> Samples, double StartCycles, string? Message, string? ModelName)
 {
+    /// <summary>Worm turns to gather, which a resync may make a half.</summary>
+    public double TargetTurns { get; init; }
+
+    /// <summary>The curve being resynced, or null for a capture.</summary>
+    public string? ResyncOf { get; init; }
+
+    /// <summary>What the resync found, once it has.</summary>
+    public PecResyncResult? Resync { get; init; }
+
     /// <summary>Nothing captured.</summary>
     public static PecCaptureState None { get; } =
         new(PecCaptureStage.Idle, PecSource.PhdUnguided, 0, 0, 0, [], 0, null, null);
@@ -98,6 +107,15 @@ public sealed record PecPanelState(
     /// phase is probably not the curve's any more.
     /// </summary>
     public bool OutOfSync { get; init; }
+
+    /// <summary>
+    /// The chosen curve was made after an auto home and the mount has a home sensor: an auto home brings it back in step
+    /// with no resync.
+    /// </summary>
+    public bool HomeWouldSync { get; init; }
+
+    /// <summary>The chosen curve is tied to the home sensor, as an auto home left the step count when it was made.</summary>
+    public bool SensorTied { get; init; }
 
     /// <summary>No PEC here.</summary>
     public static PecPanelState None { get; } =

@@ -56,6 +56,13 @@ public sealed record PecModel
     /// <summary>Motor steps of the right ascension axis at phase zero.</summary>
     public long ZeroPhaseSteps { get; init; }
 
+    /// <summary>
+    /// What the step count it was made against counted from: a home sensor's place after an auto home, the run of
+    /// parked sessions since a connection that was not parked, or "imported". Empty for a curve made before this was
+    /// kept. The curve is in step with the worm while the slot's step count still counts from the same.
+    /// </summary>
+    public string Lineage { get; init; } = "";
+
     /// <summary>Which way the step count went while tracking: +1 or -1.</summary>
     public int PhaseDirection { get; init; } = 1;
 

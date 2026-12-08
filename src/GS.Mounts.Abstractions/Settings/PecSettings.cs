@@ -44,6 +44,13 @@ public sealed record PecSettings
     /// <summary>Harmonics of the worm fitted, 1 to 10.</summary>
     public int Harmonics { get; init; } = 5;
 
+    /// <summary>
+    /// What the mount's step count now counts from: "sensor:" and the home sensor's place after an auto home, or a new
+    /// name each time the mount connects without being parked. Kept by the server; a curve made against the same is in
+    /// step with the worm.
+    /// </summary>
+    public string Lineage { get; init; } = "";
+
     /// <summary>Playback starts by itself when the mount connects, if a model is chosen.</summary>
     public bool PlayOnConnect { get; init; }
 }

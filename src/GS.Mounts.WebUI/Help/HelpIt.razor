@@ -336,6 +336,18 @@
             <li><strong>Guadagno</strong>, da 0 a 1,2, è quanta parte della curva viene riprodotta. <strong>Spostamento di fase</strong>, da −180° a 180°, la sposta lungo la vite: prova un piccolo spostamento se l’errore non diminuisce molto. La correzione non supera mai 1,5 secondi d’arco al secondo; una curva molto veloce viene quindi tagliata nel punto più ripido.</li>
             <li>Se la riproduzione peggiora invece di migliorare una curva fatta con PHD2, gira la scheda con il pulsante delle impostazioni, spunta <strong>Inverti l’ascensione retta di PHD2</strong> e acquisisci di nuovo. <strong>Riproduci alla connessione</strong> avvia la curva scelta a ogni connessione della montatura. <strong>Ferma riproduzione</strong> la termina.</li>
         </ol>
+        <h3 id="pec-resync">Risincronizzare una curva</h3>
+        <p>Se la montatura viene avviata senza essere parcheggiata, o mossa mentre questo server non è collegato, il conteggio dei passi del motore non corrisponde più a quello con cui è stata creata una curva. La curva è allora sfasata rispetto alla vite, e la scheda lo segnala. La sua forma è ancora giusta; è persa solo la sua posizione lungo la vite. <strong>Risincronizza</strong>, sotto la curva, ritrova quella posizione da una breve osservazione dell'errore, così una buona curva fatta su più giri può essere riusata senza una nuova acquisizione.</p>
+        <ol>
+            <li>Scegli in Curve la curva da risincronizzare. Il pulsante agisce su di essa.</li>
+            <li>Insegui una stella alla velocità siderale. Per PHD2, collegalo nella scheda Grafici e fai il loop su una stella con l'uscita di guida spenta, oppure guida e scegli PHD2, in guida. Sul simulatore, scegli Errore del simulatore.</li>
+            <li>In Acquisizione scegli questa sorgente. La risincronizzazione la usa come un'acquisizione.</li>
+            <li>Scegli mezzo giro, più rapido, o un giro, più sicuro: un giro per una curva che è quasi solo un'onda regolare, o quando mezzo giro indica più posizioni possibili. Premi Risincronizza la curva.</li>
+            <li>Non spostare, non fermare l'inseguimento e non toccare la montatura fino alla fine. La barra di avanzamento mostra lo stato; Stop termina senza modifiche.</li>
+            <li>Alla fine la curva viene spostata dove si adatta, salvata lì e riprodotta subito. La riga sotto il pulsante indica lo spostamento, la parte di errore spiegata e l'ampiezza rispetto alla curva.</li>
+            <li>Se indica che la curva non si adatta (meno di metà spiegata, più posizioni, ampiezza errata o capovolta), risincronizza su un giro o acquisisci una nuova curva. Capovolta con PHD2 significa che va cambiato Inverti l'ascensione retta di PHD2, sul retro della scheda.</li>
+            <li>Con un sensore di home: esegui Auto Home prima dell'acquisizione e la curva è legata al sensore. Dopo ogni avvio successivo, parcheggiato o no, Auto Home la rimette in fase senza risincronizzare.</li>
+        </ol>
         <h3>Curve e file</h3>
         <ol>
             <li><strong>Curve</strong> elenca ogni curva salvata per questa montatura: quando è stata fatta, la sorgente, i giri, il picco-picco e il residuo. Il pulsante a sinistra sceglie quella che viene riprodotta.</li>

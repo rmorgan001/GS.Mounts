@@ -157,6 +157,12 @@ public sealed class MountPanel(
         session.Pec.StartCapture(source, cycles, tonight);
     }
 
+    public void StartPecResync(PecSource source, double turns)
+    {
+        Ui("StartPecResync", $"{source}|{turns.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        session.Pec.StartResync(source, turns);
+    }
+
     public void StopPecCapture()
     {
         Ui("StopPecCapture");

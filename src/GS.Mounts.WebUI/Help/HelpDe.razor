@@ -342,6 +342,18 @@
             <li><strong>Verstärkung</strong>, 0 bis 1,2, bestimmt, wie viel der Kurve abgespielt wird. <strong>Phasenverschiebung</strong>, −180° bis 180°, schiebt sie längs der Schnecke: eine kleine Verschiebung probieren, wenn der Fehler nicht deutlich kleiner wird. Die Korrektur beträgt nie mehr als 1,5 Bogensekunden pro Sekunde; eine sehr schnelle Kurve wird daher an ihrer steilsten Stelle gekappt.</li>
             <li>Macht die Wiedergabe eine mit PHD2 erstellte Kurve schlechter statt besser, die Karte mit ihrer Einstellungstaste umdrehen, <strong>PHD2-Rektaszension umkehren</strong> ankreuzen und neu aufzeichnen. <strong>Beim Verbinden abspielen</strong> startet die gewählte Kurve bei jeder Verbindung der Montierung. <strong>Wiedergabe stoppen</strong> beendet sie.</li>
         </ol>
+        <h3 id="pec-resync">Eine Kurve neu synchronisieren</h3>
+        <p>Wird die Montierung ungeparkt gestartet oder bewegt, während dieser Server nicht verbunden ist, passt der Schrittzähler des Motors nicht mehr zu dem, mit dem eine Kurve erstellt wurde. Die Kurve liegt dann nicht mehr richtig auf der Schnecke, und die Karte meldet das. Ihre Form stimmt noch; nur ihre Lage auf der Schnecke ist verloren. <strong>Neu synchronisieren</strong> unter der Kurve findet diese Lage aus einem kurzen Blick auf den Fehler wieder, sodass eine gute, über mehrere Umdrehungen erstellte Kurve ohne neue Aufzeichnung weiter genutzt werden kann.</p>
+        <ol>
+            <li>Die zu synchronisierende Kurve unter Kurven wählen. Die Schaltfläche wirkt auf sie.</li>
+            <li>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Diagramme-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</li>
+            <li>Unter Aufzeichnung diese Quelle wählen. Die Synchronisierung verwendet sie wie eine Aufzeichnung.</li>
+            <li>Eine halbe Umdrehung (schneller) oder eine Umdrehung (sicherer) wählen: eine Umdrehung bei einer Kurve, die fast nur eine glatte Welle ist, oder wenn eine halbe Umdrehung mehrere Lagen meldet. Kurve synchronisieren drücken.</li>
+            <li>Bis zum Ende nicht schwenken, die Nachführung nicht stoppen und die Montierung nicht berühren. Der Fortschrittsbalken zeigt den Stand; Stopp beendet ohne Änderung.</li>
+            <li>Danach wird die Kurve an die passende Stelle verschoben, dort gespeichert und sofort abgespielt. Die Zeile unter der Schaltfläche nennt die Verschiebung, den erklärten Anteil des Fehlers und die Größe im Vergleich zur Kurve.</li>
+            <li>Meldet sie, dass die Kurve nicht passt (weniger als die Hälfte erklärt, mehrere Lagen, falsche Größe oder umgekehrt), über eine Umdrehung synchronisieren oder neu aufzeichnen. Umgekehrt mit PHD2 heißt: PHD2-Rektaszension umkehren auf der Kartenrückseite ändern.</li>
+            <li>Mit Referenzsensor: vor der Aufzeichnung Auto-Home ausführen, dann ist die Kurve an den Sensor gebunden. Nach jedem späteren Start, geparkt oder nicht, bringt Auto-Home sie ohne Synchronisierung wieder in Übereinstimmung.</li>
+        </ol>
         <h3>Kurven und Dateien</h3>
         <ol>
             <li><strong>Kurven</strong> listet jede für diese Montierung gespeicherte Kurve auf: wann sie entstand, ihre Quelle, ihre Umdrehungen, ihr Spitze-Spitze und den Rest. Der Knopf links wählt die Kurve, die abgespielt wird.</li>

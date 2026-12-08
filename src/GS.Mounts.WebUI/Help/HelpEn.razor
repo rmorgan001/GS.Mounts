@@ -321,6 +321,18 @@
             <li><strong>Gain</strong>, 0 to 1.2, is how much of the curve is played. <strong>Phase shift</strong>, −180° to 180°, moves it along the worm: try a small shift if the error is not much smaller. The correction is never more than 1.5 arc seconds a second, so a very fast curve is trimmed at its steepest.</li>
             <li>If playback makes a curve made from PHD2 worse instead of better, turn the card over with its settings button, tick <strong>Reverse PHD2's right ascension</strong> and capture again. <strong>Play back on connecting</strong> starts the chosen curve whenever the mount connects. <strong>Stop playback</strong> ends it.</li>
         </ol>
+        <h3 id="pec-resync">Resyncing a curve</h3>
+        <p>If the mount is started without being parked, or moved while this server is not connected, the motor's step count no longer matches the one a curve was made with. The curve is then out of step with the worm, and the card says so. Its shape is still right; only its place along the worm is lost. <strong>Resync</strong>, under the curve, finds that place again from a short look at the error, so a good curve made over several turns can be used again without capturing a new one.</p>
+        <ol>
+            <li>Choose the curve to resync under Curves. It is the one the button works on.</li>
+            <li>Track a star at the sidereal rate. For PHD2, connect it on the Charts tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</li>
+            <li>Under Capture, choose that Source. Resync uses it as a capture does.</li>
+            <li>Choose half a turn, which is quicker, or one turn, which is surer: use one turn for a curve that is mostly one smooth wave, or when half a turn says it fits in more than one place. Press Resync curve.</li>
+            <li>Do not slew, stop tracking or touch the mount until it finishes. The progress bar shows how far it has got; Stop ends it with nothing changed.</li>
+            <li>When it finishes, the curve is moved to where it fits, saved there and played at once. The line under the button says how far it moved, how much of the error it explains and its size against the curve.</li>
+            <li>If it says the curve does not fit (under half the error explained, fitting in more than one place, the wrong size, or upside down), resync over one turn or capture a new curve. Upside down with PHD2 means Reverse PHD2's right ascension, on the card's back, needs changing.</li>
+            <li>With a home sensor: run Auto Home before capturing, and the curve is tied to the sensor. After any later start, parked or not, Auto Home puts it back in step with no resync.</li>
+        </ol>
         <h3>Curves and files</h3>
         <ol>
             <li><strong>Curves</strong> lists every curve saved for this mount: when it was made, its source, its turns, its peak to peak and what was left over. The button at the left chooses the one that is played.</li>

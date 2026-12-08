@@ -1259,6 +1259,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Enregistre un tour de vis (environ {0}), puis choisit la courbe et la lit aussitôt. Elle vaut pour cette nuit : enregistrez-en une nouvelle à la prochaine séance.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Enregistrer 1 tour et lire</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Suivez d'abord une étoile. À la fin du tour, la courbe est enregistrée sous Tonight et lue aussitôt.</value></data>
+  <data name="TipPecTonight" xml:space="preserve"><value>Utilisez-le quand vous n'avez pas encore de courbe, ou que la courbe enregistrée n'est plus en phase, et que vous voulez corriger l'erreur périodique pour cette nuit. Mettez d'abord la monture en suivi à la vitesse sidérale avec PHD2 connecté (ou choisissez le simulateur comme source), sans corrections de guidage pour la source non guidée. Appuyez ensuite sur le bouton et laissez la monture suivre pendant un tour de vis sans fin. La courbe est enregistrée sous Tonight avec la date, choisie, et jouée aussitôt. Faites-en une nouvelle à la prochaine session ; pour une courbe durable, utilisez Une courbe complète.</value></data>
   <data name="PecOutOfSync" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : cette courbe est probablement décalée par rapport à la vis. Enregistrez-en une nouvelle (le PEC de la nuit est le plus rapide), ou lisez-la quand même si vous savez que la monture n'a pas bougé.</value></data>
   <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : {0} est probablement décalée par rapport à la vis et devrait être refaite. L'utiliser quand même ?</value></data>
   <data name="PecOutOfSyncShort" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : la courbe PEC est probablement décalée et devrait être refaite. L'utiliser quand même ?</value></data>
@@ -1266,4 +1267,25 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Période de la vis (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondes pour un tour de la vis simulée, pour essayer l'enregistrement et la lecture PEC en quelques minutes. 0 garde la vis habituelle d'environ 431 s ; sinon 20 à 1200. Pris en compte à la prochaine connexion ; une courbe faite avec une autre période ne convient plus.</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>Affiche l'onglet PEC, pour enregistrer et lire la correction d'erreur périodique, et le bouton PEC de la carte Actions. Désactivé au départ ; désactivé, une courbe en lecture s'arrête.</value></data>
+  <data name="PecResync" xml:space="preserve"><value>Resynchroniser</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>Trouve, d'après un court relevé de l'erreur, où se trouve maintenant la courbe choisie sur la vis, l'y déplace et la lit. Pour une courbe décalée parce que la monture a démarré sans être parquée.</value></data>
+  <data name="PecResyncTurns" xml:space="preserve"><value>Observer pendant</value></data>
+  <data name="PecHalfTurn" xml:space="preserve"><value>Un demi-tour de vis</value></data>
+  <data name="PecOneTurn" xml:space="preserve"><value>Un tour de vis</value></data>
+  <data name="PecResyncStart" xml:space="preserve"><value>Resynchroniser la courbe</value></data>
+  <data name="HintPecResync" xml:space="preserve"><value>Recueillir l'erreur pendant la durée choisie, trouver où la courbe choisie s'y ajuste, l'enregistrer là et la lire. Utilise la source choisie sous Enregistrement.</value></data>
+  <data name="PecResyncFound" xml:space="preserve"><value>Déplacée de {0}° le long de la vis ; explique {1} % de l'erreur à {2}× sa taille.</value></data>
+  <data name="PecResyncing" xml:space="preserve"><value>Resynchronisation de {0} : {1} %</value></data>
+  <data name="PecResyncHowTo" xml:space="preserve"><value>Comment resynchroniser</value></data>
+  <data name="PecResyncStep1" xml:space="preserve"><value>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Graphiques et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</value></data>
+  <data name="PecResyncStep3" xml:space="preserve"><value>Sous Enregistrement, choisissez cette source. La resynchronisation l'utilise comme un enregistrement.</value></data>
+  <data name="PecResyncStep4" xml:space="preserve"><value>Choisissez un demi-tour, plus rapide, ou un tour, plus sûr : un tour pour une courbe qui est surtout une onde régulière, ou quand un demi-tour indique plusieurs positions possibles. Appuyez sur Resynchroniser la courbe.</value></data>
+  <data name="PecResyncStep5" xml:space="preserve"><value>Ne pointez pas, n'arrêtez pas le suivi et ne touchez pas la monture avant la fin. La barre de progression indique l'avancement ; Arrêt termine sans rien changer.</value></data>
+  <data name="PecResyncStep6" xml:space="preserve"><value>À la fin, la courbe est déplacée là où elle s'ajuste, enregistrée et lue aussitôt. La ligne sous le bouton indique le déplacement, la part de l'erreur expliquée et la taille par rapport à la courbe.</value></data>
+  <data name="PecResyncStep7" xml:space="preserve"><value>Si elle indique que la courbe ne convient pas (moins de la moitié expliquée, plusieurs positions, mauvaise taille ou inversée), resynchronisez sur un tour ou enregistrez une nouvelle courbe. Inversée avec PHD2 signifie qu'il faut changer Inverser l'ascension droite de PHD2, au dos de la carte.</value></data>
+  <data name="PecResyncStep8" xml:space="preserve"><value>Avec un capteur de référence : lancez Auto Home avant l'enregistrement, et la courbe est liée au capteur. Après tout démarrage ultérieur, parqué ou non, Auto Home la remet en phase sans resynchronisation.</value></data>
+  <data name="PecSensorTied" xml:space="preserve"><value>Liée au capteur de référence</value></data>
+  <data name="TipPecSensorTied" xml:space="preserve"><value>Faite après un Auto Home : un Auto Home la remet en phase après tout démarrage.</value></data>
+  <data name="PecHomeWouldSync" xml:space="preserve"><value>Cette courbe a été faite après un Auto Home : lancez Auto Home depuis la carte Actions et elle est de nouveau en phase, sans resynchronisation.</value></data>
 </root>

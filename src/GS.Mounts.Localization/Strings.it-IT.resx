@@ -1259,6 +1259,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Acquisisce un giro della vite (circa {0}), poi sceglie la curva e la riproduce subito. Vale per stanotte: acquisiscine una nuova alla prossima sessione.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Acquisisci 1 giro e riproduci</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Prima insegui una stella. Finito il giro, la curva viene salvata come Tonight e riprodotta subito.</value></data>
+  <data name="TipPecTonight" xml:space="preserve"><value>Usalo quando non hai ancora una curva, o quella salvata non è più in fase, e vuoi correggere l'errore periodico per stanotte. Per prima cosa fai inseguire la montatura alla velocità siderale con PHD2 collegato (oppure scegli il simulatore come sorgente), senza correzioni di guida per la sorgente non guidata. Poi premi il pulsante e lascia che la montatura insegua per un giro della vite senza fine. La curva viene salvata come Tonight con la data, scelta e riprodotta subito. Ne farai una nuova alla prossima sessione; per una curva duratura usa Una curva completa.</value></data>
   <data name="PecOutOfSync" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi questa curva è probabilmente sfasata rispetto alla vite. Acquisiscine una nuova (il PEC per stanotte è il più rapido), oppure riproducila comunque se sai che la montatura non è stata mossa.</value></data>
   <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi {0} è probabilmente sfasata rispetto alla vite e andrebbe riacquisita. Usarla comunque?</value></data>
   <data name="PecOutOfSyncShort" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione: la curva PEC è probabilmente sfasata e andrebbe riacquisita. Usarla comunque?</value></data>
@@ -1266,4 +1267,25 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Periodo della vite (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondi per un giro della vite simulata, per provare acquisizione e riproduzione PEC in pochi minuti. 0 mantiene la vite usuale di circa 431 s; altrimenti da 20 a 1200. Valido dalla connessione successiva; una curva fatta con un altro periodo non è più valida.</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>Mostra la scheda PEC, per acquisire e riprodurre la correzione dell'errore periodico, e il pulsante PEC della scheda Azioni. Spento all'inizio; spegnendolo, una curva in riproduzione si ferma.</value></data>
+  <data name="PecResync" xml:space="preserve"><value>Risincronizza</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>Trova, da una breve osservazione dell'errore, dove si trova ora la curva scelta lungo la vite, la sposta lì e la riproduce. Per una curva sfasata perché la montatura è stata avviata senza essere parcheggiata.</value></data>
+  <data name="PecResyncTurns" xml:space="preserve"><value>Osserva per</value></data>
+  <data name="PecHalfTurn" xml:space="preserve"><value>Mezzo giro della vite</value></data>
+  <data name="PecOneTurn" xml:space="preserve"><value>Un giro della vite</value></data>
+  <data name="PecResyncStart" xml:space="preserve"><value>Risincronizza la curva</value></data>
+  <data name="HintPecResync" xml:space="preserve"><value>Raccogli l'errore per il tempo scelto, trova dove la curva scelta vi si adatta, salvala lì e avviane la riproduzione. Usa la sorgente scelta in Acquisizione.</value></data>
+  <data name="PecResyncFound" xml:space="preserve"><value>Spostata di {0}° lungo la vite; spiega il {1} % dell'errore a {2}× la sua ampiezza.</value></data>
+  <data name="PecResyncing" xml:space="preserve"><value>Risincronizzazione di {0}: {1} %</value></data>
+  <data name="PecResyncHowTo" xml:space="preserve"><value>Come risincronizzare</value></data>
+  <data name="PecResyncStep1" xml:space="preserve"><value>Scegli in Curve la curva da risincronizzare. Il pulsante agisce su di essa.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Insegui una stella alla velocità siderale. Per PHD2, collegalo nella scheda Grafici e fai il loop su una stella con l'uscita di guida spenta, oppure guida e scegli PHD2, in guida. Sul simulatore, scegli Errore del simulatore.</value></data>
+  <data name="PecResyncStep3" xml:space="preserve"><value>In Acquisizione scegli questa sorgente. La risincronizzazione la usa come un'acquisizione.</value></data>
+  <data name="PecResyncStep4" xml:space="preserve"><value>Scegli mezzo giro, più rapido, o un giro, più sicuro: un giro per una curva che è quasi solo un'onda regolare, o quando mezzo giro indica più posizioni possibili. Premi Risincronizza la curva.</value></data>
+  <data name="PecResyncStep5" xml:space="preserve"><value>Non spostare, non fermare l'inseguimento e non toccare la montatura fino alla fine. La barra di avanzamento mostra lo stato; Stop termina senza modifiche.</value></data>
+  <data name="PecResyncStep6" xml:space="preserve"><value>Alla fine la curva viene spostata dove si adatta, salvata lì e riprodotta subito. La riga sotto il pulsante indica lo spostamento, la parte di errore spiegata e l'ampiezza rispetto alla curva.</value></data>
+  <data name="PecResyncStep7" xml:space="preserve"><value>Se indica che la curva non si adatta (meno di metà spiegata, più posizioni, ampiezza errata o capovolta), risincronizza su un giro o acquisisci una nuova curva. Capovolta con PHD2 significa che va cambiato Inverti l'ascensione retta di PHD2, sul retro della scheda.</value></data>
+  <data name="PecResyncStep8" xml:space="preserve"><value>Con un sensore di home: esegui Auto Home prima dell'acquisizione e la curva è legata al sensore. Dopo ogni avvio successivo, parcheggiato o no, Auto Home la rimette in fase senza risincronizzare.</value></data>
+  <data name="PecSensorTied" xml:space="preserve"><value>Legata al sensore di home</value></data>
+  <data name="TipPecSensorTied" xml:space="preserve"><value>Creata dopo un Auto Home: un Auto Home la rimette in fase dopo ogni avvio.</value></data>
+  <data name="PecHomeWouldSync" xml:space="preserve"><value>Questa curva è stata creata dopo un Auto Home: esegui Auto Home dalla scheda Azioni e torna in fase, senza risincronizzare.</value></data>
 </root>

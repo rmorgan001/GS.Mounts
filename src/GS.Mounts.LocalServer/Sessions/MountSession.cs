@@ -219,14 +219,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _opening = true;
         try
         {
-            _connection = MountConnection.Open(slot, services, Lost);
+            var opened = MountConnection.Open(slot, services, Lost);
+            // Before the connection is seen, so that PEC never reads the last connection's answer for this one.
+            ConnectedAtPark = opened.Mount.Layer.AtPark;
+            _connection = opened;
         }
         finally
         {
             _opening = false;
         }
         _lostToFault = false;
-        ConnectedAtPark = _connection.Mount.Layer.AtPark;
         Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
