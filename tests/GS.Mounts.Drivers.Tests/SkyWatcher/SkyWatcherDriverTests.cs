@@ -587,6 +587,24 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public async Task A_reply_handled_after_a_later_one_is_not_judged_against_it()
+    {
+        var driver = Advanced();
+        // The poll's reply is in, but not yet handled.
+        var poll = driver.BuildPoll();
+        _link.SubmitGroup([.. poll]);
+        var replies = await Task.WhenAll(poll.Select(r => r.Done.Task));
+        // A read before a goto, on another thread, is answered after it and handled first.
+        driver.GoToSteps(Axis.Axis1, 1000);
+
+        var late = () => driver.ParsePoll(replies);
+
+        late.ShouldNotThrow();
+        // The later read is still the baseline, so the next poll is accepted as usual.
+        (await PollOnce(driver)).ShouldNotBeNull();
+    }
+
+    [Fact]
     public async Task A_refused_stale_reply_leaves_the_last_good_one_to_time_the_next()
     {
         var driver = Advanced();
