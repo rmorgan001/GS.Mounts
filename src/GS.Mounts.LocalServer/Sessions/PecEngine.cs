@@ -79,6 +79,9 @@ public sealed class PecEngine : IDisposable
     // The live trace, for watching playback work.
     private readonly Queue<PecSample> _trace = new();
     private Baseline? _traceBase;
+    // After a slew the line goes on from where it stopped: the new samples are moved to meet the last.
+    private bool _traceJoin;
+    private double _traceSeconds, _traceError;
     private long _lastPhdNumber;
 
     /// <summary>Starts looking after the slot's PEC.</summary>
@@ -723,15 +726,17 @@ public sealed class PecEngine : IDisposable
         }
         if (_traceBase is null)
         {
-            // Started again: what was drawn counted from the old start, and would be drawn over again from the new.
-            _trace.Clear();
+            // Started again: the times and what it is ahead by count from a new start, so the line goes on from the last
+            // sample drawn rather than back to the left over it.
             _traceBase = Base(mount, snapshot, worm.StepsPerCycle);
+            (_traceSeconds, _traceError) = (0, 0);
+            _traceJoin = _trace.Count > 0;
         }
         var at = Where(snapshot, _traceBase);
         if (mount.Driver is ISimulatedPeriodicError { HasPeriodicError: true } simulated)
         {
-            Add(new PecSample(Seconds(snapshot.SampleUtc, _traceBase), at.Cycles,
-                simulated.PeriodicErrorArcseconds(WormPhaseTracker.Wrap(at.Cycles)) + at.Ahead + Gaussian(0.4)));
+            Add(Seconds(snapshot.SampleUtc, _traceBase), at.Cycles,
+                simulated.PeriodicErrorArcseconds(WormPhaseTracker.Wrap(at.Cycles)) + at.Ahead + Gaussian(0.4), true);
             return;
         }
         var sign = Settings.ReversePhd ? -1 : 1;
@@ -739,12 +744,20 @@ public sealed class PecEngine : IDisposable
         {
             _lastPhdNumber = step.Number;
             if (step.Utc >= _traceBase.Utc)
-                Add(new PecSample(Seconds(step.Utc, _traceBase), at.Cycles, sign * step.RaArcseconds));
+                Add(Seconds(step.Utc, _traceBase), at.Cycles, sign * step.RaArcseconds, false);
         }
 
-        void Add(PecSample sample)
+        // The error of the Simulator is measured from the start, so it is moved to meet the last; PHD2's is its own.
+        void Add(double seconds, double cycles, double error, bool fromStart)
         {
-            _trace.Enqueue(sample);
+            if (_traceJoin)
+            {
+                var last = _trace.Last();
+                _traceSeconds = last.Seconds + 0.5 - seconds;
+                _traceError = fromStart ? last.ErrorArcseconds - error : 0;
+                _traceJoin = false;
+            }
+            _trace.Enqueue(new PecSample(seconds + _traceSeconds, cycles, error + _traceError));
             if (_trace.Count > TraceKept) _trace.Dequeue();
         }
     }
@@ -753,6 +766,8 @@ public sealed class PecEngine : IDisposable
     {
         _trace.Clear();
         _traceBase = null;
+        _traceJoin = false;
+        (_traceSeconds, _traceError) = (0, 0);
         _lastPhdNumber = LastPhd();
     }
 
