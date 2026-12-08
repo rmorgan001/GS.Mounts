@@ -109,6 +109,50 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>Chooses where Park goes; empty is the usual position.</summary>
     public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name.Length == 0 ? null : name));
 
+    /// <summary>The ReSync dialog, which asks where the mount is, is showing.</summary>
+    public bool ReSyncOpen { get; private set; }
+
+    /// <summary>What the ReSync dialog is set to: <see cref="ReSyncHome"/>, <see cref="ReSyncUsualPark"/> or "park:" and a name.</summary>
+    public string ReSyncChoice { get; set; } = ReSyncHome;
+
+    /// <summary>The ReSync choice of the home position.</summary>
+    public const string ReSyncHome = "home";
+
+    /// <summary>The ReSync choice of the mount type's usual park position.</summary>
+    public const string ReSyncUsualPark = "usual";
+
+    /// <summary>The ReSync choice of a named park position, before the name.</summary>
+    public const string ReSyncParkPrefix = "park:";
+
+    public void OpenReSync()
+    {
+        ErrorMessage = null;
+        ReSyncChoice = ReSyncHome;
+        ReSyncOpen = true;
+    }
+
+    public void CloseReSync() => ReSyncOpen = false;
+
+    /// <summary>Tells the mount it is where the dialog says, without moving it.</summary>
+    public void ConfirmReSync()
+    {
+        string choice;
+        // Closed first, so that a second click finds nothing to confirm; open again, with the reason, if refused.
+        lock (_gate)
+        {
+            if (!ReSyncOpen) return;
+            ReSyncOpen = false;
+            choice = ReSyncChoice;
+        }
+        var ok = Try(() =>
+        {
+            if (choice == ReSyncHome) _panel.ReSync(true);
+            else if (choice.StartsWith(ReSyncParkPrefix, StringComparison.Ordinal)) _panel.ReSync(false, choice[ReSyncParkPrefix.Length..]);
+            else _panel.ReSync(false);
+        });
+        if (!ok) ReSyncOpen = true;
+    }
+
     /// <summary>The GoTo dialog, which asks for the target, is showing.</summary>
     public bool GoToOpen { get; private set; }
 

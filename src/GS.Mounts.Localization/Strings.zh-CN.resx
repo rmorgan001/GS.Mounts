@@ -710,6 +710,11 @@
   <data name="HintUnpark" xml:space="preserve"><value>解除停放</value></data>
   <data name="HintFindHome" xml:space="preserve"><value>移动到原点</value></data>
   <data name="HintAutoHome" xml:space="preserve"><value>使用原点传感器寻找原点</value></data>
+  <data name="ReSync" xml:space="preserve"><value>重新同步</value></data>
+  <data name="ReSyncHome" xml:space="preserve"><value>同步到原点位置</value></data>
+  <data name="ReSyncPark" xml:space="preserve"><value>同步到停靠位置</value></data>
+  <data name="ReSyncNote" xml:space="preserve"><value>告知赤道仪它位于此位置，但不移动它。请先把赤道仪准确放到该位置：否则显示的位置会不对。</value></data>
+  <data name="HintReSync" xml:space="preserve"><value>告知赤道仪它位于原点或停靠位置，但不移动它</value></data>
   <data name="HintMountInfo" xml:space="preserve"><value>显示赤道仪报告的信息</value></data>
   <data name="HintConnect" xml:space="preserve"><value>连接赤道仪</value></data>
   <data name="HintDisconnect" xml:space="preserve"><value>断开赤道仪</value></data>

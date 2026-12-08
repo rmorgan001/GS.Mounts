@@ -53,7 +53,7 @@ public sealed class ActionCardTests : IDisposable
 
         card.ShouldContain("<h3>Actions</h3>");
         var list = Regex.Match(card, "<div class=\"stack\">(.*)</div>", RegexOptions.Singleline).Groups[1].Value;
-        Buttons(list).ShouldBe(["Stop", "GoTo", "Spiral search", "Tracking off", "Flip SoP", "Park", "Unpark", "Find home", "Auto home", "Mount info"]);
+        Buttons(list).ShouldBe(["Stop", "GoTo", "Spiral search", "Tracking off", "Flip SoP", "Park", "Unpark", "Find home", "Auto home", "ReSync", "Mount info"]);
         list.ShouldContain("<select");
         Regex.Matches(card, "<h3>").Count.ShouldBe(1);
         card.ShouldNotContain("<input");

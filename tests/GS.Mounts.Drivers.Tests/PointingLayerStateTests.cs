@@ -53,6 +53,49 @@ public sealed class PointingLayerStateTests
     }
 
     [Fact]
+    public void A_resync_sets_the_position_to_a_park_position_without_moving_and_keeps_tracking()
+    {
+        using var h = new LayerHarness(slot: ParkAt(60, 70));
+        h.SlewTo(h.At(1, 20));
+        h.Layer.Tracking = true;
+
+        h.Layer.ReSyncToPark(new AxisPosition(60, 70));
+
+        h.Position().Axis1Degrees.ShouldBe(60, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(70, 0.01);
+        h.Layer.AtPark.ShouldBeFalse();
+        h.Layer.Tracking.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_resync_to_home_puts_the_position_at_home()
+    {
+        using var h = new LayerHarness();
+        h.SlewTo(h.At(1, 20));
+
+        h.Layer.ReSyncToHome();
+
+        h.Layer.AtHome.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_resync_is_refused_while_the_mount_is_parked_or_slewing()
+    {
+        using var h = new LayerHarness(slot: ParkAt(60, 70));
+        h.SlewTo(h.At(1, 20));
+        h.Run.Reset();
+        _ = h.Layer.SlewToCoordinatesAsync(h.At(2, 25));
+        Should.Throw<InvalidOperationException>(() => h.Layer.ReSyncToHome());
+        h.Run.Set();
+        h.WaitWhileSlewing();
+
+        await h.Layer.Park();
+        h.WaitWhileSlewing();
+
+        Should.Throw<MountParkedException>(() => h.Layer.ReSyncToHome());
+    }
+
+    [Fact]
     public async Task A_parked_mount_refuses_motion()
     {
         using var h = new LayerHarness(slot: ParkAt(60, 70));

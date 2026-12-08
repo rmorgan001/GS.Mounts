@@ -710,6 +710,11 @@ Stop the mounts and exit?</value></data>
   <data name="HintUnpark" xml:space="preserve"><value>Release the mount from park</value></data>
   <data name="HintFindHome" xml:space="preserve"><value>Move to the home position</value></data>
   <data name="HintAutoHome" xml:space="preserve"><value>Find home using the mount’s home sensors</value></data>
+  <data name="ReSync" xml:space="preserve"><value>ReSync</value></data>
+  <data name="ReSyncHome" xml:space="preserve"><value>Sync to Home position</value></data>
+  <data name="ReSyncPark" xml:space="preserve"><value>Sync to park position</value></data>
+  <data name="ReSyncNote" xml:space="preserve"><value>Tells the mount it is at this position, without moving it. Put the mount exactly there first: if it is not, the positions shown will be wrong.</value></data>
+  <data name="HintReSync" xml:space="preserve"><value>Tell the mount it is at Home or a park position, without moving it</value></data>
   <data name="HintMountInfo" xml:space="preserve"><value>Show what the mount reports about itself</value></data>
   <data name="HintConnect" xml:space="preserve"><value>Connect to the mount</value></data>
   <data name="HintDisconnect" xml:space="preserve"><value>Disconnect from the mount</value></data>

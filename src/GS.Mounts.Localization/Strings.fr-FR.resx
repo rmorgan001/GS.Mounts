@@ -710,6 +710,11 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintUnpark" xml:space="preserve"><value>Sortir la monture du parc</value></data>
   <data name="HintFindHome" xml:space="preserve"><value>Aller à la position d’origine</value></data>
   <data name="HintAutoHome" xml:space="preserve"><value>Chercher l’origine à l’aide des capteurs de la monture</value></data>
+  <data name="ReSync" xml:space="preserve"><value>Resynchroniser</value></data>
+  <data name="ReSyncHome" xml:space="preserve"><value>Sur la position d'origine</value></data>
+  <data name="ReSyncPark" xml:space="preserve"><value>Sur la position de parc</value></data>
+  <data name="ReSyncNote" xml:space="preserve"><value>Indique à la monture qu'elle est à cette position, sans la déplacer. Placez d'abord la monture exactement là : sinon les positions affichées seront fausses.</value></data>
+  <data name="HintReSync" xml:space="preserve"><value>Indiquer à la monture qu'elle est à l'origine ou à une position de parc, sans la déplacer</value></data>
   <data name="HintMountInfo" xml:space="preserve"><value>Afficher ce que la monture dit d’elle-même</value></data>
   <data name="HintConnect" xml:space="preserve"><value>Se connecter à la monture</value></data>
   <data name="HintDisconnect" xml:space="preserve"><value>Se déconnecter de la monture</value></data>

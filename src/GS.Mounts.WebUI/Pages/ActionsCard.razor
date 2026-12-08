@@ -104,6 +104,7 @@
             <ActionState Show="autoHoming" Class="auto-home-state" Shown="auto-homing" Hint="@Text["HintAutoHome"]" Words="@Text["AutoHomeRunning"]">
                 <button type="button" class="auto-home" disabled="@(!Can.CanFindHome || !View.State.HomeSensor)" @onclick="View.OpenAutoHome">@Text["AutoHome"]</button>
             </ActionState>
+            <button type="button" class="re-sync" disabled="@(snapshot.AtPark || snapshot.Slew != SlewState.None)" @onclick="View.OpenReSync" title="@Text["HintReSync"]">@Text["ReSync"]</button>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))" title="@Text["HintMountInfo"]">@Text["MountInfo"]</button>
         </div>
     </section>

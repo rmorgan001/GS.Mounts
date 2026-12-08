@@ -171,6 +171,13 @@ public interface IMountPanel
     /// <summary>Slews to the home position.</summary>
     void FindHome();
 
+    /// <summary>
+    /// Tells the mount it is at home, or at a park position, without moving it.
+    /// </summary>
+    /// <param name="home">The home position, and not a park position.</param>
+    /// <param name="park">The park position's name, or null for the mount type's usual one.</param>
+    void ReSync(bool home, string? park = null) => throw new NotSupportedException("This mount cannot be resynced");
+
     /// <summary>Searches for the home sensors, with the choices of GSServer's dialog.</summary>
     /// <param name="maximumDegrees">How far to search on each axis.</param>
     /// <param name="declinationOffsetDegrees">The side saddle offset of a German equatorial mount, or 0.</param>

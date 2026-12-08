@@ -1387,6 +1387,40 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Tells the mount it is at its home position, without moving it: the position counters are set to home. Refused
+    /// while the mount is parked or moving. Tracking, if on, is off for the moment and comes back.
+    /// </summary>
+    public void ReSyncToHome() => ReSync(_options.HomePosition, "Home");
+
+    /// <summary>
+    /// Tells the mount it is at a park position, without moving it; null is the mount type's usual one. Refused while
+    /// the mount is parked or moving. Tracking, if on, is off for the moment and comes back.
+    /// </summary>
+    public void ReSyncToPark(AxisPosition? position) =>
+        ReSync(position ?? DefaultPositions.Park(_geometry), "Park");
+
+    private void ReSync(AxisPosition at, string what)
+    {
+        lock (_commands)
+        {
+            RequireStill(nameof(ReSync));
+            var tracking = _tracking;
+            if (tracking) ApplyTracking(false);
+            try
+            {
+                Halt(BothAxes);
+                var shown = _geometry.MountToApp(at);
+                Note("ReSyncAxes", $"{what}|{shown.Axis1Degrees}|{shown.Axis2Degrees}");
+                SetPosition(at);
+            }
+            finally
+            {
+                if (tracking) ApplyTracking(true);
+            }
+        }
+    }
+
     /// <summary>Starts a slew to the home position and returns at once. Tracking is left off.</summary>
     public Task FindHome()
     {
