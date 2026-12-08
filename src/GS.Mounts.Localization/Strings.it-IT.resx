@@ -1255,6 +1255,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="SimulatorPeriodicError" xml:space="preserve"><value>Errore periodico (″)</value></data>
   <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Errore della vite simulata alla sua frequenza, ± secondi d'arco, con seconda e terza armonica minori, per provare il PEC in casa. Da 0 a 60; 0 è una vite perfetta.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC attivo</value></data>
+  <data name="PecAboutCapture" xml:space="preserve"><value>Stai per avviare {0}, da {1}. Non toccare la montatura fino alla fine.</value></data>
+  <data name="PecWarnTracking" xml:space="preserve"><value>L'inseguimento è spento o la montatura sta puntando: la cattura sarà rifiutata finché non insegue.</value></data>
+  <data name="PecWarnPlaying" xml:space="preserve"><value>La riproduzione del PEC è in corso e sarà fermata.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 non è connesso: connettilo prima nella scheda Grafici.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC spento</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Riproduci la curva PEC scelta o fermala. Le curve si creano e si scelgono nella scheda PEC.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Scegli prima una curva: creane una con Tonight's PEC, o importala, nella scheda PEC.</value></data>

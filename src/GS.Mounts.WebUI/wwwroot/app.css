@@ -1113,3 +1113,6 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .resync-dialog .choices label.check:hover { border-color: var(--mare); }
 .resync-dialog .row { justify-content: flex-end; margin-top: .9rem; }
 .resync-dialog button.go { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
+
+/* A question may hold several lines, one to a warning */
+.confirm > p { white-space: pre-line; }

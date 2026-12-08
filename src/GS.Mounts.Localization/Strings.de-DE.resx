@@ -1255,6 +1255,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="SimulatorPeriodicError" xml:space="preserve"><value>Periodischer Fehler (″)</value></data>
   <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Fehler der simulierten Schnecke bei ihrer Grundfrequenz, ± Bogensekunden, mit kleineren zweiten und dritten Harmonischen, um PEC drinnen zu testen. 0 bis 60; 0 ist eine perfekte Schnecke.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC an</value></data>
+  <data name="PecAboutCapture" xml:space="preserve"><value>Sie sind dabei, {0} zu starten, von {1}. Lassen Sie die Montierung in Ruhe, bis es endet.</value></data>
+  <data name="PecWarnTracking" xml:space="preserve"><value>Die Nachführung ist aus oder die Montierung schwenkt: die Aufnahme wird abgelehnt, bis sie nachführt.</value></data>
+  <data name="PecWarnPlaying" xml:space="preserve"><value>Die PEC-Wiedergabe läuft und wird gestoppt.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 ist nicht verbunden: zuerst auf dem Reiter Diagramme verbinden.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC aus</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Gewählte PEC-Kurve abspielen oder stoppen. Kurven werden im PEC-Reiter erstellt und gewählt.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Zuerst eine Kurve wählen: auf dem PEC-Reiter mit Tonight's PEC erstellen oder importieren.</value></data>

@@ -1255,6 +1255,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="SimulatorPeriodicError" xml:space="preserve"><value>Periodic error (″)</value></data>
   <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>The simulated worm's error at its own frequency, ± arcseconds, with smaller second and third harmonics, for trying PEC indoors. 0 to 60; 0 is a perfect worm.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC on</value></data>
+  <data name="PecAboutCapture" xml:space="preserve"><value>You are about to start {0}, from {1}. Leave the mount alone until it ends.</value></data>
+  <data name="PecWarnTracking" xml:space="preserve"><value>Tracking is off or the mount is slewing: the capture will be refused until it is tracking.</value></data>
+  <data name="PecWarnPlaying" xml:space="preserve"><value>PEC playback is running and will be stopped.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 is not connected: connect it on the Charts tab first.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC off</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Play back the chosen PEC curve, or stop it. Curves are made and chosen on the PEC tab.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Choose a curve first: make one with Tonight's PEC, or import one, on the PEC tab.</value></data>

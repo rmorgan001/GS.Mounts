@@ -1255,6 +1255,10 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="SimulatorPeriodicError" xml:space="preserve"><value>Erreur périodique (″)</value></data>
   <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Erreur de la vis simulée à sa fréquence propre, ± secondes d'arc, avec des 2e et 3e harmoniques plus faibles, pour essayer le PEC en intérieur. 0 à 60 ; 0 est une vis parfaite.</value></data>
   <data name="PecOn" xml:space="preserve"><value>PEC actif</value></data>
+  <data name="PecAboutCapture" xml:space="preserve"><value>Vous allez démarrer {0}, depuis {1}. Ne touchez pas à la monture jusqu'à la fin.</value></data>
+  <data name="PecWarnTracking" xml:space="preserve"><value>Le suivi est coupé ou la monture pointe : la capture sera refusée tant qu'elle ne suit pas.</value></data>
+  <data name="PecWarnPlaying" xml:space="preserve"><value>La lecture du PEC est en cours et sera arrêtée.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 n'est pas connecté : connectez-le d'abord sur l'onglet Graphiques.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC arrêté</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Lire la courbe PEC choisie, ou l'arrêter. Les courbes se créent et se choisissent dans l'onglet PEC.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Choisissez d'abord une courbe : créez-en une avec Tonight's PEC, ou importez-en une, sur l'onglet PEC.</value></data>
