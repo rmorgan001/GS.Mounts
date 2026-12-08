@@ -686,10 +686,19 @@ public sealed class PecEngine : IDisposable
     // The error now, west positive, for watching the correction at work.
     private void Trace(ActiveMount mount, MountSnapshot snapshot)
     {
+        // Watched only while a capture, a resync or playback is under way: otherwise there is nothing to watch, and the
+        // chart is left empty until there is.
+        if (_capture is null && _playback is null)
+        {
+            if (_trace.Count > 0 || _traceBase is not null) ResetTrace();
+            return;
+        }
         if (_worm is not { } worm || snapshot.Slew != SlewState.None || !snapshot.Tracking)
         {
-            // A slew moves the axis: what it is ahead by starts again afterwards.
+            // A slew moves the axis: what it is ahead by starts again afterwards, and the times with it. What was drawn
+            // counted from the old start, and would be drawn over again from the new.
             _traceBase = null;
+            _trace.Clear();
             return;
         }
         _traceBase ??= Base(mount, snapshot, worm.StepsPerCycle);

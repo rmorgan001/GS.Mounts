@@ -1223,6 +1223,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Décalage de phase (°)</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>Déplace la courbe le long de la vis ; une valeur positive la joue plus tôt. Ajustez en regardant le graphe de PHD2. -180 à 180.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Erreur en ascension droite récente : {0}″ RMS sur {1}</value></data>
+  <data name="PecLiveIdle" xml:space="preserve"><value>L'erreur de la monture est tracée ici pendant une lecture, une capture ou une resynchronisation.</value></data>
   <data name="PecLiveChart" xml:space="preserve"><value>Erreur récente en ascension droite</value></data>
   <data name="PecModels" xml:space="preserve"><value>Courbes</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>Aucune courbe pour l'instant.</value></data>

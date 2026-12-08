@@ -183,6 +183,30 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    public void The_live_error_is_drawn_only_while_something_runs_and_starts_afresh_after_tracking_stops()
+    {
+        var pec = ConnectAndTrack(out var session);
+        // Nothing runs: nothing is recorded.
+        Thread.Sleep(1500);
+        pec.Read().Trace.ShouldBeEmpty();
+
+        Capture(pec);
+        pec.SetPlayback(true);
+        Wait(() => pec.Read().Playback.Running && pec.Read().Trace.Count > 3, "playback to be recorded");
+
+        session.Command(layer => layer.Tracking = false);
+        Wait(() => pec.Read().Trace.Count == 0, "the recording to start again");
+        session.Command(layer => layer.Tracking = true);
+        Wait(() => pec.Read().Trace.Count > 3, "the recording to resume");
+
+        // One line, left to right: not the old samples drawn over again from a new start.
+        var seconds = pec.Read().Trace.Select(t => t.Seconds).ToArray();
+        seconds.ShouldBe([.. seconds.OrderBy(x => x)]);
+        Quiet(pec);
+        Wait(() => pec.Read().Trace.Count == 0, "the recording to stop with playback");
+    }
+
+    [Fact]
     public void An_imported_curve_starts_out_of_step_where_one_made_here_is_not()
     {
         var pec = ConnectAndTrack(out _);
