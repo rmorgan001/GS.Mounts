@@ -1282,6 +1282,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecResyncStart" xml:space="preserve"><value>Kurve synchronisieren</value></data>
   <data name="HintPecResync" xml:space="preserve"><value>Den Fehler für die gewählte Zeit sammeln, die Lage der gewählten Kurve finden, die Kurve dort speichern und abspielen. Verwendet die unter Aufzeichnung gewählte Quelle.</value></data>
   <data name="PecResyncFound" xml:space="preserve"><value>Um {0}° entlang der Schnecke verschoben; erklärt {1} % des Fehlers bei {2}-facher Größe.</value></data>
+  <data name="PecResyncBest" xml:space="preserve"><value>Die beste Anpassung lag bei {0}° entlang der Schnecke und wurde nicht verwendet; sie erklärt {1} % des Fehlers bei {2}-facher Größe.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>{0} wird synchronisiert: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>So wird synchronisiert</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Die zu synchronisierende Kurve unter Kurven wählen. Die Schaltfläche wirkt auf sie.</value></data>

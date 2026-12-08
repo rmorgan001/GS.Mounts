@@ -1282,6 +1282,7 @@
   <data name="PecResyncStart" xml:space="preserve"><value>重新同步曲线</value></data>
   <data name="HintPecResync" xml:space="preserve"><value>在所选时间内采集误差，找到所选曲线的吻合位置，保存并开始回放。使用“采集”中所选的来源。</value></data>
   <data name="PecResyncFound" xml:space="preserve"><value>沿蜗杆移动 {0}°；以 {2} 倍幅度解释了 {1}% 的误差。</value></data>
+  <data name="PecResyncBest" xml:space="preserve"><value>最佳拟合位于蜗杆 {0}° 处，未被采用；它以 {2} 倍幅度解释了 {1}% 的误差。</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>正在重新同步 {0}：{1}%</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>如何重新同步</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>在“曲线列表”中选择要重新同步的曲线，按钮作用于该曲线。</value></data>

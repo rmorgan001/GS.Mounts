@@ -1282,6 +1282,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecResyncStart" xml:space="preserve"><value>Risincronizza la curva</value></data>
   <data name="HintPecResync" xml:space="preserve"><value>Raccogli l'errore per il tempo scelto, trova dove la curva scelta vi si adatta, salvala lì e avviane la riproduzione. Usa la sorgente scelta in Acquisizione.</value></data>
   <data name="PecResyncFound" xml:space="preserve"><value>Spostata di {0}° lungo la vite; spiega il {1} % dell'errore a {2}× la sua ampiezza.</value></data>
+  <data name="PecResyncBest" xml:space="preserve"><value>Il miglior adattamento era a {0}° lungo la vite e non è stato usato; spiega il {1} % dell'errore a {2}× la sua ampiezza.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Risincronizzazione di {0}: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>Come risincronizzare</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Scegli in Curve la curva da risincronizzare. Il pulsante agisce su di essa.</value></data>
