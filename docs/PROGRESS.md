@@ -803,6 +803,9 @@ Spoken announcements now cover the pages' buttons, in ten areas ticked under **A
 Silent: theme, text size, breakout, help, dialog openers and Cancel, Sites, Logs, Settings page, STOP ALL's button itself
 (each mount still says "stop").
 
+A master switch, **Voice on for all mounts** (server settings, on by default, 2026-12-07), silences every mount at once without
+changing any mount's own voice settings. Beeps are not affected.
+
 ## GPS with no serial port (owner, 2026-11-28)
 
 The GPS dialog says **No serial ports found** when Windows reports none. The list is read each time the dialog opens.

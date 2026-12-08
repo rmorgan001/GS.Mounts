@@ -837,6 +837,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintGpsClock" xml:space="preserve"><value>Stellt die Uhr dieses Computers auf die Zeit des Empfängers, fortgeschrieben um die seit dem Lesen vergangene Zeit. Der Server muss als Administrator laufen.</value></data>
   <data name="GpsClockSet" xml:space="preserve"><value>Uhr gestellt auf {0} UTC</value></data>
   <data name="Beeps" xml:space="preserve"><value>Signaltöne</value></data>
+  <data name="VoiceOn" xml:space="preserve"><value>Stimme für alle Montierungen an</value></data>
+  <data name="HintVoiceOn" xml:space="preserve"><value>Der Hauptschalter: aus, spricht keine Montierung, was auch immer ihre eigene Stimmeneinstellung sagt. Jede Montierung behält ihre Einstellung, Signaltöne bleiben unberührt</value></data>
   <data name="AllowBeeps" xml:space="preserve"><value>Signalton, wenn ein Schwenk beendet ist</value></data>
   <data name="HintAllowBeeps" xml:space="preserve"><value>Gibt einen Signalton aus, wenn der Schwenk einer Montierung beendet ist, auch bei ausgeschalteter Stimme</value></data>
   <data name="BeepFrequency" xml:space="preserve"><value>Tonhöhe (Hz)</value></data>

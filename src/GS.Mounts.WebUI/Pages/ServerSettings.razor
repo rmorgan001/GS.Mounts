@@ -46,6 +46,8 @@
             <h3>@Text["Alerts"]</h3>
             <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
             <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
+            <h3>@Text["Voice"]</h3>
+            <label class="check" title="@Text["HintVoiceOn"]"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
             <h3>@Text["Beeps"]</h3>
             <label class="check" title="@Text["HintAllowBeeps"]"><input type="checkbox" name="AllowBeeps" @bind="_view.AllowBeeps" /> @Text["AllowBeeps"]</label>
             <label title="@Text["HintBeepFrequency"]">@Text["BeepFrequency"] <input type="text" inputmode="numeric" name="BeepFrequency" @bind="_view.BeepFrequency" /></label>

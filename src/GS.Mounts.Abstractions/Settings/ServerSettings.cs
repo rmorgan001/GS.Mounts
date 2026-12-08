@@ -62,6 +62,12 @@ public sealed record ServerSettings
     /// <summary>Warnings show as messages in the corner of the pages, as errors always do.</summary>
     public bool ToastWarnings { get; init; }
 
+    /// <summary>
+    /// The master switch for the voice: off, no mount speaks, whatever its own voice setting says. Beeps are not
+    /// affected.
+    /// </summary>
+    public bool VoiceOn { get; init; } = true;
+
     /// <summary>A beep is sounded when a slew is complete, whether or not the voice is on.</summary>
     public bool AllowBeeps { get; init; }
 

@@ -837,6 +837,8 @@ Stop the mounts and exit?</value></data>
   <data name="HintGpsClock" xml:space="preserve"><value>Sets this computer’s clock to the receiver’s time, carried forward by the time since it was read. It needs the server to run as an administrator.</value></data>
   <data name="GpsClockSet" xml:space="preserve"><value>Clock set to {0} UTC</value></data>
   <data name="Beeps" xml:space="preserve"><value>Beeps</value></data>
+  <data name="VoiceOn" xml:space="preserve"><value>Voice on for all mounts</value></data>
+  <data name="HintVoiceOn" xml:space="preserve"><value>The master switch: off, no mount speaks, whatever its own voice setting says. Each mount keeps its own setting, and beeps are not affected</value></data>
   <data name="AllowBeeps" xml:space="preserve"><value>Beep when a slew is complete</value></data>
   <data name="HintAllowBeeps" xml:space="preserve"><value>Sounds a beep when any mount’s slew is complete, whether or not its voice is on</value></data>
   <data name="BeepFrequency" xml:space="preserve"><value>Pitch (Hz)</value></data>

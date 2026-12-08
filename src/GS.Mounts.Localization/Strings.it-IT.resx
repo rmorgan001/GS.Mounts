@@ -837,6 +837,8 @@ Fermare le montature e uscire?</value></data>
   <data name="HintGpsClock" xml:space="preserve"><value>Imposta l’orologio di questo computer sull’ora del ricevitore, portata avanti del tempo trascorso dalla lettura. Il server deve essere eseguito come amministratore.</value></data>
   <data name="GpsClockSet" xml:space="preserve"><value>Orologio impostato su {0} UTC</value></data>
   <data name="Beeps" xml:space="preserve"><value>Segnali acustici</value></data>
+  <data name="VoiceOn" xml:space="preserve"><value>Voce attiva per tutte le montature</value></data>
+  <data name="HintVoiceOn" xml:space="preserve"><value>L’interruttore generale: spento, nessuna montatura parla, qualunque sia la sua impostazione della voce. Ogni montatura conserva la propria, e i segnali acustici non cambiano</value></data>
   <data name="AllowBeeps" xml:space="preserve"><value>Segnale acustico a fine puntamento</value></data>
   <data name="HintAllowBeeps" xml:space="preserve"><value>Emette un segnale quando il puntamento di una montatura è terminato, con o senza voce</value></data>
   <data name="BeepFrequency" xml:space="preserve"><value>Tono (Hz)</value></data>
