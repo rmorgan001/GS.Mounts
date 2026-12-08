@@ -54,6 +54,7 @@ public static class PointingOptionsFactory
             AtPark = slot.Park.AtPark,
             TrackAfterUnpark = slot.Park.TrackAfterUnpark,
             SyncLimitDegrees = slot.SyncLimitDegrees,
+            NoSyncPastMeridian = slot.NoSyncPastMeridian,
             // -90 degrees is the setting for no horizon limit.
             MinimumAltitudeDegrees = slot.Limits?.MinimumAltitudeDegrees is > -90 and var lowest ? lowest : null,
             EquatorialSystem = slot.EquatorialSystem,

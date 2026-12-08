@@ -110,6 +110,37 @@ public sealed class MountSyncTests
         reading.DeclinationDegrees.ShouldBe(target.DeclinationDegrees, 1e-3);
     }
 
+    [Theory]
+    [InlineData(-0.1, 0.2, true)]   // from just east of the meridian to just west of it
+    [InlineData(0.1, -0.2, true)]
+    [InlineData(-1.0, 0.2, false)]  // both east
+    [InlineData(2.0, 0.5, false)]   // both west
+    public void No_sync_past_the_meridian_refuses_a_sync_to_its_other_side_and_changes_nothing(
+        double ha, double change, bool refused)
+    {
+        // A fork: a German mount would have to flip to cross, which is another refusal.
+        var f = new Fixture(AlignmentMode.Polar);
+        f.Sync.NoSyncPastMeridian = true;
+        f.PointAt(ha, 20);
+        var before = f.Mount.Position;
+
+        if (refused)
+            Should.Throw<SyncRefusedException>(() => f.Sync.ToEquatorial(At(ha + change, 20), Lst))
+                .Message.ShouldContain("meridian");
+        else Should.NotThrow(() => f.Sync.ToEquatorial(At(ha + change, 20), Lst));
+
+        if (refused) f.Mount.Position.ShouldBe(before);
+    }
+
+    [Fact]
+    public void Without_the_switch_a_sync_may_cross_the_meridian()
+    {
+        var f = new Fixture(AlignmentMode.Polar);
+        f.PointAt(-0.1, 20);
+
+        Should.NotThrow(() => f.Sync.ToEquatorial(At(0.1, 20), Lst));
+    }
+
     [Fact]
     public void A_sync_stops_tracking_and_the_axes_then_restores_tracking()
     {

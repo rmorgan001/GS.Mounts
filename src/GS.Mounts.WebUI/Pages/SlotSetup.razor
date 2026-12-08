@@ -445,6 +445,9 @@ else
                         </select>
                     </label>
                 </FieldHelp>
+                <FieldHelp About="@(Text["NoSyncPastMeridian"])" Note="@Text["TipNoSyncPastMeridian"]">
+                    <label class="check"><input type="checkbox" @bind="_view.NoSyncPastMeridian" /> @Text["NoSyncPastMeridian"]</label>
+                </FieldHelp>
                 <FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipLimitsOn"]">
                     <label class="check"><input type="checkbox" name="LimitsOn" @bind="_view.LimitsOn" /> @Text["LimitsOn"]</label>
                 </FieldHelp>

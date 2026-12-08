@@ -44,6 +44,9 @@ public sealed class MountSync(
     /// <summary>Largest change a sync may make on either axis, or null for no limit.</summary>
     internal double? LimitDegrees { get; set; } = limitDegrees;
 
+    /// <summary>A sync to coordinates is refused if it is on the other side of the meridian from where the mount points.</summary>
+    internal bool NoSyncPastMeridian { get; set; }
+
     // Further than a sync is expected to move either axis: GSServer's usual sync limit.
     private const double NearbyDegrees = 30;
 
@@ -59,6 +62,14 @@ public sealed class MountSync(
         if (!isTracking()) throw new SyncRefusedException("A sync to coordinates needs tracking to be on");
 
         var hourAngle = SiderealTime.HourAngleHours(localSiderealHours, target.RightAscensionHours);
+        if (NoSyncPastMeridian)
+        {
+            // East of the meridian the hour angle is negative, west of it positive: a sync across it is refused.
+            var now = geometry.ToEquatorial(geometry.MountToApp(position()), localSiderealHours);
+            var nowAngle = SiderealTime.HourAngleHours(localSiderealHours, now.RightAscensionHours);
+            if (hourAngle < 0 != nowAngle < 0)
+                throw new SyncRefusedException("The position is on the other side of the meridian from where the mount points");
+        }
         Apply(geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), restoreTracking: true);
     }
 

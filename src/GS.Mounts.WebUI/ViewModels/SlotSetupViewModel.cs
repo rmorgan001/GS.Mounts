@@ -523,6 +523,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string HourAngleWest { get; set; } = "";
     public string SyncLimit { get; set; } = "";
 
+    /// <summary>A sync to coordinates across the meridian is refused.</summary>
+    public bool NoSyncPastMeridian { get; set; }
+
     /// <summary>The position jump allowance in degrees, as typed.</summary>
     public string PositionJumpAllowance { get; set; } = "";
 
@@ -726,6 +729,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
+        NoSyncPastMeridian = s.NoSyncPastMeridian;
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
         var actions = s.LimitActions;
         LimitsOn = actions.On;
@@ -968,6 +972,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             EquatorialSystem = EquatorialSystem,
             Limits = limits,
             SyncLimitDegrees = Optional(SyncLimit, "Sync limit"),
+            NoSyncPastMeridian = NoSyncPastMeridian,
             LimitActions = new LimitActionSettings
             {
                 On = LimitsOn,

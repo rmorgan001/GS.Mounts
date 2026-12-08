@@ -1142,6 +1142,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipHourAngleWest" xml:space="preserve"><value>Di quanto una montatura equatoriale tedesca può superare il meridiano sul lato ovest. L’inseguimento si ferma al limite.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Attiva o disattiva il controllo della sincronizzazione massima. Il valore viene conservato.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>Una sincronizzazione che sposterebbe la posizione oltre questo valore viene rifiutata, per non sincronizzare sull’oggetto sbagliato.</value></data>
+  <data name="NoSyncPastMeridian" xml:space="preserve"><value>Nessuna sincronizzazione oltre il meridiano</value></data>
+  <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>Una sincronizzazione su coordinate che porterebbe la posizione dall'altra parte del meridiano rispetto a dove punta la montatura viene rifiutata. Le sincronizzazioni su altezza e azimut non sono interessate.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Disattivato, una montatura in inseguimento o in movimento supera ogni limite. Puntamenti e sincronizzazioni restano controllati.</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>Di quanto una montatura equatoriale tedesca può continuare l’inseguimento oltre l’angolo di ribaltamento prima dell’azione di limite. Di solito 0°.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Cosa fa l’inseguimento al limite del meridiano, o al limite d’asse di una montatura a forcella o altazimutale: fermarsi (di solito), niente o parcheggio. Il movimento manuale si ferma sempre.</value></data>

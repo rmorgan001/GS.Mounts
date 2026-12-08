@@ -367,6 +367,7 @@ internal sealed class MountConnection : IDisposable
                 TrackAfterUnpark = saved.TrackAfterUnpark,
                 MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
                 SyncLimitDegrees = saved.SyncLimitDegrees,
+                NoSyncPastMeridian = saved.NoSyncPastMeridian,
                 Refraction = saved.Refraction,
                 DecBacklashSteps = saved.DecBacklashSteps,
                 LimitsOn = saved.LimitsOn,
