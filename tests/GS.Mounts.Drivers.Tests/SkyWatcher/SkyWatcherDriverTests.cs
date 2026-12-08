@@ -515,7 +515,34 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
         var again = async () => await PollOnce(driver);
 
-        (await again.ShouldThrowAsync<InvalidOperationException>()).Message.ShouldContain("clock");
+        (await again.ShouldThrowAsync<MountException>()).Message.ShouldContain("clock");
+    }
+
+    [Fact]
+    public async Task A_position_read_before_a_move_is_refused_when_the_controller_clock_has_not_moved()
+    {
+        var driver = Advanced();
+        await PollOnce(driver);
+        _mount.ClockStep = 0;
+
+        Should.Throw<MountException>(() => driver.GoToSteps(Axis.Axis1, 1000)).Message.ShouldContain("clock");
+
+        // Nothing was sent to move the axis from a start that could not be trusted.
+        _mount.Commands(":X104").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Position_reads_before_moves_and_the_poll_share_one_clock()
+    {
+        var driver = Advanced();
+        await PollOnce(driver);
+        driver.GoToSteps(Axis.Axis1, 1000);
+        _mount.Finish();
+
+        // The read before the goto was later than the poll, so a poll that follows has to be later still.
+        var next = await PollOnce(driver);
+
+        next.Axis1.Degrees.ShouldBe(1000 * 360.0 / 9_024_000, 1e-6);
     }
 
     [Fact]
@@ -524,7 +551,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         var driver = Advanced();
         await PollOnce(driver);
         _mount.ClockStep = 0;
-        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        await Should.ThrowAsync<MountException>(() => PollOnce(driver));
         _mount.ClockStep = 1000;
         _mount.Axis1.Position += 1000;
 
@@ -542,9 +569,9 @@ public sealed class SkyWatcherDriverTests : IDisposable
         await PollOnce(driver);
         _mount.Clock = 1000;
 
-        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        await Should.ThrowAsync<MountException>(() => PollOnce(driver));
         _mount.Clock = 1000;
-        await Should.ThrowAsync<InvalidOperationException>(() => PollOnce(driver));
+        await Should.ThrowAsync<MountException>(() => PollOnce(driver));
         _mount.Clock = 1000;
         var restarted = await PollOnce(driver);
         var after = await PollOnce(driver);
