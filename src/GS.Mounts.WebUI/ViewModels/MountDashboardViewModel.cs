@@ -306,6 +306,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var (seen, session) = (_autoHomeSeen, AutoHomeSession);
         var read = _panel.Read();
         State = read;
+        Pec = read.Connected && read.Choices?.ShowPecTab == true ? _panel.ReadPecStatus() : default;
         DropEndedLatch(sent);
         FollowAutoHome(read, seen, session);
     }
@@ -372,6 +373,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     [RelayCommand]
     private void TogglePPec() => Try(() => _panel.SetPPec(!(State.PPec?.On ?? false)));
+
+    /// <summary>Whether software PEC can be switched on, and whether it is.</summary>
+    public PecStatus Pec { get; private set; }
+
+    /// <summary>Switches software PEC playback of the chosen curve.</summary>
+    public void TogglePec() => Try(() => _panel.SetPecPlayback(!Pec.Playing));
+
+    /// <summary>Starts PEC playback of a curve that is probably out of step, as the owner has agreed to.</summary>
+    public void StartPecAnyway() => Try(() => _panel.SetPecPlayback(true, true));
 
     /// <summary>Starts or stops pPEC training.</summary>
     public void SetPPecTraining(bool on) => Try(() => _panel.SetPPecTraining(on));
@@ -836,6 +846,8 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         "snap" => State.Choices?.ShowSnapTab != false,
         "model" => State.Choices?.ShowModelTab != false,
         "stats" => State.Choices?.ShowStatsTab != false,
+        // Off unless chosen in Setup.
+        "pec" => State.Choices?.ShowPecTab == true,
         _ => true
     };
 

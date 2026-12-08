@@ -74,9 +74,11 @@ public sealed record MountPanelState(
 /// <param name="ShowStatsTab">The Stats tab is shown.</param>
 /// <param name="HomeWarning">Connecting asks about the home position first.</param>
 /// <param name="ParkedOnReturn">The mount was left parked and will be taken to be at its park position.</param>
+/// <param name="ShowPecTab">The PEC tab, and the PEC button on the Actions card, are shown.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
-    bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false);
+    bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false,
+    bool ShowPecTab = false);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>
@@ -211,6 +213,56 @@ public interface IMountPanel
 
     /// <summary>Disconnects from PHD2.</summary>
     void DisconnectPhd() { }
+
+    /// <summary>Whether PEC can be switched on, and whether it is, without the curves and traces.</summary>
+    PecStatus ReadPecStatus() => default;
+
+    /// <summary>The slot's software PEC: its capture, its models and its playback.</summary>
+    PecPanelState ReadPec() => PecPanelState.None;
+
+    /// <summary>Starts gathering a new curve. Playback stops while it runs.</summary>
+    /// <param name="source">Where the errors come from.</param>
+    /// <param name="cycles">Worm turns to gather, 1 to 5.</param>
+    /// <param name="tonight">Name the curve for tonight, choose it and start playing it once it is made.</param>
+    void StartPecCapture(PecSource source, int cycles, bool tonight = false) =>
+        throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Ends a capture without making a model.</summary>
+    void StopPecCapture() { }
+
+    /// <summary>Chooses the model played back.</summary>
+    void SelectPecModel(string name) => throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Gives a saved model a new name.</summary>
+    void RenamePecModel(string name, string newName) =>
+        throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>
+    /// A saved model as a file to download: this server's JSON, or, for PEMPro, an EQMOD PEC file.
+    /// </summary>
+    /// <returns>The file's name and contents.</returns>
+    (string FileName, string Contents) ExportPecModel(string name, bool pemPro) =>
+        throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Takes in a model file, JSON or an EQMOD PEC file from PEMPro; returns the name it is kept under.</summary>
+    string ImportPecModel(string contents, string fileName) =>
+        throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Deletes a saved model; if it was playing, playback stops.</summary>
+    void DeletePecModel(string name) => throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Starts or stops playback of the chosen model.</summary>
+    /// <param name="on">Start, or stop.</param>
+    /// <param name="evenIfOutOfSync">
+    /// Start a curve that is probably out of step with the worm, as the owner has been asked and agreed.
+    /// </param>
+    void SetPecPlayback(bool on, bool evenIfOutOfSync = false) => throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>How much of the curve playback corrects, 0 to 1.2.</summary>
+    void SetPecGain(double gain) => throw new NotSupportedException("This mount has no software PEC");
+
+    /// <summary>Moves the played curve along the worm, -180 to 180 degrees.</summary>
+    void SetPecPhaseShift(double degrees) => throw new NotSupportedException("This mount has no software PEC");
 
     /// <summary>Switches periodic error correction, and keeps the choice for later connections.</summary>
     void SetPPec(bool on) => throw new NotSupportedException("This mount has no pPEC");

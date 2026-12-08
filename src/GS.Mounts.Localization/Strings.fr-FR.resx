@@ -1159,4 +1159,109 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipHealthPulseLatency" xml:space="preserve"><value>L’attente d’une impulsion de guidage avant son envoi, en intervalles de lecture. Orange ou rouge au-delà.</value></data>
   <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>L’écart entre la durée des impulsions de guidage et la durée demandée, en millisecondes dans les deux sens. Orange ou rouge au-delà.</value></data>
   <data name="TipHealthLimits" xml:space="preserve"><value>Passe à l’orange quand la monture approche d’une limite à moins de ce nombre de degrés.</value></data>
+  <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
+  <data name="Pec" xml:space="preserve"><value>Correction d'erreur périodique</value></data>
+  <data name="PecOptions" xml:space="preserve"><value>Réglages PEC</value></data>
+  <data name="PecBack" xml:space="preserve"><value>Retour au PEC</value></data>
+  <data name="PecOpenWindow" xml:space="preserve"><value>Ouvrir le PEC dans sa propre fenêtre</value></data>
+  <data name="PecOffline" xml:space="preserve"><value>Connectez la monture pour enregistrer ou lire un PEC.</value></data>
+  <data name="PecWorm" xml:space="preserve"><value>Vis sans fin</value></data>
+  <data name="PecSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="PecWormSteps" xml:space="preserve"><value>Pas par tour</value></data>
+  <data name="PecPhase" xml:space="preserve"><value>Phase</value></data>
+  <data name="PecCapture" xml:space="preserve"><value>Enregistrement</value></data>
+  <data name="PecSource" xml:space="preserve"><value>Source</value></data>
+  <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, sortie de guidage coupée</value></data>
+  <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, en guidage</value></data>
+  <data name="PecSourceSimulator" xml:space="preserve"><value>Erreur du simulateur</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Suivez une étoile avec PHD2 en boucle et sa sortie de guidage coupée : sa dérive est l'erreur de la vis. Idéal pour une première courbe.</value></data>
+  <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Guidez normalement : le mouvement de la monture est ajouté à ce que PHD2 voit encore.</value></data>
+  <data name="PecSourceTipSimulator" xml:space="preserve"><value>L'erreur de vis intégrée du simulateur, telle qu'une caméra de guidage la verrait. Réglez sa taille dans la configuration.</value></data>
+  <data name="PecCycles" xml:space="preserve"><value>Tours de vis</value></data>
+  <data name="PecStartCapture" xml:space="preserve"><value>Démarrer l'enregistrement</value></data>
+  <data name="HintPecStartCapture" xml:space="preserve"><value>Recueillir l'erreur de la vis sur les tours choisis, puis ajuster et enregistrer une courbe. La lecture s'arrête pendant ce temps.</value></data>
+  <data name="HintPecStopCapture" xml:space="preserve"><value>Terminer l'enregistrement sans créer de courbe</value></data>
+  <data name="PecStageIdle" xml:space="preserve"><value>Inactif</value></data>
+  <data name="PecStageCapturing" xml:space="preserve"><value>Enregistrement</value></data>
+  <data name="PecStageDone" xml:space="preserve"><value>Terminé</value></data>
+  <data name="PecStageFailed" xml:space="preserve"><value>Terminé sans courbe</value></data>
+  <data name="PecCaptureProgress" xml:space="preserve"><value>Tour {0} sur {1}</value></data>
+  <data name="PecCaptureEnded" xml:space="preserve"><value>{0} tours sur {1}</value></data>
+  <data name="PecElapsed" xml:space="preserve"><value>{0} écoulé</value></data>
+  <data name="PecSamples" xml:space="preserve"><value>{0} mesures</value></data>
+  <data name="PecMade" xml:space="preserve"><value>enregistré sous {0}</value></data>
+  <data name="PecCaptureChart" xml:space="preserve"><value>Erreur enregistrée, une bande par tour de vis</value></data>
+  <data name="PecTurn" xml:space="preserve"><value>Tour {0}</value></data>
+  <data name="PecCurve" xml:space="preserve"><value>Courbe</value></data>
+  <data name="PecNoModel" xml:space="preserve"><value>Aucune courbe choisie : enregistrez-en une, importez-en une ou choisissez-en une ci-dessous.</value></data>
+  <data name="PecPeakToPeak" xml:space="preserve"><value>Crête à crête</value></data>
+  <data name="PecResidual" xml:space="preserve"><value>Résidu</value></data>
+  <data name="PecDrift" xml:space="preserve"><value>Dérive</value></data>
+  <data name="PecCurveChart" xml:space="preserve"><value>Courbe ajustée sur un tour de vis, avec ses points de mesure</value></data>
+  <data name="PecPlayback" xml:space="preserve"><value>Lecture</value></data>
+  <data name="PecPlaybackStart" xml:space="preserve"><value>Démarrer la lecture</value></data>
+  <data name="PecPlaybackStop" xml:space="preserve"><value>Arrêter la lecture</value></data>
+  <data name="HintPecPlaybackOn" xml:space="preserve"><value>Corriger la courbe choisie au fil de la rotation de la vis</value></data>
+  <data name="HintPecPlaybackOff" xml:space="preserve"><value>Arrêter la correction ; le suivi continue</value></data>
+  <data name="PecPlaybackOff" xml:space="preserve"><value>Arrêt</value></data>
+  <data name="PecDial" xml:space="preserve"><value>Phase de la vis {0} %</value></data>
+  <data name="PecTurnsPlayed" xml:space="preserve"><value>{0} tours</value></data>
+  <data name="PecStateOff" xml:space="preserve"><value>Arrêt</value></data>
+  <data name="PecStateCorrecting" xml:space="preserve"><value>Correction</value></data>
+  <data name="PecStateWaiting" xml:space="preserve"><value>En attente du suivi</value></data>
+  <data name="PecCorrection" xml:space="preserve"><value>Correction</value></data>
+  <data name="PecGain" xml:space="preserve"><value>Gain</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>Part de la courbe corrigée : 1 la corrige entièrement. Réduisez si la correction dépasse. 0 à 1,2.</value></data>
+  <data name="PecPhaseShift" xml:space="preserve"><value>Décalage de phase (°)</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Déplace la courbe le long de la vis ; une valeur positive la joue plus tôt. Ajustez en regardant le graphe de PHD2. -180 à 180.</value></data>
+  <data name="PecLive" xml:space="preserve"><value>Erreur en ascension droite récente : {0}″ RMS sur {1}</value></data>
+  <data name="PecLiveChart" xml:space="preserve"><value>Erreur récente en ascension droite</value></data>
+  <data name="PecModels" xml:space="preserve"><value>Courbes</value></data>
+  <data name="PecNoModels" xml:space="preserve"><value>Aucune courbe pour l'instant.</value></data>
+  <data name="PecImport" xml:space="preserve"><value>Importer un fichier JSON ou PEMPro</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Importer une courbe : JSON de ce serveur, ou fichier PEC EQMOD enregistré par PEMPro ou PECPrep</value></data>
+  <data name="PecImported" xml:space="preserve"><value>Importé sous {0}</value></data>
+  <data name="PecName" xml:space="preserve"><value>Nom</value></data>
+  <data name="PecMadeOn" xml:space="preserve"><value>Créé</value></data>
+  <data name="PecChoose" xml:space="preserve"><value>Lire {0}</value></data>
+  <data name="PecRename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="HintPecRename" xml:space="preserve"><value>Donner un nouveau nom à la courbe</value></data>
+  <data name="HintPecRenameSave" xml:space="preserve"><value>Garder le nouveau nom</value></data>
+  <data name="PecExportJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="HintPecExportJson" xml:space="preserve"><value>Télécharger la courbe au format JSON de ce serveur</value></data>
+  <data name="PecExportPemPro" xml:space="preserve"><value>PEMPro</value></data>
+  <data name="HintPecExportPemPro" xml:space="preserve"><value>Télécharger la courbe en fichier PEC EQMOD, que l'onglet EQMOD de PEMPro lit avec From File</value></data>
+  <data name="HintPecDelete" xml:space="preserve"><value>Supprimer le fichier de la courbe</value></data>
+  <data name="PecDeleteQuestion" xml:space="preserve"><value>Supprimer la courbe {0} ? Son fichier est effacé et ne peut pas être récupéré.</value></data>
+  <data name="PecCaptureCycles" xml:space="preserve"><value>Tours de vis à enregistrer</value></data>
+  <data name="TipPecCaptureCycles" xml:space="preserve"><value>Nombre de tours de vis enregistrés. Plus de tours lissent la turbulence. 1 à 5.</value></data>
+  <data name="PecHarmonics" xml:space="preserve"><value>Harmoniques</value></data>
+  <data name="TipPecHarmonics" xml:space="preserve"><value>Multiples de la fréquence de la vis ajustés. 5 couvre l'erreur de vis et d'engrenage de la plupart des montures. 1 à 10.</value></data>
+  <data name="PecWormPeriod" xml:space="preserve"><value>Période de la vis (s)</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondes d'un tour de vis, pour une monture qui ne l'indique pas. 0 interroge la monture. Pris en compte à la prochaine connexion.</value></data>
+  <data name="PecReversePhd" xml:space="preserve"><value>Inverser l'ascension droite de PHD2</value></data>
+  <data name="TipPecReversePhd" xml:space="preserve"><value>Si la lecture aggrave l'ascension droite dans PHD2, inversez-la ici et enregistrez à nouveau.</value></data>
+  <data name="PecPlayOnConnect" xml:space="preserve"><value>Lire à la connexion</value></data>
+  <data name="TipPecPlayOnConnect" xml:space="preserve"><value>Démarrer la lecture de la courbe choisie à chaque connexion. La phase de la vis n'est conservée que si la monture garde son compteur de pas.</value></data>
+  <data name="PecNote" xml:space="preserve"><value>La phase vient des pas du moteur d'ascension droite : les pointages ne la perdent pas. Éteindre la monture ou desserrer l'embrayage la perd : enregistrez à nouveau ou ajustez le décalage.</value></data>
+  <data name="SimulatorPeriodicError" xml:space="preserve"><value>Erreur périodique (″)</value></data>
+  <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Erreur de la vis simulée à sa fréquence propre, ± secondes d'arc, avec des 2e et 3e harmoniques plus faibles, pour essayer le PEC en intérieur. 0 à 60 ; 0 est une vis parfaite.</value></data>
+  <data name="PecOn" xml:space="preserve"><value>PEC actif</value></data>
+  <data name="PecOff" xml:space="preserve"><value>PEC arrêté</value></data>
+  <data name="HintPecButton" xml:space="preserve"><value>Lire la courbe PEC choisie, ou l'arrêter. Les courbes se créent et se choisissent dans l'onglet PEC.</value></data>
+  <data name="PecWarningTitle" xml:space="preserve"><value>Gardez la vis là où la courbe a été faite</value></data>
+  <data name="PecWarningPark" xml:space="preserve"><value>Parquez toujours la monture avant de l'éteindre, puis sortez-la du parking d'ici au retour.</value></data>
+  <data name="PecWarningMove" xml:space="preserve"><value>Ne la déplacez jamais à la main, embrayages desserrés, ni avec sa raquette quand ce serveur n'est pas connecté.</value></data>
+  <data name="PecWarningInvalid" xml:space="preserve"><value>Dans ces cas, la phase de la vis est perdue et la courbe ne correspond plus : enregistrez-en une nouvelle avant la lecture.</value></data>
+  <data name="PecTonight" xml:space="preserve"><value>PEC de la nuit</value></data>
+  <data name="PecTonightNote" xml:space="preserve"><value>Enregistre un tour de vis (environ {0}), puis choisit la courbe et la lit aussitôt. Elle vaut pour cette nuit : enregistrez-en une nouvelle à la prochaine séance.</value></data>
+  <data name="PecTonightStart" xml:space="preserve"><value>Enregistrer 1 tour et lire</value></data>
+  <data name="HintPecTonight" xml:space="preserve"><value>Suivez d'abord une étoile. À la fin du tour, la courbe est enregistrée sous Tonight et lue aussitôt.</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : cette courbe est probablement décalée par rapport à la vis. Enregistrez-en une nouvelle (le PEC de la nuit est le plus rapide), ou lisez-la quand même si vous savez que la monture n'a pas bougé.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : {0} est probablement décalée par rapport à la vis et devrait être refaite. L'utiliser quand même ?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : la courbe PEC est probablement décalée et devrait être refaite. L'utiliser quand même ?</value></data>
+  <data name="PecUseAnyway" xml:space="preserve"><value>L'utiliser quand même</value></data>
+  <data name="SimulatorWormPeriod" xml:space="preserve"><value>Période de la vis (s)</value></data>
+  <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondes pour un tour de la vis simulée, pour essayer l'enregistrement et la lecture PEC en quelques minutes. 0 garde la vis habituelle d'environ 431 s ; sinon 20 à 1200. Pris en compte à la prochaine connexion ; une courbe faite avec une autre période ne convient plus.</value></data>
+  <data name="TipShowPecTab" xml:space="preserve"><value>Affiche l'onglet PEC, pour enregistrer et lire la correction d'erreur périodique, et le bouton PEC de la carte Actions. Désactivé au départ ; désactivé, une courbe en lecture s'arrête.</value></data>
 </root>

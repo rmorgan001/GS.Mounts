@@ -220,6 +220,13 @@ public static class SettingsValidator
                 "Snap needs a timer above 0, a delay of 0 or more, at least 1 loop and sensible dither figures");
         if (slot.Phd is not { Port: >= 1 and <= 65535 } phd || string.IsNullOrWhiteSpace(phd.Host))
             yield return new("phd", "PHD2 needs a host and a port from 1 to 65535");
+        if (slot.Pec is not { } pec
+            || !(pec.Gain >= PecSettings.LeastGain && pec.Gain <= PecSettings.MostGain)
+            || !(pec.PhaseShiftDegrees >= -180 && pec.PhaseShiftDegrees <= 180)
+            || !(pec.WormPeriodSeconds >= 0 && pec.WormPeriodSeconds <= 7200)
+            || pec.CaptureCycles is < 1 or > 5 || pec.Harmonics is < 1 or > 10 || pec.Model is null)
+            yield return new("pec",
+                "PEC needs a gain of 0 to 1.2, a phase shift of -180 to 180 degrees, a worm period of 0 to 7200 seconds, 1 to 5 capture cycles and 1 to 10 harmonics");
         if (slot.DecBacklashSteps is < 0 or > SlotSettings.LargestBacklashSteps)
             yield return new("decBacklashSteps",
                 $"Declination backlash must be 0 to {SlotSettings.LargestBacklashSteps} steps");

@@ -1159,4 +1159,109 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipHealthPulseLatency" xml:space="preserve"><value>Wie lange ein Korrekturimpuls bis zum Senden wartet, in Abfragen. Gelb oder rot darüber.</value></data>
   <data name="TipHealthPulseAccuracy" xml:space="preserve"><value>Wie weit die Dauer der Korrekturimpulse vom Sollwert abweicht, in Millisekunden in beide Richtungen. Gelb oder rot darüber.</value></data>
   <data name="TipHealthLimits" xml:space="preserve"><value>Zeigt Gelb, wenn die Montierung sich einer Grenze bis auf so viele Grad nähert.</value></data>
+  <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
+  <data name="Pec" xml:space="preserve"><value>Periodische Fehlerkorrektur</value></data>
+  <data name="PecOptions" xml:space="preserve"><value>PEC-Einstellungen</value></data>
+  <data name="PecBack" xml:space="preserve"><value>Zurück zu PEC</value></data>
+  <data name="PecOpenWindow" xml:space="preserve"><value>PEC in eigenem Fenster öffnen</value></data>
+  <data name="PecOffline" xml:space="preserve"><value>Montierung verbinden, um PEC aufzuzeichnen oder abzuspielen.</value></data>
+  <data name="PecWorm" xml:space="preserve"><value>Schnecke</value></data>
+  <data name="PecSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="PecWormSteps" xml:space="preserve"><value>Schritte je Umdrehung</value></data>
+  <data name="PecPhase" xml:space="preserve"><value>Phase</value></data>
+  <data name="PecCapture" xml:space="preserve"><value>Aufzeichnung</value></data>
+  <data name="PecSource" xml:space="preserve"><value>Quelle</value></data>
+  <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, Guiding-Ausgabe aus</value></data>
+  <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, guidend</value></data>
+  <data name="PecSourceSimulator" xml:space="preserve"><value>Fehler des Simulators</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Einen Stern mit PHD2 im Loop verfolgen, Guiding-Ausgabe aus: seine Drift ist der Fehler der Schnecke. Am besten für die erste Kurve.</value></data>
+  <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Normal guiden: die Bewegung der Montierung wird zu dem addiert, was PHD2 noch sieht.</value></data>
+  <data name="PecSourceTipSimulator" xml:space="preserve"><value>Der eingebaute Schneckenfehler des Simulators, wie eine Guiding-Kamera ihn sähe. Größe im Setup einstellen.</value></data>
+  <data name="PecCycles" xml:space="preserve"><value>Schneckenumdrehungen</value></data>
+  <data name="PecStartCapture" xml:space="preserve"><value>Aufzeichnung starten</value></data>
+  <data name="HintPecStartCapture" xml:space="preserve"><value>Den Schneckenfehler über die gewählten Umdrehungen sammeln, dann eine Kurve anpassen und speichern. Die Wiedergabe stoppt währenddessen.</value></data>
+  <data name="HintPecStopCapture" xml:space="preserve"><value>Aufzeichnung ohne Kurve beenden</value></data>
+  <data name="PecStageIdle" xml:space="preserve"><value>Bereit</value></data>
+  <data name="PecStageCapturing" xml:space="preserve"><value>Zeichnet auf</value></data>
+  <data name="PecStageDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="PecStageFailed" xml:space="preserve"><value>Beendet</value></data>
+  <data name="PecCaptureProgress" xml:space="preserve"><value>Umdrehung {0} von {1}</value></data>
+  <data name="PecCaptureEnded" xml:space="preserve"><value>{0} von {1} Umdrehungen</value></data>
+  <data name="PecElapsed" xml:space="preserve"><value>{0} vergangen</value></data>
+  <data name="PecSamples" xml:space="preserve"><value>{0} Messpunkte</value></data>
+  <data name="PecMade" xml:space="preserve"><value>gespeichert als {0}</value></data>
+  <data name="PecCaptureChart" xml:space="preserve"><value>Aufgezeichneter Fehler, ein Band je Schneckenumdrehung</value></data>
+  <data name="PecTurn" xml:space="preserve"><value>Umdr. {0}</value></data>
+  <data name="PecCurve" xml:space="preserve"><value>Kurve</value></data>
+  <data name="PecNoModel" xml:space="preserve"><value>Keine Kurve gewählt: eine aufzeichnen, importieren oder unten wählen.</value></data>
+  <data name="PecPeakToPeak" xml:space="preserve"><value>Spitze-Spitze</value></data>
+  <data name="PecResidual" xml:space="preserve"><value>Rest</value></data>
+  <data name="PecDrift" xml:space="preserve"><value>Drift</value></data>
+  <data name="PecCurveChart" xml:space="preserve"><value>Angepasste Kurve über eine Schneckenumdrehung mit ihren Messpunkten</value></data>
+  <data name="PecPlayback" xml:space="preserve"><value>Wiedergabe</value></data>
+  <data name="PecPlaybackStart" xml:space="preserve"><value>Wiedergabe starten</value></data>
+  <data name="PecPlaybackStop" xml:space="preserve"><value>Wiedergabe stoppen</value></data>
+  <data name="HintPecPlaybackOn" xml:space="preserve"><value>Gewählte Kurve beim Drehen der Schnecke korrigieren</value></data>
+  <data name="HintPecPlaybackOff" xml:space="preserve"><value>Korrektur beenden; die Nachführung läuft weiter</value></data>
+  <data name="PecPlaybackOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="PecDial" xml:space="preserve"><value>Schneckenphase {0} %</value></data>
+  <data name="PecTurnsPlayed" xml:space="preserve"><value>{0} Umdr.</value></data>
+  <data name="PecStateOff" xml:space="preserve"><value>Aus</value></data>
+  <data name="PecStateCorrecting" xml:space="preserve"><value>Korrigiert</value></data>
+  <data name="PecStateWaiting" xml:space="preserve"><value>Wartet auf Nachführung</value></data>
+  <data name="PecCorrection" xml:space="preserve"><value>Korrektur</value></data>
+  <data name="PecGain" xml:space="preserve"><value>Verstärkung</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>Wie viel der Kurve korrigiert wird: 1 ist alles. Verringern, wenn die Korrektur überschießt. 0 bis 1,2.</value></data>
+  <data name="PecPhaseShift" xml:space="preserve"><value>Phasenverschiebung (°)</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Verschiebt die Kurve entlang der Schnecke; positiv spielt sie früher ab. Beim Beobachten des PHD2-Graphen anpassen. -180 bis 180.</value></data>
+  <data name="PecLive" xml:space="preserve"><value>Rektaszensionsfehler zuletzt: {0}″ RMS über {1}</value></data>
+  <data name="PecLiveChart" xml:space="preserve"><value>Rektaszensionsfehler der letzten Zeit</value></data>
+  <data name="PecModels" xml:space="preserve"><value>Kurven</value></data>
+  <data name="PecNoModels" xml:space="preserve"><value>Noch keine Kurven.</value></data>
+  <data name="PecImport" xml:space="preserve"><value>JSON- oder PEMPro-Datei importieren</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Eine Kurve übernehmen: JSON dieses Servers oder eine von PEMPro oder PECPrep gespeicherte EQMOD-PEC-Datei</value></data>
+  <data name="PecImported" xml:space="preserve"><value>Importiert als {0}</value></data>
+  <data name="PecName" xml:space="preserve"><value>Name</value></data>
+  <data name="PecMadeOn" xml:space="preserve"><value>Erstellt</value></data>
+  <data name="PecChoose" xml:space="preserve"><value>{0} abspielen</value></data>
+  <data name="PecRename" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="HintPecRename" xml:space="preserve"><value>Der Kurve einen neuen Namen geben</value></data>
+  <data name="HintPecRenameSave" xml:space="preserve"><value>Neuen Namen übernehmen</value></data>
+  <data name="PecExportJson" xml:space="preserve"><value>JSON</value></data>
+  <data name="HintPecExportJson" xml:space="preserve"><value>Kurve als JSON dieses Servers herunterladen</value></data>
+  <data name="PecExportPemPro" xml:space="preserve"><value>PEMPro</value></data>
+  <data name="HintPecExportPemPro" xml:space="preserve"><value>Kurve als EQMOD-PEC-Datei herunterladen, die PEMPros EQMOD-Reiter mit From File liest</value></data>
+  <data name="HintPecDelete" xml:space="preserve"><value>Datei der Kurve löschen</value></data>
+  <data name="PecDeleteQuestion" xml:space="preserve"><value>Kurve {0} löschen? Ihre Datei wird entfernt und kann nicht wiederhergestellt werden.</value></data>
+  <data name="PecCaptureCycles" xml:space="preserve"><value>Aufzuzeichnende Umdrehungen</value></data>
+  <data name="TipPecCaptureCycles" xml:space="preserve"><value>Wie viele Schneckenumdrehungen aufgezeichnet werden. Mehr Umdrehungen mitteln das Seeing heraus. 1 bis 5.</value></data>
+  <data name="PecHarmonics" xml:space="preserve"><value>Harmonische</value></data>
+  <data name="TipPecHarmonics" xml:space="preserve"><value>Angepasste Vielfache der Schneckenfrequenz. 5 deckt bei den meisten Montierungen Schnecken- und Getriebefehler ab. 1 bis 10.</value></data>
+  <data name="PecWormPeriod" xml:space="preserve"><value>Schneckenperiode (s)</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Sekunden einer Schneckenumdrehung, für Montierungen ohne Angabe. 0 fragt die Montierung. Gilt ab der nächsten Verbindung.</value></data>
+  <data name="PecReversePhd" xml:space="preserve"><value>PHD2-Rektaszension umkehren</value></data>
+  <data name="TipPecReversePhd" xml:space="preserve"><value>Wenn die Wiedergabe PHD2s Rektaszension verschlechtert, hier umkehren und neu aufzeichnen.</value></data>
+  <data name="PecPlayOnConnect" xml:space="preserve"><value>Beim Verbinden abspielen</value></data>
+  <data name="TipPecPlayOnConnect" xml:space="preserve"><value>Wiedergabe der gewählten Kurve bei jeder Verbindung starten. Die Schneckenphase bleibt nur erhalten, solange die Montierung ihren Schrittzähler behält.</value></data>
+  <data name="PecNote" xml:space="preserve"><value>Die Phase kommt aus den Schritten des RA-Motors, Schwenks verlieren sie daher nicht. Ausschalten oder Kupplung lösen verliert die Phase: neu aufzeichnen oder Phase verschieben.</value></data>
+  <data name="SimulatorPeriodicError" xml:space="preserve"><value>Periodischer Fehler (″)</value></data>
+  <data name="TipSimulatorPeriodicError" xml:space="preserve"><value>Fehler der simulierten Schnecke bei ihrer Grundfrequenz, ± Bogensekunden, mit kleineren zweiten und dritten Harmonischen, um PEC drinnen zu testen. 0 bis 60; 0 ist eine perfekte Schnecke.</value></data>
+  <data name="PecOn" xml:space="preserve"><value>PEC an</value></data>
+  <data name="PecOff" xml:space="preserve"><value>PEC aus</value></data>
+  <data name="HintPecButton" xml:space="preserve"><value>Gewählte PEC-Kurve abspielen oder stoppen. Kurven werden im PEC-Reiter erstellt und gewählt.</value></data>
+  <data name="PecWarningTitle" xml:space="preserve"><value>Die Schnecke dort halten, wo die Kurve entstand</value></data>
+  <data name="PecWarningPark" xml:space="preserve"><value>Die Montierung vor dem Ausschalten immer parken und danach hier wieder entparken.</value></data>
+  <data name="PecWarningMove" xml:space="preserve"><value>Nie von Hand, mit gelösten Kupplungen oder mit der eigenen Handsteuerung bewegen, solange dieser Server nicht verbunden ist.</value></data>
+  <data name="PecWarningInvalid" xml:space="preserve"><value>Geschieht eines davon, ist die Schneckenphase verloren und die Kurve passt nicht mehr: vor der Wiedergabe neu aufzeichnen.</value></data>
+  <data name="PecTonight" xml:space="preserve"><value>PEC für heute Nacht</value></data>
+  <data name="PecTonightNote" xml:space="preserve"><value>Zeichnet eine Schneckenumdrehung auf (etwa {0}), wählt die Kurve und spielt sie sofort ab. Sie gilt für heute Nacht: in der nächsten Sitzung neu aufzeichnen.</value></data>
+  <data name="PecTonightStart" xml:space="preserve"><value>1 Umdrehung aufzeichnen und abspielen</value></data>
+  <data name="HintPecTonight" xml:space="preserve"><value>Zuerst einen Stern nachführen. Nach der Umdrehung wird die Kurve als Tonight gespeichert und sofort abgespielt.</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>Die Montierung war beim Verbinden nicht geparkt, daher passt diese Kurve wahrscheinlich nicht mehr zur Schnecke. Neu aufzeichnen (am schnellsten mit PEC für heute Nacht) oder trotzdem abspielen, wenn sicher ist, dass die Montierung nicht bewegt wurde.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>Die Montierung war beim Verbinden nicht geparkt, daher passt {0} wahrscheinlich nicht mehr zur Schnecke und sollte neu aufgezeichnet werden. Trotzdem verwenden?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>Die Montierung war beim Verbinden nicht geparkt: die PEC-Kurve passt wahrscheinlich nicht mehr und sollte neu aufgezeichnet werden. Trotzdem verwenden?</value></data>
+  <data name="PecUseAnyway" xml:space="preserve"><value>Trotzdem verwenden</value></data>
+  <data name="SimulatorWormPeriod" xml:space="preserve"><value>Schneckenperiode (s)</value></data>
+  <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Sekunden für eine Umdrehung der simulierten Schnecke, damit PEC-Aufzeichnung und Wiedergabe in Minuten getestet werden können. 0 behält die übliche Schnecke von etwa 431 s; sonst 20 bis 1200. Gilt ab der nächsten Verbindung; eine Kurve mit anderer Periode passt nicht mehr.</value></data>
+  <data name="TipShowPecTab" xml:space="preserve"><value>Zeigt den PEC-Reiter zum Aufzeichnen und Abspielen der periodischen Fehlerkorrektur sowie die PEC-Schaltfläche auf der Aktionen-Karte. Anfangs aus; ausgeschaltet stoppt eine laufende Kurve.</value></data>
 </root>

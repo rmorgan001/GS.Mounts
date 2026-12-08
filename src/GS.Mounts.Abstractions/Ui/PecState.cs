@@ -1,0 +1,105 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Pec;
+
+namespace GS.Mounts.Abstractions.Ui;
+
+/// <summary>Where a capture's right ascension errors come from.</summary>
+public enum PecSource
+{
+    /// <summary>PHD2 watching the star with its guide output off: the error is the drift itself.</summary>
+    PhdUnguided,
+    /// <summary>PHD2 guiding: the error is what is left plus what the mount's own movement took out.</summary>
+    PhdGuided,
+    /// <summary>The Simulator's own periodic error, seen as a guide camera would.</summary>
+    Simulator
+}
+
+/// <summary>Where a capture stands.</summary>
+public enum PecCaptureStage
+{
+    /// <summary>None.</summary>
+    Idle,
+    /// <summary>Gathering errors.</summary>
+    Capturing,
+    /// <summary>Finished: the model is saved.</summary>
+    Done,
+    /// <summary>Ended without a model.</summary>
+    Failed
+}
+
+/// <summary>A capture as the page draws it.</summary>
+/// <param name="Stage">Where it stands.</param>
+/// <param name="Source">Where the errors come from.</param>
+/// <param name="TargetCycles">Worm turns asked for.</param>
+/// <param name="CyclesDone">Worm turns gathered so far.</param>
+/// <param name="ElapsedSeconds">Since it began.</param>
+/// <param name="Samples">What has been gathered, oldest first.</param>
+/// <param name="StartCycles">The worm turn count at the start, so that the page can mark each turn.</param>
+/// <param name="Message">Why it failed, or what it is waiting for.</param>
+/// <param name="ModelName">The model it made.</param>
+public sealed record PecCaptureState(
+    PecCaptureStage Stage, PecSource Source, int TargetCycles, double CyclesDone, double ElapsedSeconds,
+    IReadOnlyList<PecSample> Samples, double StartCycles, string? Message, string? ModelName)
+{
+    /// <summary>Nothing captured.</summary>
+    public static PecCaptureState None { get; } =
+        new(PecCaptureStage.Idle, PecSource.PhdUnguided, 0, 0, 0, [], 0, null, null);
+}
+
+/// <summary>PEC at a glance, for the Actions card: cheap to read on every refresh.</summary>
+/// <param name="Ready">A curve is chosen and the connected mount can play it.</param>
+/// <param name="Playing">Playback is on.</param>
+/// <param name="OutOfSync">
+/// The chosen curve was made before this connection and the mount was not parked when it connected: its worm phase is
+/// probably lost.
+/// </param>
+public readonly record struct PecStatus(bool Ready, bool Playing, bool OutOfSync = false);
+
+/// <summary>A saved model, as listed.</summary>
+public sealed record PecModelSummary(
+    string Name, DateTime CreatedUtc, string Source, int Cycles, double PeakToPeakArcseconds,
+    double ResidualRmsArcseconds);
+
+/// <summary>A slot's PEC as its tab shows it.</summary>
+/// <param name="Available">The connected mount can have PEC.</param>
+/// <param name="Unavailable">Why not, when it cannot.</param>
+/// <param name="WormPeriodSeconds">Seconds of one worm turn, once known.</param>
+/// <param name="StepsPerWormCycle">Motor steps of a worm turn, once known.</param>
+/// <param name="Phase">The worm's phase now, in [0, 1), when connected.</param>
+/// <param name="Capture">The capture under way or last made.</param>
+/// <param name="Models">The saved models, newest first.</param>
+/// <param name="Selected">The model chosen for playback.</param>
+/// <param name="Playback">Where playback stands.</param>
+public sealed record PecPanelState(
+    bool Available, string? Unavailable, double? WormPeriodSeconds, double? StepsPerWormCycle, double? Phase,
+    PecCaptureState Capture, IReadOnlyList<PecModelSummary> Models, PecModel? Selected, PecPlaybackState Playback)
+{
+    /// <summary>
+    /// The right ascension error lately seen, west positive: from PHD2, or the Simulator's own. Shows playback at work.
+    /// </summary>
+    public IReadOnlyList<PecSample> Trace { get; init; } = [];
+
+    /// <summary>
+    /// The chosen curve was made before this connection, and the mount was not parked when it connected: the worm's
+    /// phase is probably not the curve's any more.
+    /// </summary>
+    public bool OutOfSync { get; init; }
+
+    /// <summary>No PEC here.</summary>
+    public static PecPanelState None { get; } =
+        new(false, null, null, null, null, PecCaptureState.None, [], null, default);
+}

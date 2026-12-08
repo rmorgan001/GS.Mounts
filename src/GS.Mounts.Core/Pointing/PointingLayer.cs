@@ -116,6 +116,7 @@ public sealed class PointingLayer : IDisposable
     private TrackingRate _rate = TrackingRate.Sidereal;
     private double _raOffset;
     private double _decOffset;
+    private double _pecRate;
     private double _guideRateRa;
     private double _guideRateDec;
     // The way the last declination guide pulse turned its axis.
@@ -695,6 +696,28 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// The periodic error correction now playing, arcseconds of hour angle a second, west positive. Applied at any
+    /// tracking rate of an equatorial mount, and kept apart from <see cref="RightAscensionRate"/>.
+    /// </summary>
+    public double PecRate
+    {
+        get => _pecRate;
+        set
+        {
+            if (!double.IsFinite(value) || Math.Abs(value) > MaximumPecRate)
+                throw new ArgumentOutOfRangeException(nameof(PecRate), value,
+                    $"A periodic error correction is at most {MaximumPecRate} arcseconds a second");
+            if (AltAz && value != 0)
+                throw new InvalidOperationException("Periodic error correction needs an equatorial mount");
+            if (value == _pecRate) return;
+            ChangeRates(() => _pecRate = value);
+        }
+    }
+
+    /// <summary>The largest correction taken: a tenth of the sidereal rate, far more than any worm needs.</summary>
+    public const double MaximumPecRate = 1.5;
+
     private void RequireOffset(double value, string name)
     {
         if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(name, value, $"{name} must be a number");
@@ -718,7 +741,8 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private TrackingState State => new(_tracking, _rate, _raOffset, _decOffset, _options.BaseRates.For(_rate));
+    private TrackingState State =>
+        new(_tracking, _rate, _raOffset, _decOffset, _options.BaseRates.For(_rate), _pecRate);
 
     private void ApplyTracking(bool on) => Commanding(() =>
     {

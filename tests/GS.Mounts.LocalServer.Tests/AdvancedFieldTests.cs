@@ -27,7 +27,8 @@ namespace GS.Mounts.LocalServer.Tests;
 public sealed class AdvancedFieldTests : IDisposable
 {
     private static readonly string[] Numbers =
-        ["maximumRate", "acceleration", "latencyMilliseconds", "jitterMilliseconds"];
+        ["maximumRate", "acceleration", "latencyMilliseconds", "jitterMilliseconds", "periodicErrorArcseconds",
+            "wormPeriodSeconds"];
 
     private readonly SessionHarness _h = new();
 

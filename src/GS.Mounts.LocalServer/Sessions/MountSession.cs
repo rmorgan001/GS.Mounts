@@ -77,11 +77,32 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>PHD2's guide steps, for the slot's pulse chart.</summary>
     public PhdFeed Phd { get; } = new(services.Time);
 
+    private PecEngine? _pec;
+
+    /// <summary>The slot's software periodic error correction, started the first time it is asked for.</summary>
+    public PecEngine Pec
+    {
+        get
+        {
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                return _pec ??= new PecEngine(slot, services, this);
+            }
+        }
+    }
+
     /// <summary>
     /// The mount went, or would not come, because something failed: its link was lost, a connection attempt failed,
     /// or it could not be reconnected after sleep. Over once a connection succeeds or the owner disconnects.
     /// </summary>
     public bool LostToFault => _lostToFault;
+
+    /// <summary>
+    /// The mount was parked when the present connection was made, so its step count, and with it a PEC curve's worm
+    /// phase, carries on from the last session.
+    /// </summary>
+    public bool ConnectedAtPark { get; private set; }
 
     /// <summary>When the present connection was made, or null.</summary>
     public DateTime? ConnectedSinceUtc =>
@@ -205,9 +226,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             _opening = false;
         }
         _lostToFault = false;
+        ConnectedAtPark = _connection.Mount.Layer.AtPark;
         Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
+        // Started now, and not when its tab is first drawn, so that a curve can play by itself on connecting.
+        if (services.Settings.GetSlot(slot).ShowPecTab) _ = Pec;
     }
 
     /// <summary>The mount is connected.</summary>
@@ -220,8 +244,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public void ApplySettings()
     {
         // A link chosen again ends the notice that a client took it away.
-        if (services.Settings.GetSlot(slot).Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
+        var settings = services.Settings.GetSlot(slot);
+        if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         _connection?.Apply();
+        // PEC switched off stops a curve playing; nothing else can then switch it off.
+        PecEngine? pec;
+        lock (_gate) pec = _pec;
+        if (!settings.ShowPecTab) pec?.SetPlayback(false);
     }
 
     /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
@@ -360,6 +389,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         {
             if (_disposed) return;
             _disposed = true;
+            _pec?.Dispose();
             Phd.Dispose();
             _health?.Dispose();
             closing = _last = _last.ContinueWith(_ =>

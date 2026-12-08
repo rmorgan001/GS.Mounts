@@ -1,0 +1,19 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/pec"
+@layout HelpLayout
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+<PageTitle>@Text["Pec"] - @Text["Mount", Slot]</PageTitle>
+
+<CardWindow Slot="Slot" Kind="pec-window">
+    <ChildContent Context="view">
+        <PecCard Slot="Slot" Panel="Directory.Panel(Slot)" State="view.State" />
+    </ChildContent>
+</CardWindow>
+
+@code {
+    [Parameter]
+    public int Slot { get; set; }
+}

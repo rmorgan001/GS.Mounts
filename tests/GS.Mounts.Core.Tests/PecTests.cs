@@ -1,0 +1,234 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Pec;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.Core.Tests;
+
+/// <summary>Periodic error correction: the fit, the worm phase and playback.</summary>
+public sealed class PecTests
+{
+    private const double Period = 479;
+
+    // ±12" at the worm's own frequency, ±4" at twice it.
+    private static double Curve(double phase)
+    {
+        var theta = 2 * Math.PI * phase;
+        return 12 * Math.Sin(theta + 0.4) + 4 * Math.Sin(2 * theta - 1.1);
+    }
+
+    // Seeing of ±1.5", 0.05"/s of drift from polar misalignment and an offset, every two seconds.
+    private static List<PecSample> Captured(int cycles, int seed = 7)
+    {
+        var random = new Random(seed);
+        var samples = new List<PecSample>();
+        for (double t = 0; t < cycles * Period; t += 2)
+        {
+            var turns = 0.137 + t / Period;
+            samples.Add(new PecSample(t, turns, Curve(turns) + 0.05 * t + 3 + (random.NextDouble() * 3 - 1.5)));
+        }
+        return samples;
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void A_noisy_drifting_capture_gives_back_the_curve(int cycles)
+    {
+        var fit = PecCurveFitter.Fit(Captured(cycles));
+        var model = PecCurveFitter.ToModel(fit, "t", DateTime.UtcNow, "Test", Period, 0, 0, 1, cycles);
+
+        model.Amplitude(1).ShouldBe(12, 0.3);
+        model.Amplitude(2).ShouldBe(4, 0.3);
+        model.Amplitude(3).ShouldBeLessThan(0.3);
+        model.DriftArcsecondsPerSecond.ShouldBe(0.05, 0.002);
+        for (var i = 0; i < 360; i++) model.Error(i / 360.0).ShouldBe(Curve(i / 360.0), 0.5);
+    }
+
+    [Fact]
+    public void A_wild_sample_is_left_out()
+    {
+        var samples = Captured(2);
+        samples[50] = samples[50] with { ErrorArcseconds = 200 };
+
+        var fit = PecCurveFitter.Fit(samples);
+
+        fit.Rejected.ShouldBe(1);
+        fit.ResidualRmsArcseconds.ShouldBeLessThan(1.2);
+    }
+
+    [Fact]
+    public void Less_than_a_worm_turn_is_refused()
+    {
+        Should.Throw<ArgumentException>(() => PecCurveFitter.Fit(Captured(1).Take(100).ToList()));
+    }
+
+    [Fact]
+    public void The_slope_is_the_derivative_of_the_curve()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(3)), "t", DateTime.UtcNow, "Test", Period, 0,
+            0, 1, 3);
+        const double h = 1e-6;
+        for (var i = 0; i < 36; i++)
+        {
+            var p = i / 36.0;
+            var numeric = (model.Error(p + h) - model.Error(p - h)) / (2 * h) / (2 * Math.PI);
+            model.Slope(p).ShouldBe(numeric, 1e-3);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(25_600, 0.5)]
+    [InlineData(51_200, 0)]
+    [InlineData(-12_800, 0.75)]
+    [InlineData(1_000_000 + 12_800, 0.25)]
+    public void Phase_comes_from_steps_whatever_the_slews_between(long steps, double phase)
+    {
+        WormPhaseTracker.Phase(steps, steps >= 1_000_000 ? 1_000_000 : 0, 51_200).ShouldBe(phase, 1e-12);
+    }
+
+    [Fact]
+    public void Phase_falls_back_to_time()
+    {
+        var time = new FakeTimeProvider();
+        var tracker = WormPhaseTracker.FromTime(Period, time);
+        time.Advance(TimeSpan.FromSeconds(Period * 2.25));
+
+        tracker.PhaseNow().ShouldBe(0.25, 1e-9);
+    }
+
+    [Fact]
+    public void Playback_takes_the_error_out()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(3)), "t", DateTime.UtcNow, "Test", Period,
+            51_200, 0, 1, 3);
+        var time = new FakeTimeProvider();
+        var mount = new FakeMount();
+        var playback = new PecPlaybackController(mount, model, time);
+        double added = 0, worst = 0;
+        for (double t = 0; t < 3 * Period; t += 0.25)
+        {
+            time.Advance(TimeSpan.FromSeconds(0.25));
+            var turns = 0.137 + t / Period;
+            mount.Steps = (long)Math.Round(turns * 51_200);
+            playback.Step();
+            added += mount.Rate * 0.25;
+            if (t > PecPlaybackController.RampSeconds * 4) worst = Math.Max(worst, Math.Abs(Curve(turns) + added));
+        }
+
+        // Left with the ramp's small share of the first seconds and the curve's own misfit.
+        var start = Curve(0.137);
+        (worst - Math.Abs(start)).ShouldBeLessThan(2.5);
+        playback.State.Cycles.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Playback_stands_aside_while_slewing()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(2)), "t", DateTime.UtcNow, "Test", Period,
+            51_200, 0, 1, 2);
+        var time = new FakeTimeProvider();
+        var mount = new FakeMount { Steps = 12_800 };
+        var playback = new PecPlaybackController(mount, model, time);
+        for (var i = 0; i < 40; i++)
+        {
+            time.Advance(TimeSpan.FromSeconds(0.25));
+            playback.Step();
+        }
+        mount.Rate.ShouldNotBe(0);
+
+        mount.Slewing = true;
+        playback.Step();
+
+        mount.Rate.ShouldBe(0);
+        playback.State.Active.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Gain_and_shift_are_kept_in_range()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(2)), "t", DateTime.UtcNow, "Test", Period, 0,
+            0, 1, 2);
+        var playback = new PecPlaybackController(new FakeMount(), model);
+
+        Should.Throw<ArgumentOutOfRangeException>(() => playback.Gain = 1.3);
+        Should.Throw<ArgumentOutOfRangeException>(() => playback.PhaseShiftDegrees = 181);
+    }
+
+    [Fact]
+    public void The_solver_solves()
+    {
+        var x = LinearSolver.Solve(new double[,] { { 0, 2, 1 }, { 1, 1, 1 }, { 2, 1, 3 } }, [7, 6, 13]);
+
+        x[0].ShouldBe(1, 1e-12);
+        x[1].ShouldBe(2, 1e-12);
+        x[2].ShouldBe(3, 1e-12);
+    }
+
+    [Fact]
+    public void A_model_goes_out_and_comes_back_as_an_EQMOD_PEC_file()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(3)), "Night one", DateTime.UtcNow, "Test",
+            Period, 51_200, 0, 1, 3);
+
+        var text = EqmodPecFile.Write(model);
+        var back = EqmodPecFile.Read(text, "Back", DateTime.UtcNow);
+
+        text.ShouldContain("!WormPeriod=479");
+        text.ShouldContain("!StepsPerWorm=51200");
+        back.WormPeriodSeconds.ShouldBe(479);
+        back.StepsPerWormCycle.ShouldBe(51_200);
+        back.PhaseDirection.ShouldBe(1);
+        for (var i = 0; i < 36; i++) back.Error(i / 36.0).ShouldBe(model.Error(i / 36.0), 0.05);
+    }
+
+    [Fact]
+    public void An_EQMOD_file_as_PECPrep_writes_it_is_read()
+    {
+        var text = new System.Text.StringBuilder("# EQMOD HEQ5/6 V2.00w\n!WormPeriod=479\n!StepsPerWorm=51200\n# time - motor - smoothed PE\n");
+        for (var t = 0; t < 479; t++)
+        {
+            var motor = (43_740 + (long)Math.Round(t * 51_200 / 479.0)) % 51_200;
+            text.Append(System.FormattableString.Invariant($"{t} {motor} {5 * Math.Sin(2 * Math.PI * motor / 51_200.0):0.0000}\n"));
+        }
+
+        var model = EqmodPecFile.Read(text.ToString(), "PECPrep", DateTime.UtcNow);
+
+        model.Amplitude(1).ShouldBe(5, 0.05);
+        model.Error(0.25).ShouldBe(5, 0.05);
+    }
+
+    [Fact]
+    public void A_file_without_its_keys_is_refused()
+    {
+        Should.Throw<FormatException>(() => EqmodPecFile.Read("0 1 2\n1 2 3\n", "x", DateTime.UtcNow));
+    }
+
+    private sealed class FakeMount : IPecMount
+    {
+        public long Steps { get; set; }
+        public double Rate { get; private set; }
+        public bool Slewing { get; set; }
+        public long GetRaMotorSteps() => Steps;
+        public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec) => Rate = arcsecPerSec;
+        public bool IsTracking => true;
+        public bool IsSlewing => Slewing;
+    }
+}

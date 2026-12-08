@@ -272,6 +272,12 @@ public sealed record SlotSettings
     /// <summary>The Stats tab is shown on the mount's pages.</summary>
     public bool ShowStatsTab { get; init; } = true;
 
+    /// <summary>
+    /// The PEC tab is shown on the mount's pages, with the PEC button on its Actions card. Off to start with; off, no
+    /// curve is captured or played.
+    /// </summary>
+    public bool ShowPecTab { get; init; }
+
     /// <summary>The spiral search's steps and limits.</summary>
     public SpiralSettings Spiral { get; init; } = new();
 
@@ -301,6 +307,9 @@ public sealed record SlotSettings
 
     /// <summary>Where PHD2 listens, for the pulse chart and for dithering.</summary>
     public PhdSettings Phd { get; init; } = new();
+
+    /// <summary>Software periodic error correction: capture and playback.</summary>
+    public PecSettings Pec { get; init; } = new();
 
     /// <summary>
     /// Motor steps of extra declination travel given to a guide pulse that reverses direction, to take up the

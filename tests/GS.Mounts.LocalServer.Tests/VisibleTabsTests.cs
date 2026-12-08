@@ -63,6 +63,29 @@ public sealed class VisibleTabsTests : IDisposable
     }
 
     [Fact]
+    public void The_pec_tab_is_off_until_it_is_chosen()
+    {
+        new SlotSettings { Slot = 1 }.ShowPecTab.ShouldBeFalse();
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("pec").ShouldBeFalse();
+
+        _h.Configure(1, s => s with { ShowPecTab = true });
+
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("pec").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Setup_switches_the_pec_tab()
+    {
+        var view = Setup();
+        view.ShowPecTab.ShouldBeFalse();
+        view.ShowPecTab = true;
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).ShowPecTab.ShouldBeTrue();
+    }
+
+    [Fact]
     public void The_main_tab_and_setup_cannot_be_hidden()
     {
         var view = new MountDashboardViewModel(Directory.Panel(1));

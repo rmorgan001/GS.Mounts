@@ -240,7 +240,8 @@ internal static class Server
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),
                 Drivers = drivers, KeepAwake = new WindowsKeepAwake(), Voice = voice, Alerts = alerts,
                 ClockSync = clockSync, SerialPorts = System.IO.Ports.SerialPort.GetPortNames,
-                HealthText = new Health.HealthText(Language)
+                HealthText = new Health.HealthText(Language),
+                PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null
             });
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.
