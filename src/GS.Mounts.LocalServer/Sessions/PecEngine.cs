@@ -70,6 +70,7 @@ public sealed class PecEngine : IDisposable
     // The last auto home seen to succeed on the present connection, so that each is taken up once.
     private AutoHomeOutcome? _lastHome;
     private int _lastReSyncs;
+    private bool _watching;
     // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
@@ -114,6 +115,7 @@ public sealed class PecEngine : IDisposable
                 _worm?.StepsPerCycle, phase, _captureState, models, selected, playback)
             {
                 Trace = [.. _trace],
+                Watching = _watching,
                 OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name),
                 SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
                 HomeWouldSync = selected is not null && _playback is null && OutOfSync(selected.Name)
@@ -352,6 +354,24 @@ public sealed class PecEngine : IDisposable
 
     // ---- Playback -------------------------------------------------------------------------------------------
 
+    /// <summary>Draws the mount's error as it is, with no curve playing; the chart is cleared when it stops.</summary>
+    /// <param name="on">Start, or stop.</param>
+    public void SetWatch(bool on)
+    {
+        lock (_gate)
+        {
+            if (on)
+            {
+                _ = _session.Mount;
+                _watching = true;
+            }
+            else
+            {
+                _watching = false;
+            }
+        }
+    }
+
     /// <summary>Starts or stops playback of the chosen model.</summary>
     /// <param name="on">Start, or stop.</param>
     /// <param name="evenIfOutOfSync">Start a curve that is probably out of step, as the owner agreed to.</param>
@@ -476,6 +496,7 @@ public sealed class PecEngine : IDisposable
             _worm = null;
             _unavailable = null;
             _madeNow.Clear();
+            _watching = false;
             _lastHome = mount?.Layer.AutoHomeOutcome;
             _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
             // Not parked, the step count may have started afresh: it counts from something new until an auto home. A
@@ -688,7 +709,7 @@ public sealed class PecEngine : IDisposable
     {
         // Watched only while a capture, a resync or playback is under way: otherwise there is nothing to watch, and the
         // chart is left empty until there is.
-        if (_capture is null && _playback is null)
+        if (_capture is null && _playback is null && !_watching)
         {
             if (_trace.Count > 0 || _traceBase is not null) ResetTrace();
             return;

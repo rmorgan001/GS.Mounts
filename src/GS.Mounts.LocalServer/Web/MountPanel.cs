@@ -205,6 +205,12 @@ public sealed class MountPanel(
         session.Pec.SetPlayback(on, evenIfOutOfSync);
     }
 
+    public void SetPecWatch(bool on)
+    {
+        Ui("SetPecWatch", on.ToString());
+        session.Pec.SetWatch(on);
+    }
+
     public void SetPecGain(double gain)
     {
         Ui("SetPecGain", gain.ToString(System.Globalization.CultureInfo.InvariantCulture));

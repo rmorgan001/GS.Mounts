@@ -1223,7 +1223,10 @@
   <data name="PecPhaseShift" xml:space="preserve"><value>相位偏移（°）</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>沿蜗杆移动曲线；正值使其提前。可边看 PHD2 图边微调。-180 到 180。</value></data>
   <data name="PecLive" xml:space="preserve"><value>近期赤经误差：{1} 内 RMS {0}″</value></data>
-  <data name="PecLiveIdle" xml:space="preserve"><value>回放、捕获或重新同步进行时，赤道仪的误差会绘制在此处。</value></data>
+  <data name="PecLiveIdle" xml:space="preserve"><value>回放、捕获、重新同步或观察进行时，赤道仪的误差会绘制在此处。</value></data>
+  <data name="PecWatch" xml:space="preserve"><value>观察</value></data>
+  <data name="PecWatchStop" xml:space="preserve"><value>停止观察</value></data>
+  <data name="HintPecWatch" xml:space="preserve"><value>不回放曲线，直接绘制赤道仪当前的误差。再次按下停止。</value></data>
   <data name="PecLiveChart" xml:space="preserve"><value>近期赤经误差</value></data>
   <data name="PecModels" xml:space="preserve"><value>曲线列表</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>尚无曲线。</value></data>
