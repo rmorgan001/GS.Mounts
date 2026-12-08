@@ -1162,6 +1162,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
   <data name="Pec" xml:space="preserve"><value>Correzione dell'errore periodico</value></data>
   <data name="PecOptions" xml:space="preserve"><value>Impostazioni PEC</value></data>
+  <data name="PecHelp" xml:space="preserve"><value>Guida passo passo alla PEC</value></data>
   <data name="PecBack" xml:space="preserve"><value>Torna al PEC</value></data>
   <data name="PecOpenWindow" xml:space="preserve"><value>Apri il PEC in una finestra propria</value></data>
   <data name="PecOffline" xml:space="preserve"><value>Collega la montatura per registrare o riprodurre il PEC.</value></data>

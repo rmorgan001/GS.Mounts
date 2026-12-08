@@ -18,6 +18,11 @@
                 title="@Text[_turned ? "PecBack" : "PecOptions"]" aria-label="@Text[_turned ? "PecBack" : "PecOptions"]">
             <MenuIcon Name="@(_turned ? "mount" : "settings")" />
         </button>
+        @* The step-by-step guide to PEC, in the help window, at its section. *@
+        <a class="breakout pec-help" href="help#pec" target="gs-mounts-help" title="@Text["PecHelp"]" aria-label="@Text["PecHelp"]"
+           onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">
+            <MenuIcon Name="help" />
+        </a>
         @if (Breakout)
         {
             var address = $"mount/{Slot}/pec";

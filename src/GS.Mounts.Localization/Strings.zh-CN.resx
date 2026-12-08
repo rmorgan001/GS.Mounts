@@ -1162,6 +1162,7 @@
   <data name="TabPec" xml:space="preserve"><value>PEC</value></data>
   <data name="Pec" xml:space="preserve"><value>周期误差校正</value></data>
   <data name="PecOptions" xml:space="preserve"><value>PEC 设置</value></data>
+  <data name="PecHelp" xml:space="preserve"><value>PEC 分步帮助</value></data>
   <data name="PecBack" xml:space="preserve"><value>返回 PEC</value></data>
   <data name="PecOpenWindow" xml:space="preserve"><value>在单独窗口中打开 PEC</value></data>
   <data name="PecOffline" xml:space="preserve"><value>连接赤道仪后才能采集或回放 PEC。</value></data>

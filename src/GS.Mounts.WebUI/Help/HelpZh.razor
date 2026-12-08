@@ -10,6 +10,7 @@
         <li><a href="help#sites">观测地点</a></li>
         <li><a href="help#limits">限位与导星速率</a></li>
         <li><a href="help#dashboard">操作赤道仪</a></li>
+        <li><a href="help#pec">周期误差校正（PEC）</a></li>
         <li><a href="help#health">赤道仪健康状态</a></li>
         <li><a href="help#ascom">ASCOM 应用程序与脚本</a></li>
         <li><a href="help#import">从 GSServer 导入</a></li>
@@ -251,6 +252,38 @@
                 等待间隔后重复。开启<strong>使用 PHD2 抖动</strong>时，曝光之间由 PHD2 抖动并稳定；抖动失败会显示，序列继续。
                 关闭窗口不会停止序列，断开赤道仪或电脑休眠会停止。<strong>全部停止</strong>只停止赤道仪，不关闭快门。</dd>
         </dl>
+    </section>
+
+    <section id="pec">
+        <h2>周期误差校正（PEC）</h2>
+        <p>PEC 用软件从跟踪中去掉蜗杆的周期误差。服务器观察蜗杆转动时赤道仪偏离的程度，用一条曲线拟合，再把这条曲线作为对跟踪速率的、不断缓慢变化的小修正回放出来。需要赤道仪。它的标签页默认关闭：在<strong>设置</strong>的<strong>可见标签页</strong>中勾选 <strong>PEC</strong>，然后保存。</p>
+        <p><strong>让蜗杆保持在做曲线时的位置。</strong>关机前一定先停靠，重新启用时在这里解除停靠。不要用手、在离合器松开时，或在本服务器未连接时用赤道仪自带的手控器移动它。一旦发生这些情况，蜗杆的相位就丢失，曲线也不再适用：回放前请重新采集一条。</p>
+        <h3>制作曲线</h3>
+        <ol>
+            <li>连接赤道仪，并以恒星时速率开启<strong>跟踪</strong>。如果赤道仪转到其他目标、跟踪停止、速率不是恒星时或赤道仪断开连接，采集会结束且不生成曲线。</li>
+            <li>打开 <strong>PEC</strong> 标签页。<strong>蜗杆</strong>、<strong>每圈步数</strong>和<strong>相位</strong>显示蜗杆的周期及它目前所在的位置。如果这台赤道仪不支持 PEC，卡片会说明原因。</li>
+            <li>在<strong>采集</strong>下选择<strong>来源</strong>。第一条曲线最好选 <em>PHD2（关闭导星输出）</em>：在图表标签页连接 PHD2，关闭 PHD2 的导星输出，对一颗星循环或导星，它看到的漂移就是蜗杆的误差。<em>PHD2（导星中）</em>可以照常导星；服务器会把赤道仪自身被移动的量加回去。<em>模拟器自带误差</em>用于模拟器。</li>
+            <li>选择<strong>蜗杆圈数</strong>（1 到 5），然后点<strong>开始采集</strong>。每圈需要一个蜗杆周期，显示在<strong>蜗杆</strong>下；圈数越多，越能平均掉视宁度的影响。进度条和图表会随采集显示每一圈，<strong>停止</strong>会结束采集且不生成曲线。</li>
+            <li>最后一圈完成后，曲线会被拟合、保存到<strong>曲线列表</strong>并被选中。在<strong>曲线</strong>下，<strong>峰峰值</strong>是误差的大小，<strong>残差</strong>是拟合无法解释的部分。残差相对于峰峰值应很小，数据点应落在线上。否则请在更稳定的夜晚或用更多圈数重新采集。</li>
+            <li>时间不够？<strong>今晚 PEC</strong>只采集一个蜗杆圈，以“Tonight”加日期保存、选中并立即开始回放。它是为今晚做的：下次观测时请重新采集。</li>
+        </ol>
+        <h3>回放与调整</h3>
+        <ol>
+            <li>在<strong>曲线列表</strong>中选择曲线，点<strong>开始回放</strong>。“操作”卡上的 <strong>PEC</strong> 按钮作用相同，选中的曲线可以回放时才会出现。</li>
+            <li>如果服务器认为曲线已与蜗杆对不上（例如赤道仪之后关过机或丢失了位置），会提示并在开始前询问。如果可以，还是重新采集一条。</li>
+            <li>回放在五秒内逐渐引入。赤道仪转到其他目标或未在跟踪时，它会让开，不做任何修正，之后再逐渐引入。表盘显示蜗杆的位置和已计的圈数；<strong>修正</strong>是当前正在加入的量。</li>
+            <li>观察表盘下方的<em>近期赤经误差</em>：它应比之前更小。一次只改一个设置。</li>
+            <li><strong>增益</strong>（0 到 1.2）决定回放曲线的多大比例。<strong>相位偏移</strong>（−180° 到 180°）沿蜗杆移动它：如果误差没有明显变小，尝试一个小的偏移。修正每秒永远不超过 1.5 角秒，因此非常快的曲线在最陡处会被削平。</li>
+            <li>如果回放使用 PHD2 制作的曲线反而更差，用卡片的设置按钮把卡片翻过来，勾选<strong>反转 PHD2 赤经方向</strong>并重新采集。<strong>连接时自动回放</strong>会在每次赤道仪连接时开始回放选中的曲线。<strong>停止回放</strong>会结束回放。</li>
+        </ol>
+        <h3>曲线与文件</h3>
+        <ol>
+            <li><strong>曲线列表</strong>列出为这台赤道仪保存的每一条曲线：制作时间、来源、圈数、峰峰值和残差。左侧的按钮用来选择要回放的曲线。</li>
+            <li><strong>重命名</strong>给曲线起新名字，点<strong>保存</strong>保留。<strong>删除</strong>会先询问，如果该曲线正在回放，会停止回放。</li>
+            <li><strong>JSON</strong> 把曲线下载为本服务器自己的文件。<strong>PEMPro</strong> 把它下载为 EQMOD PEC 文件，PEMPro 在其 EQMOD 标签页用 <em>From File</em> 读取。</li>
+            <li><strong>导入 JSON 或 PEMPro 文件</strong>可读入本服务器的 JSON 文件，或 PEMPro（<em>To File</em>）或 PECPrep 生成的 EQMOD PEC 文件。在别处制作的曲线可能需要移动相位才能适应这里的蜗杆；用<strong>相位偏移</strong>。</li>
+            <li>曲线每条一个文件，以曲线名命名，保存在服务器数据文件夹的 <code>Pec</code> 文件夹中，每台赤道仪一个子文件夹。</li>
+        </ol>
     </section>
 
     <section id="health">
