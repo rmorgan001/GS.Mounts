@@ -716,13 +716,17 @@ public sealed class PecEngine : IDisposable
         }
         if (_worm is not { } worm || snapshot.Slew != SlewState.None || !snapshot.Tracking)
         {
-            // A slew moves the axis: what it is ahead by starts again afterwards, and the times with it. What was drawn
-            // counted from the old start, and would be drawn over again from the new.
+            // A slew moves the axis: what it is ahead by starts again afterwards. What is drawn stays, as it was, until
+            // then.
             _traceBase = null;
-            _trace.Clear();
             return;
         }
-        _traceBase ??= Base(mount, snapshot, worm.StepsPerCycle);
+        if (_traceBase is null)
+        {
+            // Started again: what was drawn counted from the old start, and would be drawn over again from the new.
+            _trace.Clear();
+            _traceBase = Base(mount, snapshot, worm.StepsPerCycle);
+        }
         var at = Where(snapshot, _traceBase);
         if (mount.Driver is ISimulatedPeriodicError { HasPeriodicError: true } simulated)
         {
