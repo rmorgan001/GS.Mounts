@@ -495,8 +495,8 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
         var second = await Poll();
 
-        // 1000 steps of 9 024 000 to the turn, in the 1000 microseconds the fake's clock advances between asks.
-        second.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / 0.001, 1e-6);
+        // 1000 steps of 9 024 000 to the turn, in the microseconds the fake's clock advanced between asks.
+        second.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / (_mount.LastClockStep / 1e6), 1e-6);
     }
 
     private async Task<PollResult> PollOnce(SkyWatcherDriver driver)
@@ -546,6 +546,47 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     [Fact]
+    public async Task A_reply_whose_clock_gained_far_more_than_the_time_that_passed_is_refused()
+    {
+        var driver = Advanced();
+        await PollOnce(driver);
+        _mount.ClockStep = 10_000_000;
+
+        var again = async () => await PollOnce(driver);
+
+        (await again.ShouldThrowAsync<MountException>()).Message.ShouldContain("window");
+    }
+
+    [Fact]
+    public async Task A_reply_whose_clock_gained_far_less_than_the_time_that_passed_is_refused()
+    {
+        var driver = Advanced();
+        _mount.ClockRealTime = false;
+        await PollOnce(driver);
+        await Task.Delay(300);
+
+        var again = async () => await PollOnce(driver);
+
+        (await again.ShouldThrowAsync<MountException>()).Message.ShouldContain("window");
+    }
+
+    [Fact]
+    public async Task A_clock_that_keeps_missing_the_window_three_times_running_is_taken_as_the_new_baseline()
+    {
+        var driver = Advanced();
+        _mount.ClockRealTime = false;
+        await PollOnce(driver);
+        await Task.Delay(300);
+
+        await Should.ThrowAsync<MountException>(() => PollOnce(driver));
+        await Should.ThrowAsync<MountException>(() => PollOnce(driver));
+        var third = await PollOnce(driver);
+
+        // No rate is made across a gap that could not be timed.
+        third.Axis1.RateDegreesPerSecond.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task A_refused_stale_reply_leaves_the_last_good_one_to_time_the_next()
     {
         var driver = Advanced();
@@ -557,8 +598,8 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
         var next = await PollOnce(driver);
 
-        // 1000 microseconds the controller's clock gained since the last good reply, as a refused one is not a baseline.
-        next.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / 0.001, 1e-6);
+        // Timed from the last good reply, as a refused one is not a baseline.
+        next.Axis1.RateDegreesPerSecond.ShouldBe(1000 * 360.0 / 9_024_000 / (_mount.LastClockStep / 1e6), 1e-6);
     }
 
     [Fact]

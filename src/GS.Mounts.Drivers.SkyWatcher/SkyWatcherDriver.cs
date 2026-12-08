@@ -75,8 +75,12 @@ public sealed class SkyWatcherDriver
     private long _seq;
     private (long Ticks, double Axis1, double Axis2, long? Micro)? _previous;
     private readonly object _clockGate = new();
-    private long? _lastMicro;
+    private (long Micro, long SendStart, long Complete)? _lastRead;
     private int _clockBackwards;
+    private int _windowMisses;
+    private MountRequest? _pollRequest;
+    private const double ClockSlackMicroseconds = 20_000;
+    private const double ClockSlackFraction = 0.001;
     private const int ClockRestartReads = 3;
 
     // X0F and a mask of what else to capture: both positions and the clock in one reply.
@@ -378,7 +382,7 @@ public sealed class SkyWatcherDriver
                     PollRequest(Axis.Axis1, 'X', "0001"),
                     PollRequest(Axis.Axis2, 'X', "0001")
                 ];
-            _lastPoll = poll[0];
+            _lastPoll = _pollRequest = poll[0];
             return poll;
         }
     }
@@ -418,35 +422,79 @@ public sealed class SkyWatcherDriver
         }
     }
 
-    // A controller's clock only goes forward, so a read that carries the same time as the last, or an earlier one, is an
-    // old reply taken for a new one: refused, and the last good read stays the one that times the next. A clock that
-    // goes back three reads running is a controller that restarted, and is followed from its new time.
-    // Every reply to the read of both axes is held to it, the poll's and those before a move or a pulse alike.
-    private void CheckClockMoved(long micro)
+    // A controller's clock only goes forward, and by as much as time passes on the host between two reads. So a read
+    // that carries the same time as the last, or an earlier one, is an old reply taken for a new one; and one whose
+    // time has moved by more or less than the host's own time allows is a reply to another request. Either is refused,
+    // and the last good read stays the one that times the next. A clock that goes back three reads running is a
+    // controller that restarted, and one that misses the window three reads running is taken as a new start; both are
+    // followed from there. Every reply to the read of both axes is held to this, the poll's and those before a move or
+    // a pulse alike.
+    private void CheckClockMoved(long micro, MountRequest? request)
     {
         lock (_clockGate)
         {
-            var before = _lastMicro;
-            if (before is null || micro > before)
+            if (_lastRead is not { } last)
             {
-                (_lastMicro, _clockBackwards) = (micro, 0);
+                Accept(micro, request);
                 return;
             }
-            if (micro < before && ++_clockBackwards >= ClockRestartReads)
+            // A reply that was complete before the last accepted one was only handled after it, by another thread: it
+            // is older than the baseline and says nothing about it.
+            if (request is { CompleteTicks: > 0 } older && older.CompleteTicks < last.Complete) return;
+            if (micro > last.Micro)
             {
-                (_lastMicro, _clockBackwards, _previous) = (micro, 0, null);
-                System.Diagnostics.Trace.TraceWarning("The controller's clock went back from {0} to {1}; taken as a restart", before, micro);
+                if (request is { SendStartTicks: > 0, CompleteTicks: > 0 } sent && !FitsHostTime(micro - last.Micro, last, sent)
+                    && ++_windowMisses < ClockRestartReads)
+                    throw new MountException(
+                        $"The controller's clock moved {micro - last.Micro} microseconds, which does not fit the time that passed " +
+                        "(the window): a reply to another request",
+                        ReplyStatus.BadChars);
+                if (_windowMisses >= ClockRestartReads)
+                {
+                    _previous = null;
+                    System.Diagnostics.Trace.TraceWarning(
+                        "The controller's clock keeps missing the host's time window; taken as a new start at {0}", micro);
+                }
+                Accept(micro, request);
+                return;
+            }
+            if (micro < last.Micro && ++_clockBackwards >= ClockRestartReads)
+            {
+                _previous = null;
+                System.Diagnostics.Trace.TraceWarning(
+                    "The controller's clock went back from {0} to {1}; taken as a restart", last.Micro, micro);
+                Accept(micro, request);
                 return;
             }
             throw new MountException(
-                $"The controller's clock has not moved forward ({micro} after {before} microseconds): an old position reply",
+                $"The controller's clock has not moved forward ({micro} after {last.Micro} microseconds): an old position reply",
                 ReplyStatus.BadChars);
         }
     }
 
+    // Called with _clockGate held.
+    private void Accept(long micro, MountRequest? request)
+    {
+        _lastRead = (micro, request?.SendStartTicks ?? 0, request?.CompleteTicks ?? 0);
+        (_clockBackwards, _windowMisses) = (0, 0);
+    }
+
+    // The controller measured this reply's position after the request began to be sent and before it was answered, and
+    // the last one's likewise, so the clock moved no less than from the last answer to this send, and no more than from
+    // the last send to this answer, give or take the time the clocks could differ by.
+    private bool FitsHostTime(long micro, (long Micro, long SendStart, long Complete) last, MountRequest request)
+    {
+        if (last.Complete <= 0 || last.SendStart <= 0) return true;
+        var perMicro = _clock!.TimestampFrequency / 1e6;
+        var least = Math.Max(0, (request.SendStartTicks - last.Complete) / perMicro);
+        var most = Math.Max(0, (request.CompleteTicks - last.SendStart) / perMicro);
+        var slack = ClockSlackMicroseconds + most * ClockSlackFraction;
+        return micro >= least - slack && micro <= most + slack;
+    }
+
     private void ResetPollReads()
     {
-        lock (_clockGate) (_previous, _lastMicro, _clockBackwards) = (null, null, 0);
+        lock (_clockGate) (_previous, _lastRead, _clockBackwards, _windowMisses) = (null, null, 0, 0);
         lock (_pollGate) (_pollReads, _pollStrikes, _lastPoll) = (PollReads.Both, 0, null);
     }
 
@@ -469,7 +517,7 @@ public sealed class SkyWatcherDriver
             steps1 = Signed32(both[..8]) / _resolution[0];
             steps2 = Signed32(both[8..16]) / _resolution[1];
             mountMicroseconds = long.Parse(both[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
-            CheckClockMoved(mountMicroseconds.Value);
+            CheckClockMoved(mountMicroseconds.Value, _pollRequest is { } asked && asked.Seq == responses[0].Seq ? asked : null);
             _status[0] = ParseAdvancedStatus(Value(responses[1], 'X'), _status[0]);
             _status[1] = ParseAdvancedStatus(Value(responses[2], 'X'), _status[1]);
         }
@@ -933,9 +981,10 @@ public sealed class SkyWatcherDriver
     {
         try
         {
-            var reply = Ask(Axis.Axis1, 'X', PositionsAndTime);
+            var request = Request(Axis.Axis1, 'X', PositionsAndTime, Lane.Normal, RequestKind.Query, new RetryPolicy(2));
+            var reply = Send(request, 'X', Axis.Axis1);
             var steps = BothAxes(reply)[Index(axis)];
-            CheckClockMoved(long.Parse(reply[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture));
+            CheckClockMoved(long.Parse(reply[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture), request);
             return steps;
         }
         catch (MountException e) when (e.Status == ReplyStatus.DeviceError)

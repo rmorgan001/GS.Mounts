@@ -54,7 +54,10 @@ Most of it is in `MountLink`, which every driver uses.
   held; three that agree are taken up. Limits act on good reads only, two in a row while tracking.
 - The `:X10F` reply carries the controller's clock in microseconds. A reply whose clock is not later than the last
   good one is an old reply taken for a new one, and is refused, so the position goes on ageing. A clock that goes back
-  three reads running is a restart, and is followed from its new time. The reads before a goto, move or pulse are held to the
+  three reads running is a restart, and is followed from its new time. The clock must also move by about as much as
+  the host's time between the two reads (no less than from the last reply to this send, no more than from the last send
+  to this reply, give or take 20 ms and 0.1%); a reply that misses is one to another request and is refused, and three
+  misses running are taken as a new start. The reads before a goto, move or pulse are held to the
   same clock as the poll's, so a goto is not started from an old position.
 - A slew or move with no good position for the stale limit (two seconds or more) is stopped.
 - Reads are waited for by the mount's measured speed (at least 100 ms serial, 150 ms Wi-Fi, at most the reply
