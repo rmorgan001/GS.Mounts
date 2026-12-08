@@ -1282,6 +1282,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecResyncStart" xml:space="preserve"><value>Resynchroniser la courbe</value></data>
   <data name="HintPecResync" xml:space="preserve"><value>Recueillir l'erreur pendant la durée choisie, trouver où la courbe choisie s'y ajuste, l'enregistrer là et la lire. Utilise la source choisie sous Enregistrement.</value></data>
   <data name="PecResyncFound" xml:space="preserve"><value>Déplacée de {0}° le long de la vis ; explique {1} % de l'erreur à {2}× sa taille.</value></data>
+  <data name="PecResyncBest" xml:space="preserve"><value>Le meilleur ajustement était à {0}° le long de la vis et n'a pas été utilisé ; il explique {1} % de l'erreur à {2}× sa taille.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Resynchronisation de {0} : {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>Comment resynchroniser</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</value></data>

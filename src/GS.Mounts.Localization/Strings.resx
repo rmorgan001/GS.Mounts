@@ -1282,6 +1282,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecResyncStart" xml:space="preserve"><value>Resync curve</value></data>
   <data name="HintPecResync" xml:space="preserve"><value>Gather the error for the time chosen, find where the chosen curve fits it, save the curve there and start playing it. Uses the Source chosen under Capture.</value></data>
   <data name="PecResyncFound" xml:space="preserve"><value>Moved {0}° along the worm; explains {1} % of the error at {2}× its size.</value></data>
+  <data name="PecResyncBest" xml:space="preserve"><value>Best fit was {0}° along the worm and was not used; it explains {1} % of the error at {2}× its size.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Resyncing {0}: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>How to resync</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Choose the curve to resync under Curves. It is the one the button works on.</value></data>

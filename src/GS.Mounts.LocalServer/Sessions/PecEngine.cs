@@ -644,7 +644,7 @@ public sealed class PecEngine : IDisposable
             Settle(s => s with { Model = name });
             End(PecCaptureStage.Done, null, name);
             _playWhenFree = 1;
-            Log($"PEC curve {name} resynced: moved {found.ShiftDegrees:0.0} degrees along the worm, explaining {found.Explained:P0} of the errors at {found.Gain:0.00} times its size");
+            Log($"PEC curve {name} resynced: moved {(found.ShiftDegrees > 180 ? found.ShiftDegrees - 360 : found.ShiftDegrees):+0.0;-0.0;0.0} degrees along the worm, explaining {found.Explained:P0} of the errors at {found.Gain:0.00} times its size");
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
         {

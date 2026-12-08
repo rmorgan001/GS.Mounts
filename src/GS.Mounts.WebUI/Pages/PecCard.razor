@@ -237,8 +237,10 @@
                         </div>
                         @if (capture.Resync is { } found && !capturing)
                         {
+                            // A shift just short of a whole turn is a small one the other way; a refused one moved nothing.
+                            var shift = found.ShiftDegrees > 180 ? found.ShiftDegrees - 360 : found.ShiftDegrees;
                             <p class="@(found.Good ? "pec-count" : "fault")">
-                                @Text["PecResyncFound", Figure(found.ShiftDegrees, "0.0"), Figure(found.Explained * 100, "0"), Figure(found.Gain, "0.00")]
+                                @Text[found.Good ? "PecResyncFound" : "PecResyncBest", Figure(shift, "+0.0;-0.0;0.0"), Figure(found.Explained * 100, "0"), Figure(found.Gain, "0.00")]
                             </p>
                         }
                         <details class="pec-howto">
