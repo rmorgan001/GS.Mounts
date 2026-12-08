@@ -241,6 +241,30 @@ public sealed class PecTests
     }
 
     [Fact]
+    public void A_quick_worms_file_of_few_lines_is_read_with_the_harmonics_it_can_hold()
+    {
+        // The Simulator's 20 s worm: the file has a line a second, 20, too few for the usual five harmonics.
+        const double fast = 20;
+        var samples = new List<PecSample>();
+        for (double t = 0; t < fast; t += 0.5)
+            samples.Add(new PecSample(t, t / fast, 10 * Math.Sin(2 * Math.PI * t / fast)));
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(samples), "t", DateTime.UtcNow, "Test", fast, 51_200, 0, 1, 1);
+
+        var back = EqmodPecFile.Read(EqmodPecFile.Write(model), "Back", DateTime.UtcNow);
+
+        back.Amplitude(1).ShouldBe(10, 0.5);
+        back.Harmonics.ShouldBeLessThan(PecModel.DefaultHarmonics);
+    }
+
+    [Fact]
+    public void A_file_with_too_few_lines_is_refused_not_crashed_on()
+    {
+        const string keys = "!WormPeriod=20\n!StepsPerWorm=51200\n";
+        Should.Throw<FormatException>(() => EqmodPecFile.Read(keys, "x", DateTime.UtcNow));
+        Should.Throw<FormatException>(() => EqmodPecFile.Read(keys + "0 0 0\n1 2560 1\n", "x", DateTime.UtcNow));
+    }
+
+    [Fact]
     public void A_file_without_its_keys_is_refused()
     {
         Should.Throw<FormatException>(() => EqmodPecFile.Read("0 1 2\n1 2 3\n", "x", DateTime.UtcNow));
