@@ -73,26 +73,9 @@
                 <span class="chip @(pec.Phase is null ? "" : "live")">@Text["PecPhase"]: @(pec.Phase is { } phase ? $"{Figure(phase * 360, "0")}°" : "--")</span>
             </div>
 
-            @* ---- Tonight's PEC: one turn, then straight into playback ---- *@
-            <div class="pec-part pec-tonight" role="group" aria-label="@Text["PecTonight"]">
-                <h4>@Text["PecTonight"]</h4>
-                <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
-                <div class="row">
-                    <label>@Text["PecSource"]
-                        <select value="@_source" disabled="@capturing" @onchange="ChooseSource">
-                            @foreach (var source in Enum.GetValues<PecSource>())
-                            {
-                                <option value="@source">@Text["PecSource" + source]</option>
-                            }
-                        </select>
-                    </label>
-                    <button type="button" class="go pec-tonight-start" disabled="@(!pec.Available || capturing)"
-                            @onclick="() => Act(() => Panel.StartPecCapture(_source, 1, true))" title="@Text["HintPecTonight"]">@Text["PecTonightStart"]</button>
-                </div>
-            </div>
-
-            @* ---- Capture ---- *@
-            <div class="pec-part" role="group" aria-label="@Text["PecCapture"]">
+            <div class="pec-grid">
+            @* ---- Capture: one source for tonight's quick turn and for a full curve ---- *@
+            <div class="pec-part pec-capture" role="group" aria-label="@Text["PecCapture"]">
                 <h4>@Text["PecCapture"]</h4>
                 <div class="row">
                     <label>@Text["PecSource"]
@@ -103,25 +86,42 @@
                             }
                         </select>
                     </label>
-                    <label>@Text["PecCycles"]
-                        <select value="@Cycles" disabled="@capturing" @onchange="ChooseCycles">
-                            @for (var n = 1; n <= 5; n++)
-                            {
-                                <option value="@n">@n</option>
-                            }
-                        </select>
-                    </label>
-                    @if (capturing)
-                    {
-                        <button type="button" class="stop" @onclick="() => Act(Panel.StopPecCapture)" title="@Text["HintPecStopCapture"]">@Text["Stop"]</button>
-                    }
-                    else
-                    {
-                        <button type="button" class="go" disabled="@(!pec.Available)" @onclick="() => Act(() => Panel.StartPecCapture(_source, Cycles))" title="@Text["HintPecStartCapture"]">@Text["PecStartCapture"]</button>
-                    }
-                    <span class="chip @(capturing ? "live" : "")">@Text["PecStage" + capture.Stage]</span>
                 </div>
                 <p class="pec-hint"><small>@Text["PecSourceTip" + _source]</small></p>
+                <div class="pec-starts">
+                    <div class="pec-tonight" role="group" aria-label="@Text["PecTonight"]">
+                        <strong>@Text["PecTonight"]</strong>
+                        <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
+                        <div class="row">
+                            <button type="button" class="go pec-tonight-start" disabled="@(!pec.Available || capturing)"
+                                    @onclick="() => Act(() => Panel.StartPecCapture(_source, 1, true))" title="@Text["HintPecTonight"]">@Text["PecTonightStart"]</button>
+                        </div>
+                    </div>
+                    <div class="pec-full" role="group" aria-label="@Text["PecFullCapture"]">
+                        <strong>@Text["PecFullCapture"]</strong>
+                        <div class="row">
+                            <label>@Text["PecCycles"]
+                                <select value="@Cycles" disabled="@capturing" @onchange="ChooseCycles">
+                                    @for (var n = 1; n <= 5; n++)
+                                    {
+                                        <option value="@n">@n</option>
+                                    }
+                                </select>
+                            </label>
+                        </div>
+                        <div class="row">
+                            @if (capturing)
+                            {
+                                <button type="button" class="stop" @onclick="() => Act(Panel.StopPecCapture)" title="@Text["HintPecStopCapture"]">@Text["Stop"]</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="go" disabled="@(!pec.Available)" @onclick="() => Act(() => Panel.StartPecCapture(_source, Cycles))" title="@Text["HintPecStartCapture"]">@Text["PecStartCapture"]</button>
+                            }
+                            <span class="chip @(capturing ? "live" : "")">@Text["PecStage" + capture.Stage]</span>
+                        </div>
+                    </div>
+                </div>
                 @if (capture.Stage != PecCaptureStage.Idle)
                 {
                     var target = Math.Max(1, capture.TargetCycles);
@@ -178,12 +178,13 @@
                 {
                     <p class="pec-note">@Text["PecNoModel"]</p>
                 }
-                else if (pec.OutOfSync)
-                {
-                    <p class="pec-sync" role="alert">@Text["PecOutOfSync"]</p>
-                }
                 else
                 {
+                    @* Still shown when out of step: its figures and shape are what to judge by, before playing it anyway. *@
+                    @if (pec.OutOfSync)
+                    {
+                        <p class="pec-sync" role="alert">@Text["PecOutOfSync"]</p>
+                    }
                     var range = PecDrawing.Range(model.Points.Select(p => p.ErrorArcseconds - model.C0)
                         .Concat(Enumerable.Range(0, 72).Select(i => model.Error(i / 72.0))));
                     var marker = playback.Phase is { } now ? PecDrawing.N(WormPhaseTracker.Wrap(now) * PecDrawing.Width) : null;
@@ -216,6 +217,8 @@
                     </div>
                     <div class="x-labels pec-degrees" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span></div>
                 }
+            </div>
+
             </div>
 
             @* ---- Playback ---- *@
@@ -269,14 +272,18 @@
                         {
                             <p class="fault">@problem</p>
                         }
-                        <label class="pec-slider">@Text["PecGain"] <output>@Figure(_slot.Pec.Gain, "0.00")</output>
-                            <input type="range" name="PecGain" min="0" max="1.2" step="0.05" value="@Figure(_slot.Pec.Gain, "0.00")"
+                        <div class="pec-slider">
+                            <label for="pec-gain">@Text["PecGain"]</label>
+                            <input id="pec-gain" type="range" name="PecGain" min="0" max="1.2" step="0.05" value="@Figure(_slot.Pec.Gain, "0.00")"
                                    @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecGain(v)))" title="@Text["TipPecGain"]" />
-                        </label>
-                        <label class="pec-slider">@Text["PecPhaseShift"] <output>@Figure(_slot.Pec.PhaseShiftDegrees, "+0;-0;0")°</output>
-                            <input type="range" name="PecPhaseShift" min="-180" max="180" step="1" value="@Figure(_slot.Pec.PhaseShiftDegrees, "0")"
+                            <output for="pec-gain">@Figure(_slot.Pec.Gain, "0.00")</output>
+                        </div>
+                        <div class="pec-slider">
+                            <label for="pec-shift">@Text["PecPhaseShift"]</label>
+                            <input id="pec-shift" type="range" name="PecPhaseShift" min="-180" max="180" step="1" value="@Figure(_slot.Pec.PhaseShiftDegrees, "0")"
                                    @onchange="e => Number(e.Value, v => _ = Act(() => Panel.SetPecPhaseShift(v)))" title="@Text["TipPecPhaseShift"]" />
-                        </label>
+                            <output for="pec-shift">@Figure(_slot.Pec.PhaseShiftDegrees, "+0;-0;0")°</output>
+                        </div>
                     </div>
                 </div>
                 @if (pec.Trace.Count > 1)
@@ -369,6 +376,9 @@
                         @Field("PecCaptureCycles", set.CaptureCycles, 1, 5, 1, v => Pec(p => p with { CaptureCycles = Whole(v) }))
                         @Field("PecHarmonics", set.Harmonics, 1, 10, 1, v => Pec(p => p with { Harmonics = Whole(v) }))
                         @Field("PecWormPeriod", set.WormPeriodSeconds, 0, 7200, 0.001, v => Pec(p => p with { WormPeriodSeconds = v }))
+                    </fieldset>
+                    <fieldset class="pec-phd">
+                        <legend>PHD2</legend>
                         <FieldHelp About="@Text["PecReversePhd"]" Note="@Text["TipPecReversePhd"]">
                             <label class="check"><input type="checkbox" name="PecReversePhd" checked="@set.ReversePhd" @onchange="e => Pec(p => p with { ReversePhd = e.Value is true })" /> @Text["PecReversePhd"]</label>
                         </FieldHelp>

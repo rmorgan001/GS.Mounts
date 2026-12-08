@@ -1017,7 +1017,15 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-warning strong { color: var(--yellow); }
 .pec-warning ul { margin: 4px 0 0; padding-left: 1.2rem; }
 .card-options > .pec-warning { grid-column: 1 / -1; margin-bottom: 8px; }
-.pec-tonight { border-color: var(--green); }
+/* The front: the warning across the top, in columns; capture and the curve side by side where there is room; playback and the curves below, the full width. */
+.pec-card .pec-warning ul { columns: 17rem 3; column-gap: 24px; }
+.pec-card .pec-warning li { break-inside: avoid; }
+.pec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr)); gap: 10px; align-items: start; }
+.pec-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 6px 0; }
+.pec-starts > div { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pec-starts > .pec-tonight { border-color: var(--green); }
+.pec-starts .row { margin: 0; }
+.pec-starts .pec-hint { margin: 0; }
 .pec-sync { margin: 4px 0; padding: 4px 10px; border-left: 4px solid var(--red); color: var(--red); font-size: .85rem; }
 .pec-part { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .pec-part .row, .pec-facts { flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -1067,9 +1075,13 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-dial .big { font-size: 1.15rem; color: var(--moon); }
 .pec-dial .small { font-size: .7rem; color: var(--mare); }
 .pec-controls { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 16rem; }
-.pec-slider { display: grid; grid-template-columns: 8rem 4rem 1fr; align-items: center; gap: 8px; font-size: .9rem; }
-.pec-slider output { font-family: var(--font-code); color: var(--yellow); }
+.pec-slider { display: grid; grid-template-columns: 9rem minmax(8rem, 1fr) 4.5rem; align-items: center; gap: 8px; max-width: 36rem; font-size: .9rem; }
+.pec-slider label { margin: 0; }
+.pec-slider output { text-align: right; font-family: var(--font-code); color: var(--yellow); }
 .pec-slider input[type=range] { accent-color: var(--green); width: 100%; }
+.pec-options { grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); }
+/* The back: three equal columns; PHD2's address has no help mark, so it keeps the room the others' marks take. */
+.pec-options .pec-phd > label:not(.check) { margin-right: 1.7rem; }
 .pec-import input[type=file] { margin-left: 8px; }
 .pec-models { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .pec-models th, .pec-models td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }

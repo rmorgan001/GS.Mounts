@@ -1255,6 +1255,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Nie von Hand, mit gelösten Kupplungen oder mit der eigenen Handsteuerung bewegen, solange dieser Server nicht verbunden ist.</value></data>
   <data name="PecWarningInvalid" xml:space="preserve"><value>Geschieht eines davon, ist die Schneckenphase verloren und die Kurve passt nicht mehr: vor der Wiedergabe neu aufzeichnen.</value></data>
   <data name="PecTonight" xml:space="preserve"><value>PEC für heute Nacht</value></data>
+  <data name="PecFullCapture" xml:space="preserve"><value>Eine vollständige Kurve</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Zeichnet eine Schneckenumdrehung auf (etwa {0}), wählt die Kurve und spielt sie sofort ab. Sie gilt für heute Nacht: in der nächsten Sitzung neu aufzeichnen.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>1 Umdrehung aufzeichnen und abspielen</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Zuerst einen Stern nachführen. Nach der Umdrehung wird die Kurve als Tonight gespeichert und sofort abgespielt.</value></data>

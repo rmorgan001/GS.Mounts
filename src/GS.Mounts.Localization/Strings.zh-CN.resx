@@ -1255,6 +1255,7 @@
   <data name="PecWarningMove" xml:space="preserve"><value>切勿手动转动、松开离合器转动，或在本服务器未连接时用手控器移动。</value></data>
   <data name="PecWarningInvalid" xml:space="preserve"><value>一旦发生，蜗杆相位即丢失，曲线不再有效：回放前请重新采集。</value></data>
   <data name="PecTonight" xml:space="preserve"><value>今晚 PEC</value></data>
+  <data name="PecFullCapture" xml:space="preserve"><value>完整曲线</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>采集一圈蜗杆（约 {0}），随即选用该曲线并开始回放。仅适用于今晚：下次观测请重新采集。</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>采集 1 圈并回放</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>请先跟踪一颗星。一圈结束后曲线保存为 Tonight 并立即回放。</value></data>
