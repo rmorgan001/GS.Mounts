@@ -74,6 +74,8 @@ public sealed class SkyWatcherDriver
     private TimeSpan _firstByte = TimeSpan.FromMilliseconds(500);
     private long _seq;
     private (long Ticks, double Axis1, double Axis2, long? Micro)? _previous;
+    private readonly object _clockGate = new();
+    private long? _lastMicro;
     private int _clockBackwards;
     private const int ClockRestartReads = 3;
 
@@ -419,29 +421,32 @@ public sealed class SkyWatcherDriver
     // A controller's clock only goes forward, so a read that carries the same time as the last, or an earlier one, is an
     // old reply taken for a new one: refused, and the last good read stays the one that times the next. A clock that
     // goes back three reads running is a controller that restarted, and is followed from its new time.
+    // Every reply to the read of both axes is held to it, the poll's and those before a move or a pulse alike.
     private void CheckClockMoved(long micro)
     {
-        if (_previous is not { Micro: { } before }) return;
-        if (micro > before)
+        lock (_clockGate)
         {
-            _clockBackwards = 0;
-            return;
+            var before = _lastMicro;
+            if (before is null || micro > before)
+            {
+                (_lastMicro, _clockBackwards) = (micro, 0);
+                return;
+            }
+            if (micro < before && ++_clockBackwards >= ClockRestartReads)
+            {
+                (_lastMicro, _clockBackwards, _previous) = (micro, 0, null);
+                System.Diagnostics.Trace.TraceWarning("The controller's clock went back from {0} to {1}; taken as a restart", before, micro);
+                return;
+            }
+            throw new MountException(
+                $"The controller's clock has not moved forward ({micro} after {before} microseconds): an old position reply",
+                ReplyStatus.BadChars);
         }
-        if (micro < before && ++_clockBackwards >= ClockRestartReads)
-        {
-            _clockBackwards = 0;
-            _previous = null;
-            System.Diagnostics.Trace.TraceWarning("The controller's clock went back from {0} to {1}; taken as a restart", before, micro);
-            return;
-        }
-        throw new InvalidOperationException(
-            $"The controller's clock has not moved forward ({micro} after {before} microseconds): an old position reply");
     }
 
     private void ResetPollReads()
     {
-        _previous = null;
-        _clockBackwards = 0;
+        lock (_clockGate) (_previous, _lastMicro, _clockBackwards) = (null, null, 0);
         lock (_pollGate) (_pollReads, _pollStrikes, _lastPoll) = (PollReads.Both, 0, null);
     }
 
@@ -928,7 +933,10 @@ public sealed class SkyWatcherDriver
     {
         try
         {
-            return BothAxes(Ask(Axis.Axis1, 'X', PositionsAndTime))[Index(axis)];
+            var reply = Ask(Axis.Axis1, 'X', PositionsAndTime);
+            var steps = BothAxes(reply)[Index(axis)];
+            CheckClockMoved(long.Parse(reply[16..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture));
+            return steps;
         }
         catch (MountException e) when (e.Status == ReplyStatus.DeviceError)
         {
