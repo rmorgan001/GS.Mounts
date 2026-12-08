@@ -69,6 +69,7 @@ public sealed class PecEngine : IDisposable
     private PecPlaybackController? _playback;
     // The last auto home seen to succeed on the present connection, so that each is taken up once.
     private AutoHomeOutcome? _lastHome;
+    private int _lastReSyncs;
     // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
@@ -471,9 +472,11 @@ public sealed class PecEngine : IDisposable
             _unavailable = null;
             _madeNow.Clear();
             _lastHome = mount?.Layer.AutoHomeOutcome;
-            // Not parked, the step count may have started afresh: it counts from something new until an auto home.
-            if (mount is not null && !_session.ConnectedAtPark)
-                Settle(s => s with { Lineage = "run:" + Guid.NewGuid().ToString("N")[..12] });
+            _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
+            // Not parked, the step count may have started afresh: it counts from something new until an auto home. A
+            // slot that has none yet is given one, so that no curve is made without a lineage to compare.
+            if (mount is not null && (!_session.ConnectedAtPark || Settings.Lineage.Length == 0))
+                Settle(s => s with { Lineage = NewRun() });
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -517,6 +520,22 @@ public sealed class PecEngine : IDisposable
             {
                 stop = true;
                 Log(MonitorType.Warning, "PEC playback stopped: auto home moved the step count from under the curve playing");
+            }
+        }
+        // A ReSync sets the step count to Home's or a park position's, as if the mount had started there.
+        var reSyncs = mount.Layer.ReSyncCount;
+        if (reSyncs != _lastReSyncs)
+        {
+            _lastReSyncs = reSyncs;
+            _madeNow.Clear();
+            var lineage = NewRun();
+            Settle(s => s with { Lineage = lineage });
+            Log(MonitorType.Warning, "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm");
+            if (_capture is not null) End(PecCaptureStage.Failed, "ReSync moved the step count during the capture", null);
+            if (_playback is not null)
+            {
+                stop = true;
+                Log(MonitorType.Warning, "PEC playback stopped: ReSync moved the step count from under the curve playing");
             }
         }
         if (_capture is { } capture) Gather(mount, snapshot, capture);
@@ -710,6 +729,8 @@ public sealed class PecEngine : IDisposable
     }
 
     /// <summary>What a step count set by an auto home counts from: the home sensor, at the place saved for it.</summary>
+    private static string NewRun() => "run:" + Guid.NewGuid().ToString("N")[..12];
+
     public const string SensorLineage = "sensor:";
 
     /// <summary>What an imported curve's step count counted from: unknown here.</summary>

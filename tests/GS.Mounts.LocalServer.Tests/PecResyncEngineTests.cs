@@ -154,6 +154,19 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    public void A_resync_of_the_axes_puts_a_curve_made_before_it_out_of_step()
+    {
+        var pec = ConnectAndTrack(out var session);
+        var name = Capture(pec);
+        Quiet(pec);
+        pec.Read().OutOfSync.ShouldBeFalse();
+
+        session.Command(layer => layer.ReSyncToHome());
+        Wait(() => pec.Read().OutOfSync, "the ReSync to be seen");
+        pec.Read().Selected!.Name.ShouldBe(name);
+    }
+
+    [Fact]
     public void An_imported_curve_starts_out_of_step_where_one_made_here_is_not()
     {
         var pec = ConnectAndTrack(out _);

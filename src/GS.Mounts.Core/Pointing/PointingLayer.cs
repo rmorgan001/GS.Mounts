@@ -1388,6 +1388,11 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    private int _reSyncs;
+
+    /// <summary>How many times a ReSync has set the position counters; PEC reads it to see the step count has moved.</summary>
+    public int ReSyncCount => Volatile.Read(ref _reSyncs);
+
     /// <summary>
     /// Tells the mount it is at its home position, without moving it: the position counters are set to home. Refused
     /// while the mount is parked or moving. Tracking, if on, is off for the moment and comes back.
@@ -1414,6 +1419,7 @@ public sealed class PointingLayer : IDisposable
                 var shown = _geometry.MountToApp(at);
                 Note("ReSyncAxes", $"{what}|{shown.Axis1Degrees}|{shown.Axis2Degrees}");
                 SetPosition(at);
+                Interlocked.Increment(ref _reSyncs);
             }
             finally
             {
