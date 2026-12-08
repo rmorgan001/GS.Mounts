@@ -1223,6 +1223,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Spostamento di fase (°)</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>Sposta la curva lungo la vite; un valore positivo la anticipa. Regolalo guardando il grafico di PHD2. Da -180 a 180.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Errore in ascensione retta recente: {0}″ RMS su {1}</value></data>
+  <data name="PecLiveIdle" xml:space="preserve"><value>L'errore della montatura è tracciato qui mentre è in corso una riproduzione, una cattura o una risincronizzazione.</value></data>
   <data name="PecLiveChart" xml:space="preserve"><value>Errore recente in ascensione retta</value></data>
   <data name="PecModels" xml:space="preserve"><value>Curve</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>Ancora nessuna curva.</value></data>
