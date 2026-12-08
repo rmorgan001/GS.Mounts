@@ -118,6 +118,9 @@ public sealed record PecPanelState(
     /// </summary>
     public IReadOnlyList<PecSample> Trace { get; init; } = [];
 
+    /// <summary>The error is being drawn at the owner's asking, with or without playback.</summary>
+    public bool Watching { get; init; }
+
     /// <summary>
     /// The chosen curve was made before this connection, and the mount was not parked when it connected: the worm's
     /// phase is probably not the curve's any more.

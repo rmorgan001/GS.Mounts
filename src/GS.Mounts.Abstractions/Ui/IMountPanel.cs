@@ -272,6 +272,9 @@ public interface IMountPanel
     /// </param>
     void SetPecPlayback(bool on, bool evenIfOutOfSync = false) => throw new NotSupportedException("This mount has no software PEC");
 
+    /// <summary>Starts or stops drawing the mount's error, with no curve playing.</summary>
+    void SetPecWatch(bool on) => throw new NotSupportedException("This mount has no software PEC");
+
     /// <summary>How much of the curve playback corrects, 0 to 1.2.</summary>
     void SetPecGain(double gain) => throw new NotSupportedException("This mount has no software PEC");
 

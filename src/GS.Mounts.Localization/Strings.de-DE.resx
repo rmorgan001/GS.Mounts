@@ -1223,7 +1223,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Phasenverschiebung (°)</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>Verschiebt die Kurve entlang der Schnecke; positiv spielt sie früher ab. Beim Beobachten des PHD2-Graphen anpassen. -180 bis 180.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Rektaszensionsfehler zuletzt: {0}″ RMS über {1}</value></data>
-  <data name="PecLiveIdle" xml:space="preserve"><value>Der Fehler der Montierung wird hier gezeichnet, solange eine Wiedergabe, Aufnahme oder ein Abgleich läuft.</value></data>
+  <data name="PecLiveIdle" xml:space="preserve"><value>Der Fehler der Montierung wird hier gezeichnet, solange eine Wiedergabe, Aufnahme, ein Abgleich oder Beobachten läuft.</value></data>
+  <data name="PecWatch" xml:space="preserve"><value>Beobachten</value></data>
+  <data name="PecWatchStop" xml:space="preserve"><value>Beobachten beenden</value></data>
+  <data name="HintPecWatch" xml:space="preserve"><value>Zeichnet den Fehler der Montierung, wie er jetzt ist, ohne dass eine Kurve abgespielt wird. Erneut drücken zum Beenden.</value></data>
   <data name="PecLiveChart" xml:space="preserve"><value>Rektaszensionsfehler der letzten Zeit</value></data>
   <data name="PecModels" xml:space="preserve"><value>Kurven</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>Noch keine Kurven.</value></data>

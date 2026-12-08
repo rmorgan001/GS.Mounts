@@ -1223,7 +1223,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Phase shift (°)</value></data>
   <data name="TipPecPhaseShift" xml:space="preserve"><value>Moves the curve along the worm; positive plays it earlier. Nudge it while watching PHD2's graph. -180 to 180.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Right ascension error lately: {0}″ RMS over {1}</value></data>
-  <data name="PecLiveIdle" xml:space="preserve"><value>The mount's error is drawn here while playback, a capture or a resync is running.</value></data>
+  <data name="PecLiveIdle" xml:space="preserve"><value>The mount's error is drawn here while playback, a capture, a resync or Watch is running.</value></data>
+  <data name="PecWatch" xml:space="preserve"><value>Watch</value></data>
+  <data name="PecWatchStop" xml:space="preserve"><value>Stop watching</value></data>
+  <data name="HintPecWatch" xml:space="preserve"><value>Draw the mount's error as it is now, with no curve playing. Press again to stop.</value></data>
   <data name="PecLiveChart" xml:space="preserve"><value>The right ascension error lately</value></data>
   <data name="PecModels" xml:space="preserve"><value>Curves</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>No curves yet.</value></data>

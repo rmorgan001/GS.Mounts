@@ -207,6 +207,24 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    public void Watching_draws_the_error_with_no_curve_playing_until_it_is_stopped()
+    {
+        var pec = ConnectAndTrack(out _);
+        Thread.Sleep(1200);
+        pec.Read().Trace.ShouldBeEmpty();
+
+        pec.SetWatch(true);
+        Wait(() => pec.Read().Trace.Count > 3, "the error to be drawn");
+        var watching = pec.Read();
+        watching.Watching.ShouldBeTrue();
+        watching.Playback.Running.ShouldBeFalse();
+
+        pec.SetWatch(false);
+        Wait(() => pec.Read().Trace.Count == 0, "the chart to clear");
+        pec.Read().Watching.ShouldBeFalse();
+    }
+
+    [Fact]
     public void An_imported_curve_starts_out_of_step_where_one_made_here_is_not()
     {
         var pec = ConnectAndTrack(out _);

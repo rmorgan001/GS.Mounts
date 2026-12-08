@@ -252,7 +252,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // PEC switched off stops a curve playing; nothing else can then switch it off.
         PecEngine? pec;
         lock (_gate) pec = _pec;
-        if (!settings.ShowPecTab) pec?.SetPlayback(false);
+        if (!settings.ShowPecTab)
+        {
+            pec?.SetPlayback(false);
+            pec?.SetWatch(false);
+        }
     }
 
     /// <summary>The client whose change gave the slot a site of its own, or null.</summary>

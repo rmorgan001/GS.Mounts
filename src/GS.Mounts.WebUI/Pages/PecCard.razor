@@ -336,6 +336,10 @@
                         </div>
                     </div>
                 </div>
+                <div class="row pec-watch">
+                    <button type="button" class="pec-watch-toggle @(pec.Watching ? "on" : "")" aria-pressed="@(pec.Watching ? "true" : "false")" disabled="@(!pec.Available)"
+                            @onclick="() => Act(() => Panel.SetPecWatch(!pec.Watching))" title="@Text["HintPecWatch"]">@Text[pec.Watching ? "PecWatchStop" : "PecWatch"]</button>
+                </div>
                 @if (pec.Trace.Count > 1)
                 {
                     var range = PecDrawing.Range(PecDrawing.Centred(pec.Trace));
