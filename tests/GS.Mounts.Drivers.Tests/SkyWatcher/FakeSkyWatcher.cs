@@ -61,6 +61,17 @@ public sealed class FakeSkyWatcher : ITransport
     /// <summary>Microseconds the controller's clock gains with each X0F ask; 0 is a reply that repeats.</summary>
     public long ClockStep { get; set; } = 1000;
 
+    /// <summary>
+    /// The clock keeps real time: each ask gains the time since the last ask, or <see cref="ClockStep"/> if more.
+    /// Off, each ask gains exactly <see cref="ClockStep"/>.
+    /// </summary>
+    public bool ClockRealTime { get; set; } = true;
+
+    /// <summary>What the clock gained at the last X0F ask.</summary>
+    public long LastClockStep { get; private set; }
+
+    private long _askedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+
     /// <summary>Sets the controller's clock, as a restart would.</summary>
     public long Clock { set => _micro = value; }
 
@@ -170,7 +181,11 @@ public sealed class FakeSkyWatcher : ITransport
                 }
             case "0F":
                 // Both axes' counts and the clock, a thousand microseconds more with each ask.
-                _micro += ClockStep;
+                var now = System.Diagnostics.Stopwatch.GetTimestamp();
+                var real = (long)((now - _askedAt) * 1e6 / System.Diagnostics.Stopwatch.Frequency);
+                _askedAt = now;
+                LastClockStep = ClockStep == 0 ? 0 : ClockRealTime ? Math.Max(ClockStep, real) : ClockStep;
+                _micro += LastClockStep;
                 return "=" + Word((_axes[0].Position - 0x800000) * _axes[0].Resolution)
                     + Word((_axes[1].Position - 0x800000) * _axes[1].Resolution) + _micro.ToString("X16");
             case "01": axis.Position = 0x800000 + (int)Convert.ToUInt32(data[2..], 16) / axis.Resolution; return "=";
