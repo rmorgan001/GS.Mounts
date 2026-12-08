@@ -1255,6 +1255,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Ne la déplacez jamais à la main, embrayages desserrés, ni avec sa raquette quand ce serveur n'est pas connecté.</value></data>
   <data name="PecWarningInvalid" xml:space="preserve"><value>Dans ces cas, la phase de la vis est perdue et la courbe ne correspond plus : enregistrez-en une nouvelle avant la lecture.</value></data>
   <data name="PecTonight" xml:space="preserve"><value>PEC de la nuit</value></data>
+  <data name="PecFullCapture" xml:space="preserve"><value>Une courbe complète</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Enregistre un tour de vis (environ {0}), puis choisit la courbe et la lit aussitôt. Elle vaut pour cette nuit : enregistrez-en une nouvelle à la prochaine séance.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Enregistrer 1 tour et lire</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Suivez d'abord une étoile. À la fin du tour, la courbe est enregistrée sous Tonight et lue aussitôt.</value></data>

@@ -1255,6 +1255,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Non muoverla mai a mano, con le frizioni allentate o con la sua pulsantiera quando questo server non è collegato.</value></data>
   <data name="PecWarningInvalid" xml:space="preserve"><value>In questi casi la fase della vite è persa e la curva non è più valida: acquisiscine una nuova prima di riprodurla.</value></data>
   <data name="PecTonight" xml:space="preserve"><value>PEC per stanotte</value></data>
+  <data name="PecFullCapture" xml:space="preserve"><value>Una curva completa</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Acquisisce un giro della vite (circa {0}), poi sceglie la curva e la riproduce subito. Vale per stanotte: acquisiscine una nuova alla prossima sessione.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Acquisisci 1 giro e riproduci</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Prima insegui una stella. Finito il giro, la curva viene salvata come Tonight e riprodotta subito.</value></data>

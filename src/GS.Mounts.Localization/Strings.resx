@@ -1255,6 +1255,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecWarningMove" xml:space="preserve"><value>Never move it by hand, with the clutches loose, or with its own hand controller while this server is not connected.</value></data>
   <data name="PecWarningInvalid" xml:space="preserve"><value>If either happens the worm's phase is lost and the curve no longer fits: capture a new one before playing back.</value></data>
   <data name="PecTonight" xml:space="preserve"><value>Tonight's PEC</value></data>
+  <data name="PecFullCapture" xml:space="preserve"><value>A full curve</value></data>
   <data name="PecTonightNote" xml:space="preserve"><value>Captures one worm turn (about {0}), then chooses the curve and starts playing it at once. It is made for tonight: capture a new one at your next session.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Capture 1 turn and play</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Track a star first. When the turn is done the curve is saved as Tonight and plays at once.</value></data>
