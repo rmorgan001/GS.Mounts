@@ -29,6 +29,11 @@
     <AutoHomeDialog View="View" Slot="Slot" />
 }
 
+@if (View.ReSyncOpen)
+{
+    <ReSyncDialog View="View" Slot="Slot" />
+}
+
 <AutoHomeResultDialog View="View" Slot="Slot" />
 
 @if (View.MountInfo is { } info)

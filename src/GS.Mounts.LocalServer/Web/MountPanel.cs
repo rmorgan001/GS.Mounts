@@ -492,6 +492,23 @@ public sealed class MountPanel(
         Command(layer => layer.SetPark());
     }
 
+    public void ReSync(bool home, string? park = null)
+    {
+        if (home)
+        {
+            Ui("ReSyncCommand", "Home");
+            Command(layer => layer.ReSyncToHome());
+            return;
+        }
+        // Looked up here, where the saved positions are; the usual one is the layer's.
+        AxisPosition? at = null;
+        if (park is not null)
+            at = (settings.GetSlot(session.Slot).Park.Positions.FirstOrDefault(p => p.Name == park)
+                  ?? throw new SettingsException($"There is no park position named {park}")).Position;
+        Ui("ReSyncCommand", park is null ? "Park" : $"Park|{park}");
+        Command(layer => layer.ReSyncToPark(at));
+    }
+
     public void FindHome()
     {
         Ui("AcceptHomeDialogCmd");

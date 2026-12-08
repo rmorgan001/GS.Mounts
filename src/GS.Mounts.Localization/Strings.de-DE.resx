@@ -710,6 +710,11 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintUnpark" xml:space="preserve"><value>Die Montierung aus der Parkstellung lösen</value></data>
   <data name="HintFindHome" xml:space="preserve"><value>Zur Ausgangsposition fahren</value></data>
   <data name="HintAutoHome" xml:space="preserve"><value>Die Ausgangsposition mit den Sensoren der Montierung suchen</value></data>
+  <data name="ReSync" xml:space="preserve"><value>Neu abgleichen</value></data>
+  <data name="ReSyncHome" xml:space="preserve"><value>Auf Home-Position abgleichen</value></data>
+  <data name="ReSyncPark" xml:space="preserve"><value>Auf Parkposition abgleichen</value></data>
+  <data name="ReSyncNote" xml:space="preserve"><value>Teilt der Montierung mit, dass sie an dieser Position steht, ohne sie zu bewegen. Stellen Sie die Montierung vorher genau dorthin: sonst sind die angezeigten Positionen falsch.</value></data>
+  <data name="HintReSync" xml:space="preserve"><value>Der Montierung mitteilen, dass sie an Home oder einer Parkposition steht, ohne sie zu bewegen</value></data>
   <data name="HintMountInfo" xml:space="preserve"><value>Anzeigen, was die Montierung über sich meldet</value></data>
   <data name="HintConnect" xml:space="preserve"><value>Mit der Montierung verbinden</value></data>
   <data name="HintDisconnect" xml:space="preserve"><value>Die Verbindung zur Montierung trennen</value></data>

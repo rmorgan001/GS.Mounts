@@ -1,0 +1,59 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+
+@* ReSync: tells the mount it is at Home or at a park position, without moving it. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm resync-dialog" role="dialog" aria-modal="true" aria-label="@Text["ReSync"]">
+        <h3>@Text["ReSync"] <small>@Text["Mount", Slot]</small></h3>
+        <p class="pec-hint">@Text["ReSyncNote"]</p>
+        <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncHome"
+                                    checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncHome)"
+                                    @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /> @Text["ReSyncHome"]</label>
+        <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncUsualPark"
+                                    checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncUsualPark)"
+                                    @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /> @Text["ReSyncPark"]: @Text["DefaultPark"]</label>
+        @foreach (var park in View.ParkPositions)
+        {
+            var value = MountDashboardViewModel.ReSyncParkPrefix + park.Name;
+            <label class="check"><input type="radio" name="resync-to" value="@value"
+                                        checked="@(View.ReSyncChoice == value)"
+                                        @onchange="e => Choose(value)" /> @Text["ReSyncPark"]: @park.Name</label>
+        }
+        @if (View.ErrorMessage is { } refused)
+        {
+            <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>
+        }
+        <div class="row">
+            <button type="button" class="go" @onclick="() => Off(View.ConfirmReSync)" title="@Text["HintReSync"]">@Text["ReSync"]</button>
+            <button type="button" class="cancel" @ref="_cancel" @onclick="View.CloseReSync" title="@Text["HintCancel"]">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _cancel;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    private void Choose(string choice) => View.ReSyncChoice = choice;
+
+    // Escape cancels. Enter does not resync: the positions change only when a button says so.
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") View.CloseReSync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Cancel has the keyboard as the dialog opens.
+        if (firstRender) await _cancel.FocusAsync();
+    }
+}

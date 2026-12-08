@@ -710,6 +710,11 @@ Fermare le montature e uscire?</value></data>
   <data name="HintUnpark" xml:space="preserve"><value>Rimuovi la montatura dal parcheggio</value></data>
   <data name="HintFindHome" xml:space="preserve"><value>Vai alla posizione iniziale</value></data>
   <data name="HintAutoHome" xml:space="preserve"><value>Trova la posizione iniziale con i sensori della montatura</value></data>
+  <data name="ReSync" xml:space="preserve"><value>Risincronizza</value></data>
+  <data name="ReSyncHome" xml:space="preserve"><value>Sulla posizione iniziale</value></data>
+  <data name="ReSyncPark" xml:space="preserve"><value>Sulla posizione di parcheggio</value></data>
+  <data name="ReSyncNote" xml:space="preserve"><value>Comunica alla montatura che si trova in questa posizione, senza muoverla. Porta prima la montatura esattamente lì: altrimenti le posizioni mostrate saranno sbagliate.</value></data>
+  <data name="HintReSync" xml:space="preserve"><value>Comunica alla montatura che è alla posizione iniziale o di parcheggio, senza muoverla</value></data>
   <data name="HintMountInfo" xml:space="preserve"><value>Mostra ciò che la montatura riferisce di sé</value></data>
   <data name="HintConnect" xml:space="preserve"><value>Connetti la montatura</value></data>
   <data name="HintDisconnect" xml:space="preserve"><value>Disconnetti la montatura</value></data>
