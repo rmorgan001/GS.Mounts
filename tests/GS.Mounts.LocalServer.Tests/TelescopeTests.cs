@@ -521,6 +521,23 @@ public sealed class TelescopeTests : IDisposable
         state["AtHome"].ShouldBe(true);
     }
 
+    [Theory]
+    [InlineData(Core.Domain.EquatorialSystem.J2000)]
+    [InlineData(Core.Domain.EquatorialSystem.Topocentric)]
+    public void Device_state_gives_right_ascension_and_declination_in_the_epoch_the_properties_use(
+        Core.Domain.EquatorialSystem system)
+    {
+        var telescope = Connected(s => s with { Site = new Core.Domain.ObservingSite(-33, 150, 40), EquatorialSystem = system });
+
+        var state = Items<IStateValue>(telescope.DeviceState.GetEnumerator()).ToDictionary(v => v.Name, v => v.Value);
+
+        // The mount stands still, so the two readings are of the same place; a few arcseconds allows for the sky moving.
+        Math.Abs((double)state["RightAscension"]! - telescope.RightAscension).ShouldBeLessThan(0.001);
+        Math.Abs((double)state["Declination"]! - telescope.Declination).ShouldBeLessThan(0.001);
+        telescope.EquatorialSystem.ShouldBe(system == Core.Domain.EquatorialSystem.J2000
+            ? EquatorialCoordinateType.equJ2000 : EquatorialCoordinateType.equTopocentric);
+    }
+
     private (MonitorType Type, string Method, string Message)[] DriverRecords() =>
     [
         .. _h.Monitor.Records
