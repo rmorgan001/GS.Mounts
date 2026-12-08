@@ -83,15 +83,15 @@ public sealed class SessionHarness : IDisposable
     public SlotManager Slots { get; }
     public Infrastructure.Sites.SiteManager Sites { get; }
 
-    public SessionHarness()
+    public SessionHarness(params Abstractions.Drivers.IMountDriverFactory[] more)
     {
         _waiter = new HighResolutionWaiter(Clock);
-        Settings = new SettingsService(_folder, [Simulator]);
+        Settings = new SettingsService(_folder, [Simulator, .. more]);
         Sites = new Infrastructure.Sites.SiteManager(_folder, Settings);
         Services = new SessionServices
         {
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
-            Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator],
+            Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
             PecFolder = Path.Combine(_folder, "Pec")
         };
         Slots = new SlotManager(Services);
