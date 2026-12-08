@@ -99,8 +99,8 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 - Encoders, alternate PPEC, GoTo Dec pulse and full current: built in the Sky-Watcher driver (2026-12-02), not tried on a
   real mount.
 - GPS: setting the computer's clock is built (it needs the server to run as an administrator).
-- Voice: mouse-lock messages (gamepad voice messages are not wanted; spiral search, hand control rate, pPEC training and the limit message are
-  built), and a server-wide on/off.
+- Voice: a server-wide on/off may be missing (not checked). Gamepad and mouse-lock messages are not wanted; the spiral
+  search, hand control rate, pPEC training and limit messages are built.
 - Spiral search: step sizes, limits and camera figures are remembered now, and so are the GPS port, speed and wait.
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is off and not implemented.
