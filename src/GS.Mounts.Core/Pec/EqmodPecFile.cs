@@ -88,7 +88,7 @@ public static class EqmodPecFile
         }
         if (!(period > 0) || !(steps > 0))
             throw new FormatException("A PEC file needs !WormPeriod= and !StepsPerWorm=");
-        if (rows.Count < 4 * harmonics + 4) throw new FormatException("The PEC file has too few lines");
+        if (rows.Count == 0) throw new FormatException("The PEC file has too few lines");
 
         // The motor column wraps at the worm's turn: unwrapped, it gives the turns and their direction.
         var samples = new List<PecSample>(rows.Count);
@@ -107,6 +107,10 @@ public static class EqmodPecFile
         var span = Math.Abs(cycles - samples[0].Cycles);
         if (span < 0.9)
             samples.Add(new PecSample(samples[0].Seconds + period, samples[0].Cycles + direction, samples[0].ErrorArcseconds));
+        // A quick worm writes a line a second, so few: the fit wants three samples to each unknown, and a file
+        // that cannot hold the usual harmonics is fitted with as many as it can.
+        harmonics = Math.Min(harmonics, samples.Count / 6 - 1);
+        if (harmonics < 1) throw new FormatException("The PEC file has too few lines");
         var fit = PecCurveFitter.Fit(samples, harmonics);
         // The file holds a curve, not drift: what the fit called drift is rounding and is left out.
         return PecCurveFitter.ToModel(fit with { Points = [] }, name, createdUtc, "PEMPro/EQMOD", period, steps, 0,
