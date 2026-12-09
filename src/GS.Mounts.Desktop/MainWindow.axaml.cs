@@ -263,6 +263,7 @@ public partial class MainWindow : Window
     // Pop-out pages (charts, the 3D view) open in a window of their own, like this one.
     private void OpenChild(Uri uri)
     {
+        Log.Write($"Pop-out requested: {uri} ({_children.Count} open)");
         var window = new PopOutWindow(uri, GuardNavigation, _children.Count) { Icon = Icon };
         window.Closed += (_, _) => _children.Remove(window);
         _children.Add(window);
