@@ -1,4 +1,7 @@
+using Avalonia;
+using Avalonia.Input;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.Controls;
 
 namespace GS.Mounts.Desktop;
@@ -9,7 +12,12 @@ public partial class MainWindow : Window
 {
     private const string DefaultAddress = "http://localhost:5050";
 
+    private const int MaxRetries = 3;
+
     private readonly Uri _origin;
+    private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
+    private bool _loaded;
+    private int _retries;
     private readonly List<NativeWebDialog> _children = [];
 
     // For the XAML runtime loader and the designer.
@@ -26,9 +34,40 @@ public partial class MainWindow : Window
             : new Uri(DefaultAddress);
 
         InitializeComponent();
-        Opened += (_, _) => Web.Source = _origin;
-        Closing += (_, _) => CloseChildren();
-        Web.EnvironmentRequested += (_, e) => ConfigureEnvironment(e);
+        Opened += (_, _) =>
+        {
+            Log.Write($"Window opened, loading {_origin}");
+            Web.Source = _origin;
+            if (TryGetPlatformHandle() is { } handle) SystemMenu.AddReload(handle.Handle, "Reload page\tF5");
+            _retry.Start();
+        };
+        Web.NavigationCompleted += (_, e) =>
+        {
+            Log.Write($"Navigated: {e.Request} success={e.IsSuccess}");
+            if (e.IsSuccess) _loaded = true;
+        };
+        _retry.Tick += (_, _) => RetryIfNotLoaded();
+        Win32Properties.AddWndProcHookCallback(this, WndProc);
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F5 || (e.Key == Key.R && e.KeyModifiers == KeyModifiers.Control))
+            {
+                e.Handled = true;
+                Reload();
+            }
+        };
+        Closing += (_, _) =>
+        {
+            _retry.Stop();
+            Log.Write("Window closing");
+            CloseChildren();
+        };
+        Web.EnvironmentRequested += (_, e) =>
+        {
+            Log.Write($"Environment requested: {e.GetType().Name}");
+            ConfigureEnvironment(e);
+        };
+        Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {e.Request}");
         Web.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);
         Web.NewWindowRequested += (_, e) =>
         {
@@ -36,6 +75,36 @@ public partial class MainWindow : Window
             if (IsServer(e.Request)) OpenChild(e.Request!);
             else GuardNavigation(e.Request, () => { });
         };
+    }
+
+    private IntPtr WndProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (!SystemMenu.IsReload(message, wParam)) return IntPtr.Zero;
+        handled = true;
+        Dispatcher.UIThread.Post(Reload);
+        return IntPtr.Zero;
+    }
+
+    // Loads the page again, for a window that came up blank or before the server was ready.
+    private void Reload()
+    {
+        Log.Write("Reload");
+        _loaded = false;
+        Web.Navigate(_origin);
+    }
+
+    // A page that has not loaded after ten seconds is loaded again, up to three times.
+    private void RetryIfNotLoaded()
+    {
+        if (_loaded || _retries >= MaxRetries)
+        {
+            _retry.Stop();
+            return;
+        }
+
+        _retries++;
+        Log.Write($"Page not loaded, retry {_retries}");
+        Reload();
     }
 
     // Keeps web view data in a per-user folder, not beside the exe (read-only once installed).
