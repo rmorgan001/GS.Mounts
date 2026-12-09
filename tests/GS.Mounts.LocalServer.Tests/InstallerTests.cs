@@ -68,7 +68,18 @@ public sealed class InstallerTests
             "const string Mutex = @\"([^\"]+)\"").Groups[1].Value;
 
         held.ShouldNotBeEmpty();
-        Setting("AppMutex").ShouldBe(held);
+        Setting("AppMutex").Split(',').ShouldContain(held);
+    }
+
+    [Fact]
+    public void It_waits_for_a_running_window_by_the_name_the_window_holds()
+    {
+        var held = Regex.Match(
+            File.ReadAllText(Path.Combine(Root, "src", "GS.Mounts.Desktop", "SingleInstance.cs")),
+            "const string Name = \"([^\"]+)\"").Groups[1].Value;
+
+        held.ShouldNotBeEmpty();
+        Setting("AppMutex").Split(',').ShouldContain(held);
     }
 
     // Setup passes its language's name to the server, which must know every one of them.
