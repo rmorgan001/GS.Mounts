@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace GS.Mounts.Desktop;
 
@@ -37,11 +38,19 @@ public partial class MainWindow : Window
             : new Uri(DefaultAddress);
 
         InitializeComponent();
+        DrawBar(0xFFFFFF, 0x1E1E1E);
+        // The bar is as tall as the window's own buttons.
+        PropertyChanged += (_, e) =>
+        {
+            if (e.Property == WindowDecorationMarginProperty && WindowDecorationMargin.Top > 0) Bar.Height = WindowDecorationMargin.Top;
+        };
         Restore();
         Opened += (_, _) =>
         {
             Log.Write($"Window opened, loading {_origin}");
             KeepOnScreen();
+            // Light text and buttons on the dark bar until the page's own colours are known.
+            if (TryGetPlatformHandle() is { } first) TitleBar.Apply(first.Handle, 0x1E1E1E, 0xFFFFFF);
             Web.Source = _origin;
             if (TryGetPlatformHandle() is { } handle) SystemMenu.AddReload(handle.Handle, "Reload page\tF5");
             _retry.Start();
@@ -71,6 +80,12 @@ public partial class MainWindow : Window
             {
                 _following = false;
             }
+        };
+        Drag.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(Drag).Properties.IsLeftButtonPressed) return;
+            if (e.ClickCount == 2) ToggleMaximise();
+            else BeginMoveDrag(e);
         };
         PositionChanged += (_, _) => Remember();
         Resized += (_, e) => Remember(e.ClientSize);
@@ -204,11 +219,35 @@ public partial class MainWindow : Window
             _barColours[owner] = colours.Value;
             Log.Write($"Title bar: {answer} -> {colours}");
             TitleBar.Apply(window, colours.Value.Background, colours.Value.Text);
+            if (owner == this) DrawBar(colours.Value.Text, colours.Value.Background);
         }
         catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException)
         {
             // The page is between loads, or the window has closed.
         }
+    }
+
+    private void ToggleMaximise() =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnReloadClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Reload();
+
+    // Paints the title bar in the page's colours with a fine diagonal pattern across it.
+    private void DrawBar(int text, int background)
+    {
+        static Color Of(int rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        var ink = new SolidColorBrush(Of(text));
+        Bar.Background = new SolidColorBrush(Of(background));
+        // The window's own title text and buttons are drawn in the light or dark theme's colour; match the bar.
+        var luminance = (0.2126 * ((background >> 16) & 255) + 0.7152 * ((background >> 8) & 255) + 0.0722 * (background & 255)) / 255;
+        RequestedThemeVariant = luminance < 0.5 ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+        var stripe = new GeometryDrawing { Pen = new Pen(ink, 1), Geometry = Geometry.Parse("M-1,9 L9,-1 M-1,1 L1,-1 M7,9 L9,7") };
+        Pattern.Fill = new DrawingBrush(stripe)
+        {
+            TileMode = TileMode.Tile,
+            DestinationRect = new RelativeRect(0, 0, 8, 8, RelativeUnit.Absolute),
+            Opacity = 0.18
+        };
     }
 
     // A page that has not loaded after ten seconds is loaded again, up to three times.
@@ -247,7 +286,7 @@ public partial class MainWindow : Window
     // Pop-out pages (charts, the 3D view) open in their own window.
     private void OpenChild(Uri uri)
     {
-        var dialog = new NativeWebDialog { Title = "GreenSwamp Mounts", CanUserResize = true, Source = uri };
+        var dialog = new NativeWebDialog { Title = "▚▚▚ GreenSwamp Mounts", CanUserResize = true, Source = uri };
         dialog.EnvironmentRequested += (_, e) => ConfigureEnvironment(e);
         dialog.Resize(900, 700);
         dialog.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);

@@ -3,6 +3,21 @@
         x:Class="GS.Mounts.Desktop.MainWindow"
         Title="GreenSwamp Mounts"
         Icon="avares://GS.Mounts.Desktop/greenswamp.ico"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
         Width="1280" Height="800">
-    <NativeWebView x:Name="Web" />
+    <Grid RowDefinitions="Auto,*">
+        <!-- The title bar, drawn here so that it can carry a pattern; Windows draws its own icon, title and buttons over it. -->
+        <Panel x:Name="Bar" Height="32" Background="#1e1e1e">
+            <Panel x:Name="Drag" Background="Transparent">
+                <Panel.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Reload page    F5" Click="OnReloadClick" />
+                    </ContextMenu>
+                </Panel.ContextMenu>
+            </Panel>
+            <Rectangle x:Name="Pattern" IsHitTestVisible="False" />
+        </Panel>
+        <NativeWebView x:Name="Web" Grid.Row="1" />
+    </Grid>
 </Window>
