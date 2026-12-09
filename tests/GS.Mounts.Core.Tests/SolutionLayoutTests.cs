@@ -36,9 +36,11 @@ public sealed class SolutionLayoutTests
         ["Drivers.Celestron"] = DriverReferences,
         ["WebUI"] = ["Abstractions", "Core", "Localization"],
         ["Api.Contracts"] = [],
+        // The native window; the server only builds it beside itself in Debug (no assembly reference).
+        ["Desktop"] = [],
         ["LocalServer"] =
         [
-            "Abstractions", "Api.Contracts", "Core", "Drivers.Celestron", "Drivers.Simulator",
+            "Abstractions", "Api.Contracts", "Core", "Desktop", "Drivers.Celestron", "Drivers.Simulator",
             "Drivers.SkyWatcher", "Infrastructure", "Localization", "WebUI"
         ]
     };
