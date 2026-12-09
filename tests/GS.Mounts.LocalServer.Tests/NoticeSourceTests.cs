@@ -139,6 +139,7 @@ public sealed class NoticeSourceTests : IDisposable
         () => panel.Read() is { AutoHomeProgress: null, Snapshot.Slew: SlewState.None }, "the auto home ending", 60);
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_finished_auto_home_is_noted_and_unread_again_the_next_time()
     {
         _slots[1].Connect(MountPanel.Client);

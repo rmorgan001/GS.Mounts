@@ -29,6 +29,7 @@ public sealed class HealthGuidingTests : IDisposable
     public void Dispose() => _h.Dispose();
 
     [Fact]
+    [Trait("Category", "Slow")]
     public async Task Guiding_and_stopping_do_not_turn_the_pulse_latency_check_red()
     {
         var session = _h.Slots[1];

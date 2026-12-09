@@ -31,6 +31,7 @@ public sealed class LostLinkTests : IDisposable
     public void Dispose() => _h.Dispose();
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void Clients_are_disconnected_and_can_connect_again_later()
     {
         var factory = new Unplugged(_h);
