@@ -65,6 +65,7 @@ jobs:
           --filter FullyQualifiedName~FaultSoakTests --blame-hang-timeout 15m
 
       - run: dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
+      - run: dotnet publish src/GS.Mounts.Desktop -c Release -o out/server
 
       - name: Build the installer
         shell: pwsh

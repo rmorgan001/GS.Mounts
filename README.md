@@ -68,6 +68,7 @@ lets a script read it but not move it; change **Control** on the mount's setup p
 
 ```powershell
 dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
+dotnet publish src/GS.Mounts.Desktop -c Release -o out/server
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\GreenSwampMountsSetup.iss
 ```
 

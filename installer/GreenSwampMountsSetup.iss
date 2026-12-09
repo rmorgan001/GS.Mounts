@@ -4,6 +4,7 @@
 ;
 ; Build the server first, then this script:
 ;   dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
+;   dotnet publish src/GS.Mounts.Desktop -c Release -o out/server
 ;   ISCC installer\GreenSwampMountsSetup.iss
 ; A version can be given with /DMyAppVersion=1.2.3.
 

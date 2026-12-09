@@ -74,6 +74,26 @@ internal static class Server
         }
     }
 
+    // The desktop window sits beside the server when installed. Without it (a build run from source), the browser is used.
+    private static void OpenWindow(string address)
+    {
+        var window = Path.Combine(AppContext.BaseDirectory, "GS.Mounts.Desktop.exe");
+        if (!File.Exists(window))
+        {
+            OpenBrowser(address);
+            return;
+        }
+
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(window) { ArgumentList = { address } })?.Dispose();
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            OpenBrowser(address);
+        }
+    }
+
     private static void OpenBrowser(string address) => System.Diagnostics.Process.Start(
         new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 
@@ -99,7 +119,7 @@ internal static class Server
         try
         {
             return new TrayIcon((confirm, confirmStop) =>
-                new TrayMenu(slots, lifetime, confirm, OpenBrowser, ui, confirmStop, support, developer, alerts),
+                new TrayMenu(slots, lifetime, confirm, OpenWindow, ui, confirmStop, support, developer, alerts),
                 support.SupportDataPath is not null,
                 new TrayNotices(alerts, () => settings.Server.NotifyErrors, fromStart: true), alerts);
         }

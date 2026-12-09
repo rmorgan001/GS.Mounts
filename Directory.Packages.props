@@ -7,6 +7,10 @@
     <PackageVersion Include="ASCOM.AstrometryTools" Version="4.1.0" />
     <PackageVersion Include="ASCOM.DeviceInterfaces" Version="7.1.2" />
     <PackageVersion Include="ASCOM.Exception.Library" Version="7.1.2" />
+    <PackageVersion Include="Avalonia" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
