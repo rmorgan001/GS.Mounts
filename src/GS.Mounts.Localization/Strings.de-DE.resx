@@ -450,7 +450,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Pause (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, Abstand {1} ms</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
-  <data name="TotalClients" xml:space="preserve"><value>Clients</value></data>
   <data name="OneClick" xml:space="preserve"><value>Ein Klick</value></data>
   <data name="FlipEastWest" xml:space="preserve"><value>O/W tauschen</value></data>
   <data name="FlipNorthSouth" xml:space="preserve"><value>N/S tauschen</value></data>

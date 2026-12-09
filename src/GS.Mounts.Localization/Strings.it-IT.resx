@@ -450,7 +450,6 @@ Fermare le montature e uscire?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Intervallo (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, a distanza di {1} ms</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
-  <data name="TotalClients" xml:space="preserve"><value>Client</value></data>
   <data name="OneClick" xml:space="preserve"><value>Un clic</value></data>
   <data name="FlipEastWest" xml:space="preserve"><value>Inverti E/O</value></data>
   <data name="FlipNorthSouth" xml:space="preserve"><value>Inverti N/S</value></data>

@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="GS.Mounts.Desktop.MainWindow"
-        Title="GreenSwamp Mounts"
+        Title="&#x2003;GreenSwamp Mounts"
         Icon="avares://GS.Mounts.Desktop/greenswamp.ico"
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="-1"

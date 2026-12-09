@@ -89,7 +89,7 @@ public sealed class HeaderTests : IDisposable
 
         var header = Header(await Page());
 
-        header.ShouldContain("Clients: 3");
+        Regex.IsMatch(header, @"class=""dot on""></span>\s*3\s*</span>").ShouldBeTrue();
         header.ShouldContain("class=\"dot on\"");
     }
 
@@ -98,7 +98,7 @@ public sealed class HeaderTests : IDisposable
     {
         var header = Header(await Page());
 
-        header.ShouldContain("Clients: 0");
+        Regex.IsMatch(header, @"class=""dot ""></span>\s*0\s*</span>").ShouldBeTrue();
         header.ShouldNotContain("class=\"dot on\"");
     }
 
