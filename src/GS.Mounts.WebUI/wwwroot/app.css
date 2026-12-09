@@ -1075,6 +1075,9 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-sync { margin: 4px 0; padding: 4px 10px; border-left: 4px solid var(--red); color: var(--red); font-size: .85rem; }
 .pec-part { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .pec-part .row, .pec-facts { flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pec-part .row > .setting-help { flex: 1 1 100%; min-width: 0; }
+.pec-capture .setting-help label { flex: 1 1 auto; min-width: 0; }
+.cards .pec-capture .setting-help label:not(.check) > select { width: 20rem; max-width: 100%; min-width: 0; flex: 0 1 20rem; }
 .pec-capture .setting-help, .pec-capture .setting-help label { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
 .pec-capture .setting-help select { flex: 1 1 auto; min-width: 16rem; width: 100%; }
 .pec-part progress { width: 100%; accent-color: var(--green); }
@@ -1132,7 +1135,7 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 /* The back: three equal columns; PHD2's address has no help mark, so it keeps the room the others' marks take. */
 .pec-options .pec-phd > label:not(.check) { margin-right: 1.7rem; }
 .pec-import { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; height: auto; }
-.pec-import input[type=file] { flex: 1 1 100%; width: 100%; min-width: 0; max-width: none; margin-left: 0; text-overflow: clip; }
+.cards .pec-import:not(.check) > input[type=file] { flex: 0 1 24rem; width: 24rem; max-width: 100%; min-width: 0; margin-left: 0; }
 .pec-import input[type=file]::file-selector-button { white-space: nowrap; }
 .pec-models { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .pec-models th, .pec-models td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
