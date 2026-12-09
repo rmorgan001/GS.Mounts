@@ -240,6 +240,8 @@
   <data name="Category" xml:space="preserve"><value>类别</value></data>
   <data name="TrayExit" xml:space="preserve"><value>退出</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>打开界面</value></data>
+  <data name="TrayOpenInBrowser" xml:space="preserve"><value>在浏览器中打开</value></data>
+  <data name="TrayDefaultBrowser" xml:space="preserve"><value>默认浏览器</value></data>
   <data name="TraySetup" xml:space="preserve"><value>GS Mount {0} 设置…</value></data>
   <data name="TrayClient" xml:space="preserve"><value>GS Mount {0}：{1} 个客户端</value></data>
   <data name="TrayClients" xml:space="preserve"><value>GS Mount {0}：{1} 个客户端</value></data>

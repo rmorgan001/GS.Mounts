@@ -15,6 +15,8 @@ public partial class MainWindow : Window
     private const int MaxRetries = 3;
 
     private readonly Uri _origin;
+    private readonly DispatcherTimer _theme = new() { Interval = TimeSpan.FromSeconds(1) };
+    private (int, int)? _barColours;
     private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
     private bool _loaded;
     private int _retries;
@@ -40,6 +42,7 @@ public partial class MainWindow : Window
             Web.Source = _origin;
             if (TryGetPlatformHandle() is { } handle) SystemMenu.AddReload(handle.Handle, "Reload page\tF5");
             _retry.Start();
+            _theme.Start();
         };
         Web.NavigationCompleted += (_, e) =>
         {
@@ -47,6 +50,7 @@ public partial class MainWindow : Window
             if (e.IsSuccess) _loaded = true;
         };
         _retry.Tick += (_, _) => RetryIfNotLoaded();
+        _theme.Tick += async (_, _) => await FollowThemeAsync();
         Win32Properties.AddWndProcHookCallback(this, WndProc);
         KeyDown += (_, e) =>
         {
@@ -59,6 +63,7 @@ public partial class MainWindow : Window
         Closing += (_, _) =>
         {
             _retry.Stop();
+            _theme.Stop();
             Log.Write("Window closing");
             CloseChildren();
         };
@@ -91,6 +96,25 @@ public partial class MainWindow : Window
         Log.Write("Reload");
         _loaded = false;
         Web.Navigate(_origin);
+    }
+
+    // The title bar takes the colours of the page's top bar, which change with the theme.
+    private async Task FollowThemeAsync()
+    {
+        if (!_loaded || TryGetPlatformHandle() is not { } handle) return;
+        try
+        {
+            var answer = await Web.InvokeScript(TitleBar.ReadScript);
+            var colours = TitleBar.Parse(answer);
+            if (colours != _barColours) Log.Write($"Title bar: {answer} -> {colours}");
+            if (colours is null || colours == _barColours) return;
+            _barColours = colours;
+            TitleBar.Apply(handle.Handle, colours.Value.Background, colours.Value.Text);
+        }
+        catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException)
+        {
+            // The page is between loads.
+        }
     }
 
     // A page that has not loaded after ten seconds is loaded again, up to three times.

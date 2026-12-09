@@ -35,6 +35,10 @@ public static class TrayText
 
     public static string Open => Get("TrayOpen");
 
+    public static string OpenInBrowser => Get("TrayOpenInBrowser");
+
+    public static string DefaultBrowser => Get("TrayDefaultBrowser");
+
     public static string Exit => Get("TrayExit");
 
     public static string ConfirmStopAll => Get("ConfirmStopAll");

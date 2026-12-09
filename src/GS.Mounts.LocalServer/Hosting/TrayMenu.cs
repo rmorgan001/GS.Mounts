@@ -23,11 +23,13 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <param name="confirm">Asks the user a yes-or-no question.</param>
 /// <param name="open">Opens a web address in the user's browser.</param>
 /// <param name="ui">Address of the user interface, or null if it could not start.</param>
+/// <param name="openWith">Opens a web address in the given browser program, or in the system's browser if none is given.</param>
 /// <param name="confirmStop">Asks about a stop, with yes ready to hand; the same as confirm if not given.</param>
 public sealed class TrayMenu(
     SlotManager slots, ServerLifetime lifetime, Func<string, bool> confirm, Action<string> open, Uri? ui,
     Func<string, bool>? confirmStop = null, Abstractions.Ui.ISupport? support = null,
-    DeveloperMenu? developer = null, Abstractions.Monitoring.IAlertService? alerts = null)
+    DeveloperMenu? developer = null, Abstractions.Monitoring.IAlertService? alerts = null,
+    Action<string?, string>? openWith = null)
 {
     /// <summary>There is a user interface to open.</summary>
     public bool HasUi => ui is not null;
@@ -35,6 +37,12 @@ public sealed class TrayMenu(
     public void OpenUi()
     {
         if (ui is not null) open(ui.ToString());
+    }
+
+    /// <summary>Opens the user interface in a chosen browser, as a way round a window that does not come up.</summary>
+    public void OpenUiIn(string? browser)
+    {
+        if (ui is not null && openWith is not null) openWith(browser, ui.ToString());
     }
 
     public void OpenSetup(int slot)

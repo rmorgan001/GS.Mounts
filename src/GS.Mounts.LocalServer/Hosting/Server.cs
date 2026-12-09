@@ -94,6 +94,12 @@ internal static class Server
         }
     }
 
+    private static void OpenInBrowser(string? browser, string address)
+    {
+        if (browser is null) OpenBrowser(address);
+        else Browsers.Open(browser, address);
+    }
+
     private static void OpenBrowser(string address) => System.Diagnostics.Process.Start(
         new System.Diagnostics.ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 
@@ -119,7 +125,7 @@ internal static class Server
         try
         {
             return new TrayIcon((confirm, confirmStop) =>
-                new TrayMenu(slots, lifetime, confirm, OpenWindow, ui, confirmStop, support, developer, alerts),
+                new TrayMenu(slots, lifetime, confirm, OpenWindow, ui, confirmStop, support, developer, alerts, OpenInBrowser),
                 support.SupportDataPath is not null,
                 new TrayNotices(alerts, () => settings.Server.NotifyErrors, fromStart: true), alerts);
         }

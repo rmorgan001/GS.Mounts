@@ -187,10 +187,27 @@ internal sealed class TrayIcon : IDisposable
             exit.Click += (_, _) => actions.Exit();
             var open = new ToolStripMenuItem(TrayText.Open) { Enabled = actions.HasUi };
             open.Click += (_, _) => actions.OpenUi();
+            var inBrowser = new ToolStripMenuItem(TrayText.OpenInBrowser) { Enabled = actions.HasUi };
+            // A placeholder, so that the entry has a submenu to open.
+            inBrowser.DropDownItems.Add(new ToolStripMenuItem());
+            // Listed as the submenu opens, so a browser installed since the server started is there.
+            inBrowser.DropDownOpening += (_, _) =>
+            {
+                inBrowser.DropDownItems.Clear();
+                var usual = new ToolStripMenuItem(TrayText.DefaultBrowser);
+                usual.Click += (_, _) => actions.OpenUiIn(null);
+                inBrowser.DropDownItems.Add(usual);
+                foreach (var browser in Browsers.Installed())
+                {
+                    var entry = new ToolStripMenuItem(browser.Name);
+                    entry.Click += (_, _) => actions.OpenUiIn(browser.Path);
+                    inBrowser.DropDownItems.Add(entry);
+                }
+            };
             var alertsEntry = new ToolStripMenuItem(actions.AlertsEntry) { Enabled = actions.HasUi };
             alertsEntry.Click += (_, _) => actions.OpenAlerts();
             strip.Opening += (_, _) => alertsEntry.Text = actions.AlertsEntry;
-            strip.Items.AddRange([Heading(), stop, new ToolStripSeparator(), open, alertsEntry]);
+            strip.Items.AddRange([Heading(), stop, new ToolStripSeparator(), open, inBrowser, alertsEntry]);
             for (var number = 1; number <= Abstractions.Settings.SlotSettings.SlotCount; number++)
             {
                 var slot = number;

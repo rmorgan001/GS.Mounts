@@ -240,6 +240,8 @@
   <data name="Category" xml:space="preserve"><value>Catégorie</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Quitter</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Ouvrir l’interface</value></data>
+  <data name="TrayOpenInBrowser" xml:space="preserve"><value>Ouvrir dans un navigateur</value></data>
+  <data name="TrayDefaultBrowser" xml:space="preserve"><value>Navigateur par défaut</value></data>
   <data name="TraySetup" xml:space="preserve"><value>Configurer GS Mount {0}…</value></data>
   <data name="TrayClient" xml:space="preserve"><value>GS Mount {0} : {1} client</value></data>
   <data name="TrayClients" xml:space="preserve"><value>GS Mount {0} : {1} clients</value></data>
