@@ -948,8 +948,9 @@ main > .mount-page > .cards.dash > section { align-self: stretch; }
 .gauge text.figure { fill: var(--moon); font-family: var(--font-code); font-size: 9px; font-variant-numeric: tabular-nums; }
 .gauge.stale { opacity: .45; }
 /* In a window of their own the gauges grow and shrink with the window: as wide as their column, and no taller than
-   half of what is left below the heading and the check box, so that all four are in view. */
-.gauges-window .gauge svg { max-width: min(100%, calc((100vh - 11rem) / 2)); }
+   half of what is left below the heading and the check box, so that all four are in view. The page is drawn at
+   three quarters of its size, so the height left is scaled back up by that. */
+.gauges-window .gauge svg { max-width: min(100%, calc((100vh - 14rem) / 1.5)); }
 
 /* Green Swamp's moon, where a mount not connected has nothing else to show. Its edges fade into any theme. */
 main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem; }
