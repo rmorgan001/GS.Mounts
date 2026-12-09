@@ -23,8 +23,11 @@ public sealed record CommandLine(ServerAction Action)
     /// <summary>Started by COM: exit when no longer used.</summary>
     public bool Embedding { get; init; }
 
-    /// <summary>Started at sign-in to Windows: open nothing.</summary>
-    public bool AtLogin { get; init; }
+    /// <summary>
+    /// Open no window and no browser at start: started at sign-in to Windows (/atlogin), or restarted by the server
+    /// itself (/noopen), when the person is already looking at its pages.
+    /// </summary>
+    public bool OpenNothing { get; init; }
 
     /// <summary>With unregister: remove the ASCOM Profile entries too.</summary>
     public bool Unprofile { get; init; }
@@ -39,9 +42,10 @@ public sealed record CommandLine(ServerAction Action)
 
     /// <summary>
     /// The arguments to start again with: started by hand, not by COM, and with the data choices left to
-    /// datadir.override, which has just been changed. Only the language is carried over.
+    /// datadir.override, which has just been changed. The language is carried over, and nothing is opened, as the
+    /// pages are already on the screen.
     /// </summary>
-    public IReadOnlyList<string> ForRestart() => Language is { } language ? ["/" + language[..2]] : [];
+    public IReadOnlyList<string> ForRestart() => Language is { } language ? ["/" + language[..2], "/noopen"] : ["/noopen"];
 
     /// <exception cref="ArgumentException">An argument is unknown, or two actions were asked for.</exception>
     public static CommandLine Parse(IReadOnlyList<string> arguments)
@@ -77,7 +81,7 @@ public sealed record CommandLine(ServerAction Action)
             {
                 "simulate-all" => line with { SimulateAll = true },
                 "embedding" => line with { Embedding = true },
-                "atlogin" => line with { AtLogin = true },
+                "atlogin" or "noopen" => line with { OpenNothing = true },
                 "unprofile" => line with { Unprofile = true },
                 "en" => line with { Language = "en-US" },
                 "de" => line with { Language = "de-DE" },

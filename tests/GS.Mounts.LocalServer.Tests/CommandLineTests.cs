@@ -23,7 +23,11 @@ public sealed class CommandLineTests
 {
     [Fact]
     public void Started_at_sign_in_it_opens_nothing() =>
-        CommandLine.Parse(["/atlogin"]).AtLogin.ShouldBeTrue();
+        CommandLine.Parse(["/atlogin"]).OpenNothing.ShouldBeTrue();
+
+    [Fact]
+    public void A_restart_opens_nothing() =>
+        CommandLine.Parse(["/noopen"]).OpenNothing.ShouldBeTrue();
 
     [Fact]
     public void The_sign_in_entry_runs_the_server_quietly() =>

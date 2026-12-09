@@ -37,7 +37,8 @@ DefaultDirName={commoncf}\ASCOM\Telescope\GreenSwampMounts
 UninstallFilesDir={commoncf}\ASCOM\Uninstall\Telescope\GreenSwampMounts
 DisableDirPage=yes
 DisableProgramGroupPage=yes
-AppMutex=Global\GreenSwampMounts.LocalServer
+; The server's, and the desktop window's (which is per signed-in user).
+AppMutex=Global\GreenSwampMounts.LocalServer,GreenSwampMounts.Desktop
 LicenseFile=..\LICENSE
 Compression=lzma2
 SolidCompression=yes
@@ -95,6 +96,9 @@ Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
 
 [Registry]
+; Start with Windows is the server's own entry, written when the person turns it on. Removed for whoever uninstalls;
+; another person's own entry is not reachable from here.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "GreenSwampMounts"; Flags: uninsdeletevalue dontcreatekey
 ; Read by the uninstaller.
 Root: HKLM; Subkey: "Software\GreenSwamp\Mounts"; ValueType: dword; ValueName: "RemoveSettings"; ValueData: "1"; Tasks: removesettings; Flags: uninsdeletekey
 

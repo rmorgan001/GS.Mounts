@@ -219,8 +219,8 @@ public sealed class TraySupportTests : IDisposable
     }
 
     [Theory]
-    [InlineData(new[] { "-Embedding", "/datadir", "C:\\x", "/simulate-all" }, new string[0])]
-    [InlineData(new[] { "-Embedding", "/de" }, new[] { "/de" })]
+    [InlineData(new[] { "-Embedding", "/datadir", "C:\\x", "/simulate-all" }, new[] { "/noopen" })]
+    [InlineData(new[] { "-Embedding", "/de" }, new[] { "/de", "/noopen" })]
     public void A_restart_is_by_hand_and_leaves_the_data_choice_to_the_file(string[] started, string[] again) =>
         CommandLine.Parse(started).ForRestart().ShouldBe(again);
 

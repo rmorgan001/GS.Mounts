@@ -15,7 +15,29 @@ internal sealed class SingleInstance : IDisposable
     private SingleInstance(Mutex mutex) => _mutex = mutex;
 
     /// <summary>An address another launch has asked this window to show.</summary>
-    public event Action<string>? Requested;
+    public event Action<string>? Requested
+    {
+        add
+        {
+            string? early;
+            lock (_gate)
+            {
+                _requested += value;
+                (early, _early) = (_early, null);
+            }
+
+            // A request that came before the window was listening is shown now.
+            if (early is not null) value?.Invoke(early);
+        }
+        remove
+        {
+            lock (_gate) _requested -= value;
+        }
+    }
+
+    private readonly Lock _gate = new();
+    private Action<string>? _requested;
+    private string? _early;
 
     /// <summary>
     /// Takes the place of the one window, or, if there is one already, asks it to show the address and returns null.
@@ -67,15 +89,35 @@ internal sealed class SingleInstance : IDisposable
                 await pipe.WaitForConnectionAsync(_stop.Token);
                 using var reader = new StreamReader(pipe, Encoding.UTF8);
                 var address = await reader.ReadToEndAsync(_stop.Token);
-                Requested?.Invoke(address.Trim());
+                Action<string>? handler;
+                lock (_gate)
+                {
+                    handler = _requested;
+                    if (handler is null) _early = address.Trim();
+                }
+
+                handler?.Invoke(address.Trim());
             }
             catch (OperationCanceledException)
             {
                 return;
             }
-            catch (IOException e)
+            catch (ObjectDisposedException)
             {
+                return;
+            }
+            catch (Exception e)
+            {
+                // Keep listening, but not in a tight loop if the pipe cannot be made.
                 Log.Write($"Single instance pipe: {e.Message}");
+                try
+                {
+                    await Task.Delay(500, _stop.Token);
+                }
+                catch (Exception d) when (d is OperationCanceledException or ObjectDisposedException)
+                {
+                    return;
+                }
             }
         }
     }

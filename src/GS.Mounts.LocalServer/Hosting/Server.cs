@@ -96,7 +96,20 @@ internal static class Server
     }
 
     // The desktop window is open already, whether or not its pages have reached the server yet.
-    private static bool DesktopRunning() => System.Diagnostics.Process.GetProcessesByName("GS.Mounts.Desktop").Length > 0;
+    private static bool DesktopRunning()
+    {
+        // Only this person's window counts: another signed-in user's does not show these pages to this one.
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        var found = System.Diagnostics.Process.GetProcessesByName("GS.Mounts.Desktop");
+        try
+        {
+            return found.Any(p => p.SessionId == self.SessionId);
+        }
+        finally
+        {
+            foreach (var p in found) p.Dispose();
+        }
+    }
 
     private static void OpenInBrowser(string? browser, string address)
     {
@@ -328,7 +341,7 @@ internal static class Server
             address = ui?.Address;
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.
-            if (ui is not null && !line.Embedding && !line.AtLogin && !DesktopRunning())
+            if (ui is not null && !line.Embedding && !line.OpenNothing && !DesktopRunning())
             {
                 switch (settings.Server.OpenOnStartup)
                 {

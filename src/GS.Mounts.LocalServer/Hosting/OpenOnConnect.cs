@@ -33,7 +33,16 @@ public sealed class OpenOnConnect(
             _opened = now;
         }
 
-        if (chosen == Abstractions.Settings.OpenChoice.Desktop) openWindow();
-        else openBrowser();
+        try
+        {
+            if (chosen == Abstractions.Settings.OpenChoice.Desktop) openWindow();
+            else openBrowser();
+        }
+        catch
+        {
+            // Nothing opened, so the next connection may try again.
+            lock (_gate) _opened = null;
+            throw;
+        }
     }
 }

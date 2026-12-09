@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
     private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
     private bool _loaded;
+    private bool _following;
     private int _retries;
     private readonly List<NativeWebDialog> _children = [];
 
@@ -53,7 +54,24 @@ public partial class MainWindow : Window
             if (e.IsSuccess) _loaded = true;
         };
         _retry.Tick += (_, _) => RetryIfNotLoaded();
-        _theme.Tick += async (_, _) => await FollowThemeAsync();
+        _theme.Tick += async (_, _) =>
+        {
+            // A tick does not wait for the one before, and an exception here would end the program.
+            if (_following) return;
+            _following = true;
+            try
+            {
+                await FollowThemeAsync();
+            }
+            catch (Exception e)
+            {
+                Log.Write($"Title bar colours: {e.Message}");
+            }
+            finally
+            {
+                _following = false;
+            }
+        };
         PositionChanged += (_, _) => Remember();
         Resized += (_, e) => Remember(e.ClientSize);
         Win32Properties.AddWndProcHookCallback(this, WndProc);
@@ -156,8 +174,11 @@ public partial class MainWindow : Window
     private void Reload()
     {
         Log.Write("Reload");
+        // A page that is showing is refreshed where it is; one that never loaded is asked for again.
+        var showing = _loaded;
         _loaded = false;
-        Web.Navigate(_origin);
+        if (showing) Web.Refresh();
+        else Web.Navigate(_origin);
     }
 
     // The title bars take the colours of the page's top bar, which change with the theme: this window's, and each pop-out's.
