@@ -450,7 +450,7 @@ Stop the mounts and exit?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Interval (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, {1} ms apart</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
-  <data name="TotalClients" xml:space="preserve"><value>Total Clients</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>Clients</value></data>
   <data name="OneClick" xml:space="preserve"><value>One click</value></data>
   <data name="FlipEastWest" xml:space="preserve"><value>Flip E/W</value></data>
   <data name="FlipNorthSouth" xml:space="preserve"><value>Flip N/S</value></data>

@@ -450,7 +450,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="IntervalHeading" xml:space="preserve"><value>Intervalle (ms)</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms, espacées de {1} ms</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
-  <data name="TotalClients" xml:space="preserve"><value>Total des clients</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>Clients</value></data>
   <data name="OneClick" xml:space="preserve"><value>Un seul clic</value></data>
   <data name="FlipEastWest" xml:space="preserve"><value>Inverser E/O</value></data>
   <data name="FlipNorthSouth" xml:space="preserve"><value>Inverser N/S</value></data>

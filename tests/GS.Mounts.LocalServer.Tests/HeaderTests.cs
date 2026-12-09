@@ -89,7 +89,7 @@ public sealed class HeaderTests : IDisposable
 
         var header = Header(await Page());
 
-        header.ShouldContain("Total Clients: 3");
+        header.ShouldContain("Clients: 3");
         header.ShouldContain("class=\"dot on\"");
     }
 
@@ -98,7 +98,7 @@ public sealed class HeaderTests : IDisposable
     {
         var header = Header(await Page());
 
-        header.ShouldContain("Total Clients: 0");
+        header.ShouldContain("Clients: 0");
         header.ShouldNotContain("class=\"dot on\"");
     }
 

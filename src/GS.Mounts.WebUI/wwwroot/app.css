@@ -46,7 +46,7 @@ h1:focus { outline: none; }
 .shell { display: flex; flex-direction: column; min-height: 100vh; }
 .workspace { display: flex; flex: 1 0 auto; }
 .page { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; min-height: var(--header-height); padding: .15rem 1rem; border-bottom: 1px solid var(--line); }
+header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .45rem; min-height: var(--header-height); padding: .15rem .6rem; border-bottom: 1px solid var(--line); }
 /* The blur is on a layer behind: on the header itself it would hold the header's dialogs inside it. */
 header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--sky) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Not a scrolling box: the Save bar sticks to the window. */
@@ -55,7 +55,7 @@ main { padding: 4px 1.25rem 28px; }
 /* ===== Menu ===== */
 .workspace > nav { position: sticky; top: var(--header-now, var(--header-height)); align-self: flex-start; height: calc(100vh - var(--header-now, var(--header-height))); box-sizing: border-box; overflow-y: auto; width: max-content; max-width: 230px; flex-shrink: 0; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
 /* The name, at the left of the top bar. */
-header .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; white-space: nowrap; }
+header .brand { display: flex; align-items: center; gap: .45rem; margin-right: auto; white-space: nowrap; }
 header .brand h1 { margin: 0; font-weight: 600; letter-spacing: .01em; }
 /* A crescent drawn in CSS: the lit limb of the moon, as on greenswamp.org. */
 header .brand-mark { flex: none; width: 1.2rem; height: 1.2rem; border-radius: 50%; box-shadow: inset -.38rem .07rem 0 0 var(--yellow); transform: rotate(-20deg); }
@@ -298,18 +298,18 @@ main:has(> h2.full-page) .cards.actions { grid-template-columns: minmax(0, 28rem
 
 /* ===== Text size ===== */
 .text-size { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; flex: none; }
-.text-size button { border: 0; border-radius: 0; background: transparent; color: var(--mare); padding: .1rem .6rem; }
+.text-size button { border: 0; border-radius: 0; background: transparent; color: var(--mare); padding: .1rem .45rem; }
 .text-size button + button { border-left: 1px solid var(--line-strong); }
 .text-size button:hover { color: var(--moon); background: var(--panel-raised); }
 
 /* ===== Colour switch ===== */
 .theme-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; flex: none; }
-.theme-switch button { border: 0; border-radius: 0; background: transparent; color: var(--mare); padding: .1rem .6rem; font-size: .82rem; }
+.theme-switch button { border: 0; border-radius: 0; background: transparent; color: var(--mare); padding: .1rem .45rem; font-size: .82rem; }
 .theme-switch button:hover { color: var(--moon); background: var(--panel-raised); }
 :root[data-theme="day"] .theme-switch button[data-theme="day"], :root[data-theme="dark"] .theme-switch button[data-theme="dark"],
 :root[data-theme="dusk"] .theme-switch button[data-theme="dusk"], :root[data-theme="night"] .theme-switch button[data-theme="night"],
 :root[data-theme="custom"] .theme-switch button[data-theme="custom"] { background: var(--green); color: var(--green-ink); font-weight: 600; }
-.theme-switch .theme-edit { padding-inline: .55rem; border-left: 1px solid var(--line-strong); }
+.theme-switch .theme-edit { padding-inline: .4rem; border-left: 1px solid var(--line-strong); }
 .theme-pop { position: fixed; top: calc(var(--header-now, var(--header-height)) + .5rem); right: 1rem; z-index: 70; width: min(360px, calc(100vw - 2rem)); padding: 1rem 1.25rem; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8); }
 .theme-pop[hidden] { display: none; }
 .theme-pop label { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .25rem 0; }
@@ -427,13 +427,13 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .client-count { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-size: .9rem; color: var(--mare); white-space: nowrap; }
 .client-count .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--line-strong); }
 .client-count .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
-.pin-toggle { display: inline-flex; align-items: center; gap: .4rem; height: 1.6rem; padding: 0 .6rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .85rem; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+.pin-toggle { display: inline-flex; align-items: center; gap: .4rem; height: 1.6rem; padding: 0 .45rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .85rem; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
 .pin-toggle:hover, .pin-toggle.on { border-color: var(--green); background: var(--green-soft); }
 .pin-toggle input { width: auto; margin: 0; }
 .pin-toggle .icon, .lang-menu .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pin-warn { color: var(--yellow); }
 .lang-menu { position: relative; flex: none; }
-.lang-menu summary { display: flex; align-items: center; gap: .35rem; padding: .1rem .5rem; list-style: none; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--mare); font-size: .88rem; font-weight: 600; }
+.lang-menu summary { display: flex; align-items: center; gap: .3rem; padding: .1rem .4rem; list-style: none; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--mare); font-size: .88rem; font-weight: 600; }
 .lang-menu summary::-webkit-details-marker { display: none; }
 .lang-menu summary:hover, .lang-menu[open] summary { color: var(--moon); border-color: var(--mare); }
 .lang-menu ul { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 60; min-width: 11rem; margin: 0; padding: .35rem; list-style: none; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8); }

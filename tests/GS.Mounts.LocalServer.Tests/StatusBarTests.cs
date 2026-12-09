@@ -96,7 +96,6 @@ public sealed class StatusBarTests : IDisposable
         Regex.IsMatch(mount, "<div class=\"mount-page\">\\s*<div class=\"dash-head\">").ShouldBeTrue();
         (await Page("/")).ShouldNotContain("mount-page");
         (await Page("/mount/1?tab=stats")).ShouldContain("<h3>Communications Statistics</h3>");
-        mount.ShouldContain("Clients: 1"); // the mount's own count keeps its words
-        mount.ShouldNotContain(">Total Clients: 1</span>\n        <span class=\"chip");
+        mount.ShouldContain("Clients: 1");
     }
 }

@@ -450,7 +450,7 @@
   <data name="IntervalHeading" xml:space="preserve"><value>间隔（ms）</value></data>
   <data name="PulseTiming" xml:space="preserve"><value>{0} ms，间隔 {1} ms</value></data>
   <data name="GoTo" xml:space="preserve"><value>GoTo</value></data>
-  <data name="TotalClients" xml:space="preserve"><value>客户端总数</value></data>
+  <data name="TotalClients" xml:space="preserve"><value>客户端</value></data>
   <data name="OneClick" xml:space="preserve"><value>单击启停</value></data>
   <data name="FlipEastWest" xml:space="preserve"><value>东西反向</value></data>
   <data name="FlipNorthSouth" xml:space="preserve"><value>南北反向</value></data>
