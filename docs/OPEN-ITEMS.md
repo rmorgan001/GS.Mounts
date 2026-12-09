@@ -1,7 +1,7 @@
 # Open items
 
 What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; the items named under "Changed on
-2026-12-06" below were brought up to date at `346c3f3`. Detail is in `PROGRESS.md`.
+2026-12-06" below were brought up to date at `346c3f3`, and those under "Desktop window and page changes (2026-12-09)" at `49dded7`. Detail is in `PROGRESS.md`.
 
 **Checked** says an item was looked at again on 2026-11-30 and still holds. Items without it are carried over from
 2026-11-28 and have not been looked at since. Items not named under 2026-12-06 have not been looked at since.
@@ -25,6 +25,34 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
   is left out by the owner, and a maximum slew rate is not wanted, as a Sky-Watcher controller sets its own goto speed.
   The ST-4 guide rate is built, untried on a real mount. See that file.
 - The tests use xunit 2.9.3, which NuGet lists as legacy (xunit.v3 is its successor).
+
+## Desktop window and page changes (2026-12-09)
+
+The desktop window (`GS.Mounts.Desktop`, an Avalonia web-view window) and the page changes beside it were tested with
+the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of the window. Not verified:
+
+- The tray's **Open in browser** menu, the **Tray Options** settings (On startup, On first connect, Start with
+  Windows) and the Run-key entry they write have not been seen working. Opening on first connect has not happened.
+- The installer's desktop-window parts (publish into `out/server`, the second `AppMutex` name, the Run-key removal on
+  uninstall) have not been compiled with Inno Setup on this computer; CI does.
+- The window came up blank once and the cause was never found (possibly contention on its web-view data folder). It
+  retries three times at ten-second intervals and has a Reload command. Not seen again.
+- The title bar is drawn by the window with a diagonal pattern, so it is not Windows' own. Its icon sits close to the
+  title, and a space before the title is a guess at the gap, never seen. Dragging it, double-click to maximise and its
+  right-click Reload menu were not tried by hand. Windows still draws the minimise, maximise and close buttons, and an
+  extra full-screen button beside them. Pop-out windows keep the plain Windows bar, marked with `▚▚▚` in the title.
+- The window restoring a maximised placement has not been seen.
+- Not seen in a browser or window: the server settings page's foldable cards, the expand/collapse-all icon there and on
+  the Setup tab, the help buttons (settings, gamepad, ASCOM Chooser, GPS dialog, Sites, Logs, Notices), the tighter
+  margins and top bar, and the header's count with no label. The help in the GPS dialog's narrow columns may need
+  adjusting.
+- "Logs at that time" from a notice was not tried against real notices; the sample notices used had invented times.
+- The text added in German, French, Italian and Chinese (the new settings, tips and help) was written from English
+  and wants a native speaker's review. The tray's "Open Desktop" and "Stop All Movement" were changed in English only.
+- The ASCOM Chooser help opens upward; the other new help pop-ups open downward and may run off the bottom of a short
+  window.
+- A hang of the whole web server was seen once while the server ran under Visual Studio; it was found by the owner
+  and its cause was not recorded here.
 
 ## Safety choices to revisit
 
@@ -109,7 +137,6 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 ## Documents
 
 - The build specification needs updating for Notices (section 13.5), Mount health and the Main tab switches.
-- The README's warning still says the installer and the CI workflow have never run.
 
 ## Translations
 
