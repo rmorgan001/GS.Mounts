@@ -122,6 +122,7 @@ public sealed class DashboardTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void Tracks_slews_syncs_parks_and_finds_home()
     {
         var view = Connected();

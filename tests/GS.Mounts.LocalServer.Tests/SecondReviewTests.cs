@@ -186,6 +186,7 @@ public sealed class SecondReviewTests : IDisposable
     // ---- Park settings and travel under a connected mount ----------------------------------------------
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_new_park_position_is_the_one_a_connected_mount_goes_to()
     {
         _h.Configure(1, s => s with

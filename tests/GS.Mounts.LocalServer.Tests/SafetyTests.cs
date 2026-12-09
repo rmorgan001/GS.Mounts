@@ -93,6 +93,7 @@ public sealed class SafetyTests : IDisposable
 
     // The stops are written even while a slow exchange holds the line.
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_slow_connection_does_not_leave_the_mount_moving()
     {
         _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = 150 } });

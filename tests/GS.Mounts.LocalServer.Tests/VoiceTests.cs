@@ -266,6 +266,7 @@ public sealed class VoiceTests : IDisposable
 
     // GSServer speaks "limit" when an axis limit is passed; here that stop was only "error".
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_passed_limit_is_spoken_as_a_limit_and_not_as_an_error()
     {
         Connect(1);

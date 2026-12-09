@@ -210,6 +210,7 @@ public sealed class ReviewOfModelAndVoiceTests : IDisposable
     // ---- 3: a refused command ---------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_refused_command_does_not_swallow_the_end_of_a_slew()
     {
         _slots[1].Connect(1);

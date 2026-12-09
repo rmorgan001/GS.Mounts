@@ -168,6 +168,7 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_park_s_alert_stays_while_the_mount_is_on_its_way()
     {
         using var slots = Connected();

@@ -58,6 +58,7 @@ public sealed class FaultSoakTests
     ];
 
     [Fact]
+    [Trait("Category", "Slow")]
     public async Task With_faults_no_reply_reaches_the_wrong_request_and_polling_recovers()
     {
         using var clock = new MountClock();

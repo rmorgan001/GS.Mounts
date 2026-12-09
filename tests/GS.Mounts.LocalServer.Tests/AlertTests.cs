@@ -351,6 +351,7 @@ public sealed class AlertTests : IDisposable
     private SlotManager WithAlerts() => new(_h.Services with { Alerts = _alerts });
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_passed_limit_is_critical_and_stays_when_the_mount_is_disconnected()
     {
         using var slots = WithAlerts();

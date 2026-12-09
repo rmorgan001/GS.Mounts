@@ -85,6 +85,7 @@ public sealed class PecResyncEngineTests : IDisposable
     private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web);
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_resync_after_the_step_count_changes_finds_the_shift_and_puts_the_curve_in_step()
     {
         // A half turn must give the resync its 20 samples at the engine's two a second: 20 seconds' worm is too short.
@@ -126,6 +127,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_curve_made_after_an_auto_home_is_in_step_after_an_unparked_reconnect_and_another_auto_home()
     {
         var pec = ConnectAndTrack(out var session);
@@ -154,6 +156,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_resync_of_the_axes_puts_a_curve_made_before_it_out_of_step()
     {
         var pec = ConnectAndTrack(out var session);
@@ -167,6 +170,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void The_status_says_why_playback_cannot_start()
     {
         var pec = ConnectAndTrack(out _);
@@ -183,6 +187,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void The_live_error_is_drawn_only_while_something_runs_and_is_kept_when_tracking_stops_and_goes_on_when_it_resumes()
     {
         var pec = ConnectAndTrack(out var session);
@@ -232,6 +237,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void An_imported_curve_starts_out_of_step_where_one_made_here_is_not()
     {
         var pec = ConnectAndTrack(out _);

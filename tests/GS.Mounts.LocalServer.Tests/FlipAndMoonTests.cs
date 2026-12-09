@@ -69,6 +69,7 @@ public sealed class FlipAndMoonTests : IDisposable
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/actions")]
+    [Trait("Category", "Slow")]
     public async Task The_button_is_marked_while_the_mount_is_where_it_can_be_flipped(string path)
     {
         _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
@@ -109,6 +110,7 @@ public sealed class FlipAndMoonTests : IDisposable
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/actions")]
+    [Trait("Category", "Slow")]
     public async Task The_GoTo_button_is_marked_while_a_goto_is_under_way(string path)
     {
         _h.Slots[1].Connect(MountPanel.Client);
@@ -149,6 +151,7 @@ public sealed class FlipAndMoonTests : IDisposable
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/actions")]
+    [Trait("Category", "Slow")]
     public async Task The_Find_home_button_is_marked_while_the_mount_goes_home(string path)
     {
         _h.Slots[1].Connect(MountPanel.Client);
@@ -212,6 +215,7 @@ public sealed class FlipAndMoonTests : IDisposable
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/actions")]
+    [Trait("Category", "Slow")]
     public async Task The_button_is_marked_while_the_mount_is_being_flipped(string path)
     {
         _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
@@ -242,6 +246,7 @@ public sealed class FlipAndMoonTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void Flipping_slews_to_the_same_place_from_the_other_side()
     {
         _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });

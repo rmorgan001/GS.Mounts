@@ -137,6 +137,7 @@ public sealed class FifthReviewTests : IDisposable
     [Theory]
     [InlineData("in at the centre")]
     [InlineData("slew refused")]
+    [Trait("Category", "Slow")]
     public void A_refused_spiral_command_leaves_tracking_off(string how)
     {
         var (view, panel) = Connected();
