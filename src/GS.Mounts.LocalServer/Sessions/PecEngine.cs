@@ -62,6 +62,9 @@ public sealed class PecEngine : IDisposable
     // The mount last seen, and what was learned of it.
     private ActiveMount? _mount;
     private (double Period, double StepsPerCycle)? _worm;
+    // What the mount said of its worm, and whether the worm period set for the slot took its place.
+    private double? _wormReported;
+    private PecWormSource _wormSource;
     private string? _unavailable;
 
     private Capture? _capture;
@@ -121,10 +124,47 @@ public sealed class PecEngine : IDisposable
                 Watching = _watching,
                 OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name),
                 SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
+                MountData = _mount is { } connected ? DataOf(connected) : null,
                 HomeWouldSync = selected is not null && _playback is null && OutOfSync(selected.Name)
                                 && selected.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal)
                                 && _mount?.Driver is IHomeSensor { HasHomeSensor: true }
             };
+        }
+    }
+
+    // The slot has set its own steps for a turn of axis 1.
+    private bool CustomRevolution()
+    {
+        try
+        {
+            return _services.Settings.GetSlot(_slot).DriverSettings?["customStepsAxis1"] is { } node
+                && double.TryParse(node.ToString(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var steps) && steps > 0;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    // What PEC reads from the mount, as of now, for the back of the card.
+    private PecMountData? DataOf(ActiveMount mount)
+    {
+        try
+        {
+            var snapshot = mount.State.Current;
+            var revolution = ((IAxisActuator)mount.Driver).StepsPerRevolution(Axis.Axis1);
+            return new PecMountData(revolution > 0 ? revolution : null, _worm?.StepsPerCycle, _wormSource,
+                snapshot.Axis1.Steps, snapshot.Tracking, snapshot.TrackingRate, snapshot.Slew != SlewState.None,
+                mount.Layer.AtPark, mount.Options.Geometry.Mode, mount.Options.Geometry.LatitudeDegrees,
+                _session.ConnectedAtPark, mount.Layer.AutoHomeOutcome is { End: AutoHomeEnd.Succeeded },
+                mount.Layer.ReSyncCount,
+                CustomRevolution());
+        }
+        catch (Exception)
+        {
+            // Not connected after all: the card shows dashes.
+            return null;
         }
     }
 
@@ -497,6 +537,7 @@ public sealed class PecEngine : IDisposable
             // A new connection: its worm is learned afresh, and what belonged to the last one ends.
             _mount = mount;
             _worm = null;
+            (_wormReported, _wormSource) = (null, PecWormSource.Unknown);
             _unavailable = null;
             _madeNow.Clear();
             _watching = false;
@@ -816,8 +857,10 @@ public sealed class PecEngine : IDisposable
         {
             Log(MonitorType.Warning, $"PEC: the mount did not say how many steps its worm has: {e.Message}");
         }
+        _wormReported = steps;
         var period = Settings.WormPeriodSeconds;
         if (period > 0) steps = revolution * period / SiderealDaySeconds;
+        _wormSource = period > 0 ? PecWormSource.Setting : steps is > 0 ? PecWormSource.Mount : PecWormSource.Unknown;
         if (steps is not > 0)
         {
             _unavailable = "The mount does not say how many steps its worm has: set its worm period in Setup";

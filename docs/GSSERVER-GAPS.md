@@ -6,7 +6,7 @@ plan are recorded under "Differences" as they happen.
 
 ## Left out (owner)
 
-PEC beyond pPEC (on, mode, worm file, 360 file, offset); no sync past meridian; hand control anti RA/Dec, mode and
+PEC beyond PPEC (on, mode, worm file, 360 file, offset); no sync past meridian; hand control anti RA/Dec, mode and
 speed; RA backlash; focuser and rotator; DarkSky key; sleep mode, start minimized, hardware acceleration switch; pole
 locator and Plot tabs; trace logger; the Notes page (templates, a rich text log, printing); the hand control's locked mouse, with its voice message (it clips the desktop cursor,
 which a browser page cannot do); gamepad voice messages.
@@ -87,7 +87,7 @@ Compared by name and by use against GSServer's `SkySettings` and `Settings`, and
   now set in setup) cover manual moves. The simulator has its own `MaximumRate`.
 - **Not found by name, not checked further**: the 3D model's beam width and intensity factor, and the chart's Y axis
   centre. They may be here under other names.
-- **Voice**: the spiral search, hand control rate, pPEC training and limit messages are built (`SlotNarrator`; a limit
+- **Voice**: the spiral search, hand control rate, PPEC training and limit messages are built (`SlotNarrator`; a limit
   is spoken as "limit", as GSServer's alarm does, and no longer as "error"). Not wanted (owner, 2026-12-07): gamepad
   and mouse-lock messages. Alignment is left out with the model.
 - **Gamepad**: sync, the focus and volume actions, start on startup, the delay and the double-click speed (see the

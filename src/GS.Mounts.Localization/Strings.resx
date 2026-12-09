@@ -152,7 +152,7 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto break steps</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Steps per turn, axis 1 (0 = from mount)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Steps per turn, axis 2 (0 = from mount)</value></data>
-  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Switch pPEC off during RA pulses</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Switch PPEC off during RA pulses</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoders</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Full current at low speed</value></data>
   <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4 guide rate (× sidereal)</value></data>
@@ -807,7 +807,7 @@ Stop the mounts and exit?</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Accept to stop training</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Accept</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>Tracking must be on first</value></data>
-  <data name="NoPPec" xml:space="preserve"><value>Needs a connected mount that has pPEC</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Needs a connected mount that has PPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Switch the periodic error correction kept in the mount on or off</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Start or stop training: the mount learns its periodic error while tracking and guided</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>How the mount is built: German equatorial, fork (polar) or altazimuth. Disconnect before changing it.</value></data>
@@ -1408,4 +1408,31 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Tick which states to show on the front: tracking, slewing, parked, at home, guiding, pier side and UTC time.</value></data>
   <data name="TipGaugeOptics" xml:space="preserve"><value>Turns the first axis gauge half way round, for how the optics sit on your mount: tick it if the needle points the opposite way to your telescope. It changes only the gauge, not the mount. The choice is kept for this mount in this browser.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Tick the groups of settings to bring over. A group that cannot be imported is greyed out, with the reason beside it. Nothing changes until you press Apply selected.</value></data>
+  <data name="PecNeedsTitle" xml:space="preserve"><value>PEC Data</value></data>
+  <data name="PecNeedsIntro" xml:space="preserve"><value>What PEC reads from the mount, live, and how it is used. Press ? beside a figure to see.</value></data>
+  <data name="PecNeedsRevolution" xml:space="preserve"><value>Steps for one turn of the right ascension axis. They turn motor steps into turns of the worm. A custom figure set for the mount takes the place of the mount's own.</value></data>
+  <data name="PecNeedsWorm" xml:space="preserve"><value>Steps for one turn of the worm, asked of the mount once at each connection. The worm period and Steps a turn come from it. A mount that does not say needs the worm period set above; when that is above 0 it is used in place of what the mount says. If you have changed the gears and set custom steps for the axis, the mount's own worm figure no longer fits, so set the worm period here.</value></data>
+  <data name="PecNeedsSteps" xml:space="preserve"><value>The right ascension motor's step count, read at every poll. It is the only position PEC uses. Slews do not lose the phase worked out from it, but a mount that loses its count, by being powered off or by a slipped clutch, loses the phase too.</value></data>
+  <data name="PecNeedsTracking" xml:space="preserve"><value>That it is tracking at the sidereal rate and not slewing. A capture needs this all the way through, and a slew, a stop or another rate ends it. Playback runs only while the mount is tracking and not parked or slewing.</value></data>
+  <data name="PecNeedsEquatorial" xml:space="preserve"><value>An equatorial mount, and the site's latitude, which tells which way the axis turns: it turns the other way in the south. PEC does not work on an alt-az mount.</value></data>
+  <data name="PecNeedsLineage" xml:space="preserve"><value>How the step count began: whether the mount was parked when it connected, and whether Auto home or ReSync has set the count since. A curve is kept with this, and is marked out of step with the worm once the count has been set afresh.</value></data>
+  <data name="PecNeedsNothing" xml:space="preserve"><value>Nothing else comes from the mount. The error itself is measured by PHD2, or is the Simulator's own, not by the mount. The server plays the curve back itself, as a small change to the right ascension speed. It is not the mount's own PPEC, which the PPEC buttons on the Main tab run.</value></data>
+  <data name="PecNeedsPhase" xml:space="preserve"><value>Where the step count falls within one turn of the worm, counted from step 0 and shown as a turn of 360°. The curve is read at this phase, moved by the phase shift under Playback.</value></data>
+  <data name="PecDataRevolution" xml:space="preserve"><value>Steps a turn (RA axis)</value></data>
+  <data name="PecDataWorm" xml:space="preserve"><value>Steps a worm turn</value></data>
+  <data name="PecDataCount" xml:space="preserve"><value>RA step count</value></data>
+  <data name="PecDataPhase" xml:space="preserve"><value>Worm phase</value></data>
+  <data name="PecDataTracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="PecDataMount" xml:space="preserve"><value>Mount and latitude</value></data>
+  <data name="PecDataStart" xml:space="preserve"><value>How the count began</value></data>
+  <data name="PecDataFromMount" xml:space="preserve"><value>from the mount</value></data>
+  <data name="PecDataFromSetting" xml:space="preserve"><value>from the worm period set above</value></data>
+  <data name="PecDataGerman" xml:space="preserve"><value>German equatorial</value></data>
+  <data name="PecDataFork" xml:space="preserve"><value>Equatorial fork</value></data>
+  <data name="PecDataAltAz" xml:space="preserve"><value>Alt-az</value></data>
+  <data name="PecDataParkedAtConnection" xml:space="preserve"><value>Parked at connection</value></data>
+  <data name="PecDataReSyncs" xml:space="preserve"><value>ReSyncs since connecting: {0}</value></data>
+  <data name="PecDataPeriod" xml:space="preserve"><value>Worm period</value></data>
+  <data name="PecDataFromCustom" xml:space="preserve"><value>custom steps set for the mount</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>How long the worm takes to turn once: the steps for one turn of the worm divided by the steps for one turn of the axis, times a sidereal day. A capture covers one worm period at least, and the Tonight's quick turn lasts as long as it. Change the worm steps and this changes with them.</value></data>
 </root>

@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
 
 namespace GS.Mounts.Abstractions.Ui;
@@ -99,6 +100,37 @@ public sealed record PecModelSummary(
     string Name, DateTime CreatedUtc, string Source, int Cycles, double PeakToPeakArcseconds,
     double ResidualRmsArcseconds);
 
+/// <summary>Where the worm's step count came from.</summary>
+public enum PecWormSource
+{
+    /// <summary>Not known.</summary>
+    Unknown,
+    /// <summary>The mount said.</summary>
+    Mount,
+    /// <summary>The worm period set for the slot.</summary>
+    Setting
+}
+
+/// <summary>What PEC reads from the mount, for the back of the card.</summary>
+/// <param name="StepsPerRevolution">Steps for one turn of the right ascension axis.</param>
+/// <param name="WormSteps">Steps for one turn of the worm, as PEC uses them.</param>
+/// <param name="WormSource">Where those came from.</param>
+/// <param name="Axis1Steps">The right ascension motor's step count at the last poll.</param>
+/// <param name="Tracking">The mount is tracking.</param>
+/// <param name="Rate">The tracking rate.</param>
+/// <param name="Slewing">The mount is slewing.</param>
+/// <param name="Parked">The mount is parked.</param>
+/// <param name="Mode">How the mount is built.</param>
+/// <param name="LatitudeDegrees">The site's latitude, which decides which way the axis turns.</param>
+/// <param name="ConnectedAtPark">The mount was parked when it connected.</param>
+/// <param name="AutoHomed">An auto home has set the step count since connecting.</param>
+/// <param name="ReSyncs">How many times a ReSync has set the step count since connecting.</param>
+/// <param name="CustomRevolution">The steps for a turn are the custom figure set for the mount, not the mount's own.</param>
+public sealed record PecMountData(
+    double? StepsPerRevolution, double? WormSteps, PecWormSource WormSource, long Axis1Steps, bool Tracking,
+    TrackingRate Rate, bool Slewing, bool Parked, AlignmentMode Mode, double LatitudeDegrees, bool ConnectedAtPark,
+    bool AutoHomed, int ReSyncs, bool CustomRevolution = false);
+
 /// <summary>A slot's PEC as its tab shows it.</summary>
 /// <param name="Available">The connected mount can have PEC.</param>
 /// <param name="Unavailable">Why not, when it cannot.</param>
@@ -135,6 +167,9 @@ public sealed record PecPanelState(
 
     /// <summary>The chosen curve is tied to the home sensor, as an auto home left the step count when it was made.</summary>
     public bool SensorTied { get; init; }
+
+    /// <summary>What PEC reads from the mount, as of now; none without a connection.</summary>
+    public PecMountData? MountData { get; init; }
 
     /// <summary>No PEC here.</summary>
     public static PecPanelState None { get; } =

@@ -152,7 +152,7 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto-Bremsschritte</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Schritte je Umdrehung, Achse 1 (0 = von Montierung)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Schritte je Umdrehung, Achse 2 (0 = von Montierung)</value></data>
-  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>pPEC bei RA-Pulsen ausschalten</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>PPEC bei RA-Pulsen ausschalten</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Voller Strom bei niedriger Geschwindigkeit</value></data>
   <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4-Nachführrate (× siderisch)</value></data>
@@ -807,7 +807,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Akzeptieren zum Beenden des Trainings</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Akzeptieren</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>Nachführung muss eingeschaltet sein</value></data>
-  <data name="NoPPec" xml:space="preserve"><value>Braucht eine verbundene Montierung mit pPEC</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Braucht eine verbundene Montierung mit PPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Die in der Montierung gespeicherte periodische Fehlerkorrektur ein- oder ausschalten</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Das Training starten oder beenden: Die Montierung lernt ihren periodischen Fehler beim Nachführen mit Guiding</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>Die Bauart der Montierung: deutsche, Gabel- (polar) oder azimutale Montierung. Vor dem Ändern trennen.</value></data>
@@ -1408,4 +1408,31 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Ankreuzen, welche Zustände vorn angezeigt werden: Nachführung, Schwenken, geparkt, auf Home, Autoguiding, Pierseite und UTC-Zeit.</value></data>
   <data name="TipGaugeOptics" xml:space="preserve"><value>Dreht die Anzeige der ersten Achse um eine halbe Umdrehung, passend dazu, wie die Optik auf Ihrer Montierung sitzt: ankreuzen, wenn die Nadel entgegengesetzt zu Ihrem Teleskop zeigt. Es ändert nur die Anzeige, nicht die Montierung. Die Wahl wird für diese Montierung in diesem Browser gemerkt.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Die zu übernehmenden Einstellungsgruppen ankreuzen. Eine Gruppe, die sich nicht importieren lässt, ist ausgegraut, der Grund steht daneben. Nichts ändert sich, bis Sie „Auswahl anwenden“ drücken.</value></data>
+  <data name="PecNeedsTitle" xml:space="preserve"><value>PEC-Daten</value></data>
+  <data name="PecNeedsIntro" xml:space="preserve"><value>Was PEC live von der Montierung liest und wie es verwendet wird. Mit ? neben einem Wert sehen Sie es.</value></data>
+  <data name="PecNeedsRevolution" xml:space="preserve"><value>Die Schritte für eine Umdrehung der Rektaszensionsachse. Damit werden Motorschritte in Umdrehungen der Schnecke umgerechnet. Ein für die Montierung eingestellter eigener Wert ersetzt den der Montierung.</value></data>
+  <data name="PecNeedsWorm" xml:space="preserve"><value>Die Schritte für eine Umdrehung der Schnecke, bei jeder Verbindung einmal bei der Montierung erfragt. Daraus ergeben sich die Schneckenperiode und „Schritte je Umdrehung“. Eine Montierung, die sie nicht meldet, braucht die oben eingestellte Schneckenperiode; ist diese größer als 0, wird sie statt der Angabe der Montierung verwendet. Wenn Sie die Zahnräder gewechselt und eigene Schritte für die Achse eingestellt haben, passt die Angabe der Montierung nicht mehr; stellen Sie dann hier die Schneckenperiode ein.</value></data>
+  <data name="PecNeedsSteps" xml:space="preserve"><value>Der Schrittzähler des Rektaszensionsmotors, bei jeder Abfrage gelesen. Es ist die einzige Position, die PEC verwendet. Schwenks verlieren die daraus errechnete Phase nicht, aber eine Montierung, die ihren Zählerstand verliert, durch Ausschalten oder eine durchrutschende Kupplung, verliert auch die Phase.</value></data>
+  <data name="PecNeedsTracking" xml:space="preserve"><value>Dass sie mit Sternzeitgeschwindigkeit nachführt und nicht schwenkt. Eine Aufnahme braucht das durchgehend, und ein Schwenk, ein Anhalten oder eine andere Geschwindigkeit beendet sie. Die Wiedergabe läuft nur, solange die Montierung nachführt und weder geparkt ist noch schwenkt.</value></data>
+  <data name="PecNeedsEquatorial" xml:space="preserve"><value>Eine parallaktische Montierung und die geografische Breite des Standorts, die angibt, in welche Richtung sich die Achse dreht: im Süden dreht sie sich andersherum. Auf einer azimutalen Montierung arbeitet PEC nicht.</value></data>
+  <data name="PecNeedsLineage" xml:space="preserve"><value>Wie der Schrittzähler begann: ob die Montierung beim Verbinden geparkt war und ob Auto-Home oder ReSync den Zähler seither neu gesetzt hat. Eine Kurve wird damit gespeichert und als nicht mehr zur Schnecke passend gekennzeichnet, sobald der Zähler neu gesetzt wurde.</value></data>
+  <data name="PecNeedsNothing" xml:space="preserve"><value>Sonst kommt nichts von der Montierung. Der Fehler selbst wird von PHD2 gemessen oder ist der des Simulators, nicht der der Montierung. Der Server spielt die Kurve selbst ab, als kleine Änderung der Rektaszensionsgeschwindigkeit. Es ist nicht das eigene PPEC der Montierung, das die PPEC-Tasten auf dem Reiter „Übersicht“ steuern.</value></data>
+  <data name="PecNeedsPhase" xml:space="preserve"><value>Wo der Zählerstand innerhalb einer Schneckenumdrehung liegt, ab Schritt 0 gezählt und als Umdrehung von 360° gezeigt. Die Kurve wird bei dieser Phase gelesen, verschoben um die Phasenverschiebung unter „Wiedergabe“.</value></data>
+  <data name="PecDataRevolution" xml:space="preserve"><value>Schritte je Umdrehung (RA-Achse)</value></data>
+  <data name="PecDataWorm" xml:space="preserve"><value>Schritte je Schneckenumdrehung</value></data>
+  <data name="PecDataCount" xml:space="preserve"><value>RA-Schrittzähler</value></data>
+  <data name="PecDataPhase" xml:space="preserve"><value>Schneckenphase</value></data>
+  <data name="PecDataTracking" xml:space="preserve"><value>Nachführung</value></data>
+  <data name="PecDataMount" xml:space="preserve"><value>Montierung und Breite</value></data>
+  <data name="PecDataStart" xml:space="preserve"><value>Wie der Zähler begann</value></data>
+  <data name="PecDataFromMount" xml:space="preserve"><value>von der Montierung</value></data>
+  <data name="PecDataFromSetting" xml:space="preserve"><value>aus der oben eingestellten Schneckenperiode</value></data>
+  <data name="PecDataGerman" xml:space="preserve"><value>Deutsche Montierung</value></data>
+  <data name="PecDataFork" xml:space="preserve"><value>Gabelmontierung</value></data>
+  <data name="PecDataAltAz" xml:space="preserve"><value>Azimutal</value></data>
+  <data name="PecDataParkedAtConnection" xml:space="preserve"><value>Beim Verbinden geparkt</value></data>
+  <data name="PecDataReSyncs" xml:space="preserve"><value>ReSyncs seit dem Verbinden: {0}</value></data>
+  <data name="PecDataPeriod" xml:space="preserve"><value>Schneckenperiode</value></data>
+  <data name="PecDataFromCustom" xml:space="preserve"><value>eigene Schritte für die Montierung</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>Wie lange die Schnecke für eine Umdrehung braucht: die Schritte einer Schneckenumdrehung geteilt durch die Schritte einer Achsenumdrehung, mal einem Sterntag. Eine Aufnahme dauert mindestens eine Schneckenperiode. Ändern sich die Schneckenschritte, ändert sich auch dieser Wert.</value></data>
 </root>

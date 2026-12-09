@@ -562,7 +562,7 @@ Choices and limits:
   hemisphere); guide rates (sidereal fraction to degrees a second); port or address and speed; meridian limit
   (German), horizon, sync limit, axis travel (fork and altazimuth).
 - No field here yet, so reported as not imported: minimum pulse durations, backlash, declination pulse as GoTo, home
-  position (not asked for). pPEC, encoders and the advanced command set import only into a driver with fields
+  position (not asked for). PPEC, encoders and the advanced command set import only into a driver with fields
   `pPec`, `encoders`, `advancedCommandSet`; the simulator has none.
 - A USB adapter is not identified: there is no adapter picker until a serial driver exists. The COM port is saved as
   `fallbackPort`.

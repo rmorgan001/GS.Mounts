@@ -152,7 +152,7 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Passi di frenata del goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Passi per giro, asse 1 (0 = dalla montatura)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Passi per giro, asse 2 (0 = dalla montatura)</value></data>
-  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Disattiva la pPEC durante gli impulsi AR</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Disattiva la PPEC durante gli impulsi AR</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Encoder</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Corrente piena a bassa velocità</value></data>
   <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>Velocità guida ST-4 (× siderale)</value></data>
@@ -807,7 +807,7 @@ Fermare le montature e uscire?</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Accetta per terminare l’apprendimento</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Accetta</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>L’inseguimento deve essere attivo</value></data>
-  <data name="NoPPec" xml:space="preserve"><value>Richiede una montatura collegata che abbia il pPEC</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Richiede una montatura collegata che abbia il PPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Attiva o disattiva la correzione dell’errore periodico conservata nella montatura</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Avvia o termina l’apprendimento: la montatura impara l’errore periodico durante l’inseguimento guidato</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>Com’è fatta la montatura: equatoriale tedesca, a forcella (polare) o altazimutale. Scollegare prima di cambiarla.</value></data>
@@ -1408,4 +1408,31 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Spunta quali stati mostrare sul davanti: inseguimento, puntamento, parcheggiata, in home, guida, lato del pilastro e ora UTC.</value></data>
   <data name="TipGaugeOptics" xml:space="preserve"><value>Ruota di mezzo giro l'indicatore del primo asse, secondo come è posta l'ottica sulla tua montatura: spunta se l'ago punta in direzione opposta al tuo telescopio. Cambia solo l'indicatore, non la montatura. La scelta è conservata per questa montatura in questo browser.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Spunta i gruppi di impostazioni da portare. Un gruppo che non si può importare è in grigio, con il motivo accanto. Nulla cambia finché non premi Applica selezionati.</value></data>
+  <data name="PecNeedsTitle" xml:space="preserve"><value>Dati PEC</value></data>
+  <data name="PecNeedsIntro" xml:space="preserve"><value>Ciò che il PEC legge dalla montatura, in tempo reale, e come viene usato. Premi ? accanto a un valore per vederlo.</value></data>
+  <data name="PecNeedsRevolution" xml:space="preserve"><value>I passi per un giro dell'asse di ascensione retta. Servono a convertire i passi motore in giri della vite senza fine. Un valore personalizzato impostato per la montatura sostituisce quello della montatura.</value></data>
+  <data name="PecNeedsWorm" xml:space="preserve"><value>I passi per un giro della vite senza fine, chiesti alla montatura una volta a ogni connessione. Da essi derivano il periodo della vite e «Passi per giro». Una montatura che non li riporta richiede il periodo della vite impostato sopra; quando è maggiore di 0, viene usato al posto di ciò che dice la montatura. Se hai cambiato gli ingranaggi e impostato passi personalizzati per l'asse, il valore della montatura non è più adatto: imposta qui il periodo della vite.</value></data>
+  <data name="PecNeedsSteps" xml:space="preserve"><value>Il conteggio dei passi del motore di ascensione retta, letto a ogni interrogazione. È l'unica posizione che il PEC usa. I puntamenti non fanno perdere la fase che se ne ricava, ma una montatura che perde il conteggio, per spegnimento o per una frizione scivolata, perde anche la fase.</value></data>
+  <data name="PecNeedsTracking" xml:space="preserve"><value>Che stia inseguendo alla velocità siderale e non si stia muovendo verso un obiettivo. Una cattura lo richiede per tutto il tempo e un puntamento, un arresto o un'altra velocità la termina. La riproduzione funziona solo finché la montatura insegue e non è parcheggiata né in puntamento.</value></data>
+  <data name="PecNeedsEquatorial" xml:space="preserve"><value>Una montatura equatoriale, e la latitudine del sito, che indica in che verso gira l'asse: nell'emisfero sud gira al contrario. Il PEC non funziona su una montatura altazimutale.</value></data>
+  <data name="PecNeedsLineage" xml:space="preserve"><value>Come è iniziato il conteggio dei passi: se la montatura era parcheggiata alla connessione e se Auto home o ReSync ha reimpostato il conteggio da allora. Una curva viene conservata con questo dato ed è segnata come fuori passo con la vite una volta che il conteggio è stato reimpostato.</value></data>
+  <data name="PecNeedsNothing" xml:space="preserve"><value>Dalla montatura non arriva altro. L'errore stesso è misurato da PHD2, oppure è quello del simulatore, non quello della montatura. Il server riproduce la curva da sé, come una piccola variazione della velocità in ascensione retta. Non è il PPEC proprio della montatura, che è comandato dai pulsanti PPEC nella scheda Principale.</value></data>
+  <data name="PecNeedsPhase" xml:space="preserve"><value>Il punto in cui il conteggio dei passi cade in un giro della vite, contato dal passo 0 e mostrato come un giro di 360°. La curva viene letta a questa fase, spostata dello sfasamento impostato in Riproduzione.</value></data>
+  <data name="PecDataRevolution" xml:space="preserve"><value>Passi per giro (asse AR)</value></data>
+  <data name="PecDataWorm" xml:space="preserve"><value>Passi per giro della vite</value></data>
+  <data name="PecDataCount" xml:space="preserve"><value>Conteggio passi AR</value></data>
+  <data name="PecDataPhase" xml:space="preserve"><value>Fase della vite</value></data>
+  <data name="PecDataTracking" xml:space="preserve"><value>Inseguimento</value></data>
+  <data name="PecDataMount" xml:space="preserve"><value>Montatura e latitudine</value></data>
+  <data name="PecDataStart" xml:space="preserve"><value>Come è iniziato il conteggio</value></data>
+  <data name="PecDataFromMount" xml:space="preserve"><value>dalla montatura</value></data>
+  <data name="PecDataFromSetting" xml:space="preserve"><value>dal periodo della vite impostato sopra</value></data>
+  <data name="PecDataGerman" xml:space="preserve"><value>Montatura tedesca</value></data>
+  <data name="PecDataFork" xml:space="preserve"><value>Montatura a forcella</value></data>
+  <data name="PecDataAltAz" xml:space="preserve"><value>Altazimutale</value></data>
+  <data name="PecDataParkedAtConnection" xml:space="preserve"><value>Parcheggiata alla connessione</value></data>
+  <data name="PecDataReSyncs" xml:space="preserve"><value>ReSync dalla connessione: {0}</value></data>
+  <data name="PecDataPeriod" xml:space="preserve"><value>Periodo della vite</value></data>
+  <data name="PecDataFromCustom" xml:space="preserve"><value>passi personalizzati impostati per la montatura</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>Il tempo che la vite impiega per un giro: i passi di un giro della vite divisi per i passi di un giro dell'asse, per un giorno siderale. Una cattura dura almeno un periodo della vite. Se cambiano i passi della vite, cambia anche questo valore.</value></data>
 </root>

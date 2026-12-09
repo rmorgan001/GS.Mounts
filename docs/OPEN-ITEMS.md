@@ -137,7 +137,7 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
   real mount.
 - GPS: setting the computer's clock is built (it needs the server to run as an administrator).
 - Voice: a server-wide on/off is built (`ServerSettings.VoiceOn`, on the server settings page). Gamepad and mouse-lock messages are not wanted; the spiral
-  search, hand control rate, pPEC training and limit messages are built.
+  search, hand control rate, PPEC training and limit messages are built.
 - Spiral search: step sizes, limits and camera figures are remembered now, and so are the GPS port, speed and wait.
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is off and not implemented.

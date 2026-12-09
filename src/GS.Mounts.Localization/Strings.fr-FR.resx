@@ -152,7 +152,7 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Pas de freinage du goto</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>Pas par tour, axe 1 (0 = de la monture)</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>Pas par tour, axe 2 (0 = de la monture)</value></data>
-  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Couper la pPEC pendant les impulsions AD</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>Couper la PPEC pendant les impulsions AD</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>Codeurs</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>Courant maximal à basse vitesse</value></data>
   <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>Vitesse de guidage ST-4 (× sidéral)</value></data>
@@ -807,7 +807,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PPecStopQuestion" xml:space="preserve"><value>Arrêter l’apprentissage ?</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>Accepter</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>Le suivi doit d’abord être activé</value></data>
-  <data name="NoPPec" xml:space="preserve"><value>Nécessite une monture connectée disposant du pPEC</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>Nécessite une monture connectée disposant du PPEC</value></data>
   <data name="HintPPec" xml:space="preserve"><value>Activer ou désactiver la correction d’erreur périodique gardée dans la monture</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>Démarrer ou arrêter l’apprentissage : la monture apprend son erreur périodique pendant le suivi guidé</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>La construction de la monture : équatoriale allemande, à fourche (polaire) ou altazimutale. Déconnectez avant de la changer.</value></data>
@@ -1408,4 +1408,31 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Cochez les états à afficher sur le devant : suivi, pointage, garée, à home, guidage, côté du pilier et heure UTC.</value></data>
   <data name="TipGaugeOptics" xml:space="preserve"><value>Tourne le cadran du premier axe d'un demi-tour, selon la façon dont l'optique est placée sur votre monture : cochez si l'aiguille pointe à l'opposé de votre télescope. Cela ne change que le cadran, pas la monture. Le choix est conservé pour cette monture dans ce navigateur.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Cochez les groupes de réglages à reprendre. Un groupe qui ne peut pas être importé est grisé, avec la raison à côté. Rien ne change tant que vous n'appuyez pas sur Appliquer la sélection.</value></data>
+  <data name="PecNeedsTitle" xml:space="preserve"><value>Données PEC</value></data>
+  <data name="PecNeedsIntro" xml:space="preserve"><value>Ce que PEC lit sur la monture, en direct, et comment c'est utilisé. Appuyez sur ? à côté d'une valeur pour le voir.</value></data>
+  <data name="PecNeedsRevolution" xml:space="preserve"><value>Le nombre de pas pour un tour de l'axe d'ascension droite. Il convertit les pas moteur en tours de vis sans fin. Une valeur personnalisée réglée pour la monture remplace celle de la monture.</value></data>
+  <data name="PecNeedsWorm" xml:space="preserve"><value>Le nombre de pas pour un tour de la vis sans fin, demandé à la monture une fois à chaque connexion. La période de la vis et « Pas par tour » en découlent. Une monture qui ne le dit pas a besoin de la période de la vis réglée plus haut ; quand elle est supérieure à 0, elle est utilisée à la place de ce que dit la monture. Si vous avez changé les engrenages et réglé un nombre de pas personnalisé pour l'axe, la valeur de la monture ne convient plus : réglez alors la période de la vis ici.</value></data>
+  <data name="PecNeedsSteps" xml:space="preserve"><value>Le compteur de pas du moteur d'ascension droite, lu à chaque interrogation. C'est la seule position que PEC utilise. Les pointages ne font pas perdre la phase qui en est déduite, mais une monture qui perd son compteur, par une mise hors tension ou un embrayage qui a glissé, perd aussi la phase.</value></data>
+  <data name="PecNeedsTracking" xml:space="preserve"><value>Qu'elle suit à la vitesse sidérale et ne pointe pas. Une capture l'exige tout du long, et un pointage, un arrêt ou une autre vitesse la termine. La lecture ne tourne que tant que la monture suit et n'est ni garée ni en pointage.</value></data>
+  <data name="PecNeedsEquatorial" xml:space="preserve"><value>Une monture équatoriale, et la latitude du site, qui indique dans quel sens l'axe tourne : il tourne dans l'autre sens dans l'hémisphère sud. PEC ne fonctionne pas sur une monture altazimutale.</value></data>
+  <data name="PecNeedsLineage" xml:space="preserve"><value>Comment le compteur de pas a commencé : si la monture était garée à la connexion, et si Auto home ou ReSync a remis le compteur depuis. Une courbe est gardée avec cela, et marquée comme décalée par rapport à la vis dès que le compteur a été remis à zéro.</value></data>
+  <data name="PecNeedsNothing" xml:space="preserve"><value>Rien d'autre ne vient de la monture. L'erreur elle-même est mesurée par PHD2, ou est celle du simulateur, pas celle de la monture. Le serveur joue lui-même la courbe, comme une petite variation de la vitesse en ascension droite. Ce n'est pas le PPEC propre de la monture, que commandent les boutons PPEC de l'onglet Principal.</value></data>
+  <data name="PecNeedsPhase" xml:space="preserve"><value>L'endroit où le compteur de pas tombe dans un tour de vis, compté à partir du pas 0 et exprimé en un tour de 360°. La courbe est lue à cette phase, décalée du décalage de phase réglé sous Lecture.</value></data>
+  <data name="PecDataRevolution" xml:space="preserve"><value>Pas par tour (axe AD)</value></data>
+  <data name="PecDataWorm" xml:space="preserve"><value>Pas par tour de vis</value></data>
+  <data name="PecDataCount" xml:space="preserve"><value>Compteur de pas AD</value></data>
+  <data name="PecDataPhase" xml:space="preserve"><value>Phase de la vis</value></data>
+  <data name="PecDataTracking" xml:space="preserve"><value>Suivi</value></data>
+  <data name="PecDataMount" xml:space="preserve"><value>Monture et latitude</value></data>
+  <data name="PecDataStart" xml:space="preserve"><value>Comment le compteur a commencé</value></data>
+  <data name="PecDataFromMount" xml:space="preserve"><value>de la monture</value></data>
+  <data name="PecDataFromSetting" xml:space="preserve"><value>de la période de vis réglée plus haut</value></data>
+  <data name="PecDataGerman" xml:space="preserve"><value>Monture allemande</value></data>
+  <data name="PecDataFork" xml:space="preserve"><value>Monture à fourche</value></data>
+  <data name="PecDataAltAz" xml:space="preserve"><value>Altazimutale</value></data>
+  <data name="PecDataParkedAtConnection" xml:space="preserve"><value>Garée à la connexion</value></data>
+  <data name="PecDataReSyncs" xml:space="preserve"><value>ReSync depuis la connexion : {0}</value></data>
+  <data name="PecDataPeriod" xml:space="preserve"><value>Période de la vis</value></data>
+  <data name="PecDataFromCustom" xml:space="preserve"><value>pas personnalisés réglés pour la monture</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>Le temps que met la vis pour faire un tour : les pas d'un tour de vis divisés par les pas d'un tour d'axe, multipliés par un jour sidéral. Une capture dure au moins une période de vis. Si les pas de la vis changent, cette valeur change aussi.</value></data>
 </root>

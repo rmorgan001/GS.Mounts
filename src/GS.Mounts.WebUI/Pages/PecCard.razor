@@ -52,14 +52,14 @@
     <div class="flip">
         <div class="face front" inert="@_turned">
             @* Always shown: the curve is tied to the worm's place, which only the motor's own steps keep. *@
-            <div class="pec-warning" role="note">
-                <strong>@Text["PecWarningTitle"]</strong>
+            <details class="pec-warning" role="note">
+                <summary><span aria-hidden="true">⚠</span> <strong>@Text["PecWarningTitle"]</strong></summary>
                 <ul>
                     <li>@Text["PecWarningPark"]</li>
                     <li>@Text["PecWarningMove"]</li>
                     <li>@Text["PecWarningInvalid"]</li>
                 </ul>
-            </div>
+            </details>
             @if (!State.Connected)
             {
                 <p class="pec-note">@Text["PecOffline"]</p>
@@ -68,11 +68,6 @@
             {
                 <p class="pec-note">@why</p>
             }
-            <div class="row pec-facts">
-                <span class="chip">@Text["PecWorm"]: @(pec.WormPeriodSeconds is { } period ? Text["PecSeconds", Figure(period, "0.0")] : "--")</span>
-                <span class="chip">@Text["PecWormSteps"]: @(pec.StepsPerWormCycle is { } steps ? Figure(steps, "0") : "--")</span>
-                <span class="chip @(pec.Phase is null ? "" : "live")">@Text["PecPhase"]: @(pec.Phase is { } phase ? $"{Figure(phase * 360, "0")}°" : "--")</span>
-            </div>
 
             <div class="pec-grid">
             @* ---- Capture: one source for tonight's quick turn and for a full curve ---- *@
@@ -458,15 +453,31 @@
                             <label class="check"><input type="checkbox" name="PecPlayOnConnect" checked="@set.PlayOnConnect" @onchange="e => Pec(p => p with { PlayOnConnect = e.Value is true })" /> @Text["PecPlayOnConnect"]</label>
                         </FieldHelp>
                     </fieldset>
-                    <div class="pec-warning" role="note">
-                        <strong>@Text["PecWarningTitle"]</strong>
+                    <details class="pec-warning" role="note">
+                        <summary><span aria-hidden="true">⚠</span> <strong>@Text["PecWarningTitle"]</strong></summary>
                         <ul>
                             <li>@Text["PecWarningPark"]</li>
                             <li>@Text["PecWarningMove"]</li>
                             <li>@Text["PecWarningInvalid"]</li>
                         </ul>
-                    </div>
-                    <p><small>@Text["PecNote"]</small></p>
+                    </details>
+                    <fieldset class="pec-data">
+                        <legend>@Text["PecNeedsTitle"]</legend>
+                        <p><small>@Text["PecNeedsIntro"]</small></p>
+                        @{ var data = pec.MountData; }
+                        @DataRow("PecDataRevolution", data?.StepsPerRevolution is { } revolution
+                            ? (data.CustomRevolution ? $"{Count(revolution)} ({Text["PecDataFromCustom"]})" : Count(revolution)) : "--", "PecNeedsRevolution")
+                        @DataRow("PecDataWorm", data?.WormSteps is { } worm
+                            ? (data.WormSource == PecWormSource.Setting ? $"{Count(worm)} ({Text["PecDataFromSetting"]})" : Count(worm)) : "--", "PecNeedsWorm")
+                        @DataRow("PecDataPeriod", pec.WormPeriodSeconds is { } period ? Text["PecSeconds", Figure(period, "0.0")] : "--", "PecNeedsPeriod")
+                        @DataRow("PecDataCount", data is null ? "--" : Count(data.Axis1Steps), "PecNeedsSteps")
+                        @DataRow("PecDataPhase", pec.Phase is { } turn ? $"{Figure(turn * 360, "0.0")}°" : "--", "PecNeedsPhase")
+                        @DataRow("PecDataTracking", data is null ? "--" : TrackingWords(data), "PecNeedsTracking")
+                        @DataRow("PecDataMount", data is null ? "--" : $"{Text[MountWords(data.Mode)]}, {Figure(data.LatitudeDegrees, "+0.00;-0.00;0.00")}°", "PecNeedsEquatorial")
+                        @DataRow("PecDataStart", data is null ? "--" : StartWords(data), "PecNeedsLineage")
+                        <p><small>@Text["PecNote"]</small></p>
+                        <p><small>@Text["PecNeedsNothing"]</small></p>
+                    </fieldset>
                     <div class="row">
                         <button type="button" @onclick="() => Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model } })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
                     </div>
@@ -619,6 +630,33 @@
     {
         if (double.TryParse(value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) chosen(v);
     }
+
+    // One figure PEC reads from the mount, with a button that says how it is used.
+    private RenderFragment DataRow(string label, string value, string note) => __builder =>
+    {
+        <FieldHelp About="@Text[label]" Note="@Text[note]">
+            <div class="pec-data-row"><span>@Text[label]</span><output>@value</output></div>
+        </FieldHelp>
+    };
+
+    private static string Count(double value) => value.ToString("N0", CultureInfo.CurrentCulture);
+
+    private string TrackingWords(PecMountData data) => string.Join(", ", new[]
+    {
+        data.Tracking ? $"{Text["TrackingOn"]} ({Text["Rate" + data.Rate]})" : Text["TrackingOff"].Value,
+        data.Slewing ? Text["Slewing"].Value : null,
+        data.Parked ? Text["Parked"].Value : null
+    }.Where(w => w is not null));
+
+    private static string MountWords(AlignmentMode mode) => mode switch
+    {
+        AlignmentMode.GermanPolar => "PecDataGerman",
+        AlignmentMode.Polar => "PecDataFork",
+        _ => "PecDataAltAz"
+    };
+
+    private string StartWords(PecMountData data) => string.Join(" · ", Text[data.ConnectedAtPark ? "StateYes" : "StateNo", Text["PecDataParkedAtConnection"].Value].Value,
+        Text[data.AutoHomed ? "StateYes" : "StateNo", Text["AutoHome"].Value].Value, Text["PecDataReSyncs", data.ReSyncs].Value);
 
     private RenderFragment Field(string key, double value, double least, double most, double step, Action<double> chosen) => __builder =>
     {

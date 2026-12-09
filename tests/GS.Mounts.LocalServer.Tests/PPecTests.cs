@@ -24,10 +24,10 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>pPEC and its training, GSServer's pPEC bar, at the foot of the hand control.</summary>
+/// <summary>PPEC and its training, GSServer's PPEC bar, at the foot of the hand control.</summary>
 public sealed class PPecTests : IDisposable
 {
-    // Digit A: 2 is pPEC on, 1 training. Digit B: this mount has pPEC.
+    // Digit A: 2 is PPEC on, 1 training. Digit B: this mount has PPEC.
     private const string Off = "0E6000";
     private const string Training = "1E6000";
 
@@ -55,7 +55,7 @@ public sealed class PPecTests : IDisposable
         return new SlotDirectory(_slots, _h.Settings).Panel(6);
     }
 
-    // The :W commands sent to the RA axis for pPEC: 0 and 1 train and stop, 2 and 3 switch on and off.
+    // The :W commands sent to the RA axis for PPEC: 0 and 1 train and stop, 2 and 3 switch on and off.
     private List<string> Sent()
     {
         lock (_mount.Received)
@@ -108,7 +108,7 @@ public sealed class PPecTests : IDisposable
 
     // As GSServer, which switches the correction off and on again so that the new training is taken up.
     [Fact]
-    public void When_the_mount_finishes_training_pPEC_is_restarted_if_it_was_on()
+    public void When_the_mount_finishes_training_PPEC_is_restarted_if_it_was_on()
     {
         var panel = Connected();
         panel.SetTracking(true);
@@ -118,7 +118,7 @@ public sealed class PPecTests : IDisposable
 
         _mount.Axis1.Capabilities = Off;
 
-        SessionHarness.Until(() => Sent().Count == 4, "pPEC to be restarted");
+        SessionHarness.Until(() => Sent().Count == 4, "PPEC to be restarted");
         Sent().ShouldBe(["2", "0", "3", "2"]);
         panel.Read().PPec.ShouldBe(new PPecState(true, false));
     }
@@ -180,7 +180,7 @@ public sealed class PPecTests : IDisposable
         var card = await HandCard(6);
 
         var guide = card.IndexOf("class=\"pad guide\"", StringComparison.Ordinal);
-        card.IndexOf(">pPEC</h3>", StringComparison.Ordinal).ShouldBeGreaterThan(guide);
+        card.IndexOf(">PPEC</h3>", StringComparison.Ordinal).ShouldBeGreaterThan(guide);
         Button(card, "ppec-on").ShouldNotBeEmpty();
         Button(card, "ppec-on").ShouldNotContain("disabled");
         // Not tracking yet.
@@ -217,7 +217,7 @@ public sealed class PPecTests : IDisposable
         foreach (var name in new[] { "ppec-on", "ppec-training" })
         {
             Button(card, name).ShouldContain("disabled");
-            Button(card, name).ShouldContain("Needs a connected mount that has pPEC");
+            Button(card, name).ShouldContain("Needs a connected mount that has PPEC");
         }
     }
 }

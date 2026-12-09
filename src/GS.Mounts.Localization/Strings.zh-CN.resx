@@ -152,7 +152,7 @@
   <data name="SkyWatcherBreakSteps" xml:space="preserve"><value>Goto 减速步数</value></data>
   <data name="SkyWatcherCustomStepsAxis1" xml:space="preserve"><value>轴 1 每圈步数（0 = 取自赤道仪）</value></data>
   <data name="SkyWatcherCustomStepsAxis2" xml:space="preserve"><value>轴 2 每圈步数（0 = 取自赤道仪）</value></data>
-  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>赤经脉冲期间关闭 pPEC</value></data>
+  <data name="SkyWatcherAlternatePPec" xml:space="preserve"><value>赤经脉冲期间关闭 PPEC</value></data>
   <data name="SkyWatcherEncoders" xml:space="preserve"><value>编码器</value></data>
   <data name="SkyWatcherFullCurrent" xml:space="preserve"><value>低速全电流</value></data>
   <data name="SkyWatcherSt4GuideRate" xml:space="preserve"><value>ST-4 导星速率（× 恒星速率）</value></data>
@@ -807,7 +807,7 @@
   <data name="PPecStopQuestion" xml:space="preserve"><value>确认停止训练</value></data>
   <data name="PPecAccept" xml:space="preserve"><value>确认</value></data>
   <data name="PPecNeedsTracking" xml:space="preserve"><value>必须先开启跟踪</value></data>
-  <data name="NoPPec" xml:space="preserve"><value>需要已连接且支持 pPEC 的赤道仪</value></data>
+  <data name="NoPPec" xml:space="preserve"><value>需要已连接且支持 PPEC 的赤道仪</value></data>
   <data name="HintPPec" xml:space="preserve"><value>开启或关闭赤道仪中保存的周期误差修正</value></data>
   <data name="HintPPecTraining" xml:space="preserve"><value>开始或停止训练：赤道仪在导星跟踪时学习其周期误差</value></data>
   <data name="TipSkyWatcherMountType" xml:space="preserve"><value>赤道仪的结构：德式赤道仪、叉臂（赤道式）或经纬仪。更改前请先断开连接。</value></data>
@@ -1408,4 +1408,31 @@
   <data name="TipModel3DStateItems" xml:space="preserve"><value>勾选在前方显示哪些状态：跟踪、转动、停放、在归位位置、导星、中天侧和 UTC 时间。</value></data>
   <data name="TipGaugeOptics" xml:space="preserve"><value>把第一轴的仪表转半圈，以配合光学器件在你的赤道仪上的安装方式：如果指针与望远镜指向相反就勾选。它只改变仪表，不影响赤道仪。该选择会为这台赤道仪保存在此浏览器中。</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>勾选要带入的设置组。无法导入的组会变灰，旁边注明原因。在点击“应用所选”之前不会有任何改动。</value></data>
+  <data name="PecNeedsTitle" xml:space="preserve"><value>PEC 数据</value></data>
+  <data name="PecNeedsIntro" xml:space="preserve"><value>PEC 实时从赤道仪读取的内容及其用途。点击数值旁的 ? 查看说明。</value></data>
+  <data name="PecNeedsRevolution" xml:space="preserve"><value>赤经轴转一圈的步数。用它把电机步数换算成蜗杆的转数。为该赤道仪设置的自定义数值会取代赤道仪自己的数值。</value></data>
+  <data name="PecNeedsWorm" xml:space="preserve"><value>蜗杆转一圈的步数，每次连接时向赤道仪询问一次。蜗杆周期和“每转步数”由它得出。不报告该数值的赤道仪需要设置上面的蜗杆周期；该周期大于 0 时，会代替赤道仪报告的数值。如果你更换了齿轮并为该轴设置了自定义步数，赤道仪自己的蜗杆数值就不再适用，请在这里设置蜗杆周期。</value></data>
+  <data name="PecNeedsSteps" xml:space="preserve"><value>赤经电机的步数计数，每次轮询都读取。它是 PEC 使用的唯一位置信息。转向目标不会丢失由它算出的相位，但如果赤道仪丢失了计数（断电或离合器打滑），相位也会随之丢失。</value></data>
+  <data name="PecNeedsTracking" xml:space="preserve"><value>赤道仪正以恒星速率跟踪，且没有在转向目标。采集全程都需要这一点，转向目标、停止或更换速率都会使采集结束。只有赤道仪在跟踪、且未停放也未在转向时，才会播放。</value></data>
+  <data name="PecNeedsEquatorial" xml:space="preserve"><value>赤道式赤道仪，以及观测地的纬度，用来确定该轴的转动方向：在南半球方向相反。PEC 不适用于地平式赤道仪。</value></data>
+  <data name="PecNeedsLineage" xml:space="preserve"><value>步数计数的起点：赤道仪连接时是否处于停放状态，以及此后自动归位或重新同步是否重设了计数。曲线会连同这些信息一起保存，计数一旦被重设，该曲线就会被标记为与蜗杆不同步。</value></data>
+  <data name="PecNeedsNothing" xml:space="preserve"><value>赤道仪不再提供其他信息。误差本身由 PHD2 测量（或是模拟器自带的误差），而不是由赤道仪测量。曲线由服务器自行播放，表现为对赤经速度的微小调整。这不是赤道仪自带的 PPEC，那是由“主页”标签页上的 PPEC 按钮控制的。</value></data>
+  <data name="PecNeedsPhase" xml:space="preserve"><value>步数计数落在蜗杆一圈中的位置，从第 0 步算起，以 360° 为一圈表示。曲线按此相位读取，并按“播放”中的相位偏移进行移动。</value></data>
+  <data name="PecDataRevolution" xml:space="preserve"><value>每转步数（赤经轴）</value></data>
+  <data name="PecDataWorm" xml:space="preserve"><value>蜗杆每转步数</value></data>
+  <data name="PecDataCount" xml:space="preserve"><value>赤经步数计数</value></data>
+  <data name="PecDataPhase" xml:space="preserve"><value>蜗杆相位</value></data>
+  <data name="PecDataTracking" xml:space="preserve"><value>跟踪</value></data>
+  <data name="PecDataMount" xml:space="preserve"><value>赤道仪与纬度</value></data>
+  <data name="PecDataStart" xml:space="preserve"><value>计数的起点</value></data>
+  <data name="PecDataFromMount" xml:space="preserve"><value>来自赤道仪</value></data>
+  <data name="PecDataFromSetting" xml:space="preserve"><value>来自上面设置的蜗杆周期</value></data>
+  <data name="PecDataGerman" xml:space="preserve"><value>德国式赤道仪</value></data>
+  <data name="PecDataFork" xml:space="preserve"><value>叉式赤道仪</value></data>
+  <data name="PecDataAltAz" xml:space="preserve"><value>地平式</value></data>
+  <data name="PecDataParkedAtConnection" xml:space="preserve"><value>连接时已停放</value></data>
+  <data name="PecDataReSyncs" xml:space="preserve"><value>连接以来的重新同步次数：{0}</value></data>
+  <data name="PecDataPeriod" xml:space="preserve"><value>蜗杆周期</value></data>
+  <data name="PecDataFromCustom" xml:space="preserve"><value>为该赤道仪设置的自定义步数</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>蜗杆转一圈所需的时间：蜗杆一圈的步数除以轴一圈的步数，再乘以一个恒星日。一次采集至少覆盖一个蜗杆周期。蜗杆步数改变时，该值也随之改变。</value></data>
 </root>
