@@ -33,9 +33,20 @@ Warnings are treated as errors.
 dotnet run --project src/GS.Mounts.LocalServer
 ```
 
-The server has no main window. Open it from its notification area icon, or browse to <http://localhost:5050> (the
-default port). The pages are served to this computer only. To try a mount, open its setup page and choose the
-simulator.
+The server itself has no window. Its pages open in the desktop window (`GS.Mounts.Desktop`, a native window that
+shows the web pages), which the tray icon's **Open Desktop** item starts. **Open in browser** in the same menu uses
+your default or another installed browser, and you can also browse to <http://localhost:5050> (the default port).
+The pages are served to this computer only. To try a mount, open its setup page and choose the simulator.
+
+A Debug build copies the desktop window beside the server, so the tray item works from `dotnet run` too. The window
+can also be started alone: `GS.Mounts.Desktop.exe [address]` (default `http://localhost:5050`). Only one desktop
+window opens; starting another brings the first forward. It remembers its size and place, takes its title-bar
+colours from the page theme, and reloads from the title-bar icon menu, **F5** or **Ctrl+R**. Its log is
+`%LocalAppData%\GreenSwampMounts\desktop.log`.
+
+The **Tray Options** section of the server page sets what opens **On startup** and **On first connect** to a mount
+(desktop window, browser or nothing; nothing opens if the desktop window is already open) and whether the server
+starts with Windows.
 
 | Data | Location |
 |---|---|
@@ -53,6 +64,7 @@ Only one copy of the server can run at a time.
 | `/unprofile` | With `/unregister`, remove the ASCOM Profile entries too |
 | `/simulate-all` | Run every configured mount on the simulator and save no settings |
 | `/datadir <folder>` | Use the data in another folder, such as a copy sent for support. Give the full path of an existing folder; logs go to `Logs` inside it |
+| `/noopen` | Open nothing at startup. The Windows sign-in start uses `/atlogin`, which does the same |
 | `/en`, `/de`, `/fr`, `/it`, `/zh` | Use this language for this run |
 
 The pages, tray menu, spoken messages and help are in English, German, French, Italian and Chinese. Server error
@@ -96,6 +108,7 @@ removes what it added. Read the notes at the top of a script before running it.
 | `GS.Mounts.Api.Contracts` | Mount API interfaces (.NET Standard 2.0) |
 | `GS.Mounts.LocalServer` | The server: COM, mount sessions, tray icon and web host |
 | `GS.Mounts.WebUI` | The web pages |
+| `GS.Mounts.Desktop` | The native window that shows the web pages (Avalonia) |
 | `GS.Mounts.Localization` | Translated text |
 
 Tests are in `tests`. `SolutionLayoutTests` holds the references between projects to the rules of the build
