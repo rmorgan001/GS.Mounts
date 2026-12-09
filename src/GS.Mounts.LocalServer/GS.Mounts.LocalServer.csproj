@@ -43,6 +43,19 @@
     <ProjectReference Include="..\GS.Mounts.WebUI\GS.Mounts.WebUI.csproj" />
   </ItemGroup>
   <!--
+    In a debug build the desktop window is built first and copied beside the server, as an install lays them out, so
+    the tray opens the window. A release build leaves it to the publish steps.
+  -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <ProjectReference Include="..\GS.Mounts.Desktop\GS.Mounts.Desktop.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="_CopyDesktopWindow" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
+    <ItemGroup>
+      <_DesktopFile Include="..\GS.Mounts.Desktop\bin\$(Configuration)\$(TargetFramework)\$(RuntimeIdentifier)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DesktopFile)" DestinationFiles="@(_DesktopFile->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!--
     The SDK includes Blazor's script only where OutputType is Exe, and the server is WinExe. It is called Exe for
     just that step.
   -->
