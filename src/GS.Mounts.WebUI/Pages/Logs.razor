@@ -8,7 +8,7 @@
 @using GS.Mounts.Abstractions.Settings
 
 <PageTitle>@Text["Logs"] - @Text["AppName"]</PageTitle>
-<h2 class="full-page">@Text["Logs"]</h2>
+<h2 class="full-page">@Text["Logs"] <PageHelp About="@(Text["Logs"])" Note="@Text["HelpLogs"]" /></h2>
 @if (_view is not null)
 {
     @if (_view.Around is { } around)

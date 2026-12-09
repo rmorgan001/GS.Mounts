@@ -673,9 +673,11 @@ main:has(> .hand-window), body:has(.hand-window) main { padding: 0; }
 .gps-dialog h3, .gps-dialog p { margin: 0; }
 /* Port, speed and wait side by side, each over its box. */
 .gps-dialog .gps-settings { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
-.gps-dialog .gps-settings > label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gps-dialog .gps-settings label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .gps-dialog .gps-settings select, .gps-dialog .gps-settings input { width: 100%; flex: none; min-width: 0; }
 /* What to listen for, and the button that listens. */
+.gps-dialog .gps-settings > .setting-help { align-items: flex-start; }
+.gps-dialog .setting-help > details.help-tip > p { right: auto; width: min(18rem, 80vw); }
 .gps-dialog .gps-read { display: flex; align-items: center; gap: 16px; }
 .gps-dialog .gps-read .gps-retrieve { margin-left: auto; }
 /* The position read: names and values in two columns. */
@@ -718,6 +720,19 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 details.help-tip > summary { cursor: pointer; list-style: none; font-weight: 700; width: 1.35rem; height: 1.35rem; font-size: .8rem; }
 details.help-tip > summary::-webkit-details-marker { display: none; }
 details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); top: 100%; z-index: 5; margin: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .9); font-size: .9rem; font-weight: 400; color: var(--moon); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; }
+/* The last card is at the foot of the page, so its help opens upward. */
+.cards section[data-card="ascom"] details.help-tip > p { top: auto; bottom: 100%; }
+.cards .row .setting-help > button { flex: none; }
+.cards-all { display: inline-flex; gap: 6px; margin-left: 12px; vertical-align: middle; }
+.cards-all button { display: inline-flex; padding: 4px; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--green); }
+.cards-all button:hover { border-color: var(--green); }
+.cards-all .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cards-all.setup-all { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.page-help { position: relative; display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 1rem; }
+.page-help > details.help-tip { display: inline-block; }
+.page-help > details.help-tip > p { left: 0; right: auto; width: min(40rem, 92vw); }
+/* In the ASCOM Chooser card the button sits on its own line. */
+.cards .page-help { display: block; margin: 0 0 8px; }
 /* Wide enough for a label and its box on one line. */
 .cards.settings { grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
 .cards.settings .setting-help label:not(.check) > input, .cards.settings .setting-help label:not(.check) > select { width: 8.5rem; flex-basis: 8.5rem; }

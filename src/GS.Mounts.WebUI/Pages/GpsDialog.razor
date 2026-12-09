@@ -8,33 +8,43 @@
     <div class="confirm gps-dialog" role="dialog" aria-modal="true" aria-label="GPS">
         <h3>GPS</h3>
         <div class="gps-settings">
-            <label>@Text["Port"]
-                <select @bind="View.Port" disabled="@View.Busy">
-                    @foreach (var port in View.Ports)
-                    {
-                        <option value="@port">@port</option>
-                    }
-                </select>
-            </label>
-            <label>@Text["Baud"]
-                <select @bind="View.Baud" disabled="@View.Busy">
-                    @foreach (var baud in Speeds)
-                    {
-                        <option value="@baud">@baud</option>
-                    }
-                </select>
-            </label>
-            <label>@Text["GpsTimeout"]
-                <input type="number" min="5" max="120" @bind="View.TimeoutSeconds" disabled="@View.Busy" />
-            </label>
+            <FieldHelp About="@(Text["Port"])" Note="@Text["TipGpsPort"]">
+                <label>@Text["Port"]
+                    <select @bind="View.Port" disabled="@View.Busy">
+                        @foreach (var port in View.Ports)
+                        {
+                            <option value="@port">@port</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["Baud"])" Note="@Text["TipGpsBaud"]">
+                <label>@Text["Baud"]
+                    <select @bind="View.Baud" disabled="@View.Busy">
+                        @foreach (var baud in Speeds)
+                        {
+                            <option value="@baud">@baud</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["GpsTimeout"])" Note="@Text["TipGpsTimeout"]">
+                <label>@Text["GpsTimeout"]
+                    <input type="number" min="5" max="120" @bind="View.TimeoutSeconds" disabled="@View.Busy" />
+                </label>
+            </FieldHelp>
         </div>
         @if (View.NoPorts)
         {
             <p role="status">@Text["NoSerialPorts"]</p>
         }
         <div class="gps-read">
-            <label class="check"><input type="checkbox" @bind="View.Gga" disabled="@View.Busy" /> GGA</label>
-            <label class="check"><input type="checkbox" @bind="View.Rmc" disabled="@View.Busy" /> RMC</label>
+            <FieldHelp About="@("GGA")" Note="@Text["TipGpsGga"]">
+                <label class="check"><input type="checkbox" @bind="View.Gga" disabled="@View.Busy" /> GGA</label>
+            </FieldHelp>
+            <FieldHelp About="@("RMC")" Note="@Text["TipGpsRmc"]">
+                <label class="check"><input type="checkbox" @bind="View.Rmc" disabled="@View.Busy" /> RMC</label>
+            </FieldHelp>
             <button type="button" class="gps-retrieve" disabled="@View.Busy" @onclick="Retrieve" title="@Text["HintGpsRead"]">@(View.Busy ? Text["GpsReading"] : Text["GpsRetrieve"])</button>
         </div>
         @if (View.ErrorMessage is { } refused)

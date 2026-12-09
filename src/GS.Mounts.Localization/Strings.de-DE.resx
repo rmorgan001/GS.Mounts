@@ -1320,4 +1320,18 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecSensorTied" xml:space="preserve"><value>An den Referenzsensor gebunden</value></data>
   <data name="TipPecSensorTied" xml:space="preserve"><value>Nach einem Auto-Home erstellt: ein Auto-Home bringt sie nach jedem Start wieder in Übereinstimmung.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Diese Kurve entstand nach einem Auto-Home: Auto-Home auf der Aktionen-Karte ausführen, dann passt sie wieder, ohne Synchronisierung.</value></data>
+  <data name="TipServerLanguage" xml:space="preserve"><value>Die Sprache der Seiten, des Tray-Menüs, der gesprochenen Meldungen und der Hilfe.</value></data>
+  <data name="TipToastWarnings" xml:space="preserve"><value>Warnungen erscheinen zusätzlich zur Liste der Hinweise kurz als Meldung auf der Seite.</value></data>
+  <data name="TipNotifyErrors" xml:space="preserve"><value>Fehler lösen zusätzlich eine Windows-Benachrichtigung aus. Kritische Hinweise tun das immer, egal wie dies eingestellt ist.</value></data>
+  <data name="TipClockOffset" xml:space="preserve"><value>Wie weit die Uhr des Servers der Windows-Uhr vorausgeht. Diese Korrektur wird für Ausrichtung und Nachführung verwendet.</value></data>
+  <data name="TipGpsPort" xml:space="preserve"><value>Der serielle Anschluss, an dem der GPS-Empfänger hängt.</value></data>
+  <data name="TipGpsBaud" xml:space="preserve"><value>Die Geschwindigkeit des Empfängers. Meist 4800 oder 9600; sie muss zur Einstellung des Empfängers passen.</value></data>
+  <data name="TipGpsTimeout" xml:space="preserve"><value>Wie viele Sekunden auf eine Position des Empfängers gewartet wird, bevor aufgegeben wird.</value></data>
+  <data name="TipGpsGga" xml:space="preserve"><value>Den GGA-Satz verwenden; er enthält die Position und die Höhe über dem Meer.</value></data>
+  <data name="TipGpsRmc" xml:space="preserve"><value>Den RMC-Satz verwenden; er enthält Position, Datum und Uhrzeit.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: der Live-Monitor oder eine Protokolldatei eines früheren Laufs. Slot, Kategorie und Stufe schränken die gezeigten Zeilen ein; Nur Datenverkehr zeigt nur Zeilen mit Daten zu und von einer Montierung. Neu laden liest eine Datei erneut. Monitor legt fest, was der Live-Monitor aufzeichnet und ob er auch in eine Datei schreibt.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Die erste Liste beschränkt die Hinweise auf den Server oder eine Montierung, die zweite auf eine Schwere. Alle gelesen und Gelesene löschen räumen die Liste auf; CSV exportieren speichert sie als Datei.</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
+  <data name="TipSitesName" xml:space="preserve"><value>Ein Name für diesen Standort. Er erscheint in der Liste und dort, wo eine Montierung ihren Standort wählt.</value></data>
 </root>

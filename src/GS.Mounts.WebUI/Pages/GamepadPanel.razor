@@ -8,25 +8,31 @@
 @* The server's gamepad: which mount it drives, which pad, and the button of each action. Buttons only. *@
 @if (_view is not null)
 {
-    <label class="check" title="@Text["HintGamepadOn"]"><input type="checkbox" name="gamepadOn" checked="@_view.On" @onchange="e => { _view.SetOn(e.Value is true); }" /> @Text["GamepadOn"]</label>
-    <label title="@Text["HintGamepadMount"]">@Text["GamepadMount"]
-        <select name="gamepadMount" value="@_view.Mount" @onchange="e => { _view.ChooseMount(int.Parse((string)e.Value!)); }">
-            <option value="0">@Text["GamepadNone"]</option>
-            @for (var slot = 1; slot <= 6; slot++)
-            {
-                <option value="@slot">@Text["Mount", slot]</option>
-            }
-        </select>
-    </label>
-    <label title="@Text["HintGamepadDevice"]">@Text["GamepadDevice"]
-        <select name="gamepadDevice" value="@(_view.Device ?? "")" @onchange="e => { _view.ChooseDevice((string?)e.Value); }">
-            <option value="">@Text["GamepadFirst"]</option>
-            @foreach (var device in _view.Devices)
-            {
-                <option value="@device">@device</option>
-            }
-        </select>
-    </label>
+    <FieldHelp About="@(Text["GamepadOn"])" Note="@Text["HintGamepadOn"]">
+        <label class="check"><input type="checkbox" name="gamepadOn" checked="@_view.On" @onchange="e => { _view.SetOn(e.Value is true); }" /> @Text["GamepadOn"]</label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["GamepadMount"])" Note="@Text["HintGamepadMount"]">
+        <label>@Text["GamepadMount"]
+            <select name="gamepadMount" value="@_view.Mount" @onchange="e => { _view.ChooseMount(int.Parse((string)e.Value!)); }">
+                <option value="0">@Text["GamepadNone"]</option>
+                @for (var slot = 1; slot <= 6; slot++)
+                {
+                    <option value="@slot">@Text["Mount", slot]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["GamepadDevice"])" Note="@Text["HintGamepadDevice"]">
+        <label>@Text["GamepadDevice"]
+            <select name="gamepadDevice" value="@(_view.Device ?? "")" @onchange="e => { _view.ChooseDevice((string?)e.Value); }">
+                <option value="">@Text["GamepadFirst"]</option>
+                @foreach (var device in _view.Devices)
+                {
+                    <option value="@device">@device</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
     @if (_view.Devices.Count == 0)
     {
         <p role="status">@Text["GamepadNoPad"]</p>

@@ -1320,4 +1320,18 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecSensorTied" xml:space="preserve"><value>Tied to the home sensor</value></data>
   <data name="TipPecSensorTied" xml:space="preserve"><value>Made after an Auto Home: an Auto Home brings it back in step after any start.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>This curve was made after an Auto Home: run Auto Home on the Actions card and it is in step again, with no resync.</value></data>
+  <data name="TipServerLanguage" xml:space="preserve"><value>The language of the pages, the tray menu, spoken messages and help.</value></data>
+  <data name="TipToastWarnings" xml:space="preserve"><value>Warnings also appear briefly as a pop-up message on the page, in addition to the notices list.</value></data>
+  <data name="TipNotifyErrors" xml:space="preserve"><value>Errors also raise a Windows notification. Critical notices always do, whatever this is set to.</value></data>
+  <data name="TipClockOffset" xml:space="preserve"><value>How far the server's clock runs ahead of Windows' own clock. It is the correction used for pointing and tracking.</value></data>
+  <data name="TipGpsPort" xml:space="preserve"><value>The serial port the GPS receiver is on.</value></data>
+  <data name="TipGpsBaud" xml:space="preserve"><value>The receiver's speed. Most use 4800 or 9600; it must match the receiver's setting.</value></data>
+  <data name="TipGpsTimeout" xml:space="preserve"><value>How many seconds to wait for the receiver to send a position before giving up.</value></data>
+  <data name="TipGpsGga" xml:space="preserve"><value>Use the GGA sentence, which carries the position and the height above sea level.</value></data>
+  <data name="TipGpsRmc" xml:space="preserve"><value>Use the RMC sentence, which carries the position, date and time.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>What the server and its mounts did, one line each. Source: the live monitor, or a log file from an earlier run. Slot, Category and Level narrow the lines shown; Traffic only keeps the lines that carry data to and from a mount. Reload reads a file again. Monitor chooses what the live monitor records and whether it is also written to a file.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Problems and events the server has noticed. Unread shows what you have not marked read; All also shows what you have. The first list narrows the notices to the server or one mount, and the second to one severity. Mark all read and Clear read tidy the list; Export CSV saves it as a file.</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Expand all</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="TipSitesName" xml:space="preserve"><value>A name for this site. It shows in the list and where a mount chooses its site.</value></data>
 </root>

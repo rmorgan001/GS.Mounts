@@ -1320,4 +1320,18 @@
   <data name="PecSensorTied" xml:space="preserve"><value>已绑定归位传感器</value></data>
   <data name="TipPecSensorTied" xml:space="preserve"><value>在自动归位后制作：任何启动后执行自动归位即可恢复同步。</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>此曲线在自动归位后制作：在操作卡上执行自动归位即可恢复同步，无需重新同步。</value></data>
+  <data name="TipServerLanguage" xml:space="preserve"><value>页面、托盘菜单、语音提示和帮助所用的语言。</value></data>
+  <data name="TipToastWarnings" xml:space="preserve"><value>除通知列表外,警告还会在页面上以弹出消息的形式短暂显示。</value></data>
+  <data name="TipNotifyErrors" xml:space="preserve"><value>错误同时会触发 Windows 通知。无论如何设置,严重通知总是会通知。</value></data>
+  <data name="TipClockOffset" xml:space="preserve"><value>服务器时钟比 Windows 时钟快多少。这是用于指向和跟踪的修正值。</value></data>
+  <data name="TipGpsPort" xml:space="preserve"><value>GPS 接收器所连接的串口。</value></data>
+  <data name="TipGpsBaud" xml:space="preserve"><value>接收器的速率。多数为 4800 或 9600,必须与接收器的设置一致。</value></data>
+  <data name="TipGpsTimeout" xml:space="preserve"><value>等待接收器发送位置的秒数,超时后放弃。</value></data>
+  <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
+  <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时监视器,或以前运行留下的日志文件。插槽、类别和级别用于缩小显示的行;仅通信只保留与赤道仪之间传送数据的行。重新加载会再次读取文件。监视器用于选择实时监视器记录的内容,以及是否同时写入文件。</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和清除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
+  <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
 </root>

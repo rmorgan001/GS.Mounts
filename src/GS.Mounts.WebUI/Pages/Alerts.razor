@@ -10,7 +10,7 @@
 @using GS.Mounts.WebUI.ViewModels
 
 <PageTitle>@Text["Alerts"] - @Text["AppName"]</PageTitle>
-<h2 class="full-page">@Text["Alerts"]</h2>
+<h2 class="full-page">@Text["Alerts"] <PageHelp About="@(Text["Alerts"])" Note="@Text["HelpNotices"]" /></h2>
 @if (_view is not null)
 {
     <div class="alerts-page">

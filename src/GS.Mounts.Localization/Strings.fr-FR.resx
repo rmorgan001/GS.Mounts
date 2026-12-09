@@ -1320,4 +1320,18 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecSensorTied" xml:space="preserve"><value>Liée au capteur de référence</value></data>
   <data name="TipPecSensorTied" xml:space="preserve"><value>Faite après un Auto Home : un Auto Home la remet en phase après tout démarrage.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Cette courbe a été faite après un Auto Home : lancez Auto Home depuis la carte Actions et elle est de nouveau en phase, sans resynchronisation.</value></data>
+  <data name="TipServerLanguage" xml:space="preserve"><value>La langue des pages, du menu de la zone de notification, des messages parlés et de l'aide.</value></data>
+  <data name="TipToastWarnings" xml:space="preserve"><value>Les avertissements apparaissent aussi brièvement sous forme de message sur la page, en plus de la liste des notices.</value></data>
+  <data name="TipNotifyErrors" xml:space="preserve"><value>Les erreurs déclenchent aussi une notification Windows. Les notices critiques le font toujours, quel que soit ce réglage.</value></data>
+  <data name="TipClockOffset" xml:space="preserve"><value>De combien l'horloge du serveur avance sur celle de Windows. C'est la correction utilisée pour le pointage et le suivi.</value></data>
+  <data name="TipGpsPort" xml:space="preserve"><value>Le port série sur lequel est branché le récepteur GPS.</value></data>
+  <data name="TipGpsBaud" xml:space="preserve"><value>La vitesse du récepteur. La plupart utilisent 4800 ou 9600 ; elle doit correspondre au réglage du récepteur.</value></data>
+  <data name="TipGpsTimeout" xml:space="preserve"><value>Le nombre de secondes d'attente d'une position du récepteur avant d'abandonner.</value></data>
+  <data name="TipGpsGga" xml:space="preserve"><value>Utiliser la trame GGA, qui donne la position et l'altitude au-dessus du niveau de la mer.</value></data>
+  <data name="TipGpsRmc" xml:space="preserve"><value>Utiliser la trame RMC, qui donne la position, la date et l'heure.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : le moniteur en direct ou un fichier journal d'une exécution précédente. Emplacement, Catégorie et Niveau limitent les lignes affichées ; Trafic seul ne garde que les lignes qui portent des données vers et depuis une monture. Recharger relit un fichier. Moniteur choisit ce que le moniteur en direct enregistre et s'il l'écrit aussi dans un fichier.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Les problèmes et événements relevés par le serveur. Non lues montre ce que vous n'avez pas marqué comme lu ; Toutes montre aussi le reste. La première liste limite les notices au serveur ou à une monture, la seconde à une gravité. Tout marquer comme lu et Effacer les lues rangent la liste ; Exporter en CSV l'enregistre dans un fichier.</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
+  <data name="TipSitesName" xml:space="preserve"><value>Un nom pour ce site. Il apparaît dans la liste et là où une monture choisit son site.</value></data>
 </root>

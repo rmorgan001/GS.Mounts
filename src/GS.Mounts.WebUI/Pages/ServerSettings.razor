@@ -9,7 +9,12 @@
 @using GS.Mounts.Abstractions.Settings
 
 <PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
-<h2 class="full-page">@Text["Settings"]</h2>
+<h2 class="full-page">@Text["Settings"]
+    <span class="cards-all">
+        <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]" onclick="gsmCards.setAll('server', false)"><MenuIcon Name="expand-all" /></button>
+        <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]" onclick="gsmCards.setAll('server', true)"><MenuIcon Name="collapse-all" /></button>
+    </span>
+</h2>
 @if (_view is not null)
 {
     @if (_view.ErrorMessage is { } error)
@@ -25,44 +30,77 @@
         <Notice>@Text["RestartNeeded"]</Notice>
     }
 
-    <div class="cards server-settings">
-        <section>
+    <div class="cards settings server-settings" data-cards="server" data-shut-default>
+        <section data-card="server">
             <h3>@Text["Server"]</h3>
-            <label>@Text["Language"]
-                <select @bind="_view.Language">
-                    @foreach (var language in _view.Languages)
-                    {
-                        <option value="@language">@CultureInfo.GetCultureInfo(language).NativeName</option>
-                    }
-                </select>
-            </label>
-            <label>@Text["WebPort"] <input @bind="_view.Port" /></label>
-            <p><small>@Text["PortNote"]</small></p>
-            <label class="check" title="@Text["LanNote"]"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
+            <FieldHelp About="@(Text["Language"])" Note="@Text["TipServerLanguage"]">
+                <label>@Text["Language"]
+                    <select @bind="_view.Language">
+                        @foreach (var language in _view.Languages)
+                        {
+                            <option value="@language">@CultureInfo.GetCultureInfo(language).NativeName</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["WebPort"])" Note="@Text["PortNote"]">
+                <label>@Text["WebPort"] <input @bind="_view.Port" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["LanAccess"])" Note="@Text["LanNote"]">
+                <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
+            </FieldHelp>
             @if (_support is not null)
             {
-                <label class="check" title="@Text["HintDeveloperOptions"]"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
-                                            @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
+                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
+                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+            </FieldHelp>
             }
+        </section>
+
+        <section data-card="alerts">
             <h3>@Text["Alerts"]</h3>
-            <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
-            <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
+            <FieldHelp About="@(Text["AlertToastWarnings"])" Note="@Text["TipToastWarnings"]">
+                <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["AlertNotifyErrors"])" Note="@Text["TipNotifyErrors"]">
+                <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
+            </FieldHelp>
+        </section>
+
+        <section data-card="voice">
             <h3>@Text["Voice"]</h3>
-            <label class="check" title="@Text["HintVoiceOn"]"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
+            <FieldHelp About="@(Text["VoiceOn"])" Note="@Text["HintVoiceOn"]">
+                <label class="check"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
+            </FieldHelp>
+        </section>
+
+        <section data-card="beeps">
             <h3>@Text["Beeps"]</h3>
-            <label class="check" title="@Text["HintAllowBeeps"]"><input type="checkbox" name="AllowBeeps" @bind="_view.AllowBeeps" /> @Text["AllowBeeps"]</label>
-            <label title="@Text["HintBeepFrequency"]">@Text["BeepFrequency"] <input type="text" inputmode="numeric" name="BeepFrequency" @bind="_view.BeepFrequency" /></label>
-            <label title="@Text["HintBeepDuration"]">@Text["BeepDuration"] <input type="text" inputmode="numeric" name="BeepDuration" @bind="_view.BeepDuration" /></label>
+            <FieldHelp About="@(Text["AllowBeeps"])" Note="@Text["HintAllowBeeps"]">
+                <label class="check"><input type="checkbox" name="AllowBeeps" @bind="_view.AllowBeeps" /> @Text["AllowBeeps"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["BeepFrequency"])" Note="@Text["HintBeepFrequency"]">
+                <label>@Text["BeepFrequency"] <input type="text" inputmode="numeric" name="BeepFrequency" @bind="_view.BeepFrequency" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["BeepDuration"])" Note="@Text["HintBeepDuration"]">
+                <label>@Text["BeepDuration"] <input type="text" inputmode="numeric" name="BeepDuration" @bind="_view.BeepDuration" /></label>
+            </FieldHelp>
+        </section>
+
+        <section data-card="clock">
             <h3>@Text["Clock"]</h3>
-            <dl>
-                <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
-                <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
-            </dl>
+            <FieldHelp About="@(Text["ClockOffset"])" Note="@Text["TipClockOffset"]">
+                <dl>
+                    <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
+                    <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
+                </dl>
+            </FieldHelp>
         </section>
 
         @if (_gamepad)
         {
-            <section>
+            <section data-card="gamepad">
                 <h3>@Text["Gamepad"]</h3>
                 <a class="breakout" href="gamepad" target="gs-mounts-gamepad" title="@Text["GamepadOpenWindow"]" aria-label="@Text["GamepadOpenWindow"]"
                    onclick="window.open(this.href, this.target, 'popup,width=420,height=720'); return false;">
@@ -72,43 +110,53 @@
             </section>
         }
 
-        <section>
+        <section data-card="tray">
             <h3>@Text["TrayOptions"]</h3>
-            <label title="@Text["HintOnStartup"]">@Text["OnStartup"]
-                <select name="OpenOnStartup" @bind="_view.OpenOnStartup">
-                    <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
-                    <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
-                    <option value="@OpenChoice.None">@Text["StartupNone"]</option>
-                </select>
-            </label>
-            <label title="@Text["HintOnFirstConnect"]">@Text["OnFirstConnect"]
-                <select name="OpenOnFirstConnect" @bind="_view.OpenOnFirstConnect">
-                    <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
-                    <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
-                    <option value="@OpenChoice.None">@Text["StartupNone"]</option>
-                </select>
-            </label>
-            <label class="check" title="@Text["HintStartWithWindows"]"><input type="checkbox" name="StartWithWindows" @bind="_view.StartWithWindows" /> @Text["StartWithWindows"]</label>
+            <FieldHelp About="@(Text["OnStartup"])" Note="@Text["HintOnStartup"]">
+                <label>@Text["OnStartup"]
+                    <select name="OpenOnStartup" @bind="_view.OpenOnStartup">
+                        <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
+                        <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
+                        <option value="@OpenChoice.None">@Text["StartupNone"]</option>
+                    </select>
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["OnFirstConnect"])" Note="@Text["HintOnFirstConnect"]">
+                <label>@Text["OnFirstConnect"]
+                    <select name="OpenOnFirstConnect" @bind="_view.OpenOnFirstConnect">
+                        <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
+                        <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
+                        <option value="@OpenChoice.None">@Text["StartupNone"]</option>
+                    </select>
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["StartWithWindows"])" Note="@Text["HintStartWithWindows"]">
+                <label class="check"><input type="checkbox" name="StartWithWindows" @bind="_view.StartWithWindows" /> @Text["StartWithWindows"]</label>
+            </FieldHelp>
         </section>
 
-        <section>
+        <section data-card="ascom">
             <h3>@Text["AscomChooser"]</h3>
-            <p><small>@Text["ChooserNote"]</small></p>
+            <PageHelp About="@(Text["AscomChooser"])" Note="@Text["ChooserNote"]" />
+            @{
+                var connected = _view.ConnectedMounts;
+            }
+            <div class="row">
+                <FieldHelp About="@(Text["Register"])" Note="@Text["HintOpenRegister"]">
+                    <button type="button" class="register" disabled="@(_busy || connected.Count > 0)" @onclick="OpenRegister">@Text["Register"]</button>
+                </FieldHelp>
+                <FieldHelp About="@(Text["CheckRegistration"])" Note="@Text["HintCheckRegistration"]">
+                    <button type="button" class="check-registration" disabled="@_busy" @onclick="ShowRegistration">@Text["CheckRegistration"]</button>
+                </FieldHelp>
+            </div>
             @if (_view.WithoutAdministratorRights)
             {
                 <p class="no-admin"><small>@Text["NoAdminNote"]</small></p>
-            }
-            @{
-                var connected = _view.ConnectedMounts;
             }
             @if (connected.Count > 0)
             {
                 <p class="no-admin"><small>@Text["DisconnectToRegister", string.Join(", ", connected)]</small></p>
             }
-            <div class="row">
-                <button type="button" class="register" disabled="@(_busy || connected.Count > 0)" @onclick="OpenRegister" title="@Text["HintOpenRegister"]">@Text["Register"]</button>
-                <button type="button" class="check-registration" disabled="@_busy" @onclick="ShowRegistration" title="@Text["HintCheckRegistration"]">@Text["CheckRegistration"]</button>
-            </div>
             @if (_waiting)
             {
                 <p><small>@Text["AwaitingApproval"]</small></p>

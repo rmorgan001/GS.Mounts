@@ -17,6 +17,8 @@
                 </Panel.ContextMenu>
             </Panel>
             <Rectangle x:Name="Pattern" IsHitTestVisible="False" />
+            <Image Source="avares://GS.Mounts.Desktop/greenswamp.ico" Width="14" Height="14"
+                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False" />
         </Panel>
         <NativeWebView x:Name="Web" Grid.Row="1" />
     </Grid>

@@ -35,6 +35,10 @@ else
             <Notice>@Text["DisconnectToChange", Slot]</Notice>
         }
 
+        <div class="cards-all setup-all">
+            <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]" onclick="gsmCards.setAll('setup', false)"><MenuIcon Name="expand-all" /></button>
+            <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]" onclick="gsmCards.setAll('setup', true)"><MenuIcon Name="collapse-all" /></button>
+        </div>
         <div class="cards settings" data-cards="setup" data-shut-default>
             <section data-card="mount">
                 <h3>@Text["Mount", Slot]</h3>

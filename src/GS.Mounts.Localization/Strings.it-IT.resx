@@ -1320,4 +1320,18 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecSensorTied" xml:space="preserve"><value>Legata al sensore di home</value></data>
   <data name="TipPecSensorTied" xml:space="preserve"><value>Creata dopo un Auto Home: un Auto Home la rimette in fase dopo ogni avvio.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Questa curva è stata creata dopo un Auto Home: esegui Auto Home dalla scheda Azioni e torna in fase, senza risincronizzare.</value></data>
+  <data name="TipServerLanguage" xml:space="preserve"><value>La lingua delle pagine, del menu nell'area di notifica, dei messaggi parlati e della guida.</value></data>
+  <data name="TipToastWarnings" xml:space="preserve"><value>Gli avvisi compaiono anche brevemente come messaggio nella pagina, oltre all'elenco delle notifiche.</value></data>
+  <data name="TipNotifyErrors" xml:space="preserve"><value>Gli errori generano anche una notifica di Windows. Le notifiche critiche lo fanno sempre, qualunque sia questa impostazione.</value></data>
+  <data name="TipClockOffset" xml:space="preserve"><value>Di quanto l'orologio del server anticipa quello di Windows. È la correzione usata per puntamento e inseguimento.</value></data>
+  <data name="TipGpsPort" xml:space="preserve"><value>La porta seriale a cui è collegato il ricevitore GPS.</value></data>
+  <data name="TipGpsBaud" xml:space="preserve"><value>La velocità del ricevitore. La maggior parte usa 4800 o 9600; deve coincidere con l'impostazione del ricevitore.</value></data>
+  <data name="TipGpsTimeout" xml:space="preserve"><value>Quanti secondi attendere una posizione dal ricevitore prima di rinunciare.</value></data>
+  <data name="TipGpsGga" xml:space="preserve"><value>Usa la frase GGA, che contiene la posizione e l'altezza sul livello del mare.</value></data>
+  <data name="TipGpsRmc" xml:space="preserve"><value>Usa la frase RMC, che contiene posizione, data e ora.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Cosa hanno fatto il server e le sue montature, una riga per voce. Origine: il monitor in tempo reale o un file di registro di un'esecuzione precedente. Slot, Categoria e Livello restringono le righe mostrate; Solo traffico tiene le righe con dati da e verso una montatura. Ricarica rilegge un file. Monitor sceglie cosa registra il monitor in tempo reale e se lo scrive anche in un file.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Problemi ed eventi rilevati dal server. Non lette mostra ciò che non hai segnato come letto; Tutte mostra anche il resto. Il primo elenco limita le notifiche al server o a una montatura, il secondo a una gravità. Segna tutte come lette e Cancella le lette riordinano l'elenco; Esporta CSV lo salva in un file.</value></data>
+  <data name="ExpandAll" xml:space="preserve"><value>Espandi tutto</value></data>
+  <data name="CollapseAll" xml:space="preserve"><value>Comprimi tutto</value></data>
+  <data name="TipSitesName" xml:space="preserve"><value>Un nome per questo sito. Compare nell'elenco e dove una montatura sceglie il proprio sito.</value></data>
 </root>

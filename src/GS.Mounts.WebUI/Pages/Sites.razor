@@ -57,21 +57,31 @@
                 {
                     <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGpsLookup"]">GPS</button></div>
                 }
-                <label>@Text["Name"] <input @bind="_view.Name" maxlength="64" /></label>
+                <FieldHelp About="@(Text["Name"])" Note="@Text["TipSitesName"]">
+                    <label>@Text["Name"] <input @bind="_view.Name" maxlength="64" /></label>
+                </FieldHelp>
                 <p class="fault">@Fault(nameof(SiteInput.Name))</p>
-                <label>@Text["Latitude"]
-                    <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
-                           inputmode="decimal" placeholder="51.5" /></label>
+                <FieldHelp About="@(Text["Latitude"])" Note="@Text["TipLatitude"]">
+                    <label>@Text["Latitude"]
+                        <input @bind="_view.Latitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                               inputmode="decimal" placeholder="51.5" /></label>
+                </FieldHelp>
                 <p class="equals">@_view.LatitudeAlso</p>
                 <p class="fault">@Fault(nameof(SiteInput.LatitudeDeg))</p>
-                <label>@Text["Longitude"]
-                    <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
-                           inputmode="decimal" placeholder="-1.5" /></label>
+                <FieldHelp About="@(Text["Longitude"])" Note="@Text["TipLongitude"]">
+                    <label>@Text["Longitude"]
+                        <input @bind="_view.Longitude" @bind:event="oninput" @onblur="_view.TidyCoordinates"
+                               inputmode="decimal" placeholder="-1.5" /></label>
+                </FieldHelp>
                 <p class="equals">@_view.LongitudeAlso</p>
                 <p class="fault">@Fault(nameof(SiteInput.LongitudeDeg))</p>
-                <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
+                    <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
+                </FieldHelp>
                 <p class="fault">@Fault(nameof(SiteInput.ElevationM))</p>
-                <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
+                <FieldHelp About="@(Text["Temperature"])" Note="@Text["TipTemperature"]">
+                    <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
+                </FieldHelp>
                 <p class="fault">@Fault(nameof(SiteInput.TemperatureC))</p>
                 <div class="row">
                     <button type="button" @onclick="() => _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>

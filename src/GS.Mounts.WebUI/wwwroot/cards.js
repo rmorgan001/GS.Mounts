@@ -190,6 +190,11 @@
     });
 
     window.gsmCards = {
+        // Folds every card of a container, or opens them all.
+        setAll: function (name, folded) {
+            writeShut(name, folded ? allIds(name) : []);
+            arrange();
+        },
         reset: function (name) {
             write(name, []);
             // Back to the usual: all folded where that is usual, none where it is not.

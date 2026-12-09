@@ -1,0 +1,19 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@* A button under a page's heading that shows what the page is for and what its filters do. *@
+<span class="page-help">
+    <details class="help-tip">
+        <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @About">?</summary>
+        <p>@Note</p>
+    </details>
+</span>
+
+@code {
+    /// <summary>The page's name, for those who hear the page.</summary>
+    [Parameter, EditorRequired]
+    public string About { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Note { get; set; } = "";
+}
