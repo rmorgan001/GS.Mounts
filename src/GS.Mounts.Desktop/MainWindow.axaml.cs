@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     private bool _loaded;
     private bool _following;
     private int _retries;
-    private readonly List<NativeWebDialog> _children = [];
+    private readonly List<PopOutWindow> _children = [];
 
     // For the XAML runtime loader and the designer.
     public MainWindow() : this([])
@@ -81,12 +81,7 @@ public partial class MainWindow : Window
                 _following = false;
             }
         };
-        Drag.PointerPressed += (_, e) =>
-        {
-            if (!e.GetCurrentPoint(Drag).Properties.IsLeftButtonPressed) return;
-            if (e.ClickCount == 2) ToggleMaximise();
-            else BeginMoveDrag(e);
-        };
+        Bar.ReloadRequested += Reload;
         PositionChanged += (_, _) => Remember();
         Resized += (_, e) => Remember(e.ClientSize);
         Win32Properties.AddWndProcHookCallback(this, WndProc);
@@ -196,17 +191,11 @@ public partial class MainWindow : Window
         else Web.Navigate(_origin);
     }
 
-    // The title bars take the colours of the page's top bar, which change with the theme: this window's, and each pop-out's.
+    // The title bar takes the colours of the page's top bar, which change with the theme. Each pop-out follows its own.
     private async Task FollowThemeAsync()
     {
         if (_loaded && TryGetPlatformHandle() is { } handle)
             await ColourAsync(Web.InvokeScript, handle.Handle, this);
-
-        foreach (var child in _children.ToArray())
-        {
-            if (child.TryGetWindow() is { } window && window.TryGetPlatformHandle() is { } childHandle)
-                await ColourAsync(child.InvokeScript, childHandle.Handle, child);
-        }
     }
 
     private async Task ColourAsync(Func<string, Task<string?>> script, IntPtr window, object owner)
@@ -230,24 +219,12 @@ public partial class MainWindow : Window
     private void ToggleMaximise() =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
-    private void OnReloadClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Reload();
-
     // Paints the title bar in the page's colours with a fine diagonal pattern across it.
     private void DrawBar(int text, int background)
     {
-        static Color Of(int rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
-        var ink = new SolidColorBrush(Of(text));
-        Bar.Background = new SolidColorBrush(Of(background));
+        Bar.Paint(text, background);
         // The window's own title text and buttons are drawn in the light or dark theme's colour; match the bar.
-        var luminance = (0.2126 * ((background >> 16) & 255) + 0.7152 * ((background >> 8) & 255) + 0.0722 * (background & 255)) / 255;
-        RequestedThemeVariant = luminance < 0.5 ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
-        var stripe = new GeometryDrawing { Pen = new Pen(ink, 1), Geometry = Geometry.Parse("M-1,9 L9,-1 M-1,1 L1,-1 M7,9 L9,7") };
-        Pattern.Fill = new DrawingBrush(stripe)
-        {
-            TileMode = TileMode.Tile,
-            DestinationRect = new RelativeRect(0, 0, 8, 8, RelativeUnit.Absolute),
-            Opacity = 0.18
-        };
+        RequestedThemeVariant = TitleStrip.VariantFor(background);
     }
 
     // A page that has not loaded after ten seconds is loaded again, up to three times.
@@ -266,7 +243,7 @@ public partial class MainWindow : Window
 
     // Keeps web view data in a per-user folder, not beside the exe (read-only once installed).
     // Every web view must use the same options.
-    private static void ConfigureEnvironment(WebViewEnvironmentRequestedEventArgs e)
+    internal static void ConfigureEnvironment(WebViewEnvironmentRequestedEventArgs e)
     {
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", "webview");
         if (e is WindowsWebView2EnvironmentRequestedEventArgs windows) windows.UserDataFolder = data;
@@ -283,25 +260,13 @@ public partial class MainWindow : Window
             _ = TopLevel.GetTopLevel(this)?.Launcher.LaunchUriAsync(target);
     }
 
-    // Pop-out pages (charts, the 3D view) open in their own window.
+    // Pop-out pages (charts, the 3D view) open in a window of their own, like this one.
     private void OpenChild(Uri uri)
     {
-        var dialog = new NativeWebDialog { Title = "▚▚▚ GreenSwamp Mounts", CanUserResize = true, Source = uri };
-        dialog.EnvironmentRequested += (_, e) => ConfigureEnvironment(e);
-        dialog.Resize(900, 700);
-        dialog.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);
-        dialog.NewWindowRequested += (_, e) =>
-        {
-            e.Handled = true;
-            GuardNavigation(e.Request, () => { });
-        };
-        dialog.Closing += (_, _) =>
-        {
-            _children.Remove(dialog);
-            _barColours.Remove(dialog);
-        };
-        _children.Add(dialog);
-        dialog.Show(this);
+        var window = new PopOutWindow(uri, GuardNavigation, _children.Count) { Icon = Icon };
+        window.Closed += (_, _) => _children.Remove(window);
+        _children.Add(window);
+        window.Show(this);
     }
 
     private void CloseChildren()

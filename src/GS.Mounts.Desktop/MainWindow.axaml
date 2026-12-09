@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:GS.Mounts.Desktop"
         x:Class="GS.Mounts.Desktop.MainWindow"
         Title="&#x2003;GreenSwamp Mounts"
         Icon="avares://GS.Mounts.Desktop/greenswamp.ico"
@@ -7,19 +8,7 @@
         ExtendClientAreaTitleBarHeightHint="-1"
         Width="1280" Height="800">
     <Grid RowDefinitions="Auto,*">
-        <!-- The title bar, drawn here so that it can carry a pattern; Windows draws its own icon, title and buttons over it. -->
-        <Panel x:Name="Bar" Height="32" Background="#1e1e1e">
-            <Panel x:Name="Drag" Background="Transparent">
-                <Panel.ContextMenu>
-                    <ContextMenu>
-                        <MenuItem Header="Reload page    F5" Click="OnReloadClick" />
-                    </ContextMenu>
-                </Panel.ContextMenu>
-            </Panel>
-            <Rectangle x:Name="Pattern" IsHitTestVisible="False" />
-            <Image Source="avares://GS.Mounts.Desktop/greenswamp.ico" Width="14" Height="14"
-                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False" />
-        </Panel>
+        <local:TitleStrip x:Name="Bar" />
         <NativeWebView x:Name="Web" Grid.Row="1" />
     </Grid>
 </Window>

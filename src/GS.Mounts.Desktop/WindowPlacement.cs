@@ -6,18 +6,19 @@ namespace GS.Mounts.Desktop;
 // pixels.
 internal sealed record WindowPlacement(int X, int Y, double Width, double Height, bool Maximized)
 {
-    private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", "window.json");
+    private static string FilePath(string file) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", file);
 
     private const double Smallest = 400;
     private const double Largest = 10000;
 
     /// <summary>The saved placement, or null if there is none or it cannot be read or is not sensible.</summary>
-    public static WindowPlacement? Load()
+    public static WindowPlacement? Load(string file = "window.json")
     {
         try
         {
-            var saved = File.Exists(FilePath) ? JsonSerializer.Deserialize<WindowPlacement>(File.ReadAllText(FilePath)) : null;
+            var path = FilePath(file);
+            var saved = File.Exists(path) ? JsonSerializer.Deserialize<WindowPlacement>(File.ReadAllText(path)) : null;
             return saved is { Width: >= Smallest and <= Largest, Height: >= Smallest and <= Largest } ? saved : null;
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
@@ -26,12 +27,13 @@ internal sealed record WindowPlacement(int X, int Y, double Width, double Height
         }
     }
 
-    public void Save()
+    public void Save(string file = "window.json")
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this));
+            var path = FilePath(file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, JsonSerializer.Serialize(this));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
