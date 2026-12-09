@@ -104,6 +104,9 @@
                 if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '0');
                 if (!title.hasAttribute('role')) title.setAttribute('role', 'button');
             });
+            // Says whether every card is folded, which the expand/collapse icon beside the page's heading follows.
+            var all = cards(container).length > 0 && cards(container).every(function (card) { return card.hasAttribute('data-collapsed'); });
+            if (container.hasAttribute('data-all-shut') !== all) container.toggleAttribute('data-all-shut', all);
         });
     }
 

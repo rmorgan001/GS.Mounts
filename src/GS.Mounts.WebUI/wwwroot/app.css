@@ -727,6 +727,11 @@ details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); 
 .cards-all button { display: inline-flex; padding: 4px; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--green); }
 .cards-all button:hover { border-color: var(--green); }
 .cards-all .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* One icon of the two: collapse all while any card is open, expand all once every card is folded. */
+body:has([data-cards="server"][data-all-shut]) .cards-all .collapse-all[onclick*="'server'"],
+body:not(:has([data-cards="server"][data-all-shut])) .cards-all .expand-all[onclick*="'server'"],
+body:has([data-cards="setup"][data-all-shut]) .cards-all .collapse-all[onclick*="'setup'"],
+body:not(:has([data-cards="setup"][data-all-shut])) .cards-all .expand-all[onclick*="'setup'"] { display: none; }
 .cards-all.setup-all { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .page-help { position: relative; display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 1rem; }
 .page-help > details.help-tip { display: inline-block; }
