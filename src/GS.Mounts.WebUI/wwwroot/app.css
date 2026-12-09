@@ -50,7 +50,7 @@ header { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; 
 /* The blur is on a layer behind: on the header itself it would hold the header's dialogs inside it. */
 header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--sky) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* Not a scrolling box: the Save bar sticks to the window. */
-main { padding: 8px 1.5rem 32px; }
+main { padding: 4px 1.25rem 28px; }
 
 /* ===== Menu ===== */
 .workspace > nav { position: sticky; top: var(--header-now, var(--header-height)); align-self: flex-start; height: calc(100vh - var(--header-now, var(--header-height))); box-sizing: border-box; overflow-y: auto; width: max-content; max-width: 230px; flex-shrink: 0; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
@@ -316,8 +316,8 @@ main:has(> h2.full-page) .cards.actions { grid-template-columns: minmax(0, 28rem
 .theme-pop input[type="color"] { width: 3rem; height: 2rem; padding: 0; background: transparent; cursor: pointer; }
 
 /* ===== Cards, tables and messages ===== */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr)); gap: 14px; }
-.cards section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 12px 30px -24px rgba(0, 0, 0, .9); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18.75rem, 100%), 1fr)); gap: 10px; }
+.cards section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: 0 12px 30px -24px rgba(0, 0, 0, .9); }
 .cards section.wide { grid-column: 1 / -1; overflow-x: auto; }
 .cards label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .cards label.check { justify-content: flex-start; }
