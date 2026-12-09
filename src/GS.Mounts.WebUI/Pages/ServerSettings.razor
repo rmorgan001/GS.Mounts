@@ -6,6 +6,7 @@
 @using System.Globalization
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Abstractions.Settings
 
 <PageTitle>@Text["Settings"] - @Text["AppName"]</PageTitle>
 <h2 class="full-page">@Text["Settings"]</h2>
@@ -70,6 +71,25 @@
                 <GamepadPanel />
             </section>
         }
+
+        <section>
+            <h3>@Text["TrayOptions"]</h3>
+            <label title="@Text["HintOnStartup"]">@Text["OnStartup"]
+                <select name="OpenOnStartup" @bind="_view.OpenOnStartup">
+                    <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
+                    <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
+                    <option value="@OpenChoice.None">@Text["StartupNone"]</option>
+                </select>
+            </label>
+            <label title="@Text["HintOnFirstConnect"]">@Text["OnFirstConnect"]
+                <select name="OpenOnFirstConnect" @bind="_view.OpenOnFirstConnect">
+                    <option value="@OpenChoice.Desktop">@Text["StartupDesktop"]</option>
+                    <option value="@OpenChoice.Browser">@Text["StartupBrowser"]</option>
+                    <option value="@OpenChoice.None">@Text["StartupNone"]</option>
+                </select>
+            </label>
+            <label class="check" title="@Text["HintStartWithWindows"]"><input type="checkbox" name="StartWithWindows" @bind="_view.StartWithWindows" /> @Text["StartWithWindows"]</label>
+        </section>
 
         <section>
             <h3>@Text["AscomChooser"]</h3>

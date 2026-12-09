@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Drivers.SkyWatcher;
@@ -93,6 +94,9 @@ internal static class Server
             OpenBrowser(address);
         }
     }
+
+    // The desktop window is open already, whether or not its pages have reached the server yet.
+    private static bool DesktopRunning() => System.Diagnostics.Process.GetProcessesByName("GS.Mounts.Desktop").Length > 0;
 
     private static void OpenInBrowser(string? browser, string address)
     {
@@ -221,6 +225,21 @@ internal static class Server
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
+            // The sign-in entry follows the setting, and is made right again at each start (the program may have moved).
+            void FollowStartWithWindows()
+            {
+                try
+                {
+                    WindowsStartup.Apply(settings.Server.StartWithWindows);
+                }
+                catch (Exception e) when (e is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+                {
+                    monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0,
+                        $"Start with Windows could not be set: {e.Message}");
+                }
+            }
+            FollowStartWithWindows();
+            settings.ServerChanged += (_, _) => FollowStartWithWindows();
             try
             {
                 PowerThrottling.OptOut();
@@ -307,6 +326,41 @@ internal static class Server
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings);
             address = ui?.Address;
+            // A person starting the server gets what they chose, unless the window is open already; a client starting it
+            // over COM, or Windows at sign-in, gets nothing.
+            if (ui is not null && !line.Embedding && !line.AtLogin && !DesktopRunning())
+            {
+                switch (settings.Server.OpenOnStartup)
+                {
+                    case OpenChoice.Desktop: OpenWindow(ui.Address.ToString()); break;
+                    case OpenChoice.Browser: OpenBrowser(ui.Address.ToString()); break;
+                }
+            }
+
+            // A mount connected by a client while nothing is on the pages: the person's choice opens them.
+            if (ui is not null)
+            {
+                var pages = ui.Address.ToString();
+                var onConnect = new OpenOnConnect(
+                    () => settings.Server.OpenOnFirstConnect, () => circuits.AnyOpen,
+                    DesktopRunning,
+                    () => OpenWindow(pages), () => OpenBrowser(pages), TimeProvider.System);
+                foreach (var session in slots.Sessions)
+                {
+                    session.MountConnected += _ =>
+                    {
+                        try
+                        {
+                            onConnect.MountConnected();
+                        }
+                        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+                        {
+                            Log(MonitorType.Warning, $"The pages could not be opened: {e.Message}");
+                        }
+                    };
+                }
+            }
+
             var developer = new DeveloperMenu(choices, location.Overridden);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);
 

@@ -17,6 +17,19 @@ using GS.Mounts.Abstractions.Monitoring;
 
 namespace GS.Mounts.Abstractions.Settings;
 
+/// <summary>What the server opens: at its start, or when a mount is connected.</summary>
+public enum OpenChoice
+{
+    /// <summary>Its own window on the desktop.</summary>
+    Desktop,
+
+    /// <summary>The pages, in a web browser.</summary>
+    Browser,
+
+    /// <summary>Nothing: the server waits in the notification area.</summary>
+    None
+}
+
 /// <summary>The monitor's switches (spec section 14.2).</summary>
 public sealed record MonitorSettings
 {
@@ -106,4 +119,13 @@ public sealed record ServerSettings
 
     /// <summary>Windows is told of errors, as it always is of critical alerts.</summary>
     public bool NotifyErrors { get; init; } = true;
+
+    /// <summary>What opens when the server is started by a person; a client starting it over COM opens nothing.</summary>
+    public OpenChoice OpenOnStartup { get; init; } = OpenChoice.Desktop;
+
+    /// <summary>The server is started when this person signs in to Windows.</summary>
+    public bool StartWithWindows { get; init; }
+
+    /// <summary>What opens when a mount is connected and no window or browser is on the pages.</summary>
+    public OpenChoice OpenOnFirstConnect { get; init; } = OpenChoice.Desktop;
 }

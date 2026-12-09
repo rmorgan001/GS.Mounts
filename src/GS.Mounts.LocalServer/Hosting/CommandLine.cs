@@ -23,6 +23,9 @@ public sealed record CommandLine(ServerAction Action)
     /// <summary>Started by COM: exit when no longer used.</summary>
     public bool Embedding { get; init; }
 
+    /// <summary>Started at sign-in to Windows: open nothing.</summary>
+    public bool AtLogin { get; init; }
+
     /// <summary>With unregister: remove the ASCOM Profile entries too.</summary>
     public bool Unprofile { get; init; }
 
@@ -74,6 +77,7 @@ public sealed record CommandLine(ServerAction Action)
             {
                 "simulate-all" => line with { SimulateAll = true },
                 "embedding" => line with { Embedding = true },
+                "atlogin" => line with { AtLogin = true },
                 "unprofile" => line with { Unprofile = true },
                 "en" => line with { Language = "en-US" },
                 "de" => line with { Language = "de-DE" },

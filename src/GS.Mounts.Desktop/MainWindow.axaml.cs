@@ -10,13 +10,13 @@ namespace GS.Mounts.Desktop;
 // this window only shows its pages, so closing it does not stop the server.
 public partial class MainWindow : Window
 {
-    private const string DefaultAddress = "http://localhost:5050";
+    internal const string DefaultAddress = "http://localhost:5050";
 
     private const int MaxRetries = 3;
 
     private readonly Uri _origin;
     private readonly DispatcherTimer _theme = new() { Interval = TimeSpan.FromSeconds(1) };
-    private (int, int)? _barColours;
+    private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
     private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
     private bool _loaded;
     private int _retries;
@@ -44,6 +44,7 @@ public partial class MainWindow : Window
             _retry.Start();
             _theme.Start();
         };
+        if (Program.Instance is { } instance) instance.Requested += address => Dispatcher.UIThread.Post(() => Show(address));
         Web.NavigationCompleted += (_, e) =>
         {
             Log.Write($"Navigated: {e.Request} success={e.IsSuccess}");
@@ -82,6 +83,19 @@ public partial class MainWindow : Window
         };
     }
 
+    // Another launch asked for the window: bring it forward, and take it to the page asked for unless that is the
+    // main page, which would only throw away where the person is.
+    private void Show(string address)
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        if (Uri.TryCreate(address, UriKind.Absolute, out var page) && IsServer(page) && page.AbsolutePath != "/")
+        {
+            Log.Write($"Showing {page}");
+            Web.Navigate(page);
+        }
+    }
+
     private IntPtr WndProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (!SystemMenu.IsReload(message, wParam)) return IntPtr.Zero;
@@ -98,22 +112,33 @@ public partial class MainWindow : Window
         Web.Navigate(_origin);
     }
 
-    // The title bar takes the colours of the page's top bar, which change with the theme.
+    // The title bars take the colours of the page's top bar, which change with the theme: this window's, and each pop-out's.
     private async Task FollowThemeAsync()
     {
-        if (!_loaded || TryGetPlatformHandle() is not { } handle) return;
+        if (_loaded && TryGetPlatformHandle() is { } handle)
+            await ColourAsync(Web.InvokeScript, handle.Handle, this);
+
+        foreach (var child in _children.ToArray())
+        {
+            if (child.TryGetWindow() is { } window && window.TryGetPlatformHandle() is { } childHandle)
+                await ColourAsync(child.InvokeScript, childHandle.Handle, child);
+        }
+    }
+
+    private async Task ColourAsync(Func<string, Task<string?>> script, IntPtr window, object owner)
+    {
         try
         {
-            var answer = await Web.InvokeScript(TitleBar.ReadScript);
+            var answer = await script(TitleBar.ReadScript);
             var colours = TitleBar.Parse(answer);
-            if (colours != _barColours) Log.Write($"Title bar: {answer} -> {colours}");
-            if (colours is null || colours == _barColours) return;
-            _barColours = colours;
-            TitleBar.Apply(handle.Handle, colours.Value.Background, colours.Value.Text);
+            if (colours is null || (_barColours.TryGetValue(owner, out var last) && last == colours)) return;
+            _barColours[owner] = colours.Value;
+            Log.Write($"Title bar: {answer} -> {colours}");
+            TitleBar.Apply(window, colours.Value.Background, colours.Value.Text);
         }
         catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException)
         {
-            // The page is between loads.
+            // The page is between loads, or the window has closed.
         }
     }
 
@@ -162,7 +187,11 @@ public partial class MainWindow : Window
             e.Handled = true;
             GuardNavigation(e.Request, () => { });
         };
-        dialog.Closing += (_, _) => _children.Remove(dialog);
+        dialog.Closing += (_, _) =>
+        {
+            _children.Remove(dialog);
+            _barColours.Remove(dialog);
+        };
         _children.Add(dialog);
         dialog.Show(this);
     }

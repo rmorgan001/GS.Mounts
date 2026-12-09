@@ -242,6 +242,16 @@
   <data name="TrayOpen" xml:space="preserve"><value>Apri l’interfaccia</value></data>
   <data name="TrayOpenInBrowser" xml:space="preserve"><value>Apri nel browser</value></data>
   <data name="TrayDefaultBrowser" xml:space="preserve"><value>Browser predefinito</value></data>
+  <data name="OnStartup" xml:space="preserve"><value>All’avvio</value></data>
+  <data name="StartupDesktop" xml:space="preserve"><value>Apri sul desktop</value></data>
+  <data name="StartupBrowser" xml:space="preserve"><value>Apri nel browser</value></data>
+  <data name="StartupNone" xml:space="preserve"><value>Non aprire</value></data>
+  <data name="HintOnStartup" xml:space="preserve"><value>Cosa apre il server all’avvio: la sua finestra, un browser web o niente. Un client ASCOM che avvia il server non apre nulla.</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Avvia con Windows</value></data>
+  <data name="HintStartWithWindows" xml:space="preserve"><value>Avvia il server, nell’area di notifica, quando accedi a Windows. Allora non apre nulla, qualunque sia la scelta « All’avvio ».</value></data>
+  <data name="OnFirstConnect" xml:space="preserve"><value>Alla prima connessione</value></data>
+  <data name="HintOnFirstConnect" xml:space="preserve"><value>Cosa si apre quando una montatura viene connessa e nessuna finestra o browser mostra le pagine: la finestra del desktop, un browser web o niente.</value></data>
+  <data name="TrayOptions" xml:space="preserve"><value>Opzioni dell’area di notifica</value></data>
   <data name="TraySetup" xml:space="preserve"><value>Configura GS Mount {0}…</value></data>
   <data name="TrayClient" xml:space="preserve"><value>GS Mount {0}: {1} client</value></data>
   <data name="TrayClients" xml:space="preserve"><value>GS Mount {0}: {1} client</value></data>

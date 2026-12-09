@@ -64,7 +64,8 @@
             <dd>Alle sechs Montierungen: Zustand mit Begründung und offenen Meldungen, Name, Treiber und Anschluss,
                 verbundene ASCOM- und API-Clients und die Zeit zwischen den Abfragen, erreicht und verlangt.</dd>
             <dt>Symbol im Infobereich</dt>
-            <dd>ALLE STOPPEN, diese Seiten öffnen, die Einrichtung einer Montierung öffnen und Beenden. Beenden fragt
+            <dd>ALLE STOPPEN, Oberfläche öffnen (diese Seiten in einem eigenen Fenster), Im Browser öffnen (der
+                Standardbrowser oder einer Ihrer Wahl), die Einrichtung einer Montierung öffnen und Beenden. Beenden fragt
                 zuerst, wenn Clients verbunden sind.</dd>
         </dl>
     </section>
@@ -429,6 +430,8 @@
                 Zustimmung des Administrators. <strong>Registrierung prüfen</strong> zeigt in einem Dialog, was ASCOM
                 und Windows je Treiber eingetragen haben, und ändert nichts. Ein Hinweis erscheint, wenn der Server
                 keine Administratorrechte hat.</li>
+            <li><strong>Infobereich-Optionen</strong>: <strong>Beim Start</strong> legt fest, was sich beim Start des Servers öffnet: das Desktop-Fenster, ein Browser oder nichts. <strong>Beim ersten Verbinden</strong> legt fest, was sich öffnet, wenn eine Montierung verbunden wird und kein Fenster und kein Browser diese Seiten zeigt. Beides öffnet nichts, solange das Desktop-Fenster offen ist; ein Server, den ein ASCOM-Client oder Windows bei der Anmeldung startet, öffnet beim Start nichts. <strong>Mit Windows starten</strong> startet den Server bei der Anmeldung im Infobereich.</li>
+            <li><strong>Desktop-Fenster</strong>: Es läuft nur eines; ein erneutes Öffnen holt es nach vorn. Seine Titelleiste übernimmt die Farben des Designs. Zeigt sich eine Seite nicht, klicken Sie mit der rechten Maustaste auf das Symbol der Titelleiste und wählen <strong>Reload page</strong> (der Eintrag ist englisch), oder drücken F5. Es versucht es auch selbst bis zu dreimal erneut.</li>
             <li><strong>Protokolle</strong>: der Live-Monitor oder ein gespeichertes Protokoll, gefiltert nach
                 Montierung, Kategorie und Stufe, mit einer Ansicht nur des Montierungsverkehrs einschließlich
                 fehlgeschlagener Antworten. <strong>Monitor</strong> öffnet einen Dialog, der den Live-Monitor

@@ -22,6 +22,15 @@ namespace GS.Mounts.LocalServer.Tests;
 public sealed class CommandLineTests
 {
     [Fact]
+    public void Started_at_sign_in_it_opens_nothing() =>
+        CommandLine.Parse(["/atlogin"]).AtLogin.ShouldBeTrue();
+
+    [Fact]
+    public void The_sign_in_entry_runs_the_server_quietly() =>
+        WindowsStartup.Command(@"C:\Program Files\GreenSwamp Mounts\GS.Mounts.LocalServer.exe")
+            .ShouldBe("\"C:\\Program Files\\GreenSwamp Mounts\\GS.Mounts.LocalServer.exe\" /atlogin");
+
+    [Fact]
     public void Started_by_hand_it_runs()
     {
         var line = CommandLine.Parse([]);

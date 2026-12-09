@@ -236,6 +236,33 @@ public sealed class SettingsServiceTests : IDisposable
             new ServerSettings { Language = language, KestrelPort = port, LanEnabled = lan }));
 
     [Fact]
+    public void The_window_opens_on_the_desktop_unless_told_otherwise() =>
+        new ServerSettings().OpenOnStartup.ShouldBe(OpenChoice.Desktop);
+
+    [Theory]
+    [InlineData(OpenChoice.Browser, "\"browser\"")]
+    [InlineData(OpenChoice.None, "\"none\"")]
+    public void What_opens_on_startup_is_kept(OpenChoice choice, string written)
+    {
+        Open().UpdateServer(new ServerSettings { KestrelPort = 5000, OpenOnStartup = choice });
+
+        Open().Server.OpenOnStartup.ShouldBe(choice);
+        File.ReadAllText(FilePath).ShouldContain(written);
+    }
+
+    [Fact]
+    public void A_mount_connecting_opens_the_window_unless_told_otherwise() =>
+        new ServerSettings().OpenOnFirstConnect.ShouldBe(OpenChoice.Desktop);
+
+    [Fact]
+    public void What_opens_on_first_connect_is_kept()
+    {
+        Open().UpdateServer(new ServerSettings { KestrelPort = 5000, OpenOnFirstConnect = OpenChoice.None });
+
+        Open().Server.OpenOnFirstConnect.ShouldBe(OpenChoice.None);
+    }
+
+    [Fact]
     public void An_adapter_used_by_another_slot_is_refused_by_name()
     {
         var settings = Open();

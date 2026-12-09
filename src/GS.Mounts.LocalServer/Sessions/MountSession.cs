@@ -111,6 +111,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>Commands are refused while the computer sleeps or the server is ending.</summary>
     public bool IsSuspended => _held is not null;
 
+    /// <summary>The mount has been connected: its link opened for the first client.</summary>
+    public event Action<int>? MountConnected;
+
     public int ClientCount => _clients.Count;
 
     /// <summary>Connected COM clients, whose ids count up from one; the pages' own is not among them.</summary>
@@ -314,6 +317,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             services.Alerts?.Resolve(AlertCatalog.Link(slot));
             Log($"Connected {Mount.Driver.Metadata.DisplayName}");
             Announce(MountAnnouncement.Connected);
+            _clients.Add(client);
+            MountConnected?.Invoke(slot);
+            return;
         }
         _clients.Add(client);
     });

@@ -41,6 +41,16 @@ public sealed class ServerSettingsViewModel : ObservableObject
 
     /// <summary>Windows is told of errors.</summary>
     public bool NotifyErrors { get; set; } = true;
+
+    /// <summary>What opens when the server is started.</summary>
+    public OpenChoice OpenOnStartup { get; set; } = OpenChoice.Desktop;
+
+    /// <summary>The server starts when this person signs in.</summary>
+    public bool StartWithWindows { get; set; }
+
+    /// <summary>What opens when a mount is connected and nothing is on the pages.</summary>
+    public OpenChoice OpenOnFirstConnect { get; set; } = OpenChoice.Desktop;
+
     public string Port { get; set; } = "";
 
     /// <summary>The master switch for the voice of every mount.</summary>
@@ -211,6 +221,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
         var saved = _setup.Get();
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
+        OpenOnStartup = saved.OpenOnStartup;
+        StartWithWindows = saved.StartWithWindows;
+        OpenOnFirstConnect = saved.OpenOnFirstConnect;
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
         VoiceOn = saved.VoiceOn;
         AllowBeeps = saved.AllowBeeps;
@@ -245,6 +258,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 Language = Language,
                 ToastWarnings = ToastWarnings,
                 NotifyErrors = NotifyErrors,
+                OpenOnStartup = OpenOnStartup,
+                StartWithWindows = StartWithWindows,
+                OpenOnFirstConnect = OpenOnFirstConnect,
                 KestrelPort = port,
                 VoiceOn = VoiceOn,
                 AllowBeeps = AllowBeeps,

@@ -242,6 +242,16 @@
   <data name="TrayOpen" xml:space="preserve"><value>Ouvrir l’interface</value></data>
   <data name="TrayOpenInBrowser" xml:space="preserve"><value>Ouvrir dans un navigateur</value></data>
   <data name="TrayDefaultBrowser" xml:space="preserve"><value>Navigateur par défaut</value></data>
+  <data name="OnStartup" xml:space="preserve"><value>Au démarrage</value></data>
+  <data name="StartupDesktop" xml:space="preserve"><value>Ouvrir sur le bureau</value></data>
+  <data name="StartupBrowser" xml:space="preserve"><value>Ouvrir dans le navigateur</value></data>
+  <data name="StartupNone" xml:space="preserve"><value>Ne pas ouvrir</value></data>
+  <data name="HintOnStartup" xml:space="preserve"><value>Ce que le serveur ouvre à son démarrage : sa propre fenêtre, un navigateur web ou rien. Un client ASCOM qui lance le serveur n’ouvre rien.</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Démarrer avec Windows</value></data>
+  <data name="HintStartWithWindows" xml:space="preserve"><value>Lance le serveur, dans la zone de notification, à l’ouverture de session Windows. Il n’ouvre alors rien, quel que soit le choix « Au démarrage ».</value></data>
+  <data name="OnFirstConnect" xml:space="preserve"><value>À la première connexion</value></data>
+  <data name="HintOnFirstConnect" xml:space="preserve"><value>Ce qui s’ouvre quand une monture est connectée et qu’aucune fenêtre ni aucun navigateur n’affiche les pages : la fenêtre du bureau, un navigateur web ou rien.</value></data>
+  <data name="TrayOptions" xml:space="preserve"><value>Options de la zone de notification</value></data>
   <data name="TraySetup" xml:space="preserve"><value>Configurer GS Mount {0}…</value></data>
   <data name="TrayClient" xml:space="preserve"><value>GS Mount {0} : {1} client</value></data>
   <data name="TrayClients" xml:space="preserve"><value>GS Mount {0} : {1} clients</value></data>

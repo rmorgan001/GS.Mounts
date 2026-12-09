@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppName" xml:space="preserve"><value>GreenSwamp Mounts</value></data>
   <data name="Overview" xml:space="preserve"><value>Overview</value></data>
-  <data name="StopAll" xml:space="preserve"><value>STOP ALL</value></data>
+  <data name="StopAll" xml:space="preserve"><value>Stop All Movement</value></data>
   <data name="StopAllMounts" xml:space="preserve"><value>STOP ALL MOUNTS</value></data>
   <data name="Night" xml:space="preserve"><value>Night</value></data>
   <data name="Mount" xml:space="preserve"><value>GS Mount {0}</value></data>
@@ -239,9 +239,19 @@
   <data name="Device" xml:space="preserve"><value>Device</value></data>
   <data name="Category" xml:space="preserve"><value>Category</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
-  <data name="TrayOpen" xml:space="preserve"><value>Open UI</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Open Desktop</value></data>
   <data name="TrayOpenInBrowser" xml:space="preserve"><value>Open in browser</value></data>
   <data name="TrayDefaultBrowser" xml:space="preserve"><value>Default browser</value></data>
+  <data name="OnStartup" xml:space="preserve"><value>On startup</value></data>
+  <data name="StartupDesktop" xml:space="preserve"><value>Open on desktop</value></data>
+  <data name="StartupBrowser" xml:space="preserve"><value>Open in browser</value></data>
+  <data name="StartupNone" xml:space="preserve"><value>Don’t open</value></data>
+  <data name="HintOnStartup" xml:space="preserve"><value>What the server opens when you start it: its own window, a web browser, or nothing. An ASCOM client that starts the server opens nothing.</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="HintStartWithWindows" xml:space="preserve"><value>Starts the server, in the notification area, when you sign in to Windows. It opens nothing then, whatever “On startup” says.</value></data>
+  <data name="OnFirstConnect" xml:space="preserve"><value>On first connect</value></data>
+  <data name="HintOnFirstConnect" xml:space="preserve"><value>What opens when a mount is connected and no window or browser is already on the pages: the desktop window, a web browser, or nothing.</value></data>
+  <data name="TrayOptions" xml:space="preserve"><value>Tray Options</value></data>
   <data name="TraySetup" xml:space="preserve"><value>GS Mount {0} setup…</value></data>
   <data name="TrayClient" xml:space="preserve"><value>GS Mount {0}: {1} client</value></data>
   <data name="TrayClients" xml:space="preserve"><value>GS Mount {0}: {1} clients</value></data>

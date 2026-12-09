@@ -34,6 +34,12 @@ public sealed class CircuitTracker(IMountClock clock) : CircuitHandler
         get { lock (_gate) return _open > 0 ? clock.GetTimestamp() : _closed; }
     }
 
+    /// <summary>A browser or the window is on the pages now.</summary>
+    public bool AnyOpen
+    {
+        get { lock (_gate) return _open > 0; }
+    }
+
     public void Opened()
     {
         lock (_gate) _open++;
