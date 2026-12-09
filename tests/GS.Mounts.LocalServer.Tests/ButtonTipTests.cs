@@ -29,6 +29,8 @@ public sealed class ButtonTipTests
             // A button of the Actions card takes the tooltip of its place, which also tells what is under way.
             var covered = Regex.Replace(text, "<ActionState\\b.*?</ActionState>",
                 m => m.Value.Contains("Hint=") || m.Value.Contains("Title=") ? "" : m.Value, RegexOptions.Singleline);
+            // A button inside a help wrapper has its explanation behind the "?" beside it.
+            covered = Regex.Replace(covered, "<FieldHelp\\b.*?</FieldHelp>", "", RegexOptions.Singleline);
             foreach (Match button in Regex.Matches(covered, "<(button|ConfirmButton)\\b(?:\"[^\"]*\"|'[^']*'|[^\"'>])*>"))
             {
                 seen++;

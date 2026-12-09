@@ -586,7 +586,7 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page(path);
 
-        page.ShouldContain("<h2 class=\"full-page\">Notices</h2>");
+        page.ShouldContain("<h2 class=\"full-page\">Notices"); // and its help button
         page.ShouldContain("it broke");
     }
 

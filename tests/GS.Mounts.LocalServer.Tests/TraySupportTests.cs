@@ -240,17 +240,17 @@ public sealed class TraySupportTests : IDisposable
         page.ShouldNotContain("name=\"ShowDeveloperOptions\" checked");
         page.ShouldNotContain("support-card");
         page.ShouldNotContain(">Support</h3>");
-        // The switch is in the Server section, its explanation a tooltip.
-        var server = System.Text.RegularExpressions.Regex.Match(page, "<section>\\s*<h3>Server</h3>.*?</section>",
+        // The switch is in the Server section, its explanation behind its help button.
+        var server = System.Text.RegularExpressions.Regex.Match(page, "<section[^>]*>\\s*<h3>Server</h3>.*?</section>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Value;
-        var tip = System.Text.RegularExpressions.Regex.Match(server, "<label class=\"check\" title=\"([^\"]*)\">\\s*<input type=\"checkbox\" name=\"ShowDeveloperOptions\"",
+        var tip = System.Text.RegularExpressions.Regex.Match(server, "name=\"ShowDeveloperOptions\"[^>]*>.*?<p>([^<]*)</p>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
         tip.ShouldStartWith("Adds to the tray’s Support menu: use support data, simulate all mounts and go back to your own data.");
         foreach (var option in new[] { "Use support data...:", "Recent support folders:", "Simulate all mounts:", "Use my own data:" })
             tip.ShouldContain(option);
         page.ShouldNotContain("<small>Adds to the tray");
         // So is the note about the network.
-        server.ShouldContain("title=\"Not available yet: the pages are served to this computer only. It will need a restart.\"");
+        server.ShouldContain("<p>Not available yet: the pages are served to this computer only. It will need a restart.</p>");
         server.ShouldNotContain("<small>Not available yet");
         // The package is made from the row at the foot of the page.
         var foot = System.Text.RegularExpressions.Regex.Match(page, "<div class=\"row actions sticky\">(.*?)</div>",

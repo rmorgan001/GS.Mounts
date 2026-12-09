@@ -243,7 +243,7 @@ public sealed class HeaderTests : IDisposable
     {
         var header = Header(await Page(new FakePin()));
 
-        var order = new[] { "Clients:", "On top", "theme-switch", "lang-menu", "STOP ALL", "help-button" }
+        var order = new[] { "client-count", "On top", "theme-switch", "lang-menu", "STOP ALL", "help-button" }
             .Select(text => header.IndexOf(text, StringComparison.Ordinal)).ToList();
 
         order.ShouldAllBe(i => i >= 0);
