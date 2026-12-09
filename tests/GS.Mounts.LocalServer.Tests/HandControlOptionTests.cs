@@ -199,6 +199,7 @@ public sealed class HandControlOptionTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void Out_goes_one_point_further_and_in_comes_back()
     {
         var view = Pointing();
@@ -238,6 +239,7 @@ public sealed class HandControlOptionTests : IDisposable
 
     // A search starts a new one where the mount now is if it has been moved right away.
     [Fact]
+    [Trait("Category", "Slow")]
     public void Moved_beyond_the_spirals_reach_it_starts_again_from_there()
     {
         var view = Pointing();
@@ -260,6 +262,7 @@ public sealed class HandControlOptionTests : IDisposable
 
     // GSServer's spiral limit: a point on the other side of the pier is not gone to.
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_point_that_needs_a_meridian_flip_is_not_gone_to()
     {
         var view = Connected();

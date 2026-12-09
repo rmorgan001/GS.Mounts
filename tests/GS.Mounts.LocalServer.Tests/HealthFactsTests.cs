@@ -88,6 +88,7 @@ public sealed class HealthFactsTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_link_given_up_is_a_fault()
     {
         var factory = new Unplugged(_h);

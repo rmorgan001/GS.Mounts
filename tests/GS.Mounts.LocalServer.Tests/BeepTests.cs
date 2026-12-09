@@ -118,6 +118,7 @@ public sealed class BeepTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_slew_that_completes_beeps_once_with_the_voice_off()
     {
         _h.Settings.UpdateServer(_h.Settings.Server with { AllowBeeps = true, BeepFrequency = 900, BeepDuration = 150 });

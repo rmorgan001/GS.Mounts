@@ -104,6 +104,7 @@ public sealed class FourthReviewPageTests : IDisposable
     [Theory]
     [InlineData("out")]
     [InlineData("go to")]
+    [Trait("Category", "Slow")]
     public void A_stop_while_a_spiral_move_is_checked_ends_it(string how)
     {
         var (view, panel) = Pointing();
@@ -125,6 +126,7 @@ public sealed class FourthReviewPageTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_stop_as_the_search_turns_tracking_on_leaves_it_off()
     {
         var (view, panel) = Pointing();
@@ -143,6 +145,7 @@ public sealed class FourthReviewPageTests : IDisposable
     [Theory]
     [InlineData("STOP ALL")]
     [InlineData("fault")]
+    [Trait("Category", "Slow")]
     public async Task A_one_click_button_goes_out_when_something_else_stops_the_mount(string how)
     {
         var (view, _) = Pointing();

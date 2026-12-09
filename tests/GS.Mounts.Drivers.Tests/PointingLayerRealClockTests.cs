@@ -36,6 +36,7 @@ public sealed class PointingLayerRealClockTests
     [InlineData(AlignmentMode.GermanPolar)]
     [InlineData(AlignmentMode.Polar)]
     [InlineData(AlignmentMode.AltAz)]
+    [Trait("Category", "Slow")]
     public async Task Slews_tracks_guides_aborts_and_parks(AlignmentMode mode)
     {
         using var clock = new MountClock();

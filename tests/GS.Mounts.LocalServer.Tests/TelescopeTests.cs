@@ -404,6 +404,7 @@ public sealed class TelescopeTests : IDisposable
     }
 
     [Fact] // ASCOM: AbortSlew only begins the stop, and Slewing reads true until the mount is at rest
+    [Trait("Category", "Slow")]
     public void Abort_returns_while_the_axes_are_still_braking()
     {
         var telescope = Simulating("acceleration", 0.5);
@@ -632,6 +633,7 @@ public sealed class TelescopeTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_slew_and_a_park_say_which_axis_angles_they_make_for()
     {
         var telescope = Connected();

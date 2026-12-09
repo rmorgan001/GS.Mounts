@@ -120,6 +120,7 @@ public sealed class AutoHomeDialogTests : IDisposable
     }, "the search ending", 60);
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_finished_search_says_it_succeeded_until_dismissed()
     {
         var view = Connected();

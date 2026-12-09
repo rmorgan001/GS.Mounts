@@ -113,6 +113,7 @@ public sealed class LimitSetupTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void A_connected_mount_that_reaches_its_limit_parks_and_saves_the_position_as_chosen()
     {
         // The home position is 90 degrees of hour angle from the meridian, past a limit of nothing.

@@ -102,6 +102,7 @@ public sealed class SpiralDialogTests : IDisposable
     }
 
     [Fact]
+    [Trait("Category", "Slow")]
     public void Points_gone_to_are_marked()
     {
         var view = Pointing();
@@ -191,6 +192,7 @@ public sealed class SpiralDialogTests : IDisposable
 
     // Limits off: no new spiral however far the mount has gone.
     [Fact]
+    [Trait("Category", "Slow")]
     public void With_limits_off_the_spiral_stays_after_a_long_move()
     {
         var view = Pointing();

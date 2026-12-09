@@ -254,6 +254,7 @@ public sealed class MountSessionTests : IDisposable
     [Theory]
     [InlineData(2)]
     [InlineData(120)]
+    [Trait("Category", "Slow")]
     public void Disconnecting_stops_the_mount(double latency)
     {
         _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = latency } });
