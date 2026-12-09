@@ -37,10 +37,17 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
   uninstall) have not been compiled with Inno Setup on this computer; CI does.
 - The window came up blank once and the cause was never found (possibly contention on its web-view data folder). It
   retries three times at ten-second intervals and has a Reload command. Not seen again.
-- The title bar is drawn by the window with a diagonal pattern, so it is not Windows' own. Its icon sits close to the
+- The main window's title bar is drawn by the window with a diagonal pattern, so it is not Windows' own. Its icon sits close to the
   title, and a space before the title is a guess at the gap, never seen. Dragging it, double-click to maximise and its
   right-click Reload menu were not tried by hand. Windows still draws the minimise, maximise and close buttons, and an
-  extra full-screen button beside them. Pop-out windows keep the plain Windows bar, marked with `▚▚▚` in the title.
+  extra full-screen button beside them.
+- Pop-out windows (`PopOutWindow`) now share that title bar (`TitleStrip`), the theme colours, F5/Ctrl+R and a
+  right-click Reload, and open sized to the page's content once it has drawn. Only their place is kept
+  (`popout.json`), not their size, and each further one open is set 32 pixels down and right. Seen working for the hand
+  control only; the charts, 3D model, gauges, snapshot, PEC and gamepad pop-outs have not been looked at. Pages that
+  fill the window (such as the charts) keep the default width of 900 and are fitted in height only. Once one click
+  opened two pop-outs, the first blank; it was not seen again in two more tries and its cause is not known. A pop-out
+  has no remembered maximised state.
 - The window restoring a maximised placement has not been seen.
 - Not seen in a browser or window: the server settings page's foldable cards, the expand/collapse-all icon there and on
   the Setup tab, the help buttons (settings, gamepad, ASCOM Chooser, GPS dialog, Sites, Logs, Notices), the tighter
