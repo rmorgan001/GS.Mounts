@@ -21,7 +21,8 @@ internal sealed class PopOutWindow : Window
 
     // How far the page's content reaches, to the right and down, in the page's own pixels: "width height".
     private const string MeasureScript =
-        "(function(){var m=document.querySelector('main')||document.body,w=window.innerWidth,l=1e9,r=0,b=0,all=m.querySelectorAll('*');" +
+        "(function(){var d=document.querySelector('[data-popout-size]');if(d)return d.getAttribute('data-popout-size');" +
+        "var m=document.querySelector('main')||document.body,w=window.innerWidth,l=1e9,r=0,b=0,all=m.querySelectorAll('*');" +
         "for(var i=0;i<all.length;i++){var q=all[i].getBoundingClientRect();if(q.width<1||q.height<1)continue;b=Math.max(b,q.bottom);" +
         "if(q.width<w-8){l=Math.min(l,q.left);r=Math.max(r,q.right);}}" +
         "var s=getComputedStyle(m),pad=(parseFloat(s.paddingLeft)||0)+(parseFloat(s.paddingRight)||0);" +
