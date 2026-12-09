@@ -14,6 +14,8 @@ user interface in a browser.
 - 64-bit Windows 10 or later
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (see `global.json`)
 - [ASCOM Platform](https://ascom-standards.org) 7 or later, for ASCOM clients
+- The [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (part of Microsoft Edge), for the
+  desktop window. It comes with Windows 11 and current Windows 10; without it, use **Open in browser** from the tray
 - For the installer only: [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 
 ## Build and test
