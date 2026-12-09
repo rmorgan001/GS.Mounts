@@ -36,9 +36,11 @@ public partial class MainWindow : Window
             : new Uri(DefaultAddress);
 
         InitializeComponent();
+        Restore();
         Opened += (_, _) =>
         {
             Log.Write($"Window opened, loading {_origin}");
+            KeepOnScreen();
             Web.Source = _origin;
             if (TryGetPlatformHandle() is { } handle) SystemMenu.AddReload(handle.Handle, "Reload page\tF5");
             _retry.Start();
@@ -52,6 +54,8 @@ public partial class MainWindow : Window
         };
         _retry.Tick += (_, _) => RetryIfNotLoaded();
         _theme.Tick += async (_, _) => await FollowThemeAsync();
+        PositionChanged += (_, _) => Remember();
+        Resized += (_, e) => Remember(e.ClientSize);
         Win32Properties.AddWndProcHookCallback(this, WndProc);
         KeyDown += (_, e) =>
         {
@@ -65,6 +69,7 @@ public partial class MainWindow : Window
         {
             _retry.Stop();
             _theme.Stop();
+            SavePlace();
             Log.Write("Window closing");
             CloseChildren();
         };
@@ -94,6 +99,49 @@ public partial class MainWindow : Window
             Log.Write($"Showing {page}");
             Web.Navigate(page);
         }
+    }
+
+    // The last place the window had while it was neither maximised nor minimised, which is where it returns to.
+    private (PixelPoint Position, Size Size)? _normal;
+
+    private void Remember(Size? size = null)
+    {
+        if (WindowState != WindowState.Normal) return;
+        _normal = (Position, size ?? ClientSize);
+    }
+
+    // Opens where the window was closed, if that was saved.
+    private void Restore()
+    {
+        if (WindowPlacement.Load() is not { } place) return;
+        Width = place.Width;
+        Height = place.Height;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Position = new PixelPoint(place.X, place.Y);
+        _normal = (Position, new Size(place.Width, place.Height));
+        if (place.Maximized) WindowState = WindowState.Maximized;
+    }
+
+    // A window saved on a screen that has gone, or moved off by a change of resolution, is brought back.
+    private void KeepOnScreen()
+    {
+        var title = new PixelRect(Position.X, Position.Y, Math.Max(1, (int)(Bounds.Width * RenderScaling)), 40);
+        if (Screens.All.Any(screen => screen.WorkingArea.Intersects(title))) return;
+        if (Screens.Primary is not { } primary) return;
+        var area = primary.WorkingArea;
+        Log.Write("The saved place is off every screen; centring the window");
+        Position = new PixelPoint(
+            area.X + Math.Max(0, (area.Width - (int)(Width * RenderScaling)) / 2),
+            area.Y + Math.Max(0, (area.Height - (int)(Height * RenderScaling)) / 2));
+    }
+
+    private void SavePlace()
+    {
+        // Normal: as it is now. Maximised or minimised: as it was last.
+        var (position, size) = WindowState == WindowState.Normal || _normal is null
+            ? (Position, new Size(ClientSize.Width, ClientSize.Height))
+            : _normal.Value;
+        new WindowPlacement(position.X, position.Y, size.Width, size.Height, WindowState == WindowState.Maximized).Save();
     }
 
     private IntPtr WndProc(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, ref bool handled)
