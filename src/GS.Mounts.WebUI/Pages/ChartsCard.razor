@@ -88,37 +88,49 @@
                 <div class="card-options chart-options" @key="_refusals">
                     <fieldset class="plot-choices">
                         <legend>@Text["ChartPlot"]</legend>
-                        <label>@Text["ChartScale"]
-                            <select value="@plot.Scale" @onchange="e => Choose<PlotScale>(e, v => Plot(p => p with { Scale = v }))">
-                                @foreach (var scale in Enum.GetValues<PlotScale>())
-                                {
-                                    <option value="@scale">@Text["Chart" + scale]</option>
-                                }
-                            </select>
-                        </label>
-                        <label class="check"><input type="checkbox" checked="@plot.ZeroBased" @onchange="e => Plot(p => p with { ZeroBased = e.Value is true })" /> @Text["ChartZeroBased"]</label>
-                        <label class="check" title="@Text["ChartNormaliseTip"]"><input type="checkbox" checked="@plot.Normalise" @onchange="e => Plot(p => p with { Normalise = e.Value is true })" /> @Text["ChartNormalise"]</label>
+                        <FieldHelp About="@(Text["ChartScale"])" Note="@Text["TipChartPlotScale"]">
+                            <label>@Text["ChartScale"]
+                                <select value="@plot.Scale" @onchange="e => Choose<PlotScale>(e, v => Plot(p => p with { Scale = v }))">
+                                    @foreach (var scale in Enum.GetValues<PlotScale>())
+                                    {
+                                        <option value="@scale">@Text["Chart" + scale]</option>
+                                    }
+                                </select>
+                            </label>
+                        </FieldHelp>
+                        <FieldHelp About="@(Text["ChartZeroBased"])" Note="@Text["TipChartZeroBased"]">
+                            <label class="check"><input type="checkbox" checked="@plot.ZeroBased" @onchange="e => Plot(p => p with { ZeroBased = e.Value is true })" /> @Text["ChartZeroBased"]</label>
+                        </FieldHelp>
+                        <FieldHelp About="@(Text["ChartNormalise"])" Note="@Text["TipChartNormalise"]">
+                            <label class="check" title="@Text["ChartNormaliseTip"]"><input type="checkbox" checked="@plot.Normalise" @onchange="e => Plot(p => p with { Normalise = e.Value is true })" /> @Text["ChartNormalise"]</label>
+                        </FieldHelp>
                         @Number("ChartSeconds", plot.Seconds, PulseChartSettings.FewestSeconds, PulseChartSettings.MostSeconds, 1, v => Plot(p => p with { Seconds = (int)v }))
                         @Number("ChartMaxPoints", plot.MaxPoints, PlotSettings.FewestPoints, PlotSettings.MostPoints, 500, v => Plot(p => p with { MaxPoints = (int)v }))
                         @ZoomChoice(plot.Zoom, v => Plot(p => p with { Zoom = v }))
-                        <label class="check"><input type="checkbox" checked="@plot.Logging" @onchange="e => Plot(p => p with { Logging = e.Value is true })" /> @Text["ChartLogging"]</label>
+                        <FieldHelp About="@(Text["ChartLogging"])" Note="@Text["TipChartPlotLogging"]">
+                            <label class="check"><input type="checkbox" checked="@plot.Logging" @onchange="e => Plot(p => p with { Logging = e.Value is true })" /> @Text["ChartLogging"]</label>
+                        </FieldHelp>
                         @Series("Axis1", plot.Axis1, s => Plot(p => p with { Axis1 = s(p.Axis1) }))
                         @Series("Axis2", plot.Axis2, s => Plot(p => p with { Axis2 = s(p.Axis2) }))
                     </fieldset>
                     <fieldset class="pulse-choices">
                         <legend>@Text["ChartPulses"]</legend>
-                        <label>@Text["ChartScale"]
-                            <select value="@pulses.Scale" @onchange="e => Choose<PulseUnit>(e, v => Pulse(p => p with { Scale = v }))">
-                                @foreach (var unit in Enum.GetValues<PulseUnit>())
-                                {
-                                    <option value="@unit">@Text["Chart" + unit]</option>
-                                }
-                            </select>
-                        </label>
+                        <FieldHelp About="@(Text["ChartScale"])" Note="@Text["TipChartPulseScale"]">
+                            <label>@Text["ChartScale"]
+                                <select value="@pulses.Scale" @onchange="e => Choose<PulseUnit>(e, v => Pulse(p => p with { Scale = v }))">
+                                    @foreach (var unit in Enum.GetValues<PulseUnit>())
+                                    {
+                                        <option value="@unit">@Text["Chart" + unit]</option>
+                                    }
+                                </select>
+                            </label>
+                        </FieldHelp>
                         @Number("ChartSeconds", pulses.Seconds, PulseChartSettings.FewestSeconds, PulseChartSettings.MostSeconds, 1, v => Pulse(p => p with { Seconds = (int)v }))
                         @Number("ChartMaxPoints", pulses.MaxPoints, PlotSettings.FewestPoints, PulseChartSettings.MostPoints, 500, v => Pulse(p => p with { MaxPoints = (int)v }))
                         @ZoomChoice(pulses.Zoom, v => Pulse(p => p with { Zoom = v }))
-                        <label class="check"><input type="checkbox" checked="@pulses.Logging" @onchange="e => Pulse(p => p with { Logging = e.Value is true })" /> @Text["ChartLogging"]</label>
+                        <FieldHelp About="@(Text["ChartLogging"])" Note="@Text["TipChartPulseLogging"]">
+                            <label class="check"><input type="checkbox" checked="@pulses.Logging" @onchange="e => Pulse(p => p with { Logging = e.Value is true })" /> @Text["ChartLogging"]</label>
+                        </FieldHelp>
                         @Series("ChartRaDuration", pulses.RaDuration, s => Pulse(p => p with { RaDuration = s(p.RaDuration) }))
                         @Series("ChartRaRejected", pulses.RaRejected, s => Pulse(p => p with { RaRejected = s(p.RaRejected) }))
                         @Series("ChartRaPhd", pulses.RaPhd, s => Pulse(p => p with { RaPhd = s(p.RaPhd) }))
@@ -253,46 +265,52 @@
 
     private RenderFragment Number(string key, int value, int least, int most, int step, Action<double> chosen) => __builder =>
     {
-        <label>@Text[key]
-            <input type="number" name="@key" min="@least" max="@most" step="@step" value="@value"
-                   @onchange="e => { if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v)) chosen(v); }" />
-        </label>
+        <FieldHelp About="@(Text[key])" Note="@Text["Tip" + key]">
+            <label>@Text[key]
+                <input type="number" name="@key" min="@least" max="@most" step="@step" value="@value"
+                       @onchange="e => { if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v)) chosen(v); }" />
+            </label>
+        </FieldHelp>
     };
 
     private RenderFragment ZoomChoice(ChartZoom zoom, Action<ChartZoom> chosen) => __builder =>
     {
-        <label>@Text["ChartZoom"]
-            <select value="@zoom" @onchange="e => Choose<ChartZoom>(e, chosen)">
-                @foreach (var way in Enum.GetValues<ChartZoom>())
-                {
-                    <option value="@way">@Text["ChartZoom" + way]</option>
-                }
-            </select>
-        </label>
+        <FieldHelp About="@(Text["ChartZoom"])" Note="@Text["TipChartZoom"]">
+            <label>@Text["ChartZoom"]
+                <select value="@zoom" @onchange="e => Choose<ChartZoom>(e, chosen)">
+                    @foreach (var way in Enum.GetValues<ChartZoom>())
+                    {
+                        <option value="@way">@Text["ChartZoom" + way]</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
     };
 
     private RenderFragment Series(string key, ChartSeries series, Action<Func<ChartSeries, ChartSeries>> change) => __builder =>
     {
-        <div class="series-choice" role="group" aria-label="@Text[key]">
-            <label class="check"><input type="checkbox" checked="@series.Shown" @onchange="e => change(s => s with { Shown = e.Value is true })" /> @Text[key]</label>
-            <input type="color" value="@series.Color" title="@Text["ChartColor"]" aria-label="@Text["ChartColor"]"
-                   @onchange="e => change(s => s with { Color = (e.Value?.ToString() ?? s.Color).ToLowerInvariant() })" />
-            <select value="@series.Style" title="@Text["ChartStyle"]" aria-label="@Text["ChartStyle"]"
-                    @onchange="e => Choose<SeriesStyle>(e, v => change(s => s with { Style = v }))">
-                @foreach (var style in Enum.GetValues<SeriesStyle>())
-                {
-                    <option value="@style">@Text["ChartStyle" + style]</option>
-                }
-            </select>
-            <select value="@series.PointSize" title="@Text["ChartPointSize"]" aria-label="@Text["ChartPointSize"]"
-                    @onchange="e => { if (int.TryParse(e.Value?.ToString(), out var v)) change(s => s with { PointSize = v }); }">
-                @for (var size = 0; size <= ChartSeries.LargestPoint; size++)
-                {
-                    <option value="@size">@size</option>
-                }
-            </select>
-            <label class="check"><input type="checkbox" checked="@series.Invert" @onchange="e => change(s => s with { Invert = e.Value is true })" /> @Text["ChartInvert"]</label>
-        </div>
+        <FieldHelp About="@(Text[key])" Note="@Text["TipChartSeries"]">
+            <div class="series-choice" role="group" aria-label="@Text[key]">
+                <label class="check"><input type="checkbox" checked="@series.Shown" @onchange="e => change(s => s with { Shown = e.Value is true })" /> @Text[key]</label>
+                <input type="color" value="@series.Color" title="@Text["ChartColor"]" aria-label="@Text["ChartColor"]"
+                       @onchange="e => change(s => s with { Color = (e.Value?.ToString() ?? s.Color).ToLowerInvariant() })" />
+                <select value="@series.Style" title="@Text["ChartStyle"]" aria-label="@Text["ChartStyle"]"
+                        @onchange="e => Choose<SeriesStyle>(e, v => change(s => s with { Style = v }))">
+                    @foreach (var style in Enum.GetValues<SeriesStyle>())
+                    {
+                        <option value="@style">@Text["ChartStyle" + style]</option>
+                    }
+                </select>
+                <select value="@series.PointSize" title="@Text["ChartPointSize"]" aria-label="@Text["ChartPointSize"]"
+                        @onchange="e => { if (int.TryParse(e.Value?.ToString(), out var v)) change(s => s with { PointSize = v }); }">
+                    @for (var size = 0; size <= ChartSeries.LargestPoint; size++)
+                    {
+                        <option value="@size">@size</option>
+                    }
+                </select>
+                <label class="check"><input type="checkbox" checked="@series.Invert" @onchange="e => change(s => s with { Invert = e.Value is true })" /> @Text["ChartInvert"]</label>
+            </div>
+        </FieldHelp>
     };
 
     private static string Figure(double value) => value.ToString(

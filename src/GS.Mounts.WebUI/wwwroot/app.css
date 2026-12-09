@@ -723,6 +723,9 @@ details.help-tip > p { position: absolute; left: 0; right: calc(1.35rem + 8px); 
 /* The last card is at the foot of the page, so its help opens upward. */
 .cards section[data-card="ascom"] details.help-tip > p { top: auto; bottom: 100%; }
 .cards .row .setting-help > button { flex: none; }
+/* Where the line is short, in a row of filters or a dialog, the note is as wide as it needs to be, not as wide as the field. */
+.row.filters .setting-help > details.help-tip > p, .confirm .setting-help > details.help-tip > p, .card-options .setting-help > details.help-tip > p { right: auto; width: min(20rem, 80vw); }
+.row.filters .setting-help { position: relative; }
 .cards-all { display: inline-flex; gap: 6px; margin-left: 12px; vertical-align: middle; }
 .cards-all button { display: inline-flex; padding: 4px; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--green); }
 .cards-all button:hover { border-color: var(--green); }

@@ -6,50 +6,62 @@
 
 @* How a mount's 3D view looks, on the back of its card. *@
 <div class="model3d-options">
-    <label>@Text["Model3DMount"]
-        <select value="@Settings.Mount" @onchange="e => Choose<Model3DMount>(e, Model3DScene.WithMount)">
-            @foreach (var mount in Enum.GetValues<Model3DMount>())
-            {
-                <option value="@mount">@(Model3DScene.ProductName(mount) ?? Text["Model3DFork"])</option>
-            }
-        </select>
-    </label>
-    <label>@Text["Model3DOta"]
-        <select value="@Settings.Ota" @onchange="e => Choose<Model3DOta>(e, (s, v) => s with { Ota = v })">
-            @foreach (var ota in Enum.GetValues<Model3DOta>())
-            {
-                <option value="@ota">@Text["Model3DOta" + ota]</option>
-            }
-        </select>
-    </label>
-    <label>@Text["Model3DSupport"]
-        <select value="@Settings.Support" @onchange="e => Choose<Model3DSupport>(e, (s, v) => s with { Support = v })">
-            @foreach (var support in Enum.GetValues<Model3DSupport>())
-            {
-                <option value="@support">@Text["Model3D" + support]</option>
-            }
-        </select>
-    </label>
-    <label>@Text["Model3DOtaSize"]
-        <select value="@Settings.OtaSize" @onchange="e => Number(e, (s, v) => s with { OtaSize = v })">
-            @foreach (var size in Model3DSettings.OtaSizes)
-            {
-                <option value="@size">@size%</option>
-            }
-        </select>
-    </label>
+    <FieldHelp About="@(Text["Model3DMount"])" Note="@Text["TipModel3DMount"]">
+        <label>@Text["Model3DMount"]
+            <select value="@Settings.Mount" @onchange="e => Choose<Model3DMount>(e, Model3DScene.WithMount)">
+                @foreach (var mount in Enum.GetValues<Model3DMount>())
+                {
+                    <option value="@mount">@(Model3DScene.ProductName(mount) ?? Text["Model3DFork"])</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DOta"])" Note="@Text["TipModel3DOta"]">
+        <label>@Text["Model3DOta"]
+            <select value="@Settings.Ota" @onchange="e => Choose<Model3DOta>(e, (s, v) => s with { Ota = v })">
+                @foreach (var ota in Enum.GetValues<Model3DOta>())
+                {
+                    <option value="@ota">@Text["Model3DOta" + ota]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DSupport"])" Note="@Text["TipModel3DSupport"]">
+        <label>@Text["Model3DSupport"]
+            <select value="@Settings.Support" @onchange="e => Choose<Model3DSupport>(e, (s, v) => s with { Support = v })">
+                @foreach (var support in Enum.GetValues<Model3DSupport>())
+                {
+                    <option value="@support">@Text["Model3D" + support]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DOtaSize"])" Note="@Text["TipModel3DOtaSize"]">
+        <label>@Text["Model3DOtaSize"]
+            <select value="@Settings.OtaSize" @onchange="e => Number(e, (s, v) => s with { OtaSize = v })">
+                @foreach (var size in Model3DSettings.OtaSizes)
+                {
+                    <option value="@size">@size%</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
     <p><small>@Text["Model3DMountNote"]</small></p>
-    <label>@Text["Model3DForkSide"]
-        <select value="@Settings.ForkSide" @onchange="e => Choose<ForkSide>(e, (s, v) => s with { ForkSide = v })">
-            @foreach (var side in Enum.GetValues<ForkSide>())
-            {
-                <option value="@side">@Text["Model3DSide" + side]</option>
-            }
-        </select>
-    </label>
-    <label>@Text["Model3DColor"]
-        <input type="color" value="@Settings.Color" @onchange="e => Paint(e.Value?.ToString())" />
-    </label>
+    <FieldHelp About="@(Text["Model3DForkSide"])" Note="@Text["TipModel3DForkSide"]">
+        <label>@Text["Model3DForkSide"]
+            <select value="@Settings.ForkSide" @onchange="e => Choose<ForkSide>(e, (s, v) => s with { ForkSide = v })">
+                @foreach (var side in Enum.GetValues<ForkSide>())
+                {
+                    <option value="@side">@Text["Model3DSide" + side]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DColor"])" Note="@Text["TipModel3DColor"]">
+        <label>@Text["Model3DColor"]
+            <input type="color" value="@Settings.Color" @onchange="e => Paint(e.Value?.ToString())" />
+        </label>
+    </FieldHelp>
     <div class="swatches" role="group" aria-label="@Text["Model3DColor"]">
         @foreach (var (name, value) in Model3DScene.Colors)
         {
@@ -58,116 +70,144 @@
                     @onclick="() => Paint(value)"></button>
         }
     </div>
-    <label>@Text["Model3DBackground"]
-        <select value="@Settings.Background" @onchange="e => Change(s => s with { Background = e.Value?.ToString() ?? s.Background })">
-            @foreach (var background in Model3DSettings.Backgrounds)
-            {
-                <option value="@background">@Text["Model3DSky" + background]</option>
-            }
-        </select>
-    </label>
-    <label class="check"><input type="checkbox" checked="@Settings.Grid" @onchange="e => Change(s => s with { Grid = e.Value is true })" /> @Text["Model3DGrid"]</label>
-    <label class="check"><input type="checkbox" checked="@Settings.Heading" @onchange="e => Change(s => s with { Heading = e.Value is true })" /> @Text["Model3DHeading"]</label>
-    <label class="check"><input type="checkbox" checked="@Settings.Cardinals" @onchange="e => Change(s => s with { Cardinals = e.Value is true })" /> @Text["Model3DCardinals"]</label>
-    <label>@Text["Model3DLetterSize"]
-        <select value="@Settings.LetterSize" disabled="@(!Settings.Cardinals)"
-                @onchange="e => Choose<LetterSize>(e, (s, v) => s with { LetterSize = v })">
-            @foreach (var size in Enum.GetValues<LetterSize>())
-            {
-                <option value="@size">@Text["Model3DLetters" + size]</option>
-            }
-        </select>
-    </label>
+    <FieldHelp About="@(Text["Model3DBackground"])" Note="@Text["TipModel3DBackground"]">
+        <label>@Text["Model3DBackground"]
+            <select value="@Settings.Background" @onchange="e => Change(s => s with { Background = e.Value?.ToString() ?? s.Background })">
+                @foreach (var background in Model3DSettings.Backgrounds)
+                {
+                    <option value="@background">@Text["Model3DSky" + background]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DGrid"])" Note="@Text["TipModel3DGrid"]">
+        <label class="check"><input type="checkbox" checked="@Settings.Grid" @onchange="e => Change(s => s with { Grid = e.Value is true })" /> @Text["Model3DGrid"]</label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DHeading"])" Note="@Text["TipModel3DHeading"]">
+        <label class="check"><input type="checkbox" checked="@Settings.Heading" @onchange="e => Change(s => s with { Heading = e.Value is true })" /> @Text["Model3DHeading"]</label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DCardinals"])" Note="@Text["TipModel3DCardinals"]">
+        <label class="check"><input type="checkbox" checked="@Settings.Cardinals" @onchange="e => Change(s => s with { Cardinals = e.Value is true })" /> @Text["Model3DCardinals"]</label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DLetterSize"])" Note="@Text["TipModel3DLetterSize"]">
+        <label>@Text["Model3DLetterSize"]
+            <select value="@Settings.LetterSize" disabled="@(!Settings.Cardinals)"
+                    @onchange="e => Choose<LetterSize>(e, (s, v) => s with { LetterSize = v })">
+                @foreach (var size in Enum.GetValues<LetterSize>())
+                {
+                    <option value="@size">@Text["Model3DLetters" + size]</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
     @* Bound, so that a figure cut to the range is put back in the box even when it is the one already saved. *@
-    <label>@Text["Model3DRaAdjust"]
-        <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
-               @bind:get="Settings.RaAdjust" @bind:set="v => Change(s => s with { RaAdjust = Within(v) })" />
-    </label>
-    <label>@Text["Model3DDecAdjust"]
-        <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
-               @bind:get="Settings.DecAdjust" @bind:set="v => Change(s => s with { DecAdjust = Within(v) })" />
-    </label>
-    <label>@Text["Model3DPierHeight"]
-        <input type="number" min="@Model3DSettings.ShortestPier" max="@Model3DSettings.TallestPier" step="10"
-               @bind:get="Settings.PierHeight" @bind:set="v => Change(s => s with { PierHeight = Math.Clamp(v, Model3DSettings.ShortestPier, Model3DSettings.TallestPier) })" />
-    </label>
-    <label>@Text["Model3DPierPivot"]
-        <input type="number" min="0" max="@Model3DSettings.LongestPivot" step="10"
-               @bind:get="Settings.PierPivot" @bind:set="v => Change(s => s with { PierPivot = Math.Clamp(v, 0, Model3DSettings.LongestPivot) })" />
-    </label>
+    <FieldHelp About="@(Text["Model3DRaAdjust"])" Note="@Text["TipModel3DRaAdjust"]">
+        <label>@Text["Model3DRaAdjust"]
+            <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
+                   @bind:get="Settings.RaAdjust" @bind:set="v => Change(s => s with { RaAdjust = Within(v) })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DDecAdjust"])" Note="@Text["TipModel3DDecAdjust"]">
+        <label>@Text["Model3DDecAdjust"]
+            <input type="number" min="@(-Model3DSettings.LargestAdjustment)" max="@Model3DSettings.LargestAdjustment" step="1"
+                   @bind:get="Settings.DecAdjust" @bind:set="v => Change(s => s with { DecAdjust = Within(v) })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DPierHeight"])" Note="@Text["TipModel3DPierHeight"]">
+        <label>@Text["Model3DPierHeight"]
+            <input type="number" min="@Model3DSettings.ShortestPier" max="@Model3DSettings.TallestPier" step="10"
+                   @bind:get="Settings.PierHeight" @bind:set="v => Change(s => s with { PierHeight = Math.Clamp(v, Model3DSettings.ShortestPier, Model3DSettings.TallestPier) })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Model3DPierPivot"])" Note="@Text["TipModel3DPierPivot"]">
+        <label>@Text["Model3DPierPivot"]
+            <input type="number" min="0" max="@Model3DSettings.LongestPivot" step="10"
+                   @bind:get="Settings.PierPivot" @bind:set="v => Change(s => s with { PierPivot = Math.Clamp(v, 0, Model3DSettings.LongestPivot) })" />
+        </label>
+    </FieldHelp>
     <p><small>@Text["Model3DPierNote"]</small></p>
     <fieldset class="front-choices">
         <legend>@Text["Model3DCoordinates"]</legend>
         @* One choice: each coordinate on its own, all in a panel on an edge, or none. *@
-        <div class="positions" role="radiogroup" aria-label="@Text["Model3DShowAs"]">
-            @foreach (var (layout, side, name, tip, thumb) in Layouts)
-            {
-                var chosen = Settings.Coordinates == layout
-                             && (layout != CoordinatesLayout.Grid || Settings.GridSide == side);
-                <button type="button" class="layout @(chosen ? "selected" : "")" role="radio"
-                        aria-checked="@(chosen ? "true" : "false")" title="@Text[tip]"
-                        @onclick="() => Change(s => s with { Coordinates = layout, GridSide = side ?? s.GridSide })">
-                    @* The scene in miniature. *@
-                    <span class="layout-thumb @thumb" aria-hidden="true">
-                        @if (layout == CoordinatesLayout.Individual)
-                        {
-                            <span class="lt-chips"><i></i><i></i><i></i><i></i></span>
-                        }
-                        else if (layout == CoordinatesLayout.Grid)
-                        {
-                            <span class="lt-panel"><i></i><i></i><i></i></span>
-                        }
-                        else
-                        {
-                            <span class="lt-button"></span>
-                        }
-                        <span class="lt-model"></span>
-                    </span>
-                    <span class="layout-name">@Text[name]</span>
-                </button>
-            }
-        </div>
+        <FieldHelp About="@(Text["Model3DShowAs"])" Note="@Text["TipModel3DPositions"]">
+            <div class="positions" role="radiogroup" aria-label="@Text["Model3DShowAs"]">
+                @foreach (var (layout, side, name, tip, thumb) in Layouts)
+                {
+                    var chosen = Settings.Coordinates == layout
+                                 && (layout != CoordinatesLayout.Grid || Settings.GridSide == side);
+                    <button type="button" class="layout @(chosen ? "selected" : "")" role="radio"
+                            aria-checked="@(chosen ? "true" : "false")" title="@Text[tip]"
+                            @onclick="() => Change(s => s with { Coordinates = layout, GridSide = side ?? s.GridSide })">
+                        @* The scene in miniature. *@
+                        <span class="layout-thumb @thumb" aria-hidden="true">
+                            @if (layout == CoordinatesLayout.Individual)
+                            {
+                                <span class="lt-chips"><i></i><i></i><i></i><i></i></span>
+                            }
+                            else if (layout == CoordinatesLayout.Grid)
+                            {
+                                <span class="lt-panel"><i></i><i></i><i></i></span>
+                            }
+                            else
+                            {
+                                <span class="lt-button"></span>
+                            }
+                            <span class="lt-model"></span>
+                        </span>
+                        <span class="layout-name">@Text[name]</span>
+                    </button>
+                }
+            </div>
+        </FieldHelp>
         @if (Settings.Coordinates == CoordinatesLayout.ButtonOnly)
         {
             <p><small>@Text["Model3DButtonOnlyNote"]</small></p>
         }
         else
         {
-            <div class="shown-items">
-                @Item("Ra", Settings.ShowRa, (s, on) => s with { ShowRa = on })
-                @Item("Dec", Settings.ShowDec, (s, on) => s with { ShowDec = on })
-                @Item("Az", Settings.ShowAz, (s, on) => s with { ShowAz = on })
-                @Item("Alt", Settings.ShowAlt, (s, on) => s with { ShowAlt = on })
-                @Item("Lha", Settings.ShowLha, (s, on) => s with { ShowLha = on })
-                @Item("Lst", Settings.ShowLst, (s, on) => s with { ShowLst = on })
-            </div>
-            <div class="ra-units">
-                <span>@Text["Model3DRaShownIn"]</span>
-                <div class="segmented" role="group" aria-label="@Text["Model3DRaShownIn"]">
-                    <button type="button" class="@(Settings.RaInDegrees ? "" : "selected")" aria-pressed="@(Settings.RaInDegrees ? "false" : "true")"
-                            @onclick="() => Change(s => s with { RaInDegrees = false })" title="@Text["HintRaHours"]">@Text["Model3DHours"]</button>
-                    <button type="button" class="@(Settings.RaInDegrees ? "selected" : "")" aria-pressed="@(Settings.RaInDegrees ? "true" : "false")"
-                            @onclick="() => Change(s => s with { RaInDegrees = true })" title="@Text["HintRaDegrees"]">@Text["Model3DDegrees"]</button>
+            <FieldHelp About="@(Text["Model3DCoordinates"])" Note="@Text["TipModel3DShownItems"]">
+                <div class="shown-items">
+                    @Item("Ra", Settings.ShowRa, (s, on) => s with { ShowRa = on })
+                    @Item("Dec", Settings.ShowDec, (s, on) => s with { ShowDec = on })
+                    @Item("Az", Settings.ShowAz, (s, on) => s with { ShowAz = on })
+                    @Item("Alt", Settings.ShowAlt, (s, on) => s with { ShowAlt = on })
+                    @Item("Lha", Settings.ShowLha, (s, on) => s with { ShowLha = on })
+                    @Item("Lst", Settings.ShowLst, (s, on) => s with { ShowLst = on })
                 </div>
-                <small>@Text["Model3DLstNote"]</small>
-            </div>
+            </FieldHelp>
+            <FieldHelp About="@(Text["Model3DRaShownIn"])" Note="@Text["TipModel3DRaUnits"]">
+                <div class="ra-units">
+                    <span>@Text["Model3DRaShownIn"]</span>
+                    <div class="segmented" role="group" aria-label="@Text["Model3DRaShownIn"]">
+                        <button type="button" class="@(Settings.RaInDegrees ? "" : "selected")" aria-pressed="@(Settings.RaInDegrees ? "false" : "true")"
+                                @onclick="() => Change(s => s with { RaInDegrees = false })" title="@Text["HintRaHours"]">@Text["Model3DHours"]</button>
+                        <button type="button" class="@(Settings.RaInDegrees ? "selected" : "")" aria-pressed="@(Settings.RaInDegrees ? "true" : "false")"
+                                @onclick="() => Change(s => s with { RaInDegrees = true })" title="@Text["HintRaDegrees"]">@Text["Model3DDegrees"]</button>
+                    </div>
+                    <small>@Text["Model3DLstNote"]</small>
+                </div>
+            </FieldHelp>
         }
     </fieldset>
     @* Shown whichever way the coordinates are, or without them. *@
     <fieldset class="front-choices state-choices">
         <legend>@Text["Model3DMountState"]</legend>
-        @Item(Text["Model3DShowState"], Settings.ShowMountState, (s, on) => s with { ShowMountState = on })
+        <FieldHelp About="@(Text["Model3DShowState"])" Note="@Text["TipModel3DShowState"]">
+            @Item(Text["Model3DShowState"], Settings.ShowMountState, (s, on) => s with { ShowMountState = on })
+        </FieldHelp>
         @if (Settings.ShowMountState)
         {
-            <div class="shown-items">
-                @Item(Text["Tracking"], Settings.ShowTracking, (s, on) => s with { ShowTracking = on })
-                @Item(Text["Slewing"], Settings.ShowSlewing, (s, on) => s with { ShowSlewing = on })
-                @Item(Text["Parked"], Settings.ShowParked, (s, on) => s with { ShowParked = on })
-                @Item(Text["AtHome"], Settings.ShowAtHome, (s, on) => s with { ShowAtHome = on })
-                @Item(Text["Guiding"], Settings.ShowGuiding, (s, on) => s with { ShowGuiding = on })
-                @Item(Text["PierSide"], Settings.ShowPierSide, (s, on) => s with { ShowPierSide = on })
-                @Item("UTC", Settings.ShowUtc, (s, on) => s with { ShowUtc = on })
-            </div>
+            <FieldHelp About="@(Text["Model3DMountState"])" Note="@Text["TipModel3DStateItems"]">
+                <div class="shown-items">
+                    @Item(Text["Tracking"], Settings.ShowTracking, (s, on) => s with { ShowTracking = on })
+                    @Item(Text["Slewing"], Settings.ShowSlewing, (s, on) => s with { ShowSlewing = on })
+                    @Item(Text["Parked"], Settings.ShowParked, (s, on) => s with { ShowParked = on })
+                    @Item(Text["AtHome"], Settings.ShowAtHome, (s, on) => s with { ShowAtHome = on })
+                    @Item(Text["Guiding"], Settings.ShowGuiding, (s, on) => s with { ShowGuiding = on })
+                    @Item(Text["PierSide"], Settings.ShowPierSide, (s, on) => s with { ShowPierSide = on })
+                    @Item("UTC", Settings.ShowUtc, (s, on) => s with { ShowUtc = on })
+                </div>
+            </FieldHelp>
         }
     </fieldset>
     @ChildContent

@@ -114,7 +114,7 @@
   <data name="AllowRaw" xml:space="preserve"><value>Consenti comandi grezzi</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>Intervallo in movimento (ms)</value></data>
   <data name="IdleInterval" xml:space="preserve"><value>Intervallo a riposo (ms)</value></data>
-  <data name="PollNote" xml:space="preserve"><value>L’interrogazione dei due assi richiede circa 30–50 ms a 9600 baud; gli adattatori USB aggiungono la loro latenza.</value></data>
+  <data name="PollNote" xml:space="preserve"><value>Intervallo di lettura della posizione</value></data>
   <data name="Site" xml:space="preserve"><value>Sito di osservazione</value></data>
   <data name="Latitude" xml:space="preserve"><value>Latitudine (°, nord positivo)</value></data>
   <data name="Longitude" xml:space="preserve"><value>Longitudine (°, est positivo)</value></data>
@@ -384,8 +384,8 @@ Fermare le montature e uscire?</value></data>
   <data name="Model3DTop" xml:space="preserve"><value>In alto</value></data>
   <data name="Model3DBottom" xml:space="preserve"><value>In basso</value></data>
   <data name="Model3DButtonOnly" xml:space="preserve"><value>Solo pulsante</value></data>
-  <data name="Model3DIndividualTip" xml:space="preserve"><value>Ogni coordinata a sé nella parte alta della scena</value></data>
-  <data name="Model3DGridTip" xml:space="preserve"><value>Tutte le coordinate e lo stato della montatura in un pannello al bordo della scena</value></data>
+  <data name="Model3DIndividualTip" xml:space="preserve"><value>Ognuna separata in alto</value></data>
+  <data name="Model3DGridTip" xml:space="preserve"><value>Tutto in un pannello su un bordo</value></data>
   <data name="Model3DButtonOnlyNote" xml:space="preserve"><value>Sul fronte non compaiono coordinate, solo il pulsante per connettere o disconnettere e lo stato della montatura scelto.</value></data>
   <data name="Model3DMountState" xml:space="preserve"><value>Stato della montatura (inseguimento, parcheggio…)</value></data>
   <data name="Model3DRaShownIn" xml:space="preserve"><value>Ra mostrata in</value></data>
@@ -484,7 +484,7 @@ Fermare le montature e uscire?</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperatura</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Unità di temperatura</value></data>
   <data name="Refraction" xml:space="preserve"><value>Rifrazione</value></data>
-  <data name="RefractionNote" xml:space="preserve"><value>Tiene conto dell’aria nella conversione delle coordinate J2000</value></data>
+  <data name="RefractionNote" xml:space="preserve"><value>Tiene conto della rifrazione</value></data>
   <data name="SyncLimitOn" xml:space="preserve"><value>Limite di sincronizzazione attivo</value></data>
   <data name="BaseRates" xml:space="preserve"><value>Velocità di inseguimento (″/s)</value></data>
   <data name="Reset" xml:space="preserve"><value>Ripristina</value></data>
@@ -593,7 +593,7 @@ Fermare le montature e uscire?</value></data>
   <data name="ChartMilliseconds" xml:space="preserve"><value>Millisecondi</value></data>
   <data name="ChartZeroBased" xml:space="preserve"><value>Base zero (da 90°)</value></data>
   <data name="ChartNormalise" xml:space="preserve"><value>Normalizza</value></data>
-  <data name="ChartNormaliseTip" xml:space="preserve"><value>In secondi d’arco, toglie la velocità di inseguimento dall’asse 1</value></data>
+  <data name="ChartNormaliseTip" xml:space="preserve"><value>Toglie la velocità d'inseguimento</value></data>
   <data name="ChartSeconds" xml:space="preserve"><value>Secondi mostrati</value></data>
   <data name="ChartMaxPoints" xml:space="preserve"><value>Numero massimo di punti</value></data>
   <data name="ChartZoom" xml:space="preserve"><value>Zoom</value></data>
@@ -651,7 +651,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SnapNote" xml:space="preserve"><value>Una sequenza in corso mantiene le impostazioni di partenza. Chiudere la finestra non la ferma; scollegare la montatura sì.</value></data>
   <data name="LimitsOffWarning" xml:space="preserve"><value>Disattivati: una montatura in inseguimento o in movimento supera ogni limite.</value></data>
   <data name="TrackingLimit" xml:space="preserve"><value>Limite di inseguimento al meridiano</value></data>
-  <data name="TrackingLimitNote" xml:space="preserve"><value>Di quanto una montatura tedesca può continuare a inseguire oltre il limite di angolo orario</value></data>
+  <data name="TrackingLimitNote" xml:space="preserve"><value>Inseguimento oltre l'angolo di ribaltamento</value></data>
   <data name="MeridianAction" xml:space="preserve"><value>Al limite del meridiano</value></data>
   <data name="HorizonAction" xml:space="preserve"><value>Al limite dell’orizzonte</value></data>
   <data name="LimitNothing" xml:space="preserve"><value>Nessuna azione</value></data>
@@ -671,7 +671,7 @@ Fermare le montature e uscire?</value></data>
   <data name="Model3DShowState" xml:space="preserve"><value>Mostra sul fronte</value></data>
   <data name="Gauges" xml:space="preserve"><value>Strumenti</value></data>
   <data name="GaugeOptics" xml:space="preserve"><value>Ottica</value></data>
-  <data name="GaugeOpticsTip" xml:space="preserve"><value>Ruota di mezzo giro lo strumento del primo asse</value></data>
+  <data name="GaugeOpticsTip" xml:space="preserve"><value>Ruota il primo indicatore</value></data>
   <data name="GaugeRaAxis" xml:space="preserve"><value>Asse Ra/Az</value></data>
   <data name="GaugeDecAxis" xml:space="preserve"><value>Asse Dec/Alt</value></data>
   <data name="GaugeAz" xml:space="preserve"><value>Azimut</value></data>
@@ -1230,9 +1230,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecStateWaiting" xml:space="preserve"><value>In attesa dell'inseguimento</value></data>
   <data name="PecCorrection" xml:space="preserve"><value>Correzione</value></data>
   <data name="PecGain" xml:space="preserve"><value>Guadagno</value></data>
-  <data name="TipPecGain" xml:space="preserve"><value>Quanta parte della curva viene corretta: 1 è tutta. Riducilo se la correzione eccede. Da 0 a 1,2.</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>Quantità di correzione, da 0 a 1,2</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Spostamento di fase (°)</value></data>
-  <data name="TipPecPhaseShift" xml:space="preserve"><value>Sposta la curva lungo la vite; un valore positivo la anticipa. Regolalo guardando il grafico di PHD2. Da -180 a 180.</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Sfasamento, da -180 a 180°</value></data>
   <data name="PecGainHelp" xml:space="preserve"><value>Cos'è: quanta della correzione della curva viene inviata alla montatura.&#10;Cosa fa: durante la riproduzione la montatura è accelerata e rallentata dalla velocità della curva moltiplicata per questo valore. 1 è tutta la correzione, 0 non ne invia, oltre 1 corregge troppo.&#10;Come usarlo: abbassalo, a 0,5-0,8, se l'errore supera il bersaglio o sembra peggiore con la riproduzione; alzalo verso 1 quando la correzione si dimostra giusta. Una modifica ha effetto subito.</value></data>
   <data name="PecPhaseShiftHelp" xml:space="preserve"><value>Cos'è: il punto della vite in cui si legge la curva, in gradi di un giro di vite (360 è un giro intero).&#10;Cosa fa: positivo riproduce la curva prima, negativo dopo. La posizione reale della vite è sempre seguita; questo sposta solo la curva rispetto ad essa.&#10;Come usarlo: se la correzione anticipa o segue un po' l'errore, cambialo di pochi gradi alla volta guardando il grafico dell'errore o PHD2, e tieni il valore che lascia meno errore. Una curva del tutto fuori passo richiede invece Risincronizza.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Errore in ascensione retta recente: {0}″ RMS su {1}</value></data>
@@ -1244,7 +1244,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecModels" xml:space="preserve"><value>Curve</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>Ancora nessuna curva.</value></data>
   <data name="PecImport" xml:space="preserve"><value>Importa file JSON o PEMPro</value></data>
-  <data name="HintPecImport" xml:space="preserve"><value>Importa una curva: JSON di questo server o un file PEC EQMOD salvato da PEMPro o PECPrep</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Importa una curva</value></data>
   <data name="PecImported" xml:space="preserve"><value>Importato come {0}</value></data>
   <data name="PecName" xml:space="preserve"><value>Nome</value></data>
   <data name="PecMadeOn" xml:space="preserve"><value>Creato</value></data>
@@ -1333,4 +1333,79 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Espandi tutto</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Comprimi tutto</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>Un nome per questo sito. Compare nell'elenco e dove una montatura sceglie il proprio sito.</value></data>
+  <data name="TipSpiralCameraWidth" xml:space="preserve"><value>La larghezza del sensore della camera in millimetri. Si trova nelle specifiche della camera.</value></data>
+  <data name="TipSpiralCameraHeight" xml:space="preserve"><value>L'altezza del sensore della camera in millimetri. Si trova nelle specifiche della camera.</value></data>
+  <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>Il diaframma di campo dell'oculare, il diametro della sua apertura, in millimetri. Si trova nelle specifiche o è inciso sull'oculare. Il campo si calcola da questo e dalla focale.</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>La lunghezza focale del telescopio in millimetri, compresi eventuali riduttori, spianatori o Barlow. Una focale più lunga dà un campo più piccolo.</value></data>
+  <data name="TipSpiralWidth" xml:space="preserve"><value>La larghezza di un passo della spirale, in secondi d'arco. Scegli un valore un po' inferiore al campo, così i passi si sovrappongono e nulla sfugge. Calcola lo ricava da camera o oculare.</value></data>
+  <data name="TipSpiralHeight" xml:space="preserve"><value>L'altezza di un passo della spirale, in secondi d'arco. Scegli un valore un po' inferiore al campo, così i passi si sovrappongono e nulla sfugge.</value></data>
+  <data name="TipSpiralLimits" xml:space="preserve"><value>Rifiuta ogni punto della spirale che richiederebbe un ribaltamento al meridiano, così la ricerca non ribalta mai la montatura da sola. Disattivalo solo se vuoi che la ricerca superi il meridiano.</value></data>
+  <data name="TipAutoHomeLimit" xml:space="preserve"><value>Fino a dove, in gradi, da 20 a 179, la montatura cerca il sensore di home su ogni asse, un asse alla volta. Abbastanza da raggiungere il sensore dalla posizione attuale, ma non tanto da poter girare contro i cavi o il pilastro.</value></data>
+  <data name="TipAutoHomeOffset" xml:space="preserve"><value>Per una montatura tedesca il cui home non è al sensore, per esempio con sella laterale: di quanti gradi l'asse di declinazione ruota dal sensore per raggiungere home (-90, 0 o 90). Lascia 0 se il sensore è in home.</value></data>
+  <data name="TipAutoHomeSensor" xml:space="preserve"><value>L'angolo che questo asse legge quando è al suo sensore di home, come lo mostra la finestra di GSServer. Trovato il sensore, i contatori di posizione vengono impostati su di esso. Cambialo solo se il tuo sensore è altrove; Reimposta riporta entrambi a 90°.</value></data>
+  <data name="TipCdcAddress" xml:space="preserve"><value>L'indirizzo del computer su cui gira Cartes du Ciel: 127.0.0.1 se gira su questo computer, oppure il suo indirizzo di rete se gira su un altro.</value></data>
+  <data name="TipCdcPort" xml:space="preserve"><value>La porta su cui è in ascolto il server di Cartes du Ciel. È 3292, a meno che tu non l'abbia cambiata in Cartes du Ciel.</value></data>
+  <data name="TipGoToRa" xml:space="preserve"><value>L'ascensione retta da raggiungere, in ore: 12.5 oppure 12:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
+  <data name="TipGoToDec" xml:space="preserve"><value>La declinazione da raggiungere, in gradi: -23.5 oppure -23:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Un nome per questa posizione di parcheggio, per esempio Zenit o Copertura. Compare nell'elenco delle posizioni di parcheggio e la montatura può essere parcheggiata lì per nome.</value></data>
+  <data name="TipParkAxis1" xml:space="preserve"><value>Dove si trova il primo asse (ascensione retta o azimut) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
+  <data name="TipParkAxis2" xml:space="preserve"><value>Dove si trova il secondo asse (declinazione o altezza) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
+  <data name="TipPhdHost" xml:space="preserve"><value>Il computer su cui gira PHD2: 127.0.0.1 se è questo, oppure il suo indirizzo di rete. Il server di PHD2 deve essere attivato nel suo menu Strumenti.</value></data>
+  <data name="TipPhdPort" xml:space="preserve"><value>La porta su cui è in ascolto il server di PHD2. È 4400 per il primo PHD2, 4401 per il secondo, e così via.</value></data>
+  <data name="TipSnapTimer" xml:space="preserve"><value>Per quanto tempo la porta snap resta attiva a ogni esposizione, in secondi. È il tempo di posa quando la porta fa scattare l'otturatore della camera.</value></data>
+  <data name="TipSnapLoops" xml:space="preserve"><value>Quante esposizioni fare in una sequenza. Usa 1 per una sola esposizione.</value></data>
+  <data name="TipSnapDelay" xml:space="preserve"><value>La pausa tra un'esposizione e la successiva, in secondi. Lascia 0 per iniziare subito la successiva.</value></data>
+  <data name="TipSnapDither" xml:space="preserve"><value>Sposta un poco la stella guida tra le esposizioni, tramite PHD2, perché pixel caldi e motivi non si sommino. PHD2 deve essere in guida.</value></data>
+  <data name="TipSnapEvery" xml:space="preserve"><value>Esegui il dithering ogni tante esposizioni. 1 lo fa dopo ciascuna.</value></data>
+  <data name="TipSnapDitherPixels" xml:space="preserve"><value>Di quanto PHD2 sposta la stella guida per un dithering, in pixel della sua camera di guida. Alcuni pixel sono normali; di più distribuisce meglio il rumore ma richiede più tempo per stabilizzarsi.</value></data>
+  <data name="TipSnapSettlePixels" xml:space="preserve"><value>Quanto deve essere ferma la guida prima che inizi l'esposizione successiva, in pixel. Un valore minore è più stabile ma può richiedere più tempo, o non essere mai raggiunto in una notte brutta.</value></data>
+  <data name="TipSnapSettleSeconds" xml:space="preserve"><value>Per quanto tempo la guida deve restare entro quella distanza per essere considerata stabilizzata, in secondi.</value></data>
+  <data name="TipSnapTimeoutSeconds" xml:space="preserve"><value>Quanto attendere la stabilizzazione della guida, in secondi, prima di rinunciare e passare comunque all'esposizione successiva.</value></data>
+  <data name="TipChartPlotScale" xml:space="preserve"><value>L'unità dell'asse verticale del grafico: secondi d'arco, gradi o passi motore. I secondi d'arco servono a osservare l'errore d'inseguimento; i gradi mostrano dove puntano gli assi.</value></data>
+  <data name="TipChartZeroBased" xml:space="preserve"><value>Conta gli assi da 0 invece che da 90°, così la posizione di home della montatura risulta zero. I piccoli movimenti vicino a home si vedono meglio.</value></data>
+  <data name="TipChartNormalise" xml:space="preserve"><value>In secondi d'arco, toglie la velocità d'inseguimento dall'asse 1, così una montatura che insegue alla perfezione disegna una linea piatta e si vede solo l'errore.</value></data>
+  <data name="TipChartSeconds" xml:space="preserve"><value>Quanti secondi di storia mostra il grafico nella sua larghezza. Un tempo breve mostra i dettagli; uno lungo mostra l'andamento.</value></data>
+  <data name="TipChartMaxPoints" xml:space="preserve"><value>Il numero massimo di punti che il grafico conserva. Quando è pieno se ne vanno prima i più vecchi. Un numero più alto conserva più storia ma usa più memoria e si disegna più lentamente.</value></data>
+  <data name="TipChartZoom" xml:space="preserve"><value>Cosa zoomano la rotella del mouse e i pulsanti più e meno: il tempo, il valore o entrambi insieme.</value></data>
+  <data name="TipChartPlotLogging" xml:space="preserve"><value>Scrive ogni punto del grafico nel file di registro oltre a disegnarlo, così i dati si potranno aprire poi in un foglio di calcolo.</value></data>
+  <data name="TipChartPulseScale" xml:space="preserve"><value>L'unità in cui è disegnato ogni impulso di guida: i secondi d'arco percorsi, la sua durata in millisecondi o i passi motore compiuti.</value></data>
+  <data name="TipChartPulseLogging" xml:space="preserve"><value>Scrive ogni impulso di guida nel file di registro oltre a disegnarlo, così i dati si potranno aprire poi in un foglio di calcolo.</value></data>
+  <data name="TipChartSeries" xml:space="preserve"><value>Mostra o nasconde questa linea e scegli il colore, come è disegnata (linea, colonne, gradini o punti), la dimensione dei punti e se è capovolta.</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>Quale registro leggere: il monitor in tempo reale, che mostra ciò che accade ora, oppure uno dei file di registro nella cartella dei dati.</value></data>
+  <data name="TipLogsSlot" xml:space="preserve"><value>Mostra solo le righe di una montatura o del server stesso. Tutti mostra ogni montatura e il server insieme.</value></data>
+  <data name="TipLogsCategory" xml:space="preserve"><value>Mostra solo un tipo di righe: il driver, le interfacce COM e API, il lavoro del server stesso, i comandi alla montatura e le sue risposte, oppure l'allineamento.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Mostra solo le righe di un livello: Informazione, Avviso, Errore, Dati (traffico dettagliato) o Debug (dettagli per la diagnosi). Dati e Debug compaiono solo mentre il monitor in tempo reale è attivo.</value></data>
+  <data name="TipLogsTraffic" xml:space="preserve"><value>Mostra solo i comandi inviati alla montatura e le sue risposte, escludendo tutto il resto. È il modo più rapido per vedere cosa è stato detto alla montatura e cosa ha risposto.</value></data>
+  <data name="TipLogSession" xml:space="preserve"><value>Scrive informazioni, avvisi ed errori nel file di registro della sessione, uno nuovo a ogni avvio del server. È il primo posto dove guardare quando qualcosa va storto, quindi lascialo attivo.</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>Avvia il monitor in tempo reale all'avvio del server, così le righe dettagliate vengono raccolte fin dall'inizio. Usa un po' più di memoria e di tempo: attivalo per cercare un problema, non lasciarlo sempre acceso.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Scrive anche ciò che mostra il monitor in funzione nel file di registro del monitor, così si può conservare e inviare a qualcuno. Non fa nulla se il monitor in tempo reale non è attivo.</value></data>
+  <data name="TipMonitorDevices" xml:space="preserve"><value>Da quali parti del sistema il monitor raccoglie righe: il server stesso, un telescopio (le sue chiamate ASCOM e API e il traffico con la montatura) oppure l'interfaccia utente.</value></data>
+  <data name="TipMonitorCategories" xml:space="preserve"><value>Quali tipi di righe conserva il monitor: driver, interfacce COM e API, processi del server, comandi alla montatura e sue risposte, allineamento e tutto il resto.</value></data>
+  <data name="TipMonitorTypes" xml:space="preserve"><value>Quali livelli conserva il monitor. Informazione, Avviso ed Errore sono quelli che contano ogni giorno; Dati (traffico dettagliato) e Debug (diagnosi) sono molto fitti e servono per cercare un problema.</value></data>
+  <data name="TipPecSource" xml:space="preserve"><value>Da dove si legge l'errore della vite senza fine: PHD2 che segue una stella con l'uscita di guida disattivata (il migliore per una prima curva), PHD2 mentre guida, oppure l'errore proprio del simulatore. La nota sotto spiega meglio la scelta.</value></data>
+  <data name="TipPecResyncTurns" xml:space="preserve"><value>Quanta parte di un giro della vite senza fine osservare per trovare a che punto della curva si trova ora la montatura. Mezzo giro è più rapido; un giro intero è più sicuro.</value></data>
+  <data name="TipPecImport" xml:space="preserve"><value>Carica una curva creata altrove: un file JSON esportato da GS Mounts o un file PEMPro. Viene aggiunta all'elenco qui sotto e nulla viene riprodotto finché non la scegli.</value></data>
+  <data name="TipPecModels" xml:space="preserve"><value>Le curve salvate. Scegli quella da riprodurre con il pulsante rotondo a sinistra della sua riga. Puoi anche rinominare una curva, esportarla come JSON o come file PEMPro, oppure eliminarla. La curva in uso è evidenziata.</value></data>
+  <data name="TipModel3DMount" xml:space="preserve"><value>Quale montatura disegnare. Una montatura con nome è disegnata nelle modalità in cui funziona quella reale; Montatura a forcella mostra il telescopio in una forcella, per una montatura polare.</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>Il tipo di telescopio disegnato sulla montatura. Serve solo all'aspetto; non cambia il funzionamento della montatura.</value></data>
+  <data name="TipModel3DSupport" xml:space="preserve"><value>Su cosa poggia la montatura: un treppiede o un pilastro, in tre misure. Serve solo all'aspetto.</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>Quanto grande è disegnato il telescopio, in percentuale della dimensione usuale. Adattala al tuo telescopio se vuoi; serve solo all'aspetto.</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>Per una montatura polare a forcella: da che lato della forcella è appeso il telescopio.</value></data>
+  <data name="TipModel3DColor" xml:space="preserve"><value>Il colore del modello. Scegli uno dei campioni qui sotto, oppure la casella del colore per un colore qualsiasi.</value></data>
+  <data name="TipModel3DBackground" xml:space="preserve"><value>Il cielo dietro il modello: una nebulosa, un campo di stelle o un semplice cielo scuro. Il cielo semplice è il più leggero per un computer lento.</value></data>
+  <data name="TipModel3DGrid" xml:space="preserve"><value>Disegna una griglia sul terreno sotto il modello. Aiuta l'occhio a valutare distanza e inclinazione.</value></data>
+  <data name="TipModel3DHeading" xml:space="preserve"><value>Mostra la direzione della bussola, cioè dove guarda la camera, in un angolo della vista. La punta rossa indica il nord e un clic gira la vista verso nord.</value></data>
+  <data name="TipModel3DCardinals" xml:space="preserve"><value>Disegna grandi lettere N, E, S e O all'orizzonte per capire verso dove è orientato il modello.</value></data>
+  <data name="TipModel3DLetterSize" xml:space="preserve"><value>Quanto sono grandi le lontane lettere N, E, S e O. Vale solo finché quelle lettere sono attive.</value></data>
+  <data name="TipModel3DRaAdjust" xml:space="preserve"><value>Ruota il modello disegnato in ascensione retta, in gradi, perché punti dove punta la tua montatura reale. Usalo se modello e montatura non concordano; cambia solo l'immagine, non la montatura.</value></data>
+  <data name="TipModel3DDecAdjust" xml:space="preserve"><value>Ruota il modello disegnato in declinazione, in gradi, perché punti dove punta la tua montatura reale. Usalo se modello e montatura non concordano; cambia solo l'immagine, non la montatura.</value></data>
+  <data name="TipModel3DPierHeight" xml:space="preserve"><value>Quanto alto è disegnato il pilastro, in millimetri. Adattalo al tuo pilastro se vuoi; serve solo all'aspetto.</value></data>
+  <data name="TipModel3DPierPivot" xml:space="preserve"><value>Per una montatura equatoriale tedesca: quanto è lungo il braccio del perno disegnato, in millimetri, cioè la distanza dal centro del pilastro all'asse della montatura. Serve solo all'aspetto.</value></data>
+  <data name="TipModel3DPositions" xml:space="preserve"><value>Dove compaiono le coordinate sul davanti del modello: ognuna separata lungo il bordo superiore, tutte insieme in un pannello sul bordo sinistro, destro, superiore o inferiore, oppure nessuna con solo il pulsante Connetti.</value></data>
+  <data name="TipModel3DShownItems" xml:space="preserve"><value>Spunta i valori da mostrare: ascensione retta, declinazione, azimut, altezza, angolo orario locale e tempo siderale locale.</value></data>
+  <data name="TipModel3DRaUnits" xml:space="preserve"><value>Mostra l'ascensione retta in ore (come le carte del cielo) o in gradi. Il tempo siderale locale è sempre in ore.</value></data>
+  <data name="TipModel3DShowState" xml:space="preserve"><value>Mostra lo stato della montatura sul davanti del modello: se insegue, sta puntando, è parcheggiata, è in home o in guida, e così via. Scegli sotto quali.</value></data>
+  <data name="TipModel3DStateItems" xml:space="preserve"><value>Spunta quali stati mostrare sul davanti: inseguimento, puntamento, parcheggiata, in home, guida, lato del pilastro e ora UTC.</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>Ruota di mezzo giro l'indicatore del primo asse, secondo come è posta l'ottica sulla tua montatura: spunta se l'ago punta in direzione opposta al tuo telescopio. Cambia solo l'indicatore, non la montatura. La scelta è conservata per questa montatura in questo browser.</value></data>
+  <data name="TipImportGroups" xml:space="preserve"><value>Spunta i gruppi di impostazioni da portare. Un gruppo che non si può importare è in grigio, con il motivo accanto. Nulla cambia finché non premi Applica selezionati.</value></data>
 </root>

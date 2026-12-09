@@ -19,7 +19,9 @@
             <MenuIcon Name="popout" />
         </a>
     }
-    <label class="check" title="@Text["GaugeOpticsTip"]"><input type="checkbox" checked="@_flipped" @onchange="Flip" /> @Text["GaugeOptics"]</label>
+    <FieldHelp About="@(Text["GaugeOptics"])" Note="@Text["TipGaugeOptics"]">
+        <label class="check" title="@Text["GaugeOpticsTip"]"><input type="checkbox" checked="@_flipped" @onchange="Flip" /> @Text["GaugeOptics"]</label>
+    </FieldHelp>
     <div class="gauges">
         @foreach (var gauge in Gauges.Of(State.Snapshot, State.Mode ?? AlignmentMode.GermanPolar, State.Latitude ?? 0, _flipped))
         {

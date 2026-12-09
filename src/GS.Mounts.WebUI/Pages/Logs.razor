@@ -19,47 +19,57 @@
         </Notice>
     }
     <div class="row filters">
-        <label>@Text["Source"]
-            <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
-                <option value="">@Text["LiveMonitor"]</option>
-                @foreach (var file in _view.Files)
-                {
-                    <option value="@file">@file</option>
-                }
-            </select>
-        </label>
-        <label>@Text["Slot"]
-            <select @onchange="e => Show(() => _view.Slot = int.TryParse(e.Value?.ToString(), out var s) ? s : null)">
-                <option value="">@Text["All"]</option>
-                <option value="0">@Text["Server"]</option>
-                @for (var number = 1; number <= SlotSettings.SlotCount; number++)
-                {
-                    <option value="@number">@Text["Mount", number]</option>
-                }
-            </select>
-        </label>
-        <label>@Text["Category"]
-            <select @onchange="e => Show(() => _view.Category = Chosen<MonitorCategory>(e))">
-                <option value="">@Text["All"]</option>
-                @foreach (var category in Enum.GetValues<MonitorCategory>())
-                {
-                    <option value="@category">@category</option>
-                }
-            </select>
-        </label>
-        <label>@Text["Level"]
-            <select @onchange="e => Show(() => _view.Level = Chosen<MonitorType>(e))">
-                <option value="">@Text["All"]</option>
-                @foreach (var type in Enum.GetValues<MonitorType>())
-                {
-                    <option value="@type">@type</option>
-                }
-            </select>
-        </label>
-        <label class="check">
-            <input type="checkbox" @onchange="e => Show(() => _view.TrafficOnly = e.Value is true)" />
-            @Text["TrafficOnly"]
-        </label>
+        <FieldHelp About="@(Text["Source"])" Note="@Text["TipLogsSource"]">
+            <label>@Text["Source"]
+                <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
+                    <option value="">@Text["LiveMonitor"]</option>
+                    @foreach (var file in _view.Files)
+                    {
+                        <option value="@file">@file</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["Slot"])" Note="@Text["TipLogsSlot"]">
+            <label>@Text["Slot"]
+                <select @onchange="e => Show(() => _view.Slot = int.TryParse(e.Value?.ToString(), out var s) ? s : null)">
+                    <option value="">@Text["All"]</option>
+                    <option value="0">@Text["Server"]</option>
+                    @for (var number = 1; number <= SlotSettings.SlotCount; number++)
+                    {
+                        <option value="@number">@Text["Mount", number]</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["Category"])" Note="@Text["TipLogsCategory"]">
+            <label>@Text["Category"]
+                <select @onchange="e => Show(() => _view.Category = Chosen<MonitorCategory>(e))">
+                    <option value="">@Text["All"]</option>
+                    @foreach (var category in Enum.GetValues<MonitorCategory>())
+                    {
+                        <option value="@category">@category</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["Level"])" Note="@Text["TipLogsLevel"]">
+            <label>@Text["Level"]
+                <select @onchange="e => Show(() => _view.Level = Chosen<MonitorType>(e))">
+                    <option value="">@Text["All"]</option>
+                    @foreach (var type in Enum.GetValues<MonitorType>())
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["TrafficOnly"])" Note="@Text["TipLogsTraffic"]">
+            <label class="check">
+                <input type="checkbox" @onchange="e => Show(() => _view.TrafficOnly = e.Value is true)" />
+                @Text["TrafficOnly"]
+            </label>
+        </FieldHelp>
         @if (_view.File.Length > 0)
         {
             <button type="button" @onclick="() => _view.Refresh()" title="@Text["HintLogsReload"]">@Text["Reload"]</button>
@@ -114,11 +124,19 @@
             <section>
                 <h3>@Text["Monitor"]</h3>
                 <div class="row">
-                    <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
-                    <label class="check"><input type="checkbox" @bind="_monitor.StartMonitor" /> @Text["StartMonitor"]</label>
-                    <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
+                    <FieldHelp About="@(Text["LogSession"])" Note="@Text["TipLogSession"]">
+                        <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["StartMonitor"])" Note="@Text["TipStartMonitor"]">
+                        <label class="check"><input type="checkbox" @bind="_monitor.StartMonitor" /> @Text["StartMonitor"]</label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
+                        <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
+                    </FieldHelp>
                 </div>
-                <h4>@Text["Devices"]</h4>
+                <FieldHelp About="@(Text["Devices"])" Note="@Text["TipMonitorDevices"]">
+                    <h4>@Text["Devices"]</h4>
+                </FieldHelp>
                 <div class="row">
                     @foreach (var device in Enum.GetValues<MonitorDevice>())
                     {
@@ -128,7 +146,9 @@
                         </label>
                     }
                 </div>
-                <h4>@Text["Categories"]</h4>
+                <FieldHelp About="@(Text["Categories"])" Note="@Text["TipMonitorCategories"]">
+                    <h4>@Text["Categories"]</h4>
+                </FieldHelp>
                 <div class="row">
                     @foreach (var category in Enum.GetValues<MonitorCategory>())
                     {
@@ -138,7 +158,9 @@
                         </label>
                     }
                 </div>
-                <h4>@Text["Types"]</h4>
+                <FieldHelp About="@(Text["Types"])" Note="@Text["TipMonitorTypes"]">
+                    <h4>@Text["Types"]</h4>
+                </FieldHelp>
                 <div class="row">
                     @foreach (var type in Enum.GetValues<MonitorType>())
                     {

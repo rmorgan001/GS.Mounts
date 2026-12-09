@@ -55,9 +55,15 @@
     <div class="confirm-backdrop" @onkeydown="Key">
         <div class="confirm park-dialog" role="dialog" aria-modal="true" aria-label="@Text["ParkPosition"]">
             <h3>@Text["ParkPosition"] <small>@Text["Mount", Slot]</small></h3>
-            <label>@Text["Name"] <input @bind="edit.Name" maxlength="64" /></label>
-            <label>@Text["Axis1"] (°) <input @bind="edit.Axis1" inputmode="decimal" /></label>
-            <label>@Text["Axis2"] (°) <input @bind="edit.Axis2" inputmode="decimal" /></label>
+            <FieldHelp About="@(Text["Name"])" Note="@Text["TipParkName"]">
+                <label>@Text["Name"] <input @bind="edit.Name" maxlength="64" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["Axis1"])" Note="@Text["TipParkAxis1"]">
+                <label>@Text["Axis1"] (°) <input @bind="edit.Axis1" inputmode="decimal" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["Axis2"])" Note="@Text["TipParkAxis2"]">
+                <label>@Text["Axis2"] (°) <input @bind="edit.Axis2" inputmode="decimal" /></label>
+            </FieldHelp>
             @if (Parks.ErrorMessage is { } refused)
             {
                 <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(refused)" Here="true">@refused</Notice>

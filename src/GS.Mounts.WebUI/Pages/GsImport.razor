@@ -70,6 +70,7 @@
             else
             {
                 <p><small>@View.Preview.Source.Path@(View.Preview.Source.Version.Length > 0 ? $" ({View.Preview.Source.Version})" : "")</small></p>
+                <FieldHelp About="@(Text["ImportSettings"])" Note="@Text["TipImportGroups"]"><span class="import-groups-help">@Text["ImportChoose"]</span></FieldHelp>
                 @foreach (var group in View.Preview.Groups)
                 {
                     <label class="check">

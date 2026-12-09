@@ -169,7 +169,7 @@ public sealed class SetupListTests : IDisposable
         page.ShouldNotContain("= 0.002089");
         // Explanations wait for the pointer: both guide rates and both poll intervals carry theirs as a tooltip.
         const string percent = "Percentage of the sidereal rate.";
-        const string poll = "A two-axis poll takes roughly 30 to 50 ms at 9600 baud; USB adapters add their latency.";
+        const string poll = "Position read interval";
         foreach (var note in new[] { percent, poll })
         {
             Regex.Matches(page, $"<label[^>]*title=\"{Regex.Escape(note)}\"").Count.ShouldBe(2, note);

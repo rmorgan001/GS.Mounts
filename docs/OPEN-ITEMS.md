@@ -42,12 +42,13 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
   right-click Reload menu were not tried by hand. Windows still draws the minimise, maximise and close buttons, and an
   extra full-screen button beside them.
 - Pop-out windows (`PopOutWindow`) now share that title bar (`TitleStrip`), the theme colours, F5/Ctrl+R and a
-  right-click Reload, and open sized to the page's content once it has drawn. Only their place is kept
-  (`popout.json`), not their size, and each further one open is set 32 pixels down and right. Seen working for the hand
-  control only; the charts, 3D model, gauges, snapshot, PEC and gamepad pop-outs have not been looked at. Pages that
-  fill the window (such as the charts) keep the default width of 900 and are fitted in height only. Once one click
-  opened two pop-outs, the first blank; it was not seen again in two more tries and its cause is not known. A pop-out
-  has no remembered maximised state.
+  right-click Reload, and open sized to the page's content once it has drawn (a page can instead declare its size with
+  `data-popout-size`, as the gauges do; they also grow and shrink with the window). Only their place is kept
+  (`popout.json`), not their size, and each further one open is set 32 pixels down and right. Seen working on 2026-12-09
+  from the real window: hand control, actions, gauges, coordinates, PEC, snap, charts and 3D model each opened once at a
+  sensible size. Pages taller than the screen (PEC) stop at 90% of it and scroll. Not yet tried in a pop-out: dragging,
+  double-click maximise and the right-click Reload. Once one click opened two pop-outs, the first blank; it has not come
+  back in about ten openings and its cause is not known. A pop-out has no remembered maximised state.
 - The window restoring a maximised placement has not been seen.
 - Not seen in a browser or window: the server settings page's foldable cards, the expand/collapse-all icon there and on
   the Setup tab, the help buttons (settings, gamepad, ASCOM Chooser, GPS dialog, Sites, Logs, Notices), the tighter

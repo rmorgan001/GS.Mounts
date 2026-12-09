@@ -114,7 +114,7 @@
   <data name="AllowRaw" xml:space="preserve"><value>Allow raw commands</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>Poll interval when moving (ms)</value></data>
   <data name="IdleInterval" xml:space="preserve"><value>Poll interval when idle (ms)</value></data>
-  <data name="PollNote" xml:space="preserve"><value>A two-axis poll takes roughly 30 to 50 ms at 9600 baud; USB adapters add their latency.</value></data>
+  <data name="PollNote" xml:space="preserve"><value>Position read interval</value></data>
   <data name="Site" xml:space="preserve"><value>Observing site</value></data>
   <data name="Latitude" xml:space="preserve"><value>Latitude (°, north positive)</value></data>
   <data name="Longitude" xml:space="preserve"><value>Longitude (°, east positive)</value></data>
@@ -384,8 +384,8 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DTop" xml:space="preserve"><value>Top</value></data>
   <data name="Model3DBottom" xml:space="preserve"><value>Bottom</value></data>
   <data name="Model3DButtonOnly" xml:space="preserve"><value>Button only</value></data>
-  <data name="Model3DIndividualTip" xml:space="preserve"><value>Each coordinate on its own along the top of the scene</value></data>
-  <data name="Model3DGridTip" xml:space="preserve"><value>Every coordinate and the mount state in one panel on an edge of the scene</value></data>
+  <data name="Model3DIndividualTip" xml:space="preserve"><value>Each on its own along the top</value></data>
+  <data name="Model3DGridTip" xml:space="preserve"><value>All in one panel on an edge</value></data>
   <data name="Model3DButtonOnlyNote" xml:space="preserve"><value>No coordinates show on the front, only the Connect / Disconnect button and any mount state chosen.</value></data>
   <data name="Model3DMountState" xml:space="preserve"><value>Mount state (tracking, parked…)</value></data>
   <data name="Model3DRaShownIn" xml:space="preserve"><value>Ra shown in</value></data>
@@ -484,7 +484,7 @@ Stop the mounts and exit?</value></data>
   <data name="Temperature" xml:space="preserve"><value>Temperature</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>Temperature unit</value></data>
   <data name="Refraction" xml:space="preserve"><value>Refraction</value></data>
-  <data name="RefractionNote" xml:space="preserve"><value>Allows for the air when converting J2000 coordinates</value></data>
+  <data name="RefractionNote" xml:space="preserve"><value>Allow for refraction</value></data>
   <data name="SyncLimitOn" xml:space="preserve"><value>Sync limit on</value></data>
   <data name="BaseRates" xml:space="preserve"><value>Tracking rates (″/s)</value></data>
   <data name="Reset" xml:space="preserve"><value>Reset</value></data>
@@ -593,7 +593,7 @@ Stop the mounts and exit?</value></data>
   <data name="ChartMilliseconds" xml:space="preserve"><value>Milliseconds</value></data>
   <data name="ChartZeroBased" xml:space="preserve"><value>Zero based (from 90°)</value></data>
   <data name="ChartNormalise" xml:space="preserve"><value>Normalise</value></data>
-  <data name="ChartNormaliseTip" xml:space="preserve"><value>In arc seconds, takes the tracking rate out of axis 1</value></data>
+  <data name="ChartNormaliseTip" xml:space="preserve"><value>Remove the tracking rate</value></data>
   <data name="ChartSeconds" xml:space="preserve"><value>Seconds shown</value></data>
   <data name="ChartMaxPoints" xml:space="preserve"><value>Maximum points</value></data>
   <data name="ChartZoom" xml:space="preserve"><value>Zoom</value></data>
@@ -651,7 +651,7 @@ Stop the mounts and exit?</value></data>
   <data name="SnapNote" xml:space="preserve"><value>A sequence already running keeps the settings it started with. Closing the window does not stop it; disconnecting the mount does.</value></data>
   <data name="LimitsOffWarning" xml:space="preserve"><value>Off: a tracking or moving mount passes every limit.</value></data>
   <data name="TrackingLimit" xml:space="preserve"><value>Meridian tracking limit</value></data>
-  <data name="TrackingLimitNote" xml:space="preserve"><value>How far past the hour angle limit a German equatorial mount may go on tracking</value></data>
+  <data name="TrackingLimitNote" xml:space="preserve"><value>Tracking past the flip angle</value></data>
   <data name="MeridianAction" xml:space="preserve"><value>At the meridian limit</value></data>
   <data name="HorizonAction" xml:space="preserve"><value>At the horizon limit</value></data>
   <data name="LimitNothing" xml:space="preserve"><value>Do nothing</value></data>
@@ -671,7 +671,7 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DShowState" xml:space="preserve"><value>Show on the front</value></data>
   <data name="Gauges" xml:space="preserve"><value>Gauges</value></data>
   <data name="GaugeOptics" xml:space="preserve"><value>Optics</value></data>
-  <data name="GaugeOpticsTip" xml:space="preserve"><value>Turn the first axis gauge half way round</value></data>
+  <data name="GaugeOpticsTip" xml:space="preserve"><value>Turn the first gauge round</value></data>
   <data name="GaugeRaAxis" xml:space="preserve"><value>Mount Ra/Az axis</value></data>
   <data name="GaugeDecAxis" xml:space="preserve"><value>Mount Dec/Alt axis</value></data>
   <data name="GaugeAz" xml:space="preserve"><value>Azimuth</value></data>
@@ -1230,9 +1230,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecStateWaiting" xml:space="preserve"><value>Waiting for tracking</value></data>
   <data name="PecCorrection" xml:space="preserve"><value>Correction</value></data>
   <data name="PecGain" xml:space="preserve"><value>Gain</value></data>
-  <data name="TipPecGain" xml:space="preserve"><value>How much of the curve is corrected: 1 is all of it. Lower it if the correction overshoots. 0 to 1.2.</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>Amount of correction, 0 to 1.2</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>Phase shift (°)</value></data>
-  <data name="TipPecPhaseShift" xml:space="preserve"><value>Moves the curve along the worm; positive plays it earlier. Nudge it while watching PHD2's graph. -180 to 180.</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>Phase shift, -180 to 180°</value></data>
   <data name="PecGainHelp" xml:space="preserve"><value>What it is: how much of the curve's correction is sent to the mount.&#10;What it does: while playing, the mount is sped up and slowed down by the curve's rate, multiplied by this. 1 is the whole correction, 0 sends none, and above 1 over-corrects.&#10;How to use it: lower it, to 0.5 to 0.8, if the error overshoots or looks worse with playback on; raise it towards 1 as the correction proves right. A change takes effect at once.</value></data>
   <data name="PecPhaseShiftHelp" xml:space="preserve"><value>What it is: where along the worm the curve is read, in degrees of one worm turn (360 is a whole turn).&#10;What it does: positive plays the curve earlier, negative later. The mount's own worm position is still followed; this only moves the curve against it.&#10;How to use it: if the correction runs a little ahead of or behind the error, nudge it a few degrees at a time while watching the error chart or PHD2's graph, and keep the setting that leaves the least error. A curve that is wholly out of step needs Resync instead.</value></data>
   <data name="PecLive" xml:space="preserve"><value>Right ascension error lately: {0}″ RMS over {1}</value></data>
@@ -1244,7 +1244,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecModels" xml:space="preserve"><value>Curves</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>No curves yet.</value></data>
   <data name="PecImport" xml:space="preserve"><value>Import JSON or PEMPro file</value></data>
-  <data name="HintPecImport" xml:space="preserve"><value>Take in a curve: this server's JSON, or an EQMOD PEC file saved by PEMPro or PECPrep</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>Import a curve</value></data>
   <data name="PecImported" xml:space="preserve"><value>Imported as {0}</value></data>
   <data name="PecName" xml:space="preserve"><value>Name</value></data>
   <data name="PecMadeOn" xml:space="preserve"><value>Made</value></data>
@@ -1333,4 +1333,79 @@ A change takes effect when the server restarts.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Expand all</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>A name for this site. It shows in the list and where a mount chooses its site.</value></data>
+  <data name="TipSpiralCameraWidth" xml:space="preserve"><value>The width of the camera's sensor in millimetres. It is in the camera's specifications.</value></data>
+  <data name="TipSpiralCameraHeight" xml:space="preserve"><value>The height of the camera's sensor in millimetres. It is in the camera's specifications.</value></data>
+  <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>The eyepiece's field stop, the diameter of its opening, in millimetres. It is in the eyepiece's specifications, or engraved on it. The field of view comes from this and the focal length.</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>The telescope's focal length in millimetres, with any reducer, flattener or Barlow included. A longer focal length means a smaller field of view.</value></data>
+  <data name="TipSpiralWidth" xml:space="preserve"><value>How wide one step of the spiral is, in arc seconds. Make it a little less than the field of view, so that the steps overlap and nothing is missed. Calculate works it out from your camera or eyepiece.</value></data>
+  <data name="TipSpiralHeight" xml:space="preserve"><value>How tall one step of the spiral is, in arc seconds. Make it a little less than the field of view, so that the steps overlap and nothing is missed.</value></data>
+  <data name="TipSpiralLimits" xml:space="preserve"><value>Refuse any point of the spiral that would need a meridian flip, so the search never flips the mount by itself. Switch it off only if you want the search to go on across the meridian.</value></data>
+  <data name="TipAutoHomeLimit" xml:space="preserve"><value>How far, in degrees, from 20 to 179, the mount searches for its home sensor on each axis, one axis at a time. Give it enough to reach the sensor from where it stands, but not so much that it could turn into the cables or the pier.</value></data>
+  <data name="TipAutoHomeOffset" xml:space="preserve"><value>For a German equatorial whose home is not at its sensor, such as one with a side saddle: how far, in degrees, the declination axis turns from the sensor to reach home (-90, 0 or 90). Leave it at 0 if the sensor is at home.</value></data>
+  <data name="TipAutoHomeSensor" xml:space="preserve"><value>The angle this axis reads when it is at its home sensor, as GSServer's dialog shows it. Once the sensor is found, the position counters are set to it. Change it only if your sensor is somewhere else; Reset puts both back to 90°.</value></data>
+  <data name="TipCdcAddress" xml:space="preserve"><value>The address of the computer running Cartes du Ciel: 127.0.0.1 when it runs on this computer, or its network address when it runs on another.</value></data>
+  <data name="TipCdcPort" xml:space="preserve"><value>The port Cartes du Ciel's server listens on. It is 3292 unless you changed it in Cartes du Ciel.</value></data>
+  <data name="TipGoToRa" xml:space="preserve"><value>The right ascension to go to, in hours: 12.5 or 12:30:00. It is read in the mount's coordinate system, set on the Setup page.</value></data>
+  <data name="TipGoToDec" xml:space="preserve"><value>The declination to go to, in degrees: -23.5 or -23:30:00. It is read in the mount's coordinate system, set on the Setup page.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>A name for this park position, such as Zenith or Cover. It shows in the list of park positions, and the mount can be parked there by name.</value></data>
+  <data name="TipParkAxis1" xml:space="preserve"><value>Where the first axis (right ascension, or azimuth) stands at this park position, in degrees. Move the mount where you want it, then read the figures from the status bar.</value></data>
+  <data name="TipParkAxis2" xml:space="preserve"><value>Where the second axis (declination, or altitude) stands at this park position, in degrees. Move the mount where you want it, then read the figures from the status bar.</value></data>
+  <data name="TipPhdHost" xml:space="preserve"><value>The computer PHD2 runs on: 127.0.0.1 when it is on this computer, or its network address. PHD2's server must be switched on in its Tools menu.</value></data>
+  <data name="TipPhdPort" xml:space="preserve"><value>The port PHD2's server listens on. It is 4400 for the first PHD2, 4401 for the second, and so on.</value></data>
+  <data name="TipSnapTimer" xml:space="preserve"><value>How long the snap port stays on for each exposure, in seconds. It is the exposure time when the port triggers the camera's shutter.</value></data>
+  <data name="TipSnapLoops" xml:space="preserve"><value>How many exposures to take in a sequence. Use 1 for a single exposure.</value></data>
+  <data name="TipSnapDelay" xml:space="preserve"><value>The pause between one exposure and the next, in seconds. Leave it at 0 to start the next at once.</value></data>
+  <data name="TipSnapDither" xml:space="preserve"><value>Move the guide star a little between exposures, through PHD2, so that hot pixels and patterns do not stack. It needs PHD2 to be guiding.</value></data>
+  <data name="TipSnapEvery" xml:space="preserve"><value>Dither after every this many exposures. 1 dithers after each one.</value></data>
+  <data name="TipSnapDitherPixels" xml:space="preserve"><value>How far PHD2 moves the guide star for a dither, in pixels of its guide camera. A few pixels is usual; more spreads the noise further but takes longer to settle.</value></data>
+  <data name="TipSnapSettlePixels" xml:space="preserve"><value>How close to still the guiding must be before the next exposure starts, in pixels. A smaller figure is steadier but may take longer, or never be reached on a bad night.</value></data>
+  <data name="TipSnapSettleSeconds" xml:space="preserve"><value>How long the guiding must stay within that distance before it counts as settled, in seconds.</value></data>
+  <data name="TipSnapTimeoutSeconds" xml:space="preserve"><value>How long to wait for the guiding to settle, in seconds, before giving up and going on with the next exposure anyway.</value></data>
+  <data name="TipChartPlotScale" xml:space="preserve"><value>The unit the plot's vertical axis is drawn in: arc seconds, degrees or motor steps. Arc seconds suit watching the tracking error; degrees show where the axes point.</value></data>
+  <data name="TipChartZeroBased" xml:space="preserve"><value>Count the axes from 0 instead of 90°, so that the mount's home position reads as zero. It makes small movements near home easier to see.</value></data>
+  <data name="TipChartNormalise" xml:space="preserve"><value>In arc seconds, takes the tracking rate out of axis 1, so that a mount tracking perfectly draws a flat line and only the error shows.</value></data>
+  <data name="TipChartSeconds" xml:space="preserve"><value>How many seconds of history the chart shows across its width. A short time shows detail; a long one shows the trend.</value></data>
+  <data name="TipChartMaxPoints" xml:space="preserve"><value>The most points the chart keeps. When it is full the oldest go first. A higher number keeps more history but uses more memory and draws more slowly.</value></data>
+  <data name="TipChartZoom" xml:space="preserve"><value>What the mouse wheel and the plus and minus buttons zoom: the time, the value, or both together.</value></data>
+  <data name="TipChartPlotLogging" xml:space="preserve"><value>Write each point of the plot to the log file as well as drawing it, so the data can be opened in a spreadsheet later.</value></data>
+  <data name="TipChartPulseScale" xml:space="preserve"><value>The unit each guide pulse is drawn in: the arc seconds it moved, how long it lasted in milliseconds, or the motor steps it moved.</value></data>
+  <data name="TipChartPulseLogging" xml:space="preserve"><value>Write each guide pulse to the log file as well as drawing it, so the data can be opened in a spreadsheet later.</value></data>
+  <data name="TipChartSeries" xml:space="preserve"><value>Show or hide this line, and choose its colour, how it is drawn (line, columns, steps or points), the size of its points, and whether it is flipped upside down.</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>Which log to read: the live monitor, which shows what is happening now, or one of the log files saved in the data folder.</value></data>
+  <data name="TipLogsSlot" xml:space="preserve"><value>Show only the lines from one mount, or from the server itself. All shows every mount and the server together.</value></data>
+  <data name="TipLogsCategory" xml:space="preserve"><value>Show only one kind of line: the driver, the COM and API interfaces, the server's own work, commands to and replies from a mount, or alignment.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Show only lines of one level: Information, Warning, Error, Data (detailed traffic) or Debug (troubleshooting detail). Data and Debug appear only while the live monitor is running.</value></data>
+  <data name="TipLogsTraffic" xml:space="preserve"><value>Show only the commands sent to the mount and its replies, leaving out everything else. It is the quickest way to see what the mount was told and what it answered.</value></data>
+  <data name="TipLogSession" xml:space="preserve"><value>Write information, warnings and errors to the session log file, a new one for each run of the server. It is the first place to look when something went wrong, so leave it on.</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>Start the live monitor when the server starts, so that the detailed lines are collected from the beginning. It uses a little more memory and time, so switch it on to chase a problem rather than leave it on.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Also write what the running monitor shows to the monitor log file, so it can be kept and sent to someone. It does nothing unless the live monitor is running.</value></data>
+  <data name="TipMonitorDevices" xml:space="preserve"><value>Which parts of the system the monitor collects lines from: the server itself, a telescope (its ASCOM and API calls and the mount traffic), or the user interface.</value></data>
+  <data name="TipMonitorCategories" xml:space="preserve"><value>Which kinds of line the monitor keeps: the driver, the COM and API interfaces, server processes, commands to and replies from a mount, alignment, and anything else.</value></data>
+  <data name="TipMonitorTypes" xml:space="preserve"><value>Which levels the monitor keeps. Information, Warning and Error are the ones that matter day to day; Data (detailed traffic) and Debug (troubleshooting detail) are very busy and are for chasing a problem.</value></data>
+  <data name="TipPecSource" xml:space="preserve"><value>Where the worm's error is read from: PHD2 following a star with its guide output switched off (best for a first curve), PHD2 while it guides, or the simulator's own error. The note below says more about the one chosen.</value></data>
+  <data name="TipPecResyncTurns" xml:space="preserve"><value>How much of the worm's turn to watch when finding where along the curve the mount now is. A half turn is quicker; a whole turn is more certain.</value></data>
+  <data name="TipPecImport" xml:space="preserve"><value>Load a curve made elsewhere: a JSON file exported from GS Mounts, or a PEMPro file. It is added to the list below, and nothing is played until you choose it.</value></data>
+  <data name="TipPecModels" xml:space="preserve"><value>The saved curves. Choose the one to play with the round button at the left of its row. You can also rename a curve, export it as JSON or as a PEMPro file, or delete it. The curve in use is highlighted.</value></data>
+  <data name="TipModel3DMount" xml:space="preserve"><value>Which mount to draw. A named mount is drawn in the modes the real one works in; Fork mount shows the telescope in a fork, for a polar mount.</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>The kind of telescope to draw on the mount. It is only for looks; it does not change how the mount works.</value></data>
+  <data name="TipModel3DSupport" xml:space="preserve"><value>What the mount stands on: a tripod or a pier, in three sizes. It is only for looks.</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>How big the telescope is drawn, as a percentage of the usual size. Make it match your own telescope if you like; it is only for looks.</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>For a polar (fork) mount, which side of the fork the telescope hangs on.</value></data>
+  <data name="TipModel3DColor" xml:space="preserve"><value>The colour of the model. Pick one of the swatches below, or the colour box for any colour.</value></data>
+  <data name="TipModel3DBackground" xml:space="preserve"><value>The sky behind the model: a nebula, a star field, or a plain dark sky. A plain sky is the lightest on a slow computer.</value></data>
+  <data name="TipModel3DGrid" xml:space="preserve"><value>Draw a grid on the ground under the model. It helps the eye judge distance and tilt.</value></data>
+  <data name="TipModel3DHeading" xml:space="preserve"><value>Show the compass heading, which way the camera is facing, in a corner of the view. Its red tip points north, and clicking it turns the view to face north.</value></data>
+  <data name="TipModel3DCardinals" xml:space="preserve"><value>Draw large N, E, S and W letters on the horizon so you can tell which way the model faces.</value></data>
+  <data name="TipModel3DLetterSize" xml:space="preserve"><value>How big the distant N, E, S and W letters are. It is used only while those letters are switched on.</value></data>
+  <data name="TipModel3DRaAdjust" xml:space="preserve"><value>Turn the drawn model in right ascension, in degrees, so that it points where your real mount does. Use it if the model and the mount disagree; it changes only the picture, not the mount.</value></data>
+  <data name="TipModel3DDecAdjust" xml:space="preserve"><value>Turn the drawn model in declination, in degrees, so that it points where your real mount does. Use it if the model and the mount disagree; it changes only the picture, not the mount.</value></data>
+  <data name="TipModel3DPierHeight" xml:space="preserve"><value>How tall the pier is drawn, in millimetres. Match it to your own pier if you like; it is only for looks.</value></data>
+  <data name="TipModel3DPierPivot" xml:space="preserve"><value>For a German equatorial, how long the pivot arm is drawn, in millimetres: the distance from the pier's centre to the mount's axis. It is only for looks.</value></data>
+  <data name="TipModel3DPositions" xml:space="preserve"><value>Where the coordinates show on the front of the model: each on its own along the top, all together in a panel on the left, right, top or bottom edge, or not at all with just the Connect button.</value></data>
+  <data name="TipModel3DShownItems" xml:space="preserve"><value>Tick the figures to show: right ascension, declination, azimuth, altitude, local hour angle and local sidereal time.</value></data>
+  <data name="TipModel3DRaUnits" xml:space="preserve"><value>Show right ascension in hours (as star charts do) or in degrees. Local sidereal time is always in hours.</value></data>
+  <data name="TipModel3DShowState" xml:space="preserve"><value>Show the mount's state on the front of the model: whether it is tracking, slewing, parked, at home or guiding, and so on. Choose which ones below.</value></data>
+  <data name="TipModel3DStateItems" xml:space="preserve"><value>Tick which states to show on the front: tracking, slewing, parked, at home, guiding, pier side and UTC time.</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>Turns the first axis gauge half way round, for how the optics sit on your mount: tick it if the needle points the opposite way to your telescope. It changes only the gauge, not the mount. The choice is kept for this mount in this browser.</value></data>
+  <data name="TipImportGroups" xml:space="preserve"><value>Tick the groups of settings to bring over. A group that cannot be imported is greyed out, with the reason beside it. Nothing changes until you press Apply selected.</value></data>
 </root>

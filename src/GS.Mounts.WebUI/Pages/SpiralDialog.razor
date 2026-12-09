@@ -19,10 +19,18 @@
         {
             <div class="spiral-calculator">
                 <h4>@Text["FovHeader"]</h4>
-                <label>@Text["CameraWidthMm"] <input type="number" min="0" step="any" @bind="View.CameraWidthMm" /></label>
-                <label>@Text["CameraHeightMm"] <input type="number" min="0" step="any" @bind="View.CameraHeightMm" /></label>
-                <label>@Text["EyepieceStopMm"] <input type="number" min="0" step="any" @bind="View.EyepieceStopMm" /></label>
-                <label>@Text["FocalLengthMm"] <input type="number" min="0" step="any" @bind="View.FocalLengthMm" /></label>
+                <FieldHelp About="@(Text["CameraWidthMm"])" Note="@Text["TipSpiralCameraWidth"]">
+                    <label>@Text["CameraWidthMm"] <input type="number" min="0" step="any" @bind="View.CameraWidthMm" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["CameraHeightMm"])" Note="@Text["TipSpiralCameraHeight"]">
+                    <label>@Text["CameraHeightMm"] <input type="number" min="0" step="any" @bind="View.CameraHeightMm" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["EyepieceStopMm"])" Note="@Text["TipSpiralEyepieceStop"]">
+                    <label>@Text["EyepieceStopMm"] <input type="number" min="0" step="any" @bind="View.EyepieceStopMm" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["FocalLengthMm"])" Note="@Text["TipSpiralFocalLength"]">
+                    <label>@Text["FocalLengthMm"] <input type="number" min="0" step="any" @bind="View.FocalLengthMm" /></label>
+                </FieldHelp>
                 <div class="row">
                     <button type="button" @onclick="View.CalculateEyepiece" title="@Text["HintEyepiece"]">@Text["Eyepiece"]</button>
                     <button type="button" @onclick="View.CalculateCamera" title="@Text["HintCamera"]">@Text["Camera"]</button>
@@ -58,9 +66,15 @@
                     <button type="button" @onclick="() => Off(View.SpiralNew)" title="@Text["HintSpiralNew"]">@Text["SpiralNew"]</button>
                     <button type="button" @onclick="View.SpiralClear" title="@Text["HintSpiralClear"]">@Text["SpiralClear"]</button>
                     <button type="button" @onclick="() => _calculating = true" title="@Text["HintCalculate"]">@Text["Calculate"]</button>
-                    <label>@Text["WidthArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralWidthArcseconds" /></label>
-                    <label>@Text["HeightArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralHeightArcseconds" /></label>
-                    <label class="check"><input type="checkbox" @bind="View.SpiralLimits" /> @Text["LimitsOn"]</label>
+                    <FieldHelp About="@(Text["WidthArcsec"])" Note="@Text["TipSpiralWidth"]">
+                        <label>@Text["WidthArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralWidthArcseconds" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["HeightArcsec"])" Note="@Text["TipSpiralHeight"]">
+                        <label>@Text["HeightArcsec"] <input type="number" min="1" max="36000" @bind="View.SpiralHeightArcseconds" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipSpiralLimits"]">
+                        <label class="check"><input type="checkbox" @bind="View.SpiralLimits" /> @Text["LimitsOn"]</label>
+                    </FieldHelp>
                 </div>
                 <div class="spiral-map">
                     <p class="spiral-distance">@Text["SpiralDistance", View.SpiralDistanceDegrees]</p>

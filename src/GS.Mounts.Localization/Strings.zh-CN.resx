@@ -114,7 +114,7 @@
   <data name="AllowRaw" xml:space="preserve"><value>允许原始指令</value></data>
   <data name="ActiveInterval" xml:space="preserve"><value>运动时轮询间隔（毫秒）</value></data>
   <data name="IdleInterval" xml:space="preserve"><value>空闲时轮询间隔（毫秒）</value></data>
-  <data name="PollNote" xml:space="preserve"><value>在 9600 波特率下，查询两个轴约需 30 至 50 毫秒；USB 适配器还会增加延迟。</value></data>
+  <data name="PollNote" xml:space="preserve"><value>位置读取间隔</value></data>
   <data name="Site" xml:space="preserve"><value>观测地点</value></data>
   <data name="Latitude" xml:space="preserve"><value>纬度（°，北为正）</value></data>
   <data name="Longitude" xml:space="preserve"><value>经度（°，东为正）</value></data>
@@ -384,8 +384,8 @@
   <data name="Model3DTop" xml:space="preserve"><value>上</value></data>
   <data name="Model3DBottom" xml:space="preserve"><value>下</value></data>
   <data name="Model3DButtonOnly" xml:space="preserve"><value>仅按钮</value></data>
-  <data name="Model3DIndividualTip" xml:space="preserve"><value>各坐标单独显示在场景顶部</value></data>
-  <data name="Model3DGridTip" xml:space="preserve"><value>所有坐标和赤道仪状态显示在场景边缘的一个面板中</value></data>
+  <data name="Model3DIndividualTip" xml:space="preserve"><value>各自沿顶部排列</value></data>
+  <data name="Model3DGridTip" xml:space="preserve"><value>全部集中在边缘的面板中</value></data>
   <data name="Model3DButtonOnlyNote" xml:space="preserve"><value>正面不显示坐标，仅显示连接/断开按钮和所选的赤道仪状态。</value></data>
   <data name="Model3DMountState" xml:space="preserve"><value>赤道仪状态（跟踪、停放…）</value></data>
   <data name="Model3DRaShownIn" xml:space="preserve"><value>Ra 显示单位</value></data>
@@ -484,7 +484,7 @@
   <data name="Temperature" xml:space="preserve"><value>温度</value></data>
   <data name="TemperatureUnit" xml:space="preserve"><value>温度单位</value></data>
   <data name="Refraction" xml:space="preserve"><value>大气折射</value></data>
-  <data name="RefractionNote" xml:space="preserve"><value>换算 J2000 坐标时考虑大气影响</value></data>
+  <data name="RefractionNote" xml:space="preserve"><value>考虑大气折射</value></data>
   <data name="SyncLimitOn" xml:space="preserve"><value>启用同步限制</value></data>
   <data name="BaseRates" xml:space="preserve"><value>跟踪速率（″/s）</value></data>
   <data name="Reset" xml:space="preserve"><value>重置</value></data>
@@ -593,7 +593,7 @@
   <data name="ChartMilliseconds" xml:space="preserve"><value>毫秒</value></data>
   <data name="ChartZeroBased" xml:space="preserve"><value>以零为基准（从 90° 起）</value></data>
   <data name="ChartNormalise" xml:space="preserve"><value>归一化</value></data>
-  <data name="ChartNormaliseTip" xml:space="preserve"><value>以角秒为单位时，从轴 1 中扣除跟踪速率</value></data>
+  <data name="ChartNormaliseTip" xml:space="preserve"><value>去除跟踪速率</value></data>
   <data name="ChartSeconds" xml:space="preserve"><value>显示秒数</value></data>
   <data name="ChartMaxPoints" xml:space="preserve"><value>最多点数</value></data>
   <data name="ChartZoom" xml:space="preserve"><value>缩放方向</value></data>
@@ -651,7 +651,7 @@
   <data name="SnapNote" xml:space="preserve"><value>正在运行的序列沿用启动时的设置。关闭窗口不会停止它，断开赤道仪才会停止。</value></data>
   <data name="LimitsOffWarning" xml:space="preserve"><value>已关闭：跟踪或移动中的赤道仪会越过所有限制。</value></data>
   <data name="TrackingLimit" xml:space="preserve"><value>中天跟踪限制</value></data>
-  <data name="TrackingLimitNote" xml:space="preserve"><value>德式赤道仪超过时角限制后可继续跟踪的角度</value></data>
+  <data name="TrackingLimitNote" xml:space="preserve"><value>超过翻转角后的跟踪</value></data>
   <data name="MeridianAction" xml:space="preserve"><value>到达中天限制时</value></data>
   <data name="HorizonAction" xml:space="preserve"><value>到达地平限制时</value></data>
   <data name="LimitNothing" xml:space="preserve"><value>不处理</value></data>
@@ -671,7 +671,7 @@
   <data name="Model3DShowState" xml:space="preserve"><value>在正面显示</value></data>
   <data name="Gauges" xml:space="preserve"><value>仪表</value></data>
   <data name="GaugeOptics" xml:space="preserve"><value>光学镜</value></data>
-  <data name="GaugeOpticsTip" xml:space="preserve"><value>将第一轴仪表旋转半圈</value></data>
+  <data name="GaugeOpticsTip" xml:space="preserve"><value>转动第一个仪表</value></data>
   <data name="GaugeRaAxis" xml:space="preserve"><value>赤经/方位轴</value></data>
   <data name="GaugeDecAxis" xml:space="preserve"><value>赤纬/高度轴</value></data>
   <data name="GaugeAz" xml:space="preserve"><value>方位角</value></data>
@@ -1230,9 +1230,9 @@
   <data name="PecStateWaiting" xml:space="preserve"><value>等待跟踪</value></data>
   <data name="PecCorrection" xml:space="preserve"><value>校正量</value></data>
   <data name="PecGain" xml:space="preserve"><value>增益</value></data>
-  <data name="TipPecGain" xml:space="preserve"><value>校正曲线的比例：1 为全部。若校正过度请调低。0 到 1.2。</value></data>
+  <data name="TipPecGain" xml:space="preserve"><value>校正量，0 到 1.2</value></data>
   <data name="PecPhaseShift" xml:space="preserve"><value>相位偏移（°）</value></data>
-  <data name="TipPecPhaseShift" xml:space="preserve"><value>沿蜗杆移动曲线；正值使其提前。可边看 PHD2 图边微调。-180 到 180。</value></data>
+  <data name="TipPecPhaseShift" xml:space="preserve"><value>相位偏移，-180 到 180°</value></data>
   <data name="PecGainHelp" xml:space="preserve"><value>是什么：发送给赤道仪的曲线修正量所占的比例。&#10;作用：回放时，赤道仪按曲线的速率乘以该值加速和减速。1 为全部修正，0 为不发送，超过 1 则过度修正。&#10;用法：若误差过冲或回放时更差，请降到 0.5 至 0.8；修正证明正确后再升向 1。更改立即生效。</value></data>
   <data name="PecPhaseShiftHelp" xml:space="preserve"><value>是什么：曲线在蜗杆上读取的位置，以蜗杆一圈的度数表示（360 为整圈）。&#10;作用：正值使曲线提前回放，负值使其推后。赤道仪自身的蜗杆位置仍被跟踪，这只是相对于它移动曲线。&#10;用法：若修正略早于或略晚于误差，请一次改几度，同时观察误差图或 PHD2，保留误差最小的设置。完全失步的曲线应改用“重新同步”。</value></data>
   <data name="PecLive" xml:space="preserve"><value>近期赤经误差：{1} 内 RMS {0}″</value></data>
@@ -1244,7 +1244,7 @@
   <data name="PecModels" xml:space="preserve"><value>曲线列表</value></data>
   <data name="PecNoModels" xml:space="preserve"><value>尚无曲线。</value></data>
   <data name="PecImport" xml:space="preserve"><value>导入 JSON 或 PEMPro 文件</value></data>
-  <data name="HintPecImport" xml:space="preserve"><value>导入曲线：本服务器的 JSON，或 PEMPro / PECPrep 保存的 EQMOD PEC 文件</value></data>
+  <data name="HintPecImport" xml:space="preserve"><value>导入曲线</value></data>
   <data name="PecImported" xml:space="preserve"><value>已导入为 {0}</value></data>
   <data name="PecName" xml:space="preserve"><value>名称</value></data>
   <data name="PecMadeOn" xml:space="preserve"><value>创建时间</value></data>
@@ -1333,4 +1333,79 @@
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
+  <data name="TipSpiralCameraWidth" xml:space="preserve"><value>相机传感器的宽度，单位为毫米。可在相机的规格说明中查到。</value></data>
+  <data name="TipSpiralCameraHeight" xml:space="preserve"><value>相机传感器的高度，单位为毫米。可在相机的规格说明中查到。</value></data>
+  <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>目镜的视场光阑，即其开口的直径，单位为毫米。可在目镜的规格说明中查到，或刻在目镜上。视场由它和焦距算出。</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>望远镜的焦距，单位为毫米，包括减焦镜、平场镜或巴罗镜。焦距越长，视场越小。</value></data>
+  <data name="TipSpiralWidth" xml:space="preserve"><value>螺旋搜索每一步的宽度，单位为角秒。取比视场略小的值，使各步相互重叠，不至于遗漏。“计算”可根据相机或目镜算出。</value></data>
+  <data name="TipSpiralHeight" xml:space="preserve"><value>螺旋搜索每一步的高度，单位为角秒。取比视场略小的值，使各步相互重叠，不至于遗漏。</value></data>
+  <data name="TipSpiralLimits" xml:space="preserve"><value>拒绝螺旋中需要过中天翻转的任何点，使搜索不会自行翻转赤道仪。只有希望搜索越过中天时才关闭。</value></data>
+  <data name="TipAutoHomeLimit" xml:space="preserve"><value>赤道仪在每个轴上寻找归位传感器时最远转动多少度（20 到 179），一次一个轴。应足以从当前位置到达传感器，但不要大到可能转向线缆或立柱。</value></data>
+  <data name="TipAutoHomeOffset" xml:space="preserve"><value>对于归位位置不在传感器处的德国式赤道仪，例如带侧向鞍座的：赤纬轴从传感器转到归位位置要转多少度（-90、0 或 90）。传感器就在归位位置时保持 0。</value></data>
+  <data name="TipAutoHomeSensor" xml:space="preserve"><value>该轴位于归位传感器处时的读数，与 GSServer 对话框所示相同。找到传感器后，位置计数器会设为此值。只有传感器在别处时才需要修改；“重置”会把两个都恢复为 90°。</value></data>
+  <data name="TipCdcAddress" xml:space="preserve"><value>运行 Cartes du Ciel 的计算机地址：在本机运行时填 127.0.0.1，在其他计算机上运行时填其网络地址。</value></data>
+  <data name="TipCdcPort" xml:space="preserve"><value>Cartes du Ciel 服务器监听的端口。除非你在 Cartes du Ciel 中改过，否则为 3292。</value></data>
+  <data name="TipGoToRa" xml:space="preserve"><value>要转到的赤经，单位为小时：12.5 或 12:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
+  <data name="TipGoToDec" xml:space="preserve"><value>要转到的赤纬，单位为度：-23.5 或 -23:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>此停放位置的名称，例如“天顶”或“遮盖”。它显示在停放位置列表中，赤道仪可按名称停放到这里。</value></data>
+  <data name="TipParkAxis1" xml:space="preserve"><value>此停放位置第一轴（赤经或方位）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
+  <data name="TipParkAxis2" xml:space="preserve"><value>此停放位置第二轴（赤纬或高度）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
+  <data name="TipPhdHost" xml:space="preserve"><value>运行 PHD2 的计算机：在本机时填 127.0.0.1，否则填其网络地址。必须在 PHD2 的“工具”菜单中打开其服务器。</value></data>
+  <data name="TipPhdPort" xml:space="preserve"><value>PHD2 服务器监听的端口。第一个 PHD2 为 4400，第二个为 4401，依此类推。</value></data>
+  <data name="TipSnapTimer" xml:space="preserve"><value>每次曝光时快门口保持开启的时间，单位为秒。当该端口触发相机快门时，它就是曝光时间。</value></data>
+  <data name="TipSnapLoops" xml:space="preserve"><value>一组序列拍摄多少张。填 1 表示只拍一张。</value></data>
+  <data name="TipSnapDelay" xml:space="preserve"><value>两次曝光之间的间隔，单位为秒。填 0 表示立即开始下一张。</value></data>
+  <data name="TipSnapDither" xml:space="preserve"><value>通过 PHD2 在两次曝光之间稍微移动导星，使热像素和图案不会叠加。需要 PHD2 正在导星。</value></data>
+  <data name="TipSnapEvery" xml:space="preserve"><value>每拍这么多张后抖动一次。填 1 表示每张之后都抖动。</value></data>
+  <data name="TipSnapDitherPixels" xml:space="preserve"><value>PHD2 为一次抖动移动导星的距离，单位为其导星相机的像素。通常几个像素；越大噪声分散越广，但稳定所需时间越长。</value></data>
+  <data name="TipSnapSettlePixels" xml:space="preserve"><value>导星需要多稳定才开始下一张曝光，单位为像素。数值越小越稳，但可能耗时更久，在条件差的夜晚甚至永远达不到。</value></data>
+  <data name="TipSnapSettleSeconds" xml:space="preserve"><value>导星需要在该范围内保持多久才算稳定，单位为秒。</value></data>
+  <data name="TipSnapTimeoutSeconds" xml:space="preserve"><value>等待导星稳定的最长时间，单位为秒，超时后放弃并继续下一张曝光。</value></data>
+  <data name="TipChartPlotScale" xml:space="preserve"><value>绘图纵轴使用的单位：角秒、度或电机步数。角秒适合观察跟踪误差；度则显示各轴的指向。</value></data>
+  <data name="TipChartZeroBased" xml:space="preserve"><value>从 0 而不是 90° 开始计数，使赤道仪的归位位置读为零。这样归位附近的微小移动更容易看出。</value></data>
+  <data name="TipChartNormalise" xml:space="preserve"><value>以角秒为单位时，从轴 1 中扣除跟踪速率，使完美跟踪的赤道仪画出一条平线，只显示误差。</value></data>
+  <data name="TipChartSeconds" xml:space="preserve"><value>图表在整个宽度上显示多少秒的历史。时间短能看到细节，时间长能看到趋势。</value></data>
+  <data name="TipChartMaxPoints" xml:space="preserve"><value>图表最多保留的点数。满了以后先丢弃最旧的点。数值越大保留的历史越多，但占用内存更多、绘制更慢。</value></data>
+  <data name="TipChartZoom" xml:space="preserve"><value>鼠标滚轮和加减按钮缩放的对象：时间、数值，或两者同时。</value></data>
+  <data name="TipChartPlotLogging" xml:space="preserve"><value>除了绘制之外，也把绘图的每个点写入日志文件，以后可以在电子表格中打开这些数据。</value></data>
+  <data name="TipChartPulseScale" xml:space="preserve"><value>每个导星脉冲的绘制单位：移动的角秒数、持续的毫秒数，或移动的电机步数。</value></data>
+  <data name="TipChartPulseLogging" xml:space="preserve"><value>除了绘制之外，也把每个导星脉冲写入日志文件，以后可以在电子表格中打开这些数据。</value></data>
+  <data name="TipChartSeries" xml:space="preserve"><value>显示或隐藏这条线，并选择其颜色、绘制方式（线、柱、阶梯或点）、点的大小，以及是否上下翻转。</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>要查看哪个日志：显示当前情况的实时监视器，或数据文件夹中保存的某个日志文件。</value></data>
+  <data name="TipLogsSlot" xml:space="preserve"><value>只显示某一台赤道仪或服务器本身的记录。“全部”同时显示所有赤道仪和服务器。</value></data>
+  <data name="TipLogsCategory" xml:space="preserve"><value>只显示一类记录：驱动程序、COM 和 API 接口、服务器自身的工作、发往赤道仪的命令及其回复，或校准。</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>只显示某一级别的记录：信息、警告、错误、数据（详细通信）或调试（排错细节）。数据和调试只在实时监视器运行时出现。</value></data>
+  <data name="TipLogsTraffic" xml:space="preserve"><value>只显示发给赤道仪的命令和它的回复，其余全部隐藏。这是查看“对赤道仪说了什么、它回答了什么”的最快方式。</value></data>
+  <data name="TipLogSession" xml:space="preserve"><value>把信息、警告和错误写入会话日志文件，服务器每次运行新建一个。出问题时首先要看它，所以请保持开启。</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>服务器启动时就启动实时监视器，使详细记录从一开始就被收集。它会多占用一些内存和时间，建议排查问题时再开启，不要一直开着。</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>同时把正在运行的监视器所显示的内容写入监视器日志文件，便于保存并发给别人。实时监视器未运行时不起作用。</value></data>
+  <data name="TipMonitorDevices" xml:space="preserve"><value>监视器从系统的哪些部分收集记录：服务器本身、望远镜（其 ASCOM 和 API 调用以及与赤道仪的通信），或用户界面。</value></data>
+  <data name="TipMonitorCategories" xml:space="preserve"><value>监视器保留哪些类型的记录：驱动程序、COM 和 API 接口、服务器进程、发往赤道仪的命令及其回复、校准，以及其他。</value></data>
+  <data name="TipMonitorTypes" xml:space="preserve"><value>监视器保留哪些级别。信息、警告和错误是日常需要的；数据（详细通信）和调试（排错细节）内容非常多，仅用于排查问题。</value></data>
+  <data name="TipPecSource" xml:space="preserve"><value>从哪里读取蜗杆误差：PHD2 在关闭导星输出的情况下跟随一颗星（首次做曲线的最佳选择）、PHD2 导星期间，或模拟器自带的误差。下方的说明对所选项有更多解释。</value></data>
+  <data name="TipPecResyncTurns" xml:space="preserve"><value>为找出赤道仪当前处于曲线的哪个位置，要观察蜗杆转动的多少。半圈更快；整圈更可靠。</value></data>
+  <data name="TipPecImport" xml:space="preserve"><value>载入在别处制作的曲线：从 GS Mounts 导出的 JSON 文件，或 PEMPro 文件。它会加入下面的列表，在你选择之前不会播放。</value></data>
+  <data name="TipPecModels" xml:space="preserve"><value>已保存的曲线。用该行左侧的圆形按钮选择要播放的曲线。你还可以重命名曲线、导出为 JSON 或 PEMPro 文件，或删除它。正在使用的曲线会高亮显示。</value></data>
+  <data name="TipModel3DMount" xml:space="preserve"><value>绘制哪种赤道仪。有名称的赤道仪按真实设备的工作方式绘制；“叉式赤道仪”则把望远镜画在叉臂中，用于极轴式赤道仪。</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>绘制在赤道仪上的望远镜类型。仅影响外观，不改变赤道仪的工作方式。</value></data>
+  <data name="TipModel3DSupport" xml:space="preserve"><value>赤道仪的支撑：三脚架或立柱，各有三种尺寸。仅影响外观。</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>望远镜的绘制大小，为常规大小的百分比。可以调成与你的望远镜相符；仅影响外观。</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>对于极轴式（叉式）赤道仪：望远镜挂在叉臂的哪一侧。</value></data>
+  <data name="TipModel3DColor" xml:space="preserve"><value>模型的颜色。可选下方的色块，或用颜色框选择任意颜色。</value></data>
+  <data name="TipModel3DBackground" xml:space="preserve"><value>模型身后的天空：星云、星野或单纯的暗夜天空。在较慢的电脑上，单纯的天空最省资源。</value></data>
+  <data name="TipModel3DGrid" xml:space="preserve"><value>在模型下方的地面上绘制网格，帮助目测距离和倾斜。</value></data>
+  <data name="TipModel3DHeading" xml:space="preserve"><value>在视图一角显示罗盘方向，即相机朝向。红色尖端指向北，点击它可把视图转向北方。</value></data>
+  <data name="TipModel3DCardinals" xml:space="preserve"><value>在地平线上绘制大号的 N、E、S、W 字母，方便看出模型朝向哪边。</value></data>
+  <data name="TipModel3DLetterSize" xml:space="preserve"><value>远处 N、E、S、W 字母的大小。仅在这些字母开启时有效。</value></data>
+  <data name="TipModel3DRaAdjust" xml:space="preserve"><value>把绘制的模型在赤经方向旋转一个角度（度），使它指向你真实赤道仪所指的位置。模型与赤道仪不一致时使用；它只改变画面，不影响赤道仪。</value></data>
+  <data name="TipModel3DDecAdjust" xml:space="preserve"><value>把绘制的模型在赤纬方向旋转一个角度（度），使它指向你真实赤道仪所指的位置。模型与赤道仪不一致时使用；它只改变画面，不影响赤道仪。</value></data>
+  <data name="TipModel3DPierHeight" xml:space="preserve"><value>立柱的绘制高度，单位为毫米。可调成与你的立柱相符；仅影响外观。</value></data>
+  <data name="TipModel3DPierPivot" xml:space="preserve"><value>对于德国式赤道仪：枢轴臂的绘制长度，单位为毫米，即立柱中心到赤道仪轴线的距离。仅影响外观。</value></data>
+  <data name="TipModel3DPositions" xml:space="preserve"><value>坐标显示在模型前方的位置：各自沿顶部排列，或集中在左、右、上、下边缘的面板中，或完全不显示而只留“连接”按钮。</value></data>
+  <data name="TipModel3DShownItems" xml:space="preserve"><value>勾选要显示的数值：赤经、赤纬、方位角、高度角、地方时角和地方恒星时。</value></data>
+  <data name="TipModel3DRaUnits" xml:space="preserve"><value>赤经以小时（如星图所示）或度显示。地方恒星时始终以小时显示。</value></data>
+  <data name="TipModel3DShowState" xml:space="preserve"><value>在模型前方显示赤道仪的状态：是否在跟踪、转动、停放、在归位位置或导星等。下方可选择显示哪些。</value></data>
+  <data name="TipModel3DStateItems" xml:space="preserve"><value>勾选在前方显示哪些状态：跟踪、转动、停放、在归位位置、导星、中天侧和 UTC 时间。</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>把第一轴的仪表转半圈，以配合光学器件在你的赤道仪上的安装方式：如果指针与望远镜指向相反就勾选。它只改变仪表，不影响赤道仪。该选择会为这台赤道仪保存在此浏览器中。</value></data>
+  <data name="TipImportGroups" xml:space="preserve"><value>勾选要带入的设置组。无法导入的组会变灰，旁边注明原因。在点击“应用所选”之前不会有任何改动。</value></data>
 </root>

@@ -10,24 +10,28 @@
     <div class="confirm auto-home-dialog" role="dialog" aria-modal="true" aria-label="@Text["AutoHome"]">
         <h3>@Text["AutoHome"] <small>@Text["Mount", Slot]</small></h3>
         <progress max="100" value="@(View.State.AutoHomeProgress ?? 0)" aria-label="@Text["AutoHome"]"></progress>
-        <label title="@Text["AutoHomeLimitTip"]">@Text["AutoHomeLimit"]
-            <select class="limit" @bind="View.AutoHomeLimit" disabled="@View.AutoHomeRunning">
-                @for (var degrees = MountDashboardViewModel.ShortestSearch; degrees <= MountDashboardViewModel.LongestSearch; degrees++)
-                {
-                    <option value="@degrees">@degrees</option>
-                }
-            </select>
-        </label>
-        @if (View.State.Mode == AlignmentMode.GermanPolar)
-        {
-            <label>@Text["AutoHomeOffset"]
-                <select class="offset" @bind="View.AutoHomeOffset" disabled="@View.AutoHomeRunning">
-                    @foreach (var offset in MountDashboardViewModel.AutoHomeOffsets)
+        <FieldHelp About="@(Text["AutoHomeLimit"])" Note="@Text["TipAutoHomeLimit"]">
+            <label title="@Text["AutoHomeLimitTip"]">@Text["AutoHomeLimit"]
+                <select class="limit" @bind="View.AutoHomeLimit" disabled="@View.AutoHomeRunning">
+                    @for (var degrees = MountDashboardViewModel.ShortestSearch; degrees <= MountDashboardViewModel.LongestSearch; degrees++)
                     {
-                        <option value="@offset">@offset</option>
+                        <option value="@degrees">@degrees</option>
                     }
                 </select>
             </label>
+        </FieldHelp>
+        @if (View.State.Mode == AlignmentMode.GermanPolar)
+        {
+            <FieldHelp About="@(Text["AutoHomeOffset"])" Note="@Text["TipAutoHomeOffset"]">
+                <label>@Text["AutoHomeOffset"]
+                    <select class="offset" @bind="View.AutoHomeOffset" disabled="@View.AutoHomeRunning">
+                        @foreach (var offset in MountDashboardViewModel.AutoHomeOffsets)
+                        {
+                            <option value="@offset">@offset</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
             <h4 title="@Text["AutoHomeSensorTip"]">@Text["AutoHomeSensors"]</h4>
             @foreach (var (axis, name, at) in new[]
                       {
@@ -35,15 +39,17 @@
                           (Axis.Axis2, "AutoHomeDecSensor", View.AutoHomeSensor.Axis2Degrees)
                       })
             {
-                <label title="@Text["AutoHomeSensorTip"]">@Text[name]
-                    <select class="sensor" value="@Angle(at)" disabled="@View.AutoHomeRunning"
-                            @onchange="e => Set(axis, e.Value)">
-                        @foreach (var choice in Angles(at))
-                        {
-                            <option value="@choice">@choice</option>
-                        }
-                    </select>
-                </label>
+                <FieldHelp About="@(Text[name])" Note="@Text["TipAutoHomeSensor"]">
+                    <label title="@Text["AutoHomeSensorTip"]">@Text[name]
+                        <select class="sensor" value="@Angle(at)" disabled="@View.AutoHomeRunning"
+                                @onchange="e => Set(axis, e.Value)">
+                            @foreach (var choice in Angles(at))
+                            {
+                                <option value="@choice">@choice</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
             }
             <button type="button" class="reset-sensors" title="@Text["AutoHomeResetTip"]" disabled="@View.AutoHomeRunning"
                     @onclick="() => Off(View.ResetAutoHomeSensor)">@Text["AutoHomeReset"]</button>

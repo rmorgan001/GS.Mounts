@@ -79,14 +79,16 @@
             <div class="pec-part pec-capture" role="group" aria-label="@Text["PecCapture"]">
                 <h4>@Text["PecCapture"]</h4>
                 <div class="row">
-                    <label>@Text["PecSource"]
-                        <select value="@_source" disabled="@capturing" @onchange="ChooseSource">
-                            @foreach (var source in Enum.GetValues<PecSource>())
-                            {
-                                <option value="@source">@Text["PecSource" + source]</option>
-                            }
-                        </select>
-                    </label>
+                    <FieldHelp About="@(Text["PecSource"])" Note="@Text["TipPecSource"]">
+                        <label>@Text["PecSource"]
+                            <select value="@_source" disabled="@capturing" @onchange="ChooseSource">
+                                @foreach (var source in Enum.GetValues<PecSource>())
+                                {
+                                    <option value="@source">@Text["PecSource" + source]</option>
+                                }
+                            </select>
+                        </label>
+                    </FieldHelp>
                 </div>
                 <p class="pec-hint"><small>@Text["PecSourceTip" + _source]</small></p>
                 <div class="pec-starts">
@@ -230,12 +232,14 @@
                         }
                         <p class="pec-hint">@Text["PecResyncNote"]</p>
                         <div class="row">
-                            <label>@Text["PecResyncTurns"]
-                                <select value="@Figure(_resyncTurns, "0.#")" disabled="@capturing" @onchange="ChooseResyncTurns">
-                                    <option value="0.5">@Text["PecHalfTurn"]</option>
-                                    <option value="1">@Text["PecOneTurn"]</option>
-                                </select>
-                            </label>
+                            <FieldHelp About="@(Text["PecResyncTurns"])" Note="@Text["TipPecResyncTurns"]">
+                                <label>@Text["PecResyncTurns"]
+                                    <select value="@Figure(_resyncTurns, "0.#")" disabled="@capturing" @onchange="ChooseResyncTurns">
+                                        <option value="0.5">@Text["PecHalfTurn"]</option>
+                                        <option value="1">@Text["PecOneTurn"]</option>
+                                    </select>
+                                </label>
+                            </FieldHelp>
                             <ConfirmButton Class="go pec-resync-start" Label="@Text["PecResyncStart"]" Question="@CaptureQuestion(Text["PecResyncStart"], pec)"
                                            Yes="@Text["PecResyncStart"]" Hint="@Text["HintPecResync"]" Disabled="@(!pec.Available || capturing)"
                                            Confirmed="() => Act(() => Panel.StartPecResync(_source, _resyncTurns))" />
@@ -361,11 +365,15 @@
 
             @* ---- Models ---- *@
             <div class="pec-part" role="group" aria-label="@Text["PecModels"]">
-                <h4>@Text["PecModels"]</h4>
+                <FieldHelp About="@(Text["PecModels"])" Note="@Text["TipPecModels"]">
+                    <h4>@Text["PecModels"]</h4>
+                </FieldHelp>
                 <div class="row">
-                    <label class="button pec-import" title="@Text["HintPecImport"]">@Text["PecImport"]
-                        <InputFile OnChange="Import" accept=".json,.txt" />
-                    </label>
+                    <FieldHelp About="@(Text["PecImport"])" Note="@Text["TipPecImport"]">
+                        <label class="button pec-import" title="@Text["HintPecImport"]">@Text["PecImport"]
+                            <InputFile OnChange="Import" accept=".json,.txt" />
+                        </label>
+                    </FieldHelp>
                 </div>
                 @if (pec.Models.Count == 0)
                 {

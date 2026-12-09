@@ -9,8 +9,12 @@
     <div class="confirm-backdrop" @onkeydown="GoToKey">
         <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
             <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
-            <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" /></label>
-            <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" /></label>
+            <FieldHelp About="@(Text["RightAscension"])" Note="@Text["TipGoToRa"]">
+                <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["Declination"])" Note="@Text["TipGoToDec"]">
+                <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" /></label>
+            </FieldHelp>
             @if (View.ErrorMessage is { } refused)
             {
                 <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>

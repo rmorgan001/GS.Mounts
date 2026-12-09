@@ -7,8 +7,12 @@
 <div class="confirm-backdrop" @onkeydown="Key">
     <div class="confirm gps-dialog" role="dialog" aria-modal="true" aria-label="Cartes du Ciel">
         <h3>Cartes du Ciel</h3>
-        <label>@Text["CdcAddress"] <input type="text" name="cdcAddress" @bind="View.Address" disabled="@View.Busy" /></label>
-        <label>@Text["Port"] <input type="text" inputmode="numeric" name="cdcPort" @bind="View.Port" disabled="@View.Busy" /></label>
+        <FieldHelp About="@(Text["CdcAddress"])" Note="@Text["TipCdcAddress"]">
+            <label>@Text["CdcAddress"] <input type="text" name="cdcAddress" @bind="View.Address" disabled="@View.Busy" /></label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["Port"])" Note="@Text["TipCdcPort"]">
+            <label>@Text["Port"] <input type="text" inputmode="numeric" name="cdcPort" @bind="View.Port" disabled="@View.Busy" /></label>
+        </FieldHelp>
         @if (View.ErrorMessage is { } refused)
         {
             <Notice Role="alert" Dismissed="View.ClearError" About="@(refused)" Here="true">@refused</Notice>
