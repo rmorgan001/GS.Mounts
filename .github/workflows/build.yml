@@ -54,7 +54,7 @@ jobs:
 
       - run: dotnet build GS.Mounts.sln -c Release
       # One project at a time: together they load the runner so that the tests of real timing fail.
-      - run: dotnet test GS.Mounts.sln -c Release --no-build --blame-hang-timeout 5m -m:1
+      - run: dotnet test GS.Mounts.sln -c Release --no-build --blame-hang-timeout 5m -m:1 --logger "console;verbosity=normal"
 
       - name: Fault injection for ten minutes
         if: inputs.full
