@@ -3,9 +3,15 @@ name: build
 # A push to a branch runs nothing: its pull request does, once. For now every run is a quick one, leaving out the slow
 # checks: the tests marked Slow (about 40 that run simulated motion in real time), and fault injection.
 # To make them, run this by hand with "full" ticked.
+#
+# Pushing a version tag builds that version and publishes it as a GitHub pre-release, with the installer attached and
+# notes made from the commit messages since the previous tag:
+#   git tag v0.2.0
+#   git push origin v0.2.0
 on:
   push:
     branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -24,7 +30,24 @@ jobs:
         with:
           global-json-file: global.json
 
-      - run: dotnet build GS.Mounts.sln -c Release
+      # A version tag sets the version of the build and the installer: v1.2.3 -> 1.2.3, v1.2.3.4 -> 1.2.3.4.
+      # Any other run uses the version in Directory.Build.props.
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $props = @()
+          if ('${{ github.ref_type }}' -eq 'tag') {
+            $version = '${{ github.ref_name }}'.Substring(1)
+            if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+              throw "Tag '${{ github.ref_name }}' is not a version like v1.2.3 or v1.2.3.4"
+            }
+            $props = @("-p:Version=$version")
+            "iscc=/DMyAppVersion=$version" >> $env:GITHUB_OUTPUT
+          }
+          "props=$($props -join ' ')" >> $env:GITHUB_OUTPUT
+
+      - run: dotnet build GS.Mounts.sln -c Release ${{ steps.version.outputs.props }}
       # One project at a time: together they load the runner so that the tests of real timing fail.
       # A quick run leaves out the tests marked [Trait("Category", "Slow")].
       - name: Test
@@ -42,15 +65,15 @@ jobs:
           dotnet test tests/GS.Mounts.Drivers.Tests -c Release --no-build
           --filter FullyQualifiedName~FaultSoakTests --blame-hang-timeout 15m
 
-      - run: dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
-      - run: dotnet publish src/GS.Mounts.Desktop -c Release -o out/server
+      - run: dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server ${{ steps.version.outputs.props }}
+      - run: dotnet publish src/GS.Mounts.Desktop -c Release -o out/server ${{ steps.version.outputs.props }}
 
       - name: Build the installer
         shell: pwsh
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
-          & $iscc installer\GreenSwampMountsSetup.iss
+          & $iscc ${{ steps.version.outputs.iscc }} installer\GreenSwampMountsSetup.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
 
       - uses: actions/upload-artifact@v7
@@ -59,3 +82,48 @@ jobs:
           name: output
           path: |
             out/installer
+
+  # Publishes a version tag as a GitHub pre-release, with the installer the build job made attached.
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: output
+          path: dist
+
+      - name: Write the release notes from the commits since the previous tag
+        shell: bash
+        run: |
+          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          range="${prev:+$prev..}${GITHUB_REF_NAME}"
+          {
+            echo "## Changes"
+            echo
+            git log "$range" --no-merges --pretty=format:'- %s (%h)'
+            echo
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.exe)
+          if (( ${#files[@]} == 0 )); then echo "::error::No installer was built"; exit 1; fi
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --prerelease --verify-tag \
+            --title "GreenSwamp Mounts ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md
