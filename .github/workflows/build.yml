@@ -99,8 +99,18 @@ jobs:
         shell: pwsh
         run: |
           $app = "$env:CommonProgramFiles\ASCOM\Uninstall\Telescope\GreenSwampMounts"
-          $run = Start-Process (Get-Item "$app\unins000.exe").FullName '/VERYSILENT /SUPPRESSMSGBOXES' -Wait -PassThru
-          if ($run.ExitCode -ne 0) { throw "Uninstall ended with $($run.ExitCode)" }
+          # The server and the window may still be running from the earlier steps, holding the files the uninstaller removes.
+          $left = Get-Process GS.Mounts.LocalServer, GS.Mounts.Desktop -ErrorAction SilentlyContinue
+          if ($left) {
+            Write-Host "Stopping: $($left | ForEach-Object { "$($_.Name) $($_.Id)" })"
+            $left | Stop-Process -Force
+            $left | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+          }
+          $run = Start-Process (Get-Item "$app\unins000.exe").FullName "/VERYSILENT /SUPPRESSMSGBOXES /LOG=$PWD\out\uninstall.log" -Wait -PassThru
+          if ($run.ExitCode -ne 0) {
+            if (Test-Path out\uninstall.log) { Get-Content out\uninstall.log -Tail 40 }
+            throw "Uninstall ended with $($run.ExitCode)"
+          }
           Start-Sleep 5
           foreach ($key in 'HKLM:\SOFTWARE\Classes\ASCOM.GS.Mount1.Telescope',
                            'HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mount1.Telescope') {
@@ -115,4 +125,5 @@ jobs:
             out/installer
             out/conform
             out/install.log
+            out/uninstall.log
             out/platform.log
