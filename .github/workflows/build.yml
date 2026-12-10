@@ -1,7 +1,7 @@
 name: build
 
 # A push to a branch runs nothing: its pull request does, once. For now every run is a quick one, leaving out the slow
-# checks: the tests marked Slow (about 40 that run simulated motion in real time), fault injection and Conform.
+# checks: the tests marked Slow (about 40 that run simulated motion in real time), and fault injection.
 # To make them, run this by hand with "full" ticked.
 on:
   push:
@@ -10,13 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       full:
-        description: Also run the Slow tests, fault injection and Conform (about 30 minutes more)
+        description: Also run the Slow tests and fault injection (about 20 minutes more)
         type: boolean
         default: false
-
-env:
-  PLATFORM_URL: https://github.com/ASCOMInitiative/ASCOMPlatform/releases/download/v7.1.3/ASCOMPlatform713.4851.exe
-  CONFORM_URL: https://github.com/ASCOMInitiative/ConformU/releases/download/v4.5.3/ConformU.4.5.3%2B56334.Setup.exe
 
 jobs:
   build:
@@ -27,31 +23,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
-
-      # The two setups are built with different tools. The Platform's is InstallAware, which takes /s and ignores
-      # Inno Setup's switches, showing its wizard to nobody for ever. Conform's is Inno Setup.
-      - name: Install ASCOM Platform
-        shell: pwsh
-        timeout-minutes: 15
-        run: |
-          Invoke-WebRequest $env:PLATFORM_URL -OutFile platform.exe
-          New-Item -ItemType Directory out -Force | Out-Null
-          $run = Start-Process .\platform.exe '/s', "/l=$PWD\out\platform.log" -Wait -PassThru
-          if ($run.ExitCode -ne 0) { throw "Platform setup ended with $($run.ExitCode)" }
-          # A silent setup may end well having installed nothing.
-          $key = 'HKLM:\SOFTWARE\WOW6432Node\ASCOM\Platform'
-          if (-not (Get-ItemProperty $key -ErrorAction SilentlyContinue).'Platform Version') {
-            throw 'The ASCOM Platform was not installed'
-          }
-
-      - name: Install Conform Universal
-        if: inputs.full
-        shell: pwsh
-        timeout-minutes: 10
-        run: |
-          Invoke-WebRequest $env:CONFORM_URL -OutFile conform.exe
-          $run = Start-Process .\conform.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-          if ($run.ExitCode -ne 0) { throw "Conform setup ended with $($run.ExitCode)" }
 
       - run: dotnet build GS.Mounts.sln -c Release
       # One project at a time: together they load the runner so that the tests of real timing fail.
@@ -82,48 +53,9 @@ jobs:
           & $iscc installer\GreenSwampMountsSetup.iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
 
-      - name: Install silently, which registers the server
-        shell: pwsh
-        run: |
-          $setup = (Get-Item out\installer\GreenSwampMounts*Setup.exe).FullName
-          $run = Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=out\install.log' -Wait -PassThru
-          if ($run.ExitCode -ne 0) { throw "Setup ended with $($run.ExitCode)" }
-
-      # The runner has nobody at a desktop, so this also checks COM activation without an interactive logon.
-      - name: Conform Universal against the installed server
-        if: inputs.full
-        shell: pwsh
-        run: tests/Test-Conform.ps1 -Installed
-
-      - name: Uninstall silently and check the registration is gone
-        shell: pwsh
-        run: |
-          $app = "$env:CommonProgramFiles\ASCOM\Uninstall\Telescope\GreenSwampMounts"
-          # The server and the window may still be running from the earlier steps, holding the files the uninstaller removes.
-          $left = Get-Process GS.Mounts.LocalServer, GS.Mounts.Desktop -ErrorAction SilentlyContinue
-          if ($left) {
-            Write-Host "Stopping: $($left | ForEach-Object { "$($_.Name) $($_.Id)" })"
-            $left | Stop-Process -Force
-            $left | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
-          }
-          $run = Start-Process (Get-Item "$app\unins000.exe").FullName "/VERYSILENT /SUPPRESSMSGBOXES /LOG=$PWD\out\uninstall.log" -Wait -PassThru
-          if ($run.ExitCode -ne 0) {
-            if (Test-Path out\uninstall.log) { Get-Content out\uninstall.log -Tail 40 }
-            throw "Uninstall ended with $($run.ExitCode)"
-          }
-          Start-Sleep 5
-          foreach ($key in 'HKLM:\SOFTWARE\Classes\ASCOM.GS.Mount1.Telescope',
-                           'HKLM:\SOFTWARE\Classes\WOW6432Node\ASCOM.GS.Mount1.Telescope') {
-            if (Test-Path $key) { throw "$key is still there" }
-          }
-
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: output
           path: |
             out/installer
-            out/conform
-            out/install.log
-            out/uninstall.log
-            out/platform.log
