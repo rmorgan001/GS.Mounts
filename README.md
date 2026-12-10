@@ -1,105 +1,159 @@
+<div align="center">
+
 # GreenSwamp Mounts
 
-**One ASCOM telescope server for up to six mounts, each with its own settings and its own web pages.**
+**Run up to six telescope mounts from one friendly app, each with its own settings and its own pages.**
 
 [![build](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml/badge.svg)](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/rmorgan001/GS.Mounts?include_prereleases&label=pre-release)](https://github.com/rmorgan001/GS.Mounts/releases)
+[![Release](https://img.shields.io/github/v/release/rmorgan001/GS.Mounts?include_prereleases&label=download)](https://github.com/rmorgan001/GS.Mounts/releases)
 [![Licence: GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue.svg)](LICENSE)
 
-GreenSwamp Mounts runs quietly in the Windows notification area. Your planetarium, imaging and guiding programs
-connect to it through ASCOM, your scripts drive it through the mount API, and you control everything from a
-desktop window or any browser on the same computer.
+[Download](https://github.com/rmorgan001/GS.Mounts/releases) ·
+[Getting started](#getting-started) ·
+[Features](#features) ·
+[Questions](#questions) ·
+[Support the project](#support-the-project)
 
-> [!WARNING]
-> **Early development: simulator only.** The Sky-Watcher driver is written and tested against a stand-in
-> controller, and the Celestron driver project is empty. Nothing has run on a real mount yet, and the installer has
-> not been tried by hand. See [open items](docs/OPEN-ITEMS.md) for what is not done or not verified.
+![A mount connected to the simulator, with actions, hand control, gauges and a live 3D model](docs/images/mount-dark.png)
 
-## Contents
+</div>
 
-- [Features](#features)
-- [Getting started](#getting-started)
-- [Using the server](#using-the-server)
-- [Scripting](#scripting)
-- [For developers](#for-developers)
-- [Documentation](#documentation)
-- [Licence](#licence)
+## What is it?
+
+GreenSwamp Mounts is an ASCOM telescope server for Windows. It sits quietly in the notification area, near the
+clock, and connects your telescope mounts to the software you already use for planetarium charts, imaging and
+guiding.
+
+You control everything from clear, modern pages: in their own desktop window or in any browser on the same computer.
+A built-in **simulator** means you can explore every button without a telescope, so try it on a cloudy night.
 
 ## Features
 
-- **Up to six mounts at once**, each with its own settings, observing site and pages
-- **ASCOM over COM** for planetarium, imaging and guiding software
-- **A mount API** for your own scripts, in VBScript or any COM-capable language
-- **Web pages for everything**, shown in a native desktop window or your favourite browser
-- **A built-in simulator**, so you can try every feature without a telescope
+**Made for observing**
+
+- **Live 3D model** of your mount that moves as the real one does
+- **Gauges** for each axis, altitude and azimuth at a glance
+- **Hand control** with a choice of rates, guide pulses and **gamepad** support
+- **Spoken messages**, so you can keep your eyes on the sky
+- **Night theme** in deep red to protect your dark-adapted vision, plus Day, Dark, Dusk and your own Custom theme
+- **Bigger or smaller text** at the click of A+ and A−, and an **On top** option to keep the window in view
+
+**Made for your setup**
+
+- **Up to six mounts at once**, each with its own settings and observing site
+- **Works with your ASCOM software**: planetarium, imaging and guiding programs connect as usual
+- **Park, home, limits and tracking rates** set for each mount
+- **Import from GSServer**, so you can bring over the settings you already have
+- **A mount API** for your own scripts
 - **Five languages**: English, German, French, Italian and Chinese
-- **Import from GSServer** to bring over your existing settings
+- **Help built in**: the **?** button opens the help pages in their own tab
+
+## See it in action
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/mount-night.png" alt="The mount page in the red Night theme"></td>
+    <td width="50%"><img src="docs/images/mount-day.png" alt="The mount page in the light Day theme"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Night theme</b>: easy on your night vision</td>
+    <td align="center"><b>Day theme</b>: for setting up in daylight</td>
+  </tr>
+</table>
+
+![The Overview page, showing the health and clients of all six mounts](docs/images/overview.png)
+<p align="center"><b>Overview</b>: all your mounts, their health and their connected programs on one page</p>
 
 ## Getting started
 
-### 1. Check the requirements
+### 1. What you need
 
-- 64-bit Windows 10 or later
-- [ASCOM Platform](https://ascom-standards.org) 7 or later, for ASCOM clients
-- The [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the desktop window. It comes
-  with Windows 11 and current Windows 10. Without it, use **Open in browser** from the tray instead.
+- A 64-bit Windows 10 or 11 PC
+- The free [ASCOM Platform](https://ascom-standards.org) 7 or later, so your astronomy programs can connect
+- The [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the desktop window. It's
+  already part of Windows 11 and current Windows 10. If it's missing, use **Open in browser** instead.
 
 ### 2. Install
 
 Download the setup program from the [Releases page](https://github.com/rmorgan001/GS.Mounts/releases) and run it.
-Releases are pre-releases for now. To build from source instead, see [For developers](#for-developers).
 
-### 3. Try a mount
+### 3. Take it for a spin
 
-1. Start **GreenSwamp Mounts**. Its icon appears in the notification area.
-2. Right-click the icon and choose **Open Desktop** (or **Open in browser**).
-3. Open a mount's setup page and choose the **simulator**.
-4. Connect from your ASCOM software, or move the mount from its page.
+1. Start **GreenSwamp Mounts**. Its icon appears in the notification area, near the clock.
+2. Right-click the icon and choose **Open Desktop**, or **Open in browser** if you prefer.
+3. Open **GS Mount 1**, go to its **Setup** tab and choose the **Simulator**.
+4. Press **Connect**, and watch the 3D model as you move the mount with the hand control.
+5. When you're ready, connect your planetarium or imaging program to **GS Mount 1** through ASCOM.
 
-## Using the server
+## Everyday use
 
-The server has no window of its own. Its pages open in two ways, both from the tray icon menu:
+### Opening the pages
 
-| Menu item | Opens |
+The server has no window of its own. Right-click the tray icon to open its pages:
+
+| Menu item | What it opens |
 |---|---|
-| **Open Desktop** | A native window that shows the pages |
-| **Open in browser** | Your default browser, or another installed browser |
+| **Open Desktop** | The pages in their own app window |
+| **Open in browser** | The pages in your default browser, or another one you choose |
 
-You can also browse to <http://localhost:5050> (the default port). The pages are served to this computer only.
+You can also browse to <http://localhost:5050>. The pages are only available on this computer.
 
 ### The desktop window
 
-- Only one desktop window opens. Starting another brings the first to the front.
-- It remembers its size and position, and takes its title-bar colours from the page theme.
-- Reload it with **F5**, **Ctrl+R** or the title-bar icon menu.
-- Start it on its own with `GS.Mounts.Desktop.exe [address]` (default `http://localhost:5050`).
-- Its log is `%LocalAppData%\GreenSwampMounts\desktop.log`.
+- It remembers its size and position between sessions.
+- Only one opens at a time. Starting another brings the first to the front.
+- Press **F5** or **Ctrl+R** to reload it.
 
-### Tray Options
+### Choosing what opens
 
-The **Tray Options** section of the server page sets:
+In **Tray Options** on the server page you can choose:
 
-- what opens **On startup** and **On first connect** to a mount: the desktop window, a browser or nothing (nothing
-  opens if the desktop window is already open)
-- whether the server starts with Windows
+- what opens **On startup**, and **On first connect** to a mount: the desktop window, a browser, or nothing
+- whether GreenSwamp Mounts **starts with Windows**
 
-### Where your data lives
+### Where your data is kept
 
-| Data | Location |
+| What | Where |
 |---|---|
 | Settings and observing sites | `%ProgramData%\GreenSwampMounts` |
-| Logs | `GS.Mounts` in your Documents folder |
+| Logs | The `GS.Mounts` folder in your Documents |
+| Desktop window log | `%LocalAppData%\GreenSwampMounts\desktop.log` |
 
-Only one copy of the server can run at a time.
+## Questions
 
-### Languages
+**Which mounts does it support?**
+The simulator is ready to use today. A Sky-Watcher driver is in progress but hasn't been tested on a real mount yet,
+and Celestron support is planned. See [open items](docs/OPEN-ITEMS.md) for the latest.
 
-The pages, tray menu, spoken messages and help are in English, German, French, Italian and Chinese. Server error
-messages and log entries are in English only.
+**Can I use it without a telescope?**
+Yes. Choose the **Simulator** on a mount's Setup tab, and everything works as it would with a real mount.
 
-### Command line
+**My script can read the mount but can't move it. Why?**
+New mounts are set to **ASCOM only**, which lets scripts read the mount but not move it. Change **Control** on the
+mount's Setup tab.
 
-| Argument | Effect |
+**Can I run two copies?**
+No, only one copy runs at a time. It already handles up to six mounts.
+
+**Why are some messages in English when I chose another language?**
+The pages, tray menu, spoken messages and help are translated. Server error messages and log entries are in English
+only.
+
+**Someone asked me for my settings to help with a problem. How do I send them?**
+Zip up the `%ProgramData%\GreenSwampMounts` folder. They can open it with the `/datadir` option (see
+[Command line](#command-line)).
+
+## Scripting
+
+[`samples/scripts/MountApi.vbs`](samples/scripts/MountApi.vbs) is a short example that connects to a simulated mount,
+reads its position and moves one axis. The server must be registered, and the mount's **Control** setting must allow
+it to move (see [Questions](#questions)).
+
+## Command line
+
+Most people never need these. They are handy for testing and support.
+
+| Argument | What it does |
 |---|---|
 | `/register`, `/unregister` | Add or remove the machine-wide COM and ASCOM registration (asks for elevation) |
 | `/registeruser`, `/unregisteruser` | The same for the current user only, without elevation, for testing |
@@ -108,15 +162,6 @@ messages and log entries are in English only.
 | `/datadir <folder>` | Use the data in another folder, such as a copy sent for support. Give the full path of an existing folder; logs go to `Logs` inside it |
 | `/noopen` | Open nothing at startup. The Windows sign-in start uses `/atlogin`, which does the same |
 | `/en`, `/de`, `/fr`, `/it`, `/zh` | Use this language for this run |
-
-## Scripting
-
-[`samples/scripts/MountApi.vbs`](samples/scripts/MountApi.vbs) connects to a simulated mount through the mount API,
-reads its position and moves one axis. The server must be registered.
-
-> [!TIP]
-> A new mount is set to **ASCOM only**, which lets a script read it but not move it. Change **Control** on the
-> mount's setup page before running a script that moves the mount.
 
 ## For developers
 
@@ -136,7 +181,8 @@ dotnet run --project src/GS.Mounts.LocalServer
 ```
 
 Warnings are treated as errors. A Debug build copies the desktop window beside the server, so **Open Desktop** works
-from `dotnet run` too.
+from `dotnet run` too. The window can also be started alone: `GS.Mounts.Desktop.exe [address]` (default
+`http://localhost:5050`).
 
 ### Build the installer
 
@@ -177,7 +223,7 @@ removes what it added. Read the notes at the top of a script before running it.
 Tests are in `tests`. `SolutionLayoutTests` holds the references between projects to the rules of the build
 specification.
 
-## Documentation
+### Documentation
 
 - [Open items](docs/OPEN-ITEMS.md): what is not done or not verified
 - [Progress](docs/PROGRESS.md): detailed history and decisions
@@ -185,7 +231,12 @@ specification.
 - Specifications: [settings](docs/specs/settings.md), [observing sites](docs/specs/sites.md),
   [import from GSServer](docs/specs/gsserver-import.md)
 
+## Support the project
+
+GreenSwamp Mounts is free and open source. If it helps you under the stars, you can support its development on
+[GoFundMe](https://www.gofundme.com/f/green-swamp-server). Bug reports and ideas are welcome in
+[Issues](https://github.com/rmorgan001/GS.Mounts/issues).
+
 ## Licence
 
-Copyright © 2019–2026 Rob Morgan. Licensed under the
-[GNU General Public License](LICENSE), version 3 or later.
+Copyright © 2019–2026 Rob Morgan. Licensed under the [GNU General Public License](LICENSE), version 3 or later.
