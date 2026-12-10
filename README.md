@@ -1,54 +1,89 @@
 # GreenSwamp Mounts
 
-An ASCOM telescope server for Windows that serves up to six mounts, each with its own settings and its own web
-pages. It sits in the notification area, serves ASCOM clients over COM, offers scripts a mount API, and shows its
-user interface in a browser.
+**One ASCOM telescope server for up to six mounts, each with its own settings and its own web pages.**
+
+[![build](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml/badge.svg)](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/rmorgan001/GS.Mounts?include_prereleases&label=pre-release)](https://github.com/rmorgan001/GS.Mounts/releases)
+[![Licence: GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue.svg)](LICENSE)
+
+GreenSwamp Mounts runs quietly in the Windows notification area. Your planetarium, imaging and guiding programs
+connect to it through ASCOM, your scripts drive it through the mount API, and you control everything from a
+desktop window or any browser on the same computer.
 
 > [!WARNING]
-> **Early development: simulator only.** The Sky-Watcher driver is written and tested against a stand-in controller,
-> and the Celestron driver project is empty. Nothing has run on a real mount. The installer has not been run by hand;
-> CI builds, installs and uninstalls it. See [open items](docs/OPEN-ITEMS.md).
+> **Early development: simulator only.** The Sky-Watcher driver is written and tested against a stand-in
+> controller, and the Celestron driver project is empty. Nothing has run on a real mount yet, and the installer has
+> not been tried by hand. See [open items](docs/OPEN-ITEMS.md) for what is not done or not verified.
 
-## Requirements
+## Contents
+
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Using the server](#using-the-server)
+- [Scripting](#scripting)
+- [For developers](#for-developers)
+- [Documentation](#documentation)
+- [Licence](#licence)
+
+## Features
+
+- **Up to six mounts at once**, each with its own settings, observing site and pages
+- **ASCOM over COM** for planetarium, imaging and guiding software
+- **A mount API** for your own scripts, in VBScript or any COM-capable language
+- **Web pages for everything**, shown in a native desktop window or your favourite browser
+- **A built-in simulator**, so you can try every feature without a telescope
+- **Five languages**: English, German, French, Italian and Chinese
+- **Import from GSServer** to bring over your existing settings
+
+## Getting started
+
+### 1. Check the requirements
 
 - 64-bit Windows 10 or later
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (see `global.json`)
 - [ASCOM Platform](https://ascom-standards.org) 7 or later, for ASCOM clients
-- The [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (part of Microsoft Edge), for the
-  desktop window. It comes with Windows 11 and current Windows 10; without it, use **Open in browser** from the tray
-- For the installer only: [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+- The [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for the desktop window. It comes
+  with Windows 11 and current Windows 10. Without it, use **Open in browser** from the tray instead.
 
-## Build and test
+### 2. Install
 
-From the repository root:
+Download the setup program from the [Releases page](https://github.com/rmorgan001/GS.Mounts/releases) and run it.
+Releases are pre-releases for now. To build from source instead, see [For developers](#for-developers).
 
-```powershell
-dotnet build GS.Mounts.sln
-dotnet test GS.Mounts.sln
-```
+### 3. Try a mount
 
-Warnings are treated as errors.
+1. Start **GreenSwamp Mounts**. Its icon appears in the notification area.
+2. Right-click the icon and choose **Open Desktop** (or **Open in browser**).
+3. Open a mount's setup page and choose the **simulator**.
+4. Connect from your ASCOM software, or move the mount from its page.
 
-## Run
+## Using the server
 
-```powershell
-dotnet run --project src/GS.Mounts.LocalServer
-```
+The server has no window of its own. Its pages open in two ways, both from the tray icon menu:
 
-The server itself has no window. Its pages open in the desktop window (`GS.Mounts.Desktop`, a native window that
-shows the web pages), which the tray icon's **Open Desktop** item starts. **Open in browser** in the same menu uses
-your default or another installed browser, and you can also browse to <http://localhost:5050> (the default port).
-The pages are served to this computer only. To try a mount, open its setup page and choose the simulator.
+| Menu item | Opens |
+|---|---|
+| **Open Desktop** | A native window that shows the pages |
+| **Open in browser** | Your default browser, or another installed browser |
 
-A Debug build copies the desktop window beside the server, so the tray item works from `dotnet run` too. The window
-can also be started alone: `GS.Mounts.Desktop.exe [address]` (default `http://localhost:5050`). Only one desktop
-window opens; starting another brings the first forward. It remembers its size and place, takes its title-bar
-colours from the page theme, and reloads from the title-bar icon menu, **F5** or **Ctrl+R**. Its log is
-`%LocalAppData%\GreenSwampMounts\desktop.log`.
+You can also browse to <http://localhost:5050> (the default port). The pages are served to this computer only.
 
-The **Tray Options** section of the server page sets what opens **On startup** and **On first connect** to a mount
-(desktop window, browser or nothing; nothing opens if the desktop window is already open) and whether the server
-starts with Windows.
+### The desktop window
+
+- Only one desktop window opens. Starting another brings the first to the front.
+- It remembers its size and position, and takes its title-bar colours from the page theme.
+- Reload it with **F5**, **Ctrl+R** or the title-bar icon menu.
+- Start it on its own with `GS.Mounts.Desktop.exe [address]` (default `http://localhost:5050`).
+- Its log is `%LocalAppData%\GreenSwampMounts\desktop.log`.
+
+### Tray Options
+
+The **Tray Options** section of the server page sets:
+
+- what opens **On startup** and **On first connect** to a mount: the desktop window, a browser or nothing (nothing
+  opens if the desktop window is already open)
+- whether the server starts with Windows
+
+### Where your data lives
 
 | Data | Location |
 |---|---|
@@ -56,6 +91,11 @@ starts with Windows.
 | Logs | `GS.Mounts` in your Documents folder |
 
 Only one copy of the server can run at a time.
+
+### Languages
+
+The pages, tray menu, spoken messages and help are in English, German, French, Italian and Chinese. Server error
+messages and log entries are in English only.
 
 ### Command line
 
@@ -69,16 +109,36 @@ Only one copy of the server can run at a time.
 | `/noopen` | Open nothing at startup. The Windows sign-in start uses `/atlogin`, which does the same |
 | `/en`, `/de`, `/fr`, `/it`, `/zh` | Use this language for this run |
 
-The pages, tray menu, spoken messages and help are in English, German, French, Italian and Chinese. Server error
-messages and log entries are in English only.
-
 ## Scripting
 
 [`samples/scripts/MountApi.vbs`](samples/scripts/MountApi.vbs) connects to a simulated mount through the mount API,
-reads its position and moves one axis. The server must be registered. A new mount is set to **ASCOM only**, which
-lets a script read it but not move it; change **Control** on the mount's setup page first.
+reads its position and moves one axis. The server must be registered.
 
-## Installer
+> [!TIP]
+> A new mount is set to **ASCOM only**, which lets a script read it but not move it. Change **Control** on the
+> mount's setup page before running a script that moves the mount.
+
+## For developers
+
+### Build requirements
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (see `global.json`)
+- For the installer only: [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+
+### Build, test and run
+
+From the repository root:
+
+```powershell
+dotnet build GS.Mounts.sln
+dotnet test GS.Mounts.sln
+dotnet run --project src/GS.Mounts.LocalServer
+```
+
+Warnings are treated as errors. A Debug build copies the desktop window beside the server, so **Open Desktop** works
+from `dotnet run` too.
+
+### Build the installer
 
 ```powershell
 dotnet publish src/GS.Mounts.LocalServer -c Release -o out/server
@@ -86,9 +146,10 @@ dotnet publish src/GS.Mounts.Desktop -c Release -o out/server
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\GreenSwampMountsSetup.iss
 ```
 
-The setup program is written to `out\installer`.
+The setup program is written to `out\installer`. Pushing a version tag such as `v0.2.0` makes CI build that version
+and publish it as a GitHub pre-release with the installer attached.
 
-## End-to-end checks
+### End-to-end checks
 
 These scripts need PowerShell 7 and a Release build. Each registers the server, changes data on this computer and
 removes what it added. Read the notes at the top of a script before running it.
@@ -99,7 +160,7 @@ removes what it added. Read the notes at the top of a script before running it.
 | `tests/Test-Conform.ps1` | ASCOM conformance of a simulated mount | ASCOM Platform, Conform Universal |
 | `tests/Test-Harness.ps1` | A simulated mount, with motion | ASCOM Platform, a clone of GS.TestHarness beside this repository |
 
-## Layout
+### Project layout
 
 | Project (under `src`) | Contents |
 |---|---|
