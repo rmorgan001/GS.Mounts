@@ -1,8 +1,13 @@
 # Sky-Watcher driver: tests on a real mount
 
-Nothing in the driver has run on hardware yet. The tests so far use a fake controller that speaks the wire protocol, so they
-prove the driver does what the command list says, not that a mount agrees. Work down this list, stopping at the first
-failure; the session log (Tools site, Serial timeline) shows every command and reply.
+The driver's automated tests use a fake controller that speaks the wire protocol, so they prove the driver does what
+the command list says, not that a mount agrees. Work down this list, stopping at the first failure; the session log
+(Tools site, Serial timeline) shows every command and reply.
+
+**On hardware so far** (owner's report, 2026-12-09): a Sky-Watcher EQ6 Pro over USB passed ConformU and GS.TestHarness,
+and Cartes du Ciel connected to it. It has not yet been used under the night sky. The checks below are not ticked off
+one by one; which ones those runs cover was not recorded. An earlier ConformU run on 2026-12-05 is in
+`POSITION-READS-VERIFICATION.md`.
 
 Start with the mount unloaded, the clutches locked and a hand on the power switch.
 

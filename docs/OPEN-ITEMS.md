@@ -78,7 +78,7 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
 
 | Item | Checked |
 |---|---|
-| Nothing has run on a real mount. The Sky-Watcher driver is written and tested against a fake controller; the Celestron project is empty. (Rewritten 2026-12-06.) | Yes |
+| Sky-Watcher on a real mount, reported by the owner on 2026-12-09: an EQ6 Pro over USB passed ConformU and GS.TestHarness, and Cartes du Ciel connected to it. **Not yet used under the night sky.** Which build was used, and which of the checks in `SKYWATCHER-REAL-MOUNT-TESTS.md` these cover, was not recorded. The Celestron project is empty. (Rewritten 2026-12-09.) | Yes |
 | The installer is built, installed silently and uninstalled by CI. It has **not been run by hand** on a desktop. | Yes |
 | The COM test scripts (`tests/Test-Com.ps1`) are not run by CI, and have not run since the site properties became writable and the names changed. | CI part |
 | Self-elevation, and elevated with non-elevated clients, are untested on the present server. | |

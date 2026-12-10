@@ -122,8 +122,9 @@ In **Tray Options** on the server page you can choose:
 ## Questions
 
 **Which mounts does it support?**
-The simulator is ready to use today. A Sky-Watcher driver is in progress but hasn't been tested on a real mount yet,
-and Celestron support is planned. See [open items](docs/OPEN-ITEMS.md) for the latest.
+The built-in simulator, and Sky-Watcher mounts. A Sky-Watcher EQ6 Pro connected by USB has passed the ASCOM
+conformance checker (ConformU) and GS.TestHarness, and Cartes du Ciel controls it. Testing under the night sky comes
+next. Celestron support is planned. See [open items](docs/OPEN-ITEMS.md) for the latest.
 
 **Can I use it without a telescope?**
 Yes. Choose the **Simulator** on a mount's Setup tab, and everything works as it would with a real mount.

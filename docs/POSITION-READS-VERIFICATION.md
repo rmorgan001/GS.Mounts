@@ -66,6 +66,12 @@ All 14 issues are the smallest offset rate, 0.05 arc seconds a second for 10 sec
 | Declination | 8 | 14 to 15% | Probably encoder resolution: the readings are 0.0431 or 0.0574, about one step apart over the test |
 | Right ascension | 6 | 6 to 58% | Not established; most are about two steps over the test. Not compared with a run before the position-read change |
 
+### Owner's report, 2026-12-09
+
+A Sky-Watcher EQ6 Pro over USB **passed ConformU and GS.TestHarness**, and Cartes du Ciel connected to it. The build,
+the ConformU issue count and whether the RA offset-rate issues above recurred were not recorded. Not yet used under
+the night sky.
+
 Reads checks 1 to 6 and the failure checks of section 4 have not been done as such. The changes made after
 `949d9f5` have not been run on the real mount; among them, the position snapshot now says whether a slew is a flip or
 an auto home.
