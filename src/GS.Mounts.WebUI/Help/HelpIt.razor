@@ -240,7 +240,7 @@
 
     <section id="dashboard">
         <h2>Usare una montatura</h2>
-        <p>La <strong>X</strong> su un messaggio lo chiude. Ritorna se c’è qualcosa di nuovo da dire. Nella scheda Statistiche, lo stato del collegamento mostra il tempo di andata e ritorno in millisecondi e l’incertezza sull’ora della posizione, con una spia: verde per posizioni buone, gialla per una degradata o trattenuta ora o nell’ultimo minuto, rossa se non ne arrivano.</p>
+        <p>La <strong>X</strong> su un messaggio lo chiude. Ritorna se c’è qualcosa di nuovo da dire.</p>
         <dl>
             <dt>Spostare le schede della pagina principale</dt>
             <dd>Trascinare una scheda per il titolo e rilasciarla su un’altra; Esc annulla. Il browser conserva l’ordine per tutte le montature.</dd>
@@ -248,12 +248,12 @@
             <dd>Gli interruttori <strong>Mostra</strong> sopra le schede della pagina principale tolgono o riportano le azioni, il controllo manuale, i quadranti o il modello 3D. Spegnere il controllo manuale ferma ciò che i suoi pulsanti hanno messo in moto; <strong>FERMA TUTTE LE MONTATURE</strong> resta sempre in cima alla pagina. Una parte spenta non viene disegnata: un modello 3D nascosto non usa la scheda grafica; nella sua scheda è sempre visibile. Ogni browser la ricorda.</dd>
             <dt>Barra delle coordinate</dt>
             <dd>Sotto il nome della montatura: ascensione retta, declinazione, azimut, altezza, angolo orario e tempo
-                siderale, e sotto lo stato della montatura, il lato del pilastro e l’ora. Un doppio clic sull’ascensione
-                retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa. Trascinare una coordinata su un’altra per spostarla; il browser conserva l’ordine.</dd>
+                siderale, e sotto lo stato della montatura e il lato del pilastro. Un doppio clic sull’ascensione
+                retta passa da ore a gradi. Le cifre sbiadite non sono aggiornate: la connessione è scarsa. Trascinare una coordinata su un’altra per spostarla; il browser conserva l’ordine. Accanto al lato del pilastro, quattro spie lampeggiano all’arrivo degli impulsi di guida; diventano rosse se l’inseguimento è spento.</dd>
             <dt>Finestra delle coordinate</dt>
             <dd>L’icona a destra della barra delle coordinate la apre in una finestra separata.</dd>
             <dt>Barra di stato</dt>
-            <dd>In fondo alla finestra: gli angoli dei due assi e il tipo di movimento in corso. Riporta anche UTC, le coordinate in uso e, se la montatura la comunica, la tensione di alimentazione, in rosso sotto 11 V con alimentazione a 12 V o se la montatura la segnala bassa, con una notifica. Accanto al lato del pilastro, quattro spie lampeggiano all’arrivo degli impulsi di guida; diventano rosse se l’inseguimento è spento.</dd>
+            <dd>In fondo alla finestra: gli angoli dei due assi e il tipo di movimento in corso. Riporta anche UTC, le coordinate in uso e, se la montatura la comunica, la tensione di alimentazione, in rosso sotto 11 V con alimentazione a 12 V o se la montatura la segnala bassa, con una notifica. Nella scheda Statistiche, lo stato del collegamento mostra il tempo di andata e ritorno in millisecondi e l’incertezza sull’ora della posizione, con una spia: verde per posizioni buone, gialla per una degradata o trattenuta ora o nell’ultimo minuto, rossa se non ne arrivano.</dd>
             <dt>Azioni</dt>
             <dd><strong>Ferma</strong> chiede conferma e poi ferma tutto su questa montatura: puntamento, movimento e
                 inseguimento, chiunque li abbia avviati. Le altre montature continuano. Attivare o disattivare
@@ -480,7 +480,7 @@
         </ul>
         <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
         <p>I log di sessione, degli errori, del monitor e dei grafici sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni (o quanti impostati nella pagina <strong>Impostazioni</strong>). La disinstallazione li lascia. Le righe sono disposte come quelle di GSServer; dopo l’ora vengono un numero ID, che identifica la voce in ogni log, e la montatura. Ogni montatura ha i propri log di sessione e degli errori, numerati secondo lo slot e conservati in una cartella a parte, ad esempio <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> contiene quelli del server stesso.</p>
-        <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>LatestSettings</code> e le ultime 20 in <code>BackupSettings</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, e alla chiusura regolare. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni e nel menu dell’area di notifica, crea una nuova copia e la comprime con due giorni di log. Le copie e il pacchetto contengono i siti, mai il codice di accesso.</p>
+        <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>LatestSettings</code> e le ultime 20 in <code>BackupSettings</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, e alla chiusura regolare. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni, nel menu dell’area di notifica e in cima all’indice di questa guida, crea una nuova copia e la comprime con due giorni di log. Le copie e il pacchetto contengono i siti, mai il codice di accesso.</p>
         <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto a ogni avvio nella cartella Server dei log (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
     </section>
 

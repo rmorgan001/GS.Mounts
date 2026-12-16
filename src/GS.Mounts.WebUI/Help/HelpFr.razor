@@ -241,7 +241,7 @@
 
     <section id="dashboard">
         <h2>Piloter une monture</h2>
-        <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau. Dans l’onglet Statistiques, l’état de la liaison indique l’aller-retour en millisecondes et l’incertitude sur l’heure de la position, avec un voyant : vert si les positions sont bonnes, orange pour une position dégradée ou retenue à l’instant ou dans la dernière minute, rouge s’il n’en arrive plus.</p>
+        <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
         <dl>
             <dt>Déplacer les cartes de l’onglet principal</dt>
             <dd>Faites glisser une carte par son titre et déposez-la sur une autre ; Échap relâche. Ce navigateur garde l’ordre pour toutes les montures.</dd>
@@ -249,12 +249,12 @@
             <dd>Les interrupteurs <strong>Afficher</strong> au-dessus des cartes de l’onglet principal retirent les actions, la commande manuelle, les cadrans ou le modèle 3D, ou les ramènent. Désactiver la commande manuelle arrête ce que ses boutons ont mis en mouvement ; <strong>ARRÊTER TOUTES LES MONTURES</strong> reste toujours en haut de la page. Une partie désactivée n’est pas du tout dessinée : un modèle 3D masqué ne consomme rien sur la carte graphique ; son propre onglet le montre toujours. Chaque navigateur le retient.</dd>
             <dt>Barre des coordonnées</dt>
             <dd>Sous le nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
-                sidéral, et dessous l’état de la monture, le côté du pilier et l’heure. Un double-clic sur l’ascension
-                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre.</dd>
+                sidéral, et dessous l’état de la monture et le côté du pilier. Un double-clic sur l’ascension
+                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre. À côté du côté du pied, quatre voyants clignotent à chaque impulsion de guidage reçue ; ils passent au rouge si le suivi est coupé.</dd>
             <dt>Fenêtre des coordonnées</dt>
             <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
             <dt>Barre d’état</dt>
-            <dd>En bas de la fenêtre : les angles des deux axes et le type de mouvement en cours. Elle donne aussi l’UTC, les coordonnées utilisées et, si la monture la communique, la tension d’alimentation, en rouge sous 11 V sur une alimentation 12 V ou si la monture la signale faible, avec une notification. À côté du côté du pied, quatre voyants clignotent à chaque impulsion de guidage reçue ; ils passent au rouge si le suivi est coupé.</dd>
+            <dd>En bas de la fenêtre : les angles des deux axes et le type de mouvement en cours. Elle donne aussi l’UTC, les coordonnées utilisées et, si la monture la communique, la tension d’alimentation, en rouge sous 11 V sur une alimentation 12 V ou si la monture la signale faible, avec une notification. Dans l’onglet Statistiques, l’état de la liaison indique l’aller-retour en millisecondes et l’incertitude sur l’heure de la position, avec un voyant : vert si les positions sont bonnes, orange pour une position dégradée ou retenue à l’instant ou dans la dernière minute, rouge s’il n’en arrive plus.</dd>
             <dt>Commandes</dt>
             <dd><strong>Arrêter</strong> demande d’abord, puis arrête tout sur cette monture : pointage, déplacement et
                 suivi, quel qu’en soit l’auteur. Les autres montures continuent. Activez ou coupez le suivi et
@@ -482,7 +482,7 @@
         </ul>
         <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
         <p>Les journaux de session, d’erreurs, du moniteur et des graphiques sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours (ou la durée choisie sur la page <strong>Réglages</strong>). La désinstallation les conserve. Les lignes sont disposées comme celles de GSServer ; après l’heure viennent un numéro d’identification, qui désigne l’entrée dans chaque journal, puis la monture. Chaque monture a ses propres journaux de session et d’erreurs, numérotés selon l’emplacement et rangés dans un dossier à part, par exemple <code>Mount1Logs\GSSessionLog1-…</code> ; <code>ServerLogs</code> contient ceux du serveur lui-même.</p>
-        <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>LatestSettings</code> et les 20 dernières dans <code>BackupSettings</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, et à l’arrêt normal. <strong>Créer un paquet d’assistance</strong>, dans les réglages et le menu de la zone de notification, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
+        <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>LatestSettings</code> et les 20 dernières dans <code>BackupSettings</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, et à l’arrêt normal. <strong>Créer un paquet d’assistance</strong>, dans les réglages, le menu de la zone de notification et en tête du sommaire de cette aide, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
         <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….log</code>, est écrit à chaque démarrage dans le dossier Server des journaux (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
     </section>
 

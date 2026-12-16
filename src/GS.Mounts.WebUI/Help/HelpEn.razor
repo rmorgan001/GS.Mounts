@@ -228,7 +228,7 @@
 
     <section id="dashboard">
         <h2>Operating a mount</h2>
-        <p>The <strong>X</strong> on a message closes it. It comes back if there is something new to say. On the Stats tab, link health shows the round trip in milliseconds and how uncertain the position’s time is, with a light: green for good positions, amber for one degraded or held now or in the last minute, red when none arrive.</p>
+        <p>The <strong>X</strong> on a message closes it. It comes back if there is something new to say.</p>
         <dl>
             <dt>Moving the cards of the Main tab</dt>
             <dd>Drag a card by its heading and drop it on another to move it there; Escape lets go. This browser keeps the order, for every mount.</dd>
@@ -236,12 +236,12 @@
             <dd>The <strong>Show</strong> switches above the Main tab’s cards take the actions, the hand control, the gauges or the 3D model away, or bring them back. Switching the hand control off stops what its buttons set moving; <strong>STOP ALL MOUNTS</strong> is always at the top of the page. A part switched off is not drawn at all, so a hidden 3D model uses no graphics power; the 3D model’s own tab always shows it. Each browser remembers it.</dd>
             <dt>Coordinates bar</dt>
             <dd>Beneath the mount's name: right ascension, declination, azimuth, altitude, hour angle and sidereal time,
-                and under them the mount's state, side of pier and time. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
-                connection is poor. Drag a coordinate along the bar onto another to move it there; the browser keeps the order.</dd>
+                and under them the mount's state, and side of pier. Double-click right ascension to switch between hours and degrees. Faded figures are out of date: the
+                connection is poor. Drag a coordinate along the bar onto another to move it there; the browser keeps the order. Beside the pier side, four lights flash as guide pulses arrive; they turn red for pulses sent with tracking off.</dd>
             <dt>Coordinates window</dt>
             <dd>The icon at the right of the coordinates bar opens it in a window of its own.</dd>
             <dt>Status bar</dt>
-            <dd>Along the bottom of the window: the angles of the two axes and the kind of motion in progress. It also gives UTC, the coordinates in use and, on a mount that reports it, the supply voltage, in red when under 11 V on a 12 V supply or reported low by the mount, with a notice. Beside the pier side, four lights flash as guide pulses arrive; they turn red for pulses sent with tracking off.</dd>
+            <dd>Along the bottom of the window: the angles of the two axes and the kind of motion in progress. It also gives UTC, the coordinates in use and, on a mount that reports it, the supply voltage, in red when under 11 V on a 12 V supply or reported low by the mount, with a notice. On the Stats tab, link health shows the round trip in milliseconds and how uncertain the position’s time is, with a light: green for good positions, amber for one degraded or held now or in the last minute, red when none arrive.</dd>
             <dt>Actions</dt>
             <dd><strong>Stop</strong> asks first, then stops everything on this mount: slewing, moving and tracking,
                 whoever started it. The other mounts carry on. Switch tracking on or off and choose its rate; choose a park
@@ -458,7 +458,7 @@
         </ul>
         <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
         <p>The session, error, monitor and chart logs are in <code>Documents\GS.Mounts</code>, kept for 7 days (or as many as are set on the <strong>Settings</strong> page). Their lines are laid out as GSServer’s, so GSServer’s log tools read them; after the time come an ID number, which names the entry in every log, and the mount. Uninstalling leaves them. Each mount has its own session and error logs, numbered by slot and kept in a folder of its own, such as <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> holds those of the server itself.</p>
-        <p>Copies of the settings and sites are kept there too: the newest in <code>LatestSettings</code> and the last 20 in <code>BackupSettings</code>, taken at start, after saves, before an upgrade, and at a clean exit. <strong>Create support package</strong>, on the Settings page and the tray menu, takes a fresh copy and zips it with two days of logs. The copies and the package hold your site locations, never the access code.</p>
+        <p>Copies of the settings and sites are kept there too: the newest in <code>LatestSettings</code> and the last 20 in <code>BackupSettings</code>, taken at start, after saves, before an upgrade, and at a clean exit. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copies and the package hold your site locations, never the access code.</p>
         <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written to the Server folder of the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 

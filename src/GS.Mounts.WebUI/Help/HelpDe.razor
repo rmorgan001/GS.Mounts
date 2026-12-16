@@ -241,7 +241,7 @@
 
     <section id="dashboard">
         <h2>Eine Montierung bedienen</h2>
-        <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt. Der Verbindungszustand auf dem Statistik-Reiter zeigt die Antwortzeit in Millisekunden und die Unsicherheit der Positionszeit, mit einer Lampe: grün bei guten Positionen, gelb bei einer beeinträchtigten oder gehaltenen, jetzt oder in der letzten Minute, rot, wenn keine eintreffen.</p>
+        <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
         <dl>
             <dt>Karten des Hauptreiters verschieben</dt>
             <dd>Eine Karte an ihrer Überschrift ziehen und auf einer anderen ablegen; Escape lässt los. Der Browser merkt sich die Reihenfolge für alle Montierungen.</dd>
@@ -249,12 +249,12 @@
             <dd>Die Schalter <strong>Anzeigen</strong> über den Karten des Hauptreiters nehmen die Aktionen, die Handsteuerung, die Anzeigen oder das 3D-Modell weg oder holen sie zurück. Das Ausschalten der Handsteuerung hält an, was ihre Tasten in Bewegung gesetzt haben; <strong>ALLE MONTIERUNGEN STOPPEN</strong> steht immer oben auf der Seite. Ein ausgeschalteter Teil wird gar nicht gezeichnet; ein ausgeblendetes 3D-Modell braucht also keine Grafikleistung; auf seinem eigenen Reiter ist es immer zu sehen. Jeder Browser merkt sie sich.</dd>
             <dt>Koordinatenleiste</dt>
             <dd>Unter dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
-                darunter Zustand, Säulenseite und Uhrzeit. Ein Doppelklick auf die Rektaszension wechselt zwischen
-                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge.</dd>
+                darunter Zustand und Säulenseite. Ein Doppelklick auf die Rektaszension wechselt zwischen
+                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge. Neben der Pfeilerseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
             <dt>Koordinatenfenster</dt>
             <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
             <dt>Statusleiste</dt>
-            <dd>Am unteren Fensterrand: die Winkel der beiden Achsen und die Art der laufenden Bewegung. Dort stehen auch UTC, die verwendeten Koordinaten und, wenn die Montierung sie meldet, die Versorgungsspannung, rot unter 11 V bei 12-V-Versorgung oder wenn die Montierung Unterspannung meldet, mit Meldung. Neben der Pfeilerseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
+            <dd>Am unteren Fensterrand: die Winkel der beiden Achsen und die Art der laufenden Bewegung. Dort stehen auch UTC, die verwendeten Koordinaten und, wenn die Montierung sie meldet, die Versorgungsspannung, rot unter 11 V bei 12-V-Versorgung oder wenn die Montierung Unterspannung meldet, mit Meldung. Der Verbindungszustand auf dem Statistik-Reiter zeigt die Antwortzeit in Millisekunden und die Unsicherheit der Positionszeit, mit einer Lampe: grün bei guten Positionen, gelb bei einer beeinträchtigten oder gehaltenen, jetzt oder in der letzten Minute, rot, wenn keine eintreffen.</dd>
             <dt>Aktionen</dt>
             <dd><strong>Stopp</strong> fragt zuerst und hält dann alles an dieser Montierung an: Schwenk, Bewegung und
                 Nachführung, wer auch immer sie gestartet hat. Die anderen Montierungen laufen weiter. Schalten Sie die
@@ -486,7 +486,7 @@
         </ul>
         <p>Die Deinstallation behält diesen Ordner, außer Sie wählen, Ihre Einstellungen zu entfernen.</p>
         <p>Sitzungs-, Fehler-, Monitor- und Diagrammprotokolle liegen in <code>Dokumente\GS.Mounts</code> und werden 7 Tage aufbewahrt (einstellbar auf der Seite <strong>Einstellungen</strong>). Die Deinstallation lässt sie liegen. Die Zeilen sind wie bei GSServer aufgebaut; nach der Zeit folgen eine ID-Nummer, die den Eintrag in jedem Protokoll bezeichnet, und die Montierung. Jede Montierung hat eigene Sitzungs- und Fehlerprotokolle, nach dem Steckplatz nummeriert und in einem eigenen Ordner abgelegt, etwa <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> enthält die des Servers selbst.</p>
-        <p>Dort liegen auch Kopien der Einstellungen und Standorte: die neueste in <code>LatestSettings</code>, die letzten 20 in <code>BackupSettings</code>, angelegt beim Start, nach dem Speichern, vor einer Aktualisierung, und beim geordneten Beenden. <strong>Supportpaket erstellen</strong>, in den Einstellungen und im Infobereich, legt eine neue Kopie an und packt sie mit den Protokollen zweier Tage. Kopien und Paket enthalten Ihre Standorte, nie den Zugangscode.</p>
+        <p>Dort liegen auch Kopien der Einstellungen und Standorte: die neueste in <code>LatestSettings</code>, die letzten 20 in <code>BackupSettings</code>, angelegt beim Start, nach dem Speichern, vor einer Aktualisierung, und beim geordneten Beenden. <strong>Supportpaket erstellen</strong>, in den Einstellungen, im Infobereich und oben im Inhaltsverzeichnis dieser Hilfe, legt eine neue Kopie an und packt sie mit den Protokollen zweier Tage. Kopien und Paket enthalten Ihre Standorte, nie den Zugangscode.</p>
         <p>Eine Datei zur Beschreibung des Computers, <code>GSSEnvironment….log</code>, wird bei jedem Start in den Ordner Server der Protokolle geschrieben (Namen verdeckt, die letzten drei bleiben) und kommt ins Supportpaket. Mit <strong>Entwickleroptionen anzeigen</strong> kann das <strong>Support</strong>-Menü im Infobereich den Server mit einem anderen Ordner voller Supportdaten starten oder alle Montierungen simulieren; solange zeigt ein Banner darauf hin.</p>
     </section>
 
