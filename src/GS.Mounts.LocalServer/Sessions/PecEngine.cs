@@ -553,7 +553,7 @@ public sealed class PecEngine : IDisposable
             if (mount is not null)
             {
                 Worm(mount);
-                start = _unavailable is null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
+                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
                 if (start && OutOfSync(Settings.Model))
                 {
                     // Not played by itself: the owner is asked on the PEC tab or the Actions card.
@@ -855,6 +855,8 @@ public sealed class PecEngine : IDisposable
         }
         catch (Exception e)
         {
+            // Disconnected while it was being asked: there is nothing to report, and the next look sees it has gone.
+            if (!ReferenceEquals(_session.ActiveOrNull, mount)) return null;
             Log(MonitorType.Warning, $"PEC: the mount did not say how many steps its worm has: {e.Message}");
         }
         _wormReported = steps;

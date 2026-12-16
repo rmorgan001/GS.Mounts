@@ -76,6 +76,27 @@ Reads checks 1 to 6 and the failure checks of section 4 have not been done as su
 `949d9f5` have not been run on the real mount; among them, the position snapshot now says whether a slew is a flip or
 an auto home.
 
+### ConformU on the real mount, 2026-12-16
+
+13:30 to 14:04, ConformU 4.6.0-rc.1 on slot 6 (Sky-Watcher EQ6 Pro over USB), with a Debug build of `1759a31`:
+**0 errors, 14 issues, 0 configuration alerts, 0 timing issues** (119 members timed). The same counts as on
+2026-12-05. The session log shows no rejected positions, safe stops, lost link or timeouts.
+
+All 14 issues are again the 0.05 arc seconds a second offset rate, for 10 seconds, against a 5% tolerance:
+
+| Axis | Issues | Out by | Cause |
+|---|---|---|---|
+| Declination | 8 | 13.8% | Probably encoder resolution: the reading, 0.0431, is 3 steps in the 10 seconds where about 3.5 are due |
+| Right ascension, hour angle +3 h and +9 h | 2 | 5.4 to 5.5% | Not established; just outside the tolerance |
+| Right ascension, hour angle -9 h and -3 h | 4 | 52 to 58% | Not established. All read about 0.027 arc seconds a second the same way (0.18% of sidereal, the axis slow) |
+
+Other warnings in the session log:
+
+- `:W1060100` and `:W2060100` (full current at low speed) are refused by this mount on each connection, with no
+  visible effect.
+- "PEC: the mount did not say how many steps its worm has ... not connected", once, when the first connection was
+  dropped after half a second. Fixed after this run: PEC says nothing about a mount that has gone.
+
 ## 2. Review these changes in behaviour
 
 | Change | Before |
