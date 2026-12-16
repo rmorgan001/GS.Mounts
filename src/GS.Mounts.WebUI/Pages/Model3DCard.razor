@@ -47,9 +47,6 @@
                 <aside class="coord-grid @PanelPlace @(State.Stale ? "stale" : "")"
                        @ref="_panel" aria-label="@Text["Coordinates"]">
                     <header class="grid-head">
-                        <span class="cp-live @(State.Snapshot?.Link == LinkState.Connected ? "on" : "")">
-                            <span class="dot" aria-hidden="true"></span>@LinkText
-                        </span>
                         @ConnectButton
                     </header>
                     <dl class="grid-rows">
@@ -200,13 +197,6 @@
     public MountDashboardViewModel View { get; set; } = default!;
 
     private MountPanelState State => View.State;
-
-    private string LinkText => State.Snapshot switch
-    {
-        null => Text["Offline"],
-        { Link: LinkState.Connected } => Text["Live"],
-        var s => Text["Link" + s.Link]
-    };
 
     // As the page's coordinates bar writes them, less those unticked.
     private IEnumerable<CoordinateItem> Shown =>

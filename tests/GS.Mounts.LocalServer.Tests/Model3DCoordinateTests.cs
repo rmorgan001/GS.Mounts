@@ -136,7 +136,6 @@ public sealed class Model3DCoordinateTests : IDisposable
 
         front.ShouldContain($"class=\"coord-grid {classes}");
         Labels(front).Length.ShouldBe(6);
-        front.ShouldContain("Live");
         front.ShouldContain("At home");
         front.ShouldContain($"heading {compass}");
         front.ShouldNotContain("class=\"coords\"");

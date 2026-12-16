@@ -305,8 +305,6 @@ Fermare le montature e uscire?</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Mantieni questa finestra del browser sopra tutte le altre</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>Funziona solo in un browser sul computer che esegue il server.</value></data>
   <data name="Version" xml:space="preserve"><value>Versione {0}</value></data>
-  <data name="Live" xml:space="preserve"><value>In diretta</value></data>
-  <data name="Offline" xml:space="preserve"><value>Non in linea</value></data>
   <data name="Slewing" xml:space="preserve"><value>In puntamento</value></data>
   <data name="RaUnitsNote" xml:space="preserve"><value>Doppio clic per passare da ore a gradi</value></data>
   <data name="StateYes" xml:space="preserve"><value>{0}: sì</value></data>

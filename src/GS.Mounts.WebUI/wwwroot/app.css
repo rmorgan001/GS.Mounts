@@ -237,7 +237,7 @@ main:has(> h2.full-page) .cards.actions { grid-template-columns: minmax(0, 28rem
 .coord-grid.pos-right { left: auto; right: .6rem; }
 .coord-grid.horizontal { right: .6rem; width: auto; max-height: 48%; flex-direction: row; flex-wrap: wrap; align-items: center; }
 .coord-grid.pos-bottom { top: auto; bottom: .6rem; }
-.grid-head { position: static; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .6rem .3rem; min-height: 0; border: 0; }
+.grid-head { position: static; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding: .5rem .6rem .3rem; min-height: 0; border: 0; }
 .grid-head::before { content: none; }
 .grid-rows { margin: 0; padding: 0 .4rem .3rem; }
 .grid-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .25rem .3rem; }
@@ -491,10 +491,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .coord-panel { position: relative; min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .coord-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--yellow) 70%, transparent); opacity: .85; }
 .cp-main { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .45rem .75rem .35rem; }
-.cp-live { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .55rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mare); }
-.cp-live .dot, .cp-state .flag .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--line-strong); }
-.cp-live.on { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: var(--green-soft); color: var(--green); }
-.cp-live.on .dot { background: var(--green); }
+.cp-state .flag .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--line-strong); }
 .coord-panel dl.cp-rows { display: flex; flex-wrap: wrap; flex: 1; margin: 0; }
 .cp-row { flex: 0 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .2rem; padding: .15rem .25rem; border-radius: var(--radius-sm); }
 .cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }

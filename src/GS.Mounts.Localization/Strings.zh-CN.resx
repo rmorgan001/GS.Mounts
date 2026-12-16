@@ -305,8 +305,6 @@
   <data name="OnTopNote" xml:space="preserve"><value>让此浏览器窗口保持在其他窗口之上</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>仅在运行服务器的电脑上的浏览器中有效。</value></data>
   <data name="Version" xml:space="preserve"><value>版本 {0}</value></data>
-  <data name="Live" xml:space="preserve"><value>实时</value></data>
-  <data name="Offline" xml:space="preserve"><value>离线</value></data>
   <data name="Slewing" xml:space="preserve"><value>转向中</value></data>
   <data name="RaUnitsNote" xml:space="preserve"><value>双击可在小时与角度之间切换</value></data>
   <data name="StateYes" xml:space="preserve"><value>{0}：是</value></data>
