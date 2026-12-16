@@ -65,6 +65,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The beep's length in milliseconds, as typed.</summary>
     public string BeepDuration { get; set; } = "200";
 
+    /// <summary>The days logs are kept, as typed.</summary>
+    public string LogRetentionDays { get; set; } = "7";
+
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
 
@@ -229,6 +232,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
+        LogRetentionDays = saved.LogRetentionDays.ToString(CultureInfo.CurrentCulture);
         ErrorMessage = null;
     }
 
@@ -250,6 +254,11 @@ public sealed class ServerSettingsViewModel : ObservableObject
             ErrorMessage = "The beep's length must be a whole number";
             return false;
         }
+        if (!int.TryParse(LogRetentionDays, NumberStyles.Integer, CultureInfo.CurrentCulture, out var days))
+        {
+            ErrorMessage = "The days logs are kept must be a whole number";
+            return false;
+        }
         try
         {
             // Laid over the saved settings, which hold more than this page edits.
@@ -265,7 +274,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 VoiceOn = VoiceOn,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,
-                BeepDuration = length
+                BeepDuration = length,
+                LogRetentionDays = days
             });
             Load();
             return true;

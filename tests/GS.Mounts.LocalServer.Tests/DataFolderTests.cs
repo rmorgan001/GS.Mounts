@@ -356,6 +356,20 @@ public sealed class DataFolderTests : IDisposable
     }
 
     [Fact]
+    public async Task The_help_s_contents_begin_with_the_support_package()
+    {
+        Fill(_normal, "usual");
+        using var snapshots = Taking(_normal);
+
+        var page = await Page("/help", new SupportTools(snapshots, _logs, null, false, _ => { }, Choices));
+
+        var contents = page[page.IndexOf("class=\"help-toc\"", StringComparison.Ordinal)..];
+        var button = contents.IndexOf("Create support package</button>", StringComparison.Ordinal);
+        button.ShouldBeGreaterThan(0);
+        button.ShouldBeLessThan(contents.IndexOf("<ol", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task With_an_override_the_package_is_not_offered()
     {
         var page = await Page("/settings", new SupportTools(null, "", _support, false, _ => { }, Choices));

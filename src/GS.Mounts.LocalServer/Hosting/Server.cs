@@ -179,7 +179,8 @@ internal static class Server
                 StartupInformation.AscomPlatformVersion),
             (failed, message) => snapshotNews(failed, message)), clock);
         var settings = data.Settings;
-        using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging);
+        using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging,
+            settings.Server.LogRetentionDays);
         // Each mount's session log begins by saying that GS.Mounts wrote it and which mount it is.
         // Then every setting of that mount (or of the server, for slot 0), as GSServer logs its settings.
         monitor.SessionHeader = slot => [.. StartupInformation.Header(typeof(Server).Assembly, slot),

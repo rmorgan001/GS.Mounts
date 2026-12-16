@@ -464,6 +464,11 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .help-toc li { margin: .25rem 0; }
 .help-toc a { color: var(--moon); text-decoration: none; }
 .help-toc a:hover { color: var(--green); text-decoration: underline; }
+.help-package { margin: 0 0 .8rem; }
+.help-package button { padding: 0; border: 0; background: none; color: var(--moon); font: inherit; font-size: .92rem; font-weight: 700; text-align: left; cursor: pointer; }
+.help-package button:hover:not(:disabled) { color: var(--green); text-decoration: underline; }
+.help-package button:disabled { opacity: .55; cursor: default; }
+.help-package .message { margin: .4rem 0 0; font-size: .82rem; overflow-wrap: anywhere; }
 .help-text { flex: 1; min-width: 0; padding: 1rem 1.5rem 3rem; overflow-y: auto; scroll-behavior: smooth; }
 .help-text > * { max-width: 48rem; }
 .help-text .lead { margin-top: 0; font-size: 1.05rem; }
@@ -506,6 +511,11 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-state .flag.on .dot { background: var(--green); }
 .cp-state .flag.busy { border-color: var(--yellow); color: var(--moon); }
 .cp-state .flag.busy .dot { background: var(--yellow); }
+.cp-state .guide-activity { display: inline-flex; align-items: center; gap: .35rem; }
+.cp-state .pulse-light { display: inline-flex; align-items: center; justify-content: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--line-strong); border-radius: 50%; font-size: 1rem; font-weight: 700; color: var(--mare); }
+.cp-state .pulse-light.lit { border-color: var(--green); background: var(--green); color: var(--green-ink); }
+.cp-state .refused .pulse-light { border-color: var(--yellow); }
+.cp-state .refused .pulse-light.lit { border-color: var(--red); background: var(--red); color: var(--red-ink); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ===== Status bar: one line at the foot of the window, its text sized to the window's width ===== */
@@ -517,6 +527,18 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .status-bar dt { font-size: 1em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .status-bar dd { margin: 0; min-width: 5.6em; font-family: var(--font-code); color: var(--moon); font-variant-numeric: tabular-nums; }
 .status-bar.stale dd { opacity: .45; }
+.link-health svg { display: block; width: 100%; max-width: 13rem; margin: 0 auto; }
+.link-health .dial { fill: none; stroke: var(--line-strong); stroke-width: 9; }
+.link-health .needle { fill: var(--yellow); }
+.link-health .ticks { stroke: var(--mare); stroke-width: .8; }
+.link-health .hub { fill: var(--moon); }
+.link-health text { fill: var(--mare); font-size: 7px; }
+.link-health text.figure { fill: var(--moon); font-family: var(--font-code); font-size: 9px; }
+.quality-light::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border-radius: 50%; vertical-align: -1px; background: currentColor; }
+.quality-light.green { color: var(--green); }
+.quality-light.amber { color: var(--yellow); }
+.quality-light.red { color: var(--red); }
+.status-bar .supply-low dt, .status-bar .supply-low dd { color: var(--red); font-weight: 700; }
 
 /* ===== The dashboard's cards: Move is only as wide as its buttons ===== */
 .cards.dash { display: flex; flex-wrap: wrap; align-items: flex-start; }
@@ -941,21 +963,40 @@ main > .mount-page > .cards.dash > section { align-self: stretch; }
 .cards.dash > section.gauges-card { position: relative; }
 .gauges-window .cards.dash > section.gauges-card { flex: 1 1 100%; overflow: auto; }
 .gauges-card label.check { margin-bottom: 4px; }
-.gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 8px; align-content: start; }
+.gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; align-content: start; }
 .gauge { margin: 0; text-align: center; }
-.gauge svg { display: block; width: 100%; max-width: 11rem; margin: 0 auto; }
-.gauge figcaption { font-size: .78rem; color: var(--mare); }
+.gauge svg { display: block; width: 100%; max-width: 8rem; margin: 0 auto; }
+.gauge figcaption { font-size: .72rem; line-height: 1.2; color: var(--mare); }
 .gauge .dial { fill: none; stroke: var(--line-strong); stroke-width: 9; }
 .gauge .ticks { stroke: var(--mare); stroke-width: .8; }
 .gauge .needle { fill: var(--yellow); }
 .gauge .hub { fill: var(--moon); }
 .gauge text { fill: var(--mare); font-size: 7px; }
 .gauge text.figure { fill: var(--moon); font-family: var(--font-code); font-size: 9px; font-variant-numeric: tabular-nums; }
+.gauge figcaption .motion { display: block; font-weight: 700; }
 .gauge.stale { opacity: .45; }
+.gauge .band-red, .gauge .band-amber, .gauge .band-green { fill: none; stroke-width: 9; }
+.gauge .band-red { stroke: var(--red); }
+.gauge .band-amber { stroke: var(--yellow); }
+.gauge .band-green { stroke: var(--green); }
+.gauge.headroom .needle { fill: var(--moon); }
+.gauge.motion-tracking .needle { fill: var(--green); }
+.gauge.motion-tracking figcaption .motion { color: var(--green); }
+.gauge.motion-guiding .needle { fill: var(--yellow); }
+.gauge.motion-guiding figcaption .motion { color: var(--yellow); }
+.gauge.motion-slewing .needle { fill: var(--moon); }
+.gauge.motion-slewing figcaption .motion { color: var(--moon); }
+.gauge.motion-stopped .needle { fill: var(--mare); }
+.gauge.motion-unexpected .dial, .gauge.motion-offrate .dial { stroke: var(--red); }
+.gauge.motion-unexpected .needle, .gauge.motion-offrate .needle { fill: var(--red); }
+.gauge.motion-unexpected figcaption .motion { color: var(--red); }
+.gauge.motion-offrate figcaption .motion { color: var(--red); }
+.gauge .flip-window { fill: none; stroke: var(--green); stroke-width: 9; }
+.gauge text.limit { fill: var(--green); font-family: var(--font-code); font-size: 8px; font-weight: 700; }
 /* In a window of their own the gauges grow and shrink with the window: as wide as their column, and no taller than
    half of what is left below the heading and the check box, so that all four are in view. The page is drawn at
    three quarters of its size, so the height left is scaled back up by that. */
-.gauges-window .gauge svg { max-width: min(100%, calc((100vh - 14rem) / 1.5)); }
+.gauges-window .gauge svg { max-width: min(100%, max(6rem, calc((100vh - 12rem) / 4))); }
 
 /* Green Swamp's moon, where a mount not connected has nothing else to show. Its edges fade into any theme. */
 main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem; }
@@ -1127,6 +1168,11 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-dial .needle { stroke: var(--yellow); stroke-width: 2.5; stroke-linecap: round; }
 .pec-dial .big { font-size: 1.15rem; color: var(--moon); }
 .pec-dial .small { font-size: .7rem; color: var(--mare); }
+.pec-dial.lost .arc, .pec-dial.lost .needle { stroke: var(--line-strong); }
+.pec-dial.lost .big { color: var(--mare); }
+.pec-worm { display: flex; flex-direction: column; align-items: center; flex: none; max-width: 11rem; text-align: center; }
+.pec-worm p { margin: 4px 0 0; font-size: .75rem; color: var(--mare); overflow-wrap: anywhere; }
+.pec-worm p.pec-worm-lost { color: var(--yellow); font-weight: 700; }
 .pec-controls { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 16rem; }
 .pec-slider { display: grid; grid-template-columns: 9rem auto minmax(8rem, 1fr) auto 4.5rem; align-items: center; gap: 8px; max-width: 42rem; font-size: .9rem; }
 .pec-slider label { margin: 0; }

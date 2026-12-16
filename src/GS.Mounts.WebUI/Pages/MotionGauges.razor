@@ -1,0 +1,127 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+
+@* How fast each axis really turns, coloured by what it should be doing, and a German mount's hour angle limits. *@
+@foreach (var (key, speed) in new[] { ("RaSpeed", State.Speed1), ("DecSpeed", State.Speed2) })
+{
+    var name = Text["Gauge" + key].Value;
+    // A still axis says so by its needle; only what is under way, or wrong, is named.
+    var motion = speed is null || speed.Motion == AxisMotion.Stopped ? "" : Text["Motion" + speed.Motion].Value;
+    <figure class="gauge @(State.Stale ? "stale" : "") @(speed is null ? "" : "motion-" + speed.Motion.ToString().ToLowerInvariant())" data-gauge="@key">
+        <svg viewBox="-50 -50 100 79" role="img" aria-label="@($"{name} {Multiple(speed)} {motion}")">
+            <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
+            <text class="side" x="-34" y="9" text-anchor="middle">0</text>
+            <text class="side" x="34" y="9" text-anchor="middle">1000×</text>
+            @* The scale is by ratio, so the middle of the dial is not the middle figure: mark what is where. *@
+            @foreach (var mark in new[] { 1, 10, 100 })
+            {
+                var (x, y) = At(Sweep(mark), 28);
+                <g>
+                    <path class="ticks" d="M0 -44.5V-35.5" transform="rotate(@Number(Sweep(mark)))" />
+                <text class="side" x="@Number(x)" y="@Number(y + 2)" text-anchor="middle">@(mark)×</text>
+                </g>
+            }
+            @if (speed?.Sidereal is { } times)
+            {
+                <path class="needle" d="M-2.5 0L0 -38L2.5 0Z" transform="rotate(@Number(Sweep(times)))" />
+            }
+            <circle class="hub" r="3.5" />
+            <text class="figure" y="17" text-anchor="middle">@Multiple(speed)</text>
+            <text y="26" text-anchor="middle">@(speed?.DegreesPerSecond is { } d ? Math.Abs(d).ToString("0.0000", CultureInfo.InvariantCulture) + "°/s" : "--")</text>
+        </svg>
+        @* What it is doing goes under the name, so that the name stands close to its dial. *@
+        <figcaption>@name<span class="motion">@motion</span></figcaption>
+    </figure>
+}
+@if (State.Meridian is { } meridian)
+{
+    var name = Text["GaugeHourAngle"].Value;
+    var left = meridian.SecondsLeft is { } seconds ? Duration(seconds) : "--";
+    var then = meridian.SecondsLeft is null ? "" : Text["Meridian" + meridian.Action].Value;
+    <figure class="gauge @(State.Stale ? "stale" : "")" data-gauge="HourAngle">
+        <svg viewBox="-50 -50 100 100" role="img" aria-label="@($"{name} {left} {then}")">
+            <circle class="dial" r="40" />
+            <path class="flip-window" d="@Arc(-meridian.EastDegrees, meridian.WestDegrees)" />
+            <path class="ticks" d="M0 -46V-34M46 0H34M-46 0H-34M0 46V34" />
+            @* Each flip angle, its own side of the meridian mark; placed apart so that small ones do not overlap. *@
+            <text class="limit" x="-4" y="-24" text-anchor="end">@(Number(meridian.EastDegrees))°</text>
+            <text class="limit" x="4" y="-24" text-anchor="start">@(Number(meridian.WestDegrees))°</text>
+            <text class="side" x="-30" y="3" text-anchor="start">@Text["GuideEast"]</text>
+            <text class="side" x="30" y="3" text-anchor="end">@Text["GuideWest"]</text>
+            <path class="needle" d="M-2.5 0L0 -38L2.5 0Z" transform="rotate(@Number(meridian.HourAngleHours * 15))" />
+            <circle class="hub" r="3.5" />
+            <text class="figure" y="20" text-anchor="middle">@left</text>
+            <text y="30" text-anchor="middle">@then</text>
+        </svg>
+        <figcaption>@name</figcaption>
+    </figure>
+}
+
+@* How far the nearest limit is, whichever it is, so that one look says whether the mount can be left. *@
+@{
+    var nearest = State.Headroom;
+    var limit = nearest is null ? "" : Text["Headroom" + nearest.Kind].Value;
+    var distance = nearest is null ? "--"
+        : Math.Max(0, nearest.Degrees).ToString(nearest.Degrees < 10 ? "0.0" : "0", CultureInfo.InvariantCulture) + "°";
+}
+<figure class="gauge headroom @(State.Stale ? "stale" : "")" data-gauge="Headroom"
+        title="@(nearest is { Acts: false } ? Text["HeadroomNoAction"].Value : null)">
+    <svg viewBox="-50 -50 100 89" role="img" aria-label="@($"{Text["LimitHeadroom"]} {limit} {distance}")">
+        <path class="band-red" d="@Arc(Span(0), Span(Red))" />
+        <path class="band-amber" d="@Arc(Span(Red), Span(Amber))" />
+        <path class="band-green" d="@Arc(Span(Amber), Span(Full))" />
+        <text class="side" x="-34" y="9" text-anchor="middle">0°</text>
+        <text class="side" x="34" y="9" text-anchor="middle">@(Full)°</text>
+        @if (nearest is not null)
+        {
+            <path class="needle" d="M-2.5 0L0 -38L2.5 0Z" transform="rotate(@Number(Span(nearest.Degrees)))" />
+        }
+        <circle class="hub" r="3.5" />
+        <text class="figure" y="17" text-anchor="middle">@distance</text>
+        <text y="26" text-anchor="middle">@limit</text>
+    </svg>
+    <figcaption>@Text["LimitHeadroom"]</figcaption>
+</figure>
+
+@code {
+    // The headroom dial's length and where its bands change, in degrees.
+    private const double Red = 5, Amber = 15, Full = 45;
+
+    private static double Span(double degrees) => Math.Clamp(degrees / Full, 0, 1) * 180 - 90;
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Multiple(AxisReading? speed) => speed?.Sidereal is { } times
+        ? times.ToString(times < 10 ? "0.00" : "0", CultureInfo.InvariantCulture) + "×"
+        : "--";
+
+    // A point of the dial, so many degrees clockwise from the top.
+    private static (double X, double Y) At(double degrees, double radius) =>
+        (radius * Math.Sin(degrees * Math.PI / 180), -radius * Math.Cos(degrees * Math.PI / 180));
+
+    // Nought to 1000 times sidereal, spaced so that tracking and guiding can be told apart beside a slew.
+    private static double Sweep(double times) => Math.Min(Math.Log10(1 + times) / 3, 1) * 180 - 90;
+
+    private static string Duration(double seconds)
+    {
+        var span = TimeSpan.FromSeconds(seconds);
+        return string.Create(CultureInfo.InvariantCulture, $"{(int)span.TotalHours}:{span.Minutes:00}:{span.Seconds:00}");
+    }
+
+    // A piece of the dial, in degrees clockwise from the top; the limits are 45 degrees at most either side.
+    private static string Arc(double from, double to)
+    {
+        string Point(double degrees)
+        {
+            var a = degrees * Math.PI / 180;
+            return $"{Number(40 * Math.Sin(a))} {Number(-40 * Math.Cos(a))}";
+        }
+
+        return $"M{Point(from)}A40 40 0 0 1 {Point(to)}";
+    }
+}

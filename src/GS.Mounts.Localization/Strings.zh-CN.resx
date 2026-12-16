@@ -1434,4 +1434,40 @@
   <data name="PecNeedsPeriod" xml:space="preserve"><value>蜗杆转一圈所需的时间：蜗杆一圈的步数除以轴一圈的步数，再乘以一个恒星日。一次采集至少覆盖一个蜗杆周期。蜗杆步数改变时，该值也随之改变。</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>连接赤道仪？</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>断开赤道仪？</value></data>
+  <data name="LogRetentionDays" xml:space="preserve"><value>日志保留天数</value></data>
+  <data name="HintLogRetentionDays" xml:space="preserve"><value>日志文件保留的天数，1 到 365。更早的文件在 GS.Mounts 启动时删除</value></data>
+  <data name="GaugeRaSpeed" xml:space="preserve"><value>赤经轴速度</value></data>
+  <data name="GaugeDecSpeed" xml:space="preserve"><value>赤纬轴速度</value></data>
+  <data name="GaugeHourAngle" xml:space="preserve"><value>翻转角</value></data>
+  <data name="MotionStopped" xml:space="preserve"><value>静止</value></data>
+  <data name="MotionTracking" xml:space="preserve"><value>跟踪</value></data>
+  <data name="MotionGuiding" xml:space="preserve"><value>导星</value></data>
+  <data name="MotionSlewing" xml:space="preserve"><value>转向中</value></data>
+  <data name="MotionUnexpected" xml:space="preserve"><value>异常运动</value></data>
+  <data name="MotionOffRate" xml:space="preserve"><value>速度异常</value></data>
+  <data name="MeridianStopTracking" xml:space="preserve"><value>到达限位后停止</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>到达限位后归位</value></data>
+  <data name="MeridianNothing" xml:space="preserve"><value>到达限位后无动作</value></data>
+  <data name="SupplyVoltage" xml:space="preserve"><value>电源</value></data>
+  <data name="SupplyLow" xml:space="preserve"><value>过低</value></data>
+  <data name="GuideActivityTip" xml:space="preserve"><value>收到的导星脉冲</value></data>
+  <data name="GuideRefused" xml:space="preserve"><value>跟踪关闭时收到导星脉冲，未执行</value></data>
+  <data name="PecModelLoaded" xml:space="preserve"><value>模型：{0}</value></data>
+  <data name="PecNoModelLoaded" xml:space="preserve"><value>未加载模型</value></data>
+  <data name="PecLikelyOutOfSync" xml:space="preserve"><value>很可能不同步</value></data>
+  <data name="LimitHeadroom" xml:space="preserve"><value>限位余量</value></data>
+  <data name="HeadroomHorizon" xml:space="preserve"><value>地平</value></data>
+  <data name="HeadroomHourAngleEast" xml:space="preserve"><value>翻转角东</value></data>
+  <data name="HeadroomHourAngleWest" xml:space="preserve"><value>翻转角西</value></data>
+  <data name="HeadroomAxis1" xml:space="preserve"><value>轴1</value></data>
+  <data name="HeadroomAxis2" xml:space="preserve"><value>轴2</value></data>
+  <data name="HeadroomReached" xml:space="preserve"><value>已到达限位：{0}</value></data>
+  <data name="HeadroomNoAction" xml:space="preserve"><value>到达该处时赤道仪不会停止。</value></data>
+  <data name="LinkHealthTitle" xml:space="preserve"><value>链路状况</value></data>
+  <data name="LinkRoundTrip" xml:space="preserve"><value>往返时间</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>位置正常</value></data>
+  <data name="QualityDegraded" xml:space="preserve"><value>位置质量下降：两轴读取间隔过大</value></data>
+  <data name="QualityHeld" xml:space="preserve"><value>位置保持：最新读数不合理</value></data>
+  <data name="QualityDropped" xml:space="preserve"><value>位置现已正常；{0} 秒前曾下降</value></data>
+  <data name="QualityLost" xml:space="preserve"><value>未收到赤道仪位置</value></data>
 </root>

@@ -88,6 +88,13 @@
             </FieldHelp>
         </section>
 
+        <section data-card="logs">
+            <h3>@Text["Logs"]</h3>
+            <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
+                <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
+            </FieldHelp>
+        </section>
+
         <section data-card="clock">
             <h3>@Text["Clock"]</h3>
             <FieldHelp About="@(Text["ClockOffset"])" Note="@Text["TipClockOffset"]">

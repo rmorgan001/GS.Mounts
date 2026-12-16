@@ -30,7 +30,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// code, which are the reference when a controller does something the command list does not say.
 /// </summary>
 public sealed class SkyWatcherDriver
-    : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, IGoToPulse, IFirmwareReport, IRawCommandGuard,
+    : IAxisMountDriver, IHomeSensor, ISnapPorts, IMountInformation, ISupplyVoltage, IGoToPulse, IFirmwareReport, IRawCommandGuard,
         IStopSafety, IPPec, ITrackingOffset
 {
     // Counter zero is 0x800000 on the wire.
@@ -902,6 +902,8 @@ public sealed class SkyWatcherDriver
             return null;
         }
     }
+
+    public SupplyReading ReadSupply() => new(ControllerVoltage(), _lowVoltage);
 
     // :qx030000 on axis 1, in hundredths of a volt. A controller without it refuses, or answers nothing but zero.
     private double? ControllerVoltage()

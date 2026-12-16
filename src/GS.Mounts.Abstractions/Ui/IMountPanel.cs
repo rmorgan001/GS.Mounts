@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -54,6 +55,13 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Choices">What the mount's pages ask first and disable, as set up.</param>
 /// <param name="Home">Where home is, in mount angles; null while not connected.</param>
 /// <param name="UsualPark">The mount type's usual park position, in mount angles; null while not connected.</param>
+/// <param name="Speed1">Axis 1 as measured from its positions, or null when not connected or stale.</param>
+/// <param name="Speed2">The same for axis 2.</param>
+/// <param name="Meridian">A German mount set against its hour angle limits, or null.</param>
+/// <param name="Supply">The supply as the mount last reported it, or null.</param>
+/// <param name="Guiding">The guide pulses just arrived, or null when not connected.</param>
+/// <param name="Headroom">The nearest limit, or null when parked, not connected or there is none.</param>
+/// <param name="Health">How the link is doing, or null before a position or when not connected.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -64,7 +72,9 @@ public sealed record MountPanelState(
     AutoHomeOutcome? AutoHomeOutcome = null, bool NorthernDeclinationMirrored = false,
     bool FlipAvailable = false, EquatorialSystem? Coordinates = null, PPecState? PPec = null,
     OpticsSettings? Optics = null, PanelChoices? Choices = null,
-    SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null);
+    SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
+    AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
+    SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null);
 
 /// <summary>The setup choices that change what a mount's pages do.</summary>
 /// <param name="ConfirmPark">Park asks first.</param>

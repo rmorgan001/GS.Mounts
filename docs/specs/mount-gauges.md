@@ -1,0 +1,31 @@
+# Gauges that show what the mount is really doing
+
+## Why
+
+A mount can move while it reports that it is neither slewing nor tracking (seen with a runaway under GSServer:
+`Slewing = False`, `Tracking = False`). These displays make that obvious, from readings rather than from what the mount
+says.
+
+## What is shown
+
+- **Axis speed**, one dial per axis, in the Gauges card: a multiple of sidereal and °/s, averaged over about a second
+  from the positions read. Stopped, tracking, guiding or slewing; red for movement while it should be still, or for
+  tracking more than 10% off the set speed, once it has lasted 2 seconds. Red also raises a notice, page open or not.
+- **Flip angles** (German equatorial only): the flip angle window shaded, and the time until tracking reaches the limit,
+  with what happens there.
+- **Guiding activity**, beside pier side: N/S/E/W lights for pulses as they arrive, red for ones sent with tracking off
+  (those are refused).
+- **Limit headroom**, a dial in the Gauges card: the nearest limit and its distance, green from 15°,
+  amber from 5°, red under 5°.
+- **Supply voltage**, on the bottom line, where the mount reports it: red with a notice under 11.0 V (readings under
+  6 V are not taken for a 12 V supply) or once the controller has reported a low supply.
+- **PEC worm ring**, on the PEC tab: the worm's place, playback, the loaded curve; grey and "likely out of sync" when
+  the mount was not parked as it connected.
+
+UTC and the coordinate system moved from the coordinates bar to the bottom line.
+
+## Limits
+
+- An ST4 autoguider bypasses the program, so long ST4 pulses can read as a wrong speed.
+- Altazimuth tracking speeds vary with the target, so only movement while stopped is judged there.
+- The 11.0 V threshold is fixed.

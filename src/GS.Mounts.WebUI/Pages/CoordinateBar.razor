@@ -29,7 +29,7 @@
     </div>
     @if (Snapshot is { } s)
     {
-        <MountStateBar Snapshot="s" Coordinates="Coordinates" />
+        <MountStateBar Snapshot="s" Guiding="Guiding" />
     }
 </aside>
 
@@ -45,9 +45,9 @@
     [Parameter]
     public bool Stale { get; set; }
 
-    /// <summary>The coordinates the positions are given in, or null to say nothing.</summary>
+    /// <summary>The guide pulses just arrived, or null.</summary>
     [Parameter]
-    public EquatorialSystem? Coordinates { get; set; }
+    public GuideActivity? Guiding { get; set; }
 
     /// <summary>The slot whose coordinates may be opened in a window of their own, or null to offer none.</summary>
     [Parameter]

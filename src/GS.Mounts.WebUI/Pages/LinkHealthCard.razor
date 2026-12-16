@@ -1,0 +1,60 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+
+@* How quickly the mount answers and whether its positions can be trusted: a poor USB link shows here first. *@
+<section class="wide statistics link-health">
+    <h3>@Text["LinkHealthTitle"]</h3>
+    @if (Health is { } health)
+    {
+        var trip = health.RoundTripMs is { } ms ? Figure(ms) + " ms" : "--";
+        <svg viewBox="-50 -50 100 84" role="img" aria-label="@($"{Text["LinkRoundTrip"]} {trip}")">
+            <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
+            <text x="-34" y="9" text-anchor="middle">0</text>
+            <text x="34" y="9" text-anchor="middle">@Full ms</text>
+            @foreach (var mark in new[] { 1, 10 })
+            {
+                var turn = Sweep(mark) * Math.PI / 180;
+                <g>
+                    <path class="ticks" d="M0 -44.5V-35.5" transform="rotate(@Sweep(mark).ToString("0.#", CultureInfo.InvariantCulture))" />
+                <text x="@((28 * Math.Sin(turn)).ToString("0.#", CultureInfo.InvariantCulture))" y="@((2 - 28 * Math.Cos(turn)).ToString("0.#", CultureInfo.InvariantCulture))" text-anchor="middle">@mark</text>
+                </g>
+            }
+            @if (health.RoundTripMs is { } value)
+            {
+                <path class="needle" d="M-2.5 0L0 -38L2.5 0Z" transform="rotate(@((Sweep(value)).ToString("0.#", CultureInfo.InvariantCulture)))" />
+            }
+            <circle class="hub" r="3.5" />
+            <text class="figure" y="20" text-anchor="middle">@trip</text>
+            <text y="31" text-anchor="middle">95% @(health.Percentile95Ms is { } p ? Figure(p) : "--") ms · ±@Figure(health.UncertaintyMs) ms</text>
+        </svg>
+        <p class="quality-light @Colour(health)" role="status">@Words(health)</p>
+    }
+    else
+    {
+        <p>--</p>
+    }
+</section>
+
+@code {
+    // The end of the dial, and how long a drop in quality stays in view.
+    private const int Full = 100, Remembered = 60;
+
+    [Parameter]
+    public LinkHealth? Health { get; set; }
+
+    // Spaced by ratio: a USB mount answers in a millisecond or so, and a serial one in tens.
+    private static double Sweep(double ms) => Math.Min(Math.Log10(1 + ms) / Math.Log10(1 + Full), 1) * 180 - 90;
+
+    private static string Figure(double value) => value.ToString("0.0", CultureInfo.InvariantCulture);
+
+    private static string Colour(LinkHealth h) => h.Lost ? "red"
+        : h.Quality != PositionQuality.Good || h.SecondsSinceDrop < Remembered ? "amber"
+        : "green";
+
+    private string Words(LinkHealth h) => h.Lost ? Text["QualityLost"]
+        : h.Quality != PositionQuality.Good ? Text["Quality" + h.Quality]
+        : h.SecondsSinceDrop is { } ago && ago < Remembered ? Text["QualityDropped", ago]
+        : Text["QualityGood"];
+}

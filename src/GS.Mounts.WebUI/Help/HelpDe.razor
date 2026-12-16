@@ -3,6 +3,7 @@
 @* The user guide in German. Change it with HelpEn.razor: the sections and entries match one for one. *@
 
 <nav class="help-toc" aria-label="Inhalt" lang="de-DE">
+    <HelpSupport />
     <ol>
         <li><a href="help#start">Erste Schritte</a></li>
         <li><a href="help#window">Orientierung</a></li>
@@ -130,7 +131,7 @@
             <dt>Präfix</dt>
             <dd>Was die Stimme vor jeder Ansage der Montierung sagt: anfangs ihre Nummer. Geben Sie bis zu 20 eigene Zeichen ein, oder lassen Sie das Feld leer, damit nichts vorangestellt wird.</dd>
             <dt>Anzeigen</dt>
-            <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster.</dd>
+            <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
             <dt>3D-Modell</dt>
             <dd>Auf der Registerkarte <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Teleskop, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite hat eine Verbinden-Taste und kann außerdem Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Grundstellung, Korrektur, Pierseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
         </dl>
@@ -240,7 +241,7 @@
 
     <section id="dashboard">
         <h2>Eine Montierung bedienen</h2>
-        <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
+        <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt. Der Verbindungszustand auf dem Statistik-Reiter zeigt die Antwortzeit in Millisekunden und die Unsicherheit der Positionszeit, mit einer Lampe: grün bei guten Positionen, gelb bei einer beeinträchtigten oder gehaltenen, jetzt oder in der letzten Minute, rot, wenn keine eintreffen.</p>
         <dl>
             <dt>Karten des Hauptreiters verschieben</dt>
             <dd>Eine Karte an ihrer Überschrift ziehen und auf einer anderen ablegen; Escape lässt los. Der Browser merkt sich die Reihenfolge für alle Montierungen.</dd>
@@ -253,7 +254,7 @@
             <dt>Koordinatenfenster</dt>
             <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
             <dt>Statusleiste</dt>
-            <dd>Am unteren Fensterrand: die Winkel der beiden Achsen und die Art der laufenden Bewegung.</dd>
+            <dd>Am unteren Fensterrand: die Winkel der beiden Achsen und die Art der laufenden Bewegung. Dort stehen auch UTC, die verwendeten Koordinaten und, wenn die Montierung sie meldet, die Versorgungsspannung, rot unter 11 V bei 12-V-Versorgung oder wenn die Montierung Unterspannung meldet, mit Meldung. Neben der Pfeilerseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
             <dt>Aktionen</dt>
             <dd><strong>Stopp</strong> fragt zuerst und hält dann alles an dieser Montierung an: Schwenk, Bewegung und
                 Nachführung, wer auch immer sie gestartet hat. Die anderen Montierungen laufen weiter. Schalten Sie die
@@ -328,7 +329,7 @@
     <section id="pec">
         <h2>Periodische Fehlerkorrektur (PEC)</h2>
         <p>PEC nimmt den periodischen Fehler der Schnecke per Software aus der Nachführung. Der Server beobachtet, wie weit die Montierung während einer Schneckenumdrehung abweicht, legt eine Kurve hindurch und spielt sie als kleine, sich stetig ändernde Korrektur der Nachführgeschwindigkeit wieder ab. Gebraucht wird eine äquatoriale Montierung. Der Reiter ist zunächst aus: Haken bei <strong>PEC</strong> unter <strong>Sichtbare Reiter</strong> in der <strong>Einrichtung</strong> setzen und speichern.</p>
-        <p><strong>Die Schnecke muss dort bleiben, wo die Kurve entstand.</strong> Die Montierung immer parken, bevor sie ausgeschaltet wird, und von hier aus entparken, wenn sie wieder läuft. Sie nie von Hand, mit gelösten Klemmen oder mit ihrem eigenen Handcontroller bewegen, solange dieser Server nicht verbunden ist. Geschieht eines davon, ist die Phase der Schnecke verloren und die Kurve passt nicht mehr: vor dem Abspielen eine neue aufzeichnen.</p>
+        <p><strong>Die Schnecke muss dort bleiben, wo die Kurve entstand.</strong> Die Montierung immer parken, bevor sie ausgeschaltet wird, und von hier aus entparken, wenn sie wieder läuft. Sie nie von Hand, mit gelösten Klemmen oder mit ihrem eigenen Handcontroller bewegen, solange dieser Server nicht verbunden ist. Geschieht eines davon, ist die Phase der Schnecke verloren und die Kurve passt nicht mehr: vor dem Abspielen eine neue aufzeichnen. Unter Wiedergabe zeigt ein Ring, wo die Schnecke in ihrer Umdrehung steht, mit oder ohne Wiedergabe, und welche Kurve geladen ist. Er wird grau, als wahrscheinlich nicht synchron gekennzeichnet, wenn die Montierung beim Verbinden nicht geparkt war.</p>
         <h3>Eine Kurve erstellen</h3>
         <ol>
             <li>Die Montierung verbinden und die <strong>Nachführung</strong> mit der siderischen Rate einschalten. Eine Aufzeichnung endet ohne Kurve, wenn die Montierung schwenkt, die Nachführung stoppt, die Rate nicht siderisch ist oder die Verbindung getrennt wird.</li>
@@ -484,7 +485,7 @@
                 gesichert.</li>
         </ul>
         <p>Die Deinstallation behält diesen Ordner, außer Sie wählen, Ihre Einstellungen zu entfernen.</p>
-        <p>Sitzungs-, Fehler-, Monitor- und Diagrammprotokolle liegen in <code>Dokumente\GS.Mounts</code> und werden 7 Tage aufbewahrt. Die Deinstallation lässt sie liegen. Die Zeilen sind wie bei GSServer aufgebaut; nach der Zeit folgen eine ID-Nummer, die den Eintrag in jedem Protokoll bezeichnet, und die Montierung. Jede Montierung hat eigene Sitzungs- und Fehlerprotokolle, nach dem Steckplatz nummeriert und in einem eigenen Ordner abgelegt, etwa <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> enthält die des Servers selbst.</p>
+        <p>Sitzungs-, Fehler-, Monitor- und Diagrammprotokolle liegen in <code>Dokumente\GS.Mounts</code> und werden 7 Tage aufbewahrt (einstellbar auf der Seite <strong>Einstellungen</strong>). Die Deinstallation lässt sie liegen. Die Zeilen sind wie bei GSServer aufgebaut; nach der Zeit folgen eine ID-Nummer, die den Eintrag in jedem Protokoll bezeichnet, und die Montierung. Jede Montierung hat eigene Sitzungs- und Fehlerprotokolle, nach dem Steckplatz nummeriert und in einem eigenen Ordner abgelegt, etwa <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> enthält die des Servers selbst.</p>
         <p>Dort liegen auch Kopien der Einstellungen und Standorte: die neueste in <code>LatestSettings</code>, die letzten 20 in <code>BackupSettings</code>, angelegt beim Start, nach dem Speichern, vor einer Aktualisierung, und beim geordneten Beenden. <strong>Supportpaket erstellen</strong>, in den Einstellungen und im Infobereich, legt eine neue Kopie an und packt sie mit den Protokollen zweier Tage. Kopien und Paket enthalten Ihre Standorte, nie den Zugangscode.</p>
         <p>Eine Datei zur Beschreibung des Computers, <code>GSSEnvironment….log</code>, wird bei jedem Start in den Ordner Server der Protokolle geschrieben (Namen verdeckt, die letzten drei bleiben) und kommt ins Supportpaket. Mit <strong>Entwickleroptionen anzeigen</strong> kann das <strong>Support</strong>-Menü im Infobereich den Server mit einem anderen Ordner voller Supportdaten starten oder alle Montierungen simulieren; solange zeigt ein Banner darauf hin.</p>
     </section>

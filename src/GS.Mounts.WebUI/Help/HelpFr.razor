@@ -3,6 +3,7 @@
 @* The user guide in French. Change it with HelpEn.razor: the sections and entries match one for one. *@
 
 <nav class="help-toc" aria-label="Sommaire" lang="fr-FR">
+    <HelpSupport />
     <ol>
         <li><a href="help#start">Premiers pas</a></li>
         <li><a href="help#window">Se repérer</a></li>
@@ -129,7 +130,7 @@
             <dt>Préfixe</dt>
             <dd>Ce que la voix dit avant chaque annonce de la monture : son numéro au départ. Saisissez jusqu’à 20 caractères de votre choix, ou laissez le champ vide pour ne rien dire avant.</dd>
             <dt>Cadrans</dt>
-            <dd>Sur l’onglet <strong>Principal</strong>, les quatre cadrans de GSServer : les angles des deux axes, l’azimut et la hauteur. <strong>Optique</strong> tourne le cadran du premier axe d’un demi-tour ; le navigateur s’en souvient. Le bouton à flèche les ouvre dans leur propre fenêtre.</dd>
+            <dd>Sur l’onglet <strong>Principal</strong>, les quatre cadrans de GSServer : les angles des deux axes, l’azimut et la hauteur. <strong>Optique</strong> tourne le cadran du premier axe d’un demi-tour ; le navigateur s’en souvient. Le bouton à flèche les ouvre dans leur propre fenêtre. Deux autres cadrans indiquent, d’après les positions lues, la vitesse réelle de chaque axe, en multiple de la vitesse sidérale et en degrés par seconde : colorés selon arrêt, suivi, guidage ou pointage, et rouges, avec une notification, si un axe tourne alors qu’il devrait être immobile ou ne suit pas à la vitesse réglée. Un autoguideur ST4 agit sans passer par ce programme ; ses longues impulsions peuvent apparaître ainsi. Pour une monture allemande, le cadran des angles de retournement ombre la fenêtre entre eux et décompte jusqu’à la limite. Le cadran de marge indique la distance à la limite la plus proche et laquelle, avec une barre de 0 à 45° : vert au-delà de 15°, orange de 5° à 15°, rouge sous 5°.</dd>
             <dt>Modèle 3D</dt>
             <dd>Sur l’onglet <strong>Principal</strong>, à côté de la raquette, et sur l’onglet <strong>Modèle 3D</strong>, la carte dessine la monture en 3D, au rythme de ses mouvements. Faites glisser pour tourner la vue, la molette pour zoomer. Le bouton aux curseurs retourne la carte sur ses options : monture, télescope, support et taille, couleur, arrière-plan, grille au sol, cap de la boussole, lettres N E S O au loin et corrections des axes. Les choix faits sur la carte sont enregistrés aussitôt ; <strong>Enregistrer la vue actuelle</strong> garde le point de vue. Le bouton fléché ouvre la vue dans sa propre fenêtre. La face avant porte un bouton de connexion et peut aussi montrer les coordonnées : aucune (au départ), les coordonnées séparément en haut, ou le tout dans un panneau à gauche, à droite, en haut ou en bas. Au dos, cochez ce qui s’affiche et choisissez heures ou degrés pour Ra. Les choix <strong>État de la monture</strong>, désactivés au départ, affichent suivi, pointage, parc, position initiale, guidage, côté du pilier et UTC, chacun au choix, avec ou sans coordonnées ; un double-clic sur Ra les change aussi.</dd>
         </dl>
@@ -240,7 +241,7 @@
 
     <section id="dashboard">
         <h2>Piloter une monture</h2>
-        <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
+        <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau. Dans l’onglet Statistiques, l’état de la liaison indique l’aller-retour en millisecondes et l’incertitude sur l’heure de la position, avec un voyant : vert si les positions sont bonnes, orange pour une position dégradée ou retenue à l’instant ou dans la dernière minute, rouge s’il n’en arrive plus.</p>
         <dl>
             <dt>Déplacer les cartes de l’onglet principal</dt>
             <dd>Faites glisser une carte par son titre et déposez-la sur une autre ; Échap relâche. Ce navigateur garde l’ordre pour toutes les montures.</dd>
@@ -253,7 +254,7 @@
             <dt>Fenêtre des coordonnées</dt>
             <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
             <dt>Barre d’état</dt>
-            <dd>En bas de la fenêtre : les angles des deux axes et le type de mouvement en cours.</dd>
+            <dd>En bas de la fenêtre : les angles des deux axes et le type de mouvement en cours. Elle donne aussi l’UTC, les coordonnées utilisées et, si la monture la communique, la tension d’alimentation, en rouge sous 11 V sur une alimentation 12 V ou si la monture la signale faible, avec une notification. À côté du côté du pied, quatre voyants clignotent à chaque impulsion de guidage reçue ; ils passent au rouge si le suivi est coupé.</dd>
             <dt>Commandes</dt>
             <dd><strong>Arrêter</strong> demande d’abord, puis arrête tout sur cette monture : pointage, déplacement et
                 suivi, quel qu’en soit l’auteur. Les autres montures continuent. Activez ou coupez le suivi et
@@ -325,7 +326,7 @@
     <section id="pec">
         <h2>Correction d’erreur périodique (PEC)</h2>
         <p>La PEC retire par logiciel l’erreur périodique de la vis sans fin du suivi. Le serveur observe de combien la monture dérive pendant un tour de vis, ajuste une courbe sur cette dérive, puis la rejoue comme une petite correction, en changement continu, de la vitesse de suivi. Il faut une monture équatoriale. L’onglet est désactivé au départ : cochez <strong>PEC</strong> sous <strong>Onglets visibles</strong> dans <strong>Configuration</strong>, puis enregistrez.</p>
-        <p><strong>Gardez la vis là où la courbe a été faite.</strong> Parquez toujours la monture avant de l’éteindre, et déparquez-la d’ici à son retour. Ne la déplacez jamais à la main, avec les blocages desserrés, ni avec sa propre raquette tant que ce serveur n’est pas connecté. Si l’un de ces cas se produit, la phase de la vis est perdue et la courbe ne convient plus : enregistrez-en une nouvelle avant la lecture.</p>
+        <p><strong>Gardez la vis là où la courbe a été faite.</strong> Parquez toujours la monture avant de l’éteindre, et déparquez-la d’ici à son retour. Ne la déplacez jamais à la main, avec les blocages desserrés, ni avec sa propre raquette tant que ce serveur n’est pas connecté. Si l’un de ces cas se produit, la phase de la vis est perdue et la courbe ne convient plus : enregistrez-en une nouvelle avant la lecture. Dans Lecture, un anneau indique la position de la vis sans fin dans son tour, avec ou sans lecture, et la courbe chargée. Il devient gris, marqué probablement désynchronisé, si la monture n’était pas parquée à la connexion.</p>
         <h3>Faire une courbe</h3>
         <ol>
             <li>Connectez la monture et activez le <strong>suivi</strong> à la vitesse sidérale. Un enregistrement s’arrête, sans courbe, si la monture pointe un autre objet, si le suivi s’arrête, si la vitesse n’est pas sidérale ou si la monture se déconnecte.</li>
@@ -480,7 +481,7 @@
                 jour.</li>
         </ul>
         <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
-        <p>Les journaux de session, d’erreurs, du moniteur et des graphiques sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours. La désinstallation les conserve. Les lignes sont disposées comme celles de GSServer ; après l’heure viennent un numéro d’identification, qui désigne l’entrée dans chaque journal, puis la monture. Chaque monture a ses propres journaux de session et d’erreurs, numérotés selon l’emplacement et rangés dans un dossier à part, par exemple <code>Mount1Logs\GSSessionLog1-…</code> ; <code>ServerLogs</code> contient ceux du serveur lui-même.</p>
+        <p>Les journaux de session, d’erreurs, du moniteur et des graphiques sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours (ou la durée choisie sur la page <strong>Réglages</strong>). La désinstallation les conserve. Les lignes sont disposées comme celles de GSServer ; après l’heure viennent un numéro d’identification, qui désigne l’entrée dans chaque journal, puis la monture. Chaque monture a ses propres journaux de session et d’erreurs, numérotés selon l’emplacement et rangés dans un dossier à part, par exemple <code>Mount1Logs\GSSessionLog1-…</code> ; <code>ServerLogs</code> contient ceux du serveur lui-même.</p>
         <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>LatestSettings</code> et les 20 dernières dans <code>BackupSettings</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, et à l’arrêt normal. <strong>Créer un paquet d’assistance</strong>, dans les réglages et le menu de la zone de notification, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
         <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….log</code>, est écrit à chaque démarrage dans le dossier Server des journaux (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
     </section>

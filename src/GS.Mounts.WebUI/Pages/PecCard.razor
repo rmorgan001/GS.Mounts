@@ -266,28 +266,34 @@
             <div class="pec-part" role="group" aria-label="@Text["PecPlayback"]">
                 <h4>@Text["PecPlayback"]</h4>
                 <div class="pec-playback">
-                    @* The words sit over the dial: Razor keeps the name of SVG's text element for itself. *@
-                    <div class="pec-dial" role="img" aria-label="@Text["PecDial", playback.Phase is { } p ? Figure(p * 100, "0") : "--"]">
-                        <svg viewBox="0 0 120 120" aria-hidden="true">
-                            <circle class="ring" cx="60" cy="60" r="48" />
-                            @if (playback.Running && playback.Phase is { } dial)
-                            {
-                                var (nx, ny) = PecDrawing.OnDial(dial, 60, 48);
-                                <path class="arc @(playback.Active ? "active" : "")" d="@PecDrawing.Arc(dial, 60, 48)" />
-                                <path class="needle" d="M60 60L@(PecDrawing.N(nx)) @(PecDrawing.N(ny))" />
-                            }
-                        </svg>
-                        <div class="dial-words" aria-hidden="true">
-                            @if (playback.Running && playback.Phase is { } shown)
-                            {
-                                <span class="big">@Figure(shown * 100, "0")%</span>
-                                <span class="small">@Text["PecTurnsPlayed", playback.Cycles]</span>
-                            }
-                            else
-                            {
-                                <span class="small">@Text["PecPlaybackOff"]</span>
-                            }
+                    @{
+                        // Where the worm is, playing or not. Grey where that cannot be trusted: the mount was not
+                        // parked when it connected, so its step count says nothing of the worm.
+                        var place = playback.Running ? playback.Phase : pec.Phase;
+                        var lost = pec.OutOfSync || (model is null && pec.MountData is { ConnectedAtPark: false });
+                    }
+                    <div class="pec-worm">
+                        @* The words sit over the dial: Razor keeps the name of SVG's text element for itself. *@
+                        <div class="pec-dial @(lost ? "lost" : "")" role="img" aria-label="@Text["PecDial", place is { } p ? Figure(p * 100, "0") : "--"]">
+                            <svg viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="ring" cx="60" cy="60" r="48" />
+                                @if (place is { } dial)
+                                {
+                                    var (nx, ny) = PecDrawing.OnDial(dial, 60, 48);
+                                    <path class="arc @(playback.Active ? "active" : "")" d="@PecDrawing.Arc(dial, 60, 48)" />
+                                    <path class="needle" d="M60 60L@(PecDrawing.N(nx)) @(PecDrawing.N(ny))" />
+                                }
+                            </svg>
+                            <div class="dial-words" aria-hidden="true">
+                                <span class="big">@(place is { } shown ? Figure(shown * 100, "0") + "%" : "--")</span>
+                                <span class="small">@(playback.Running ? Text["PecTurnsPlayed", playback.Cycles] : Text["PecPlaybackOff"])</span>
+                            </div>
                         </div>
+                        <p class="pec-worm-model">@(model is null ? Text["PecNoModelLoaded"] : Text["PecModelLoaded", model.Name])</p>
+                        @if (lost)
+                        {
+                            <p class="pec-worm-lost">@Text["PecLikelyOutOfSync"]</p>
+                        }
                     </div>
                     <div class="pec-controls">
                         <div class="row">

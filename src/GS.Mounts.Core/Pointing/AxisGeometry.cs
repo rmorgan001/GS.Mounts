@@ -173,6 +173,29 @@ public sealed class AxisGeometry(GeometryOptions options)
         return Math.Max(-x - below, x - 180 - above);
     }
 
+    /// <summary>
+    /// The degrees axis 1 of a German mount may still turn, tracking, before it reaches the limit ahead of it, which
+    /// is the western one; negative once past it.
+    /// </summary>
+    /// <param name="axis1Degrees">Axis 1 as it stands.</param>
+    /// <param name="allowance">How far past the limit tracking is allowed.</param>
+    public double DegreesAheadToHourAngleLimit(double axis1Degrees, double allowance)
+    {
+        var x = Angles.Normalize360(axis1Degrees + 90) - 90;
+        var end = options.HourAngleLimitWestDegrees + allowance;
+        // Tracking turns the axis one way in the north and the other in the south.
+        return South ? x + end : 180 + end - x;
+    }
+
+    // The degrees a German mount's axis 1 is short of each hour angle limit, negative once past it.
+    internal (double East, double West) HourAngleHeadroom(double axis1Degrees)
+    {
+        var x = Angles.Normalize360(axis1Degrees + 90) - 90;
+        return South
+            ? (180 + options.HourAngleLimitEastDegrees - x, x + options.HourAngleLimitWestDegrees)
+            : (x + options.HourAngleLimitEastDegrees, 180 + options.HourAngleLimitWestDegrees - x);
+    }
+
     /// <summary>True when mount angles are within the travel of a fork mount.</summary>
     public bool IsWithinAxisLimits(AxisPosition mount) =>
         Math.Abs(mount.Axis1Degrees) <= options.AxisLimitXDegrees + LimitTolerance

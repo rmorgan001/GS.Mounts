@@ -16,6 +16,7 @@
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
@@ -81,7 +82,31 @@ public sealed class MountPanel(
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab),
-            slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition);
+            slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition,
+            stale ? null : mount?.Speeds.Latest.Axis1, stale ? null : mount?.Speeds.Latest.Axis2,
+            mount is null || snapshot is null
+                ? null
+                : mount.Layer.Meridian(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
+            mount?.Supply,
+            // Held long enough that a short pulse is seen by a page that draws five times a second.
+            mount?.Layer.Guiding(TimeSpan.FromMilliseconds(600)),
+            mount is null || snapshot is null || stale
+                ? null
+                : mount.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
+            Health(mount, snapshot, stale));
+    }
+
+    private static LinkHealth? Health(ActiveMount? mount, MountSnapshot? snapshot, bool stale)
+    {
+        if (mount is null || snapshot is null) return null;
+        var window = mount.Link.Window;
+        return new LinkHealth(
+            window?.AverageRoundTrip?.TotalMilliseconds, window?.Percentile95RoundTrip?.TotalMilliseconds,
+            snapshot.SampleUncertaintyMs, snapshot.Quality,
+            mount.Speeds.DroppedAt is { } at
+                ? (int)Math.Max(0, (snapshot.SampleUtc - at).TotalSeconds)
+                : null,
+            stale || mount.Link.State != LinkState.Connected);
     }
 
     private static ChartScales Scales(ActiveMount mount)

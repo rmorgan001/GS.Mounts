@@ -34,6 +34,12 @@ namespace GS.Mounts.LocalServer.Sessions;
 public sealed record ActiveMount(
     IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer)
 {
+    /// <summary>How fast the axes are turning, from the positions read.</summary>
+    public AxisSpeedMeter Speeds { get; } = new();
+
+    /// <summary>The supply as last asked, or null for a mount that reports none.</summary>
+    public SupplyReading? Supply { get; set; }
+
     /// <summary>The site, limits and other choices in use.</summary>
     public PointingOptions Options => Layer.Options;
 
@@ -50,6 +56,7 @@ public sealed record ActiveMount(
 internal sealed class MountConnection : IDisposable
 {
     private static readonly TimeSpan InitializeTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan SupplyEvery = TimeSpan.FromSeconds(10);
 
     private readonly int _slot;
     private readonly SessionServices _services;
@@ -296,7 +303,21 @@ internal sealed class MountConnection : IDisposable
             // Taken down first: it asks the mount things.
             _teardown.Push(correction.Dispose);
         }
-        _mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction };
+        var mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction };
+        _mount = mount;
+        state.Changed += (_, s) => mount.Speeds.Add(
+            s, layer.Options.BaseRates.For(s.TrackingRate), layer.Options.Geometry.Mode == AlignmentMode.AltAz);
+        if (driver is ISupplyVoltage supply)
+        {
+            var asking = _services.Time.CreateTimer(
+                _ => Attempt("asking the supply voltage", () =>
+                {
+                    if (link.State == LinkState.Connected) mount.Supply = supply.ReadSupply();
+                }),
+                null, TimeSpan.Zero, SupplyEvery);
+            // Taken down first: it asks the mount things.
+            _teardown.Push(asking.Dispose);
+        }
         // Taken down first: the log says the mount is stopping before it is.
         _teardown.Push(() => _records.Server("MountStop", settings.DriverId!));
         // An idle computer going to sleep would end a night's tracking.

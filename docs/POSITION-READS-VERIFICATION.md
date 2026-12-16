@@ -97,6 +97,23 @@ Other warnings in the session log:
 - "PEC: the mount did not say how many steps its worm has ... not connected", once, when the first connection was
   dropped after half a second. Fixed after this run: PEC says nothing about a mount that has gone.
 
+### ConformU on the real mount, 2026-12-16, second run
+
+15:40 to 16:13, ConformU 4.6.0-rc.1 on slot 6 (Sky-Watcher EQ6 Pro over USB), with a Debug build made between
+`2e5ebef` and `3006d0c`: **0 errors, 14 issues, 0 configuration alerts, 0 timing issues** (119 members timed).
+
+The 14 issues are the same offset rate, split between the axes as in the earlier run:
+
+| Axis | Issues | Out by |
+|---|---|---|
+| Declination | 8 | 13.8 to 14.9% |
+| Right ascension, positive rate | 4 | 53 to 54% |
+| Right ascension, negative rate | 2 | 5.4 to 5.6% |
+
+The session logs show no errors or critical entries, no rejected positions and no link faults. 95% of the status reads
+(`:X10001`) answered within 1.2 ms. `:W1060100` and `:W2060100` were refused on each of three connections, as before.
+The first connection was again dropped within a second, and this time PEC logged no warning, as intended.
+
 ## 2. Review these changes in behaviour
 
 | Change | Before |

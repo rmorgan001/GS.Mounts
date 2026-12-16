@@ -65,6 +65,38 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
         return new[] { -hourAngle, -horizon, -axis }.Min();
     }
 
+    /// <summary>
+    /// The limit nearest a mount, of those that apply, and how far off it is; null if none applies. The arguments are
+    /// those of <see cref="Measure"/>.
+    /// </summary>
+    /// <param name="geometry">The mount's shape and limits.</param>
+    /// <param name="mount">Where its axes stand.</param>
+    /// <param name="minimumAltitudeDegrees">The horizon limit, or null for none.</param>
+    /// <param name="tracking">The mount is tracking.</param>
+    /// <param name="allowance">How far past an hour angle limit a tracking mount may go before anything is done.</param>
+    public static (LimitKind Kind, double Degrees)? Nearest(
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking, double allowance)
+    {
+        var (hourAngle, horizon, _) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
+        var options = geometry.Options;
+        var limits = new List<(LimitKind Kind, double Degrees)>();
+        if (horizon is { } below) limits.Add((LimitKind.Horizon, -below));
+        if (hourAngle is not null)
+        {
+            var (east, west) = geometry.HourAngleHeadroom(mount.Axis1Degrees);
+            limits.Add((LimitKind.HourAngleEast, east + allowance));
+            limits.Add((LimitKind.HourAngleWest, west + allowance));
+        }
+        else
+        {
+            limits.Add((LimitKind.Axis1, options.AxisLimitXDegrees - Math.Abs(mount.Axis1Degrees)));
+            limits.Add((LimitKind.Axis2, Math.Min(mount.Axis2Degrees - options.LowerLimitYDegrees,
+                options.UpperLimitYDegrees - mount.Axis2Degrees)));
+        }
+
+        return limits.Count == 0 ? null : limits.MinBy(l => l.Degrees);
+    }
+
     // How far past each limit, negative while short of it, or null where the limit does not apply.
     private static (double? HourAngle, double? Horizon, double? Axis) Past(
         AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)

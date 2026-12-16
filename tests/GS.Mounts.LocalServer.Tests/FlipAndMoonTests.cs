@@ -201,15 +201,15 @@ public sealed class FlipAndMoonTests : IDisposable
 
     [Theory]
     [InlineData("/mount/1", EquatorialSystem.Topocentric, "Topocentric")]
-    [InlineData("/mount/1/coordinates", EquatorialSystem.J2000, "J2000")]
-    public async Task The_coordinates_in_use_are_shown_beside_the_time(string path, EquatorialSystem system, string words)
+    [InlineData("/mount/1", EquatorialSystem.J2000, "J2000")]
+    public async Task The_coordinates_in_use_are_shown_beside_the_time_at_the_foot(string path, EquatorialSystem system, string words)
     {
         _h.Settings.UpdateSlot(1, s => s with { EquatorialSystem = system });
         _h.Slots[1].Connect(MountPanel.Client);
 
         var page = await Page(path);
 
-        Regex.IsMatch(page, $"UTC: [^<]*</span>\\s*<span class=\"flag on\">\\s*<span class=\"dot\" aria-hidden=\"true\"></span>Coordinates: {words}\\s*</span>").ShouldBeTrue(page);
+        Regex.IsMatch(page, $"<dt>UTC</dt><dd>[^<]*</dd></div>\\s*<div><dt>Coordinates</dt><dd>{words}</dd>").ShouldBeTrue(page);
     }
 
     [Theory]

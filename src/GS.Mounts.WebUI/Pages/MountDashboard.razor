@@ -33,7 +33,7 @@ else
     <CascadingValue Value="_layout!">
     <div class="@(setup ? "mount-page setup-page" : "mount-page")" @key="Slot">
         <div class="dash-head">
-            <CoordinateBar Snapshot="s" Stale="state.Stale" BreakoutSlot="Slot" Coordinates="state.Coordinates" />
+            <CoordinateBar Snapshot="s" Stale="state.Stale" BreakoutSlot="Slot" Guiding="state.Guiding" />
         </div>
 
         @* Not while an application waits for the setup page: leaving it would answer for the user. *@
@@ -138,6 +138,7 @@ else
                         </table>
                     }
                 </section>
+                <LinkHealthCard Health="state.Health" />
             }
         </div>
         @if (setup)
@@ -159,6 +160,14 @@ else
                         <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
                         <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
                         <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
+                        <TimeItems Snapshot="s" Coordinates="state.Coordinates" />
+                        @if (state.Supply is { } supply && (supply.Volts is not null || supply.ReportedLow))
+                        {
+                            <div class="@(supply.Low ? "supply-low" : "")">
+                                <dt>@Text["SupplyVoltage"]</dt>
+                                <dd>@(supply.Volts is { } volts ? volts.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " V" : "")@(supply.Low ? " " + Text["SupplyLow"] : "")</dd>
+                            </div>
+                        }
                     </dl>
                 </div>
             </footer>

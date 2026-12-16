@@ -14,14 +14,14 @@
     <span class="flag @(Snapshot.SideOfPier == PierSide.Unknown ? "" : "on")">
         <span class="dot" aria-hidden="true"></span>@Text["PierSide"]: @Text["Pier" + Snapshot.SideOfPier]
     </span>
-    <span class="flag on">
-        <span class="dot" aria-hidden="true"></span>UTC: @Snapshot.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
-    </span>
-    @if (Coordinates is { } system)
+    @if (Guiding is { } guiding)
     {
-        @* Shown only: it is chosen on the mount's setup page. *@
-        <span class="flag on">
-            <span class="dot" aria-hidden="true"></span>@Text["EquatorialSystem"]: @Text["Equatorial" + system]
+        @* The lights flash as pulses arrive, in another colour when tracking is off and they are not run. *@
+        <span class="guide-activity @(guiding.Refused ? "refused" : "")" title="@Text[guiding.Refused ? "GuideRefused" : "GuideActivityTip"]" role="group" aria-label="@Text["Guiding"]">
+            @foreach (var (key, lit) in new[] { ("North", guiding.North), ("South", guiding.South), ("East", guiding.East), ("West", guiding.West) })
+            {
+                <span class="pulse-light @(lit ? "lit" : "")" data-light="@key" aria-label="@Text["Guide" + key]">@key[0]</span>
+            }
         </span>
     }
 </div>
@@ -30,7 +30,7 @@
     [Parameter, EditorRequired]
     public MountSnapshot Snapshot { get; set; } = default!;
 
-    /// <summary>The coordinates the positions are given in, or null to say nothing.</summary>
     [Parameter]
-    public EquatorialSystem? Coordinates { get; set; }
+    public GuideActivity? Guiding { get; set; }
+
 }

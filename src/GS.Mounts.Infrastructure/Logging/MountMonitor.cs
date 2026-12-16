@@ -39,7 +39,6 @@ public sealed class MountMonitor : IMonitor, IDisposable
     public const int RecentCapacity = 2000;
 
     private const int QueueCapacity = 20_000;
-    private const int RetentionDays = 7;
 
     private readonly record struct Item(
         MonitorEntry? Entry, LinkLogEntry Link, PulseEntry? Pulse, ChartLines? Chart = null);
@@ -68,7 +67,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private volatile bool _stopping;
 
     /// <summary>Deletes old logs and starts the writer. With no folder, nothing is written to disk.</summary>
-    public MountMonitor(string? directory, IMountClock clock, MonitorSettings settings)
+    public MountMonitor(string? directory, IMountClock clock, MonitorSettings settings, int retentionDays = 7)
     {
         if (directory is not null)
         {
@@ -79,7 +78,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
                 var probe = Path.Combine(directory, ".write-" + Guid.NewGuid().ToString("N"));
                 System.IO.File.WriteAllBytes(probe, []);
                 System.IO.File.Delete(probe);
-                DeleteOldLogs(directory);
+                DeleteOldLogs(directory, retentionDays);
                 // Numbering goes on from the logs already there, so that an ID names one entry.
                 _lastId = LogFiles.LastId(directory);
             }
@@ -316,9 +315,9 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private static bool Shows(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
         s.StartMonitor && s.Devices.Contains(device) && s.Categories.Contains(category) && s.Types.Contains(type);
 
-    private static void DeleteOldLogs(string directory)
+    private static void DeleteOldLogs(string directory, int days)
     {
-        var limit = DateTime.UtcNow.AddDays(-RetentionDays);
+        var limit = DateTime.UtcNow.AddDays(-days);
         // GSServer's names and its measure of age. Its chart logs are GSPlotChartLog and GSPulsesChartLog.
         foreach (var name in new[]
                      { "GSSessionLog", "GSErrorLog", "GSChartingLog", "GSMonitorLog", "GSPlotChartLog", "GSPulsesChartLog" })

@@ -308,6 +308,54 @@ public sealed class PointingLayer : IDisposable
             : LimitExcess.Margin(
                 _geometry, measured, _options.MinimumAltitudeDegrees, _tracking);
 
+    /// <summary>The hour angle limits and how near tracking is to them; null for a mount that has none.</summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public MeridianReading? Meridian(AxisPosition measured)
+    {
+        var geometry = _options.Geometry;
+        if (geometry.Mode != AlignmentMode.GermanPolar) return null;
+        // With no sidereal time, the right ascension is the hour angle backwards.
+        var hourAngle = Angles.Normalize12(
+            -_geometry.ToEquatorial(_geometry.MountToApp(measured), 0).RightAscensionHours);
+        var action = _options.LimitsOn ? _options.MeridianAction : LimitAction.Nothing;
+        var speed = _tracking ? _options.BaseRates.For(_rate) / 3600 : 0;
+        double? seconds = speed > 0
+            ? Math.Max(0, _geometry.DegreesAheadToHourAngleLimit(measured.Axis1Degrees,
+                action == LimitAction.Nothing ? 0 : _options.TrackingLimitDegrees)) / speed
+            : null;
+        return new MeridianReading(hourAngle, geometry.HourAngleLimitEastDegrees, geometry.HourAngleLimitWestDegrees,
+            seconds, action);
+    }
+
+    // When a pulse last arrived from each direction, and last found tracking off.
+    private readonly long[] _pulseArrived = new long[4];
+    private long _pulseRefused;
+
+    /// <summary>The guide pulses that arrived within a time just past.</summary>
+    public GuideActivity Guiding(TimeSpan within)
+    {
+        var since = _time.GetUtcNow().UtcTicks - within.Ticks;
+        bool Since(ref long at) => Interlocked.Read(ref at) > since;
+        return new GuideActivity(
+            Since(ref _pulseArrived[(int)GuideDirection.North]), Since(ref _pulseArrived[(int)GuideDirection.South]),
+            Since(ref _pulseArrived[(int)GuideDirection.East]), Since(ref _pulseArrived[(int)GuideDirection.West]),
+            Since(ref _pulseRefused));
+    }
+
+    /// <summary>The nearest limit, whether or not anything is done there; null when parked or none applies.</summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public LimitHeadroom? Headroom(AxisPosition measured)
+    {
+        if (_parking.AtPark
+            || LimitExcess.Nearest(_geometry, measured, _options.MinimumAltitudeDegrees, _tracking,
+                _tracking && _options.LimitsOn && _options.MeridianAction != LimitAction.Nothing
+                    ? _options.TrackingLimitDegrees
+                    : 0) is not var (kind, degrees))
+            return null;
+        var action = kind == LimitKind.Horizon ? _options.HorizonAction : _options.MeridianAction;
+        return new LimitHeadroom(kind, degrees, _options.LimitsOn && action != LimitAction.Nothing);
+    }
+
     /// <summary>Where home is, in mount angles.</summary>
     public AxisPosition HomePosition => _options.HomePosition;
 
@@ -1703,6 +1751,10 @@ public sealed class PointingLayer : IDisposable
         if (!Enum.IsDefined(direction))
             throw new ArgumentOutOfRangeException(nameof(direction), direction, "Unknown guide direction");
         InRange(milliseconds, 0, MaximumPulseMilliseconds, "Duration");
+        // Noted before anything can refuse it: a pulse that was not run has still arrived.
+        var at = _time.GetUtcNow().UtcTicks;
+        Interlocked.Exchange(ref _pulseArrived[(int)direction], at);
+        if (!_tracking) Interlocked.Exchange(ref _pulseRefused, at);
         lock (_commands)
         {
             RequireStill(nameof(PulseGuide));

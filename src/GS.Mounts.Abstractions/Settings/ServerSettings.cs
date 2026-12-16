@@ -117,6 +117,9 @@ public sealed record ServerSettings
     /// <summary>The seconds the GPS dialog waits for a position, as it was last set.</summary>
     public int GpsTimeout { get; init; } = 20;
 
+    /// <summary>The days a log file is kept after it is made. Older ones are deleted when the server starts.</summary>
+    public int LogRetentionDays { get; init; } = 7;
+
     /// <summary>Windows is told of errors, as it always is of critical alerts.</summary>
     public bool NotifyErrors { get; init; } = true;
 

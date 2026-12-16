@@ -1434,4 +1434,40 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Le temps que met la vis pour faire un tour : les pas d'un tour de vis divisés par les pas d'un tour d'axe, multipliés par un jour sidéral. Une capture dure au moins une période de vis. Si les pas de la vis changent, cette valeur change aussi.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Se connecter à la monture ?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Se déconnecter de la monture ?</value></data>
+  <data name="LogRetentionDays" xml:space="preserve"><value>Garder les journaux (jours)</value></data>
+  <data name="HintLogRetentionDays" xml:space="preserve"><value>Nombre de jours pendant lesquels les journaux sont gardés, de 1 à 365. Les plus anciens sont supprimés au démarrage de GS.Mounts</value></data>
+  <data name="GaugeRaSpeed" xml:space="preserve"><value>Vitesse de l’axe AD</value></data>
+  <data name="GaugeDecSpeed" xml:space="preserve"><value>Vitesse de l’axe Déc</value></data>
+  <data name="GaugeHourAngle" xml:space="preserve"><value>Angles de retournement</value></data>
+  <data name="MotionStopped" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="MotionTracking" xml:space="preserve"><value>Suivi</value></data>
+  <data name="MotionGuiding" xml:space="preserve"><value>Guidage</value></data>
+  <data name="MotionSlewing" xml:space="preserve"><value>Pointage</value></data>
+  <data name="MotionUnexpected" xml:space="preserve"><value>Mouvement imprévu</value></data>
+  <data name="MotionOffRate" xml:space="preserve"><value>Vitesse anormale</value></data>
+  <data name="MeridianStopTracking" xml:space="preserve"><value>avant limite, puis arrêt</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>avant limite, puis parcage</value></data>
+  <data name="MeridianNothing" xml:space="preserve"><value>avant limite, sans action</value></data>
+  <data name="SupplyVoltage" xml:space="preserve"><value>Alimentation</value></data>
+  <data name="SupplyLow" xml:space="preserve"><value>FAIBLE</value></data>
+  <data name="GuideActivityTip" xml:space="preserve"><value>Impulsions de guidage reçues</value></data>
+  <data name="GuideRefused" xml:space="preserve"><value>Des impulsions de guidage arrivent alors que le suivi est coupé ; elles ne sont pas exécutées</value></data>
+  <data name="PecModelLoaded" xml:space="preserve"><value>Modèle : {0}</value></data>
+  <data name="PecNoModelLoaded" xml:space="preserve"><value>Aucun modèle chargé</value></data>
+  <data name="PecLikelyOutOfSync" xml:space="preserve"><value>Probablement désynchronisé</value></data>
+  <data name="LimitHeadroom" xml:space="preserve"><value>Marge avant limite</value></data>
+  <data name="HeadroomHorizon" xml:space="preserve"><value>Limite horizon</value></data>
+  <data name="HeadroomHourAngleEast" xml:space="preserve"><value>Angle de retournement E</value></data>
+  <data name="HeadroomHourAngleWest" xml:space="preserve"><value>Angle de retournement O</value></data>
+  <data name="HeadroomAxis1" xml:space="preserve"><value>Axe 1</value></data>
+  <data name="HeadroomAxis2" xml:space="preserve"><value>Axe 2</value></data>
+  <data name="HeadroomReached" xml:space="preserve"><value>Limite atteinte : {0}</value></data>
+  <data name="HeadroomNoAction" xml:space="preserve"><value>Rien n’y arrête la monture.</value></data>
+  <data name="LinkHealthTitle" xml:space="preserve"><value>État de la liaison</value></data>
+  <data name="LinkRoundTrip" xml:space="preserve"><value>Aller-retour</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>Position bonne</value></data>
+  <data name="QualityDegraded" xml:space="preserve"><value>Position dégradée : axes lus trop loin l’un de l’autre</value></data>
+  <data name="QualityHeld" xml:space="preserve"><value>Position retenue : la dernière lecture était impossible</value></data>
+  <data name="QualityDropped" xml:space="preserve"><value>Position bonne ; dégradée il y a {0} s</value></data>
+  <data name="QualityLost" xml:space="preserve"><value>Aucune position de la monture</value></data>
 </root>

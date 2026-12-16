@@ -1,0 +1,51 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Layout
+
+@* At the head of the help's contents: the tray's "Create support package", where the server offers it. *@
+@if (_support is not null)
+{
+    <div class="help-package">
+        <button type="button" disabled="@(_packing || !_support.CanCopy)" @onclick="Package"
+                title="@Text[_support.CanCopy ? "HintSupport" : "SupportUnavailable"]">@Text["SupportPackage"]</button>
+        @if (_made is { } made)
+        {
+            <Notice Class="message ok" Dismissed="@(() => _made = null)" About="@(made)">@made</Notice>
+        }
+        @if (_failed is { } failed)
+        {
+            <Notice Role="alert" Dismissed="@(() => _failed = null)" About="@(failed)">@failed</Notice>
+        }
+    </div>
+}
+
+@code {
+    private ISupport? _support;
+    private bool _packing;
+    private string? _made;
+    private string? _failed;
+
+    protected override void OnInitialized() => _support = Services.GetService(typeof(ISupport)) as ISupport;
+
+    // Copying and zipping take a moment, so they run away from the dispatcher that handles the page's clicks.
+    private async Task Package()
+    {
+        (_packing, _made, _failed) = (true, null, null);
+        try
+        {
+            var path = await Task.Run(_support!.CreatePackage);
+            _made = Text["SupportPackageMade", path];
+        }
+        catch (Exception e)
+        {
+            _failed = e.Message;
+            Services.FailuresOf(null)(e.Message);
+        }
+        finally
+        {
+            _packing = false;
+        }
+    }
+}

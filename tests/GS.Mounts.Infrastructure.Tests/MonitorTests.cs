@@ -338,6 +338,25 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void Logs_are_kept_for_as_many_days_as_are_set()
+    {
+        string Create(string name, int days)
+        {
+            var path = _folder.File(name);
+            File.WriteAllText(path, "x");
+            File.SetCreationTimeUtc(path, DateTime.UtcNow.AddDays(-days));
+            return path;
+        }
+        var old = Create("GSSessionLog2020-01-01-00.txt", 31);
+        var recent = Create("GSErrorLog2020-01-02-00.txt", 29);
+
+        using var monitor = new MountMonitor(_folder.Path, new Infrastructure.Timing.MountClock(), Everything, retentionDays: 30);
+
+        File.Exists(old).ShouldBeFalse();
+        File.Exists(recent).ShouldBeTrue();
+    }
+
+    [Fact]
     public void Pulses_have_their_own_channel()
     {
         var pulses = new List<PulseEntry>();

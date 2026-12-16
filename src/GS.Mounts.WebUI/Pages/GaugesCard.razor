@@ -15,7 +15,7 @@
         var address = $"mount/{Slot}/gauges";
         <a class="breakout" href="@address" target="@($"gs-mounts-gauges-{Slot}")" title="@Text["GaugesOpenWindow"]"
            aria-label="@Text["GaugesOpenWindow"]"
-           onclick="window.open(this.href, this.target, 'popup,width=340,height=520'); return false;">
+           onclick="window.open(this.href, this.target, 'popup,width=340,height=640'); return false;">
             <MenuIcon Name="popout" />
         </a>
     }
@@ -27,7 +27,7 @@
         {
             var name = Text["Gauge" + gauge.Key].Value;
             <figure class="gauge @(State.Stale ? "stale" : "")" data-gauge="@gauge.Key">
-                <svg viewBox="-50 -50 100 100" role="img" aria-label="@($"{name} {gauge.Value}")">
+                <svg viewBox="-50 -50 100 @(gauge.Half ? 76 : 100)" role="img" aria-label="@($"{name} {gauge.Value}")">
                     @if (gauge.Half)
                     {
                         <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
@@ -49,6 +49,7 @@
                 <figcaption>@name</figcaption>
             </figure>
         }
+        <MotionGauges State="State" />
     </div>
 </section>
 

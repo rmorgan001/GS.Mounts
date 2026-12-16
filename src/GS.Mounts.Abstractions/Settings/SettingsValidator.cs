@@ -303,6 +303,7 @@ public static class SettingsValidator
         if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
         if (server.BeepFrequency is < 37 or > 32767) yield return new("beepFrequency", "The beep's pitch must be 37 to 32767 hertz");
         if (server.BeepDuration is < 0 or > 5000) yield return new("beepDuration", "The beep's length must be 0 to 5000 milliseconds");
+        if (server.LogRetentionDays is < 1 or > 365) yield return new("logRetentionDays", "Logs must be kept for 1 to 365 days");
         if (server.GamepadMount is < 0 or > SlotSettings.SlotCount)
             yield return new("gamepadMount", "The gamepad's mount must be none, or 1 to 6");
         if (server.GamepadButtons is null

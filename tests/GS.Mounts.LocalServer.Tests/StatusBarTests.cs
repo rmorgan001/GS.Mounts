@@ -50,7 +50,7 @@ public sealed class StatusBarTests : IDisposable
 
         var bar = Bar(page);
         Regex.Matches(bar, "<dt>(.*?)</dt>").Select(m => m.Groups[1].Value)
-            .ShouldBe(["Axis 1", "Axis 2", "Motion"]);
+            .ShouldBe(["Axis 1", "Axis 2", "Motion", "UTC", "Coordinates"]);
         Regex.IsMatch(bar, "<dd>-?\\d+[.,]\\d{4}°</dd>").ShouldBeTrue(bar);
         // After the page's content, so that it can lie along the foot of the window at its full width.
         page.IndexOf("status-bar", StringComparison.Ordinal)
@@ -79,7 +79,7 @@ public sealed class StatusBarTests : IDisposable
 
         bar.ShouldNotContain("cp-state"); // nothing is known of the mount
 
-        Regex.Matches(bar, "<dd>--</dd>").Count.ShouldBe(3);
+        Regex.Matches(bar, "<dd>--</dd>").Count.ShouldBe(4);
     }
 
     [Fact]

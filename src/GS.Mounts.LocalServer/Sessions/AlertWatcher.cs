@@ -148,6 +148,23 @@ public sealed class AlertWatcher : IDisposable
         if (mount is null) return;
         ResolveFaults(slot, mount);
 
+        var (first, second) = mount.Speeds.Latest;
+        var wrong = new[] { (Axis: first, Name: "right ascension"), (Axis: second, Name: "declination") }
+            .Where(a => a.Axis.Wrong)
+            .Select(a => a.Axis.Motion == AxisMotion.Unexpected
+                ? $"the {a.Name} axis is moving although the mount reports it should be still"
+                : $"the {a.Name} axis is not turning at the tracking speed")
+            .ToArray();
+        if (wrong.Length > 0)
+            now[AlertCatalog.Motion(slot)] = new(AlertSeverity.Error, slot, "Mount",
+                $"{name}: {string.Join(", and ", wrong)}.");
+
+        // The controller's own report outlasts the dip, and so does the alert.
+        if (mount.Supply is { Low: true } supply)
+            now[AlertCatalog.Voltage(slot)] = new(AlertSeverity.Warning, slot, "Mount", supply.ReportedLow
+                ? $"{name} has reported a low supply voltage; it may stall or reset."
+                : $"{name}'s supply voltage is low; it may stall or reset.");
+
         try
         {
             mount.State.Read();

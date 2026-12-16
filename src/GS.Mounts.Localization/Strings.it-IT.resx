@@ -1434,4 +1434,40 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Il tempo che la vite impiega per un giro: i passi di un giro della vite divisi per i passi di un giro dell'asse, per un giorno siderale. Una cattura dura almeno un periodo della vite. Se cambiano i passi della vite, cambia anche questo valore.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Connettere la montatura?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Disconnettere la montatura?</value></data>
+  <data name="LogRetentionDays" xml:space="preserve"><value>Conserva i log (giorni)</value></data>
+  <data name="HintLogRetentionDays" xml:space="preserve"><value>Per quanti giorni sono conservati i file di log, da 1 a 365. I più vecchi sono eliminati all’avvio di GS.Mounts</value></data>
+  <data name="GaugeRaSpeed" xml:space="preserve"><value>Velocità asse AR</value></data>
+  <data name="GaugeDecSpeed" xml:space="preserve"><value>Velocità asse Dec</value></data>
+  <data name="GaugeHourAngle" xml:space="preserve"><value>Angoli di inversione</value></data>
+  <data name="MotionStopped" xml:space="preserve"><value>Fermo</value></data>
+  <data name="MotionTracking" xml:space="preserve"><value>Inseguimento</value></data>
+  <data name="MotionGuiding" xml:space="preserve"><value>Guida</value></data>
+  <data name="MotionSlewing" xml:space="preserve"><value>Puntamento</value></data>
+  <data name="MotionUnexpected" xml:space="preserve"><value>Moto inatteso</value></data>
+  <data name="MotionOffRate" xml:space="preserve"><value>Velocità errata</value></data>
+  <data name="MeridianStopTracking" xml:space="preserve"><value>al limite, poi arresto</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>al limite, poi park</value></data>
+  <data name="MeridianNothing" xml:space="preserve"><value>al limite, nessuna azione</value></data>
+  <data name="SupplyVoltage" xml:space="preserve"><value>Alimentazione</value></data>
+  <data name="SupplyLow" xml:space="preserve"><value>BASSA</value></data>
+  <data name="GuideActivityTip" xml:space="preserve"><value>Impulsi di guida ricevuti</value></data>
+  <data name="GuideRefused" xml:space="preserve"><value>Arrivano impulsi di guida con l’inseguimento spento e non vengono eseguiti</value></data>
+  <data name="PecModelLoaded" xml:space="preserve"><value>Modello: {0}</value></data>
+  <data name="PecNoModelLoaded" xml:space="preserve"><value>Nessun modello caricato</value></data>
+  <data name="PecLikelyOutOfSync" xml:space="preserve"><value>Probabilmente fuori sincronia</value></data>
+  <data name="LimitHeadroom" xml:space="preserve"><value>Margine al limite</value></data>
+  <data name="HeadroomHorizon" xml:space="preserve"><value>Orizzonte</value></data>
+  <data name="HeadroomHourAngleEast" xml:space="preserve"><value>Angolo di inversione E</value></data>
+  <data name="HeadroomHourAngleWest" xml:space="preserve"><value>Angolo di inversione O</value></data>
+  <data name="HeadroomAxis1" xml:space="preserve"><value>Asse 1</value></data>
+  <data name="HeadroomAxis2" xml:space="preserve"><value>Asse 2</value></data>
+  <data name="HeadroomReached" xml:space="preserve"><value>Limite raggiunto: {0}</value></data>
+  <data name="HeadroomNoAction" xml:space="preserve"><value>Lì nulla ferma la montatura.</value></data>
+  <data name="LinkHealthTitle" xml:space="preserve"><value>Stato del collegamento</value></data>
+  <data name="LinkRoundTrip" xml:space="preserve"><value>Andata e ritorno</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>Posizione buona</value></data>
+  <data name="QualityDegraded" xml:space="preserve"><value>Posizione degradata: assi letti troppo distanti nel tempo</value></data>
+  <data name="QualityHeld" xml:space="preserve"><value>Posizione trattenuta: l’ultima lettura non era plausibile</value></data>
+  <data name="QualityDropped" xml:space="preserve"><value>Posizione buona; degradata {0} s fa</value></data>
+  <data name="QualityLost" xml:space="preserve"><value>Nessuna posizione dalla montatura</value></data>
 </root>

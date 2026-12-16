@@ -48,12 +48,13 @@ public sealed class HeaderTests : IDisposable
     // ---- Version ---------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task The_version_shows_before_the_name_and_is_the_installers()
+    public async Task The_version_shows_just_before_help_and_is_the_installers()
     {
         var header = Header(await Page());
 
-        header.IndexOf("brand-version", StringComparison.Ordinal)
-            .ShouldBeLessThan(header.IndexOf("<h1", StringComparison.Ordinal));
+        var version = header.IndexOf("brand-version", StringComparison.Ordinal);
+        version.ShouldBeGreaterThan(header.IndexOf(">STOP ALL MOUNTS</button>", StringComparison.Ordinal));
+        version.ShouldBeLessThan(header.IndexOf("class=\"help-button\"", StringComparison.Ordinal));
         var shown = Regex.Match(header, "<span class=\"brand-version\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
 
         shown.ShouldNotBeEmpty();
@@ -236,7 +237,7 @@ public sealed class HeaderTests : IDisposable
         var header = Header(await Page(new FakePin()));
         header.ShouldContain("aria-label=\"On top\"");
         header.ShouldNotContain(">On top<");
-        var order = new[] { "brand-mark", "pin-toggle", "brand-version" }
+        var order = new[] { "brand-mark", "pin-toggle", "<h1" }
             .Select(text => header.IndexOf(text, StringComparison.Ordinal)).ToList();
         order.ShouldAllBe(i => i >= 0);
         order.ShouldBeInOrder();

@@ -83,6 +83,7 @@ public static class AlertCatalog
         new("slot{n}.pollrate", AlertSeverity.Warning, Condition, None),
         new("slot{n}.adapter", AlertSeverity.Warning, Condition, None),
         new("slot{n}.voltage", AlertSeverity.Warning, Condition, None),
+        new("slot{n}.motion", AlertSeverity.Error, Condition, None),
         new("slot{n}.site.missing", AlertSeverity.Warning, Condition, None),
         new("slot{n}.site.none", AlertSeverity.Warning, Event, None),
         // Only to be read.
@@ -158,6 +159,10 @@ public static class AlertCatalog
     public static string StopUnconfirmed(int slot) => $"slot{slot}.stop.unconfirmed";
     /// <summary>The key: connect.</summary>
     public static string Connect(int slot) => $"slot{slot}.connect";
+    /// <summary>The key: an axis not doing what the mount says.</summary>
+    public static string Motion(int slot) => $"slot{slot}.motion";
+    /// <summary>The key: supply voltage.</summary>
+    public static string Voltage(int slot) => $"slot{slot}.voltage";
     /// <summary>The key: stale.</summary>
     public static string Stale(int slot) => $"slot{slot}.stale";
     /// <summary>The key: auto home.</summary>

@@ -1,0 +1,20 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+
+@* The bottom line's entries for when the position was measured, and the coordinates it is given in. *@
+<div><dt>UTC</dt><dd>@(Snapshot is { } s ? s.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : "--")</dd></div>
+@if (Snapshot is not null && Coordinates is { } system)
+{
+    @* Shown only: it is chosen on the mount's setup page. *@
+    <div><dt>@Text["EquatorialSystem"]</dt><dd>@Text["Equatorial" + system]</dd></div>
+}
+
+@code {
+    [Parameter]
+    public MountSnapshot? Snapshot { get; set; }
+
+    /// <summary>The coordinates the positions are given in, or null to say nothing.</summary>
+    [Parameter]
+    public EquatorialSystem? Coordinates { get; set; }
+}

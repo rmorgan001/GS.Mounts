@@ -11,7 +11,6 @@
         <div class="brand">
             <span class="brand-mark" aria-hidden="true"></span>
             <OnTop />
-            <span class="brand-version" title="@Text["Version", Version]">v@(Version)</span>
             @* A mount's page puts its mount's name here, and the program's name is then put away. *@
             <div class="brand-title">
                 <SectionOutlet SectionName="@Title" />
@@ -23,6 +22,7 @@
         <ThemeSwitch />
         <LanguageMenu />
         <ConfirmButton Label="@Text["StopAllMounts"]" Question="@Text["ConfirmStopAll"]" Confirmed="StopAll" Hint="@Text["HintStopAll"]" />
+        <span class="brand-version" title="@Text["Version", Version]">v@(Version)</span>
         @* Last, at the far right, as in GS Point3D Web: the guide in a window of its own. *@
         <a class="help-button" href="help" target="gs-mounts-help" title="@Text["OpenHelp"]" aria-label="@Text["Help"]"
            onclick="window.open(this.href, this.target, 'width=1000,height=800'); return false;">

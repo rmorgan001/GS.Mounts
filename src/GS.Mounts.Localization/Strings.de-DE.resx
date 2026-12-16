@@ -1434,4 +1434,40 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Wie lange die Schnecke für eine Umdrehung braucht: die Schritte einer Schneckenumdrehung geteilt durch die Schritte einer Achsenumdrehung, mal einem Sterntag. Eine Aufnahme dauert mindestens eine Schneckenperiode. Ändern sich die Schneckenschritte, ändert sich auch dieser Wert.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Mit der Montierung verbinden?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Die Verbindung zur Montierung trennen?</value></data>
+  <data name="LogRetentionDays" xml:space="preserve"><value>Protokolle aufbewahren (Tage)</value></data>
+  <data name="HintLogRetentionDays" xml:space="preserve"><value>Wie viele Tage Protokolldateien aufbewahrt werden, 1 bis 365. Ältere werden beim Start von GS.Mounts gelöscht</value></data>
+  <data name="GaugeRaSpeed" xml:space="preserve"><value>Tempo RA-Achse</value></data>
+  <data name="GaugeDecSpeed" xml:space="preserve"><value>Tempo Dek-Achse</value></data>
+  <data name="GaugeHourAngle" xml:space="preserve"><value>Wendewinkel</value></data>
+  <data name="MotionStopped" xml:space="preserve"><value>Steht</value></data>
+  <data name="MotionTracking" xml:space="preserve"><value>Nachführung</value></data>
+  <data name="MotionGuiding" xml:space="preserve"><value>Autoguiding</value></data>
+  <data name="MotionSlewing" xml:space="preserve"><value>Schwenkt</value></data>
+  <data name="MotionUnexpected" xml:space="preserve"><value>Unerwartete Bewegung</value></data>
+  <data name="MotionOffRate" xml:space="preserve"><value>Falsches Tempo</value></data>
+  <data name="MeridianStopTracking" xml:space="preserve"><value>bis Grenze, dann Halt</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>bis Grenze, dann Parken</value></data>
+  <data name="MeridianNothing" xml:space="preserve"><value>bis Grenze, keine Aktion</value></data>
+  <data name="SupplyVoltage" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="SupplyLow" xml:space="preserve"><value>NIEDRIG</value></data>
+  <data name="GuideActivityTip" xml:space="preserve"><value>Eintreffende Guiding-Impulse</value></data>
+  <data name="GuideRefused" xml:space="preserve"><value>Guiding-Impulse treffen bei ausgeschalteter Nachführung ein und werden nicht ausgeführt</value></data>
+  <data name="PecModelLoaded" xml:space="preserve"><value>Modell: {0}</value></data>
+  <data name="PecNoModelLoaded" xml:space="preserve"><value>Kein Modell geladen</value></data>
+  <data name="PecLikelyOutOfSync" xml:space="preserve"><value>Wahrscheinlich nicht synchron</value></data>
+  <data name="LimitHeadroom" xml:space="preserve"><value>Abstand zur Grenze</value></data>
+  <data name="HeadroomHorizon" xml:space="preserve"><value>Horizont</value></data>
+  <data name="HeadroomHourAngleEast" xml:space="preserve"><value>Wendewinkel O</value></data>
+  <data name="HeadroomHourAngleWest" xml:space="preserve"><value>Wendewinkel W</value></data>
+  <data name="HeadroomAxis1" xml:space="preserve"><value>Achse 1</value></data>
+  <data name="HeadroomAxis2" xml:space="preserve"><value>Achse 2</value></data>
+  <data name="HeadroomReached" xml:space="preserve"><value>Grenze erreicht: {0}</value></data>
+  <data name="HeadroomNoAction" xml:space="preserve"><value>Dort stoppt nichts die Montierung.</value></data>
+  <data name="LinkHealthTitle" xml:space="preserve"><value>Verbindungszustand</value></data>
+  <data name="LinkRoundTrip" xml:space="preserve"><value>Antwortzeit</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>Position gut</value></data>
+  <data name="QualityDegraded" xml:space="preserve"><value>Position beeinträchtigt: die Achsen wurden zu weit auseinander gelesen</value></data>
+  <data name="QualityHeld" xml:space="preserve"><value>Position gehalten: die letzte Ablesung konnte nicht stimmen</value></data>
+  <data name="QualityDropped" xml:space="preserve"><value>Position wieder gut; vor {0} s beeinträchtigt</value></data>
+  <data name="QualityLost" xml:space="preserve"><value>Keine Position von der Montierung</value></data>
 </root>

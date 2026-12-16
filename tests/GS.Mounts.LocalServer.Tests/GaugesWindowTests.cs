@@ -46,13 +46,14 @@ public sealed class GaugesWindowTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task The_window_holds_the_four_gauges_and_nothing_else(bool connected)
+    public async Task The_window_holds_the_gauges_and_nothing_else(bool connected)
     {
         var page = await Page("/mount/1/gauges", connected);
 
         var card = Card(page);
         card.ShouldContain("<h3>Gauges</h3>");
-        Regex.Matches(card, "data-gauge=").Count.ShouldBe(4);
+        // GSServer's four, both axis speeds, the limit headroom and a connected German mount's flip angles.
+        Regex.Matches(card, "data-gauge=").Count.ShouldBe(connected ? 8 : 7);
         card.ShouldNotContain("breakout");
         page.ShouldContain("GS Mount 1");
         page.ShouldNotContain("<nav");

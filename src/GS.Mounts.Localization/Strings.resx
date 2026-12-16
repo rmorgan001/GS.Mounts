@@ -1434,4 +1434,40 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>How long the worm takes to turn once: the steps for one turn of the worm divided by the steps for one turn of the axis, times a sidereal day. A capture covers one worm period at least, and the Tonight's quick turn lasts as long as it. Change the worm steps and this changes with them.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Connect to the mount?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Disconnect from the mount?</value></data>
+  <data name="LogRetentionDays" xml:space="preserve"><value>Keep logs (days)</value></data>
+  <data name="HintLogRetentionDays" xml:space="preserve"><value>How many days log files are kept, 1 to 365. Older ones are deleted when GS.Mounts starts</value></data>
+  <data name="GaugeRaSpeed" xml:space="preserve"><value>RA axis speed</value></data>
+  <data name="GaugeDecSpeed" xml:space="preserve"><value>Dec axis speed</value></data>
+  <data name="GaugeHourAngle" xml:space="preserve"><value>Flip angles</value></data>
+  <data name="MotionStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="MotionTracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="MotionGuiding" xml:space="preserve"><value>Guiding</value></data>
+  <data name="MotionSlewing" xml:space="preserve"><value>Slewing</value></data>
+  <data name="MotionUnexpected" xml:space="preserve"><value>Unexpected motion</value></data>
+  <data name="MotionOffRate" xml:space="preserve"><value>Wrong speed</value></data>
+  <data name="MeridianStopTracking" xml:space="preserve"><value>to limit, then stops</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>to limit, then parks</value></data>
+  <data name="MeridianNothing" xml:space="preserve"><value>to limit, no action</value></data>
+  <data name="SupplyVoltage" xml:space="preserve"><value>Supply</value></data>
+  <data name="SupplyLow" xml:space="preserve"><value>LOW</value></data>
+  <data name="GuideActivityTip" xml:space="preserve"><value>Guide pulses arriving</value></data>
+  <data name="GuideRefused" xml:space="preserve"><value>Guide pulses are arriving with tracking off, and are not run</value></data>
+  <data name="PecModelLoaded" xml:space="preserve"><value>Model: {0}</value></data>
+  <data name="PecNoModelLoaded" xml:space="preserve"><value>No model loaded</value></data>
+  <data name="PecLikelyOutOfSync" xml:space="preserve"><value>Likely out of sync</value></data>
+  <data name="LimitHeadroom" xml:space="preserve"><value>Limit headroom</value></data>
+  <data name="HeadroomHorizon" xml:space="preserve"><value>Horizon</value></data>
+  <data name="HeadroomHourAngleEast" xml:space="preserve"><value>Flip angle E</value></data>
+  <data name="HeadroomHourAngleWest" xml:space="preserve"><value>Flip angle W</value></data>
+  <data name="HeadroomAxis1" xml:space="preserve"><value>Axis 1</value></data>
+  <data name="HeadroomAxis2" xml:space="preserve"><value>Axis 2</value></data>
+  <data name="HeadroomReached" xml:space="preserve"><value>{0} limit reached</value></data>
+  <data name="HeadroomNoAction" xml:space="preserve"><value>Nothing stops the mount there.</value></data>
+  <data name="LinkHealthTitle" xml:space="preserve"><value>Link health</value></data>
+  <data name="LinkRoundTrip" xml:space="preserve"><value>Round trip</value></data>
+  <data name="QualityGood" xml:space="preserve"><value>Position good</value></data>
+  <data name="QualityDegraded" xml:space="preserve"><value>Position degraded: the axes were read too far apart</value></data>
+  <data name="QualityHeld" xml:space="preserve"><value>Position held: the latest read could not be right</value></data>
+  <data name="QualityDropped" xml:space="preserve"><value>Position good now; it dropped {0} s ago</value></data>
+  <data name="QualityLost" xml:space="preserve"><value>No position from the mount</value></data>
 </root>
