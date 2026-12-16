@@ -362,8 +362,7 @@ public sealed class MonitorTests : IDisposable
         }
 
         var file = Directory.GetFiles(_folder.Path, "GS*ChartLog*.txt", SearchOption.AllDirectories).ShouldHaveSingleItem();
-        Path.GetFileName(file).ShouldStartWith("GSPlotChartLog");
-        file.ShouldEndWith("-2.txt");
+        Path.GetFileName(file).ShouldMatch(@"^GSPlotChartLog2-\d{4}-\d{2}-\d{2}-\d{2}\.txt$");
         File.ReadAllLines(file).ShouldBe(["2|1|2026-01-01 00:00:00.000|Start|Plot"]);
         LogFiles.List(_folder.Path).ShouldBeEmpty();
     }

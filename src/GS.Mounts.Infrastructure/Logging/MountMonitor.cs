@@ -302,15 +302,14 @@ public sealed class MountMonitor : IMonitor, IDisposable
         return file;
     }
 
-    // GSServer's name, GS{chart}ChartLog{year-day-month}.txt, with the slot after it, in the mount's folder.
+    // Named as the mount's other logs: GSPlotChartLog1-2026-12-02-09.txt in the mount's folder.
     private void Write(ChartLines chart)
     {
         if (_directory is null) return;
         var key = (chart.Slot, chart.Chart);
         if (!_charts.TryGetValue(key, out var file))
             _charts[key] = file = new LogFile(Path.Combine(_directory, LogFiles.FolderOf(chart.Slot),
-                string.Create(CultureInfo.InvariantCulture,
-                    $"GS{chart.Chart}ChartLog{DateTime.Now:yyyy-dd-MM}-{chart.Slot}.txt")));
+                $"GS{chart.Chart}ChartLog{chart.Slot}-{_stamp}"));
         foreach (var line in chart.Lines) file.Write(line);
     }
 
