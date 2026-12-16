@@ -15,9 +15,6 @@
         </a>
     }
     <div class="cp-main">
-        <span class="cp-live @(Snapshot?.Link == LinkState.Connected ? "on" : "")">
-            <span class="dot" aria-hidden="true"></span>@LinkText
-        </span>
         @* Dragged into another order, which the browser keeps (cards.js). *@
         <dl class="cp-rows" data-cards="coordinates">
             @foreach (var item in _view.Coordinates(Snapshot))
@@ -55,13 +52,6 @@
     /// <summary>The slot whose coordinates may be opened in a window of their own, or null to offer none.</summary>
     [Parameter]
     public int? BreakoutSlot { get; set; }
-
-    private string LinkText => Snapshot switch
-    {
-        null => Text["Offline"],
-        { Link: LinkState.Connected } => Text["Live"],
-        var s => Text["Link" + s.Link]
-    };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

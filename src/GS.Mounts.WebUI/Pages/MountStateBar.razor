@@ -10,12 +10,19 @@
             <span class="visually-hidden">@Text[flag.On ? "StateYes" : "StateNo", Text[flag.Key].Value]</span>
         </span>
     }
-    <span class="cp-meta"><b>@Text["PierSide"]</b> @Text["Pier" + Snapshot.SideOfPier]</span>
-    <span class="cp-meta"><b>UTC</b> @Snapshot.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</span>
+    @* As the flags, saying which side; lit once the side is known. *@
+    <span class="flag @(Snapshot.SideOfPier == PierSide.Unknown ? "" : "on")">
+        <span class="dot" aria-hidden="true"></span>@Text["PierSide"]: @Text["Pier" + Snapshot.SideOfPier]
+    </span>
+    <span class="flag on">
+        <span class="dot" aria-hidden="true"></span>UTC: @Snapshot.SampleUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
+    </span>
     @if (Coordinates is { } system)
     {
         @* Shown only: it is chosen on the mount's setup page. *@
-        <span class="cp-meta"><b>@Text["EquatorialSystem"]</b> @Text["Equatorial" + system]</span>
+        <span class="flag on">
+            <span class="dot" aria-hidden="true"></span>@Text["EquatorialSystem"]: @Text["Equatorial" + system]
+        </span>
     }
 </div>
 

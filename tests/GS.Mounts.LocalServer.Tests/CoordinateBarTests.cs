@@ -133,7 +133,6 @@ public sealed class CoordinateBarTests : IDisposable
         coordinates.ShouldBeGreaterThan(0);
         state.ShouldBeGreaterThan(coordinates);
         head.ShouldContain("Double-click to switch between hours and degrees");
-        head.ShouldContain("Live");
         foreach (var word in new[] { "Tracking", "Slewing", "Parked", "At home", "Guiding", "Pier side", "UTC" })
             head.ShouldContain(word);
         Regex.Matches(page, "class=\"cp-state\"").Count.ShouldBe(1);

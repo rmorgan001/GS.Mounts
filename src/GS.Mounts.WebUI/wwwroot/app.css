@@ -420,6 +420,8 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 /* Wide tables scroll by themselves where the window is narrow. */
 @media (max-width: 960px) {
     main > table { display: block; overflow-x: auto; }
+    /* The sites keep the whole width: as a block, a table is only as wide as what is in it. */
+    main > table.sites { display: table; }
 }
 
 @media (max-width: 720px) {
@@ -494,21 +496,19 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-live.on { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: var(--green-soft); color: var(--green); }
 .cp-live.on .dot { background: var(--green); }
 .coord-panel dl.cp-rows { display: flex; flex-wrap: wrap; flex: 1; margin: 0; }
-.cp-row { flex: 0 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .3rem; padding: .15rem .4rem; border-radius: var(--radius-sm); }
+.cp-row { flex: 0 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .2rem; padding: .15rem .25rem; border-radius: var(--radius-sm); }
 .cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }
 .cp-row dt { font-size: .92rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cp-row.ra { cursor: pointer; user-select: none; min-width: 9rem; }
+.cp-row.ra { cursor: pointer; user-select: none; }
 .cp-row.ra:hover { background: var(--panel-raised); }
 .coord-panel.stale dd, .coord-panel.stale .cp-state { opacity: .45; }
 .cp-state { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .75rem .45rem; border-top: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent); font-size: .8rem; }
-.cp-state .flag { display: inline-flex; align-items: center; gap: .35rem; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--mare); }
+.cp-state .flag { display: inline-flex; font-variant-numeric: tabular-nums; align-items: center; gap: .35rem; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; color: var(--mare); }
 .cp-state .flag.on { border-color: var(--green); background: var(--green-soft); color: var(--moon); }
 .cp-state .flag.on .dot { background: var(--green); }
 .cp-state .flag.busy { border-color: var(--yellow); color: var(--moon); }
 .cp-state .flag.busy .dot { background: var(--yellow); }
-.cp-meta { margin-left: .5rem; font-family: var(--font-code); font-size: .92rem; color: var(--moon); }
-.cp-meta b { margin-right: .3rem; font-family: var(--font); font-size: .92rem; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ===== Status bar: one line at the foot of the window, its text sized to the window's width ===== */

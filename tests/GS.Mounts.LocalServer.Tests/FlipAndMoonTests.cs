@@ -209,7 +209,7 @@ public sealed class FlipAndMoonTests : IDisposable
 
         var page = await Page(path);
 
-        Regex.IsMatch(page, $"<b>UTC</b>[^<]*</span>\\s*<span class=\"cp-meta\"><b>Coordinates</b> {words}</span>").ShouldBeTrue(page);
+        Regex.IsMatch(page, $"UTC: [^<]*</span>\\s*<span class=\"flag on\">\\s*<span class=\"dot\" aria-hidden=\"true\"></span>Coordinates: {words}\\s*</span>").ShouldBeTrue(page);
     }
 
     [Theory]
