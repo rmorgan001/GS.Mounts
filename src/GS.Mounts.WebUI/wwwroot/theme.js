@@ -108,6 +108,13 @@
     });
 
     window.gsmWindow = {
+        // True in the desktop window, whose web view gives the page a way to send it messages.
+        hosted: function () {
+            return typeof window.invokeCSharpAction === 'function';
+        },
+        tellHost: function (onTop) {
+            window.invokeCSharpAction('on-top:' + onTop);
+        },
         watch: function (page) {
             watcher = page;
             return document.visibilityState === 'visible';

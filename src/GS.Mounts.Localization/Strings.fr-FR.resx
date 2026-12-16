@@ -301,7 +301,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Avancé</value></data>
   <data name="Help" xml:space="preserve"><value>Aide</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Ouvrir l’aide dans une fenêtre séparée</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>Connexions à toutes les montures, dont ces pages</value></data>
   <data name="OnTop" xml:space="preserve"><value>Au premier plan</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Garder cette fenêtre du navigateur au-dessus de toutes les autres</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>Cela ne fonctionne que dans un navigateur sur l’ordinateur qui exécute le serveur.</value></data>
@@ -1435,4 +1434,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Période de la vis</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>pas personnalisés réglés pour la monture</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Le temps que met la vis pour faire un tour : les pas d'un tour de vis divisés par les pas d'un tour d'axe, multipliés par un jour sidéral. Une capture dure au moins une période de vis. Si les pas de la vis changent, cette valeur change aussi.</value></data>
+  <data name="ConfirmConnect" xml:space="preserve"><value>Se connecter à la monture ?</value></data>
+  <data name="ConfirmDisconnect" xml:space="preserve"><value>Se déconnecter de la monture ?</value></data>
 </root>

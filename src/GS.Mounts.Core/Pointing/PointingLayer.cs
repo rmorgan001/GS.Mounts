@@ -308,6 +308,12 @@ public sealed class PointingLayer : IDisposable
             : LimitExcess.Margin(
                 _geometry, measured, _options.MinimumAltitudeDegrees, _tracking);
 
+    /// <summary>Where home is, in mount angles.</summary>
+    public AxisPosition HomePosition => _options.HomePosition;
+
+    /// <summary>The mount type's usual park position, in mount angles.</summary>
+    public AxisPosition UsualParkPosition => DefaultPositions.Park(_geometry);
+
     /// <summary>At the home position.</summary>
     public bool AtHome => _parking.IsAtHome(_options.HomePosition);
 

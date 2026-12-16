@@ -70,17 +70,16 @@ public sealed class SlotLabelTests : IDisposable
         Regex.Match(page, $"<{tag}[^>]*>(.*?)</{tag}>", RegexOptions.Singleline).Groups[1].Value;
 
     [Theory]
-    [InlineData("/mount/1", true)]
-    [InlineData("/mount/1/setup", true)]
-    public async Task A_mount_s_pages_are_headed_by_its_three_lines(string path, bool copy)
+    [InlineData("/mount/1")]
+    [InlineData("/mount/1/setup")]
+    public async Task A_mount_s_pages_are_headed_by_its_name_and_details(string path)
     {
         var page = await Page(path);
 
-        var head = Between(page, "h2");
+        var head = Between(page, "h1");
         head.ShouldContain("GS Mount 1");
-        head.ShouldContain("ASCOM.GS.Mount1.Telescope");
+        head.ShouldNotContain("ASCOM.GS.Mount1.Telescope");
         head.ShouldContain("EQ6-R · Simulator");
-        if (copy) head.ShouldContain("data-copy=\"ASCOM.GS.Mount1.Telescope\"");
         Regex.IsMatch(page, @"(?<!GS )\b(Mount|Slot) 1\b").ShouldBeFalse(path);
     }
 

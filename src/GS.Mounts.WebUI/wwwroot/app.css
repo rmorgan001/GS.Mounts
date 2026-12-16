@@ -55,7 +55,9 @@ main { padding: 4px 1.25rem 28px; }
 /* ===== Menu ===== */
 .workspace > nav { position: sticky; top: var(--header-now, var(--header-height)); align-self: flex-start; height: calc(100vh - var(--header-now, var(--header-height))); box-sizing: border-box; overflow-y: auto; width: max-content; max-width: 230px; flex-shrink: 0; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 3px; }
 /* The name, at the left of the top bar. */
-header .brand { display: flex; align-items: center; gap: .45rem; margin-right: auto; white-space: nowrap; }
+header .brand { display: flex; align-items: center; gap: .45rem; min-width: 0; margin-right: auto; white-space: nowrap; }
+header .brand-title { min-width: 0; }
+header .brand-title h1 + h1 { display: none; }
 header .brand h1 { margin: 0; font-weight: 600; letter-spacing: .01em; }
 /* A crescent drawn in CSS: the lit limb of the moon, as on greenswamp.org. */
 header .brand-mark { flex: none; width: 1.2rem; height: 1.2rem; border-radius: 50%; box-shadow: inset -.38rem .07rem 0 0 var(--yellow); transform: rotate(-20deg); }
@@ -149,8 +151,13 @@ h2 .slot-label.line { font-size: 1.15rem; font-family: var(--font-code); }
 h2 .slot-label.line .slot-name { font-weight: 700; }
 h2 .slot-label.line .slot-progid, h2 .slot-label.line .slot-progid code, h2 .slot-label.line .slot-details { font-size: inherit; font-weight: 400; }
 h2 .slot-label.line .slot-progid code, h2 .slot-label.line .slot-details { font-family: inherit; }
+/* In the top bar, a mount's name line. */
+header .brand-title .slot-label.line, header .brand-title .slot-label .slot-progid, header .brand-title .slot-label .slot-progid code, header .brand-title .slot-label .slot-details { font-size: inherit; }
+header .brand-title .slot-label .slot-progid code, header .brand-title .slot-label .slot-details { font-family: inherit; }
+header .brand-title .slot-label .slot-name { font-weight: 700; }
+header .brand-title .slot-label .slot-name, header .brand-title .slot-label .slot-progid, header .brand-title .slot-label .slot-details { color: var(--red); }
 /* A mount's page starts close under the top bar. */
-main:has(> .mount-page .coord-panel) { padding-top: 2px; }
+main:has(> .mount-page .coord-panel) { padding-top: 8px; }
 .mount-page .dash-head { margin-top: 0; }
 /* The coordinates bar grows with the window, so a mount's page is not held to the usual width. */
 main:has(> .mount-page .coord-panel) { max-width: none; }
@@ -422,15 +429,12 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
     .workspace > nav .menu-head { display: none; }
 }
 
-/* ===== Header: version, clients, on top and language ===== */
+/* ===== Header: version, on top and language ===== */
 .brand-version { flex: none; align-self: center; padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-family: var(--font-code); font-size: .7rem; color: var(--mare); }
-.client-count { display: inline-flex; align-items: center; gap: .45rem; margin-right: auto; font-size: .9rem; color: var(--mare); white-space: nowrap; }
-.client-count .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--line-strong); }
-.client-count .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
 .pin-toggle { display: inline-flex; align-items: center; gap: .4rem; height: 1.6rem; padding: 0 .45rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .85rem; font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
 .pin-toggle:hover, .pin-toggle.on { border-color: var(--green); background: var(--green-soft); }
 .pin-toggle input { width: auto; margin: 0; }
-.pin-toggle .icon, .lang-menu .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.lang-menu .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pin-warn { color: var(--yellow); }
 .lang-menu { position: relative; flex: none; }
 .lang-menu summary { display: flex; align-items: center; gap: .3rem; padding: .1rem .4rem; list-style: none; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--mare); font-size: .88rem; font-weight: 600; }
@@ -490,11 +494,11 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-live.on { border-color: color-mix(in srgb, var(--green) 45%, transparent); background: var(--green-soft); color: var(--green); }
 .cp-live.on .dot { background: var(--green); }
 .coord-panel dl.cp-rows { display: flex; flex-wrap: wrap; flex: 1; margin: 0; }
-.cp-row { flex: 1 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .45rem; padding: .15rem .75rem; border-radius: var(--radius-sm); }
+.cp-row { flex: 0 0 auto; display: flex; flex-direction: row; align-items: baseline; gap: .3rem; padding: .15rem .4rem; border-radius: var(--radius-sm); }
 .cp-row { box-shadow: -1px 0 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }
 .cp-row dt { font-size: .92rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
 .cp-row dd { margin: 0; font-family: var(--font-code); font-size: .92rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cp-row.ra { cursor: pointer; user-select: none; min-width: 11rem; }
+.cp-row.ra { cursor: pointer; user-select: none; min-width: 9rem; }
 .cp-row.ra:hover { background: var(--panel-raised); }
 .coord-panel.stale dd, .coord-panel.stale .cp-state { opacity: .45; }
 .cp-state { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; padding: .35rem .75rem .45rem; border-top: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent); font-size: .8rem; }
@@ -583,7 +587,7 @@ main .confirm-backdrop, .hand-window .confirm-backdrop { zoom: 1; }
 /* ===== Text in the header, menu and status bar, as large as the Communications Statistics' (owner) ===== */
 /* The mount page's text and headings at its three quarters. */
 :root { --small-text: calc(.95rem * .75); --small-title: calc(1.15rem * .75); }
-header, header .client-count, header button, header summary, header label, header .theme-switch button { font-size: var(--small-text); }
+header, header button, header summary, header label, header .theme-switch button { font-size: var(--small-text); }
 header .pin-toggle, header .lang-menu summary { font-size: var(--small-text); }
 header span, header b, header .pin-toggle span, header .lang-menu summary span { font-size: inherit; }
 .workspace > nav a, header .brand-version { font-size: var(--small-text); }
@@ -788,7 +792,8 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 /* The server's settings stand as tall as one another. */
 .cards.server-settings { align-items: stretch; }
 .toolbar { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; }
-.toolbar button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
+/* The bar's own buttons only: not those of a question one of them asks, which keeps its red yes. */
+.toolbar > button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 .chip { padding: .15rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--mare); font-size: .85rem; }
 .chip.live { border-color: var(--green); color: var(--green); }
 .target { margin-bottom: 10px; }
@@ -1155,6 +1160,7 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .resync-dialog .choices label.check { display: flex; justify-content: flex-start; align-items: center; gap: 10px; margin: 0; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; text-align: left; }
 .resync-dialog .choices label.check input { flex: 0 0 auto; width: 1.1rem; min-width: 0; height: 1.1rem; margin: 0; padding: 0; accent-color: var(--green); }
 .resync-dialog .choices label.check span { flex: 1; text-align: left; }
+.resync-dialog .choices label.check span.resync-at { flex: none; font-family: var(--font-code); color: var(--mare); white-space: nowrap; }
 .resync-dialog .choices label.check:has(input:checked) { border-color: var(--green); }
 .resync-dialog .choices label.check:hover { border-color: var(--mare); }
 .resync-dialog .row { justify-content: flex-end; margin-top: .9rem; }

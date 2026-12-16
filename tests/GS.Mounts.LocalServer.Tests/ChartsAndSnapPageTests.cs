@@ -142,8 +142,26 @@ public sealed class ChartsAndSnapPageTests : IDisposable
 
         var top = Regex.Match(page, "<div class=\"dash-head\">(.*?)<div class=\"bar toolbar\">",
             RegexOptions.Singleline).Groups[1].Value;
-        foreach (var words in new[] { "GS Mount 1", "ASCOM.GS.Mount1.Telescope", "class=\"cp-rows\"", "At home" })
+        foreach (var words in new[] { "class=\"cp-rows\"", "At home" })
             top.ShouldContain(words);
+        var header = Regex.Match(page, "<header.*?</header>", RegexOptions.Singleline).Value;
+        foreach (var words in new[] { "GS Mount 1", "brand-version" })
+            header.ShouldContain(words);
+    }
+
+    [Theory]
+    [InlineData(false, "Connect")]
+    [InlineData(true, "Disconnect")]
+    public async Task Connecting_and_disconnecting_ask_first(bool connected, string label)
+    {
+        if (connected) new SlotDirectory(_h.Slots, _h.Settings).Panel(1).Connect();
+        _h.Configure(1, s => s with { HomeWarning = false });
+
+        var page = await Page("/mount/1");
+
+        // A button that asks is the one with this class.
+        Bar(page).ShouldContain($"class=\"asks\"");
+        Bar(page).ShouldContain($">{label}<");
     }
 
     [Fact]

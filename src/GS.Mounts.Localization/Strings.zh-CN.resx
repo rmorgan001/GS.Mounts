@@ -301,7 +301,6 @@
   <data name="Advanced" xml:space="preserve"><value>高级</value></data>
   <data name="Help" xml:space="preserve"><value>帮助</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>在单独窗口中打开帮助</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>所有赤道仪的连接数（含本页面）</value></data>
   <data name="OnTop" xml:space="preserve"><value>置顶</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>让此浏览器窗口保持在其他窗口之上</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>仅在运行服务器的电脑上的浏览器中有效。</value></data>
@@ -1435,4 +1434,6 @@
   <data name="PecDataPeriod" xml:space="preserve"><value>蜗杆周期</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>为该赤道仪设置的自定义步数</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>蜗杆转一圈所需的时间：蜗杆一圈的步数除以轴一圈的步数，再乘以一个恒星日。一次采集至少覆盖一个蜗杆周期。蜗杆步数改变时，该值也随之改变。</value></data>
+  <data name="ConfirmConnect" xml:space="preserve"><value>连接赤道仪？</value></data>
+  <data name="ConfirmDisconnect" xml:space="preserve"><value>断开赤道仪？</value></data>
 </root>

@@ -52,6 +52,8 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Optics">The telescope's saved sizes.</param>
 /// <param name="Spiral">The spiral search's saved steps and limits.</param>
 /// <param name="Choices">What the mount's pages ask first and disable, as set up.</param>
+/// <param name="Home">Where home is, in mount angles; null while not connected.</param>
+/// <param name="UsualPark">The mount type's usual park position, in mount angles; null while not connected.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -62,7 +64,7 @@ public sealed record MountPanelState(
     AutoHomeOutcome? AutoHomeOutcome = null, bool NorthernDeclinationMirrored = false,
     bool FlipAvailable = false, EquatorialSystem? Coordinates = null, PPecState? PPec = null,
     OpticsSettings? Optics = null, PanelChoices? Choices = null,
-    SpiralSettings? Spiral = null);
+    SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null);
 
 /// <summary>The setup choices that change what a mount's pages do.</summary>
 /// <param name="ConfirmPark">Park asks first.</param>

@@ -301,7 +301,6 @@ Fermare le montature e uscire?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Avanzate</value></data>
   <data name="Help" xml:space="preserve"><value>Aiuto</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Apri la guida in una finestra separata</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>Connessioni a tutte le montature, comprese queste pagine</value></data>
   <data name="OnTop" xml:space="preserve"><value>In primo piano</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Mantieni questa finestra del browser sopra tutte le altre</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>Funziona solo in un browser sul computer che esegue il server.</value></data>
@@ -1435,4 +1434,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Periodo della vite</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>passi personalizzati impostati per la montatura</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Il tempo che la vite impiega per un giro: i passi di un giro della vite divisi per i passi di un giro dell'asse, per un giorno siderale. Una cattura dura almeno un periodo della vite. Se cambiano i passi della vite, cambia anche questo valore.</value></data>
+  <data name="ConfirmConnect" xml:space="preserve"><value>Connettere la montatura?</value></data>
+  <data name="ConfirmDisconnect" xml:space="preserve"><value>Disconnettere la montatura?</value></data>
 </root>

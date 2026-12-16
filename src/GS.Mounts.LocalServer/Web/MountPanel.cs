@@ -81,7 +81,7 @@ public sealed class MountPanel(
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab),
-            slot.Spiral);
+            slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition);
     }
 
     private static ChartScales Scales(ActiveMount mount)

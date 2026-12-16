@@ -128,7 +128,7 @@ public sealed class LayoutRequestTests : IDisposable
     {
         var page = await Page(path);
 
-        var heading = Regex.Match(page, "<h2[^>]*>(.*?)</h2>", RegexOptions.Singleline);
+        var heading = Regex.Match(page, "<h1[^>]*>(.*?)</h1>", RegexOptions.Singleline);
         heading.Groups[1].Value.ShouldContain("class=\"slot-label line\"");
         heading.Index.ShouldBeLessThan(page.IndexOf("<aside class=\"coord-panel", StringComparison.Ordinal));
     }

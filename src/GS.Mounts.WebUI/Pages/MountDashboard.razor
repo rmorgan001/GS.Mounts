@@ -26,12 +26,13 @@ else
     var s = state.Snapshot;
     @* Another mount is another page: nothing of the last one is kept in what is drawn. *@
     var setup = OnSetup;
+    @* The mount's name, in the top bar. *@
+    <SectionContent SectionName="@MainLayout.Title">
+        <h1><SlotName @key="Slot" Slot="Slot" Row="Row" Line="true" ShowProgId="false" /></h1>
+    </SectionContent>
     <CascadingValue Value="_layout!">
     <div class="@(setup ? "mount-page setup-page" : "mount-page")" @key="Slot">
         <div class="dash-head">
-            <div class="dash-name">
-                <h2><SlotName Slot="Slot" Row="Row" Copy="true" Line="true" /></h2>
-            </div>
             <CoordinateBar Snapshot="s" Stale="state.Stale" BreakoutSlot="Slot" Coordinates="state.Coordinates" />
         </div>
 

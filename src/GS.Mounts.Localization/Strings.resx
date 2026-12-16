@@ -301,7 +301,6 @@ Stop the mounts and exit?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Advanced</value></data>
   <data name="Help" xml:space="preserve"><value>Help</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Open the help in a separate window</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>Connections to all mounts, these pages among them</value></data>
   <data name="OnTop" xml:space="preserve"><value>On top</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Keep this browser window on top of all other windows</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>This works only in a browser on the computer running the server.</value></data>
@@ -1435,4 +1434,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Worm period</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>custom steps set for the mount</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>How long the worm takes to turn once: the steps for one turn of the worm divided by the steps for one turn of the axis, times a sidereal day. A capture covers one worm period at least, and the Tonight's quick turn lasts as long as it. Change the worm steps and this changes with them.</value></data>
+  <data name="ConfirmConnect" xml:space="preserve"><value>Connect to the mount?</value></data>
+  <data name="ConfirmDisconnect" xml:space="preserve"><value>Disconnect from the mount?</value></data>
 </root>

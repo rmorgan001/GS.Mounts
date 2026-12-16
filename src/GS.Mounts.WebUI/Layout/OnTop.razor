@@ -9,9 +9,7 @@
 @if (_view is not null)
 {
     <label class="pin-toggle @(_view.OnTop ? "on" : "")" title="@(_view.Failed ? Text["OnTopFailed"] : Text["OnTopNote"])">
-        <input type="checkbox" checked="@_view.OnTop" disabled="@_busy" @onchange="e => Set(e.Value is true)" />
-        <MenuIcon Name="pin" />
-        <span>@Text["OnTop"]</span>
+        <input type="checkbox" checked="@_view.OnTop" disabled="@_busy" aria-label="@Text["OnTop"]" @onchange="e => Set(e.Value is true)" />
         @if (_view.Failed)
         {
             <span class="pin-warn" aria-hidden="true">!</span>
@@ -29,7 +27,22 @@
     protected override void OnInitialized()
     {
         if (Services.GetService(typeof(IWindowPin)) is IWindowPin { IsSupported: true } pin)
-            _view = new OnTopViewModel(pin, title => Browser.InvokeAsync<string>("gsmWindow.setTitle", title).AsTask());
+            _view = View(pin);
+    }
+
+    private OnTopViewModel View(IWindowPin pin) =>
+        new(pin, title => Browser.InvokeAsync<string>("gsmWindow.setTitle", title).AsTask());
+
+    private async Task TellHost(bool onTop)
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.tellHost", onTop);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone; the window lets go when it loads the next.
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -37,6 +50,8 @@
         if (!firstRender || _view is null) return;
         try
         {
+            // The desktop window's title does not follow the page's, so it is asked rather than searched for.
+            if (await Browser.InvokeAsync<bool>("gsmWindow.hosted")) _view = View(new HostPin(on => _ = TellHost(on)));
             _self = DotNetObjectReference.Create(this);
             await _view.VisibleAsync(await Browser.InvokeAsync<bool>("gsmWindow.watch", _self));
             // The choice lasts as long as the tab.

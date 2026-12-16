@@ -68,6 +68,8 @@ internal sealed class PopOutWindow : Window
             Log.Write($"Pop-out navigation started: {e.Request}");
             guard(e.Request, () => e.Cancel = true);
         };
+        // A notice can take a pop-out to a page with the "on top" box.
+        MainWindow.FollowOnTop(this, _web);
         _web.NavigationCompleted += async (_, e) =>
         {
             Log.Write($"Pop-out navigated: {e.Request} success={e.IsSuccess}");

@@ -189,13 +189,13 @@ public sealed class BehaviourTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Connecting_asks_about_the_home_position_when_chosen(bool ask)
+    public async Task Connecting_always_asks_and_about_the_home_position_when_chosen(bool warn)
     {
-        _h.Configure(1, s => s with { HomeWarning = ask });
+        _h.Configure(1, s => s with { HomeWarning = warn });
 
-        var page = await Page("/mount/1/setup");
-
-        Asks(page, "Connect").ShouldBe(ask);
+        Asks(await Page("/mount/1/setup"), "Connect").ShouldBeTrue();
+        ConnectQuestion.Key(new MountDashboardViewModel(Directory.Panel(1)).State.Choices)
+            .ShouldBe(warn ? "ConnectAsk" : "ConfirmConnect");
     }
 
     [Fact]

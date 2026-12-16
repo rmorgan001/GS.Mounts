@@ -143,6 +143,21 @@
             }
         </div>
     </div>
+    @if (_connection.Asking)
+    {
+        @* Here and not beside its button: the panels on the view would hold the question inside them. *@
+        var label = Text[_connecting ? "Connect" : "Disconnect"];
+        var question = Text[_connecting ? ConnectQuestion.Key(State.Choices) : "ConfirmDisconnect"];
+        <div class="confirm-backdrop" @onkeydown='e => { if (e.Key == "Escape") _connection.Cancel(); }' @onkeydown:stopPropagation="true">
+            <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@question">
+                <p>@question</p>
+                <div class="row">
+                    <button type="button" class="stop" @ref="_yes" @onclick="_connection.ConfirmAsync" title="@Text["HintConfirmYes"]">@label</button>
+                    <button type="button" @onclick="_connection.Cancel" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
+                </div>
+            </div>
+        </div>
+    }
 </section>
 
 @code {
@@ -226,14 +241,27 @@
     private RenderFragment ConnectButton => __builder =>
     {
         var here = State.ConnectedHere;
-        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="ToggleConnection" title="@Text[here ? "HintDisconnect" : "HintConnect"]">@Text[here ? "Disconnect" : "Connect"]</button>
+        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="AskConnection" title="@Text[here ? "HintDisconnect" : "HintConnect"]">@Text[here ? "Disconnect" : "Connect"]</button>
     };
+
+    private ConfirmViewModel _connection = default!;
+    // What was asked, so that yes does that even if another window has connected or disconnected meanwhile.
+    private bool _connecting;
+    private ElementReference _yes;
+    private bool _focusYes;
+
+    private void AskConnection()
+    {
+        _connecting = !State.ConnectedHere;
+        _connection.Ask();
+        _focusYes = true;
+    }
 
     // Waits for the mount, so it runs away from the dispatcher that handles the page's clicks.
     private Task ToggleConnection() => Task.Run(() =>
     {
-        if (State.ConnectedHere) View.DisconnectCommand.Execute(null);
-        else View.ConnectCommand.Execute(null);
+        if (_connecting) View.ConnectCommand.Execute(null);
+        else View.DisconnectCommand.Execute(null);
     });
 
     private RenderFragment Flags(MountSnapshot snapshot) => __builder =>
@@ -277,7 +305,11 @@
 
     private double Latitude => State.Latitude ?? 0;
 
-    protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+    protected override void OnInitialized()
+    {
+        _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+        _connection = new ConfirmViewModel(ToggleConnection);
+    }
 
     // Read each time: the setup page, or this card in another window, may have changed them.
     protected override void OnParametersSet()
@@ -289,6 +321,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // As a ConfirmButton's question: the keyboard is in the dialog, where Escape cancels.
+        if (_focusYes && _connection.Asking)
+        {
+            _focusYes = false;
+            await _yes.FocusAsync();
+        }
+
         if (_syncing || _disposed) return;
         _syncing = true;
         var before = (Loaded, Failure);

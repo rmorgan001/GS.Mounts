@@ -2,6 +2,8 @@
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
+@using GS.Mounts.Core.Domain
+@using System.Globalization
 
 @* ReSync: tells the mount it is at Home or at a park position, without moving it. *@
 <div class="confirm-backdrop" @onkeydown="Key">
@@ -11,16 +13,16 @@
         <div class="choices" role="radiogroup">
             <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncHome"
                                         checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncHome)"
-                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /><span>@Text["ReSyncHome"]</span></label>
+                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /><span>@Text["ReSyncHome"]</span>@At(View.State.Home)</label>
             <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncUsualPark"
                                         checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncUsualPark)"
-                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /><span>@Text["ReSyncPark"]: @Text["DefaultPark"]</span></label>
+                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /><span>@Text["ReSyncPark"]: @Text["DefaultPark"]</span>@At(View.State.UsualPark)</label>
             @foreach (var park in View.ParkPositions)
             {
                 var value = MountDashboardViewModel.ReSyncParkPrefix + park.Name;
                 <label class="check"><input type="radio" name="resync-to" value="@value"
                                             checked="@(View.ReSyncChoice == value)"
-                                            @onchange="e => Choose(value)" /><span>@Text["ReSyncPark"]: @park.Name</span></label>
+                                            @onchange="e => Choose(value)" /><span>@Text["ReSyncPark"]: @park.Name</span>@At(park.Position)</label>
             }
         </div>
         @if (View.ErrorMessage is { } refused)
@@ -44,6 +46,17 @@
     public int Slot { get; set; }
 
     private static Task Off(Action command) => Task.Run(command);
+
+    // The axis positions a choice sets: X is axis 1 and Y axis 2, as the park card writes them.
+    private RenderFragment At(AxisPosition? at) => __builder =>
+    {
+        if (at is { } there)
+        {
+            <span class="resync-at">X @Degrees(there.Axis1Degrees) &nbsp; Y @Degrees(there.Axis2Degrees)</span>
+        }
+    };
+
+    private static string Degrees(double value) => value.ToString("0.##", CultureInfo.CurrentCulture) + "°";
 
     private void Choose(string choice) => View.ReSyncChoice = choice;
 

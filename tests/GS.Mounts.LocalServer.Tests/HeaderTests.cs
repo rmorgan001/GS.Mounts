@@ -23,7 +23,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The header as in GS Point3D Web: version, client count, stay on top and the languages.</summary>
+/// <summary>The header as in GS Point3D Web: version, stay on top and the languages.</summary>
 public sealed class HeaderTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -48,12 +48,12 @@ public sealed class HeaderTests : IDisposable
     // ---- Version ---------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task The_version_shows_beside_the_name_and_is_the_installers()
+    public async Task The_version_shows_before_the_name_and_is_the_installers()
     {
         var header = Header(await Page());
 
         header.IndexOf("brand-version", StringComparison.Ordinal)
-            .ShouldBeGreaterThan(header.IndexOf("</h1>", StringComparison.Ordinal));
+            .ShouldBeLessThan(header.IndexOf("<h1", StringComparison.Ordinal));
         var shown = Regex.Match(header, "<span class=\"brand-version\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
 
         shown.ShouldNotBeEmpty();
@@ -75,31 +75,6 @@ public sealed class HeaderTests : IDisposable
         var menu = Regex.Match(page, "<nav.*?</nav>", RegexOptions.Singleline).Value;
         menu.ShouldNotContain("brand");
         Header(page).ShouldNotContain("gsmToggleMenu");
-    }
-
-    // ---- Clients ---------------------------------------------------------------------------------------
-
-    [Fact]
-    public async Task The_header_totals_the_clients_of_every_mount()
-    {
-        _h.Configure(2);
-        _h.Slots[1].Connect(1);
-        _h.Slots[1].Connect(2);
-        _h.Slots[2].Connect(3);
-
-        var header = Header(await Page());
-
-        Regex.IsMatch(header, @"class=""dot on""></span>\s*3\s*</span>").ShouldBeTrue();
-        header.ShouldContain("class=\"dot on\"");
-    }
-
-    [Fact]
-    public async Task With_no_clients_the_dot_is_dark()
-    {
-        var header = Header(await Page());
-
-        Regex.IsMatch(header, @"class=""dot ""></span>\s*0\s*</span>").ShouldBeTrue();
-        header.ShouldNotContain("class=\"dot on\"");
     }
 
     // ---- Languages -------------------------------------------------------------------------------------
@@ -228,10 +203,44 @@ public sealed class HeaderTests : IDisposable
     }
 
     [Fact]
+    public async Task In_the_desktop_window_the_window_is_told_and_told_again_as_it_hides_and_shows()
+    {
+        var told = new List<bool>();
+        var view = new OnTopViewModel(new HostPin(told.Add), _ => Task.FromResult("Overview"));
+
+        await view.SetAsync(true);
+        await view.VisibleAsync(false);
+        await view.VisibleAsync(true);
+        await view.SetAsync(false);
+
+        view.Failed.ShouldBeFalse();
+        told.ShouldBe([true, false, true, false]);
+    }
+
+    [Fact]
+    public void A_connected_mount_says_where_home_and_the_usual_park_are_for_ReSync()
+    {
+        _h.Configure(1);
+        var panel = Directory.Panel(1);
+        panel.Read().Home.ShouldBeNull();
+
+        panel.Connect();
+
+        panel.Read().Home.ShouldNotBeNull();
+        panel.Read().UsualPark.ShouldNotBeNull();
+    }
+
+    [Fact]
     public async Task The_box_is_offered_only_where_a_window_can_be_kept_on_top()
     {
-        Header(await Page(new FakePin())).ShouldContain("On top");
-        Header(await Page()).ShouldNotContain("On top");
+        var header = Header(await Page(new FakePin()));
+        header.ShouldContain("aria-label=\"On top\"");
+        header.ShouldNotContain(">On top<");
+        var order = new[] { "brand-mark", "pin-toggle", "brand-version" }
+            .Select(text => header.IndexOf(text, StringComparison.Ordinal)).ToList();
+        order.ShouldAllBe(i => i >= 0);
+        order.ShouldBeInOrder();
+        Header(await Page()).ShouldNotContain("pin-toggle");
     }
 
     [Fact]
@@ -243,7 +252,7 @@ public sealed class HeaderTests : IDisposable
     {
         var header = Header(await Page(new FakePin()));
 
-        var order = new[] { "client-count", "On top", "theme-switch", "lang-menu", "STOP ALL", "help-button" }
+        var order = new[] { "pin-toggle", "theme-switch", "lang-menu", "STOP ALL", "help-button" }
             .Select(text => header.IndexOf(text, StringComparison.Ordinal)).ToList();
 
         order.ShouldAllBe(i => i >= 0);

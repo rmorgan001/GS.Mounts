@@ -12,14 +12,17 @@
     {
         <a class="slot-name" href="@Href">@SlotLabel.ChooserName(Slot)</a>
     }
-    <span class="slot-progid">
-        <code>@SlotLabel.ProgId(Slot)</code>
-        @if (Copy)
-        {
-            <button type="button" class="copy" data-copy="@SlotLabel.ProgId(Slot)" onclick="gsmCopy(this)"
-                    title="@Text["CopyProgId"]" aria-label="@Text["CopyProgId"]"><MenuIcon Name="copy" /></button>
-        }
-    </span>
+    @if (ShowProgId)
+    {
+        <span class="slot-progid">
+            <code>@SlotLabel.ProgId(Slot)</code>
+            @if (Copy)
+            {
+                <button type="button" class="copy" data-copy="@SlotLabel.ProgId(Slot)" onclick="gsmCopy(this)"
+                        title="@Text["CopyProgId"]" aria-label="@Text["CopyProgId"]"><MenuIcon Name="copy" /></button>
+            }
+        </span>
+    }
     @if (ShowDetails)
     {
         <span class="slot-details">@Details</span>
@@ -37,6 +40,10 @@
     /// <summary>The three on one line, rather than one under another.</summary>
     [Parameter]
     public bool Line { get; set; }
+
+    /// <summary>Show the ProgId.</summary>
+    [Parameter]
+    public bool ShowProgId { get; set; } = true;
 
     /// <summary>Offer to copy the ProgId.</summary>
     [Parameter]

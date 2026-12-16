@@ -108,11 +108,26 @@ public partial class MainWindow : Window
         };
         Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {e.Request}");
         Web.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);
+        FollowOnTop(this, Web);
         Web.NewWindowRequested += (_, e) =>
         {
             e.Handled = true;
             if (IsServer(e.Request)) OpenChild(e.Request!);
             else GuardNavigation(e.Request, () => { });
+        };
+    }
+
+    // The page's "on top" box. A page being loaded afresh starts without it, and asks again if it was ticked. To be
+    // called after the guard is on the web view: a navigation it has blocked leaves the page where it is.
+    internal static void FollowOnTop(Window window, NativeWebView web)
+    {
+        web.WebMessageReceived += (_, e) =>
+        {
+            if (e.Body is "on-top:true" or "on-top:false") window.Topmost = e.Body == "on-top:true";
+        };
+        web.NavigationStarted += (_, e) =>
+        {
+            if (!e.Cancel) window.Topmost = false;
         };
     }
 

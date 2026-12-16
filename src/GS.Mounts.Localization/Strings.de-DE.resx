@@ -301,7 +301,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Advanced" xml:space="preserve"><value>Erweitert</value></data>
   <data name="Help" xml:space="preserve"><value>Hilfe</value></data>
   <data name="OpenHelp" xml:space="preserve"><value>Hilfe in einem eigenen Fenster öffnen</value></data>
-  <data name="ClientsNote" xml:space="preserve"><value>Verbindungen zu allen Montierungen, diese Seiten eingeschlossen</value></data>
   <data name="OnTop" xml:space="preserve"><value>Im Vordergrund</value></data>
   <data name="OnTopNote" xml:space="preserve"><value>Dieses Browserfenster vor allen anderen Fenstern halten</value></data>
   <data name="OnTopFailed" xml:space="preserve"><value>Das funktioniert nur in einem Browser auf dem Computer, auf dem der Server läuft.</value></data>
@@ -1435,4 +1434,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Schneckenperiode</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>eigene Schritte für die Montierung</value></data>
   <data name="PecNeedsPeriod" xml:space="preserve"><value>Wie lange die Schnecke für eine Umdrehung braucht: die Schritte einer Schneckenumdrehung geteilt durch die Schritte einer Achsenumdrehung, mal einem Sterntag. Eine Aufnahme dauert mindestens eine Schneckenperiode. Ändern sich die Schneckenschritte, ändert sich auch dieser Wert.</value></data>
+  <data name="ConfirmConnect" xml:space="preserve"><value>Mit der Montierung verbinden?</value></data>
+  <data name="ConfirmDisconnect" xml:space="preserve"><value>Die Verbindung zur Montierung trennen?</value></data>
 </root>

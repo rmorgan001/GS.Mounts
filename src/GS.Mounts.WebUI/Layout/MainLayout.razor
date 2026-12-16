@@ -10,12 +10,15 @@
     <header>
         <div class="brand">
             <span class="brand-mark" aria-hidden="true"></span>
-            <h1>@Text["MenuTitle"]</h1>
+            <OnTop />
             <span class="brand-version" title="@Text["Version", Version]">v@(Version)</span>
+            @* A mount's page puts its mount's name here, and the program's name is then put away. *@
+            <div class="brand-title">
+                <SectionOutlet SectionName="@Title" />
+                <h1>@Text["MenuTitle"]</h1>
+            </div>
         </div>
-        <ClientCount />
         <AlertCentre />
-        <OnTop />
         <TextSize />
         <ThemeSwitch />
         <LanguageMenu />
@@ -82,6 +85,9 @@
 @code {
     /// <summary>Where a page puts what lies along the foot of the window.</summary>
     public const string StatusBar = "status-bar";
+
+    /// <summary>Where a page puts a heading of its own in the top bar, in place of the program's name.</summary>
+    public const string Title = "title";
 
     private readonly NoticeBoard _notices = new();
 
