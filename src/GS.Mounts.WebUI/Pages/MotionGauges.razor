@@ -7,8 +7,7 @@
 @foreach (var (key, speed) in new[] { ("RaSpeed", State.Speed1), ("DecSpeed", State.Speed2) })
 {
     var name = Text["Gauge" + key].Value;
-    // A still axis says so by its needle; only what is under way, or wrong, is named.
-    var motion = speed is null || speed.Motion == AxisMotion.Stopped ? "" : Text["Motion" + speed.Motion].Value;
+    var motion = speed is null ? "" : Text["Motion" + speed.Motion].Value;
     <figure class="gauge @(State.Stale ? "stale" : "") @(speed is null ? "" : "motion-" + speed.Motion.ToString().ToLowerInvariant())" data-gauge="@key">
         <svg viewBox="-50 -50 100 79" role="img" aria-label="@($"{name} {Multiple(speed)} {motion}")">
             <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
