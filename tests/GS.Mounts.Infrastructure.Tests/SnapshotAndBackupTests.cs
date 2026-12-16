@@ -65,7 +65,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
     private static JsonNode Json(string folder, string name) =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(folder, name)))!;
 
-    private string[] Taken() => [.. Directory.GetDirectories(Path.Combine(_root.Path, "Snapshots"))
+    private string[] Taken() => [.. Directory.GetDirectories(Path.Combine(_root.Path, "BackupSettings"))
         .Select(d => Path.GetFileName(d)!).Order(StringComparer.Ordinal)];
 
     [Theory]
@@ -186,6 +186,21 @@ public sealed class SnapshotAndBackupTests : IDisposable
     }
 
     [Fact]
+    public void Copies_kept_under_the_earlier_folder_name_are_moved_to_the_new_one()
+    {
+        Data();
+        Directory.CreateDirectory(Path.Combine(_root.Path, "Snapshots", "2026-01-01_000000_save"));
+        Directory.CreateDirectory(Path.Combine(_root.Path, "Latest"));
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        Taken().ShouldContain("2026-01-01_000000_save");
+        Directory.Exists(Path.Combine(_root.Path, "Snapshots")).ShouldBeFalse();
+        Directory.Exists(Path.Combine(_root.Path, "Latest")).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Two_in_one_second_are_both_kept()
     {
         Data();
@@ -210,7 +225,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
 
         Directory.GetFiles(service.Latest).Select(Path.GetFileName).Order()
             .ShouldBe(["manifest.json", "settings.json"]);
-        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).Order().ShouldBe(["Latest", "Snapshots"]);
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).Order().ShouldBe(["BackupSettings", "LatestSettings"]);
     }
 
     [Fact]
@@ -279,10 +294,10 @@ public sealed class SnapshotAndBackupTests : IDisposable
         using var zip = ZipFile.OpenRead(path);
         zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ShouldBe(
         [
-            "Latest/manifest.json", "Latest/settings.json", "Latest/sites.json",
+            "LatestSettings/manifest.json", "LatestSettings/settings.json", "LatestSettings/sites.json",
             "Logs/GSErrorLog2026-11-27-09.txt", "Logs/GSSessionLog2026-11-28-10.txt"
         ]);
-        using var reader = new StreamReader(zip.GetEntry("Latest/settings.json")!.Open());
+        using var reader = new StreamReader(zip.GetEntry("LatestSettings/settings.json")!.Open());
         reader.ReadToEnd().ShouldNotContain("SECRET");
     }
 

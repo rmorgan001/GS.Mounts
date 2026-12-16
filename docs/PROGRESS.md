@@ -693,7 +693,7 @@ rename, and a name that matches none is refused; the monitor runs without logs i
 
 ## Support snapshots and data folder override (owner, 2026-11-28; spec 14.1.5, 14.1.2, 11.2)
 
-- `SnapshotService`: `Documents\GS.Mounts\Latest` and `Snapshots\{stamp}_{trigger}` (20 kept), triggers startup,
+- `SnapshotService`: `Documents\GS.Mounts\Latest` and `BackupSettings\{stamp}_{trigger}` (20 kept), triggers startup,
   save (5 s debounce), migration, shutdown, support; access code hash stripped. `Create support package` takes a
   support snapshot, then zips Latest and two days of logs.
 - `/datadir "<path>"`, or `datadir.override` for a COM-started run (`DataLocation`): everything, logs in

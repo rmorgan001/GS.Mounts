@@ -36,8 +36,8 @@ public static class LogFiles
     public static string Line(MonitorEntry e) => string.Create(CultureInfo.InvariantCulture,
         $"{e.Utc.ToLocalTime():yyyy-MM-dd HH:mm:ss.fff}|{e.Index:00000}|{e.Slot}|{e.Device}|{e.Category}|{e.Type}|{e.Thread}|{e.Method}|{e.Message}");
 
-    /// <summary>The folder of a mount's logs, inside the log folder: Mount1, or Server for slot 0.</summary>
-    public static string FolderOf(int slot) => slot == 0 ? "Server" : "Mount" + slot.ToString(CultureInfo.InvariantCulture);
+    /// <summary>The folder of a mount's logs, inside the log folder: Mount1Logs, or ServerLogs for slot 0.</summary>
+    public static string FolderOf(int slot) => slot == 0 ? "ServerLogs" : "Mount" + slot.ToString(CultureInfo.InvariantCulture) + "Logs";
 
     // The log folder and the folder of each mount, the logs of earlier versions being in the first.
     private static IEnumerable<FileInfo> Files(string folder) => !Directory.Exists(folder)

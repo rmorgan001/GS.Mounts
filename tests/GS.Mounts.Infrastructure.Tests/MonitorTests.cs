@@ -85,8 +85,8 @@ public sealed class MonitorTests : IDisposable
             .Select(f => System.Text.RegularExpressions.Regex.Replace(f, @"\d{4}-\d{2}-\d{2}-\d{2}\.txt$", ""))
             .Order());
 
-        Relative("GSSessionLog").ShouldBe(@"Mount1\GSSessionLog1-,Mount2\GSSessionLog2-,Server\GSSessionLog0-");
-        Relative("GSErrorLog").ShouldBe(@"Mount1\GSErrorLog1-,Mount2\GSErrorLog2-");
+        Relative("GSSessionLog").ShouldBe(@"Mount1Logs\GSSessionLog1-,Mount2Logs\GSSessionLog2-,ServerLogs\GSSessionLog0-");
+        Relative("GSErrorLog").ShouldBe(@"Mount1Logs\GSErrorLog1-,Mount2Logs\GSErrorLog2-");
         // The log page lists them all by name and reads them from their folders.
         LogFiles.List(_folder.Path).Count.ShouldBe(5);
         LogFiles.Read(_folder.Path, LogFiles.List(_folder.Path).First(n => n.StartsWith("GSErrorLog1")))
@@ -146,10 +146,10 @@ public sealed class MonitorTests : IDisposable
         }
 
         Directory.GetFiles(_folder.Path, "GSMonitorLog*.txt").ShouldBeEmpty();
-        foreach (var (folder, slot) in new[] { ("Mount2", 2), ("Mount3", 3), ("Server", 0) })
+        foreach (var (folder, slot) in new[] { ("Mount2Logs", 2), ("Mount3Logs", 3), ("ServerLogs", 0) })
             Directory.GetFiles(Path.Combine(_folder.Path, folder), $"GSMonitorLog{slot}-*.txt").ShouldHaveSingleItem();
         // One entry to a mount's file.
-        File.ReadAllLines(Directory.GetFiles(Path.Combine(_folder.Path, "Mount2"), "GSMonitorLog*.txt").Single())
+        File.ReadAllLines(Directory.GetFiles(Path.Combine(_folder.Path, "Mount2Logs"), "GSMonitorLog*.txt").Single())
             .ShouldHaveSingleItem().ShouldContain("|two");
     }
 

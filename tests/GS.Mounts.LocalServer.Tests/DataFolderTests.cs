@@ -231,11 +231,11 @@ public sealed class DataFolderTests : IDisposable
             folder, _logs, new SnapshotEnvironment("1", "w", "n", () => null), (_, _) => { },
             debounce: TimeSpan.FromMilliseconds(50)));
 
-        var before = Directory.GetDirectories(Path.Combine(_logs, "Snapshots")).ShouldHaveSingleItem();
+        var before = Directory.GetDirectories(Path.Combine(_logs, "BackupSettings")).ShouldHaveSingleItem();
         before.ShouldEndWith("_migration");
         JsonNode.Parse(File.ReadAllText(Path.Combine(before, "settings.json")))!["schemaVersion"]!.GetValue<int>()
             .ShouldBe(1);
-        int Saves() => Directory.GetDirectories(Path.Combine(_logs, "Snapshots"), "*_save*").Length;
+        int Saves() => Directory.GetDirectories(Path.Combine(_logs, "BackupSettings"), "*_save*").Length;
         data.Settings.UpdateSlot(1, s => s with { DisplayName = "saved" });
         SessionHarness.Until(() => Saves() == 1, "the slot's snapshot");
         data.Settings.UpdateServer(data.Settings.Server with { Language = "de-DE" });

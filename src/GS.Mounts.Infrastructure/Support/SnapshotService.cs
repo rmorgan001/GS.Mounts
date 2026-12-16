@@ -18,6 +18,7 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GS.Mounts.Infrastructure.Logging;
 
 namespace GS.Mounts.Infrastructure.Support;
 
@@ -31,7 +32,7 @@ public sealed record SnapshotEnvironment(
 
 /// <summary>
 /// Copies of the settings and sites in the user's Documents (spec section 14.1.5), for support: the newest in
-/// <c>Latest</c> and timestamped ones in <c>Snapshots</c>. The access code's hash is never copied. A snapshot is
+/// <c>LatestSettings</c> and timestamped ones in <c>BackupSettings</c>. The access code's hash is never copied. A snapshot is
 /// complete or absent, and one that fails is logged and holds nothing up.
 /// </summary>
 public sealed partial class SnapshotService : IDisposable
@@ -44,7 +45,7 @@ public sealed partial class SnapshotService : IDisposable
     /// an earlier version left in the log folder itself.
     /// </summary>
     public static IEnumerable<string> EnvironmentFiles(string logFolder) =>
-        new[] { logFolder, Path.Combine(logFolder, "Server") }
+        new[] { logFolder, Path.Combine(logFolder, "Server"), Path.Combine(logFolder, LogFiles.FolderOf(0)) }
             .Where(Directory.Exists)
             .SelectMany(folder => Directory.GetFiles(folder, EnvironmentPrefix + "*.log"))
             .OrderByDescending(Path.GetFileName, StringComparer.Ordinal);
@@ -91,10 +92,10 @@ public sealed partial class SnapshotService : IDisposable
     }
 
     /// <summary>The folder of the newest copy.</summary>
-    public string Latest => Path.Combine(_root, "Latest");
+    public string Latest => Path.Combine(_root, "LatestSettings");
 
     /// <summary>The folder of the timestamped copies.</summary>
-    public string Snapshots => Path.Combine(_root, "Snapshots");
+    public string Snapshots => Path.Combine(_root, "BackupSettings");
 
     /// <summary>The folder support packages are written to.</summary>
     public string Root => _root;
@@ -118,6 +119,9 @@ public sealed partial class SnapshotService : IDisposable
             string? temporary = null;
             try
             {
+                // The folders' earlier names: what was kept there is kept on.
+                Rename("Snapshots", Snapshots);
+                Rename("Latest", Latest);
                 Directory.CreateDirectory(Snapshots);
                 Tidy();
                 temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
@@ -140,6 +144,13 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
+    private void Rename(string earlierName, string folder)
+    {
+        var earlier = Path.Combine(_root, earlierName);
+        if (Directory.Exists(earlier) && !Directory.Exists(folder))
+            Attempt($"renaming the {earlierName} folder", () => Directory.Move(earlier, folder));
+    }
+
     /// <summary>
     /// Zips the newest copy, the saved notices, the last two days of logs and the newest account of the computer into
     /// the root. Returns the zip's path.
@@ -160,7 +171,7 @@ public sealed partial class SnapshotService : IDisposable
             {
                 using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Create))
                 {
-                    foreach (var file in Directory.GetFiles(Latest)) Add(zip, file, "Latest");
+                    foreach (var file in Directory.GetFiles(Latest)) Add(zip, file, "LatestSettings");
                     var notices = Path.Combine(_data, "notices.json");
                     if (File.Exists(notices)) Add(zip, notices, "Notices");
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
