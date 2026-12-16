@@ -547,8 +547,10 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cards.dash > section.card-actions { flex: 0 0 12.5rem; padding-left: 16px; padding-right: 16px; }
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .stack > * { width: 100%; box-sizing: border-box; }
-.cards.dash > section.move .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 46px); }
-.cards.dash > section.move .pad.guide { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 36px); }
+.cards.dash > section.move .pad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 38px); }
+.cards.dash > section.move .pad.guide { grid-template-columns: repeat(3, 66px); grid-template-rows: repeat(3, 30px); }
+/* Lower buttons in the actions and hand control cards. */
+.cards.dash > section.card-actions button, .cards.dash > section.move button { padding-top: .2rem; padding-bottom: .2rem; }
 .cards.dash > section.move label:not(.check) > select { width: 8.5rem; }
 /* The pulse chart takes the room left beside them. */
 .cards.dash > section.wide { flex-basis: 100%; }
@@ -1008,7 +1010,7 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
    where it stands, or is parked) is framed, with a big tick that clicks pass through. */
 .card-actions .stack .action-state:has(> .action-mark) { position: relative; }
 .card-actions .stack .action-state:has(> .action-mark) > button, .card-actions .stack .action-state:has(> .action-mark) button.flip-pier { border: 2px solid var(--green); box-shadow: 0 0 10px -2px var(--green); padding-left: 2.2rem; padding-right: 2.2rem; }
-.card-actions .action-mark { position: absolute; top: 0; right: .45rem; height: 2.3rem; display: flex; align-items: center; font-size: 1.7rem; font-weight: 700; color: var(--green); pointer-events: none; }
+.card-actions .action-mark { position: absolute; top: 0; right: .45rem; height: 1.8rem; display: flex; align-items: center; font-size: 1.4rem; font-weight: 700; color: var(--green); pointer-events: none; }
 /* A flip on offer has a thumbs up on the left of its button; one under way has the tick, on the right as the others. */
 .card-actions .flip-ready .action-mark { right: auto; left: .55rem; }
 .card-actions .action-mark svg.icon { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
