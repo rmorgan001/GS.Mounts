@@ -780,6 +780,15 @@ public sealed class PointingLayer : IDisposable
             throw new InvalidOperationException($"{name} can only be set at the sidereal tracking rate");
     }
 
+    /// <summary>
+    /// Sends each axis what it should be doing now once more, as after the mount's periodic error correction was
+    /// switched. An axis a motion or a pulse is driving is left to it.
+    /// </summary>
+    public void ReissueRates()
+    {
+        lock (_commands) Commanding(() => Refresh());
+    }
+
     private void ChangeRates(Action change)
     {
         lock (_commands)

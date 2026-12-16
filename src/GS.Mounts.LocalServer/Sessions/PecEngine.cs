@@ -70,6 +70,7 @@ public sealed class PecEngine : IDisposable
     private Capture? _capture;
     private PecCaptureState _captureState = PecCaptureState.None;
     private PecPlaybackController? _playback;
+    private ActiveMount? _playingOn;
     // The last auto home seen to succeed on the present connection, so that each is taken up once.
     private AutoHomeOutcome? _lastHome;
     private int _lastReSyncs;
@@ -449,8 +450,10 @@ public sealed class PecEngine : IDisposable
                 Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees
             };
             _playback.Start();
+            _playingOn = mount;
             ResetTrace();
         }
+        Reissue(mount);
         Log(evenIfOutOfSync ? "PEC playback started, though the curve may be out of step: the owner chose to"
             : "PEC playback started");
     }
@@ -488,18 +491,25 @@ public sealed class PecEngine : IDisposable
             _disposed = true;
         }
         _timer.Dispose();
-        StopPlayback();
+        // The connection is going: nothing more is asked of its tracking.
+        StopPlayback(reissue: false);
     }
 
-    private void StopPlayback()
+    private void StopPlayback(bool reissue = true)
     {
         PecPlaybackController? playback;
-        lock (_gate) (playback, _playback) = (_playback, null);
+        ActiveMount? mount;
+        lock (_gate) (playback, _playback, mount, _playingOn) = (_playback, null, _playingOn, null);
         if (playback is null) return;
         // Waits for the loop, which takes the correction away as it ends.
         playback.StopAsync().Wait(TimeSpan.FromSeconds(5));
         Log("PEC playback stopped");
+        // A playback stopped because its mount has gone leaves nothing to send to.
+        if (reissue && mount is not null && ReferenceEquals(mount, _session.ActiveOrNull)) Reissue(mount);
     }
+
+    // The tracking the mount should have, sent again after the correction was switched.
+    private void Reissue(ActiveMount mount) => Attempt("sending the tracking again", mount.Layer.ReissueRates);
 
     // ---- The look every half second -------------------------------------------------------------------------
 

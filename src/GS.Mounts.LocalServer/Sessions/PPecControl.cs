@@ -30,6 +30,7 @@ public sealed class PPecControl : IDisposable
     private readonly IPPec _driver;
     private readonly Action<string> _log;
     private readonly Action _finished;
+    private readonly Action _switched;
     private readonly Lock _gate = new();
     private readonly Timer _timer;
     private bool _training;
@@ -39,9 +40,10 @@ public sealed class PPecControl : IDisposable
     /// <param name="driver">The mount's.</param>
     /// <param name="log">Takes the news.</param>
     /// <param name="finished">Called when the mount ends a training by itself.</param>
-    public PPecControl(IPPec driver, Action<string> log, Action finished)
+    /// <param name="switched">Called once the correction has been switched, to send the tracking again.</param>
+    public PPecControl(IPPec driver, Action<string> log, Action finished, Action switched)
     {
-        (_driver, _log, _finished) = (driver, log, finished);
+        (_driver, _log, _finished, _switched) = (driver, log, finished, switched);
         _training = driver.PPecTraining;
         _timer = new Timer(_ => Look(), null, Every, Every);
     }
@@ -54,6 +56,7 @@ public sealed class PPecControl : IDisposable
     {
         lock (_gate) _driver.SetPPec(on);
         _log($"pPEC {(on ? "on" : "off")}");
+        _switched();
     }
 
     /// <summary>Starts or stops training.</summary>
@@ -84,6 +87,7 @@ public sealed class PPecControl : IDisposable
             {
                 _driver.SetPPec(false);
                 _driver.SetPPec(true);
+                _switched();
             }
         }
         catch (Exception e)

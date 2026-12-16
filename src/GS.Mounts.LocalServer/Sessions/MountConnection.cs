@@ -299,7 +299,7 @@ internal sealed class MountConnection : IDisposable
         if (driver is IPPec { CanPPec: true } trainable)
         {
             correction = new PPecControl(trainable, message => Log(MonitorType.Information, message),
-                () => _services.Voice?.Say(_slot, MountAnnouncement.PPecTrainingOff, null));
+                () => _services.Voice?.Say(_slot, MountAnnouncement.PPecTrainingOff, null), layer.ReissueRates);
             // Taken down first: it asks the mount things.
             _teardown.Push(correction.Dispose);
         }
