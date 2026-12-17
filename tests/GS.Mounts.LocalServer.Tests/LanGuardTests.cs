@@ -43,6 +43,7 @@ public sealed class LanGuardTests
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 17, 21, 0, 0, TimeSpan.Zero));
     private readonly AccessPin _pin;
     private bool _lan = true;
+    private readonly HashSet<int> _phones = [1, 2, 3, 4, 5, 6];
 
     public LanGuardTests()
     {
@@ -69,7 +70,7 @@ public sealed class LanGuardTests
             context.Request.ContentLength = body.Length;
         }
         var reached = false;
-        new LanGuard(_pin, () => _lan).Check(context, () =>
+        new LanGuard(_pin, () => _lan, _phones.Contains).Check(context, () =>
         {
             reached = true;
             return Task.CompletedTask;
@@ -146,6 +147,43 @@ public sealed class LanGuardTests
     public void A_phone_with_the_cookie_reaches_the_hand_control_and_its_circuit(string path)
     {
         Run(path, cookie: _pin.Cookie()).Reached.ShouldBeTrue(path);
+    }
+
+    [Fact]
+    public void A_mount_that_is_off_for_phones_is_not_there_even_with_the_cookie()
+    {
+        _phones.Remove(2);
+
+        var (off, reachedOff) = Run("/hc/2", cookie: _pin.Cookie());
+        var (on, reachedOn) = Run("/hc/1", cookie: _pin.Cookie());
+
+        reachedOff.ShouldBeFalse();
+        off.Response.StatusCode.ShouldBe(404);
+        reachedOn.ShouldBeTrue();
+        // This computer is not asked.
+        Run("/hc/2", "127.0.0.1").Reached.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_mount_that_is_off_is_not_told_apart_from_one_that_is_on_to_a_phone_without_the_cookie()
+    {
+        _phones.Remove(2);
+
+        Body(Run("/hc/2").Context).ShouldBe(Body(Run("/hc/1").Context));
+    }
+
+    [Theory]
+    [InlineData("/hc/0")]
+    [InlineData("/hc/7")]
+    [InlineData("/hc/abc")]
+    [InlineData("/hc/1/extra")]
+    [InlineData("/hc/-1")]
+    public void A_mount_number_that_is_not_one_is_not_there_for_a_phone(string path)
+    {
+        var (context, reached) = Run(path, cookie: _pin.Cookie());
+
+        reached.ShouldBeFalse();
+        context.Response.StatusCode.ShouldBe(404);
     }
 
     [Fact]

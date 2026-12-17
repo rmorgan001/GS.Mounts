@@ -31,6 +31,7 @@ public static class WebUiExtensions
         services.AddRazorComponents().AddInteractiveServerComponents();
         // One per browser tab, and the same object whether asked for as a handler or by a page.
         services.AddScoped<ConnectionWatch>();
+        services.AddScoped<CircuitOrigin>();
         services.AddScoped<CircuitHandler>(scope => scope.GetRequiredService<ConnectionWatch>());
         return services;
     }

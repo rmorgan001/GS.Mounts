@@ -39,6 +39,21 @@ stages. This note records what each stage built, the rulings made on the way, an
   - The PIN keypad's words are English only.
   - Windows Firewall may ask once when the server first listens on the network.
 
+## Per-mount phone access (built after stage 1)
+
+- Each mount's setup page has a **Phone access** card with a switch, saved as `SlotSettings.PhoneAccess`. **Off to
+  start with**, for new and existing mounts alike: a mount is used from a phone only after it is ticked.
+- It adds to the server-wide switch and PIN; it does not replace them. This computer is never affected.
+- A mount that is off: `/hc/{n}` answers 404 from the network (to a phone without the cookie it is the same keypad as for
+  a mount that is on, so the PIN page tells nothing), it is not in the `/hc` list, and a phone that has its page open is
+  sent back to the list within a second (`Ping` answers false; whatever it held is let go).
+- A page open on a phone makes no request when it moves to another, so the request guard cannot see it. `Routes` keeps
+  the same rule inside the circuit (`PhoneAccess`): where the circuit's first page came from is seen while it is drawn
+  and carried to the circuit; a circuit whose origin was never seen is taken for a phone's. A phone's circuit can open
+  `hc` pages only.
+- **Limit:** a doctored browser that keeps a page open can still send the page's other commands (Tracking, Unpark, the
+  park picker) for the second or so before its ping is answered false; Hold and Park (hold) are refused at once.
+
 ## Stage 2 (not built): HTTPS on the LAN
 
 Local root CA (name-constrained to the PC's names and addresses), server certificate, HTTPS port 5443, `/ca.crt`,

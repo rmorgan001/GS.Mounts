@@ -181,6 +181,12 @@ public sealed record SlotSettings
     /// <summary>What stops a mount whose clients have gone quiet.</summary>
     public WatchdogSettings Watchdog { get; init; } = new();
 
+    /// <summary>
+    /// Phones and tablets on the network may use this mount's hand control page. Off to start with, and a mount that is
+    /// off is not on the network's list either. This computer is not affected.
+    /// </summary>
+    public bool PhoneAccess { get; init; }
+
     /// <summary>The least angle a home sensor may be said to be at, as GSServer's list.</summary>
     public const double LeastSensorDegrees = 85;
 

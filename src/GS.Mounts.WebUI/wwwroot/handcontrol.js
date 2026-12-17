@@ -187,7 +187,11 @@
             // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.
             ping = setInterval(function () {
                 if (!dotnet) return;
-                dotnet.invokeMethodAsync('Ping').then(function () { if (lost) { lost = false; banner(false); } }).catch(failed);
+                dotnet.invokeMethodAsync('Ping').then(function (ok) {
+                    // The mount has been switched off for phones: back to the list, which no longer shows it.
+                    if (ok === false) { releaseAll(false); location.replace('/hc?choose'); return; }
+                    if (lost) { lost = false; banner(false); }
+                }).catch(failed);
             }, 1000);
         },
         dispose: function () {

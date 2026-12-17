@@ -25,7 +25,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// every other page is not there. Scripts and styles hold nothing, so they are served without it, and so the PIN
 /// keypad can be a page of its own.
 /// </summary>
-public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled)
+public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess)
 {
     /// <summary>The path the PIN is posted to.</summary>
     public const string PinPath = "/hc/pin";
@@ -72,6 +72,13 @@ public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled)
         }
         if (pin.Valid(context.Request.Cookies[AccessPin.CookieName]))
         {
+            // A mount that is off for phones is not there, whatever the phone has shown.
+            if (handControl && path.Length > "/hc/".Length - 1 && path.StartsWith("/hc/", StringComparison.Ordinal)
+                && !MountAllowed(path["/hc/".Length..]))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
             await next().ConfigureAwait(false);
             return;
         }
@@ -115,6 +122,10 @@ public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled)
                 break;
         }
     }
+
+    // The part of the path after /hc/: a mount number, from 1 to 6, whose setup lets phones in.
+    private bool MountAllowed(string rest) =>
+        rest.Length is 1 && char.IsAsciiDigit(rest[0]) && rest[0] is >= '1' and <= '6' && phoneAccess(rest[0] - '0');
 
     private static bool IsThisComputer(IPAddress? address) =>
         address is null || IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);

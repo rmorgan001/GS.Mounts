@@ -48,6 +48,21 @@ public sealed class WatchdogPageTests : IDisposable
     }
 
     [Fact]
+    public void Phone_access_is_off_to_start_with_and_is_kept_when_saved()
+    {
+        var view = View();
+        view.PhoneAccess.ShouldBeFalse();
+        _h.Settings.GetSlot(1).PhoneAccess.ShouldBeFalse();
+
+        view.PhoneAccess = true;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).PhoneAccess.ShouldBeTrue();
+        View().PhoneAccess.ShouldBeTrue();
+        _h.Settings.GetSlot(2).PhoneAccess.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Saving_keeps_the_values()
     {
         var view = View();

@@ -8,6 +8,7 @@
 @inject IJSRuntime Page
 @inject IServiceProvider Services
 @inject NavigationManager Navigation
+@inject CircuitOrigin Origin
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.Abstractions.Ui
@@ -149,7 +150,7 @@ else
         if (_view?.State.Slot == Slot) return;
         _session?.Dispose();
         _view?.Dispose();
-        if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null))
+        if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null) && Allowed())
         {
             var panel = Directory.Panel(Slot);
             _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false };
@@ -158,6 +159,10 @@ else
         }
         else _view = null;
     }
+
+    // A phone may use a mount only while its setup says so, which is looked at again each time.
+    private bool Allowed() => PhoneAccess.MountAllowed(
+        Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
 
     // The circuit has dropped: nothing this phone holds is left moving.
     private void LetGo() => _session?.ReleaseAll();
@@ -208,7 +213,7 @@ else
     // ---- What the page's script calls ------------------------------------------------------------------------
 
     [JSInvokable]
-    public Task Hold(int axis, int sign) => _session is null ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
+    public Task Hold(int axis, int sign) => _session is null || !Allowed() ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
 
     [JSInvokable]
     public void Heartbeat(int axis) => _session?.Heartbeat(ToAxis(axis));
@@ -222,11 +227,18 @@ else
     [JSInvokable]
     public Task Stop() => _session is null ? Task.CompletedTask : _session.Stop();
 
+    /// <summary>False when the mount has been switched off for phones: the page lets go and goes to the list.</summary>
     [JSInvokable]
-    public void Ping()
+    public bool Ping()
     {
+        if (!Allowed())
+        {
+            _ = _session?.ReleaseAll();
+            return false;
+        }
         // Someone is here: the client watchdog starts its wait again.
         _view?.KeepGoing();
+        return true;
     }
 
     [JSInvokable]
@@ -239,6 +251,7 @@ else
     [JSInvokable]
     public async Task ParkHold()
     {
+        if (!Allowed()) return;
         await InvokeAsync(() => _view?.ParkCommand.Execute(null));
     }
 

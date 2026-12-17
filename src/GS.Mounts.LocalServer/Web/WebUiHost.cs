@@ -101,7 +101,7 @@ public sealed class WebUiHost : IAsyncDisposable
 
         var app = builder.Build();
         // First: from the network, only the hand control is served, and only after the PIN.
-        if (onNetwork) app.Use(new LanGuard(access!, () => true).Check);
+        if (onNetwork) app.Use(new LanGuard(access!, () => true, slot => settings?.GetSlot(slot).PhoneAccess ?? false).Check);
         // Before anything is served: a page of another site must not reach the pages' circuits or their files.
         app.Use(OriginGuard.Check);
         if (language is not null)

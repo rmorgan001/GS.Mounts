@@ -539,6 +539,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The client watchdog watches this mount.</summary>
     public bool WatchdogOn { get; set; }
 
+    /// <summary>Phones and tablets on the network may use this mount's hand control page.</summary>
+    public bool PhoneAccess { get; set; }
+
     /// <summary>Seconds of silence after which a client's MoveAxis is stopped, as typed.</summary>
     public string WatchdogTimeout { get; set; } = "10";
 
@@ -719,6 +722,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         ControlMode = s.ControlMode;
         Show(s.Health);
         WatchdogOn = s.Watchdog.On;
+        PhoneAccess = s.PhoneAccess;
         WatchdogTimeout = Text(s.Watchdog.MoveAxisTimeoutSeconds);
         WatchdogGone = s.Watchdog.GoneMinutes is { } gone ? Text(gone) : "";
         WatchdogAction = s.Watchdog.GoneAction;
@@ -945,6 +949,7 @@ public sealed class SlotSetupViewModel : ObservableObject
                 TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,
+            PhoneAccess = PhoneAccess,
             Watchdog = new WatchdogSettings
             {
                 On = WatchdogOn,

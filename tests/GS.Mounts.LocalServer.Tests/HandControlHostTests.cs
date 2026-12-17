@@ -38,14 +38,17 @@ public sealed class HandControlHostTests : IDisposable
         .Select(a => a.Address)
         .FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork && !a.ToString().StartsWith("169.254", StringComparison.Ordinal));
 
-    private async Task<(WebUiHost Host, AccessPin Pin, HttpClient Lan, HttpClient Local)> Start(bool network = true)
+    private async Task<(WebUiHost Host, AccessPin Pin, HttpClient Lan, HttpClient Local)> Start(
+        bool network = true, bool phones = true)
     {
+        _h.Configure(1, s => s with { PhoneAccess = phones });
         var lan = LanAddress();
         var pin = new AccessPin(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
         pin.Set("123");
         var host = await WebUiHost.StartAsync(
             TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
-            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), access: pin, network: network);
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: pin,
+            network: network);
         var handler = new HttpClientHandler { UseCookies = true, AllowAutoRedirect = false };
         var client = new HttpClient(handler) { BaseAddress = new Uri($"http://{lan!}:{host.Address.Port}/") };
         var local = new HttpClient { BaseAddress = host.Address };
@@ -81,6 +84,52 @@ public sealed class HandControlHostTests : IDisposable
         // This computer was never asked.
         (await local.GetStringAsync("hc/1")).ShouldContain("hc-pad");
         (await local.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task A_mount_that_is_off_for_phones_is_not_on_the_network_but_is_on_this_computer()
+    {
+        if (LanAddress() is null) return;
+        var (host, _, lan, local) = await Start(phones: false);
+        await using var _ = host;
+        using var __ = lan;
+        using var ___ = local;
+        await lan.PostAsync("hc/pin", new FormUrlEncodedContent([new("pin", "123")]));
+
+        (await lan.GetAsync("hc/1")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await local.GetStringAsync("hc/1")).ShouldContain("hc-pad");
+    }
+
+    [Fact]
+    public async Task The_list_a_phone_is_shown_holds_only_the_mounts_that_let_phones_in()
+    {
+        if (LanAddress() is null) return;
+        var (host, _, lan, local) = await Start(phones: false);
+        await using var _ = host;
+        using var __ = lan;
+        using var ___ = local;
+        await lan.PostAsync("hc/pin", new FormUrlEncodedContent([new("pin", "123")]));
+
+        var phone = await lan.GetStringAsync("hc");
+        var computer = await local.GetAsync("hc");
+
+        phone.ShouldContain("No mount is set up.");
+        // This computer is sent on to the one mount there is.
+        computer.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/hc/1");
+    }
+
+    [Fact]
+    public async Task A_phone_cannot_open_the_full_pages_by_asking_for_them_inside_a_page_it_has()
+    {
+        if (LanAddress() is null) return;
+        var (host, _, lan, local) = await Start();
+        await using var _ = host;
+        using var __ = lan;
+        using var ___ = local;
+        await lan.PostAsync("hc/pin", new FormUrlEncodedContent([new("pin", "123")]));
+
+        // The guard turns the request away; the page's own route check is the same rule for the circuit.
+        (await lan.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]
