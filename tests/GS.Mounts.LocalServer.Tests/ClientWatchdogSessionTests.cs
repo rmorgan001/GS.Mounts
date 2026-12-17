@@ -467,6 +467,67 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task A_park_at_another_position_is_saved_as_where_the_mount_stands()
+    {
+        _h.Configure(1, s => s with
+        {
+            Watchdog = new WatchdogSettings { On = true },
+            Park = new ParkSettings
+            {
+                Name = "Home",
+                Positions = [new ParkPosition("Home", new AxisPosition(0, 90)), new ParkPosition("Roof", new AxisPosition(0, 60))]
+            }
+        });
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+
+        (await Target().ParkAsync("Roof")).ShouldBeTrue();
+
+        // Else the next connection takes the counters to be at Home, 30 degrees from where the tube is.
+        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+    }
+
+    [Fact]
+    public async Task A_park_already_under_way_keeps_its_position()
+    {
+        _h.Configure(1, s => s with
+        {
+            Watchdog = new WatchdogSettings { On = true },
+            Park = new ParkSettings
+            {
+                Name = "Home",
+                Positions = [new ParkPosition("Home", new AxisPosition(0, 90)), new ParkPosition("Roof", new AxisPosition(0, 60))]
+            }
+        });
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        telescope.Park();
+
+        await Target().ParkAsync("Roof");
+
+        Session.Mount.State.Refresh();
+        Session.Mount.State.Read().Axis2.Degrees.ShouldBe(90, 1);
+        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Home");
+    }
+
+    [Fact]
+    public void Renaming_the_position_the_watchdog_parks_at_renames_it_there_too()
+    {
+        _h.Configure(1, s => s with
+        {
+            Watchdog = new WatchdogSettings { On = true, ParkName = "Roof" },
+            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] }
+        });
+        var panel = new MountPanel(Session, _h.Settings, new PulseHistory());
+
+        panel.SaveParkPosition("Roof", new ParkPosition("Shed", new AxisPosition(0, 60)));
+
+        _h.Settings.GetSlot(1).Watchdog.ParkName.ShouldBe("Shed");
+    }
+
+    [Fact]
     public async Task The_target_refuses_a_position_that_is_not_saved()
     {
         var telescope = Connect();

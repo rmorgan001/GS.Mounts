@@ -23,15 +23,25 @@ public sealed class DpapiSecretStore : ISecretStore
         if (folder is null) return;
         _path = Path.Combine(folder, FileName);
         if (!File.Exists(_path)) return;
-        try
+        // A file in use by something else for a moment is not a file that cannot be read: it is tried again.
+        for (var attempt = 1; ; attempt++)
         {
-            var plain = ProtectedData.Unprotect(File.ReadAllBytes(_path), null, DataProtectionScope.CurrentUser);
-            _secrets = JsonSerializer.Deserialize<Dictionary<string, string>>(plain) ?? [];
-        }
-        catch (Exception e) when (e is CryptographicException or IOException or UnauthorizedAccessException
-                                      or JsonException)
-        {
-            Problem = "The saved passwords and tokens cannot be read on this computer; type them again";
+            try
+            {
+                var plain = ProtectedData.Unprotect(File.ReadAllBytes(_path), null, DataProtectionScope.CurrentUser);
+                _secrets = JsonSerializer.Deserialize<Dictionary<string, string>>(plain) ?? [];
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 6)
+            {
+                Thread.Sleep(100);
+            }
+            catch (Exception e) when (e is CryptographicException or IOException or UnauthorizedAccessException
+                                          or JsonException)
+            {
+                Problem = "The saved passwords and tokens cannot be read on this computer; type them again";
+                return;
+            }
         }
     }
 
@@ -68,6 +78,10 @@ public sealed class DpapiSecretStore : ISecretStore
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+                // What could not be read is not destroyed by the first secret typed again: it may be readable by
+                // whoever can, or once whatever held it lets go.
+                if (Problem is not null && File.Exists(_path) && !File.Exists(_path + ".unreadable"))
+                    File.Copy(_path, _path + ".unreadable");
                 var bytes = ProtectedData.Protect(
                     JsonSerializer.SerializeToUtf8Bytes(next), null, DataProtectionScope.CurrentUser);
                 File.WriteAllBytes(_path + ".tmp", bytes);

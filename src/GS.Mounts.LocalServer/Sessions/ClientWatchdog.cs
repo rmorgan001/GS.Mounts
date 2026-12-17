@@ -187,7 +187,8 @@ public sealed class ClientWatchdog : IDisposable
             if (_acting) return false;
         if (Interlocked.Exchange(ref _closing, 1) != 0) return false;
         _log("Watchdog: no client is left and nothing is left to do: the mount is closed");
-        _ = CloseIfUnusedAsync();
+        // Tried again at the next check if the mount is still held: a client may have come and gone in the gap.
+        _ = CloseIfUnusedAsync().ContinueWith(_ => Volatile.Write(ref _closing, 0), TaskScheduler.Default);
         return true;
     }
 

@@ -432,7 +432,11 @@ public sealed class MountPanel(
                     MeridianPark = actions.MeridianPark == from ? to : actions.MeridianPark,
                     HorizonPark = actions.HorizonPark == from ? to : actions.HorizonPark
                 };
-            return slot with { Park = changed, LimitActions = actions };
+            // So does the watchdog's: its position is checked against the saved ones, and would be refused.
+            var watchdog = renamed is var (was, now) && slot.Watchdog.ParkName == was
+                ? slot.Watchdog with { ParkName = now }
+                : slot.Watchdog;
+            return slot with { Park = changed, LimitActions = actions, Watchdog = watchdog };
         });
 
     private static void Existing(ParkSettings park, string name)

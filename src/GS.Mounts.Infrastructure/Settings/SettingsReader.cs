@@ -150,6 +150,11 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             {
                 path = e.Path?.TrimStart('$', '.') ?? "";
             }
+            catch (NullReferenceException)
+            {
+                // A null where the check expected a value that it has no way to name: what is left is defaults.
+                path = "";
+            }
             if (!Remove(node, path, removed))
             {
                 messages.Add($"{name}: cannot be read; defaults are used. It was {SettingsJson.Show(node)}");

@@ -114,5 +114,10 @@
         if (e.Key == "Escape") Close();
     }
 
-    public void Dispose() => _look?.Dispose();
+    public void Dispose()
+    {
+        _look?.Dispose();
+        // A tab closed in the middle of learning does not leave the pad waiting for a button.
+        _view?.CancelLearn();
+    }
 }

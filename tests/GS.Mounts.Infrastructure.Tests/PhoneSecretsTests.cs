@@ -57,6 +57,35 @@ public sealed class PhoneSecretsTests : IDisposable
     }
 
     [Fact]
+    public void An_unreadable_file_is_kept_aside_when_it_is_written_over()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllBytes(Path.Combine(Folder, "secrets.dat"), [1, 2, 3, 4]);
+
+        Store().Set(SecretNames.NtfyToken, Token);
+
+        File.ReadAllBytes(Path.Combine(Folder, "secrets.dat.unreadable")).ShouldBe([1, 2, 3, 4]);
+    }
+
+    [Fact]
+    public void A_file_that_is_busy_for_a_moment_is_read_not_taken_for_lost()
+    {
+        Store().Set(SecretNames.NtfyToken, Token);
+        var path = Path.Combine(Folder, "secrets.dat");
+        var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(250);
+            held.Dispose();
+        });
+
+        var read = Store();
+
+        read.Problem.ShouldBeNull();
+        read.Get(SecretNames.NtfyToken).ShouldBe(Token);
+    }
+
+    [Fact]
     public void The_problem_stays_after_one_secret_is_typed_again()
     {
         Directory.CreateDirectory(Folder);

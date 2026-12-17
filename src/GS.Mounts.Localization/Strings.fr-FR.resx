@@ -1431,7 +1431,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecDataReSyncs" xml:space="preserve"><value>ReSync depuis la connexion : {0}</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Période de la vis</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>pas personnalisés réglés pour la monture</value></data>
-  <data name="PecNeedsPeriod" xml:space="preserve"><value>Le temps que met la vis pour faire un tour : les pas d'un tour de vis divisés par les pas d'un tour d'axe, multipliés par un jour sidéral. Une capture dure au moins une période de vis. Si les pas de la vis changent, cette valeur change aussi.</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>Le temps que met la vis pour faire un tour : les pas d'un tour de vis divisés par les pas d'un tour d'axe, multipliés par un jour sidéral. Une capture dure au moins une période de vis, et le tour rapide de ce soir dure aussi longtemps. Si les pas de la vis changent, cette valeur change aussi.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Se connecter à la monture ?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Se déconnecter de la monture ?</value></data>
   <data name="LogRetentionDays" xml:space="preserve"><value>Garder les journaux (jours)</value></data>

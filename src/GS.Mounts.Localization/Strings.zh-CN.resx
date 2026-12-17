@@ -1431,7 +1431,7 @@
   <data name="PecDataReSyncs" xml:space="preserve"><value>连接以来的重新同步次数：{0}</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>蜗杆周期</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>为该赤道仪设置的自定义步数</value></data>
-  <data name="PecNeedsPeriod" xml:space="preserve"><value>蜗杆转一圈所需的时间：蜗杆一圈的步数除以轴一圈的步数，再乘以一个恒星日。一次采集至少覆盖一个蜗杆周期。蜗杆步数改变时，该值也随之改变。</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>蜗杆转一圈所需的时间：蜗杆一圈的步数除以轴一圈的步数，再乘以一个恒星日。一次采集至少覆盖一个蜗杆周期，今晚的快速转动也与它一样长。蜗杆步数改变时，该值也随之改变。</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>连接赤道仪？</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>断开赤道仪？</value></data>
   <data name="LogRetentionDays" xml:space="preserve"><value>日志保留天数</value></data>
@@ -1446,7 +1446,7 @@
   <data name="MotionUnexpected" xml:space="preserve"><value>异常运动</value></data>
   <data name="MotionOffRate" xml:space="preserve"><value>速度异常</value></data>
   <data name="MeridianStopTracking" xml:space="preserve"><value>到达限位后停止</value></data>
-  <data name="MeridianPark" xml:space="preserve"><value>到达限位后归位</value></data>
+  <data name="MeridianPark" xml:space="preserve"><value>到达限位后停放</value></data>
   <data name="MeridianNothing" xml:space="preserve"><value>到达限位后无动作</value></data>
   <data name="SupplyVoltage" xml:space="preserve"><value>电源</value></data>
   <data name="SupplyLow" xml:space="preserve"><value>过低</value></data>

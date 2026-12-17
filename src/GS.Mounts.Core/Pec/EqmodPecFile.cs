@@ -44,7 +44,8 @@ public static class EqmodPecFile
         {
             // Time runs the way the worm turns while tracking; the motor column is its position within the worm.
             var phase = WormPhaseTracker.Wrap(model.PhaseDirection * (double)t / period);
-            var motor = (long)Math.Round(phase * steps) % steps;
+            // Where the worm stands: the model's phase is counted from its own zero.
+            var motor = (((long)Math.Round(phase * steps) + (long)model.ZeroPhaseSteps) % steps + steps) % steps;
             text.Append(t.ToString(CultureInfo.InvariantCulture)).Append(' ')
                 .Append(motor.ToString(CultureInfo.InvariantCulture)).Append(' ')
                 .Append(model.Error(phase).ToString("0.0000", CultureInfo.InvariantCulture)).Append('\n');

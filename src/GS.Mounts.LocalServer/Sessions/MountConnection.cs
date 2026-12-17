@@ -236,6 +236,9 @@ internal sealed class MountConnection : IDisposable
             _services.Voice?.Say(_slot, MountAnnouncement.LimitReached);
             Save(slot => slot with { Park = slot.Park with { Name = name } });
         };
+        // The same for a park the watchdog makes at another position: the next connection must not take the mount
+        // to be where the old choice is.
+        layer.ParkingAtNamed += (_, name) => Save(slot => slot with { Park = slot.Park with { Name = name } });
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
         // A limit passed is spoken as one, as GSServer's alarm is, and not as a general error.
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot,

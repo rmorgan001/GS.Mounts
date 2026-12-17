@@ -186,11 +186,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         lock (_gate)
         {
             if (_disposed) return Task.CompletedTask;
+            // Counted now: a sleep that begins while this waits its turn is not this wake's to release.
+            var woken = Volatile.Read(ref _sleeps);
             return _last = _last.ContinueWith(_ =>
             {
                 // Windows may say it twice, and a mount already taken up again is left alone.
                 if (_held is null) return;
-                var woken = Volatile.Read(ref _sleeps);
                 try
                 {
                     if (_connection is null) return;
@@ -491,13 +492,21 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public void Dispose()
     {
         Task closing;
+        PecEngine? pec;
+        Infrastructure.Health.MountHealthService? health;
         lock (_gate)
         {
             if (_disposed) return;
             _disposed = true;
-            _pec?.Dispose();
-            Phd.Dispose();
-            _health?.Dispose();
+            (pec, health) = (_pec, _health);
+        }
+        // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants
+        // this one, so disposing it while holding the gate could wait for ever.
+        pec?.Dispose();
+        Phd.Dispose();
+        health?.Dispose();
+        lock (_gate)
+        {
             closing = _last = _last.ContinueWith(_ =>
             {
                 _clients.Clear();

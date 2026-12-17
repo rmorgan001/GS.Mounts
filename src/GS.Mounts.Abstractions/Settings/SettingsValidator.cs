@@ -89,6 +89,9 @@ public static class SettingsValidator
         // A file can hold null where the classes expect none.
         if (slot.DisplayName is null) yield return new("displayName", "The name is missing");
         if (slot.DriverSettings is null) yield return new("driverSettings", "The driver settings are missing");
+        if (slot.Optics is null) yield return new("optics", "The optics are missing");
+        if (slot.Spiral is null) yield return new("spiral", "The spiral search settings are missing");
+        if (slot.Can is null) yield return new("can", "The mount's capabilities are missing");
         if (slot.Park is null) yield return new("park", "The park settings are missing");
         else if (slot.Park.Positions is null) yield return new("park.positions", "The park positions are missing");
         else
@@ -121,14 +124,15 @@ public static class SettingsValidator
             yield return new("reconnectAttempts", "The reconnect attempts must be 1 to 20");
         if (slot.PositionJumpAllowanceDegrees is not (>= 0.1 and <= 10))
             yield return new("positionJumpAllowanceDegrees", "The position jump allowance must be 0.1 to 10 degrees");
-        foreach (var (name, size) in new[]
-                 {
-                     ("apertureMm", slot.Optics.ApertureMm), ("focalLengthMm", slot.Optics.FocalLengthMm),
-                     ("eyepieceStopMm", slot.Optics.EyepieceStopMm), ("cameraWidthMm", slot.Optics.CameraWidthMm),
-                     ("cameraHeightMm", slot.Optics.CameraHeightMm)
-                 })
-            if (size is not (>= 0 and <= 100_000))
-                yield return new("optics." + name, "A size must be 0 to 100000 millimetres");
+        if (slot.Optics is { } optics)
+            foreach (var (name, size) in new[]
+                     {
+                         ("apertureMm", optics.ApertureMm), ("focalLengthMm", optics.FocalLengthMm),
+                         ("eyepieceStopMm", optics.EyepieceStopMm), ("cameraWidthMm", optics.CameraWidthMm),
+                         ("cameraHeightMm", optics.CameraHeightMm)
+                     })
+                if (size is not (>= 0 and <= 100_000))
+                    yield return new("optics." + name, "A size must be 0 to 100000 millimetres");
         if (slot.MinPulseRaMs is < 0 or > 1000)
             yield return new("minPulseRaMs", "The least right ascension pulse must be 0 to 1000 ms");
         if (slot.MinPulseDecMs is < 0 or > 1000)
@@ -137,10 +141,13 @@ public static class SettingsValidator
             yield return new("gotoPrecisionDegrees", "The go to precision must be 0.0001 to 1 degree");
         if (slot.RaTrackingOffset is < 0 or > 10000)
             yield return new("raTrackingOffset", "The right ascension tracking offset must be 0 to 10000");
-        if (slot.Spiral.WidthArcseconds is < 1 or > 1_296_000)
-            yield return new("spiral.widthArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
-        if (slot.Spiral.HeightArcseconds is < 1 or > 1_296_000)
-            yield return new("spiral.heightArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
+        if (slot.Spiral is { } spiral)
+        {
+            if (spiral.WidthArcseconds is < 1 or > 1_296_000)
+                yield return new("spiral.widthArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
+            if (spiral.HeightArcseconds is < 1 or > 1_296_000)
+                yield return new("spiral.heightArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
+        }
         if (slot.AltAzIntervalMs is < 100 or > 10000)
             yield return new("altAzIntervalMs", "The altazimuth update interval must be 100 to 10000 ms");
         if (slot.SyncLimitDegrees is not (null or >= 20 and <= 60))
@@ -371,7 +378,7 @@ public static class SettingsValidator
             yield return new("phoneAlerts.pushover.expire", "Pushover stops repeating after 30 to 10800 seconds");
         if (phone.CooldownMinutes is < 1 or > 120)
             yield return new("phoneAlerts.cooldown", "The wait between repeats must be 1 to 120 minutes");
-        if (phone.Webhook.HeaderNames.Any(n => n.Length == 0 || n.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '-'))))
+        if (phone.Webhook.HeaderNames.Any(n => n is null || n.Length == 0 || n.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '-'))))
             yield return new("phoneAlerts.webhook.headers", "A header's name may hold letters, numbers and -");
     }
 

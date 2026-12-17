@@ -9,6 +9,10 @@ internal sealed class SingleInstance : IDisposable
 {
     private const string Name = "GreenSwampMounts.Desktop";
 
+    // One window for each signed-in user: the mutex is the user's own, so the pipe is too, or a second user's
+    // window could not make it and would find the first user's, which it may not use.
+    private static string PipeName => Name + "." + Environment.UserName;
+
     private readonly Mutex _mutex;
     private readonly CancellationTokenSource _stop = new();
 
@@ -64,13 +68,13 @@ internal sealed class SingleInstance : IDisposable
         {
             try
             {
-                using var pipe = new NamedPipeClientStream(".", Name, PipeDirection.Out);
+                using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.Out);
                 pipe.Connect(250);
                 var bytes = Encoding.UTF8.GetBytes(address);
                 pipe.Write(bytes, 0, bytes.Length);
                 return;
             }
-            catch (Exception e) when (e is TimeoutException or IOException)
+            catch (Exception e) when (e is TimeoutException or IOException or UnauthorizedAccessException)
             {
                 Thread.Sleep(150);
             }
@@ -85,7 +89,7 @@ internal sealed class SingleInstance : IDisposable
         {
             try
             {
-                await using var pipe = new NamedPipeServerStream(Name, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+                await using var pipe = new NamedPipeServerStream(PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
                 await pipe.WaitForConnectionAsync(_stop.Token);
                 using var reader = new StreamReader(pipe, Encoding.UTF8);
                 var address = await reader.ReadToEndAsync(_stop.Token);

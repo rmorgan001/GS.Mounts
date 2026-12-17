@@ -217,6 +217,9 @@ public sealed class PointingLayer : IDisposable
     /// <summary>A limit has started a park at the named position; the owner saves it as the chosen one.</summary>
     public event EventHandler<string>? ParkingAtLimit;
 
+    /// <summary>A park at a named position other than the chosen one has begun, so that it can be made the chosen one.</summary>
+    public event EventHandler<string>? ParkingAtNamed;
+
     /// <summary>A new park position was set; the owner saves it.</summary>
     public event EventHandler<AxisPosition>? ParkPositionChanged;
 
@@ -1427,14 +1430,26 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    /// <summary>Parks at a position other than the one chosen, as a park at a limit does. Returns at once.</summary>
-    public Task ParkAt(AxisPosition position)
+    /// <summary>
+    /// Parks at a position other than the one chosen, as a park at a limit does. Returns at once. A park already
+    /// under way keeps its own position. With a name, <see cref="ParkingAtNamed"/> says where the mount is to stand.
+    /// </summary>
+    public Task ParkAt(AxisPosition position, string? name = null)
     {
+        Task parking;
+        var begun = false;
         lock (_commands)
         {
-            _parkPosition = position;
-            return Park();
+            // Parked, or on its way to a park: the position is not changed under it.
+            if (!_parking.AtPark && !(_parking.Slewing && _motion is { State: SlewState.Park }))
+            {
+                _parkPosition = position;
+                begun = true;
+            }
+            parking = Park();
         }
+        if (begun && name is not null) ParkingAtNamed?.Invoke(this, name);
+        return parking;
     }
 
     /// <summary>Unparks, and starts tracking if the slot asks for it. Refused during a park.</summary>
@@ -2098,9 +2113,21 @@ public sealed class PointingLayer : IDisposable
 
     private void StopBoth()
     {
-        // Both are told before anything else is done.
-        foreach (var axis in BothAxes) _mount.Stop(axis, instant: false);
+        // Both are told before anything else is done, and each whatever became of the other.
+        Exception? failed = null;
+        foreach (var axis in BothAxes)
+        {
+            try
+            {
+                _mount.Stop(axis, instant: false);
+            }
+            catch (Exception e)
+            {
+                failed ??= e;
+            }
+        }
         foreach (var axis in BothAxes) StopSent(axis);
+        if (failed is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failed).Throw();
     }
 
     // Each axis is tried whatever happens to the other.

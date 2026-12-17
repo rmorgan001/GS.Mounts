@@ -349,6 +349,21 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
+    public void A_close_that_came_to_nothing_is_tried_again_while_the_mount_is_still_held()
+    {
+        _r.Target.HeldOpen = true;
+        _r.Pass(Minute);
+        _r.Target.Tracking = false;
+
+        // A tick a time, with the pause between ticks the real timer has.
+        SessionHarness.Until(() =>
+        {
+            _r.Pass(1);
+            return _r.Target.Closes >= 2;
+        }, "the close to be tried again");
+    }
+
+    [Fact]
     public void A_mount_not_held_open_is_left_to_its_clients()
     {
         _r.Target.Tracking = false;

@@ -224,6 +224,26 @@ public sealed class PecTests
         for (var i = 0; i < 36; i++) back.Error(i / 36.0).ShouldBe(model.Error(i / 36.0), 0.05);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_model_with_a_zero_phase_is_written_with_the_motor_positions_the_mount_has(int direction)
+    {
+        const long zero = 43_740;
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(3)), "Night one", DateTime.UtcNow, "Test",
+            Period, 51_200, zero, direction, 3);
+
+        var back = EqmodPecFile.Read(EqmodPecFile.Write(model), "Back", DateTime.UtcNow);
+
+        // The file's motor column is where the worm stands, not where it is from the model's own zero.
+        for (var i = 0; i < 36; i++)
+        {
+            var phase = i / 36.0;
+            var absolute = (phase * 51_200 + zero) % 51_200 / 51_200;
+            back.Error(absolute).ShouldBe(model.Error(phase), 0.05);
+        }
+    }
+
     [Fact]
     public void An_EQMOD_file_as_PECPrep_writes_it_is_read()
     {

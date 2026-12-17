@@ -253,15 +253,54 @@ public sealed class PhoneOutboxTests
     }
 
     [Fact]
-    public async Task A_sender_that_never_answers_delays_neither_Post_nor_Raise()
+    public async Task A_rate_limit_that_is_already_over_waits_a_moment_before_the_next_try()
+    {
+        var box = Box();
+        var tries = 0;
+        _sender.Answer = _ =>
+        {
+            // Retry-After: 0, or a reset time that has already passed by this computer's clock.
+            if (++tries > 20) return Says(SendOutcome.Sent);
+            return Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddSeconds(-5));
+        };
+        box.Post(Message(1));
+
+        await Pass(box, Seconds(2));
+
+        _sender.Sent.Count.ShouldBeLessThan(3, "not a loop of resends");
+    }
+
+    [Fact]
+    public async Task A_second_emergency_for_one_alert_does_not_orphan_the_first_receipt()
+    {
+        var receipts = new Queue<string>(["r1", "r2"]);
+        var pushover = new FakeSender(ChannelSet.Pushover)
+        {
+            Answer = _ => Task.FromResult(new SendResult(SendOutcome.Sent, Receipt: receipts.Dequeue()))
+        };
+        var box = Box(pushover);
+        box.Post(Message(7, AlertSeverity.Critical));
+        await Pass(box, Seconds(5));
+        box.Post(Message(7, AlertSeverity.Critical));
+        await Pass(box, Seconds(5));
+        pushover.Sent.Count.ShouldBe(2);
+
+        box.Over(7);
+        await box.PumpAsync();
+
+        pushover.Cancelled.OrderBy(r => r).ShouldBe(["r1", "r2"]);
+    }
+
+    [Fact]
+    public async Task A_sender_that_never_answers_does_not_delay_Post()
     {
         _sender.Answer = _ => new TaskCompletionSource<SendResult>().Task;
         await using var box = Box();
         box.Start();
         var watch = Stopwatch.StartNew();
 
+        // Raise is covered where the outbox is subscribed to the alerts: PhoneAlertsTests.
         for (var i = 0; i < 100; i++) box.Post(Message(i, AlertSeverity.Critical));
-        _alerts.Raise("slot1.fault.Limit", AlertSeverity.Critical, 1, "Mount", "Limit");
 
         watch.ElapsedMilliseconds.ShouldBeLessThan(500);
     }

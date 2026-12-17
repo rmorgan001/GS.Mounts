@@ -253,7 +253,12 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                     if (result.Receipt is not null)
                     {
                         if (_over.Contains(item.Alert.AlertId)) _cancels.Add(result.Receipt);
-                        else _receipts[item.Alert.AlertId] = result.Receipt;
+                        else
+                        {
+                            // An earlier emergency for the alert would otherwise ring on until it expires.
+                            if (_receipts.TryGetValue(item.Alert.AlertId, out var earlier)) _cancels.Add(earlier);
+                            _receipts[item.Alert.AlertId] = result.Receipt;
+                        }
                     }
                 }
                 break;
@@ -264,7 +269,10 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                 Failed(result, raise: true);
                 lock (_gate)
                 {
-                    _blocked = result.NotBeforeUtc ?? now + TimeSpan.FromMinutes(10);
+                    // At least a moment ahead: a time already past would send the same message again at once, for ever.
+                    _blocked = result.NotBeforeUtc is { } until && until > now + TimeSpan.FromSeconds(1)
+                        ? until
+                        : result.NotBeforeUtc is null ? now + TimeSpan.FromMinutes(10) : now + TimeSpan.FromSeconds(1);
                     _queue.Insert(0, item);
                 }
                 break;

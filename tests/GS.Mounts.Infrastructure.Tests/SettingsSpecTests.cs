@@ -227,6 +227,9 @@ public sealed class SettingsSpecTests : IDisposable
     [InlineData("\"controlMode\": 99", "controlMode: 99 -> \"ascomOnly\"")]
     [InlineData("\"displayName\": null", "displayName: null -> \"\"")]
     [InlineData("\"park\": null", "park: null ->")]
+    [InlineData("\"optics\": null", "optics: null ->")]
+    [InlineData("\"spiral\": null", "spiral: null ->")]
+    [InlineData("\"can\": null", "can: null ->")]
     [InlineData("\"site\": { \"latitudeDegrees\": 99, \"longitudeDegrees\": 0, \"elevationMetres\": 0 }", "site:")]
     [InlineData("\"limits\": { \"hourAngleLimitEastDegrees\": 500 }", "limits.hourAngleLimitEastDegrees: 500 -> 15")]
     [InlineData("\"guideRates\": { \"rightAscensionDegreesPerSecond\": -1 }", "guideRates:")]
@@ -249,6 +252,17 @@ public sealed class SettingsSpecTests : IDisposable
         settings.Server.KestrelPort.ShouldBe(6000);
         settings.LoadMessages.ShouldContain(m => m.Contains("GS Mount 3 " + logged), string.Join("; ", settings.LoadMessages));
         settings.Warning.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_null_webhook_header_name_does_not_stop_the_settings_loading()
+    {
+        Content("""{ "schemaVersion": 1, "server": { "phoneAlerts": { "webhook": { "headerNames": [null] } } } }""");
+
+        var settings = Open();
+
+        settings.Server.KestrelPort.ShouldBe(5050);
+        settings.Server.PhoneAlerts.Webhook.HeaderNames.ShouldNotContain(n => n == null);
     }
 
     [Theory]

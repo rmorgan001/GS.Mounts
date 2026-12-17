@@ -100,7 +100,7 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
             ? (AxisPosition?)null
             : positions?.Invoke(position) ?? throw new InvalidOperationException($"{position} is not a saved park position");
         SameMount();
-        var parking = session.Command(layer => at is { } place ? layer.ParkAt(place) : layer.Park());
+        var parking = session.Command(layer => at is { } place ? layer.ParkAt(place, position) : layer.Park());
         var done = await Task.WhenAny(parking, Task.Delay(LongestPark)).ConfigureAwait(false);
         if (done != parking) return false;
         await parking.ConfigureAwait(false);

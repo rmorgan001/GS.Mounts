@@ -124,7 +124,7 @@
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Posizione di parcheggio</value></data>
   <data name="DefaultPark" xml:space="preserve"><value>Predefinita</value></data>
-  <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo il parcheggio</value></data>
+  <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo lo sblocco dal parcheggio</value></data>
   <data name="Limits" xml:space="preserve"><value>Limiti</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Altezza minima (°)</value></data>
   <data name="HourAngleEast" xml:space="preserve"><value>Angolo di inversione a est del meridiano (°)</value></data>
@@ -1431,7 +1431,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecDataReSyncs" xml:space="preserve"><value>ReSync dalla connessione: {0}</value></data>
   <data name="PecDataPeriod" xml:space="preserve"><value>Periodo della vite</value></data>
   <data name="PecDataFromCustom" xml:space="preserve"><value>passi personalizzati impostati per la montatura</value></data>
-  <data name="PecNeedsPeriod" xml:space="preserve"><value>Il tempo che la vite impiega per un giro: i passi di un giro della vite divisi per i passi di un giro dell'asse, per un giorno siderale. Una cattura dura almeno un periodo della vite. Se cambiano i passi della vite, cambia anche questo valore.</value></data>
+  <data name="PecNeedsPeriod" xml:space="preserve"><value>Il tempo che la vite impiega per un giro: i passi di un giro della vite divisi per i passi di un giro dell'asse, per un giorno siderale. Una cattura dura almeno un periodo della vite, e il giro rapido di stanotte dura altrettanto. Se cambiano i passi della vite, cambia anche questo valore.</value></data>
   <data name="ConfirmConnect" xml:space="preserve"><value>Connettere la montatura?</value></data>
   <data name="ConfirmDisconnect" xml:space="preserve"><value>Disconnettere la montatura?</value></data>
   <data name="LogRetentionDays" xml:space="preserve"><value>Conserva i log (giorni)</value></data>

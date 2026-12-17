@@ -89,6 +89,8 @@ public sealed class GamepadController(ISettingsService settings, ISlotDirectory 
 
         if (Learning is { } learning)
         {
+            // A button let go while learning is not seen again: what it held is let go now.
+            await ReleaseHeld();
             if (pressed.Count > 0) Learn(learning, pressed[0]);
             return;
         }

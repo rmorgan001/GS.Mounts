@@ -81,6 +81,27 @@ public sealed class AbortWithoutWaitingTests
         Math.Abs(h.Position().Axis1Degrees - from.Axis1Degrees).ShouldBeGreaterThan(3);
     }
 
+    [Fact]
+    public void An_abort_whose_first_stop_is_refused_still_tells_the_other_axis()
+    {
+        using var h = new LayerHarness();
+        h.Layer.MoveAxis(Axis.Axis2, 2);
+        h.Link.Sent.Clear();
+        var first = true;
+        // The link fails on the first stop, as a serial line that times out does.
+        h.Link.Sending = command =>
+        {
+            if (!command.StartsWith("stop|", StringComparison.Ordinal) || !first) return;
+            first = false;
+            throw new TimeoutException("The mount did not answer");
+        };
+
+        Should.Throw<Exception>(() => h.Layer.BeginAbortSlew());
+
+        h.Link.Sent.Count(command => command.StartsWith("stop|", StringComparison.Ordinal)).ShouldBe(2,
+            "each axis is told, whatever became of the other");
+    }
+
     // A debugger takes an exception that leaves code on a thread of its own for unhandled, and stops the server.
     [Fact]
     public void A_parked_mount_refuses_on_the_callers_own_thread()

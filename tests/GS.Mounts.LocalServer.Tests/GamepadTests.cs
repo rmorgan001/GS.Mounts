@@ -223,6 +223,25 @@ public sealed class GamepadTests : IDisposable
     }
 
     [Fact]
+    public async Task Starting_to_learn_while_a_direction_is_held_stops_the_mount_and_letting_go_leaves_nothing_held()
+    {
+        Connect(1);
+        Use(1);
+        await Hold("Hat Right");
+        Slew(1).ShouldBe(SlewState.MoveAxis);
+
+        _controller.BeginLearn(GamepadAction.Park);
+        await Hold("Hat Right");
+        await Hold();
+
+        Slew(1).ShouldNotBe(SlewState.MoveAxis);
+        _controller.CancelLearn();
+        await Hold("Hat Right");
+        await Hold();
+        Slew(1).ShouldNotBe(SlewState.MoveAxis);
+    }
+
+    [Fact]
     public async Task A_button_pressed_while_learning_does_not_also_drive_the_mount()
     {
         Connect(1);
