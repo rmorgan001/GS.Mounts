@@ -1,0 +1,165 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+
+namespace GS.Mounts.WebUI.ViewModels.Wizard;
+
+/// <summary>What the setup wizard starts a slot with, and what it saves.</summary>
+public static class WizardRules
+{
+    /// <summary>Half the sidereal rate, in degrees a second.</summary>
+    public const double GuideRate = 0.002089;
+
+    /// <summary>What the wizard may write, as the slot has it: a draft from other values is out of date.</summary>
+    public static string Fingerprint(SlotSettings slot) => JsonSerializer.Serialize(new
+    {
+        slot.DriverId, slot.DisplayName, slot.DriverSettings, slot.Transport, slot.Site,
+        // Parking and unparking are not changes of settings.
+        Park = slot.Park with { AtPark = false }, slot.HomePosition, slot.Limits, slot.LimitActions, slot.AxisTravel,
+        slot.SyncLimitDegrees, slot.GuideRates, slot.Model3D.Mount
+    });
+
+    // What a slot leaves unsaid, said as the steps show it, so that Finish saves what was on the screen.
+    private static SlotSettings Shown(SlotSettings slot)
+    {
+        var park = slot.Park;
+        if (park.Positions.Count > 0 && park.Positions.All(p => p.Name != park.Name))
+            park = park with
+            {
+                Name = park.Positions.Any(p => p.Name == "Home") ? "Home" : park.Positions[0].Name
+            };
+        return slot with
+        {
+            Park = park,
+            Limits = slot.Limits ?? new LimitSettings(0, 15, 15),
+            SyncLimitDegrees = slot.SyncLimitDegrees ?? 30
+        };
+    }
+
+    /// <summary>A draft for a slot: a new slot with the wizard's defaults, a configured one as it is.</summary>
+    public static WizardDraft Start(int slot, SlotSettings saved, DateTime nowUtc) => new WizardDraft(slot, 1, nowUtc,
+        saved.IsConfigured
+            ? Shown(saved)
+            : saved with
+            {
+                DisplayName = $"GS Mount {slot}",
+                Limits = new LimitSettings(0, 15, 15),
+                LimitActions = new LimitActionSettings(),
+                SyncLimitDegrees = 30
+            })
+    {
+        Basis = Fingerprint(saved),
+        // A configured slot with a site of its own keeps it to itself.
+        ThisMountOnly = saved.Site?.Mode == SiteMode.Custom
+    };
+
+    /// <summary>The slot as Finish saves it.</summary>
+    /// <param name="draft">The wizard's work.</param>
+    /// <param name="latest">The slot as saved now, whose other settings are kept.</param>
+    /// <param name="latitude">The chosen site's, which a fork's home depends on.</param>
+    public static SlotSettings ApplyTo(WizardDraft draft, SlotSettings latest, double latitude)
+    {
+        var own = draft.Settings;
+        var basis = draft.Imported.Count > 0 ? own : latest;
+        var next = basis with
+        {
+            DriverId = own.DriverId,
+            DisplayName = own.DisplayName,
+            DriverSettings = (JsonObject)own.DriverSettings.DeepClone(),
+            Transport = own.Transport,
+            Site = own.Site,
+            Park = own.Park,
+            HomePosition = own.HomePosition,
+            Limits = own.Limits,
+            LimitActions = own.LimitActions,
+            AxisTravel = own.AxisTravel,
+            SyncLimitDegrees = own.SyncLimitDegrees,
+            Model3D = basis.Model3D with { Mount = own.Model3D.Mount },
+            GuideRates = new GuideRateSettings(GuideRate, GuideRate)
+        };
+        var mode = ModeOf(own);
+        var park = next.Park;
+        if (park.Positions.Count == 0)
+        {
+            var home = next.HomePosition
+                       ?? DefaultPositions.Home(new AxisGeometry(new GeometryOptions(mode, latitude)));
+            park = park with { Positions = [new ParkPosition("Home", home)], Name = "Home" };
+        }
+        // The mount is taken to stand at home, not where it was last parked.
+        return next with { Park = park with { AtPark = false } };
+    }
+
+    /// <summary>
+    /// The draft for another driver or alignment. Angles saved for one kind of mount point elsewhere on another, so
+    /// park positions, home, axis travel and the limits' park choices are dropped, and come back with the saved kind.
+    /// </summary>
+    public static SlotSettings Retype(SlotSettings draft, SlotSettings saved, string? driver, AlignmentMode mode)
+    {
+        if (driver == draft.DriverId && mode == ModeOf(draft)) return draft;
+        var settings = driver == draft.DriverId ? (JsonObject)draft.DriverSettings.DeepClone() : [];
+        settings["mountType"] = mode.ToString();
+        var next = draft with { DriverId = driver, DriverSettings = settings };
+        if (saved.IsConfigured && driver == saved.DriverId && mode == ModeOf(saved))
+            return next with
+            {
+                DriverSettings = (JsonObject)saved.DriverSettings.DeepClone(), Park = Shown(saved).Park,
+                HomePosition = saved.HomePosition, AxisTravel = saved.AxisTravel, LimitActions = saved.LimitActions
+            };
+        var actions = draft.LimitActions;
+        static LimitAction NotPark(LimitAction action) =>
+            action == LimitAction.Park ? LimitAction.StopTracking : action;
+        return next with
+        {
+            Park = draft.Park with { Positions = [], Name = null, TrackAfterUnpark = mode != AlignmentMode.AltAz },
+            HomePosition = null,
+            AxisTravel = null,
+            LimitActions = actions with
+            {
+                MeridianPark = null, HorizonPark = null,
+                Meridian = NotPark(actions.Meridian), Horizon = NotPark(actions.Horizon)
+            }
+        };
+    }
+
+    /// <summary>The alignment a slot's driver settings name; German equatorial when they name none.</summary>
+    public static AlignmentMode ModeOf(SlotSettings slot) =>
+        slot.DriverSettings["mountType"] is JsonValue value && value.TryGetValue<string>(out var name)
+        && Enum.TryParse<AlignmentMode>(name, true, out var mode)
+            ? mode
+            : AlignmentMode.GermanPolar;
+
+    /// <summary>
+    /// The longitude meant when its sign disagrees with the computer's time zone by more than three hours, or null.
+    /// </summary>
+    public static double? SuggestedLongitude(double longitude, TimeSpan utcOffset) =>
+        Math.Abs(longitude / 15 - utcOffset.TotalHours) > 3 && Math.Abs(-longitude / 15 - utcOffset.TotalHours) <= 3
+            ? -longitude
+            : null;
+
+    /// <summary>The step, 1 to 4, that shows a problem with a setting.</summary>
+    public static int StepOf(string problemField) => problemField.Split('.', '[')[0] switch
+    {
+        "displayName" or "driverId" or "driverSettings" or "transport" => 1,
+        "site" => 2,
+        "park" or "homePosition" => 3,
+        _ => 4
+    };
+}

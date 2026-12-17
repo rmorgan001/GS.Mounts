@@ -1,0 +1,161 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.WebUI.ViewModels.Wizard;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+public sealed class WizardRulesTests
+{
+    private static readonly DateTime Now = new(2026, 12, 16, 12, 0, 0, DateTimeKind.Utc);
+
+    private static SlotSettings Saved(string driver = "SkyWatcher", string mode = "GermanPolar") => new()
+    {
+        Slot = 2, DriverId = driver, DisplayName = "Shed mount",
+        DriverSettings = new() { ["mountType"] = mode },
+        Site = new ObservingSite(28.5, -81.4, 30),
+        Park = new ParkSettings { Positions = [new("Shed", new(10, 20))], Name = "Shed", AtPark = true },
+        LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Shed" },
+        AxisTravel = new(100, -80, 80)
+    };
+
+    [Fact]
+    public void A_new_slot_starts_with_the_wizard_defaults()
+    {
+        var draft = WizardRules.Start(2, new SlotSettings { Slot = 2 }, Now);
+
+        draft.Settings.DisplayName.ShouldBe("GS Mount 2");
+        draft.Settings.Limits.ShouldBe(new LimitSettings(0, 15, 15));
+        draft.Settings.LimitActions.On.ShouldBeTrue();
+        draft.Settings.SyncLimitDegrees.ShouldBe(30);
+        (draft.Slot, draft.Step, draft.SavedUtc).ShouldBe((2, 1, Now));
+    }
+
+    [Fact]
+    public void Finish_sets_half_sidereal_guide_rates_and_is_not_parked()
+    {
+        var saved = Saved();
+
+        var done = WizardRules.ApplyTo(WizardRules.Start(2, saved, Now), saved, 28.5);
+
+        done.GuideRates.ShouldBe(new GuideRateSettings(0.002089, 0.002089));
+        done.Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Settings_the_wizard_does_not_show_are_kept()
+    {
+        var saved = Saved();
+        var draft = WizardRules.Start(2, saved, Now);
+        var latest = saved with { Optics = saved.Optics with { FocalLengthMm = 800 } };
+
+        WizardRules.ApplyTo(draft, latest, 28.5).Optics.FocalLengthMm.ShouldBe(800);
+    }
+
+    [Fact]
+    public void A_new_alignment_drops_the_old_park_positions()
+    {
+        var saved = Saved();
+        var draft = WizardRules.Start(2, saved, Now);
+        draft = draft with { Settings = WizardRules.Retype(draft.Settings, saved, "SkyWatcher", AlignmentMode.Polar) };
+
+        var done = WizardRules.ApplyTo(draft, saved, 28.5);
+
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Home"]);
+        done.Park.Name.ShouldBe("Home");
+        done.AxisTravel.ShouldBeNull();
+        done.LimitActions.MeridianPark.ShouldBeNull();
+        done.LimitActions.Meridian.ShouldBe(LimitAction.StopTracking);
+    }
+
+    [Fact]
+    public void The_same_alignment_keeps_park_positions()
+    {
+        var saved = Saved();
+
+        var done = WizardRules.ApplyTo(WizardRules.Start(2, saved, Now), saved, 28.5);
+
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Shed"]);
+        done.Park.Name.ShouldBe("Shed");
+    }
+
+    [Theory]
+    [InlineData(81.4, -5, -81.4)]
+    [InlineData(-81.4, -5, null)]
+    [InlineData(0.1, 1, null)]
+    public void A_west_longitude_typed_as_east_is_suggested(double typed, int offset, double? suggested) =>
+        WizardRules.SuggestedLongitude(typed, TimeSpan.FromHours(offset)).ShouldBe(suggested);
+
+    [Theory]
+    [InlineData("Simulator")]
+    [InlineData("SkyWatcher")]
+    public void The_result_passes_validation(string driver)
+    {
+        var empty = new SlotSettings { Slot = 2 };
+        var draft = WizardRules.Start(2, empty, Now);
+        draft = draft with
+        {
+            Settings = draft.Settings with
+            {
+                DriverId = driver,
+                Site = new ObservingSite(28.5, -81.4, 30),
+                Transport = driver == "Simulator"
+                    ? null
+                    : new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM3" }
+            }
+        };
+
+        SettingsValidator.Check(WizardRules.ApplyTo(draft, empty, 28.5)).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("displayName", 1)]
+    [InlineData("transport.baud", 1)]
+    [InlineData("site", 2)]
+    [InlineData("park.positions[0]", 3)]
+    [InlineData("limits.minimumAltitudeDegrees", 4)]
+    public void A_problem_is_shown_on_the_step_that_owns_it(string field, int step) =>
+        WizardRules.StepOf(field).ShouldBe(step);
+
+    // What the wizard shows must be what it saves: the runtime reads "no limits" as no horizon limit at all.
+    [Fact]
+    public void A_configured_slot_with_no_limits_gets_the_ones_shown()
+    {
+        var draft = WizardRules.Start(2, new SlotSettings { Slot = 2, DriverId = "SkyWatcher" }, Now);
+
+        draft.Settings.Limits.ShouldBe(new LimitSettings(0, 15, 15));
+        draft.Settings.SyncLimitDegrees.ShouldBe(30);
+    }
+
+    [Theory]
+    [InlineData("Shed", "Home", "Home")]
+    [InlineData("Shed", "Pier", "Shed")]
+    public void An_unnamed_park_position_is_the_one_shown(string first, string second, string chosen)
+    {
+        var saved = new SlotSettings { Slot = 2, DriverId = "SkyWatcher" };
+        saved = saved with
+        {
+            Park = saved.Park with
+            {
+                Positions = [new ParkPosition(first, default), new ParkPosition(second, default)], Name = null
+            }
+        };
+
+        WizardRules.Start(2, saved, Now).Settings.Park.Name.ShouldBe(chosen);
+    }
+}

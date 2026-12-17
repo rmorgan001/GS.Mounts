@@ -54,7 +54,7 @@ internal static class Server
         LogSource logs, Func<string> language, SiteManager sites, Abstractions.Ui.ISpeech speech,
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
         Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad,
-        Abstractions.Settings.ISettingsService settings)
+        Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts)
     {
         try
         {
@@ -62,7 +62,7 @@ internal static class Server
                 port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
                 files, support, alerts, preferences, new WindowsComputerClock(),
-                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings).GetAwaiter().GetResult();
+                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -338,7 +338,8 @@ internal static class Server
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
-                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings);
+                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
+                new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow));
             address = ui?.Address;
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.

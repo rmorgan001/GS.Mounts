@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
+
 namespace GS.Mounts.Abstractions.Ui;
 
 /// <summary>Settings that are imported together, by choice.</summary>
@@ -101,6 +103,13 @@ public interface IGsServerImport
     /// <summary>Reads a file that a mount's settings were exported to.</summary>
     /// <exception cref="Settings.SettingsException">It cannot be used.</exception>
     IImportPreview PreviewFile(int slot, string name, string content);
+
+    /// <summary>
+    /// A slot's settings not yet saved, with what <see cref="Find"/> or <see cref="Mounts"/> returned put in them.
+    /// Blocked groups are left out. Nothing is saved and no site is made.
+    /// </summary>
+    /// <exception cref="Settings.SettingsException">It cannot be read.</exception>
+    (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups) Fill(SlotSettings draft, ImportSource source);
 
     /// <summary>
     /// Saves the chosen groups to the slot in one change. A blocked group is skipped, except a connection blocked

@@ -112,6 +112,55 @@ public sealed class GsServerImportTests : IDisposable
         return text[..from] + value + text[to..];
     }
 
+    // ---- Filling the setup wizard's draft ------------------------------------------------------------------
+
+    [Fact]
+    public void Fill_puts_GSServers_values_in_the_draft()
+    {
+        Put("1.0.0.0");
+        var draft = _settings.GetSlot(1) with { DriverId = "SkyWatcher" };
+
+        var (filled, groups) = Import.Fill(draft, Import.Find().Single());
+
+        groups.ShouldContain(ImportGroup.Site);
+        filled.Site.ShouldNotBeNull().Mode.ShouldBe(SiteMode.Custom);
+    }
+
+    [Fact]
+    public void Fill_saves_nothing_and_makes_no_site()
+    {
+        Put("1.0.0.0");
+        var before = System.Text.Json.JsonSerializer.Serialize(_settings.GetSlot(1));
+
+        Import.Fill(_settings.GetSlot(1) with { DriverId = "SkyWatcher" }, Import.Find().Single());
+
+        System.Text.Json.JsonSerializer.Serialize(_settings.GetSlot(1)).ShouldBe(before);
+    }
+
+    [Fact]
+    public void Fill_works_for_a_slot_with_no_driver()
+    {
+        Put("1.0.0.0");
+
+        var (filled, groups) = Import.Fill(_settings.GetSlot(1), Import.Find().Single());
+
+        groups.ShouldNotBeEmpty();
+        filled.DriverId.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Fill_copies_another_mount()
+    {
+        _settings.UpdateSlot(2, s => s with { DriverId = "SkyWatcher", SyncLimitDegrees = 25 });
+        var draft = _settings.GetSlot(1) with { DriverId = "SkyWatcher" };
+
+        var (filled, groups) = Import.Fill(draft, Import.Mounts(1).Single());
+
+        groups.ShouldNotBeEmpty();
+        filled.Slot.ShouldBe(1);
+        filled.SyncLimitDegrees.ShouldBe(25);
+    }
+
     // ---- Finding the file ----------------------------------------------------------------------------------
 
     [Fact]

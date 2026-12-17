@@ -8,6 +8,7 @@
         <li><a href="help#start">Per iniziare</a></li>
         <li><a href="help#window">Orientarsi</a></li>
         <li><a href="help#setup">Configurare una montatura</a></li>
+        <li><a href="help#wizard">Configurazione guidata</a></li>
         <li><a href="help#sites">Siti di osservazione</a></li>
         <li><a href="help#limits">Limiti e velocità di guida</a></li>
         <li><a href="help#dashboard">Usare una montatura</a></li>
@@ -132,6 +133,27 @@
             <dd>Nella scheda <strong>Principale</strong> i quattro strumenti di GSServer: gli angoli dei due assi, l’azimut e l’altezza. <strong>Ottica</strong> ruota di mezzo giro lo strumento del primo asse; il browser lo ricorda. Il pulsante con la freccia li apre in una finestra propria. Altri due quadranti mostrano, dalle posizioni lette, quanto gira davvero ogni asse, in multipli della velocità siderale e in gradi al secondo: colorati secondo fermo, inseguimento, guida o puntamento, e rossi, con una notifica, se un asse si muove quando dovrebbe stare fermo o non insegue alla velocità impostata. Un autoguider ST4 agisce senza passare da questo programma; i suoi impulsi lunghi possono comparire così. Per una montatura tedesca, il quadrante degli angoli di inversione ombreggia la finestra tra di essi e conta il tempo fino al limite. Il quadrante del margine mostra quanto dista il limite più vicino e quale, con una barra da 0 a 45°: verde oltre 15°, giallo da 5° a 15°, rosso sotto 5°.</dd>
             <dt>Modello 3D</dt>
             <dd>Nella scheda <strong>Principale</strong>, accanto alla pulsantiera, e nella scheda <strong>Modello 3D</strong>, il riquadro disegna la montatura in 3D mentre si muove. Trascinare per ruotare la vista, scorrere per ingrandire. Il tasto con i cursori gira la scheda sulle opzioni: montatura, telescopio, supporto e dimensione, colore, sfondo, griglia a terra, direzione della bussola, lettere N E S O in lontananza e correzioni degli assi. Le scelte fatte sulla scheda sono salvate subito; <strong>Salva la vista attuale</strong> conserva il punto di vista. Il tasto con la freccia apre la vista in una finestra propria. Il fronte ha un pulsante di connessione e può mostrare anche le coordinate: all’inizio nessuna, oppure le coordinate singole in alto, o tutto in un pannello a sinistra, a destra, in alto o in basso. Sul retro si sceglie che cosa mostrare e ore o gradi per Ra. Le scelte <strong>Stato montatura</strong>, disattivate all’inizio, mostrano inseguimento, puntamento, parcheggio, posizione iniziale, guida, lato del pilastro e UTC, ognuno a scelta, con o senza coordinate; anche il doppio clic su Ra li cambia.</dd>
+        </dl>
+    </section>
+
+    <section id="wizard">
+        <h2>Configurazione guidata</h2>
+        <p>Il pulsante <strong>Configurazione guidata</strong> della pagina riepilogativa configura una montatura in cinque passi. Scrive solo impostazioni: non si collega alla montatura e non la muove.</p>
+        <dl>
+            <dt>Prima di iniziare</dt>
+            <dd>La montatura deve essere scollegata. Al primo passo si sceglie la posizione; una posizione già configurata conserva le impostazioni che la procedura non mostra. Le velocità di guida sono portate a 0,5×.</dd>
+            <dt>1. Montatura e collegamento</dt>
+            <dd>Nome, driver, allineamento, modello e porta seriale o indirizzo di rete. <strong>Importa da GSServer</strong> riempie la bozza da GSServer o da un’altra montatura; nulla è ancora salvato.</dd>
+            <dt>2. Sito di osservazione</dt>
+            <dd>Scegliere un sito salvato, digitarne uno o leggerlo da un GPS. Un sito nuovo entra nell’elenco, salvo con <strong>Usa solo per questa montatura</strong>. Le longitudini ovest sono negative.</dd>
+            <dt>3. Posizione iniziale e di parcheggio</dt>
+            <dd>Portare la montatura come nel disegno e confermarlo. La procedura non può verificarlo.</dd>
+            <dt>4. Limiti</dt>
+            <dd>La procedura non rileva urti col pilastro o col treppiede. I limiti si disattivano solo confermando l’avviso.</dd>
+            <dt>5. Riepilogo e salvataggio</dt>
+            <dd>Controllare i valori; <strong>Modifica</strong> torna a un passo. Nulla è scritto nella posizione prima di <strong>Fine</strong>, che poi propone la registrazione ASCOM se serve.</dd>
+            <dt>Interrompere</dt>
+            <dd>Quanto inserito è conservato per sette giorni, a ogni <strong>Avanti</strong>: <strong>Riprendi da dove eri rimasto</strong> lo recupera. <strong>Annulla</strong> lo scarta.</dd>
         </dl>
     </section>
 

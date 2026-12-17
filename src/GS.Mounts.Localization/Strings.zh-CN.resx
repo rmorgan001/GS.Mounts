@@ -1470,4 +1470,67 @@
   <data name="QualityHeld" xml:space="preserve"><value>位置保持：最新读数不合理</value></data>
   <data name="QualityDropped" xml:space="preserve"><value>位置现已正常；{0} 秒前曾下降</value></data>
   <data name="QualityLost" xml:space="preserve"><value>未收到赤道仪位置</value></data>
+  <data name="WizardButton" xml:space="preserve"><value>设置向导</value></data>
+  <data name="WizardTitle" xml:space="preserve"><value>设置向导</value></data>
+  <data name="WizardStepOf" xml:space="preserve"><value>第 {0} 步，共 5 步</value></data>
+  <data name="WizardStepConnection" xml:space="preserve"><value>赤道仪与连接</value></data>
+  <data name="WizardStepSite" xml:space="preserve"><value>观测地点</value></data>
+  <data name="WizardStepHome" xml:space="preserve"><value>原点与停放位置</value></data>
+  <data name="WizardStepLimits" xml:space="preserve"><value>限位</value></data>
+  <data name="WizardStepSummary" xml:space="preserve"><value>汇总并保存</value></data>
+  <data name="WizardBack" xml:space="preserve"><value>上一步</value></data>
+  <data name="WizardNext" xml:space="preserve"><value>下一步</value></data>
+  <data name="WizardFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="WizardCancelQuestion" xml:space="preserve"><value>放弃向导中已填写的内容吗？该槽位保持原样。</value></data>
+  <data name="WizardDiscard" xml:space="preserve"><value>放弃</value></data>
+  <data name="WizardConnected" xml:space="preserve"><value>请先断开这台赤道仪，再进行设置。</value></data>
+  <data name="WizardContinue" xml:space="preserve"><value>从上次中断处继续</value></data>
+  <data name="WizardSlot" xml:space="preserve"><value>槽位</value></data>
+  <data name="WizardAlignment" xml:space="preserve"><value>架台类型</value></data>
+  <data name="WizardGerman" xml:space="preserve"><value>德式赤道仪</value></data>
+  <data name="WizardFork" xml:space="preserve"><value>叉式（赤道式）</value></data>
+  <data name="WizardAltAz" xml:space="preserve"><value>经纬仪</value></data>
+  <data name="WizardModel" xml:space="preserve"><value>赤道仪型号</value></data>
+  <data name="WizardModelOther" xml:space="preserve"><value>其他型号</value></data>
+  <data name="WizardPortDetail" xml:space="preserve"><value>{0} — USB {1}，序列号 {2}</value></data>
+  <data name="WizardSiteList" xml:space="preserve"><value>已保存地点</value></data>
+  <data name="WizardNewSite" xml:space="preserve"><value>新地点</value></data>
+  <data name="WizardMountOnly" xml:space="preserve"><value>仅用于这台赤道仪</value></data>
+  <data name="WizardDidYouMean" xml:space="preserve"><value>西经为负，东经为正。您是否指 {0}？</value></data>
+  <data name="WizardSouth" xml:space="preserve"><value>南半球地点：赤经方向相反。</value></data>
+  <data name="WizardClock" xml:space="preserve"><value>此计算机的时钟误差似乎超过 2 秒。指向需要准确的时间。</value></data>
+  <data name="WizardHomeIntro" xml:space="preserve"><value>请将赤道仪置于此位置。</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>配重杆朝下，望远镜指向天极。</value></data>
+  <data name="WizardHomeFork" xml:space="preserve"><value>镜筒朝向赤道，高于水平 5°。</value></data>
+  <data name="WizardHomeAltAz" xml:space="preserve"><value>镜筒水平，指向北方。</value></data>
+  <data name="WizardHomeConfirm" xml:space="preserve"><value>我的赤道仪处于此位置</value></data>
+  <data name="WizardPark" xml:space="preserve"><value>停放位置</value></data>
+  <data name="WizardParkHome" xml:space="preserve"><value>停放在原点</value></data>
+  <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>解除停放后开始跟踪</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>赤道仪附近有望远镜或相机可能碰到的物体</value></data>
+  <data name="WizardObstacleAdvice" xml:space="preserve"><value>请将地平限位提高到 10–20°，并缩小翻转角度。向导无法检测与立柱的碰撞。</value></data>
+  <data name="WizardObstacleApply" xml:space="preserve"><value>使用更严的限位</value></data>
+  <data name="WizardLimitsAccept" xml:space="preserve"><value>我了解赤道仪可能撞到立柱或三脚架</value></data>
+  <data name="WizardActionMeridian" xml:space="preserve"><value>到达中天或轴限位时</value></data>
+  <data name="WizardActionHorizon" xml:space="preserve"><value>到达地平限位时</value></data>
+  <data name="WizardActionStop" xml:space="preserve"><value>停止</value></data>
+  <data name="WizardActionPark" xml:space="preserve"><value>停放</value></data>
+  <data name="WizardGuideRates" xml:space="preserve"><value>导星速率</value></data>
+  <data name="WizardImported" xml:space="preserve"><value>同时从 GSServer 导入：{0}</value></data>
+  <data name="WizardEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="WizardDone" xml:space="preserve"><value>已保存。请在 NINA 或 PHD2 的 ASCOM 选择器中选择 {0}。</value></data>
+  <data name="WizardDoneHome" xml:space="preserve"><value>连接前请将赤道仪置于原点位置。</value></data>
+  <data name="WizardOpenMount" xml:space="preserve"><value>打开赤道仪页面</value></data>
+  <data name="WizardMore" xml:space="preserve"><value>PHD2、PEC、3D 模型与健康阈值</value></data>
+  <data name="WizardImport" xml:space="preserve"><value>从 GSServer 导入</value></data>
+  <data name="HintWizardContinue" xml:space="preserve"><value>取回之前输入的内容</value></data>
+  <data name="HintWizardBack" xml:space="preserve"><value>回到上一步</value></data>
+  <data name="HintWizardNext" xml:space="preserve"><value>保留本步并进入下一步</value></data>
+  <data name="HintWizardFinish" xml:space="preserve"><value>将这些设置保存到槽位</value></data>
+  <data name="HintWizardCancel" xml:space="preserve"><value>退出向导并放弃已输入内容</value></data>
+  <data name="HintWizardImport" xml:space="preserve"><value>用这些设置填写草稿；尚不保存</value></data>
+  <data name="HintWizardObstacle" xml:space="preserve"><value>将地平限位设为 15°，翻转角设为 5°</value></data>
+  <data name="HintWizardTravelReset" xml:space="preserve"><value>恢复此类赤道仪的默认轴行程</value></data>
+  <data name="HintWizardReset" xml:space="preserve"><value>恢复默认值</value></data>
+  <data name="WizardActionNothing" xml:space="preserve"><value>继续运行</value></data>
 </root>

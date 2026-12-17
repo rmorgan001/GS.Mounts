@@ -1,0 +1,124 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<label class="check">
+    <input type="checkbox" checked="@View.Draft.ObstacleNearby" @onchange="e => View.Answer(d => d with { ObstacleNearby = e.Value is true })" />
+    @Text["WizardObstacle"]
+</label>
+@if (View.Draft.ObstacleNearby)
+{
+    <p role="status">@Text["WizardObstacleAdvice"]</p>
+    <div class="row">
+        <button type="button" @onclick="() => Limits(_ => new LimitSettings(15, 5, 5))" title="@Text["HintWizardObstacle"]">@Text["WizardObstacleApply"]</button>
+    </div>
+}
+<FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipLimitsOn"]">
+    <label class="check">
+        <input type="checkbox" checked="@Actions.On" @onchange="e => Act(a => a with { On = e.Value is true })" />
+        @Text["LimitsOn"]
+    </label>
+</FieldHelp>
+@if (!Actions.On)
+{
+    <p role="alert">@Text["LimitsOffWarning"]</p>
+    <label class="check">
+        <input type="checkbox" checked="@View.Draft.LimitsOffAccepted" @onchange="e => View.Answer(d => d with { LimitsOffAccepted = e.Value is true })" />
+        @Text["WizardLimitsAccept"]
+    </label>
+}
+@if (German)
+{
+    @Box("HourAngleEast", Current.HourAngleLimitEastDegrees, 15, v => Limits(l => l with { HourAngleLimitEastDegrees = v }))
+    @Box("HourAngleWest", Current.HourAngleLimitWestDegrees, 15, v => Limits(l => l with { HourAngleLimitWestDegrees = v }))
+    @Box("TrackingLimit", Actions.TrackingLimitDegrees, 0, v => Act(a => a with { TrackingLimitDegrees = v }))
+}
+@Box("HorizonLimit", Current.MinimumAltitudeDegrees, 0, v => Limits(l => l with { MinimumAltitudeDegrees = v }))
+<FieldHelp About="@(Text["HorizonLimitsSlews"])" Note="@Text["TipHorizonLimitsSlews"]">
+    <label class="check">
+        <input type="checkbox" checked="@Actions.HorizonLimitsSlews" @onchange="e => Act(a => a with { HorizonLimitsSlews = e.Value is true })" />
+        @Text["HorizonLimitsSlews"]
+    </label>
+</FieldHelp>
+@if (!German)
+{
+    var travel = View.Travel;
+    @Box("Axis1Travel", travel.Axis1Degrees, null, v => Travel(t => t with { Axis1Degrees = v }))
+    @Box("Axis2Lower", travel.Axis2LowerDegrees, null, v => Travel(t => t with { Axis2LowerDegrees = v }))
+    @Box("Axis2Upper", travel.Axis2UpperDegrees, null, v => Travel(t => t with { Axis2UpperDegrees = v }))
+    <div class="row"><button type="button" @onclick="() => View.Change(s => s with { AxisTravel = null })" title="@Text["HintWizardTravelReset"]">@Text["ResetToDefaults"]</button></div>
+}
+@Choice("WizardActionMeridian", Actions.Meridian, Actions.MeridianPark,
+    (action, park) => Act(a => a with { Meridian = action, MeridianPark = park }))
+@Choice("WizardActionHorizon", Actions.Horizon, Actions.HorizonPark,
+    (action, park) => Act(a => a with { Horizon = action, HorizonPark = park }))
+@Box("SyncLimit", View.Draft.Settings.SyncLimitDegrees ?? 30, 30, v => View.Change(s => s with { SyncLimitDegrees = v }))
+
+@code {
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    private bool German => WizardRules.ModeOf(View.Draft.Settings) == AlignmentMode.GermanPolar;
+
+    private LimitSettings Current => View.Draft.Settings.Limits ?? new LimitSettings(0, 15, 15);
+
+    private LimitActionSettings Actions => View.Draft.Settings.LimitActions;
+
+    private void Limits(Func<LimitSettings, LimitSettings> change) =>
+        View.Change(s => s with { Limits = change(s.Limits ?? new LimitSettings(0, 15, 15)) });
+
+    private void Act(Func<LimitActionSettings, LimitActionSettings> change) =>
+        View.Change(s => s with { LimitActions = change(s.LimitActions) });
+
+    private void Travel(Func<AxisTravelSettings, AxisTravelSettings> change) =>
+        View.Change(s => s with { AxisTravel = change(View.Travel) });
+
+    // A number box with Slot Setup's help, and its default to go back to where it has one.
+    private RenderFragment Box(string key, double value, double? usual, Action<double> set) =>
+        @<FieldHelp About="@(Text[key])" Note="@Text["Tip" + key]">
+            <label>@Text[key]
+                <input type="number" step="any" value="@value.ToString("0.###", CultureInfo.InvariantCulture)"
+                       @onchange="e => Typed(e, set)" />
+                @if (usual is { } back && back != value)
+                {
+                    <button type="button" class="link" @onclick="() => set(back)" title="@Text["HintWizardReset"]">@Text["Reset"]</button>
+                }
+            </label>
+        </FieldHelp>;
+
+    private static void Typed(ChangeEventArgs e, Action<double> set)
+    {
+        if (double.TryParse((string?)e.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) set(value);
+    }
+
+    // Parking is offered with the positions there are, the first chosen with the action.
+    private RenderFragment Choice(string key, LimitAction action, string? park, Action<LimitAction, string?> set) =>
+        @<div>
+            <label>@Text[key]
+                <select @onchange="e => Chosen((string)e.Value!, set)">
+                    <option value="StopTracking" selected="@(action == LimitAction.StopTracking)">@Text["WizardActionStop"]</option>
+                    <option value="Park" selected="@(action == LimitAction.Park)">@Text["WizardActionPark"]</option>
+                    <option value="Nothing" selected="@(action == LimitAction.Nothing)">@Text["WizardActionNothing"]</option>
+                </select>
+            </label>
+            @if (action == LimitAction.Park)
+            {
+                <label>@Text["LimitParkAt"]
+                    <select @onchange="e => set(LimitAction.Park, (string)e.Value!)">
+                        @foreach (var name in View.ParkNames)
+                        {
+                            <option value="@name" selected="@(name == park)">@name</option>
+                        }
+                    </select>
+                </label>
+            }
+        </div>;
+
+    private void Chosen(string value, Action<LimitAction, string?> set)
+    {
+        var action = Enum.Parse<LimitAction>(value);
+        set(action, action == LimitAction.Park ? View.ParkNames[0] : null);
+    }
+}

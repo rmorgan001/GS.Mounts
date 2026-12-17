@@ -8,6 +8,7 @@
         <li><a href="help#start">Premiers pas</a></li>
         <li><a href="help#window">Se repérer</a></li>
         <li><a href="help#setup">Configurer une monture</a></li>
+        <li><a href="help#wizard">Assistant de configuration</a></li>
         <li><a href="help#sites">Sites d’observation</a></li>
         <li><a href="help#limits">Limites et vitesses de guidage</a></li>
         <li><a href="help#dashboard">Piloter une monture</a></li>
@@ -133,6 +134,27 @@
             <dd>Sur l’onglet <strong>Principal</strong>, les quatre cadrans de GSServer : les angles des deux axes, l’azimut et la hauteur. <strong>Optique</strong> tourne le cadran du premier axe d’un demi-tour ; le navigateur s’en souvient. Le bouton à flèche les ouvre dans leur propre fenêtre. Deux autres cadrans indiquent, d’après les positions lues, la vitesse réelle de chaque axe, en multiple de la vitesse sidérale et en degrés par seconde : colorés selon arrêt, suivi, guidage ou pointage, et rouges, avec une notification, si un axe tourne alors qu’il devrait être immobile ou ne suit pas à la vitesse réglée. Un autoguideur ST4 agit sans passer par ce programme ; ses longues impulsions peuvent apparaître ainsi. Pour une monture allemande, le cadran des angles de retournement ombre la fenêtre entre eux et décompte jusqu’à la limite. Le cadran de marge indique la distance à la limite la plus proche et laquelle, avec une barre de 0 à 45° : vert au-delà de 15°, orange de 5° à 15°, rouge sous 5°.</dd>
             <dt>Modèle 3D</dt>
             <dd>Sur l’onglet <strong>Principal</strong>, à côté de la raquette, et sur l’onglet <strong>Modèle 3D</strong>, la carte dessine la monture en 3D, au rythme de ses mouvements. Faites glisser pour tourner la vue, la molette pour zoomer. Le bouton aux curseurs retourne la carte sur ses options : monture, télescope, support et taille, couleur, arrière-plan, grille au sol, cap de la boussole, lettres N E S O au loin et corrections des axes. Les choix faits sur la carte sont enregistrés aussitôt ; <strong>Enregistrer la vue actuelle</strong> garde le point de vue. Le bouton fléché ouvre la vue dans sa propre fenêtre. La face avant porte un bouton de connexion et peut aussi montrer les coordonnées : aucune (au départ), les coordonnées séparément en haut, ou le tout dans un panneau à gauche, à droite, en haut ou en bas. Au dos, cochez ce qui s’affiche et choisissez heures ou degrés pour Ra. Les choix <strong>État de la monture</strong>, désactivés au départ, affichent suivi, pointage, parc, position initiale, guidage, côté du pilier et UTC, chacun au choix, avec ou sans coordonnées ; un double-clic sur Ra les change aussi.</dd>
+        </dl>
+    </section>
+
+    <section id="wizard">
+        <h2>Assistant de configuration</h2>
+        <p>Le bouton <strong>Assistant de configuration</strong> de la page d’ensemble configure une monture en cinq étapes. Il n’écrit que des réglages : il ne se connecte pas à la monture et ne la déplace pas.</p>
+        <dl>
+            <dt>Avant de commencer</dt>
+            <dd>La monture doit être déconnectée. Choisissez l’emplacement à la première étape ; un emplacement déjà configuré garde les réglages que l’assistant ne montre pas. Les vitesses de guidage sont mises à 0,5×.</dd>
+            <dt>1. Monture et liaison</dt>
+            <dd>Nom, pilote, type de monture, modèle, et port série ou adresse réseau. <strong>Importer de GSServer</strong> remplit le brouillon depuis GSServer ou une autre monture ; rien n’est encore enregistré.</dd>
+            <dt>2. Site d’observation</dt>
+            <dd>Choisissez un site enregistré, saisissez-en un ou lisez-le d’un GPS. Un nouveau site rejoint la liste, sauf si <strong>Utiliser pour cette monture seulement</strong> est coché. Les longitudes ouest sont négatives.</dd>
+            <dt>3. Positions d’origine et de parc</dt>
+            <dd>Placez la monture comme sur le dessin et cochez qu’elle l’est. L’assistant ne peut pas le vérifier.</dd>
+            <dt>4. Limites</dt>
+            <dd>L’assistant ne détecte pas une collision avec le pied. Les limites ne se désactivent qu’en cochant l’avertissement.</dd>
+            <dt>5. Récapitulatif et enregistrement</dt>
+            <dd>Vérifiez les valeurs ; <strong>Modifier</strong> revient à une étape. Rien n’est écrit dans l’emplacement avant <strong>Terminer</strong>, qui propose ensuite l’inscription ASCOM si nécessaire.</dd>
+            <dt>S’arrêter en route</dt>
+            <dd>La saisie est gardée sept jours, à chaque <strong>Suivant</strong> : <strong>Reprendre où vous en étiez</strong> la rappelle. <strong>Annuler</strong> l’abandonne.</dd>
         </dl>
     </section>
 

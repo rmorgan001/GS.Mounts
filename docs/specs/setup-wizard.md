@@ -61,8 +61,7 @@ mount, no motion. If the finished mount does not work, the user runs the wizard 
 
 ### 4. Limits
 
-Limits are on (`LimitActions.On`) for every slot the wizard makes. A 3D picture of the draft shows the scope at each
-limit as the values change.
+Limits are on (`LimitActions.On`) for every slot the wizard makes. The step shows no 3D picture of the limits.
 
 | Limit | Shown for | Default | Setting |
 | --- | --- | --- | --- |
@@ -121,8 +120,6 @@ Chosen by @rob: no motion or connection tests; a mount that does not work is set
 
 New work that the first spec took to exist:
 
-- The 3D card draws the **saved** slot and does not show limits. Step 4 needs a preview fed by the draft and posed at
-  each limit.
 - The GSServer import writes straight to a slot. Step 1 needs it to fill the draft instead.
 
 ## Tests and acceptance

@@ -8,6 +8,7 @@
         <li><a href="help#start">Erste Schritte</a></li>
         <li><a href="help#window">Orientierung</a></li>
         <li><a href="help#setup">Eine Montierung einrichten</a></li>
+        <li><a href="help#wizard">Einrichtungsassistent</a></li>
         <li><a href="help#sites">Beobachtungsorte</a></li>
         <li><a href="help#limits">Grenzen und Korrekturraten</a></li>
         <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
@@ -134,6 +135,27 @@
             <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
             <dt>3D-Modell</dt>
             <dd>Auf der Registerkarte <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Teleskop, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite hat eine Verbinden-Taste und kann außerdem Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Grundstellung, Korrektur, Pierseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
+        </dl>
+    </section>
+
+    <section id="wizard">
+        <h2>Einrichtungsassistent</h2>
+        <p>Die Schaltfläche <strong>Einrichtungsassistent</strong> auf der Übersichtsseite richtet eine Montierung in fünf Schritten ein. Er schreibt nur Einstellungen: er verbindet die Montierung nicht und bewegt sie nicht.</p>
+        <dl>
+            <dt>Vor dem Start</dt>
+            <dd>Die Montierung muss getrennt sein. Im ersten Schritt wählen Sie den Platz; ein bereits eingerichteter Platz behält die Einstellungen, die der Assistent nicht zeigt. Die Guiding-Geschwindigkeiten werden auf 0,5× gesetzt.</dd>
+            <dt>1. Montierung und Verbindung</dt>
+            <dd>Name, Treiber, Aufstellung, Modell sowie serieller Anschluss oder Netzwerkadresse. <strong>Aus GSServer importieren</strong> füllt den Entwurf aus GSServer oder von einer anderen Montierung; gespeichert wird noch nichts.</dd>
+            <dt>2. Beobachtungsort</dt>
+            <dd>Einen gespeicherten Ort wählen, einen eingeben oder von einem GPS lesen. Ein neuer Ort kommt in die Ortsliste, außer wenn <strong>Nur für diese Montierung verwenden</strong> angehakt ist. Westliche Längen sind negativ.</dd>
+            <dt>3. Home- und Parkposition</dt>
+            <dd>Die Montierung so stellen, wie das Bild zeigt, und das bestätigen. Der Assistent kann es nicht prüfen.</dd>
+            <dt>4. Grenzen</dt>
+            <dd>Eine Kollision mit Säule oder Stativ erkennt der Assistent nicht. Die Grenzen lassen sich nur mit bestätigter Warnung abschalten.</dd>
+            <dt>5. Zusammenfassung und Speichern</dt>
+            <dd>Die Werte prüfen; <strong>Ändern</strong> führt zu einem Schritt zurück. Erst <strong>Fertigstellen</strong> schreibt in den Platz und bietet bei Bedarf die ASCOM-Registrierung an.</dd>
+            <dt>Unterbrechen</dt>
+            <dd>Die Eingaben werden bei jedem <strong>Weiter</strong> sieben Tage aufbewahrt: <strong>Dort weitermachen, wo Sie aufgehört haben</strong> holt sie zurück. <strong>Abbrechen</strong> verwirft sie.</dd>
         </dl>
     </section>
 

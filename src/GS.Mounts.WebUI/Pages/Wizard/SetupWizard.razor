@@ -1,0 +1,144 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/wizard"
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@inject NavigationManager Address
+@using System.ComponentModel
+@using GS.Mounts.Abstractions.Sites
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<PageTitle>@Text["WizardTitle"] - @Text["AppName"]</PageTitle>
+<h2>@Text["WizardTitle"]</h2>
+
+@if (_view is null || _setup is null)
+{
+    <p>@Text["NoSuchMount"]</p>
+}
+else if (_view.Done)
+{
+    <StepDone View="_view" />
+}
+else if (_setup.IsConnected(Slot))
+{
+    <p role="alert">@Text["WizardConnected"]</p>
+    <p><a href="mount/@Slot">@Text["WizardOpenMount"]</a></p>
+}
+else
+{
+    <p class="wizard-progress" aria-live="polite">
+        <strong>@Text["WizardStepOf", _view.Step]</strong> @Text["WizardStep" + Names[_view.Step - 1]]
+    </p>
+    <progress max="5" value="@_view.Step" aria-hidden="true"></progress>
+    @if (_view.CanContinueDraft)
+    {
+        <p><button type="button" @onclick="Continue" title="@Text["HintWizardContinue"]">@Text["WizardContinue"]</button></p>
+    }
+    <div class="cards settings wizard">
+        <section>
+            @switch (_view.Step)
+            {
+                case 1:
+                    <StepConnection View="_view" Choose="ChooseSlot" />
+                    break;
+                case 2:
+                    <StepSite View="_view" />
+                    break;
+                case 3:
+                    <StepHome View="_view" />
+                    break;
+                case 4:
+                    <StepLimits View="_view" />
+                    break;
+                default:
+                    <StepSummary View="_view" />
+                    break;
+            }
+        </section>
+    </div>
+    @foreach (var problem in _view.Problems)
+    {
+        <p class="wizard-problem">@problem</p>
+    }
+    @if (_view.ErrorMessage is { } error)
+    {
+        <p class="wizard-problem" role="alert">@error</p>
+    }
+    <div class="row actions">
+        <button type="button" disabled="@(_view.Step == 1)" @onclick="() => Move(_view.Back)" title="@Text["HintWizardBack"]">@Text["WizardBack"]</button>
+        @if (_view.Step < SetupWizardViewModel.Steps)
+        {
+            <button type="button" disabled="@(!_view.CanGoNext)" @onclick="() => Move(() => _view.Next())" title="@Text["HintWizardNext"]">@Text["WizardNext"]</button>
+        }
+        else
+        {
+            <button type="button" class="on" @onclick="() => _view.Finish()" title="@Text["HintWizardFinish"]">@Text["WizardFinish"]</button>
+        }
+        <ConfirmButton Class="" Hint="@Text["HintWizardCancel"]" Label="@Text["Cancel"]" Question="@Text["WizardCancelQuestion"]"
+                       Yes="@Text["WizardDiscard"]" Confirmed="Cancel" />
+    </div>
+}
+
+@code {
+    private static readonly string[] Names = ["Connection", "Site", "Home", "Limits", "Summary"];
+
+    private ISlotSetup? _setup;
+    private SetupWizardViewModel? _view;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    [Parameter, SupplyParameterFromQuery(Name = "step")]
+    public int? Step { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+        if (_setup is null || Slot is < 1 or > 6
+            || Services.GetService(typeof(IWizardDrafts)) is not IWizardDrafts drafts
+            || Services.GetService(typeof(ISiteManager)) is not ISiteManager sites)
+        {
+            _view = null;
+            return;
+        }
+        if (_view is null || _view.Draft.Slot != Slot)
+        {
+            if (_view is not null) _view.PropertyChanged -= Redraw;
+            _view = new SetupWizardViewModel(_setup, drafts, sites, Slot, () => DateTime.UtcNow,
+                Services.GetService(typeof(IGsServerImport)) as IGsServerImport);
+            _view.PropertyChanged += Redraw;
+            // A step in the address is a refresh, or a link from the summary: the draft carries on.
+            if (Step > 1) _view.ContinueDraft();
+        }
+        if (Step is { } step && step != _view.Step) _view.GoTo(step);
+    }
+
+    private void Redraw(object? sender, PropertyChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    private void Move(Action move)
+    {
+        move();
+        Step = _view!.Step;
+        Address.NavigateTo($"mount/{Slot}/wizard?step={_view.Step}", replace: true);
+    }
+
+    private void Continue()
+    {
+        _view!.ContinueDraft();
+        Move(() => { });
+    }
+
+    private void ChooseSlot(int slot) => Address.NavigateTo($"mount/{slot}/wizard");
+
+    private Task Cancel()
+    {
+        _view!.Cancel();
+        Address.NavigateTo("");
+        return Task.CompletedTask;
+    }
+
+    public void Dispose()
+    {
+        if (_view is not null) _view.PropertyChanged -= Redraw;
+    }
+}

@@ -64,10 +64,10 @@ public sealed class GsServerImport(
     public IReadOnlyList<ImportSource> Find() => GsServerConfig.Find(localAppData);
 
     public IImportPreview Preview(int slot, ImportSource source) =>
-        Map(slot, source, GsServerConfig.Load(source.Path));
+        Map(settings.GetSlot(slot), source, GsServerConfig.Load(source.Path));
 
     public IImportPreview PreviewContent(int slot, string name, string content) =>
-        Map(slot, new ImportSource(name, "unknown", DateTime.UtcNow), GsServerConfig.Parse(name, content));
+        Map(settings.GetSlot(slot), new ImportSource(name, "unknown", DateTime.UtcNow), GsServerConfig.Parse(name, content));
 
     public IReadOnlyList<ImportSource> Mounts(int slot) => [.. Enumerable.Range(1, SlotSettings.SlotCount)
         .Where(n => n != slot).Select(settings.GetSlot).Where(s => s.IsConfigured)
@@ -77,30 +77,33 @@ public sealed class GsServerImport(
                 : $"{SlotLabel.ChooserName(s.Slot)} · {s.DisplayName}",
             "", DateTime.UtcNow, s.Slot))];
 
-    public IImportPreview PreviewMount(int slot, ImportSource source)
+    public IImportPreview PreviewMount(int slot, ImportSource source) =>
+        CopyMount(settings.GetSlot(slot), source);
+
+    private Mapped CopyMount(SlotSettings target, ImportSource source)
     {
+        var slot = target.Slot;
         var from = source.Slot is { } n && n != slot && settings.GetSlot(n) is { IsConfigured: true } found
             ? found
             : throw new SettingsException($"{source.Path} is not a mount that is set up, so nothing is imported");
-        return Copy(slot, source, SlotLabel.ChooserName(from.Slot), Resolved(from));
+        return Copy(target, source, SlotLabel.ChooserName(from.Slot), Resolved(from));
     }
 
     public IImportPreview PreviewFile(int slot, string name, string content)
     {
         if (readFile is null) throw new SettingsException("Settings files cannot be imported here");
         var from = readFile(slot, content);
-        return Copy(slot, new ImportSource(name, "", DateTime.UtcNow), name, from);
+        return Copy(settings.GetSlot(slot), new ImportSource(name, "", DateTime.UtcNow), name, from);
     }
 
     // Another mount's settings, or a file's, as the groups of an import. Positions and limits are for one kind of
     // mount, and the driver's options mean something only to the same driver.
-    private IImportPreview Copy(int number, ImportSource source, string origin, SlotSettings from)
+    private Mapped Copy(SlotSettings own, ImportSource source, string origin, SlotSettings from)
     {
-        var driver = DriverOf(number);
-        var own = settings.GetSlot(number);
+        var number = own.Slot;
         var items = MountSettingsMap.From(from, from.DriverId == own.DriverId && own.IsConfigured);
         var (kept, groups, rejected, notes) = Prepare(
-            number, items.Select(item => (Func<ImportItem?>)(() => item)), origin,
+            own, items.Select(item => (Func<ImportItem?>)(() => item)), origin,
             (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
         if (!own.IsConfigured) notes.Add("This mount has no driver yet; choose one before importing its settings");
         else if (from.DriverId != own.DriverId)
@@ -139,8 +142,9 @@ public sealed class GsServerImport(
         slot.DriverSettings["mountType"]?.ToString()
         ?? (driver?.Settings.Fields.Any(f => f.Key == "mountType") == true ? nameof(AlignmentMode.GermanPolar) : null);
 
-    private IImportPreview Map(int number, ImportSource source, GsServerConfig user)
+    private Mapped Map(SlotSettings target, ImportSource source, GsServerConfig user)
     {
+        var number = target.Slot;
         if (!user.User.Keys.Any(k => k.StartsWith(Properties, StringComparison.Ordinal)))
             throw new SettingsException($"{source.Path} holds no GSServer settings, so nothing is imported");
         var notes = new List<string>();
@@ -167,10 +171,10 @@ public sealed class GsServerImport(
             program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
             program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
             program.User.GetValueOrDefault(Sky) ?? []
-        ], mode) { NorthernDeclinationMirrored = DriverOf(number)?.NorthernDeclinationMirrored == true };
+        ], mode) { NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true };
 
         var (items, groups, rejected, needed) = Prepare(
-            number, GsServerSettingsMap.For(DriverOf(number)).Select(entry => (Func<ImportItem?>)(() => entry(values))),
+            target, GsServerSettingsMap.For(DriverOf(target)).Select(entry => (Func<ImportItem?>)(() => entry(values))),
             GsServer, (group, slot, driver) => Blocked(group, slot, driver, mode));
 
         var unmapped = user.User
@@ -187,10 +191,9 @@ public sealed class GsServerImport(
 
     // What each entry would change in the slot, checked as the slot would be saved, and grouped.
     private (List<ImportItem> Items, List<ImportGroupPreview> Groups, List<string> Rejected, List<string> Notes) Prepare(
-        int number, IEnumerable<Func<ImportItem?>> entries, string origin,
+        SlotSettings saved, IEnumerable<Func<ImportItem?>> entries, string origin,
         Func<ImportGroup, SlotSettings, IDriverSettingsSchema?, string?> blocked)
     {
-        var saved = settings.GetSlot(number);
         var slot = Resolved(saved);
         var driver = drivers?.FirstOrDefault(d => d.DriverId == slot.DriverId);
         var items = new List<ImportItem>();
@@ -247,8 +250,8 @@ public sealed class GsServerImport(
         return (items, groups, rejected, notes);
     }
 
-    private IDriverSettingsSchema? DriverOf(int number) =>
-        drivers?.FirstOrDefault(d => d.DriverId == settings.GetSlot(number).DriverId);
+    private IDriverSettingsSchema? DriverOf(SlotSettings slot) =>
+        drivers?.FirstOrDefault(d => d.DriverId == slot.DriverId);
 
     private static string? Find(GsServerConfig config, string section, string name) =>
         config.User.GetValueOrDefault(section)?.GetValueOrDefault(name);
@@ -271,6 +274,18 @@ public sealed class GsServerImport(
         return type is null || type.Equals(mode.ToString(), StringComparison.OrdinalIgnoreCase)
             ? null
             : $"GSServer's settings are for a {mode} mount; this slot is {type}";
+    }
+
+    public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups) Fill(SlotSettings draft, ImportSource source)
+    {
+        var read = source.Slot is null
+            ? Map(draft, source, GsServerConfig.Load(source.Path))
+            : CopyMount(draft, source);
+        List<ImportGroup> chosen = [.. read.Groups.Where(g => g.Blocked is null).Select(g => g.Group)];
+        var filled = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group)
+            .Aggregate(Resolved(draft), (s, i) => i.Apply(s));
+        // The draft keeps whatever link it had, unless a site is being imported.
+        return (filled with { Site = chosen.Contains(ImportGroup.Site) ? filled.Site : draft.Site }, chosen);
     }
 
     public void Apply(IImportPreview preview, IReadOnlyCollection<ImportGroup> groups)

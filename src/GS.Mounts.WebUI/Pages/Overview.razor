@@ -11,6 +11,7 @@
 {
     <Notice Role="alert" About="@(warning)">@warning</Notice>
 }
+<p><a class="wizard-button" href="mount/@(_view!.Slots.FirstOrDefault(s => s.DriverId is null)?.Slot ?? 1)/wizard">@Text["WizardButton"]</a></p>
 <table class="overview">
     <thead>
         <tr>

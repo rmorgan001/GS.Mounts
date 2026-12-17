@@ -1,0 +1,43 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<p role="status">@Text["WizardDone", SlotLabel.ChooserName(View.Draft.Slot)]</p>
+<p>@Text["WizardDoneHome"]</p>
+<ul>
+    <li><a href="mount/@View.Draft.Slot">@Text["WizardOpenMount"]</a></li>
+    <li><a href="mount/@View.Draft.Slot/setup">@Text["Setup"]</a></li>
+    <li><a href="help#wizard" target="gs-mounts-help">@Text["WizardMore"]</a></li>
+</ul>
+@if (_server is { ErrorMessage: { } error })
+{
+    <p role="alert">@error</p>
+}
+@if (_server is { RegisterOpen: true })
+{
+    <RegisterDialog View="_server" Confirmed="Register" Cancelled="_server.CancelRegistration" />
+}
+
+@code {
+    private ServerSettingsViewModel? _server;
+
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender || Services.GetService(typeof(IServerSetup)) is not IServerSetup setup) return;
+        _server = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
+        // Asked only when there is something to register.
+        if (_server.OpenRegistration() && _server.Recommended == RegistrationNeed.Nothing) _server.CancelRegistration();
+        StateHasChanged();
+    }
+
+    private async Task Register()
+    {
+        var chosen = _server!.TakeChoice();
+        if (chosen != RegistrationNeed.Nothing) await Task.Run(() => _server.Run(chosen));
+    }
+}

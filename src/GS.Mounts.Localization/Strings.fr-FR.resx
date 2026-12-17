@@ -1470,4 +1470,67 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="QualityHeld" xml:space="preserve"><value>Position retenue : la dernière lecture était impossible</value></data>
   <data name="QualityDropped" xml:space="preserve"><value>Position bonne ; dégradée il y a {0} s</value></data>
   <data name="QualityLost" xml:space="preserve"><value>Aucune position de la monture</value></data>
+  <data name="WizardButton" xml:space="preserve"><value>Assistant de configuration</value></data>
+  <data name="WizardTitle" xml:space="preserve"><value>Assistant de configuration</value></data>
+  <data name="WizardStepOf" xml:space="preserve"><value>Étape {0} sur 5</value></data>
+  <data name="WizardStepConnection" xml:space="preserve"><value>Monture et liaison</value></data>
+  <data name="WizardStepSite" xml:space="preserve"><value>Site d’observation</value></data>
+  <data name="WizardStepHome" xml:space="preserve"><value>Positions d’origine et de parc</value></data>
+  <data name="WizardStepLimits" xml:space="preserve"><value>Limites</value></data>
+  <data name="WizardStepSummary" xml:space="preserve"><value>Récapitulatif et enregistrement</value></data>
+  <data name="WizardBack" xml:space="preserve"><value>Retour</value></data>
+  <data name="WizardNext" xml:space="preserve"><value>Suivant</value></data>
+  <data name="WizardFinish" xml:space="preserve"><value>Terminer</value></data>
+  <data name="WizardCancelQuestion" xml:space="preserve"><value>Abandonner la saisie de l’assistant ? L’emplacement reste tel quel.</value></data>
+  <data name="WizardDiscard" xml:space="preserve"><value>Abandonner</value></data>
+  <data name="WizardConnected" xml:space="preserve"><value>Déconnectez cette monture avant de la configurer.</value></data>
+  <data name="WizardContinue" xml:space="preserve"><value>Reprendre où vous en étiez</value></data>
+  <data name="WizardSlot" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="WizardAlignment" xml:space="preserve"><value>Type de monture</value></data>
+  <data name="WizardGerman" xml:space="preserve"><value>Équatoriale allemande</value></data>
+  <data name="WizardFork" xml:space="preserve"><value>Fourche (équatoriale)</value></data>
+  <data name="WizardAltAz" xml:space="preserve"><value>Altazimutale</value></data>
+  <data name="WizardModel" xml:space="preserve"><value>Modèle de monture</value></data>
+  <data name="WizardModelOther" xml:space="preserve"><value>Autre modèle</value></data>
+  <data name="WizardPortDetail" xml:space="preserve"><value>{0} — USB {1}, numéro de série {2}</value></data>
+  <data name="WizardSiteList" xml:space="preserve"><value>Site enregistré</value></data>
+  <data name="WizardNewSite" xml:space="preserve"><value>Nouveau site</value></data>
+  <data name="WizardMountOnly" xml:space="preserve"><value>Utiliser pour cette monture seulement</value></data>
+  <data name="WizardDidYouMean" xml:space="preserve"><value>Les longitudes ouest sont négatives, est positives. Vouliez-vous dire {0} ?</value></data>
+  <data name="WizardSouth" xml:space="preserve"><value>Site austral : les sens en ascension droite sont inversés.</value></data>
+  <data name="WizardClock" xml:space="preserve"><value>L’horloge de cet ordinateur semble fausse de plus de 2 secondes. Le pointage exige l’heure exacte.</value></data>
+  <data name="WizardHomeIntro" xml:space="preserve"><value>Placez la monture dans cette position.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Contrepoids en bas, le télescope pointé vers le pôle.</value></data>
+  <data name="WizardHomeFork" xml:space="preserve"><value>Le tube vers l’équateur, 5° au-dessus de l’horizontale.</value></data>
+  <data name="WizardHomeAltAz" xml:space="preserve"><value>Le tube horizontal, pointé au nord.</value></data>
+  <data name="WizardHomeConfirm" xml:space="preserve"><value>Ma monture est dans cette position</value></data>
+  <data name="WizardPark" xml:space="preserve"><value>Position de parc</value></data>
+  <data name="WizardParkHome" xml:space="preserve"><value>Parquer à l’origine</value></data>
+  <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Suivre après le déparquage</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Le télescope ou la caméra pourrait heurter un objet proche</value></data>
+  <data name="WizardObstacleAdvice" xml:space="preserve"><value>Relevez la limite d’horizon à 10–20° et réduisez les angles de retournement. L’assistant ne détecte pas une collision avec le pied.</value></data>
+  <data name="WizardObstacleApply" xml:space="preserve"><value>Utiliser des limites plus étroites</value></data>
+  <data name="WizardLimitsAccept" xml:space="preserve"><value>Je comprends que la monture peut heurter le pied ou le trépied</value></data>
+  <data name="WizardActionMeridian" xml:space="preserve"><value>À la limite du méridien ou d’axe</value></data>
+  <data name="WizardActionHorizon" xml:space="preserve"><value>À la limite d’horizon</value></data>
+  <data name="WizardActionStop" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="WizardActionPark" xml:space="preserve"><value>Parquer</value></data>
+  <data name="WizardGuideRates" xml:space="preserve"><value>Vitesses de guidage</value></data>
+  <data name="WizardImported" xml:space="preserve"><value>Également importé de GSServer : {0}</value></data>
+  <data name="WizardEdit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="WizardDone" xml:space="preserve"><value>Enregistré. Dans NINA ou PHD2, choisissez {0} dans le sélecteur ASCOM.</value></data>
+  <data name="WizardDoneHome" xml:space="preserve"><value>Placez la monture à son origine avant de la connecter.</value></data>
+  <data name="WizardOpenMount" xml:space="preserve"><value>Ouvrir la monture</value></data>
+  <data name="WizardMore" xml:space="preserve"><value>PHD2, PEC, modèle 3D et seuils d’état</value></data>
+  <data name="WizardImport" xml:space="preserve"><value>Importer de GSServer</value></data>
+  <data name="HintWizardContinue" xml:space="preserve"><value>Reprendre la saisie précédente</value></data>
+  <data name="HintWizardBack" xml:space="preserve"><value>Revenir à l’étape précédente</value></data>
+  <data name="HintWizardNext" xml:space="preserve"><value>Garder cette étape et passer à la suivante</value></data>
+  <data name="HintWizardFinish" xml:space="preserve"><value>Enregistrer ces réglages dans l’emplacement</value></data>
+  <data name="HintWizardCancel" xml:space="preserve"><value>Quitter l’assistant et abandonner la saisie</value></data>
+  <data name="HintWizardImport" xml:space="preserve"><value>Remplir le brouillon avec ces réglages ; rien n’est encore enregistré</value></data>
+  <data name="HintWizardObstacle" xml:space="preserve"><value>Mettre la limite d’horizon à 15° et les angles de retournement à 5°</value></data>
+  <data name="HintWizardTravelReset" xml:space="preserve"><value>Rétablir les courses d’axe habituelles de ce type de monture</value></data>
+  <data name="HintWizardReset" xml:space="preserve"><value>Rétablir la valeur habituelle</value></data>
+  <data name="WizardActionNothing" xml:space="preserve"><value>Continuer</value></data>
 </root>

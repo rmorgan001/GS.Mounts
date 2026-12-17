@@ -1,0 +1,165 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<label>@Text["WizardSlot"]
+    <select @onchange="e => Choose.InvokeAsync(int.Parse((string)e.Value!))">
+        @for (var i = 1; i <= SlotSettings.SlotCount; i++)
+        {
+            var n = i;
+            <option value="@n" selected="@(n == View.Draft.Slot)">@n</option>
+        }
+    </select>
+</label>
+<FieldHelp About="@(Text["Name"])" Note="@Text["TipName"]">
+    <label>@Text["Name"] <input value="@Slot.DisplayName" @onchange="e => View.Change(s => s with { DisplayName = ((string?)e.Value ?? string.Empty).Trim() })" /></label>
+</FieldHelp>
+<FieldHelp About="@(Text["Driver"])" Note="@Text["TipDriver"]">
+    <label>@Text["Driver"]
+        <select @onchange="e => View.SetDriver((string?)e.Value ?? string.Empty)">
+            <option value="" selected="@(Slot.DriverId is null)">@Text["NotConfigured"]</option>
+            @foreach (var driver in View.Drivers)
+            {
+                <option value="@driver.DriverId" selected="@(driver.DriverId == Slot.DriverId)">@driver.DisplayName</option>
+            }
+        </select>
+    </label>
+</FieldHelp>
+<label>@Text["WizardAlignment"]
+    <select @onchange="e => View.SetAlignment(Enum.Parse<AlignmentMode>((string)e.Value!))">
+        <option value="GermanPolar" selected="@(Mode == AlignmentMode.GermanPolar)">@Text["WizardGerman"]</option>
+        <option value="Polar" selected="@(Mode == AlignmentMode.Polar)">@Text["WizardFork"]</option>
+        <option value="AltAz" selected="@(Mode == AlignmentMode.AltAz)">@Text["WizardAltAz"]</option>
+    </select>
+</label>
+@if (Mode != AlignmentMode.Polar)
+{
+    <label>@Text["WizardModel"]
+        <select @onchange="e => Model((string)e.Value!)">
+            <option value="">@Text["WizardModelOther"]</option>
+            @foreach (var model in Models)
+            {
+                <option value="@model.Name" selected="@(model.Name == _model)">@model.Name</option>
+            }
+        </select>
+    </label>
+}
+@if (View.NeedsConnection)
+{
+    var connection = View.Connection;
+    <FieldHelp About="@(Text["Connection"])" Note="@Text["TipConnection"]">
+        <label>@Text["Connection"]
+            <select @onchange="e => Set(() => connection.Kind = Enum.Parse<TransportKind>((string)e.Value!))">
+                <option value="@TransportKind.Serial" selected="@(connection.Kind == TransportKind.Serial)">@Text["ConnectionSerial"]</option>
+                <option value="@TransportKind.Udp" selected="@(connection.Kind == TransportKind.Udp)">@Text["ConnectionNetwork"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    @if (connection.Kind == TransportKind.Udp)
+    {
+        <FieldHelp About="@(Text["NetworkAddress"])" Note="@Text["TipNetworkAddress"]">
+            <label>@Text["NetworkAddress"] <input value="@connection.NetworkAddress" @onchange="e => Set(() => connection.NetworkAddress = (string?)e.Value ?? string.Empty)" /></label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["NetworkPort"])" Note="@Text["TipNetworkPort"]">
+            <label>@Text["NetworkPort"] <input value="@connection.NetworkPort" @onchange="e => Set(() => connection.NetworkPort = (string?)e.Value ?? string.Empty)" /></label>
+        </FieldHelp>
+    }
+    else
+    {
+        <FieldHelp About="@(Text["SerialPort"])" Note="@Text["TipSerialPort"]">
+            <label>@Text["SerialPort"]
+                <select @onchange="e => Set(() => connection.SerialPort = (string?)e.Value ?? string.Empty)">
+                    <option value="">@Text["ChoosePort"]</option>
+                    @foreach (var option in View.Ports)
+                    {
+                        <option value="@option.Port" selected="@(option.Port == connection.SerialPort)">@Port(option)</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
+        @if (connection.NoPorts)
+        {
+            <p role="status">@Text["NoSerialPorts"]</p>
+        }
+        <div class="row"><button type="button" @onclick="View.RefreshPorts" title="@Text["HintRefreshPorts"]">@Text["RefreshPorts"]</button></div>
+        <details>
+            <summary>@Text["Advanced"]</summary>
+            <FieldHelp About="@(Text["BaudRate"])" Note="@Text["TipBaudRate"]">
+                <label>@Text["BaudRate"]
+                    <select @onchange="e => Set(() => connection.Baud = (string)e.Value!)">
+                        @foreach (var baud in connection.BaudChoices)
+                        {
+                            <option value="@baud" selected="@(baud == connection.Baud)">@baud</option>
+                        }
+                    </select>
+                </label>
+            </FieldHelp>
+        </details>
+    }
+}
+
+@if (_sources.Count > 0)
+{
+    <details>
+        <summary>@Text["WizardImport"]</summary>
+        @foreach (var source in _sources)
+        {
+            <div class="row">
+                <button type="button" @onclick="() => View.Import(source)" title="@Text["HintWizardImport"]">
+                    @(source.Slot is null ? $"GSServer {source.Version} · {source.Path}" : source.Path)
+                </button>
+            </div>
+        }
+    </details>
+    @if (View.Draft.Imported.Count > 0)
+    {
+        <p role="status">@Text["WizardImported", string.Join(", ", View.Draft.Imported)]</p>
+    }
+}
+
+@code {
+    // Each fills the mount drawn in 3D; the firmware decides the rest.
+    private static readonly (string Name, Model3DMount Mount)[] Models =
+    [
+        ("EQ6-R", Model3DMount.Eq6rPro), ("HEQ5", Model3DMount.Heq5Pro), ("EQ8-R", Model3DMount.Eq8rPro),
+        ("EQM-35", Model3DMount.Eqm35Pro), ("AZ-EQ6", Model3DMount.Eq6rPro), ("AZ-GTi", Model3DMount.Eq6rPro),
+        ("Star Adventurer GTi", Model3DMount.Eq6rPro)
+    ];
+
+    private string _model = "";
+    private IReadOnlyList<ImportSource> _sources = [];
+
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> Choose { get; set; }
+
+    private SlotSettings Slot => View.Draft.Settings;
+
+    protected override void OnInitialized() => _sources = View.ImportSources;
+
+    private AlignmentMode Mode => WizardRules.ModeOf(Slot);
+
+    private void Set(Action change)
+    {
+        change();
+        View.ApplyConnection();
+    }
+
+    private void Model(string name)
+    {
+        _model = name;
+        var found = Models.FirstOrDefault(m => m.Name == name);
+        if (found.Name is not null) View.SetMount(found.Mount);
+    }
+
+    private string Port(PortOption option)
+    {
+        if (!option.Present) return Text["PortMissing", option.Port];
+        return View.Adapter(option.Port) is { } usb
+            ? Text["WizardPortDetail", option.Port, $"{usb.Vid:X4}:{usb.Pid:X4}", usb.Serial]
+            : option.Port;
+    }
+}

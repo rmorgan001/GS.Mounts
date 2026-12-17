@@ -1,0 +1,66 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<p>@Text["WizardHomeIntro"]</p>
+<svg class="wizard-home" viewBox="0 0 160 120" role="img" aria-label="@Said">
+    <path d="M55 115 L75 70 L85 70 L105 115" />
+    @switch (Mode)
+    {
+        case AlignmentMode.GermanPolar:
+            @* The polar axis up to the right, the tube along it, the counterweight below. *@
+            <path d="M68 76 L98 46" />
+            <path class="tube" d="M82 52 L126 8" />
+            <path d="M80 64 L58 100" />
+            <circle cx="60" cy="96" r="9" />
+            break;
+        case AlignmentMode.Polar:
+            <path d="M80 70 L80 56 L62 40 M80 56 L98 40" />
+            <path class="tube" d="M50 46 L122 38" />
+            break;
+        default:
+            <path d="M80 70 L80 42" />
+            <path class="tube" d="M46 42 L120 42" />
+            <path d="M138 30 L138 12 M132 20 L138 12 L144 20" />
+            break;
+    }
+</svg>
+<p>@Said</p>
+<label class="check">
+    <input type="checkbox" checked="@View.Draft.HomeConfirmed" @onchange="e => View.Answer(d => d with { HomeConfirmed = e.Value is true })" />
+    @Text["WizardHomeConfirm"]
+</label>
+<label>@Text["WizardPark"]
+    <select @onchange="e => View.Change(s => s with { Park = s.Park with { Name = (string)e.Value! } })">
+        @if (View.Draft.Settings.Park.Positions.Count == 0)
+        {
+            <option value="Home" selected>@Text["WizardParkHome"]</option>
+        }
+        else
+        {
+            @foreach (var name in View.ParkNames)
+            {
+                <option value="@name" selected="@(name == View.Draft.Settings.Park.Name)">@name</option>
+            }
+        }
+    </select>
+</label>
+<label class="check">
+    <input type="checkbox" checked="@View.Draft.Settings.Park.TrackAfterUnpark"
+           @onchange="e => View.Change(s => s with { Park = s.Park with { TrackAfterUnpark = e.Value is true } })" />
+    @Text["WizardTrackAfterUnpark"]
+</label>
+
+@code {
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    private AlignmentMode Mode => WizardRules.ModeOf(View.Draft.Settings);
+
+    private string Said => Text[Mode switch
+    {
+        AlignmentMode.GermanPolar => "WizardHomeGerman",
+        AlignmentMode.Polar => "WizardHomeFork",
+        _ => "WizardHomeAltAz"
+    }];
+}

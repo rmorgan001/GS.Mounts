@@ -1,0 +1,110 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+<label>@Text["WizardSiteList"]
+    <select @onchange="e => Chosen((string)e.Value!)">
+        <option value="">@Text["WizardNewSite"]</option>
+        @foreach (var site in View.SavedSites)
+        {
+            <option value="@site.Id" selected="@(View.Draft.Settings.Site?.SiteId == site.Id)">@($"{site.Name} · {Where(site.ToObservingSite())}")</option>
+        }
+    </select>
+</label>
+@if (View.Draft.Settings.Site?.Mode != SiteMode.Linked)
+{
+    <FieldHelp About="@(Text["SiteName"])" Note="@Text["TipSiteName"]">
+        <label>@Text["SiteName"] <input value="@Boxes[0]" @onchange="e => Type(0, e)" /></label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Latitude"])" Note="@Text["TipLatitude"]">
+        <label>@Text["Latitude"] <input value="@Boxes[1]" @onchange="e => Type(1, e)" /></label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Longitude"])" Note="@Text["TipLongitude"]">
+        <label>@Text["Longitude"] <input value="@Boxes[2]" @onchange="e => Type(2, e)" /></label>
+    </FieldHelp>
+    <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
+        <label>@Text["Elevation"] <input value="@Boxes[3]" @onchange="e => Type(3, e)" /></label>
+    </FieldHelp>
+    <label class="check">
+        <input type="checkbox" checked="@View.Draft.ThisMountOnly" @onchange="e => View.Answer(d => d with { ThisMountOnly = e.Value is true })" />
+        @Text["WizardMountOnly"]
+    </label>
+    @if (_gps is not null)
+    {
+        <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGpsLookup"]">GPS</button></div>
+    }
+}
+@if (View.Place is { } place)
+{
+    <p class="wizard-readback">@($"{(View.PlaceName.Length == 0 ? "" : View.PlaceName + " · ")}{Where(place)}")</p>
+    @if (WizardRules.SuggestedLongitude(place.LongitudeDegrees, TimeZoneInfo.Local.BaseUtcOffset) is { } meant)
+    {
+        <p role="status">@Text["WizardDidYouMean", meant.ToString("0.0", CultureInfo.CurrentCulture)]</p>
+    }
+    @if (place.LatitudeDegrees < 0)
+    {
+        <p role="status">@Text["WizardSouth"]</p>
+    }
+}
+@if (View.GpsClockOff || _clockOff)
+{
+    <p role="alert">@Text["WizardClock"]</p>
+}
+@if (_gps is { IsOpen: true })
+{
+    <GpsDialog View="_gps" Accepted="@((GpsFix fix) => View.UseFix(fix))" Closed="@(() => { })" />
+}
+
+@code {
+    private GpsViewModel? _gps;
+    private bool _clockOff;
+
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    // What was typed, or failing that what the draft already has.
+    private string[] Boxes
+    {
+        get
+        {
+            var own = View.Draft.Settings.Site?.Custom;
+            return
+            [
+                View.Typed.Name ?? own?.Name ?? "", View.Typed.Latitude ?? Number(own?.LatitudeDeg),
+                View.Typed.Longitude ?? Number(own?.LongitudeDeg), View.Typed.Elevation ?? Number(own?.ElevationM)
+            ];
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _clockOff = Services.GetService(typeof(IServerSetup)) is IServerSetup server
+                    && server.Clock().Offset.Duration() > TimeSpan.FromSeconds(2);
+        if (Services.GetService(typeof(IGpsReader)) is IGpsReader reader)
+            _gps = new GpsViewModel(reader, Services.GetService(typeof(IComputerClock)) as IComputerClock)
+            {
+                Failed = Services.FailuresOf(null)
+            };
+    }
+
+    private void Chosen(string value)
+    {
+        if (int.TryParse(value, out var id)) View.ChooseSite(id);
+        else View.TypeSite("", "", "", "");
+    }
+
+    private void Type(int box, ChangeEventArgs e)
+    {
+        var boxes = Boxes;
+        boxes[box] = (string?)e.Value ?? "";
+        View.TypeSite(boxes[0], boxes[1], boxes[2], boxes[3]);
+    }
+
+    private static string Number(double? value) => value?.ToString("0.######", CultureInfo.CurrentCulture) ?? "";
+
+    private static string Where(ObservingSite site) => string.Create(CultureInfo.CurrentCulture,
+        $"{Math.Abs(site.LatitudeDegrees):F2}° {(site.LatitudeDegrees < 0 ? "S" : "N")}, {Math.Abs(site.LongitudeDegrees):F2}° {(site.LongitudeDegrees < 0 ? "W" : "E")}, {site.ElevationMetres:0} m");
+}

@@ -1,0 +1,112 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+@foreach (var (step, name, rows) in Sections)
+{
+    <h3>@Text["WizardStep" + name] <a href="mount/@View.Draft.Slot/wizard?step=@step">@Text["WizardEdit"]</a></h3>
+    <dl>
+        @foreach (var (label, value) in rows)
+        {
+            <dt>@label</dt>
+            <dd>@value</dd>
+        }
+    </dl>
+}
+<dl>
+    <dt>@Text["WizardGuideRates"]</dt>
+    <dd>@($"{Number(WizardRules.GuideRate)} °/s (0.5×)")</dd>
+</dl>
+@if (View.Draft.Imported.Count > 0)
+{
+    <p>@Text["WizardImported", string.Join(", ", View.Draft.Imported)]</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public SetupWizardViewModel View { get; set; } = default!;
+
+    private static string Number(double value) => value.ToString("0.######", CultureInfo.CurrentCulture);
+
+    private IEnumerable<(int Step, string Name, (string, string)[] Rows)> Sections
+    {
+        get
+        {
+            var slot = View.Draft.Settings;
+            var limits = slot.Limits ?? new LimitSettings(0, 15, 15);
+            var german = WizardRules.ModeOf(slot) == AlignmentMode.GermanPolar;
+            var connection = slot.Transport switch
+            {
+                null => "—",
+                { Kind: TransportKind.Udp, Udp: { } udp } => $"{udp.Address}:{udp.Port}",
+                var serial => $"{serial.FallbackPort} {serial.Baud}"
+            };
+            yield return (1, "Connection",
+            [
+                (Text["WizardSlot"], $"{View.Draft.Slot}"), (Text["Name"], slot.DisplayName),
+                (Text["Driver"], View.Drivers.FirstOrDefault(d => d.DriverId == slot.DriverId)?.DisplayName ?? "—"),
+                (Text["WizardAlignment"], Text[WizardRules.ModeOf(slot) switch
+                {
+                    AlignmentMode.GermanPolar => "WizardGerman",
+                    AlignmentMode.Polar => "WizardFork",
+                    _ => "WizardAltAz"
+                }]),
+                (Text["WizardModel"], Model(slot.Model3D.Mount)),
+                (Text["Connection"], View.NeedsConnection ? connection : "—")
+            ]);
+            yield return (2, "Site",
+            [
+                (Text["SiteName"], View.PlaceName.Length == 0 ? "—" : View.PlaceName),
+                (Text["Latitude"], Number(View.Place?.LatitudeDegrees ?? 0)),
+                (Text["Longitude"], Number(View.Place?.LongitudeDegrees ?? 0)),
+                (Text["Elevation"], Number(View.Place?.ElevationMetres ?? 0))
+            ]);
+            yield return (3, "Home",
+            [
+                (Text["WizardPark"], slot.Park.Name ?? Text["WizardParkHome"]),
+                (Text["WizardTrackAfterUnpark"], slot.Park.TrackAfterUnpark ? "✓" : "—")
+            ]);
+            (string, string)[] range = german
+                ?
+                [
+                    (Text["HourAngleEast"], Number(limits.HourAngleLimitEastDegrees)),
+                    (Text["HourAngleWest"], Number(limits.HourAngleLimitWestDegrees)),
+                    (Text["TrackingLimit"], Number(slot.LimitActions.TrackingLimitDegrees))
+                ]
+                :
+                [
+                    (Text["Axis1Travel"], Number(View.Travel.Axis1Degrees)),
+                    (Text["Axis2Lower"], Number(View.Travel.Axis2LowerDegrees)),
+                    (Text["Axis2Upper"], Number(View.Travel.Axis2UpperDegrees))
+                ];
+            yield return (4, "Limits",
+            [
+                (Text["LimitsOn"], slot.LimitActions.On ? "✓" : "—"),
+                .. range,
+                (Text["HorizonLimit"], Number(limits.MinimumAltitudeDegrees)),
+                (Text["HorizonLimitsSlews"], slot.LimitActions.HorizonLimitsSlews ? "✓" : "—"),
+                (Text["WizardActionMeridian"], Action(slot.LimitActions.Meridian, slot.LimitActions.MeridianPark)),
+                (Text["WizardActionHorizon"], Action(slot.LimitActions.Horizon, slot.LimitActions.HorizonPark)),
+                (Text["SyncLimit"], Number(slot.SyncLimitDegrees ?? 30))
+            ]);
+        }
+    }
+
+    private string Model(Model3DMount mount) => mount switch
+    {
+        Model3DMount.Eq6rPro => "EQ6-R",
+        Model3DMount.Heq5Pro => "HEQ5",
+        Model3DMount.Eq8rPro => "EQ8-R",
+        Model3DMount.Eqm35Pro => "EQM-35",
+        _ => Text["WizardFork"]
+    };
+
+    private string Action(LimitAction action, string? park) => action switch
+    {
+        LimitAction.Park => $"{Text["WizardActionPark"]}: {park}",
+        LimitAction.Nothing => Text["WizardActionNothing"],
+        _ => Text["WizardActionStop"]
+    };
+}

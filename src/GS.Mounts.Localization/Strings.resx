@@ -1470,4 +1470,67 @@ A change takes effect when the server restarts.</value></data>
   <data name="QualityHeld" xml:space="preserve"><value>Position held: the latest read could not be right</value></data>
   <data name="QualityDropped" xml:space="preserve"><value>Position good now; it dropped {0} s ago</value></data>
   <data name="QualityLost" xml:space="preserve"><value>No position from the mount</value></data>
+  <data name="WizardButton" xml:space="preserve"><value>Setup wizard</value></data>
+  <data name="WizardTitle" xml:space="preserve"><value>Setup wizard</value></data>
+  <data name="WizardStepOf" xml:space="preserve"><value>Step {0} of 5</value></data>
+  <data name="WizardStepConnection" xml:space="preserve"><value>Mount and connection</value></data>
+  <data name="WizardStepSite" xml:space="preserve"><value>Observing site</value></data>
+  <data name="WizardStepHome" xml:space="preserve"><value>Home and park position</value></data>
+  <data name="WizardStepLimits" xml:space="preserve"><value>Limits</value></data>
+  <data name="WizardStepSummary" xml:space="preserve"><value>Summary and save</value></data>
+  <data name="WizardBack" xml:space="preserve"><value>Back</value></data>
+  <data name="WizardNext" xml:space="preserve"><value>Next</value></data>
+  <data name="WizardFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="WizardCancelQuestion" xml:space="preserve"><value>Discard what the wizard has so far? The slot stays as it is.</value></data>
+  <data name="WizardDiscard" xml:space="preserve"><value>Discard</value></data>
+  <data name="WizardConnected" xml:space="preserve"><value>Disconnect this mount, then set it up.</value></data>
+  <data name="WizardContinue" xml:space="preserve"><value>Continue where you left off</value></data>
+  <data name="WizardSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="WizardAlignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="WizardGerman" xml:space="preserve"><value>German equatorial</value></data>
+  <data name="WizardFork" xml:space="preserve"><value>Fork (polar)</value></data>
+  <data name="WizardAltAz" xml:space="preserve"><value>Alt-azimuth</value></data>
+  <data name="WizardModel" xml:space="preserve"><value>Mount model</value></data>
+  <data name="WizardModelOther" xml:space="preserve"><value>Another model</value></data>
+  <data name="WizardPortDetail" xml:space="preserve"><value>{0} — USB {1}, serial {2}</value></data>
+  <data name="WizardSiteList" xml:space="preserve"><value>Saved site</value></data>
+  <data name="WizardNewSite" xml:space="preserve"><value>A new site</value></data>
+  <data name="WizardMountOnly" xml:space="preserve"><value>Use for this mount only</value></data>
+  <data name="WizardDidYouMean" xml:space="preserve"><value>West longitudes are negative, east positive. Did you mean {0}?</value></data>
+  <data name="WizardSouth" xml:space="preserve"><value>A southern site: right ascension directions are reversed.</value></data>
+  <data name="WizardClock" xml:space="preserve"><value>This computer’s clock seems wrong by more than 2 seconds. Pointing needs the right time.</value></data>
+  <data name="WizardHomeIntro" xml:space="preserve"><value>Set the mount to this position.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Counterweights down, the telescope pointing at the pole.</value></data>
+  <data name="WizardHomeFork" xml:space="preserve"><value>The tube looking toward the equator, 5° above level.</value></data>
+  <data name="WizardHomeAltAz" xml:space="preserve"><value>The tube level, pointing north.</value></data>
+  <data name="WizardHomeConfirm" xml:space="preserve"><value>My mount is in this position</value></data>
+  <data name="WizardPark" xml:space="preserve"><value>Park position</value></data>
+  <data name="WizardParkHome" xml:space="preserve"><value>Park at home</value></data>
+  <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Something near the mount could be hit by the telescope or camera</value></data>
+  <data name="WizardObstacleAdvice" xml:space="preserve"><value>Raise the horizon limit to 10–20° and narrow the flip angles. The wizard cannot detect a collision with the pier.</value></data>
+  <data name="WizardObstacleApply" xml:space="preserve"><value>Use narrower limits</value></data>
+  <data name="WizardLimitsAccept" xml:space="preserve"><value>I understand the mount can run into the pier or tripod</value></data>
+  <data name="WizardActionMeridian" xml:space="preserve"><value>At the meridian or axis limit</value></data>
+  <data name="WizardActionHorizon" xml:space="preserve"><value>At the horizon limit</value></data>
+  <data name="WizardActionStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="WizardActionPark" xml:space="preserve"><value>Park</value></data>
+  <data name="WizardGuideRates" xml:space="preserve"><value>Guide rates</value></data>
+  <data name="WizardImported" xml:space="preserve"><value>Also imported from GSServer: {0}</value></data>
+  <data name="WizardEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="WizardDone" xml:space="preserve"><value>Saved. In NINA or PHD2, choose {0} in the ASCOM Chooser.</value></data>
+  <data name="WizardDoneHome" xml:space="preserve"><value>Set the mount to its home position before connecting.</value></data>
+  <data name="WizardOpenMount" xml:space="preserve"><value>Open the mount</value></data>
+  <data name="WizardMore" xml:space="preserve"><value>PHD2, PEC, the 3D model and health thresholds</value></data>
+  <data name="WizardImport" xml:space="preserve"><value>Import from GSServer</value></data>
+  <data name="HintWizardContinue" xml:space="preserve"><value>Take up what was entered before</value></data>
+  <data name="HintWizardBack" xml:space="preserve"><value>Go to the step before</value></data>
+  <data name="HintWizardNext" xml:space="preserve"><value>Keep this step and go to the next</value></data>
+  <data name="HintWizardFinish" xml:space="preserve"><value>Save these settings to the slot</value></data>
+  <data name="HintWizardCancel" xml:space="preserve"><value>Leave the wizard and discard what was entered</value></data>
+  <data name="HintWizardImport" xml:space="preserve"><value>Fill the draft from these settings; nothing is saved yet</value></data>
+  <data name="HintWizardObstacle" xml:space="preserve"><value>Set the horizon limit to 15° and the flip angles to 5°</value></data>
+  <data name="HintWizardTravelReset" xml:space="preserve"><value>Put back the usual axis travel for this kind of mount</value></data>
+  <data name="HintWizardReset" xml:space="preserve"><value>Put back the usual value</value></data>
+  <data name="WizardActionNothing" xml:space="preserve"><value>Carry on</value></data>
 </root>

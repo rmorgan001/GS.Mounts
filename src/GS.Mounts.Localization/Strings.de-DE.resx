@@ -1470,4 +1470,67 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="QualityHeld" xml:space="preserve"><value>Position gehalten: die letzte Ablesung konnte nicht stimmen</value></data>
   <data name="QualityDropped" xml:space="preserve"><value>Position wieder gut; vor {0} s beeinträchtigt</value></data>
   <data name="QualityLost" xml:space="preserve"><value>Keine Position von der Montierung</value></data>
+  <data name="WizardButton" xml:space="preserve"><value>Einrichtungsassistent</value></data>
+  <data name="WizardTitle" xml:space="preserve"><value>Einrichtungsassistent</value></data>
+  <data name="WizardStepOf" xml:space="preserve"><value>Schritt {0} von 5</value></data>
+  <data name="WizardStepConnection" xml:space="preserve"><value>Montierung und Verbindung</value></data>
+  <data name="WizardStepSite" xml:space="preserve"><value>Beobachtungsort</value></data>
+  <data name="WizardStepHome" xml:space="preserve"><value>Home- und Parkposition</value></data>
+  <data name="WizardStepLimits" xml:space="preserve"><value>Grenzen</value></data>
+  <data name="WizardStepSummary" xml:space="preserve"><value>Zusammenfassung und Speichern</value></data>
+  <data name="WizardBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="WizardNext" xml:space="preserve"><value>Weiter</value></data>
+  <data name="WizardFinish" xml:space="preserve"><value>Fertigstellen</value></data>
+  <data name="WizardCancelQuestion" xml:space="preserve"><value>Bisherige Eingaben des Assistenten verwerfen? Der Platz bleibt unverändert.</value></data>
+  <data name="WizardDiscard" xml:space="preserve"><value>Verwerfen</value></data>
+  <data name="WizardConnected" xml:space="preserve"><value>Trennen Sie diese Montierung und richten Sie sie dann ein.</value></data>
+  <data name="WizardContinue" xml:space="preserve"><value>Dort weitermachen, wo Sie aufgehört haben</value></data>
+  <data name="WizardSlot" xml:space="preserve"><value>Platz</value></data>
+  <data name="WizardAlignment" xml:space="preserve"><value>Aufstellung</value></data>
+  <data name="WizardGerman" xml:space="preserve"><value>Deutsche Montierung</value></data>
+  <data name="WizardFork" xml:space="preserve"><value>Gabel (parallaktisch)</value></data>
+  <data name="WizardAltAz" xml:space="preserve"><value>Azimutal</value></data>
+  <data name="WizardModel" xml:space="preserve"><value>Montierungsmodell</value></data>
+  <data name="WizardModelOther" xml:space="preserve"><value>Anderes Modell</value></data>
+  <data name="WizardPortDetail" xml:space="preserve"><value>{0} — USB {1}, Seriennummer {2}</value></data>
+  <data name="WizardSiteList" xml:space="preserve"><value>Gespeicherter Ort</value></data>
+  <data name="WizardNewSite" xml:space="preserve"><value>Neuer Ort</value></data>
+  <data name="WizardMountOnly" xml:space="preserve"><value>Nur für diese Montierung verwenden</value></data>
+  <data name="WizardDidYouMean" xml:space="preserve"><value>Westliche Längen sind negativ, östliche positiv. Meinten Sie {0}?</value></data>
+  <data name="WizardSouth" xml:space="preserve"><value>Südlicher Standort: die Richtungen in Rektaszension sind umgekehrt.</value></data>
+  <data name="WizardClock" xml:space="preserve"><value>Die Uhr dieses Computers weicht offenbar um mehr als 2 Sekunden ab. Zum Positionieren muss die Zeit stimmen.</value></data>
+  <data name="WizardHomeIntro" xml:space="preserve"><value>Bringen Sie die Montierung in diese Stellung.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Gegengewichte unten, das Teleskop zeigt auf den Himmelspol.</value></data>
+  <data name="WizardHomeFork" xml:space="preserve"><value>Der Tubus zeigt zum Äquator, 5° über der Waagerechten.</value></data>
+  <data name="WizardHomeAltAz" xml:space="preserve"><value>Der Tubus waagerecht, nach Norden.</value></data>
+  <data name="WizardHomeConfirm" xml:space="preserve"><value>Meine Montierung steht so</value></data>
+  <data name="WizardPark" xml:space="preserve"><value>Parkposition</value></data>
+  <data name="WizardParkHome" xml:space="preserve"><value>In der Home-Position parken</value></data>
+  <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Nach dem Entparken nachführen</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Teleskop oder Kamera könnten an etwas in der Nähe stoßen</value></data>
+  <data name="WizardObstacleAdvice" xml:space="preserve"><value>Heben Sie die Horizontgrenze auf 10–20° an und verkleinern Sie die Umschlagwinkel. Eine Kollision mit der Säule erkennt der Assistent nicht.</value></data>
+  <data name="WizardObstacleApply" xml:space="preserve"><value>Engere Grenzen verwenden</value></data>
+  <data name="WizardLimitsAccept" xml:space="preserve"><value>Mir ist klar, dass die Montierung an Säule oder Stativ stoßen kann</value></data>
+  <data name="WizardActionMeridian" xml:space="preserve"><value>An der Meridian- oder Achsgrenze</value></data>
+  <data name="WizardActionHorizon" xml:space="preserve"><value>An der Horizontgrenze</value></data>
+  <data name="WizardActionStop" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="WizardActionPark" xml:space="preserve"><value>Parken</value></data>
+  <data name="WizardGuideRates" xml:space="preserve"><value>Guiding-Geschwindigkeiten</value></data>
+  <data name="WizardImported" xml:space="preserve"><value>Außerdem aus GSServer importiert: {0}</value></data>
+  <data name="WizardEdit" xml:space="preserve"><value>Ändern</value></data>
+  <data name="WizardDone" xml:space="preserve"><value>Gespeichert. Wählen Sie in NINA oder PHD2 im ASCOM Chooser {0}.</value></data>
+  <data name="WizardDoneHome" xml:space="preserve"><value>Bringen Sie die Montierung vor dem Verbinden in die Home-Position.</value></data>
+  <data name="WizardOpenMount" xml:space="preserve"><value>Montierung öffnen</value></data>
+  <data name="WizardMore" xml:space="preserve"><value>PHD2, PEC, 3D-Modell und Zustandsschwellen</value></data>
+  <data name="WizardImport" xml:space="preserve"><value>Aus GSServer importieren</value></data>
+  <data name="HintWizardContinue" xml:space="preserve"><value>Die frühere Eingabe wieder aufnehmen</value></data>
+  <data name="HintWizardBack" xml:space="preserve"><value>Zum vorherigen Schritt</value></data>
+  <data name="HintWizardNext" xml:space="preserve"><value>Diesen Schritt merken und weitergehen</value></data>
+  <data name="HintWizardFinish" xml:space="preserve"><value>Diese Einstellungen im Platz speichern</value></data>
+  <data name="HintWizardCancel" xml:space="preserve"><value>Den Assistenten verlassen und die Eingaben verwerfen</value></data>
+  <data name="HintWizardImport" xml:space="preserve"><value>Den Entwurf aus diesen Einstellungen füllen; noch wird nichts gespeichert</value></data>
+  <data name="HintWizardObstacle" xml:space="preserve"><value>Horizontgrenze auf 15° und Umschlagwinkel auf 5° setzen</value></data>
+  <data name="HintWizardTravelReset" xml:space="preserve"><value>Die üblichen Achswege dieser Montierungsart wiederherstellen</value></data>
+  <data name="HintWizardReset" xml:space="preserve"><value>Den üblichen Wert wiederherstellen</value></data>
+  <data name="WizardActionNothing" xml:space="preserve"><value>Weiterlaufen</value></data>
 </root>

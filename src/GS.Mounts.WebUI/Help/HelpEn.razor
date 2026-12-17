@@ -10,6 +10,7 @@
         <li><a href="help#start">Getting started</a></li>
         <li><a href="help#window">Finding your way</a></li>
         <li><a href="help#setup">Setting up a mount</a></li>
+        <li><a href="help#wizard">Setup wizard</a></li>
         <li><a href="help#sites">Observing sites</a></li>
         <li><a href="help#limits">Limits and guide rates</a></li>
         <li><a href="help#dashboard">Operating a mount</a></li>
@@ -125,6 +126,27 @@
             <dd>On the <strong>Main</strong> tab, GSServer’s four gauges: the mount’s two axis angles, and the azimuth and altitude. <strong>Optics</strong> turns the first axis gauge half way round; the browser remembers it. The arrow button opens them in a window of their own. Two more dials show how fast each axis really turns, as a multiple of sidereal and in degrees a second, worked out from the positions read: coloured for stopped, tracking, guiding or slewing, and red, with a notice, when an axis moves while it should be still or does not track at the set speed. An ST4 autoguider works past this program, so its long pulses can show as such. For a German equatorial mount, the flip angles dial shades the window between them and counts down to the limit. The limit headroom gauge shows how far the nearest limit is and which it is, with a bar from 0 to 45°: green beyond 15°, amber from 5° to 15°, red under 5°.</dd>
             <dt>3D Model</dt>
             <dd>On the mount page’s <strong>Main</strong> tab, beside the hand control, and on its <strong>3D Model</strong> tab, the card draws the mount in 3D, moving as it does. Drag to turn the view and scroll to zoom. The button with the sliders turns the card over to its options: the mount, telescope, support and size, colour, background, ground grid, compass heading, distant N E S W letters and axis adjustments. Choices on the card are saved as they are made; <strong>Save current view</strong> keeps the viewpoint. The arrow button opens the view in its own window. The front has a connect button, and can also show the coordinates: none (to start with), each coordinate on its own along the top, or all in a panel on the left, right, top or bottom. On the back, tick which show and choose hours or degrees for Ra. The <strong>Mount state</strong> choices, off to start with, show tracking, slewing, parked, at home, guiding, pier side and UTC, each ticked or not, with or without coordinates; double-clicking Ra also switches them.</dd>
+        </dl>
+    </section>
+
+    <section id="wizard">
+        <h2>Setup wizard</h2>
+        <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it.</p>
+        <dl>
+            <dt>Before you start</dt>
+            <dd>The mount must be disconnected. Choose the slot on the first step; a slot already set up keeps the settings the wizard does not show. Guide rates are set to 0.5×.</dd>
+            <dt>1. Mount and connection</dt>
+            <dd>Name, driver, alignment, model, and the serial port or network address. <strong>Import from GSServer</strong> fills the draft from GSServer or from another mount; nothing is saved yet.</dd>
+            <dt>2. Observing site</dt>
+            <dd>Pick a saved site, type one, or read it from a GPS. A new site joins the site list unless <strong>Use for this mount only</strong> is ticked. West longitudes are negative.</dd>
+            <dt>3. Home and park position</dt>
+            <dd>Set the mount as the picture shows and tick that it is so. The wizard cannot check it.</dd>
+            <dt>4. Limits</dt>
+            <dd>The wizard cannot detect a collision with the pier or tripod. Limits can be turned off only with the warning ticked.</dd>
+            <dt>5. Summary and save</dt>
+            <dd>Check the values; <strong>Edit</strong> goes back to a step. Nothing is written to the slot until <strong>Finish</strong>, which then offers ASCOM registration if it is needed.</dd>
+            <dt>Leaving part way</dt>
+            <dd>What you entered is kept for seven days, at each <strong>Next</strong>: <strong>Continue where you left off</strong> takes it up. <strong>Cancel</strong> throws it away.</dd>
         </dl>
     </section>
 
