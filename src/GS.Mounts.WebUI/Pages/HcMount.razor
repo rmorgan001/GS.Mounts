@@ -84,7 +84,8 @@ else
             @for (var i = 0; i < Chips.Length; i++)
             {
                 var chip = i;
-                <button type="button" title="@Text[Chips[chip].Key]" aria-pressed="@(chip == _chip ? "true" : "false")" @onclick="() => Choose(chip)">@Text[Chips[chip].Key]</button>
+                @* Named for the move rate it moves at, as the mount's setup chose it. *@
+                <button type="button" title="@ChipTitle(chip)" aria-pressed="@(chip == _chip ? "true" : "false")" @onclick="() => Choose(chip)">@ChipName(chip)<small>@ChipValue(chip)</small></button>
             }
         </div>
 
@@ -230,6 +231,8 @@ else
                 await InvokeAsync(() =>
                 {
                     _view?.Refresh();
+                    // A chip is a reference to a move rate: what it moves at is read again as the rates stand now.
+                    SetRate();
                     _session?.Update(_view?.State.Snapshot);
                     StateHasChanged();
                 });
@@ -323,7 +326,28 @@ else
             : HandStatus.ChipRate(settings.GetSlot(Slot), _chip, _view.MoveRates);
     }
 
-    private string RateWord() => $"{Text[Chips[_chip].Key]} · {_view?.MoveRate:0.###}°/s";
+    private string RateWord() => $"{ChipName(_chip)} · {_view?.MoveRate:0.###}°/s";
+
+    // The number of the move rate a chip moves at; the chip's old name when the mount has no rates to choose from.
+    private int? ChipNumberOf(int chip)
+    {
+        var rates = _view?.MoveRates;
+        if (rates is null || rates.Count == 0) return null;
+        var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
+        return settings is null ? HandStatus.DefaultNumber(chip, rates) : HandStatus.ChipNumber(settings.GetSlot(Slot), chip, rates);
+    }
+
+    private string ChipName(int chip) =>
+        ChipNumberOf(chip) is { } number ? Text["MoveRateNumber", number].Value : Text[Chips[chip].Key].Value;
+
+    // The rate's speed, under its name on the button.
+    private string ChipValue(int chip) =>
+        ChipNumberOf(chip) is { } number && _view is not null ? $"{_view.MoveRates[number - 1]:0.###}°/s" : "";
+
+    private string ChipTitle(int chip) =>
+        ChipNumberOf(chip) is { } number && _view is not null
+            ? $"{Text["MoveRateNumber", number]} · {_view.MoveRates[number - 1]:0.###}°/s"
+            : Text[Chips[chip].Key].Value;
 
     private async Task ToggleRed()
     {

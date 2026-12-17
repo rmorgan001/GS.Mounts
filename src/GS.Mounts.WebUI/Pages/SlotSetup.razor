@@ -346,6 +346,14 @@ else
                 <FieldHelp About="@Text["PhoneAccessCard"]" Note="@Text["TipPhoneAccess"]">
                     <label class="check"><input type="checkbox" name="PhoneAccess" @bind="_view.PhoneAccess" /> @Text["PhoneAccessCard"]</label>
                 </FieldHelp>
+                @if (_view.PhoneAccess && PhonePage() is { } phoneUrl)
+                {
+                    @* The page for this mount on a phone: point the camera at it. The PIN is not in it. *@
+                    <figure class="qr" data-qr="@Slot" data-url="@phoneUrl">
+                        @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(phoneUrl))
+                        <figcaption><small>@phoneUrl</small><br /><small>@Text["PhoneLinksNote"]</small></figcaption>
+                    </figure>
+                }
             </section>
 
             <section data-card="voice">
@@ -556,18 +564,19 @@ else
                 </div>
                 <h4>@Text["HandRates"]</h4>
                 <div class="rates">
-                    <FieldHelp About="@Text["HcGuide"].Value" Note="@Text["TipHandRate"]">
-                        <label>@Text["HcGuide"] <input @bind="_view.HandGuideRate" name="HandGuideRate" inputmode="decimal" /></label>
-                    </FieldHelp>
-                    <FieldHelp About="@Text["HcCenter"].Value" Note="@Text["TipHandRate"]">
-                        <label>@Text["HcCenter"] <input @bind="_view.HandCenterRate" name="HandCenterRate" inputmode="decimal" /></label>
-                    </FieldHelp>
-                    <FieldHelp About="@Text["HcFind"].Value" Note="@Text["TipHandRate"]">
-                        <label>@Text["HcFind"] <input @bind="_view.HandFindRate" name="HandFindRate" inputmode="decimal" /></label>
-                    </FieldHelp>
-                    <FieldHelp About="@Text["HandSlewRate"].Value" Note="@Text["TipHandSlewRate"]">
-                        <label>@Text["HandSlewRate"] <input @bind="_view.HandSlewRate" name="HandSlewRate" inputmode="decimal" /></label>
-                    </FieldHelp>
+                    @foreach (var (chip, label, name) in HandChips)
+                    {
+                        <FieldHelp About="@Text[label].Value" Note="@Text["TipHandRate"]">
+                            <label>@Text[label]
+                                <select name="@name" @onchange="e => ChooseHand(name, e.Value?.ToString())">
+                                    @foreach (var (number, _) in _view.HandRateChoices)
+                                    {
+                                        <option value="@number" selected="@(number == HandChosen(name))">@Text["MoveRateNumber", number]</option>
+                                    }
+                                </select>
+                            </label>
+                        </FieldHelp>
+                    }
                 </div>
                 <div class="row"><button type="button" @onclick="() => _view.ResetPart(SetupPart.MoveRates)" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
             </section>
@@ -722,6 +731,36 @@ else
 }
 
 @code {
+    // The address of this mount's hand control page for a phone: the secure one when the server serves it.
+    private string? PhonePage()
+    {
+        var server = Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IServerSetup)) as GS.Mounts.Abstractions.Ui.IServerSetup;
+        return server is null
+            ? null
+            : GS.Mounts.WebUI.ViewModels.PhoneLinks.For(server.SecureAddress, server.PhoneAddress, null, [Slot], []).Pages.FirstOrDefault().Url;
+    }
+
+    // The hand control's four chips, as the setup names them.
+    private static readonly (int Chip, string Label, string Name)[] HandChips =
+        [(0, "HcGuide", "HandGuide"), (1, "HcCenter", "HandCenter"), (2, "HcFind", "HandFind"), (3, "HcSlew", "HandSlew")];
+
+    private int HandChosen(string name) => name switch
+    {
+        "HandGuide" => _view!.HandGuide, "HandCenter" => _view!.HandCenter, "HandFind" => _view!.HandFind, _ => _view!.HandSlew
+    };
+
+    private void ChooseHand(string name, string? value)
+    {
+        if (!int.TryParse(value, out var number)) return;
+        switch (name)
+        {
+            case "HandGuide": _view!.HandGuide = number; break;
+            case "HandCenter": _view!.HandCenter = number; break;
+            case "HandFind": _view!.HandFind = number; break;
+            default: _view!.HandSlew = number; break;
+        }
+    }
+
     // What happens at one limit, and where the mount parks if that is chosen.
     private RenderFragment AtLimit(
         string key, LimitAction action, Action<LimitAction> chosen, string park, Action<string> parkChosen) => __builder =>

@@ -68,6 +68,10 @@
             @if (_view.AuthorityAddress is { } authority)
             {
                 <p class="hint">@Text["ServerAuthorityAddress", authority]</p>
+                <figure class="qr" data-qr="trust" data-url="@authority">
+                    @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(authority))
+                    <figcaption><strong>@Text["PhoneLinksTrust"]</strong><br /><small>@Text["PhoneLinksTrustNote"]</small></figcaption>
+                </figure>
             }
             <FieldHelp About="@(Text["HttpsEnabled"])" Note="@Text["HttpsEnabledNote"]">
                 <label class="check"><input type="checkbox" name="HttpsEnabled" @bind="_view.HttpsEnabled" /> @Text["HttpsEnabled"]</label>

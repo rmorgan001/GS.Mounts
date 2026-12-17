@@ -37,25 +37,55 @@ public static class HandStatus
 
     private const double SiderealDegreesPerSecond = 360.0 / 86164.0905;
 
+    // Guide, Center and Find were 1, 16 and 128 times sidereal before they could be chosen.
+    private static readonly double[] Usual = [1, 16, 128];
+
+    /// <summary>The move rate nearest to a rate, by ratio, so that the slow rates are not lost beside the fast.</summary>
+    public static double Nearest(double target, IReadOnlyList<double> rates) => rates[NearestIndex(target, rates)];
+
+    private static int NearestIndex(double target, IReadOnlyList<double> rates)
+    {
+        var best = 0;
+        var distance = double.MaxValue;
+        for (var i = 0; i < rates.Count; i++)
+        {
+            var d = Math.Abs(Math.Log(Math.Max(rates[i], 1e-9) / target));
+            if (d < distance)
+            {
+                distance = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     /// <summary>
-    /// What a chip moves at, in degrees a second: the mount's own setting for it, kept to the slowest and fastest rates
-    /// the mount has. The fourth chip is the mount's fastest unless a rate is set for it.
+    /// The rate number (1 up) a chip has when nothing has been chosen: the move rate nearest to what it was before it could
+    /// be chosen, and for Slew the fastest.
+    /// </summary>
+    /// <param name="chip">0 Guide, 1 Center, 2 Find, 3 Slew.</param>
+    /// <param name="rates">The mount's move rates.</param>
+    public static int DefaultNumber(int chip, IReadOnlyList<double> rates)
+    {
+        if (chip >= Usual.Length) return rates.ToList().IndexOf(rates.Max()) + 1;
+        return NearestIndex(Usual[chip] * SiderealDegreesPerSecond, rates) + 1;
+    }
+
+    /// <summary>
+    /// What a chip moves at, in degrees a second: the move rate chosen for it in the mount's setup, or when none was chosen
+    /// (or the choice is past the rates there are) the one nearest to what it was before.
     /// </summary>
     /// <param name="settings">The mount's settings.</param>
     /// <param name="chip">0 Guide, 1 Center, 2 Find, 3 Slew.</param>
-    /// <param name="mountRates">The rates the mount moves at.</param>
-    public static double ChipRate(SlotSettings settings, int chip, IReadOnlyList<double> mountRates)
+    /// <param name="rates">The mount's move rates.</param>
+    public static double ChipRate(SlotSettings settings, int chip, IReadOnlyList<double> rates) =>
+        rates[ChipNumber(settings, chip, rates) - 1];
+
+    /// <summary>The number (1 up) of the move rate a chip moves at, which is what its button is named.</summary>
+    public static int ChipNumber(SlotSettings settings, int chip, IReadOnlyList<double> rates)
     {
-        var fastest = mountRates.Max();
-        var slowest = mountRates.Min();
-        var multiple = chip switch
-        {
-            0 => settings.HandGuideRate,
-            1 => settings.HandCenterRate,
-            2 => settings.HandFindRate,
-            _ => settings.HandSlewRate
-        };
-        return multiple == 0 ? fastest : Math.Clamp(multiple * SiderealDegreesPerSecond, slowest, fastest);
+        var chosen = chip switch { 0 => settings.HandGuide, 1 => settings.HandCenter, 2 => settings.HandFind, _ => settings.HandSlew };
+        return chosen is { } n && n >= 1 && n <= rates.Count ? n : DefaultNumber(chip, rates);
     }
 
     /// <summary>A slew to coordinates: one a phone has no way to start, so someone else has.</summary>

@@ -20,7 +20,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The four rates the hand control's chips move at, for each mount, and how they are kept to what the mount can do.</summary>
+/// <summary>The rate each of the hand control's four chips moves at, chosen from the mount's own move rates.</summary>
 public sealed class HandRatesTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -29,98 +29,155 @@ public sealed class HandRatesTests : IDisposable
 
     private SlotSetupViewModel View(int slot = 1) => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), slot);
 
-    // A mount that moves from 0.004 to 4 degrees a second.
-    private static readonly double[] Rates = [0.004, 0.0167, 0.5, 1, 2, 4];
-    private const double Sidereal = 360.0 / 86164.0905;
+    // The usual move rates: 0.004, 0.01, 0.03, 0.1, 0.25, 0.5, 1, 2, 3 and 4 degrees a second.
+    private static readonly IReadOnlyList<double> Rates = SlotSettings.DefaultMoveRates;
+
+    // ---- What is chosen and what it may be --------------------------------------------------------------
 
     [Fact]
-    public void The_defaults_are_one_sixteen_one_hundred_and_twenty_eight_times_sidereal_and_the_mounts_fastest()
+    public void Nothing_is_chosen_to_start_with_and_that_is_valid()
     {
         var s = new SlotSettings { Slot = 1 };
 
-        s.HandGuideRate.ShouldBe(1);
-        s.HandCenterRate.ShouldBe(16);
-        s.HandFindRate.ShouldBe(128);
-        s.HandSlewRate.ShouldBe(0);
+        (s.HandGuide, s.HandCenter, s.HandFind, s.HandSlew).ShouldBe((null, null, null, null));
         SettingsValidator.Check(s).ShouldBeEmpty();
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(2001)]
-    public void The_first_three_rates_are_above_nothing_and_not_absurd(double rate)
+    [InlineData(11)]
+    public void A_choice_is_a_rate_number_from_one_to_the_number_of_move_rates(int number)
     {
-        var paths = SettingsValidator.Check(new SlotSettings { Slot = 1, HandGuideRate = rate, HandCenterRate = rate, HandFindRate = rate })
-            .Select(p => p.Path).ToList();
+        var paths = SettingsValidator.Check(new SlotSettings
+        {
+            Slot = 1, HandGuide = number, HandCenter = number, HandFind = number, HandSlew = number
+        }).Select(p => p.Path).ToList();
 
-        paths.ShouldContain("handGuideRate");
-        paths.ShouldContain("handCenterRate");
-        paths.ShouldContain("handFindRate");
+        paths.ShouldBe(["handGuide", "handCenter", "handFind", "handSlew"]);
     }
 
     [Theory]
-    [InlineData(-1)]
-    [InlineData(2001)]
-    public void The_slew_rate_is_nothing_for_the_fastest_or_a_rate_that_is_not_absurd(double rate)
+    [InlineData(1)]
+    [InlineData(10)]
+    public void The_first_and_last_rate_are_choices(int number)
     {
-        SettingsValidator.Check(new SlotSettings { Slot = 1, HandSlewRate = rate }).Select(p => p.Path).ShouldContain("handSlewRate");
+        SettingsValidator.Check(new SlotSettings { Slot = 1, HandGuide = number, HandSlew = number }).ShouldBeEmpty();
+    }
+
+    // ---- The rate nearest to the usual -------------------------------------------------------------------
+
+    [Fact]
+    public void To_start_with_a_chip_is_the_move_rate_nearest_to_what_it_was_before()
+    {
+        // 1 and 16 and 128 times sidereal are about 0.0042, 0.067 and 0.53 degrees a second; Slew is the fastest.
+        HandStatus.DefaultNumber(0, Rates).ShouldBe(1);
+        HandStatus.DefaultNumber(1, Rates).ShouldBe(4);
+        HandStatus.DefaultNumber(2, Rates).ShouldBe(6);
+        HandStatus.DefaultNumber(3, Rates).ShouldBe(10);
     }
 
     [Fact]
-    public void They_are_shown_changed_and_kept_for_each_mount_apart()
+    public void Nearest_is_by_ratio_so_that_the_slow_rates_are_not_lost_beside_the_fast()
+    {
+        HandStatus.Nearest(0.06, Rates).ShouldBe(0.1, 1e-12);
+        HandStatus.Nearest(0.04, Rates).ShouldBe(0.03, 1e-12);
+        HandStatus.Nearest(100, Rates).ShouldBe(4);
+        HandStatus.Nearest(0.0001, Rates).ShouldBe(0.004);
+    }
+
+    [Fact]
+    public void The_fastest_is_the_fastest_whatever_order_the_rates_are_in()
+    {
+        HandStatus.DefaultNumber(3, [2, 0.5, 8, 1]).ShouldBe(3);
+    }
+
+    // ---- What a chip moves at ----------------------------------------------------------------------------
+
+    [Fact]
+    public void A_chip_that_has_a_choice_moves_at_that_rate()
+    {
+        var s = new SlotSettings { Slot = 1, HandGuide = 3, HandCenter = 5, HandFind = 7, HandSlew = 9 };
+
+        HandStatus.ChipRate(s, 0, Rates).ShouldBe(0.03);
+        HandStatus.ChipRate(s, 1, Rates).ShouldBe(0.25);
+        HandStatus.ChipRate(s, 2, Rates).ShouldBe(1);
+        HandStatus.ChipRate(s, 3, Rates).ShouldBe(3);
+    }
+
+    [Fact]
+    public void A_chip_with_no_choice_moves_at_the_nearest_to_the_usual()
+    {
+        var s = new SlotSettings { Slot = 1 };
+
+        HandStatus.ChipRate(s, 0, Rates).ShouldBe(0.004);
+        HandStatus.ChipRate(s, 1, Rates).ShouldBe(0.1);
+        HandStatus.ChipRate(s, 2, Rates).ShouldBe(0.5);
+        HandStatus.ChipRate(s, 3, Rates).ShouldBe(4);
+    }
+
+    [Fact]
+    public void A_button_refers_to_its_move_rate_and_follows_it_when_the_rate_is_changed()
+    {
+        var s = new SlotSettings { Slot = 1, HandCenter = 2 };
+
+        HandStatus.ChipRate(s, 1, [0.004, 0.01, 0.03]).ShouldBe(0.01);
+        // Rate 2 is edited in the Move rates card: the button moves at the new speed, with nothing else saved.
+        HandStatus.ChipRate(s, 1, [0.004, 0.02, 0.03]).ShouldBe(0.02);
+    }
+
+    [Fact]
+    public void A_button_is_named_for_the_rate_it_moves_at()
+    {
+        var s = new SlotSettings { Slot = 1, HandGuide = 2, HandFind = 9 };
+
+        HandStatus.ChipNumber(s, 0, Rates).ShouldBe(2);
+        HandStatus.ChipNumber(s, 1, Rates).ShouldBe(4);
+        HandStatus.ChipNumber(s, 2, Rates).ShouldBe(9);
+        HandStatus.ChipNumber(s, 3, Rates).ShouldBe(10);
+    }
+
+    [Fact]
+    public void A_choice_past_the_rates_there_are_falls_back_to_the_usual()
+    {
+        HandStatus.ChipRate(new SlotSettings { Slot = 1, HandSlew = 10 }, 3, [1, 2, 3]).ShouldBe(3);
+    }
+
+    // ---- The setup page ----------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_page_shows_the_nearest_rates_to_start_with_and_keeps_what_is_chosen_for_each_mount_apart()
     {
         _h.Configure(1);
         _h.Configure(2);
-        View().HandGuideRate.ShouldBe("1");
-        View().HandSlewRate.ShouldBe("0");
-
         var view = View();
-        view.HandGuideRate = "0.5";
-        view.HandCenterRate = "20";
-        view.HandFindRate = "100";
-        view.HandSlewRate = "500";
+        (view.HandGuide, view.HandCenter, view.HandFind, view.HandSlew).ShouldBe((1, 4, 6, 10));
+
+        view.HandGuide = 2;
+        view.HandCenter = 5;
+        view.HandFind = 8;
+        view.HandSlew = 9;
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         var saved = _h.Settings.GetSlot(1);
-        (saved.HandGuideRate, saved.HandCenterRate, saved.HandFindRate, saved.HandSlewRate).ShouldBe((0.5, 20, 100, 500));
-        _h.Settings.GetSlot(2).HandCenterRate.ShouldBe(16);
+        (saved.HandGuide, saved.HandCenter, saved.HandFind, saved.HandSlew).ShouldBe((2, 5, 8, 9));
+        var reopened = View();
+        (reopened.HandGuide, reopened.HandCenter, reopened.HandFind, reopened.HandSlew).ShouldBe((2, 5, 8, 9));
+        _h.Settings.GetSlot(2).HandCenter.ShouldBeNull();
     }
 
     [Fact]
-    public void A_rate_that_is_not_a_number_is_refused()
+    public void The_choices_are_the_rates_typed_in_the_card_numbered_as_it_numbers_them()
     {
         _h.Configure(1);
         var view = View();
-        view.HandFindRate = "fast";
 
-        view.Save().ShouldBeFalse();
+        view.HandRateChoices.Count.ShouldBe(SlotSettings.MoveRateCount);
+        view.HandRateChoices[0].Number.ShouldBe(1);
+        view.HandRateChoices[9].Number.ShouldBe(10);
 
-        view.ErrorMessage.ShouldNotBeNull().ShouldContain("number");
-    }
-
-    // ---- What a chip moves at ---------------------------------------------------------------------------------
-
-    [Fact]
-    public void A_chip_moves_at_its_multiple_of_sidereal()
-    {
-        HandStatus.ChipRate(new SlotSettings { Slot = 1 }, 0, Rates).ShouldBe(1 * Sidereal, 1e-9);
-        HandStatus.ChipRate(new SlotSettings { Slot = 1 }, 1, Rates).ShouldBe(16 * Sidereal, 1e-9);
-        HandStatus.ChipRate(new SlotSettings { Slot = 1 }, 2, Rates).ShouldBe(128 * Sidereal, 1e-9);
-    }
-
-    [Fact]
-    public void The_slew_chip_is_the_fastest_unless_a_multiple_is_set_and_is_kept_to_what_the_mount_can_do()
-    {
-        HandStatus.ChipRate(new SlotSettings { Slot = 1 }, 3, Rates).ShouldBe(4);
-        HandStatus.ChipRate(new SlotSettings { Slot = 1, HandSlewRate = 200 }, 3, Rates).ShouldBe(200 * Sidereal, 1e-9);
-        // 2000 times sidereal is more than the mount's 4 degrees a second.
-        HandStatus.ChipRate(new SlotSettings { Slot = 1, HandSlewRate = 2000 }, 3, Rates).ShouldBe(4);
-    }
-
-    [Fact]
-    public void A_rate_below_what_the_mount_can_do_is_raised_to_it()
-    {
-        HandStatus.ChipRate(new SlotSettings { Slot = 1, HandGuideRate = 0.01 }, 0, Rates).ShouldBe(0.004);
+        // The card is edited and not yet saved: the choices follow what is typed.
+        view.MoveRates[5] = "0.75";
+        view.HandRateChoices[5].Text.ShouldBe("0.75");
     }
 }

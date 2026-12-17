@@ -1963,13 +1963,10 @@
     <value>导星</value>
   </data>
   <data name="HandRates" xml:space="preserve">
-    <value>手动控制按钮（恒星速率倍数）</value>
+    <value>手动控制按钮</value>
   </data>
   <data name="TipHandRate" xml:space="preserve">
-    <value>此按钮在手机手动控制上按住时移动赤道仪的速度，以恒星速率的倍数表示。会限制在赤道仪最慢和最快的速率之内。</value>
-  </data>
-  <data name="TipHandSlewRate" xml:space="preserve">
-    <value>“转动”按钮移动赤道仪的速度，以恒星速率的倍数表示。0 表示赤道仪的最快速率。</value>
+    <value>此按钮在手机手动控制上移动赤道仪所用的移动速率，按钮以它命名。起初是最接近按钮原有速度的速率：恒星速率的 1、16 和 128 倍，“转动”则为最快的。</value>
   </data>
   <data name="PhoneLinksTitle" xml:space="preserve">
     <value>手机和平板</value>
@@ -1988,8 +1985,5 @@
   </data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>开启：手机会被引导到安全页面，在手机信任此电脑后，这些页面可保持屏幕常亮并可添加到主屏幕。关闭：手机使用普通页面。下次启动时生效。</value>
-  </data>
-  <data name="HandSlewRate" xml:space="preserve">
-    <value>转动（0 = 赤道仪最大值）</value>
   </data>
 </root>

@@ -98,9 +98,12 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
 - **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
   ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).
-- **Rates.** Each mount's setup page, in the Move rates card, has the four chips' rates in times sidereal (1, 16, 128, and 0 =
-  the mount's fastest), kept to the slowest and fastest the mount has. *Ruling:* on the mount's setup page and not Server
-  Settings: they are per mount, and that page already holds the mount's rates.
+- **Rates.** Each mount's setup page, in the Move rates card, lets each of the four buttons be set to one of the mount's own
+  move rates (Rate 1 to 10, as the card lists them). Until one is chosen a button is the move rate nearest (by ratio) to what
+  it was before: 1, 16 and 128 times sidereal, and for Slew the fastest. **The phone's buttons are named for the rate**
+  ("Rate 4"), with its value in the tooltip and in the status. *Ruling:* on the mount's setup page and not Server Settings:
+  they are per mount, and that page holds the mount's rates. A choice is a rate number, so editing the rates changes what the
+  button moves at.
 - **Overview** shows, when network access is on, a QR code for each mount that lets phones in and a "Trust this server" code
   (the certificate, over HTTP). The codes are drawn here (`Net.Codecrete.QrCodeGenerator`, MIT, no dependencies) and carry
   no PIN. The Overview also warns of addresses shut out for wrong PINs.

@@ -135,4 +135,90 @@ public sealed class HandControlInstallTests : IDisposable
 
         (await client.GetStringAsync("")).ShouldNotContain("data-section=\"phones\"");
     }
+
+    [Fact]
+    public async Task The_codes_are_drawn_white_on_the_pages_they_are_on()
+    {
+        var (host, client) = await Start();
+        await using var _ = host;
+        using var __ = client;
+
+        var css = await client.GetStringAsync("_content/GS.Mounts.WebUI/app.css");
+
+        css.ShouldContain(".qr svg { width:180px; height:180px; background:#fff;");
+    }
+
+    [Fact]
+    public async Task A_phone_held_across_gets_a_layout_that_fits_its_height_and_the_buttons_show_their_speed()
+    {
+        var (host, client) = await Start();
+        await using var _ = host;
+        using var __ = client;
+
+        var css = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.css");
+
+        css.ShouldContain("@media (max-height:520px) and (orientation:landscape) {");
+        css.ShouldContain("--cell:clamp(44px, 19vh, 68px)");
+        css.ShouldContain(".hc-rates button small { display:block;");
+    }
+
+    private static bool HasLan() => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+        .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
+                    && n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
+        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+        .Any(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                  && !a.Address.ToString().StartsWith("169.254", StringComparison.Ordinal));
+
+    private async Task<(WebUiHost Host, HttpClient Client)> StartServed(bool phoneAccess)
+    {
+        _h.Configure(1, s => s with { PhoneAccess = phoneAccess });
+        var pin = new AccessPin(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
+        pin.Set("123");
+        var host = await WebUiHost.StartAsync(
+            TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: pin,
+            server: new ServerSetup(_h.Settings, _h.Clock, 5050, pin: pin, network: true, httpsPort: 5443, authority: true));
+        return (host, new HttpClient { BaseAddress = host.Address });
+    }
+
+    [Fact]
+    public async Task The_code_for_a_mount_is_on_its_setup_page_beside_the_phone_access_switch()
+    {
+        if (!HasLan()) return;
+        var (host, client) = await StartServed(phoneAccess: true);
+        await using var _ = host;
+        using var __ = client;
+
+        var page = await client.GetStringAsync("mount/1/setup");
+
+        page.ShouldContain("data-qr=\"1\"");
+        page.ShouldMatch("data-url=\"https://\\d+\\.\\d+\\.\\d+\\.\\d+:5443/hc/1\"");
+        // Not on the Overview, which holds only the warning for addresses that are shut out.
+        (await client.GetStringAsync("")).ShouldNotContain("data-qr=");
+    }
+
+    [Fact]
+    public async Task A_mount_that_is_not_let_in_has_no_code()
+    {
+        if (!HasLan()) return;
+        var (host, client) = await StartServed(phoneAccess: false);
+        await using var _ = host;
+        using var __ = client;
+
+        (await client.GetStringAsync("mount/1/setup")).ShouldNotContain("data-qr=");
+    }
+
+    [Fact]
+    public async Task The_code_to_trust_this_server_is_on_the_Server_Settings_page()
+    {
+        if (!HasLan()) return;
+        var (host, client) = await StartServed(phoneAccess: true);
+        await using var _ = host;
+        using var __ = client;
+
+        var page = await client.GetStringAsync("settings");
+
+        page.ShouldContain("data-qr=\"trust\"");
+        page.ShouldMatch("data-url=\"http://\\d+\\.\\d+\\.\\d+\\.\\d+:5050/ca\\.crt\"");
+    }
 }

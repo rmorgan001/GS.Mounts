@@ -1963,13 +1963,10 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>guidage</value>
   </data>
   <data name="HandRates" xml:space="preserve">
-    <value>Touches de la raquette (fois sidéral)</value>
+    <value>Touches de la raquette</value>
   </data>
   <data name="TipHandRate" xml:space="preserve">
-    <value>La vitesse à laquelle cette touche déplace la monture tenue sur la raquette du téléphone, en multiples de la vitesse sidérale. Elle est limitée aux vitesses la plus lente et la plus rapide de la monture.</value>
-  </data>
-  <data name="TipHandSlewRate" xml:space="preserve">
-    <value>La vitesse de la touche Pointage, en multiples de la vitesse sidérale. 0 est la vitesse la plus rapide de la monture.</value>
+    <value>La vitesse de déplacement à laquelle ce bouton déplace la monture sur la raquette d'un téléphone ; le bouton porte son nom. Au départ, c'est la vitesse la plus proche de ce que valait le bouton : 1, 16 et 128 fois la vitesse sidérale, et pour Pointage la plus rapide.</value>
   </data>
   <data name="PhoneLinksTitle" xml:space="preserve">
     <value>Téléphones et tablettes</value>
@@ -1988,8 +1985,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   </data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>Activé : les téléphones sont envoyés vers les pages sécurisées, qui gardent l'écran allumé et peuvent être mises sur l'écran d'accueil, une fois le téléphone configuré pour faire confiance à cet ordinateur. Désactivé : les téléphones utilisent les pages simples. Utilisé au prochain démarrage.</value>
-  </data>
-  <data name="HandSlewRate" xml:space="preserve">
-    <value>Pointage (0 = maximum de la monture)</value>
   </data>
 </root>

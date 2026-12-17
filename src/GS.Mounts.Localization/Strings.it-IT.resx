@@ -1963,13 +1963,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>guida</value>
   </data>
   <data name="HandRates" xml:space="preserve">
-    <value>Tasti del comando manuale (volte siderale)</value>
+    <value>Tasti del comando manuale</value>
   </data>
   <data name="TipHandRate" xml:space="preserve">
-    <value>Quanto velocemente questo tasto muove la montatura tenuto sul comando manuale del telefono, in multipli della velocità siderale. È limitata alle velocità più lenta e più veloce della montatura.</value>
-  </data>
-  <data name="TipHandSlewRate" xml:space="preserve">
-    <value>Quanto velocemente il tasto Puntamento muove la montatura, in multipli della velocità siderale. 0 è la velocità massima della montatura.</value>
+    <value>La velocità di movimento con cui questo tasto muove la montatura sul comando manuale di un telefono; il tasto ne prende il nome. All'inizio è la velocità più vicina a quella che il tasto aveva sempre: 1, 16 e 128 volte la siderale, e per Puntamento la più veloce.</value>
   </data>
   <data name="PhoneLinksTitle" xml:space="preserve">
     <value>Telefoni e tablet</value>
@@ -1988,8 +1985,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   </data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>Attivo: i telefoni sono inviati alle pagine sicure, che tengono acceso lo schermo e possono essere messe nella schermata iniziale, dopo che il telefono è stato istruito a fidarsi di questo computer. Disattivo: i telefoni usano le pagine semplici. Valido dal prossimo avvio.</value>
-  </data>
-  <data name="HandSlewRate" xml:space="preserve">
-    <value>Puntamento (0 = massimo della montatura)</value>
   </data>
 </root>

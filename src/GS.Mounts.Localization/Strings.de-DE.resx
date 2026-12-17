@@ -1963,13 +1963,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Nachführung</value>
   </data>
   <data name="HandRates" xml:space="preserve">
-    <value>Handsteuerung, Stufen (mal siderisch)</value>
+    <value>Handsteuerung, Tasten</value>
   </data>
   <data name="TipHandRate" xml:space="preserve">
-    <value>Wie schnell diese Stufe die Montierung bewegt, wenn sie in der Handsteuerung des Telefons gehalten wird, in Vielfachen der siderischen Rate. Sie wird auf die langsamste und schnellste Rate der Montierung begrenzt.</value>
-  </data>
-  <data name="TipHandSlewRate" xml:space="preserve">
-    <value>Wie schnell die Schwenk-Stufe die Montierung bewegt, in Vielfachen der siderischen Rate. 0 ist die schnellste Rate der Montierung.</value>
+    <value>Die Bewegungsrate, mit der diese Taste die Montierung in der Handsteuerung eines Telefons bewegt; die Taste ist danach benannt. Anfangs ist es die Rate, die dem bisherigen Wert der Taste am nächsten liegt: das 1-, 16- und 128-fache der siderischen Rate, bei Schwenken die schnellste.</value>
   </data>
   <data name="PhoneLinksTitle" xml:space="preserve">
     <value>Telefone und Tablets</value>
@@ -1988,8 +1985,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   </data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>An: Telefone werden auf die gesicherten Seiten geleitet, die den Bildschirm wach halten und auf den Startbildschirm gelegt werden können, nachdem dem Telefon gesagt wurde, diesem Computer zu vertrauen. Aus: Telefone nutzen die einfachen Seiten. Gilt ab dem nächsten Start.</value>
-  </data>
-  <data name="HandSlewRate" xml:space="preserve">
-    <value>Schwenken (0 = Maximum der Montierung)</value>
   </data>
 </root>

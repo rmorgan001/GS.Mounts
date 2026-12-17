@@ -1259,8 +1259,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .confirm.setup-box.phone-dialog .row > button { flex: none; height: 2.2rem; }
 .confirm.setup-box.phone-dialog .phone-actions { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; margin-top: .4rem; }
 
-/* The Overview's codes for phones: white squares, as a camera needs them, whatever the theme. */
-.phones .qr-row { display:flex; flex-wrap:wrap; gap:16px; }
-.phones .qr { margin:0; width:180px; text-align:center; }
-.phones .qr svg { width:180px; height:180px; background:#fff; border-radius:6px; }
-.phones .qr figcaption small { overflow-wrap:anywhere; }
+/* The codes for phones: white squares, as a camera needs them, whatever the theme. */
+.qr { margin:8px 0; width:180px; text-align:center; }
+.qr svg { width:180px; height:180px; background:#fff; border-radius:6px; }
+.qr figcaption small { overflow-wrap:anywhere; }

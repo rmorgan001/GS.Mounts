@@ -542,14 +542,17 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Phones and tablets on the network may use this mount's hand control page.</summary>
     public bool PhoneAccess { get; set; }
 
-    /// <summary>The hand control's four rates, in times sidereal, as typed.</summary>
-    public string HandGuideRate { get; set; } = "1";
+    /// <summary>The move rate (1 up) each of the hand control's four chips moves at.</summary>
+    public int HandGuide { get; set; } = 1;
 
-    public string HandCenterRate { get; set; } = "16";
+    public int HandCenter { get; set; } = 1;
 
-    public string HandFindRate { get; set; } = "128";
+    public int HandFind { get; set; } = 1;
 
-    public string HandSlewRate { get; set; } = "0";
+    public int HandSlew { get; set; } = 1;
+
+    /// <summary>The move rates as the card shows them now, typed or not yet saved, to choose a chip's rate from.</summary>
+    public IReadOnlyList<(int Number, string Text)> HandRateChoices => [.. MoveRates.Select((text, i) => (i + 1, text))];
 
     /// <summary>Seconds of silence after which a client's MoveAxis is stopped, as typed.</summary>
     public string WatchdogTimeout { get; set; } = "10";
@@ -732,10 +735,11 @@ public sealed class SlotSetupViewModel : ObservableObject
         Show(s.Health);
         WatchdogOn = s.Watchdog.On;
         PhoneAccess = s.PhoneAccess;
-        HandGuideRate = Text(s.HandGuideRate);
-        HandCenterRate = Text(s.HandCenterRate);
-        HandFindRate = Text(s.HandFindRate);
-        HandSlewRate = Text(s.HandSlewRate);
+        // What is chosen, or for a chip with no choice the move rate nearest to what it was before.
+        HandGuide = s.HandGuide is { } g && g <= s.MoveRates.Count ? g : HandStatus.DefaultNumber(0, s.MoveRates);
+        HandCenter = s.HandCenter is { } c && c <= s.MoveRates.Count ? c : HandStatus.DefaultNumber(1, s.MoveRates);
+        HandFind = s.HandFind is { } f && f <= s.MoveRates.Count ? f : HandStatus.DefaultNumber(2, s.MoveRates);
+        HandSlew = s.HandSlew is { } w && w <= s.MoveRates.Count ? w : HandStatus.DefaultNumber(3, s.MoveRates);
         WatchdogTimeout = Text(s.Watchdog.MoveAxisTimeoutSeconds);
         WatchdogGone = s.Watchdog.GoneMinutes is { } gone ? Text(gone) : "";
         WatchdogAction = s.Watchdog.GoneAction;
@@ -963,10 +967,10 @@ public sealed class SlotSetupViewModel : ObservableObject
             },
             ControlMode = ControlMode,
             PhoneAccess = PhoneAccess,
-            HandGuideRate = Number(HandGuideRate, "The Guide rate"),
-            HandCenterRate = Number(HandCenterRate, "The Center rate"),
-            HandFindRate = Number(HandFindRate, "The Find rate"),
-            HandSlewRate = Number(HandSlewRate, "The Slew rate"),
+            HandGuide = HandGuide,
+            HandCenter = HandCenter,
+            HandFind = HandFind,
+            HandSlew = HandSlew,
             Watchdog = new WatchdogSettings
             {
                 On = WatchdogOn,

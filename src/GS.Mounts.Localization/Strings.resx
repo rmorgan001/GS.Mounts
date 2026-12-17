@@ -1963,13 +1963,10 @@ A change takes effect when the server restarts.</value></data>
     <value>guiding</value>
   </data>
   <data name="HandRates" xml:space="preserve">
-    <value>Hand control chips (times sidereal)</value>
+    <value>Hand control chips</value>
   </data>
   <data name="TipHandRate" xml:space="preserve">
-    <value>How fast this chip moves a mount that is held on the phone's hand control, in times the sidereal rate. It is kept between the slowest and the fastest speed the mount has.</value>
-  </data>
-  <data name="TipHandSlewRate" xml:space="preserve">
-    <value>How fast the Slew chip moves the mount, in times the sidereal rate. 0 is the mount's fastest.</value>
+    <value>The move rate this button moves the mount at on a phone's hand control; the button is named for it. To start with it is the rate nearest to what the button always was: 1, 16 and 128 times sidereal, and for Slew the fastest.</value>
   </data>
   <data name="PhoneLinksTitle" xml:space="preserve">
     <value>Phones and tablets</value>
@@ -1988,8 +1985,5 @@ A change takes effect when the server restarts.</value></data>
   </data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>On: phones are sent to the secure pages, which keep the screen awake and can be put on the home screen, after the phone has been told to trust this computer. Off: phones use the plain pages. Used from the next start.</value>
-  </data>
-  <data name="HandSlewRate" xml:space="preserve">
-    <value>Slew (0 = the mount's maximum)</value>
   </data>
 </root>
