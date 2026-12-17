@@ -47,6 +47,11 @@ ShowLanguageDialog=auto
 WizardStyle=modern
 ; Sign the server and this setup when a certificate is available:
 ;SignTool=signtool
+; Signed in CI: iscc /DSign "/Sssign=..." (see .github/workflows/build.yml)
+#ifdef Sign
+SignTool=ssign
+SignedUninstaller=yes
+#endif
 
 [Languages]
 ; The names are what setup passes to the server: /register /{language}
