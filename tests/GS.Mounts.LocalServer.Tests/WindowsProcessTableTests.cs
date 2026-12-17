@@ -67,6 +67,23 @@ public sealed class WindowsProcessTableTests
         _table.IsRunning(me with { StartTicks = me.StartTicks + 1 }).ShouldBeFalse();
     }
 
+    [Fact]
+    public void A_program_that_ends_with_the_code_259_has_ended()
+    {
+        // 259 is what Windows calls "still active", so a program ending with it cannot be told by its code.
+        using var child = Process.Start(new ProcessStartInfo("cmd", "/c \"ping -n 4 127.0.0.1 >nul & exit 259\"")
+        {
+            CreateNoWindow = true, UseShellExecute = false
+        })!;
+        var identity = _table.Identify(child.Id).ShouldNotBeNull();
+        _table.IsRunning(identity).ShouldBeTrue();
+
+        child.WaitForExit();
+
+        child.ExitCode.ShouldBe(259);
+        _table.IsRunning(identity).ShouldBeFalse();
+    }
+
     private static Process Child() => Process.Start(new ProcessStartInfo("ping", "-n 60 127.0.0.1")
     {
         CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true

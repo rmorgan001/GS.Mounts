@@ -103,6 +103,37 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     [Fact]
+    public void The_session_asks_the_table_it_was_given_whether_a_program_still_runs()
+    {
+        var table = _h.Processes;
+        table.Add(new ProcessIdentity(555, "NINA", 9));
+        var asNina = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 555);
+        var telescope = new Telescope1(asNina) { Connected = true };
+        Unparked(telescope);
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 } });
+        Session.ApplySettings();
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        Rate.ShouldBe(1.0);
+
+        table.Exit(555);
+
+        Wait(() => Rate == 0, "the axis to be stopped", 6);
+        Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
+    }
+
+    [Fact]
+    public void Closing_the_mount_stops_the_lookup_of_programs()
+    {
+        var telescope = Connect();
+        Session.Clients.WatchProcesses.ShouldBeTrue();
+
+        telescope.Connected = false;
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+        Session.Clients.WatchProcesses.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Watching_programs_follows_the_settings_while_connected()
     {
         var telescope = Connect();

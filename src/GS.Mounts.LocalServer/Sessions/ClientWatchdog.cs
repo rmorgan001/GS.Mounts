@@ -46,7 +46,6 @@ public sealed class ClientWatchdog : IDisposable
     private readonly TimeSpan _stopDeadline;
     private readonly IProcessTable? _processes;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> _names = new();
-    private readonly HashSet<long> _unreadable = [];
     private readonly Lock _gate = new();
     private readonly Owner?[] _owners = new Owner?[2];
     private readonly bool[] _stopping = new bool[2];
@@ -243,12 +242,14 @@ public sealed class ClientWatchdog : IDisposable
     private void CheckPrograms()
     {
         var known = _clients.Snapshot();
-        foreach (var client in known.Where(c => c.Unreadable && _unreadable.Add(c.Client)))
+        foreach (var client in known.Where(c => c.Unreadable && _clients.ReportUnreadable(c.Client)))
             _log($"Watchdog: could not tell which program client {client.Client} is; its calls are all there is to go by");
         // A client that is no longer connected (its program calls on after disconnecting, to dispose its object) is
         // dropped without a word: it left, it did not exit.
         foreach (var left in known.Where(c => c.Identity is not null && !_clients.Contains(c.Client)))
             _clients.Forget(left.Client);
+        List<string> exited = [];
+        var stopping = false;
         foreach (var program in known.Where(c => c.Identity is not null && _clients.Contains(c.Client)).GroupBy(c => c.Identity!))
         {
             var identity = program.Key;
@@ -257,23 +258,31 @@ public sealed class ClientWatchdog : IDisposable
             try
             {
                 running = _processes!.IsRunning(identity);
+                _lookupFailure = null;
             }
             catch (Exception e)
             {
-                _log($"Watchdog: asking whether {identity.Name} is running failed: {e.Message}");
+                // A table that stays broken is told of once, not every second.
+                if (_lookupFailure != e.Message) _log($"Watchdog: asking whether {identity.Name} is running failed: {e.Message}");
+                _lookupFailure = e.Message;
             }
             if (running) continue;
-            var stopping = false;
             foreach (var client in program)
             {
                 stopping |= ReleaseOwner(client.Client, "exited");
                 _clients.Forget(client.Client);
             }
-            Raise(AlertCatalog.WatchdogExited(_slot),
-                $"{_slotName()} · {identity.Name} exited" + (stopping ? "; the axis it was moving is being stopped" : ""),
-                AlertSeverity.Info);
+            exited.Add(identity.Name);
         }
+        // One message for the check, so that programs ending together are all named.
+        if (exited.Count == 0) return;
+        Raise(AlertCatalog.WatchdogExited(_slot),
+            $"{_slotName()} · {string.Join(", ", exited.Distinct())} exited"
+            + (stopping ? "; the axis it was moving is being stopped" : ""), AlertSeverity.Info);
     }
+
+    // What the table last failed with, so that a failure that goes on is logged once.
+    private string? _lookupFailure;
 
     // What a client is called in a message: its program, if known.
     private string NameOf(long client)

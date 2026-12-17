@@ -187,6 +187,46 @@ public sealed class ClientWatchdogExitTests : IDisposable
     }
 
     [Fact]
+    public void A_table_that_keeps_throwing_is_logged_once()
+    {
+        Client(7);
+        _r.Processes.Throw = true;
+
+        _r.Pass(10);
+
+        _r.Log.Count(line => line.Contains("is running failed")).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Programs_that_exit_in_the_same_second_are_all_named()
+    {
+        Client(7, 4321, "NINA");
+        Client(8, 5555, "PHD2");
+
+        _r.Processes.Exit(4321);
+        _r.Processes.Exit(5555);
+        _r.Pass(1);
+
+        var alert = Exited.ShouldHaveSingleItem();
+        alert.Message.ShouldContain("NINA");
+        alert.Message.ShouldContain("PHD2");
+    }
+
+    [Fact]
+    public void A_client_whose_program_cannot_be_read_is_said_once_for_the_registry_not_each_watchdog()
+    {
+        _r.Clients.Add(7);
+        _r.Call(7);
+        _r.Clients.SetIdentity(7, null);
+
+        _r.Pass(3);
+
+        // The registry outlives a watchdog (a wake makes a new one), so it is what remembers having said so.
+        _r.Clients.ReportUnreadable(7).ShouldBeFalse();
+        _r.Log.Count(line => line.Contains("could not tell which program")).ShouldBe(1);
+    }
+
+    [Fact]
     public void A_table_that_throws_does_not_stop_Rule_1_from_running_in_the_same_check()
     {
         Client(7);

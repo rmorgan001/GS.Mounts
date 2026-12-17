@@ -140,3 +140,9 @@
 - Tasks 5 and 6 were built together because the state-bar record change (`WatchdogClient`, in `Abstractions/Ui/IMountPanel.cs`) touches both; the Rules 1 and 2 tests that read `ClientSecondsAgo` now read `Clients`.
 - The "Off" help entry in five languages was reworded: a crashed program is only caught by the two timed rules when the program check is off.
 - The real-process session test makes a child `ping` the caller through the context's `CallerPid`, because the test's own process is the caller of every real call.
+
+## Deferred minors, taken up on Dec 17
+
+Fixed, each with a test: an exit code of 259 (the process is waited on, with the exit code as the fallback for a handle that cannot wait); a program path over 1024 characters (the buffer grows); a table that keeps throwing (logged once per message); programs exiting in one check (one alert naming all); `WatchProcesses` cleared when the mount closes and set again on a wake; "could not tell which program" said once per client, not once per watchdog; the process table is a `SessionServices` member, so tests can swap it.
+
+Left as they are, on purpose: a reused process id that refuses to be opened reads as running (Windows gives no way to tell, and Rules 1 and 2 still cover the client; the safe direction); the first call of a client costs one extra dictionary read (no system call, not measurable); two first calls at once both look the program up (harmless, the first write wins).

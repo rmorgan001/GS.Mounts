@@ -47,6 +47,7 @@ public sealed class ConnectionRegistry
         public ProcessIdentity? Identity;
         public int Tried;
         public bool Unreadable;
+        public int Reported;
     }
 
     private volatile bool _watchProcesses;
@@ -69,6 +70,11 @@ public sealed class ConnectionRegistry
         Volatile.Write(ref entry.Unreadable, identity is null);
         Volatile.Write(ref entry.Identity, identity);
     }
+
+    /// <summary>True once for a client whose program could not be found out: for whoever is to say so.</summary>
+    public bool ReportUnreadable(long client) =>
+        _calls.TryGetValue(client, out var entry) && Volatile.Read(ref entry.Unreadable)
+        && Interlocked.Exchange(ref entry.Reported, 1) == 0;
 
     /// <summary>Drops what is known of a client's calls. It is still connected.</summary>
     public bool Forget(long client) => _calls.TryRemove(client, out _);

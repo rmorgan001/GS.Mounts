@@ -80,6 +80,9 @@ public sealed class SessionHarness : IDisposable
     public RecordingMonitor Monitor { get; } = new();
     public SimulatorDriverFactory Simulator { get; } = new();
     public SessionServices Services { get; }
+
+    /// <summary>The programs the sessions see: none but those a test adds.</summary>
+    internal FakeProcessTable Processes { get; } = new();
     public SlotManager Slots { get; }
     public Infrastructure.Sites.SiteManager Sites { get; }
 
@@ -100,7 +103,7 @@ public sealed class SessionHarness : IDisposable
         {
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
-            PecFolder = Path.Combine(_folder, "Pec"), Alerts = Alerts
+            PecFolder = Path.Combine(_folder, "Pec"), Alerts = Alerts, Processes = Processes
         };
         Slots = new SlotManager(Services);
         Configure(1);

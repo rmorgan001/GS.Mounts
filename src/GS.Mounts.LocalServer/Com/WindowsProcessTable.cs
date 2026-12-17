@@ -23,7 +23,11 @@ namespace GS.Mounts.LocalServer.Com;
 public sealed class WindowsProcessTable : IProcessTable
 {
     private const uint QueryLimited = 0x1000;
+    private const uint Synchronize = 0x100000;
+    private const uint WaitObject0 = 0;
+    private const uint WaitFailed = 0xFFFFFFFF;
     private const uint StillActive = 259;
+    private const int LongestPath = 32768;
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
@@ -40,6 +44,9 @@ public sealed class WindowsProcessTable : IProcessTable
     [DllImport("kernel32.dll")]
     private static extern bool GetExitCodeProcess(IntPtr process, out uint code);
 
+    [DllImport("kernel32.dll")]
+    private static extern uint WaitForSingleObject(IntPtr handle, uint milliseconds);
+
     /// <inheritdoc/>
     public ProcessIdentity? Identify(int pid)
     {
@@ -47,12 +54,10 @@ public sealed class WindowsProcessTable : IProcessTable
         if (handle == IntPtr.Zero) return null;
         try
         {
-            var path = new StringBuilder(1024);
-            var size = path.Capacity;
-            if (!QueryFullProcessImageNameW(handle, 0, path, ref size)) return null;
-            if (!GetProcessTimes(handle, out var created, out _, out _, out _)) return null;
-            if (!GetExitCodeProcess(handle, out var code) || code != StillActive) return null;
-            return new ProcessIdentity(pid, Path.GetFileNameWithoutExtension(path.ToString()), created);
+            if (Ended(handle) || !GetProcessTimes(handle, out var created, out _, out _, out _)) return null;
+            return Path(handle) is { } path
+                ? new ProcessIdentity(pid, System.IO.Path.GetFileNameWithoutExtension(path), created)
+                : null;
         }
         finally
         {
@@ -71,9 +76,8 @@ public sealed class WindowsProcessTable : IProcessTable
         }
         try
         {
-            if (!GetExitCodeProcess(handle, out var code) || !GetProcessTimes(handle, out var created, out _, out _, out _))
-                return true;
-            return code == StillActive && created == identity.StartTicks;
+            if (!GetProcessTimes(handle, out var created, out _, out _, out _)) return true;
+            return !Ended(handle) && created == identity.StartTicks;
         }
         finally
         {
@@ -83,5 +87,34 @@ public sealed class WindowsProcessTable : IProcessTable
 
     private const int NoSuchProcess = 87;
 
-    private static IntPtr Open(int pid) => OpenProcess(QueryLimited, false, pid);
+    // The handle is signalled when the process ends, whatever code it ended with: 259 is also "still active".
+    // A handle opened without the right to wait cannot be waited on, and then the code is all there is to go by.
+    private static bool Ended(IntPtr handle)
+    {
+        var waited = WaitForSingleObject(handle, 0);
+        if (waited == WaitObject0) return true;
+        return waited == WaitFailed && GetExitCodeProcess(handle, out var code) && code != StillActive;
+    }
+
+    // The full path, in a buffer that grows: a long path is not a reason to give up on a program.
+    private static string? Path(IntPtr handle)
+    {
+        for (var capacity = 1024; capacity <= LongestPath; capacity *= 2)
+        {
+            var path = new StringBuilder(capacity);
+            var size = capacity;
+            if (QueryFullProcessImageNameW(handle, 0, path, ref size)) return path.ToString();
+            if (Marshal.GetLastWin32Error() != InsufficientBuffer) return null;
+        }
+        return null;
+    }
+
+    private const int InsufficientBuffer = 122;
+
+    // To wait on the process as well as read it. An elevated program may refuse that, and is then read only, as before.
+    private static IntPtr Open(int pid)
+    {
+        var handle = OpenProcess(QueryLimited | Synchronize, false, pid);
+        return handle != IntPtr.Zero ? handle : OpenProcess(QueryLimited, false, pid);
+    }
 }

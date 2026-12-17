@@ -261,8 +261,6 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (services.Settings.GetSlot(slot).ShowPecTab) _ = Pec;
     }
 
-    private static readonly IProcessTable Programs = new Com.WindowsProcessTable();
-
     // The settings that say whether calls are recorded, and whether the programs behind them are looked up.
     private void WatchClients(WatchdogSettings watchdog)
     {
@@ -273,11 +271,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
     private void StartWatchdog(ActiveMount mount)
     {
+        // Also after a wake, which opens the mount again without a client asking.
+        WatchClients(services.Settings.GetSlot(slot).Watchdog);
         var watchdog = new ClientWatchdog(slot, new WatchdogTarget(this, mount, name =>
                 services.Settings.GetSlot(slot).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position), _clients,
             () => services.Settings.GetSlot(slot).Watchdog, services.Clock.GetTimestamp,
             services.Clock.TimestampFrequency, services.Alerts, message => Log(message),
-            () => SlotLabel.ChooserName(slot), processes: Programs);
+            () => SlotLabel.ChooserName(slot), processes: services.Processes);
         // Unparked by anyone: the time before it acts starts again.
         mount.Layer.ParkedChanged += (_, parked) =>
         {
@@ -507,6 +507,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (_connection is not { } connection) return;
         Interlocked.Exchange(ref _watchdog, null)?.Dispose();
         _connection = null;
+        // Nothing is watching, so nothing is looked up.
+        _clients.WatchProcesses = false;
         // A mount opened again starts with no history. After a sleep the clients are kept, and so is theirs.
         if (announce) _clients.Reset();
         Interlocked.Exchange(ref _connectedSince, 0);
