@@ -2,13 +2,14 @@
 
 # GreenSwamp Mounts
 
-**Run up to six telescope mounts from one friendly app, each with its own settings and its own pages.**
+**Run up to six telescope mounts from one friendly app: set one up in minutes, then control it from your desk, a browser or your phone.**
 
 [![build](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml/badge.svg)](https://github.com/rmorgan001/GS.Mounts/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/rmorgan001/GS.Mounts?include_prereleases&label=download)](https://github.com/rmorgan001/GS.Mounts/releases)
 [![Licence: GPL v3+](https://img.shields.io/badge/licence-GPL%20v3%2B-blue.svg)](LICENSE)
 
 [Download](https://github.com/rmorgan001/GS.Mounts/releases) ·
+[Website](https://greenswamp.org) ·
 [Getting started](#getting-started) ·
 [Features](#features) ·
 [Questions](#questions) ·
@@ -24,29 +25,50 @@ GreenSwamp Mounts is an ASCOM telescope server for Windows. It sits quietly in t
 clock, and connects your telescope mounts to the software you already use for planetarium charts, imaging and
 guiding.
 
-You control everything from clear, modern pages: in their own desktop window or in any browser on the same computer.
-A built-in **simulator** means you can explore every button without a telescope, so try it on a cloudy night.
+You control everything from clear, modern pages: in their own desktop window or in any browser on the same computer,
+and a simple hand control on your phone when you would rather stand beside the telescope. A built-in **simulator**
+means you can explore every button without a telescope, so try it on a cloudy night.
+
+New here? A **Setup wizard** walks you through a mount in five steps, and a **Quick start guide** button on the
+Overview page lists the first steps. GreenSwamp Mounts is part of the [GreenSwamp](https://greenswamp.org) family of
+astronomy tools, and it can bring over your settings from [GSServer](https://github.com/rmorgan001/GSServer).
 
 ## Features
 
 **Made for observing**
 
 - **Live 3D model** of your mount that moves as the real one does
-- **Gauges** for each axis, altitude and azimuth at a glance
+- **Gauges** for each axis, altitude and azimuth, and charts you can pop out into windows of their own
 - **Hand control** with a choice of rates, guide pulses and **gamepad** support
-- **Spoken messages**, so you can keep your eyes on the sky
+- **Hand control on your phone**: scan a code, open a big-button page over a secure connection, and move, park or
+  stop the mount from beside the telescope. Each mount has its own switch, and an access code keeps others out
+- **Phone alerts**: be told when a limit is hit, a link is lost, a park is done or the voltage drops
+- **Spoken messages and beeps**, so you can keep your eyes on the sky
 - **Night theme** in deep red to protect your dark-adapted vision, plus Day, Dark, Dusk and your own Custom theme
 - **Bigger or smaller text** at the click of A+ and A−, and an **On top** option to keep the window in view
 
 **Made for your setup**
 
 - **Up to six mounts at once**, each with its own settings and observing site
+- **Setup wizard**: five steps from a blank slot to a mount ready to connect, and a **Quick start guide** that stays
+  open in a window of its own
 - **Works with your ASCOM software**: planetarium, imaging and guiding programs connect as usual
-- **Park, home, limits and tracking rates** set for each mount
+- **Observing sites** you can save and share between mounts, typed in or read from a GPS
+- **Park, home, limits and tracking rates** set for each mount, with guide rates and periodic error correction (PEC)
+- **Mount health and a client watchdog** that notice when something is wrong, and **Notices** that tell you in plain
+  words
 - **Import from GSServer**, so you can bring over the settings you already have
 - **A mount API** for your own scripts
 - **Five languages**: English, German, French, Italian and Chinese
 - **Help built in**: the **?** button opens the help pages in their own tab
+
+**Looking after itself**
+
+- **Update check**: once a day it asks GitHub whether a newer release is out and tells you on the Overview page. It
+  never downloads or installs anything, and you can turn it off or skip a version
+- **Support package**: one button gathers the settings and recent logs, never your access code, to send when you
+  ask for help
+- **A signed installer**, so Windows can tell who made it
 
 ## See it in action
 
@@ -62,7 +84,11 @@ A built-in **simulator** means you can explore every button without a telescope,
 </table>
 
 ![The Overview page, showing the health and clients of all six mounts](docs/images/overview.png)
-<p align="center"><b>Overview</b>: all your mounts, their health and their connected programs on one page</p>
+<p align="center"><b>Overview</b>: all your mounts, their health and their connected programs on one page, with the
+setup wizard, update check, support package, website and quick start guide one click away</p>
+
+<p align="center"><img src="docs/images/hand-control-phone.png" width="260" alt="The hand control on a phone, with big direction buttons, four rate buttons, Park, Tracking and Stop"></p>
+<p align="center"><b>Hand control on your phone</b>: big buttons you can use in the dark, with a Stop that is always in reach</p>
 
 ## Getting started
 
@@ -85,6 +111,9 @@ Download the setup program from the [Releases page](https://github.com/rmorgan00
 4. Press **Connect**, and watch the 3D model as you move the mount with the hand control.
 5. When you're ready, connect your planetarium or imaging program to **GS Mount 1** through ASCOM.
 
+Prefer to be guided? On the **Overview** page, press **Setup wizard** to set up a real mount, or **Quick start guide**
+for the first steps in a window that stays open while you work.
+
 ## Everyday use
 
 ### Opening the pages
@@ -96,7 +125,8 @@ The server has no window of its own. Right-click the tray icon to open its pages
 | **Open Desktop** | The pages in their own app window |
 | **Open in browser** | The pages in your default browser, or another one you choose |
 
-You can also browse to <http://localhost:5050>. The pages are only available on this computer.
+You can also browse to <http://localhost:5050>. The full pages are only available on this computer. Other devices on
+your network can reach only the phone hand control, and only for mounts where you switch **Phone access** on.
 
 ### The desktop window
 
@@ -110,6 +140,14 @@ In **Tray Options** on the server page you can choose:
 
 - what opens **On startup**, and **On first connect** to a mount: the desktop window, a browser, or nothing
 - whether GreenSwamp Mounts **starts with Windows**
+
+### Updates
+
+Once a day, 30 seconds after the program starts, GreenSwamp Mounts asks GitHub whether a newer release is out. If
+there is one, **Update available** appears on the Overview page, with the release notes and a link to its page. You
+download and run the installer yourself: park and disconnect your mounts first. In **Server Settings**, under
+**Updates**, you can turn the daily check off, include pre-releases, or clear a version you skipped. It sends no
+personal information and never checks while you run a developer build.
 
 ### Where your data is kept
 
@@ -125,6 +163,11 @@ In **Tray Options** on the server page you can choose:
 The built-in simulator, and Sky-Watcher mounts. A Sky-Watcher EQ6 Pro connected by USB has passed the ASCOM
 conformance checker (ConformU) and GS.TestHarness, and Cartes du Ciel controls it. Testing under the night sky comes
 next. Celestron support is planned. See [open items](docs/OPEN-ITEMS.md) for the latest.
+
+**Can I control a mount from my phone?**
+Yes. On a mount's Setup tab, switch **Phone access** on and scan the code with your phone. The phone page is the only
+part of the server that other devices on your network can reach, and it needs the access code you set in Server
+Settings.
 
 **Can I use it without a telescope?**
 Yes. Choose the **Simulator** on a mount's Setup tab, and everything works as it would with a real mount.
@@ -237,6 +280,8 @@ specification.
 GreenSwamp Mounts is free and open source. If it helps you under the stars, you can support its development on
 [GoFundMe](https://www.gofundme.com/f/green-swamp-server). Bug reports and ideas are welcome in
 [Issues](https://github.com/rmorgan001/GS.Mounts/issues).
+
+More about the family of GreenSwamp astronomy tools is at **[greenswamp.org](https://greenswamp.org)**.
 
 ## Licence
 
