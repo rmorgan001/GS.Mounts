@@ -1705,7 +1705,7 @@
     <value>语音、蜂鸣和时钟</value>
   </data>
   <data name="NoticesTray" xml:space="preserve">
-    <value>通知、托盘</value>
+    <value>通知、语音、蜂鸣、时钟、托盘</value>
   </data>
   <data name="WatchdogCard" xml:space="preserve">
     <value>客户端看门狗</value>

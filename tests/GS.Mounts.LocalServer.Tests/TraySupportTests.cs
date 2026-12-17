@@ -243,7 +243,7 @@ public sealed class TraySupportTests : IDisposable
         // The switch is in the Notices, Tray section, its explanation behind its help button.
         var server = System.Text.RegularExpressions.Regex.Match(page, "<section[^>]*>\\s*<h3>Server</h3>.*?</section>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Value;
-        var tray = System.Text.RegularExpressions.Regex.Match(page, "<section[^>]*>\\s*<h3>Notices, Tray</h3>.*?</section>",
+        var tray = System.Text.RegularExpressions.Regex.Match(page, "<section[^>]*>\\s*<h3>Notices, Voice, Beeps, Clock, Tray</h3>.*?</section>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Value;
         var tip = System.Text.RegularExpressions.Regex.Match(tray, "name=\"ShowDeveloperOptions\"[^>]*>.*?<p>([^<]*)</p>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;

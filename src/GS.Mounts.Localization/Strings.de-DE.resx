@@ -1705,7 +1705,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Sprache, Signaltöne und Uhr</value>
   </data>
   <data name="NoticesTray" xml:space="preserve">
-    <value>Meldungen, Infobereich</value>
+    <value>Meldungen, Sprache, Signaltöne, Uhr, Infobereich</value>
   </data>
   <data name="WatchdogCard" xml:space="preserve">
     <value>Client-Wächter</value>

@@ -1705,7 +1705,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>Voix, bips et horloge</value>
   </data>
   <data name="NoticesTray" xml:space="preserve">
-    <value>Notifications, zone de notification</value>
+    <value>Notifications, voix, bips, horloge, zone de notification</value>
   </data>
   <data name="WatchdogCard" xml:space="preserve">
     <value>Surveillance des clients</value>

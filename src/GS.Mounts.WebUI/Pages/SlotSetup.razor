@@ -349,10 +349,11 @@ else
                 @if (_view.PhoneAccess && PhonePage() is { } phoneUrl)
                 {
                     @* The page for this mount on a phone: point the camera at it. The PIN is not in it. *@
-                    <figure class="qr" data-qr="@Slot" data-url="@phoneUrl">
-                        @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(phoneUrl))
-                        <figcaption><small>@phoneUrl</small><br /><small>@Text["PhoneLinksNote"]</small></figcaption>
-                    </figure>
+                    <FieldHelp About="@(Text["PhoneLinksTitle"])" Note="@($"{phoneUrl} {Text["PhoneLinksNote"]}")">
+                        <figure class="qr" data-qr="@Slot" data-url="@phoneUrl">
+                            @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(phoneUrl))
+                        </figure>
+                    </FieldHelp>
                 }
             </section>
 

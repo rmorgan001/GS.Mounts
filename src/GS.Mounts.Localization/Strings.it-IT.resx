@@ -1705,7 +1705,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Voce, segnali acustici e orologio</value>
   </data>
   <data name="NoticesTray" xml:space="preserve">
-    <value>Notifiche, area di notifica</value>
+    <value>Notifiche, voce, segnali acustici, orologio, area di notifica</value>
   </data>
   <data name="WatchdogCard" xml:space="preserve">
     <value>Controllo dei client</value>

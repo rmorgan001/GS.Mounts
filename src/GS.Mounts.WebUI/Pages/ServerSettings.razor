@@ -57,21 +57,34 @@
                 <label>@Text["AccessPin"] <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" name="NewPin" @bind="_view.NewPin" /></label>
                 <span class="hint">@(_view.PinSet ? Text["PinIsSet"] : Text["PinNotSet"])</span>
             </FieldHelp>
-            @if (_view.PhoneAddress is { } phone)
+            @* With a code to trust the server, the addresses and what the code is for are all in the help button beside it. *@
+            @if (_view.AuthorityAddress is null)
             {
-                <p class="hint">@Text["ServerPhoneAddress", phone]</p>
+                if (_view.PhoneAddress is { } phone)
+                {
+                    <p class="hint">@Text["ServerPhoneAddress", phone]</p>
+                }
+                if (_view.SecureAddress is { } secure)
+                {
+                    <p class="hint">@Text["ServerSecureAddress", secure]</p>
+                }
             }
-            @if (_view.SecureAddress is { } secure)
+            else
             {
-                <p class="hint">@Text["ServerSecureAddress", secure]</p>
-            }
-            @if (_view.AuthorityAddress is { } authority)
-            {
-                <p class="hint">@Text["ServerAuthorityAddress", authority]</p>
-                <figure class="qr" data-qr="trust" data-url="@authority">
-                    @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(authority))
-                    <figcaption><strong>@Text["PhoneLinksTrust"]</strong><br /><small>@Text["PhoneLinksTrustNote"]</small></figcaption>
-                </figure>
+                var authority = _view.AuthorityAddress;
+                var trustNote = string.Join(" ", new[]
+                {
+                    _view.PhoneAddress is { } plain ? Text["ServerPhoneAddress", plain].Value : null,
+                    _view.SecureAddress is { } secured ? Text["ServerSecureAddress", secured].Value : null,
+                    Text["ServerAuthorityAddress", authority].Value,
+                    Text["PhoneLinksTrustNote"].Value
+                }.Where(t => !string.IsNullOrEmpty(t)));
+                <FieldHelp About="@(Text["PhoneLinksTrust"])" Note="@trustNote">
+                    <figure class="qr" data-qr="trust" data-url="@authority">
+                        @((MarkupString)GS.Mounts.WebUI.ViewModels.QrSvg.Of(authority))
+                        <figcaption><strong>@Text["PhoneLinksTrust"]</strong></figcaption>
+                    </figure>
+                </FieldHelp>
             }
             <FieldHelp About="@(Text["HttpsEnabled"])" Note="@Text["HttpsEnabledNote"]">
                 <label class="check"><input type="checkbox" name="HttpsEnabled" @bind="_view.HttpsEnabled" /> @Text["HttpsEnabled"]</label>
@@ -127,19 +140,6 @@
             <FieldHelp About="@(Text["StartWithWindows"])" Note="@Text["HintStartWithWindows"]">
                 <label class="check"><input type="checkbox" name="StartWithWindows" @bind="_view.StartWithWindows" /> @Text["StartWithWindows"]</label>
             </FieldHelp>
-            @if (_support is not null)
-            {
-                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
-                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
-                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
-            </FieldHelp>
-            }
-        </section>
-
-        <PhoneAlertsCard @ref="_phone" />
-
-        <section data-card="voice">
-            <h3>@Text["VoiceBeepsClock"]</h3>
             <FieldHelp About="@(Text["VoiceOn"])" Note="@Text["HintVoiceOn"]">
                 <label class="check"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
             </FieldHelp>
@@ -158,7 +158,16 @@
                     <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
                 </dl>
             </FieldHelp>
+            @if (_support is not null)
+            {
+                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
+                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
+                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+            </FieldHelp>
+            }
         </section>
+
+        <PhoneAlertsCard @ref="_phone" />
 
         @if (_gamepad)
         {

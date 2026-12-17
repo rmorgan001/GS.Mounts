@@ -1705,7 +1705,7 @@ A change takes effect when the server restarts.</value></data>
     <value>Voice, beeps and clock</value>
   </data>
   <data name="NoticesTray" xml:space="preserve">
-    <value>Notices, Tray</value>
+    <value>Notices, Voice, Beeps, Clock, Tray</value>
   </data>
   <data name="WatchdogCard" xml:space="preserve">
     <value>Client watchdog</value>

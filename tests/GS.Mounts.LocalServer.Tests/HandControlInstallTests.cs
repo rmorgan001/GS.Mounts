@@ -240,4 +240,24 @@ public sealed class HandControlInstallTests : IDisposable
         css.ShouldContain("@media (orientation:portrait) and (max-height:760px) {");
         css.ShouldContain("--pcell:clamp(48px, calc((100dvh - 410px) / 3), 96px)");
     }
+
+    [Fact]
+    public async Task Voice_beeps_and_the_clock_are_in_the_notices_and_tray_card_of_the_Server_Settings_page()
+    {
+        var (host, client) = await StartServed(phoneAccess: false);
+        await using var _ = host;
+        using var __ = client;
+
+        var page = await client.GetStringAsync("settings");
+        var alerts = page.IndexOf("data-card=\"alerts\"", StringComparison.Ordinal);
+        var next = page.IndexOf("</section>", alerts, StringComparison.Ordinal);
+
+        page.ShouldNotContain("data-card=\"voice\"");
+        foreach (var name in new[] { "VoiceOn", "AllowBeeps", "BeepFrequency", "BeepDuration" })
+        {
+            var at = page.IndexOf($"name=\"{name}\"", StringComparison.Ordinal);
+            at.ShouldBeGreaterThan(alerts);
+            at.ShouldBeLessThan(next);
+        }
+    }
 }
