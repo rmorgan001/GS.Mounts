@@ -380,14 +380,24 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     public void Disconnect(long client) => Wait(DisconnectAsync(client), "disconnect");
 
     /// <summary>The same without waiting.</summary>
-    public Task DisconnectAsync(long client) => Enqueue(client, () =>
+    public Task DisconnectAsync(long client) => DisconnectAsync(client, lost: false);
+
+    // A client that is lost, not one that disconnected, does not close a mount the watchdog is yet to deal with:
+    // a crash is not a disconnect, and Rule 2 parks it after the gone-time.
+    private Task DisconnectAsync(long client, bool lost) => Enqueue(client, () =>
     {
         // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
         _watchdog?.ClientGone(client);
         _clients.Remove(client);
         // The owner has done with it: no longer a fault but a choice.
         if (client == Web.MountPanel.Client) _lostToFault = false;
-        if (_clients.Count == 0) Close();
+        if (_clients.Count != 0) return;
+        if (lost && _watchdog?.WouldAct() == true)
+        {
+            Log($"Client {client} was lost with the mount still going: left open for the watchdog");
+            return;
+        }
+        Close();
     });
 
     /// <summary>A client has gone without disconnecting. Does not wait, as it is called from a finalizer.</summary>
@@ -396,7 +406,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // Held across both, as an exception on the finalizer thread would end the process.
         lock (_gate)
         {
-            if (!_disposed) DisconnectAsync(client);
+            if (!_disposed) DisconnectAsync(client, lost: true);
         }
     }
 

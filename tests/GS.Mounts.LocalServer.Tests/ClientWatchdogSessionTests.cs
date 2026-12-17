@@ -214,6 +214,74 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         GC.KeepAlive(other);
     }
 
+    private Telescope1 Tracking()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        return telescope;
+    }
+
+    [Fact]
+    public void A_released_last_client_leaves_a_tracking_mount_open_for_rule_2()
+    {
+        var telescope = Tracking();
+
+        // What the finalizer of a client that crashed does: a crash is not a disconnect.
+        Session.Release(telescope.InstanceId);
+
+        Wait(() => !Session.Clients.Contains(telescope.InstanceId), "the client to be dropped");
+        Session.IsOpen.ShouldBeTrue();
+        Session.Watchdog.ShouldNotBeNull();
+        Session.Mount.Layer.Tracking.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_clean_disconnect_of_the_last_client_still_closes_a_tracking_mount()
+    {
+        var telescope = Tracking();
+
+        telescope.Connected = false;
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+    }
+
+    [Fact]
+    public void A_released_last_client_closes_a_parked_mount()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        telescope.Park();
+        Wait(() => telescope.AtPark, "the mount to park");
+
+        Session.Release(telescope.InstanceId);
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+    }
+
+    [Fact]
+    public void A_released_last_client_closes_the_mount_when_the_watchdog_is_off()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = false } });
+        var telescope = Tracking();
+
+        Session.Release(telescope.InstanceId);
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+    }
+
+    [Fact]
+    public void A_released_last_client_closes_the_mount_when_nothing_would_act_on_it()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, GoneMinutes = null } });
+        var telescope = Tracking();
+
+        Session.Release(telescope.InstanceId);
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+    }
+
     [Fact]
     public void A_move_by_the_pages_or_a_hand_control_is_not_watched()
     {

@@ -29,6 +29,10 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 
 **Setting.** `WatchProcesses`, on by default (only has an effect when the watchdog is on), a checkbox on the card with a tip in five languages. An old file loads with it on.
 
+## A lost client does not close the mount (added Dec 17)
+
+When a client's COM object is released without a disconnect (its program crashed or was killed, and Windows has run it down), the last such client no longer closes the mount if Rule 2 has something to do: the watchdog is on, the gone-time is set, and the mount is unparked and tracking or moving. The mount stays open and Rule 2 parks it (or stops tracking) after the gone-time. A client's own disconnect still closes the mount, and so does a lost client when the mount is parked or idle, the watchdog is off, or the gone-time is off. After Rule 2 has acted the mount stays open until a client connects and disconnects, or the server ends; closing it then is not done.
+
 ## Not in the watchdog
 
 - Out of scope as in the spec: GoTo slews and pulse guides, motion the mount reports as idle, Alpaca.

@@ -170,6 +170,16 @@ public sealed class ClientWatchdog : IDisposable
     /// <summary>The clock timestamp of the last use of the web pages, or 0.</summary>
     public long LastUiTouch => Volatile.Read(ref _ui);
 
+    /// <summary>
+    /// Rule 2 has something to do: the mount is left going and would be parked, or have tracking stopped, when the
+    /// clients have been gone long enough. A mount in that state is not closed because its last client was lost.
+    /// </summary>
+    public bool WouldAct()
+    {
+        var settings = _settings();
+        return settings.On && Armed(settings);
+    }
+
     /// <summary>The mount was unparked, by anyone: the time to act starts from now.</summary>
     public void Unparked() => Volatile.Write(ref _unparked, _ticks());
 
