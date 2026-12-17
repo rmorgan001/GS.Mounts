@@ -22,10 +22,12 @@ stages. This note records what each stage built, the rulings made on the way, an
   `ServerSettings.AccessCodeHash` is kept as the marker the validator asks for (a hash of the PIN typed); the PIN
   itself lives in the secret store.
 - **Pages.** `/hc` lists the configured mounts (one mount redirects to it; the last mount used is reopened;
-  `/hc?choose` always lists). `/hc/{slot}` has the status strip, the four rate chips (1x, 16x, 128x sidereal, and the
-  mount's fastest, each mapped to the mount's nearest rate), the pad, Park and Tracking, Stop, per-device Reverse N/S
-  and E/W and Red mode (in the browser), and the park picker. Layout is by CSS only: portrait stacks, landscape puts the
-  pad left.
+  `/hc?choose` always lists). `/hc/{slot}` has the status strip, the four rate buttons (each one of the mount's move
+  rates, named for it, with its speed under the name; see Rates), the pad, Park and Tracking, Stop, per-device Reverse N/S
+  and E/W and Red mode (in the browser), and the park picker. Layout is by CSS only: portrait stacks (the pad grows with the width, and on a short phone takes the
+  height that is left); landscape puts the pad left and the rest on the right, made to fit a screen as short as 360 px.
+  Columns can shrink below their text so nothing is wider than the screen. Checked at 390x844, 360x640, 844x390, 667x375
+  and 640x360.
 - **Safety.** `handcontrol.js` owns the pointer events and sends a heartbeat every 100 ms for each held axis.
   `HandControlSession` lets go of an axis that has been quiet for 300 ms and logs "HandControlHeartbeatLost". Page
   hidden, blur, pagehide, `pointercancel` and lost capture release in the browser; a dropped circuit releases on the
@@ -104,9 +106,13 @@ stages. This note records what each stage built, the rulings made on the way, an
   ("Rate 4"), with its value in the tooltip and in the status. *Ruling:* on the mount's setup page and not Server Settings:
   they are per mount, and that page holds the mount's rates. A choice is a rate number, so editing the rates changes what the
   button moves at.
-- **Overview** shows, when network access is on, a QR code for each mount that lets phones in and a "Trust this server" code
-  (the certificate, over HTTP). The codes are drawn here (`Net.Codecrete.QrCodeGenerator`, MIT, no dependencies) and carry
-  no PIN. The Overview also warns of addresses shut out for wrong PINs.
+- **QR codes.** *Changed:* they are no longer on the Overview. A mount's code is on **its setup page, beside the Phone
+  access switch** (shown when Phone access is on); the "Trust this server" code (the certificate, over HTTP) is on **Server
+  Settings**. Each shows only the code and its title; the addresses and what the code is for are all in a help button beside
+  it. The codes are drawn here (`Net.Codecrete.QrCodeGenerator`, MIT, no dependencies) and carry no PIN. The Overview keeps
+  only the warning of addresses shut out for wrong PINs.
+- **Server Settings cards.** *Changed:* Voice, beeps and clock are in the Notices and tray card (now "Notices, Voice, Beeps,
+  Clock, Tray"); the separate card is gone.
 - **Plain to secure.** With the secure pages on (`HttpsEnabled`, on to start with; off in Server Settings) a phone that asks
   for `/hc` over HTTP is sent to HTTPS (307). The certificate, the manifest, the icons and the scripts stay on HTTP, so a new
   phone can fetch the certificate first. This computer is never redirected.
