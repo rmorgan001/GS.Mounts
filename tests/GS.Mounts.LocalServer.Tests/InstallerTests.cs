@@ -57,7 +57,7 @@ public sealed class InstallerTests
         Setting("ArchitecturesInstallIn64BitMode").ShouldBe("x64compatible");
         Setting("DefaultDirName").ShouldBe(@"{commoncf}\ASCOM\Telescope\GreenSwampMounts");
         Setting("UninstallFilesDir").ShouldBe(@"{commoncf}\ASCOM\Uninstall\Telescope\GreenSwampMounts");
-        Setting("OutputBaseFilename").ShouldBe("GreenSwampMounts{#MyAppVersion}Setup");
+        Setting("OutputBaseFilename").ShouldBe("GSMounts-{#MyAppVersion}Setup");
     }
 
     [Fact]

@@ -22,7 +22,7 @@ AppVersion={#MyAppVersion}
 AppPublisher=Rob Morgan
 VersionInfoVersion={#MyAppVersion}
 OutputDir=..\out\installer
-OutputBaseFilename=GreenSwampMounts{#MyAppVersion}Setup
+OutputBaseFilename=GSMounts-{#MyAppVersion}Setup
 ; "x64compatible" is Inno Setup 6.3 and later; older versions know only "x64".
 #if Ver >= 0x06030000
 ArchitecturesAllowed=x64compatible
