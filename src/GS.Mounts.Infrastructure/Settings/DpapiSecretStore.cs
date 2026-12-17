@@ -32,7 +32,7 @@ public sealed class DpapiSecretStore : ISecretStore
                 _secrets = JsonSerializer.Deserialize<Dictionary<string, string>>(plain) ?? [];
                 return;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 6)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 11)
             {
                 Thread.Sleep(100);
             }

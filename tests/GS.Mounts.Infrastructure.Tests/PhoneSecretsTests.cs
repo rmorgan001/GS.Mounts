@@ -73,11 +73,13 @@ public sealed class PhoneSecretsTests : IDisposable
         Store().Set(SecretNames.NtfyToken, Token);
         var path = Path.Combine(Folder, "secrets.dat");
         var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
-        _ = Task.Run(async () =>
+        // Let go on a thread of its own, a moment after the store begins to read: the pool may be slow to start.
+        var letGo = new Thread(() =>
         {
-            await Task.Delay(250);
+            Thread.Sleep(150);
             held.Dispose();
         });
+        letGo.Start();
 
         var read = Store();
 

@@ -49,6 +49,33 @@ public sealed class MountLinkLaneTests
         h.Transport.Written.ShouldBe(["first\r", "E1\r", "E2\r", "N1\r", "N2\r"]);
     }
 
+    // On a line that has gone silent a Set is asked again twice: a stop that is waiting does not wait for that.
+    // (A query is given up for a stop as it waits, and asked again after it.)
+    [Fact]
+    public void A_stop_does_not_wait_for_the_retries_of_a_set_that_gets_no_answer()
+    {
+        using var h = new LinkHarness();
+        var hold = h.Transport.ExpectHeld("S1\r");
+        h.Transport.Expect("X\r", (1, Ok));
+        var silent = h.Request("S1\r", RequestKind.Set, retries: 2);
+        h.Link.Submit(silent);
+        Wait(() => h.Transport.Written.Count == 1);
+        var stop = h.Request("X\r", RequestKind.Stop, lane: Lane.Express);
+        h.Link.Submit(stop);
+        // Only now does the silence begin: the stop is already waiting.
+        hold.Set();
+
+        // Time passes until the silent request has given up, however it does.
+        SpinWait.SpinUntil(() =>
+        {
+            h.Clock.Advance(TimeSpan.FromMilliseconds(50));
+            return stop.Done.Task.IsCompleted;
+        }, TimeSpan.FromSeconds(5)).ShouldBeTrue("the stop was never sent");
+
+        h.Transport.Written.ShouldBe(["S1\r", "X\r"], "no second try of the silent request before the stop");
+        LinkHarness.Result(silent).Status.ShouldBe(ReplyStatus.NoReply);
+    }
+
     // The second of a pulse's two commands waits on the first, which says nothing of the lane.
     [Fact]
     public void Only_the_first_of_a_group_counts_as_having_waited()

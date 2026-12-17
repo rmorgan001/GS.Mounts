@@ -295,7 +295,8 @@ public sealed class MountLink : IMountLink, IDisposable
                 return false;
             }
             // The line is clear now, so what may be retried is asked once more without using up an attempt.
-            if (secondReply && !sentAgain && !_stopping && request.Kind is RequestKind.Query or RequestKind.Set)
+            if (secondReply && !sentAgain && !_stopping && !StopWaiting(request)
+                && request.Kind is RequestKind.Query or RequestKind.Set)
             {
                 sentAgain = true;
                 attempt--;
@@ -305,7 +306,9 @@ public sealed class MountLink : IMountLink, IDisposable
             var answered = response.Status is ReplyStatus.Ok or ReplyStatus.DeviceError;
             // A refused stop is not an answer to settle for: it is asked again.
             var refusedStop = request.Kind == RequestKind.Stop && response.Status == ReplyStatus.DeviceError;
-            if ((answered && !refusedStop) || attempt >= retries || _stopping)
+            // A stop that is waiting does not wait for another try of what has had no answer: a line that has gone
+            // silent would hold it for every attempt.
+            if ((answered && !refusedStop) || attempt >= retries || _stopping || StopWaiting(request))
             {
                 // A flagged reply is usable, but the line still needed recovery.
                 request.CompleteTicks = _clock.GetTimestamp();
@@ -391,6 +394,10 @@ public sealed class MountLink : IMountLink, IDisposable
             return new MountResponse(request.Seq, ReplyStatus.NoReply, [], e.Message);
         }
     }
+
+    // A stop is in the express lane and the request in hand is not one: its next attempt is not to be made first.
+    private bool StopWaiting(MountRequest request) =>
+        request.Kind != RequestKind.Stop && !_express.IsEmpty && _express.Any(group => group[0].Kind == RequestKind.Stop);
 
     private bool StopOverdue(MountRequest waiting) =>
         !_express.IsEmpty
