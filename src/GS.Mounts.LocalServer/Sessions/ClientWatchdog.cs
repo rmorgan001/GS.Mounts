@@ -235,9 +235,13 @@ public sealed class ClientWatchdog : IDisposable
         var known = _clients.Snapshot();
         foreach (var client in known.Where(c => c.Unreadable && _unreadable.Add(c.Client)))
             _log($"Watchdog: could not tell which program client {client.Client} is; its calls are all there is to go by");
-        foreach (var program in known.Where(c => c.Identity is not null).GroupBy(c => c.Identity!.Pid))
+        // A client that is no longer connected (its program calls on after disconnecting, to dispose its object) is
+        // dropped without a word: it left, it did not exit.
+        foreach (var left in known.Where(c => c.Identity is not null && !_clients.Contains(c.Client)))
+            _clients.Forget(left.Client);
+        foreach (var program in known.Where(c => c.Identity is not null && _clients.Contains(c.Client)).GroupBy(c => c.Identity!))
         {
-            var identity = program.First().Identity!;
+            var identity = program.Key;
             foreach (var client in program) _names[client.Client] = identity.Name;
             var running = true;
             try

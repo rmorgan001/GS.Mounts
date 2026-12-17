@@ -140,6 +140,8 @@ public sealed class ClientProcessIdentityTests : IDisposable
         _ = telescope.Name;
 
         _table.IdentifyCalls.ShouldBe(0);
+        _h.Session(1).Clients.Snapshot().Single().Identity.ShouldBeNull();
+        _h.Session(1).Clients.NeedsIdentity(telescope.InstanceId).ShouldBeFalse();
     }
 
     [Fact]

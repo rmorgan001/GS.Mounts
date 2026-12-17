@@ -86,7 +86,8 @@ public sealed class ClientWatchdogExitTests : IDisposable
 
         _r.Pass(5);
 
-        Exited.ShouldHaveSingleItem();
+        // A repeated raise of one open alert is merged and counted, so the count says how many were raised.
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
     }
 
     [Fact]
@@ -152,7 +153,7 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Pass(1);
 
         _r.Target.Calls.ShouldBe(["stop Axis1"]);
-        Exited.ShouldHaveSingleItem();
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
         _r.Clients.Snapshot().ShouldBeEmpty();
     }
 
@@ -183,6 +184,69 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Processes.Exit(4321);
         _r.Pass(1);
         Exited.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_table_that_throws_does_not_stop_Rule_1_from_running_in_the_same_check()
+    {
+        Client(7);
+        Moves(7);
+        _r.Processes.Throw = true;
+
+        _r.Pass(11);
+
+        _r.Target.Calls.ShouldBe(["stop Axis1"]);
+    }
+
+    [Fact]
+    public void A_client_that_disconnected_and_then_called_again_is_dropped_without_a_word()
+    {
+        Client(7);
+        _r.Clients.Remove(7);
+        // The program disposes its object after disconnecting: that call records the client again.
+        _r.Call(7);
+        _r.Clients.SetIdentity(7, new ProcessIdentity(4321, "NINA", 777));
+
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+
+        Exited.ShouldBeEmpty();
+        _r.Clients.Snapshot().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_dead_programs_entry_does_not_take_a_live_one_that_has_its_id()
+    {
+        Client(7);
+        // The id was reused by a new program that started later; the dead one's entry lingered.
+        var live = new ProcessIdentity(4321, "NINA", 778);
+        _r.Processes.Add(live);
+        _r.Clients.Add(8);
+        _r.Call(8);
+        _r.Clients.SetIdentity(8, live);
+        Moves(8);
+
+        _r.Pass(1);
+
+        _r.Target.Calls.ShouldBeEmpty();
+        _r.Clients.Snapshot().ShouldHaveSingleItem().Client.ShouldBe(8);
+    }
+
+    [Fact]
+    public void The_name_survives_a_stop_that_finishes_after_the_entry_is_forgotten()
+    {
+        var finish = new TaskCompletionSource<bool>();
+        _r.Target.OnStopAxis = _ => finish.Task;
+        Client(7);
+        Moves(7);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+        _r.Clients.Snapshot().ShouldBeEmpty();
+        finish.SetResult(true);
+        SessionHarness.Until(() => _r.Open(AlertCatalog.WatchdogMoveAxis(1)).Count > 0, "the stop to be reported");
+
+        _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA exited");
     }
 
     [Fact]
