@@ -48,8 +48,11 @@ jobs:
           }
           "props=$($props -join ' ')" >> $env:GITHUB_OUTPUT
 
-      # A version tag also writes its version into Directory.Build.props (on this runner only; nothing is committed).
-      - name: Put the tag's version in Directory.Build.props
+      # A version tag also writes its version into Directory.Build.props and the installer script, on this runner only
+      # (nothing is committed). Both, because a test requires the version the program shows to be the installer's.
+      # The installer script is UTF-8 with a BOM, which Inno Setup needs for its Chinese text, so it is written back with
+      # the BOM; its line endings are kept.
+      - name: Put the tag's version in Directory.Build.props and the installer script
         if: github.ref_type == 'tag'
         shell: pwsh
         run: |
@@ -58,6 +61,11 @@ jobs:
           $new = [regex]::Replace($text, '<Version>[^<]*</Version>', "<Version>$version</Version>")
           if ($new -eq $text -and $text -notmatch "<Version>$([regex]::Escape($version))</Version>") { throw 'No <Version> in Directory.Build.props' }
           Set-Content Directory.Build.props $new -NoNewline -Encoding utf8NoBOM
+          $iss = 'installer\GreenSwampMountsSetup.iss'
+          $text = Get-Content $iss -Raw
+          $new = [regex]::Replace($text, '(#define MyAppVersion ")[^"]*(")', "`${1}$version`$2")
+          if ($new -eq $text -and $text -notmatch [regex]::Escape("#define MyAppVersion `"$version`"")) { throw 'No MyAppVersion in the installer script' }
+          Set-Content $iss $new -NoNewline -Encoding utf8BOM
 
       - run: dotnet build GS.Mounts.sln -c Release ${{ steps.version.outputs.props }}
       # One project at a time: together they load the runner so that the tests of real timing fail.
