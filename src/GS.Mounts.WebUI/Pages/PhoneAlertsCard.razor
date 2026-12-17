@@ -1,0 +1,226 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+
+@if (_view is not null)
+{
+    <section data-card="phone" class="phone-alerts">
+        <h3>@Text["PhoneAlerts"]</h3>
+        @if (_view.ErrorMessage is { } error)
+        {
+            <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>
+        }
+        @if (_view.SecretsProblem is { } unreadable)
+        {
+            <p role="alert"><small>@unreadable</small></p>
+        }
+        <FieldHelp About="@(Text["PhoneOn"])" Note="@Text["HintPhoneOn"]">
+            <label class="check"><input type="checkbox" name="PhoneOn" @bind="_view.On" /> @Text["PhoneOn"]</label>
+        </FieldHelp>
+
+        <div class="row phone-channel">
+            <FieldHelp About="@("ntfy")" Note="@Text["HintPhoneNtfy"]">
+                <label class="check"><input type="checkbox" name="PhoneNtfyOn" @bind="_view.NtfyOn" /> @Text["PhoneUse", "ntfy"]</label>
+            </FieldHelp>
+            <button type="button" @onclick="@(() => _open = "ntfy")" title="@Text["HintPhoneChannelSettings"]">@Text["PhoneChannelSettings"]</button>
+            <small>@Last(ChannelSet.Ntfy)</small>
+        </div>
+        <div class="row phone-channel">
+            <FieldHelp About="@("Pushover")" Note="@Text["HintPhonePushover"]">
+                <label class="check"><input type="checkbox" name="PhonePushoverOn" @bind="_view.PushoverOn" /> @Text["PhoneUse", "Pushover"]</label>
+            </FieldHelp>
+            <button type="button" @onclick="@(() => _open = "Pushover")" title="@Text["HintPhoneChannelSettings"]">@Text["PhoneChannelSettings"]</button>
+            <small>@Last(ChannelSet.Pushover)</small>
+        </div>
+        <div class="row phone-channel">
+            <FieldHelp About="@("Webhook")" Note="@Text["HintPhoneWebhook"]">
+                <label class="check"><input type="checkbox" name="PhoneWebhookOn" @bind="_view.WebhookOn" /> @Text["PhoneUse", "Webhook"]</label>
+            </FieldHelp>
+            <button type="button" @onclick="@(() => _open = "Webhook")" title="@Text["HintPhoneChannelSettings"]">@Text["PhoneChannelSettings"]</button>
+            <small>@Last(ChannelSet.Webhook)</small>
+        </div>
+
+        <FieldHelp About="@(Text["PhoneGroups"])" Note="@Text["HintPhoneGroups"]">
+            <table class="phone-groups">
+                <thead>
+                    <tr><th></th><th>ntfy</th><th>Pushover</th><th>Webhook</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var group in Enum.GetValues<AlertGroup>())
+                    {
+                        <tr>
+                            <th scope="row">@Text["PhoneGroup" + group]</th>
+                            @foreach (var channel in Channels)
+                            {
+                                <td>
+                                    <input type="checkbox" name="phone-@group-@channel" aria-label="@Text["PhoneGroup" + group] @channel"
+                                           checked="@_view.Has(group, channel)" disabled="@(group == AlertGroup.LimitHit)"
+                                           @onchange="e => _view.Set(group, channel, e.Value is true)" />
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </FieldHelp>
+        <FieldHelp About="@(Text["PhoneCooldown"])" Note="@Text["HintPhoneCooldown"]">
+            <label>@Text["PhoneCooldown"] <input type="text" inputmode="numeric" name="PhoneCooldown" @bind="_view.Cooldown" /></label>
+        </FieldHelp>
+        <FieldHelp About="@(Text["PhoneCleared"])" Note="@Text["HintPhoneCleared"]">
+            <label class="check"><input type="checkbox" name="PhoneCleared" @bind="_view.SendCleared" /> @Text["PhoneCleared"]</label>
+        </FieldHelp>
+        @if (_open is { } which)
+        {
+            <div class="confirm-backdrop" @onkeydown="Key">
+                <div class="confirm setup-box phone-dialog" role="dialog" aria-modal="true" aria-label="@which">
+                    <h3>@which</h3>
+                    @if (_view.ErrorMessage is { } refused)
+                    {
+                        <p role="alert"><small>@refused</small></p>
+                    }
+                    @switch (which)
+                    {
+                        case "ntfy":
+                            <label>@Text["PhoneServerAddress"] <input type="text" name="PhoneNtfyServer" @bind="_view.NtfyServer" /></label>
+                            <FieldHelp About="@(Text["PhoneTopic"])" Note="@Text["HintPhoneTopic"]">
+                                <label class="phone-topic">@Text["PhoneTopic"]
+                                    <span>
+                                        <input type="text" name="PhoneNtfyTopic" @bind="_view.NtfyTopic" />
+                                        <button type="button" @onclick="_view.RandomTopic" title="@Text["HintPhoneRandomTopic"]">@Text["PhoneRandomTopic"]</button>
+                                    </span>
+                                </label>
+                            </FieldHelp>
+                            @if (_view.TopicIsWeak)
+                            {
+                                <p><small>@Text["PhoneWeakTopic"]</small></p>
+                            }
+                            @Secret(SecretNames.NtfyToken, "PhoneToken", "PhoneNtfyToken", _view.NtfyToken, v => _view.NtfyToken = v)
+                            @Test(ChannelSet.Ntfy)
+                            break;
+                        case "Pushover":
+                            @Secret(SecretNames.PushoverApp, "PhoneAppToken", "PhonePushoverApp", _view.PushoverApp, v => _view.PushoverApp = v)
+                            @Secret(SecretNames.PushoverUser, "PhoneUserKey", "PhonePushoverUser", _view.PushoverUser, v => _view.PushoverUser = v)
+                            <label>@Text["PhoneDevice"] <input type="text" name="PhoneDevice" @bind="_view.Device" /></label>
+                            <FieldHelp About="@(Text["PhoneEmergency"])" Note="@Text["HintPhoneEmergency"]">
+                                <label class="check"><input type="checkbox" name="PhoneEmergency" @bind="_view.Emergency" /> @Text["PhoneEmergency"]</label>
+                            </FieldHelp>
+                            <div class="row phone-pair">
+                                <label>@Text["PhoneRetry"] <input type="text" inputmode="numeric" name="PhoneRetry" @bind="_view.Retry" /></label>
+                                <label>@Text["PhoneExpire"] <input type="text" inputmode="numeric" name="PhoneExpire" @bind="_view.Expire" /></label>
+                            </div>
+                            @Test(ChannelSet.Pushover)
+                            break;
+                        default:
+                            @Secret(SecretNames.WebhookUrl, "PhoneAddress", "PhoneWebhookUrl", _view.WebhookUrl, v => _view.WebhookUrl = v)
+                            <label>@Text["PhoneFormat"]
+                                <select name="PhoneFormat" @bind="_view.Format">
+                                    <option value="@WebhookFormat.GsMounts">GS.Mounts JSON</option>
+                                    <option value="@WebhookFormat.Discord">Discord</option>
+                                    <option value="@WebhookFormat.Slack">Slack</option>
+                                </select>
+                            </label>
+                            @Secret(SecretNames.WebhookSecret, "PhoneSecret", "PhoneWebhookSecret", _view.WebhookSecret, v => _view.WebhookSecret = v)
+                            <div class="phone-headers">
+                                <FieldHelp About="@(Text["PhoneHeaders"])" Note="@Text["HintPhoneHeaders"]">
+                                    <strong>@Text["PhoneHeaders"]</strong>
+                                </FieldHelp>
+                                @foreach (var header in _view.Headers)
+                                {
+                                    var name = header.Name.Trim();
+                                    <div class="row" @key="header">
+                                        <label>@Text["PhoneHeaderName"] <input type="text" @bind="header.Name" /></label>
+                                        <label>@Text["PhoneHeaderValue"] (@Said(name.Length > 0 && _view.IsSet(SecretNames.Header(name))))
+                                            <input type="password" autocomplete="new-password" @bind="header.Value" />
+                                        </label>
+                                        <button type="button" @onclick="() => _view.RemoveHeader(header)" title="@Text["HintPhoneRemove"]">@Text["PhoneRemove"]</button>
+                                    </div>
+                                }
+                                <div class="row"><button type="button" @onclick="_view.AddHeader" title="@Text["HintPhoneAddHeader"]">@Text["PhoneAddHeader"]</button></div>
+                            </div>
+                            @Test(ChannelSet.Webhook)
+                            break;
+                    }
+                </div>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private static readonly ChannelSet[] Channels = [ChannelSet.Ntfy, ChannelSet.Pushover, ChannelSet.Webhook];
+
+    private PhoneAlertsViewModel? _view;
+    private bool _testing;
+    // The channel whose settings are open.
+    private string? _open;
+
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _open = null;
+    }
+
+    private string Last(ChannelSet channel)
+    {
+        if (_view!.Tested == channel && _view.TestSent == channel) return Text["PhoneTestOk"];
+        if (_view.Tested == channel && _view.TestProblem is { } problem) return problem;
+        var status = _view.Status(channel);
+        return status.LastFailure is { } failure ? Text["PhoneLastFailure", failure]
+            : status.LastSentUtc is { } sent ? Text["PhoneLastSent", sent.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)]
+            : "";
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(IPhoneSetup)) is IPhoneSetup setup)
+            _view = new PhoneAlertsViewModel(setup) { Failed = Services.FailuresOf(null) };
+    }
+
+    /// <summary>Saves what is shown. False, with a message in the card, if it was refused.</summary>
+    public bool Save() => _view?.Save() ?? true;
+
+    /// <summary>Takes the saved settings again, after they are changed from elsewhere.</summary>
+    public void Reload()
+    {
+        _view?.Load();
+        StateHasChanged();
+    }
+
+    private string Said(bool set) => Text[set ? "PhoneSet" : "PhoneNotSet"];
+
+    // A secret is only ever typed here; the saved one is never sent to the page.
+    private RenderFragment Secret(string name, string label, string field, string typed, Action<string> keep) =>
+        @<div class="row">
+            <label>@Text[label] (@Said(_view!.IsSet(name)))
+                <input type="password" autocomplete="new-password" name="@field" value="@typed"
+                       @onchange="e => keep(e.Value?.ToString() ?? string.Empty)" />
+            </label>
+            @if (_view.IsSet(name))
+            {
+                <button type="button" @onclick="() => _view.Remove(name)" title="@Text["HintPhoneRemove"]">@Text["PhoneRemove"]</button>
+            }
+        </div>;
+
+    private RenderFragment Test(ChannelSet channel) =>
+        @<div class="phone-actions">
+            <small>@Last(channel)</small>
+            <button type="button" disabled="@_testing" @onclick="() => Send(channel)" title="@Text["HintPhoneSendTest"]">@Text["PhoneSendTest"]</button>
+            <button type="button" @onclick="() => _open = null" title="@Text["HintPhoneDone"]">@Text["PhoneDone"]</button>
+        </div>;
+
+    private async Task Send(ChannelSet channel)
+    {
+        _testing = true;
+        try
+        {
+            await _view!.TestAsync(channel);
+        }
+        finally
+        {
+            _testing = false;
+        }
+    }
+}

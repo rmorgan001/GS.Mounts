@@ -62,7 +62,7 @@ public sealed class AlertCatalogTests : IDisposable
 
         var found = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        && Path.GetFileName(f) != "AlertCatalog.cs")
+                        && Path.GetFileName(f) is not ("AlertCatalog.cs" or "AlertGroups.cs"))
             .SelectMany(f => File.ReadLines(f).Where(l => written.IsMatch(l))
                 .Select(l => $"{Path.GetFileName(f)}: {l.Trim()}"));
 

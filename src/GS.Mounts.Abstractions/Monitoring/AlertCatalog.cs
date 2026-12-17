@@ -90,6 +90,9 @@ public static class AlertCatalog
         new("slot{n}.site.hemisphere", AlertSeverity.Warning, Event, None),
         new("slot{n}.autohome", AlertSeverity.Info, Event, None),
         new("slot{n}.woke", AlertSeverity.Info, Event, None),
+        new("slot{n}.park.done", AlertSeverity.Info, Event, None),
+        // A phone alert channel that cannot send. Never sent to the phone itself.
+        new("server.phone.*", AlertSeverity.Warning, Condition, None),
         new("voice.{n}", AlertSeverity.Warning, Event, None),
         new("page.*", AlertSeverity.Warning, Event, None),
         // Logged errors of what the link check, or a snap port's own alert, already shows.
@@ -171,6 +174,10 @@ public static class AlertCatalog
     public static string Woke(int slot) => $"slot{slot}.woke";
     /// <summary>The key: voice.</summary>
     public static string Voice(int slot) => $"voice.{slot}";
+    /// <summary>A park of a slot was completed.</summary>
+    public static string ParkDone(int slot) => $"slot{slot}.park.done";
+    /// <summary>A phone alert channel cannot send, or is near its allowance.</summary>
+    public static string Phone(string name) => $"server.phone.{name}";
 
     /// <summary>The start of the key of a failure a page reported.</summary>
     public const string PagePrefix = "page.";

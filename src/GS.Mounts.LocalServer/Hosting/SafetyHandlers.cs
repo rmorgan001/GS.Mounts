@@ -44,11 +44,13 @@ public sealed class SafetyHandlers : IDisposable
     private readonly IMonitor _monitor;
 
     private readonly IAlertService? _alerts;
+    private readonly Action<Alert>? _crashed;
 
     public SafetyHandlers(ISystemEvents events, SlotManager slots, ServerLifetime lifetime, IMonitor monitor,
-        IAlertService? alerts = null)
+        IAlertService? alerts = null, Action<Alert>? crashed = null)
     {
         _alerts = alerts;
+        _crashed = crashed;
         _events = events;
         _slots = slots;
         _lifetime = lifetime;
@@ -71,13 +73,15 @@ public sealed class SafetyHandlers : IDisposable
         _slots.EmergencyShutdownAll(Deadline);
         Log(MonitorType.Warning, $"The process is ending ({reason}); the mounts were stopped");
         // A sign-out or shutdown asked for by someone is not a failure; a crash is.
-        _alerts?.Raise(AlertCatalog.EmergencyStop,
+        var stopped = _alerts?.Raise(AlertCatalog.EmergencyStop,
             reason.Contains("exception", StringComparison.OrdinalIgnoreCase)
                 ? AlertSeverity.Critical
                 : AlertSeverity.Warning,
             null, "Safety", $"The process is ending ({reason}); the mounts were stopped", lasting: false);
         // A crash ends the process before anything is closed.
         _alerts?.Save();
+        // Told before the process is gone, which it may be at once.
+        if (stopped is { Severity: AlertSeverity.Critical }) _crashed?.Invoke(stopped);
         _lifetime.RequestShutdown();
     }
 

@@ -25,6 +25,7 @@ using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Timing;
 using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Alerts.Phone;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Sessions;
@@ -54,7 +55,8 @@ internal static class Server
         LogSource logs, Func<string> language, SiteManager sites, Abstractions.Ui.ISpeech speech,
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
         Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad,
-        Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts)
+        Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts,
+        Abstractions.Ui.IPhoneSetup phone)
     {
         try
         {
@@ -62,7 +64,7 @@ internal static class Server
                 port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
                 files, support, alerts, preferences, new WindowsComputerClock(),
-                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts).GetAwaiter().GetResult();
+                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -314,7 +316,23 @@ internal static class Server
 
             // Listening before anything can be commanded.
             using var events = new WindowsEvents();
-            using var safety = new SafetyHandlers(events, slots, lifetime, monitor, alerts);
+            // Ends before the mounts it asks about and the alerts it listens to. With the mounts all simulated
+            // nothing is written, the secrets included.
+            var secrets = new DpapiSecretStore(location.SimulateAll ? null : location.DataFolder);
+            using var http = new HttpClient();
+            PhoneAlertSettings PhoneSettings() => settings.Server.PhoneAlerts;
+            Abstractions.Monitoring.IAlertSender[] senders =
+            [
+                new NtfySender(http, PhoneSettings, secrets), new PushoverSender(http, PhoneSettings, secrets),
+                new WebhookSender(http, PhoneSettings, secrets)
+            ];
+            using var phone = new Phone.PhoneAlerts(
+                alerts,
+                new Phone.PhoneRules(PhoneSettings, slot => slots[slot].IsRunning, Phone.PhoneText.Group,
+                    alerts.LastSaved),
+                senders, TimeProvider.System, events);
+            using var safety = new SafetyHandlers(events, slots, lifetime, monitor, alerts,
+                alert => phone.SendNow(alert, TimeSpan.FromSeconds(3)));
             events.Start();
             // The address is known only once the server has started, which is before anyone can ask for setup.
             Uri? address = null;
@@ -339,7 +357,8 @@ internal static class Server
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
-                new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow));
+                new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
+                new PhoneSetup(settings, secrets, senders, phone.Status));
             address = ui?.Address;
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.

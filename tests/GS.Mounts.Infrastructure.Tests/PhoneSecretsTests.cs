@@ -1,0 +1,87 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>Where the phone alerts' tokens are kept (docs/specs/phone-alerts.md).</summary>
+public sealed class PhoneSecretsTests : IDisposable
+{
+    private const string Token = "tk_do_not_leak_this";
+
+    private readonly TempDirectory _folder = new();
+
+    public void Dispose() => _folder.Dispose();
+
+    private string Folder => _folder.File("data");
+
+    private DpapiSecretStore Store() => new(Folder);
+
+    [Fact]
+    public void A_secret_is_read_back_by_a_new_store()
+    {
+        Store().Set(SecretNames.NtfyToken, Token);
+
+        var read = Store();
+
+        read.Get(SecretNames.NtfyToken).ShouldBe(Token);
+        read.Names.ShouldBe([SecretNames.NtfyToken]);
+        read.Problem.ShouldBeNull();
+        read.Set(SecretNames.NtfyToken, "");
+        Store().Names.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_file_does_not_hold_the_secret_as_text()
+    {
+        Store().Set(SecretNames.NtfyToken, Token);
+
+        File.ReadAllText(Path.Combine(Folder, "secrets.dat")).ShouldNotContain(Token);
+    }
+
+    [Fact]
+    public void An_unreadable_file_is_a_problem_and_can_be_written_over()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllBytes(Path.Combine(Folder, "secrets.dat"), [1, 2, 3, 4]);
+        var store = Store();
+
+        store.Problem.ShouldNotBeNull();
+        store.Get(SecretNames.NtfyToken).ShouldBeNull();
+        store.Set(SecretNames.NtfyToken, Token);
+
+        store.Problem.ShouldBeNull();
+        Store().Get(SecretNames.NtfyToken).ShouldBe(Token);
+    }
+
+    [Fact]
+    public void With_no_folder_secrets_are_kept_in_memory()
+    {
+        var store = new DpapiSecretStore(null);
+
+        store.Set(SecretNames.NtfyToken, Token);
+
+        store.Get(SecretNames.NtfyToken).ShouldBe(Token);
+    }
+
+    [Fact]
+    public void Secrets_are_in_neither_export_nor_snapshot()
+    {
+        var settings = new SettingsService(Folder);
+        settings.UpdateServer(settings.Server with { PhoneAlerts = new PhoneAlertSettings { On = true } });
+        Store().Set(SecretNames.WebhookUrl, Token);
+        var files = new SettingsFiles(settings, [], _ => false, null, []);
+        using var snapshots = new SnapshotService(
+            Folder, _folder.File("documents"), new SnapshotEnvironment("1", "w", "n", () => null), (_, _) => { });
+
+        files.ExportServer().ShouldNotContain(Token);
+        snapshots.Take("test").ShouldNotBeNull();
+
+        var copied = Directory.GetFiles(_folder.File("documents"), "*", SearchOption.AllDirectories);
+        copied.ShouldNotBeEmpty();
+        copied.ShouldAllBe(f => Path.GetFileName(f) != "secrets.dat" && !File.ReadAllText(f).Contains(Token));
+    }
+}

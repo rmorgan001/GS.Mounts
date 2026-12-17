@@ -17,6 +17,7 @@
         <li><a href="help#ascom">ASCOM 应用程序与脚本</a></li>
         <li><a href="help#import">从 GSServer 导入</a></li>
         <li><a href="help#settings">服务器设置与日志</a></li>
+        <li><a href="help#phone">手机提醒</a></li>
         <li><a href="help#notices">通知</a></li>
         <li><a href="help#safety">安全</a></li>
         <li><a href="help#files">数据存放位置</a></li>
@@ -377,6 +378,22 @@
                 <strong>监视器</strong>打开对话框，用于开启实时监视器并选择记录内容。</li>
         </ul>
         <p>这些页面仅向本机提供，地址为 <code>http://127.0.0.1:5050</code>（端口未更改时）。</p>
+    </section>
+
+    <section id="phone">
+        <h2>手机提醒</h2>
+        <p>“设置”页面上的<strong>手机提醒</strong>卡片会把提醒发送到您的手机。默认关闭。提醒由本机发出，因此本机需要联网；消息只包含赤道仪名称和提醒内容，绝不包含观测地点或文件路径。</p>
+        <dl>
+            <dt>ntfy</dt>
+            <dd>免费。在手机上安装 ntfy 应用，订阅一个主题，并在此输入相同主题（<strong>生成随机主题</strong>可得到难以猜测的主题）。在公共服务器上，知道主题的人都能读取。</dd>
+            <dt>Pushover</dt>
+            <dd>在 pushover.net 创建应用，输入其令牌和您的用户密钥。启用紧急优先级后，严重提醒会重复直到您确认，问题解除后停止。</dd>
+            <dt>Webhook</dt>
+            <dd>向您自己的地址发送 JSON：Home Assistant、Discord、Slack 或您的程序。设置签名密钥后，每条消息带有 <code>X-GSMounts-Signature</code>。</dd>
+            <dt>发送内容</dt>
+            <dd>为每个通道选择类别。触及限位总会发送，严重提醒发往所有已开启的通道。重复的提醒会暂存所选分钟数后附带次数发送一次。<strong>发送测试</strong>会保存并测试一个通道。</dd>
+        </dl>
+        <p>密码、令牌和 webhook 地址针对您的 Windows 账户加密保存，不会出现在导出的设置或支持包中；换电脑后需重新输入。服务器重启时，等待发送的消息会丢失。无法发送的通道会在通知中显示警告。</p>
     </section>
 
     <section id="notices">

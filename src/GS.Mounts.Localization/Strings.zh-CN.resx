@@ -1533,4 +1533,178 @@
   <data name="HintWizardTravelReset" xml:space="preserve"><value>恢复此类赤道仪的默认轴行程</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>恢复默认值</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>继续运行</value></data>
+  <data name="PhoneGroupLimitHit" xml:space="preserve">
+    <value>触及限位</value>
+  </data>
+  <data name="PhoneGroupFaults" xml:space="preserve">
+    <value>故障</value>
+  </data>
+  <data name="PhoneGroupLinkLost" xml:space="preserve">
+    <value>连接丢失</value>
+  </data>
+  <data name="PhoneGroupParkDone" xml:space="preserve">
+    <value>停放完成</value>
+  </data>
+  <data name="PhoneGroupLowVoltage" xml:space="preserve">
+    <value>电压过低</value>
+  </data>
+  <data name="PhoneGroupServer" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="PhoneTestMessage" xml:space="preserve">
+    <value>测试消息：手机提醒工作正常</value>
+  </data>
+  <data name="PhoneAlerts" xml:space="preserve">
+    <value>手机提醒</value>
+  </data>
+  <data name="PhoneOn" xml:space="preserve">
+    <value>将提醒发送到我的手机</value>
+  </data>
+  <data name="PhoneUse" xml:space="preserve">
+    <value>使用 {0}</value>
+  </data>
+  <data name="PhoneServerAddress" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="PhoneTopic" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="PhoneRandomTopic" xml:space="preserve">
+    <value>生成随机主题</value>
+  </data>
+  <data name="PhoneWeakTopic" xml:space="preserve">
+    <value>过短的主题容易被猜到；在公共服务器上，知道主题的人都能读到您的消息。</value>
+  </data>
+  <data name="PhoneToken" xml:space="preserve">
+    <value>访问令牌</value>
+  </data>
+  <data name="PhoneAppToken" xml:space="preserve">
+    <value>应用令牌</value>
+  </data>
+  <data name="PhoneUserKey" xml:space="preserve">
+    <value>用户或群组密钥</value>
+  </data>
+  <data name="PhoneDevice" xml:space="preserve">
+    <value>设备（留空表示全部）</value>
+  </data>
+  <data name="PhoneEmergency" xml:space="preserve">
+    <value>严重提醒重复发送直到确认</value>
+  </data>
+  <data name="PhoneRetry" xml:space="preserve">
+    <value>重复间隔（秒）</value>
+  </data>
+  <data name="PhoneExpire" xml:space="preserve">
+    <value>停止重复前的秒数</value>
+  </data>
+  <data name="PhoneAddress" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="PhoneFormat" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="PhoneSecret" xml:space="preserve">
+    <value>签名密钥</value>
+  </data>
+  <data name="PhoneHeaders" xml:space="preserve">
+    <value>附加请求头</value>
+  </data>
+  <data name="PhoneHeaderName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="PhoneHeaderValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="PhoneAddHeader" xml:space="preserve">
+    <value>添加请求头</value>
+  </data>
+  <data name="PhoneRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="PhoneSet" xml:space="preserve">
+    <value>已设置</value>
+  </data>
+  <data name="PhoneNotSet" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="PhoneGroups" xml:space="preserve">
+    <value>发送内容</value>
+  </data>
+  <data name="PhoneCooldown" xml:space="preserve">
+    <value>重复前的分钟数</value>
+  </data>
+  <data name="PhoneCleared" xml:space="preserve">
+    <value>状况解除时通知</value>
+  </data>
+  <data name="PhoneSendTest" xml:space="preserve">
+    <value>发送测试</value>
+  </data>
+  <data name="PhoneTestOk" xml:space="preserve">
+    <value>测试消息已发送。</value>
+  </data>
+  <data name="PhoneLastSent" xml:space="preserve">
+    <value>上次发送 {0}</value>
+  </data>
+  <data name="PhoneLastFailure" xml:space="preserve">
+    <value>上次失败：{0}</value>
+  </data>
+  <data name="HintPhoneOn" xml:space="preserve">
+    <value>默认关闭。提醒由本机发出，因此本机需要联网。</value>
+  </data>
+  <data name="HintPhoneNtfy" xml:space="preserve">
+    <value>ntfy 免费。请在手机上安装 ntfy 应用并订阅同一主题。</value>
+  </data>
+  <data name="HintPhoneTopic" xml:space="preserve">
+    <value>知道主题的人都能读取，请使用难以猜测的主题。</value>
+  </data>
+  <data name="HintPhoneRandomTopic" xml:space="preserve">
+    <value>用随机字符填写主题。请在手机上订阅它。</value>
+  </data>
+  <data name="HintPhonePushover" xml:space="preserve">
+    <value>Pushover 按手机平台一次性收费。紧急优先级会重复提醒直到确认。</value>
+  </data>
+  <data name="HintPhoneEmergency" xml:space="preserve">
+    <value>严重提醒会一直响铃，直到在手机上确认或问题解除。</value>
+  </data>
+  <data name="HintPhoneWebhook" xml:space="preserve">
+    <value>发送到您的地址：Home Assistant、Discord、Slack 或您自己的程序。</value>
+  </data>
+  <data name="HintPhoneHeaders" xml:space="preserve">
+    <value>随每条 webhook 消息发送；值像密码一样保存。</value>
+  </data>
+  <data name="HintPhoneAddHeader" xml:space="preserve">
+    <value>为 webhook 添加请求头。</value>
+  </data>
+  <data name="HintPhoneRemove" xml:space="preserve">
+    <value>保存手机提醒时移除。</value>
+  </data>
+  <data name="HintPhoneGroups" xml:space="preserve">
+    <value>触及限位总会发送。严重提醒发往所有已开启的通道。</value>
+  </data>
+  <data name="HintPhoneCooldown" xml:space="preserve">
+    <value>重复的提醒会暂存这么久，然后附带次数发送一次。</value>
+  </data>
+  <data name="HintPhoneCleared" xml:space="preserve">
+    <value>已通知的状况结束时再发送一条消息。</value>
+  </data>
+  <data name="HintPhoneSendTest" xml:space="preserve">
+    <value>先保存，然后通过此通道发送一条测试消息。</value>
+  </data>
+  <data name="PhoneChannelSettings" xml:space="preserve">
+    <value>设置…</value>
+  </data>
+  <data name="PhoneDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="HintPhoneChannelSettings" xml:space="preserve">
+    <value>打开此通道的地址、密码和令牌。</value>
+  </data>
+  <data name="HintPhoneDone" xml:space="preserve">
+    <value>关闭窗口。点击“保存设置”前不会保存。</value>
+  </data>
+  <data name="VoiceBeepsClock" xml:space="preserve">
+    <value>语音、蜂鸣和时钟</value>
+  </data>
+  <data name="NoticesTray" xml:space="preserve">
+    <value>通知、托盘</value>
+  </data>
 </root>

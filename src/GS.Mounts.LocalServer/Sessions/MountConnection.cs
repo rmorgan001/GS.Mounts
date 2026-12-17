@@ -218,6 +218,10 @@ internal sealed class MountConnection : IDisposable
         {
             _records.Server("set_AtPark", $"{parked}");
             Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
+            // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask.
+            if (parked)
+                _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",
+                    $"Parked at {_services.Settings.GetSlot(_slot).Park.Name}", quiet: true);
         };
         layer.ParkPositionChanged += (_, position) =>
         {

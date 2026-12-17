@@ -17,6 +17,7 @@
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
+        <li><a href="help#phone">Avvisi sul telefono</a></li>
         <li><a href="help#notices">Notifiche</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
         <li><a href="help#files">Dove sono conservati i dati</a></li>
@@ -455,6 +456,22 @@
         </ul>
         <p>Queste pagine sono servite solo a questo computer, all’indirizzo <code>http://127.0.0.1:5050</code> se la porta
             non è stata cambiata.</p>
+    </section>
+
+    <section id="phone">
+        <h2>Avvisi sul telefono</h2>
+        <p>La scheda <strong>Avvisi sul telefono</strong> nella pagina Impostazioni invia gli avvisi al tuo telefono. È disattivata finché non la attivi. Li invia questo computer, che deve quindi essere in rete; i messaggi contengono il nome della montatura e il testo dell’avviso, mai il sito o percorsi di file.</p>
+        <dl>
+            <dt>ntfy</dt>
+            <dd>Gratuito. Installa l’app ntfy, iscriviti a un argomento e scrivi qui lo stesso (<strong>Crea un argomento casuale</strong> ne dà uno impossibile da indovinare). Su un server pubblico chi conosce l’argomento può leggerlo.</dd>
+            <dt>Pushover</dt>
+            <dd>Crea un’applicazione su pushover.net e inserisci il suo token e la tua chiave utente. Con priorità di emergenza un avviso critico si ripete finché non lo confermi e si ferma quando il problema è risolto.</dd>
+            <dt>Webhook</dt>
+            <dd>Invia JSON a un tuo indirizzo: Home Assistant, Discord, Slack o un tuo programma. Con un segreto di firma ogni messaggio porta <code>X-GSMounts-Signature</code>.</dd>
+            <dt>Cosa inviare</dt>
+            <dd>Scegli i gruppi per ogni canale. Un limite raggiunto è sempre inviato e un avviso critico va su tutti i canali attivi. Una ripetizione è trattenuta per i minuti scelti e poi inviata una volta con il numero. <strong>Invia test</strong> salva e prova un canale.</dd>
+        </dl>
+        <p>Password, token e l’indirizzo del webhook sono cifrati per il tuo account Windows e non sono nelle impostazioni esportate né nei pacchetti di supporto; reinseriscili su un altro computer. I messaggi in attesa si perdono al riavvio del server. Un canale che non riesce a inviare mostra un avviso tra le Notifiche.</p>
     </section>
 
     <section id="notices">

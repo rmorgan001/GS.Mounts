@@ -49,76 +49,19 @@
             <FieldHelp About="@(Text["LanAccess"])" Note="@Text["LanNote"]">
                 <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
             </FieldHelp>
-            @if (_support is not null)
-            {
-                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
-                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
-                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+            <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
+                <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
             </FieldHelp>
-            }
         </section>
 
         <section data-card="alerts">
-            <h3>@Text["Alerts"]</h3>
+            <h3>@Text["NoticesTray"]</h3>
             <FieldHelp About="@(Text["AlertToastWarnings"])" Note="@Text["TipToastWarnings"]">
                 <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
             </FieldHelp>
             <FieldHelp About="@(Text["AlertNotifyErrors"])" Note="@Text["TipNotifyErrors"]">
                 <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
             </FieldHelp>
-        </section>
-
-        <section data-card="voice">
-            <h3>@Text["Voice"]</h3>
-            <FieldHelp About="@(Text["VoiceOn"])" Note="@Text["HintVoiceOn"]">
-                <label class="check"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
-            </FieldHelp>
-        </section>
-
-        <section data-card="beeps">
-            <h3>@Text["Beeps"]</h3>
-            <FieldHelp About="@(Text["AllowBeeps"])" Note="@Text["HintAllowBeeps"]">
-                <label class="check"><input type="checkbox" name="AllowBeeps" @bind="_view.AllowBeeps" /> @Text["AllowBeeps"]</label>
-            </FieldHelp>
-            <FieldHelp About="@(Text["BeepFrequency"])" Note="@Text["HintBeepFrequency"]">
-                <label>@Text["BeepFrequency"] <input type="text" inputmode="numeric" name="BeepFrequency" @bind="_view.BeepFrequency" /></label>
-            </FieldHelp>
-            <FieldHelp About="@(Text["BeepDuration"])" Note="@Text["HintBeepDuration"]">
-                <label>@Text["BeepDuration"] <input type="text" inputmode="numeric" name="BeepDuration" @bind="_view.BeepDuration" /></label>
-            </FieldHelp>
-        </section>
-
-        <section data-card="logs">
-            <h3>@Text["Logs"]</h3>
-            <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
-                <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
-            </FieldHelp>
-        </section>
-
-        <section data-card="clock">
-            <h3>@Text["Clock"]</h3>
-            <FieldHelp About="@(Text["ClockOffset"])" Note="@Text["TipClockOffset"]">
-                <dl>
-                    <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
-                    <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
-                </dl>
-            </FieldHelp>
-        </section>
-
-        @if (_gamepad)
-        {
-            <section data-card="gamepad">
-                <h3>@Text["Gamepad"]</h3>
-                <a class="breakout" href="gamepad" target="gs-mounts-gamepad" title="@Text["GamepadOpenWindow"]" aria-label="@Text["GamepadOpenWindow"]"
-                   onclick="window.open(this.href, this.target, 'popup,width=420,height=720'); return false;">
-                    <MenuIcon Name="popout" />
-                </a>
-                <GamepadPanel />
-            </section>
-        }
-
-        <section data-card="tray">
-            <h3>@Text["TrayOptions"]</h3>
             <FieldHelp About="@(Text["OnStartup"])" Note="@Text["HintOnStartup"]">
                 <label>@Text["OnStartup"]
                     <select name="OpenOnStartup" @bind="_view.OpenOnStartup">
@@ -140,7 +83,50 @@
             <FieldHelp About="@(Text["StartWithWindows"])" Note="@Text["HintStartWithWindows"]">
                 <label class="check"><input type="checkbox" name="StartWithWindows" @bind="_view.StartWithWindows" /> @Text["StartWithWindows"]</label>
             </FieldHelp>
+            @if (_support is not null)
+            {
+                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
+                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
+                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
+            </FieldHelp>
+            }
         </section>
+
+        <PhoneAlertsCard @ref="_phone" />
+
+        <section data-card="voice">
+            <h3>@Text["VoiceBeepsClock"]</h3>
+            <FieldHelp About="@(Text["VoiceOn"])" Note="@Text["HintVoiceOn"]">
+                <label class="check"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["AllowBeeps"])" Note="@Text["HintAllowBeeps"]">
+                <label class="check"><input type="checkbox" name="AllowBeeps" @bind="_view.AllowBeeps" /> @Text["AllowBeeps"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["BeepFrequency"])" Note="@Text["HintBeepFrequency"]">
+                <label>@Text["BeepFrequency"] <input type="text" inputmode="numeric" name="BeepFrequency" @bind="_view.BeepFrequency" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["BeepDuration"])" Note="@Text["HintBeepDuration"]">
+                <label>@Text["BeepDuration"] <input type="text" inputmode="numeric" name="BeepDuration" @bind="_view.BeepDuration" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["ClockOffset"])" Note="@Text["TipClockOffset"]">
+                <dl>
+                    <dt>UTC</dt><dd>@_view.Clock.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
+                    <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
+                </dl>
+            </FieldHelp>
+        </section>
+
+        @if (_gamepad)
+        {
+            <section data-card="gamepad">
+                <h3>@Text["Gamepad"]</h3>
+                <a class="breakout" href="gamepad" target="gs-mounts-gamepad" title="@Text["GamepadOpenWindow"]" aria-label="@Text["GamepadOpenWindow"]"
+                   onclick="window.open(this.href, this.target, 'popup,width=420,height=720'); return false;">
+                    <MenuIcon Name="popout" />
+                </a>
+                <GamepadPanel />
+            </section>
+        }
 
         <section data-card="ascom">
             <h3>@Text["AscomChooser"]</h3>
@@ -195,7 +181,7 @@
 
     <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard">
         <ChildContent>
-            <button type="button" @onclick="() => _saved = _view.Save()" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
+            <button type="button" @onclick="SaveAll" title="@Text["HintSave"]">@Text["SaveSettings"]</button>
             <button type="button" @onclick="Discard" title="@Text["HintDiscard"]">@Text["Discard"]</button>
         </ChildContent>
         <Last>
@@ -217,6 +203,7 @@
     private string? _packageError;
     private SettingsFileViewModel? _file;
     private bool _saved;
+    private PhoneAlertsCard? _phone;
     // Mounts connect and disconnect while the page is open.
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
 
@@ -349,9 +336,19 @@
         }
     }
 
+    // The phone card is saved with the rest; each reports its own refusal.
+    private void SaveAll()
+    {
+        var server = _view!.Save();
+        var phone = _phone?.Save() ?? true;
+        _saved = server && phone;
+    }
+
     private void Discard()
     {
         _view!.Load();
         _saved = false;
+        // An import changes these too.
+        _phone?.Reload();
     }
 }

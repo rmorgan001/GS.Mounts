@@ -131,4 +131,7 @@ public sealed record ServerSettings
 
     /// <summary>What opens when a mount is connected and no window or browser is on the pages.</summary>
     public OpenChoice OpenOnFirstConnect { get; init; } = OpenChoice.Desktop;
+
+    /// <summary>Alerts sent to the user's phone; the secrets they need are kept apart.</summary>
+    public PhoneAlertSettings PhoneAlerts { get; init; } = new();
 }

@@ -17,6 +17,7 @@
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
+        <li><a href="help#phone">Telefonbenachrichtigungen</a></li>
         <li><a href="help#notices">Meldungen</a></li>
         <li><a href="help#safety">Sicherheit</a></li>
         <li><a href="help#files">Wo alles gespeichert wird</a></li>
@@ -462,6 +463,22 @@
         </ul>
         <p>Diese Seiten werden nur diesem Computer angeboten, unter <code>http://127.0.0.1:5050</code>, sofern der Port
             nicht geändert wurde.</p>
+    </section>
+
+    <section id="phone">
+        <h2>Telefonbenachrichtigungen</h2>
+        <p>Die Karte <strong>Telefonbenachrichtigungen</strong> auf der Seite Einstellungen sendet Meldungen an Ihr Telefon. Sie ist aus, bis Sie sie einschalten. Dieser Computer sendet sie und braucht dafür eine Netzwerkverbindung; die Nachrichten enthalten den Namen der Montierung und den Meldungstext, niemals Ihren Standort oder Dateipfade.</p>
+        <dl>
+            <dt>ntfy</dt>
+            <dd>Kostenlos. Installieren Sie die ntfy-App, abonnieren Sie ein Thema und geben Sie hier dasselbe ein (<strong>Zufälliges Thema erzeugen</strong> liefert eines, das niemand errät). Auf einem öffentlichen Server kann jeder mitlesen, der das Thema kennt.</dd>
+            <dt>Pushover</dt>
+            <dd>Legen Sie auf pushover.net eine Anwendung an und geben Sie ihren Token und Ihren Benutzerschlüssel ein. Mit Notfallpriorität wiederholt sich eine kritische Meldung, bis Sie sie bestätigen, und endet, wenn das Problem behoben ist.</dd>
+            <dt>Webhook</dt>
+            <dd>Sendet JSON an Ihre eigene Adresse: Home Assistant, Discord, Slack oder ein eigenes Programm. Mit Signaturschlüssel trägt jede Nachricht <code>X-GSMounts-Signature</code>.</dd>
+            <dt>Was gesendet wird</dt>
+            <dd>Wählen Sie je Kanal die Gruppen. Ein erreichter Grenzwert wird immer gesendet, eine kritische Meldung geht an jeden aktiven Kanal. Eine Wiederholung wird für die gewählten Minuten zurückgehalten und dann einmal mit Anzahl gesendet. <strong>Test senden</strong> speichert und prüft einen Kanal.</dd>
+        </dl>
+        <p>Passwörter, Tokens und die Webhook-Adresse werden für Ihr Windows-Konto verschlüsselt und sind weder in exportierten Einstellungen noch in Supportpaketen; geben Sie sie nach einem Rechnerwechsel erneut ein. Wartende Nachrichten gehen bei einem Neustart des Servers verloren. Ein Kanal, der nicht senden kann, zeigt eine Warnung unter Meldungen.</p>
     </section>
 
     <section id="notices">

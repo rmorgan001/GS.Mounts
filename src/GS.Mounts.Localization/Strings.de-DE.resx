@@ -1533,4 +1533,178 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintWizardTravelReset" xml:space="preserve"><value>Die üblichen Achswege dieser Montierungsart wiederherstellen</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>Den üblichen Wert wiederherstellen</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>Weiterlaufen</value></data>
+  <data name="PhoneGroupLimitHit" xml:space="preserve">
+    <value>Grenzwert erreicht</value>
+  </data>
+  <data name="PhoneGroupFaults" xml:space="preserve">
+    <value>Störungen</value>
+  </data>
+  <data name="PhoneGroupLinkLost" xml:space="preserve">
+    <value>Verbindung verloren</value>
+  </data>
+  <data name="PhoneGroupParkDone" xml:space="preserve">
+    <value>Parken abgeschlossen</value>
+  </data>
+  <data name="PhoneGroupLowVoltage" xml:space="preserve">
+    <value>Niedrige Spannung</value>
+  </data>
+  <data name="PhoneGroupServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="PhoneTestMessage" xml:space="preserve">
+    <value>Testnachricht: Telefonbenachrichtigungen funktionieren</value>
+  </data>
+  <data name="PhoneAlerts" xml:space="preserve">
+    <value>Telefonbenachrichtigungen</value>
+  </data>
+  <data name="PhoneOn" xml:space="preserve">
+    <value>Benachrichtigungen an mein Telefon senden</value>
+  </data>
+  <data name="PhoneUse" xml:space="preserve">
+    <value>{0} verwenden</value>
+  </data>
+  <data name="PhoneServerAddress" xml:space="preserve">
+    <value>Serveradresse</value>
+  </data>
+  <data name="PhoneTopic" xml:space="preserve">
+    <value>Thema (Topic)</value>
+  </data>
+  <data name="PhoneRandomTopic" xml:space="preserve">
+    <value>Zufälliges Thema erzeugen</value>
+  </data>
+  <data name="PhoneWeakTopic" xml:space="preserve">
+    <value>Ein kurzes Thema kann erraten werden; auf einem öffentlichen Server liest jeder mit, der es kennt.</value>
+  </data>
+  <data name="PhoneToken" xml:space="preserve">
+    <value>Zugriffstoken</value>
+  </data>
+  <data name="PhoneAppToken" xml:space="preserve">
+    <value>Anwendungstoken</value>
+  </data>
+  <data name="PhoneUserKey" xml:space="preserve">
+    <value>Benutzer- oder Gruppenschlüssel</value>
+  </data>
+  <data name="PhoneDevice" xml:space="preserve">
+    <value>Gerät (leer für alle)</value>
+  </data>
+  <data name="PhoneEmergency" xml:space="preserve">
+    <value>Kritische Meldungen wiederholen, bis sie bestätigt sind</value>
+  </data>
+  <data name="PhoneRetry" xml:space="preserve">
+    <value>Sekunden zwischen Wiederholungen</value>
+  </data>
+  <data name="PhoneExpire" xml:space="preserve">
+    <value>Sekunden bis zum Ende der Wiederholung</value>
+  </data>
+  <data name="PhoneAddress" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="PhoneFormat" xml:space="preserve">
+    <value>Datenformat</value>
+  </data>
+  <data name="PhoneSecret" xml:space="preserve">
+    <value>Signaturschlüssel</value>
+  </data>
+  <data name="PhoneHeaders" xml:space="preserve">
+    <value>Zusätzliche Header</value>
+  </data>
+  <data name="PhoneHeaderName" xml:space="preserve">
+    <value>Headername</value>
+  </data>
+  <data name="PhoneHeaderValue" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="PhoneAddHeader" xml:space="preserve">
+    <value>Header hinzufügen</value>
+  </data>
+  <data name="PhoneRemove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="PhoneSet" xml:space="preserve">
+    <value>gespeichert</value>
+  </data>
+  <data name="PhoneNotSet" xml:space="preserve">
+    <value>nicht gesetzt</value>
+  </data>
+  <data name="PhoneGroups" xml:space="preserve">
+    <value>Was gesendet wird</value>
+  </data>
+  <data name="PhoneCooldown" xml:space="preserve">
+    <value>Minuten bis zur Wiederholung</value>
+  </data>
+  <data name="PhoneCleared" xml:space="preserve">
+    <value>Melden, wenn ein Zustand endet</value>
+  </data>
+  <data name="PhoneSendTest" xml:space="preserve">
+    <value>Test senden</value>
+  </data>
+  <data name="PhoneTestOk" xml:space="preserve">
+    <value>Die Testnachricht wurde gesendet.</value>
+  </data>
+  <data name="PhoneLastSent" xml:space="preserve">
+    <value>Zuletzt gesendet {0}</value>
+  </data>
+  <data name="PhoneLastFailure" xml:space="preserve">
+    <value>Letzter Fehler: {0}</value>
+  </data>
+  <data name="HintPhoneOn" xml:space="preserve">
+    <value>Standardmäßig aus. Die Meldungen gehen von diesem Computer aus, er braucht also eine Netzwerkverbindung.</value>
+  </data>
+  <data name="HintPhoneNtfy" xml:space="preserve">
+    <value>ntfy ist kostenlos. Installieren Sie die ntfy-App auf dem Telefon und abonnieren Sie dasselbe Thema.</value>
+  </data>
+  <data name="HintPhoneTopic" xml:space="preserve">
+    <value>Wer das Thema kennt, kann mitlesen; wählen Sie ein schwer zu erratendes.</value>
+  </data>
+  <data name="HintPhoneRandomTopic" xml:space="preserve">
+    <value>Füllt das Thema mit zufälligen Zeichen. Abonnieren Sie es auf dem Telefon.</value>
+  </data>
+  <data name="HintPhonePushover" xml:space="preserve">
+    <value>Pushover kostet einmalig je Telefonplattform. Die Notfallpriorität wiederholt sich bis zur Bestätigung.</value>
+  </data>
+  <data name="HintPhoneEmergency" xml:space="preserve">
+    <value>Eine kritische Meldung klingelt, bis sie am Telefon bestätigt oder behoben ist.</value>
+  </data>
+  <data name="HintPhoneWebhook" xml:space="preserve">
+    <value>Sendet an eine eigene Adresse: Home Assistant, Discord, Slack oder ein eigenes Programm.</value>
+  </data>
+  <data name="HintPhoneHeaders" xml:space="preserve">
+    <value>Werden mit jeder Webhook-Nachricht gesendet; die Werte werden wie Passwörter aufbewahrt.</value>
+  </data>
+  <data name="HintPhoneAddHeader" xml:space="preserve">
+    <value>Fügt dem Webhook einen Header hinzu.</value>
+  </data>
+  <data name="HintPhoneRemove" xml:space="preserve">
+    <value>Wird beim Speichern der Telefonbenachrichtigungen entfernt.</value>
+  </data>
+  <data name="HintPhoneGroups" xml:space="preserve">
+    <value>Grenzwert erreicht wird immer gesendet. Kritische Meldungen gehen an jeden aktiven Kanal.</value>
+  </data>
+  <data name="HintPhoneCooldown" xml:space="preserve">
+    <value>Wiederholte Meldungen werden so lange zurückgehalten und dann einmal mit ihrer Anzahl gesendet.</value>
+  </data>
+  <data name="HintPhoneCleared" xml:space="preserve">
+    <value>Sendet eine weitere Nachricht, wenn ein gemeldeter Zustand vorbei ist.</value>
+  </data>
+  <data name="HintPhoneSendTest" xml:space="preserve">
+    <value>Speichert und sendet dann eine Testnachricht über diesen Kanal.</value>
+  </data>
+  <data name="PhoneChannelSettings" xml:space="preserve">
+    <value>Einstellungen…</value>
+  </data>
+  <data name="PhoneDone" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="HintPhoneChannelSettings" xml:space="preserve">
+    <value>Öffnet Adresse, Passwörter und Tokens dieses Kanals.</value>
+  </data>
+  <data name="HintPhoneDone" xml:space="preserve">
+    <value>Schließt das Fenster. Gespeichert wird erst mit „Einstellungen speichern“.</value>
+  </data>
+  <data name="VoiceBeepsClock" xml:space="preserve">
+    <value>Sprache, Signaltöne und Uhr</value>
+  </data>
+  <data name="NoticesTray" xml:space="preserve">
+    <value>Meldungen, Infobereich</value>
+  </data>
 </root>

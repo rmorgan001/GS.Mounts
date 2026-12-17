@@ -17,6 +17,7 @@
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
+        <li><a href="help#phone">Alertes sur téléphone</a></li>
         <li><a href="help#notices">Notifications</a></li>
         <li><a href="help#safety">Sécurité</a></li>
         <li><a href="help#files">Où sont rangées les données</a></li>
@@ -458,6 +459,22 @@
         </ul>
         <p>Ces pages ne sont servies qu’à cet ordinateur, à <code>http://127.0.0.1:5050</code> sauf si le port est
             changé.</p>
+    </section>
+
+    <section id="phone">
+        <h2>Alertes sur téléphone</h2>
+        <p>La carte <strong>Alertes sur téléphone</strong> de la page Paramètres envoie les alertes sur votre téléphone. Elle est désactivée tant que vous ne l’activez pas. C’est cet ordinateur qui envoie, il doit donc être en réseau ; les messages portent le nom de la monture et le texte de l’alerte, jamais votre site ni des chemins de fichiers.</p>
+        <dl>
+            <dt>ntfy</dt>
+            <dd>Gratuit. Installez l’application ntfy, abonnez-vous à un sujet et saisissez le même ici (<strong>Créer un sujet aléatoire</strong> en donne un impossible à deviner). Sur un serveur public, quiconque connaît le sujet peut le lire.</dd>
+            <dt>Pushover</dt>
+            <dd>Créez une application sur pushover.net et saisissez son jeton et votre clé d’utilisateur. En priorité d’urgence, une alerte critique se répète jusqu’à votre confirmation et s’arrête quand le problème est résolu.</dd>
+            <dt>Webhook</dt>
+            <dd>Envoie du JSON à votre adresse : Home Assistant, Discord, Slack ou votre programme. Avec un secret de signature, chaque message porte <code>X-GSMounts-Signature</code>.</dd>
+            <dt>Ce qui est envoyé</dt>
+            <dd>Choisissez les groupes de chaque canal. Une limite atteinte est toujours envoyée et une alerte critique part sur tous les canaux actifs. Une répétition est retenue le temps choisi puis envoyée une fois avec son nombre. <strong>Envoyer un test</strong> enregistre et essaie un canal.</dd>
+        </dl>
+        <p>Les mots de passe, jetons et l’adresse du webhook sont chiffrés pour votre compte Windows et ne figurent ni dans les paramètres exportés ni dans les paquets d’assistance ; saisissez-les à nouveau sur un autre ordinateur. Les messages en attente sont perdus au redémarrage du serveur. Un canal qui ne peut pas envoyer affiche un avertissement dans les Notifications.</p>
     </section>
 
     <section id="notices">

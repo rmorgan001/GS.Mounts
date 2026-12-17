@@ -19,6 +19,7 @@
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
+        <li><a href="help#phone">Phone alerts</a></li>
         <li><a href="help#notices">Notices</a></li>
         <li><a href="help#safety">Safety</a></li>
         <li><a href="help#files">Where things are stored</a></li>
@@ -435,6 +436,22 @@
         </ul>
         <p>These pages are served to this computer only, at <code>http://127.0.0.1:5050</code> unless the port is
             changed.</p>
+    </section>
+
+    <section id="phone">
+        <h2>Phone alerts</h2>
+        <p>The <strong>Phone alerts</strong> card on the Settings page sends alerts to your phone. It is off until you turn it on. This computer sends them, so it needs a network connection; messages carry the mount’s name and the alert’s text, never your site or file paths.</p>
+        <dl>
+            <dt>ntfy</dt>
+            <dd>Free. Install the ntfy app on the phone, subscribe to a topic, and type the same topic here (<strong>Make a random topic</strong> gives one nobody will guess). Anyone who knows a topic on a public server can read it.</dd>
+            <dt>Pushover</dt>
+            <dd>Create an application on pushover.net and enter its token and your user key. With emergency priority a Critical alert repeats until you acknowledge it, and stops when the problem is resolved.</dd>
+            <dt>Webhook</dt>
+            <dd>Posts JSON to your own address: Home Assistant, Discord, Slack or a program of yours. With a signing secret each message carries <code>X-GSMounts-Signature</code>.</dd>
+            <dt>What to send</dt>
+            <dd>Choose the groups for each channel. A limit reached is always sent, and a Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. <strong>Send test</strong> saves and tries one channel.</dd>
+        </dl>
+        <p>Passwords, tokens and the webhook’s address are kept encrypted for your Windows account, and are not in exported settings or support packages; type them again after moving to another computer. Messages waiting to go are lost if the server is restarted. A channel that cannot send shows a warning under Notices.</p>
     </section>
 
     <section id="notices">

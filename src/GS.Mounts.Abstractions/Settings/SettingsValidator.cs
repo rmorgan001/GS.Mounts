@@ -326,6 +326,30 @@ public static class SettingsValidator
         }
         if (server.LanEnabled && string.IsNullOrEmpty(server.AccessCodeHash))
             yield return new("lanEnabled", "Network access needs an access code");
+        foreach (var problem in Phone(server.PhoneAlerts)) yield return problem;
+    }
+
+    // Whether a channel that is on has its secrets is asked where they are typed: a file must still load without them.
+    private static IEnumerable<SettingsProblem> Phone(PhoneAlertSettings? phone)
+    {
+        if (phone?.Ntfy?.Server is null || phone.Ntfy.Topic is null || phone.Pushover is null
+            || phone.Webhook?.HeaderNames is null || phone.Groups is null)
+        {
+            yield return new("phoneAlerts", "The phone alert settings are incomplete");
+            yield break;
+        }
+        if (phone.Ntfy.Topic.Length > 64 || phone.Ntfy.Topic.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '_' or '-')))
+            yield return new("phoneAlerts.ntfy.topic", "The ntfy topic may hold 64 letters, numbers, _ and -");
+        if (PhoneUrl.Problem(phone.Ntfy.Server) is { } address)
+            yield return new("phoneAlerts.ntfy.server", address);
+        if (phone.Pushover.RetrySeconds < 30)
+            yield return new("phoneAlerts.pushover.retry", "Pushover repeats no more often than every 30 seconds");
+        if (phone.Pushover.ExpireSeconds is < 30 or > 10800)
+            yield return new("phoneAlerts.pushover.expire", "Pushover stops repeating after 30 to 10800 seconds");
+        if (phone.CooldownMinutes is < 1 or > 120)
+            yield return new("phoneAlerts.cooldown", "The wait between repeats must be 1 to 120 minutes");
+        if (phone.Webhook.HeaderNames.Any(n => n.Length == 0 || n.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '-'))))
+            yield return new("phoneAlerts.webhook.headers", "A header's name may hold letters, numbers and -");
     }
 
     /// <exception cref="SettingsException">The slot has a problem.</exception>

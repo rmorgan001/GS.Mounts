@@ -1,0 +1,297 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+using System.Diagnostics;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.LocalServer.Phone;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>A clock a test moves.</summary>
+internal sealed class ManualTime : TimeProvider
+{
+    public DateTimeOffset Now = new(2026, 12, 17, 2, 14, 0, TimeSpan.Zero);
+    public override DateTimeOffset GetUtcNow() => Now;
+    public void Pass(TimeSpan by) => Now += by;
+}
+
+/// <summary>A channel that records what it is given.</summary>
+internal sealed class FakeSender(ChannelSet channel = ChannelSet.Ntfy) : IAlertSender
+{
+    private readonly Lock _gate = new();
+    private readonly List<OutgoingAlert> _sent = [];
+
+    public ChannelSet Channel => channel;
+    public List<string> Cancelled { get; } = [];
+    public Func<OutgoingAlert, Task<SendResult>> Answer = _ => Task.FromResult(new SendResult(SendOutcome.Sent));
+
+    public IReadOnlyList<OutgoingAlert> Sent
+    {
+        get
+        {
+            lock (_gate) return [.. _sent];
+        }
+    }
+
+    public Task<SendResult> SendAsync(OutgoingAlert alert, CancellationToken token)
+    {
+        lock (_gate) _sent.Add(alert);
+        return Answer(alert);
+    }
+
+    public Task CancelAsync(string receipt, CancellationToken token)
+    {
+        Cancelled.Add(receipt);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Delivery: joining, retries, holding (docs/specs/phone-alerts.md).</summary>
+public sealed class PhoneOutboxTests
+{
+    private readonly ManualTime _time = new();
+    private readonly FakeSender _sender = new();
+    private readonly AlertService _alerts = new(new RecordingMonitor());
+
+    private PhoneOutbox Box(FakeSender? sender = null) => new(sender ?? _sender, _alerts, _time);
+
+    private OutgoingAlert Message(
+        long id = 1, AlertSeverity severity = AlertSeverity.Error, int slot = 1, AlertGroup group = AlertGroup.LinkLost) =>
+        new(PhoneEvent.Raised, group, $"slot{slot}.link", severity, slot, $"GS Mount {slot}",
+            $"GS Mount {slot} · {group}", $"message {id}", null, 1, _time.Now.UtcDateTime, _time.Now.UtcDateTime, id);
+
+    private async Task Pass(PhoneOutbox box, TimeSpan by)
+    {
+        _time.Pass(by);
+        await box.PumpAsync();
+    }
+
+    private static Task<SendResult> Says(SendOutcome outcome, DateTime? until = null) =>
+        Task.FromResult(new SendResult(outcome, "it said no", NotBeforeUtc: until));
+
+    private bool ChannelAlertOpen => _alerts.All().Any(a => a.Key == "server.phone.ntfy" && !a.Resolved);
+
+    private static TimeSpan Seconds(double s) => TimeSpan.FromSeconds(s);
+
+    [Fact]
+    public async Task Five_alerts_in_a_second_arrive_as_one()
+    {
+        var box = Box();
+        for (var i = 1; i <= 5; i++)
+        {
+            box.Post(Message(i, i == 3 ? AlertSeverity.Critical : AlertSeverity.Warning));
+            await Pass(box, Seconds(0.2));
+        }
+        _sender.Sent.ShouldBeEmpty();
+
+        await Pass(box, Seconds(2));
+
+        var one = _sender.Sent.ShouldHaveSingleItem();
+        one.Title.ShouldBe("GS Mount 1 · 5 alerts");
+        one.Severity.ShouldBe(AlertSeverity.Critical);
+        one.Message.ShouldContain("message 1");
+        one.Message.ShouldContain("message 5");
+    }
+
+    [Fact]
+    public async Task A_cleared_joined_with_a_new_alert_is_sent_as_the_new_alert()
+    {
+        var box = Box();
+        box.Post(Message(1) with { Event = PhoneEvent.Cleared });
+        box.Post(Message(2));
+
+        await Pass(box, Seconds(3));
+
+        _sender.Sent.ShouldHaveSingleItem().Event.ShouldBe(PhoneEvent.Raised);
+    }
+
+    [Fact]
+    public async Task Two_mounts_are_not_joined()
+    {
+        var box = Box();
+        box.Post(Message(1, slot: 1));
+        box.Post(Message(2, slot: 2));
+
+        await Pass(box, Seconds(3));
+
+        _sender.Sent.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task The_webhook_and_emergencies_are_not_joined()
+    {
+        var webhook = new FakeSender(ChannelSet.Webhook);
+        var pushover = new FakeSender(ChannelSet.Pushover);
+        var boxes = new[] { Box(webhook), Box(pushover) };
+        foreach (var box in boxes)
+        {
+            box.Post(Message(1, AlertSeverity.Critical));
+            box.Post(Message(2, AlertSeverity.Critical));
+            await Pass(box, Seconds(3));
+        }
+
+        webhook.Sent.Count.ShouldBe(2);
+        pushover.Sent.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Server_errors_retry_three_times_then_raise_the_channel_alert()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.Retry);
+        box.Post(Message(severity: AlertSeverity.Warning));
+        await Pass(box, Seconds(2));
+        await Pass(box, Seconds(5));
+        await Pass(box, Seconds(30));
+        ChannelAlertOpen.ShouldBeFalse();
+
+        await Pass(box, Seconds(120));
+
+        _sender.Sent.Count.ShouldBe(4);
+        ChannelAlertOpen.ShouldBeTrue();
+        await Pass(box, Seconds(600));
+        _sender.Sent.Count.ShouldBe(4, "a warning is then dropped");
+    }
+
+    [Fact]
+    public async Task A_critical_is_still_tried_for_an_hour()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.Retry);
+        box.Post(Message(severity: AlertSeverity.Critical));
+        for (var i = 0; i < 100; i++) await Pass(box, Seconds(120));
+        var tried = _sender.Sent.Count;
+
+        await Pass(box, Seconds(600));
+
+        tried.ShouldBeInRange(25, 40);
+        _sender.Sent.Count.ShouldBe(tried, "an hour has passed");
+    }
+
+    [Fact]
+    public async Task A_refused_message_is_not_retried()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.Refused);
+        box.Post(Message());
+
+        await Pass(box, Seconds(2));
+        await Pass(box, Seconds(600));
+
+        _sender.Sent.Count.ShouldBe(1);
+        ChannelAlertOpen.ShouldBeTrue();
+        box.Status.LastFailure.ShouldBe("it said no");
+    }
+
+    [Fact]
+    public async Task A_good_send_resolves_the_channel_alert()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.Refused);
+        box.Post(Message(1));
+        await Pass(box, Seconds(2));
+        _sender.Answer = _ => Says(SendOutcome.Sent);
+        box.Post(Message(2));
+
+        await Pass(box, Seconds(2));
+
+        ChannelAlertOpen.ShouldBeFalse();
+        box.Status.LastSentUtc.ShouldBe(_time.Now.UtcDateTime);
+        box.Status.LastFailure.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_rate_limit_stops_the_channel_until_its_time()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddHours(1));
+        box.Post(Message(1));
+        await Pass(box, Seconds(2));
+        box.Post(Message(2, slot: 2));
+        await Pass(box, TimeSpan.FromMinutes(30));
+        _sender.Sent.Count.ShouldBe(1);
+        _sender.Answer = _ => Says(SendOutcome.Sent);
+
+        await Pass(box, TimeSpan.FromMinutes(31));
+
+        _sender.Sent.Count.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task A_sender_that_never_answers_delays_neither_Post_nor_Raise()
+    {
+        _sender.Answer = _ => new TaskCompletionSource<SendResult>().Task;
+        await using var box = Box();
+        box.Start();
+        var watch = Stopwatch.StartNew();
+
+        for (var i = 0; i < 100; i++) box.Post(Message(i, AlertSeverity.Critical));
+        _alerts.Raise("slot1.fault.Limit", AlertSeverity.Critical, 1, "Mount", "Limit");
+
+        watch.ElapsedMilliseconds.ShouldBeLessThan(500);
+    }
+
+    [Fact]
+    public async Task Old_messages_after_sleep_become_one_summary()
+    {
+        var box = Box();
+        box.Pause();
+        box.Post(Message(1, slot: 1));
+        box.Post(Message(2, slot: 2));
+        await Pass(box, TimeSpan.FromMinutes(20));
+        _sender.Sent.ShouldBeEmpty();
+
+        box.Resume();
+        await Pass(box, Seconds(2));
+
+        var summary = _sender.Sent.ShouldHaveSingleItem();
+        summary.Message.ShouldContain("message 1");
+        summary.Message.ShouldContain("message 2");
+    }
+
+    [Fact]
+    public async Task A_resolved_emergency_is_cancelled()
+    {
+        var pushover = new FakeSender(ChannelSet.Pushover)
+        {
+            Answer = _ => Task.FromResult(new SendResult(SendOutcome.Sent, Receipt: "r1"))
+        };
+        var box = Box(pushover);
+        box.Post(Message(7, AlertSeverity.Critical));
+        await box.PumpAsync();
+
+        box.Over(7);
+        await box.PumpAsync();
+        box.Over(7);
+        await box.PumpAsync();
+
+        pushover.Cancelled.ShouldBe(["r1"]);
+    }
+
+    [Fact]
+    public async Task Stop_waits_for_critical_only()
+    {
+        var box = Box();
+        box.Post(Message(1, AlertSeverity.Warning));
+        box.Post(Message(2, AlertSeverity.Critical, slot: 2));
+
+        await box.StopAsync(Seconds(3));
+
+        _sender.Sent.ShouldHaveSingleItem().AlertId.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_full_queue_drops_info_first()
+    {
+        var webhook = new FakeSender(ChannelSet.Webhook);
+        var box = Box(webhook);
+        box.Post(Message(1, AlertSeverity.Info));
+        for (var i = 2; i <= 501; i++) box.Post(Message(i));
+
+        await box.PumpAsync();
+
+        webhook.Sent.Count.ShouldBe(500);
+        webhook.Sent.ShouldNotContain(m => m.AlertId == 1);
+    }
+}
