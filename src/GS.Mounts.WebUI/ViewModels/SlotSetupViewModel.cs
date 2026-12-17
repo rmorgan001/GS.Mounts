@@ -537,7 +537,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     public ControlMode ControlMode { get; set; }
 
     /// <summary>The client watchdog watches this mount.</summary>
-    public bool WatchdogOn { get; set; } = true;
+    public bool WatchdogOn { get; set; }
 
     /// <summary>Seconds of silence after which a client's MoveAxis is stopped, as typed.</summary>
     public string WatchdogTimeout { get; set; } = "10";
