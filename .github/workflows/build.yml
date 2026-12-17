@@ -48,6 +48,17 @@ jobs:
           }
           "props=$($props -join ' ')" >> $env:GITHUB_OUTPUT
 
+      # A version tag also writes its version into Directory.Build.props (on this runner only; nothing is committed).
+      - name: Put the tag's version in Directory.Build.props
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.Substring(1)
+          $text = Get-Content Directory.Build.props -Raw
+          $new = [regex]::Replace($text, '<Version>[^<]*</Version>', "<Version>$version</Version>")
+          if ($new -eq $text -and $text -notmatch "<Version>$([regex]::Escape($version))</Version>") { throw 'No <Version> in Directory.Build.props' }
+          Set-Content Directory.Build.props $new -NoNewline -Encoding utf8NoBOM
+
       - run: dotnet build GS.Mounts.sln -c Release ${{ steps.version.outputs.props }}
       # One project at a time: together they load the runner so that the tests of real timing fail.
       # A quick run leaves out the tests marked [Trait("Category", "Slow")].
@@ -130,6 +141,18 @@ jobs:
             throw "Tag '${{ github.ref_name }}' is not a version like v1.2.3 or v1.2.3.4"
           }
           "iscc=/DMyAppVersion=$version" >> $env:GITHUB_OUTPUT
+
+      # The installer script is read by Inno Setup as UTF-8 with a BOM (its Chinese text needs it), so it is written back
+      # with the BOM and its line endings. On this runner only; nothing is committed.
+      - name: Put the tag's version in the installer script
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.Substring(1)
+          $iss = 'installer\GreenSwampMountsSetup.iss'
+          $text = Get-Content $iss -Raw
+          $new = [regex]::Replace($text, '(#define MyAppVersion ")[^"]*(")', "`${1}$version`$2")
+          if ($new -eq $text -and $text -notmatch [regex]::Escape("#define MyAppVersion `"$version`"")) { throw 'No MyAppVersion in the installer script' }
+          Set-Content $iss $new -NoNewline -Encoding utf8BOM
 
       - name: Install Inno Setup
         shell: pwsh
