@@ -210,7 +210,7 @@
   <data name="WebPort" xml:space="preserve"><value>Web port</value></data>
   <data name="PortNote" xml:space="preserve"><value>A new port is used after a restart.</value></data>
   <data name="LanAccess" xml:space="preserve"><value>Network access</value></data>
-  <data name="LanNote" xml:space="preserve"><value>Not available yet: the pages are served to this computer only. It will need a restart.</value></data>
+  <data name="LanNote" xml:space="preserve"><value>Lets a phone or tablet on your network use the hand control page at /hc. It needs a PIN, and a restart to take effect.</value></data>
   <data name="Clock" xml:space="preserve"><value>Clock</value></data>
   <data name="ClockOffset" xml:space="preserve"><value>Ahead of Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
@@ -1802,5 +1802,104 @@ A change takes effect when the server restarts.</value></data>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
     <value>Limit hit is switched off on a channel that is on. A limit reached, a park fault or a stop that could not be confirmed will not be sent there, so you will not be told on that phone.</value>
+  </data>
+  <data name="AccessPin" xml:space="preserve">
+    <value>PIN for the hand control</value>
+  </data>
+  <data name="AccessPinNote" xml:space="preserve">
+    <value>Three digits. A phone is asked for it once, then remembered for 30 days. Typing a new one asks every phone again. Leave empty to keep the saved PIN.</value>
+  </data>
+  <data name="PinIsSet" xml:space="preserve">
+    <value>A PIN is set.</value>
+  </data>
+  <data name="PinNotSet" xml:space="preserve">
+    <value>No PIN is set.</value>
+  </data>
+  <data name="NetworkRestartNeeded" xml:space="preserve">
+    <value>Restart the server to change who can reach the pages.</value>
+  </data>
+  <data name="PinLockedOut" xml:space="preserve">
+    <value>Shut out for wrong PINs: {0}</value>
+  </data>
+  <data name="HcIdle" xml:space="preserve">
+    <value>Idle</value>
+  </data>
+  <data name="HcMoving" xml:space="preserve">
+    <value>Moving</value>
+  </data>
+  <data name="HcParking" xml:space="preserve">
+    <value>Parking</value>
+  </data>
+  <data name="HcError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="HcGuide" xml:space="preserve">
+    <value>Guide</value>
+  </data>
+  <data name="HcCenter" xml:space="preserve">
+    <value>Center</value>
+  </data>
+  <data name="HcFind" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="HcSlew" xml:space="preserve">
+    <value>Slew</value>
+  </data>
+  <data name="HcRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="HcReverseNS" xml:space="preserve">
+    <value>Reverse N/S</value>
+  </data>
+  <data name="HcReverseEW" xml:space="preserve">
+    <value>Reverse E/W</value>
+  </data>
+  <data name="HcLost" xml:space="preserve">
+    <value>Disconnected — mount stopped</value>
+  </data>
+  <data name="HcSlewingStop" xml:space="preserve">
+    <value>Slewing — Stop to abort</value>
+  </data>
+  <data name="HcChoose" xml:space="preserve">
+    <value>Choose a mount</value>
+  </data>
+  <data name="HcNoMounts" xml:space="preserve">
+    <value>No mount is set up.</value>
+  </data>
+  <data name="HcParkTo" xml:space="preserve">
+    <value>Parking to {0}…</value>
+  </data>
+  <data name="HcParkHold" xml:space="preserve">
+    <value>Hold to park</value>
+  </data>
+  <data name="HcParkPick" xml:space="preserve">
+    <value>Park position</value>
+  </data>
+  <data name="HcDefault" xml:space="preserve">
+    <value>default</value>
+  </data>
+  <data name="HcNoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="HcMountLink" xml:space="preserve">
+    <value>Mount</value>
+  </data>
+  <data name="HcPhoneLink" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="HcOnlyOneParkPosition" xml:space="preserve">
+    <value>More park positions can be added on the full pages.</value>
+  </data>
+  <data name="HcConnectFirst" xml:space="preserve">
+    <value>Connect the mount on the full pages first.</value>
+  </data>
+  <data name="HcConnectedWord" xml:space="preserve">
+    <value>connected</value>
+  </data>
+  <data name="HcNotConnectedWord" xml:space="preserve">
+    <value>not connected</value>
+  </data>
+  <data name="ServerPhoneAddress" xml:space="preserve">
+    <value>A phone on the network opens {0}</value>
   </data>
 </root>

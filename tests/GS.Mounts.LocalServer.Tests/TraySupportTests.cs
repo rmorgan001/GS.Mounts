@@ -252,8 +252,8 @@ public sealed class TraySupportTests : IDisposable
             tip.ShouldContain(option);
         page.ShouldNotContain("<small>Adds to the tray");
         // So is the note about the network.
-        server.ShouldContain("<p>Not available yet: the pages are served to this computer only. It will need a restart.</p>");
-        server.ShouldNotContain("<small>Not available yet");
+        server.ShouldContain("<p>Lets a phone or tablet on your network use the hand control page at /hc. It needs a PIN, and a restart to take effect.</p>");
+        server.ShouldNotContain("<small>Lets a phone");
         // The package is made from the row at the foot of the page.
         var foot = System.Text.RegularExpressions.Regex.Match(page, "<div class=\"row actions sticky\">(.*?)</div>",
             System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;

@@ -210,7 +210,7 @@
   <data name="WebPort" xml:space="preserve"><value>Port web</value></data>
   <data name="PortNote" xml:space="preserve"><value>Un nouveau port est utilisé après un redémarrage.</value></data>
   <data name="LanAccess" xml:space="preserve"><value>Accès réseau</value></data>
-  <data name="LanNote" xml:space="preserve"><value>Pas encore disponible : les pages ne sont servies qu’à cet ordinateur. Un redémarrage sera nécessaire.</value></data>
+  <data name="LanNote" xml:space="preserve"><value>Permet à un téléphone ou une tablette du réseau d’utiliser la raquette à /hc. Un code PIN est nécessaire, et un redémarrage pour que cela prenne effet.</value></data>
   <data name="Clock" xml:space="preserve"><value>Horloge</value></data>
   <data name="ClockOffset" xml:space="preserve"><value>Avance sur Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Moniteur</value></data>
@@ -1802,5 +1802,104 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
     <value>La limite atteinte est désactivée sur un canal actif. Une limite atteinte, un échec de stationnement ou un arrêt non confirmé n'y sera pas envoyé : vous n'en serez pas informé sur ce téléphone.</value>
+  </data>
+  <data name="AccessPin" xml:space="preserve">
+    <value>PIN de la raquette</value>
+  </data>
+  <data name="AccessPinNote" xml:space="preserve">
+    <value>Trois chiffres. Un téléphone la donne une fois, puis il est mémorisé 30 jours. Un nouveau code les redemande à tous. Laissez vide pour garder le code enregistré.</value>
+  </data>
+  <data name="PinIsSet" xml:space="preserve">
+    <value>Un code PIN est défini.</value>
+  </data>
+  <data name="PinNotSet" xml:space="preserve">
+    <value>Aucun code PIN n’est défini.</value>
+  </data>
+  <data name="NetworkRestartNeeded" xml:space="preserve">
+    <value>Redémarrez le serveur pour changer qui peut atteindre les pages.</value>
+  </data>
+  <data name="PinLockedOut" xml:space="preserve">
+    <value>Bloqués pour codes PIN erronés : {0}</value>
+  </data>
+  <data name="HcIdle" xml:space="preserve">
+    <value>Au repos</value>
+  </data>
+  <data name="HcMoving" xml:space="preserve">
+    <value>En mouvement</value>
+  </data>
+  <data name="HcParking" xml:space="preserve">
+    <value>Parcage</value>
+  </data>
+  <data name="HcError" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
+  <data name="HcGuide" xml:space="preserve">
+    <value>Guidage</value>
+  </data>
+  <data name="HcCenter" xml:space="preserve">
+    <value>Centrer</value>
+  </data>
+  <data name="HcFind" xml:space="preserve">
+    <value>Chercher</value>
+  </data>
+  <data name="HcSlew" xml:space="preserve">
+    <value>Pointer</value>
+  </data>
+  <data name="HcRed" xml:space="preserve">
+    <value>Rouge</value>
+  </data>
+  <data name="HcReverseNS" xml:space="preserve">
+    <value>Inverser N/S</value>
+  </data>
+  <data name="HcReverseEW" xml:space="preserve">
+    <value>Inverser E/O</value>
+  </data>
+  <data name="HcLost" xml:space="preserve">
+    <value>Déconnecté — monture arrêtée</value>
+  </data>
+  <data name="HcSlewingStop" xml:space="preserve">
+    <value>Pointage — Stop pour annuler</value>
+  </data>
+  <data name="HcChoose" xml:space="preserve">
+    <value>Choisir une monture</value>
+  </data>
+  <data name="HcNoMounts" xml:space="preserve">
+    <value>Aucune monture n’est configurée.</value>
+  </data>
+  <data name="HcParkTo" xml:space="preserve">
+    <value>Parcage vers {0}…</value>
+  </data>
+  <data name="HcParkHold" xml:space="preserve">
+    <value>Maintenir pour parquer</value>
+  </data>
+  <data name="HcParkPick" xml:space="preserve">
+    <value>Position de parcage</value>
+  </data>
+  <data name="HcDefault" xml:space="preserve">
+    <value>par défaut</value>
+  </data>
+  <data name="HcNoData" xml:space="preserve">
+    <value>Pas de données</value>
+  </data>
+  <data name="HcMountLink" xml:space="preserve">
+    <value>Monture</value>
+  </data>
+  <data name="HcPhoneLink" xml:space="preserve">
+    <value>Téléphone</value>
+  </data>
+  <data name="HcOnlyOneParkPosition" xml:space="preserve">
+    <value>D’autres positions de parcage peuvent être ajoutées sur les pages complètes.</value>
+  </data>
+  <data name="HcConnectFirst" xml:space="preserve">
+    <value>Connectez d’abord la monture sur les pages complètes.</value>
+  </data>
+  <data name="HcConnectedWord" xml:space="preserve">
+    <value>connectée</value>
+  </data>
+  <data name="HcNotConnectedWord" xml:space="preserve">
+    <value>non connectée</value>
+  </data>
+  <data name="ServerPhoneAddress" xml:space="preserve">
+    <value>Un téléphone du réseau ouvre {0}</value>
   </data>
 </root>

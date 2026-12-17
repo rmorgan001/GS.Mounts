@@ -27,7 +27,10 @@ using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 
 namespace GS.Mounts.LocalServer.Web;
 
-/// <summary>The embedded web server with the user interface. It listens on this computer only.</summary>
+/// <summary>
+/// The embedded web server with the user interface. It listens on this computer only, unless network access is on:
+/// then phones and tablets reach the hand control pages after the PIN, and nothing else.
+/// </summary>
 public sealed class WebUiHost : IAsyncDisposable
 {
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
@@ -52,7 +55,7 @@ public sealed class WebUiHost : IAsyncDisposable
         IAlertService? alerts = null, AlertPreferences? alertPreferences = null, IComputerClock? clock = null,
         ICartesDuCiel? cartes = null, Abstractions.Gamepad.IGamepadControl? gamepad = null,
         Abstractions.Settings.ISettingsService? settings = null, IWizardDrafts? drafts = null,
-        IPhoneSetup? phone = null)
+        IPhoneSetup? phone = null, AccessPin? access = null, bool network = false)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -66,8 +69,12 @@ public sealed class WebUiHost : IAsyncDisposable
         // Otherwise every file a page asks for is logged.
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         // Listening on this computer is not enough: a page elsewhere can give its own name this address.
-        builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1;[::1]";
-        builder.WebHost.ConfigureKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
+        // On the network the name is whatever the phone was given, so only the PIN and the pages it is let reach guard it.
+        var onNetwork = network && access is not null;
+        builder.Configuration["AllowedHosts"] = onNetwork ? "*" : "localhost;127.0.0.1;[::1]";
+        builder.WebHost.ConfigureKestrel(kestrel =>
+            kestrel.Listen(onNetwork ? IPAddress.Any : IPAddress.Loopback, port));
+        if (access is not null) builder.Services.AddSingleton(access);
         builder.Services.AddSingleton(slots);
         // A host without them serves everything but the setup pages.
         if (setup is not null) builder.Services.AddSingleton(setup);
@@ -93,6 +100,8 @@ public sealed class WebUiHost : IAsyncDisposable
         builder.Services.AddMountWebUi();
 
         var app = builder.Build();
+        // First: from the network, only the hand control is served, and only after the PIN.
+        if (onNetwork) app.Use(new LanGuard(access!, () => true).Check);
         // Before anything is served: a page of another site must not reach the pages' circuits or their files.
         app.Use(OriginGuard.Check);
         if (language is not null)
@@ -119,7 +128,10 @@ public sealed class WebUiHost : IAsyncDisposable
         }
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!
             .Addresses.First();
-        return new WebUiHost(app, new Uri(address));
+        // Listening on every address is not an address to open: this computer's own is.
+        var uri = new UriBuilder(address);
+        if (uri.Host is "0.0.0.0" or "[::]" or "::") uri.Host = "127.0.0.1";
+        return new WebUiHost(app, uri.Uri);
     }
 
     public async ValueTask DisposeAsync()

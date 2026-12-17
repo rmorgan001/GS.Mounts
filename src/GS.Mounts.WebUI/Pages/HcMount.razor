@@ -1,0 +1,318 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/hc/{Slot:int}"
+@layout HandControlLayout
+@implements IAsyncDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject GS.Mounts.WebUI.ConnectionWatch Browser
+@inject IJSRuntime Page
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.Abstractions.Ui
+@using Microsoft.JSInterop
+
+<PageTitle>@Text["Mount", Slot]</PageTitle>
+@if (_view is null)
+{
+    <div class="hc-page"><h1>@Text["NoSuchMount"]</h1><a href="hc?choose">@Text["HcChoose"]</a></div>
+}
+else
+{
+    var state = _view.State;
+    var snap = state.Snapshot;
+    var connected = snap is not null && state.Capabilities is not null;
+    var slewing = snap is { Slew: not (SlewState.None or SlewState.Settling or SlewState.MoveAxis) };
+    var parked = snap is { AtPark: true };
+    var parking = snap is { Slew: SlewState.Park };
+    var stale = state.Stale;
+    <div class="hc-page">
+        <div id="hc-lost" hidden>@Text["HcLost"]</div>
+
+        <section class="hc-status" aria-live="off">
+            <div class="hc-bar" style="grid-column:1 / -1">
+                <a class="hc-name" href="hc?choose">@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot) · @state.DisplayName</a>
+                <span class="hc-dots"><span><span class="hc-dot ok"></span>@Text["HcPhoneLink"]</span>
+                    <span><span class="hc-dot @LinkClass(snap, stale)"></span>@Text["HcMountLink"]</span></span>
+                <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
+            </div>
+            <div class="hc-state @(IsBad(state, snap) ? "bad" : "") @(stale ? "hc-stale" : "")">@StateWord(state, snap, slewing, parked, parking)</div>
+            @if (snap is not null && connected)
+            {
+                <dl class="@(stale ? "hc-stale" : "")">
+                    @foreach (var item in _coordinates.Coordinates(snap).Where(c => c.Label is "Ra" or "Dec" or "Alt" or "Az"))
+                    {
+                        <dt>@item.Label</dt>
+                        <dd class="@(item.Label == "Alt" && snap.AltAz.AltitudeDegrees < 10 ? "low" : "")">@(stale ? Text["HcNoData"] : item.Value)</dd>
+                    }
+                    @if (state.Mode is AlignmentMode.GermanPolar)
+                    {
+                        <dt>@Text["PierSide"]</dt>
+                        <dd>@(snap.SideOfPier == PierSide.East ? Text["PierEast"] : Text["PierWest"])</dd>
+                    }
+                </dl>
+                <dl>
+                    <dt>@Text["Tracking"]</dt>
+                    <dd>@(snap.Tracking ? snap.TrackingRate.ToString() : Text["TrackingOff"])</dd>
+                    <dt>@Text["MoveRate"]</dt>
+                    <dd>@RateWord()</dd>
+                </dl>
+            }
+            else
+            {
+                <div class="hc-note">@Text["HcConnectFirst"]</div>
+            }
+            @if (_view.ErrorMessage is { } error)
+            {
+                <div class="hc-note" style="grid-column:1 / -1" @onclick="_view.ClearError">@error</div>
+            }
+        </section>
+
+        <div class="hc-rates" role="group" aria-label="@Text["MoveRate"]">
+            @for (var i = 0; i < Chips.Length; i++)
+            {
+                var chip = i;
+                <button type="button" title="@Text[Chips[chip].Key]" aria-pressed="@(chip == _chip ? "true" : "false")" @onclick="() => Choose(chip)">@Text[Chips[chip].Key]</button>
+            }
+        </div>
+
+        <div class="hc-pad-side">
+            <div class="hc-pad" role="group" aria-label="@Text["Move"]">
+                <button type="button" title="N" class="n" data-axis="2" data-sign="1" disabled="@(!connected || slewing || parked)">N</button>
+                <button type="button" title="W" class="w" data-axis="1" data-sign="1" disabled="@(!connected || slewing || parked)">W</button>
+                <div class="centre">@((MarkupString)(slewing ? Text["HcSlewingStop"].Value : ""))</div>
+                <button type="button" title="E" class="e" data-axis="1" data-sign="-1" disabled="@(!connected || slewing || parked)">E</button>
+                <button type="button" title="S" class="s" data-axis="2" data-sign="-1" disabled="@(!connected || slewing || parked)">S</button>
+            </div>
+            <div class="hc-bar" style="justify-content:center;margin-top:8px">
+                <button type="button" title="@Text["HcReverseNS"]" aria-pressed="@_reverseNs.ToString().ToLowerInvariant()" @onclick="() => Reverse(true)">@Text["HcReverseNS"]</button>
+                <button type="button" title="@Text["HcReverseEW"]" aria-pressed="@_reverseEw.ToString().ToLowerInvariant()" @onclick="() => Reverse(false)">@Text["HcReverseEW"]</button>
+            </div>
+        </div>
+
+        <div class="hc-row">
+            @if (parked)
+            {
+                <button type="button" title="@Text["Unpark"]" class="hc-park" disabled="@(!connected)" @onclick="() => _view.UnparkCommand.Execute(null)">@Text["Unpark"]<small>@ParkLabel()</small></button>
+            }
+            else
+            {
+                <button type="button" title="@Text["HcParkHold"]" class="hc-park" data-hc-hold="ParkHold" data-hc-tap="ParkTap" data-hc-ms="1000"
+                        disabled="@(!connected || parking)">@(parking ? Text["HcParkTo", ParkLabel()] : Text["Park"])<small>@(parking ? "" : ParkLabel() + " · " + Text["HcParkHold"])</small></button>
+            }
+            <button type="button" title="@Text["Tracking"]" aria-pressed="@((snap?.Tracking ?? false).ToString().ToLowerInvariant())"
+                    disabled="@(!connected || parked || parking || slewing)" @onclick="() => _view.ToggleTrackingCommand.Execute(null)">@Text["Tracking"]<small>@(snap is { Tracking: true } ? snap.TrackingRate.ToString() : Text["TrackingOff"])</small></button>
+        </div>
+
+        <button type="button" title="@Text["Stop"]" class="hc-stop" data-hc-now="Stop" disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
+
+        @if (_picking)
+        {
+            <div class="hc-sheet" role="dialog" aria-label="@Text["HcParkPick"]">
+                @foreach (var position in _view.ParkPositions)
+                {
+                    var name = position.Name;
+                    <button type="button" title="@name" aria-pressed="@(name == _view.ParkName ? "true" : "false")" @onclick="() => Pick(name)">@name@(name == (state.Parking?.Name) ? "" : "")</button>
+                }
+                @if (_view.ParkPositions.Count <= 1)
+                {
+                    <p>@Text["HcOnlyOneParkPosition"]</p>
+                }
+                <button type="button" title="@Text["Close"]" @onclick="() => _picking = false">@Text["Close"]</button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
+
+    // 1x sidereal, 16x, 128x and the mount's fastest; the mount's own rates nearest to each are used.
+    private static readonly (string Key, double Sidereal)[] Chips =
+        [("HcGuide", 1), ("HcCenter", 16), ("HcFind", 128), ("HcSlew", 0)];
+    private const double SiderealDegreesPerSecond = 360.0 / 86164.0905;
+
+    private readonly CancellationTokenSource _closed = new();
+    private readonly CoordinateBarViewModel _coordinates = new();
+    private MountDashboardViewModel? _view;
+    private HandControlSession? _session;
+    private DotNetObjectReference<HcMount>? _self;
+    private int _chip = 1;
+    private bool _red, _reverseNs, _reverseEw, _picking;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _session?.Dispose();
+        _view?.Dispose();
+        if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null))
+        {
+            var panel = Directory.Panel(Slot);
+            _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false };
+            _session = new HandControlSession(_view, panel);
+            Browser.Lost += LetGo;
+        }
+        else _view = null;
+    }
+
+    // The circuit has dropped: nothing this phone holds is left moving.
+    private void LetGo() => _session?.ReleaseAll();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _view is null) return;
+        try
+        {
+            _self = DotNetObjectReference.Create(this);
+            await Page.InvokeVoidAsync("gsmHc.init", _self);
+            _red = await Page.InvokeAsync<bool>("gsmHc.redOn");
+            await Page.InvokeVoidAsync("gsmHc.set", "gs-hc-slot", Slot.ToString());
+            _chip = int.TryParse(await Page.InvokeAsync<string?>("gsmHc.get", $"gs-hc-rate-{Slot}", "1"), out var chip) ? Math.Clamp(chip, 0, 3) : 1;
+            _reverseNs = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-rev-ns", "0") == "1";
+            _reverseEw = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-rev-ew", "0") == "1";
+            SetRate();
+            StateHasChanged();
+            _ = KeepCurrent(_closed.Token);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    // ---- What the page's script calls ------------------------------------------------------------------------
+
+    [JSInvokable]
+    public Task Hold(int axis, int sign) => _session is null ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
+
+    [JSInvokable]
+    public void Heartbeat(int axis) => _session?.Heartbeat(ToAxis(axis));
+
+    [JSInvokable]
+    public Task Release(int axis) => _session is null ? Task.CompletedTask : _session.Release(ToAxis(axis));
+
+    [JSInvokable]
+    public Task ReleaseAll() => _session is null ? Task.CompletedTask : _session.ReleaseAll();
+
+    [JSInvokable]
+    public Task Stop() => _session is null ? Task.CompletedTask : _session.Stop();
+
+    [JSInvokable]
+    public void Ping()
+    {
+        // Someone is here: the client watchdog starts its wait again.
+        _view?.KeepGoing();
+    }
+
+    [JSInvokable]
+    public async Task ParkTap()
+    {
+        _picking = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task ParkHold()
+    {
+        await InvokeAsync(() => _view?.ParkCommand.Execute(null));
+    }
+
+    private static Axis ToAxis(int axis) => axis == 1 ? Axis.Axis1 : Axis.Axis2;
+
+    // ---- What the page's buttons do --------------------------------------------------------------------------
+
+    private async Task Choose(int chip)
+    {
+        _chip = chip;
+        SetRate();
+        await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-{Slot}", chip.ToString());
+    }
+
+    private void SetRate()
+    {
+        if (_view is null) return;
+        _view.MoveRate = Chips[_chip].Sidereal == 0 ? _view.MoveRates.Max() : Chips[_chip].Sidereal * SiderealDegreesPerSecond;
+    }
+
+    private string RateWord() => $"{Text[Chips[_chip].Key]} · {_view?.MoveRate:0.###}°/s";
+
+    private async Task ToggleRed()
+    {
+        _red = !_red;
+        await Page.InvokeVoidAsync("gsmHc.red", _red);
+    }
+
+    private async Task Reverse(bool northSouth)
+    {
+        if (northSouth) _reverseNs = !_reverseNs;
+        else _reverseEw = !_reverseEw;
+        await Page.InvokeVoidAsync("gsmHc.set", northSouth ? "gs-hc-rev-ns" : "gs-hc-rev-ew", (northSouth ? _reverseNs : _reverseEw) ? "1" : "0");
+    }
+
+    private void Pick(string name)
+    {
+        _view?.ChoosePark(name);
+        _picking = false;
+    }
+
+    private string ParkLabel() => _view?.ParkName is { Length: > 0 } name ? name : Text["HcDefault"].Value;
+
+    private static string LinkClass(MountSnapshot? snap, bool stale) =>
+        snap is null ? "bad" : stale || snap.Link != LinkState.Connected ? "wait" : "ok";
+
+    private static bool IsBad(MountPanelState state, MountSnapshot? snap) =>
+        state.Failure is not null || snap?.FaultMessage is not null;
+
+    private string StateWord(MountPanelState state, MountSnapshot? snap, bool slewing, bool parked, bool parking)
+    {
+        if (snap is null) return state.Failure is not null ? Text["HcError"] : Text["HcNotConnectedWord"];
+        if (snap.FaultMessage is not null) return Text["HcError"];
+        if (parking) return Text["HcParking"];
+        if (slewing) return Text["Slewing"];
+        if (snap.Slew == SlewState.MoveAxis) return Text["HcMoving"];
+        if (parked) return Text["Parked"];
+        return snap.Tracking ? Text["Tracking"] : Text["HcIdle"];
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Browser.Lost -= LetGo;
+        _closed.Cancel();
+        try
+        {
+            await Page.InvokeVoidAsync("gsmHc.dispose");
+        }
+        catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
+        {
+            // The page has gone.
+        }
+        _session?.Dispose();
+        _view?.Dispose();
+        _self?.Dispose();
+    }
+}

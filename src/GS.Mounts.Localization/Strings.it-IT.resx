@@ -210,7 +210,7 @@
   <data name="WebPort" xml:space="preserve"><value>Porta web</value></data>
   <data name="PortNote" xml:space="preserve"><value>Una nuova porta viene usata dopo il riavvio.</value></data>
   <data name="LanAccess" xml:space="preserve"><value>Accesso dalla rete</value></data>
-  <data name="LanNote" xml:space="preserve"><value>Non ancora disponibile: le pagine sono servite solo a questo computer. Servirà un riavvio.</value></data>
+  <data name="LanNote" xml:space="preserve"><value>Permette a un telefono o tablet della rete di usare la pulsantiera su /hc. Serve un PIN, e un riavvio perché abbia effetto.</value></data>
   <data name="Clock" xml:space="preserve"><value>Orologio</value></data>
   <data name="ClockOffset" xml:space="preserve"><value>Anticipo su Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
@@ -1802,5 +1802,104 @@ Una modifica ha effetto al riavvio del server.</value></data>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
     <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
+  </data>
+  <data name="AccessPin" xml:space="preserve">
+    <value>PIN della pulsantiera</value>
+  </data>
+  <data name="AccessPinNote" xml:space="preserve">
+    <value>Tre cifre. Un telefono la inserisce una volta, poi è ricordato per 30 giorni. Un nuovo PIN la richiede a tutti. Lasciare vuoto per mantenere il PIN salvato.</value>
+  </data>
+  <data name="PinIsSet" xml:space="preserve">
+    <value>Un PIN è impostato.</value>
+  </data>
+  <data name="PinNotSet" xml:space="preserve">
+    <value>Nessun PIN impostato.</value>
+  </data>
+  <data name="NetworkRestartNeeded" xml:space="preserve">
+    <value>Riavviare il server per cambiare chi può raggiungere le pagine.</value>
+  </data>
+  <data name="PinLockedOut" xml:space="preserve">
+    <value>Bloccati per PIN errati: {0}</value>
+  </data>
+  <data name="HcIdle" xml:space="preserve">
+    <value>Fermo</value>
+  </data>
+  <data name="HcMoving" xml:space="preserve">
+    <value>In movimento</value>
+  </data>
+  <data name="HcParking" xml:space="preserve">
+    <value>In parcheggio</value>
+  </data>
+  <data name="HcError" xml:space="preserve">
+    <value>Errore</value>
+  </data>
+  <data name="HcGuide" xml:space="preserve">
+    <value>Guida</value>
+  </data>
+  <data name="HcCenter" xml:space="preserve">
+    <value>Centra</value>
+  </data>
+  <data name="HcFind" xml:space="preserve">
+    <value>Trova</value>
+  </data>
+  <data name="HcSlew" xml:space="preserve">
+    <value>Punta</value>
+  </data>
+  <data name="HcRed" xml:space="preserve">
+    <value>Rosso</value>
+  </data>
+  <data name="HcReverseNS" xml:space="preserve">
+    <value>Inverti N/S</value>
+  </data>
+  <data name="HcReverseEW" xml:space="preserve">
+    <value>Inverti E/O</value>
+  </data>
+  <data name="HcLost" xml:space="preserve">
+    <value>Disconnesso — montatura ferma</value>
+  </data>
+  <data name="HcSlewingStop" xml:space="preserve">
+    <value>In puntamento — Stop per annullare</value>
+  </data>
+  <data name="HcChoose" xml:space="preserve">
+    <value>Scegli una montatura</value>
+  </data>
+  <data name="HcNoMounts" xml:space="preserve">
+    <value>Nessuna montatura configurata.</value>
+  </data>
+  <data name="HcParkTo" xml:space="preserve">
+    <value>Parcheggio su {0}…</value>
+  </data>
+  <data name="HcParkHold" xml:space="preserve">
+    <value>Tieni premuto per parcheggiare</value>
+  </data>
+  <data name="HcParkPick" xml:space="preserve">
+    <value>Posizione di parcheggio</value>
+  </data>
+  <data name="HcDefault" xml:space="preserve">
+    <value>predefinita</value>
+  </data>
+  <data name="HcNoData" xml:space="preserve">
+    <value>Nessun dato</value>
+  </data>
+  <data name="HcMountLink" xml:space="preserve">
+    <value>Montatura</value>
+  </data>
+  <data name="HcPhoneLink" xml:space="preserve">
+    <value>Telefono</value>
+  </data>
+  <data name="HcOnlyOneParkPosition" xml:space="preserve">
+    <value>Altre posizioni di parcheggio si aggiungono nelle pagine complete.</value>
+  </data>
+  <data name="HcConnectFirst" xml:space="preserve">
+    <value>Collegare prima la montatura nelle pagine complete.</value>
+  </data>
+  <data name="HcConnectedWord" xml:space="preserve">
+    <value>collegata</value>
+  </data>
+  <data name="HcNotConnectedWord" xml:space="preserve">
+    <value>non collegata</value>
+  </data>
+  <data name="ServerPhoneAddress" xml:space="preserve">
+    <value>Un telefono della rete apre {0}</value>
   </data>
 </root>

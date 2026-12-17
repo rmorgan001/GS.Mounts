@@ -129,6 +129,11 @@ public static class SecretNames
     public const string WebhookSecret = "webhook.secret";
     /// <summary>The value of one of the webhook's extra headers.</summary>
     public static string Header(string name) => "webhook.header." + name;
+
+    /// <summary>The three digits that let a phone on the network use the hand control pages.</summary>
+    public const string AccessPin = "access.pin";
+    /// <summary>What the hand control's cookies are signed with; made again when the PIN changes.</summary>
+    public const string AccessKey = "access.key";
 }
 
 /// <summary>Passwords and tokens, kept apart from the settings.</summary>

@@ -1,0 +1,57 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/hc"
+@layout HandControlLayout
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject NavigationManager Navigation
+@inject IJSRuntime Page
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.Abstractions.Ui
+@using Microsoft.JSInterop
+
+<PageTitle>@Text["AppName"]</PageTitle>
+<div class="hc-page">
+    <h1>@Text["HcChoose"]</h1>
+    @if (_slots.Count == 0)
+    {
+        <p>@Text["HcNoMounts"]</p>
+    }
+    else
+    {
+        <div class="hc-list">
+            @foreach (var slot in _slots)
+            {
+                <a href="hc/@slot.Slot">@GS.Mounts.Abstractions.SlotLabel.ChooserName(slot.Slot)
+                    <small>@slot.DisplayName · @(slot.Link == GS.Mounts.Core.Domain.LinkState.Connected ? Text["HcConnectedWord"] : Text["HcNotConnectedWord"])</small></a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<SlotOverview> _slots = [];
+
+    protected override void OnInitialized()
+    {
+        _slots = [.. Directory.Overview().Where(o => o.DriverId is not null)];
+        // One mount is the only choice.
+        if (_slots.Count == 1) Navigation.NavigateTo($"hc/{_slots[0].Slot}", replace: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _slots.Count < 2) return;
+        try
+        {
+            // The mount used last time is opened at once, unless the person came here by choosing to switch.
+            var last = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-slot", null);
+            var back = new Uri(Navigation.Uri).Query.Contains("choose", StringComparison.Ordinal);
+            if (!back && int.TryParse(last, out var slot) && _slots.Any(s => s.Slot == slot))
+                Navigation.NavigateTo($"hc/{slot}", replace: true);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
+    }
+}

@@ -309,6 +309,12 @@ public sealed class MountPanel(
                                 (axis == Axis.Axis1 ? "SlewNoneRa" : "SlewNoneDec")));
     }
 
+    public void NoteHandLost(Axis axis)
+    {
+        if (monitor is null) return;
+        Attempt(() => Ui("HandControlHeartbeatLost", axis == Axis.Axis1 ? "RA" : "Dec"));
+    }
+
     public void NoteHandSpeed(int speed, bool faster)
     {
         if (monitor is null) return;

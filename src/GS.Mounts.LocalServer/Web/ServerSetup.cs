@@ -33,6 +33,8 @@ namespace GS.Mounts.LocalServer.Web;
 /// <param name="administrator">Whether there are administrator rights; asked of Windows if not given.</param>
 /// <param name="run">Starts a program, waits for it and returns its exit code; a real process if not given.</param>
 /// <param name="slots">The slots, to know which mounts are connected; none are if not given.</param>
+/// <param name="pin">The PIN for the hand control pages; none if not given.</param>
+/// <param name="network">The server is serving the network since it started.</param>
 /// <param name="removeUserRegistration">
 /// Removes this user's own registration; the real one if not given and processes are real.
 /// </param>
@@ -40,7 +42,7 @@ public sealed class ServerSetup(
     ISettingsService settings, IMountClock clock, int listeningPort, IAscomProfile? profile = null,
     RegistrationCheck? check = null, Func<bool>? administrator = null,
     Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null,
-    Action? removeUserRegistration = null) : IServerSetup
+    Action? removeUserRegistration = null, AccessPin? pin = null, bool network = false) : IServerSetup
 {
     public IReadOnlyList<string> ConnectedMounts =>
         slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
@@ -102,6 +104,30 @@ public sealed class ServerSetup(
     public int ListeningPort => listeningPort;
 
     public ServerSettings Get() => settings.Server;
+
+    public bool ListeningOnNetwork => network;
+
+    public bool PinSet => pin?.IsSet ?? false;
+
+    public string? PhoneAddress => network
+        ? System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
+                        && n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
+            .SelectMany(n => n.GetIPProperties().UnicastAddresses)
+            .Select(a => a.Address)
+            .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                        && !a.ToString().StartsWith("169.254", StringComparison.Ordinal))
+            .Select(a => $"http://{a}:{listeningPort}/hc")
+            .FirstOrDefault()
+        : null;
+
+    public IReadOnlyList<string> LockedOut => pin?.LockedOut ?? [];
+
+    public void SetPin(string? value)
+    {
+        if (pin is null) throw new NotSupportedException("This server has no PIN");
+        pin.Set(value);
+    }
 
     public void Save(ServerSettings next) => settings.UpdateServer(next);
 

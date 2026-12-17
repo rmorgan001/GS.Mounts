@@ -53,6 +53,24 @@ public sealed class ServerSettingsViewModel : ObservableObject
 
     public string Port { get; set; } = "";
 
+    /// <summary>Phones and tablets on the network may use the hand control pages.</summary>
+    public bool LanEnabled { get; set; }
+
+    /// <summary>A new PIN for them, as typed; empty leaves the saved one.</summary>
+    public string NewPin { get; set; } = "";
+
+    /// <summary>What a phone opens, or null when the network is not served.</summary>
+    public string? PhoneAddress => _setup.PhoneAddress;
+
+    /// <summary>A PIN is saved.</summary>
+    public bool PinSet => _setup.PinSet;
+
+    /// <summary>The addresses shut out of the hand control pages for wrong PINs.</summary>
+    public IReadOnlyList<string> LockedOut => _setup.LockedOut;
+
+    /// <summary>The network switch saved is not the one in use.</summary>
+    public bool NetworkRestartNeeded => _setup.Get().LanEnabled != _setup.ListeningOnNetwork;
+
     /// <summary>The master switch for the voice of every mount.</summary>
     public bool VoiceOn { get; set; } = true;
 
@@ -228,6 +246,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
         StartWithWindows = saved.StartWithWindows;
         OpenOnFirstConnect = saved.OpenOnFirstConnect;
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
+        LanEnabled = saved.LanEnabled;
+        NewPin = "";
         VoiceOn = saved.VoiceOn;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
@@ -259,11 +279,28 @@ public sealed class ServerSettingsViewModel : ObservableObject
             ErrorMessage = "The days logs are kept must be a whole number";
             return false;
         }
+        var pin = NewPin.Trim();
+        if (pin.Length > 0 && !SettingsValidator.IsPin(pin))
+        {
+            ErrorMessage = "The PIN is three digits";
+            return false;
+        }
+        if (LanEnabled && pin.Length == 0 && !_setup.PinSet)
+        {
+            ErrorMessage = "Network access needs a PIN";
+            return false;
+        }
         try
         {
+            if (pin.Length > 0) _setup.SetPin(pin);
             // Laid over the saved settings, which hold more than this page edits.
             _setup.Save(_setup.Get() with
             {
+                LanEnabled = LanEnabled,
+                // What the validator asks for: that a PIN has been set. The PIN itself is kept with the secrets.
+                AccessCodeHash = pin.Length > 0
+                    ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(pin)))
+                    : _setup.Get().AccessCodeHash ?? (_setup.PinSet ? "set" : null),
                 Language = Language,
                 ToastWarnings = ToastWarnings,
                 NotifyErrors = NotifyErrors,

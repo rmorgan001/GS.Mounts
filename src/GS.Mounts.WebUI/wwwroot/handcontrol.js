@@ -1,0 +1,203 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+// The hand control page's touch input. It owns the pointer events and the heartbeat, so that neither waits on the page
+// being drawn: a button held sends a heartbeat every 100 ms for its axis, and the server lets go of an axis that has
+// been quiet for 300 ms. Anything that is not a finger on a button releases it.
+(function () {
+    var HEARTBEAT = 100;
+    var dotnet = null;
+    var held = new Map();      // pointerId -> { axis, sign, button }
+    var beat = null;
+    var ping = null;
+    var lost = false;
+
+    function setting(key, fallback) {
+        try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+    }
+    function keep(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { }
+    }
+    function buzz(ms) {
+        if (navigator.vibrate) navigator.vibrate(ms);
+    }
+    function banner(show) {
+        var b = document.getElementById('hc-lost');
+        if (b) b.hidden = !show;
+    }
+    // An invocation that cannot be made means that the server is not there: what is held is released here too.
+    function failed() {
+        lost = true;
+        banner(true);
+        releaseAll(false);
+    }
+    function call(method) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        if (!dotnet) return Promise.resolve();
+        return dotnet.invokeMethodAsync.apply(dotnet, [method].concat(args)).catch(failed);
+    }
+
+    function axisHeld(axis) {
+        var any = false;
+        held.forEach(function (h) { if (h.axis === axis) any = true; });
+        return any;
+    }
+    function startBeat() {
+        if (beat) return;
+        beat = setInterval(function () {
+            var axes = {};
+            held.forEach(function (h) { axes[h.axis] = true; });
+            Object.keys(axes).forEach(function (a) { call('Heartbeat', Number(a)); });
+        }, HEARTBEAT);
+    }
+    function stopBeat() {
+        if (!beat || held.size > 0) return;
+        clearInterval(beat);
+        beat = null;
+    }
+
+    function reversed(axis) {
+        return setting(axis === 2 ? 'gs-hc-rev-ns' : 'gs-hc-rev-ew', '0') === '1';
+    }
+
+    function down(e) {
+        var b = e.currentTarget;
+        if (b.disabled || e.button > 0) return;
+        e.preventDefault();
+        var axis = Number(b.getAttribute('data-axis'));
+        var sign = Number(b.getAttribute('data-sign')) * (reversed(axis) ? -1 : 1);
+        try { b.setPointerCapture(e.pointerId); } catch (x) { }
+        // Two opposite buttons on one axis together are a stop of it.
+        var opposite = null;
+        held.forEach(function (h, id) { if (h.axis === axis && h.sign !== sign) opposite = id; });
+        if (opposite !== null) {
+            var o = held.get(opposite);
+            held.delete(opposite);
+            o.button.removeAttribute('data-down');
+            held.set(e.pointerId, { axis: axis, sign: 0, button: b, silent: true });
+            b.setAttribute('data-down', '');
+            call('Release', axis);
+            return;
+        }
+        held.set(e.pointerId, { axis: axis, sign: sign, button: b });
+        b.setAttribute('data-down', '');
+        buzz(20);
+        startBeat();
+        call('Hold', axis, sign);
+    }
+    function up(e) {
+        var h = held.get(e.pointerId);
+        if (!h) return;
+        held.delete(e.pointerId);
+        h.button.removeAttribute('data-down');
+        if (!h.silent && !axisHeld(h.axis)) call('Release', h.axis);
+        stopBeat();
+    }
+    function releaseAll(tell) {
+        held.forEach(function (h) { h.button.removeAttribute('data-down'); });
+        held.clear();
+        stopBeat();
+        if (tell !== false) call('ReleaseAll');
+    }
+
+    function bindPad(root) {
+        root.querySelectorAll('[data-axis]').forEach(function (b) {
+            if (b.__hc) return;
+            b.__hc = true;
+            b.addEventListener('pointerdown', down);
+            b.addEventListener('pointerup', up);
+            b.addEventListener('pointercancel', up);
+            b.addEventListener('lostpointercapture', up);
+            b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        });
+    }
+
+    // A button that is pressed at once (Stop), and one that is held for a time or tapped (Park).
+    function bindActions(root) {
+        root.querySelectorAll('[data-hc-now]').forEach(function (b) {
+            if (b.__hc) return;
+            b.__hc = true;
+            b.addEventListener('pointerdown', function (e) {
+                if (e.button > 0) return;
+                e.preventDefault();
+                buzz(60);
+                call(b.getAttribute('data-hc-now'));
+            });
+        });
+        root.querySelectorAll('[data-hc-hold]').forEach(function (b) {
+            if (b.__hc) return;
+            b.__hc = true;
+            var ms = Number(b.getAttribute('data-hc-ms')) || 1000;
+            var timer = null;
+            var done = false;
+            function cancel() {
+                clearTimeout(timer);
+                timer = null;
+                b.style.setProperty('--ring', '0');
+                b.removeAttribute('data-filling');
+            }
+            b.addEventListener('pointerdown', function (e) {
+                if (e.button > 0 || b.disabled) return;
+                e.preventDefault();
+                done = false;
+                try { b.setPointerCapture(e.pointerId); } catch (x) { }
+                b.setAttribute('data-filling', '');
+                b.style.setProperty('--ring', '1');
+                timer = setTimeout(function () {
+                    done = true;
+                    cancel();
+                    buzz(80);
+                    call(b.getAttribute('data-hc-hold'));
+                }, ms);
+            });
+            b.addEventListener('pointerup', function () {
+                var was = timer !== null;
+                cancel();
+                // Lifted before the time: a tap.
+                if (was && !done && b.hasAttribute('data-hc-tap')) call(b.getAttribute('data-hc-tap'));
+            });
+            b.addEventListener('pointercancel', cancel);
+            b.addEventListener('lostpointercapture', function () { if (timer) cancel(); });
+            b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        });
+    }
+
+    // Before the page is drawn, so that it never flashes: the red mode this device chose.
+    if (setting('gs-hc-red', '0') === '1') document.documentElement.classList.add('hc-red');
+
+    window.gsmHc = {
+        // Binds the page's buttons. Called again after a drawing that adds some; what is bound is left alone.
+        bind: function () {
+            bindPad(document);
+            bindActions(document);
+        },
+        init: function (reference) {
+            dotnet = reference;
+            lost = false;
+            banner(false);
+            var meta = document.querySelector('meta[name=viewport]');
+            if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+            gsmHc.bind();
+            document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(true); });
+            window.addEventListener('pagehide', function () { releaseAll(true); });
+            window.addEventListener('blur', function () { releaseAll(true); });
+            window.addEventListener('offline', failed);
+            document.addEventListener('keydown', function (e) {
+                if (e.repeat) return;
+                if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); call('Stop'); }
+            });
+            // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.
+            ping = setInterval(function () {
+                if (!dotnet) return;
+                dotnet.invokeMethodAsync('Ping').then(function () { if (lost) { lost = false; banner(false); } }).catch(failed);
+            }, 1000);
+        },
+        dispose: function () {
+            releaseAll(false);
+            clearInterval(ping);
+            dotnet = null;
+        },
+        get: setting,
+        set: keep,
+        red: function (on) { document.documentElement.classList.toggle('hc-red', !!on); keep('gs-hc-red', on ? '1' : '0'); },
+        redOn: function () { return setting('gs-hc-red', '0') === '1'; }
+    };
+})();

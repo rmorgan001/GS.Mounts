@@ -29,6 +29,10 @@
     {
         <Notice>@Text["RestartNeeded"]</Notice>
     }
+    @if (_view.NetworkRestartNeeded)
+    {
+        <Notice>@Text["NetworkRestartNeeded"]</Notice>
+    }
 
     <div class="cards settings server-settings" data-cards="server" data-shut-default>
         <section data-card="server">
@@ -47,8 +51,20 @@
                 <label>@Text["WebPort"] <input @bind="_view.Port" /></label>
             </FieldHelp>
             <FieldHelp About="@(Text["LanAccess"])" Note="@Text["LanNote"]">
-                <label class="check"><input type="checkbox" disabled /> @Text["LanAccess"]</label>
+                <label class="check"><input type="checkbox" name="LanEnabled" @bind="_view.LanEnabled" /> @Text["LanAccess"]</label>
             </FieldHelp>
+            <FieldHelp About="@(Text["AccessPin"])" Note="@Text["AccessPinNote"]">
+                <label>@Text["AccessPin"] <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" name="NewPin" @bind="_view.NewPin" /></label>
+                <span class="hint">@(_view.PinSet ? Text["PinIsSet"] : Text["PinNotSet"])</span>
+            </FieldHelp>
+            @if (_view.PhoneAddress is { } phone)
+            {
+                <p class="hint">@Text["ServerPhoneAddress", phone]</p>
+            }
+            @if (_view.LockedOut is { Count: > 0 } locked)
+            {
+                <Notice>@Text["PinLockedOut", string.Join(", ", locked)]</Notice>
+            }
             <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
                 <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
             </FieldHelp>

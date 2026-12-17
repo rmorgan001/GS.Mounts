@@ -1,0 +1,153 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using GS.Mounts.Abstractions.Settings;
+
+namespace GS.Mounts.LocalServer.Web;
+
+/// <summary>What entering a PIN came to.</summary>
+public enum PinResult
+{
+    /// <summary>The PIN was right.</summary>
+    Ok,
+
+    /// <summary>The PIN was wrong.</summary>
+    Wrong,
+
+    /// <summary>Too many wrong PINs came from this address, and it is shut out for a while.</summary>
+    LockedOut
+}
+
+/// <summary>
+/// The three digits that guard the hand control pages from the network. They stop accidents and curious neighbours; they
+/// are not strong security. A right PIN is answered with a cookie that is good for 30 days, signed with a key that is
+/// made again whenever the PIN changes, so every phone is then asked again.
+/// </summary>
+public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<string>? log = null)
+{
+    /// <summary>Wrong PINs from one address before it is shut out.</summary>
+    public const int Attempts = 5;
+
+    /// <summary>Wrong PINs from all addresses together, within one lockout time, before every address is shut out.</summary>
+    public const int NetworkAttempts = 50;
+
+    /// <summary>How long an address is shut out.</summary>
+    public static readonly TimeSpan LockOut = TimeSpan.FromMinutes(5);
+
+    /// <summary>How long a phone is remembered.</summary>
+    public static readonly TimeSpan Remembered = TimeSpan.FromDays(30);
+
+    /// <summary>The name of the cookie.</summary>
+    public const string CookieName = "gs-hc";
+
+    private readonly Lock _gate = new();
+    private readonly Dictionary<string, (int Wrong, DateTimeOffset? Until)> _tries = [];
+    private readonly Queue<DateTimeOffset> _wrongs = [];
+    private DateTimeOffset? _networkUntil;
+
+    /// <summary>Whether a PIN has been set.</summary>
+    public bool IsSet => !string.IsNullOrEmpty(secrets.Get(SecretNames.AccessPin));
+
+    /// <summary>The addresses that are shut out now.</summary>
+    public IReadOnlyList<string> LockedOut
+    {
+        get
+        {
+            var now = time.GetUtcNow();
+            lock (_gate) return [.. _tries.Where(t => t.Value.Until > now).Select(t => t.Key)];
+        }
+    }
+
+    /// <summary>Whether a PIN is three digits.</summary>
+    public static bool IsValid(string? pin) => SettingsValidator.IsPin(pin);
+
+    /// <summary>Sets the PIN, or clears it with null. Every phone that was let in is asked again.</summary>
+    public void Set(string? pin)
+    {
+        if (pin is not null && !IsValid(pin)) throw new SettingsException("The PIN is three digits");
+        secrets.Set(SecretNames.AccessPin, pin);
+        secrets.Set(SecretNames.AccessKey, pin is null ? null : Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+        lock (_gate)
+        {
+            _tries.Clear();
+            _wrongs.Clear();
+            _networkUntil = null;
+        }
+    }
+
+    /// <summary>Checks a PIN that was entered at an address.</summary>
+    public PinResult Enter(string address, string? pin)
+    {
+        var now = time.GetUtcNow();
+        lock (_gate)
+        {
+            if (_networkUntil > now) return PinResult.LockedOut;
+            var (wrong, until) = _tries.GetValueOrDefault(address);
+            if (until > now) return PinResult.LockedOut;
+            if (until is not null) wrong = 0;
+            var right = secrets.Get(SecretNames.AccessPin);
+            if (!string.IsNullOrEmpty(right) && pin is not null && CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(pin), Encoding.UTF8.GetBytes(right)))
+            {
+                _tries.Remove(address);
+                return PinResult.Ok;
+            }
+            wrong++;
+            _tries[address] = (wrong, wrong >= Attempts ? now + LockOut : null);
+            _wrongs.Enqueue(now);
+            while (_wrongs.Count > 0 && now - _wrongs.Peek() > LockOut) _wrongs.Dequeue();
+            if (_wrongs.Count >= NetworkAttempts)
+            {
+                _networkUntil = now + LockOut;
+                _wrongs.Clear();
+                log?.Invoke($"Hand control: {NetworkAttempts} wrong PINs from many addresses; the network is shut out for {LockOut.TotalMinutes:0} minutes");
+                return PinResult.LockedOut;
+            }
+            log?.Invoke(wrong >= Attempts
+                ? $"Hand control: {address} entered {Attempts} wrong PINs and is shut out for {LockOut.TotalMinutes:0} minutes"
+                : $"Hand control: {address} entered a wrong PIN");
+            return wrong >= Attempts ? PinResult.LockedOut : PinResult.Wrong;
+        }
+    }
+
+    /// <summary>A cookie for a phone that entered the right PIN.</summary>
+    public string Cookie()
+    {
+        var expires = time.GetUtcNow().Add(Remembered).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+        return expires + "." + Sign(expires);
+    }
+
+    /// <summary>Whether a cookie was made by this server, for the PIN as it is now, and has not run out.</summary>
+    public bool Valid(string? cookie)
+    {
+        if (!IsSet || cookie is null) return false;
+        var dot = cookie.IndexOf('.');
+        if (dot < 1) return false;
+        var expires = cookie[..dot];
+        return long.TryParse(expires, NumberStyles.None, CultureInfo.InvariantCulture, out var at)
+               && at > time.GetUtcNow().ToUnixTimeSeconds()
+               && CryptographicOperations.FixedTimeEquals(
+                   Encoding.ASCII.GetBytes(cookie[(dot + 1)..]), Encoding.ASCII.GetBytes(Sign(expires)));
+    }
+
+    private string Sign(string text)
+    {
+        var key = Convert.FromBase64String(secrets.Get(SecretNames.AccessKey) ?? "");
+        return Convert.ToHexString(HMACSHA256.HashData(key, Encoding.ASCII.GetBytes(text)));
+    }
+}

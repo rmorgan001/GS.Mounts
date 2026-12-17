@@ -1,0 +1,126 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Net.Mime;
+using Microsoft.AspNetCore.Http;
+
+namespace GS.Mounts.LocalServer.Web;
+
+/// <summary>
+/// What a phone or tablet on the network may reach. This computer is let through as it always was. From the network
+/// only the hand control pages and the circuit behind them are served, and only to a device that has entered the PIN:
+/// every other page is not there. Scripts and styles hold nothing, so they are served without it, and so the PIN
+/// keypad can be a page of its own.
+/// </summary>
+public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled)
+{
+    /// <summary>The path the PIN is posted to.</summary>
+    public const string PinPath = "/hc/pin";
+
+    private static readonly string[] Files =
+        [".js", ".css", ".ico", ".png", ".svg", ".jpg", ".woff", ".woff2", ".map", ".wasm", ".dll", ".json", ".webmanifest", ".dat", ".blat"];
+
+    /// <summary>Lets a request through, answers it, or turns it away.</summary>
+    public async Task Check(HttpContext context, Func<Task> next)
+    {
+        if (IsThisComputer(context.Connection.RemoteIpAddress))
+        {
+            await next().ConfigureAwait(false);
+            return;
+        }
+        if (!lanEnabled())
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+        var path = context.Request.Path.Value ?? "/";
+        if (path.Contains("..", StringComparison.Ordinal))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        if (path == PinPath)
+        {
+            if (context.Request.Method == HttpMethods.Post) await Enter(context).ConfigureAwait(false);
+            else context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        if (IsStatic(path))
+        {
+            await next().ConfigureAwait(false);
+            return;
+        }
+        var handControl = path == "/hc" || path.StartsWith("/hc/", StringComparison.Ordinal);
+        var circuit = path == "/_blazor" || path.StartsWith("/_blazor/", StringComparison.Ordinal);
+        if (!handControl && !circuit)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        if (pin.Valid(context.Request.Cookies[AccessPin.CookieName]))
+        {
+            await next().ConfigureAwait(false);
+            return;
+        }
+        if (circuit)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+        context.Response.ContentType = MediaTypeNames.Text.Html + "; charset=utf-8";
+        context.Response.Headers.CacheControl = "no-store";
+        await context.Response.WriteAsync(PinPage.Html).ConfigureAwait(false);
+    }
+
+    private async Task Enter(HttpContext context)
+    {
+        string? entered = null;
+        if (context.Request.HasFormContentType && context.Request.ContentLength is <= 64)
+        {
+            var form = await context.Request.ReadFormAsync().ConfigureAwait(false);
+            entered = form["pin"].ToString();
+        }
+        var address = context.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "unknown";
+        switch (pin.Enter(address, entered))
+        {
+            case PinResult.Ok:
+                context.Response.Cookies.Append(AccessPin.CookieName, pin.Cookie(), new CookieOptions
+                {
+                    HttpOnly = true,
+                    SameSite = SameSiteMode.Strict,
+                    Secure = context.Request.IsHttps,
+                    MaxAge = AccessPin.Remembered,
+                    Path = "/"
+                });
+                context.Response.StatusCode = StatusCodes.Status204NoContent;
+                break;
+            case PinResult.LockedOut:
+                context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                break;
+            default:
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                break;
+        }
+    }
+
+    private static bool IsThisComputer(IPAddress? address) =>
+        address is null || IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
+
+    private static bool IsStatic(string path) =>
+        path.StartsWith("/_framework/", StringComparison.Ordinal)
+        || path.StartsWith("/_content/", StringComparison.Ordinal)
+        || Files.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
+}

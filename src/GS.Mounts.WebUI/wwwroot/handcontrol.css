@@ -1,0 +1,70 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. */
+/* The hand control page: near-black, no white anywhere, and a red mode that is only red on black. */
+.hc-page { --fg:#a8a8a8; --dim:#6a6a6a; --bg:#050505; --key:#161616; --edge:#303030; --lit:#3a5a3a; --warn:#b08a20; --bad:#b03030;
+  position:fixed; inset:0; display:flex; flex-direction:column; gap:12px; padding:10px 12px 12px; box-sizing:border-box;
+  background:var(--bg); color:var(--fg); font:16px system-ui, sans-serif; overflow:hidden;
+  touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+html.hc-red .hc-page { --fg:#b02020; --dim:#601010; --key:#120000; --edge:#400000; --lit:#601010; --warn:#b02020; --bad:#d02020; }
+html, body { background:#050505; overscroll-behavior:none; }
+.hc-page h1, .hc-page h2 { margin:0; font-size:20px; font-weight:600; }
+.hc-page button { font:inherit; color:inherit; background:var(--key); border:1px solid var(--edge); border-radius:14px;
+  touch-action:none; -webkit-tap-highlight-color:transparent; }
+.hc-page button:disabled { opacity:.35; }
+.hc-page button[data-down], .hc-page button:active:not(:disabled) { background:var(--lit); }
+
+.hc-status { display:grid; grid-template-columns:1fr auto; gap:2px 12px; font-size:16px; }
+.hc-status .hc-state { grid-column:1 / -1; font-size:24px; font-weight:600; }
+.hc-status .hc-state.bad { color:var(--bad); }
+.hc-status .hc-stale { color:var(--dim); }
+.hc-status .low { color:var(--warn); }
+.hc-status dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:0 10px; }
+.hc-status dt { color:var(--dim); }
+.hc-status dd { margin:0; font-variant-numeric:tabular-nums; }
+.hc-dots { display:flex; gap:12px; align-items:center; color:var(--dim); }
+.hc-dot { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:4px; background:var(--dim); }
+.hc-dot.ok { background:#3c9a3c; } .hc-dot.wait { background:var(--warn); } .hc-dot.bad { background:var(--bad); }
+html.hc-red .hc-dot.ok { background:#802020; }
+.hc-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.hc-bar button { min-height:40px; padding:0 12px; }
+.hc-bar [aria-pressed=true] { background:var(--lit); }
+.hc-name { flex:1 1 auto; text-align:left; }
+
+.hc-rates { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+.hc-rates button { min-height:52px; } .hc-rates [aria-pressed=true] { background:var(--lit); border-color:var(--fg); }
+.hc-pad { display:grid; grid-template-columns:repeat(3, 72px); grid-template-rows:repeat(3, 72px); gap:12px; justify-content:center; }
+.hc-pad button { min-width:72px; min-height:72px; font-size:26px; font-weight:600; }
+.hc-pad .n { grid-area:1 / 2; } .hc-pad .w { grid-area:2 / 1; } .hc-pad .e { grid-area:2 / 3; } .hc-pad .s { grid-area:3 / 2; }
+.hc-pad .centre { grid-area:2 / 2; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; color:var(--dim); }
+.hc-note { text-align:center; color:var(--warn); min-height:20px; font-size:14px; }
+.hc-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hc-row button { min-height:64px; font-size:18px; }
+.hc-row button small { display:block; font-size:13px; color:var(--dim); }
+.hc-row [aria-pressed=true] { background:var(--lit); }
+.hc-park { position:relative; overflow:hidden; }
+.hc-park::after { content:''; position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--fg); }
+.hc-park[data-filling]::after { width:100%; transition:width 1s linear; }
+.hc-stop { min-height:88px; font-size:28px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
+html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
+.hc-stop:active { background:#7a1010 !important; }
+
+#hc-lost { position:fixed; left:0; right:0; top:0; z-index:5; padding:12px; text-align:center; background:var(--bad); color:#0a0a0a; font-weight:700; }
+.hc-sheet { position:fixed; left:0; right:0; bottom:0; z-index:4; background:#0c0c0c; border-top:1px solid var(--edge); padding:12px; display:flex; flex-direction:column; gap:8px; }
+html.hc-red .hc-sheet { background:#080000; }
+.hc-sheet button { min-height:56px; text-align:left; padding:0 14px; }
+.hc-sheet button[aria-pressed=true] { background:var(--lit); }
+.hc-sheet p { margin:0; color:var(--dim); font-size:14px; }
+.hc-list { display:flex; flex-direction:column; gap:10px; max-width:420px; margin:auto; width:100%; }
+.hc-list a { display:block; padding:16px; border:1px solid var(--edge); border-radius:14px; background:var(--key); color:inherit; text-decoration:none; font-size:18px; }
+.hc-list a small { display:block; color:var(--dim); font-size:14px; }
+
+/* Held across: the pad under the left thumb, the rest on the right, Stop across the bottom. */
+@media (orientation:landscape) {
+  .hc-page { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto 1fr auto; gap:10px 16px;
+    grid-template-areas:"pad status" "pad rates" "pad row" "stop stop"; }
+  .hc-pad-side { grid-area:pad; align-self:center; }
+  .hc-status { grid-area:status; } .hc-rates { grid-area:rates; } .hc-row { grid-area:row; align-self:start; }
+  .hc-stop { grid-area:stop; }
+}
+@media (orientation:portrait) and (min-width:768px) { .hc-page { max-width:600px; margin:0 auto; } }
+@media (min-width:768px) { .hc-pad { grid-template-columns:repeat(3, 96px); grid-template-rows:repeat(3, 96px); } .hc-pad button { min-width:96px; min-height:96px; } }
+@media (max-height:520px) and (orientation:landscape) { .hc-status { font-size:14px; } .hc-status .hc-state { font-size:20px; } }

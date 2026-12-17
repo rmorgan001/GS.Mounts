@@ -80,6 +80,9 @@ public static class SettingsValidator
         && snap.DitherPixels is > 0 and <= 100 && snap.SettlePixels is > 0 and <= 100
         && snap.SettleSeconds is >= 0 and <= 600 && snap.TimeoutSeconds is > 0 and <= 600;
 
+    /// <summary>Whether a PIN for the hand control pages is three digits.</summary>
+    public static bool IsPin(string? pin) => pin is { Length: 3 } && pin.All(char.IsAsciiDigit);
+
     /// <summary>The languages of the user interface.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["en-US", "de-DE", "fr-FR", "it-IT", "zh-CN"];
 

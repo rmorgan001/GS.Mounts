@@ -61,6 +61,90 @@ public sealed class ServerSetupTests : IDisposable
         saved.Logging.LogMonitor.ShouldBeTrue();
     }
 
+    // ---- Network access and its PIN ---------------------------------------------------------------------
+
+    private ServerSetup SetupWithPin(AccessPin pin, bool network = false) =>
+        new(_h.Settings, _h.Clock, listeningPort: 5050, pin: pin, network: network);
+
+    private static AccessPin NewPin() => new(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
+
+    [Fact]
+    public void Network_access_is_refused_until_a_PIN_is_set()
+    {
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin())) { LanEnabled = true };
+
+        view.Save().ShouldBeFalse();
+
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("PIN");
+        _h.Settings.Server.LanEnabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_PIN_typed_with_network_access_is_set_and_saved_with_the_switch()
+    {
+        var pin = NewPin();
+        var view = new ServerSettingsViewModel(SetupWithPin(pin)) { LanEnabled = true, NewPin = "042" };
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        pin.IsSet.ShouldBeTrue();
+        pin.Enter("10.0.0.2", "042").ShouldBe(PinResult.Ok);
+        _h.Settings.Server.LanEnabled.ShouldBeTrue();
+        _h.Settings.Server.AccessCodeHash.ShouldNotBeNullOrEmpty();
+        _h.Settings.Server.AccessCodeHash.ShouldNotContain("042");
+        view.NewPin.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("12")]
+    [InlineData("1234")]
+    [InlineData("abc")]
+    public void A_PIN_that_is_not_three_digits_is_refused_and_nothing_is_saved(string typed)
+    {
+        var pin = NewPin();
+        var view = new ServerSettingsViewModel(SetupWithPin(pin)) { LanEnabled = true, NewPin = typed };
+
+        view.Save().ShouldBeFalse();
+
+        pin.IsSet.ShouldBeFalse();
+        _h.Settings.Server.LanEnabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_saved_PIN_is_kept_when_the_page_is_saved_with_none_typed()
+    {
+        var pin = NewPin();
+        new ServerSettingsViewModel(SetupWithPin(pin)) { LanEnabled = true, NewPin = "042" }.Save().ShouldBeTrue();
+        var again = new ServerSettingsViewModel(SetupWithPin(pin));
+
+        again.PinSet.ShouldBeTrue();
+        again.LanEnabled.ShouldBeTrue();
+        again.Save().ShouldBeTrue(again.ErrorMessage);
+
+        pin.Enter("10.0.0.2", "042").ShouldBe(PinResult.Ok);
+    }
+
+    [Fact]
+    public void The_address_for_a_phone_is_given_only_while_the_network_is_served()
+    {
+        new ServerSettingsViewModel(SetupWithPin(NewPin(), network: false)).PhoneAddress.ShouldBeNull();
+
+        // A computer with no network address has none to give.
+        var address = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true)).PhoneAddress;
+
+        if (address is not null) address.ShouldMatch(@"^http://\d+\.\d+\.\d+\.\d+:5050/hc$");
+    }
+
+    [Fact]
+    public void A_restart_is_needed_when_the_saved_switch_is_not_the_one_in_use()
+    {
+        var pin = NewPin();
+        new ServerSettingsViewModel(SetupWithPin(pin)) { LanEnabled = true, NewPin = "042" }.Save().ShouldBeTrue();
+
+        new ServerSettingsViewModel(SetupWithPin(pin, network: false)).NetworkRestartNeeded.ShouldBeTrue();
+        new ServerSettingsViewModel(SetupWithPin(pin, network: true)).NetworkRestartNeeded.ShouldBeFalse();
+    }
+
     // ---- The monitor, in a dialog on the logs page -----------------------------------------------------
 
     [Fact]

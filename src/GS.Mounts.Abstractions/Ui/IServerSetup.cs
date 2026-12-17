@@ -86,6 +86,21 @@ public interface IServerSetup
     /// <summary>The port the server is listening on, which a saved port replaces at the next start.</summary>
     int ListeningPort { get; }
 
+    /// <summary>Whether the server is serving the network now; saving the switch takes effect at the next start.</summary>
+    bool ListeningOnNetwork => false;
+
+    /// <summary>The address a phone on the network opens for the hand control, or null when the network is not served.</summary>
+    string? PhoneAddress => null;
+
+    /// <summary>Whether the PIN for the hand control pages has been set.</summary>
+    bool PinSet => false;
+
+    /// <summary>Sets the PIN for the hand control pages, or clears it with null. A refusal is thrown.</summary>
+    void SetPin(string? pin) => throw new NotSupportedException("This server has no PIN");
+
+    /// <summary>The addresses that are shut out of the hand control pages now, for entering wrong PINs.</summary>
+    IReadOnlyList<string> LockedOut => [];
+
     /// <summary>The clock now.</summary>
     ClockStatus Clock();
 

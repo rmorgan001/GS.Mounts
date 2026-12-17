@@ -136,6 +136,11 @@ public interface IMountPanel
     /// <summary>The hand control's speed has been changed, for the log. Never fails.</summary>
     void NoteHandSpeed(int speed, bool faster) { }
 
+    /// <summary>
+    /// A held axis was let go because the page stopped saying that a finger was on its button, for the log. Never fails.
+    /// </summary>
+    void NoteHandLost(Axis axis) { }
+
     /// <summary>Joins the slot's clients, connecting the mount if need be.</summary>
     void Connect();
 

@@ -56,7 +56,7 @@ internal static class Server
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
         Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad,
         Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts,
-        Abstractions.Ui.IPhoneSetup phone)
+        Abstractions.Ui.IPhoneSetup phone, AccessPin access)
     {
         try
         {
@@ -64,7 +64,8 @@ internal static class Server
                 port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
                 files, support, alerts, preferences, new WindowsComputerClock(),
-                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone).GetAwaiter().GetResult();
+                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone,
+                access, settings.Server.LanEnabled).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -354,13 +355,16 @@ internal static class Server
             using var gamepad = new Gamepad.GamepadController(
                 settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()));
             using var looking = new Gamepad.GamepadLoop(gamepad);
+            var access = new AccessPin(secrets, TimeProvider.System,
+                line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, line));
             var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
-                new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots),
+                new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots, pin: access,
+                    network: settings.Server.LanEnabled),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status));
+                new PhoneSetup(settings, secrets, senders, phone.Status), access);
             address = ui?.Address;
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.
