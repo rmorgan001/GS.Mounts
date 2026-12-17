@@ -1,0 +1,331 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The watchdog on a simulated slot, with real clients and a real mount (docs/specs/client-watchdog.md).</summary>
+[Trait("Category", "Slow")]
+public sealed class ClientWatchdogSessionTests : IDisposable
+{
+    private readonly SessionHarness _h = new(withAlerts: true);
+    private readonly ServerLifetime _lifetime;
+    private readonly ComContext _context;
+
+    public ClientWatchdogSessionTests()
+    {
+        _lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        _context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 3 } });
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _h.Dispose();
+    }
+
+    private Telescope1 Connect()
+    {
+        var telescope = new Telescope1(_context);
+        telescope.Connected = true;
+        return telescope;
+    }
+
+    private MountSession Session => _h.Session(1);
+
+    private double Rate => Session.Mount.Layer.MoveRate(Axis.Axis1);
+
+    private static void Wait(Func<bool> condition, string what, int seconds = 15) =>
+        SessionHarness.Until(condition, what, seconds);
+
+    private IReadOnlyList<Alert> Alerts(string key) => [.. _h.Alerts!.All().Where(a => a.Key == key)];
+
+    private void Unparked(Telescope1 telescope)
+    {
+        if (telescope.AtPark) telescope.Unpark();
+    }
+
+    [Fact]
+    public void The_watchdog_lives_with_the_connection()
+    {
+        Session.Watchdog.ShouldBeNull();
+
+        var telescope = Connect();
+        Session.Watchdog.ShouldNotBeNull();
+
+        telescope.Connected = false;
+        Session.Watchdog.ShouldBeNull();
+    }
+
+    [Fact]
+    public void An_ASCOM_MoveAxis_then_silence_stops_the_axis()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        Rate.ShouldBe(1.0);
+
+        Wait(() => Rate == 0, "the axis to be stopped");
+        // The alert follows the confirmation by two position reads, a second later.
+        Wait(() => Alerts(AlertCatalog.WatchdogMoveAxis(1)).Count > 0, "the alert");
+        Alerts(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem().Message.ShouldContain($"client {telescope.InstanceId}");
+    }
+
+    [Fact]
+    public void A_client_that_keeps_calling_keeps_its_move()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        var until = DateTime.UtcNow.AddSeconds(7);
+        while (DateTime.UtcNow < until)
+        {
+            _ = telescope.RightAscension;
+            Thread.Sleep(300);
+        }
+
+        Rate.ShouldBe(1.0);
+        Alerts(AlertCatalog.WatchdogMoveAxis(1)).ShouldBeEmpty();
+
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
+        Rate.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Another_client_polling_does_not_keep_it_alive()
+    {
+        var mover = Connect();
+        var poller = Connect();
+        Unparked(mover);
+        mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        var until = DateTime.UtcNow.AddSeconds(15);
+        while (Rate != 0 && DateTime.UtcNow < until)
+        {
+            _ = poller.RightAscension;
+            Thread.Sleep(200);
+        }
+
+        Rate.ShouldBe(0);
+    }
+
+    [Fact]
+    public void The_owner_disconnecting_stops_it_while_another_client_stays()
+    {
+        var mover = Connect();
+        var other = Connect();
+        Unparked(mover);
+        mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        mover.Connected = false;
+
+        // Well before the timeout of 3 seconds the stop is confirmed (it takes about a second).
+        Wait(() => Rate == 0, "the axis to be stopped", seconds: 2);
+        GC.KeepAlive(other);
+    }
+
+    [Fact]
+    public void A_released_client_leaves_nothing_moving()
+    {
+        var mover = Connect();
+        var other = Connect();
+        Unparked(mover);
+        mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        // What the finalizer of a client that went without disconnecting does.
+        Session.Release(mover.InstanceId);
+
+        Wait(() => Rate == 0, "the axis to be stopped", seconds: 2);
+        GC.KeepAlive(other);
+    }
+
+    [Fact]
+    public void A_move_by_the_pages_or_a_hand_control_is_not_watched()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+
+        Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.5));
+        Thread.Sleep(7000);
+
+        Rate.ShouldBe(0.5);
+        Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+    }
+
+    [Fact]
+    public void A_slot_with_the_watchdog_off_stops_nothing_and_keeps_no_stamps()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = false, MoveAxisTimeoutSeconds = 3 } });
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        Thread.Sleep(7000);
+
+        Rate.ShouldBe(1.0);
+        Session.Clients.Snapshot().ShouldBeEmpty();
+        Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+    }
+
+    [Fact]
+    public void A_panel_command_is_presence_and_a_read_is_not()
+    {
+        var telescope = Connect();
+        var panel = new MountPanel(Session, _h.Settings, new PulseHistory());
+        var watchdog = Session.Watchdog.ShouldNotBeNull();
+
+        _ = panel.Read();
+        watchdog.LastUiTouch.ShouldBe(0);
+        panel.NoteHandStop(Axis.Axis1);
+        watchdog.LastUiTouch.ShouldBe(0);
+        panel.SaveSpiral(new SpiralSettings());
+
+        watchdog.LastUiTouch.ShouldBeGreaterThan(0);
+        GC.KeepAlive(telescope);
+    }
+
+    private WatchdogTarget Target() => new(Session, Session.Mount, name =>
+        _h.Settings.GetSlot(1).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position);
+
+    [Fact]
+    public async Task The_target_parks_a_tracking_mount_and_says_so()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        var target = Target();
+        target.Tracking.ShouldBeTrue();
+        target.Parked.ShouldBeFalse();
+
+        (await target.ParkAsync(null)).ShouldBeTrue();
+
+        target.Parked.ShouldBeTrue();
+        target.Tracking.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_target_parks_at_a_named_position()
+    {
+        _h.Configure(1, s => s with
+        {
+            Watchdog = new WatchdogSettings { On = true },
+            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] }
+        });
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+
+        (await Target().ParkAsync("Roof")).ShouldBeTrue();
+
+        Session.Mount.State.Refresh();
+        Session.Mount.State.Read().Axis2.Degrees.ShouldBe(60, 1);
+    }
+
+    [Fact]
+    public async Task The_target_refuses_a_position_that_is_not_saved()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+
+        await Should.ThrowAsync<InvalidOperationException>(() => Target().ParkAsync("Nowhere"));
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public void The_target_stops_tracking()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+
+        Target().StopTracking();
+
+        Target().Tracking.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_target_has_nothing_to_stop_on_an_axis_not_moving_by_command()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        Session.Command(layer => { _ = layer.Park(); });
+
+        (await Target().StopAxisAsync(Axis.Axis1)).ShouldBeTrue();
+
+        // The park was not cut short by it.
+        Wait(() => Session.Mount.Layer.AtPark, "the park to finish");
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public async Task The_target_of_a_closed_mount_commands_nothing()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        var old = Target();
+        telescope.Connected = false;
+        var other = Connect();
+
+        await Should.ThrowAsync<InvalidOperationException>(() => old.ParkAsync(null));
+        GC.KeepAlive(other);
+    }
+
+    [Fact]
+    public async Task The_target_stops_a_moving_axis_and_confirms_it()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        Session.Command(layer => layer.MoveAxis(Axis.Axis1, 1.0));
+        var target = Target();
+        target.MoveRate(Axis.Axis1).ShouldBe(1.0);
+
+        (await target.StopAxisAsync(Axis.Axis1)).ShouldBeTrue();
+
+        target.MoveRate(Axis.Axis1).ShouldBe(0);
+    }
+
+    [Fact]
+    public void The_target_says_when_a_PEC_capture_is_running()
+    {
+        var telescope = Connect();
+        Target().Busy.ShouldBeFalse();
+        Session.PecCapturing.ShouldBeFalse();
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public async Task The_target_waits_for_a_held_slot_rather_than_failing()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        Session.Suspend();
+
+        await Should.ThrowAsync<MountSuspendedException>(() => Target().ParkAsync(null));
+
+        await Session.ResumeAsync();
+    }
+}

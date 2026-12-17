@@ -93,8 +93,17 @@ public sealed class MountPanel(
             mount is null || snapshot is null || stale
                 ? null
                 : mount.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            Health(mount, snapshot, stale));
+            Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null));
     }
+
+    private static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
+        status is null || !connected || (status.ClientSecondsAgo.Count == 0 && status.ActingIn is null)
+            ? null
+            : new WatchdogLine(status.ClientSecondsAgo,
+                status.ActingIn is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null, status.Action);
+
+    /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
+    public void KeepGoing() => Ui("KeepGoing");
 
     private static LinkHealth? Health(ActiveMount? mount, MountSnapshot? snapshot, bool stale)
     {
@@ -581,6 +590,8 @@ public sealed class MountPanel(
     /// </summary>
     private void Ui(string command, string detail = "", bool direct = false)
     {
+        // Someone is at the pages: the watchdog counts a command as that, and an open page alone it does not.
+        session.Watchdog?.UiTouched();
         if (monitor is null) return;
         if (direct)
             monitor.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot, detail, command);

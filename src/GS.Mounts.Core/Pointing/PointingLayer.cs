@@ -1308,6 +1308,9 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>The rate an axis is moving at by <see cref="MoveAxis"/>, in degrees a second; 0 if it is not.</summary>
+    public double MoveRate(Axis axis) => Volatile.Read(ref _moveRates[(int)axis]);
+
     /// <summary>
     /// Stops one axis. Any slew, park or home ends, and tracking goes off; another axis moving by command goes on.
     /// Allowed whatever the state of the mount.
@@ -1421,6 +1424,16 @@ public sealed class PointingLayer : IDisposable
             // A parked mount does not move.
             if (!_parking.AtPark) NoteSlew(motion);
             return motion.Task = Finishing(motion, _parking.Park(_parkPosition, motion.Cancel.Token));
+        }
+    }
+
+    /// <summary>Parks at a position other than the one chosen, as a park at a limit does. Returns at once.</summary>
+    public Task ParkAt(AxisPosition position)
+    {
+        lock (_commands)
+        {
+            _parkPosition = position;
+            return Park();
         }
     }
 

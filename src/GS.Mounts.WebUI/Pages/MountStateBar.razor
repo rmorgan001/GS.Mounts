@@ -24,6 +24,19 @@
             }
         </span>
     }
+    @if (Watchdog is { } watching)
+    {
+        @* The programs talking to the mount, and, once the watchdog is about to act, how long is left. *@
+        @if (watching.ClientSecondsAgo.Count > 0)
+        {
+            <span class="watchdog-clients" data-watchdog="clients">@Text["WatchdogClients", string.Join(", ", watching.ClientSecondsAgo.Order().Select(s => Text["WatchdogAgo", s].Value))]</span>
+        }
+        @if (watching.ActingInSeconds is { } left)
+        {
+            <span class="watchdog-acting" role="status" data-watchdog="acting">@Text["WatchdogActing" + watching.Action, $"{left / 60}:{left % 60:00}"]</span>
+            <button type="button" class="watchdog-keep" title="@Text["HintWatchdogKeepGoing"]" @onclick="KeepGoing">@Text["WatchdogKeepGoing"]</button>
+        }
+    }
 </div>
 
 @code {
@@ -32,5 +45,13 @@
 
     [Parameter]
     public GuideActivity? Guiding { get; set; }
+
+    /// <summary>What the client watchdog sees, or null for nothing to say.</summary>
+    [Parameter]
+    public WatchdogLine? Watchdog { get; set; }
+
+    /// <summary>Someone is here: the watchdog's wait starts again.</summary>
+    [Parameter]
+    public EventCallback KeepGoing { get; set; }
 
 }

@@ -510,13 +510,20 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         Horizontal(Azimuth, Altitude), layer => layer.SyncToAltAz(new(Azimuth, Altitude)));
 
     // Allowed whoever has control: stopping is always welcome.
-    public void AbortSlew() => Invoke(nameof(AbortSlew), "",
-        () => Session.Command(Checked(layer => _ = layer.BeginAbortSlew())));
+    public void AbortSlew() => Invoke(nameof(AbortSlew), "", () =>
+    {
+        Session.Command(Checked(layer => _ = layer.BeginAbortSlew()));
+        // Nothing is left for the watchdog to watch.
+        Session.Watchdog?.MoveEnded(Core.Domain.Axis.Axis1);
+        Session.Watchdog?.MoveEnded(Core.Domain.Axis.Axis2);
+    });
 
     public void MoveAxis(TelescopeAxes Axis, double Rate) => Invoke(nameof(MoveAxis), Text($"{Axis}, {Rate}"), () =>
     {
         if (!Movable(Axis)) throw new MethodNotImplementedException($"{nameof(MoveAxis)} {Axis}");
         Move(layer => layer.MoveAxis((Axis)(int)Axis, Rate));
+        // The client has the axis now, and is watched until it ends the move.
+        Session.Watchdog?.MoveStarted(InstanceId, (Axis)(int)Axis, Rate);
     });
 
     public void FindHome() => Motion(nameof(FindHome), "", layer => _ = layer.FindHome());

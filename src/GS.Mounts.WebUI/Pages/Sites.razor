@@ -32,7 +32,9 @@
                 <tr>
                     <td>@site.Id</td>
                     <td>@site.Name</td>
-                    <td>@site.Decimal<br /><small>@site.Dms</small></td>
+                    <td>
+                        <a href="@site.MapUrl" target="_blank" rel="noopener noreferrer" title="@Text["HintShowOnMap"]">@site.Decimal</a><br /><small>@site.Dms</small>
+                    </td>
                     <td>@site.Elevation</td>
                     <td>@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
                     <td>
@@ -75,6 +77,10 @@
                 </FieldHelp>
                 <p class="equals">@_view.LongitudeAlso</p>
                 <p class="fault">@Fault(nameof(SiteInput.LongitudeDeg))</p>
+                @if (_view.MapUrl is { } map)
+                {
+                    <p><a href="@map" target="_blank" rel="noopener noreferrer" title="@Text["HintShowOnMap"]">@Text["ShowOnMap"]</a></p>
+                }
                 <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
                     <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
                 </FieldHelp>

@@ -45,7 +45,7 @@ public sealed class CardOrderTests : IDisposable
 
         var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
         // The harness has no park positions to manage, so no park card.
-        cards.Where(c => c != "park").ShouldBe(["mount", "advanced", "site", "telescope", "can", "prompts", "tabs", "voice", "limits", "rates", "moverates", "pulserates", "health"]);
+        cards.Where(c => c != "park").ShouldBe(["mount", "advanced", "site", "telescope", "can", "prompts", "tabs", "voice", "limits", "rates", "moverates", "pulserates", "health", "watchdog"]);
     }
 
     [Fact]

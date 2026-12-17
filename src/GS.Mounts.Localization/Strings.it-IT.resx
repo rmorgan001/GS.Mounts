@@ -1707,4 +1707,88 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="NoticesTray" xml:space="preserve">
     <value>Notifiche, area di notifica</value>
   </data>
+  <data name="WatchdogCard" xml:space="preserve">
+    <value>Controllo dei client</value>
+  </data>
+  <data name="WatchdogOn" xml:space="preserve">
+    <value>Controlla i client di questa montatura</value>
+  </data>
+  <data name="TipWatchdogOn" xml:space="preserve">
+    <value>Per una montatura senza nessuno accanto. Ferma un movimento il cui programma tace e parcheggia la montatura quando per molto tempo nessun programma né pagina web è stato usato. Disattivato: non si controlla nulla.</value>
+  </data>
+  <data name="WatchdogTimeout" xml:space="preserve">
+    <value>Ferma un MoveAxis dopo (secondi)</value>
+  </data>
+  <data name="TipWatchdogTimeout" xml:space="preserve">
+    <value>Un movimento avviato da un programma viene fermato se il programma non fa chiamate per questo tempo. Da 3 a 120 secondi. I movimenti della pulsantiera o delle pagine web non sono controllati.</value>
+  </data>
+  <data name="WatchdogGoneMinutes" xml:space="preserve">
+    <value>Agisci se nulla è stato usato per (minuti)</value>
+  </data>
+  <data name="TipWatchdogGoneMinutes" xml:space="preserve">
+    <value>Se la montatura resta in moto e per questo tempo nessun programma ha chiamato né pagina web è stata usata, fa quanto scelto sotto. Da 5 a 240 minuti; vuoto per mai. Parte solo dopo che un programma si è connesso.</value>
+  </data>
+  <data name="WatchdogGoneAction" xml:space="preserve">
+    <value>Allora</value>
+  </data>
+  <data name="TipWatchdogGoneAction" xml:space="preserve">
+    <value>Cosa fare: parcheggiare la montatura (se non riesce, inseguimento e due assi vengono fermati e scatta un allarme critico), fermare solo l'inseguimento, o solo dare un allarme.</value>
+  </data>
+  <data name="WatchdogActionPark" xml:space="preserve">
+    <value>Parcheggia la montatura</value>
+  </data>
+  <data name="WatchdogActionStopTracking" xml:space="preserve">
+    <value>Ferma l'inseguimento</value>
+  </data>
+  <data name="WatchdogActionAlertOnly" xml:space="preserve">
+    <value>Solo un allarme</value>
+  </data>
+  <data name="WatchdogWarnMinutes" xml:space="preserve">
+    <value>Avvisa con questo anticipo (minuti)</value>
+  </data>
+  <data name="TipWatchdogWarnMinutes" xml:space="preserve">
+    <value>Un avviso questi minuti prima che la montatura agisca. Qualsiasi chiamata di un programma o uso delle pagine web lo annulla. Da 0 a 30; 0 per nessun avviso; meno del tempo sopra.</value>
+  </data>
+  <data name="WatchdogUi" xml:space="preserve">
+    <value>L'uso delle pagine web conta come presenza</value>
+  </data>
+  <data name="TipWatchdogUi" xml:space="preserve">
+    <value>Un comando da queste pagine, o Continua, fa ripartire l'attesa. Una pagina solo aperta non conta.</value>
+  </data>
+  <data name="WatchdogClients" xml:space="preserve">
+    <value>Client: {0}</value>
+  </data>
+  <data name="WatchdogAgo" xml:space="preserve">
+    <value>{0} s fa</value>
+  </data>
+  <data name="WatchdogActingPark" xml:space="preserve">
+    <value>Parcheggio tra {0}</value>
+  </data>
+  <data name="WatchdogActingStopTracking" xml:space="preserve">
+    <value>Inseguimento fermo tra {0}</value>
+  </data>
+  <data name="WatchdogActingAlertOnly" xml:space="preserve">
+    <value>Allarme tra {0}</value>
+  </data>
+  <data name="WatchdogKeepGoing" xml:space="preserve">
+    <value>Continua</value>
+  </data>
+  <data name="HintWatchdogKeepGoing" xml:space="preserve">
+    <value>Qualcuno è qui: fai ripartire l'attesa</value>
+  </data>
+  <data name="WatchdogParkAt" xml:space="preserve">
+    <value>Parcheggia in</value>
+  </data>
+  <data name="WatchdogParkSelected" xml:space="preserve">
+    <value>La posizione di parcheggio scelta</value>
+  </data>
+  <data name="TipWatchdogParkAt" xml:space="preserve">
+    <value>In quale posizione di parcheggio salvata parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggio.</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Mostra su Google Maps</value>
+  </data>
+  <data name="HintShowOnMap" xml:space="preserve">
+    <value>Apre questo luogo in Google Maps in una nuova scheda. Il browser contatta Google solo al clic.</value>
+  </data>
 </root>

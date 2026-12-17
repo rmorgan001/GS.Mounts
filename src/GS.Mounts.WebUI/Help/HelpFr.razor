@@ -17,6 +17,7 @@
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
+        <li><a href="help#watchdog">Surveillance des clients</a></li>
         <li><a href="help#phone">Alertes sur téléphone</a></li>
         <li><a href="help#notices">Notifications</a></li>
         <li><a href="help#safety">Sécurité</a></li>
@@ -172,6 +173,7 @@
             <li>Si <strong>Laisser les applications modifier le site</strong> est coché et qu’une application ASCOM
                 écrit un site différent, la monture reçoit sa propre copie. Les applications ne modifient jamais les
                 sites enregistrés.</li>
+            <li>Les coordonnées du tableau, et <strong>Afficher dans Google Maps</strong> dans le formulaire, ouvrent le lieu dans Google Maps dans un nouvel onglet. Rien n’est envoyé à Google avant le clic.</li>
         </ul>
         <p class="note">Un changement vers un site de l’autre côté de l’équateur s’applique à la prochaine connexion de
             la monture.</p>
@@ -459,6 +461,19 @@
         </ul>
         <p>Ces pages ne sont servies qu’à cet ordinateur, à <code>http://127.0.0.1:5050</code> sauf si le port est
             changé.</p>
+    </section>
+
+    <section id="watchdog">
+        <h2>Surveillance des clients</h2>
+        <p>Pour une monture que personne ne surveille. La carte <strong>Surveillance des clients</strong> de la page de réglage de la monture a deux règles, désactivées jusqu’à ce que vous activiez la carte, et modifiables monture connectée.</p>
+        <dl>
+            <dt>Un mouvement dont le programme ne répond plus</dt>
+            <dd>Quand un programme lance le mouvement d’un axe (MoveAxis) puis ne fait aucun appel pendant <strong>Arrêter un MoveAxis après</strong> secondes (10 par défaut), l’axe est arrêté et une alerte critique l’indique. Un programme qui continue d’appeler, ne serait-ce que pour lire la position, n’est jamais arrêté. Si le programme se déconnecte ou disparaît, l’axe s’arrête aussitôt. Les mouvements de la raquette, de la manette ou de ces pages ne sont pas surveillés. Si la monture ne confirme pas son arrêt, les deux axes sont arrêtés et une alerte critique demande de vérifier.</dd>
+            <dt>Une monture laissée en marche sans personne</dt>
+            <dd>Quand un programme s’est connecté et a appelé, et que la monture n’est pas garée et suit ou bouge, elle est garée (ou son suivi arrêté, ou seulement une alerte levée, à votre choix) si aucun programme n’a appelé et ces pages n’ont pas servi depuis <strong>Agir quand rien n’a servi depuis</strong> minutes (30 par défaut). Une alerte d’avertissement vient <strong>Avertir si longtemps avant</strong> minutes plus tôt (5 par défaut) ; tout appel d’un programme, toute commande ici ou <strong>Continuer</strong> dans la barre sous le nom de la monture relance l’attente. Une page simplement laissée ouverte ne compte pas. Si le stationnement échoue, le suivi et les deux axes sont arrêtés et une alerte critique est levée. Rien n’est fait pour une monture garée, pendant une recherche de l’origine ou une capture PEC, ni après le réveil de l’ordinateur tant que l’attente n’est pas de nouveau écoulée.</dd>
+            <dt>Désactivé</dt>
+            <dd>Carte désactivée ou durée vide : rien n’est surveillé. Un programme qui plante est repéré par ces deux règles, après leurs durées, et non aussitôt.</dd>
+        </dl>
     </section>
 
     <section id="phone">

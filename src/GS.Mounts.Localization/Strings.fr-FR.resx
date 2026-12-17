@@ -1707,4 +1707,88 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="NoticesTray" xml:space="preserve">
     <value>Notifications, zone de notification</value>
   </data>
+  <data name="WatchdogCard" xml:space="preserve">
+    <value>Surveillance des clients</value>
+  </data>
+  <data name="WatchdogOn" xml:space="preserve">
+    <value>Surveiller les clients de cette monture</value>
+  </data>
+  <data name="TipWatchdogOn" xml:space="preserve">
+    <value>Pour une monture que personne ne surveille. Arrête un mouvement dont le programme ne répond plus et gare la monture quand aucun programme ni aucune page web n'a servi depuis longtemps. Désactivé : rien n'est surveillé.</value>
+  </data>
+  <data name="WatchdogTimeout" xml:space="preserve">
+    <value>Arrêter un MoveAxis après (secondes)</value>
+  </data>
+  <data name="TipWatchdogTimeout" xml:space="preserve">
+    <value>Un mouvement lancé par un programme est arrêté quand ce programme ne fait aucun appel pendant cette durée. 3 à 120 secondes. Les mouvements de la raquette ou des pages web ne sont pas surveillés.</value>
+  </data>
+  <data name="WatchdogGoneMinutes" xml:space="preserve">
+    <value>Agir quand rien n'a servi depuis (minutes)</value>
+  </data>
+  <data name="TipWatchdogGoneMinutes" xml:space="preserve">
+    <value>Quand la monture reste en marche et qu'aucun programme n'a appelé ni aucune page web servi pendant cette durée, elle fait ce qui est choisi ci-dessous. 5 à 240 minutes ; vide pour jamais. Cela ne commence qu'après la connexion d'un programme.</value>
+  </data>
+  <data name="WatchdogGoneAction" xml:space="preserve">
+    <value>Alors</value>
+  </data>
+  <data name="TipWatchdogGoneAction" xml:space="preserve">
+    <value>Que faire : garer la monture (en cas d'échec, le suivi et les deux axes sont arrêtés et une alerte critique est levée), arrêter seulement le suivi, ou seulement lever une alerte.</value>
+  </data>
+  <data name="WatchdogActionPark" xml:space="preserve">
+    <value>Garer la monture</value>
+  </data>
+  <data name="WatchdogActionStopTracking" xml:space="preserve">
+    <value>Arrêter le suivi</value>
+  </data>
+  <data name="WatchdogActionAlertOnly" xml:space="preserve">
+    <value>Seulement lever une alerte</value>
+  </data>
+  <data name="WatchdogWarnMinutes" xml:space="preserve">
+    <value>Avertir si longtemps avant (minutes)</value>
+  </data>
+  <data name="TipWatchdogWarnMinutes" xml:space="preserve">
+    <value>Une alerte d'avertissement ce nombre de minutes avant que la monture n'agisse. Tout appel d'un programme ou usage des pages web l'annule. 0 à 30 ; 0 pour aucun avertissement ; moins que la durée ci-dessus.</value>
+  </data>
+  <data name="WatchdogUi" xml:space="preserve">
+    <value>L'usage des pages web compte comme une présence</value>
+  </data>
+  <data name="TipWatchdogUi" xml:space="preserve">
+    <value>Une commande de ces pages, ou Continuer, relance l'attente. Une page simplement ouverte ne compte pas.</value>
+  </data>
+  <data name="WatchdogClients" xml:space="preserve">
+    <value>Clients : {0}</value>
+  </data>
+  <data name="WatchdogAgo" xml:space="preserve">
+    <value>il y a {0} s</value>
+  </data>
+  <data name="WatchdogActingPark" xml:space="preserve">
+    <value>Stationnement dans {0}</value>
+  </data>
+  <data name="WatchdogActingStopTracking" xml:space="preserve">
+    <value>Arrêt du suivi dans {0}</value>
+  </data>
+  <data name="WatchdogActingAlertOnly" xml:space="preserve">
+    <value>Alerte dans {0}</value>
+  </data>
+  <data name="WatchdogKeepGoing" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="HintWatchdogKeepGoing" xml:space="preserve">
+    <value>Quelqu'un est là : relancer l'attente</value>
+  </data>
+  <data name="WatchdogParkAt" xml:space="preserve">
+    <value>Garer à</value>
+  </data>
+  <data name="WatchdogParkSelected" xml:space="preserve">
+    <value>La position de stationnement choisie</value>
+  </data>
+  <data name="TipWatchdogParkAt" xml:space="preserve">
+    <value>À quelle position de stationnement enregistrée garer la monture. Le premier choix est celui sélectionné pour cette monture sur la carte Stationnement.</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Afficher dans Google Maps</value>
+  </data>
+  <data name="HintShowOnMap" xml:space="preserve">
+    <value>Ouvre ce lieu dans Google Maps dans un nouvel onglet. Votre navigateur ne contacte Google qu'au clic.</value>
+  </data>
 </root>

@@ -19,6 +19,7 @@
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
+        <li><a href="help#watchdog">Client watchdog</a></li>
         <li><a href="help#phone">Phone alerts</a></li>
         <li><a href="help#notices">Notices</a></li>
         <li><a href="help#safety">Safety</a></li>
@@ -163,6 +164,7 @@
             <li>A site in use is not deleted unless you choose to give those mounts their own copy.</li>
             <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
                 different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
+            <li>The coordinates in the table, and <strong>Show on Google Maps</strong> in the form, open the place in Google Maps in a new tab. Nothing is sent to Google until you click.</li>
         </ul>
         <p class="note">A change to a site on the other side of the equator applies when the mount next connects.</p>
     </section>
@@ -436,6 +438,19 @@
         </ul>
         <p>These pages are served to this computer only, at <code>http://127.0.0.1:5050</code> unless the port is
             changed.</p>
+    </section>
+
+    <section id="watchdog">
+        <h2>Client watchdog</h2>
+        <p>For a mount nobody is watching. The <strong>Client watchdog</strong> card on the mount’s Setup page has two rules, both off until you turn the card on, and changeable while the mount is connected.</p>
+        <dl>
+            <dt>A move whose program has gone quiet</dt>
+            <dd>When a program starts an axis moving (MoveAxis) and then makes no call for <strong>Stop a MoveAxis after</strong> seconds (10 by default), the axis is stopped and a Critical alert says so. A program that keeps calling, even only to read the position, is never stopped. If the program disconnects, or is lost, the axis stops at once. Moves from the hand control, the gamepad or these pages are not watched. If the mount does not confirm that it has stopped, both axes are stopped and a Critical alert asks you to check it.</dd>
+            <dt>A mount left going with nobody there</dt>
+            <dd>Once a program has connected and called, and the mount is unparked and tracking or moving, it is parked (or its tracking stopped, or only an alert raised: your choice) when no program has called and these pages have not been used for <strong>Act when nothing has been used for</strong> minutes (30 by default). A warning alert comes <strong>Warn this long before</strong> minutes ahead (5 by default); any program call, any command here, or <strong>Keep going</strong> on the bar under the mount’s name starts the wait again. A page that is only left open does not count. If the park fails, tracking and both axes are stopped and a Critical alert is raised. It does nothing to a parked mount, while auto home or a PEC capture runs, or after the computer wakes until the wait has passed again.</dd>
+            <dt>Off</dt>
+            <dd>With the card off, or the time left empty, nothing is watched. A program that crashes is caught by these two rules, after their times, not at once.</dd>
+        </dl>
     </section>
 
     <section id="phone">

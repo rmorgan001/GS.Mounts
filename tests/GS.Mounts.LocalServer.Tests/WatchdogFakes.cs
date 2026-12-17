@@ -1,0 +1,109 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.LocalServer.Sessions;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>A mount for the watchdog to stop and park, which says what it was asked.</summary>
+internal sealed class FakeWatchdogTarget : IWatchdogTarget
+{
+    public double[] Rates { get; } = new double[2];
+    public List<string> Calls { get; } = [];
+    public bool Parked { get; set; }
+    public bool Tracking { get; set; }
+    public bool Moving { get; set; }
+    public bool Busy { get; set; }
+    public Func<Axis, Task<bool>>? OnStopAxis { get; set; }
+    public Func<Task<bool>>? OnPark { get; set; }
+    public string? ParkedAt { get; private set; }
+    public Func<Axis, double>? OnMoveRate { get; set; }
+    public Action? OnStopTracking { get; set; }
+
+    public double MoveRate(Axis axis) => OnMoveRate?.Invoke(axis) ?? Rates[(int)axis];
+
+    public Task<bool> StopAxisAsync(Axis axis)
+    {
+        Calls.Add($"stop {axis}");
+        if (OnStopAxis is { } custom) return custom(axis);
+        Rates[(int)axis] = 0;
+        return Task.FromResult(true);
+    }
+
+    public void StopAll()
+    {
+        Calls.Add("stop all");
+        Rates[0] = Rates[1] = 0;
+        Tracking = false;
+    }
+
+    public Task<bool> ParkAsync(string? position)
+    {
+        Calls.Add(position is null ? "park" : $"park {position}");
+        ParkedAt = position;
+        if (OnPark is { } custom) return custom();
+        Parked = true;
+        Tracking = false;
+        return Task.FromResult(true);
+    }
+
+    public void StopTracking()
+    {
+        Calls.Add("stop tracking");
+        OnStopTracking?.Invoke();
+        Tracking = false;
+    }
+}
+
+/// <summary>A watchdog with a clock the test moves, a real registry, and real alerts.</summary>
+internal sealed class WatchdogRig : IDisposable
+{
+    public const long PerSecond = 1000;
+    public long Now { get; set; } = 1_000_000;
+    public FakeWatchdogTarget Target { get; } = new();
+    public ConnectionRegistry Clients { get; } = new();
+    public AlertService Alerts { get; } = new(new RecordingMonitor());
+    public List<string> Log { get; } = [];
+    public WatchdogSettings Settings { get; set; } = new() { On = true };
+    public ClientWatchdog Dog { get; }
+
+    public WatchdogRig(TimeSpan? stopDeadline = null) => Dog = new ClientWatchdog(1, Target, Clients, () => Settings,
+        () => Now, PerSecond, Alerts, Log.Add, () => "GS Mount 1", stopDeadline);
+
+    /// <summary>Moves the clock, then checks, once a second as the timer does.</summary>
+    public void Pass(double seconds)
+    {
+        var end = Now + (long)(seconds * PerSecond);
+        while (Now < end)
+        {
+            Now = Math.Min(Now + PerSecond, end);
+            Dog.Tick();
+        }
+    }
+
+    public void Call(long client) => Clients.Touch(client, Now);
+
+    public IReadOnlyList<Alert> Open(string key) => [.. Alerts.All().Where(a => a.Key == key)];
+
+    public void Dispose()
+    {
+        Dog.Dispose();
+        Alerts.Dispose();
+    }
+}

@@ -24,6 +24,24 @@ namespace GS.Mounts.Drivers.Tests;
 public sealed class PointingLayerAxisTests
 {
     [Fact]
+    public void An_axis_moved_by_command_reports_its_rate_until_it_is_set_to_zero()
+    {
+        using var h = new LayerHarness();
+        h.Layer.MoveRate(Axis.Axis1).ShouldBe(0);
+
+        h.Layer.MoveAxis(Axis.Axis1, 0.5);
+        h.Layer.MoveAxis(Axis.Axis2, -0.25);
+
+        h.Layer.MoveRate(Axis.Axis1).ShouldBe(0.5);
+        h.Layer.MoveRate(Axis.Axis2).ShouldBe(-0.25);
+
+        h.Layer.MoveAxis(Axis.Axis1, 0);
+
+        h.Layer.MoveRate(Axis.Axis1).ShouldBe(0);
+        h.Layer.MoveRate(Axis.Axis2).ShouldBe(-0.25);
+    }
+
+    [Fact]
     public void Stopping_an_axis_ends_tracking_and_leaves_both_still()
     {
         using var h = new LayerHarness();

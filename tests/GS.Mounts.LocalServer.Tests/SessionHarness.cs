@@ -83,8 +83,16 @@ public sealed class SessionHarness : IDisposable
     public SlotManager Slots { get; }
     public Infrastructure.Sites.SiteManager Sites { get; }
 
-    public SessionHarness(params Abstractions.Drivers.IMountDriverFactory[] more)
+    public SessionHarness(params Abstractions.Drivers.IMountDriverFactory[] more) : this(false, more)
     {
+    }
+
+    /// <summary>The alerts the sessions raise, when asked for; null otherwise.</summary>
+    public Infrastructure.Alerts.AlertService? Alerts { get; }
+
+    public SessionHarness(bool withAlerts, params Abstractions.Drivers.IMountDriverFactory[] more)
+    {
+        if (withAlerts) Alerts = new Infrastructure.Alerts.AlertService(Monitor);
         _waiter = new HighResolutionWaiter(Clock);
         Settings = new SettingsService(_folder, [Simulator, .. more]);
         Sites = new Infrastructure.Sites.SiteManager(_folder, Settings);
@@ -92,7 +100,7 @@ public sealed class SessionHarness : IDisposable
         {
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
-            PecFolder = Path.Combine(_folder, "Pec")
+            PecFolder = Path.Combine(_folder, "Pec"), Alerts = Alerts
         };
         Slots = new SlotManager(Services);
         Configure(1);
@@ -121,6 +129,7 @@ public sealed class SessionHarness : IDisposable
     public void Dispose()
     {
         Slots.Dispose();
+        Alerts?.Dispose();
         _waiter.Dispose();
         Clock.Dispose();
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);

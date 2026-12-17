@@ -62,6 +62,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Guiding">The guide pulses just arrived, or null when not connected.</param>
 /// <param name="Headroom">The nearest limit, or null when parked, not connected or there is none.</param>
 /// <param name="Health">How the link is doing, or null before a position or when not connected.</param>
+/// <param name="Watchdog">What the client watchdog sees, or null when it is off or the mount is not connected.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -74,7 +75,14 @@ public sealed record MountPanelState(
     OpticsSettings? Optics = null, PanelChoices? Choices = null,
     SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
     AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
-    SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null);
+    SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null,
+    WatchdogLine? Watchdog = null);
+
+/// <summary>What the state bar says of the client watchdog.</summary>
+/// <param name="ClientSecondsAgo">Seconds since each client last called; 0 while a call runs.</param>
+/// <param name="ActingInSeconds">Seconds until it acts, once its warning is up; otherwise null.</param>
+/// <param name="Action">What it will do.</param>
+public sealed record WatchdogLine(IReadOnlyList<int> ClientSecondsAgo, int? ActingInSeconds, GoneAction Action);
 
 /// <summary>The setup choices that change what a mount's pages do.</summary>
 /// <param name="ConfirmPark">Park asks first.</param>
@@ -128,6 +136,9 @@ public interface IMountPanel
 
     /// <summary>Leaves them.</summary>
     void Disconnect();
+
+    /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
+    void KeepGoing() { }
 
     /// <summary>Switches tracking.</summary>
     void SetTracking(bool on);

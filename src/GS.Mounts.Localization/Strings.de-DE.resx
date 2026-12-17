@@ -1707,4 +1707,88 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="NoticesTray" xml:space="preserve">
     <value>Meldungen, Infobereich</value>
   </data>
+  <data name="WatchdogCard" xml:space="preserve">
+    <value>Client-Wächter</value>
+  </data>
+  <data name="WatchdogOn" xml:space="preserve">
+    <value>Die Clients dieser Montierung überwachen</value>
+  </data>
+  <data name="TipWatchdogOn" xml:space="preserve">
+    <value>Für eine Montierung, die niemand beobachtet. Stoppt eine Bewegung, deren Programm verstummt ist, und parkt die Montierung, wenn lange kein Programm und keine Webseite benutzt wurde. Aus bedeutet: nichts wird überwacht.</value>
+  </data>
+  <data name="WatchdogTimeout" xml:space="preserve">
+    <value>MoveAxis stoppen nach (Sekunden)</value>
+  </data>
+  <data name="TipWatchdogTimeout" xml:space="preserve">
+    <value>Eine von einem Programm gestartete Bewegung wird gestoppt, wenn dieses Programm so lange keinen Aufruf macht. 3 bis 120 Sekunden. Bewegungen der Handsteuerung oder der Webseiten werden nicht überwacht.</value>
+  </data>
+  <data name="WatchdogGoneMinutes" xml:space="preserve">
+    <value>Handeln, wenn nichts benutzt wurde seit (Minuten)</value>
+  </data>
+  <data name="TipWatchdogGoneMinutes" xml:space="preserve">
+    <value>Läuft die Montierung weiter und hat so lange kein Programm aufgerufen und keine Webseite benutzt, tut sie das unten Gewählte. 5 bis 240 Minuten; leer lassen für nie. Es beginnt erst, wenn sich ein Programm verbunden hat.</value>
+  </data>
+  <data name="WatchdogGoneAction" xml:space="preserve">
+    <value>Dann</value>
+  </data>
+  <data name="TipWatchdogGoneAction" xml:space="preserve">
+    <value>Was geschieht: die Montierung parken (gelingt das nicht, werden Nachführung und beide Achsen gestoppt und eine kritische Meldung ausgelöst), nur die Nachführung stoppen oder nur eine Meldung auslösen.</value>
+  </data>
+  <data name="WatchdogActionPark" xml:space="preserve">
+    <value>Montierung parken</value>
+  </data>
+  <data name="WatchdogActionStopTracking" xml:space="preserve">
+    <value>Nachführung stoppen</value>
+  </data>
+  <data name="WatchdogActionAlertOnly" xml:space="preserve">
+    <value>Nur eine Meldung auslösen</value>
+  </data>
+  <data name="WatchdogWarnMinutes" xml:space="preserve">
+    <value>Warnen so lange vorher (Minuten)</value>
+  </data>
+  <data name="TipWatchdogWarnMinutes" xml:space="preserve">
+    <value>Eine Warnmeldung so viele Minuten, bevor die Montierung handelt. Jeder Programmaufruf und jede Benutzung der Webseiten bricht sie ab. 0 bis 30; 0 für keine Warnung; weniger als die Zeit oben.</value>
+  </data>
+  <data name="WatchdogUi" xml:space="preserve">
+    <value>Die Benutzung der Webseiten gilt als Anwesenheit</value>
+  </data>
+  <data name="TipWatchdogUi" xml:space="preserve">
+    <value>Ein Befehl von diesen Seiten oder Weiter so startet das Warten neu. Eine nur geöffnete Seite zählt nicht.</value>
+  </data>
+  <data name="WatchdogClients" xml:space="preserve">
+    <value>Clients: {0}</value>
+  </data>
+  <data name="WatchdogAgo" xml:space="preserve">
+    <value>vor {0} s</value>
+  </data>
+  <data name="WatchdogActingPark" xml:space="preserve">
+    <value>Parken in {0}</value>
+  </data>
+  <data name="WatchdogActingStopTracking" xml:space="preserve">
+    <value>Nachführung stoppt in {0}</value>
+  </data>
+  <data name="WatchdogActingAlertOnly" xml:space="preserve">
+    <value>Meldung in {0}</value>
+  </data>
+  <data name="WatchdogKeepGoing" xml:space="preserve">
+    <value>Weiter so</value>
+  </data>
+  <data name="HintWatchdogKeepGoing" xml:space="preserve">
+    <value>Jemand ist da: das Warten neu beginnen</value>
+  </data>
+  <data name="WatchdogParkAt" xml:space="preserve">
+    <value>Parken an</value>
+  </data>
+  <data name="WatchdogParkSelected" xml:space="preserve">
+    <value>Die gewählte Parkposition</value>
+  </data>
+  <data name="TipWatchdogParkAt" xml:space="preserve">
+    <value>An welcher gespeicherten Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist.</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>In Google Maps anzeigen</value>
+  </data>
+  <data name="HintShowOnMap" xml:space="preserve">
+    <value>Öffnet diesen Ort in einem neuen Tab in Google Maps. Ihr Browser kontaktiert Google erst beim Klick.</value>
+  </data>
 </root>

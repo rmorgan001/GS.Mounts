@@ -384,6 +384,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public void SetTrackingRate(TrackingRate rate) => Try(() => _panel.SetTrackingRate(rate));
 
+    /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
+    public void KeepGoing() => Try(_panel.KeepGoing);
+
     [RelayCommand]
     private void Slew() => Try(() => _panel.Slew(Target()));
 

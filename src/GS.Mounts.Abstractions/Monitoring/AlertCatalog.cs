@@ -68,6 +68,11 @@ public static class AlertCatalog
         new("slot{n}.fault.Other", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.fault.Link", AlertSeverity.Error, Condition, None),
         new("slot{n}.stop.unconfirmed", AlertSeverity.Critical, Condition, Red),
+        // The client watchdog (docs/specs/client-watchdog.md).
+        new("slot{n}.watchdog.moveaxis", AlertSeverity.Critical, Event, None),
+        new("slot{n}.watchdog.warn", AlertSeverity.Warning, Condition, None),
+        new("slot{n}.watchdog.gone", AlertSeverity.Critical, Event, None),
+        new("slot{n}.watchdog.failed", AlertSeverity.Critical, Event, None),
         new("slot{n}.slew", AlertSeverity.Error, Event, Amber),
         new("slot{n}.pulse.rejected", AlertSeverity.Warning, Event, Amber),
         new("slot{n}.device.errors", AlertSeverity.Warning, Event, Amber),
@@ -176,6 +181,14 @@ public static class AlertCatalog
     public static string Voice(int slot) => $"voice.{slot}";
     /// <summary>A park of a slot was completed.</summary>
     public static string ParkDone(int slot) => $"slot{slot}.park.done";
+    /// <summary>The key: the watchdog stopped a MoveAxis whose client had gone quiet.</summary>
+    public static string WatchdogMoveAxis(int slot) => $"slot{slot}.watchdog.moveaxis";
+    /// <summary>The key: the watchdog is about to act on a mount with no client.</summary>
+    public static string WatchdogWarn(int slot) => $"slot{slot}.watchdog.warn";
+    /// <summary>The key: the watchdog acted on a mount with no client.</summary>
+    public static string WatchdogGone(int slot) => $"slot{slot}.watchdog.gone";
+    /// <summary>The key: a stop or park by the watchdog did not complete.</summary>
+    public static string WatchdogFailed(int slot) => $"slot{slot}.watchdog.failed";
     /// <summary>A phone alert channel cannot send, or is near its allowance.</summary>
     public static string Phone(string name) => $"server.phone.{name}";
 

@@ -178,6 +178,9 @@ public sealed record SlotSettings
     /// <summary>Where the health checks turn amber and red.</summary>
     public HealthSettings Health { get; init; } = new();
 
+    /// <summary>What stops a mount whose clients have gone quiet.</summary>
+    public WatchdogSettings Watchdog { get; init; } = new();
+
     /// <summary>The least angle a home sensor may be said to be at, as GSServer's list.</summary>
     public const double LeastSensorDegrees = 85;
 

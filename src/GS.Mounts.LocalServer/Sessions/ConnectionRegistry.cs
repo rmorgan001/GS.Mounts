@@ -13,7 +13,15 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
+
 namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>One COM client's calls, as the watchdog reads them.</summary>
+/// <param name="Client">The client's instance id.</param>
+/// <param name="LastCallTicks">The clock timestamp of its last call, started or finished.</param>
+/// <param name="InCall">A call of its is still running.</param>
+public readonly record struct ClientActivity(long Client, long LastCallTicks, bool InCall);
 
 /// <summary>
 /// Which clients of one slot are connected, by instance id (spec section 11.6). The hardware is wanted while
@@ -22,6 +30,95 @@ namespace GS.Mounts.LocalServer.Sessions;
 public sealed class ConnectionRegistry
 {
     private readonly HashSet<long> _clients = [];
+
+    // What each COM client last did. Written on every call, so read and written without a lock.
+    private readonly ConcurrentDictionary<long, Entry> _calls = new();
+    private long _newest;
+    private int _any;
+    private volatile bool _enabled = true;
+
+    private sealed class Entry
+    {
+        public long Last;
+        public int InCall;
+    }
+
+    /// <summary>
+    /// Calls are recorded. Off for a slot whose watchdog is off: then nothing is kept. Turning it off forgets
+    /// what was known.
+    /// </summary>
+    public bool Enabled
+    {
+        get => _enabled;
+        set
+        {
+            _enabled = value;
+            if (!value) Reset();
+        }
+    }
+
+    /// <summary>A COM client has called since the mount was opened (or since <see cref="Reset"/>).</summary>
+    public bool AnyCall => Volatile.Read(ref _any) != 0;
+
+    /// <summary>The clock timestamp of the latest call by any client, or null.</summary>
+    public long? NewestCall => AnyCall ? Volatile.Read(ref _newest) : null;
+
+    /// <summary>A call by some client is running now.</summary>
+    public bool AnyInCall => _calls.Values.Any(entry => Volatile.Read(ref entry.InCall) > 0);
+
+    /// <summary>The clock timestamp of a client's last call, or null.</summary>
+    public long? LastCall(long client) => _calls.TryGetValue(client, out var entry) ? Volatile.Read(ref entry.Last) : null;
+
+    /// <summary>A call by the client is running now.</summary>
+    public bool InCall(long client) => _calls.TryGetValue(client, out var entry) && Volatile.Read(ref entry.InCall) > 0;
+
+    /// <summary>The clients that have called.</summary>
+    public IReadOnlyList<ClientActivity> Snapshot() =>
+        [.. _calls.Select(c => new ClientActivity(c.Key, Volatile.Read(ref c.Value.Last), Volatile.Read(ref c.Value.InCall) > 0))];
+
+    /// <summary>A client made a call. One write; no lock, and no allocation once the client is known.</summary>
+    public void Touch(long client, long ticks)
+    {
+        if (!Wanted(client)) return;
+        Stamp(Of(client), ticks);
+    }
+
+    /// <summary>A client's call begins.</summary>
+    public void Enter(long client, long ticks)
+    {
+        if (!Wanted(client)) return;
+        var entry = Of(client);
+        Interlocked.Increment(ref entry.InCall);
+        Stamp(entry, ticks);
+    }
+
+    /// <summary>A client's call is over, however it ended.</summary>
+    public void Leave(long client, long ticks)
+    {
+        if (!Wanted(client) || !_calls.TryGetValue(client, out var entry)) return;
+        Stamp(entry, ticks);
+        Interlocked.Decrement(ref entry.InCall);
+    }
+
+    /// <summary>Forgets every call, as when the mount is opened again.</summary>
+    public void Reset()
+    {
+        _calls.Clear();
+        Volatile.Write(ref _any, 0);
+        Volatile.Write(ref _newest, 0);
+    }
+
+    // Only a COM client, which has a positive instance id, is watched.
+    private bool Wanted(long client) => client > 0 && _enabled;
+
+    private Entry Of(long client) => _calls.TryGetValue(client, out var known) ? known : _calls.GetOrAdd(client, _ => new Entry());
+
+    private void Stamp(Entry entry, long ticks)
+    {
+        Volatile.Write(ref entry.Last, ticks);
+        if (ticks > Volatile.Read(ref _newest)) Volatile.Write(ref _newest, ticks);
+        Volatile.Write(ref _any, 1);
+    }
 
     public int Count
     {
@@ -47,10 +144,12 @@ public sealed class ConnectionRegistry
     public void Remove(long client)
     {
         lock (_clients) _clients.Remove(client);
+        _calls.TryRemove(client, out _);
     }
 
     public void Clear()
     {
         lock (_clients) _clients.Clear();
+        Reset();
     }
 }

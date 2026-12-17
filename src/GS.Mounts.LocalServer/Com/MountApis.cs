@@ -124,7 +124,11 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
 
     public void AxisSlew(int axis, double degreesPerSecond) => Invoke(nameof(AxisSlew),
         Text($"{axis}, {degreesPerSecond}"),
-        () => Move(layer => layer.MoveAxis(ToAxis(axis), degreesPerSecond)));
+        () =>
+        {
+            Move(layer => layer.MoveAxis(ToAxis(axis), degreesPerSecond));
+            Session.Watchdog?.MoveStarted(InstanceId, ToAxis(axis), degreesPerSecond);
+        });
 
     public void AxisStop(int axis) => Stop(nameof(AxisStop), axis, instant: false);
 
@@ -136,6 +140,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
         var which = ToAxis(axis);
         _ = Mount;
         Session.Command(layer => layer.StopAxis(which, instant));
+        Session.Watchdog?.MoveEnded(which);
     });
 
     public void AxisMoveSteps(int axis, int steps) => Invoke(nameof(AxisMoveSteps), Text($"{axis}, {steps}"), () =>

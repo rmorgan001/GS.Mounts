@@ -535,6 +535,27 @@ public sealed class SlotSetupViewModel : ObservableObject
     public IReadOnlyList<string> ParkNames { get; private set; } = [];
     public bool TrackAfterUnpark { get; set; }
     public ControlMode ControlMode { get; set; }
+
+    /// <summary>The client watchdog watches this mount.</summary>
+    public bool WatchdogOn { get; set; } = true;
+
+    /// <summary>Seconds of silence after which a client's MoveAxis is stopped, as typed.</summary>
+    public string WatchdogTimeout { get; set; } = "10";
+
+    /// <summary>Minutes with no client or web page in use after which it acts, as typed; empty is never.</summary>
+    public string WatchdogGone { get; set; } = "30";
+
+    /// <summary>What it does then.</summary>
+    public GoneAction WatchdogAction { get; set; }
+
+    /// <summary>The saved park position it parks at; empty is the one chosen for the slot.</summary>
+    public string WatchdogPark { get; set; } = "";
+
+    /// <summary>Minutes before it acts that it warns, as typed.</summary>
+    public string WatchdogWarn { get; set; } = "5";
+
+    /// <summary>Using the web pages counts as being there.</summary>
+    public bool WatchdogUi { get; set; } = true;
     public bool AllowRawCommands { get; set; }
 
     /// <summary>The driver's fields by key, as text; empty leaves the driver's default.</summary>
@@ -693,6 +714,13 @@ public sealed class SlotSetupViewModel : ObservableObject
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
         ControlMode = s.ControlMode;
         Show(s.Health);
+        WatchdogOn = s.Watchdog.On;
+        WatchdogTimeout = Text(s.Watchdog.MoveAxisTimeoutSeconds);
+        WatchdogGone = s.Watchdog.GoneMinutes is { } gone ? Text(gone) : "";
+        WatchdogAction = s.Watchdog.GoneAction;
+        WatchdogPark = s.Watchdog.ParkName ?? "";
+        WatchdogWarn = Text(s.Watchdog.WarnMinutes);
+        WatchdogUi = s.Watchdog.UiCountsAsPresence;
         AllowRawCommands = s.AllowRawCommands;
         Fields.Clear();
         foreach (var field in Drivers.SelectMany(d => d.Fields))
@@ -912,6 +940,16 @@ public sealed class SlotSetupViewModel : ObservableObject
                 TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,
+            Watchdog = new WatchdogSettings
+            {
+                On = WatchdogOn,
+                MoveAxisTimeoutSeconds = Whole(WatchdogTimeout, "MoveAxis timeout"),
+                GoneMinutes = WatchdogGone.Trim().Length == 0 ? null : Whole(WatchdogGone, "Time before acting"),
+                GoneAction = WatchdogAction,
+                ParkName = WatchdogPark.Length == 0 ? null : WatchdogPark,
+                WarnMinutes = Whole(WatchdogWarn, "Warning time"),
+                UiCountsAsPresence = WatchdogUi
+            },
             Health = Thresholds(),
             AllowRawCommands = AllowRawCommands,
             MoveRates = [.. MoveRates.Select((text, i) => Number(text, $"Move rate {i + 1}"))],

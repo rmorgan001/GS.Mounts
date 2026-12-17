@@ -1,0 +1,58 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>
+/// What the watchdog asks of a mount and reads from it. Nothing here may wait on a COM call: the watchdog must
+/// not be held up by the client it is watching.
+/// </summary>
+public interface IWatchdogTarget
+{
+    /// <summary>The rate an axis is moving at by a client's command, in degrees a second; 0 if it is not.</summary>
+    double MoveRate(Axis axis);
+
+    /// <summary>
+    /// Stops an axis, sending the stop again up to three times, and confirms by two position reads 500 ms apart.
+    /// False if it still moves. Throws <see cref="MountSuspendedException"/> while the slot takes no commands.
+    /// </summary>
+    Task<bool> StopAxisAsync(Axis axis);
+
+    /// <summary>Stops both axes at once, whatever they are doing.</summary>
+    void StopAll();
+
+    /// <summary>The mount is parked.</summary>
+    bool Parked { get; }
+
+    /// <summary>Tracking is on.</summary>
+    bool Tracking { get; }
+
+    /// <summary>The mount is slewing or moving on an axis.</summary>
+    bool Moving { get; }
+
+    /// <summary>Auto home, PEC capture or a spiral search is running: not for the watchdog to end.</summary>
+    bool Busy { get; }
+
+    /// <summary>
+    /// Parks, as a client's park would, at the named saved position or, for null, the one chosen for the slot. True
+    /// when the park completed.
+    /// </summary>
+    Task<bool> ParkAsync(string? position);
+
+    /// <summary>Switches tracking off.</summary>
+    void StopTracking();
+}

@@ -215,6 +215,15 @@ public static class SettingsValidator
         else
             foreach (var problem in Check(slot.Health))
                 yield return problem;
+        if (slot.Watchdog is null) yield return new("watchdog", "The watchdog settings are missing");
+        else
+        {
+            foreach (var problem in Check(slot.Watchdog))
+                yield return problem;
+            if (slot.Watchdog.ParkName is { } parkName
+                && slot.Park?.Positions?.Any(p => p?.Name == parkName) != true)
+                yield return new("watchdog.parkName", $"The watchdog parks at {parkName}, which is not a saved park position");
+        }
         if (!CanRun(slot.Snap))
             yield return new("snap",
                 "Snap needs a timer above 0, a delay of 0 or more, at least 1 loop and sensible dither figures");
@@ -260,6 +269,20 @@ public static class SettingsValidator
     private static bool IsGuideRate(double degreesPerSecond) =>
         degreesPerSecond >= 0
         && degreesPerSecond <= TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600 * 1.000001;
+
+    private static IEnumerable<SettingsProblem> Check(WatchdogSettings watchdog)
+    {
+        if (watchdog.MoveAxisTimeoutSeconds is not (>= 3 and <= 120))
+            yield return new("watchdog.moveAxisTimeoutSeconds", "The MoveAxis timeout must be 3 to 120 seconds");
+        if (watchdog.GoneMinutes is { } gone and not (>= 5 and <= 240))
+            yield return new("watchdog.goneMinutes", "The time before acting must be 5 to 240 minutes, or off");
+        if (watchdog.WarnMinutes is not (>= 0 and <= 30))
+            yield return new("watchdog.warnMinutes", "The warning must be 0 to 30 minutes before");
+        else if (watchdog.GoneMinutes is { } limit && watchdog.WarnMinutes >= limit)
+            yield return new("watchdog.warnMinutes", "The warning must come before the time to act");
+        if (!Enum.IsDefined(watchdog.GoneAction))
+            yield return new("watchdog.goneAction", "The action is not one of Park, Stop tracking or Alert only");
+    }
 
     // Each pair must be positive numbers, with red further from good than amber: lower for the poll rate. A problem
     // names the one value to blame, which alone is reset when a file holds it: a value that differs from its default.

@@ -60,6 +60,9 @@ public abstract class ComObjectBase
     private protected T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
     {
         var start = _context.Clock.GetTimestamp();
+        // Any call by a client is a sign that it is there, and one that is still running is too.
+        var clients = _context.Slots[Slot].Clients;
+        clients.Enter(InstanceId, start);
         try
         {
             LogStarted(kind, member, arguments);
@@ -72,6 +75,10 @@ public abstract class ComObjectBase
             var translated = AscomErrors.Translate(e, member, kind);
             LogFailed(kind, member, arguments, translated, e, start);
             throw translated;
+        }
+        finally
+        {
+            clients.Leave(InstanceId, _context.Clock.GetTimestamp());
         }
     }
 

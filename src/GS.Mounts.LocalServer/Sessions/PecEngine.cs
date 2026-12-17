@@ -259,6 +259,12 @@ public sealed class PecEngine : IDisposable
             : $"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}");
     }
 
+    /// <summary>A capture or resync is gathering now.</summary>
+    public bool IsCapturing
+    {
+        get { lock (_gate) return _capture is not null; }
+    }
+
     /// <summary>Ends a capture without a model.</summary>
     public void StopCapture()
     {

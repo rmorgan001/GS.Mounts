@@ -17,6 +17,7 @@
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
+        <li><a href="help#watchdog">Client-Wächter</a></li>
         <li><a href="help#phone">Telefonbenachrichtigungen</a></li>
         <li><a href="help#notices">Meldungen</a></li>
         <li><a href="help#safety">Sicherheit</a></li>
@@ -173,6 +174,7 @@
             <li>Ist <strong>Anwendungen dürfen den Standort ändern</strong> angehakt und schreibt eine
                 ASCOM-Anwendung einen anderen Standort, erhält die Montierung eine eigene Kopie. Gespeicherte Standorte
                 ändern Anwendungen nie.</li>
+            <li>Die Koordinaten in der Tabelle und <strong>In Google Maps anzeigen</strong> im Formular öffnen den Ort in einem neuen Tab in Google Maps. Erst beim Klick wird etwas an Google gesendet.</li>
         </ul>
         <p class="note">Ein Wechsel zu einem Standort jenseits des Äquators gilt beim nächsten Verbinden.</p>
     </section>
@@ -463,6 +465,19 @@
         </ul>
         <p>Diese Seiten werden nur diesem Computer angeboten, unter <code>http://127.0.0.1:5050</code>, sofern der Port
             nicht geändert wurde.</p>
+    </section>
+
+    <section id="watchdog">
+        <h2>Client-Wächter</h2>
+        <p>Für eine Montierung, die niemand beobachtet. Die Karte <strong>Client-Wächter</strong> auf der Einrichtungsseite der Montierung hat zwei Regeln, beide anfangs aus, bis Sie die Karte einschalten, und auch bei verbundener Montierung änderbar.</p>
+        <dl>
+            <dt>Eine Bewegung, deren Programm verstummt ist</dt>
+            <dd>Startet ein Programm eine Achsbewegung (MoveAxis) und ruft dann <strong>MoveAxis stoppen nach</strong> Sekunden nichts mehr auf (standardmäßig 10), wird die Achse gestoppt und eine kritische Meldung zeigt es an. Ein Programm, das weiter aufruft, auch nur um die Position zu lesen, wird nie gestoppt. Trennt sich das Programm oder geht es verloren, stoppt die Achse sofort. Bewegungen der Handsteuerung, des Gamepads oder dieser Seiten werden nicht überwacht. Bestätigt die Montierung das Anhalten nicht, werden beide Achsen gestoppt und eine kritische Meldung bittet um Kontrolle.</dd>
+            <dt>Eine Montierung läuft, und niemand ist da</dt>
+            <dd>Hat sich ein Programm verbunden und aufgerufen und ist die Montierung nicht geparkt, sondern führt nach oder bewegt sich, wird sie geparkt (oder die Nachführung gestoppt oder nur eine Meldung ausgelöst, Ihre Wahl), wenn kein Programm aufgerufen und diese Seiten nicht benutzt wurden seit <strong>Handeln, wenn nichts benutzt wurde seit</strong> Minuten (standardmäßig 30). Eine Warnmeldung kommt <strong>Warnen so lange vorher</strong> Minuten vorab (standardmäßig 5); jeder Programmaufruf, jeder Befehl hier oder <strong>Weiter so</strong> in der Leiste unter dem Namen der Montierung beginnt das Warten neu. Eine nur offen gelassene Seite zählt nicht. Misslingt das Parken, werden Nachführung und beide Achsen gestoppt und eine kritische Meldung ausgelöst. Bei geparkter Montierung, während Auto-Home oder einer PEC-Aufzeichnung und nach dem Aufwachen des Rechners, bis die Wartezeit erneut verstrichen ist, geschieht nichts.</dd>
+            <dt>Aus</dt>
+            <dd>Bei ausgeschalteter Karte oder leerer Zeit wird nichts überwacht. Ein abgestürztes Programm wird von diesen beiden Regeln erfasst, nach ihren Zeiten und nicht sofort.</dd>
+        </dl>
     </section>
 
     <section id="phone">

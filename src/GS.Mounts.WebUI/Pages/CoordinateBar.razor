@@ -29,7 +29,7 @@
     </div>
     @if (Snapshot is { } s)
     {
-        <MountStateBar Snapshot="s" Guiding="Guiding" />
+        <MountStateBar Snapshot="s" Guiding="Guiding" Watchdog="Watchdog" KeepGoing="KeepGoing" />
     }
 </aside>
 
@@ -48,6 +48,14 @@
     /// <summary>The guide pulses just arrived, or null.</summary>
     [Parameter]
     public GuideActivity? Guiding { get; set; }
+
+    /// <summary>What the client watchdog sees, or null for nothing to say.</summary>
+    [Parameter]
+    public WatchdogLine? Watchdog { get; set; }
+
+    /// <summary>Someone is here: the watchdog's wait starts again.</summary>
+    [Parameter]
+    public EventCallback KeepGoing { get; set; }
 
     /// <summary>The slot whose coordinates may be opened in a window of their own, or null to offer none.</summary>
     [Parameter]

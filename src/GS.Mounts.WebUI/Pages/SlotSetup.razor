@@ -606,6 +606,49 @@ else
                 <p><small>@Text["HealthThresholdNote"]</small></p>
                 <button type="button" @onclick="_view.ResetHealth" title="@Text["HintDefaults"]">@Text["HealthReset"]</button>
             </section>
+
+            <section id="watchdog" data-card="watchdog">
+                <h3>@Text["WatchdogCard"]</h3>
+                <FieldHelp About="@(Text["WatchdogOn"])" Note="@Text["TipWatchdogOn"]">
+                    <label class="check"><input type="checkbox" @bind="_view.WatchdogOn" /> @Text["WatchdogOn"]</label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["WatchdogTimeout"])" Note="@Text["TipWatchdogTimeout"]">
+                    <label>@Text["WatchdogTimeout"] <input inputmode="numeric" @bind="_view.WatchdogTimeout" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["WatchdogGoneMinutes"])" Note="@Text["TipWatchdogGoneMinutes"]">
+                    <label>@Text["WatchdogGoneMinutes"] <input inputmode="numeric" @bind="_view.WatchdogGone" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["WatchdogGoneAction"])" Note="@Text["TipWatchdogGoneAction"]">
+                    <label>@Text["WatchdogGoneAction"]
+                        <select @bind="_view.WatchdogAction">
+                            @foreach (var action in Enum.GetValues<GoneAction>())
+                            {
+                                <option value="@action">@Text["WatchdogAction" + action]</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+                @if (_view.WatchdogAction == GoneAction.Park)
+                {
+                    <FieldHelp About="@(Text["WatchdogParkAt"])" Note="@Text["TipWatchdogParkAt"]">
+                        <label>@Text["WatchdogParkAt"]
+                            <select @bind="_view.WatchdogPark">
+                                <option value="">@Text["WatchdogParkSelected"]</option>
+                                @foreach (var name in _view.ParkNames)
+                                {
+                                    <option value="@name">@name</option>
+                                }
+                            </select>
+                        </label>
+                    </FieldHelp>
+                }
+                <FieldHelp About="@(Text["WatchdogWarnMinutes"])" Note="@Text["TipWatchdogWarnMinutes"]">
+                    <label>@Text["WatchdogWarnMinutes"] <input inputmode="numeric" @bind="_view.WatchdogWarn" /></label>
+                </FieldHelp>
+                <FieldHelp About="@(Text["WatchdogUi"])" Note="@Text["TipWatchdogUi"]">
+                    <label class="check"><input type="checkbox" @bind="_view.WatchdogUi" /> @Text["WatchdogUi"]</label>
+                </FieldHelp>
+            </section>
         </div>
 
         <SetupPartDialog Open="@(_dialog == SetupPart.Driver)" Error="@_view.ErrorMessage" Saved="SaveDialog"

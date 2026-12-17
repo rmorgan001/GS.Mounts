@@ -1707,4 +1707,88 @@
   <data name="NoticesTray" xml:space="preserve">
     <value>通知、托盘</value>
   </data>
+  <data name="WatchdogCard" xml:space="preserve">
+    <value>客户端看门狗</value>
+  </data>
+  <data name="WatchdogOn" xml:space="preserve">
+    <value>监视此赤道仪的客户端</value>
+  </data>
+  <data name="TipWatchdogOn" xml:space="preserve">
+    <value>用于无人看守的赤道仪。某个程序不再响应时停止它的移动;长时间没有任何程序或网页操作时将赤道仪停靠。关闭则不监视任何内容。</value>
+  </data>
+  <data name="WatchdogTimeout" xml:space="preserve">
+    <value>MoveAxis 无响应后停止(秒)</value>
+  </data>
+  <data name="TipWatchdogTimeout" xml:space="preserve">
+    <value>程序启动的移动在该程序超过此时间没有任何调用时被停止。3 到 120 秒。手控器或网页发起的移动不受监视。</value>
+  </data>
+  <data name="WatchdogGoneMinutes" xml:space="preserve">
+    <value>无人使用多久后动作(分钟)</value>
+  </data>
+  <data name="TipWatchdogGoneMinutes" xml:space="preserve">
+    <value>赤道仪仍在运行,而此时间内没有程序调用、也没有网页操作时,执行下面选择的动作。5 到 240 分钟;留空表示从不。仅在有程序连接之后才开始计时。</value>
+  </data>
+  <data name="WatchdogGoneAction" xml:space="preserve">
+    <value>然后</value>
+  </data>
+  <data name="TipWatchdogGoneAction" xml:space="preserve">
+    <value>要做的事:停靠赤道仪(若失败,则停止跟踪和两个轴并发出严重警报)、只停止跟踪,或只发出警报。</value>
+  </data>
+  <data name="WatchdogActionPark" xml:space="preserve">
+    <value>停靠赤道仪</value>
+  </data>
+  <data name="WatchdogActionStopTracking" xml:space="preserve">
+    <value>停止跟踪</value>
+  </data>
+  <data name="WatchdogActionAlertOnly" xml:space="preserve">
+    <value>仅发出警报</value>
+  </data>
+  <data name="WatchdogWarnMinutes" xml:space="preserve">
+    <value>提前多久警告(分钟)</value>
+  </data>
+  <data name="TipWatchdogWarnMinutes" xml:space="preserve">
+    <value>在赤道仪动作前这么多分钟发出警告。任何程序调用或网页操作都会取消它。0 到 30;0 表示不警告;须小于上面的时间。</value>
+  </data>
+  <data name="WatchdogUi" xml:space="preserve">
+    <value>使用网页视为有人在场</value>
+  </data>
+  <data name="TipWatchdogUi" xml:space="preserve">
+    <value>这些页面上的命令或「继续」会重新开始等待。仅仅打开的页面不算。</value>
+  </data>
+  <data name="WatchdogClients" xml:space="preserve">
+    <value>客户端:{0}</value>
+  </data>
+  <data name="WatchdogAgo" xml:space="preserve">
+    <value>{0} 秒前</value>
+  </data>
+  <data name="WatchdogActingPark" xml:space="preserve">
+    <value>{0} 后停靠</value>
+  </data>
+  <data name="WatchdogActingStopTracking" xml:space="preserve">
+    <value>{0} 后停止跟踪</value>
+  </data>
+  <data name="WatchdogActingAlertOnly" xml:space="preserve">
+    <value>{0} 后警报</value>
+  </data>
+  <data name="WatchdogKeepGoing" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="HintWatchdogKeepGoing" xml:space="preserve">
+    <value>有人在场:重新开始等待</value>
+  </data>
+  <data name="WatchdogParkAt" xml:space="preserve">
+    <value>停靠位置</value>
+  </data>
+  <data name="WatchdogParkSelected" xml:space="preserve">
+    <value>所选的停靠位置</value>
+  </data>
+  <data name="TipWatchdogParkAt" xml:space="preserve">
+    <value>停靠到哪个已保存的停靠位置。第一项是在「停靠」卡片上为此赤道仪选定的位置。</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>在 Google 地图中显示</value>
+  </data>
+  <data name="HintShowOnMap" xml:space="preserve">
+    <value>在新标签页中用 Google 地图打开此地点。只有点击时浏览器才会联系 Google。</value>
+  </data>
 </root>

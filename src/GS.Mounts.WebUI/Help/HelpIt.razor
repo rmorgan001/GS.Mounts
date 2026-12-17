@@ -17,6 +17,7 @@
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
+        <li><a href="help#watchdog">Controllo dei client</a></li>
         <li><a href="help#phone">Avvisi sul telefono</a></li>
         <li><a href="help#notices">Notifiche</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
@@ -171,6 +172,7 @@
             <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato e un’applicazione ASCOM
                 scrive un sito diverso, la montatura riceve una copia propria. Le applicazioni non modificano mai i siti
                 salvati.</li>
+            <li>Le coordinate nella tabella, e <strong>Mostra su Google Maps</strong> nel modulo, aprono il luogo in Google Maps in una nuova scheda. Nulla viene inviato a Google prima del clic.</li>
         </ul>
         <p class="note">Il passaggio a un sito dall’altra parte dell’equatore si applica alla successiva connessione
             della montatura.</p>
@@ -456,6 +458,19 @@
         </ul>
         <p>Queste pagine sono servite solo a questo computer, all’indirizzo <code>http://127.0.0.1:5050</code> se la porta
             non è stata cambiata.</p>
+    </section>
+
+    <section id="watchdog">
+        <h2>Controllo dei client</h2>
+        <p>Per una montatura senza nessuno accanto. La scheda <strong>Controllo dei client</strong> nella pagina di impostazione della montatura ha due regole, disattivate finché non attivi la scheda, e modificabili a montatura connessa.</p>
+        <dl>
+            <dt>Un movimento il cui programma tace</dt>
+            <dd>Quando un programma avvia il movimento di un asse (MoveAxis) e poi non fa chiamate per <strong>Ferma un MoveAxis dopo</strong> secondi (10 per impostazione predefinita), l’asse viene fermato e un allarme critico lo segnala. Un programma che continua a chiamare, anche solo per leggere la posizione, non viene mai fermato. Se il programma si disconnette o si perde, l’asse si ferma subito. I movimenti della pulsantiera, del gamepad o di queste pagine non sono controllati. Se la montatura non conferma di essersi fermata, i due assi vengono fermati e un allarme critico chiede di controllare.</dd>
+            <dt>Una montatura lasciata in moto senza nessuno</dt>
+            <dd>Dopo che un programma si è connesso e ha chiamato, e la montatura non è parcheggiata ma insegue o si muove, viene parcheggiata (o l’inseguimento fermato, o solo un allarme, a scelta) se nessun programma ha chiamato e queste pagine non sono state usate per <strong>Agisci se nulla è stato usato per</strong> minuti (30 per impostazione predefinita). Un avviso arriva <strong>Avvisa con questo anticipo</strong> minuti prima (5 per impostazione predefinita); ogni chiamata di un programma, ogni comando qui o <strong>Continua</strong> nella barra sotto il nome della montatura fa ripartire l’attesa. Una pagina solo lasciata aperta non conta. Se il parcheggio fallisce, inseguimento e due assi vengono fermati e scatta un allarme critico. Non fa nulla per una montatura parcheggiata, durante la ricerca della posizione zero o una cattura PEC, né dopo il risveglio del computer finché l’attesa non è di nuovo trascorsa.</dd>
+            <dt>Disattivato</dt>
+            <dd>Con la scheda disattivata o il tempo vuoto non si controlla nulla. Un programma che si blocca viene rilevato da queste due regole, dopo i loro tempi e non subito.</dd>
+        </dl>
     </section>
 
     <section id="phone">

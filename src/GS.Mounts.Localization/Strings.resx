@@ -1707,4 +1707,88 @@ A change takes effect when the server restarts.</value></data>
   <data name="NoticesTray" xml:space="preserve">
     <value>Notices, Tray</value>
   </data>
+  <data name="WatchdogCard" xml:space="preserve">
+    <value>Client watchdog</value>
+  </data>
+  <data name="WatchdogOn" xml:space="preserve">
+    <value>Watch the clients of this mount</value>
+  </data>
+  <data name="TipWatchdogOn" xml:space="preserve">
+    <value>For a mount nobody is watching. Stops a move whose program has gone quiet, and parks the mount when every program and web page has been left alone for a long time. Off means nothing is watched.</value>
+  </data>
+  <data name="WatchdogTimeout" xml:space="preserve">
+    <value>Stop a MoveAxis after (seconds)</value>
+  </data>
+  <data name="TipWatchdogTimeout" xml:space="preserve">
+    <value>A move started by a program is stopped when that program makes no call for this long. 3 to 120 seconds. Moves from the hand control or the web pages are not watched.</value>
+  </data>
+  <data name="WatchdogGoneMinutes" xml:space="preserve">
+    <value>Act when nothing has been used for (minutes)</value>
+  </data>
+  <data name="TipWatchdogGoneMinutes" xml:space="preserve">
+    <value>When a mount is left going and no program has called and no web page has been used for this long, it does what is chosen below. 5 to 240 minutes; leave empty for never. It only starts once a program has connected.</value>
+  </data>
+  <data name="WatchdogGoneAction" xml:space="preserve">
+    <value>Then</value>
+  </data>
+  <data name="TipWatchdogGoneAction" xml:space="preserve">
+    <value>What to do: park the mount (if it cannot, tracking and both axes are stopped and a Critical alert is raised), only stop tracking, or only raise an alert.</value>
+  </data>
+  <data name="WatchdogActionPark" xml:space="preserve">
+    <value>Park the mount</value>
+  </data>
+  <data name="WatchdogActionStopTracking" xml:space="preserve">
+    <value>Stop tracking</value>
+  </data>
+  <data name="WatchdogActionAlertOnly" xml:space="preserve">
+    <value>Only raise an alert</value>
+  </data>
+  <data name="WatchdogWarnMinutes" xml:space="preserve">
+    <value>Warn this long before (minutes)</value>
+  </data>
+  <data name="TipWatchdogWarnMinutes" xml:space="preserve">
+    <value>A warning alert this many minutes before the mount acts. Any program call or use of the web pages cancels it. 0 to 30; 0 for no warning; less than the time above.</value>
+  </data>
+  <data name="WatchdogUi" xml:space="preserve">
+    <value>Using the web pages counts as being there</value>
+  </data>
+  <data name="TipWatchdogUi" xml:space="preserve">
+    <value>A command from these pages, or Keep going, starts the wait again. A page that is only open does not count.</value>
+  </data>
+  <data name="WatchdogClients" xml:space="preserve">
+    <value>Clients: {0}</value>
+  </data>
+  <data name="WatchdogAgo" xml:space="preserve">
+    <value>{0} s ago</value>
+  </data>
+  <data name="WatchdogActingPark" xml:space="preserve">
+    <value>Parking in {0}</value>
+  </data>
+  <data name="WatchdogActingStopTracking" xml:space="preserve">
+    <value>Stopping tracking in {0}</value>
+  </data>
+  <data name="WatchdogActingAlertOnly" xml:space="preserve">
+    <value>Alert in {0}</value>
+  </data>
+  <data name="WatchdogKeepGoing" xml:space="preserve">
+    <value>Keep going</value>
+  </data>
+  <data name="HintWatchdogKeepGoing" xml:space="preserve">
+    <value>Someone is here: start the wait again</value>
+  </data>
+  <data name="WatchdogParkAt" xml:space="preserve">
+    <value>Park at</value>
+  </data>
+  <data name="WatchdogParkSelected" xml:space="preserve">
+    <value>The selected park position</value>
+  </data>
+  <data name="TipWatchdogParkAt" xml:space="preserve">
+    <value>Which saved park position to park at. The first choice is the one selected for this mount on the Park card.</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Show on Google Maps</value>
+  </data>
+  <data name="HintShowOnMap" xml:space="preserve">
+    <value>Opens this place in Google Maps in a new tab. Your browser contacts Google when you click.</value>
+  </data>
 </root>

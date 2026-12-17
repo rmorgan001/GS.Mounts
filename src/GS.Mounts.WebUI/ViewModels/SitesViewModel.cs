@@ -22,7 +22,7 @@ namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>One site in the table.</summary>
 public sealed record SiteRow(
-    int Id, string Name, string Decimal, string Dms, string Elevation, IReadOnlyList<int> Slots);
+    int Id, string Name, string Decimal, string Dms, string Elevation, IReadOnlyList<int> Slots, string MapUrl = "");
 
 /// <summary>The sites page: the saved sites, one being added or edited, and one being deleted.</summary>
 public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
@@ -39,8 +39,19 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
             $"{Number(s.LatitudeDeg)}\u00b0, {Number(s.LongitudeDeg)}\u00b0",
             $"{CoordinateText.Dms(s.LatitudeDeg, CoordinateAxis.Latitude, Culture)}, "
             + CoordinateText.Dms(s.LongitudeDeg, CoordinateAxis.Longitude, Culture),
-            $"{Number(s.ElevationM)} m", sites.SlotsUsing(s.Id)))
+            $"{Number(s.ElevationM)} m", sites.SlotsUsing(s.Id), MapLink(s.LatitudeDeg, s.LongitudeDeg)))
     ];
+
+    /// <summary>Google Maps at the place typed in the form, or null while it cannot be read.</summary>
+    public string? MapUrl =>
+        CoordinateText.TryParse(Latitude, CoordinateAxis.Latitude, Culture, out var latitude)
+        && CoordinateText.TryParse(Longitude, CoordinateAxis.Longitude, Culture, out var longitude)
+            ? MapLink(latitude, longitude)
+            : null;
+
+    // Always a point for the decimal, whatever the culture: it is read by Google, not by the user.
+    private static string MapLink(double latitude, double longitude) =>
+        string.Create(CultureInfo.InvariantCulture, $"https://www.google.com/maps?q={latitude},{longitude}");
 
     /// <summary>The form is open.</summary>
     public bool Editing { get; private set; }

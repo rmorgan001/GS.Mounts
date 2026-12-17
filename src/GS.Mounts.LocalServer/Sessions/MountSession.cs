@@ -116,6 +116,25 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     public int ClientCount => _clients.Count;
 
+    /// <summary>When each client last called, for the watchdog.</summary>
+    public ConnectionRegistry Clients => _clients;
+
+    private ClientWatchdog? _watchdog;
+
+    /// <summary>The watchdog of the connected mount, or null while there is none.</summary>
+    public ClientWatchdog? Watchdog => Volatile.Read(ref _watchdog);
+
+    /// <summary>A PEC capture is gathering.</summary>
+    public bool PecCapturing
+    {
+        get
+        {
+            PecEngine? pec;
+            lock (_gate) pec = _pec;
+            return pec?.IsCapturing ?? false;
+        }
+    }
+
     /// <summary>Connected COM clients, whose ids count up from one; the pages' own is not among them.</summary>
     public int ComClientCount => _clients.ComCount;
 
@@ -178,6 +197,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                     Close(announce: false);
                     OpenConnection();
                     Log("Reconnected after sleep");
+                    // Every timer starts again from the wake, not from before the sleep.
+                    _watchdog?.Restart();
                     services.Alerts?.Note(AlertCatalog.Woke(slot), AlertSeverity.Info, slot, "Link",
                         $"{SlotLabel.ChooserName(slot)} reconnected after sleep");
                 }
@@ -232,11 +253,31 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             _opening = false;
         }
         _lostToFault = false;
+        StartWatchdog(_connection.Mount);
         Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
         // Started now, and not when its tab is first drawn, so that a curve can play by itself on connecting.
         if (services.Settings.GetSlot(slot).ShowPecTab) _ = Pec;
+    }
+
+    // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
+    private void StartWatchdog(ActiveMount mount)
+    {
+        var watchdog = new ClientWatchdog(slot, new WatchdogTarget(this, mount, name =>
+                services.Settings.GetSlot(slot).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position), _clients,
+            () => services.Settings.GetSlot(slot).Watchdog, services.Clock.GetTimestamp,
+            services.Clock.TimestampFrequency, services.Alerts, message => Log(message),
+            () => SlotLabel.ChooserName(slot));
+        // Unparked by anyone: the time before it acts starts again.
+        mount.Layer.ParkedChanged += (_, parked) =>
+        {
+            if (!parked) watchdog.Unparked();
+        };
+        // Whoever called before the mount was opened has not been silent since.
+        watchdog.Restart();
+        Volatile.Write(ref _watchdog, watchdog);
+        watchdog.Start();
     }
 
     /// <summary>The mount is connected.</summary>
@@ -250,6 +291,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         // A link chosen again ends the notice that a client took it away.
         var settings = services.Settings.GetSlot(slot);
+        _clients.Enabled = settings.Watchdog.On;
         if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         _connection?.Apply();
         // PEC switched off stops a curve playing; nothing else can then switch it off.
@@ -300,6 +342,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The same without waiting.</summary>
     public Task ConnectAsync(long client) => Enqueue(client, () =>
     {
+        _clients.Enabled = services.Settings.GetSlot(slot).Watchdog.On;
         if (_connection is null)
         {
             try
@@ -330,6 +373,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The same without waiting.</summary>
     public Task DisconnectAsync(long client) => Enqueue(client, () =>
     {
+        // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
+        _watchdog?.ClientGone(client);
         _clients.Remove(client);
         // The owner has done with it: no longer a fault but a choice.
         if (client == Web.MountPanel.Client) _lostToFault = false;
@@ -433,7 +478,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private void Close(bool announce = true)
     {
         if (_connection is not { } connection) return;
+        Interlocked.Exchange(ref _watchdog, null)?.Dispose();
         _connection = null;
+        // A mount opened again starts with no history. After a sleep the clients are kept, and so is theirs.
+        if (announce) _clients.Reset();
         Interlocked.Exchange(ref _connectedSince, 0);
         connection.Dispose();
         Log("Disconnected");
