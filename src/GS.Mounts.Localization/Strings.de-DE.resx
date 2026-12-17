@@ -1986,4 +1986,130 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>An: Telefone werden auf die gesicherten Seiten geleitet, die den Bildschirm wach halten und auf den Startbildschirm gelegt werden können, nachdem dem Telefon gesagt wurde, diesem Computer zu vertrauen. Aus: Telefone nutzen die einfachen Seiten. Gilt ab dem nächsten Start.</value>
   </data>
+  <data name="WebsiteButton" xml:space="preserve">
+    <value>GreenSwamp-Website</value>
+  </data>
+  <data name="TipWebsite" xml:space="preserve">
+    <value>Öffnet die GreenSwamp-Website greenswamp.org in einem neuen Tab.</value>
+  </data>
+  <data name="UpdatesCheck" xml:space="preserve">
+    <value>Nach Updates suchen</value>
+  </data>
+  <data name="UpdatesChecking" xml:space="preserve">
+    <value>Prüfe ...</value>
+  </data>
+  <data name="TipUpdatesCheck" xml:space="preserve">
+    <value>Fragt jetzt bei GitHub nach, ob eine neuere Version von GS.Mounts erschienen ist. Einmal am Tag fragt es auch von selbst.</value>
+  </data>
+  <data name="UpdatesAvailableButton" xml:space="preserve">
+    <value>Update verfügbar: {0}</value>
+  </data>
+  <data name="UpdatesAvailableTip" xml:space="preserve">
+    <value>GS.Mounts {0} ist verfügbar (Sie haben {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTip" xml:space="preserve">
+    <value>Vorabversion verfügbar: GS.Mounts {0} (Sie haben {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTag" xml:space="preserve">
+    <value>Vorabversion</value>
+  </data>
+  <data name="UpdatesPublished" xml:space="preserve">
+    <value>Veröffentlicht am {0}</value>
+  </data>
+  <data name="UpdatesInstaller" xml:space="preserve">
+    <value>Installationsprogramm: {0}</value>
+  </data>
+  <data name="UpdatesOpenRelease" xml:space="preserve">
+    <value>Seite der Version öffnen</value>
+  </data>
+  <data name="TipUpdatesOpenRelease" xml:space="preserve">
+    <value>Öffnet die Seite der Version auf GitHub in einem neuen Tab. Dieses Programm lädt nichts herunter: Das Installationsprogramm laden und starten Sie selbst.</value>
+  </data>
+  <data name="UpdatesSkip" xml:space="preserve">
+    <value>Diese Version überspringen</value>
+  </data>
+  <data name="TipUpdatesSkip" xml:space="preserve">
+    <value>Blendet dieses Update aus, bis eine neuere Version erscheint.</value>
+  </data>
+  <data name="UpdatesClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="UpdatesMore" xml:space="preserve">
+    <value>Mehr ...</value>
+  </data>
+  <data name="UpdatesParkFirst" xml:space="preserve">
+    <value>Vor der Installation alle Montierungen parken und trennen</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>Aktualisierungen</value>
+  </data>
+  <data name="UpdatesCheckDaily" xml:space="preserve">
+    <value>Täglich nach Updates suchen</value>
+  </data>
+  <data name="TipUpdatesCheckDaily" xml:space="preserve">
+    <value>Einmal am Tag, 30 Sekunden nach dem Start, fragt GS.Mounts bei GitHub nach, ob eine neuere Version erschienen ist. Aus: Es wird nichts abgefragt und nichts angezeigt.</value>
+  </data>
+  <data name="UpdatesIncludePre" xml:space="preserve">
+    <value>Vorabversionen einbeziehen</value>
+  </data>
+  <data name="TipUpdatesIncludePre" xml:space="preserve">
+    <value>Betas und Release Candidates zählen als neuer. Jede Version ist eine Vorabversion, bis sie zur vollständigen Version gemacht wird.</value>
+  </data>
+  <data name="UpdatesSkipped" xml:space="preserve">
+    <value>Übersprungene Version</value>
+  </data>
+  <data name="TipUpdatesSkipped" xml:space="preserve">
+    <value>Eine übersprungene Version bleibt ausgeblendet, bis eine neuere erscheint. Löschen Sie die Auswahl, um sie wieder zu sehen.</value>
+  </data>
+  <data name="UpdatesNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="UpdatesClear" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="UpdatesLastChecked" xml:space="preserve">
+    <value>Zuletzt geprüft</value>
+  </data>
+  <data name="UpdatesNever" xml:space="preserve">
+    <value>Noch nicht geprüft</value>
+  </data>
+  <data name="UpdatesResultUpToDate" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="UpdatesResultAvailable" xml:space="preserve">
+    <value>{0} verfügbar</value>
+  </data>
+  <data name="UpdatesResultSkipped" xml:space="preserve">
+    <value>{0} übersprungen</value>
+  </data>
+  <data name="UpdatesResultFailed" xml:space="preserve">
+    <value>Fehlgeschlagen: {0}</value>
+  </data>
+  <data name="UpdatesDeveloperTip" xml:space="preserve">
+    <value>In einer Entwicklerversion wird nicht nach Updates gesucht.</value>
+  </data>
+  <data name="QuickStartButton" xml:space="preserve">
+    <value>Schnellstart</value>
+  </data>
+  <data name="TipQuickStart" xml:space="preserve">
+    <value>Zeigt ein paar Schritte, um eine Montierung zum ersten Mal zu verbinden.</value>
+  </data>
+  <data name="QuickStartTitle" xml:space="preserve">
+    <value>Schnellstart</value>
+  </data>
+  <data name="QuickStartStep1" xml:space="preserve">
+    <value>Drücken Sie auf der Übersicht auf Einrichtungsassistent. Wählen Sie die Montierung, ihren Treiber und den seriellen Anschluss oder die Netzwerkadresse und klicken Sie auf Fertig. Noch wird nichts verbunden oder bewegt.</value>
+  </data>
+  <data name="QuickStartStep2" xml:space="preserve">
+    <value>Geben Sie Ihren Beobachtungsort ein und stellen Sie die Montierung wie im Bild in die Grundstellung. Ohne Standort kann sich eine Montierung nicht verbinden.</value>
+  </data>
+  <data name="QuickStartStep3" xml:space="preserve">
+    <value>Öffnen Sie die Montierung im Menü links und klicken Sie auf Verbinden. Ohne Montierung probieren Sie zuerst den Simulator.</value>
+  </data>
+  <data name="QuickStartStep4" xml:space="preserve">
+    <value>Wählen Sie in Ihrem Astronomieprogramm das ASCOM-Teleskop, das unter dem Namen der Montierung in der Tabelle unten steht, zum Beispiel ASCOM.GS.Mount1.Telescope.</value>
+  </data>
+  <data name="QuickStartStep5" xml:space="preserve">
+    <value>Wenn Sie fertig sind, parken Sie die Montierung und trennen Sie sie. Die Hilfe-Schaltfläche oben rechts öffnet die vollständige Hilfe.</value>
+  </data>
 </root>

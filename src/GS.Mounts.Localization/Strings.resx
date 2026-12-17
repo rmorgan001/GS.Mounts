@@ -1986,4 +1986,130 @@ A change takes effect when the server restarts.</value></data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>On: phones are sent to the secure pages, which keep the screen awake and can be put on the home screen, after the phone has been told to trust this computer. Off: phones use the plain pages. Used from the next start.</value>
   </data>
+  <data name="WebsiteButton" xml:space="preserve">
+    <value>GreenSwamp website</value>
+  </data>
+  <data name="TipWebsite" xml:space="preserve">
+    <value>Opens the GreenSwamp website, greenswamp.org, in a new tab.</value>
+  </data>
+  <data name="UpdatesCheck" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdatesChecking" xml:space="preserve">
+    <value>Checking...</value>
+  </data>
+  <data name="TipUpdatesCheck" xml:space="preserve">
+    <value>Asks GitHub now whether a newer release of GS.Mounts is out. It also asks once a day by itself.</value>
+  </data>
+  <data name="UpdatesAvailableButton" xml:space="preserve">
+    <value>Update available: {0}</value>
+  </data>
+  <data name="UpdatesAvailableTip" xml:space="preserve">
+    <value>GS.Mounts {0} is available (you have {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTip" xml:space="preserve">
+    <value>Pre-release available: GS.Mounts {0} (you have {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTag" xml:space="preserve">
+    <value>Pre-release</value>
+  </data>
+  <data name="UpdatesPublished" xml:space="preserve">
+    <value>Published {0}</value>
+  </data>
+  <data name="UpdatesInstaller" xml:space="preserve">
+    <value>Installer: {0}</value>
+  </data>
+  <data name="UpdatesOpenRelease" xml:space="preserve">
+    <value>Open release page</value>
+  </data>
+  <data name="TipUpdatesOpenRelease" xml:space="preserve">
+    <value>Opens the release's page on GitHub in a new tab. This program downloads nothing: the installer is yours to download and run.</value>
+  </data>
+  <data name="UpdatesSkip" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="TipUpdatesSkip" xml:space="preserve">
+    <value>Hides this update until a newer release is published.</value>
+  </data>
+  <data name="UpdatesClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="UpdatesMore" xml:space="preserve">
+    <value>More...</value>
+  </data>
+  <data name="UpdatesParkFirst" xml:space="preserve">
+    <value>Park and disconnect all mounts before installing</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdatesCheckDaily" xml:space="preserve">
+    <value>Check for updates daily</value>
+  </data>
+  <data name="TipUpdatesCheckDaily" xml:space="preserve">
+    <value>Once a day, 30 seconds after the program starts, GS.Mounts asks GitHub whether a newer release is out. Off: nothing is asked and nothing is shown.</value>
+  </data>
+  <data name="UpdatesIncludePre" xml:space="preserve">
+    <value>Include pre-releases</value>
+  </data>
+  <data name="TipUpdatesIncludePre" xml:space="preserve">
+    <value>Betas and release candidates count as newer. Every build is a pre-release until it is made a full release.</value>
+  </data>
+  <data name="UpdatesSkipped" xml:space="preserve">
+    <value>Skipped version</value>
+  </data>
+  <data name="TipUpdatesSkipped" xml:space="preserve">
+    <value>A skipped release is hidden until a newer one is published. Clear it to see it again.</value>
+  </data>
+  <data name="UpdatesNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="UpdatesClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="UpdatesLastChecked" xml:space="preserve">
+    <value>Last checked</value>
+  </data>
+  <data name="UpdatesNever" xml:space="preserve">
+    <value>Not checked yet</value>
+  </data>
+  <data name="UpdatesResultUpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="UpdatesResultAvailable" xml:space="preserve">
+    <value>{0} available</value>
+  </data>
+  <data name="UpdatesResultSkipped" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="UpdatesResultFailed" xml:space="preserve">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="UpdatesDeveloperTip" xml:space="preserve">
+    <value>Updates are not checked in a developer build.</value>
+  </data>
+  <data name="QuickStartButton" xml:space="preserve">
+    <value>Quick start guide</value>
+  </data>
+  <data name="TipQuickStart" xml:space="preserve">
+    <value>Shows a few steps to get a mount connected for the first time.</value>
+  </data>
+  <data name="QuickStartTitle" xml:space="preserve">
+    <value>Quick start</value>
+  </data>
+  <data name="QuickStartStep1" xml:space="preserve">
+    <value>On the Overview page, press Setup wizard. Choose the mount, its driver and the serial port or network address, then Finish. Nothing connects or moves yet.</value>
+  </data>
+  <data name="QuickStartStep2" xml:space="preserve">
+    <value>Enter your observing site and set the mount in its home position as the picture shows. A mount cannot connect without a site.</value>
+  </data>
+  <data name="QuickStartStep3" xml:space="preserve">
+    <value>Open the mount in the menu at the left and press Connect. With no mount at hand, try the Simulator first.</value>
+  </data>
+  <data name="QuickStartStep4" xml:space="preserve">
+    <value>In your astronomy program, choose the ASCOM telescope listed under the mount's name in the table below, for example ASCOM.GS.Mount1.Telescope.</value>
+  </data>
+  <data name="QuickStartStep5" xml:space="preserve">
+    <value>When you finish, park the mount and disconnect it. The help button at the top right opens the full help.</value>
+  </data>
 </root>

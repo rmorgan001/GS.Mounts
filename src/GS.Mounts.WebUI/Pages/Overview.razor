@@ -13,7 +13,77 @@
 {
     <Notice Role="alert" About="@(warning)">@warning</Notice>
 }
-<p><a class="wizard-button" href="mount/@(_view!.Slots.FirstOrDefault(s => s.DriverId is null)?.Slot ?? 1)/wizard">@Text["WizardButton"]</a></p>
+@if (_packageMade is { } made)
+{
+    <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)">@made</Notice>
+}
+@if (_packageError is { } failed)
+{
+    <Notice Role="alert" Dismissed="@(() => _packageError = null)" About="@(failed)">@failed</Notice>
+}
+<div class="overview-actions">
+    <a class="wizard-button" href="mount/@(_view!.Slots.FirstOrDefault(s => s.DriverId is null)?.Slot ?? 1)/wizard"><MenuIcon Name="wizard" />@Text["WizardButton"]</a>
+    @if (_updates is { State.DeveloperBuild: true })
+    {
+        @* Shown, so it is known to be there; a build for developing never asks GitHub. *@
+        <button type="button" class="action-button update-check" disabled title="@Text["UpdatesDeveloperTip"]"><MenuIcon Name="update" />@Text["UpdatesCheck"]</button>
+    }
+    else if (_updates is { State.Enabled: true } updates)
+    {
+        <button type="button" class="action-button update-check" disabled="@_checking" title="@Text["TipUpdatesCheck"]"
+                @onclick="CheckNow"><MenuIcon Name="update" />@Text[_checking ? "UpdatesChecking" : "UpdatesCheck"]</button>
+        @if (updates.State.Available is { } found)
+        {
+            <button type="button" class="action-button update-available" aria-expanded="@_popover.ToString().ToLowerInvariant()"
+                    title="@(found.IsPreRelease ? Text["UpdatesPreReleaseTip", found.Version, updates.State.Running] : Text["UpdatesAvailableTip", found.Version, updates.State.Running])"
+                    @onclick="() => _popover = !_popover">
+                @if (!found.IsPreRelease) { <span class="update-dot" aria-hidden="true"></span> }
+                @Text["UpdatesAvailableButton", found.Version]
+            </button>
+        }
+    }
+    @if (_support is not null)
+    {
+        <button type="button" class="action-button support-package" disabled="@(_packing || !_support.CanCopy)"
+                @onclick="Package" title="@PackageTip"><MenuIcon Name="package" />@Text["SupportPackage"]</button>
+    }
+    <a class="action-button website" href="https://greenswamp.org" target="_blank" rel="noopener noreferrer"
+       title="@Text["TipWebsite"]"><MenuIcon Name="globe" />@Text["WebsiteButton"]</a>
+    @* The steps stay open in a window of their own while the user works. *@
+    <a class="action-button quick-start" href="quickstart" target="gs-mounts-quickstart" title="@Text["TipQuickStart"]"
+       onclick="window.open(this.href, this.target, 'popup,width=460,height=620'); return false;"><MenuIcon Name="start" />@Text["QuickStartButton"]</a>
+</div>
+@if (_popover && _updates?.State.Available is { } release)
+{
+    <div class="update-popover" role="dialog" aria-label="@Text["UpdatesAvailableButton", release.Version]">
+        <h3>@Text["UpdatesAvailableButton", release.Version]@if (release.IsPreRelease) { <span class="tag">@Text["UpdatesPreReleaseTag"]</span> }</h3>
+        <p class="meta">
+            @if (release.PublishedAt is { } published) { @Text["UpdatesPublished", published.ToLocalTime().ToString("d")] }
+            @if (release.InstallerName is { } installer) { <span> · @Text["UpdatesInstaller", installer]</span> }
+        </p>
+        <p><strong>@release.Name</strong></p>
+        @{ var (notes, more) = GS.Mounts.Abstractions.Updates.ReleaseNotes.Plain(release.Notes); }
+        @* Only ever text: the notes come from the network. *@
+        <p class="notes">@notes</p>
+        @if (more && ReleasePage(release) is { } releasePage)
+        {
+            <a href="@releasePage" target="_blank" rel="noopener noreferrer" title="@Text["TipUpdatesOpenRelease"]">@Text["UpdatesMore"]</a>
+        }
+        @if (_view!.Slots.Any(s => s.Clients > 0))
+        {
+            <p class="park-first" role="status">@Text["UpdatesParkFirst"]</p>
+        }
+        <div class="buttons">
+            @if (ReleasePage(release) is { } open)
+            {
+                <a class="action-button open-release" href="@open" target="_blank" rel="noopener noreferrer"
+                   title="@Text["TipUpdatesOpenRelease"]">@Text["UpdatesOpenRelease"]</a>
+            }
+            <button type="button" class="action-button" title="@Text["TipUpdatesSkip"]" @onclick="SkipUpdate">@Text["UpdatesSkip"]</button>
+            <button type="button" class="action-button" title="@Text["UpdatesClose"]" @onclick="() => _popover = false">@Text["UpdatesClose"]</button>
+        </div>
+    </div>
+}
 <table class="overview">
     <thead>
         <tr>
@@ -70,6 +140,62 @@
     private readonly CancellationTokenSource _closed = new();
     private OverviewViewModel? _view;
     private IReadOnlyList<string> _locked = [];
+    private GS.Mounts.Abstractions.Updates.IUpdates? _updates;
+    private GS.Mounts.Abstractions.Ui.ISupport? _support;
+    private bool _checking, _popover, _packing;
+    private string? _packageMade, _packageError;
+
+    // The release's page on GitHub; anything else the network might have sent is not made a link.
+    private static string? ReleasePage(GS.Mounts.Abstractions.Updates.UpdateRelease release) =>
+        Uri.TryCreate(release.HtmlUrl, UriKind.Absolute, out var page) && page.Scheme == Uri.UriSchemeHttps
+        && page.Host is "github.com" or "www.github.com"
+            ? page.AbsoluteUri
+            : null;
+
+    private string PackageTip => string.Join('\n', new[]
+    {
+        Text["HintSupport"].Value, Text["SupportNote"].Value,
+        _support!.CanCopy ? null : Text["SupportUnavailable"].Value
+    }.Where(t => !string.IsNullOrEmpty(t)));
+
+    private async Task CheckNow()
+    {
+        if (_updates is null || _checking) return;
+        _checking = true;
+        try
+        {
+            await _updates.CheckNowAsync();
+        }
+        finally
+        {
+            _checking = false;
+        }
+    }
+
+    private void SkipUpdate()
+    {
+        _updates?.Skip();
+        _popover = false;
+    }
+
+    // As the button in Server Settings does.
+    private async Task Package()
+    {
+        (_packing, _packageMade, _packageError) = (true, null, null);
+        try
+        {
+            var path = await Task.Run(_support!.CreatePackage);
+            _packageMade = Text["SupportPackageMade", path];
+        }
+        catch (Exception e)
+        {
+            _packageError = e.Message;
+        }
+        finally
+        {
+            _packing = false;
+        }
+    }
 
     // The mount's own name, driver and port; a dash for a slot with no driver.
     private static string Details(SlotOverview slot) =>
@@ -86,6 +212,8 @@
     {
         _view = new OverviewViewModel(Directory);
         _view.Refresh();
+        _updates = Services.GetService(typeof(GS.Mounts.Abstractions.Updates.IUpdates)) as GS.Mounts.Abstractions.Updates.IUpdates;
+        _support = Services.GetService(typeof(GS.Mounts.Abstractions.Ui.ISupport)) as GS.Mounts.Abstractions.Ui.ISupport;
         Locked();
     }
 

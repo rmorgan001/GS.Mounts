@@ -1986,4 +1986,130 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>Activé : les téléphones sont envoyés vers les pages sécurisées, qui gardent l'écran allumé et peuvent être mises sur l'écran d'accueil, une fois le téléphone configuré pour faire confiance à cet ordinateur. Désactivé : les téléphones utilisent les pages simples. Utilisé au prochain démarrage.</value>
   </data>
+  <data name="WebsiteButton" xml:space="preserve">
+    <value>Site GreenSwamp</value>
+  </data>
+  <data name="TipWebsite" xml:space="preserve">
+    <value>Ouvre le site GreenSwamp, greenswamp.org, dans un nouvel onglet.</value>
+  </data>
+  <data name="UpdatesCheck" xml:space="preserve">
+    <value>Rechercher des mises à jour</value>
+  </data>
+  <data name="UpdatesChecking" xml:space="preserve">
+    <value>Vérification...</value>
+  </data>
+  <data name="TipUpdatesCheck" xml:space="preserve">
+    <value>Demande maintenant à GitHub si une version plus récente de GS.Mounts est sortie. Il le demande aussi une fois par jour de lui-même.</value>
+  </data>
+  <data name="UpdatesAvailableButton" xml:space="preserve">
+    <value>Mise à jour disponible : {0}</value>
+  </data>
+  <data name="UpdatesAvailableTip" xml:space="preserve">
+    <value>GS.Mounts {0} est disponible (vous avez {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTip" xml:space="preserve">
+    <value>Préversion disponible : GS.Mounts {0} (vous avez {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTag" xml:space="preserve">
+    <value>Préversion</value>
+  </data>
+  <data name="UpdatesPublished" xml:space="preserve">
+    <value>Publiée le {0}</value>
+  </data>
+  <data name="UpdatesInstaller" xml:space="preserve">
+    <value>Programme d'installation : {0}</value>
+  </data>
+  <data name="UpdatesOpenRelease" xml:space="preserve">
+    <value>Ouvrir la page de la version</value>
+  </data>
+  <data name="TipUpdatesOpenRelease" xml:space="preserve">
+    <value>Ouvre la page de la version sur GitHub dans un nouvel onglet. Ce programme ne télécharge rien : le programme d'installation est à télécharger et à lancer par vous.</value>
+  </data>
+  <data name="UpdatesSkip" xml:space="preserve">
+    <value>Ignorer cette version</value>
+  </data>
+  <data name="TipUpdatesSkip" xml:space="preserve">
+    <value>Masque cette mise à jour jusqu'à la publication d'une version plus récente.</value>
+  </data>
+  <data name="UpdatesClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="UpdatesMore" xml:space="preserve">
+    <value>Plus...</value>
+  </data>
+  <data name="UpdatesParkFirst" xml:space="preserve">
+    <value>Parquer et déconnecter toutes les montures avant d'installer</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="UpdatesCheckDaily" xml:space="preserve">
+    <value>Rechercher les mises à jour chaque jour</value>
+  </data>
+  <data name="TipUpdatesCheckDaily" xml:space="preserve">
+    <value>Une fois par jour, 30 secondes après le démarrage, GS.Mounts demande à GitHub si une version plus récente est sortie. Désactivé : rien n'est demandé et rien n'est affiché.</value>
+  </data>
+  <data name="UpdatesIncludePre" xml:space="preserve">
+    <value>Inclure les préversions</value>
+  </data>
+  <data name="TipUpdatesIncludePre" xml:space="preserve">
+    <value>Les bêtas et les versions candidates comptent comme plus récentes. Chaque version est une préversion jusqu'à ce qu'elle devienne une version complète.</value>
+  </data>
+  <data name="UpdatesSkipped" xml:space="preserve">
+    <value>Version ignorée</value>
+  </data>
+  <data name="TipUpdatesSkipped" xml:space="preserve">
+    <value>Une version ignorée reste masquée jusqu'à la publication d'une plus récente. Effacez-la pour la revoir.</value>
+  </data>
+  <data name="UpdatesNone" xml:space="preserve">
+    <value>Aucune</value>
+  </data>
+  <data name="UpdatesClear" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="UpdatesLastChecked" xml:space="preserve">
+    <value>Dernière vérification</value>
+  </data>
+  <data name="UpdatesNever" xml:space="preserve">
+    <value>Pas encore vérifié</value>
+  </data>
+  <data name="UpdatesResultUpToDate" xml:space="preserve">
+    <value>À jour</value>
+  </data>
+  <data name="UpdatesResultAvailable" xml:space="preserve">
+    <value>{0} disponible</value>
+  </data>
+  <data name="UpdatesResultSkipped" xml:space="preserve">
+    <value>{0} ignorée</value>
+  </data>
+  <data name="UpdatesResultFailed" xml:space="preserve">
+    <value>Échec : {0}</value>
+  </data>
+  <data name="UpdatesDeveloperTip" xml:space="preserve">
+    <value>Les mises à jour ne sont pas recherchées dans une version de développement.</value>
+  </data>
+  <data name="QuickStartButton" xml:space="preserve">
+    <value>Guide de démarrage rapide</value>
+  </data>
+  <data name="TipQuickStart" xml:space="preserve">
+    <value>Affiche quelques étapes pour connecter une monture pour la première fois.</value>
+  </data>
+  <data name="QuickStartTitle" xml:space="preserve">
+    <value>Démarrage rapide</value>
+  </data>
+  <data name="QuickStartStep1" xml:space="preserve">
+    <value>Sur la page Vue d'ensemble, appuyez sur l'assistant de configuration. Choisissez la monture, son pilote et le port série ou l'adresse réseau, puis terminez. Rien ne se connecte ni ne bouge encore.</value>
+  </data>
+  <data name="QuickStartStep2" xml:space="preserve">
+    <value>Saisissez votre site d'observation et placez la monture en position d'origine comme sur l'image. Une monture ne peut pas se connecter sans site.</value>
+  </data>
+  <data name="QuickStartStep3" xml:space="preserve">
+    <value>Ouvrez la monture dans le menu de gauche et appuyez sur Connecter. Sans monture sous la main, essayez d'abord le simulateur.</value>
+  </data>
+  <data name="QuickStartStep4" xml:space="preserve">
+    <value>Dans votre logiciel d'astronomie, choisissez le télescope ASCOM indiqué sous le nom de la monture dans le tableau ci-dessous, par exemple ASCOM.GS.Mount1.Telescope.</value>
+  </data>
+  <data name="QuickStartStep5" xml:space="preserve">
+    <value>Quand vous avez terminé, parquez la monture et déconnectez-la. Le bouton d'aide en haut à droite ouvre l'aide complète.</value>
+  </data>
 </root>

@@ -149,4 +149,7 @@ public sealed record ServerSettings
 
     /// <summary>Alerts sent to the user's phone; the secrets they need are kept apart.</summary>
     public PhoneAlertSettings PhoneAlerts { get; init; } = new();
+
+    /// <summary>The daily check for a newer release.</summary>
+    public UpdateSettings Updates { get; init; } = new();
 }

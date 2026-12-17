@@ -1,0 +1,20 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/quickstart"
+@layout HelpLayout
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+<PageTitle>@Text["QuickStartTitle"]</PageTitle>
+
+@* The size a window of its own is first opened at, in pixels across and down. *@
+<div data-popout-size="460 620" hidden></div>
+<main class="quick-start-window">
+    <h2>@Text["QuickStartTitle"]</h2>
+    <ol>
+        <li>@Text["QuickStartStep1"]</li>
+        <li>@Text["QuickStartStep2"]</li>
+        <li>@Text["QuickStartStep3"]</li>
+        <li>@Text["QuickStartStep4"]</li>
+        <li>@Text["QuickStartStep5"]</li>
+    </ol>
+</main>

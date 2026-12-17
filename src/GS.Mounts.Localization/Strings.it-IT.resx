@@ -1986,4 +1986,130 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>Attivo: i telefoni sono inviati alle pagine sicure, che tengono acceso lo schermo e possono essere messe nella schermata iniziale, dopo che il telefono è stato istruito a fidarsi di questo computer. Disattivo: i telefoni usano le pagine semplici. Valido dal prossimo avvio.</value>
   </data>
+  <data name="WebsiteButton" xml:space="preserve">
+    <value>Sito GreenSwamp</value>
+  </data>
+  <data name="TipWebsite" xml:space="preserve">
+    <value>Apre il sito GreenSwamp, greenswamp.org, in una nuova scheda.</value>
+  </data>
+  <data name="UpdatesCheck" xml:space="preserve">
+    <value>Cerca aggiornamenti</value>
+  </data>
+  <data name="UpdatesChecking" xml:space="preserve">
+    <value>Controllo...</value>
+  </data>
+  <data name="TipUpdatesCheck" xml:space="preserve">
+    <value>Chiede subito a GitHub se è uscita una versione più recente di GS.Mounts. Lo chiede anche da solo una volta al giorno.</value>
+  </data>
+  <data name="UpdatesAvailableButton" xml:space="preserve">
+    <value>Aggiornamento disponibile: {0}</value>
+  </data>
+  <data name="UpdatesAvailableTip" xml:space="preserve">
+    <value>GS.Mounts {0} è disponibile (hai {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTip" xml:space="preserve">
+    <value>Versione preliminare disponibile: GS.Mounts {0} (hai {1})</value>
+  </data>
+  <data name="UpdatesPreReleaseTag" xml:space="preserve">
+    <value>Versione preliminare</value>
+  </data>
+  <data name="UpdatesPublished" xml:space="preserve">
+    <value>Pubblicata il {0}</value>
+  </data>
+  <data name="UpdatesInstaller" xml:space="preserve">
+    <value>Programma di installazione: {0}</value>
+  </data>
+  <data name="UpdatesOpenRelease" xml:space="preserve">
+    <value>Apri la pagina della versione</value>
+  </data>
+  <data name="TipUpdatesOpenRelease" xml:space="preserve">
+    <value>Apre la pagina della versione su GitHub in una nuova scheda. Questo programma non scarica nulla: il programma di installazione lo scarichi e lo avvii tu.</value>
+  </data>
+  <data name="UpdatesSkip" xml:space="preserve">
+    <value>Salta questa versione</value>
+  </data>
+  <data name="TipUpdatesSkip" xml:space="preserve">
+    <value>Nasconde questo aggiornamento finché non esce una versione più recente.</value>
+  </data>
+  <data name="UpdatesClose" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="UpdatesMore" xml:space="preserve">
+    <value>Altro...</value>
+  </data>
+  <data name="UpdatesParkFirst" xml:space="preserve">
+    <value>Parcheggia e scollega tutte le montature prima di installare</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>Aggiornamenti</value>
+  </data>
+  <data name="UpdatesCheckDaily" xml:space="preserve">
+    <value>Cerca aggiornamenti ogni giorno</value>
+  </data>
+  <data name="TipUpdatesCheckDaily" xml:space="preserve">
+    <value>Una volta al giorno, 30 secondi dopo l'avvio, GS.Mounts chiede a GitHub se è uscita una versione più recente. Disattivato: non si chiede nulla e non si mostra nulla.</value>
+  </data>
+  <data name="UpdatesIncludePre" xml:space="preserve">
+    <value>Includi le versioni preliminari</value>
+  </data>
+  <data name="TipUpdatesIncludePre" xml:space="preserve">
+    <value>Le beta e le release candidate contano come più recenti. Ogni versione è preliminare finché non diventa una versione completa.</value>
+  </data>
+  <data name="UpdatesSkipped" xml:space="preserve">
+    <value>Versione saltata</value>
+  </data>
+  <data name="TipUpdatesSkipped" xml:space="preserve">
+    <value>Una versione saltata resta nascosta finché non ne esce una più recente. Cancellala per rivederla.</value>
+  </data>
+  <data name="UpdatesNone" xml:space="preserve">
+    <value>Nessuna</value>
+  </data>
+  <data name="UpdatesClear" xml:space="preserve">
+    <value>Cancella</value>
+  </data>
+  <data name="UpdatesLastChecked" xml:space="preserve">
+    <value>Ultimo controllo</value>
+  </data>
+  <data name="UpdatesNever" xml:space="preserve">
+    <value>Non ancora controllato</value>
+  </data>
+  <data name="UpdatesResultUpToDate" xml:space="preserve">
+    <value>Aggiornato</value>
+  </data>
+  <data name="UpdatesResultAvailable" xml:space="preserve">
+    <value>{0} disponibile</value>
+  </data>
+  <data name="UpdatesResultSkipped" xml:space="preserve">
+    <value>{0} saltata</value>
+  </data>
+  <data name="UpdatesResultFailed" xml:space="preserve">
+    <value>Non riuscito: {0}</value>
+  </data>
+  <data name="UpdatesDeveloperTip" xml:space="preserve">
+    <value>In una build di sviluppo non si cercano aggiornamenti.</value>
+  </data>
+  <data name="QuickStartButton" xml:space="preserve">
+    <value>Guida rapida</value>
+  </data>
+  <data name="TipQuickStart" xml:space="preserve">
+    <value>Mostra alcuni passaggi per collegare una montatura per la prima volta.</value>
+  </data>
+  <data name="QuickStartTitle" xml:space="preserve">
+    <value>Avvio rapido</value>
+  </data>
+  <data name="QuickStartStep1" xml:space="preserve">
+    <value>Nella pagina Panoramica premi la procedura guidata. Scegli la montatura, il driver e la porta seriale o l'indirizzo di rete, poi termina. Per ora nulla si collega o si muove.</value>
+  </data>
+  <data name="QuickStartStep2" xml:space="preserve">
+    <value>Inserisci il tuo sito di osservazione e metti la montatura nella posizione iniziale come mostra l'immagine. Una montatura non può collegarsi senza un sito.</value>
+  </data>
+  <data name="QuickStartStep3" xml:space="preserve">
+    <value>Apri la montatura nel menu a sinistra e premi Collega. Se non hai una montatura, prova prima il simulatore.</value>
+  </data>
+  <data name="QuickStartStep4" xml:space="preserve">
+    <value>Nel tuo programma di astronomia scegli il telescopio ASCOM indicato sotto il nome della montatura nella tabella qui sotto, ad esempio ASCOM.GS.Mount1.Telescope.</value>
+  </data>
+  <data name="QuickStartStep5" xml:space="preserve">
+    <value>Quando hai finito, parcheggia la montatura e scollegala. Il pulsante della guida in alto a destra apre la guida completa.</value>
+  </data>
 </root>

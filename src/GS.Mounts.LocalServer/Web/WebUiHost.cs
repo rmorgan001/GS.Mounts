@@ -60,7 +60,8 @@ public sealed class WebUiHost : IAsyncDisposable
         IAlertService? alerts = null, AlertPreferences? alertPreferences = null, IComputerClock? clock = null,
         ICartesDuCiel? cartes = null, Abstractions.Gamepad.IGamepadControl? gamepad = null,
         Abstractions.Settings.ISettingsService? settings = null, IWizardDrafts? drafts = null,
-        IPhoneSetup? phone = null, AccessPin? access = null, bool network = false, HttpsOptions? https = null)
+        IPhoneSetup? phone = null, AccessPin? access = null, bool network = false, HttpsOptions? https = null,
+        Abstractions.Updates.IUpdates? updates = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -106,6 +107,7 @@ public sealed class WebUiHost : IAsyncDisposable
         if (settings is not null) builder.Services.AddSingleton(settings);
         if (drafts is not null) builder.Services.AddSingleton(drafts);
         if (phone is not null) builder.Services.AddSingleton(phone);
+        if (updates is not null) builder.Services.AddSingleton(updates);
         if (speech is not null) builder.Services.AddSingleton(speech);
         if (files is not null) builder.Services.AddSingleton(files);
         if (support is not null) builder.Services.AddSingleton(support);

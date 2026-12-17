@@ -1221,6 +1221,21 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .pec-slider .setting-help > details.help-tip > p { right: auto; width: min(30rem, 80vw); white-space: pre-line; }
 
 /* ===== Setup wizard ===== */
+/* The buttons at the top of the Overview: the wizard, the update check, the support package and the website. */
+.overview-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
+.overview-actions .icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.overview-actions a.wizard-button, .action-button { display: inline-flex; align-items: center; gap: .4rem; }
+.action-button { padding: .35rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.action-button:disabled { opacity: .5; cursor: default; }
+.action-button.update-available { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+.overview-actions .update-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--green); }
+.update-popover { max-width: 34rem; margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid var(--green); border-radius: var(--radius-sm); background: var(--panel, transparent); }
+.update-popover h3 { margin: 0 0 .25rem; }
+.update-popover .meta { color: var(--mare); font-size: var(--small-text); margin: 0 0 .5rem; }
+.update-popover .notes { white-space: pre-line; margin: .5rem 0; }
+.update-popover .tag { padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .7rem; margin-left: .4rem; }
+.update-popover .park-first { color: var(--amber, var(--green)); font-weight: 600; }
+.update-popover .buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 a.wizard-button { display: inline-block; padding: .35rem 1rem; border: 1px solid var(--green); border-radius: var(--radius-sm); background: var(--green-soft); color: var(--green); font-weight: 600; text-decoration: none; }
 .cards.wizard { grid-template-columns: minmax(0, 36rem); }
 .wizard-problem { color: var(--red); }
@@ -1263,3 +1278,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .qr { margin:8px 0; width:180px; text-align:center; }
 .qr svg { width:180px; height:180px; background:#fff; border-radius:6px; }
 .qr figcaption small { overflow-wrap:anywhere; }
+
+/* The quick start guide, in a window of its own. */
+.quick-start-window { padding: 1rem 1.25rem; max-width: 40rem; }
+.quick-start-window ol { padding-left: 1.4rem; display: grid; gap: .7rem; line-height: 1.5; }

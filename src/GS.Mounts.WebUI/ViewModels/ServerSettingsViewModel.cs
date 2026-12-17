@@ -42,6 +42,12 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>Windows is told of errors.</summary>
     public bool NotifyErrors { get; set; } = true;
 
+    /// <summary>The program asks GitHub once a day for a newer release.</summary>
+    public bool CheckUpdates { get; set; } = true;
+
+    /// <summary>Betas and release candidates count as newer.</summary>
+    public bool IncludePreReleases { get; set; }
+
     /// <summary>What opens when the server is started.</summary>
     public OpenChoice OpenOnStartup { get; set; } = OpenChoice.Desktop;
 
@@ -263,6 +269,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         var saved = _setup.Get();
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
+        (CheckUpdates, IncludePreReleases) = (saved.Updates.CheckDaily, saved.Updates.IncludePreReleases);
         OpenOnStartup = saved.OpenOnStartup;
         StartWithWindows = saved.StartWithWindows;
         OpenOnFirstConnect = saved.OpenOnFirstConnect;
@@ -335,6 +342,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 Language = Language,
                 ToastWarnings = ToastWarnings,
                 NotifyErrors = NotifyErrors,
+                Updates = _setup.Get().Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
                 OpenOnStartup = OpenOnStartup,
                 StartWithWindows = StartWithWindows,
                 OpenOnFirstConnect = OpenOnFirstConnect,

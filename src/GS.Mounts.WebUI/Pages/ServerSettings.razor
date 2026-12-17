@@ -167,6 +167,28 @@
             }
         </section>
 
+        <section data-card="updates">
+            <h3>@Text["UpdatesTitle"]</h3>
+            <FieldHelp About="@(Text["UpdatesCheckDaily"])" Note="@Text["TipUpdatesCheckDaily"]">
+                <label class="check"><input type="checkbox" name="CheckUpdates" @bind="_view.CheckUpdates" /> @Text["UpdatesCheckDaily"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["UpdatesIncludePre"])" Note="@Text["TipUpdatesIncludePre"]">
+                <label class="check"><input type="checkbox" name="IncludePreReleases" @bind="_view.IncludePreReleases" /> @Text["UpdatesIncludePre"]</label>
+            </FieldHelp>
+            @if (_updates is { } updates)
+            {
+                <FieldHelp About="@(Text["UpdatesSkipped"])" Note="@Text["TipUpdatesSkipped"]">
+                    <p class="update-skipped">@Text["UpdatesSkipped"]: <strong>@(updates.State.Skipped ?? Text["UpdatesNone"].Value)</strong>
+                        @if (updates.State.Skipped is not null)
+                        {
+                            <button type="button" title="@Text["UpdatesClear"]" @onclick="updates.ClearSkip">@Text["UpdatesClear"]</button>
+                        }
+                    </p>
+                </FieldHelp>
+                <p class="hint update-last">@Text["UpdatesLastChecked"]: @LastChecked(updates.State)</p>
+            }
+        </section>
+
         <PhoneAlertsCard @ref="_phone" />
 
         @if (_gamepad)
@@ -250,6 +272,7 @@
 @code {
     private ServerSettingsViewModel? _view;
     private ISupport? _support;
+    private GS.Mounts.Abstractions.Updates.IUpdates? _updates;
     private bool _gamepad;
     private bool _packing;
     private string? _packageMade;
@@ -271,6 +294,7 @@
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         _support = Services.GetService(typeof(ISupport)) as ISupport;
+        _updates = Services.GetService(typeof(GS.Mounts.Abstractions.Updates.IUpdates)) as GS.Mounts.Abstractions.Updates.IUpdates;
         _gamepad = Services.GetService(typeof(GS.Mounts.Abstractions.Gamepad.IGamepadControl)) is not null;
         if (Services.GetService(typeof(ISettingsFiles)) is ISettingsFiles files)
             _file = new SettingsFileViewModel(files, null) { Failed = Services.FailuresOf(null) };
@@ -344,6 +368,22 @@
     }
 
     // What the package holds, and why it cannot be made when it cannot.
+    // When the check last asked, and how it ended, in the page's own words.
+    private string LastChecked(GS.Mounts.Abstractions.Updates.UpdateState state)
+    {
+        if (state.LastChecked is null && state.Outcome == GS.Mounts.Abstractions.Updates.UpdateOutcome.None)
+            return Text["UpdatesNever"];
+        var result = state.Outcome switch
+        {
+            GS.Mounts.Abstractions.Updates.UpdateOutcome.UpToDate => Text["UpdatesResultUpToDate"].Value,
+            GS.Mounts.Abstractions.Updates.UpdateOutcome.Available => Text["UpdatesResultAvailable", state.Detail].Value,
+            GS.Mounts.Abstractions.Updates.UpdateOutcome.Skipped => Text["UpdatesResultSkipped", state.Detail].Value,
+            GS.Mounts.Abstractions.Updates.UpdateOutcome.Failed => Text["UpdatesResultFailed", state.Detail].Value,
+            _ => ""
+        };
+        return state.LastChecked is { } at ? $"{at.ToLocalTime():g}, {result}" : result;
+    }
+
     private string PackageTip => string.Join('\n', new[]
     {
         Text["HintSupport"].Value, Text["SupportNote"].Value,

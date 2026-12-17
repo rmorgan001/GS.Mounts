@@ -49,6 +49,19 @@ internal static class Server
         ? Path.Combine(DataFolder, "Logs")
         : Path.Combine(documents, "GS.Mounts");
 
+    /// <summary>The version this program is: its informational version, with the build metadata the update check drops.</summary>
+    private static string RunningVersion { get; } =
+        typeof(Server).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "";
+
+    /// <summary>A build made for debugging, or run under a debugger: it never asks GitHub for a newer release.</summary>
+    private static bool DeveloperBuild =>
+#if DEBUG
+        true;
+#else
+        System.Diagnostics.Debugger.IsAttached;
+#endif
+
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
@@ -56,7 +69,7 @@ internal static class Server
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
         Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad,
         Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts,
-        Abstractions.Ui.IPhoneSetup phone, AccessPin access, HttpsOptions? https)
+        Abstractions.Ui.IPhoneSetup phone, AccessPin access, HttpsOptions? https, Abstractions.Updates.IUpdates updates)
     {
         try
         {
@@ -65,7 +78,7 @@ internal static class Server
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
                 files, support, alerts, preferences, new WindowsComputerClock(),
                 new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone,
-                access, settings.Server.LanEnabled, https).GetAwaiter().GetResult();
+                access, settings.Server.LanEnabled, https, updates).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -386,6 +399,12 @@ internal static class Server
             var access = new AccessPin(secrets, TimeProvider.System,
                 line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, line));
             var https = SecurePages(settings, secrets, location, monitor);
+            // Asks GitHub once a day for a newer release, 30 seconds after the pages are up; the cache sits beside the
+            // settings. A build made for debugging never asks.
+            using var updates = new Infrastructure.Updates.UpdateChecker(
+                http, () => settings.Server.Updates, RunningVersion, DeveloperBuild,
+                location.SimulateAll ? null : location.DataFolder, TimeProvider.System,
+                line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line));
             var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots, pin: access,
@@ -394,8 +413,9 @@ internal static class Server
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status), access, https);
+                new PhoneSetup(settings, secrets, senders, phone.Status), access, https, updates);
             address = ui?.Address;
+            if (ui is not null) updates.Start();
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.
             if (ui is not null && !line.Embedding && !line.OpenNothing && !DesktopRunning())

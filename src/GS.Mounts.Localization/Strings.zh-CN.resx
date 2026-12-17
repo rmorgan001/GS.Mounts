@@ -1986,4 +1986,130 @@
   <data name="HttpsEnabledNote" xml:space="preserve">
     <value>开启：手机会被引导到安全页面，在手机信任此电脑后，这些页面可保持屏幕常亮并可添加到主屏幕。关闭：手机使用普通页面。下次启动时生效。</value>
   </data>
+  <data name="WebsiteButton" xml:space="preserve">
+    <value>GreenSwamp 网站</value>
+  </data>
+  <data name="TipWebsite" xml:space="preserve">
+    <value>在新标签页中打开 GreenSwamp 网站 greenswamp.org。</value>
+  </data>
+  <data name="UpdatesCheck" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="UpdatesChecking" xml:space="preserve">
+    <value>正在检查...</value>
+  </data>
+  <data name="TipUpdatesCheck" xml:space="preserve">
+    <value>立即向 GitHub 询问是否有更新的 GS.Mounts 版本。它也会每天自动询问一次。</value>
+  </data>
+  <data name="UpdatesAvailableButton" xml:space="preserve">
+    <value>有可用更新：{0}</value>
+  </data>
+  <data name="UpdatesAvailableTip" xml:space="preserve">
+    <value>GS.Mounts {0} 可用（您的版本是 {1}）</value>
+  </data>
+  <data name="UpdatesPreReleaseTip" xml:space="preserve">
+    <value>有可用的预发布版本：GS.Mounts {0}（您的版本是 {1}）</value>
+  </data>
+  <data name="UpdatesPreReleaseTag" xml:space="preserve">
+    <value>预发布版本</value>
+  </data>
+  <data name="UpdatesPublished" xml:space="preserve">
+    <value>发布于 {0}</value>
+  </data>
+  <data name="UpdatesInstaller" xml:space="preserve">
+    <value>安装程序：{0}</value>
+  </data>
+  <data name="UpdatesOpenRelease" xml:space="preserve">
+    <value>打开发布页面</value>
+  </data>
+  <data name="TipUpdatesOpenRelease" xml:space="preserve">
+    <value>在新标签页中打开该版本在 GitHub 上的页面。本程序不会下载任何内容：安装程序需要您自己下载并运行。</value>
+  </data>
+  <data name="UpdatesSkip" xml:space="preserve">
+    <value>跳过此版本</value>
+  </data>
+  <data name="TipUpdatesSkip" xml:space="preserve">
+    <value>隐藏此更新，直到发布更新的版本。</value>
+  </data>
+  <data name="UpdatesClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="UpdatesMore" xml:space="preserve">
+    <value>更多...</value>
+  </data>
+  <data name="UpdatesParkFirst" xml:space="preserve">
+    <value>安装前请先停靠并断开所有赤道仪</value>
+  </data>
+  <data name="UpdatesTitle" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="UpdatesCheckDaily" xml:space="preserve">
+    <value>每天检查更新</value>
+  </data>
+  <data name="TipUpdatesCheckDaily" xml:space="preserve">
+    <value>每天一次，在程序启动 30 秒后，GS.Mounts 会向 GitHub 询问是否有更新的版本。关闭：不会询问，也不会显示任何内容。</value>
+  </data>
+  <data name="UpdatesIncludePre" xml:space="preserve">
+    <value>包括预发布版本</value>
+  </data>
+  <data name="TipUpdatesIncludePre" xml:space="preserve">
+    <value>测试版和候选版本也算作更新。每个版本在成为正式版本之前都是预发布版本。</value>
+  </data>
+  <data name="UpdatesSkipped" xml:space="preserve">
+    <value>已跳过的版本</value>
+  </data>
+  <data name="TipUpdatesSkipped" xml:space="preserve">
+    <value>已跳过的版本会被隐藏，直到发布更新的版本。清除后即可再次看到它。</value>
+  </data>
+  <data name="UpdatesNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="UpdatesClear" xml:space="preserve">
+    <value>清除</value>
+  </data>
+  <data name="UpdatesLastChecked" xml:space="preserve">
+    <value>上次检查</value>
+  </data>
+  <data name="UpdatesNever" xml:space="preserve">
+    <value>尚未检查</value>
+  </data>
+  <data name="UpdatesResultUpToDate" xml:space="preserve">
+    <value>已是最新</value>
+  </data>
+  <data name="UpdatesResultAvailable" xml:space="preserve">
+    <value>{0} 可用</value>
+  </data>
+  <data name="UpdatesResultSkipped" xml:space="preserve">
+    <value>已跳过 {0}</value>
+  </data>
+  <data name="UpdatesResultFailed" xml:space="preserve">
+    <value>失败：{0}</value>
+  </data>
+  <data name="UpdatesDeveloperTip" xml:space="preserve">
+    <value>开发版本不检查更新。</value>
+  </data>
+  <data name="QuickStartButton" xml:space="preserve">
+    <value>快速入门指南</value>
+  </data>
+  <data name="TipQuickStart" xml:space="preserve">
+    <value>显示首次连接赤道仪的几个步骤。</value>
+  </data>
+  <data name="QuickStartTitle" xml:space="preserve">
+    <value>快速入门</value>
+  </data>
+  <data name="QuickStartStep1" xml:space="preserve">
+    <value>在“概览”页面点击设置向导。选择赤道仪、驱动程序以及串口或网络地址，然后点击完成。此时不会连接或移动任何设备。</value>
+  </data>
+  <data name="QuickStartStep2" xml:space="preserve">
+    <value>输入您的观测地点，并按图示将赤道仪放在初始位置。没有观测地点，赤道仪无法连接。</value>
+  </data>
+  <data name="QuickStartStep3" xml:space="preserve">
+    <value>在左侧菜单中打开赤道仪并点击连接。手边没有赤道仪时，可先试用模拟器。</value>
+  </data>
+  <data name="QuickStartStep4" xml:space="preserve">
+    <value>在您的天文软件中，选择下表中赤道仪名称下方列出的 ASCOM 望远镜，例如 ASCOM.GS.Mount1.Telescope。</value>
+  </data>
+  <data name="QuickStartStep5" xml:space="preserve">
+    <value>使用完毕后，请先停靠赤道仪再断开连接。右上角的帮助按钮可打开完整帮助。</value>
+  </data>
 </root>

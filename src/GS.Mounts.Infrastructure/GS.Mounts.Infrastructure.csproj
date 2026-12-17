@@ -13,6 +13,7 @@
   <ItemGroup>
     <PackageReference Include="ASCOM.AstrometryTools" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="NuGet.Versioning" />
     <PackageReference Include="System.IO.Ports" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
