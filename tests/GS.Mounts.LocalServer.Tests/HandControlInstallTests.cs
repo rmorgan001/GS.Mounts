@@ -221,4 +221,23 @@ public sealed class HandControlInstallTests : IDisposable
         page.ShouldContain("data-qr=\"trust\"");
         page.ShouldMatch("data-url=\"http://\\d+\\.\\d+\\.\\d+\\.\\d+:5050/ca\\.crt\"");
     }
+
+    [Fact]
+    public async Task The_layout_can_shrink_to_a_phone_of_either_orientation_and_the_buttons_stack_their_text()
+    {
+        var (host, client) = await Start();
+        await using var _ = host;
+        using var __ = client;
+
+        var css = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.css");
+
+        // Columns that can shrink below their text, so nothing pushes the page wider than the screen.
+        css.ShouldContain("grid-template-columns:repeat(4, minmax(0,1fr))");
+        css.ShouldContain(".hc-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);");
+        // A button's name with its small line under it.
+        css.ShouldContain(".hc-rates button, .hc-row button { display:flex; flex-direction:column;");
+        // A short phone held upright gives the pad the height that is left.
+        css.ShouldContain("@media (orientation:portrait) and (max-height:760px) {");
+        css.ShouldContain("--pcell:clamp(48px, calc((100dvh - 410px) / 3), 96px)");
+    }
 }
