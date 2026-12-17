@@ -56,7 +56,7 @@ internal static class Server
         SettingsFiles files, Abstractions.Ui.ISupport support, IAlertService alerts, AlertPreferences preferences,
         Action<string, AlertSeverity, string, string> warn, Abstractions.Gamepad.IGamepadControl gamepad,
         Abstractions.Settings.ISettingsService settings, Abstractions.Ui.IWizardDrafts drafts,
-        Abstractions.Ui.IPhoneSetup phone, AccessPin access)
+        Abstractions.Ui.IPhoneSetup phone, AccessPin access, HttpsOptions? https)
     {
         try
         {
@@ -65,7 +65,7 @@ internal static class Server
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
                 files, support, alerts, preferences, new WindowsComputerClock(),
                 new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone,
-                access, settings.Server.LanEnabled).GetAwaiter().GetResult();
+                access, settings.Server.LanEnabled, https).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
             return host;
@@ -74,6 +74,34 @@ internal static class Server
         {
             warn(AlertCatalog.ServerUi, AlertSeverity.Error, "Server",
                 $"The user interface could not start on port {port}: {e.Message}");
+            return null;
+        }
+    }
+
+    // The secure pages are for phones, so they come with the network. Whatever stops them is said, and the plain pages go on.
+    private static HttpsOptions? SecurePages(
+        Abstractions.Settings.ISettingsService settings, Abstractions.Settings.ISecretStore secrets, DataLocation location,
+        MountMonitor monitor)
+    {
+        if (!settings.Server.LanEnabled) return null;
+        void Say(string text) => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, text);
+        try
+        {
+            var certificates = new GS.Mounts.Infrastructure.Tls.ServerCertificates(
+                location.SimulateAll || location.DataFolder is null ? null : Path.Combine(location.DataFolder, "Tls"),
+                Environment.MachineName, TimeProvider.System, settings.Server.CertificateFile,
+                secrets.Get(Abstractions.Settings.SecretNames.CertificatePassword),
+                () => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+                    .SelectMany(n => n.GetIPProperties().UnicastAddresses.Select(a => a.Address)),
+                Say);
+            // Made now, so that anything wrong with it is said at the start and not at the first phone.
+            certificates.Current();
+            return new HttpsOptions(settings.Server.HttpsPort, certificates.Current, certificates.AuthorityCertificate);
+        }
+        catch (Exception e) when (e is System.Security.Cryptography.CryptographicException or IOException or UnauthorizedAccessException)
+        {
+            Say($"The secure pages could not be set up: {e.Message}");
             return null;
         }
     }
@@ -357,14 +385,16 @@ internal static class Server
             using var looking = new Gamepad.GamepadLoop(gamepad);
             var access = new AccessPin(secrets, TimeProvider.System,
                 line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, line));
+            var https = SecurePages(settings, secrets, location, monitor);
             var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
                 new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots, pin: access,
-                    network: settings.Server.LanEnabled),
+                    network: settings.Server.LanEnabled, httpsPort: https is null ? null : settings.Server.HttpsPort,
+                    authority: https?.Authority is not null, secrets: secrets),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status), access);
+                new PhoneSetup(settings, secrets, senders, phone.Status), access, https);
             address = ui?.Address;
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.

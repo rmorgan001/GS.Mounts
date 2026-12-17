@@ -69,6 +69,24 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public IReadOnlyList<string> LockedOut => _setup.LockedOut;
 
     /// <summary>The network switch saved is not the one in use.</summary>
+    /// <summary>The port of the secure pages, as typed.</summary>
+    public string HttpsPort { get; set; } = "5443";
+
+    /// <summary>A certificate file of the user's own for the secure pages, as typed; blank for the one made here.</summary>
+    public string CertificateFile { get; set; } = "";
+
+    /// <summary>A new password for that file, as typed; blank leaves the one there is. Never shown back.</summary>
+    public string NewCertificatePassword { get; set; } = "";
+
+    /// <summary>Whether a password for the certificate file has been set.</summary>
+    public bool CertificatePasswordSet => _setup.CertificatePasswordSet;
+
+    /// <summary>What a phone opens once it trusts this computer, or null.</summary>
+    public string? SecureAddress => _setup.SecureAddress;
+
+    /// <summary>Where a phone fetches the certificate to trust, or null.</summary>
+    public string? AuthorityAddress => _setup.AuthorityAddress;
+
     public bool NetworkRestartNeeded => _setup.Get().LanEnabled != _setup.ListeningOnNetwork;
 
     /// <summary>The master switch for the voice of every mount.</summary>
@@ -248,6 +266,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
         LanEnabled = saved.LanEnabled;
         NewPin = "";
+        HttpsPort = saved.HttpsPort.ToString(CultureInfo.CurrentCulture);
+        CertificateFile = saved.CertificateFile ?? "";
+        NewCertificatePassword = "";
         VoiceOn = saved.VoiceOn;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
@@ -279,6 +300,11 @@ public sealed class ServerSettingsViewModel : ObservableObject
             ErrorMessage = "The days logs are kept must be a whole number";
             return false;
         }
+        if (!int.TryParse(HttpsPort, NumberStyles.Integer, CultureInfo.CurrentCulture, out var httpsPort))
+        {
+            ErrorMessage = "The secure port must be a whole number";
+            return false;
+        }
         var pin = NewPin.Trim();
         if (pin.Length > 0 && !SettingsValidator.IsPin(pin))
         {
@@ -293,6 +319,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         try
         {
             if (pin.Length > 0) _setup.SetPin(pin);
+            if (NewCertificatePassword.Length > 0) _setup.SetCertificatePassword(NewCertificatePassword);
             // Laid over the saved settings, which hold more than this page edits.
             _setup.Save(_setup.Get() with
             {
@@ -308,6 +335,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 StartWithWindows = StartWithWindows,
                 OpenOnFirstConnect = OpenOnFirstConnect,
                 KestrelPort = port,
+                HttpsPort = httpsPort,
+                CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
                 VoiceOn = VoiceOn,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,

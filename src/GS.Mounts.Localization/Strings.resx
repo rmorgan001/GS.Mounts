@@ -1908,4 +1908,28 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Lets a phone or tablet that has entered the PIN use this mount's hand control page. Off to start with; a mount that is off is not on the phone's list. It also needs network access and a PIN in Server Settings. This computer is not affected.</value>
   </data>
+  <data name="HttpsPort" xml:space="preserve">
+    <value>Secure port</value>
+  </data>
+  <data name="HttpsPortNote" xml:space="preserve">
+    <value>Phones use this port for the secure (https) hand control pages. They keep the screen awake and let the page be put on the home screen. A new port is used from the next start.</value>
+  </data>
+  <data name="CertificateFile" xml:space="preserve">
+    <value>Certificate file (optional)</value>
+  </data>
+  <data name="CertificateFileNote" xml:space="preserve">
+    <value>A .pfx file of your own for the secure pages. Leave it empty to use the certificate made for this computer, which a phone must be told to trust. Used from the next start.</value>
+  </data>
+  <data name="CertificatePassword" xml:space="preserve">
+    <value>Certificate password</value>
+  </data>
+  <data name="CertificatePasswordSet" xml:space="preserve">
+    <value>A password is set. Leave the field empty to keep it.</value>
+  </data>
+  <data name="ServerSecureAddress" xml:space="preserve">
+    <value>On a phone that trusts this computer: {0}</value>
+  </data>
+  <data name="ServerAuthorityAddress" xml:space="preserve">
+    <value>To make a phone trust this computer, open {0} on it and install the certificate.</value>
+  </data>
 </root>

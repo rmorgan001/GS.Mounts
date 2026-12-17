@@ -30,6 +30,9 @@ public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled, Func<int, boo
     /// <summary>The path the PIN is posted to.</summary>
     public const string PinPath = "/hc/pin";
 
+    /// <summary>The path the local authority's certificate is given at, to be trusted by a phone.</summary>
+    public const string AuthorityPath = "/ca.crt";
+
     private static readonly string[] Files =
         [".js", ".css", ".ico", ".png", ".svg", ".jpg", ".woff", ".woff2", ".map", ".wasm", ".dll", ".json", ".webmanifest", ".dat", ".blat"];
 
@@ -55,6 +58,12 @@ public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled, Func<int, boo
         if (path == PinPath)
         {
             if (context.Request.Method == HttpMethods.Post) await Enter(context).ConfigureAwait(false);
+            else context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        if (path == AuthorityPath)
+        {
+            if (context.Request.Method == HttpMethods.Get) await next().ConfigureAwait(false);
             else context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }

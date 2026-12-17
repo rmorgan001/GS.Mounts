@@ -63,8 +63,10 @@ public sealed class ServerSetupTests : IDisposable
 
     // ---- Network access and its PIN ---------------------------------------------------------------------
 
-    private ServerSetup SetupWithPin(AccessPin pin, bool network = false) =>
-        new(_h.Settings, _h.Clock, listeningPort: 5050, pin: pin, network: network);
+    private ServerSetup SetupWithPin(AccessPin pin, bool network = false, int? httpsPort = null, bool authority = false,
+        GS.Mounts.Abstractions.Settings.ISecretStore? secrets = null) =>
+        new(_h.Settings, _h.Clock, listeningPort: 5050, pin: pin, network: network, httpsPort: httpsPort,
+            authority: authority, secrets: secrets);
 
     private static AccessPin NewPin() => new(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
 
@@ -143,6 +145,83 @@ public sealed class ServerSetupTests : IDisposable
 
         new ServerSettingsViewModel(SetupWithPin(pin, network: false)).NetworkRestartNeeded.ShouldBeTrue();
         new ServerSettingsViewModel(SetupWithPin(pin, network: true)).NetworkRestartNeeded.ShouldBeFalse();
+    }
+
+    // ---- The secure pages --------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_secure_address_and_the_certificate_to_trust_are_given_only_while_the_network_and_the_secure_pages_are_served()
+    {
+        var off = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: false, httpsPort: 5443, authority: true));
+        off.SecureAddress.ShouldBeNull();
+        off.AuthorityAddress.ShouldBeNull();
+        var plain = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true));
+        plain.SecureAddress.ShouldBeNull();
+        plain.AuthorityAddress.ShouldBeNull();
+
+        var on = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true, httpsPort: 5443, authority: true));
+
+        // A computer with no network address has none to give.
+        if (on.SecureAddress is null) return;
+        on.SecureAddress.ShouldMatch(@"^https://\d+\.\d+\.\d+\.\d+:5443/hc$");
+        on.AuthorityAddress.ShouldNotBeNull().ShouldMatch(@"^http://\d+\.\d+\.\d+\.\d+:5050/ca\.crt$");
+    }
+
+    [Fact]
+    public void A_certificate_of_the_users_own_has_no_authority_to_trust()
+    {
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true, httpsPort: 5443, authority: false));
+
+        view.AuthorityAddress.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_secure_port_and_the_certificate_file_are_saved_and_the_password_is_kept_with_the_secrets()
+    {
+        var secrets = new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null);
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin(), secrets: secrets))
+        {
+            HttpsPort = "6443", CertificateFile = @"C:\certs\own.pfx", NewCertificatePassword = "s3cret"
+        };
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.Server.HttpsPort.ShouldBe(6443);
+        _h.Settings.Server.CertificateFile.ShouldBe(@"C:\certs\own.pfx");
+        secrets.Get(GS.Mounts.Abstractions.Settings.SecretNames.CertificatePassword).ShouldBe("s3cret");
+        System.Text.Json.JsonSerializer.Serialize(_h.Settings.Server).ShouldNotContain("s3cret");
+        // What was typed is not left in the page.
+        view.NewCertificatePassword.ShouldBe("");
+        view.CertificatePasswordSet.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("70000")]
+    [InlineData("five")]
+    [InlineData("5050")]
+    public void A_secure_port_that_is_not_a_port_or_is_the_web_port_is_refused(string port)
+    {
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin())) { HttpsPort = port };
+
+        view.Save().ShouldBeFalse();
+
+        view.ErrorMessage.ShouldNotBeNull();
+        _h.Settings.Server.HttpsPort.ShouldBe(5443);
+    }
+
+    [Fact]
+    public void A_blank_certificate_file_means_none_and_a_blank_password_keeps_the_one_there_is()
+    {
+        var secrets = new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null);
+        secrets.Set(GS.Mounts.Abstractions.Settings.SecretNames.CertificatePassword, "kept");
+        _h.Settings.UpdateServer(_h.Settings.Server with { CertificateFile = "x.pfx" });
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin(), secrets: secrets)) { CertificateFile = "  " };
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.Server.CertificateFile.ShouldBeNull();
+        secrets.Get(GS.Mounts.Abstractions.Settings.SecretNames.CertificatePassword).ShouldBe("kept");
     }
 
     // ---- The monitor, in a dialog on the logs page -----------------------------------------------------

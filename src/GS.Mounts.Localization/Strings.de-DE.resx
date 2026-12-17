@@ -1908,4 +1908,28 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Erlaubt einem Telefon oder Tablet mit eingegebener PIN, die Handsteuerung dieser Montierung zu benutzen. Zunächst aus; eine ausgeschaltete Montierung steht nicht in der Liste des Telefons. Dazu sind auch Netzwerkzugriff und eine PIN in den Servereinstellungen nötig. Dieser Computer ist nicht betroffen.</value>
   </data>
+  <data name="HttpsPort" xml:space="preserve">
+    <value>Sicherer Port</value>
+  </data>
+  <data name="HttpsPortNote" xml:space="preserve">
+    <value>Telefone nutzen diesen Port für die gesicherten (https) Handsteuerungsseiten. Sie halten den Bildschirm an und erlauben es, die Seite auf den Startbildschirm zu legen. Ein neuer Port gilt ab dem nächsten Start.</value>
+  </data>
+  <data name="CertificateFile" xml:space="preserve">
+    <value>Zertifikatsdatei (optional)</value>
+  </data>
+  <data name="CertificateFileNote" xml:space="preserve">
+    <value>Eine eigene .pfx-Datei für die gesicherten Seiten. Leer lassen, um das für diesen Computer erzeugte Zertifikat zu nutzen, dem ein Telefon erst vertrauen muss. Gilt ab dem nächsten Start.</value>
+  </data>
+  <data name="CertificatePassword" xml:space="preserve">
+    <value>Zertifikatspasswort</value>
+  </data>
+  <data name="CertificatePasswordSet" xml:space="preserve">
+    <value>Ein Passwort ist gesetzt. Feld leer lassen, um es zu behalten.</value>
+  </data>
+  <data name="ServerSecureAddress" xml:space="preserve">
+    <value>Auf einem Telefon, das diesem Computer vertraut: {0}</value>
+  </data>
+  <data name="ServerAuthorityAddress" xml:space="preserve">
+    <value>Damit ein Telefon diesem Computer vertraut, öffnen Sie darauf {0} und installieren Sie das Zertifikat.</value>
+  </data>
 </root>

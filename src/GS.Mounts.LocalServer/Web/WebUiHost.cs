@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Setup;
 using GS.Mounts.Abstractions.Ui;
@@ -37,13 +38,17 @@ public sealed class WebUiHost : IAsyncDisposable
 
     private readonly WebApplication _app;
 
-    private WebUiHost(WebApplication app, Uri address)
+    private WebUiHost(WebApplication app, Uri address, Uri? httpsAddress)
     {
         _app = app;
         Address = address;
+        HttpsAddress = httpsAddress;
     }
 
     public Uri Address { get; }
+
+    /// <summary>The secure address on this computer, or null when the secure pages are not served.</summary>
+    public Uri? HttpsAddress { get; }
 
     /// <exception cref="IOException">The port is in use.</exception>
     public static async Task<WebUiHost> StartAsync(
@@ -55,7 +60,7 @@ public sealed class WebUiHost : IAsyncDisposable
         IAlertService? alerts = null, AlertPreferences? alertPreferences = null, IComputerClock? clock = null,
         ICartesDuCiel? cartes = null, Abstractions.Gamepad.IGamepadControl? gamepad = null,
         Abstractions.Settings.ISettingsService? settings = null, IWizardDrafts? drafts = null,
-        IPhoneSetup? phone = null, AccessPin? access = null, bool network = false)
+        IPhoneSetup? phone = null, AccessPin? access = null, bool network = false, HttpsOptions? https = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -72,8 +77,19 @@ public sealed class WebUiHost : IAsyncDisposable
         // On the network the name is whatever the phone was given, so only the PIN and the pages it is let reach guard it.
         var onNetwork = network && access is not null;
         builder.Configuration["AllowedHosts"] = onNetwork ? "*" : "localhost;127.0.0.1;[::1]";
+        // The secure pages are for phones, so they are served only with the network.
+        var secure = onNetwork ? https : null;
         builder.WebHost.ConfigureKestrel(kestrel =>
-            kestrel.Listen(onNetwork ? IPAddress.Any : IPAddress.Loopback, port));
+        {
+            kestrel.Listen(onNetwork ? IPAddress.Any : IPAddress.Loopback, port);
+            // The certificate is asked for at each connection, so that one made for a changed address is used at once.
+            if (secure is not null)
+                kestrel.Listen(IPAddress.Any, secure.Port, listen => listen.UseHttps(
+                    new Microsoft.AspNetCore.Server.Kestrel.Https.HttpsConnectionAdapterOptions
+                    {
+                        ServerCertificateSelector = (_, _) => secure.Certificate()
+                    }));
+        });
         if (access is not null) builder.Services.AddSingleton(access);
         builder.Services.AddSingleton(slots);
         // A host without them serves everything but the setup pages.
@@ -117,6 +133,15 @@ public sealed class WebUiHost : IAsyncDisposable
             });
         }
         app.MapMountWebUi();
+        // Public, as a certificate is: a phone is given it to trust this computer, before it can show a PIN page at all.
+        if (secure?.Authority is { } authority)
+        {
+            app.MapGet(LanGuard.AuthorityPath, (HttpContext context) =>
+            {
+                context.Response.Headers.ContentDisposition = "attachment; filename=\"GS.Mounts-Local-CA.crt\"";
+                return Results.Bytes(authority, "application/x-x509-ca-cert");
+            });
+        }
         try
         {
             await app.StartAsync().ConfigureAwait(false);
@@ -126,12 +151,17 @@ public sealed class WebUiHost : IAsyncDisposable
             await app.DisposeAsync().ConfigureAwait(false);
             throw;
         }
-        var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!
-            .Addresses.First();
+        var addresses = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses;
         // Listening on every address is not an address to open: this computer's own is.
-        var uri = new UriBuilder(address);
-        if (uri.Host is "0.0.0.0" or "[::]" or "::") uri.Host = "127.0.0.1";
-        return new WebUiHost(app, uri.Uri);
+        static Uri Own(string address)
+        {
+            var uri = new UriBuilder(address);
+            if (uri.Host is "0.0.0.0" or "[::]" or "::") uri.Host = "127.0.0.1";
+            return uri.Uri;
+        }
+        var secureAddress = addresses.FirstOrDefault(a => a.StartsWith("https:", StringComparison.OrdinalIgnoreCase));
+        return new WebUiHost(app, Own(addresses.First(a => !a.StartsWith("https:", StringComparison.OrdinalIgnoreCase))),
+            secureAddress is null ? null : Own(secureAddress));
     }
 
     public async ValueTask DisposeAsync()

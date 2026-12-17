@@ -42,7 +42,8 @@ public sealed class ServerSetup(
     ISettingsService settings, IMountClock clock, int listeningPort, IAscomProfile? profile = null,
     RegistrationCheck? check = null, Func<bool>? administrator = null,
     Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null,
-    Action? removeUserRegistration = null, AccessPin? pin = null, bool network = false) : IServerSetup
+    Action? removeUserRegistration = null, AccessPin? pin = null, bool network = false,
+    int? httpsPort = null, bool authority = false, ISecretStore? secrets = null) : IServerSetup
 {
     public IReadOnlyList<string> ConnectedMounts =>
         slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
@@ -109,7 +110,8 @@ public sealed class ServerSetup(
 
     public bool PinSet => pin?.IsSet ?? false;
 
-    public string? PhoneAddress => network
+    // The address a phone reaches this computer at, or null with no network to serve or none to be reached on.
+    private string? LanAddress => network
         ? System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
             .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
                         && n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
@@ -117,9 +119,24 @@ public sealed class ServerSetup(
             .Select(a => a.Address)
             .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
                         && !a.ToString().StartsWith("169.254", StringComparison.Ordinal))
-            .Select(a => $"http://{a}:{listeningPort}/hc")
+            .Select(a => a.ToString())
             .FirstOrDefault()
         : null;
+
+    public string? PhoneAddress => LanAddress is { } lan ? $"http://{lan}:{listeningPort}/hc" : null;
+
+    public string? SecureAddress => httpsPort is { } port && LanAddress is { } lan ? $"https://{lan}:{port}/hc" : null;
+
+    public string? AuthorityAddress =>
+        authority && httpsPort is not null && LanAddress is { } lan ? $"http://{lan}:{listeningPort}/ca.crt" : null;
+
+    public bool CertificatePasswordSet => !string.IsNullOrEmpty(secrets?.Get(SecretNames.CertificatePassword));
+
+    public void SetCertificatePassword(string? password)
+    {
+        if (secrets is null) throw new NotSupportedException("This server keeps no certificate password");
+        secrets.Set(SecretNames.CertificatePassword, string.IsNullOrEmpty(password) ? null : password);
+    }
 
     public IReadOnlyList<string> LockedOut => pin?.LockedOut ?? [];
 

@@ -160,6 +160,21 @@
         });
     }
 
+    // The screen is kept awake while the page is shown, where the phone allows it: only over a secure address.
+    var wake = null;
+    function keepAwake() {
+        if (!('wakeLock' in navigator) || document.hidden || wake) return;
+        navigator.wakeLock.request('screen').then(function (lock) {
+            wake = lock;
+            lock.addEventListener('release', function () { if (wake === lock) wake = null; });
+        }).catch(function () { wake = null; });
+    }
+    function letSleep() {
+        var lock = wake;
+        wake = null;
+        if (lock) lock.release().catch(function () { });
+    }
+
     // Before the page is drawn, so that it never flashes: the red mode this device chose.
     if (setting('gs-hc-red', '0') === '1') document.documentElement.classList.add('hc-red');
 
@@ -176,7 +191,10 @@
             var meta = document.querySelector('meta[name=viewport]');
             if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
             gsmHc.bind();
-            document.addEventListener('visibilitychange', function () { if (document.hidden) releaseAll(true); });
+            keepAwake();
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) releaseAll(true); else keepAwake();
+            });
             window.addEventListener('pagehide', function () { releaseAll(true); });
             window.addEventListener('blur', function () { releaseAll(true); });
             window.addEventListener('offline', failed);
@@ -195,6 +213,7 @@
             }, 1000);
         },
         dispose: function () {
+            letSleep();
             releaseAll(false);
             clearInterval(ping);
             dotnet = null;

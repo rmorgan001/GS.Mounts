@@ -54,10 +54,33 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **Limit:** a doctored browser that keeps a page open can still send the page's other commands (Tracking, Unpark, the
   park picker) for the second or so before its ping is answered false; Hold and Park (hold) are refused at once.
 
-## Stage 2 (not built): HTTPS on the LAN
+## Stage 2: HTTPS on the LAN (built)
 
-Local root CA (name-constrained to the PC's names and addresses), server certificate, HTTPS port 5443, `/ca.crt`,
-Screen Wake Lock, manifest and home-screen install, PFX of the user's own.
+- **Secure port** `ServerSettings.HttpsPort`, 5443 to start with, listening on every address, and only while network access
+  is on. The plain port still serves the pages, so a phone that has not been told to trust this computer is not shut out.
+  Over plain HTTP the screen cannot be kept awake and the page cannot be put on the home screen: both need the secure one.
+- **Local authority** (`LocalCa`): ECDSA P-256, good for ten years, named `GS.Mounts Local CA - <computer>`, path length 0,
+  and **name-constrained and critical** to `localhost`, the computer's name, `<name>.local`, and the private IPv4 ranges
+  (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16). A certificate it signed for any other site would be refused by a phone,
+  so a stolen key is no use against the internet. Its key is kept under Windows' own protection (DPAPI, current user) in
+  `<data>\Tls\ca.dat`; only the public half (`ca.crt`) leaves the computer. It is never added to the Windows store.
+  An unreadable file is kept aside as `ca.dat.unreadable` and a new authority made (phones then have to trust it again).
+- **Server certificate**: signed by it, 397 days (the longest phones accept), the names above and every private address the
+  computer has. It is made again at once when an address comes or goes (looked at every five minutes, and chosen at each
+  connection, so no restart) and 30 days before it runs out. Addresses that are not private are left out, as the authority
+  could not vouch for them.
+- **`/ca.crt`**: the authority's certificate, public, GET only, on both ports, with no PIN: a phone needs it before it can
+  trust the secure page that asks for the PIN.
+- **Settings page** shows the secure address and where to fetch the certificate, and has the secure port, a certificate
+  file of the user's own, and its password. A file of the user's own (PFX) is used instead of the authority's when it can
+  be read, has a private key and has not run out; otherwise one line is logged (never with the password) and the local
+  authority is used. Its password is kept with the secrets, not in the settings file. All of these are used from the next start.
+- **Phone side**: the screen is kept awake while a hand control page is shown (Screen Wake Lock, asked for again when the
+  page comes back); `/hc.webmanifest` (public, `start_url` and `scope` `/hc`, standalone) and icons let it be put on the
+  home screen; the cookie is Secure on the secure port.
+- **Rulings**: the PIN keypad and the plain pages do not yet tell a phone about the certificate (it is on the settings page,
+  to be typed or scanned from there; QR codes are stage 3); the authority is made on the first start with network access
+  on, not before; one authority per computer, not per user.
 
 ## Stage 3 (not built)
 

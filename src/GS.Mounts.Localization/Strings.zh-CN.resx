@@ -1908,4 +1908,28 @@
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>允许已输入 PIN 的手机或平板使用此赤道仪的手控页面。默认关闭；关闭的赤道仪不会出现在手机的列表中。还需要在服务器设置中开启网络访问并设置 PIN。本机不受影响。</value>
   </data>
+  <data name="HttpsPort" xml:space="preserve">
+    <value>安全端口</value>
+  </data>
+  <data name="HttpsPortNote" xml:space="preserve">
+    <value>手机通过此端口使用安全（https）的手动控制页面。它们能让屏幕保持常亮，并可将页面添加到主屏幕。新端口在下次启动时生效。</value>
+  </data>
+  <data name="CertificateFile" xml:space="preserve">
+    <value>证书文件（可选）</value>
+  </data>
+  <data name="CertificateFileNote" xml:space="preserve">
+    <value>用于安全页面的您自己的 .pfx 文件。留空则使用为此电脑生成的证书，手机需要先信任该证书。下次启动时生效。</value>
+  </data>
+  <data name="CertificatePassword" xml:space="preserve">
+    <value>证书密码</value>
+  </data>
+  <data name="CertificatePasswordSet" xml:space="preserve">
+    <value>已设置密码。留空则保持不变。</value>
+  </data>
+  <data name="ServerSecureAddress" xml:space="preserve">
+    <value>在信任此电脑的手机上打开：{0}</value>
+  </data>
+  <data name="ServerAuthorityAddress" xml:space="preserve">
+    <value>要让手机信任此电脑，请在手机上打开 {0} 并安装证书。</value>
+  </data>
 </root>

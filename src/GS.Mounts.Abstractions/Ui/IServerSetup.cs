@@ -92,6 +92,18 @@ public interface IServerSetup
     /// <summary>The address a phone on the network opens for the hand control, or null when the network is not served.</summary>
     string? PhoneAddress => null;
 
+    /// <summary>The secure address a phone opens once it trusts this computer, or null when the secure pages are not served.</summary>
+    string? SecureAddress => null;
+
+    /// <summary>Where a phone fetches the certificate to trust, or null when there is none (the user's own is used).</summary>
+    string? AuthorityAddress => null;
+
+    /// <summary>Whether a password for the user's own certificate file has been set.</summary>
+    bool CertificatePasswordSet => false;
+
+    /// <summary>Sets the password of the user's own certificate file, or clears it with null.</summary>
+    void SetCertificatePassword(string? password) => throw new NotSupportedException("This server keeps no certificate password");
+
     /// <summary>Whether the PIN for the hand control pages has been set.</summary>
     bool PinSet => false;
 

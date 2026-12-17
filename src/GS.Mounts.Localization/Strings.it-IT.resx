@@ -1908,4 +1908,28 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Permette a un telefono o tablet che ha inserito il PIN di usare la pulsantiera di questa montatura. All’inizio è disattivato; una montatura disattivata non compare nell’elenco del telefono. Servono anche l’accesso di rete e un PIN nelle impostazioni del server. Questo computer non è interessato.</value>
   </data>
+  <data name="HttpsPort" xml:space="preserve">
+    <value>Porta sicura</value>
+  </data>
+  <data name="HttpsPortNote" xml:space="preserve">
+    <value>I telefoni usano questa porta per le pagine sicure (https) del comando manuale. Tengono acceso lo schermo e permettono di aggiungere la pagina alla schermata iniziale. Una nuova porta vale dal prossimo avvio.</value>
+  </data>
+  <data name="CertificateFile" xml:space="preserve">
+    <value>File del certificato (facoltativo)</value>
+  </data>
+  <data name="CertificateFileNote" xml:space="preserve">
+    <value>Un file .pfx tuo per le pagine sicure. Lascia vuoto per usare il certificato creato per questo computer, di cui un telefono deve essere informato di fidarsi. Usato dal prossimo avvio.</value>
+  </data>
+  <data name="CertificatePassword" xml:space="preserve">
+    <value>Password del certificato</value>
+  </data>
+  <data name="CertificatePasswordSet" xml:space="preserve">
+    <value>Una password è impostata. Lascia il campo vuoto per mantenerla.</value>
+  </data>
+  <data name="ServerSecureAddress" xml:space="preserve">
+    <value>Su un telefono che si fida di questo computer: {0}</value>
+  </data>
+  <data name="ServerAuthorityAddress" xml:space="preserve">
+    <value>Per far fidare un telefono di questo computer, apri {0} su di esso e installa il certificato.</value>
+  </data>
 </root>

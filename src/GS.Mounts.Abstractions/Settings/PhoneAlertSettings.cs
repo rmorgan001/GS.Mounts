@@ -134,6 +134,8 @@ public static class SecretNames
     public const string AccessPin = "access.pin";
     /// <summary>What the hand control's cookies are signed with; made again when the PIN changes.</summary>
     public const string AccessKey = "access.key";
+    /// <summary>The password of the user's own certificate file for the secure pages.</summary>
+    public const string CertificatePassword = "tls.certificate.password";
 }
 
 /// <summary>Passwords and tokens, kept apart from the settings.</summary>

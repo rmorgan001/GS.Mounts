@@ -1908,4 +1908,28 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Permet à un téléphone ou une tablette ayant saisi le code PIN d’utiliser la raquette de cette monture. Désactivé au départ ; une monture désactivée ne figure pas dans la liste du téléphone. L’accès réseau et un code PIN sont aussi requis dans les réglages du serveur. Cet ordinateur n’est pas concerné.</value>
   </data>
+  <data name="HttpsPort" xml:space="preserve">
+    <value>Port sécurisé</value>
+  </data>
+  <data name="HttpsPortNote" xml:space="preserve">
+    <value>Les téléphones utilisent ce port pour les pages sécurisées (https) de la raquette. Elles gardent l'écran allumé et permettent d'ajouter la page à l'écran d'accueil. Un nouveau port est utilisé au prochain démarrage.</value>
+  </data>
+  <data name="CertificateFile" xml:space="preserve">
+    <value>Fichier de certificat (facultatif)</value>
+  </data>
+  <data name="CertificateFileNote" xml:space="preserve">
+    <value>Un fichier .pfx à vous pour les pages sécurisées. Laissez vide pour utiliser le certificat créé pour cet ordinateur, auquel un téléphone doit être déclaré de confiance. Utilisé au prochain démarrage.</value>
+  </data>
+  <data name="CertificatePassword" xml:space="preserve">
+    <value>Mot de passe du certificat</value>
+  </data>
+  <data name="CertificatePasswordSet" xml:space="preserve">
+    <value>Un mot de passe est défini. Laissez le champ vide pour le conserver.</value>
+  </data>
+  <data name="ServerSecureAddress" xml:space="preserve">
+    <value>Sur un téléphone qui fait confiance à cet ordinateur : {0}</value>
+  </data>
+  <data name="ServerAuthorityAddress" xml:space="preserve">
+    <value>Pour qu'un téléphone fasse confiance à cet ordinateur, ouvrez {0} dessus et installez le certificat.</value>
+  </data>
 </root>

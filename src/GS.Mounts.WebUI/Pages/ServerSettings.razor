@@ -61,6 +61,27 @@
             {
                 <p class="hint">@Text["ServerPhoneAddress", phone]</p>
             }
+            @if (_view.SecureAddress is { } secure)
+            {
+                <p class="hint">@Text["ServerSecureAddress", secure]</p>
+            }
+            @if (_view.AuthorityAddress is { } authority)
+            {
+                <p class="hint">@Text["ServerAuthorityAddress", authority]</p>
+            }
+            <FieldHelp About="@(Text["HttpsPort"])" Note="@Text["HttpsPortNote"]">
+                <label>@Text["HttpsPort"] <input type="text" inputmode="numeric" name="HttpsPort" @bind="_view.HttpsPort" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["CertificateFile"])" Note="@Text["CertificateFileNote"]">
+                <label>@Text["CertificateFile"] <input type="text" autocomplete="off" name="CertificateFile" @bind="_view.CertificateFile" /></label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["CertificatePassword"])" Note="@Text["CertificateFileNote"]">
+                <label>@Text["CertificatePassword"] <input type="password" autocomplete="new-password" name="NewCertificatePassword" @bind="_view.NewCertificatePassword" /></label>
+                @if (_view.CertificatePasswordSet)
+                {
+                    <span class="hint">@Text["CertificatePasswordSet"]</span>
+                }
+            </FieldHelp>
             @if (_view.LockedOut is { Count: > 0 } locked)
             {
                 <Notice>@Text["PinLockedOut", string.Join(", ", locked)]</Notice>

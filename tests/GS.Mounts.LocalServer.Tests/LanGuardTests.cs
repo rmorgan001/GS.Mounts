@@ -284,4 +284,24 @@ public sealed class LanGuardTests
         Body(context).ShouldContain("PIN");
         Run("/hc/pin", method: "POST", pin: "123").Context.Response.StatusCode.ShouldBe(401);
     }
+
+    [Fact]
+    public void The_authority_certificate_is_given_to_a_phone_without_the_PIN_and_only_by_GET()
+    {
+        var get = Run("/ca.crt");
+        var post = Run("/ca.crt", method: "POST");
+
+        get.Reached.ShouldBeTrue();
+        post.Reached.ShouldBeFalse();
+        post.Context.Response.StatusCode.ShouldBe(404);
+    }
+
+    [Theory]
+    [InlineData("/ca.crt/extra")]
+    [InlineData("/other.crt")]
+    [InlineData("/CA.CRT.html")]
+    public void No_other_certificate_path_is_there(string path)
+    {
+        Run(path).Reached.ShouldBeFalse();
+    }
 }

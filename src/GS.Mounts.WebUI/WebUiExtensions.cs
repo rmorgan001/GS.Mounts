@@ -36,6 +36,24 @@ public static class WebUiExtensions
         return services;
     }
 
+    /// <summary>What a phone reads to put the hand control on its home screen.</summary>
+    public const string HandControlManifest = """
+        {
+          "name": "GS.Mounts hand control",
+          "short_name": "Hand control",
+          "start_url": "/hc",
+          "scope": "/hc",
+          "display": "standalone",
+          "orientation": "any",
+          "background_color": "#050505",
+          "theme_color": "#050505",
+          "icons": [
+            { "src": "/_content/GS.Mounts.WebUI/hc-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+            { "src": "/_content/GS.Mounts.WebUI/hc-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+          ]
+        }
+        """;
+
     public static WebApplication MapMountWebUi(this WebApplication app)
     {
         app.UseAntiforgery();
@@ -43,6 +61,8 @@ public static class WebUiExtensions
         // The address the notices had when they were alerts.
         app.MapGet("/alerts", () => Results.Redirect("/notices"));
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+        // Asked for by a phone without its cookie, so it is public: it names the app and holds no setting.
+        app.MapGet("/hc.webmanifest", () => Results.Text(HandControlManifest, "application/manifest+json"));
         // Downloads of the settings files; there are none without the service that writes them.
         app.MapGet("/export/server", (IServiceProvider services) =>
             services.GetService<ISettingsFiles>() is { } files

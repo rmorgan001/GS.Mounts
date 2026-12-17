@@ -334,6 +334,8 @@ public static class SettingsValidator
         if (!Languages.Contains(server.Language))
             yield return new("language", $"{server.Language} is not a supported language");
         if (server.KestrelPort is < 1 or > 65535) yield return new("kestrelPort", "The web port must be 1 to 65535");
+        if (server.HttpsPort is < 1 or > 65535 || server.HttpsPort == server.KestrelPort)
+            yield return new("httpsPort", "The secure port must be 1 to 65535, and not the web port");
         if (server.BeepFrequency is < 37 or > 32767) yield return new("beepFrequency", "The beep's pitch must be 37 to 32767 hertz");
         if (server.BeepDuration is < 0 or > 5000) yield return new("beepDuration", "The beep's length must be 0 to 5000 milliseconds");
         if (server.LogRetentionDays is < 1 or > 365) yield return new("logRetentionDays", "Logs must be kept for 1 to 365 days");

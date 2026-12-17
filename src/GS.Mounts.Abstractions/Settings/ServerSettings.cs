@@ -63,6 +63,15 @@ public sealed record ServerSettings
     /// <summary>Port of the web user interface.</summary>
     public int KestrelPort { get; init; } = 5050;
 
+    /// <summary>
+    /// Port of the secure (HTTPS) pages, served to the network only: a phone needs them for its screen to stay awake and for
+    /// the page to be put on its home screen.
+    /// </summary>
+    public int HttpsPort { get; init; } = 5443;
+
+    /// <summary>A certificate file (PFX) of the user's own for the secure pages, instead of the one made here.</summary>
+    public string? CertificateFile { get; init; }
+
     /// <summary>Allow access from the local network.</summary>
     public bool LanEnabled { get; init; }
 
