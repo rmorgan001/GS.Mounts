@@ -1801,6 +1801,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>{0} {1} s fa</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Il limite raggiunto è disattivato su alcuni canali. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì. La montatura si ferma comunque, ma non ne sarai informato sul telefono.</value>
+    <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
   </data>
 </root>

@@ -287,7 +287,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
-    public void An_alert_only_slot_and_a_failed_park_leave_the_mount_open()
+    public void A_failed_park_and_the_alert_only_action_do_not_close_the_mount_themselves()
     {
         _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.AlertOnly };
         _r.Pass(31 * Minute);
@@ -299,6 +299,62 @@ public sealed class ClientWatchdogGoneTests : IDisposable
 
         _r.Target.Calls.ShouldContain("stop tracking");
         Thread.Sleep(200);
+        _r.Target.Closes.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_mount_held_open_for_Rule_2_stays_until_there_is_nothing_left_for_it_to_do()
+    {
+        _r.Target.HeldOpen = true;
+
+        _r.Pass(10 * Minute);
+
+        _r.Target.Closes.ShouldBe(0, "it is tracking and will be parked at the gone-time");
+    }
+
+    [Fact]
+    public void A_held_mount_is_closed_when_it_stops_tracking_by_itself()
+    {
+        _r.Target.HeldOpen = true;
+        _r.Pass(Minute);
+
+        _r.Target.Tracking = false;
+        _r.Pass(2);
+
+        SessionHarness.Until(() => _r.Target.Closes >= 1, "the mount to be closed");
+    }
+
+    [Fact]
+    public void A_held_mount_is_closed_when_the_watchdog_is_turned_off()
+    {
+        _r.Target.HeldOpen = true;
+        _r.Pass(Minute);
+
+        _r.Settings = new WatchdogSettings { On = false };
+        _r.Pass(2);
+
+        SessionHarness.Until(() => _r.Target.Closes >= 1, "the mount to be closed");
+    }
+
+    [Fact]
+    public void A_held_mount_is_closed_once_Rule_2_has_acted_and_has_nothing_more_to_do()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.AlertOnly };
+        _r.Target.HeldOpen = true;
+
+        _r.Pass(31 * Minute);
+
+        _r.Open(AlertCatalog.WatchdogGone(1)).ShouldHaveSingleItem();
+        SessionHarness.Until(() => _r.Target.Closes >= 1, "the mount to be closed");
+    }
+
+    [Fact]
+    public void A_mount_not_held_open_is_left_to_its_clients()
+    {
+        _r.Target.Tracking = false;
+
+        _r.Pass(5 * Minute);
+
         _r.Target.Closes.ShouldBe(0);
     }
 

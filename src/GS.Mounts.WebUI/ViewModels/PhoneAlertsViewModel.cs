@@ -159,8 +159,11 @@ public sealed class PhoneAlertsViewModel : ObservableObject
     /// <summary>A group is sent on a channel.</summary>
     public bool Has(AlertGroup group, ChannelSet channel) => _groups[group].HasFlag(channel);
 
-    /// <summary>Limit hit is not sent on every channel: the mount stops all the same, and the phone is not told.</summary>
-    public bool LimitHitSilenced => _groups[AlertGroup.LimitHit] != AlertGroups.Every;
+    /// <summary>Limit hit is not sent on a channel that is on: the phone is not told of it there.</summary>
+    public bool LimitHitSilenced =>
+        (NtfyOn && !Has(AlertGroup.LimitHit, ChannelSet.Ntfy))
+        || (PushoverOn && !Has(AlertGroup.LimitHit, ChannelSet.Pushover))
+        || (WebhookOn && !Has(AlertGroup.LimitHit, ChannelSet.Webhook));
 
     /// <summary>Ticks or unticks.</summary>
     public void Set(AlertGroup group, ChannelSet channel, bool on) =>

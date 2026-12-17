@@ -53,6 +53,11 @@ public interface IWatchdogTarget
     /// </summary>
     Task<bool> ParkAsync(string? position);
 
+    /// <summary>
+    /// The mount was left open, with no client, for the watchdog to deal with. Closed once it has nothing to do.
+    /// </summary>
+    bool HeldOpen { get; }
+
     /// <summary>Switches tracking off.</summary>
     void StopTracking();
 

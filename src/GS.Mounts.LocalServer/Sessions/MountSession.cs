@@ -265,7 +265,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private void WatchClients(WatchdogSettings watchdog)
     {
         _clients.Enabled = watchdog.On;
-        _clients.WatchProcesses = watchdog.On && watchdog.WatchProcesses;
+        // Not while the mount is closed: nothing is watching then.
+        _clients.WatchProcesses = watchdog.On && watchdog.WatchProcesses && _connection is not null;
     }
 
     // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
@@ -392,13 +393,34 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // The owner has done with it: no longer a fault but a choice.
         if (client == Web.MountPanel.Client) _lostToFault = false;
         if (_clients.Count != 0) return;
-        if (lost && _watchdog?.WouldAct() == true)
+        if (lost && KeepForWatchdog())
         {
             Log($"Client {client} was lost with the mount still going: left open for the watchdog");
             return;
         }
         Close();
     });
+
+    // True if Rule 2 has something to do. A watchdog that cannot say is taken to have none, and the mount closes.
+    private bool KeepForWatchdog()
+    {
+        try
+        {
+            if (_watchdog?.WouldAct() != true) return false;
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"Could not tell whether the watchdog has work: {e.Message}");
+            return false;
+        }
+        _keptForWatchdog = true;
+        return true;
+    }
+
+    private volatile bool _keptForWatchdog;
+
+    /// <summary>The mount is open with no client, for the watchdog to park. It closes it when it has nothing to do.</summary>
+    public bool KeptForWatchdog => _keptForWatchdog && _clients.Count == 0;
 
     /// <summary>Closes the given mount if no client is connected to it: it is the one open, and nobody wants it.</summary>
     public Task CloseIfUnusedAsync(ActiveMount mount) => Enqueue(0, () =>
@@ -510,7 +532,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // Nothing is watching, so nothing is looked up.
         _clients.WatchProcesses = false;
         // A mount opened again starts with no history. After a sleep the clients are kept, and so is theirs.
-        if (announce) _clients.Reset();
+        if (announce)
+        {
+            _clients.Reset();
+            _keptForWatchdog = false;
+        }
         Interlocked.Exchange(ref _connectedSince, 0);
         connection.Dispose();
         Log("Disconnected");

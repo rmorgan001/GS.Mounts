@@ -63,7 +63,7 @@ missed or unreachable.
 4. **Bursts.** ntfy, and Pushover below emergency, join alerts for one mount found within 2 s ("GS Mount 1 · 3 alerts:
    …"), at the highest priority among them. The webhook posts one body per alert, and each Pushover emergency goes by
    itself so that its receipt belongs to one alert.
-5. **Critical always goes out**, whether or not its group is ticked, to every channel that is on. Removing the channel
+5. **Critical always goes out**, whether or not its group is ticked (except Limit hit, which follows its own boxes since Dec 17), to every channel that is on. Removing the channel
    is the only way to stop it.
 6. **Startup.** Alerts carried over from the last run (id ≤ `LastSaved`) are not sent.
 7. **A crash.** `server.emergencyStop` raised as Critical ends the process, so it is sent on that path, waiting up to

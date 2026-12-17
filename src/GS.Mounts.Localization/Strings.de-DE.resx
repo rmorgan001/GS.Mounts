@@ -1801,6 +1801,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>{0} vor {1} s</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Grenzwert erreicht ist auf manchen Kanälen ausgeschaltet. Ein erreichter Grenzwert, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet. Die Montierung hält trotzdem an, aber Sie erfahren es nicht auf dem Telefon.</value>
+    <value>Grenzwert erreicht ist auf einem aktiven Kanal ausgeschaltet. Ein erreichter Grenzwert, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet, Sie erfahren es also nicht auf diesem Telefon.</value>
   </data>
 </root>

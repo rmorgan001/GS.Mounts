@@ -261,10 +261,40 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         // What the finalizer of a client that crashed does: a crash is not a disconnect.
         Session.Release(telescope.InstanceId);
 
-        Wait(() => !Session.Clients.Contains(telescope.InstanceId), "the client to be dropped");
+        // Said after the decision: only then is "still open" worth asserting.
+        Wait(() => _h.Monitor.Entries.Any(e => e.Message.Contains("left open for the watchdog")), "the decision");
         Session.IsOpen.ShouldBeTrue();
         Session.Watchdog.ShouldNotBeNull();
         Session.Mount.Layer.Tracking.ShouldBeTrue();
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public void A_mount_left_open_for_a_lost_client_is_closed_when_it_stops_tracking()
+    {
+        var telescope = Tracking();
+        Session.Release(telescope.InstanceId);
+        Wait(() => _h.Monitor.Entries.Any(e => e.Message.Contains("left open for the watchdog")), "the decision");
+
+        // A limit, a fault or the user's own stop: Rule 2 has nothing left to do.
+        Session.Command(layer => layer.Tracking = false);
+
+        Wait(() => !Session.IsOpen, "the mount to close", 6);
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public void A_mount_left_open_for_a_lost_client_is_closed_when_the_watchdog_is_turned_off()
+    {
+        var telescope = Tracking();
+        Session.Release(telescope.InstanceId);
+        Wait(() => _h.Monitor.Entries.Any(e => e.Message.Contains("left open for the watchdog")), "the decision");
+
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = false } });
+        Session.ApplySettings();
+
+        Wait(() => !Session.IsOpen, "the mount to close", 6);
+        GC.KeepAlive(telescope);
     }
 
     [Fact]

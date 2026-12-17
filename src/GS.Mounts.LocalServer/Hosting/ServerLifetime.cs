@@ -26,8 +26,13 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <param name="pulseActive">A guide pulse is being timed, so a collection would be unwelcome.</param>
 /// <param name="lastUiActivity">Clock timestamp of the last user interface activity, if any.</param>
 /// <param name="collect">Collects garbage, which is when released COM objects are noticed.</param>
+/// <param name="mountOpen">
+/// A mount is open. An unused server does not end while one is: a client that was lost leaves its mount for the
+/// watchdog, which closes it when it has done.
+/// </param>
 public sealed class ServerLifetime(
-    IMountClock clock, bool startedByCom, Func<bool> pulseActive, Func<long?> lastUiActivity, Action collect)
+    IMountClock clock, bool startedByCom, Func<bool> pulseActive, Func<long?> lastUiActivity, Action collect,
+    Func<bool>? mountOpen = null)
     : IDisposable
 {
     private static readonly TimeSpan CollectEvery = TimeSpan.FromSeconds(5);
@@ -153,6 +158,7 @@ public sealed class ServerLifetime(
     private void ExitIfUnused()
     {
         if (!startedByCom || _objects != 0 || _locks != 0) return;
+        if (mountOpen?.Invoke() == true) return;
         if (lastUiActivity() is { } active && Since(active) < CheckEvery) return;
         ShutdownRequested.Set();
     }

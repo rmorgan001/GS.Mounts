@@ -72,6 +72,9 @@ public sealed class SlotManager : IDisposable
         ? _sessions[slot - 1]
         : throw new ArgumentOutOfRangeException(nameof(slot), slot, $"Slots are numbered 1 to {SlotSettings.SlotCount}");
 
+    /// <summary>A mount is open on some slot.</summary>
+    public bool AnyOpen => _sessions.Any(session => session.IsOpen);
+
     /// <summary>A guide pulse is being carried out on some slot.</summary>
     public bool AnyPulseActive => _sessions.Any(session => session.IsPulseGuiding);
 

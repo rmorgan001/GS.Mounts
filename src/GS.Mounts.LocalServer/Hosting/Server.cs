@@ -312,7 +312,9 @@ internal static class Server
                 // The slots exist by now, and the lambda reads them only when asked.
                 UiActivity.Of(slots, circuits, clock),
                 // Generation 2, where long-lived wrappers end up.
-                () => GC.Collect(2, GCCollectionMode.Forced, blocking: false));
+                () => GC.Collect(2, GCCollectionMode.Forced, blocking: false),
+                // A mount kept for the watchdog after its client was lost is not closed by the server ending.
+                () => slots.AnyOpen);
 
             // Listening before anything can be commanded.
             using var events = new WindowsEvents();

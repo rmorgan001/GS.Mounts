@@ -51,6 +51,9 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
     public bool Busy => mount.Layer.Motions.AutoHome || session.PecCapturing;
 
     /// <inheritdoc/>
+    public bool HeldOpen => session.KeptForWatchdog;
+
+    /// <inheritdoc/>
     public Task CloseIfUnusedAsync() => session.CloseIfUnusedAsync(mount);
 
     /// <inheritdoc/>

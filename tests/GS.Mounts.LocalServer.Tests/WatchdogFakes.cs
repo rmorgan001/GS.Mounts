@@ -63,6 +63,8 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
         return Task.FromResult(true);
     }
 
+    public bool HeldOpen { get; set; }
+
     /// <summary>How many times it was asked to close the mount if nobody uses it.</summary>
     public int Closes { get; private set; }
 

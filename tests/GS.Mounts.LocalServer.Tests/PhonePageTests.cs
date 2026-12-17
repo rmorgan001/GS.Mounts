@@ -73,7 +73,8 @@ public sealed class PhonePageTests : IDisposable
         {
             PhoneAlerts = new PhoneAlertSettings
             {
-                Groups = new Dictionary<AlertGroup, ChannelSet> { [AlertGroup.LimitHit] = ChannelSet.Ntfy }
+                Ntfy = new NtfyChannel(true, Topic: "obs-topic-1234"),
+                Groups = new Dictionary<AlertGroup, ChannelSet> { [AlertGroup.LimitHit] = ChannelSet.Pushover }
             }
         });
 

@@ -173,11 +173,25 @@ public sealed class ClientWatchdog : IDisposable
     /// Rule 2 has something to do: the mount is left going and would be parked, or have tracking stopped, when the
     /// clients have been gone long enough. A mount in that state is not closed because its last client was lost.
     /// </summary>
-    public bool WouldAct()
+    public bool WouldAct() => Pending(_settings());
+
+    // Rule 2 is on, armed, and has not yet acted for the latest sign of a client.
+    private bool Pending(WatchdogSettings settings) =>
+        settings.On && Armed(settings) && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor);
+
+    // A mount kept open for Rule 2 with nothing left for it to do is let go: it would be held open for ever.
+    private bool LetGo(WatchdogSettings settings)
     {
-        var settings = _settings();
-        return settings.On && Armed(settings);
+        if (!_target.HeldOpen || Volatile.Read(ref _closing) != 0 || Pending(settings)) return false;
+        lock (_gate)
+            if (_acting) return false;
+        if (Interlocked.Exchange(ref _closing, 1) != 0) return false;
+        _log("Watchdog: no client is left and nothing is left to do: the mount is closed");
+        _ = CloseIfUnusedAsync();
+        return true;
     }
+
+    private int _closing;
 
     /// <summary>The mount was unparked, by anyone: the time to act starts from now.</summary>
     public void Unparked() => Volatile.Write(ref _unparked, _ticks());
@@ -220,6 +234,7 @@ public sealed class ClientWatchdog : IDisposable
         try
         {
             var settings = _settings();
+            if (LetGo(settings)) return;
             if (!settings.On)
             {
                 lock (_gate) Array.Clear(_owners);
@@ -258,13 +273,14 @@ public sealed class ClientWatchdog : IDisposable
             try
             {
                 running = _processes!.IsRunning(identity);
-                _lookupFailure = null;
+                _lookupFailures.Remove(identity.Name);
             }
             catch (Exception e)
             {
-                // A table that stays broken is told of once, not every second.
-                if (_lookupFailure != e.Message) _log($"Watchdog: asking whether {identity.Name} is running failed: {e.Message}");
-                _lookupFailure = e.Message;
+                // A table that stays broken is told of once for each program, not every second.
+                if (!_lookupFailures.TryGetValue(identity.Name, out var told) || told != e.Message)
+                    _log($"Watchdog: asking whether {identity.Name} is running failed: {e.Message}");
+                _lookupFailures[identity.Name] = e.Message;
             }
             if (running) continue;
             foreach (var client in program)
@@ -277,12 +293,16 @@ public sealed class ClientWatchdog : IDisposable
         // One message for the check, so that programs ending together are all named.
         if (exited.Count == 0) return;
         Raise(AlertCatalog.WatchdogExited(_slot),
-            $"{_slotName()} · {string.Join(", ", exited.Distinct())} exited"
+            $"{_slotName()} · {Names(exited.Distinct().ToList())} exited"
             + (stopping ? "; the axis it was moving is being stopped" : ""), AlertSeverity.Info);
     }
 
+    // "NINA", "NINA and PHD2", "NINA, PHD2 and SGP".
+    private static string Names(IReadOnlyList<string> names) =>
+        names.Count < 2 ? string.Join("", names) : string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+
     // What the table last failed with, so that a failure that goes on is logged once.
-    private string? _lookupFailure;
+    private readonly Dictionary<string, string> _lookupFailures = [];
 
     // What a client is called in a message: its program, if known.
     private string NameOf(long client)

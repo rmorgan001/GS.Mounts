@@ -121,6 +121,20 @@ public sealed class PhoneSetupTests : IDisposable
     }
 
     [Fact]
+    public void The_limit_hit_warning_is_for_channels_that_are_on_only()
+    {
+        var view = View();
+        view.Set(AlertGroup.LimitHit, ChannelSet.Ntfy, false);
+        view.LimitHitSilenced.ShouldBeFalse("ntfy is off: nothing is silenced");
+
+        view.NtfyOn = true;
+        view.LimitHitSilenced.ShouldBeTrue();
+
+        view.Set(AlertGroup.LimitHit, ChannelSet.Ntfy, true);
+        view.LimitHitSilenced.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Groups_are_ticked_per_channel_limit_hit_too()
     {
         var view = View();
@@ -134,7 +148,6 @@ public sealed class PhoneSetupTests : IDisposable
         var saved = _h.Settings.Server.PhoneAlerts.Groups;
         view.Has(AlertGroup.LimitHit, ChannelSet.Ntfy).ShouldBeFalse();
         saved[AlertGroup.LimitHit].ShouldBe(ChannelSet.Pushover | ChannelSet.Webhook);
-        view.LimitHitSilenced.ShouldBeTrue();
         saved[AlertGroup.Faults].ShouldBe(ChannelSet.Pushover | ChannelSet.Webhook);
         saved[AlertGroup.ParkDone].ShouldBe(ChannelSet.Webhook);
     }

@@ -1801,6 +1801,6 @@
     <value>{0} {1} 秒前</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>部分通道已关闭“触及限位”。触及限位、停靠故障或无法确认的停止不会发送到这些通道。星台仍会停止，但手机上不会收到通知。</value>
+    <value>已开启的通道中有通道关闭了“触及限位”。触及限位、停靠故障或无法确认的停止不会发送到该通道，您将不会在该手机上收到通知。</value>
   </data>
 </root>
