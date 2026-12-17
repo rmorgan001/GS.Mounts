@@ -1905,9 +1905,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PhoneAccessCard" xml:space="preserve">
     <value>Accesso da telefono</value>
   </data>
-  <data name="PhoneAccess" xml:space="preserve">
-    <value>Telefoni e tablet possono usare questa montatura</value>
-  </data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Permette a un telefono o tablet che ha inserito il PIN di usare la pulsantiera di questa montatura. All’inizio è disattivato; una montatura disattivata non compare nell’elenco del telefono. Servono anche l’accesso di rete e un PIN nelle impostazioni del server. Questo computer non è interessato.</value>
   </data>

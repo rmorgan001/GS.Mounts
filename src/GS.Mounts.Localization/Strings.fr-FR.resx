@@ -1905,9 +1905,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PhoneAccessCard" xml:space="preserve">
     <value>Accès par téléphone</value>
   </data>
-  <data name="PhoneAccess" xml:space="preserve">
-    <value>Les téléphones et tablettes peuvent utiliser cette monture</value>
-  </data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Permet à un téléphone ou une tablette ayant saisi le code PIN d’utiliser la raquette de cette monture. Désactivé au départ ; une monture désactivée ne figure pas dans la liste du téléphone. L’accès réseau et un code PIN sont aussi requis dans les réglages du serveur. Cet ordinateur n’est pas concerné.</value>
   </data>

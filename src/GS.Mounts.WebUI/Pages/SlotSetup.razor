@@ -321,6 +321,11 @@ else
                 </FieldHelp>
             </section>
 
+            @if (_parks is not null)
+            {
+                <ParkCard View="_view" Parks="_parks" Slot="Slot" Changed="StateHasChanged" />
+            }
+
             <section data-card="tabs">
                 <h3>@Text["VisibleTabs"]</h3>
                 <FieldHelp About="@Text["Charts"]" Note="@Text["TipShowTab"]">
@@ -337,6 +342,9 @@ else
                 </FieldHelp>
                 <FieldHelp About="@Text["TabPec"]" Note="@Text["TipShowPecTab"]">
                     <label class="check"><input type="checkbox" name="showPecTab" @bind="_view.ShowPecTab" /> @Text["TabPec"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["PhoneAccessCard"]" Note="@Text["TipPhoneAccess"]">
+                    <label class="check"><input type="checkbox" name="PhoneAccess" @bind="_view.PhoneAccess" /> @Text["PhoneAccessCard"]</label>
                 </FieldHelp>
             </section>
 
@@ -396,11 +404,6 @@ else
                     </div>
                 }
             </section>
-
-            @if (_parks is not null)
-            {
-                <ParkCard View="_view" Parks="_parks" Slot="Slot" Changed="StateHasChanged" />
-            }
 
             <section data-card="limits">
                 <h3>@Text["Limits"]</h3>
@@ -605,13 +608,6 @@ else
                 </table>
                 <p><small>@Text["HealthThresholdNote"]</small></p>
                 <button type="button" @onclick="_view.ResetHealth" title="@Text["HintDefaults"]">@Text["HealthReset"]</button>
-            </section>
-
-            <section id="phone" data-card="phone">
-                <h3>@Text["PhoneAccessCard"]</h3>
-                <FieldHelp About="@(Text["PhoneAccess"])" Note="@Text["TipPhoneAccess"]">
-                    <label class="check"><input type="checkbox" name="PhoneAccess" @bind="_view.PhoneAccess" /> @Text["PhoneAccess"]</label>
-                </FieldHelp>
             </section>
 
             <section id="watchdog" data-card="watchdog">

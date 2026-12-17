@@ -1905,9 +1905,6 @@
   <data name="PhoneAccessCard" xml:space="preserve">
     <value>手机访问</value>
   </data>
-  <data name="PhoneAccess" xml:space="preserve">
-    <value>允许手机和平板使用此赤道仪</value>
-  </data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>允许已输入 PIN 的手机或平板使用此赤道仪的手控页面。默认关闭；关闭的赤道仪不会出现在手机的列表中。还需要在服务器设置中开启网络访问并设置 PIN。本机不受影响。</value>
   </data>

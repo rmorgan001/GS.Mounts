@@ -41,7 +41,7 @@ stages. This note records what each stage built, the rulings made on the way, an
 
 ## Per-mount phone access (built after stage 1)
 
-- Each mount's setup page has a **Phone access** card with a switch, saved as `SlotSettings.PhoneAccess`. **Off to
+- Each mount's setup page has a **Phone access** switch, in the Visible tabs card, saved as `SlotSettings.PhoneAccess`. **Off to
   start with**, for new and existing mounts alike: a mount is used from a phone only after it is ticked.
 - It adds to the server-wide switch and PIN; it does not replace them. This computer is never affected.
 - A mount that is off: `/hc/{n}` answers 404 from the network (to a phone without the cookie it is the same keypad as for

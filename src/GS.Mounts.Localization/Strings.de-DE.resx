@@ -1905,9 +1905,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PhoneAccessCard" xml:space="preserve">
     <value>Zugriff per Telefon</value>
   </data>
-  <data name="PhoneAccess" xml:space="preserve">
-    <value>Telefone und Tablets dürfen diese Montierung bedienen</value>
-  </data>
   <data name="TipPhoneAccess" xml:space="preserve">
     <value>Erlaubt einem Telefon oder Tablet mit eingegebener PIN, die Handsteuerung dieser Montierung zu benutzen. Zunächst aus; eine ausgeschaltete Montierung steht nicht in der Liste des Telefons. Dazu sind auch Netzwerkzugriff und eine PIN in den Servereinstellungen nötig. Dieser Computer ist nicht betroffen.</value>
   </data>
