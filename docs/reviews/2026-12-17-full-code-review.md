@@ -21,14 +21,11 @@ first, or was checked against the old code), and what was left, with the reason.
 | MountPanel | renaming the park position the watchdog uses was refused | the rename is carried into the watchdog's setting |
 | Desktop | a second signed-in user could not make the single-instance pipe, and crashed on the first user's | the pipe is named for the user, and a refusal is caught |
 | Secrets | a file in use for a moment was taken to be lost, and the next secret typed wrote over it | the read is tried again for half a second, and an unreadable file is kept as `secrets.dat.unreadable` |
+| Link | Important: a queued stop waited out every retry of a silent Set (2 s at the default timeout, 15 s at the largest) | `MountLink.Execute` stops retrying while a stop is queued (`StopWaiting`); a Set that has had no answer is given up and fails, as a Query already was. Not yet tried on the real serial line |
 | Language | zh-CN "to limit, then parks" said "homes"; it-IT "track after unpark" said "after parking"; four languages dropped a sentence of `PecNeedsPeriod` | corrected |
 
 ## Not changed, and why
 
-- **The link retries a Set or Motion exchange up to three times before a queued stop goes out** (Infrastructure
-  `MountLink.Execute`). On a silent line a stop can wait 2 s at the default timeout, 15 s at the largest. A change to
-  the retry loop of the real link needs the mount to prove it; left for a hardware session. This is the most important
-  one left.
 - **A stop that throws part-way can leave `Slewing` reading true** until the next command (Core). The axis is told, and
   the other axis is now told too; clearing the motion state needs a change under the command lock that could wait on a
   command in progress.
