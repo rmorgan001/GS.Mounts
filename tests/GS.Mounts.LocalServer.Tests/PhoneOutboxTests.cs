@@ -47,6 +47,24 @@ internal sealed class FakeSender(ChannelSet channel = ChannelSet.Ntfy) : IAlertS
     }
 }
 
+/// <summary>Alerts that fail when a channel alert is raised.</summary>
+internal sealed class RefusingAlerts(IAlertService inner) : IAlertService
+{
+    public Alert Raise(string key, AlertSeverity severity, int? slot, string category, string message,
+        string? details = null, bool lasting = true) => throw new InvalidOperationException("no");
+    public Alert Note(string key, AlertSeverity severity, int? slot, string category, string message, bool quiet = false) =>
+        inner.Note(key, severity, slot, category, message, quiet);
+    public void Failed(int? slot, string message) => inner.Failed(slot, message);
+    public void Resolve(string key) => inner.Resolve(key);
+    public void Acknowledge(long id) => inner.Acknowledge(id);
+    public void AcknowledgeAll(int? slot = null) => inner.AcknowledgeAll(slot);
+    public void ClearRead() => inner.ClearRead();
+    public void Save() => inner.Save();
+    public long LastSaved => inner.LastSaved;
+    public IReadOnlyList<Alert> All() => inner.All();
+    public event EventHandler? Changed { add { } remove { } }
+}
+
 /// <summary>Delivery: joining, retries, holding (docs/specs/phone-alerts.md).</summary>
 public sealed class PhoneOutboxTests
 {
@@ -182,6 +200,22 @@ public sealed class PhoneOutboxTests
         _sender.Sent.Count.ShouldBe(1);
         ChannelAlertOpen.ShouldBeTrue();
         box.Status.LastFailure.ShouldBe("it said no");
+    }
+
+    [Fact]
+    public async Task A_failure_in_raising_the_channel_alert_does_not_end_the_channel()
+    {
+        var sender = new FakeSender(ChannelSet.Webhook);
+        await using var box = new PhoneOutbox(sender, new RefusingAlerts(_alerts), _time);
+        sender.Answer = _ => Says(SendOutcome.Refused);
+        box.Start();
+        box.Post(Message(1));
+        SessionHarness.Until(() => sender.Sent.Count == 1, "the first try");
+        sender.Answer = _ => Says(SendOutcome.Sent);
+
+        box.Post(Message(2));
+
+        SessionHarness.Until(() => sender.Sent.Count == 2, "the next message");
     }
 
     [Fact]

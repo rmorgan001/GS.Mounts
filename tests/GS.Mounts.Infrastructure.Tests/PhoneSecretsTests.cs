@@ -53,8 +53,49 @@ public sealed class PhoneSecretsTests : IDisposable
         store.Get(SecretNames.NtfyToken).ShouldBeNull();
         store.Set(SecretNames.NtfyToken, Token);
 
-        store.Problem.ShouldBeNull();
         Store().Get(SecretNames.NtfyToken).ShouldBe(Token);
+    }
+
+    [Fact]
+    public void The_problem_stays_after_one_secret_is_typed_again()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllBytes(Path.Combine(Folder, "secrets.dat"), [1, 2, 3, 4]);
+        var store = Store();
+
+        store.Set(SecretNames.NtfyToken, Token);
+
+        store.Problem.ShouldNotBeNull("the other secrets are still lost");
+    }
+
+    [Fact]
+    public void A_file_that_cannot_be_replaced_still_keeps_the_secret_for_this_run()
+    {
+        Directory.CreateDirectory(Path.Combine(Folder, "secrets.dat"));
+        var store = Store();
+
+        Should.Throw<UnauthorizedAccessException>(() => store.Set(SecretNames.NtfyToken, Token));
+
+        store.Get(SecretNames.NtfyToken).ShouldBe(Token);
+        File.Exists(Path.Combine(Folder, "secrets.dat.tmp")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_imported_file_naming_another_ntfy_server_drops_the_saved_token()
+    {
+        var settings = new SettingsService(Folder);
+        var secrets = Store();
+        secrets.Set(SecretNames.NtfyToken, Token);
+        var files = new SettingsFiles(settings, [], _ => false, null, [], secrets);
+        var same = files.ExportServer();
+        files.ImportServer(same);
+        secrets.Get(SecretNames.NtfyToken).ShouldBe(Token, "the same server keeps it");
+        var other = same.Replace("https://ntfy.sh", "https://ntfy.example.org");
+
+        files.ImportServer(other);
+
+        settings.Server.PhoneAlerts.Ntfy.Server.ShouldBe("https://ntfy.example.org");
+        secrets.Get(SecretNames.NtfyToken).ShouldBeNull();
     }
 
     [Fact]

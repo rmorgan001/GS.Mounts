@@ -36,7 +36,16 @@ public sealed class PhoneSetup(
     public IReadOnlyCollection<string> SecretsSet => secrets.Names;
 
     /// <inheritdoc />
-    public string? SecretsProblem => secrets.Problem;
+    // Told only while something that is on lacks what it needs.
+    public string? SecretsProblem => secrets.Problem is { } problem && Lacking() ? problem : null;
+
+    private bool Lacking()
+    {
+        var phone = settings.Server.PhoneAlerts;
+        bool Has(string name) => secrets.Names.Contains(name);
+        return (phone.Pushover.On && !(Has(SecretNames.PushoverApp) && Has(SecretNames.PushoverUser)))
+               || (phone.Webhook.On && !Has(SecretNames.WebhookUrl));
+    }
 
     /// <inheritdoc />
     public void Save(PhoneAlertSettings phone, IReadOnlyDictionary<string, string?> typed)

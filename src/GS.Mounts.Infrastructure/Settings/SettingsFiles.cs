@@ -31,7 +31,8 @@ namespace GS.Mounts.Infrastructure.Settings;
 /// <param name="schemas">The drivers' settings, to bring those in an older file up to date.</param>
 public sealed class SettingsFiles(
     ISettingsService settings, IReadOnlyList<string> drivers, Func<int, bool> isConnected,
-    ISiteManager? sites = null, IReadOnlyList<IDriverSettingsSchema>? schemas = null) : ISettingsFiles
+    ISiteManager? sites = null, IReadOnlyList<IDriverSettingsSchema>? schemas = null,
+    ISecretStore? secrets = null) : ISettingsFiles
 {
     private const string MountType = "GreenSwampMounts.Mount";
     private const string ServerType = "GreenSwampMounts.Server";
@@ -106,6 +107,10 @@ public sealed class SettingsFiles(
         read = read with { AccessCodeHash = now.AccessCodeHash, LanEnabled = now.LanEnabled };
         Require(SettingsValidator.Check(read));
         settings.UpdateServer(read);
+        // The saved token is for the server it was made for, and is not sent to another.
+        if (secrets is not null && !string.Equals(read.PhoneAlerts?.Ntfy?.Server, now.PhoneAlerts?.Ntfy?.Server,
+                StringComparison.OrdinalIgnoreCase))
+            secrets.Set(SecretNames.NtfyToken, null);
     }
 
     // As loading the settings file does, before the driver's version is stamped on what is saved.

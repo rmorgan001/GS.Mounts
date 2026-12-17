@@ -347,7 +347,7 @@ internal static class Server
                     new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose(),
                 choices);
             var files = new SettingsFiles(
-                settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers]);
+                settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers], secrets);
             var slotDirectory = new SlotDirectory(slots, settings, pulses, sites, monitor);
             using var gamepad = new Gamepad.GamepadController(
                 settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()));

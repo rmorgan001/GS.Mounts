@@ -56,7 +56,15 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         {
             while (!_stop.IsCancellationRequested)
             {
-                await PumpAsync().ConfigureAwait(false);
+                try
+                {
+                    await PumpAsync().ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is not OperationCanceledException)
+                {
+                    // Raising the channel's alert failed; the channel goes on.
+                    Trace.TraceError("Phone alerts to {0} failed: {1}", Name, e.GetType().Name);
+                }
                 await Task.Delay(250, _stop.Token).ConfigureAwait(false);
             }
         }

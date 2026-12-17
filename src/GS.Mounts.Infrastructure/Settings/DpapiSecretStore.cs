@@ -61,7 +61,11 @@ public sealed class DpapiSecretStore : ISecretStore
             var next = new Dictionary<string, string>(_secrets);
             if (string.IsNullOrEmpty(value)) next.Remove(name);
             else next[name] = value;
-            if (_path is not null)
+            // Kept for this run even if the file cannot be written, which is then told to the caller. The problem of an
+            // unreadable file stays: the secrets that were in it are still lost.
+            _secrets = next;
+            if (_path is null) return;
+            try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
                 var bytes = ProtectedData.Protect(
@@ -69,8 +73,18 @@ public sealed class DpapiSecretStore : ISecretStore
                 File.WriteAllBytes(_path + ".tmp", bytes);
                 File.Move(_path + ".tmp", _path, overwrite: true);
             }
-            _secrets = next;
-            Problem = null;
+            catch
+            {
+                try
+                {
+                    File.Delete(_path + ".tmp");
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // Left behind; nothing more can be done.
+                }
+                throw;
+            }
         }
     }
 }
