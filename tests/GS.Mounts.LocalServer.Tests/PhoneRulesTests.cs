@@ -132,7 +132,7 @@ public sealed class PhoneRulesTests
     }
 
     [Fact]
-    public void Limit_hit_goes_with_its_group_unticked()
+    public void Limit_hit_unticked_is_not_sent_even_when_critical_but_other_critical_alerts_still_are()
     {
         _settings = _settings with
         {
@@ -142,8 +142,21 @@ public sealed class PhoneRulesTests
             }
         };
 
-        Pass(Critical()).ShouldHaveSingleItem().To.ShouldBe(Two);
+        Pass(Critical()).ShouldBeEmpty("the user turned limit hits off");
         Pass(Alert(12)).ShouldHaveSingleItem().To.ShouldBe(ChannelSet.Pushover);
+        // Another Critical alert is not in that group: it goes to every channel that is on, as before.
+        Pass(Alert(13, "slot1.fault.TimedOut", AlertSeverity.Critical)).ShouldHaveSingleItem().To.ShouldBe(Two);
+    }
+
+    [Fact]
+    public void Limit_hit_ticked_on_one_channel_goes_to_that_channel_only()
+    {
+        _settings = _settings with
+        {
+            Groups = new Dictionary<AlertGroup, ChannelSet> { [AlertGroup.LimitHit] = ChannelSet.Pushover }
+        };
+
+        Pass(Critical()).ShouldHaveSingleItem().To.ShouldBe(ChannelSet.Pushover);
     }
 
     [Fact]

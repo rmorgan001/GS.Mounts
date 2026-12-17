@@ -54,7 +54,7 @@ public sealed class PhoneSettingsTests : IDisposable
     }
 
     [Fact]
-    public void Limit_hit_goes_to_every_channel_even_if_unticked()
+    public void Limit_hit_follows_its_group_like_any_other_and_is_on_every_channel_until_changed()
     {
         var settings = new PhoneAlertSettings
         {
@@ -64,7 +64,8 @@ public sealed class PhoneSettingsTests : IDisposable
             }
         };
 
-        AlertGroups.Channels(settings, AlertGroup.LimitHit).ShouldBe(AlertGroups.Every);
+        AlertGroups.Channels(settings, AlertGroup.LimitHit).ShouldBe(ChannelSet.None);
+        AlertGroups.Channels(new PhoneAlertSettings(), AlertGroup.LimitHit).ShouldBe(AlertGroups.Every);
         AlertGroups.Channels(settings, AlertGroup.Faults).ShouldBe(ChannelSet.None);
         AlertGroups.Channels(settings, AlertGroup.LinkLost).ShouldBe(AlertGroups.Every, "not listed: the default");
         AlertGroups.Channels(settings, AlertGroup.ParkDone).ShouldBe(ChannelSet.None);

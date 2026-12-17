@@ -1678,7 +1678,7 @@
     <value>保存手机提醒时移除。</value>
   </data>
   <data name="HintPhoneGroups" xml:space="preserve">
-    <value>触及限位总会发送。严重提醒发往所有已开启的通道。</value>
+    <value>触及限位会发往每个通道，除非您取消勾选。其他严重提醒发往所有已开启的通道，不受勾选影响。</value>
   </data>
   <data name="HintPhoneCooldown" xml:space="preserve">
     <value>重复的提醒会暂存这么久，然后附带次数发送一次。</value>
@@ -1799,5 +1799,8 @@
   </data>
   <data name="WatchdogAgoNamed" xml:space="preserve">
     <value>{0} {1} 秒前</value>
+  </data>
+  <data name="PhoneLimitOff" xml:space="preserve">
+    <value>部分通道已关闭“触及限位”。触及限位、停靠故障或无法确认的停止不会发送到这些通道。星台仍会停止，但手机上不会收到通知。</value>
   </data>
 </root>

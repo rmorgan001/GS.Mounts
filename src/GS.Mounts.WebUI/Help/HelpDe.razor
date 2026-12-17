@@ -493,7 +493,7 @@
             <dt>Webhook</dt>
             <dd>Sendet JSON an Ihre eigene Adresse: Home Assistant, Discord, Slack oder ein eigenes Programm. Mit Signaturschlüssel trägt jede Nachricht <code>X-GSMounts-Signature</code>.</dd>
             <dt>Was gesendet wird</dt>
-            <dd>Wählen Sie je Kanal die Gruppen. Ein erreichter Grenzwert wird immer gesendet, eine kritische Meldung geht an jeden aktiven Kanal. Eine Wiederholung wird für die gewählten Minuten zurückgehalten und dann einmal mit Anzahl gesendet. <strong>Test senden</strong> speichert und prüft einen Kanal.</dd>
+            <dd>Wählen Sie je Kanal die Gruppen. Ein erreichter Grenzwert wird auf jedem Kanal gesendet, bis Sie ihn abwählen (solange er aus ist, erscheint eine Warnung), und jede andere kritische Meldung geht an jeden aktiven Kanal. Eine Wiederholung wird für die gewählten Minuten zurückgehalten und dann einmal mit Anzahl gesendet. <strong>Test senden</strong> speichert und prüft einen Kanal.</dd>
         </dl>
         <p>Passwörter, Tokens und die Webhook-Adresse werden für Ihr Windows-Konto verschlüsselt und sind weder in exportierten Einstellungen noch in Supportpaketen; geben Sie sie nach einem Rechnerwechsel erneut ein. Wartende Nachrichten gehen bei einem Neustart des Servers verloren. Ein Kanal, der nicht senden kann, zeigt eine Warnung unter Meldungen.</p>
     </section>

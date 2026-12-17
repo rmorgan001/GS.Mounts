@@ -58,7 +58,7 @@
                             {
                                 <td>
                                     <input type="checkbox" name="phone-@group-@channel" aria-label="@Text["PhoneGroup" + group] @channel"
-                                           checked="@_view.Has(group, channel)" disabled="@(group == AlertGroup.LimitHit)"
+                                           checked="@_view.Has(group, channel)"
                                            @onchange="e => _view.Set(group, channel, e.Value is true)" />
                                 </td>
                             }
@@ -66,6 +66,10 @@
                     }
                 </tbody>
             </table>
+            @if (_view.LimitHitSilenced)
+            {
+                <p class="phone-limit-off" role="alert">@Text["PhoneLimitOff"]</p>
+            }
         </FieldHelp>
         <FieldHelp About="@(Text["PhoneCooldown"])" Note="@Text["HintPhoneCooldown"]">
             <label>@Text["PhoneCooldown"] <input type="text" inputmode="numeric" name="PhoneCooldown" @bind="_view.Cooldown" /></label>

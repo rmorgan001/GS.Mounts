@@ -466,7 +466,7 @@
             <dt>Webhook</dt>
             <dd>Posts JSON to your own address: Home Assistant, Discord, Slack or a program of yours. With a signing secret each message carries <code>X-GSMounts-Signature</code>.</dd>
             <dt>What to send</dt>
-            <dd>Choose the groups for each channel. A limit reached is always sent, and a Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. <strong>Send test</strong> saves and tries one channel.</dd>
+            <dd>Choose the groups for each channel. A limit reached is sent on every channel until you untick it (a warning shows while it is off), and any other Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. <strong>Send test</strong> saves and tries one channel.</dd>
         </dl>
         <p>Passwords, tokens and the webhook’s address are kept encrypted for your Windows account, and are not in exported settings or support packages; type them again after moving to another computer. Messages waiting to go are lost if the server is restarted. A channel that cannot send shows a warning under Notices.</p>
     </section>

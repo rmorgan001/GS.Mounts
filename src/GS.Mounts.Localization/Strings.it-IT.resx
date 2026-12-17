@@ -1678,7 +1678,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Viene rimosso al salvataggio degli avvisi telefono.</value>
   </data>
   <data name="HintPhoneGroups" xml:space="preserve">
-    <value>Il limite raggiunto è sempre inviato. Un avviso critico va su tutti i canali attivi.</value>
+    <value>Il limite raggiunto è inviato su ogni canale finché non lo deselezioni. Gli altri avvisi critici vanno su tutti i canali attivi, qualunque sia la selezione.</value>
   </data>
   <data name="HintPhoneCooldown" xml:space="preserve">
     <value>Un avviso ripetuto è trattenuto per questo tempo e poi inviato una volta con il numero.</value>
@@ -1799,5 +1799,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   </data>
   <data name="WatchdogAgoNamed" xml:space="preserve">
     <value>{0} {1} s fa</value>
+  </data>
+  <data name="PhoneLimitOff" xml:space="preserve">
+    <value>Il limite raggiunto è disattivato su alcuni canali. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì. La montatura si ferma comunque, ma non ne sarai informato sul telefono.</value>
   </data>
 </root>

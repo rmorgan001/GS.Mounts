@@ -7,7 +7,7 @@ namespace GS.Mounts.Abstractions.Monitoring;
 /// <summary>What the user chooses to hear of on the phone.</summary>
 public enum AlertGroup
 {
-    /// <summary>A limit was reached, or a stop could not be confirmed. Always sent.</summary>
+    /// <summary>A limit was reached, a park failed, or a stop could not be confirmed. Sent on every channel until unticked.</summary>
     LimitHit,
     /// <summary>The mount failed to do what it was told.</summary>
     Faults,
@@ -65,9 +65,8 @@ public static class AlertGroups
         Enum.GetValues<AlertGroup>().ToDictionary(
             g => g, g => g is AlertGroup.ParkDone or AlertGroup.Server ? ChannelSet.None : Every);
 
-    /// <summary>The channels of a group. Limit hit cannot be unticked.</summary>
+    /// <summary>The channels of a group.</summary>
     public static ChannelSet Channels(PhoneAlertSettings settings, AlertGroup group) =>
-        group == AlertGroup.LimitHit ? Every
-        : settings.Groups.TryGetValue(group, out var chosen) ? chosen
+        settings.Groups.TryGetValue(group, out var chosen) ? chosen
         : Defaults[group];
 }

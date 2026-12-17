@@ -1678,7 +1678,7 @@ A change takes effect when the server restarts.</value></data>
     <value>Removes it when the phone alerts are saved.</value>
   </data>
   <data name="HintPhoneGroups" xml:space="preserve">
-    <value>Limit hit is always sent. A Critical alert goes to every channel that is on.</value>
+    <value>Limit hit is sent on every channel until you untick it. Other Critical alerts go to every channel that is on, whatever is ticked.</value>
   </data>
   <data name="HintPhoneCooldown" xml:space="preserve">
     <value>A repeating alert is held this long and then sent once, with how often it happened.</value>
@@ -1799,5 +1799,8 @@ A change takes effect when the server restarts.</value></data>
   </data>
   <data name="WatchdogAgoNamed" xml:space="preserve">
     <value>{0} {1} s ago</value>
+  </data>
+  <data name="PhoneLimitOff" xml:space="preserve">
+    <value>Limit hit is switched off on some channels. A limit reached, a park fault or a stop that could not be confirmed will not be sent there. The mount still stops, but you will not be told on your phone.</value>
   </data>
 </root>

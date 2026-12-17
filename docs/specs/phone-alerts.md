@@ -34,7 +34,7 @@ group by one line. Keys in no group are never sent.
 
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
-| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On, always sent |
+| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
 | Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew` | Critical / Error | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |
@@ -134,9 +134,10 @@ Beside the existing "Notify errors" setting, in the same `FieldHelp` style.
 2. A block per channel: its switch and fields; **Send test**, which sends "GS.Mounts test from OBS-PC" at normal
    priority directly (not through the queue or cooldown) and says in plain words what happened; a status line with the
    last send and last failure.
-3. A table of groups by channels, a checkbox in each cell. Limit hit is ticked and locked while the
-   channel is on. Faults can be unticked for its Error alerts only. The tip on both: "Critical alerts are always
-   sent."
+3. A table of groups by channels, a checkbox in each cell. Limit hit is ticked on every channel
+   until the user unticks it (Dec 17; it was locked). While any channel is unticked a warning says the mount still stops
+   but the phone is not told. Other Critical alerts, including those in Faults, are sent to every channel that is on
+   whatever is ticked; Faults can be unticked for its Error alerts only.
 4. Cooldown (10 min) and "Send a message when a condition clears" (on).
 
 A secret shows as dots. The page is told only "set" or "not set", and sends a new value only when one is typed.

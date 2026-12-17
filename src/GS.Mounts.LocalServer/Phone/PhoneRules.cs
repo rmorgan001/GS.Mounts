@@ -104,7 +104,8 @@ public sealed class PhoneRules(
     {
         state.Held = false;
         var to = now.ChannelsOn();
-        if (alert.Severity != AlertSeverity.Critical) to &= AlertGroups.Channels(now, group);
+        // A Critical alert ignores the groups, but Limit hit is the group the user may switch off, Critical or not.
+        if (alert.Severity != AlertSeverity.Critical || group == AlertGroup.LimitHit) to &= AlertGroups.Channels(now, group);
         if (to == ChannelSet.None) return;
         // A park completed again is a new park, not the same one going on.
         var before = state.SentTo != ChannelSet.None && group != AlertGroup.ParkDone;

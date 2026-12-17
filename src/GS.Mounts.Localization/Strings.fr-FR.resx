@@ -1678,7 +1678,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>Retiré à l'enregistrement des alertes téléphone.</value>
   </data>
   <data name="HintPhoneGroups" xml:space="preserve">
-    <value>La limite atteinte est toujours envoyée. Une alerte critique part sur tous les canaux actifs.</value>
+    <value>La limite atteinte est envoyée sur chaque canal tant que vous ne la décochez pas. Les autres alertes critiques partent sur tous les canaux actifs, quelle que soit la sélection.</value>
   </data>
   <data name="HintPhoneCooldown" xml:space="preserve">
     <value>Une alerte répétée est retenue ce temps, puis envoyée une fois avec son nombre.</value>
@@ -1799,5 +1799,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   </data>
   <data name="WatchdogAgoNamed" xml:space="preserve">
     <value>{0} il y a {1} s</value>
+  </data>
+  <data name="PhoneLimitOff" xml:space="preserve">
+    <value>La limite atteinte est désactivée sur certains canaux. Une limite atteinte, un échec de stationnement ou un arrêt non confirmé n'y sera pas envoyé. La monture s'arrête quand même, mais vous n'en serez pas informé sur votre téléphone.</value>
   </data>
 </root>

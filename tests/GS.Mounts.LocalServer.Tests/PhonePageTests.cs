@@ -65,7 +65,23 @@ public sealed class PhonePageTests : IDisposable
     }
 
     [Fact]
-    public async Task Limit_hit_is_ticked_and_locked_and_faults_can_be_unticked()
+    public async Task A_warning_shows_only_while_limit_hit_is_off_on_some_channel()
+    {
+        (await Page()).ShouldNotContain("phone-limit-off");
+
+        _h.Settings.UpdateServer(_h.Settings.Server with
+        {
+            PhoneAlerts = new PhoneAlertSettings
+            {
+                Groups = new Dictionary<AlertGroup, ChannelSet> { [AlertGroup.LimitHit] = ChannelSet.Ntfy }
+            }
+        });
+
+        (await Page()).ShouldContain("phone-limit-off");
+    }
+
+    [Fact]
+    public async Task Limit_hit_is_ticked_and_can_be_unticked_like_the_rest()
     {
         var page = await Page();
 
@@ -73,7 +89,7 @@ public sealed class PhonePageTests : IDisposable
         {
             var limit = Box(page, $"phone-LimitHit-{channel}");
             limit.ShouldContain("checked");
-            limit.ShouldContain("disabled");
+            limit.ShouldNotContain("disabled");
             var faults = Box(page, $"phone-Faults-{channel}");
             faults.ShouldContain("checked");
             faults.ShouldNotContain("disabled");

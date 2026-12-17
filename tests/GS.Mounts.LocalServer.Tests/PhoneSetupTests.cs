@@ -121,17 +121,20 @@ public sealed class PhoneSetupTests : IDisposable
     }
 
     [Fact]
-    public void Groups_are_ticked_per_channel_and_limit_hit_is_locked()
+    public void Groups_are_ticked_per_channel_limit_hit_too()
     {
         var view = View();
         view.Has(AlertGroup.LimitHit, ChannelSet.Ntfy).ShouldBeTrue();
+        view.LimitHitSilenced.ShouldBeFalse();
         view.Set(AlertGroup.LimitHit, ChannelSet.Ntfy, false);
         view.Set(AlertGroup.Faults, ChannelSet.Ntfy, false);
         view.Set(AlertGroup.ParkDone, ChannelSet.Webhook, true);
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         var saved = _h.Settings.Server.PhoneAlerts.Groups;
-        view.Has(AlertGroup.LimitHit, ChannelSet.Ntfy).ShouldBeTrue();
+        view.Has(AlertGroup.LimitHit, ChannelSet.Ntfy).ShouldBeFalse();
+        saved[AlertGroup.LimitHit].ShouldBe(ChannelSet.Pushover | ChannelSet.Webhook);
+        view.LimitHitSilenced.ShouldBeTrue();
         saved[AlertGroup.Faults].ShouldBe(ChannelSet.Pushover | ChannelSet.Webhook);
         saved[AlertGroup.ParkDone].ShouldBe(ChannelSet.Webhook);
     }

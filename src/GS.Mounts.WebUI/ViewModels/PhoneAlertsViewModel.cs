@@ -157,14 +157,14 @@ public sealed class PhoneAlertsViewModel : ObservableObject
     public void RemoveHeader(PhoneHeader header) => Headers.Remove(header);
 
     /// <summary>A group is sent on a channel.</summary>
-    public bool Has(AlertGroup group, ChannelSet channel) =>
-        group == AlertGroup.LimitHit || _groups[group].HasFlag(channel);
+    public bool Has(AlertGroup group, ChannelSet channel) => _groups[group].HasFlag(channel);
 
-    /// <summary>Ticks or unticks. Limit hit stays ticked.</summary>
-    public void Set(AlertGroup group, ChannelSet channel, bool on)
-    {
-        if (group != AlertGroup.LimitHit) _groups[group] = on ? _groups[group] | channel : _groups[group] & ~channel;
-    }
+    /// <summary>Limit hit is not sent on every channel: the mount stops all the same, and the phone is not told.</summary>
+    public bool LimitHitSilenced => _groups[AlertGroup.LimitHit] != AlertGroups.Every;
+
+    /// <summary>Ticks or unticks.</summary>
+    public void Set(AlertGroup group, ChannelSet channel, bool on) =>
+        _groups[group] = on ? _groups[group] | channel : _groups[group] & ~channel;
 
     /// <summary>Takes the saved settings again, dropping what was typed.</summary>
     public void Load()

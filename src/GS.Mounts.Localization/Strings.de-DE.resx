@@ -1678,7 +1678,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Wird beim Speichern der Telefonbenachrichtigungen entfernt.</value>
   </data>
   <data name="HintPhoneGroups" xml:space="preserve">
-    <value>Grenzwert erreicht wird immer gesendet. Kritische Meldungen gehen an jeden aktiven Kanal.</value>
+    <value>Grenzwert erreicht wird auf jedem Kanal gesendet, bis Sie es abwählen. Andere kritische Meldungen gehen an jeden aktiven Kanal, was auch gewählt ist.</value>
   </data>
   <data name="HintPhoneCooldown" xml:space="preserve">
     <value>Wiederholte Meldungen werden so lange zurückgehalten und dann einmal mit ihrer Anzahl gesendet.</value>
@@ -1799,5 +1799,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   </data>
   <data name="WatchdogAgoNamed" xml:space="preserve">
     <value>{0} vor {1} s</value>
+  </data>
+  <data name="PhoneLimitOff" xml:space="preserve">
+    <value>Grenzwert erreicht ist auf manchen Kanälen ausgeschaltet. Ein erreichter Grenzwert, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet. Die Montierung hält trotzdem an, aber Sie erfahren es nicht auf dem Telefon.</value>
   </data>
 </root>
