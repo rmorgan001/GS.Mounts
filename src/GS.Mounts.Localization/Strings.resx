@@ -1791,4 +1791,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintShowOnMap" xml:space="preserve">
     <value>Opens this place in Google Maps in a new tab. Your browser contacts Google when you click.</value>
   </data>
+  <data name="WatchdogProcesses" xml:space="preserve">
+    <value>Notice a client program that has exited</value>
+  </data>
+  <data name="TipWatchdogProcesses" xml:space="preserve">
+    <value>When the program that is calling the mount ends, stop the axis it was moving within about a second and say so, instead of waiting for the timeout. Only the program's name is read.</value>
+  </data>
+  <data name="WatchdogAgoNamed" xml:space="preserve">
+    <value>{0} {1} s ago</value>
+  </data>
 </root>

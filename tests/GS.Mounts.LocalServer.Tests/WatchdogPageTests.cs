@@ -44,6 +44,7 @@ public sealed class WatchdogPageTests : IDisposable
         view.WatchdogAction.ShouldBe(GoneAction.Park);
         view.WatchdogWarn.ShouldBe("5");
         view.WatchdogUi.ShouldBeTrue();
+        view.WatchdogProcesses.ShouldBeTrue();
     }
 
     [Fact]
@@ -56,13 +57,14 @@ public sealed class WatchdogPageTests : IDisposable
         view.WatchdogAction = GoneAction.StopTracking;
         view.WatchdogWarn = "10";
         view.WatchdogUi = false;
+        view.WatchdogProcesses = false;
 
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         _h.Settings.GetSlot(1).Watchdog.ShouldBe(new WatchdogSettings
         {
             On = true, MoveAxisTimeoutSeconds = 20, GoneMinutes = 45, GoneAction = GoneAction.StopTracking,
-            WarnMinutes = 10, UiCountsAsPresence = false
+            WarnMinutes = 10, UiCountsAsPresence = false, WatchProcesses = false
         });
         View().WatchdogGone.ShouldBe("45");
     }
@@ -165,7 +167,7 @@ public sealed class WatchdogPageTests : IDisposable
 
         watchdog.LastUiTouch.ShouldBeGreaterThan(0);
         var line = panel.Read().Watchdog.ShouldNotBeNull();
-        line.ClientSecondsAgo.ShouldNotBeEmpty();
+        line.Clients.ShouldNotBeEmpty();
         line.ActingInSeconds.ShouldBeNull();
         GC.KeepAlive(telescope);
     }

@@ -55,4 +55,7 @@ public sealed record WatchdogSettings
 
     /// <summary>A use of the web pages (a command, or Keep going) counts as someone being there.</summary>
     public bool UiCountsAsPresence { get; init; } = true;
+
+    /// <summary>A client whose program has exited is noticed within a second (Rule 3). Only matters while on.</summary>
+    public bool WatchProcesses { get; init; } = true;
 }

@@ -39,6 +39,16 @@ public sealed class WatchdogSettingsTests : IDisposable
         watchdog.GoneAction.ShouldBe(GoneAction.Park);
         watchdog.WarnMinutes.ShouldBe(5);
         watchdog.UiCountsAsPresence.ShouldBeTrue();
+        watchdog.WatchProcesses.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Watching_programs_survives_saving_and_loading_when_off()
+    {
+        var settings = new SettingsService(_folder);
+        settings.UpdateSlot(1, settings.GetSlot(1) with { Watchdog = new WatchdogSettings { WatchProcesses = false } });
+
+        new SettingsService(_folder).GetSlot(1).Watchdog.WatchProcesses.ShouldBeFalse();
     }
 
     [Fact]

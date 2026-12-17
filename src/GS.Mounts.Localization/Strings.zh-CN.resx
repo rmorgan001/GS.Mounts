@@ -1791,4 +1791,13 @@
   <data name="HintShowOnMap" xml:space="preserve">
     <value>在新标签页中用 Google 地图打开此地点。只有点击时浏览器才会联系 Google。</value>
   </data>
+  <data name="WatchdogProcesses" xml:space="preserve">
+    <value>发现已退出的客户端程序</value>
+  </data>
+  <data name="TipWatchdogProcesses" xml:space="preserve">
+    <value>当调用赤道仪的程序结束时，约一秒内停止它正在移动的轴并发出提示，而不必等待超时。只读取程序的名称。</value>
+  </data>
+  <data name="WatchdogAgoNamed" xml:space="preserve">
+    <value>{0} {1} 秒前</value>
+  </data>
 </root>

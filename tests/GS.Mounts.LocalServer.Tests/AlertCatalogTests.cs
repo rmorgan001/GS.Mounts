@@ -110,6 +110,7 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("slot1.watchdog.warn", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.watchdog.gone", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.watchdog.failed", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot3.watchdog.exited", HealthImpact.None, AlertKind.Event)]
     public void Impacts_follow_the_table(string key, HealthImpact impact, AlertKind kind)
     {
         var definition = AlertCatalog.Find(key).ShouldNotBeNull(key);

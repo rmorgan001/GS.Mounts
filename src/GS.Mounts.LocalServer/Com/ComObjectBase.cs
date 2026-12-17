@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Com;
 
@@ -63,6 +64,7 @@ public abstract class ComObjectBase
         // Any call by a client is a sign that it is there, and one that is still running is too.
         var clients = _context.Slots[Slot].Clients;
         clients.Enter(InstanceId, start);
+        if (clients.NeedsIdentity(InstanceId)) NameCaller(clients);
         try
         {
             LogStarted(kind, member, arguments);
@@ -80,6 +82,22 @@ public abstract class ComObjectBase
         {
             clients.Leave(InstanceId, _context.Clock.GetTimestamp());
         }
+    }
+
+    // The program calling is looked up on a client's first call only; a failure leaves the call alone.
+    private void NameCaller(ConnectionRegistry clients)
+    {
+        ProcessIdentity? identity = null;
+        try
+        {
+            int? pid = _context.CallerPid is { } read ? read() : ClientProcesses.TryGetCallerPid(out var found) ? found : null;
+            if (pid is { } id && _context.Processes is { } table) identity = table.Identify(id);
+        }
+        catch (Exception)
+        {
+            // Treated as not readable.
+        }
+        clients.SetIdentity(InstanceId, identity);
     }
 
     // Before the member does its work.

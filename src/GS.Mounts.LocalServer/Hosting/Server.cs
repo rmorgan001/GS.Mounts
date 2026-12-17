@@ -398,7 +398,7 @@ internal static class Server
             var developer = new DeveloperMenu(choices, location.Overridden);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);
 
-            var context = new ComContext(lifetime, slots, monitor, settings, clock)
+            var context = new ComContext(lifetime, slots, monitor, settings, clock, new WindowsProcessTable())
             {
                 Sites = sites, Setup = ui is null ? null : coordinator
             };

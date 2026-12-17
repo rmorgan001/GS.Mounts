@@ -21,7 +21,10 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="Client">The client's instance id.</param>
 /// <param name="LastCallTicks">The clock timestamp of its last call, started or finished.</param>
 /// <param name="InCall">A call of its is still running.</param>
-public readonly record struct ClientActivity(long Client, long LastCallTicks, bool InCall);
+/// <param name="Identity">The program it is, once known.</param>
+/// <param name="Unreadable">Its program could not be found out.</param>
+public readonly record struct ClientActivity(
+    long Client, long LastCallTicks, bool InCall, ProcessIdentity? Identity = null, bool Unreadable = false);
 
 /// <summary>
 /// Which clients of one slot are connected, by instance id (spec section 11.6). The hardware is wanted while
@@ -41,7 +44,34 @@ public sealed class ConnectionRegistry
     {
         public long Last;
         public int InCall;
+        public ProcessIdentity? Identity;
+        public int Tried;
+        public bool Unreadable;
     }
+
+    private volatile bool _watchProcesses;
+
+    /// <summary>The programs of the clients are found and watched (Rule 3).</summary>
+    public bool WatchProcesses
+    {
+        get => _watchProcesses;
+        set => _watchProcesses = value;
+    }
+
+    /// <summary>A COM client that has called and whose program has not been looked up yet.</summary>
+    public bool NeedsIdentity(long client) =>
+        _watchProcesses && Wanted(client) && _calls.TryGetValue(client, out var entry) && Volatile.Read(ref entry.Tried) == 0;
+
+    /// <summary>The program a client turned out to be, or null if that could not be found out. Looked up once.</summary>
+    public void SetIdentity(long client, ProcessIdentity? identity)
+    {
+        if (!_calls.TryGetValue(client, out var entry) || Interlocked.Exchange(ref entry.Tried, 1) != 0) return;
+        Volatile.Write(ref entry.Unreadable, identity is null);
+        Volatile.Write(ref entry.Identity, identity);
+    }
+
+    /// <summary>Drops what is known of a client's calls. It is still connected.</summary>
+    public bool Forget(long client) => _calls.TryRemove(client, out _);
 
     /// <summary>
     /// Calls are recorded. Off for a slot whose watchdog is off: then nothing is kept. Turning it off forgets
@@ -74,7 +104,9 @@ public sealed class ConnectionRegistry
 
     /// <summary>The clients that have called.</summary>
     public IReadOnlyList<ClientActivity> Snapshot() =>
-        [.. _calls.Select(c => new ClientActivity(c.Key, Volatile.Read(ref c.Value.Last), Volatile.Read(ref c.Value.InCall) > 0))];
+        [.. _calls.Select(c => new ClientActivity(
+            c.Key, Volatile.Read(ref c.Value.Last), Volatile.Read(ref c.Value.InCall) > 0,
+            Volatile.Read(ref c.Value.Identity), Volatile.Read(ref c.Value.Unreadable)))];
 
     /// <summary>A client made a call. One write; no lock, and no allocation once the client is known.</summary>
     public void Touch(long client, long ticks)

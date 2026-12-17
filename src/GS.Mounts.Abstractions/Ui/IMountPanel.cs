@@ -79,10 +79,15 @@ public sealed record MountPanelState(
     WatchdogLine? Watchdog = null);
 
 /// <summary>What the state bar says of the client watchdog.</summary>
-/// <param name="ClientSecondsAgo">Seconds since each client last called; 0 while a call runs.</param>
+/// <param name="Clients">Each client that has called, with its program's name if known.</param>
 /// <param name="ActingInSeconds">Seconds until it acts, once its warning is up; otherwise null.</param>
 /// <param name="Action">What it will do.</param>
-public sealed record WatchdogLine(IReadOnlyList<int> ClientSecondsAgo, int? ActingInSeconds, GoneAction Action);
+public sealed record WatchdogLine(IReadOnlyList<WatchdogClient> Clients, int? ActingInSeconds, GoneAction Action);
+
+/// <summary>One ASCOM client as the state bar shows it.</summary>
+/// <param name="Name">Its program's name, or null if that is not known.</param>
+/// <param name="SecondsAgo">Seconds since it last called; 0 while a call runs.</param>
+public sealed record WatchdogClient(string? Name, int SecondsAgo);
 
 /// <summary>The setup choices that change what a mount's pages do.</summary>
 /// <param name="ConfirmPark">Park asks first.</param>

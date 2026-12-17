@@ -1791,4 +1791,13 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintShowOnMap" xml:space="preserve">
     <value>Ouvre ce lieu dans Google Maps dans un nouvel onglet. Votre navigateur ne contacte Google qu'au clic.</value>
   </data>
+  <data name="WatchdogProcesses" xml:space="preserve">
+    <value>Repérer un programme client qui s'est fermé</value>
+  </data>
+  <data name="TipWatchdogProcesses" xml:space="preserve">
+    <value>Quand le programme qui appelle la monture se termine, l'axe qu'il déplaçait est arrêté en une seconde environ et c'est signalé, sans attendre le délai. Seul le nom du programme est lu.</value>
+  </data>
+  <data name="WatchdogAgoNamed" xml:space="preserve">
+    <value>{0} il y a {1} s</value>
+  </data>
 </root>

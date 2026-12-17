@@ -1,0 +1,249 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Sessions;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Rule 3: a client whose program has exited (docs/specs/client-watchdog.md).</summary>
+public sealed class ClientWatchdogExitTests : IDisposable
+{
+    private const double Minute = 60;
+    private readonly WatchdogRig _r = new();
+
+    public void Dispose() => _r.Dispose();
+
+    // A client of a program, which has called and is connected.
+    private ProcessIdentity Client(long client, int pid = 4321, string name = "NINA")
+    {
+        var identity = new ProcessIdentity(pid, name, 777);
+        _r.Processes.Add(identity);
+        _r.Clients.Add(client);
+        _r.Call(client);
+        _r.Clients.SetIdentity(client, identity);
+        return identity;
+    }
+
+    private void Moves(long client, Axis axis = Axis.Axis1, double rate = 2.0)
+    {
+        _r.Target.Rates[(int)axis] = rate;
+        _r.Dog.MoveStarted(client, axis, rate);
+    }
+
+    private IReadOnlyList<Alert> Exited => _r.Open(AlertCatalog.WatchdogExited(1));
+
+    [Fact]
+    public void An_exited_owner_has_its_axis_stopped_at_once_and_the_alert_names_it()
+    {
+        Client(7);
+        Moves(7);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Target.Calls.ShouldBe(["stop Axis1"]);
+        var stopped = _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem();
+        stopped.Severity.ShouldBe(AlertSeverity.Critical);
+        stopped.Message.ShouldContain("NINA exited");
+    }
+
+    [Fact]
+    public void An_exit_with_no_axis_moving_only_says_so()
+    {
+        Client(7);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Target.Calls.ShouldBeEmpty();
+        var alert = Exited.ShouldHaveSingleItem();
+        alert.Severity.ShouldBe(AlertSeverity.Info);
+        alert.Message.ShouldContain("NINA");
+        _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void An_exit_is_said_once()
+    {
+        Client(7);
+        _r.Processes.Exit(4321);
+
+        _r.Pass(5);
+
+        Exited.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void An_exited_client_is_forgotten_so_a_call_it_died_in_no_longer_counts()
+    {
+        Client(7);
+        _r.Clients.Enter(7, _r.Now);
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+        _r.Clients.InCall(7).ShouldBeFalse();
+        _r.Clients.Snapshot().ShouldBeEmpty();
+        _r.Pass(31 * Minute);
+
+        _r.Target.Calls.ShouldContain("park");
+    }
+
+    [Fact]
+    public void An_exit_does_not_disconnect_or_close_the_mount()
+    {
+        Client(7);
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Clients.Contains(7).ShouldBeTrue();
+        _r.Target.Calls.ShouldNotContain("stop tracking");
+    }
+
+    [Fact]
+    public void A_reused_process_id_is_the_exit_of_the_program_that_had_it()
+    {
+        Client(7);
+
+        _r.Processes.ReplaceStart(4321);
+        _r.Pass(1);
+
+        Exited.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_client_that_disconnected_says_nothing_when_its_program_later_exits()
+    {
+        Client(7);
+        _r.Clients.Remove(7);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+
+        Exited.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Two_instances_of_one_program_go_together_and_the_axis_stops_once()
+    {
+        Client(7);
+        Client(8);
+        Moves(8);
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Target.Calls.ShouldBe(["stop Axis1"]);
+        Exited.ShouldHaveSingleItem();
+        _r.Clients.Snapshot().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_client_that_could_not_be_named_is_logged_once_and_never_taken_for_exited()
+    {
+        _r.Clients.Add(7);
+        _r.Call(7);
+        _r.Clients.SetIdentity(7, null);
+
+        _r.Pass(5);
+
+        _r.Log.Count(l => l.Contains("which program client 7 is")).ShouldBe(1);
+        Exited.ShouldBeEmpty();
+        _r.Clients.Snapshot().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_table_that_throws_is_taken_as_still_running_and_the_checks_go_on()
+    {
+        Client(7);
+        _r.Processes.Throw = true;
+
+        _r.Pass(3);
+        Exited.ShouldBeEmpty();
+
+        _r.Processes.Throw = false;
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+        Exited.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void With_watching_off_the_table_is_not_asked()
+    {
+        _r.Settings = new WatchdogSettings { On = true, WatchProcesses = false };
+        Client(7);
+        _r.Processes.Exit(4321);
+
+        _r.Pass(3);
+
+        Exited.ShouldBeEmpty();
+        _r.Processes.IsRunningCalls.ShouldBe(0);
+    }
+
+    [Fact]
+    public void An_exit_seen_after_the_watchdog_ended_says_nothing()
+    {
+        Client(7);
+        _r.Dog.Dispose();
+
+        _r.Processes.Exit(4321);
+        _r.Dog.Tick();
+
+        Exited.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_program_that_died_in_sleep_is_seen_at_the_next_check_after_the_restart()
+    {
+        Client(7);
+        _r.Processes.Exit(4321);
+
+        _r.Dog.Restart();
+        _r.Pass(1);
+
+        Exited.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void The_status_names_the_clients_it_can_and_not_the_rest()
+    {
+        Client(7);
+        _r.Clients.Add(8);
+        _r.Call(8);
+        _r.Pass(2);
+
+        var clients = _r.Dog.Status().Clients;
+
+        clients.Select(c => c.Name).Order().ToArray().ShouldBe([null, "NINA"]);
+        clients.ShouldAllBe(c => c.SecondsAgo >= 0);
+    }
+
+    [Fact]
+    public void A_name_is_used_where_a_silent_clients_axis_is_stopped()
+    {
+        Client(7);
+        Moves(7);
+
+        _r.Pass(11);
+
+        _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA made no call");
+    }
+}

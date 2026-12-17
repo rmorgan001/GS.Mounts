@@ -68,6 +68,57 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     [Fact]
+    public void A_real_programs_exit_stops_the_axis_it_was_moving_and_names_it()
+    {
+        // A program that is not the caller's own is made the caller, so that it can be ended.
+        using var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping", "-n 60 127.0.0.1")
+        {
+            CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true
+        })!;
+        try
+        {
+            var asChild = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock,
+                new Com.WindowsProcessTable(), () => child.Id);
+            var telescope = new Telescope1(asChild) { Connected = true };
+            Unparked(telescope);
+            Session.Clients.Snapshot().Single().Identity.ShouldNotBeNull().Pid.ShouldBe(child.Id);
+            // The 3 second timeout would also stop it: the exit is what must do it, well before.
+            _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 } });
+            Session.ApplySettings();
+            telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+            Rate.ShouldBe(1.0);
+
+            child.Kill();
+            child.WaitForExit();
+
+            Wait(() => Rate == 0, "the axis to be stopped", 6);
+            Wait(() => Alerts(AlertCatalog.WatchdogExited(1)).Count > 0, "the exit to be said");
+            Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("ping");
+            Session.Clients.Contains(telescope.InstanceId).ShouldBeTrue();
+        }
+        finally
+        {
+            if (!child.HasExited) child.Kill();
+        }
+    }
+
+    [Fact]
+    public void Watching_programs_follows_the_settings_while_connected()
+    {
+        var telescope = Connect();
+        Session.Clients.WatchProcesses.ShouldBeTrue();
+
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, WatchProcesses = false } });
+        Session.ApplySettings();
+        Session.Clients.WatchProcesses.ShouldBeFalse();
+
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = false } });
+        Session.ApplySettings();
+        (Session.Clients.Enabled, Session.Clients.WatchProcesses).ShouldBe((false, false));
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
     public void The_watchdog_lives_with_the_connection()
     {
         Session.Watchdog.ShouldBeNull();

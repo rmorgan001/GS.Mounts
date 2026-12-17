@@ -16,15 +16,16 @@
 using System.Globalization;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>What the state line shows of the watchdog.</summary>
-/// <param name="ClientSecondsAgo">Seconds since each client last called; 0 while a call runs.</param>
+/// <param name="Clients">Each client that has called, with its program's name if known.</param>
 /// <param name="ActingIn">How long until the watchdog acts, once its warning is up; otherwise null.</param>
 /// <param name="Action">What it will do.</param>
-public sealed record WatchdogStatus(IReadOnlyList<int> ClientSecondsAgo, TimeSpan? ActingIn, GoneAction Action);
+public sealed record WatchdogStatus(IReadOnlyList<WatchdogClient> Clients, TimeSpan? ActingIn, GoneAction Action);
 
 /// <summary>
 /// Watches the clients of one slot for an unattended mount (docs/specs/client-watchdog.md). It checks once a second
@@ -43,6 +44,9 @@ public sealed class ClientWatchdog : IDisposable
     private readonly Action<string> _log;
     private readonly Func<string> _slotName;
     private readonly TimeSpan _stopDeadline;
+    private readonly IProcessTable? _processes;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> _names = new();
+    private readonly HashSet<long> _unreadable = [];
     private readonly Lock _gate = new();
     private readonly Owner?[] _owners = new Owner?[2];
     private readonly bool[] _stopping = new bool[2];
@@ -73,10 +77,12 @@ public sealed class ClientWatchdog : IDisposable
     /// <param name="log">The mount's monitor.</param>
     /// <param name="slotName">The slot's name for messages.</param>
     /// <param name="stopDeadline">How long a stop may take before it is taken to have failed; 20 seconds if null.</param>
+    /// <param name="processes">Tells whether a client's program is still running (Rule 3); null for no such check.</param>
     public ClientWatchdog(int slot, IWatchdogTarget target, ConnectionRegistry clients, Func<WatchdogSettings> settings,
         Func<long> ticks, long ticksPerSecond, IAlertService? alerts, Action<string> log, Func<string> slotName,
-        TimeSpan? stopDeadline = null)
+        TimeSpan? stopDeadline = null, IProcessTable? processes = null)
     {
+        _processes = processes;
         _stopDeadline = stopDeadline ?? TimeSpan.FromSeconds(20);
         _slot = slot;
         _target = target;
@@ -136,14 +142,23 @@ public sealed class ClientWatchdog : IDisposable
     /// <summary>A client has disconnected or been released: whatever axis it moved is stopped at once.</summary>
     public void ClientGone(long client)
     {
-        if (!_settings().On) return;
+        if (_settings().On) ReleaseOwner(client, "disconnected");
+    }
+
+    // Stops what the client was moving. True if an axis was still moving and a stop was started.
+    private bool ReleaseOwner(long client, string why)
+    {
+        var stopping = false;
         for (var i = 0; i < 2; i++)
         {
             Owner? owner;
             lock (_gate) owner = _owners[i];
             // A park, a limit or a fault may have ended the move since: nothing then is left to stop.
-            if (owner?.Client == client && SafeRate((Axis)i) != 0) Stop((Axis)i, owner, "disconnected");
+            if (owner?.Client != client || SafeRate((Axis)i) == 0) continue;
+            Stop((Axis)i, owner, why);
+            stopping = true;
         }
+        return stopping;
     }
 
     /// <summary>Someone used the web pages: a command, or Keep going. Counts as a client being there.</summary>
@@ -164,9 +179,10 @@ public sealed class ClientWatchdog : IDisposable
         var settings = _settings();
         if (!settings.On) return new WatchdogStatus([], null, settings.GoneAction);
         var now = _ticks();
-        int[] ago =
+        WatchdogClient[] ago =
         [
-            .. _clients.Snapshot().Select(c => c.InCall ? 0 : (int)Math.Max(0, (now - c.LastCallTicks) / _perSecond))
+            .. _clients.Snapshot().Select(c => new WatchdogClient(
+                c.Identity?.Name, c.InCall ? 0 : (int)Math.Max(0, (now - c.LastCallTicks) / _perSecond)))
         ];
         TimeSpan? acting = null;
         if (Armed(settings) && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor) && settings.GoneMinutes is { } gone)
@@ -201,6 +217,7 @@ public sealed class ClientWatchdog : IDisposable
                 return;
             }
             var now = _ticks();
+            if (settings.WatchProcesses && _processes is not null) CheckPrograms();
             for (var i = 0; i < 2; i++)
                 CheckMove((Axis)i, settings, now);
             CheckGone(settings, now);
@@ -209,6 +226,49 @@ public sealed class ClientWatchdog : IDisposable
         {
             System.Diagnostics.Trace.TraceError("Client watchdog {0}: {1}", _slot, e.Message);
         }
+    }
+
+    // Rule 3: a client whose program has gone is gone, whatever it did last. Its calls no longer count, and an axis
+    // it moved is stopped now. It is not a disconnect: the mount stays as it is.
+    private void CheckPrograms()
+    {
+        var known = _clients.Snapshot();
+        foreach (var client in known.Where(c => c.Unreadable && _unreadable.Add(c.Client)))
+            _log($"Watchdog: could not tell which program client {client.Client} is; its calls are all there is to go by");
+        foreach (var program in known.Where(c => c.Identity is not null).GroupBy(c => c.Identity!.Pid))
+        {
+            var identity = program.First().Identity!;
+            foreach (var client in program) _names[client.Client] = identity.Name;
+            var running = true;
+            try
+            {
+                running = _processes!.IsRunning(identity);
+            }
+            catch (Exception e)
+            {
+                _log($"Watchdog: asking whether {identity.Name} is running failed: {e.Message}");
+            }
+            if (running) continue;
+            var stopping = false;
+            foreach (var client in program)
+            {
+                stopping |= ReleaseOwner(client.Client, "exited");
+                _clients.Forget(client.Client);
+            }
+            Raise(AlertCatalog.WatchdogExited(_slot),
+                $"{_slotName()} · {identity.Name} exited" + (stopping ? "; the axis it was moving is being stopped" : ""),
+                AlertSeverity.Info);
+        }
+    }
+
+    // What a client is called in a message: its program, if known.
+    private string NameOf(long client)
+    {
+        if (_names.TryGetValue(client, out var known)) return known;
+        var found = _clients.Snapshot().FirstOrDefault(c => c.Client == client).Identity?.Name;
+        if (found is null) return $"client {client}";
+        _names[client] = found;
+        return found;
     }
 
     private double SafeRate(Axis axis)
@@ -511,7 +571,7 @@ public sealed class ClientWatchdog : IDisposable
                 lock (_gate)
                     if (_owners[(int)axis] == owner) _owners[(int)axis] = null;
                 Raise(AlertCatalog.WatchdogMoveAxis(_slot),
-                    $"{_slotName()} · MoveAxis stopped: client {owner.Client} {why} " +
+                    $"{_slotName()} · MoveAxis stopped: {NameOf(owner.Client)} {why} " +
                     $"(axis {(int)axis + 1} at {Degrees(owner.Rate)}°/s)");
                 return;
             }
@@ -525,7 +585,7 @@ public sealed class ClientWatchdog : IDisposable
             }
             lock (_gate) Array.Clear(_owners);
             Raise(AlertCatalog.WatchdogFailed(_slot),
-                $"{_slotName()} · MoveAxis not confirmed stopped: client {owner.Client} {why}. " +
+                $"{_slotName()} · MoveAxis not confirmed stopped: {NameOf(owner.Client)} {why}. " +
                 "Both axes were told to stop. Check the mount, or switch it off");
             Raise(AlertCatalog.StopUnconfirmed(_slot),
                 $"{_slotName()} has not confirmed that it stopped and may still be moving. Check it, or switch it off");
@@ -536,12 +596,12 @@ public sealed class ClientWatchdog : IDisposable
         }
     }
 
-    private void Raise(string key, string message)
+    private void Raise(string key, string message, AlertSeverity severity = AlertSeverity.Critical)
     {
         _log($"Watchdog: {message}");
         try
         {
-            _alerts?.Raise(key, AlertSeverity.Critical, _slot, "Watchdog", message);
+            _alerts?.Raise(key, severity, _slot, "Watchdog", message);
         }
         catch (Exception e)
         {

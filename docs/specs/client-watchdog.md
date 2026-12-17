@@ -1,6 +1,6 @@
-# GS.Mounts client watchdog, Rules 1 and 2: design
+# GS.Mounts client watchdog, Rules 1, 2 and 3: design
 
-Dec 16, 2026 · @rob · from the owner's spec "GS.Mounts client watchdog — spec"
+Dec 16, 2026 · @rob · from the owner's spec "GS.Mounts client watchdog — spec". Rules 1 and 2 are built (`229ae6f`); Rule 3 is added below (Dec 16, after the feasibility spike).
 
 ## Why
 
@@ -12,10 +12,25 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 - **Rule 2:** an unparked mount with a client that has been quiet, and no web UI use, for the gone-time is parked, or has tracking stopped, after a warning.
 - Per-slot settings and a card on the slot's Setup page, the five alert keys, a status line with **Keep going**, logging, strings in five languages, help.
 
-## Not in this build (the owner's call, Dec 16)
+## Rule 3: a client process that has exited (added Dec 16)
 
-- **Rule 3**, noticing a client process that has exited. Its way of getting the caller's process id from a COM call is unproven, so it is a separate feasibility step. Until it lands, a crashed client is caught by Rule 1 (after the timeout) and Rule 2 (after the gone-time).
-- So `WatchProcesses`, the process id and name on the client entry, and `slot{n}.watchdog.exited` are not added now. A setting that does nothing would mislead.
+**Spike result.** A COM call into the server can be traced to its calling program: `I_RpcBindingInqLocalClientPID` (called with a null binding inside a served call) returned the PowerShell client's process id on every call, on the server's MTA thread. Tried with PowerShell only; NINA and other clients are checked by hand. `ClientProcesses.TryGetCallerPid` already holds that call.
+
+**Behavior.** With `WatchProcesses` on, a client whose program has exited is treated as gone within about a second, not after the MoveAxis timeout or the gone-time:
+
+- If it owned a moving axis, that axis is stopped at once, as when an owner disconnects, raising `slot{n}.watchdog.moveaxis` (Critical) worded "NINA exited".
+- Its entry is dropped, so its last call, and any call that was in progress when it died, no longer count as activity.
+- An Info alert `slot{n}.watchdog.exited` names the program.
+- It is **not** a disconnect: the mount stays connected and tracking, and Rule 2 still parks it after the gone-time. Closing the mount belongs to a client's own disconnect, and a crash is not one.
+
+**Identifying the program.** The first call from a client instance reads the caller's process id once and stores it on the entry, with the process's name and start time (read through a limited-query handle). Later calls only read the stored value, so the call path gains no system call. The start time guards against a reused process id. A process id that cannot be read (the caller is not on this computer, or Windows does not say) or a process that cannot be opened (an elevated client under a non-elevated server) is logged once for that instance and left unwatched; Rules 1 and 2 still cover it. Several instances in one program share one id and go together.
+
+**Names everywhere.** Alert messages and the state line show the program name where Rules 1 and 2 said "A client": "Clients: NINA 2 s ago, PHD2 1 s ago". The name is the program's file name without a path or an extension.
+
+**Setting.** `WatchProcesses`, on by default (only has an effect when the watchdog is on), a checkbox on the card with a tip in five languages. An old file loads with it on.
+
+## Not in the watchdog
+
 - Out of scope as in the spec: GoTo slews and pulse guides, motion the mount reports as idle, Alpaca.
 
 ## How it works
@@ -44,6 +59,7 @@ A new `WatchdogSettings` record on `SlotSettings`, so an old file loads with the
 | `GoneAction` | Park | Park, Stop tracking, Alert only |
 | `WarnMinutes` | 5 | 0–30, less than `GoneMinutes` |
 | `UiCountsAsPresence` | on | |
+| `WatchProcesses` | on | |
 
 The validator checks the ranges. **Park** is offered only when the slot has a park position; without one the default is **Stop tracking** and Park is greyed out. The card is "Client watchdog" on the slot's Setup page, in the usual field-help style.
 
@@ -55,8 +71,9 @@ The validator checks the ranges. **Park** is offered only when the slot has a pa
 | `slot{n}.watchdog.warn` | Warning | Condition | Rule 2 will act soon; resolved by activity, or when it acts |
 | `slot{n}.watchdog.gone` | Critical | Event | Rule 2 parked, stopped tracking, or found every client gone (Alert only) |
 | `slot{n}.watchdog.failed` | Critical | Event | A watchdog park or stop did not complete |
+| `slot{n}.watchdog.exited` | Info | Event | Rule 3: a client's program exited (names it, and whether an axis was stopped) |
 
-All four are in the phone alerts' **Faults** group (my call), so they reach the phone with the owner's channels; Critical goes to every channel that is on. Messages name the client and the time: "GS Mount 1 · MoveAxis stopped: NINA made no call for 10 s (axis 1 at 2.0°/s)". The client's name is not known until Rule 3's process lookup, so until then messages say "A client" with its instance number.
+The first four are in the phone alerts' **Faults** group (my call), so they reach the phone with the owner's channels; Critical goes to every channel that is on. `exited` is in no phone group: a program closing normally would be noise on the phone, and a stopped axis already raises `moveaxis`. Messages name the client and the time: "GS Mount 1 · MoveAxis stopped: NINA made no call for 10 s (axis 1 at 2.0°/s)". A client whose program is not known (process lookup off or failed) is named "A client" with its instance number.
 
 **Logging:** each owner change, timer arm and disarm, warning and action goes to the mount monitor; each stamp does not.
 
@@ -70,7 +87,8 @@ All four are in the phone alerts' **Faults** group (my call), so they reach the 
 
 ## My calls, for the owner to check
 
-- Rule 3 and `WatchProcesses` deferred, as above.
+- Rule 3 is built on the spike's result. A client's exit is not a disconnect (the mount is not closed), and it does not shorten Rule 2's gone-time.
+- `exited` is Info and in no phone group.
 - Both `MoveAxis` entry points that carry a client instance id (the ASCOM one and the mount API's `AxisSlew`) set an owner.
 - The watchdog's alerts go in the Faults phone group.
 - "No setup wizard running" is dropped from the guards: the wizard only writes settings and never connects or moves a mount. The other three guards stay.
@@ -80,4 +98,6 @@ All four are in the phone alerts' **Faults** group (my call), so they reach the 
 
 With the Simulator, a fake clock and a fake process-free client registry: a silent client's axis stops at the timeout (±1 s) while a polling client's is never stopped; another client's calls do not keep it alive; `MoveAxis(0)` or abort stops the watch; the owner disconnecting stops the axis at once; a stop that does not take is re-sent, then both axes stop and `failed` is raised; Rule 2's warning at `GoneMinutes − WarnMinutes` and action at `GoneMinutes`, cancelled by a client call or **Keep going**; never armed for a slot only the web UI used, a parked mount, or during auto-home, PEC capture or spiral search; a failed park turns tracking off and stops both axes; a call in progress counts as activity; a wake restarts timers; the stamp adds no measurable time to `PulseGuide`.
 
-**By hand, on a Sky-Watcher mount:** manual `MoveAxis` from NINA then suspend NINA's process: the axis stops at the timeout; close NINA after a sequence leaving the mount tracking: warning at 25 min, park at 30, phone alert received; same, but touch the web UI at 27 min: no park.
+Rule 3, with a fake process table (no real processes): an owner whose program exits has its axis stopped within about a second and `moveaxis` raised naming it; a program exit with no owned axis only drops the entry and raises `exited`; a call in progress from an exited program stops blocking Rule 2; a reused process id (same id, different start time) counts as exited; an unreadable id or unopenable process is logged once and left to Rules 1 and 2; off means no lookup at all; the process id is read once per instance, not per call. One slow test uses a real short-lived child process. The exit does not disconnect or close the mount.
+
+**By hand, on a Sky-Watcher mount:** Rule 3: start a `MoveAxis` from NINA and kill NINA from Task Manager: the axis stops within a couple of seconds, and the alert names NINA; manual `MoveAxis` from NINA then suspend NINA's process: the axis stops at the timeout; close NINA after a sequence leaving the mount tracking: warning at 25 min, park at 30, phone alert received; same, but touch the web UI at 27 min: no park.

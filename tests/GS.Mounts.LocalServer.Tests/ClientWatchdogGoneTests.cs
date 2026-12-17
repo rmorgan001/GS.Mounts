@@ -423,7 +423,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
         _r.Pass(2);
 
         var early = _r.Dog.Status();
-        early.ClientSecondsAgo.Order().ToArray().ShouldBe([2, 12]);
+        early.Clients.Select(c => c.SecondsAgo).Order().ToArray().ShouldBe([2, 12]);
         early.ActingIn.ShouldBeNull();
 
         _r.Pass(26 * Minute);
@@ -438,7 +438,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     {
         _r.Settings = new WatchdogSettings { On = false };
 
-        _r.Dog.Status().ClientSecondsAgo.ShouldBeEmpty();
+        _r.Dog.Status().Clients.ShouldBeEmpty();
         _r.Dog.Status().ActingIn.ShouldBeNull();
     }
 }

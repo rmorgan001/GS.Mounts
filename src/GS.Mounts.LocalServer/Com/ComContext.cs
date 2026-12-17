@@ -23,8 +23,16 @@ using GS.Mounts.LocalServer.Sessions;
 namespace GS.Mounts.LocalServer.Com;
 
 /// <summary>What every served object is given. COM objects hold nothing else but who they are (ADR rule 6).</summary>
+/// <param name="Lifetime">The server's lifetime.</param>
+/// <param name="Slots">The slots.</param>
+/// <param name="Monitor">The monitor.</param>
+/// <param name="Settings">The settings.</param>
+/// <param name="Clock">The clock.</param>
+/// <param name="Processes">Names a calling program; null names none.</param>
+/// <param name="CallerPid">The process id of the caller of the call being served; null uses Windows' answer.</param>
 public sealed record ComContext(
-    ServerLifetime Lifetime, SlotManager Slots, IMonitor Monitor, ISettingsService Settings, IMountClock Clock)
+    ServerLifetime Lifetime, SlotManager Slots, IMonitor Monitor, ISettingsService Settings, IMountClock Clock,
+    IProcessTable? Processes = null, Func<int?>? CallerPid = null)
 {
     /// <summary>The saved observing sites, or null if there are none to link to.</summary>
     public Abstractions.Sites.ISiteManager? Sites { get; init; }

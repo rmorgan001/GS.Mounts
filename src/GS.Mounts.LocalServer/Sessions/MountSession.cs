@@ -261,6 +261,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (services.Settings.GetSlot(slot).ShowPecTab) _ = Pec;
     }
 
+    private static readonly IProcessTable Programs = new Com.WindowsProcessTable();
+
+    // The settings that say whether calls are recorded, and whether the programs behind them are looked up.
+    private void WatchClients(WatchdogSettings watchdog)
+    {
+        _clients.Enabled = watchdog.On;
+        _clients.WatchProcesses = watchdog.On && watchdog.WatchProcesses;
+    }
+
     // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
     private void StartWatchdog(ActiveMount mount)
     {
@@ -268,7 +277,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 services.Settings.GetSlot(slot).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position), _clients,
             () => services.Settings.GetSlot(slot).Watchdog, services.Clock.GetTimestamp,
             services.Clock.TimestampFrequency, services.Alerts, message => Log(message),
-            () => SlotLabel.ChooserName(slot));
+            () => SlotLabel.ChooserName(slot), processes: Programs);
         // Unparked by anyone: the time before it acts starts again.
         mount.Layer.ParkedChanged += (_, parked) =>
         {
@@ -291,7 +300,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         // A link chosen again ends the notice that a client took it away.
         var settings = services.Settings.GetSlot(slot);
-        _clients.Enabled = settings.Watchdog.On;
+        WatchClients(settings.Watchdog);
         if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         _connection?.Apply();
         // PEC switched off stops a curve playing; nothing else can then switch it off.
@@ -342,7 +351,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The same without waiting.</summary>
     public Task ConnectAsync(long client) => Enqueue(client, () =>
     {
-        _clients.Enabled = services.Settings.GetSlot(slot).Watchdog.On;
+        WatchClients(services.Settings.GetSlot(slot).Watchdog);
         if (_connection is null)
         {
             try

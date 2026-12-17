@@ -78,13 +78,14 @@ internal sealed class WatchdogRig : IDisposable
     public long Now { get; set; } = 1_000_000;
     public FakeWatchdogTarget Target { get; } = new();
     public ConnectionRegistry Clients { get; } = new();
+    public FakeProcessTable Processes { get; } = new();
     public AlertService Alerts { get; } = new(new RecordingMonitor());
     public List<string> Log { get; } = [];
     public WatchdogSettings Settings { get; set; } = new() { On = true };
     public ClientWatchdog Dog { get; }
 
     public WatchdogRig(TimeSpan? stopDeadline = null) => Dog = new ClientWatchdog(1, Target, Clients, () => Settings,
-        () => Now, PerSecond, Alerts, Log.Add, () => "GS Mount 1", stopDeadline);
+        () => Now, PerSecond, Alerts, Log.Add, () => "GS Mount 1", stopDeadline, Processes);
 
     /// <summary>Moves the clock, then checks, once a second as the timer does.</summary>
     public void Pass(double seconds)
@@ -105,5 +106,33 @@ internal sealed class WatchdogRig : IDisposable
     {
         Dog.Dispose();
         Alerts.Dispose();
+    }
+}
+
+/// <summary>A process table with no real processes: what is added is running until it exits.</summary>
+internal sealed class FakeProcessTable : IProcessTable
+{
+    private readonly Dictionary<int, ProcessIdentity> _running = [];
+
+    public int IdentifyCalls { get; private set; }
+    public int IsRunningCalls { get; private set; }
+    public bool Throw { get; set; }
+
+    public void Add(ProcessIdentity identity) => _running[identity.Pid] = identity;
+    public void Exit(int pid) => _running.Remove(pid);
+    public void ReplaceStart(int pid) => _running[pid] = _running[pid] with { StartTicks = _running[pid].StartTicks + 1 };
+
+    public ProcessIdentity? Identify(int pid)
+    {
+        IdentifyCalls++;
+        if (Throw) throw new InvalidOperationException("table down");
+        return _running.GetValueOrDefault(pid);
+    }
+
+    public bool IsRunning(ProcessIdentity identity)
+    {
+        IsRunningCalls++;
+        if (Throw) throw new InvalidOperationException("table down");
+        return _running.TryGetValue(identity.Pid, out var now) && now.StartTicks == identity.StartTicks;
     }
 }

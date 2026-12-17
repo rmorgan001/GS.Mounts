@@ -27,9 +27,9 @@
     @if (Watchdog is { } watching)
     {
         @* The programs talking to the mount, and, once the watchdog is about to act, how long is left. *@
-        @if (watching.ClientSecondsAgo.Count > 0)
+        @if (watching.Clients.Count > 0)
         {
-            <span class="watchdog-clients" data-watchdog="clients">@Text["WatchdogClients", string.Join(", ", watching.ClientSecondsAgo.Order().Select(s => Text["WatchdogAgo", s].Value))]</span>
+            <span class="watchdog-clients" data-watchdog="clients">@Text["WatchdogClients", string.Join(", ", watching.Clients.OrderBy(c => c.SecondsAgo).Select(c => c.Name is { } name ? Text["WatchdogAgoNamed", name, c.SecondsAgo].Value : Text["WatchdogAgo", c.SecondsAgo].Value))]</span>
         }
         @if (watching.ActingInSeconds is { } left)
         {

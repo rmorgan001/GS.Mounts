@@ -556,6 +556,10 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     /// <summary>Using the web pages counts as being there.</summary>
     public bool WatchdogUi { get; set; } = true;
+
+    /// <summary>A client whose program has exited is noticed within a second.</summary>
+    public bool WatchdogProcesses { get; set; } = true;
+
     public bool AllowRawCommands { get; set; }
 
     /// <summary>The driver's fields by key, as text; empty leaves the driver's default.</summary>
@@ -721,6 +725,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         WatchdogPark = s.Watchdog.ParkName ?? "";
         WatchdogWarn = Text(s.Watchdog.WarnMinutes);
         WatchdogUi = s.Watchdog.UiCountsAsPresence;
+        WatchdogProcesses = s.Watchdog.WatchProcesses;
         AllowRawCommands = s.AllowRawCommands;
         Fields.Clear();
         foreach (var field in Drivers.SelectMany(d => d.Fields))
@@ -948,7 +953,8 @@ public sealed class SlotSetupViewModel : ObservableObject
                 GoneAction = WatchdogAction,
                 ParkName = WatchdogPark.Length == 0 ? null : WatchdogPark,
                 WarnMinutes = Whole(WatchdogWarn, "Warning time"),
-                UiCountsAsPresence = WatchdogUi
+                UiCountsAsPresence = WatchdogUi,
+                WatchProcesses = WatchdogProcesses
             },
             Health = Thresholds(),
             AllowRawCommands = AllowRawCommands,
