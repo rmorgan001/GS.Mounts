@@ -470,6 +470,20 @@ public sealed class ClientWatchdog : IDisposable
             return;
         }
         Raise(AlertCatalog.WatchdogGone(_slot), $"{name} · tracking stopped: {quiet}");
+        await CloseIfUnusedAsync().ConfigureAwait(false);
+    }
+
+    // The watchdog has made the mount safe: if no client is left to want it, it is let go, as a disconnect would.
+    private async Task CloseIfUnusedAsync()
+    {
+        try
+        {
+            await _target.CloseIfUnusedAsync().ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            _log($"Watchdog: closing the unused mount failed: {e.Message}");
+        }
     }
 
     private bool Attempt(Action action, string what)
@@ -521,6 +535,7 @@ public sealed class ClientWatchdog : IDisposable
         if (parked)
         {
             Raise(AlertCatalog.WatchdogGone(_slot), $"{name} · parked: {quiet}");
+            await CloseIfUnusedAsync().ConfigureAwait(false);
             return;
         }
         Fail(name, "could not park", quiet);

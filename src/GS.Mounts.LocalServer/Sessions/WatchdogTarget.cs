@@ -51,6 +51,9 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
     public bool Busy => mount.Layer.Motions.AutoHome || session.PecCapturing;
 
     /// <inheritdoc/>
+    public Task CloseIfUnusedAsync() => session.CloseIfUnusedAsync(mount);
+
+    /// <inheritdoc/>
     public Task<bool> StopAxisAsync(Axis axis) => Task.Run(async () =>
     {
         // No move by command: a park, a slew or a limit has the axis, and is not the watchdog's to end.

@@ -63,6 +63,15 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
         return Task.FromResult(true);
     }
 
+    /// <summary>How many times it was asked to close the mount if nobody uses it.</summary>
+    public int Closes { get; private set; }
+
+    public Task CloseIfUnusedAsync()
+    {
+        Closes++;
+        return Task.CompletedTask;
+    }
+
     public void StopTracking()
     {
         Calls.Add("stop tracking");

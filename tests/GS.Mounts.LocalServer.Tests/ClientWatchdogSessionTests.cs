@@ -237,6 +237,47 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task The_target_closes_a_mount_nobody_is_connected_to()
+    {
+        var telescope = Tracking();
+        var target = Target();
+        Session.Release(telescope.InstanceId);
+        Wait(() => !Session.Clients.Contains(telescope.InstanceId), "the client to be dropped");
+
+        await target.CloseIfUnusedAsync();
+
+        Session.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_target_leaves_a_mount_open_while_a_client_is_connected()
+    {
+        var telescope = Tracking();
+        var other = Connect();
+
+        await Target().CloseIfUnusedAsync();
+
+        Session.IsOpen.ShouldBeTrue();
+        GC.KeepAlive(telescope);
+        GC.KeepAlive(other);
+    }
+
+    [Fact]
+    public async Task A_target_of_a_mount_since_closed_closes_nothing_else()
+    {
+        var telescope = Tracking();
+        var old = Target();
+        telescope.Connected = false;
+        Wait(() => !Session.IsOpen, "the mount to close");
+        var next = Connect();
+
+        await old.CloseIfUnusedAsync();
+
+        Session.IsOpen.ShouldBeTrue();
+        GC.KeepAlive(next);
+    }
+
+    [Fact]
     public void A_clean_disconnect_of_the_last_client_still_closes_a_tracking_mount()
     {
         var telescope = Tracking();

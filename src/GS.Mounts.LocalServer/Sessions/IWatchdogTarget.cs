@@ -55,4 +55,10 @@ public interface IWatchdogTarget
 
     /// <summary>Switches tracking off.</summary>
     void StopTracking();
+
+    /// <summary>
+    /// Closes the mount if no client is connected to it, as the last client's disconnect would have. Does nothing
+    /// when one is, or when this is no longer the open mount.
+    /// </summary>
+    Task CloseIfUnusedAsync();
 }

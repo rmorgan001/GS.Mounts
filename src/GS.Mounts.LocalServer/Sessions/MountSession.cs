@@ -400,6 +400,14 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         Close();
     });
 
+    /// <summary>Closes the given mount if no client is connected to it: it is the one open, and nobody wants it.</summary>
+    public Task CloseIfUnusedAsync(ActiveMount mount) => Enqueue(0, () =>
+    {
+        if (_clients.Count != 0 || !ReferenceEquals(_connection?.Mount, mount)) return;
+        Log("Closed: nobody is connected and the watchdog has dealt with the mount");
+        Close();
+    });
+
     /// <summary>A client has gone without disconnecting. Does not wait, as it is called from a finalizer.</summary>
     public void Release(long client)
     {

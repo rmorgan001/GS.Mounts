@@ -268,6 +268,41 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
+    public void A_park_by_the_watchdog_closes_a_mount_nobody_uses()
+    {
+        _r.Pass(31 * Minute);
+
+        _r.Target.Calls.ShouldBe(["park"]);
+        SessionHarness.Until(() => _r.Target.Closes == 1, "the mount to be closed");
+    }
+
+    [Fact]
+    public void Stopping_tracking_closes_it_too()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.StopTracking };
+
+        _r.Pass(31 * Minute);
+
+        SessionHarness.Until(() => _r.Target.Closes == 1, "the mount to be closed");
+    }
+
+    [Fact]
+    public void An_alert_only_slot_and_a_failed_park_leave_the_mount_open()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.AlertOnly };
+        _r.Pass(31 * Minute);
+        _r.Settings = new WatchdogSettings { On = true };
+        _r.Target.OnPark = () => Task.FromResult(false);
+        _r.Call(1);
+
+        _r.Pass(31 * Minute);
+
+        _r.Target.Calls.ShouldContain("stop tracking");
+        Thread.Sleep(200);
+        _r.Target.Closes.ShouldBe(0);
+    }
+
+    [Fact]
     public void A_move_in_progress_is_stopped_before_the_park()
     {
         _r.Target.Rates[0] = 1.5;
