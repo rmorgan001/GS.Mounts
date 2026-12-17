@@ -187,6 +187,18 @@ public sealed record SlotSettings
     /// </summary>
     public bool PhoneAccess { get; init; }
 
+    /// <summary>The rate of the hand control's Guide chip on a phone, in times the sidereal rate.</summary>
+    public double HandGuideRate { get; init; } = 1;
+
+    /// <summary>The rate of the Center chip, in times the sidereal rate.</summary>
+    public double HandCenterRate { get; init; } = 16;
+
+    /// <summary>The rate of the Find chip, in times the sidereal rate.</summary>
+    public double HandFindRate { get; init; } = 128;
+
+    /// <summary>The rate of the Slew chip, in times the sidereal rate; 0 is the mount's fastest.</summary>
+    public double HandSlewRate { get; init; }
+
     /// <summary>The least angle a home sensor may be said to be at, as GSServer's list.</summary>
     public const double LeastSensorDegrees = 85;
 

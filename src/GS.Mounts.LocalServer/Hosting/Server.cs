@@ -83,7 +83,7 @@ internal static class Server
         Abstractions.Settings.ISettingsService settings, Abstractions.Settings.ISecretStore secrets, DataLocation location,
         MountMonitor monitor)
     {
-        if (!settings.Server.LanEnabled) return null;
+        if (!settings.Server.LanEnabled || !settings.Server.HttpsEnabled) return null;
         void Say(string text) => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, text);
         try
         {

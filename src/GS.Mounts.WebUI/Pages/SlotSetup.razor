@@ -554,6 +554,21 @@ else
                         </FieldHelp>
                     }
                 </div>
+                <h4>@Text["HandRates"]</h4>
+                <div class="rates">
+                    <FieldHelp About="@Text["HcGuide"].Value" Note="@Text["TipHandRate"]">
+                        <label>@Text["HcGuide"] <input @bind="_view.HandGuideRate" name="HandGuideRate" inputmode="decimal" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@Text["HcCenter"].Value" Note="@Text["TipHandRate"]">
+                        <label>@Text["HcCenter"] <input @bind="_view.HandCenterRate" name="HandCenterRate" inputmode="decimal" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@Text["HcFind"].Value" Note="@Text["TipHandRate"]">
+                        <label>@Text["HcFind"] <input @bind="_view.HandFindRate" name="HandFindRate" inputmode="decimal" /></label>
+                    </FieldHelp>
+                    <FieldHelp About="@Text["HandSlewRate"].Value" Note="@Text["TipHandSlewRate"]">
+                        <label>@Text["HandSlewRate"] <input @bind="_view.HandSlewRate" name="HandSlewRate" inputmode="decimal" /></label>
+                    </FieldHelp>
+                </div>
                 <div class="row"><button type="button" @onclick="() => _view.ResetPart(SetupPart.MoveRates)" title="@Text["HintDefaults"]">@Text["Reset"]</button></div>
             </section>
 

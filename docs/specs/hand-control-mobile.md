@@ -57,7 +57,7 @@ stages. This note records what each stage built, the rulings made on the way, an
 ## Stage 2: HTTPS on the LAN (built)
 
 - **Secure port** `ServerSettings.HttpsPort`, 5443 to start with, listening on every address, and only while network access
-  is on. The plain port still serves the pages, so a phone that has not been told to trust this computer is not shut out.
+  is on. With the secure pages on, the plain port sends `/hc` to them (stage 3); with them off, it serves the pages.
   Over plain HTTP the screen cannot be kept awake and the page cannot be put on the home screen: both need the secure one.
 - **Local authority** (`LocalCa`): ECDSA P-256, good for ten years, named `GS.Mounts Local CA - <computer>`, path length 0,
   and **name-constrained and critical** to `localhost`, the computer's name, `<name>.local`, and the private IPv4 ranges
@@ -82,11 +82,31 @@ stages. This note records what each stage built, the rulings made on the way, an
   to be typed or scanned from there; QR codes are stage 3); the authority is made on the first start with network access
   on, not before; one authority per computer, not per user.
 
-## Stage 3 (not built)
+## Stage 3 (built)
 
-Overview page QR codes (page and CA), the emergency all-stop dialog (hold Stop 2 s), the Overview warning for shut-out
-addresses, per-mount rate defaults in Server Settings, limit-blocked pad buttons with the limit name, a Guiding active
-banner, and "Slew started by client".
+- **Emergency all stop.** Stop acts the moment the finger goes down; held 2 s (a ring fills along the button; Space or Esc
+  held 2 s on a keyboard) a full-screen red dialog opens with *Stop everything* (large, top) and *Cancel*. It cancels itself
+  after 10 s (`EmergencyPrompt`). *Stop everything* does the normal stop, the mount's own emergency stop (tracking off, moves
+  and pulses not yet sent given up), lets go of what the page holds, and the status reads **Emergency stop** in red until
+  tracking is turned on again. The log says which device and address (`HandControlEmergencyStop`). This mount only.
+  *Ruling:* another phone's page is not told directly; the mount has stopped, a heartbeat does not start a move again, and
+  its status shows the mount's own state.
+- **Limit-blocked buttons.** When the nearest limit is reached and acts, the page names it under the pad ("Flip angle E limit
+  reached"). The E or W button is disabled and outlined red for a hour-angle limit, which has one direction. *Ruling:* the
+  horizon and axis-travel limits have no one direction in what the mount reports, so they are named but no button is disabled
+  (the mount layer still stops the axis there).
+- **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
+- **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
+  ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).
+- **Rates.** Each mount's setup page, in the Move rates card, has the four chips' rates in times sidereal (1, 16, 128, and 0 =
+  the mount's fastest), kept to the slowest and fastest the mount has. *Ruling:* on the mount's setup page and not Server
+  Settings: they are per mount, and that page already holds the mount's rates.
+- **Overview** shows, when network access is on, a QR code for each mount that lets phones in and a "Trust this server" code
+  (the certificate, over HTTP). The codes are drawn here (`Net.Codecrete.QrCodeGenerator`, MIT, no dependencies) and carry
+  no PIN. The Overview also warns of addresses shut out for wrong PINs.
+- **Plain to secure.** With the secure pages on (`HttpsEnabled`, on to start with; off in Server Settings) a phone that asks
+  for `/hc` over HTTP is sent to HTTPS (307). The certificate, the manifest, the icons and the scripts stay on HTTP, so a new
+  phone can fetch the certificate first. This computer is never redirected.
 
 ## By hand, on a phone and a real mount
 

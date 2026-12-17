@@ -1932,4 +1932,64 @@
   <data name="ServerAuthorityAddress" xml:space="preserve">
     <value>要让手机信任此电脑，请在手机上打开 {0} 并安装证书。</value>
   </data>
+  <data name="HcEmergencyStop" xml:space="preserve">
+    <value>紧急停止</value>
+  </data>
+  <data name="HcEmergencyTitle" xml:space="preserve">
+    <value>停止此赤道仪上的一切？</value>
+  </data>
+  <data name="HcEmergencyText" xml:space="preserve">
+    <value>运动将停止，跟踪将关闭。在您重新开启跟踪之前，不会自动重新开始。</value>
+  </data>
+  <data name="HcStopEverything" xml:space="preserve">
+    <value>全部停止</value>
+  </data>
+  <data name="HcEmergencyHold" xml:space="preserve">
+    <value>按住停止 2 秒：紧急停止</value>
+  </data>
+  <data name="HcGuidingActive" xml:space="preserve">
+    <value>正在导星</value>
+  </data>
+  <data name="HcSlewStartedBy" xml:space="preserve">
+    <value>由 {0} 开始转动</value>
+  </data>
+  <data name="HcSlewStartedByClient" xml:space="preserve">
+    <value>由客户端开始转动</value>
+  </data>
+  <data name="HcClientsShort" xml:space="preserve">
+    <value>客户端</value>
+  </data>
+  <data name="HcGuidingWord" xml:space="preserve">
+    <value>导星</value>
+  </data>
+  <data name="HandRates" xml:space="preserve">
+    <value>手动控制按钮（恒星速率倍数）</value>
+  </data>
+  <data name="TipHandRate" xml:space="preserve">
+    <value>此按钮在手机手动控制上按住时移动赤道仪的速度，以恒星速率的倍数表示。会限制在赤道仪最慢和最快的速率之内。</value>
+  </data>
+  <data name="TipHandSlewRate" xml:space="preserve">
+    <value>“转动”按钮移动赤道仪的速度，以恒星速率的倍数表示。0 表示赤道仪的最快速率。</value>
+  </data>
+  <data name="PhoneLinksTitle" xml:space="preserve">
+    <value>手机和平板</value>
+  </data>
+  <data name="PhoneLinksNote" xml:space="preserve">
+    <value>用手机相机对准二维码。它会打开该赤道仪的手动控制并要求输入 PIN，PIN 不在二维码中。</value>
+  </data>
+  <data name="PhoneLinksTrust" xml:space="preserve">
+    <value>信任此服务器</value>
+  </data>
+  <data name="PhoneLinksTrustNote" xml:space="preserve">
+    <value>每部手机只需一次，在打开第一个页面前：安装使安全地址可被信任的证书。</value>
+  </data>
+  <data name="HttpsEnabled" xml:space="preserve">
+    <value>面向手机的安全页面（https）</value>
+  </data>
+  <data name="HttpsEnabledNote" xml:space="preserve">
+    <value>开启：手机会被引导到安全页面，在手机信任此电脑后，这些页面可保持屏幕常亮并可添加到主屏幕。关闭：手机使用普通页面。下次启动时生效。</value>
+  </data>
+  <data name="HandSlewRate" xml:space="preserve">
+    <value>转动（0 = 赤道仪最大值）</value>
+  </data>
 </root>

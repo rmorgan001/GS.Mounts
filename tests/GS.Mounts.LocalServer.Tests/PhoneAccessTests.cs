@@ -95,4 +95,24 @@ public sealed class PhoneAccessTests : IDisposable
         PhoneAccess.Listed(true, _h.Settings, [1, 2, 3, 4]).ShouldBe([1, 3]);
         PhoneAccess.Listed(false, _h.Settings, [1, 2, 3, 4]).ShouldBe([1, 2, 3, 4]);
     }
+
+    [Theory]
+    [InlineData("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605", "iPhone")]
+    [InlineData("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)", "iPad")]
+    [InlineData("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120", "Android")]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Windows")]
+    [InlineData("", "device")]
+    [InlineData(null, "device")]
+    [InlineData("curl/8.0", "device")]
+    public void The_device_is_named_shortly_for_the_log(string? agent, string expected)
+    {
+        PhoneAccess.DeviceOf(agent).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void The_log_says_the_device_and_the_address()
+    {
+        new CircuitOrigin { Device = "iPhone", Address = "192.168.1.40" }.Who.ShouldBe("iPhone 192.168.1.40");
+        new CircuitOrigin().Who.ShouldBe("device unknown");
+    }
 }

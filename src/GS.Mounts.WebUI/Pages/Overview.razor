@@ -3,6 +3,8 @@
 @implements IDisposable
 @inject ISlotDirectory Directory
 @inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.WebUI.ViewModels
 @using GS.Mounts.Abstractions
 
 <PageTitle>@Text["Overview"] - @Text["AppName"]</PageTitle>
@@ -48,6 +50,36 @@
         }
     </tbody>
 </table>
+@if (_links is { Any: true } links)
+{
+    <section class="phones" data-section="phones">
+        <h3>@Text["PhoneLinksTitle"]</h3>
+        @if (links.LockedOut.Count > 0)
+        {
+            <Notice Role="alert">@Text["PinLockedOut", string.Join(", ", links.LockedOut)]</Notice>
+        }
+        @if (links.Pages.Count > 0)
+        {
+            <p class="hint">@Text["PhoneLinksNote"]</p>
+            <div class="qr-row">
+                @if (links.TrustUrl is { } trust)
+                {
+                    <figure class="qr" data-qr="trust" data-url="@trust">
+                        @((MarkupString)QrSvg.Of(trust))
+                        <figcaption><strong>@Text["PhoneLinksTrust"]</strong><br /><small>@Text["PhoneLinksTrustNote"]</small></figcaption>
+                    </figure>
+                }
+                @foreach (var (slot, url) in links.Pages)
+                {
+                    <figure class="qr" data-qr="@slot" data-url="@url">
+                        @((MarkupString)QrSvg.Of(url))
+                        <figcaption>@GS.Mounts.Abstractions.SlotLabel.ChooserName(slot)<br /><small>@url</small></figcaption>
+                    </figure>
+                }
+            </div>
+        }
+    </section>
+}
 @if (_view!.HealthSlot is { } shown)
 {
     <HealthDialog @key="shown" Slot="shown" Closed="_view.CloseHealth" />
@@ -59,6 +91,8 @@
 
     private readonly CancellationTokenSource _closed = new();
     private OverviewViewModel? _view;
+    private PhoneLinks? _links;
+    private string? _secure, _plain, _trust;
 
     // The mount's own name, driver and port; a dash for a slot with no driver.
     private static string Details(SlotOverview slot) =>
@@ -75,6 +109,23 @@
     {
         _view = new OverviewViewModel(Directory);
         _view.Refresh();
+        // The addresses are asked for once: finding them looks at every network adapter.
+        if (Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IServerSetup)) is GS.Mounts.Abstractions.Ui.IServerSetup setup)
+        {
+            (_plain, _secure, _trust) = (setup.PhoneAddress, setup.SecureAddress, setup.AuthorityAddress);
+        }
+        Links();
+    }
+
+    // The links to show, and who is shut out now.
+    private void Links()
+    {
+        var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
+        var setup = Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IServerSetup)) as GS.Mounts.Abstractions.Ui.IServerSetup;
+        var slots = settings is null
+            ? []
+            : _view!.Slots.Where(s => s.DriverId is not null && settings.GetSlot(s.Slot).PhoneAccess).Select(s => s.Slot);
+        _links = PhoneLinks.For(_secure, _plain, _trust, slots, setup?.LockedOut ?? []);
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -90,6 +141,7 @@
             while (await timer.WaitForNextTickAsync(_closed.Token))
             {
                 _view!.Refresh();
+                Links();
                 await InvokeAsync(StateHasChanged);
             }
         }

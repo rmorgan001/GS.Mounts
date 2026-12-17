@@ -69,6 +69,12 @@ public sealed record ServerSettings
     /// </summary>
     public int HttpsPort { get; init; } = 5443;
 
+    /// <summary>
+    /// Serve the secure pages with network access. Off, phones use the plain pages, which cannot keep the screen awake or
+    /// be put on the home screen.
+    /// </summary>
+    public bool HttpsEnabled { get; init; } = true;
+
     /// <summary>A certificate file (PFX) of the user's own for the secure pages, instead of the one made here.</summary>
     public string? CertificateFile { get; init; }
 

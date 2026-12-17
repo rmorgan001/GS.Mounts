@@ -69,6 +69,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     public IReadOnlyList<string> LockedOut => _setup.LockedOut;
 
     /// <summary>The network switch saved is not the one in use.</summary>
+    /// <summary>Whether the secure pages are served with network access.</summary>
+    public bool HttpsEnabled { get; set; } = true;
+
     /// <summary>The port of the secure pages, as typed.</summary>
     public string HttpsPort { get; set; } = "5443";
 
@@ -266,6 +269,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Port = saved.KestrelPort.ToString(CultureInfo.CurrentCulture);
         LanEnabled = saved.LanEnabled;
         NewPin = "";
+        HttpsEnabled = saved.HttpsEnabled;
         HttpsPort = saved.HttpsPort.ToString(CultureInfo.CurrentCulture);
         CertificateFile = saved.CertificateFile ?? "";
         NewCertificatePassword = "";
@@ -335,6 +339,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 StartWithWindows = StartWithWindows,
                 OpenOnFirstConnect = OpenOnFirstConnect,
                 KestrelPort = port,
+                HttpsEnabled = HttpsEnabled,
                 HttpsPort = httpsPort,
                 CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
                 VoiceOn = VoiceOn,

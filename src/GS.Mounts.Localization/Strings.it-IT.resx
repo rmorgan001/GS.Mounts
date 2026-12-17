@@ -1932,4 +1932,64 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ServerAuthorityAddress" xml:space="preserve">
     <value>Per far fidare un telefono di questo computer, apri {0} su di esso e installa il certificato.</value>
   </data>
+  <data name="HcEmergencyStop" xml:space="preserve">
+    <value>Arresto di emergenza</value>
+  </data>
+  <data name="HcEmergencyTitle" xml:space="preserve">
+    <value>Fermare tutto su questa montatura?</value>
+  </data>
+  <data name="HcEmergencyText" xml:space="preserve">
+    <value>Il movimento si ferma e l'inseguimento viene spento. Nulla riparte finché non riattivi l'inseguimento.</value>
+  </data>
+  <data name="HcStopEverything" xml:space="preserve">
+    <value>Ferma tutto</value>
+  </data>
+  <data name="HcEmergencyHold" xml:space="preserve">
+    <value>Tieni premuto Stop per 2 secondi: arresto di emergenza</value>
+  </data>
+  <data name="HcGuidingActive" xml:space="preserve">
+    <value>Guida attiva</value>
+  </data>
+  <data name="HcSlewStartedBy" xml:space="preserve">
+    <value>Puntamento avviato da {0}</value>
+  </data>
+  <data name="HcSlewStartedByClient" xml:space="preserve">
+    <value>Puntamento avviato da un client</value>
+  </data>
+  <data name="HcClientsShort" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="HcGuidingWord" xml:space="preserve">
+    <value>guida</value>
+  </data>
+  <data name="HandRates" xml:space="preserve">
+    <value>Tasti del comando manuale (volte siderale)</value>
+  </data>
+  <data name="TipHandRate" xml:space="preserve">
+    <value>Quanto velocemente questo tasto muove la montatura tenuto sul comando manuale del telefono, in multipli della velocità siderale. È limitata alle velocità più lenta e più veloce della montatura.</value>
+  </data>
+  <data name="TipHandSlewRate" xml:space="preserve">
+    <value>Quanto velocemente il tasto Puntamento muove la montatura, in multipli della velocità siderale. 0 è la velocità massima della montatura.</value>
+  </data>
+  <data name="PhoneLinksTitle" xml:space="preserve">
+    <value>Telefoni e tablet</value>
+  </data>
+  <data name="PhoneLinksNote" xml:space="preserve">
+    <value>Inquadra un codice con la fotocamera del telefono. Apre il comando manuale di quella montatura e chiede il PIN, che non è mai nel codice.</value>
+  </data>
+  <data name="PhoneLinksTrust" xml:space="preserve">
+    <value>Fidati di questo server</value>
+  </data>
+  <data name="PhoneLinksTrustNote" xml:space="preserve">
+    <value>Una volta per telefono, prima della prima pagina: installa il certificato che rende sicuro aprire l'indirizzo sicuro.</value>
+  </data>
+  <data name="HttpsEnabled" xml:space="preserve">
+    <value>Pagine sicure (https) per i telefoni</value>
+  </data>
+  <data name="HttpsEnabledNote" xml:space="preserve">
+    <value>Attivo: i telefoni sono inviati alle pagine sicure, che tengono acceso lo schermo e possono essere messe nella schermata iniziale, dopo che il telefono è stato istruito a fidarsi di questo computer. Disattivo: i telefoni usano le pagine semplici. Valido dal prossimo avvio.</value>
+  </data>
+  <data name="HandSlewRate" xml:space="preserve">
+    <value>Puntamento (0 = massimo della montatura)</value>
+  </data>
 </root>

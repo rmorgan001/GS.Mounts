@@ -1932,4 +1932,64 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ServerAuthorityAddress" xml:space="preserve">
     <value>Damit ein Telefon diesem Computer vertraut, öffnen Sie darauf {0} und installieren Sie das Zertifikat.</value>
   </data>
+  <data name="HcEmergencyStop" xml:space="preserve">
+    <value>Notstopp</value>
+  </data>
+  <data name="HcEmergencyTitle" xml:space="preserve">
+    <value>Alles an dieser Montierung stoppen?</value>
+  </data>
+  <data name="HcEmergencyText" xml:space="preserve">
+    <value>Die Bewegung stoppt und die Nachführung wird ausgeschaltet. Nichts startet von selbst wieder, bis Sie die Nachführung einschalten.</value>
+  </data>
+  <data name="HcStopEverything" xml:space="preserve">
+    <value>Alles stoppen</value>
+  </data>
+  <data name="HcEmergencyHold" xml:space="preserve">
+    <value>Stopp 2 Sekunden halten: Notstopp</value>
+  </data>
+  <data name="HcGuidingActive" xml:space="preserve">
+    <value>Nachführung aktiv</value>
+  </data>
+  <data name="HcSlewStartedBy" xml:space="preserve">
+    <value>Schwenk gestartet von {0}</value>
+  </data>
+  <data name="HcSlewStartedByClient" xml:space="preserve">
+    <value>Schwenk von einem Programm gestartet</value>
+  </data>
+  <data name="HcClientsShort" xml:space="preserve">
+    <value>Programme</value>
+  </data>
+  <data name="HcGuidingWord" xml:space="preserve">
+    <value>Nachführung</value>
+  </data>
+  <data name="HandRates" xml:space="preserve">
+    <value>Handsteuerung, Stufen (mal siderisch)</value>
+  </data>
+  <data name="TipHandRate" xml:space="preserve">
+    <value>Wie schnell diese Stufe die Montierung bewegt, wenn sie in der Handsteuerung des Telefons gehalten wird, in Vielfachen der siderischen Rate. Sie wird auf die langsamste und schnellste Rate der Montierung begrenzt.</value>
+  </data>
+  <data name="TipHandSlewRate" xml:space="preserve">
+    <value>Wie schnell die Schwenk-Stufe die Montierung bewegt, in Vielfachen der siderischen Rate. 0 ist die schnellste Rate der Montierung.</value>
+  </data>
+  <data name="PhoneLinksTitle" xml:space="preserve">
+    <value>Telefone und Tablets</value>
+  </data>
+  <data name="PhoneLinksNote" xml:space="preserve">
+    <value>Richten Sie die Kamera des Telefons auf einen Code. Er öffnet die Handsteuerung dieser Montierung und fragt nach der PIN, die nie im Code steckt.</value>
+  </data>
+  <data name="PhoneLinksTrust" xml:space="preserve">
+    <value>Diesem Server vertrauen</value>
+  </data>
+  <data name="PhoneLinksTrustNote" xml:space="preserve">
+    <value>Einmal pro Telefon, vor der ersten Seite: Es installiert das Zertifikat, das die sichere Adresse vertrauenswürdig macht.</value>
+  </data>
+  <data name="HttpsEnabled" xml:space="preserve">
+    <value>Gesicherte Seiten (https) für Telefone</value>
+  </data>
+  <data name="HttpsEnabledNote" xml:space="preserve">
+    <value>An: Telefone werden auf die gesicherten Seiten geleitet, die den Bildschirm wach halten und auf den Startbildschirm gelegt werden können, nachdem dem Telefon gesagt wurde, diesem Computer zu vertrauen. Aus: Telefone nutzen die einfachen Seiten. Gilt ab dem nächsten Start.</value>
+  </data>
+  <data name="HandSlewRate" xml:space="preserve">
+    <value>Schwenken (0 = Maximum der Montierung)</value>
+  </data>
 </root>

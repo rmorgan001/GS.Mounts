@@ -542,6 +542,15 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Phones and tablets on the network may use this mount's hand control page.</summary>
     public bool PhoneAccess { get; set; }
 
+    /// <summary>The hand control's four rates, in times sidereal, as typed.</summary>
+    public string HandGuideRate { get; set; } = "1";
+
+    public string HandCenterRate { get; set; } = "16";
+
+    public string HandFindRate { get; set; } = "128";
+
+    public string HandSlewRate { get; set; } = "0";
+
     /// <summary>Seconds of silence after which a client's MoveAxis is stopped, as typed.</summary>
     public string WatchdogTimeout { get; set; } = "10";
 
@@ -723,6 +732,10 @@ public sealed class SlotSetupViewModel : ObservableObject
         Show(s.Health);
         WatchdogOn = s.Watchdog.On;
         PhoneAccess = s.PhoneAccess;
+        HandGuideRate = Text(s.HandGuideRate);
+        HandCenterRate = Text(s.HandCenterRate);
+        HandFindRate = Text(s.HandFindRate);
+        HandSlewRate = Text(s.HandSlewRate);
         WatchdogTimeout = Text(s.Watchdog.MoveAxisTimeoutSeconds);
         WatchdogGone = s.Watchdog.GoneMinutes is { } gone ? Text(gone) : "";
         WatchdogAction = s.Watchdog.GoneAction;
@@ -950,6 +963,10 @@ public sealed class SlotSetupViewModel : ObservableObject
             },
             ControlMode = ControlMode,
             PhoneAccess = PhoneAccess,
+            HandGuideRate = Number(HandGuideRate, "The Guide rate"),
+            HandCenterRate = Number(HandCenterRate, "The Center rate"),
+            HandFindRate = Number(HandFindRate, "The Find rate"),
+            HandSlewRate = Number(HandSlewRate, "The Slew rate"),
             Watchdog = new WatchdogSettings
             {
                 On = WatchdogOn,

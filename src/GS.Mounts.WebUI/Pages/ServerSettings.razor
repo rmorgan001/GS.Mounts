@@ -69,6 +69,9 @@
             {
                 <p class="hint">@Text["ServerAuthorityAddress", authority]</p>
             }
+            <FieldHelp About="@(Text["HttpsEnabled"])" Note="@Text["HttpsEnabledNote"]">
+                <label class="check"><input type="checkbox" name="HttpsEnabled" @bind="_view.HttpsEnabled" /> @Text["HttpsEnabled"]</label>
+            </FieldHelp>
             <FieldHelp About="@(Text["HttpsPort"])" Note="@Text["HttpsPortNote"]">
                 <label>@Text["HttpsPort"] <input type="text" inputmode="numeric" name="HttpsPort" @bind="_view.HttpsPort" /></label>
             </FieldHelp>

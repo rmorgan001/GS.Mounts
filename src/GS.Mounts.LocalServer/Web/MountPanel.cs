@@ -315,6 +315,12 @@ public sealed class MountPanel(
         Attempt(() => Ui("HandControlHeartbeatLost", axis == Axis.Axis1 ? "RA" : "Dec"));
     }
 
+    public void NoteHandEmergency(string who)
+    {
+        if (monitor is null) return;
+        Attempt(() => Ui("HandControlEmergencyStop", who));
+    }
+
     public void NoteHandSpeed(int speed, bool faster)
     {
         if (monitor is null) return;

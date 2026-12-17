@@ -224,6 +224,20 @@ public sealed class ServerSetupTests : IDisposable
         secrets.Get(GS.Mounts.Abstractions.Settings.SecretNames.CertificatePassword).ShouldBe("kept");
     }
 
+    [Fact]
+    public void The_secure_pages_are_on_to_start_with_and_can_be_turned_off()
+    {
+        var view = new ServerSettingsViewModel(SetupWithPin(NewPin()));
+        view.HttpsEnabled.ShouldBeTrue();
+        _h.Settings.Server.HttpsEnabled.ShouldBeTrue();
+
+        view.HttpsEnabled = false;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.Server.HttpsEnabled.ShouldBeFalse();
+        new ServerSettingsViewModel(SetupWithPin(NewPin())).HttpsEnabled.ShouldBeFalse();
+    }
+
     // ---- The monitor, in a dialog on the logs page -----------------------------------------------------
 
     [Fact]

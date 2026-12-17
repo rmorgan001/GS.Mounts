@@ -53,13 +53,15 @@ public sealed class LanGuardTests
 
     private (HttpContext Context, bool Reached) Run(
         string path, string address = "192.168.1.20", string method = "GET", string? cookie = null, string? pin = null,
-        bool https = false)
+        bool https = false, int? httpsPort = null, string host = "192.168.1.20:5050", string? query = null)
     {
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = IPAddress.Parse(address);
         context.Request.Path = path;
         context.Request.Method = method;
         context.Request.IsHttps = https;
+        context.Request.Host = new HostString(host);
+        if (query is not null) context.Request.QueryString = new QueryString(query);
         context.Response.Body = new MemoryStream();
         if (cookie is not null) context.Request.Headers.Cookie = $"{AccessPin.CookieName}={cookie}";
         if (pin is not null)
@@ -70,7 +72,7 @@ public sealed class LanGuardTests
             context.Request.ContentLength = body.Length;
         }
         var reached = false;
-        new LanGuard(_pin, () => _lan, _phones.Contains).Check(context, () =>
+        new LanGuard(_pin, () => _lan, _phones.Contains, () => httpsPort).Check(context, () =>
         {
             reached = true;
             return Task.CompletedTask;
@@ -303,5 +305,73 @@ public sealed class LanGuardTests
     public void No_other_certificate_path_is_there(string path)
     {
         Run(path).Reached.ShouldBeFalse();
+    }
+
+    // ---- From plain to secure ---------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("/hc", "https://192.168.1.20:5443/hc")]
+    [InlineData("/hc/1", "https://192.168.1.20:5443/hc/1")]
+    public void With_the_secure_pages_on_a_phone_that_asks_the_plain_ones_is_sent_to_them(string path, string expected)
+    {
+        var (context, reached) = Run(path, httpsPort: 5443);
+
+        reached.ShouldBeFalse();
+        context.Response.StatusCode.ShouldBe(307);
+        context.Response.Headers.Location.ToString().ShouldBe(expected);
+    }
+
+    [Fact]
+    public void The_query_goes_with_it()
+    {
+        var (context, _) = Run("/hc", httpsPort: 5443, query: "?choose");
+
+        context.Response.Headers.Location.ToString().ShouldBe("https://192.168.1.20:5443/hc?choose");
+    }
+
+    [Fact]
+    public void A_phone_that_asks_by_name_is_sent_to_the_same_name()
+    {
+        var (context, _) = Run("/hc/1", httpsPort: 5443, host: "observatory-pc.local:5050");
+
+        context.Response.Headers.Location.ToString().ShouldBe("https://observatory-pc.local:5443/hc/1");
+    }
+
+    [Fact]
+    public void A_phone_that_asks_the_secure_pages_is_not_sent_anywhere()
+    {
+        var (context, reached) = Run("/hc/1", https: true, httpsPort: 5443, cookie: _pin.Cookie());
+
+        reached.ShouldBeTrue();
+        context.Response.StatusCode.ShouldNotBe(307);
+    }
+
+    [Theory]
+    [InlineData("/ca.crt")]
+    [InlineData("/hc.webmanifest")]
+    [InlineData("/_content/GS.Mounts.WebUI/handcontrol.js")]
+    public void What_a_new_phone_needs_before_it_trusts_the_server_stays_on_the_plain_pages(string path)
+    {
+        var (context, reached) = Run(path, httpsPort: 5443);
+
+        reached.ShouldBeTrue();
+        context.Response.StatusCode.ShouldNotBe(307);
+    }
+
+    [Fact]
+    public void Without_secure_pages_nothing_is_redirected()
+    {
+        var (context, _) = Run("/hc/1", cookie: _pin.Cookie());
+
+        context.Response.StatusCode.ShouldNotBe(307);
+    }
+
+    [Fact]
+    public void This_computer_is_never_sent_to_the_secure_pages()
+    {
+        var (context, reached) = Run("/hc/1", address: "127.0.0.1", httpsPort: 5443, host: "127.0.0.1:5050");
+
+        reached.ShouldBeTrue();
+        context.Response.StatusCode.ShouldNotBe(307);
     }
 }

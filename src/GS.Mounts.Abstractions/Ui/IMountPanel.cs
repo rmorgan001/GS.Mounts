@@ -141,6 +141,9 @@ public interface IMountPanel
     /// </summary>
     void NoteHandLost(Axis axis) { }
 
+    /// <summary>An emergency all stop was asked for on a phone: said in the log with the device and address.</summary>
+    void NoteHandEmergency(string who) { }
+
     /// <summary>Joins the slot's clients, connecting the mount if need be.</summary>
     void Connect();
 

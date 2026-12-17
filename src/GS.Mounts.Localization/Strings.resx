@@ -1932,4 +1932,64 @@ A change takes effect when the server restarts.</value></data>
   <data name="ServerAuthorityAddress" xml:space="preserve">
     <value>To make a phone trust this computer, open {0} on it and install the certificate.</value>
   </data>
+  <data name="HcEmergencyStop" xml:space="preserve">
+    <value>Emergency stop</value>
+  </data>
+  <data name="HcEmergencyTitle" xml:space="preserve">
+    <value>Stop everything on this mount?</value>
+  </data>
+  <data name="HcEmergencyText" xml:space="preserve">
+    <value>Movement stops and tracking goes off. Nothing starts again until you turn tracking on.</value>
+  </data>
+  <data name="HcStopEverything" xml:space="preserve">
+    <value>Stop everything</value>
+  </data>
+  <data name="HcEmergencyHold" xml:space="preserve">
+    <value>Hold Stop for 2 seconds: emergency stop</value>
+  </data>
+  <data name="HcGuidingActive" xml:space="preserve">
+    <value>Guiding active</value>
+  </data>
+  <data name="HcSlewStartedBy" xml:space="preserve">
+    <value>Slew started by {0}</value>
+  </data>
+  <data name="HcSlewStartedByClient" xml:space="preserve">
+    <value>Slew started by a client</value>
+  </data>
+  <data name="HcClientsShort" xml:space="preserve">
+    <value>Clients</value>
+  </data>
+  <data name="HcGuidingWord" xml:space="preserve">
+    <value>guiding</value>
+  </data>
+  <data name="HandRates" xml:space="preserve">
+    <value>Hand control chips (times sidereal)</value>
+  </data>
+  <data name="TipHandRate" xml:space="preserve">
+    <value>How fast this chip moves a mount that is held on the phone's hand control, in times the sidereal rate. It is kept between the slowest and the fastest speed the mount has.</value>
+  </data>
+  <data name="TipHandSlewRate" xml:space="preserve">
+    <value>How fast the Slew chip moves the mount, in times the sidereal rate. 0 is the mount's fastest.</value>
+  </data>
+  <data name="PhoneLinksTitle" xml:space="preserve">
+    <value>Phones and tablets</value>
+  </data>
+  <data name="PhoneLinksNote" xml:space="preserve">
+    <value>Point the phone's camera at a code. It opens the hand control for that mount and asks for the PIN, which is never in the code.</value>
+  </data>
+  <data name="PhoneLinksTrust" xml:space="preserve">
+    <value>Trust this server</value>
+  </data>
+  <data name="PhoneLinksTrustNote" xml:space="preserve">
+    <value>Once for each phone, before the first page: it installs the certificate that makes the secure address safe to open.</value>
+  </data>
+  <data name="HttpsEnabled" xml:space="preserve">
+    <value>Secure pages (https) for phones</value>
+  </data>
+  <data name="HttpsEnabledNote" xml:space="preserve">
+    <value>On: phones are sent to the secure pages, which keep the screen awake and can be put on the home screen, after the phone has been told to trust this computer. Off: phones use the plain pages. Used from the next start.</value>
+  </data>
+  <data name="HandSlewRate" xml:space="preserve">
+    <value>Slew (0 = the mount's maximum)</value>
+  </data>
 </root>

@@ -151,6 +151,10 @@ public static class SettingsValidator
             if (spiral.HeightArcseconds is < 1 or > 1_296_000)
                 yield return new("spiral.heightArcseconds", "A spiral step must be 1 to 1296000 seconds of arc");
         }
+        if (!(slot.HandGuideRate is > 0 and <= 2000)) yield return new("handGuideRate", "The Guide rate must be above 0 and at most 2000 times sidereal");
+        if (!(slot.HandCenterRate is > 0 and <= 2000)) yield return new("handCenterRate", "The Center rate must be above 0 and at most 2000 times sidereal");
+        if (!(slot.HandFindRate is > 0 and <= 2000)) yield return new("handFindRate", "The Find rate must be above 0 and at most 2000 times sidereal");
+        if (!(slot.HandSlewRate is >= 0 and <= 2000)) yield return new("handSlewRate", "The Slew rate must be 0 (the fastest) to 2000 times sidereal");
         if (slot.AltAzIntervalMs is < 100 or > 10000)
             yield return new("altAzIntervalMs", "The altazimuth update interval must be 100 to 10000 ms");
         if (slot.SyncLimitDegrees is not (null or >= 20 and <= 60))

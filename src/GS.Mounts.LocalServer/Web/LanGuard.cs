@@ -25,7 +25,8 @@ namespace GS.Mounts.LocalServer.Web;
 /// every other page is not there. Scripts and styles hold nothing, so they are served without it, and so the PIN
 /// keypad can be a page of its own.
 /// </summary>
-public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess)
+public sealed class LanGuard(
+    AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess, Func<int?>? httpsPort = null)
 {
     /// <summary>The path the PIN is posted to.</summary>
     public const string PinPath = "/hc/pin";
@@ -77,6 +78,17 @@ public sealed class LanGuard(AccessPin pin, Func<bool> lanEnabled, Func<int, boo
         if (!handControl && !circuit)
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        // With the secure pages on, the hand control is only served over them. What a phone needs before it can trust the
+        // server (the certificate, the manifest, the scripts) was let through above, on the plain address.
+        if (handControl && !context.Request.IsHttps && httpsPort?.Invoke() is { } securePort
+            && (context.Request.Method == HttpMethods.Get || context.Request.Method == HttpMethods.Head))
+        {
+            var host = context.Request.Host;
+            context.Response.StatusCode = StatusCodes.Status307TemporaryRedirect;
+            context.Response.Headers.Location =
+                $"https://{new HostString(host.Host, securePort)}{context.Request.PathBase}{context.Request.Path}{context.Request.QueryString}";
             return;
         }
         if (pin.Valid(context.Request.Cookies[AccessPin.CookieName]))

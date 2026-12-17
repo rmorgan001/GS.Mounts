@@ -88,6 +88,44 @@ public sealed class HandControlSession : IDisposable
     }
 
     /// <summary>Halts every motion of the mount, whoever began it: tracking is left as it was.</summary>
+    /// <summary>The emergency stop has been done and tracking has not been turned on since.</summary>
+    public bool Emergency { get; private set; }
+
+    private bool _sawStopped;
+
+    /// <summary>
+    /// The emergency all stop: the normal stop first, then the mount's own emergency stop (tracking off, any pulse
+    /// not yet sent given up), and every move this page holds let go. Nothing starts again by itself.
+    /// </summary>
+    /// <param name="who">The device and address that asked, for the log.</param>
+    public Task EmergencyStop(string who)
+    {
+        lock (_gate)
+        {
+            _beat.Clear();
+            Emergency = true;
+            _sawStopped = false;
+        }
+        _panel.NoteHandEmergency(who);
+        _view.AbortCommand.Execute(null);
+        _panel.EmergencyStop();
+        return _view.ReleaseMoves();
+    }
+
+    /// <summary>Told what the mount is doing now: the emergency is over once tracking has come back on.</summary>
+    public void Update(GS.Mounts.Core.Domain.MountSnapshot? snapshot)
+    {
+        if (snapshot is null) return;
+        lock (_gate)
+        {
+            // A client's GoTo ends a move by hand: the mount does it, and what the page still holds is let go of here too.
+            if (HandStatus.IsGoTo(snapshot.Slew)) _beat.Clear();
+            if (!Emergency) return;
+            if (!snapshot.Tracking) _sawStopped = true;
+            else if (_sawStopped) Emergency = false;
+        }
+    }
+
     public Task Stop()
     {
         lock (_gate) _beat.Clear();

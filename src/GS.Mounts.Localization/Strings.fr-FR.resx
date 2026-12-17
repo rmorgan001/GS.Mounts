@@ -1932,4 +1932,64 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ServerAuthorityAddress" xml:space="preserve">
     <value>Pour qu'un téléphone fasse confiance à cet ordinateur, ouvrez {0} dessus et installez le certificat.</value>
   </data>
+  <data name="HcEmergencyStop" xml:space="preserve">
+    <value>Arrêt d'urgence</value>
+  </data>
+  <data name="HcEmergencyTitle" xml:space="preserve">
+    <value>Tout arrêter sur cette monture ?</value>
+  </data>
+  <data name="HcEmergencyText" xml:space="preserve">
+    <value>Le mouvement s'arrête et le suivi est coupé. Rien ne repart avant que vous remettiez le suivi.</value>
+  </data>
+  <data name="HcStopEverything" xml:space="preserve">
+    <value>Tout arrêter</value>
+  </data>
+  <data name="HcEmergencyHold" xml:space="preserve">
+    <value>Maintenir Stop 2 secondes : arrêt d'urgence</value>
+  </data>
+  <data name="HcGuidingActive" xml:space="preserve">
+    <value>Guidage actif</value>
+  </data>
+  <data name="HcSlewStartedBy" xml:space="preserve">
+    <value>Pointage lancé par {0}</value>
+  </data>
+  <data name="HcSlewStartedByClient" xml:space="preserve">
+    <value>Pointage lancé par un client</value>
+  </data>
+  <data name="HcClientsShort" xml:space="preserve">
+    <value>Programmes</value>
+  </data>
+  <data name="HcGuidingWord" xml:space="preserve">
+    <value>guidage</value>
+  </data>
+  <data name="HandRates" xml:space="preserve">
+    <value>Touches de la raquette (fois sidéral)</value>
+  </data>
+  <data name="TipHandRate" xml:space="preserve">
+    <value>La vitesse à laquelle cette touche déplace la monture tenue sur la raquette du téléphone, en multiples de la vitesse sidérale. Elle est limitée aux vitesses la plus lente et la plus rapide de la monture.</value>
+  </data>
+  <data name="TipHandSlewRate" xml:space="preserve">
+    <value>La vitesse de la touche Pointage, en multiples de la vitesse sidérale. 0 est la vitesse la plus rapide de la monture.</value>
+  </data>
+  <data name="PhoneLinksTitle" xml:space="preserve">
+    <value>Téléphones et tablettes</value>
+  </data>
+  <data name="PhoneLinksNote" xml:space="preserve">
+    <value>Visez un code avec la caméra du téléphone. Il ouvre la raquette de cette monture et demande le code PIN, qui n'est jamais dans le code.</value>
+  </data>
+  <data name="PhoneLinksTrust" xml:space="preserve">
+    <value>Faire confiance à ce serveur</value>
+  </data>
+  <data name="PhoneLinksTrustNote" xml:space="preserve">
+    <value>Une fois par téléphone, avant la première page : il installe le certificat qui rend l'adresse sécurisée sûre à ouvrir.</value>
+  </data>
+  <data name="HttpsEnabled" xml:space="preserve">
+    <value>Pages sécurisées (https) pour les téléphones</value>
+  </data>
+  <data name="HttpsEnabledNote" xml:space="preserve">
+    <value>Activé : les téléphones sont envoyés vers les pages sécurisées, qui gardent l'écran allumé et peuvent être mises sur l'écran d'accueil, une fois le téléphone configuré pour faire confiance à cet ordinateur. Désactivé : les téléphones utilisent les pages simples. Utilisé au prochain démarrage.</value>
+  </data>
+  <data name="HandSlewRate" xml:space="preserve">
+    <value>Pointage (0 = maximum de la monture)</value>
+  </data>
 </root>

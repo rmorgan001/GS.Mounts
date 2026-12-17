@@ -223,4 +223,112 @@ public sealed class HandControlSessionTests : IDisposable
         noted.ShouldBe(["Axis1"]);
         session.Dispose();
     }
+
+    // ---- Emergency all stop ------------------------------------------------------------------------------
+
+    private bool Tracking(MountDashboardViewModel view)
+    {
+        view.Refresh();
+        return view.State.Snapshot?.Tracking ?? false;
+    }
+
+    [Fact]
+    public async Task An_emergency_stop_ends_the_move_stops_tracking_and_says_so()
+    {
+        var (session, view) = Open();
+        view.ToggleTrackingCommand.Execute(null);
+        SessionHarness.Until(() => Tracking(view), "tracking to begin");
+        await session.Hold(Axis.Axis2, 1);
+        SessionHarness.Until(() => Slewing, "the move to begin");
+
+        await session.EmergencyStop("iPhone 192.168.1.40");
+
+        SessionHarness.Until(() => !Slewing, "the move to end");
+        SessionHarness.Until(() => !Tracking(view), "tracking to end");
+        _calls.Select(c => c.Method).ShouldContain("EmergencyStop");
+        _calls.Single(c => c.Method == "NoteHandEmergency").Args[0].ShouldBe("iPhone 192.168.1.40");
+        session.Emergency.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task The_normal_stop_comes_before_the_emergency_stop()
+    {
+        var (session, _) = Open();
+        await session.Hold(Axis.Axis1, 1);
+
+        await session.EmergencyStop("here");
+
+        var order = _calls.Select(c => c.Method).ToList();
+        order.IndexOf("Abort").ShouldBeGreaterThanOrEqualTo(0);
+        order.IndexOf("Abort").ShouldBeLessThan(order.IndexOf("EmergencyStop"));
+    }
+
+    [Fact]
+    public async Task After_an_emergency_stop_the_dead_man_has_nothing_to_let_go_and_nothing_restarts()
+    {
+        var (session, view) = Open();
+        await session.Hold(Axis.Axis1, 1);
+
+        await session.EmergencyStop("here");
+        _time.Advance(TimeSpan.FromSeconds(1));
+        session.Sweep();
+        session.Heartbeat(Axis.Axis1);
+        Settle();
+
+        _lost.ShouldBeEmpty();
+        Slewing.ShouldBeFalse();
+        Tracking(view).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_emergency_shows_until_tracking_is_turned_on_again()
+    {
+        var (session, view) = Open();
+        view.ToggleTrackingCommand.Execute(null);
+        SessionHarness.Until(() => Tracking(view), "tracking to begin");
+
+        await session.EmergencyStop("here");
+        SessionHarness.Until(() => !Tracking(view), "tracking to end");
+        // The page looks at the mount every quarter of a second: a tick sees it stopped.
+        session.Update(view.State.Snapshot);
+        session.Emergency.ShouldBeTrue();
+
+        view.ToggleTrackingCommand.Execute(null);
+        SessionHarness.Until(() => Tracking(view), "tracking to begin");
+        session.Update(view.State.Snapshot);
+
+        session.Emergency.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Another_mount_is_not_touched_by_an_emergency_stop()
+    {
+        var (session, _) = Open();
+        _h.Configure(2);
+        var other = new MountDashboardViewModel(new SlotDirectory(_h.Slots, _h.Settings).Panel(2)) { OneClick = false };
+        other.ConnectCommand.Execute(null);
+        other.ToggleTrackingCommand.Execute(null);
+        SessionHarness.Until(() => Tracking(other), "tracking to begin on the other");
+
+        await session.EmergencyStop("here");
+        Settle();
+
+        Tracking(other).ShouldBeTrue();
+        other.Dispose();
+    }
+
+    [Fact]
+    public async Task A_goto_started_elsewhere_lets_go_of_the_moves_the_page_holds()
+    {
+        var (session, view) = Open();
+        await session.Hold(Axis.Axis1, 1);
+        var goTo = view.State.Snapshot! with { Slew = SlewState.RaDec };
+
+        session.Update(goTo);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        session.Sweep();
+
+        // Nothing is left for the dead-man to find, so the log has no lost heartbeat for a move that was ended already.
+        _lost.ShouldBeEmpty();
+    }
 }

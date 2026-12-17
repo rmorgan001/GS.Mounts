@@ -19,7 +19,7 @@
 </Router>
 
 @code {
-    private const string Key = "from-network";
+    private const string Key = "origin";
     private PersistingComponentStateSubscription _persisting;
 
     // The address that asked for the first page is seen while it is drawn on the server, and is carried to the circuit.
@@ -28,11 +28,22 @@
 
     protected override void OnInitialized()
     {
-        if (Persisted.TryTakeFromJson<bool>(Key, out var network)) Origin.FromNetwork = network;
-        else if (Request is not null) Origin.FromNetwork = PhoneAccess.FromAddress(Request.Connection.RemoteIpAddress);
+        if (Persisted.TryTakeFromJson<OriginInfo>(Key, out var info) && info is not null)
+        {
+            Origin.FromNetwork = info.FromNetwork;
+            Origin.Address = info.Address;
+            Origin.Device = info.Device;
+        }
+        else if (Request is not null)
+        {
+            var address = Request.Connection.RemoteIpAddress;
+            Origin.FromNetwork = PhoneAccess.FromAddress(address);
+            Origin.Address = address is null ? null : (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address).ToString();
+            Origin.Device = PhoneAccess.DeviceOf(Request.Request.Headers.UserAgent.ToString());
+        }
         _persisting = Persisted.RegisterOnPersisting(() =>
         {
-            if (Origin.FromNetwork is { } known) Persisted.PersistAsJson(Key, known);
+            if (Origin.FromNetwork is not null) Persisted.PersistAsJson(Key, new OriginInfo(Origin.FromNetwork, Origin.Address, Origin.Device));
             return Task.CompletedTask;
         });
     }

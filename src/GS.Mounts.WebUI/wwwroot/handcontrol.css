@@ -46,6 +46,21 @@ html.hc-red .hc-dot.ok { background:#802020; }
 .hc-stop { min-height:88px; font-size:28px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
 html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
 .hc-stop:active { background:#7a1010 !important; }
+/* The ring that fills while Stop is held: two seconds to the emergency stop. */
+.hc-stop { position:relative; overflow:hidden; }
+.hc-stop::after { content:''; position:absolute; left:0; bottom:0; height:6px; width:0; background:#d02020; }
+.hc-stop[data-filling]::after { width:100%; transition:width 2s linear; }
+.hc-banner { background:#3a2a00; color:#e0b040; text-align:center; padding:6px; font-size:16px; border-radius:8px; }
+html.hc-red .hc-banner { background:#2a0000; color:#c02020; }
+.hc-pad button.hc-blocked { outline:2px solid var(--bad); outline-offset:-2px; }
+.hc-limit { color:var(--bad); text-align:center; }
+.hc-emergency { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px; text-align:center; background:#2a0000; color:#f0b0b0; }
+.hc-emergency h1 { font-size:26px; margin:0; }
+.hc-emergency p { font-size:18px; margin:0; max-width:420px; }
+.hc-emergency button { width:min(86vw,420px); }
+.hc-emergency .hc-everything { min-height:110px; font-size:30px; font-weight:700; background:#a01010 !important; border-color:#ff4040 !important; color:#fff; }
+.hc-emergency .hc-cancel { min-height:72px; margin-top:48px; }
+html.hc-red .hc-emergency { background:#180000; color:#a01010; }
 
 #hc-lost { position:fixed; left:0; right:0; top:0; z-index:5; padding:12px; text-align:center; background:var(--bad); color:#0a0a0a; font-weight:700; }
 .hc-sheet { position:fixed; left:0; right:0; bottom:0; z-index:4; background:#0c0c0c; border-top:1px solid var(--edge); padding:12px; display:flex; flex-direction:column; gap:8px; }

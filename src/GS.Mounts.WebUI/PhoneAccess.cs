@@ -29,6 +29,15 @@ public static class PhoneAccess
     public static bool? FromAddress(IPAddress? address) =>
         address is null ? null : !IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 
+    /// <summary>A short name for the device that made a request, from its user agent, for the log.</summary>
+    public static string DeviceOf(string? userAgent)
+    {
+        if (string.IsNullOrWhiteSpace(userAgent)) return "device";
+        foreach (var name in new[] { "iPhone", "iPad", "Android", "Windows", "Macintosh", "Linux", "CrOS" })
+            if (userAgent.Contains(name, StringComparison.OrdinalIgnoreCase)) return name;
+        return "device";
+    }
+
     /// <summary>Whether a circuit is a phone's, from where its first page came.</summary>
     public static bool IsPhone(bool? fromNetwork) => fromNetwork != false;
 
@@ -55,4 +64,16 @@ public sealed class CircuitOrigin
 {
     /// <summary>True from the network, false from this computer, null if not seen.</summary>
     public bool? FromNetwork { get; set; }
+
+    /// <summary>The address the first page came from, for the log.</summary>
+    public string? Address { get; set; }
+
+    /// <summary>A short name for the device, for the log.</summary>
+    public string? Device { get; set; }
+
+    /// <summary>The device and address, as the log says who did something.</summary>
+    public string Who => $"{Device ?? "device"} {Address ?? "unknown"}";
 }
+
+/// <summary>What is carried from the page as it was drawn on the server to the circuit that keeps it.</summary>
+public sealed record OriginInfo(bool? FromNetwork, string? Address, string? Device);

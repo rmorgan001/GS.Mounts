@@ -123,8 +123,9 @@
             });
         });
         root.querySelectorAll('[data-hc-hold]').forEach(function (b) {
-            if (b.__hc) return;
-            b.__hc = true;
+            // Apart from the other flag: Stop acts at once and is also a long hold.
+            if (b.__hch) return;
+            b.__hch = true;
             var ms = Number(b.getAttribute('data-hc-ms')) || 1000;
             var timer = null;
             var done = false;
@@ -198,9 +199,19 @@
             window.addEventListener('pagehide', function () { releaseAll(true); });
             window.addEventListener('blur', function () { releaseAll(true); });
             window.addEventListener('offline', failed);
+            // Space or Esc is Stop; held for two seconds it is the emergency stop, as the button is.
+            var keyHold = null;
             document.addEventListener('keydown', function (e) {
                 if (e.repeat) return;
-                if (e.key === ' ' || e.key === 'Escape') { e.preventDefault(); call('Stop'); }
+                if (e.key === ' ' || e.key === 'Escape') {
+                    e.preventDefault();
+                    call('Stop');
+                    clearTimeout(keyHold);
+                    keyHold = setTimeout(function () { keyHold = null; call('AskEmergency'); }, 2000);
+                }
+            });
+            document.addEventListener('keyup', function (e) {
+                if (e.key === ' ' || e.key === 'Escape') { clearTimeout(keyHold); keyHold = null; }
             });
             // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.
             ping = setInterval(function () {
