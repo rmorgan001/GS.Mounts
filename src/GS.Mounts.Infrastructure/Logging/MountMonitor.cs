@@ -55,6 +55,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private readonly Dictionary<int, LogFile> _session = [];
     private readonly Dictionary<int, LogFile> _errors = [];
     private readonly Dictionary<int, LogFile> _monitors = [];
+    private readonly Dictionary<int, LogFile> _live = [];
     private readonly string? _directory;
     private readonly string _stamp;
     // One file for each slot's chart, so that recordings do not run into each other. Writer thread only.
@@ -216,7 +217,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
         foreach (var file in Files()) Guard(file.Dispose);
     }
 
-    private List<LogFile> Files() => [.. _session.Values, .. _errors.Values, .. _monitors.Values, .. _charts.Values];
+    private List<LogFile> Files() =>
+        [.. _session.Values, .. _errors.Values, .. _monitors.Values, .. _live.Values, .. _charts.Values];
 
     // A full disk or a faulty listener must not end the writer; there is nowhere left to report it.
     private static void Guard(Action action)
@@ -258,6 +260,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
         var shown = Shows(settings, entry.Device, entry.Category, entry.Type);
         // The monitor log is its own switch: it needs the ticked choices but not the live monitor.
         var logged = Logs(settings, entry.Device, entry.Category, entry.Type);
+        // The live view's own file holds what the live view shows.
+        var liveFile = shown && settings.LiveToFile;
         // A log begins with its header, which takes the numbers before the entry does.
         var sessionLog = session ? SessionLog(entry) : null;
         // Only what goes somewhere takes a number.
@@ -268,7 +272,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
         if (entry.Type is MonitorType.Warning or MonitorType.Error)
             Guard(() => Alerted?.Invoke(this, entry));
 
-        if (logged) FileOf(_monitors, "GSLiveLog", entry.Slot).Write(entry);
+        if (logged) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
+        if (liveFile) FileOf(_live, "GSLiveLog", entry.Slot).Write(entry);
         if (!shown) return;
         lock (_recent)
         {
@@ -321,7 +326,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
     private static bool Shows(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
         s.StartMonitor && Ticked(s, device, category, type);
 
-    // What is written to the monitor log, with or without the live monitor.
+    // What is written to the monitor log, with or without the live view.
     private static bool Logs(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
         s.LogMonitor && Ticked(s, device, category, type);
 

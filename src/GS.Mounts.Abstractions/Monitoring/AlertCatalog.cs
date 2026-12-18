@@ -121,6 +121,7 @@ public static class AlertCatalog
         new("server.supportData.invalid", AlertSeverity.Error, Condition, None),
         new("server.simulateAll", AlertSeverity.Warning, Condition, None),
         new("server.monitorLog", AlertSeverity.Warning, Condition, None),
+        new("server.liveViewFile", AlertSeverity.Warning, Condition, None),
         new("support.snapshot", AlertSeverity.Warning, Condition, None),
         new("settings.file", AlertSeverity.Warning, Condition, None),
         new("sites.file", AlertSeverity.Warning, Condition, None),
@@ -234,6 +235,8 @@ public static class AlertCatalog
     public static string SimulateAll => "server.simulateAll";
     /// <summary>The key: the monitor log is on.</summary>
     public static string MonitorLog => "server.monitorLog";
+    /// <summary>The key: the live view's file is on.</summary>
+    public static string LiveViewFile => "server.liveViewFile";
     /// <summary>The key: support snapshot.</summary>
     public static string SupportSnapshot => "support.snapshot";
     /// <summary>The key: settings file.</summary>

@@ -216,9 +216,13 @@
   <data name="Monitor" xml:space="preserve"><value>监视器</value></data>
   <data name="LogSession" xml:space="preserve"><value>会话日志</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>实时视图</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>实时视图写入文件</value></data>
-  <data name="MonitorLogOn"><value>实时视图写入文件已开启</value></data>
-  <data name="TipMonitorLogOn"><value>记录正在写入实时视图日志文件，文件会变得很大。不再需要时，请取消勾选“实时视图写入文件”。</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>监视日志</value></data>
+  <data name="LiveToFile"><value>实时视图写入文件</value></data>
+  <data name="TipLiveToFile"><value>把实时视图所显示的记录写入实时视图日志文件，便于保存并发给别人。只有实时视图开启时才会写入。</value></data>
+  <data name="LiveToFileOn"><value>实时视图写入文件已开启</value></data>
+  <data name="TipLiveToFileOn"><value>记录正在写入实时视图日志文件，文件会变得很大。不再需要时，请取消勾选“实时视图写入文件”。</value></data>
+  <data name="MonitorLogOn"><value>监视日志已开启</value></data>
+  <data name="TipMonitorLogOn"><value>记录正在写入监视日志文件，文件会变得很大。不再需要时，请在“监视器”对话框中取消勾选“监视日志”。</value></data>
   <data name="Devices" xml:space="preserve"><value>设备</value></data>
   <data name="Categories" xml:space="preserve"><value>类别</value></data>
   <data name="Types" xml:space="preserve"><value>类型</value></data>
@@ -1326,7 +1330,7 @@
   <data name="TipGpsTimeout" xml:space="preserve"><value>等待接收器发送位置的秒数,超时后放弃。</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容。</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容，以及是否保存监视日志。</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和清除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
@@ -1376,7 +1380,7 @@
   <data name="TipLogsLevel" xml:space="preserve"><value>只显示某一类型的记录：信息、警告、错误、数据（详细通信）或调试（排错细节）。数据和调试只在实时视图开启时出现。</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>把信息、警告和错误写入会话日志文件，服务器每次运行新建一个。出问题时首先要看它，所以请保持开启。</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>服务器启动时就开启实时视图，使详细记录从一开始就被收集。它会多占用一些内存和时间，建议排查问题时再开启，不要一直开着。</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>把实时视图所显示的记录写入实时视图日志文件，便于保存并发给别人。这些记录是符合通过“监视器”按钮所选设备、类别和类型的记录。无论实时视图是否开启都有效。</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>把符合所勾选设备、类别和类型的记录写入监视日志文件，便于保存并发给别人。无论实时视图是否开启都有效。</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>监视器从系统的哪些部分收集记录：服务器本身、望远镜（其 ASCOM 和 API 调用以及与赤道仪的通信），或用户界面。</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>监视器保留哪些类型的记录：驱动程序、COM 和 API 接口、服务器进程、发往赤道仪的命令及其回复、校准，以及其他。</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>监视器保留哪些级别。信息、警告和错误是日常需要的；数据（详细通信）和调试（排错细节）内容非常多，仅用于排查问题。</value></data>
@@ -2219,7 +2223,7 @@
   <data name="TourLogErrorTitle" xml:space="preserve"><value>错误日志</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… 只记录错误，这样无需读完整个会话就能找到问题。每条错误也在会话日志中，编号相同。它始终会被写入。</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>实时视图和图表日志</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… 保存实时视图按其筛选条件显示的内容：细节多得多，因此文件也大。在“日志”页顶部勾选“实时视图写入文件”之前它是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时视图。</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时视图。</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>设置的副本</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，BackupSettings 保存最近 20 份。每次启动、每次保存之后、升级之前以及正常退出时都会生成一份，因此错误的更改可以恢复。它们包含您的站点位置。</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>

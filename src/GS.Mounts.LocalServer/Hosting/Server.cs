@@ -283,20 +283,29 @@ internal static class Server
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
-            // The monitor log grows large, so a notice stands for as long as it is on, from the start or once it is ticked.
-            var monitorLogNoticed = false;
-            void FollowMonitorLog()
+            // The monitor log and the live view's file grow large, so a notice stands for as long as each is on, from the
+            // start or once it is ticked.
+            var noticed = (monitorLog: false, liveFile: false);
+            void FollowLogFiles()
             {
-                var on = settings.Server.Logging.LogMonitor;
-                if (on == monitorLogNoticed) return;
-                monitorLogNoticed = on;
-                if (on)
-                    Warn(AlertCatalog.MonitorLog, AlertSeverity.Warning, "Logs",
+                var logging = settings.Server.Logging;
+                if (logging.LogMonitor != noticed.monitorLog)
+                {
+                    noticed.monitorLog = logging.LogMonitor;
+                    if (logging.LogMonitor)
+                        Warn(AlertCatalog.MonitorLog, AlertSeverity.Warning, "Logs",
+                            "Monitor log is on, so its files grow large. Switch it off with the Monitor button on the Logs page when it is no longer needed");
+                    else alerts.Resolve(AlertCatalog.MonitorLog);
+                }
+                if (logging.LiveToFile == noticed.liveFile) return;
+                noticed.liveFile = logging.LiveToFile;
+                if (logging.LiveToFile)
+                    Warn(AlertCatalog.LiveViewFile, AlertSeverity.Warning, "Logs",
                         "Live view to file is on, so the live view log files grow large. Switch it off with the Live view to file box at the top of the Logs page when it is no longer needed");
-                else alerts.Resolve(AlertCatalog.MonitorLog);
+                else alerts.Resolve(AlertCatalog.LiveViewFile);
             }
-            FollowMonitorLog();
-            settings.ServerChanged += (_, _) => FollowMonitorLog();
+            FollowLogFiles();
+            settings.ServerChanged += (_, _) => FollowLogFiles();
             // The sign-in entry follows the setting, and is made right again at each start (the program may have moved).
             void FollowStartWithWindows()
             {

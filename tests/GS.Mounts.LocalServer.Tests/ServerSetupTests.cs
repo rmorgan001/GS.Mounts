@@ -312,10 +312,10 @@ public sealed class ServerSetupTests : IDisposable
         view.Running.ShouldBeFalse();
         _h.Settings.Server.Logging.StartMonitor.ShouldBeFalse();
 
-        view.SetLogToFile(true);
+        view.SetLiveToFile(true);
 
-        view.MonitorLogOn.ShouldBeTrue();
-        (_h.Settings.Server.Logging.LogMonitor, _h.Settings.Server.Logging.StartMonitor).ShouldBe((true, false));
+        view.LiveToFileOn.ShouldBeTrue();
+        (_h.Settings.Server.Logging.LiveToFile, _h.Settings.Server.Logging.StartMonitor).ShouldBe((true, false));
     }
 
     // The session log is written whatever is ticked under devices, categories and types, so Reset ticks what it holds.
@@ -327,7 +327,7 @@ public sealed class ServerSetupTests : IDisposable
 
         view.Reset();
 
-        (view.LogSession, view.StartMonitor, view.LogMonitor).ShouldBe((true, true, true));
+        (view.LogSession, view.StartMonitor, view.LogMonitor).ShouldBe((true, true, false));
         // Not Focuser nor Notes: nothing writes to them, so the dialog does not offer them.
         Enum.GetValues<MonitorDevice>().Where(view.Has)
             .ShouldBe([MonitorDevice.Server, MonitorDevice.Telescope, MonitorDevice.Ui]);
@@ -344,7 +344,7 @@ public sealed class ServerSetupTests : IDisposable
         _h.Settings.Server.Logging.Devices.ShouldBe([MonitorDevice.Server, MonitorDevice.Telescope]);
         view.Save().ShouldBeTrue(view.ErrorMessage);
         var saved = _h.Settings.Server.Logging;
-        (saved.LogSession, saved.StartMonitor, saved.LogMonitor).ShouldBe((true, true, true));
+        (saved.LogSession, saved.StartMonitor, saved.LogMonitor).ShouldBe((true, true, false));
         (saved.Devices.Count, saved.Categories.Count, saved.Types.Count).ShouldBe((3, 6, 3));
         saved.Types.ShouldNotContain(MonitorType.Data);
     }

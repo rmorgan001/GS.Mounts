@@ -20,12 +20,16 @@
                     @Text["StartMonitor"]
                 </label>
             </FieldHelp>
-            <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
+            <FieldHelp About="@(Text["LiveToFile"])" Note="@Text["TipLiveToFile"]">
                 <label class="check">
-                    <input type="checkbox" checked="@_monitor.MonitorLogOn" @onchange="e => SetLogToFile(e.Value is true)" />
-                    @Text["LogMonitor"]
+                    <input type="checkbox" checked="@_monitor.LiveToFileOn" @onchange="e => SetLiveToFile(e.Value is true)" />
+                    @Text["LiveToFile"]
                 </label>
             </FieldHelp>
+            @if (_monitor.LiveToFileOn)
+            {
+                <span class="monitor-log-on" title="@Text["TipLiveToFileOn"]">@Text["LiveToFileOn"]</span>
+            }
             @if (_monitor.MonitorLogOn)
             {
                 <span class="monitor-log-on" title="@Text["TipMonitorLogOn"]">@Text["MonitorLogOn"]</span>
@@ -123,6 +127,9 @@
                 <div class="row">
                     <FieldHelp About="@(Text["LogSession"])" Note="@Text["TipLogSession"]">
                         <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
+                    </FieldHelp>
+                    <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
+                        <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
                     </FieldHelp>
                 </div>
                 <FieldHelp About="@(Text["Devices"])" Note="@Text["TipMonitorDevices"]">
@@ -274,7 +281,11 @@
 
     private string SlotName(int slot) => slot == 0 ? Text["Server"].Value : Text["Mount", slot].Value;
 
-    private void SetLogToFile(bool on) => _monitor!.SetLogToFile(on);
+    private void SetLiveToFile(bool on)
+    {
+        _monitor!.SetLiveToFile(on);
+        _view!.Refresh();
+    }
 
     private void SetRunning(bool on)
     {

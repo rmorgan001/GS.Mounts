@@ -47,8 +47,11 @@ public sealed record MonitorSettings
     /// <summary>The live monitor is running.</summary>
     public bool StartMonitor { get; init; }
 
-    /// <summary>What the running monitor shows is also written to the monitor log.</summary>
+    /// <summary>What the ticked devices, categories and types pick out is written to the monitor log.</summary>
     public bool LogMonitor { get; init; }
+
+    /// <summary>What the live view shows is also written to the live view log.</summary>
+    public bool LiveToFile { get; init; }
 
     /// <summary>Information, warnings and errors are written to the session log.</summary>
     public bool LogSession { get; init; } = true;

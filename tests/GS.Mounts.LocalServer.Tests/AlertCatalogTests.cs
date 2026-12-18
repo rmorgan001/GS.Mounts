@@ -107,6 +107,7 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("sites.load.3", HealthImpact.None, AlertKind.Event)]
     [InlineData("server.supportData", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.monitorLog", HealthImpact.None, AlertKind.Condition)]
+    [InlineData("server.liveViewFile", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.watchdog.moveaxis", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.watchdog.warn", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.watchdog.gone", HealthImpact.None, AlertKind.Event)]

@@ -172,8 +172,8 @@ public sealed class LogsPageTests : IDisposable
         Write();
         var source = Source;
         // Each mount's monitor log is in its own folder; this is the server's.
-        SessionHarness.Until(() => source.Files().Any(f => f.StartsWith("GSLiveLog0-")), "the files");
-        var file = source.Files().Single(f => f.StartsWith("GSLiveLog0-"));
+        SessionHarness.Until(() => source.Files().Any(f => f.StartsWith("GSMonitorLog0-")), "the files");
+        var file = source.Files().Single(f => f.StartsWith("GSMonitorLog0-"));
         var view = new LogsViewModel(source) { File = file };
 
         SessionHarness.Until(() =>
