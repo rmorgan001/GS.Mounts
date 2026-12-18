@@ -184,20 +184,22 @@ public sealed class SetupWizardViewModel : ObservableObject
             && string.IsNullOrWhiteSpace(own?.Name))
             problems.Add("Give the site a name, or tick Use for this mount only");
         if (step == 1 && ConnectionError is not null) problems.Add(ConnectionError);
-        if (step != 1) return problems;
-        bool UsesPort(SlotSettings of) => _setup.Drivers.FirstOrDefault(d => d.DriverId == of.DriverId)?.UsesPort ?? true;
-        if (!UsesPort(next)) return problems;
-        var others = Enumerable.Range(1, SlotSettings.SlotCount).Select(_setup.Get)
-            .Where(s => s.IsConfigured && UsesPort(s));
-        try
-        {
-            SettingsValidator.RequireFreeConnection(next, others);
-        }
-        catch (SettingsException e)
-        {
-            problems.Add(e.Message);
-        }
         return problems;
+    }
+
+    /// <summary>What to know of the step that does not stop it: another mount is set up on this port.</summary>
+    public IReadOnlyList<string> Warnings
+    {
+        get
+        {
+            if (Step != 1) return [];
+            var next = WizardRules.ApplyTo(Draft, _setup.Get(Draft.Slot), Latitude);
+            bool UsesPort(SlotSettings of) => _setup.Drivers.FirstOrDefault(d => d.DriverId == of.DriverId)?.UsesPort ?? true;
+            if (!UsesPort(next)) return [];
+            var others = Enumerable.Range(1, SlotSettings.SlotCount).Select(_setup.Get)
+                .Where(s => s.IsConfigured && UsesPort(s));
+            return SettingsValidator.SharedConnection(next, others) is { } shared ? [shared] : [];
+        }
     }
 
     private void Changed() => OnPropertyChanged(string.Empty);

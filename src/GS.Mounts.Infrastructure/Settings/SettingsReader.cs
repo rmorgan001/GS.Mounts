@@ -53,15 +53,6 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             migrated |= MigrateDriver((JsonObject)entry!, number.Value);
             var node = (JsonObject)entry!.DeepClone();
             var slot = Slot(node, number.Value, messages);
-            try
-            {
-                SettingsValidator.RequireFreeConnection(slot, slots.Values, drivers);
-            }
-            catch (SettingsException e)
-            {
-                messages.Add($"{SlotLabel.ChooserName(number.Value)} transport: removed. {e.Message}");
-                slot = slot with { Transport = null };
-            }
             slots[number.Value] = slot;
         }
         return new StoreContent<SettingsData>(new SettingsData(server, slots), messages, migrated);

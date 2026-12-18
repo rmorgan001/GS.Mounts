@@ -295,7 +295,7 @@ public sealed class SettingsSpecTests : IDisposable
     }
 
     [Fact]
-    public void A_connection_two_slots_claim_stays_with_the_first()
+    public void A_connection_two_slots_claim_stays_with_both()
     {
         Content("""
             { "schemaVersion": 1, "slots": [
@@ -307,7 +307,7 @@ public sealed class SettingsSpecTests : IDisposable
         var settings = Open();
 
         settings.GetSlot(1).Transport.ShouldNotBeNull();
-        settings.GetSlot(2).Transport.ShouldBeNull();
+        settings.GetSlot(2).Transport.ShouldNotBeNull();
         settings.GetSlot(2).DisplayName.ShouldBe("two");
     }
 

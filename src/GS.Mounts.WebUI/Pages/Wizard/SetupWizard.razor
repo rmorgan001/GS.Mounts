@@ -61,6 +61,10 @@ else
     {
         <p class="wizard-problem">@problem</p>
     }
+    @foreach (var warning in _view.Warnings)
+    {
+        <p class="wizard-warning">@warning</p>
+    }
     @if (_view.ErrorMessage is { } error)
     {
         <p class="wizard-problem" role="alert">@error</p>

@@ -82,7 +82,7 @@ public sealed class WizardViewModelTests
     }
 
     [Fact]
-    public void A_port_of_another_slot_is_a_problem_of_step_1()
+    public void A_port_of_another_slot_is_a_warning_of_step_1_that_does_not_block()
     {
         var taken = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM3" };
         _setup.Slots[2] = new SlotSettings { Slot = 2, DriverId = "SkyWatcher", Transport = taken };
@@ -90,8 +90,9 @@ public sealed class WizardViewModelTests
 
         view.Change(s => s with { DriverId = "SkyWatcher", Transport = taken });
 
-        view.CanGoNext.ShouldBeFalse();
-        view.Problems.ShouldContain(p => p.Contains("already used"));
+        view.CanGoNext.ShouldBeTrue();
+        view.Problems.ShouldBeEmpty();
+        view.Warnings.ShouldBe(["COM3 is also used by GS Mount 2, so only one of them can connect at a time"]);
     }
 
     [Fact]

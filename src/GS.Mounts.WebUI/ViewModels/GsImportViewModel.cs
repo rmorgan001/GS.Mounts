@@ -102,7 +102,7 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
 
     public void Read(string name, string content) => Try(() => Show(import.PreviewContent(slot, name, content)));
 
-    /// <summary>Previews another mount's settings. Its connection is not ticked: no two mounts share one.</summary>
+    /// <summary>Previews another mount's settings. Its connection is not ticked: the two mounts would share one, and only one can connect.</summary>
     public void FromMount(ImportSource source) =>
         Try(() => Show(import.PreviewMount(slot, source), without: ImportGroup.Connection));
 

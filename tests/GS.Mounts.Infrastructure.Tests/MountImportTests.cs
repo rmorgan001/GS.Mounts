@@ -38,6 +38,7 @@ public sealed class MountImportTests : IDisposable
     {
         _settings = new SettingsService(_folder.File("data"));
         _files = new SettingsFiles(_settings, ["Simulator", "Other"], _ => false);
+        _settings.WatchSessions(_ => _running);
     }
 
     public void Dispose() => _folder.Dispose();
@@ -196,14 +197,14 @@ public sealed class MountImportTests : IDisposable
     }
 
     [Fact]
-    public void A_connection_that_the_other_mount_has_cannot_be_copied_to_this_one()
+    public void A_connection_that_the_other_mount_has_may_be_copied_to_this_one()
     {
         Target();
         Source();
 
         var blocked = Group(PreviewOf(), ImportGroup.Connection).Blocked;
 
-        blocked.ShouldNotBeNull().ShouldContain("already used by GS Mount 2");
+        blocked.ShouldBeNull();
     }
 
     [Fact]
@@ -229,8 +230,13 @@ public sealed class MountImportTests : IDisposable
     {
         Target();
         Source();
+        var file = _files.ExportSlot(2);
+        _settings.UpdateSlot(2, _settings.GetSlot(2) with
+        {
+            Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = "COM8", Baud = 9600 }
+        });
         _running = true;
-        var preview = PreviewOf();
+        var preview = Import.PreviewFile(1, "old.json", file);
 
         Group(preview, ImportGroup.Connection).Blocked.ShouldNotBeNull();
         Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Connection, ImportGroup.Guiding]));

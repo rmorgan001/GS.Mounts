@@ -400,15 +400,15 @@ public static class SettingsValidator
     public static void Validate(ServerSettings server) => Refuse(Check(server));
 
     /// <summary>
-    /// No two slots may use one adapter, port or network address. A connection kept by a slot whose driver uses none is
-    /// not in use; a driver that is not among <paramref name="drivers"/> is taken to use its slot's.
+    /// Says which port another slot shares with this one, or null. Slots may be set up on one adapter or port; only one of
+    /// them can connect at a time, which the link enforces. A connection kept by a slot whose driver uses none is not in
+    /// use; a driver that is not among <paramref name="drivers"/> is taken to use its slot's.
     /// </summary>
-    /// <exception cref="SettingsException">Another slot has the connection.</exception>
-    public static void RequireFreeConnection(
+    public static string? SharedConnection(
         SlotSettings slot, IEnumerable<SlotSettings> others, IReadOnlyList<IDriverSettingsSchema>? drivers = null)
     {
         bool Uses(SlotSettings of) => drivers?.FirstOrDefault(d => d.DriverId == of.DriverId)?.UsesPort ?? true;
-        if (slot.Transport is not { } mine || !Uses(slot)) return;
+        if (slot.Transport is not { } mine || !Uses(slot)) return null;
         foreach (var other in others.Where(o => o.Slot != slot.Slot && Uses(o)))
         {
             if (other.Transport is not { } theirs || theirs.Kind != mine.Kind) continue;
@@ -418,9 +418,13 @@ public static class SettingsValidator
                 TransportKind.Udp => Same(mine.Udp?.Address, theirs.Udp?.Address) && mine.Udp?.Port == theirs.Udp?.Port,
                 _ => false // simulators share nothing
             };
-            var what = mine.Kind == TransportKind.Serial ? "adapter" : "network address";
-            if (clash) throw new SettingsException($"This {what} is already used by {SlotLabel.ChooserName(other.Slot)}");
+            if (!clash) continue;
+            var what = mine.Kind == TransportKind.Serial
+                ? string.IsNullOrWhiteSpace(mine.FallbackPort) ? "This adapter" : mine.FallbackPort.Trim()
+                : "This network address";
+            return $"{what} is also used by {SlotLabel.ChooserName(other.Slot)}, so only one of them can connect at a time";
         }
+        return null;
     }
 
     private static bool SameAdapter(UsbAdapter? a, UsbAdapter? b) =>

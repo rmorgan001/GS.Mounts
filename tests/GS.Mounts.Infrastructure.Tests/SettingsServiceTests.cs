@@ -263,35 +263,37 @@ public sealed class SettingsServiceTests : IDisposable
     }
 
     [Fact]
-    public void An_adapter_used_by_another_slot_is_refused_by_name()
+    public void An_adapter_used_by_another_slot_may_be_saved_and_is_shared()
     {
         var settings = Open();
         var adapter = new UsbAdapter(0x0403, 0x6001, "A10K3Z");
         settings.Save(Serial(2, adapter));
 
-        var error = Should.Throw<SettingsException>(() =>
-            settings.Save(Serial(3, adapter with { Serial = "a10k3z" })));
+        Should.NotThrow(() => settings.Save(Serial(3, adapter with { Serial = "a10k3z" })));
 
-        error.Message.ShouldBe("This adapter is already used by GS Mount 2");
+        SettingsValidator.SharedConnection(settings.GetSlot(3), [settings.GetSlot(2)])
+            .ShouldBe("This adapter is also used by GS Mount 2, so only one of them can connect at a time");
     }
 
     [Fact]
-    public void A_port_used_by_another_slot_is_refused()
+    public void A_port_used_by_another_slot_may_be_saved_and_is_named()
     {
         var settings = Open();
         settings.Save(Serial(1, new UsbAdapter(1, 2, "X"), "COM5"));
 
-        Should.Throw<SettingsException>(() => settings.Save(Serial(2, port: "com5")))
-            .Message.ShouldContain("GS Mount 1");
+        Should.NotThrow(() => settings.Save(Serial(2, port: "com5")));
+
+        SettingsValidator.SharedConnection(settings.GetSlot(2), [settings.GetSlot(1)])
+            .ShouldBe("com5 is also used by GS Mount 1, so only one of them can connect at a time");
     }
 
     [Fact]
-    public void A_network_mount_used_by_another_slot_is_refused()
+    public void A_network_mount_used_by_another_slot_may_be_saved()
     {
         var settings = Open();
         settings.Save(Udp(1, "mount.local", 11880));
 
-        Should.Throw<SettingsException>(() => settings.Save(Udp(2, "MOUNT.local", 11880)));
+        Should.NotThrow(() => settings.Save(Udp(2, "MOUNT.local", 11880)));
         Should.NotThrow(() => settings.Save(Udp(2, "mount.local", 11881)));
     }
 

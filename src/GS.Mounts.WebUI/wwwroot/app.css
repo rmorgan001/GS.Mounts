@@ -438,6 +438,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .pin-toggle input { width: auto; margin: 0; }
 .lang-menu .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pin-warn { color: var(--yellow); }
+.wizard-warning { color: var(--yellow); }
 .lang-menu { position: relative; flex: none; }
 .lang-menu summary { display: flex; align-items: center; gap: .3rem; padding: .1rem .4rem; list-style: none; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); color: var(--mare); font-size: .88rem; font-weight: 600; }
 .lang-menu summary::-webkit-details-marker { display: none; }

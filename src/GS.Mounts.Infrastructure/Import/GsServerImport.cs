@@ -116,20 +116,6 @@ public sealed class GsServerImport(
     {
         if (group == ImportGroup.Connection && isRunning(slot.Slot))
             return $"Disconnect {SlotLabel.ChooserName(slot.Slot)} to change its connection";
-        if (group == ImportGroup.Connection && from.Transport is { } transport)
-        {
-            // Two mounts cannot share a port, so a connection copied from the mount that has it is refused here.
-            try
-            {
-                SettingsValidator.RequireFreeConnection(
-                    slot with { Transport = transport }, Enumerable.Range(1, SlotSettings.SlotCount).Select(settings.GetSlot),
-                    drivers);
-            }
-            catch (SettingsException e)
-            {
-                return e.Message;
-            }
-        }
         if (group is not (ImportGroup.Park or ImportGroup.Limits) || !slot.IsConfigured) return null;
         var (here, there) = (MountType(slot, driver), MountType(from, drivers?.FirstOrDefault(d => d.DriverId == from.DriverId)));
         return here is null || there is null || here.Equals(there, StringComparison.OrdinalIgnoreCase)

@@ -101,7 +101,7 @@ public sealed class WizardPageTests : IDisposable
         _setup.Slots[1] = new SlotSettings { Slot = 1, DriverId = "SkyWatcher", Transport = taken };
         _setup.Slots[2] = new SlotSettings { Slot = 2, DriverId = "SkyWatcher", Transport = taken };
 
-        (await Page("/mount/1/wizard")).ShouldContain("already used");
+        (await Page("/mount/1/wizard")).ShouldContain("COM3 is also used by");
     }
 
     [Fact]
