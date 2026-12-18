@@ -2248,6 +2248,15 @@
   <data name="TourStatsTableBody" xml:space="preserve"><value>赤道仪对两条命令通道（Express 和 Normal）各自的应答情况：命令在队列中等了多久、平均往返时间、95% 往返时间、最长一次，以及超时、重新同步、重试和延迟应答的次数。次数不断上升说明线缆或端口不好。</value></data>
   <data name="TourStatsHealthTitle" xml:space="preserve"><value>链路状况</value></data>
   <data name="TourStatsHealthBody" xml:space="preserve"><value>往返时间的表盘，附 95% 数值和位置的不确定度。下面的文字说明链路是否足够好、能否信任赤道仪的位置；USB 链路差时，这里最先显示出来。</value></data>
+  <data name="TourTopicSnapTab" xml:space="preserve"><value>“快门”选项卡如何使用</value></data>
+  <data name="TourSnapPortsTitle" xml:space="preserve"><value>两个快门端口</value></data>
+  <data name="TourSnapPortsBody" xml:space="preserve"><value>赤道仪有两个用于相机快门的端口，各有自己的序列。每个名称下是它的计划：曝光秒数、次数和中间的间隔。赤道仪未连接或没有快门端口时，上方会有提示。</value></data>
+  <data name="TourSnapRunTitle" xml:space="preserve"><value>开始、暂停和停止</value></data>
+  <data name="TourSnapRunBody" xml:space="preserve"><value>“开始”启动该端口的序列，运行时同一个按钮变为“停止”。“暂停”让序列暂停并变为“继续”。旁边的标签说明该端口此刻在做什么。</value></data>
+  <data name="TourSnapProgressTitle" xml:space="preserve"><value>进行到哪里</value></data>
+  <data name="TourSnapProgressBody" xml:space="preserve"><value>进度条和下面的数字显示已拍几张、共要求几张。端口报告的故障会显示在下方。</value></data>
+  <data name="TourSnapOptionsTitle" xml:space="preserve"><value>快门选项</value></data>
+  <data name="TourSnapOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到设置面：每个端口的曝光时间、次数、间隔，以及是否抖动和多久一次。抖动通过 PHD2 在两次曝光之间把导星稍微移动，所以 PHD2 地址、移动幅度和稳定时间也在那里。再按同一个按钮即可翻回来。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>

@@ -175,11 +175,20 @@ public static partial class TourSteps
         new("section.link-health", "StatsHealth", "mount/{slot}?tab=stats")
     ];
 
+    /// <summary>A mount's Snap tab: the two camera ports, how a sequence is run and watched, and where it is set up.</summary>
+    public static IReadOnlyList<TourStep> SnapTab { get; } =
+    [
+        new(".snap-card .snap-port", "SnapPorts", "mount/{slot}?tab=snap"),
+        new(".snap-card .snap-port .row", "SnapRun", "mount/{slot}?tab=snap"),
+        new(".snap-card .snap-port progress", "SnapProgress", "mount/{slot}?tab=snap"),
+        new(".snap-card .tools button.turn", "SnapOptions", "mount/{slot}?tab=snap")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
