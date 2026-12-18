@@ -15,7 +15,7 @@ public partial class MainWindow : Window
 
     private const int MaxRetries = 3;
 
-    private readonly Uri _origin;
+    private Uri _origin;
     private readonly DispatcherTimer _theme = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
     private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
@@ -32,10 +32,12 @@ public partial class MainWindow : Window
     public MainWindow(string[] args)
     {
         // An address on the command line wins, for a server on another port.
-        var text = args.FirstOrDefault(a => !a.StartsWith('-')) ?? DefaultAddress;
-        _origin = Uri.TryCreate(text, UriKind.Absolute, out var given) && given.Scheme is "http" or "https"
-            ? given
-            : new Uri(DefaultAddress);
+        var text = args.FirstOrDefault(a => !a.StartsWith('-'));
+        _origin = text is null
+            ? ServerAddress.Load() ?? new Uri(DefaultAddress)
+            : Uri.TryCreate(text, UriKind.Absolute, out var given) && given.Scheme is "http" or "https"
+                ? given
+                : new Uri(DefaultAddress);
 
         InitializeComponent();
         DrawBar(0xFFFFFF, 0x1E1E1E);
@@ -60,8 +62,13 @@ public partial class MainWindow : Window
         Web.NavigationCompleted += (_, e) =>
         {
             Log.Write($"Navigated: {e.Request} success={e.IsSuccess}");
-            if (e.IsSuccess) _loaded = true;
+            if (e.IsSuccess)
+            {
+                _loaded = true;
+                HideUnreachable();
+            }
         };
+        RetryButton.Click += (_, _) => RetryNow();
         _retry.Tick += (_, _) => RetryIfNotLoaded();
         _theme.Tick += async (_, _) =>
         {
@@ -245,15 +252,56 @@ public partial class MainWindow : Window
     // A page that has not loaded after ten seconds is loaded again, up to three times.
     private void RetryIfNotLoaded()
     {
-        if (_loaded || _retries >= MaxRetries)
+        if (_loaded)
         {
             _retry.Stop();
+            return;
+        }
+
+        if (_retries >= MaxRetries)
+        {
+            _retry.Stop();
+            ShowUnreachable();
             return;
         }
 
         _retries++;
         Log.Write($"Page not loaded, retry {_retries}");
         Reload();
+    }
+
+    // Tells the person the server is not answering, and how to go on, instead of leaving a blank window.
+    private void ShowUnreachable()
+    {
+        Log.Write("Giving up on the page; showing the unreachable message");
+        UnreachableDetail.Text = $"Nothing answered at {_origin} after {MaxRetries} tries. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
+        AddressBox.Text = _origin.ToString();
+        Web.IsVisible = false;
+        Unreachable.IsVisible = true;
+    }
+
+    private void HideUnreachable()
+    {
+        Unreachable.IsVisible = false;
+        Web.IsVisible = true;
+    }
+
+    private void RetryNow()
+    {
+        var text = AddressBox.Text?.Trim();
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https"))
+        {
+            UnreachableDetail.Text = $"\"{text}\" is not a web address. Use a form like {DefaultAddress}.";
+            return;
+        }
+
+        Log.Write($"Retry requested at {address}");
+        _origin = address;
+        ServerAddress.Save(address);
+        _retries = 0;
+        HideUnreachable();
+        Reload();
+        _retry.Start();
     }
 
     // Keeps web view data in a per-user folder, not beside the exe (read-only once installed).

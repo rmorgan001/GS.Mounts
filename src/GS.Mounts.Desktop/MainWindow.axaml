@@ -10,5 +10,14 @@
     <Grid RowDefinitions="Auto,*">
         <local:TitleStrip x:Name="Bar" />
         <NativeWebView x:Name="Web" Grid.Row="1" />
+        <!-- Replaces the web view (a native window, which nothing can be drawn over) when the server cannot be reached. -->
+        <StackPanel x:Name="Unreachable" Grid.Row="1" IsVisible="False"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="520">
+            <TextBlock Text="Cannot reach the GreenSwamp Mounts server" FontSize="22" FontWeight="SemiBold"
+                       TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
+            <TextBlock x:Name="UnreachableDetail" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.75" />
+            <TextBox x:Name="AddressBox" PlaceholderText="http://localhost:5050" MinWidth="320" HorizontalAlignment="Center" />
+            <Button x:Name="RetryButton" Content="Retry" HorizontalAlignment="Center" Padding="24,6" />
+        </StackPanel>
     </Grid>
 </Window>
