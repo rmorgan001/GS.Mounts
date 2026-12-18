@@ -14,6 +14,8 @@
 .tour-count { color: var(--mare); font-size: .8rem; }
 .tour-title { margin: 0 0 .4rem; color: var(--yellow); font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
 .tour-body { margin: 0 0 .9rem; line-height: 1.5; }
+.tour-image { display: block; max-width: 100%; max-height: 16rem; margin: 0 auto .8rem; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.tour-image[hidden] { display: none; }
 .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .tour-pair { display: inline-flex; gap: .5rem; }
 

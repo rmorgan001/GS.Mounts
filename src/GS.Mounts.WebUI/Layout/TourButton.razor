@@ -127,6 +127,7 @@
     private object Describe(TourStep step, int slot) => new
     {
         selector = step.Selector,
+        image = step.Image,
         page = TourSteps.PageOf(step, slot),
         go = step.Page?.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         title = Text["Tour" + step.Key + "Title"].Value,

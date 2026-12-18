@@ -257,7 +257,7 @@ public sealed class GuidedTourTests : IDisposable
     [Fact]
     public void The_phone_topic_goes_from_a_mounts_setup_to_its_hand_control_and_then_the_settings()
     {
-        var topic = TourSteps.Topics.ShouldHaveSingleItem();
+        var topic = TourSteps.Topics.Single(t => t.Name == "Phone");
 
         topic.Name.ShouldBe("Phone");
         topic.Steps.Select(s => TourSteps.PageOf(s, 2)).Distinct().ShouldBe(["mount/2/setup", "hc/2", "settings"]);
@@ -265,6 +265,18 @@ public sealed class GuidedTourTests : IDisposable
         TourSteps.IsHandControl("/HC/2/").ShouldBeTrue();
         TourSteps.IsHandControl("mount/2/setup").ShouldBeFalse();
         TourSteps.IsHandControl("settings").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_tray_topic_lights_no_part_and_its_pictures_are_in_the_site()
+    {
+        var topic = TourSteps.Topics.Single(t => t.Name == "Tray");
+
+        topic.Steps.ShouldAllBe(s => s.Selector.Length == 0 && s.Page == null);
+        foreach (var picture in topic.Steps.Select(s => s.Image).OfType<string>())
+            File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot",
+                    picture.StartsWith(TourSteps.Assets, StringComparison.Ordinal) ? picture[TourSteps.Assets.Length..] : "missing"))
+                .ShouldBeTrue(picture);
     }
 
     [Fact]

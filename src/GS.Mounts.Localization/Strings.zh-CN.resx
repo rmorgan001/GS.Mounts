@@ -2197,4 +2197,15 @@
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止望远镜撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
+  <data name="TourTopicTray" xml:space="preserve"><value>服务器的托盘图标</value></data>
+  <data name="TourTrayIconTitle" xml:space="preserve"><value>服务器的图标</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts 以服务器方式运行，这个图标就是它的所在：位于 Windows 系统托盘中、时钟旁边（看不到时，请查看 ^ 箭头下方）。只要它在那里，服务器就在运行，无论是否打开了浏览器窗口。将指针停在图标上可查看状态；图标上出现金色或红色标记，表示有警告或错误需要查看。</value></data>
+  <data name="TourTrayMenuTitle" xml:space="preserve"><value>右键打开菜单</value></data>
+  <data name="TourTrayMenuBody" xml:space="preserve"><value>右键单击该图标即可打开此菜单。无需浏览器窗口，就能用它操作服务器：停止赤道仪、打开页面、各赤道仪的设置、支持和退出。</value></data>
+  <data name="TourTrayStopTitle" xml:space="preserve"><value>全部停止</value></data>
+  <data name="TourTrayStopBody" xml:space="preserve"><value>顶部的红色项会一次停止所有赤道仪，用于出现问题而无法打开页面的时候。它会先请您确认，且“是”已就绪，因此按 Enter 即可。</value></data>
+  <data name="TourTrayOpenTitle" xml:space="preserve"><value>打开页面</value></data>
+  <data name="TourTrayOpenBody" xml:space="preserve"><value>“打开界面”会在您常用的浏览器中打开页面。若窗口没有出现，“在浏览器中打开”可让您选择其他浏览器。“通知”显示有多少警报未处理，并带您前往。“GS Mount 1 设置…”及其他项会直接打开该赤道仪的设置页面。</value></data>
+  <data name="TourTrayExitTitle" xml:space="preserve"><value>技术支持与退出</value></data>
+  <data name="TourTrayExitBody" xml:space="preserve"><value>“技术支持”会生成支持包，求助时发送。“退出”会关闭服务器；如果有程序连接着某台赤道仪，它会先询问，并停止赤道仪。关闭浏览器窗口不会停止服务器：它会继续在托盘中运行，直到您选择“退出”。</value></data>
 </root>

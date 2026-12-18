@@ -2197,4 +2197,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the telescope from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Check everything here. “Edit” beside a heading takes you back to that step. When it is right, press “Finish” to save the mount.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>
+  <data name="TourTopicTray" xml:space="preserve"><value>The server's tray icon</value></data>
+  <data name="TourTrayIconTitle" xml:space="preserve"><value>The server's icon</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts runs as a server, and this icon is where you find it: in the Windows system tray beside the clock (if you cannot see it, look under the ^ arrow). While it is there the server is running, whether or not a browser window is open. Rest the pointer on it to read its state; a gold or red mark on it means a warning or an error to look at.</value></data>
+  <data name="TourTrayMenuTitle" xml:space="preserve"><value>Right-click for the menu</value></data>
+  <data name="TourTrayMenuBody" xml:space="preserve"><value>Right-click the icon to open this menu. It has what you need to run the server without a browser window: stopping the mounts, opening the pages, the setup of each mount, support and exit.</value></data>
+  <data name="TourTrayStopTitle" xml:space="preserve"><value>Stop All Movement</value></data>
+  <data name="TourTrayStopBody" xml:space="preserve"><value>The red entry at the top stops every mount at once, for the moment something goes wrong and you cannot reach the page. It asks you to confirm first, with Yes ready, so Enter is enough.</value></data>
+  <data name="TourTrayOpenTitle" xml:space="preserve"><value>Opening the pages</value></data>
+  <data name="TourTrayOpenBody" xml:space="preserve"><value>Open Desktop opens the pages in your usual browser. Open in browser lets you choose another browser if the window does not come up. Notices shows how many alerts are open and takes you to them. GS Mount 1 setup… and the others go straight to that mount's setup page.</value></data>
+  <data name="TourTrayExitTitle" xml:space="preserve"><value>Support and Exit</value></data>
+  <data name="TourTrayExitBody" xml:space="preserve"><value>Support makes a support package, to send when you ask for help. Exit shuts the server down; if a program is connected to a mount it asks first, and stops the mounts. Closing the browser window does not stop the server: it keeps running in the tray until you choose Exit.</value></data>
 </root>

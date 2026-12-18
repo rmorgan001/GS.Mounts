@@ -43,6 +43,9 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 15. **The setup wizard has a guide, not a tour**: a card for the step shown (`TourWizardCoach{Step}`), with the step's part ringed, that moves on with the steps. Unlike a tour it dims nothing and holds nothing still, since the page is being filled in. "Got it" hides it until the next step; "Hide guide" until the wizard is left. It has its own switch, **Wizard guide**, beside Guided tours, and is off when Guided tours is off. It reads aloud only if the tours' Read aloud is on. The Back button shows the card again for the step it returns to.
 16. **The quick start window points to the Tour button** with one line under its five steps (not a sixth step: a test holds five), only while guided tours are on.
 
+17. **A "The server's tray icon" topic** (`Tray`): five steps about the GreenSwamp Mounts icon in the Windows tray and its right-click menu (the icon, the menu, Stop All Movement, opening the pages, Support and Exit). The tray is not on any page, so these steps have **no selector**: `tour.js` shows such a step as a card in the middle of the dimmed page (a zero-size spot whose shadow dims it all, no ring), and the card may carry a picture (`TourStep.Image`). The first step shows the server's icon (`greenswamp.ico`), the second the owner's own screenshot of the real menu (`wwwroot/images/tray-menu.jpg`, from `GS_Mounts_Tray1.jpg`). Only this icon is covered, not other tray items or Windows' tray in general. The menu entries are named as each language's tray names them.
+18. **The tray text is mine in German, French, Italian and Chinese**, as with the other tours: it needs a native reader's review.
+
 ## Not done in this slice
 
 - Tours for the Charts, Snap, 3D Model, PEC, Setup and Stats tabs, and for Sites, Settings, Logs and Notices.
