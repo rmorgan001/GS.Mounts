@@ -7,16 +7,27 @@ internal static class ServerAddress
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", "server.txt");
 
+    /// <summary>A web address with no user name or password in it (the log would keep them), or null.</summary>
+    public static Uri? Parse(string? text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" && uri.UserInfo.Length == 0
+            ? uri
+            : null;
+
+    /// <summary>The address as the log may show it: scheme, host and port.</summary>
+    public static string Describe(Uri address) => $"{address.Scheme}://{address.Host}:{address.Port}";
+
     /// <summary>The saved address, or null if there is none or it cannot be read or is not a web address.</summary>
     public static Uri? Load()
     {
         try
         {
             var text = File.Exists(FilePath) ? File.ReadAllText(FilePath).Trim() : null;
-            return Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? uri : null;
+            return Parse(text);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
+            // Whatever is wrong with the file, the window still opens, at the default address.
+            Log.Write($"The saved server address could not be read: {e.Message}");
             return null;
         }
     }
@@ -26,7 +37,7 @@ internal static class ServerAddress
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, address.ToString());
+            File.WriteAllText(FilePath, address.AbsoluteUri);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

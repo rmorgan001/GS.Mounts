@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
     private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
     private bool _loaded;
+    private bool _asked;
+    private bool _unsaved;
     private bool _following;
     private int _retries;
     private readonly List<PopOutWindow> _children = [];
@@ -35,9 +37,7 @@ public partial class MainWindow : Window
         var text = args.FirstOrDefault(a => !a.StartsWith('-'));
         _origin = text is null
             ? ServerAddress.Load() ?? new Uri(DefaultAddress)
-            : Uri.TryCreate(text, UriKind.Absolute, out var given) && given.Scheme is "http" or "https"
-                ? given
-                : new Uri(DefaultAddress);
+            : ServerAddress.Parse(text) ?? new Uri(DefaultAddress);
 
         InitializeComponent();
         DrawBar(0xFFFFFF, 0x1E1E1E);
@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         Restore();
         Opened += (_, _) =>
         {
-            Log.Write($"Window opened, loading {_origin}");
+            Log.Write($"Window opened, loading {ServerAddress.Describe(_origin)}");
             KeepOnScreen();
             // Light text and buttons on the dark bar until the page's own colours are known.
             if (TryGetPlatformHandle() is { } first) TitleBar.Apply(first.Handle, 0x1E1E1E, 0xFFFFFF);
@@ -65,7 +65,22 @@ public partial class MainWindow : Window
             if (e.IsSuccess)
             {
                 _loaded = true;
+                _asked = false;
                 HideUnreachable();
+                // An address the person typed is kept only once it has shown the page.
+                if (_unsaved)
+                {
+                    _unsaved = false;
+                    ServerAddress.Save(_origin);
+                }
+            }
+            else if ((_asked || _retries >= MaxRetries) && !(Unreachable.IsVisible && RetryButton.IsEnabled))
+            {
+                // (Not while the message is already up for the person to read and edit: a late failure must not
+                // overwrite what they are typing.)
+                // The person asked for this load (Retry, F5, the reload button) or the automatic tries are used up.
+                _retry.Stop();
+                ShowUnreachable();
             }
         };
         RetryButton.Click += (_, _) => RetryNow();
@@ -203,9 +218,14 @@ public partial class MainWindow : Window
     }
 
     // Loads the page again, for a window that came up blank or before the server was ready.
-    private void Reload()
+    private void Reload() => Load(asked: true);
+
+    // asked: the person wanted this load, so a failure of it is shown to them at once. The retry timer's own loads
+    // are not, because it has its own count.
+    private void Load(bool asked)
     {
         Log.Write("Reload");
+        _asked = asked;
         // A page that is showing is refreshed where it is; one that never loaded is asked for again.
         var showing = _loaded;
         _loaded = false;
@@ -267,15 +287,19 @@ public partial class MainWindow : Window
 
         _retries++;
         Log.Write($"Page not loaded, retry {_retries}");
-        Reload();
+        Load(asked: false);
     }
 
     // Tells the person the server is not answering, and how to go on, instead of leaving a blank window.
     private void ShowUnreachable()
     {
-        Log.Write("Giving up on the page; showing the unreachable message");
-        UnreachableDetail.Text = $"Nothing answered at {_origin} after {MaxRetries} tries. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
+        Log.Write($"Giving up on the page; showing the unreachable message for {ServerAddress.Describe(_origin)}");
+        _asked = false;
+        UnreachableDetail.Text = $"Nothing answered at {_origin}. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
+        UnreachableProblem.Text = "";
+        // Typing in the box again is the person's own edit; the address shown is the one that failed.
         AddressBox.Text = _origin.ToString();
+        RetryButton.IsEnabled = true;
         Web.IsVisible = false;
         Unreachable.IsVisible = true;
     }
@@ -289,17 +313,21 @@ public partial class MainWindow : Window
     private void RetryNow()
     {
         var text = AddressBox.Text?.Trim();
-        if (!Uri.TryCreate(text, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https"))
+        if (ServerAddress.Parse(text) is not { } address)
         {
-            UnreachableDetail.Text = $"\"{text}\" is not a web address. Use a form like {DefaultAddress}.";
+            UnreachableProblem.Text = $"\"{text}\" is not a web address. Use a form like {DefaultAddress}, without a user name or password.";
             return;
         }
 
-        Log.Write($"Retry requested at {address}");
+        Log.Write($"Retry requested at {ServerAddress.Describe(address)}");
         _origin = address;
-        ServerAddress.Save(address);
+        _unsaved = true;
         _retries = 0;
-        HideUnreachable();
+        // The message stays up, and says so, until the page has loaded or the address has failed again. The web view
+        // loads while hidden.
+        UnreachableProblem.Text = "";
+        UnreachableDetail.Text = $"Trying {address}…";
+        RetryButton.IsEnabled = false;
         Reload();
         _retry.Start();
     }
