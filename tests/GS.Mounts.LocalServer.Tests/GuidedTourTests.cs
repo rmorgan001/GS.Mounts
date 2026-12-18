@@ -267,10 +267,12 @@ public sealed class GuidedTourTests : IDisposable
         TourSteps.IsHandControl("settings").ShouldBeFalse();
     }
 
-    [Fact]
-    public void The_tray_topic_lights_no_part_and_its_pictures_are_in_the_site()
+    [Theory]
+    [InlineData("Tray")]
+    [InlineData("Logs")]
+    public void A_topic_about_what_is_off_the_page_lights_no_part_and_its_pictures_are_in_the_site(string name)
     {
-        var topic = TourSteps.Topics.Single(t => t.Name == "Tray");
+        var topic = TourSteps.Topics.Single(t => t.Name == name);
 
         topic.Steps.ShouldAllBe(s => s.Selector.Length == 0 && s.Page == null);
         foreach (var picture in topic.Steps.Select(s => s.Image).OfType<string>())
