@@ -24,7 +24,7 @@
 3. **The window tour is not a tour of its own on the Overview page**: it is the first five steps of the Overview tour. Pages without a tour of their own (other tabs, Setup, Sites, Settings, Logs, Notices) get the window tour alone.
 4. **The offer is made once ever** in a browser (`gsm-tour-offered` in local storage), not once per page: the owner asked that it not appear on each page. After that only the Tour button remains. The first design was one offer per tour.
 5. **German uses "Rundgang"** for tour. The word "Tour" is the same as English, and the German file was already at the limit of texts identical to English that `LanguageTests` allows.
-6. **Translations are mine**, not a translator's. They use each language's own existing words for tabs, menus and buttons (looked up from the resx files), but the sentences need a native reader's review.
+6. **Translations are mine**, not a translator's. They use each language's own existing words for tabs, menus and buttons (looked up from the resx files).
 7. **The settings checkbox sits in the Server settings card beside the voice switch**, not in a card of its own.
 
 ## Topic tours (added after the first slice)
@@ -44,13 +44,13 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 16. **The quick start window points to the Tour button** with one line under its five steps (not a sixth step: a test holds five), only while guided tours are on.
 
 17. **A "The server's tray icon" topic** (`Tray`): five steps about the GreenSwamp Mounts icon in the Windows tray and its right-click menu (the icon, the menu, Stop All Movement, opening the pages, Support and Exit). The tray is not on any page, so these steps have **no selector**: `tour.js` shows such a step as a card in the middle of the dimmed page (a zero-size spot whose shadow dims it all, no ring), and the card may carry a picture (`TourStep.Image`). The first step shows the server's icon (`greenswamp.ico`), the second the owner's own screenshot of the real menu (`wwwroot/images/tray-menu.jpg`, from `GS_Mounts_Tray1.jpg`). Only this icon is covered, not other tray items or Windows' tray in general. The menu entries are named as each language's tray names them.
-18. **The tray text is mine in German, French, Italian and Chinese**, as with the other tours: it needs a native reader's review.
+18. **The tray text is mine in German, French, Italian and Chinese**, as with the other tours.
 
 19. **A "How the log files work" topic** (`Logs`): seven steps on the files and folders in `Documents\GS.Mounts`: where they are and how long they are kept, the folder of each mount and `ServerLogs`, the session log, the error log, the monitor and chart logs, the copies of the settings (`LatestSettings`, `BackupSettings`) and the support package. Like the tray topic its steps light no part: each is a centred card, and all show the owner's Explorer screenshot of the folder (`wwwroot/images/log-folder.jpg`, from `GS_Mounts_Logs1.jpg`). What each file holds was read from the code (`LogFiles`, `MountMonitor`), not from memory. The chart logs are described only as "the numbers behind the charts".
-20. **The logs text is mine in German, French, Italian and Chinese**, using each language's own names for the settings it mentions; it needs a native reader's review.
+20. **The logs text is mine in German, French, Italian and Chinese**, using each language's own names for the settings it mentions.
 
 21. **A "How notices work" topic** (`Notices`): nine steps. The badge in the top bar, then (on `notices`) the Unread/All tabs, the two filter lists, a card on reading a notice (no part to light: it is there to read even when the list is empty), a mount's group of notices, "Mark all read", "Export CSV"; then (on `settings`) the card that chooses pop-ups and Windows notifications, and a card with the tray menu's screenshot on its Notices entry and the tray icon's marks. Steps whose part is not there (no badge, no notices) are passed over as usual. The words are each language's own names for the buttons and settings.
-22. **The notices text is mine in German, French, Italian and Chinese**; it needs a native reader's review.
+22. **The notices text is mine in German, French, Italian and Chinese**.
 
 23. **The card on reading a notice shows an example notice** (`TourStep.Sample`), since the list is often empty. It is drawn by `tour.js` in the card, labelled "Example", from the words the Notices page uses (severity, time, ×3, Ended, and the three actions). A made-up notice is **not** put in the real list: the tray, the badge and the phone alerts would take it for a real one.
 
