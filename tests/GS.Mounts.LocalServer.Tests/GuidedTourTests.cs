@@ -355,7 +355,7 @@ public sealed class GuidedTourTests : IDisposable
         var routes = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages"), "*.razor")
             .Select(File.ReadAllText).SelectMany(t => Regex.Matches(t, "^@page \"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value)));
         var missing = TourSteps.Topics.SelectMany(t => t.Steps).Where(s => s.Page is not null)
-            .Select(s => "/" + s.Page!.Replace("{slot}", "{Slot:int}")).Distinct()
+            .Select(s => "/" + s.Page!.Split('?')[0].Replace("{slot}", "{Slot:int}")).Distinct()
             .Where(page => !routes.Split('\n').Contains(page)).ToList();
 
         missing.ShouldBeEmpty(string.Join(", ", missing));
