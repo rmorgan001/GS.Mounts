@@ -2214,6 +2214,25 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourTrayExitTitle" xml:space="preserve"><value>Support und Beenden</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>„Support“ erstellt ein Support-Paket, das Sie bei einer Hilfeanfrage senden. „Beenden“ fährt den Server herunter; ist ein Programm mit einer Montierung verbunden, fragt es vorher nach und stoppt die Montierungen. Das Schließen des Browserfensters beendet den Server nicht: Er läuft im Infobereich weiter, bis Sie „Beenden“ wählen.</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>So funktionieren die Protokolldateien</value></data>
+  <data name="TourTopicLogsPage" xml:space="preserve"><value>So funktioniert die Seite Protokolle</value></data>
+  <data name="TourLogsSourceTitle" xml:space="preserve"><value>Woher die Zeilen kommen</value></data>
+  <data name="TourLogsSourceBody" xml:space="preserve"><value>Quelle wählt, was gelesen wird: die Live-Ansicht, die zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner. Eine gespeicherte Datei wird beim Auswählen gelesen; mit Neu laden lesen Sie sie erneut.</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>
+  <data name="TourLogsSlotBody" xml:space="preserve"><value>Slot beschränkt die Zeilen auf den Server oder auf gewählte Montierungen. Haken Sie beliebig viele an; ohne Haken werden alle gezeigt.</value></data>
+  <data name="TourLogsDevicesTitle" xml:space="preserve"><value>Geräte</value></data>
+  <data name="TourLogsDevicesBody" xml:space="preserve"><value>Geräte beschränkt die Zeilen nach ihrer Herkunft: der Server selbst, ein Teleskop (die ASCOM- und API-Aufrufe und der Verkehr mit der Montierung) oder die Benutzeroberfläche.</value></data>
+  <data name="TourLogsCategoryTitle" xml:space="preserve"><value>Kategorie</value></data>
+  <data name="TourLogsCategoryBody" xml:space="preserve"><value>Kategorie beschränkt die Zeilen auf einen Teil des Programms: den Treiber, die COM- und API-Schnittstellen, die Arbeit des Servers selbst, Befehle an die Montierung und ihre Antworten oder die Ausrichtung.</value></data>
+  <data name="TourLogsTypesTitle" xml:space="preserve"><value>Typen</value></data>
+  <data name="TourLogsTypesBody" xml:space="preserve"><value>Typen beschränkt die Zeilen nach ihrer Art: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug werden nur gesammelt, solange die Live-Ansicht an ist. Dieser Browser merkt sich, was Sie in diesen vier Listen ankreuzen.</value></data>
+  <data name="TourLogsLiveTitle" xml:space="preserve"><value>Live-Ansicht</value></data>
+  <data name="TourLogsLiveBody" xml:space="preserve"><value>Live-Ansicht schaltet die Live-Ansicht sofort ein oder aus. Solange sie an ist, werden die Zeilen gesammelt, die zur Auswahl der Schaltfläche Monitor passen, und die Liste folgt ihnen, während sie entstehen. Sie braucht etwas mehr Speicher und Zeit; schalten Sie sie zur Fehlersuche ein.</value></data>
+  <data name="TourLogsLiveFileTitle" xml:space="preserve"><value>Live-Ansicht in Datei</value></data>
+  <data name="TourLogsLiveFileBody" xml:space="preserve"><value>Live-Ansicht in Datei schreibt zusätzlich, was die Live-Ansicht zeigt, in eine Datei, damit es aufbewahrt und weitergegeben werden kann. Es schreibt nur, solange die Live-Ansicht an ist. Die Dateien werden groß; deshalb erinnert eine Meldung beim Start des Servers daran, wenn es an ist.</value></data>
+  <data name="TourLogsMonitorTitle" xml:space="preserve"><value>Die Schaltfläche Monitor</value></data>
+  <data name="TourLogsMonitorBody" xml:space="preserve"><value>Monitor öffnet einen Dialog, der wählt, was gesammelt wird: Geräte, Kategorien und Typen. Er hat zwei weitere Schalter: Sitzungsprotokoll schreibt Informationen, Warnungen und Fehler ins Sitzungsprotokoll, lassen Sie es also an; Monitorprotokoll schreibt die Zeilen, die Ihre Auswahl ergibt, in die Monitor-Protokolldatei, mit oder ohne Live-Ansicht. Zurücksetzen kreuzt an, was das Sitzungsprotokoll enthält.</value></data>
+  <data name="TourLogsTableTitle" xml:space="preserve"><value>Die Zeilen</value></data>
+  <data name="TourLogsTableBody" xml:space="preserve"><value>Jede Zeile hat ihre ID-Nummer, die Zeit, die Montierung, das Gerät, die Kategorie und den Typ, dann den Thread und die Methode, die sie geschrieben haben, und ihre Meldung. Die neuesten stehen zuletzt.</value></data>
   <data name="TourLogFolderTitle" xml:space="preserve"><value>Wo die Protokolle liegen</value></data>
   <data name="TourLogFolderBody" xml:space="preserve"><value>Alles, was der Server aufschreibt, liegt im Ordner GS.Mounts in Ihren Dokumenten. Öffnen Sie ihn im Explorer. Protokolle werden standardmäßig 7 Tage aufbewahrt; „Protokolle aufbewahren (Tage)“ auf der Seite Einstellungen ändert das, ältere werden gelöscht. Beim Deinstallieren bleiben sie erhalten.</value></data>
   <data name="TourLogMountTitle" xml:space="preserve"><value>Ein Ordner je Montierung</value></data>

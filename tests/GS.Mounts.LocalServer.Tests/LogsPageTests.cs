@@ -233,6 +233,13 @@ public sealed class LogsPageTests : IDisposable
         var page = await client.GetStringAsync("/logs");
 
         page.ShouldContain("Live view");
+        // The guided tour finds these parts by their marks.
+        foreach (var mark in new[] { "source", "slot", "devices", "category", "types" })
+            page.ShouldContain($"data-filter=\"{mark}\"");
+        foreach (var mark in new[] { "view", "file" })
+            page.ShouldContain($"data-live=\"{mark}\"");
+        page.ShouldContain("monitor-open");
+        page.ShouldContain("<table class=\"log\"");
         page.ShouldContain("careful | now");
         page.ShouldContain("<th>ID</th>");
         page.ShouldContain("<td>00001</td>");

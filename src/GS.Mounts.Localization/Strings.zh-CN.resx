@@ -2214,6 +2214,25 @@
   <data name="TourTrayExitTitle" xml:space="preserve"><value>技术支持与退出</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>“技术支持”会生成支持包，求助时发送。“退出”会关闭服务器；如果有程序连接着某台赤道仪，它会先询问，并停止赤道仪。关闭浏览器窗口不会停止服务器：它会继续在托盘中运行，直到您选择“退出”。</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>日志文件如何工作</value></data>
+  <data name="TourTopicLogsPage" xml:space="preserve"><value>“日志”页如何使用</value></data>
+  <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
+  <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>
+  <data name="TourLogsSlotBody" xml:space="preserve"><value>“插槽”把记录限制为服务器或所选赤道仪。可勾选任意多个；一个都不勾则显示全部。</value></data>
+  <data name="TourLogsDevicesTitle" xml:space="preserve"><value>设备</value></data>
+  <data name="TourLogsDevicesBody" xml:space="preserve"><value>“设备”按来源限制记录：服务器本身、望远镜（ASCOM 和 API 调用以及与赤道仪的通信）或用户界面。</value></data>
+  <data name="TourLogsCategoryTitle" xml:space="preserve"><value>类别</value></data>
+  <data name="TourLogsCategoryBody" xml:space="preserve"><value>“类别”把记录限制为程序的某一部分：驱动程序、COM 和 API 接口、服务器自身的工作、发往赤道仪的命令及其回复，或校准。</value></data>
+  <data name="TourLogsTypesTitle" xml:space="preserve"><value>类型</value></data>
+  <data name="TourLogsTypesBody" xml:space="preserve"><value>“类型”按记录的性质限制：信息、警告、错误、数据（详细通信）或调试（排错细节）。数据和调试只在实时视图开启时才会收集。此浏览器会记住您在这四个列表中勾选的内容。</value></data>
+  <data name="TourLogsLiveTitle" xml:space="preserve"><value>实时视图</value></data>
+  <data name="TourLogsLiveBody" xml:space="preserve"><value>“实时视图”立即开启或关闭实时视图。开启时，会收集符合“监视器”按钮所选内容的记录，列表随之实时更新。它会多占用一些内存和时间，建议排查问题时再开启。</value></data>
+  <data name="TourLogsLiveFileTitle" xml:space="preserve"><value>实时视图写入文件</value></data>
+  <data name="TourLogsLiveFileBody" xml:space="preserve"><value>“实时视图写入文件”还会把实时视图显示的内容写入文件，便于保存并发给别人。只有实时视图开启时才会写入。文件会变得很大，所以开启时服务器启动会有通知提醒。</value></data>
+  <data name="TourLogsMonitorTitle" xml:space="preserve"><value>“监视器”按钮</value></data>
+  <data name="TourLogsMonitorBody" xml:space="preserve"><value>“监视器”打开对话框，选择要收集的内容：设备、类别和类型。它还有两个开关：“会话日志”把信息、警告和错误写入会话日志，请保持开启；“监视日志”把您所选内容挑出的记录写入监视日志文件，无论实时视图是否开启。“重置”会勾选会话日志包含的内容。</value></data>
+  <data name="TourLogsTableTitle" xml:space="preserve"><value>记录行</value></data>
+  <data name="TourLogsTableBody" xml:space="preserve"><value>每一行有其 ID 号、时间、赤道仪、设备、类别和类型，然后是写入它的线程和方法，以及消息。最新的在最后。</value></data>
   <data name="TourLogFolderTitle" xml:space="preserve"><value>日志在哪里</value></data>
   <data name="TourLogFolderBody" xml:space="preserve"><value>服务器记录的一切都在“文档”中的 GS.Mounts 文件夹里。可在文件资源管理器中打开查看。日志默认保留 7 天；可在“设置”页的“日志保留天数”中更改，更早的会被删除。卸载时它们会保留。</value></data>
   <data name="TourLogMountTitle" xml:space="preserve"><value>每台赤道仪一个文件夹</value></data>

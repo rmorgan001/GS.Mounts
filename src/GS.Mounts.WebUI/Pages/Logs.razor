@@ -15,13 +15,13 @@
     {
         <span class="page-live">
             <FieldHelp About="@(Text["StartMonitor"])" Note="@Text["TipStartMonitor"]">
-                <label class="check">
+                <label class="check" data-live="view">
                     <input type="checkbox" checked="@_monitor.Running" @onchange="e => SetRunning(e.Value is true)" />
                     @Text["StartMonitor"]
                 </label>
             </FieldHelp>
             <FieldHelp About="@(Text["LiveToFile"])" Note="@Text["TipLiveToFile"]">
-                <label class="check">
+                <label class="check" data-live="file">
                     <input type="checkbox" checked="@_monitor.LiveToFileOn" @onchange="e => SetLiveToFile(e.Value is true)" />
                     @Text["LiveToFile"]
                 </label>
@@ -48,7 +48,7 @@
     }
     <div class="row filters">
         <FieldHelp About="@(Text["Source"])" Note="@Text["TipLogsSource"]">
-            <label class="multi-label">@Text["Source"]
+            <label class="multi-label" data-filter="source">@Text["Source"]
                 <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
                     <option value="">@Text["LiveMonitor"]</option>
                     @foreach (var file in _view.Files)
@@ -59,17 +59,17 @@
             </label>
         </FieldHelp>
         <FieldHelp About="@(Text["Slot"])" Note="@Text["TipLogsSlot"]">
-            <MultiPick T="int" Label="@Text["Slot"]" Options="_slots" Display="SlotName" Selected="_view.Slots"
+            <MultiPick T="int" Filter="slot" Label="@Text["Slot"]" Options="_slots" Display="SlotName" Selected="_view.Slots"
                        Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Devices"])" Note="@Text["TipLogsDevices"]">
-            <MultiPick T="MonitorDevice" Label="@Text["Devices"]" Options="Enum.GetValues<MonitorDevice>()" Selected="_view.Devices" Changed="FiltersChanged" />
+            <MultiPick T="MonitorDevice" Filter="devices" Label="@Text["Devices"]" Options="Enum.GetValues<MonitorDevice>()" Selected="_view.Devices" Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Category"])" Note="@Text["TipLogsCategory"]">
-            <MultiPick T="MonitorCategory" Label="@Text["Category"]" Options="Enum.GetValues<MonitorCategory>()" Selected="_view.Categories" Changed="FiltersChanged" />
+            <MultiPick T="MonitorCategory" Filter="category" Label="@Text["Category"]" Options="Enum.GetValues<MonitorCategory>()" Selected="_view.Categories" Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Types"])" Note="@Text["TipLogsLevel"]">
-            <MultiPick T="MonitorType" Label="@Text["Types"]" Options="Enum.GetValues<MonitorType>()" Selected="_view.Types" Changed="FiltersChanged" />
+            <MultiPick T="MonitorType" Filter="types" Label="@Text["Types"]" Options="Enum.GetValues<MonitorType>()" Selected="_view.Types" Changed="FiltersChanged" />
         </FieldHelp>
         @if (_view.File.Length > 0)
         {
