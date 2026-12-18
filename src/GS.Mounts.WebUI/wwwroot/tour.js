@@ -261,6 +261,8 @@
         var image = make('img', 'tour-image');
         image.alt = '';
         image.hidden = true;
+        // The card is placed before the picture has come, so it is placed again when it has: else it grows past the window.
+        image.addEventListener('load', function () { if (tour) place(); });
         var body = make('p', 'tour-body');
         body.id = 'tour-body';
 
