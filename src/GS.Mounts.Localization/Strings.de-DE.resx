@@ -2217,7 +2217,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourTopicLogsPage" xml:space="preserve"><value>So funktioniert die Seite Protokolle</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Woher die Zeilen kommen</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Quelle wählt, was gelesen wird: die Live-Ansicht, die zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner. Eine gespeicherte Datei wird beim Auswählen gelesen; mit Neu laden lesen Sie sie erneut.</value></data>
-  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot wählen</value></data>
   <data name="TourLogsSlotBody" xml:space="preserve"><value>Slot beschränkt die Zeilen auf den Server oder auf gewählte Montierungen. Haken Sie beliebig viele an; ohne Haken werden alle gezeigt.</value></data>
   <data name="TourLogsDevicesTitle" xml:space="preserve"><value>Geräte</value></data>
   <data name="TourLogsDevicesBody" xml:space="preserve"><value>Geräte beschränkt die Zeilen nach ihrer Herkunft: der Server selbst, ein Teleskop (die ASCOM- und API-Aufrufe und der Verkehr mit der Montierung) oder die Benutzeroberfläche.</value></data>

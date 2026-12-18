@@ -2217,7 +2217,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourTopicLogsPage" xml:space="preserve"><value>Come funziona la pagina Log</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Da dove vengono le righe</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Origine sceglie cosa leggere: la vista live, che mostra cosa succede adesso, o uno dei file di registro salvati nella cartella dei dati. Un file salvato viene letto quando lo scegli; premi Ricarica per rileggerlo.</value></data>
-  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Scegliere lo slot</value></data>
   <data name="TourLogsSlotBody" xml:space="preserve"><value>Slot limita le righe al server o alle montature scelte. Selezionane quante vuoi; senza selezioni le mostra tutte.</value></data>
   <data name="TourLogsDevicesTitle" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="TourLogsDevicesBody" xml:space="preserve"><value>Dispositivi limita le righe in base alla provenienza: il server stesso, un telescopio (le chiamate ASCOM e API e il traffico con la montatura) o l'interfaccia utente.</value></data>

@@ -2223,7 +2223,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourLogsDevicesBody" xml:space="preserve"><value>Périphériques limite les lignes selon leur origine : le serveur lui-même, un télescope (les appels ASCOM et API et les échanges avec la monture) ou l'interface utilisateur.</value></data>
   <data name="TourLogsCategoryTitle" xml:space="preserve"><value>Catégorie</value></data>
   <data name="TourLogsCategoryBody" xml:space="preserve"><value>Catégorie limite les lignes à une partie du programme : le pilote, les interfaces COM et API, le travail du serveur lui-même, les commandes envoyées à une monture et ses réponses, ou l'alignement.</value></data>
-  <data name="TourLogsTypesTitle" xml:space="preserve"><value>Types</value></data>
+  <data name="TourLogsTypesTitle" xml:space="preserve"><value>Choisir les types</value></data>
   <data name="TourLogsTypesBody" xml:space="preserve"><value>Types limite les lignes selon leur nature : Information, Avertissement, Erreur, Données (échanges détaillés) ou Debug (détails de dépannage). Données et Debug ne sont collectés que lorsque la vue en direct est activée. Ce navigateur retient ce que vous cochez dans ces quatre listes.</value></data>
   <data name="TourLogsLiveTitle" xml:space="preserve"><value>Vue en direct</value></data>
   <data name="TourLogsLiveBody" xml:space="preserve"><value>Vue en direct active ou désactive la vue en direct aussitôt. Tant qu'elle est activée, les lignes qui correspondent au choix du bouton Moniteur sont collectées, et la liste les suit au fur et à mesure. Elle utilise un peu plus de mémoire et de temps ; activez-la pour traquer un problème.</value></data>
