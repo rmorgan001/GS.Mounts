@@ -223,7 +223,7 @@ public sealed class GuidedTourTests : IDisposable
             "Tour", "HintTour", "TourNext", "TourBack", "TourSkip", "TourFinish", "TourStepOf", "TourReadAloud",
             "HintTourReadAloud", "TourOfferQuestion", "TourOfferYes", "TourOfferNo", "GuidedTours", "HintGuidedTours", "TourVoice", "HintTourVoice", "WizardGuide", "HintWizardGuide", "TourCoachGotIt", "TourCoachHide",
             .. TourSteps.WizardSteps.SelectMany(n => new[] { $"TourWizardCoach{n}Title", $"TourWizardCoach{n}Body" }),
-            "TourMenuPage", .. TourSteps.Topics.Select(t => $"TourTopic{t.Name}"),
+            "TourMenuPage", "TourNoticesExample", "TourNoticesExampleMessage", .. TourSteps.Topics.Select(t => $"TourTopic{t.Name}"),
             .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" })
         ];
 

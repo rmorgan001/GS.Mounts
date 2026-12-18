@@ -2242,4 +2242,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>This card chooses how notices reach you without opening the list. Warnings can also appear briefly as a pop-up message on the page, and errors can also raise a Windows notification. Critical notices always do.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>The tray</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>The tray menu has a Notices entry with the number open, here “Notices (0)”. It opens the Notices page. A gold or red mark on the tray icon says there is a warning or an error to look at.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Example</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>The mount stopped answering.</value></data>
 </root>

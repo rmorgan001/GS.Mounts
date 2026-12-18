@@ -2242,4 +2242,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Diese Karte bestimmt, wie Meldungen Sie erreichen, ohne dass Sie die Liste öffnen. Warnungen können zusätzlich kurz als Einblendung auf der Seite erscheinen, und Fehler können zusätzlich eine Windows-Benachrichtigung auslösen. Kritische Meldungen tun das immer.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>Der Infobereich</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine goldene oder rote Markierung am Symbol zeigt eine Warnung oder einen Fehler an.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Beispiel</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>Die Montierung antwortet nicht mehr.</value></data>
 </root>

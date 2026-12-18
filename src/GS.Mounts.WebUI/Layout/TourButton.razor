@@ -128,10 +128,28 @@
     {
         selector = step.Selector,
         image = step.Image,
+        sample = step.Sample ? NoticeSample() : null,
         page = TourSteps.PageOf(step, slot),
         go = step.Page?.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         title = Text["Tour" + step.Key + "Title"].Value,
         body = Text["Tour" + step.Key + "Body"].Value
+    };
+
+    // What a notice looks like, in the words the Notices page uses: it is drawn by tour.js, in the card.
+    private object NoticeSample() => new
+    {
+        example = Text["TourNoticesExample"].Value,
+        severity = Text["AlertWarning"].Value,
+        time = "14:32:10",
+        count = "×3",
+        ended = Text["AlertResolved"].Value,
+        message = Text["TourNoticesExampleMessage"].Value,
+        actions = new[]
+        {
+            Text["AlertAcknowledge"].Value,
+            Text["AlertGoTo", GS.Mounts.WebUI.ViewModels.AlertsViewModel.Label(1)].Value,
+            Text["AlertGoToLogs"].Value
+        }
     };
 
     private object Labels() => new

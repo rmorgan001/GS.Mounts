@@ -2242,4 +2242,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Questo riquadro sceglie come le notifiche ti raggiungono senza aprire l’elenco. Gli avvertimenti possono comparire anche brevemente come messaggio nella pagina, e gli errori possono generare anche una notifica di Windows. Quelle critiche lo fanno sempre.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>L’area di notifica</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Il menu dell’icona ha una voce Notifiche con il numero di quelle aperte, qui «Notifiche (0)». Apre la pagina Notifiche. Un segno dorato o rosso sull’icona indica un avvertimento o un errore da controllare.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Esempio</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>La montatura non risponde più.</value></data>
 </root>

@@ -52,6 +52,8 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 21. **A "How notices work" topic** (`Notices`): nine steps. The badge in the top bar, then (on `notices`) the Unread/All tabs, the two filter lists, a card on reading a notice (no part to light: it is there to read even when the list is empty), a mount's group of notices, "Mark all read", "Export CSV"; then (on `settings`) the card that chooses pop-ups and Windows notifications, and a card with the tray menu's screenshot on its Notices entry and the tray icon's marks. Steps whose part is not there (no badge, no notices) are passed over as usual. The words are each language's own names for the buttons and settings.
 22. **The notices text is mine in German, French, Italian and Chinese**; it needs a native reader's review.
 
+23. **The card on reading a notice shows an example notice** (`TourStep.Sample`), since the list is often empty. It is drawn by `tour.js` in the card, labelled "Example", from the words the Notices page uses (severity, time, ×3, Ended, and the three actions). A made-up notice is **not** put in the real list: the tray, the badge and the phone alerts would take it for a real one.
+
 ## Not done in this slice
 
 - Tours for the Charts, Snap, 3D Model, PEC, Setup and Stats tabs, and for Sites, Settings, Logs and Notices.

@@ -14,11 +14,15 @@ namespace GS.Mounts.WebUI.Tours;
 /// The page the part is on, such as <c>mount/{slot}/setup</c>, when it is not the page the tour began on: the tour
 /// goes there. Null for a part on the page the tour is shown on.
 /// </param>
+/// <param name="Sample">
+/// The card shows an example notice, drawn in the card and labelled as an example: the list may be empty, and a made-up
+/// notice must not be put in it, where the tray and the phone would take it for a real one.
+/// </param>
 /// <param name="Image">
 /// A picture for the card, as an address under the site's root. A step with no <paramref name="Selector"/> lights no part:
 /// it is a card in the middle of the dimmed page, for what is not on the page at all, such as the tray icon.
 /// </param>
-public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null);
+public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null, bool Sample = false);
 
 /// <summary>A tour about a subject rather than a page: it may take the reader from page to page.</summary>
 /// <param name="Name">The topic's name; its words in the menu are <c>TourTopic{Name}</c>.</param>
@@ -102,7 +106,7 @@ public static partial class TourSteps
         new("header .alert-centre .alert-badge", "NoticesBadge"),
         new(".notice-tabs", "NoticesTabs", "notices"),
         new(".alert-filters select", "NoticesFilter", "notices"),
-        new("", "NoticesWhat", "notices"),
+        new("", "NoticesWhat", "notices", Sample: true),
         new(".notice-group", "NoticesGroup", "notices"),
         new(".ack-all", "NoticesTidy", "notices"),
         new(".alerts-page a.export", "NoticesExport", "notices"),

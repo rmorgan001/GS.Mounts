@@ -125,6 +125,20 @@
         card.style.top = top + 'px';
     }
 
+    // An example notice, drawn from the words the Notices page uses, so that there is one to read even with none in the list.
+    function showSample(sample) {
+        var box = tour.sample;
+        box.textContent = '';
+        box.hidden = !sample;
+        if (!sample) return;
+        var line = make('div', 'tour-sample-line');
+        line.append(make('span', 'tour-sample-tag', sample.example), make('strong', 'tour-sample-severity', sample.severity),
+            make('time', null, sample.time), make('span', null, sample.count), make('span', 'tour-sample-ended', sample.ended));
+        var actions = make('div', 'tour-sample-actions');
+        sample.actions.forEach(function (label) { actions.appendChild(make('span', null, label)); });
+        box.append(line, make('p', 'tour-sample-message', sample.message), actions);
+    }
+
     // A step with no part to light is a card in the middle of the dimmed page: what it tells of is not on the page.
     function floating(step) {
         return !step.selector;
@@ -187,6 +201,7 @@
         tour.count.textContent = tour.labels.stepOf.replace('{0}', number).replace('{1}', count.length);
         tour.title.textContent = step.title;
         tour.body.textContent = step.body;
+        showSample(step.sample);
         tour.image.hidden = !step.image;
         if (step.image) tour.image.src = step.image;
         tour.back.disabled = number <= 1;
@@ -263,6 +278,8 @@
         image.hidden = true;
         // The card is placed before the picture has come, so it is placed again when it has: else it grows past the window.
         image.addEventListener('load', function () { if (tour) place(); });
+        var sample = make('div', 'tour-sample');
+        sample.hidden = true;
         var body = make('p', 'tour-body');
         body.id = 'tour-body';
 
@@ -273,7 +290,7 @@
         var pair = make('span', 'tour-pair');
         pair.append(back, next);
         foot.append(skip, pair);
-        card.append(head, title, image, body, foot);
+        card.append(head, title, image, sample, body, foot);
         root.append(spot, card);
 
         // Clicks anywhere on the dimmed page go nowhere.
@@ -303,7 +320,7 @@
         removeOffer();
         tour = {
             steps: steps, labels: labels, ref: ref, here: here, going: false, direction: 1, rescue: 0, index: 0, root: root, spot: spot, card: card, count: count,
-            title: title, body: body, image: image, back: back, next: next, keys: keys, again: again, before: before, shown: false
+            title: title, body: body, image: image, sample: sample, back: back, next: next, keys: keys, again: again, before: before, shown: false
         };
         document.body.appendChild(root);
         if (shell()) shell().inert = true;

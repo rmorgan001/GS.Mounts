@@ -2242,4 +2242,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Cette carte choisit comment les notifications vous parviennent sans ouvrir la liste. Les avertissements peuvent aussi apparaître brièvement en message sur la page, et les erreurs peuvent aussi déclencher une notification Windows. Les critiques le font toujours.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>La zone de notification</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Le menu de l’icône a une entrée Notifications avec le nombre de celles qui sont ouvertes, ici « Notifications (0) ». Elle ouvre la page Notifications. Une marque dorée ou rouge sur l’icône signale un avertissement ou une erreur à examiner.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Exemple</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>La monture ne répond plus.</value></data>
 </root>

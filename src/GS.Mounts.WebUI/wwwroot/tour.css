@@ -17,6 +17,14 @@
 .tour-body { margin: 0 0 .9rem; line-height: 1.5; }
 .tour-image { display: block; max-width: 100%; max-height: min(16rem, 35vh); margin: 0 auto .8rem; border-radius: var(--radius-sm); border: 1px solid var(--line); }
 .tour-image[hidden] { display: none; }
+.tour-sample { margin: 0 0 .8rem; padding: .5rem .7rem; border: 1px solid var(--line-strong); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); background: var(--well); font-size: .9rem; }
+.tour-sample[hidden] { display: none; }
+.tour-sample-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+.tour-sample-tag { padding: .05rem .45rem; border: 1px dashed var(--mare); border-radius: 999px; color: var(--mare); font-size: .75rem; }
+.tour-sample-severity { color: var(--yellow); }
+.tour-sample-ended { color: var(--mare); }
+.tour-sample-message { margin: .3rem 0; }
+.tour-sample-actions { display: flex; flex-wrap: wrap; gap: .2rem .9rem; color: var(--green); text-decoration: underline; }
 .tour-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .tour-pair { display: inline-flex; gap: .5rem; }
 
