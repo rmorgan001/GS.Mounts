@@ -2248,6 +2248,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourStatsTableBody" xml:space="preserve"><value>How the mount answered, for each of its two lanes of commands, Express and Normal: how long a command waited in the queue, the average round trip, the 95% round trip, the longest one, and counts of timeouts, resyncs, retries and late replies. Counts that keep rising point to a poor cable or port.</value></data>
   <data name="TourStatsHealthTitle" xml:space="preserve"><value>Link health</value></data>
   <data name="TourStatsHealthBody" xml:space="preserve"><value>A dial of the round trip, with the 95% figure and how uncertain the positions are. The words under it say whether the link is good enough for the mount’s positions to be trusted, and a poor USB link shows here first.</value></data>
+  <data name="TourTopicSnapTab" xml:space="preserve"><value>How the Snap tab works</value></data>
+  <data name="TourSnapPortsTitle" xml:space="preserve"><value>Two snap ports</value></data>
+  <data name="TourSnapPortsBody" xml:space="preserve"><value>The mount has two snap ports for a camera shutter, and each has its own sequence. Under each name is its plan: the exposure in seconds, how many times, and the delay between. If the mount is not connected, or has no snap ports, a note above says so.</value></data>
+  <data name="TourSnapRunTitle" xml:space="preserve"><value>Start, pause and stop</value></data>
+  <data name="TourSnapRunBody" xml:space="preserve"><value>“Start” begins the port’s sequence, and while it runs the same button is “Stop”. “Pause” holds the sequence and becomes “Resume”. The label beside them says what the port is doing now.</value></data>
+  <data name="TourSnapProgressTitle" xml:space="preserve"><value>How far it has got</value></data>
+  <data name="TourSnapProgressBody" xml:space="preserve"><value>The bar and the count under it show how many exposures have been taken out of how many were asked for. A fault the port reports is shown beneath.</value></data>
+  <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Snap options</value></data>
+  <data name="TourSnapOptionsBody" xml:space="preserve"><value>This button turns the card over to its settings: for each port the timer, the number of loops, the delay and whether to dither, and how often. Dithering moves the guide star a little between exposures through PHD2, so its address, the size of the move and how long to settle are there too. The same button turns the card back.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Where the lines come from</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source chooses what to read: the live view, which shows what is happening now, or one of the log files saved in the data folder. A saved file is read when you choose it; press Reload to read it again.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>
