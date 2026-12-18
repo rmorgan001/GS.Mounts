@@ -2215,6 +2215,23 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>Support makes a support package, to send when you ask for help. Exit shuts the server down; if a program is connected to a mount it asks first, and stops the mounts. Closing the browser window does not stop the server: it keeps running in the tray until you choose Exit.</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>How the log files work</value></data>
   <data name="TourTopicLogsPage" xml:space="preserve"><value>How the Logs page works</value></data>
+  <data name="TourTopicSettingsPage" xml:space="preserve"><value>How the Settings page works</value></data>
+  <data name="TourSettingsCardsTitle" xml:space="preserve"><value>Open and close the cards</value></data>
+  <data name="TourSettingsCardsBody" xml:space="preserve"><value>The settings are in cards that start closed. Click a card’s heading to open it. The two buttons beside “Settings” open or close every card at once.</value></data>
+  <data name="TourSettingsServerTitle" xml:space="preserve"><value>The server</value></data>
+  <data name="TourSettingsServerBody" xml:space="preserve"><value>Language, the web port, network access, the PIN for the hand control on a phone, secure (HTTPS) access and how many days of logs to keep. A change to the port or to network access takes effect when the server restarts, and the page tells you when one is needed.</value></data>
+  <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Startup, tours and sounds</value></data>
+  <data name="TourSettingsStartupBody" xml:space="preserve"><value>The card called “Notices, Voice, Beeps, Clock, Tray” holds what opens when the server starts and when a mount first connects, whether the server starts with Windows, the guided tours and the setup guide, the spoken voice and the beeps, and how far the computer’s clock is out. It also holds the pop-up and Windows notification choices that the notices tour describes.</value></data>
+  <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Updates</value></data>
+  <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Whether the server checks for a new version each day, and whether it offers pre-releases. It also shows a version you chose to skip, with a button to forget that choice, and when it last checked.</value></data>
+  <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Phone alerts</value></data>
+  <data name="TourSettingsPhoneBody" xml:space="preserve"><value>Send alerts to a phone as notifications, through ntfy, Pushover or a webhook of your own. It is off until you turn it on, and each channel can be tested before you rely on it.</value></data>
+  <data name="TourSettingsGamepadTitle" xml:space="preserve"><value>The gamepad</value></data>
+  <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Shown only where a gamepad can be used. It is the gamepad’s own panel, with a button at its corner that opens it in a small window of its own.</value></data>
+  <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM and Windows registrations</value></data>
+  <data name="TourSettingsAscomBody" xml:space="preserve"><value>“Register” adds the server’s drivers to Windows so that programs such as planetarium software find them in the ASCOM Chooser. It asks for administrator approval, and it cannot be used while a mount is connected. “Check registration” shows, in a dialog, what Windows has recorded for each driver, and changes nothing.</value></data>
+  <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Saving, importing and exporting</value></data>
+  <data name="TourSettingsSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, and “Discard changes” puts back what was saved. “Import settings” reads a settings file, after asking; “Export settings” saves them to a file. “Create support package” gathers the settings and the last two days of logs into one zip file to send with a question.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Where the lines come from</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source chooses what to read: the live view, which shows what is happening now, or one of the log files saved in the data folder. A saved file is read when you choose it; press Reload to read it again.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>

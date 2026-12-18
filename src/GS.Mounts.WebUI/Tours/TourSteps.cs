@@ -142,9 +142,28 @@ public static partial class TourSteps
         new("table.log", "LogsTable", "logs")
     ];
 
+    /// <summary>
+    /// The Settings page: its cards, one by one, and the row of buttons that saves them. The gamepad's card is only on
+    /// a computer that has one, and a step for a part that is not there is passed over.
+    /// </summary>
+    public static IReadOnlyList<TourStep> SettingsPage { get; } =
+    [
+        new(".cards-all", "SettingsCards", "settings"),
+        new("[data-card=\"server\"]", "SettingsServer", "settings"),
+        new("[data-card=\"alerts\"]", "SettingsStartup", "settings"),
+        new("[data-card=\"updates\"]", "SettingsUpdates", "settings"),
+        new("[data-card=\"phone\"]", "SettingsPhone", "settings"),
+        new("[data-card=\"gamepad\"]", "SettingsGamepad", "settings"),
+        new("[data-card=\"ascom\"]", "SettingsAscom", "settings"),
+        new(".row.actions.sticky", "SettingsSave", "settings")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
-        [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage), new("Notices", Notices)];
+    [
+        new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
+        new("SettingsPage", SettingsPage), new("Notices", Notices)
+    ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];

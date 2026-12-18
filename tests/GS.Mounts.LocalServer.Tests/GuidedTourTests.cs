@@ -282,6 +282,21 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
+    {
+        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var source = string.Join("\n", new[] { "ServerSettings", "PhoneAlertsCard", "SettingsFileCard" }
+            .Select(name => File.ReadAllText(Path.Combine(pages, name + ".razor"))));
+        var topic = TourSteps.Topics.Single(t => t.Name == "SettingsPage");
+
+        topic.Steps.ShouldAllBe(s => s.Page == "settings");
+        foreach (var card in topic.Steps.Select(s => Regex.Match(s.Selector, "data-card=\\\"(\\w+)\\\"")).Where(m => m.Success))
+            source.ShouldContain($"data-card=\"{card.Groups[1].Value}\"");
+        source.ShouldContain("cards-all");
+        source.ShouldContain("row actions sticky");
+    }
+
+    [Fact]
     public async Task The_hand_control_has_no_Tour_button_of_its_own()
     {
         var page = await Page("/hc/1", on: true);
