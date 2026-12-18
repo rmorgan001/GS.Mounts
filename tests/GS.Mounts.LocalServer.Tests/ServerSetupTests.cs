@@ -291,25 +291,62 @@ public sealed class ServerSetupTests : IDisposable
         view.Has(MonitorType.Debug).ShouldBeFalse();
     }
 
-    // The session log is written whatever is ticked under devices, categories and types: it needs its own box only.
+    // The live monitor has its own box on the page, which takes effect at once and changes nothing else.
     [Fact]
-    public void Resetting_the_monitor_s_dialog_leaves_only_what_the_session_log_needs()
+    public void The_live_monitor_is_switched_on_and_off_from_the_page_without_touching_the_rest()
+    {
+        var view = new MonitorSettingsViewModel(Setup);
+        var before = _h.Settings.Server.Logging;
+
+        view.SetRunning(true);
+
+        view.Running.ShouldBeTrue();
+        var now = _h.Settings.Server.Logging;
+        (now.StartMonitor, now.LogMonitor, now.LogSession).ShouldBe((true, before.LogMonitor, before.LogSession));
+        now.Devices.ShouldBe(before.Devices);
+        now.Categories.ShouldBe(before.Categories);
+        now.Types.ShouldBe(before.Types);
+
+        view.SetRunning(false);
+
+        view.Running.ShouldBeFalse();
+        _h.Settings.Server.Logging.StartMonitor.ShouldBeFalse();
+
+        view.SetLogToFile(true);
+
+        view.MonitorLogOn.ShouldBeTrue();
+        (_h.Settings.Server.Logging.LogMonitor, _h.Settings.Server.Logging.StartMonitor).ShouldBe((true, false));
+    }
+
+    // The session log is written whatever is ticked under devices, categories and types, so Reset ticks what it holds.
+    [Fact]
+    public void Resetting_the_monitor_s_dialog_ticks_what_the_session_log_holds_and_leaves_the_live_monitor_alone()
     {
         var view = new MonitorSettingsViewModel(Setup) { StartMonitor = true, LogMonitor = true, LogSession = false };
         view.Set(MonitorType.Data, true);
 
         view.Reset();
 
-        (view.LogSession, view.StartMonitor, view.LogMonitor).ShouldBe((true, false, false));
-        Enum.GetValues<MonitorDevice>().Where(view.Has).ShouldBeEmpty();
-        Enum.GetValues<MonitorCategory>().Where(view.Has).ShouldBeEmpty();
-        Enum.GetValues<MonitorType>().Where(view.Has).ShouldBeEmpty();
-        // The boxes only, until they are saved.
-        _h.Settings.Server.Logging.Types.ShouldNotBeEmpty();
+        (view.LogSession, view.StartMonitor, view.LogMonitor).ShouldBe((true, true, true));
+        // Not Focuser nor Notes: nothing writes to them, so the dialog does not offer them.
+        Enum.GetValues<MonitorDevice>().Where(view.Has)
+            .ShouldBe([MonitorDevice.Server, MonitorDevice.Telescope, MonitorDevice.Ui]);
+        Enum.GetValues<MonitorCategory>().Where(view.Has).ShouldBe(
+        [
+            MonitorCategory.Other, MonitorCategory.Driver, MonitorCategory.Interface, MonitorCategory.Server,
+            MonitorCategory.Mount, MonitorCategory.Alignment
+        ]);
+        MonitorSettingsViewModel.Devices.ShouldNotContain(MonitorDevice.Focuser);
+        MonitorSettingsViewModel.Categories.ShouldNotContain(MonitorCategory.Notes);
+        Enum.GetValues<MonitorType>().Where(view.Has)
+            .ShouldBe([MonitorType.Information, MonitorType.Warning, MonitorType.Error]);
+        // The boxes only, until they are saved: what is saved is still the usual choice, which has no Ui.
+        _h.Settings.Server.Logging.Devices.ShouldBe([MonitorDevice.Server, MonitorDevice.Telescope]);
         view.Save().ShouldBeTrue(view.ErrorMessage);
         var saved = _h.Settings.Server.Logging;
-        (saved.LogSession, saved.StartMonitor, saved.LogMonitor).ShouldBe((true, false, false));
-        (saved.Devices.Count, saved.Categories.Count, saved.Types.Count).ShouldBe((0, 0, 0));
+        (saved.LogSession, saved.StartMonitor, saved.LogMonitor).ShouldBe((true, true, true));
+        (saved.Devices.Count, saved.Categories.Count, saved.Types.Count).ShouldBe((3, 6, 3));
+        saved.Types.ShouldNotContain(MonitorType.Data);
     }
 
     [Fact]

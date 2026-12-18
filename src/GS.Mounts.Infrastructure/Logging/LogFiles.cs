@@ -28,7 +28,7 @@ public static class LogFiles
     // Enough of a log's end to hold its last entry, whatever came after it.
     private const int Tail = 256 * 1024;
 
-    private static readonly string[] Prefixes = ["GSSessionLog", "GSErrorLog", "GSMonitorLog"];
+    private static readonly string[] Prefixes = ["GSSessionLog", "GSErrorLog", "GSLiveLog", "GSMonitorLog"];
 
     /// <summary>
     /// GSServer's line with the slot added: time|ID|slot|device|category|type|thread|method|message.

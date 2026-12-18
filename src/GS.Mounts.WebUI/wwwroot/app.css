@@ -410,8 +410,21 @@ dl.stale dd { opacity: .45; }
 .import section { margin-top: 10px; scroll-margin-bottom: 6rem; }
 .import table { margin-bottom: 12px; }
 .import label.check { display: flex; gap: 8px; justify-content: flex-start; align-items: center; margin: 10px 0 4px; }
-.filters { flex-wrap: wrap; gap: 14px; }
+.filters { flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 .filters label.check input { margin-right: 5px; }
+.filters .setting-help { align-items: flex-end; }
+.filters .setting-help > details.help-tip { margin-bottom: 4px; }
+.page-live { display: inline-flex; align-items: center; gap: 14px; margin-left: 18px; font-size: .9rem; font-weight: 400; }
+.page-live label.check { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.05rem; cursor: pointer; }
+.page-live input[type="checkbox"] { width: 1.4rem; height: 1.4rem; margin: 0; cursor: pointer; }
+.page-live .setting-help > details.help-tip { margin-bottom: 0; }
+.page-live .setting-help > details.help-tip > p { right: auto; width: min(20rem, 80vw); font-size: .9rem; }
+.monitor-log-on { padding: .1rem .6rem; color: var(--yellow); border: 1px solid var(--yellow); border-radius: 999px; font-size: .8rem; }
+.multi-label { display: flex; flex-direction: column; gap: 4px; }
+.multi-label select { min-width: 9rem; max-width: 16rem; padding: .3rem .5rem; }
+.multi { position: relative; }
+.multi summary { min-width: 9rem; max-width: 16rem; padding: .3rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel); }
+.multi-list { position: absolute; z-index: 40; top: calc(100% + .2rem); left: 0; display: flex; flex-direction: column; gap: .2rem; min-width: 100%; padding: .4rem .6rem; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8); }
 table.log { font-size: .85em; }
 table.log td { white-space: nowrap; vertical-align: top; }
 table.log td.text { white-space: normal; word-break: break-word; font-family: var(--font-code); }

@@ -35,6 +35,18 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         Load();
     }
 
+    /// <summary>
+    /// The devices the dialog offers. GSServer's list also has Focuser, which nothing here writes to, so it is not offered.
+    /// </summary>
+    public static IReadOnlyList<MonitorDevice> Devices { get; } = [MonitorDevice.Server, MonitorDevice.Telescope, MonitorDevice.Ui];
+
+    /// <summary>The categories the dialog offers: not Notes, which GSServer's list has and nothing here writes.</summary>
+    public static IReadOnlyList<MonitorCategory> Categories { get; } =
+    [
+        MonitorCategory.Other, MonitorCategory.Driver, MonitorCategory.Interface, MonitorCategory.Server,
+        MonitorCategory.Mount, MonitorCategory.Alignment
+    ];
+
     public bool StartMonitor { get; set; }
     public bool LogMonitor { get; set; }
     public bool LogSession { get; set; }
@@ -74,15 +86,46 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         ErrorMessage = null;
     }
 
-    /// <summary>Leaves ticked only what the session log needs; nothing is saved until asked.</summary>
+    /// <summary>
+    /// Ticks what the session log takes: information, warnings and errors, from every device and category that anything
+    /// writes to; and the live monitor and its log have their own boxes on the page, so they are left as they are.
+    /// Nothing is saved until asked.
+    /// </summary>
     public void Reset()
     {
-        // The session log takes information, warnings and errors whatever is ticked under the rest.
-        _devices.Clear();
-        _categories.Clear();
-        _types.Clear();
-        (StartMonitor, LogMonitor, LogSession) = (false, false, true);
+        // The session log takes these whatever is ticked, so ticking them shows what it holds.
+        Fill(_devices, Devices);
+        Fill(_categories, Categories);
+        Fill(_types, [MonitorType.Information, MonitorType.Warning, MonitorType.Error]);
+        LogSession = true;
         ErrorMessage = null;
+    }
+
+    /// <summary>Whether the live monitor is on now, as saved.</summary>
+    public bool Running => _setup.Get().Logging.StartMonitor;
+
+    /// <summary>The monitor log is on now, as saved: its files are being written.</summary>
+    public bool MonitorLogOn => _setup.Get().Logging.LogMonitor;
+
+    /// <summary>Switches the live monitor on or off at once, leaving every other saved choice as it is.</summary>
+    public void SetRunning(bool on) => SaveSwitch(logging => logging with { StartMonitor = on });
+
+    /// <summary>Switches writing to the monitor log file on or off at once, leaving every other saved choice as it is.</summary>
+    public void SetLogToFile(bool on) => SaveSwitch(logging => logging with { LogMonitor = on });
+
+    private void SaveSwitch(Func<MonitorSettings, MonitorSettings> change)
+    {
+        try
+        {
+            var settings = _setup.Get();
+            _setup.Save(settings with { Logging = change(settings.Logging) });
+            (StartMonitor, LogMonitor) = (_setup.Get().Logging.StartMonitor, _setup.Get().Logging.LogMonitor);
+            ErrorMessage = null;
+        }
+        catch (Exception e)
+        {
+            ErrorMessage = e.Message;
+        }
     }
 
     /// <summary>Saves them. False, with a message, if they cannot be saved.</summary>

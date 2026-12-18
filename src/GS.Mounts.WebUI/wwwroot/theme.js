@@ -166,6 +166,9 @@
         keep: function (key, value) {
             keep(key, value);
         },
+        keptText: function (key) {
+            return stored(key);
+        },
         remember: function (key, value) {
             try { sessionStorage.setItem(key, value); } catch (e) { /* not remembered */ }
         }

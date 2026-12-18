@@ -267,7 +267,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
     }
 
     [Fact]
-    public void A_package_holds_Latest_and_two_days_of_logs()
+    public void A_package_holds_Latest_and_two_days_of_logs_the_live_view_s_among_them()
     {
         Data();
         using var service = Service();
@@ -279,7 +279,8 @@ public sealed class SnapshotAndBackupTests : IDisposable
         }
         Log("GSSessionLog2026-11-28-10.txt", 0);
         Log("GSErrorLog2026-11-27-09.txt", 1.5);
-        Log("GSMonitorLog2026-11-25-09.txt", 3);
+        Log("GSLiveLog2026-11-28-09.txt", 0.5);
+        Log("GSLiveLog2026-11-25-09.txt", 3);
         Log("notes.txt", 0);
 
         string path;
@@ -295,7 +296,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
         zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ShouldBe(
         [
             "LatestSettings/manifest.json", "LatestSettings/settings.json", "LatestSettings/sites.json",
-            "Logs/GSErrorLog2026-11-27-09.txt", "Logs/GSSessionLog2026-11-28-10.txt"
+            "Logs/GSErrorLog2026-11-27-09.txt", "Logs/GSLiveLog2026-11-28-09.txt", "Logs/GSSessionLog2026-11-28-10.txt"
         ]);
         using var reader = new StreamReader(zip.GetEntry("LatestSettings/settings.json")!.Open());
         reader.ReadToEnd().ShouldNotContain("SECRET");
