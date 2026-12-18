@@ -167,7 +167,7 @@
             </div>
 
             @* ---- The curve ---- *@
-            <div class="pec-part" role="group" aria-label="@Text["PecCurve"]">
+            <div class="pec-part pec-curve-part" role="group" aria-label="@Text["PecCurve"]">
                 <h4>@Text["PecCurve"]@(model is null ? "" : $": {model.Name}")</h4>
                 @if (model is null)
                 {
@@ -365,7 +365,7 @@
             </div>
 
             @* ---- Models ---- *@
-            <div class="pec-part" role="group" aria-label="@Text["PecModels"]">
+            <div class="pec-part pec-models-part" role="group" aria-label="@Text["PecModels"]">
                 <FieldHelp About="@(Text["PecModels"])" Note="@Text["TipPecModels"]">
                     <h4>@Text["PecModels"]</h4>
                 </FieldHelp>

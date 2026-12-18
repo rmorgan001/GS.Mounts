@@ -2268,6 +2268,23 @@
   <data name="TourModelHeadingBody" xml:space="preserve"><value>指针显示相机朝向的方位，红色尖端指向北。点击可把视角转向北。可以在选项中关闭。</value></data>
   <data name="TourModelOptionsTitle" xml:space="preserve"><value>三维视图选项</value></data>
   <data name="TourModelOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：模型上写什么和怎么写、颜色、画出的赤道仪、望远镜和立柱，以及相机。拖动、滚动或平移模型到合适的视角，然后在那里保存，之后每次都会以该视角打开。再按同一个按钮即可翻回来。</value></data>
+  <data name="TourTopicPecTab" xml:space="preserve"><value>“PEC”选项卡如何使用</value></data>
+  <data name="TourPecWarningTitle" xml:space="preserve"><value>让蜗杆停在制作曲线时的位置</value></data>
+  <data name="TourPecWarningBody" xml:space="preserve"><value>曲线与蜗杆的位置绑定，而蜗杆位置由赤道仪自己的步数保持。关机前务必先停靠赤道仪，并从这里取消停靠。在本服务器未连接时，千万不要用手推动、松开离合器，或用它自己的手控器移动。否则曲线就不再适用：回放前请重新采集一条。</value></data>
+  <data name="TourPecCaptureTitle" xml:space="preserve"><value>采集蜗杆误差</value></data>
+  <data name="TourPecCaptureBody" xml:space="preserve"><value>选择误差的读取来源，然后选“今晚 PEC”（采集一圈蜗杆并立即回放），或选“完整曲线”（采集多圈，更适合保存）。进度条和图表显示每一圈的采集情况，“停止”结束完整采集。</value></data>
+  <data name="TourPecCurveTitle" xml:space="preserve"><value>曲线</value></data>
+  <data name="TourPecCurveBody" xml:space="preserve"><value>所选曲线画在蜗杆一圈上，并给出峰峰值、残差、漂移和各次谐波的大小。点是实测值，线是据此拟合的曲线。</value></data>
+  <data name="TourPecResyncTitle" xml:space="preserve"><value>重新同步</value></data>
+  <data name="TourPecResyncBody" xml:space="preserve"><value>用于因赤道仪未停靠就启动而错位的曲线。它观察半圈或一整圈的误差，找出曲线此刻在蜗杆上的位置并移到那里。“如何重新同步”列出了步骤。只有选定曲线时才有。</value></data>
+  <data name="TourPecPlaybackTitle" xml:space="preserve"><value>回放</value></data>
+  <data name="TourPecPlaybackBody" xml:space="preserve"><value>表盘显示蜗杆所在位置。“开始回放”把曲线的修正量发送给赤道仪，旁边的标签说明它是否在修正。“增益”是发送修正量的比例，“相位偏移”使曲线相对蜗杆提前或延后。“观察”在不回放曲线时画出赤道仪的误差，便于评判效果。</value></data>
+  <data name="TourPecModelsTitle" xml:space="preserve"><value>您的曲线</value></data>
+  <data name="TourPecModelsBody" xml:space="preserve"><value>每条已保存的曲线都列出制作时间和方式、峰峰值和残差。用该行的圆形按钮选择，也可重命名、导出或删除。“导入 JSON 或 PEMPro 文件”载入别处制作的曲线，来自本程序的文件或 PEMPro，选择它之前不会回放。</value></data>
+  <data name="TourPecOptionsTitle" xml:space="preserve"><value>PEC 选项</value></data>
+  <data name="TourPecOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：一次采集的圈数、谐波数、蜗杆周期、PHD2 的方向是否反转、其地址、增益、相位偏移，以及连接时是否回放。它还列出 PEC 需要从赤道仪获得的数据，并指出缺少哪些。再按同一个按钮即可翻回来。</value></data>
+  <data name="TourPecHelpTitle" xml:space="preserve"><value>分步帮助</value></data>
+  <data name="TourPecHelpBody" xml:space="preserve"><value>这会打开帮助窗口中关于 PEC 的部分，从第一次采集到回放的整个过程，一步一步讲解。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>

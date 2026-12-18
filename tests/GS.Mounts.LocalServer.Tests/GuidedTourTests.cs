@@ -327,6 +327,15 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_pec_topic_lights_what_the_pec_card_draws()
+    {
+        var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "PecCard.razor"));
+        foreach (var word in new[] { "pec-card", "pec-warning", "pec-capture", "pec-curve-part", "pec-resync", "pec-playback", "pec-models-part", "class=\"turn\"", "pec-help" })
+            card.ShouldContain(word);
+        TourSteps.Topics.Single(t => t.Name == "PecTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=pec");
+    }
+
+    [Fact]
     public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
