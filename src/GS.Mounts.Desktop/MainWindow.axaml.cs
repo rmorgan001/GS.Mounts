@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private Uri _origin;
     private readonly DispatcherTimer _theme = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
-    private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
+    private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _loaded;
     private bool _asked;
     private bool _unsaved;
@@ -82,11 +82,11 @@ public partial class MainWindow : Window
                     ServerAddress.Save(_origin);
                 }
             }
-            else if (server && last && (_asked || _retries >= MaxRetries) && !(Unreachable.IsVisible && RetryButton.IsEnabled))
+            else if (server && last && _asked && !(Unreachable.IsVisible && RetryButton.IsEnabled))
             {
                 // (Not while the message is already up for the person to read and edit: a late failure must not
                 // overwrite what they are typing.)
-                // The person asked for this load (Retry, F5, the reload button) or the automatic tries are used up.
+                // The person asked for this load (F5, the reload button). The automatic tries give up on the timer, after the last one has been shown.
                 _retry.Stop();
                 ShowUnreachable();
             }
@@ -281,7 +281,7 @@ public partial class MainWindow : Window
         RequestedThemeVariant = TitleStrip.VariantFor(background);
     }
 
-    // A page that has not loaded after ten seconds is loaded again, up to three times.
+    // A page that has not loaded after three seconds is loaded again, up to three times.
     private void RetryIfNotLoaded()
     {
         if (_loaded)
@@ -299,6 +299,7 @@ public partial class MainWindow : Window
 
         _retries++;
         Log.Write($"Page not loaded, retry {_retries}");
+        ShowTrying();
         Load(asked: false);
     }
 
@@ -309,11 +310,26 @@ public partial class MainWindow : Window
         _asked = false;
         _unsaved = false;
         _inFlight = 0;
+        UnreachableTitle.Text = "Cannot reach the GreenSwamp Mounts server";
+        AddressBox.IsVisible = true;
         UnreachableDetail.Text = $"Nothing answered at {_origin}. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
         UnreachableProblem.Text = "";
         // Typing in the box again is the person's own edit; the address shown is the one that failed.
         AddressBox.Text = _origin.ToString();
         RetryButton.IsEnabled = true;
+        Web.IsVisible = false;
+        Unreachable.IsVisible = true;
+    }
+
+    // Shows that the address is being tried, and which try it is, so a wait is not a blank window. The first try of a
+    // start is not shown (a server that answers at once would only flash it); the tries after it are.
+    private void ShowTrying()
+    {
+        UnreachableTitle.Text = "Connecting to the GreenSwamp Mounts server";
+        UnreachableDetail.Text = $"Trying {_origin}\nAttempt {_retries + 1} of {MaxRetries + 1}";
+        UnreachableProblem.Text = "";
+        AddressBox.IsVisible = false;
+        RetryButton.IsEnabled = false;
         Web.IsVisible = false;
         Unreachable.IsVisible = true;
     }
@@ -339,10 +355,8 @@ public partial class MainWindow : Window
         _retries = 0;
         // The message stays up, and says so, until the page has loaded or the address has failed again. The web view
         // loads while hidden.
-        UnreachableProblem.Text = "";
-        UnreachableDetail.Text = $"Trying {address}…";
-        RetryButton.IsEnabled = false;
-        Reload();
+        ShowTrying();
+        Load(asked: false);
         _retry.Start();
     }
 

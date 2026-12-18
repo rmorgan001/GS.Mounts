@@ -13,7 +13,7 @@
         <!-- Replaces the web view (a native window, which nothing can be drawn over) when the server cannot be reached. -->
         <StackPanel x:Name="Unreachable" Grid.Row="1" IsVisible="False"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="520">
-            <TextBlock Text="Cannot reach the GreenSwamp Mounts server" FontSize="22" FontWeight="SemiBold"
+            <TextBlock x:Name="UnreachableTitle" Text="Cannot reach the GreenSwamp Mounts server" FontSize="22" FontWeight="SemiBold"
                        TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
             <TextBlock x:Name="UnreachableDetail" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.75" />
             <TextBlock x:Name="UnreachableProblem" TextWrapping="Wrap" TextAlignment="Center" Foreground="OrangeRed" />
