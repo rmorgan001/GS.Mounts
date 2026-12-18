@@ -2232,6 +2232,22 @@
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“注册”会把服务器的驱动程序添加到 Windows，使星图软件等程序能在 ASCOM 选择器中找到它们。它需要管理员批准，并且在赤道仪已连接时不能使用。“检查注册”会在对话框中显示 Windows 为每个驱动程序记录的内容，不会更改任何东西。</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>保存、导入和导出</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“保存设置”保存页面上的所有更改，“放弃更改”恢复已保存的内容。“导入设置”读取设置文件，读取前会先询问；“导出设置”把设置保存为文件。“创建支持包”把设置和最近两天的日志打包成一个 zip 文件，便于附上问题发送。</value></data>
+  <data name="TourTopicChartsTab" xml:space="preserve"><value>“图表”选项卡如何使用</value></data>
+  <data name="TourTopicStatsTab" xml:space="preserve"><value>“统计”选项卡如何使用</value></data>
+  <data name="TourChartsKindsTitle" xml:space="preserve"><value>两种图表</value></data>
+  <data name="TourChartsKindsBody" xml:space="preserve"><value>“位置图”按轴画出赤道仪在运动时指向的位置。“脉冲图”画出送到赤道仪的导星脉冲及每个脉冲的长度，PHD2 已连接时还画出它的导星数据。</value></data>
+  <data name="TourChartsControlsTitle" xml:space="preserve"><value>控制图表</value></data>
+  <data name="TourChartsControlsBody" xml:space="preserve"><value>“开始”开始记录，“停止”结束记录。“暂停”让画面静止而记录继续。“清除”清空图表。“适应”显示所选秒数并包含全部数值，减号和加号按钮用于缩小和放大。</value></data>
+  <data name="TourChartsLegendTitle" xml:space="preserve"><value>每条线代表什么</value></data>
+  <data name="TourChartsLegendBody" xml:space="preserve"><value>每条线都有颜色、名称和旁边的最新数值。在选项中关闭的线不会列出。</value></data>
+  <data name="TourChartsPlotTitle" xml:space="preserve"><value>图表本身</value></data>
+  <data name="TourChartsPlotBody" xml:space="preserve"><value>时间从左到右，首尾时间在图表下方，最高值和最低值在旁边。在图表上转动鼠标滚轮即可缩放。</value></data>
+  <data name="TourChartsOptionsTitle" xml:space="preserve"><value>图表选项</value></data>
+  <data name="TourChartsOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：刻度、保留多少秒和多少点、是否把点写入日志、每条线的颜色和样式、PHD2 地址及其连接按钮，还有赤纬回差。“恢复默认值”也在那里。再按同一个按钮即可翻回来。</value></data>
+  <data name="TourStatsTableTitle" xml:space="preserve"><value>通信统计</value></data>
+  <data name="TourStatsTableBody" xml:space="preserve"><value>赤道仪对两条命令通道（Express 和 Normal）各自的应答情况：命令在队列中等了多久、平均往返时间、95% 往返时间、最长一次，以及超时、重新同步、重试和延迟应答的次数。次数不断上升说明线缆或端口不好。</value></data>
+  <data name="TourStatsHealthTitle" xml:space="preserve"><value>链路状况</value></data>
+  <data name="TourStatsHealthBody" xml:space="preserve"><value>往返时间的表盘，附 95% 数值和位置的不确定度。下面的文字说明链路是否足够好、能否信任赤道仪的位置；USB 链路差时，这里最先显示出来。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>

@@ -104,7 +104,7 @@
         Address.NavigateTo(page);
     });
 
-    private string Here() => TourSteps.Normal(new Uri(Address.Uri).AbsolutePath);
+    private string Here() => TourSteps.Place(new Uri(Address.Uri).PathAndQuery);
 
     /// <summary>Called by the offer's "Show me".</summary>
     [JSInvokable]
