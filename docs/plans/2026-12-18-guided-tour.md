@@ -54,9 +54,23 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 
 23. **The card on reading a notice shows an example notice** (`TourStep.Sample`), since the list is often empty. It is drawn by `tour.js` in the card, labelled "Example", from the words the Notices page uses (severity, time, ×3, Ended, and the three actions). A made-up notice is **not** put in the real list: the tray, the badge and the phone alerts would take it for a real one.
 
+24. **A "How the Logs page works" topic** (`LogsPage`): nine steps on the Logs page: the source, the slot, devices, category and types filters, Live view, Live view to file, the Monitor button and its dialog, and the table of lines. The parts are lit by marks added to the page (`data-filter` on each filter in `MultiPick`, `data-live` on the two heading boxes). The page test holds only the marks the test page draws.
+
+25. **A "How the Settings page works" topic** (`SettingsPage`): eight steps: the open-all and close-all buttons, then each card (server, notices/voice/beeps/clock/tray, updates, phone alerts, gamepad, ASCOM registrations) and the row that saves, imports and exports. The gamepad card is only on a computer that has one, so its step is passed over otherwise.
+
+26. **Topics for the Charts, Stats, Snap, 3D Model and PEC tabs** (`ChartsTab` 5 steps, `StatsTab` 2, `SnapTab` 4, `ModelTab` 5, `PecTab` 8). Each tab is its own topic, not one tour of the mount's tabs, because a topic stays on one tab. Their first step names the tab as its page (`mount/{slot}?tab=charts`, and so on).
+
+27. **The tour tells a mount's tabs apart** (`TourSteps.Place`). The tabs share one path and differ only in `?tab=`, and the tour compared pages by path alone, so a topic could not have gone to a tab, or from one tab to another. Pages are now compared by path plus the tab (the main tab counts as the mount itself). `TourSteps.Normal` is unchanged and still drops the query. `PageOf` and the Tour button's idea of where the page is now use `Place`. The test that every page a topic goes to is a real route now ignores the query. This replaces item 3's rule only for these tabs: other pages without a tour of their own still get the window tour alone.
+
+28. **Parts the tours light were marked where there was no hook**: `pec-curve-part` and `pec-models-part` on the PEC card, and the `data-filter` and `data-live` marks on the Logs page. A test for each tab and page checks that the markup still has what its steps light.
+
+29. **The tab topics need a connected mount.** The Charts, Snap, 3D Model, PEC and Stats tabs are shown only for a connected mount, so with no mount connected their steps find nothing to light and are passed over. The options on the back of a card (charts, snap, 3D, PEC) are described in one step each, not lit one by one, because they are hidden until the card is turned over.
+
+30. **The texts are mine in German, French, Italian and Chinese**, using each language's own labels for the buttons they name (looked up from the resx files). Where a step title came out the same as English in a language, it was reworded, since the language test caps identical texts.
+
 ## Not done in this slice
 
-- Tours for the Charts, Snap, 3D Model, PEC, Setup and Stats tabs, and for Sites, Settings, Logs and Notices.
+- Tours for the Setup tab and for the Sites page.
 - A full tour that chains pages and pop-out windows.
 - Reading the tour aloud in the browser for people viewing from a phone.
 - The phone topic checked on a real mount: in a browser test with stand-in parts the menu, the jump from page to page and back, the counter and Esc all worked, but the Setup and Phone alerts cards are not in that test host, so the five real steps have not been seen.
