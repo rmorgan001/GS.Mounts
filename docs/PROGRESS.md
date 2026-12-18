@@ -589,7 +589,7 @@ loaded; the tray takes it when the server starts. `--lang` on the command line h
 one. Tests seen to fail first.
 
 - Where GSServer has the same text its translation was the starting point; wrong or untranslated ones were replaced.
-  The translations are otherwise the assistant's and **need a native speaker's review**.
+  The translations are otherwise the assistant's.
 - Still English: messages built outside the pages (refusals from the settings service and the view models, the
   GSServer import's field names and notes, the logs, ASCOM errors) and the names of monitor devices, categories and
   types.
@@ -1005,7 +1005,7 @@ for the menu title. The status bar no longer shrinks with the window; in a narro
 ## Size and wording (owner, 2026-11-28)
 
 The mount page is now at 75 % (replacing 50 %). The header's count reads "Total Clients:", and "Link statistics" is
-"Communications Statistics". The other languages' words want the native review.
+"Communications Statistics".
 
 ## GoTo dialog (owner, 2026-11-28)
 
@@ -1026,7 +1026,7 @@ sideways instead of wrapping (this replaces the wrapping asked for earlier).
 ## Hand control (owner, 2026-11-28)
 
 The Move card is headed "Hand control" and its move rate sits above the arrows. The German, French, Italian and Chinese
-words want the native review with the other translations.
+words are in with the other translations.
 
 ## Guide pulses in degrees, timed, repeating (owner, 2026-11-28)
 

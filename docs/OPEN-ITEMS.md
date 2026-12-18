@@ -55,8 +55,8 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
   margins and top bar, and the header's count with no label. The help in the GPS dialog's narrow columns may need
   adjusting.
 - "Logs at that time" from a notice was not tried against real notices; the sample notices used had invented times.
-- The text added in German, French, Italian and Chinese (the new settings, tips and help) was written from English
-  and wants a native speaker's review. The tray's "Open Desktop" and "Stop All Movement" were changed in English only.
+- The text added in German, French, Italian and Chinese (the new settings, tips and help) was written from English.
+  The tray's "Open Desktop" and "Stop All Movement" were changed in English only.
 - The ASCOM Chooser help opens upward; the other new help pop-ups open downward and may run off the bottom of a short
   window.
 - A hang of the whole web server was seen once while the server ran under Visual Studio; it was found by the owner
@@ -148,8 +148,7 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
 
 ## Translations
 
-- All page, tray and spoken text and the help guide are in the five languages. The translations are Claude's and want
-  a native speaker's review.
+- All page, tray and spoken text and the help guide are in the five languages. The translations are Claude's.
 - Messages thrown by the server (refusals, faults, registration problems) and log entries are English only, and the
   guide quotes two of them in English.
 
