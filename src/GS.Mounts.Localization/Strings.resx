@@ -2257,6 +2257,17 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>The bar and the count under it show how many exposures have been taken out of how many were asked for. A fault the port reports is shown beneath.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Snap options</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>This button turns the card over to its settings: for each port the timer, the number of loops, the delay and whether to dither, and how often. Dithering moves the guide star a little between exposures through PHD2, so its address, the size of the move and how long to settle are there too. The same button turns the card back.</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>How the 3D Model tab works</value></data>
+  <data name="TourModelViewTitle" xml:space="preserve"><value>The mount in 3D</value></data>
+  <data name="TourModelViewBody" xml:space="preserve"><value>The mount drawn as it stands now, and moving as it moves. Drag to turn the view, scroll to zoom, and pan to move it across the window. While the model is loading, a note says so.</value></data>
+  <data name="TourModelCoordsTitle" xml:space="preserve"><value>The coordinates</value></data>
+  <data name="TourModelCoordsBody" xml:space="preserve"><value>The mount’s position written over the model, either as separate labels or in one panel on an edge, as you chose in the options. Double-click a right ascension to switch it between hours and degrees. The connect button is here too.</value></data>
+  <data name="TourModelStateTitle" xml:space="preserve"><value>The mount’s state</value></data>
+  <data name="TourModelStateBody" xml:space="preserve"><value>Small flags for what the mount is doing, such as tracking or slewing. They can be switched off in the options.</value></data>
+  <data name="TourModelHeadingTitle" xml:space="preserve"><value>The compass</value></data>
+  <data name="TourModelHeadingBody" xml:space="preserve"><value>The needle shows which way the camera is facing, as a compass bearing, and the red tip points north. Click it to turn the view to face north. It can be switched off in the options.</value></data>
+  <data name="TourModelOptionsTitle" xml:space="preserve"><value>3D view options</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>This button turns the card over to its options: what is written over the model and how, the colours, the mount, telescope and pier that are drawn, and the camera. Drag, scroll or pan the model until the view is right, then save it there, so the view opens at that view each time. The same button turns the card back.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Where the lines come from</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source chooses what to read: the live view, which shows what is happening now, or one of the log files saved in the data folder. A saved file is read when you choose it; press Reload to read it again.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>

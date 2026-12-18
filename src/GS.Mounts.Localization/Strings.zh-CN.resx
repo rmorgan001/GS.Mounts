@@ -2257,6 +2257,17 @@
   <data name="TourSnapProgressBody" xml:space="preserve"><value>进度条和下面的数字显示已拍几张、共要求几张。端口报告的故障会显示在下方。</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>快门选项</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到设置面：每个端口的曝光时间、次数、间隔，以及是否抖动和多久一次。抖动通过 PHD2 在两次曝光之间把导星稍微移动，所以 PHD2 地址、移动幅度和稳定时间也在那里。再按同一个按钮即可翻回来。</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>“三维模型”选项卡如何使用</value></data>
+  <data name="TourModelViewTitle" xml:space="preserve"><value>三维赤道仪</value></data>
+  <data name="TourModelViewBody" xml:space="preserve"><value>按当前状态画出的赤道仪，并随它一起移动。拖动可转动视角，滚动可缩放，平移可在窗口中移动它。模型加载时会有提示。</value></data>
+  <data name="TourModelCoordsTitle" xml:space="preserve"><value>坐标</value></data>
+  <data name="TourModelCoordsBody" xml:space="preserve"><value>写在模型上的赤道仪位置，可以是分开的标签，也可以是边上的一个面板，按您在选项中的选择。双击赤经可在时和度之间切换。连接按钮也在这里。</value></data>
+  <data name="TourModelStateTitle" xml:space="preserve"><value>赤道仪状态</value></data>
+  <data name="TourModelStateBody" xml:space="preserve"><value>用小标志显示赤道仪在做什么，例如跟踪或转向。可以在选项中关闭。</value></data>
+  <data name="TourModelHeadingTitle" xml:space="preserve"><value>指南针</value></data>
+  <data name="TourModelHeadingBody" xml:space="preserve"><value>指针显示相机朝向的方位，红色尖端指向北。点击可把视角转向北。可以在选项中关闭。</value></data>
+  <data name="TourModelOptionsTitle" xml:space="preserve"><value>三维视图选项</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：模型上写什么和怎么写、颜色、画出的赤道仪、望远镜和立柱，以及相机。拖动、滚动或平移模型到合适的视角，然后在那里保存，之后每次都会以该视角打开。再按同一个按钮即可翻回来。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>
