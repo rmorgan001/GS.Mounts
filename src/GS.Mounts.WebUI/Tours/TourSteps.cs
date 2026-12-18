@@ -158,11 +158,28 @@ public static partial class TourSteps
         new(".row.actions.sticky", "SettingsSave", "settings")
     ];
 
+    /// <summary>A mount's Charts tab: what its two charts show, how to run them and where their options are.</summary>
+    public static IReadOnlyList<TourStep> ChartsTab { get; } =
+    [
+        new(".charts-card .chart-bar .segmented", "ChartsKinds", "mount/{slot}?tab=charts"),
+        new(".charts-card .chart-bar", "ChartsControls", "mount/{slot}?tab=charts"),
+        new(".charts-card .chart-legend", "ChartsLegend", "mount/{slot}?tab=charts"),
+        new(".charts-card .plot-area", "ChartsPlot", "mount/{slot}?tab=charts"),
+        new(".charts-card .tools button.turn", "ChartsOptions", "mount/{slot}?tab=charts")
+    ];
+
+    /// <summary>A mount's Stats tab: the figures for the link to the mount and the dial that sums them up.</summary>
+    public static IReadOnlyList<TourStep> StatsTab { get; } =
+    [
+        new("section.statistics:not(.link-health)", "StatsTable", "mount/{slot}?tab=stats"),
+        new("section.link-health", "StatsHealth", "mount/{slot}?tab=stats")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
@@ -183,7 +200,17 @@ public static partial class TourSteps
 
     /// <summary>A step's page for a mount, in the form compares; null when it is on the page it began on.</summary>
     public static string? PageOf(TourStep step, int slot) =>
-        step.Page is null ? null : Normal(step.Page.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        step.Page is null ? null : Place(step.Page.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>
+    /// Where a page is, for comparing: its path as <see cref="Normal"/> gives it, and the tab of a mount's page when it
+    /// has one other than the main. The tabs share a path, and a tour must tell one from another.
+    /// </summary>
+    public static string Place(string pathAndQuery)
+    {
+        var tab = Regex.Match(pathAndQuery, @"[?&]tab=([^&#]*)").Groups[1].Value.ToLowerInvariant();
+        return tab.Length == 0 || tab == "main" ? Normal(pathAndQuery) : Normal(pathAndQuery) + "?tab=" + tab;
+    }
 
     /// <summary>The hand control pages, which have a layout of their own: no top bar, no menu, no Tour button.</summary>
     public static bool IsHandControl(string page) => Normal(page).Split('/')[0] == "hc";

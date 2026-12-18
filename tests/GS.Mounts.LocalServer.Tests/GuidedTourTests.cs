@@ -282,6 +282,33 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void Tabs_of_one_mount_are_places_of_their_own_and_the_main_tab_is_the_mount()
+    {
+        TourSteps.Place("/mount/1?tab=charts").ShouldBe("mount/1?tab=charts");
+        TourSteps.Place("/Mount/1/?tab=Stats").ShouldBe("mount/1?tab=stats");
+        TourSteps.Place("/mount/1?tab=main").ShouldBe("mount/1");
+        TourSteps.Place("/mount/1").ShouldBe("mount/1");
+        TourSteps.Place("/mount/1/setup").ShouldBe("mount/1/setup");
+        TourSteps.PageOf(TourSteps.Topics.Single(t => t.Name == "ChartsTab").Steps[0], 2).ShouldBe("mount/2?tab=charts");
+        TourSteps.PageOf(TourSteps.Topics.Single(t => t.Name == "StatsTab").Steps[0], 2).ShouldBe("mount/2?tab=stats");
+    }
+
+    [Fact]
+    public void The_chart_and_stats_topics_light_what_those_tabs_draw()
+    {
+        var root = Root();
+        var charts = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "ChartsCard.razor"));
+        var stats = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "MountDashboard.razor"))
+            + File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "LinkHealthCard.razor"));
+        foreach (var word in new[] { "charts-card", "chart-bar", "segmented", "chart-legend", "plot-area", "class=\"turn\"" })
+            charts.ShouldContain(word);
+        foreach (var word in new[] { "wide statistics", "link-health" })
+            stats.ShouldContain(word);
+        TourSteps.Topics.Single(t => t.Name == "ChartsTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=charts");
+        TourSteps.Topics.Single(t => t.Name == "StatsTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=stats");
+    }
+
+    [Fact]
     public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
@@ -328,7 +355,7 @@ public sealed class GuidedTourTests : IDisposable
         var routes = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages"), "*.razor")
             .Select(File.ReadAllText).SelectMany(t => Regex.Matches(t, "^@page \"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value)));
         var missing = TourSteps.Topics.SelectMany(t => t.Steps).Where(s => s.Page is not null)
-            .Select(s => "/" + s.Page!.Replace("{slot}", "{Slot:int}")).Distinct()
+            .Select(s => "/" + s.Page!.Split('?')[0].Replace("{slot}", "{Slot:int}")).Distinct()
             .Where(page => !routes.Split('\n').Contains(page)).ToList();
 
         missing.ShouldBeEmpty(string.Join(", ", missing));
