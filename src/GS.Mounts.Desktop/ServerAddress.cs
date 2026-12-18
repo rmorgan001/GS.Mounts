@@ -5,7 +5,7 @@ namespace GS.Mounts.Desktop;
 internal static class ServerAddress
 {
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", "server.txt");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GreenSwampMounts", "serveraddress.txt");
 
     /// <summary>A web address with no user name or password in it (the log would keep them), or null.</summary>
     public static Uri? Parse(string? text) =>
