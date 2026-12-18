@@ -1225,8 +1225,13 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 /* The buttons at the top of the Overview: the wizard, the update check, the support package and the website. */
 .overview-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
 .overview-actions .icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.overview-actions a.wizard-button, .action-button { display: inline-flex; align-items: center; gap: .4rem; }
-.action-button { padding: .35rem 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+/* One look for all of them: a raised pill with the icon in a tinted chip. All the same colours; only an available update turns green. */
+.overview-actions a.wizard-button, .action-button { display: inline-flex; align-items: center; gap: .55rem; }
+.action-button, a.wizard-button { min-height: 2.4rem; padding: .3rem 1.1rem .3rem .45rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--panel-raised); color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color .12s, border-color .12s, transform .12s, box-shadow .12s; }
+.action-button .icon, a.wizard-button .icon { box-sizing: content-box; width: 18px; height: 18px; padding: .3rem; border-radius: 50%; background: var(--green-soft); color: var(--green); }
+.action-button:not(:disabled):hover, a.wizard-button:hover { border-color: var(--green); background: var(--panel); transform: translateY(-1px); box-shadow: 0 2px 6px color-mix(in srgb, var(--sky) 60%, transparent); }
+.action-button:not(:disabled):active, a.wizard-button:active { transform: none; box-shadow: none; }
+.action-button:focus-visible, a.wizard-button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .action-button:disabled { opacity: .5; cursor: default; }
 .action-button.update-available { border-color: var(--green); color: var(--green); background: var(--green-soft); }
 .overview-actions .update-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--green); }
@@ -1237,7 +1242,6 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .update-popover .tag { padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .7rem; margin-left: .4rem; }
 .update-popover .park-first { color: var(--amber, var(--green)); font-weight: 600; }
 .update-popover .buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
-a.wizard-button { display: inline-block; padding: .35rem 1rem; border: 1px solid var(--green); border-radius: var(--radius-sm); background: var(--green-soft); color: var(--green); font-weight: 600; text-decoration: none; }
 .cards.wizard { grid-template-columns: minmax(0, 36rem); }
 .wizard-problem { color: var(--red); }
 .wizard-readback { font-weight: 600; }
