@@ -194,11 +194,24 @@ public static partial class TourSteps
         new(".model3d-card .tools button.turn", "ModelOptions", "mount/{slot}?tab=model")
     ];
 
+    /// <summary>A mount's PEC tab: capturing the worm's error, the curve made of it, resyncing it and playing it back.</summary>
+    public static IReadOnlyList<TourStep> PecTab { get; } =
+    [
+        new(".pec-card .pec-warning", "PecWarning", "mount/{slot}?tab=pec"),
+        new(".pec-card .pec-capture", "PecCapture", "mount/{slot}?tab=pec"),
+        new(".pec-card .pec-curve-part", "PecCurve", "mount/{slot}?tab=pec"),
+        new(".pec-card .pec-resync", "PecResync", "mount/{slot}?tab=pec"),
+        new(".pec-card .pec-playback", "PecPlayback", "mount/{slot}?tab=pec"),
+        new(".pec-card .pec-models-part", "PecModels", "mount/{slot}?tab=pec"),
+        new(".pec-card .tools button.turn", "PecOptions", "mount/{slot}?tab=pec"),
+        new(".pec-card .tools a.pec-help", "PecHelp", "mount/{slot}?tab=pec")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
