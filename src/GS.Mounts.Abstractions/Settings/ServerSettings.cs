@@ -96,6 +96,12 @@ public sealed record ServerSettings
     /// </summary>
     public bool VoiceOn { get; init; } = true;
 
+    /// <summary>
+    /// The guided tours: a Tour button in the top bar, and the offer of a tour the first time a page is opened. Off,
+    /// neither is there, and no tour can start.
+    /// </summary>
+    public bool GuidedTours { get; init; } = true;
+
     /// <summary>A beep is sounded when a slew is complete, whether or not the voice is on.</summary>
     public bool AllowBeeps { get; init; }
 

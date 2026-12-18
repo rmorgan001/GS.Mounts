@@ -55,6 +55,18 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
     /// <inheritdoc />
     public void SayUrgent(string text, string voice, int volume) => Speak(text, voice, volume, urgent: true);
 
+    /// <inheritdoc />
+    public void Silence()
+    {
+        lock (_gate)
+        {
+            // Nothing has been said if no synthesiser was ever made: it is not made just to be silenced.
+            if (_disposed || _synthesizer is not { } synthesizer) return;
+            lock (_waiting) _waiting.Clear();
+            synthesizer.SpeakAsyncCancelAll();
+        }
+    }
+
     private void Speak(string text, string voice, int volume, bool urgent)
     {
         lock (_gate)

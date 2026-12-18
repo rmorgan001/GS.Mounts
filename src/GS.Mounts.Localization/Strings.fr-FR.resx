@@ -2112,4 +2112,50 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="QuickStartStep5" xml:space="preserve">
     <value>Quand vous avez terminé, parquez la monture et déconnectez-la. Le bouton d'aide en haut à droite ouvre l'aide complète.</value>
   </data>
+  <data name="GuidedTours" xml:space="preserve"><value>Visites guidées</value></data>
+  <data name="HintGuidedTours" xml:space="preserve"><value>Affiche un bouton Visite dans la barre du haut et propose une courte visite à la première ouverture d’une page. Désactivé, aucune visite ne peut démarrer</value></data>
+  <data name="Tour" xml:space="preserve"><value>Visite</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Une courte visite de cette page : à quoi sert chaque partie</value></data>
+  <data name="TourNext" xml:space="preserve"><value>Suivant</value></data>
+  <data name="TourBack" xml:space="preserve"><value>Précédent</value></data>
+  <data name="TourSkip" xml:space="preserve"><value>Passer la visite</value></data>
+  <data name="TourFinish" xml:space="preserve"><value>Terminer</value></data>
+  <data name="TourStepOf" xml:space="preserve"><value>Étape {0} sur {1}</value></data>
+  <data name="TourReadAloud" xml:space="preserve"><value>Lecture à voix haute</value></data>
+  <data name="HintTourReadAloud" xml:space="preserve"><value>Lit chaque étape par les haut-parleurs de l’ordinateur. L’interrupteur de voix des paramètres du serveur s’applique</value></data>
+  <data name="TourOfferQuestion" xml:space="preserve"><value>Faire une courte visite de cette page ?</value></data>
+  <data name="TourOfferYes" xml:space="preserve"><value>Montrez-moi</value></data>
+  <data name="TourOfferNo" xml:space="preserve"><value>Non merci</value></data>
+  <data name="TourShellStopTitle" xml:space="preserve"><value>Arrêter toutes les montures</value></data>
+  <data name="TourShellStopBody" xml:space="preserve"><value>Arrête toutes les montures d’un coup, après confirmation. À utiliser dès que quelque chose se passe mal.</value></data>
+  <data name="TourShellAlertsTitle" xml:space="preserve"><value>Notifications</value></data>
+  <data name="TourShellAlertsBody" xml:space="preserve"><value>Les avertissements et les pannes s’accumulent ici. Un chiffre signale que quelque chose demande un coup d’œil ; ouvrez-le pour lire ce qui s’est passé.</value></data>
+  <data name="TourShellColoursTitle" xml:space="preserve"><value>Couleurs</value></data>
+  <data name="TourShellColoursBody" xml:space="preserve"><value>Choisissez les couleurs jour, sombre, crépuscule ou nuit, ou créez les vôtres. La taille du texte et la langue sont à côté.</value></data>
+  <data name="TourShellMenuTitle" xml:space="preserve"><value>Le menu</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Vue d’ensemble montre toutes les montures et chacune a sa propre entrée. Sites, Paramètres, Notifications et Journaux sont en dessous. Les flèches du haut réduisent le menu à ses icônes.</value></data>
+  <data name="TourShellHelpTitle" xml:space="preserve"><value>Aide</value></data>
+  <data name="TourShellHelpBody" xml:space="preserve"><value>Ouvre le guide complet dans une fenêtre séparée.</value></data>
+  <data name="TourOverviewTableTitle" xml:space="preserve"><value>Vos montures</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>Une ligne par monture : son état, son nom, le pilote et le port, le nombre de programmes connectés et la fréquence d’interrogation. Cliquez sur un nom pour ouvrir cette monture.</value></data>
+  <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Assistant de configuration</value></data>
+  <data name="TourOverviewWizardBody" xml:space="preserve"><value>Commencez ici avec une nouvelle monture. Il demande le pilote, la connexion, votre site et les limites, puis les enregistre. Rien ne se connecte ni ne bouge.</value></data>
+  <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Guide de démarrage rapide</value></data>
+  <data name="TourOverviewQuickStartBody" xml:space="preserve"><value>Cinq courtes étapes dans une petite fenêtre qui reste ouverte pendant que vous travaillez.</value></data>
+  <data name="TourMountCoordinatesTitle" xml:space="preserve"><value>Coordonnées</value></data>
+  <data name="TourMountCoordinatesBody" xml:space="preserve"><value>Là où pointe la monture, mises à jour pendant qu’elle bouge. Elles sont marquées comme anciennes si la monture ne répond plus.</value></data>
+  <data name="TourMountConnectTitle" xml:space="preserve"><value>Connecter</value></data>
+  <data name="TourMountConnectBody" xml:space="preserve"><value>Connecte ou déconnecte cette monture. Le nombre indique combien de programmes l’utilisent.</value></data>
+  <data name="TourMountTabsTitle" xml:space="preserve"><value>Onglets</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Principal, Graphiques, Snap, Modèle 3D, PEC, Configuration et Statistiques. Tant que la monture n’est pas connectée, seul Configuration est ouvert.</value></data>
+  <data name="TourMountActionsTitle" xml:space="preserve"><value>Commandes</value></data>
+  <data name="TourMountActionsBody" xml:space="preserve"><value>Les commandes de la monture : GoTo, Parquer et Déparquer, Chercher l’origine, suivi, Recherche en spirale, Resynchroniser et arrêt. Un bouton est grisé quand cette monture ne peut pas le faire.</value></data>
+  <data name="TourMountHandTitle" xml:space="preserve"><value>Raquette de commande</value></data>
+  <data name="TourMountHandBody" xml:space="preserve"><value>Déplacez la monture à la main. Maintenez une direction pour bouger et relâchez pour arrêter. Choisissez d’abord la vitesse.</value></data>
+  <data name="TourMountGaugesTitle" xml:space="preserve"><value>Cadrans</value></data>
+  <data name="TourMountGaugesBody" xml:space="preserve"><value>Des cadrans pour le mouvement de la monture, son écart au méridien, les impulsions de guidage et la marge restante avant une limite.</value></data>
+  <data name="TourMountPanelsTitle" xml:space="preserve"><value>Choisir ses cartes</value></data>
+  <data name="TourMountPanelsBody" xml:space="preserve"><value>Cochez les cartes que vous voulez sur cet onglet. Une carte désactivée ne prend aucune place et ne travaille pas.</value></data>
+  <data name="TourMountStatusTitle" xml:space="preserve"><value>Barre d’état</value></data>
+  <data name="TourMountStatusBody" xml:space="preserve"><value>Les angles des axes, le mouvement, les heures et la tension d’alimentation, au pied de la fenêtre.</value></data>
 </root>

@@ -29,4 +29,9 @@ public interface ISpeech
 
     /// <summary>The same for words that newer ones must not push aside, such as a fault or a stop.</summary>
     void SayUrgent(string text, string voice, int volume) => Say(text, voice, volume);
+
+    /// <summary>Stops what is being said and drops what waits to be. A speech that cannot be stopped does nothing.</summary>
+    void Silence()
+    {
+    }
 }
