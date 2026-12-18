@@ -92,8 +92,22 @@ public static partial class TourSteps
         new("", "TrayExit", Image: MenuPicture)
     ];
 
+    private const string LogPicture = Assets + "images/log-folder.jpg";
+
+    /// <summary>The log files and the folders beside them in Documents\GS.Mounts: each step is a card with a picture of them.</summary>
+    public static IReadOnlyList<TourStep> Logs { get; } =
+    [
+        new("", "LogFolder", Image: LogPicture),
+        new("", "LogMount", Image: LogPicture),
+        new("", "LogSession", Image: LogPicture),
+        new("", "LogError", Image: LogPicture),
+        new("", "LogMonitor", Image: LogPicture),
+        new("", "LogSettings", Image: LogPicture),
+        new("", "LogSupport", Image: LogPicture)
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
-    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray)];
+    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs)];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];

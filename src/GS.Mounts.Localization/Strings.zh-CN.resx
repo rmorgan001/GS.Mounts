@@ -2208,4 +2208,19 @@
   <data name="TourTrayOpenBody" xml:space="preserve"><value>“打开界面”会在您常用的浏览器中打开页面。若窗口没有出现，“在浏览器中打开”可让您选择其他浏览器。“通知”显示有多少警报未处理，并带您前往。“GS Mount 1 设置…”及其他项会直接打开该赤道仪的设置页面。</value></data>
   <data name="TourTrayExitTitle" xml:space="preserve"><value>技术支持与退出</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>“技术支持”会生成支持包，求助时发送。“退出”会关闭服务器；如果有程序连接着某台赤道仪，它会先询问，并停止赤道仪。关闭浏览器窗口不会停止服务器：它会继续在托盘中运行，直到您选择“退出”。</value></data>
+  <data name="TourTopicLogs" xml:space="preserve"><value>日志文件如何工作</value></data>
+  <data name="TourLogFolderTitle" xml:space="preserve"><value>日志在哪里</value></data>
+  <data name="TourLogFolderBody" xml:space="preserve"><value>服务器记录的一切都在“文档”中的 GS.Mounts 文件夹里。可在文件资源管理器中打开查看。日志默认保留 7 天；可在“设置”页的“日志保留天数”中更改，更早的会被删除。卸载时它们会保留。</value></data>
+  <data name="TourLogMountTitle" xml:space="preserve"><value>每台赤道仪一个文件夹</value></data>
+  <data name="TourLogMountBody" xml:space="preserve"><value>每台赤道仪都有自己的文件夹，按其编号命名：Mount1Logs、Mount2Logs 等，在它第一次写入时创建。ServerLogs 存放属于服务器本身的内容。从未连接过的赤道仪没有文件夹。</value></data>
+  <data name="TourLogSessionTitle" xml:space="preserve"><value>会话日志</value></data>
+  <data name="TourLogSessionBody" xml:space="preserve"><value>GSSessionLog… 记录一次会话的经过：连接了什么、动了什么，以及每条警告和错误，各占一行。它以赤道仪启动时的设置开头。每次启动都会新建一个文件，名称含日期和小时。它默认开启；可在“设置”页的“会话日志”中关闭。每行依次为：时间、在所有日志中标识该条目的编号、赤道仪，然后是主题和消息。GSServer 的日志工具可以读取它。</value></data>
+  <data name="TourLogErrorTitle" xml:space="preserve"><value>错误日志</value></data>
+  <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… 只记录错误，这样无需读完整个会话就能找到问题。每条错误也在会话日志中，编号相同。它始终会被写入。</value></data>
+  <data name="TourLogMonitorTitle" xml:space="preserve"><value>监视器和图表日志</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存监视器按其筛选条件显示的内容：细节多得多，因此文件也大。在“设置”页勾选“监视日志”之前它是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时监视器。</value></data>
+  <data name="TourLogSettingsTitle" xml:space="preserve"><value>设置的副本</value></data>
+  <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，BackupSettings 保存最近 20 份。每次启动、每次保存之后、升级之前以及正常退出时都会生成一份，因此错误的更改可以恢复。它们包含您的站点位置。</value></data>
+  <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>
+  <data name="TourLogSupportBody" xml:space="preserve"><value>“创建支持包”（在“设置”页、托盘的“技术支持”菜单和帮助中）会在这些文件夹旁生成 zip 文件：设置的最新副本、最近两天的日志，以及一个描述这台电脑的文件。求助时请发送它。它包含您的站点位置。</value></data>
 </root>
