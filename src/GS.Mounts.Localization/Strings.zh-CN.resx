@@ -2215,6 +2215,23 @@
   <data name="TourTrayExitBody" xml:space="preserve"><value>“技术支持”会生成支持包，求助时发送。“退出”会关闭服务器；如果有程序连接着某台赤道仪，它会先询问，并停止赤道仪。关闭浏览器窗口不会停止服务器：它会继续在托盘中运行，直到您选择“退出”。</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>日志文件如何工作</value></data>
   <data name="TourTopicLogsPage" xml:space="preserve"><value>“日志”页如何使用</value></data>
+  <data name="TourTopicSettingsPage" xml:space="preserve"><value>“设置”页如何使用</value></data>
+  <data name="TourSettingsCardsTitle" xml:space="preserve"><value>展开和收起卡片</value></data>
+  <data name="TourSettingsCardsBody" xml:space="preserve"><value>设置分在若干卡片中，开始时都是收起的。点击卡片标题即可展开。“设置”旁边的两个按钮可一次展开或收起所有卡片。</value></data>
+  <data name="TourSettingsServerTitle" xml:space="preserve"><value>服务器</value></data>
+  <data name="TourSettingsServerBody" xml:space="preserve"><value>语言、网页端口、网络访问、手机上手控的 PIN、安全（HTTPS）访问，以及日志保留的天数。端口或网络访问的更改要在服务器重启后生效，需要时页面会提示。</value></data>
+  <data name="TourSettingsStartupTitle" xml:space="preserve"><value>启动、导览和声音</value></data>
+  <data name="TourSettingsStartupBody" xml:space="preserve"><value>“通知、语音、蜂鸣、时钟、托盘”这张卡片包含：服务器启动时和赤道仪首次连接时打开什么、服务器是否随 Windows 启动、导览和设置向导、语音播报和蜂鸣，以及电脑时钟的偏差。它还包含弹出提示和 Windows 通知的选择，通知导览中对此有说明。</value></data>
+  <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>更新</value></data>
+  <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>服务器是否每天检查新版本，以及是否提供预发布版本。卡片还会显示您选择跳过的版本，附带忘记该选择的按钮，以及上次检查的时间。</value></data>
+  <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>手机提醒</value></data>
+  <data name="TourSettingsPhoneBody" xml:space="preserve"><value>通过 ntfy、Pushover 或您自己的 webhook，把提醒作为通知发送到手机。开启之前它是关闭的，每个渠道都可以先测试再使用。</value></data>
+  <data name="TourSettingsGamepadTitle" xml:space="preserve"><value>游戏手柄</value></data>
+  <data name="TourSettingsGamepadBody" xml:space="preserve"><value>只在可使用游戏手柄的地方显示。这是游戏手柄自己的面板，角上有个按钮，可在单独的小窗口中打开它。</value></data>
+  <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM 与 Windows 注册</value></data>
+  <data name="TourSettingsAscomBody" xml:space="preserve"><value>“注册”会把服务器的驱动程序添加到 Windows，使星图软件等程序能在 ASCOM 选择器中找到它们。它需要管理员批准，并且在赤道仪已连接时不能使用。“检查注册”会在对话框中显示 Windows 为每个驱动程序记录的内容，不会更改任何东西。</value></data>
+  <data name="TourSettingsSaveTitle" xml:space="preserve"><value>保存、导入和导出</value></data>
+  <data name="TourSettingsSaveBody" xml:space="preserve"><value>“保存设置”保存页面上的所有更改，“放弃更改”恢复已保存的内容。“导入设置”读取设置文件，读取前会先询问；“导出设置”把设置保存为文件。“创建支持包”把设置和最近两天的日志打包成一个 zip 文件，便于附上问题发送。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>
