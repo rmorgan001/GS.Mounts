@@ -1,0 +1,27 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. */
+/* The guided tours. Only the theme's own colours, so that night stays red. */
+
+.tour-button { flex: none; align-self: center; padding: .1rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--green); font-size: var(--small-text, .8rem); cursor: pointer; }
+.tour-button:hover { border-color: var(--mare); }
+
+.tour-root { position: fixed; inset: 0; z-index: 10000; }
+/* The dimming is the lit part's own shadow, so the lit part stays clear. */
+.tour-spot { position: fixed; border-radius: var(--radius); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .66); outline: 2px solid var(--yellow); outline-offset: 2px; pointer-events: none; }
+
+.tour-card, .tour-offer { position: fixed; box-sizing: border-box; padding: 1rem 1.1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); color: var(--moon); box-shadow: 0 14px 40px rgba(0, 0, 0, .6); }
+.tour-offer { z-index: 9000; width: min(320px, calc(100vw - 16px)); }
+.tour-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .35rem; }
+.tour-count { color: var(--mare); font-size: .8rem; }
+.tour-title { margin: 0 0 .4rem; color: var(--yellow); font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+.tour-body { margin: 0 0 .9rem; line-height: 1.5; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.tour-pair { display: inline-flex; gap: .5rem; }
+
+.tour-card button, .tour-offer button { padding: .4rem .9rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: transparent; color: var(--moon); font: inherit; cursor: pointer; }
+.tour-card button:hover:not(:disabled), .tour-offer button:hover { border-color: var(--mare); }
+.tour-card button:disabled { opacity: .45; cursor: default; }
+.tour-card button:focus-visible, .tour-offer button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.tour-card .tour-next, .tour-offer .tour-next { border-color: var(--green); background: var(--green); color: var(--green-ink); font-weight: 600; }
+.tour-card .tour-skip, .tour-offer .tour-skip { border-color: transparent; color: var(--mare); text-decoration: underline; }
+.tour-card .tour-aloud { padding: .2rem .7rem; border-radius: 999px; font-size: .8rem; }
+.tour-card .tour-aloud[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: var(--green); }

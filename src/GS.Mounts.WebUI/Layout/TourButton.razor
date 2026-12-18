@@ -1,0 +1,124 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IServiceProvider Services
+@inject NavigationManager Address
+@inject IJSRuntime Browsing
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Tours
+@using Microsoft.JSInterop
+
+@* The Tour button of the top bar, and the owner of the tour: the steps are chosen here, in the page's language, and
+   tour.js shows them. Not there at all when guided tours are switched off in the server settings. *@
+@if (_on)
+{
+    <button type="button" class="tour-button" title="@Text["HintTour"]" aria-label="@Text["HintTour"]" @onclick="Start">@Text["Tour"]</button>
+}
+
+@code {
+    private DotNetObjectReference<TourButton>? _self;
+    private bool _on;
+    private bool _drawn;
+
+    private ISettingsService? Settings => Services.GetService(typeof(ISettingsService)) as ISettingsService;
+
+    protected override void OnInitialized()
+    {
+        _on = Enabled();
+        Address.LocationChanged += Moved;
+    }
+
+    // Read each time, so that switching tours off in the settings is felt at the next page.
+    private bool Enabled() => Settings?.Server.GuidedTours ?? true;
+
+    private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        _ = InvokeAsync(async () =>
+        {
+            _on = Enabled();
+            await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.close").AsTask());
+            StateHasChanged();
+            // After the new page is drawn: what it would light is not there before.
+            await Task.Yield();
+            await Offer();
+        });
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _drawn = true;
+        _self = DotNetObjectReference.Create(this);
+        await Offer();
+    }
+
+    private Task Offer() =>
+        _on && _drawn
+            ? Quietly(() => Browsing.InvokeVoidAsync("gsmTour.offer", Tour().Name, Labels(), _self).AsTask())
+            : Task.CompletedTask;
+
+    private Task Start() => Quietly(() => Browsing.InvokeVoidAsync(
+        "gsmTour.start", Tour().Steps.Select(Describe), Labels(), _self).AsTask());
+
+    /// <summary>Called by the offer's "Show me".</summary>
+    [JSInvokable]
+    public Task StartTour() => Start();
+
+    /// <summary>Speaks a step through the server's voice, if the voice is switched on.</summary>
+    [JSInvokable]
+    public void Say(string text)
+    {
+        if (Settings?.Server.VoiceOn == false || Services.GetService(typeof(ISpeech)) is not ISpeech speech) return;
+        // The computer's usual voice, at full volume: a tour has no voice or volume of its own.
+        speech.Say(text, "", 100);
+    }
+
+    /// <summary>Stops what is being said.</summary>
+    [JSInvokable]
+    public void Silence() => (Services.GetService(typeof(ISpeech)) as ISpeech)?.Silence();
+
+    private (string Name, IReadOnlyList<TourStep> Steps) Tour()
+    {
+        var page = new Uri(Address.Uri);
+        return TourSteps.For(page.AbsolutePath, page.Query);
+    }
+
+    private object Describe(TourStep step) => new
+    {
+        selector = step.Selector,
+        title = Text["Tour" + step.Key + "Title"].Value,
+        body = Text["Tour" + step.Key + "Body"].Value
+    };
+
+    private object Labels() => new
+    {
+        next = Text["TourNext"].Value,
+        back = Text["TourBack"].Value,
+        skip = Text["TourSkip"].Value,
+        finish = Text["TourFinish"].Value,
+        stepOf = Text["TourStepOf"].Value,
+        readAloud = Text["TourReadAloud"].Value,
+        readAloudTip = Text["HintTourReadAloud"].Value,
+        offerQuestion = Text["TourOfferQuestion"].Value,
+        offerYes = Text["TourOfferYes"].Value,
+        offerNo = Text["TourOfferNo"].Value,
+        tour = Text["Tour"].Value
+    };
+
+    // The browser may have gone, or not yet have the script: a tour that cannot start is not worth a fault.
+    private static async Task Quietly(Func<Task> call)
+    {
+        try
+        {
+            await call();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        Address.LocationChanged -= Moved;
+        _self?.Dispose();
+    }
+}

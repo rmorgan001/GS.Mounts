@@ -2112,4 +2112,50 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="QuickStartStep5" xml:space="preserve">
     <value>Wenn Sie fertig sind, parken Sie die Montierung und trennen Sie sie. Die Hilfe-Schaltfläche oben rechts öffnet die vollständige Hilfe.</value>
   </data>
+  <data name="GuidedTours" xml:space="preserve"><value>Geführte Rundgänge</value></data>
+  <data name="HintGuidedTours" xml:space="preserve"><value>Zeigt in der oberen Leiste eine Schaltfläche „Rundgang“ und bietet beim ersten Öffnen einer Seite einen kurzen Rundgang an. Ausgeschaltet kann kein Rundgang gestartet werden</value></data>
+  <data name="Tour" xml:space="preserve"><value>Rundgang</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Ein kurzer Rundgang durch diese Seite: wofür jeder Teil da ist</value></data>
+  <data name="TourNext" xml:space="preserve"><value>Weiter</value></data>
+  <data name="TourBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="TourSkip" xml:space="preserve"><value>Rundgang überspringen</value></data>
+  <data name="TourFinish" xml:space="preserve"><value>Fertig</value></data>
+  <data name="TourStepOf" xml:space="preserve"><value>Schritt {0} von {1}</value></data>
+  <data name="TourReadAloud" xml:space="preserve"><value>Vorlesen</value></data>
+  <data name="HintTourReadAloud" xml:space="preserve"><value>Liest jeden Schritt über die Lautsprecher des Computers vor. Es gilt der Sprachschalter in den Servereinstellungen</value></data>
+  <data name="TourOfferQuestion" xml:space="preserve"><value>Einen kurzen Rundgang durch diese Seite machen?</value></data>
+  <data name="TourOfferYes" xml:space="preserve"><value>Zeig es mir</value></data>
+  <data name="TourOfferNo" xml:space="preserve"><value>Nein danke</value></data>
+  <data name="TourShellStopTitle" xml:space="preserve"><value>Alle Montierungen stoppen</value></data>
+  <data name="TourShellStopBody" xml:space="preserve"><value>Hält alle Montierungen sofort an, nach einer Bestätigung. Verwenden Sie es, wenn etwas schiefläuft.</value></data>
+  <data name="TourShellAlertsTitle" xml:space="preserve"><value>Meldungen</value></data>
+  <data name="TourShellAlertsBody" xml:space="preserve"><value>Warnungen und Störungen sammeln sich hier. Eine Zahl bedeutet, dass etwas Aufmerksamkeit braucht; öffnen Sie sie, um zu lesen, was passiert ist.</value></data>
+  <data name="TourShellColoursTitle" xml:space="preserve"><value>Farben</value></data>
+  <data name="TourShellColoursBody" xml:space="preserve"><value>Wählen Sie die Farben Tag, Dunkel, Dämmerung oder Nacht oder gestalten Sie eigene. Schriftgröße und Sprache sind daneben.</value></data>
+  <data name="TourShellMenuTitle" xml:space="preserve"><value>Das Menü</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Übersicht zeigt alle Montierungen, und jede Montierung hat einen eigenen Eintrag. Standorte, Einstellungen, Meldungen und Protokolle stehen darunter. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt.</value></data>
+  <data name="TourShellHelpTitle" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="TourShellHelpBody" xml:space="preserve"><value>Öffnet die vollständige Anleitung in einem eigenen Fenster.</value></data>
+  <data name="TourOverviewTableTitle" xml:space="preserve"><value>Ihre Montierungen</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>Eine Zeile je Montierung: Zustand, Name, Treiber und Anschluss, wie viele Programme verbunden sind und wie oft abgefragt wird. Klicken Sie auf einen Namen, um diese Montierung zu öffnen.</value></data>
+  <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Einrichtungsassistent</value></data>
+  <data name="TourOverviewWizardBody" xml:space="preserve"><value>Beginnen Sie hier mit einer neuen Montierung. Er fragt nach Treiber, Verbindung, Standort und Grenzen und speichert sie. Nichts verbindet sich oder bewegt sich.</value></data>
+  <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Schnellstart</value></data>
+  <data name="TourOverviewQuickStartBody" xml:space="preserve"><value>Fünf kurze Schritte in einem kleinen Fenster, das während der Arbeit geöffnet bleibt.</value></data>
+  <data name="TourMountCoordinatesTitle" xml:space="preserve"><value>Koordinaten</value></data>
+  <data name="TourMountCoordinatesBody" xml:space="preserve"><value>Wohin die Montierung zeigt, laufend aktualisiert. Sie werden als veraltet markiert, wenn die Montierung nicht mehr antwortet.</value></data>
+  <data name="TourMountConnectTitle" xml:space="preserve"><value>Verbinden</value></data>
+  <data name="TourMountConnectBody" xml:space="preserve"><value>Verbindet diese Montierung oder trennt sie. Die Zahl zeigt, wie viele Programme sie nutzen.</value></data>
+  <data name="TourMountTabsTitle" xml:space="preserve"><value>Reiter</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Diagramme, Snap, 3D-Modell, PEC, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
+  <data name="TourMountActionsTitle" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="TourMountActionsBody" xml:space="preserve"><value>Die Befehle der Montierung: GoTo, Parken und Entparken, Ausgangsposition suchen, Nachführung, Spiralsuche, Neu abgleichen und Stopp. Eine Schaltfläche ist grau, wenn diese Montierung den Befehl nicht ausführen kann.</value></data>
+  <data name="TourMountHandTitle" xml:space="preserve"><value>Handsteuerung</value></data>
+  <data name="TourMountHandBody" xml:space="preserve"><value>Bewegen Sie die Montierung von Hand. Halten Sie eine Richtung gedrückt, um zu fahren, und lassen Sie los, um zu stoppen. Wählen Sie zuerst die Geschwindigkeit.</value></data>
+  <data name="TourMountGaugesTitle" xml:space="preserve"><value>Anzeigen</value></data>
+  <data name="TourMountGaugesBody" xml:space="preserve"><value>Anzeigen für die Bewegung der Montierung, den Abstand zum Meridian, Guide-Impulse und den Spielraum bis zu einer Grenze.</value></data>
+  <data name="TourMountPanelsTitle" xml:space="preserve"><value>Karten auswählen</value></data>
+  <data name="TourMountPanelsBody" xml:space="preserve"><value>Haken Sie die Karten an, die Sie auf diesem Reiter wollen. Eine abgeschaltete Karte braucht keinen Platz und arbeitet nicht.</value></data>
+  <data name="TourMountStatusTitle" xml:space="preserve"><value>Statusleiste</value></data>
+  <data name="TourMountStatusBody" xml:space="preserve"><value>Die Achswinkel, die Bewegung, die Zeiten und die Versorgungsspannung am unteren Fensterrand.</value></data>
 </root>

@@ -101,6 +101,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The master switch for the voice of every mount.</summary>
     public bool VoiceOn { get; set; } = true;
 
+    /// <summary>The guided tours are offered.</summary>
+    public bool GuidedTours { get; set; } = true;
+
     /// <summary>A beep is sounded when a slew is complete.</summary>
     public bool AllowBeeps { get; set; }
 
@@ -281,6 +284,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         CertificateFile = saved.CertificateFile ?? "";
         NewCertificatePassword = "";
         VoiceOn = saved.VoiceOn;
+        GuidedTours = saved.GuidedTours;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
@@ -351,6 +355,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 HttpsPort = httpsPort,
                 CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
                 VoiceOn = VoiceOn,
+                GuidedTours = GuidedTours,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,
                 BeepDuration = length,

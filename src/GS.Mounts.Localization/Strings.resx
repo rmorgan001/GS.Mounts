@@ -2112,4 +2112,50 @@ A change takes effect when the server restarts.</value></data>
   <data name="QuickStartStep5" xml:space="preserve">
     <value>When you finish, park the mount and disconnect it. The help button at the top right opens the full help.</value>
   </data>
+  <data name="GuidedTours" xml:space="preserve"><value>Guided tours</value></data>
+  <data name="HintGuidedTours" xml:space="preserve"><value>Shows a Tour button in the top bar and offers a short tour the first time a page is opened. Off, no tour can start</value></data>
+  <data name="Tour" xml:space="preserve"><value>Tour</value></data>
+  <data name="HintTour" xml:space="preserve"><value>A short tour of this page: what each part is for</value></data>
+  <data name="TourNext" xml:space="preserve"><value>Next</value></data>
+  <data name="TourBack" xml:space="preserve"><value>Back</value></data>
+  <data name="TourSkip" xml:space="preserve"><value>Skip tour</value></data>
+  <data name="TourFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="TourStepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="TourReadAloud" xml:space="preserve"><value>Read aloud</value></data>
+  <data name="HintTourReadAloud" xml:space="preserve"><value>Speaks each step through the computer’s speakers. The voice switch in Server settings applies</value></data>
+  <data name="TourOfferQuestion" xml:space="preserve"><value>Take a short tour of this page?</value></data>
+  <data name="TourOfferYes" xml:space="preserve"><value>Show me</value></data>
+  <data name="TourOfferNo" xml:space="preserve"><value>No thanks</value></data>
+  <data name="TourShellStopTitle" xml:space="preserve"><value>Stop all mounts</value></data>
+  <data name="TourShellStopBody" xml:space="preserve"><value>This stops every mount at once, after you confirm. Use it whenever something is going wrong.</value></data>
+  <data name="TourShellAlertsTitle" xml:space="preserve"><value>Notices</value></data>
+  <data name="TourShellAlertsBody" xml:space="preserve"><value>Warnings and faults gather here. A number means something needs a look; open it to read what happened.</value></data>
+  <data name="TourShellColoursTitle" xml:space="preserve"><value>Colours</value></data>
+  <data name="TourShellColoursBody" xml:space="preserve"><value>Choose the day, dark, dusk or night colours, or make your own. Text size and language are beside it.</value></data>
+  <data name="TourShellMenuTitle" xml:space="preserve"><value>The menu</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures.</value></data>
+  <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
+  <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
+  <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>One row for each mount: its health, its name, the driver and port, how many programs are connected, and how often it is polled. Press a name to open that mount.</value></data>
+  <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Setup wizard</value></data>
+  <data name="TourOverviewWizardBody" xml:space="preserve"><value>Start here with a new mount. It asks for the driver, the connection, your site and the limits, then saves them. Nothing connects or moves.</value></data>
+  <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Quick start guide</value></data>
+  <data name="TourOverviewQuickStartBody" xml:space="preserve"><value>Five short steps in a small window that stays open while you work.</value></data>
+  <data name="TourMountCoordinatesTitle" xml:space="preserve"><value>Coordinates</value></data>
+  <data name="TourMountCoordinatesBody" xml:space="preserve"><value>Where the mount is pointing, updating as it moves. They are marked as old if the mount stops answering.</value></data>
+  <data name="TourMountConnectTitle" xml:space="preserve"><value>Connect</value></data>
+  <data name="TourMountConnectBody" xml:space="preserve"><value>Connects or disconnects this mount. The count shows how many programs are using it.</value></data>
+  <data name="TourMountTabsTitle" xml:space="preserve"><value>Tabs</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Main, Charts, Snap, 3D Model, PEC, Setup and Stats. Until the mount is connected, only Setup is open.</value></data>
+  <data name="TourMountActionsTitle" xml:space="preserve"><value>Actions</value></data>
+  <data name="TourMountActionsBody" xml:space="preserve"><value>The mount’s commands: GoTo, Park and Unpark, Find home, tracking, Spiral search, ReSync and stop. A button is greyed out when this mount cannot do it.</value></data>
+  <data name="TourMountHandTitle" xml:space="preserve"><value>Hand control</value></data>
+  <data name="TourMountHandBody" xml:space="preserve"><value>Move the mount by hand. Hold a direction to move it and let go to stop. Choose the rate first.</value></data>
+  <data name="TourMountGaugesTitle" xml:space="preserve"><value>Gauges</value></data>
+  <data name="TourMountGaugesBody" xml:space="preserve"><value>Dials for the mount’s motion, its distance from the meridian, guide pulses and the room left before a limit.</value></data>
+  <data name="TourMountPanelsTitle" xml:space="preserve"><value>Choose your cards</value></data>
+  <data name="TourMountPanelsBody" xml:space="preserve"><value>Tick the cards you want on this tab. A card that is switched off takes no room and does no work.</value></data>
+  <data name="TourMountStatusTitle" xml:space="preserve"><value>Status bar</value></data>
+  <data name="TourMountStatusBody" xml:space="preserve"><value>The axis angles, the motion, the times and the supply voltage, along the foot of the window.</value></data>
 </root>

@@ -2112,4 +2112,50 @@
   <data name="QuickStartStep5" xml:space="preserve">
     <value>使用完毕后，请先停靠赤道仪再断开连接。右上角的帮助按钮可打开完整帮助。</value>
   </data>
+  <data name="GuidedTours" xml:space="preserve"><value>导览</value></data>
+  <data name="HintGuidedTours" xml:space="preserve"><value>在顶部栏显示“导览”按钮，并在首次打开某个页面时提供简短导览。关闭后，任何导览都无法启动</value></data>
+  <data name="Tour" xml:space="preserve"><value>导览</value></data>
+  <data name="HintTour" xml:space="preserve"><value>本页的简短导览：每个部分的用途</value></data>
+  <data name="TourNext" xml:space="preserve"><value>下一步</value></data>
+  <data name="TourBack" xml:space="preserve"><value>上一步</value></data>
+  <data name="TourSkip" xml:space="preserve"><value>跳过导览</value></data>
+  <data name="TourFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="TourStepOf" xml:space="preserve"><value>第 {0} 步，共 {1} 步</value></data>
+  <data name="TourReadAloud" xml:space="preserve"><value>朗读</value></data>
+  <data name="HintTourReadAloud" xml:space="preserve"><value>通过电脑扬声器朗读每一步。受服务器设置中语音开关的控制</value></data>
+  <data name="TourOfferQuestion" xml:space="preserve"><value>要简要了解一下本页吗？</value></data>
+  <data name="TourOfferYes" xml:space="preserve"><value>带我看看</value></data>
+  <data name="TourOfferNo" xml:space="preserve"><value>不用了</value></data>
+  <data name="TourShellStopTitle" xml:space="preserve"><value>停止所有赤道仪</value></data>
+  <data name="TourShellStopBody" xml:space="preserve"><value>确认后立即停止所有赤道仪。出现任何异常时都可以使用。</value></data>
+  <data name="TourShellAlertsTitle" xml:space="preserve"><value>通知</value></data>
+  <data name="TourShellAlertsBody" xml:space="preserve"><value>警告和故障会汇集在这里。出现数字表示有事需要查看；打开它即可阅读发生了什么。</value></data>
+  <data name="TourShellColoursTitle" xml:space="preserve"><value>颜色</value></data>
+  <data name="TourShellColoursBody" xml:space="preserve"><value>选择白天、深色、黄昏或夜间配色，也可以自定义。文字大小和语言在它旁边。</value></data>
+  <data name="TourShellMenuTitle" xml:space="preserve"><value>菜单</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>概览显示所有赤道仪，每台赤道仪都有自己的条目。观测地点、设置、通知和日志在其下方。顶部的箭头可把菜单折叠为图标。</value></data>
+  <data name="TourShellHelpTitle" xml:space="preserve"><value>帮助</value></data>
+  <data name="TourShellHelpBody" xml:space="preserve"><value>在单独的窗口中打开完整指南。</value></data>
+  <data name="TourOverviewTableTitle" xml:space="preserve"><value>您的赤道仪</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>每台赤道仪一行：状态、名称、驱动和端口、已连接的程序数量以及轮询频率。点击名称即可打开该赤道仪。</value></data>
+  <data name="TourOverviewWizardTitle" xml:space="preserve"><value>设置向导</value></data>
+  <data name="TourOverviewWizardBody" xml:space="preserve"><value>新赤道仪从这里开始。它会询问驱动、连接、观测地点和限位，然后保存。不会连接，也不会移动。</value></data>
+  <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>快速入门指南</value></data>
+  <data name="TourOverviewQuickStartBody" xml:space="preserve"><value>五个简短步骤，显示在一个小窗口中，您工作时它会保持打开。</value></data>
+  <data name="TourMountCoordinatesTitle" xml:space="preserve"><value>坐标</value></data>
+  <data name="TourMountCoordinatesBody" xml:space="preserve"><value>赤道仪当前指向的位置，随移动实时更新。如果赤道仪不再响应，坐标会标记为已过时。</value></data>
+  <data name="TourMountConnectTitle" xml:space="preserve"><value>连接</value></data>
+  <data name="TourMountConnectBody" xml:space="preserve"><value>连接或断开这台赤道仪。数字表示有多少个程序在使用它。</value></data>
+  <data name="TourMountTabsTitle" xml:space="preserve"><value>标签页</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>主页、图表、快门、3D 模型、PEC、设置和统计。赤道仪连接之前，只能打开设置。</value></data>
+  <data name="TourMountActionsTitle" xml:space="preserve"><value>操作</value></data>
+  <data name="TourMountActionsBody" xml:space="preserve"><value>赤道仪的命令：GoTo、停放和解除停放、寻找原点、跟踪、螺旋搜索、重新同步以及停止。当这台赤道仪无法执行时，按钮会变灰。</value></data>
+  <data name="TourMountHandTitle" xml:space="preserve"><value>手控器</value></data>
+  <data name="TourMountHandBody" xml:space="preserve"><value>手动移动赤道仪。按住方向键移动，松开即停止。请先选择速率。</value></data>
+  <data name="TourMountGaugesTitle" xml:space="preserve"><value>仪表</value></data>
+  <data name="TourMountGaugesBody" xml:space="preserve"><value>显示赤道仪的运动、与子午线的距离、导星脉冲，以及距离限位还剩多少余量的仪表。</value></data>
+  <data name="TourMountPanelsTitle" xml:space="preserve"><value>选择卡片</value></data>
+  <data name="TourMountPanelsBody" xml:space="preserve"><value>勾选您想在此标签页上看到的卡片。关闭的卡片不占空间，也不工作。</value></data>
+  <data name="TourMountStatusTitle" xml:space="preserve"><value>状态栏</value></data>
+  <data name="TourMountStatusBody" xml:space="preserve"><value>窗口底部显示轴角度、运动状态、时间和供电电压。</value></data>
 </root>
