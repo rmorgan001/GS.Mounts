@@ -133,8 +133,8 @@ public sealed class MountMonitor : IMonitor, IDisposable
     /// <inheritdoc />
     public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => type switch
     {
-        // As in GSServer, detail is gathered only while someone is monitoring it.
-        MonitorType.Data or MonitorType.Debug => Shows(Settings, device, category, type),
+        // As in GSServer, detail is gathered only while someone is monitoring it or it is being written to the monitor log.
+        MonitorType.Data or MonitorType.Debug => Logs(Settings, device, category, type) || Shows(Settings, device, category, type),
         _ => true
     };
 
@@ -256,23 +256,25 @@ public sealed class MountMonitor : IMonitor, IDisposable
         var session = settings.LogSession
                       && entry.Type is MonitorType.Information or MonitorType.Warning or MonitorType.Error;
         var shown = Shows(settings, entry.Device, entry.Category, entry.Type);
+        // The monitor log is its own switch: it needs the ticked choices but not the live monitor.
+        var logged = Logs(settings, entry.Device, entry.Category, entry.Type);
         // A log begins with its header, which takes the numbers before the entry does.
         var sessionLog = session ? SessionLog(entry) : null;
         // Only what goes somewhere takes a number.
-        if (error || session || shown) entry = entry with { Index = ++_lastId };
+        if (error || session || shown || logged) entry = entry with { Index = ++_lastId };
 
         if (error) FileOf(_errors, "GSErrorLog", entry.Slot).Write(entry);
         sessionLog?.Write(entry);
         if (entry.Type is MonitorType.Warning or MonitorType.Error)
             Guard(() => Alerted?.Invoke(this, entry));
 
+        if (logged) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
         if (!shown) return;
         lock (_recent)
         {
             if (_recent.Count == RecentCapacity) _recent.Dequeue();
             _recent.Enqueue(entry);
         }
-        if (settings.LogMonitor) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
         EntryAdded?.Invoke(this, entry);
     }
 
@@ -312,8 +314,16 @@ public sealed class MountMonitor : IMonitor, IDisposable
         foreach (var line in chart.Lines) file.Write(line);
     }
 
+    private static bool Ticked(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
+        s.Devices.Contains(device) && s.Categories.Contains(category) && s.Types.Contains(type);
+
+    // What the live monitor shows.
     private static bool Shows(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
-        s.StartMonitor && s.Devices.Contains(device) && s.Categories.Contains(category) && s.Types.Contains(type);
+        s.StartMonitor && Ticked(s, device, category, type);
+
+    // What is written to the monitor log, with or without the live monitor.
+    private static bool Logs(MonitorSettings s, MonitorDevice device, MonitorCategory category, MonitorType type) =>
+        s.LogMonitor && Ticked(s, device, category, type);
 
     private static void DeleteOldLogs(string directory, int days)
     {

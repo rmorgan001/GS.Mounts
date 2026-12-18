@@ -70,6 +70,18 @@ public sealed class MonitorTests : IDisposable
     }
 
     [Fact]
+    public void The_monitor_log_is_written_without_the_live_monitor_and_the_live_monitor_without_the_log()
+    {
+        MountMonitor monitor;
+        using (monitor = Open(Everything with { StartMonitor = false })) Log(monitor, MonitorType.Data, "traffic");
+        Lines("GSMonitorLog").ShouldHaveSingleItem().ShouldEndWith("|traffic");
+        monitor.Recent().ShouldBeEmpty();
+
+        using (monitor = Open(Everything with { LogMonitor = false })) Log(monitor, MonitorType.Data, "more");
+        monitor.Recent().ShouldHaveSingleItem();
+    }
+
+    [Fact]
     public void Each_mount_has_its_own_session_and_error_log_in_its_own_folder()
     {
         using (var monitor = Open())

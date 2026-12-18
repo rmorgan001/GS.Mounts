@@ -217,6 +217,8 @@
   <data name="LogSession" xml:space="preserve"><value>Sitzungsprotokoll</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Live-Monitor</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>Monitorprotokoll</value></data>
+  <data name="MonitorLogOn"><value>Monitorprotokoll ist an</value></data>
+  <data name="TipMonitorLogOn"><value>Zeilen werden in die Dateien des Monitorprotokolls geschrieben, die groß werden. Schalten Sie es unter Monitor aus, wenn Sie es nicht mehr brauchen.</value></data>
   <data name="Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Categories" xml:space="preserve"><value>Kategorien</value></data>
   <data name="Types" xml:space="preserve"><value>Typen</value></data>
@@ -228,7 +230,6 @@
   <data name="Slot" xml:space="preserve"><value>Steckplatz</value></data>
   <data name="All" xml:space="preserve"><value>Alle</value></data>
   <data name="Level" xml:space="preserve"><value>Stufe</value></data>
-  <data name="TrafficOnly" xml:space="preserve"><value>Nur Montierungsverkehr</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="MonitorStopped" xml:space="preserve"><value>Der Live-Monitor ist ausgeschaltet. Eingeschaltet wird er unter</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} von {1} Einträgen, neueste zuerst.</value></data>
@@ -1325,7 +1326,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Wie viele Sekunden auf eine Position des Empfängers gewartet wird, bevor aufgegeben wird.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Den GGA-Satz verwenden; er enthält die Position und die Höhe über dem Meer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Den RMC-Satz verwenden; er enthält Position, Datum und Uhrzeit.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: der Live-Monitor oder eine Protokolldatei eines früheren Laufs. Slot, Kategorie und Stufe schränken die gezeigten Zeilen ein; Nur Datenverkehr zeigt nur Zeilen mit Daten zu und von einer Montierung. Neu laden liest eine Datei erneut. Monitor legt fest, was der Live-Monitor aufzeichnet und ob er auch in eine Datei schreibt.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: der Live-Monitor oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Monitor legt fest, was der Live-Monitor aufzeichnet und ob er auch in eine Datei schreibt.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Die erste Liste beschränkt die Hinweise auf den Server oder eine Montierung, die zweite auf eine Schwere. Alle gelesen und Gelesene löschen räumen die Liste auf; CSV exportieren speichert sie als Datei.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
@@ -1371,11 +1372,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipLogsSource" xml:space="preserve"><value>Welches Protokoll gelesen wird: der Live-Monitor, der zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner.</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>Nur die Zeilen einer Montierung oder des Servers selbst zeigen. „Alle“ zeigt jede Montierung und den Server zusammen.</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>Nur eine Art von Zeilen zeigen: den Treiber, die COM- und API-Schnittstellen, die Arbeit des Servers selbst, Befehle an die Montierung und ihre Antworten oder die Ausrichtung.</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>Nur Zeilen einer Stufe zeigen: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug erscheinen nur, solange der Live-Monitor läuft.</value></data>
-  <data name="TipLogsTraffic" xml:space="preserve"><value>Nur die an die Montierung gesendeten Befehle und ihre Antworten zeigen, alles andere ausblenden. So sieht man am schnellsten, was der Montierung gesagt wurde und was sie geantwortet hat.</value></data>
+  <data name="TipLogsDevices" xml:space="preserve"><value>Nur Zeilen eines Geräts zeigen: den Server selbst, ein Teleskop (ASCOM- und API-Aufrufe und der Verkehr mit der Montierung) oder die Benutzeroberfläche.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Nur Zeilen eines Typs zeigen: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug erscheinen nur, solange der Live-Monitor läuft.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Informationen, Warnungen und Fehler in die Sitzungsprotokolldatei schreiben, bei jedem Start des Servers in eine neue. Hier schaut man zuerst nach, wenn etwas schiefging; deshalb eingeschaltet lassen.</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>Den Live-Monitor beim Start des Servers starten, damit die ausführlichen Zeilen von Anfang an gesammelt werden. Er braucht etwas mehr Speicher und Zeit; schalten Sie ihn zur Fehlersuche ein, statt ihn dauerhaft laufen zu lassen.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Auch das, was der laufende Monitor zeigt, in die Monitor-Protokolldatei schreiben, damit es aufbewahrt und weitergegeben werden kann. Ohne laufenden Live-Monitor bewirkt es nichts.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Die Zeilen, die zu den angekreuzten Geräten, Kategorien und Typen passen, in die Monitor-Protokolldatei schreiben, damit sie aufbewahrt und weitergegeben werden können. Es wirkt mit oder ohne Live-Monitor.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>Von welchen Teilen des Systems der Monitor Zeilen sammelt: vom Server selbst, von einem Teleskop (ASCOM- und API-Aufrufe sowie Montierungsverkehr) oder von der Benutzeroberfläche.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Welche Arten von Zeilen der Monitor behält: Treiber, COM- und API-Schnittstellen, Serverprozesse, Befehle an die Montierung und ihre Antworten, Ausrichtung und alles Übrige.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Welche Stufen der Monitor behält. Information, Warnung und Fehler sind im Alltag wichtig; Daten (ausführlicher Verkehr) und Debug (Fehlersuche) sind sehr umfangreich und dienen der Fehlersuche.</value></data>

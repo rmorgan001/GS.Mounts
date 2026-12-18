@@ -8,7 +8,23 @@
 @using GS.Mounts.Abstractions.Settings
 
 <PageTitle>@Text["Logs"] - @Text["AppName"]</PageTitle>
-<h2 class="full-page">@Text["Logs"] <PageHelp About="@(Text["Logs"])" Note="@Text["HelpLogs"]" /></h2>
+<h2 class="full-page">@Text["Logs"] <PageHelp About="@(Text["Logs"])" Note="@Text["HelpLogs"]" />
+    @if (_monitor is not null)
+    {
+        <span class="page-live">
+            <FieldHelp About="@(Text["StartMonitor"])" Note="@Text["TipStartMonitor"]">
+                <label class="check">
+                    <input type="checkbox" checked="@_monitor.Running" @onchange="e => SetRunning(e.Value is true)" />
+                    @Text["StartMonitor"]
+                </label>
+            </FieldHelp>
+            @if (_monitor.MonitorLogOn)
+            {
+                <span class="monitor-log-on" title="@Text["TipMonitorLogOn"]">@Text["MonitorLogOn"]</span>
+            }
+        </span>
+    }
+</h2>
 @if (_view is not null)
 {
     @if (_view.Around is { } around)
@@ -20,7 +36,7 @@
     }
     <div class="row filters">
         <FieldHelp About="@(Text["Source"])" Note="@Text["TipLogsSource"]">
-            <label>@Text["Source"]
+            <label class="multi-label">@Text["Source"]
                 <select value="@_view.File" @onchange="e => Show(() => _view.File = e.Value?.ToString() ?? string.Empty)">
                     <option value="">@Text["LiveMonitor"]</option>
                     @foreach (var file in _view.Files)
@@ -31,7 +47,7 @@
             </label>
         </FieldHelp>
         <FieldHelp About="@(Text["Slot"])" Note="@Text["TipLogsSlot"]">
-            <label>@Text["Slot"]
+            <label class="multi-label">@Text["Slot"]
                 <select @onchange="e => Show(() => _view.Slot = int.TryParse(e.Value?.ToString(), out var s) ? s : null)">
                     <option value="">@Text["All"]</option>
                     <option value="0">@Text["Server"]</option>
@@ -42,33 +58,14 @@
                 </select>
             </label>
         </FieldHelp>
+        <FieldHelp About="@(Text["Devices"])" Note="@Text["TipLogsDevices"]">
+            <MultiPick T="MonitorDevice" Label="@Text["Devices"]" Selected="_view.Devices" Changed="() => _view.Refresh()" />
+        </FieldHelp>
         <FieldHelp About="@(Text["Category"])" Note="@Text["TipLogsCategory"]">
-            <label>@Text["Category"]
-                <select @onchange="e => Show(() => _view.Category = Chosen<MonitorCategory>(e))">
-                    <option value="">@Text["All"]</option>
-                    @foreach (var category in Enum.GetValues<MonitorCategory>())
-                    {
-                        <option value="@category">@category</option>
-                    }
-                </select>
-            </label>
+            <MultiPick T="MonitorCategory" Label="@Text["Category"]" Selected="_view.Categories" Changed="() => _view.Refresh()" />
         </FieldHelp>
-        <FieldHelp About="@(Text["Level"])" Note="@Text["TipLogsLevel"]">
-            <label>@Text["Level"]
-                <select @onchange="e => Show(() => _view.Level = Chosen<MonitorType>(e))">
-                    <option value="">@Text["All"]</option>
-                    @foreach (var type in Enum.GetValues<MonitorType>())
-                    {
-                        <option value="@type">@type</option>
-                    }
-                </select>
-            </label>
-        </FieldHelp>
-        <FieldHelp About="@(Text["TrafficOnly"])" Note="@Text["TipLogsTraffic"]">
-            <label class="check">
-                <input type="checkbox" @onchange="e => Show(() => _view.TrafficOnly = e.Value is true)" />
-                @Text["TrafficOnly"]
-            </label>
+        <FieldHelp About="@(Text["Types"])" Note="@Text["TipLogsLevel"]">
+            <MultiPick T="MonitorType" Label="@Text["Types"]" Selected="_view.Types" Changed="() => _view.Refresh()" />
         </FieldHelp>
         @if (_view.File.Length > 0)
         {
@@ -99,7 +96,7 @@
         <thead>
             <tr>
                 <th>ID</th><th>@Text["Time"]</th><th>@Text["Slot"]</th><th>@Text["Device"]</th><th>@Text["Category"]</th>
-                <th>@Text["Level"]</th><th>@Text["Thread"]</th><th>@Text["Method"]</th><th>@Text["Message"]</th>
+                <th>@Text["Types"]</th><th>@Text["Thread"]</th><th>@Text["Method"]</th><th>@Text["Message"]</th>
             </tr>
         </thead>
         <tbody>
@@ -127,9 +124,6 @@
                     <FieldHelp About="@(Text["LogSession"])" Note="@Text["TipLogSession"]">
                         <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
                     </FieldHelp>
-                    <FieldHelp About="@(Text["StartMonitor"])" Note="@Text["TipStartMonitor"]">
-                        <label class="check"><input type="checkbox" @bind="_monitor.StartMonitor" /> @Text["StartMonitor"]</label>
-                    </FieldHelp>
                     <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
                         <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
                     </FieldHelp>
@@ -138,7 +132,7 @@
                     <h4>@Text["Devices"]</h4>
                 </FieldHelp>
                 <div class="row">
-                    @foreach (var device in Enum.GetValues<MonitorDevice>())
+                    @foreach (var device in MonitorSettingsViewModel.Devices)
                     {
                         <label class="check">
                             <input type="checkbox" checked="@_monitor.Has(device)"
@@ -150,7 +144,7 @@
                     <h4>@Text["Categories"]</h4>
                 </FieldHelp>
                 <div class="row">
-                    @foreach (var category in Enum.GetValues<MonitorCategory>())
+                    @foreach (var category in MonitorSettingsViewModel.Categories)
                     {
                         <label class="check">
                             <input type="checkbox" checked="@_monitor.Has(category)"
@@ -248,6 +242,12 @@
         _view!.Refresh();
     }
 
+    private void SetRunning(bool on)
+    {
+        _monitor!.SetRunning(on);
+        _view!.Refresh();
+    }
+
     private void ResetMonitor() => _monitor!.Reset();
 
     private void CancelMonitor()
@@ -261,9 +261,6 @@
         change();
         _view!.Refresh();
     }
-
-    private static T? Chosen<T>(ChangeEventArgs e) where T : struct, Enum =>
-        Enum.TryParse<T>(e.Value?.ToString(), out var value) ? value : null;
 
     public void Dispose()
     {

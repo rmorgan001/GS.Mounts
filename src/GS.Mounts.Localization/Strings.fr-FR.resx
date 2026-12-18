@@ -217,6 +217,8 @@
   <data name="LogSession" xml:space="preserve"><value>Journal de session</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Moniteur en direct</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>Journal du moniteur</value></data>
+  <data name="MonitorLogOn"><value>Journal du moniteur actif</value></data>
+  <data name="TipMonitorLogOn"><value>Des lignes sont écrites dans les fichiers du journal du moniteur, qui deviennent volumineux. Désactivez-le sous Moniteur quand il n'est plus utile.</value></data>
   <data name="Devices" xml:space="preserve"><value>Périphériques</value></data>
   <data name="Categories" xml:space="preserve"><value>Catégories</value></data>
   <data name="Types" xml:space="preserve"><value>Types</value></data>
@@ -228,7 +230,6 @@
   <data name="Slot" xml:space="preserve"><value>Emplacement</value></data>
   <data name="All" xml:space="preserve"><value>Tous</value></data>
   <data name="Level" xml:space="preserve"><value>Niveau</value></data>
-  <data name="TrafficOnly" xml:space="preserve"><value>Trafic de la monture seulement</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
   <data name="MonitorStopped" xml:space="preserve"><value>Le moniteur en direct est arrêté. Il s’active dans</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} entrées sur {1}, les plus récentes d’abord.</value></data>
@@ -1325,7 +1326,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Le nombre de secondes d'attente d'une position du récepteur avant d'abandonner.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Utiliser la trame GGA, qui donne la position et l'altitude au-dessus du niveau de la mer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Utiliser la trame RMC, qui donne la position, la date et l'heure.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : le moniteur en direct ou un fichier journal d'une exécution précédente. Emplacement, Catégorie et Niveau limitent les lignes affichées ; Trafic seul ne garde que les lignes qui portent des données vers et depuis une monture. Recharger relit un fichier. Moniteur choisit ce que le moniteur en direct enregistre et s'il l'écrit aussi dans un fichier.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : le moniteur en direct ou un fichier journal d'une exécution précédente. Emplacement, Périphériques, Catégorie et Types limitent les lignes affichées. Recharger relit un fichier. Moniteur choisit ce que le moniteur en direct enregistre et s'il l'écrit aussi dans un fichier.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Les problèmes et événements relevés par le serveur. Non lues montre ce que vous n'avez pas marqué comme lu ; Toutes montre aussi le reste. La première liste limite les notices au serveur ou à une monture, la seconde à une gravité. Tout marquer comme lu et Effacer les lues rangent la liste ; Exporter en CSV l'enregistre dans un fichier.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
@@ -1371,11 +1372,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipLogsSource" xml:space="preserve"><value>Quel journal lire : le moniteur en direct, qui montre ce qui se passe maintenant, ou l'un des fichiers journaux du dossier de données.</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>Ne montrer que les lignes d'une monture, ou du serveur lui-même. Tout montre chaque monture et le serveur ensemble.</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>Ne montrer qu'un type de lignes : le pilote, les interfaces COM et API, le travail du serveur lui-même, les commandes envoyées à une monture et ses réponses, ou l'alignement.</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>Ne montrer que les lignes d'un niveau : Information, Avertissement, Erreur, Données (échanges détaillés) ou Debug (détails de dépannage). Données et Debug n'apparaissent que pendant que le moniteur en direct tourne.</value></data>
-  <data name="TipLogsTraffic" xml:space="preserve"><value>Ne montrer que les commandes envoyées à la monture et ses réponses, sans rien d'autre. C'est le moyen le plus rapide de voir ce qu'on a dit à la monture et ce qu'elle a répondu.</value></data>
+  <data name="TipLogsDevices" xml:space="preserve"><value>Ne montrer que les lignes d'un périphérique : le serveur lui-même, un télescope (appels ASCOM et API et échanges avec la monture) ou l'interface utilisateur.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Ne montrer que les lignes d'un type : Information, Avertissement, Erreur, Données (échanges détaillés) ou Debug (détails de dépannage). Données et Debug n'apparaissent que pendant que le moniteur en direct tourne.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Écrire les informations, avertissements et erreurs dans le fichier journal de session, un nouveau à chaque lancement du serveur. C'est le premier endroit où regarder quand quelque chose a mal tourné ; laissez-le activé.</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>Démarrer le moniteur en direct au lancement du serveur, pour que les lignes détaillées soient collectées dès le début. Il utilise un peu plus de mémoire et de temps ; activez-le pour traquer un problème plutôt que de le laisser actif.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Écrire aussi ce que montre le moniteur en cours dans le fichier journal du moniteur, pour le conserver et l'envoyer à quelqu'un. Sans effet si le moniteur en direct ne tourne pas.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Écrire les lignes qui correspondent aux périphériques, catégories et types cochés dans le fichier journal du moniteur, pour les conserver et les envoyer à quelqu'un. Cela fonctionne avec ou sans le moniteur en direct.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>De quelles parties du système le moniteur collecte des lignes : le serveur lui-même, un télescope (ses appels ASCOM et API et les échanges avec la monture) ou l'interface utilisateur.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Quels types de lignes le moniteur conserve : pilote, interfaces COM et API, processus du serveur, commandes envoyées à une monture et ses réponses, alignement, et tout le reste.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Quels niveaux le moniteur conserve. Information, Avertissement et Erreur sont ceux qui comptent au quotidien ; Données (échanges détaillés) et Debug (dépannage) sont très volumineux et servent à traquer un problème.</value></data>

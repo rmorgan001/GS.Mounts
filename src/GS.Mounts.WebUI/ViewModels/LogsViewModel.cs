@@ -24,19 +24,20 @@ namespace GS.Mounts.WebUI.ViewModels;
 /// <summary>The live monitor or one log file, filtered, in the order written: the newest last.</summary>
 public sealed class LogsViewModel(ILogSource source) : ObservableObject
 {
-    // What the link logs of its exchanges, whatever their level.
-    private static readonly HashSet<string> Exchanges =
-        ["SendRequest", "ReceiveResponse", "LateReply", "Drained", "LaneSlow", "LaneRecovered", "ReopenFailed"];
-
     /// <summary>The most entries shown at once.</summary>
     public const int Shown = 500;
 
     /// <summary>The slot to show, 0 for the server, or null for all.</summary>
     public int? Slot { get; set; }
 
-    public MonitorCategory? Category { get; set; }
+    /// <summary>The devices to show; none ticked shows all.</summary>
+    public HashSet<MonitorDevice> Devices { get; } = [];
 
-    public MonitorType? Level { get; set; }
+    /// <summary>The categories to show; none ticked shows all.</summary>
+    public HashSet<MonitorCategory> Categories { get; } = [];
+
+    /// <summary>The types to show; none ticked shows all.</summary>
+    public HashSet<MonitorType> Types { get; } = [];
 
     /// <summary>Only the entries around this time, five minutes either side, or null for all.</summary>
     public DateTime? Around { get; set; }
@@ -80,9 +81,6 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
         File = "";
         Refresh();
     }
-
-    /// <summary>Only what went to and from the mounts.</summary>
-    public bool TrafficOnly { get; set; }
 
     /// <summary>A log file's name, or empty for the live monitor.</summary>
     public string File { get; set; } = "";
@@ -130,8 +128,7 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     private bool Passes(MonitorEntry e) =>
         (Around is not { } at || (e.Utc - at).Duration() <= Window)
         && (Slot is null || e.Slot == Slot)
-        && (Category is null || e.Category == Category)
-        && (Level is null || e.Type == Level)
-        && (!TrafficOnly || (e is { Device: MonitorDevice.Telescope, Category: MonitorCategory.Mount }
-                             && (e.Type == MonitorType.Data || Exchanges.Contains(e.Method))));
+        && (Devices.Count == 0 || Devices.Contains(e.Device))
+        && (Categories.Count == 0 || Categories.Contains(e.Category))
+        && (Types.Count == 0 || Types.Contains(e.Type));
 }

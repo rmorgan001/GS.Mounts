@@ -167,35 +167,4 @@ public sealed class FourthReviewPageTests : IDisposable
         view.IsLatched(Up).ShouldBeTrue();
         _h.Slots[1].Mount.Layer.Slewing.ShouldBeTrue();
     }
-
-    // ---- Traffic only ----------------------------------------------------------------------------------
-
-    [Fact]
-    public void Traffic_only_keeps_the_replies_that_failed()
-    {
-        var folder = Path.Combine(Path.GetTempPath(), "gsm-traffic-" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            using var monitor = new MountMonitor(folder, _h.Clock, new MonitorSettings
-            {
-                Devices = [.. Enum.GetValues<MonitorDevice>()], Categories = [.. Enum.GetValues<MonitorCategory>()],
-                Types = [.. Enum.GetValues<MonitorType>()], StartMonitor = true
-            });
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, 1, "sent", "SendRequest");
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "failed", "ReceiveResponse");
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "late", "LateReply");
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Error, 1, "gone", "ReopenFailed");
-            monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Warning, 1, "other", "Log");
-            SessionHarness.Until(() => monitor.Recent().Count == 5, "the entries");
-            var view = new LogsViewModel(new LogSource(monitor, folder)) { TrafficOnly = true };
-
-            view.Refresh();
-
-            view.Entries.Select(e => e.Message).ShouldBe(["sent", "failed", "late", "gone"]);
-        }
-        finally
-        {
-            if (System.IO.Directory.Exists(folder)) System.IO.Directory.Delete(folder, recursive: true);
-        }
-    }
 }

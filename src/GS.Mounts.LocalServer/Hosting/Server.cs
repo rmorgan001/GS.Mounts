@@ -283,6 +283,20 @@ internal static class Server
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
+            // The monitor log grows large, so a notice stands for as long as it is on, from the start or once it is ticked.
+            var monitorLogNoticed = false;
+            void FollowMonitorLog()
+            {
+                var on = settings.Server.Logging.LogMonitor;
+                if (on == monitorLogNoticed) return;
+                monitorLogNoticed = on;
+                if (on)
+                    Warn(AlertCatalog.MonitorLog, AlertSeverity.Warning, "Logs",
+                        "The monitor log is on and its files grow large. Switch it off on the Logs page, under Monitor, when it is no longer needed");
+                else alerts.Resolve(AlertCatalog.MonitorLog);
+            }
+            FollowMonitorLog();
+            settings.ServerChanged += (_, _) => FollowMonitorLog();
             // The sign-in entry follows the setting, and is made right again at each start (the program may have moved).
             void FollowStartWithWindows()
             {

@@ -1,0 +1,39 @@
+@typeparam T where T : struct, Enum
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@* A filter that takes any number of its choices. Nothing ticked means all of them. *@
+<label class="multi-label">@Label
+    <details class="multi">
+        <summary>@Summary</summary>
+        <div class="multi-list">
+            @foreach (var value in Enum.GetValues<T>())
+            {
+                <label class="check">
+                    <input type="checkbox" checked="@Selected.Contains(value)"
+                           @onchange="e => Toggle(value, e.Value is true)" /> @value
+                </label>
+            }
+        </div>
+    </details>
+</label>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>What is ticked; the view model's own set.</summary>
+    [Parameter, EditorRequired] public ISet<T> Selected { get; set; } = null!;
+
+    /// <summary>Told after each tick.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private string Summary => Selected.Count == 0
+        ? Text["All"].Value
+        : string.Join(", ", Enum.GetValues<T>().Where(Selected.Contains));
+
+    private async Task Toggle(T value, bool on)
+    {
+        if (on) Selected.Add(value); else Selected.Remove(value);
+        await Changed.InvokeAsync();
+    }
+}

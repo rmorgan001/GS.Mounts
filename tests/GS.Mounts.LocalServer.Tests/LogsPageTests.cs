@@ -69,21 +69,38 @@ public sealed class LogsPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData(1, null, null, false, "sent one,broken")]
-    [InlineData(0, null, null, false, "started")]
-    [InlineData(null, MonitorCategory.Driver, null, false, "careful | now")]
-    [InlineData(null, null, MonitorType.Error, false, "broken")]
-    [InlineData(1, MonitorCategory.Mount, MonitorType.Data, false, "sent one")]
-    [InlineData(null, null, null, true, "sent one")]
+    [InlineData(1, null, null, null, "sent one,broken")]
+    [InlineData(0, null, null, null, "started")]
+    [InlineData(null, null, MonitorCategory.Driver, null, "careful | now")]
+    [InlineData(null, null, null, MonitorType.Error, "broken")]
+    [InlineData(1, null, MonitorCategory.Mount, MonitorType.Data, "sent one")]
+    [InlineData(null, MonitorDevice.Server, null, null, "started")]
+    [InlineData(null, MonitorDevice.Telescope, null, null, "sent one,careful | now,broken")]
     public void Entries_can_be_filtered(
-        int? slot, MonitorCategory? category, MonitorType? type, bool traffic, string expected)
+        int? slot, MonitorDevice? device, MonitorCategory? category, MonitorType? type, string expected)
     {
         Write();
-        var view = new LogsViewModel(Source) { Slot = slot, Category = category, Level = type, TrafficOnly = traffic };
+        var view = new LogsViewModel(Source) { Slot = slot };
+        if (device is { } d) view.Devices.Add(d);
+        if (category is { } c) view.Categories.Add(c);
+        if (type is { } t) view.Types.Add(t);
 
         view.Refresh();
 
         string.Join(",", view.Entries.Select(e => e.Message)).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Several_choices_in_one_filter_show_the_lines_of_any_of_them()
+    {
+        Write();
+        var view = new LogsViewModel(Source);
+        view.Types.Add(MonitorType.Data);
+        view.Types.Add(MonitorType.Error);
+
+        view.Refresh();
+
+        string.Join(",", view.Entries.Select(e => e.Message)).ShouldBe("sent one,broken");
     }
 
     [Fact]
@@ -173,7 +190,7 @@ public sealed class LogsPageTests : IDisposable
 
         var page = await client.GetStringAsync("/logs");
 
-        page.ShouldContain("Mount traffic only");
+        page.ShouldContain("Live monitor");
         page.ShouldContain("careful | now");
         page.ShouldContain("<th>ID</th>");
         page.ShouldContain("<td>00001</td>");

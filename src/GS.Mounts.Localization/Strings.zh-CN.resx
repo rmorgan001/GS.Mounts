@@ -217,6 +217,8 @@
   <data name="LogSession" xml:space="preserve"><value>会话日志</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>实时监视</value></data>
   <data name="LogMonitor" xml:space="preserve"><value>监视日志</value></data>
+  <data name="MonitorLogOn"><value>监视日志已开启</value></data>
+  <data name="TipMonitorLogOn"><value>记录正在写入监视日志文件，文件会变得很大。不再需要时，请在“监视器”中关闭它。</value></data>
   <data name="Devices" xml:space="preserve"><value>设备</value></data>
   <data name="Categories" xml:space="preserve"><value>类别</value></data>
   <data name="Types" xml:space="preserve"><value>类型</value></data>
@@ -228,7 +230,6 @@
   <data name="Slot" xml:space="preserve"><value>插槽</value></data>
   <data name="All" xml:space="preserve"><value>全部</value></data>
   <data name="Level" xml:space="preserve"><value>级别</value></data>
-  <data name="TrafficOnly" xml:space="preserve"><value>仅赤道仪通信</value></data>
   <data name="Reload" xml:space="preserve"><value>重新载入</value></data>
   <data name="MonitorStopped" xml:space="preserve"><value>实时监视已关闭。开启位置：</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>显示 {1} 条中的 {0} 条，最新的在前。</value></data>
@@ -1325,7 +1326,7 @@
   <data name="TipGpsTimeout" xml:space="preserve"><value>等待接收器发送位置的秒数,超时后放弃。</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时监视器,或以前运行留下的日志文件。插槽、类别和级别用于缩小显示的行;仅通信只保留与赤道仪之间传送数据的行。重新加载会再次读取文件。监视器用于选择实时监视器记录的内容,以及是否同时写入文件。</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时监视器,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。监视器用于选择实时监视器记录的内容,以及是否同时写入文件。</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和清除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
@@ -1371,11 +1372,11 @@
   <data name="TipLogsSource" xml:space="preserve"><value>要查看哪个日志：显示当前情况的实时监视器，或数据文件夹中保存的某个日志文件。</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>只显示某一台赤道仪或服务器本身的记录。“全部”同时显示所有赤道仪和服务器。</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>只显示一类记录：驱动程序、COM 和 API 接口、服务器自身的工作、发往赤道仪的命令及其回复，或校准。</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>只显示某一级别的记录：信息、警告、错误、数据（详细通信）或调试（排错细节）。数据和调试只在实时监视器运行时出现。</value></data>
-  <data name="TipLogsTraffic" xml:space="preserve"><value>只显示发给赤道仪的命令和它的回复，其余全部隐藏。这是查看“对赤道仪说了什么、它回答了什么”的最快方式。</value></data>
+  <data name="TipLogsDevices" xml:space="preserve"><value>只显示某一设备的记录：服务器本身、望远镜（ASCOM 和 API 调用以及与赤道仪的通信）或用户界面。</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>只显示某一类型的记录：信息、警告、错误、数据（详细通信）或调试（排错细节）。数据和调试只在实时监视器运行时出现。</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>把信息、警告和错误写入会话日志文件，服务器每次运行新建一个。出问题时首先要看它，所以请保持开启。</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>服务器启动时就启动实时监视器，使详细记录从一开始就被收集。它会多占用一些内存和时间，建议排查问题时再开启，不要一直开着。</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>同时把正在运行的监视器所显示的内容写入监视器日志文件，便于保存并发给别人。实时监视器未运行时不起作用。</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>把符合所勾选设备、类别和类型的记录写入监视器日志文件，便于保存并发给别人。无论实时监视器是否运行都有效。</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>监视器从系统的哪些部分收集记录：服务器本身、望远镜（其 ASCOM 和 API 调用以及与赤道仪的通信），或用户界面。</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>监视器保留哪些类型的记录：驱动程序、COM 和 API 接口、服务器进程、发往赤道仪的命令及其回复、校准，以及其他。</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>监视器保留哪些级别。信息、警告和错误是日常需要的；数据（详细通信）和调试（排错细节）内容非常多，仅用于排查问题。</value></data>
