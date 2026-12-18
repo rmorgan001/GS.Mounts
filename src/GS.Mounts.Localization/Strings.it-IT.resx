@@ -2257,6 +2257,17 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>La barra e il numero sotto mostrano quanti scatti sono stati fatti su quelli richiesti. Un errore segnalato dalla porta compare sotto.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Opzioni Snap</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue impostazioni: per ogni porta il timer, le ripetizioni, l’attesa e se fare il dithering e ogni quanto. Il dithering sposta un poco la stella guida tra gli scatti, tramite PHD2; perciò ci sono anche il suo indirizzo, l’entità dello spostamento e il tempo di assestamento. Lo stesso pulsante rigira la scheda.</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>Come funziona la scheda Modello 3D</value></data>
+  <data name="TourModelViewTitle" xml:space="preserve"><value>La montatura in 3D</value></data>
+  <data name="TourModelViewBody" xml:space="preserve"><value>La montatura disegnata com’è adesso, che si muove con lei. Trascina per ruotare la vista, scorri per ingrandire e sposta la vista nella finestra. Mentre il modello si carica, una nota lo dice.</value></data>
+  <data name="TourModelCoordsTitle" xml:space="preserve"><value>Le coordinate</value></data>
+  <data name="TourModelCoordsBody" xml:space="preserve"><value>La posizione della montatura scritta sul modello, come etichette separate o in un unico pannello su un bordo, come hai scelto nelle opzioni. Un doppio clic su un’ascensione retta la fa passare tra ore e gradi. Qui c’è anche il pulsante di connessione.</value></data>
+  <data name="TourModelStateTitle" xml:space="preserve"><value>Lo stato della montatura</value></data>
+  <data name="TourModelStateBody" xml:space="preserve"><value>Piccoli indicatori di ciò che fa la montatura, come l’inseguimento o il puntamento. Si possono disattivare nelle opzioni.</value></data>
+  <data name="TourModelHeadingTitle" xml:space="preserve"><value>La bussola</value></data>
+  <data name="TourModelHeadingBody" xml:space="preserve"><value>L’ago mostra dove guarda la telecamera, come rilevamento di bussola, e la punta rossa indica il nord. Un clic gira la vista verso nord. Si può disattivare nelle opzioni.</value></data>
+  <data name="TourModelOptionsTitle" xml:space="preserve"><value>Opzioni della vista 3D</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue opzioni: cosa è scritto sul modello e come, i colori, la montatura, il telescopio e il pilastro disegnati, e la telecamera. Trascina, scorri o sposta il modello finché la vista è giusta, poi salvala lì: la vista si aprirà così ogni volta. Lo stesso pulsante rigira la scheda.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Da dove vengono le righe</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Origine sceglie cosa leggere: la vista live, che mostra cosa succede adesso, o uno dei file di registro salvati nella cartella dei dati. Un file salvato viene letto quando lo scegli; premi Ricarica per rileggerlo.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Scegliere lo slot</value></data>

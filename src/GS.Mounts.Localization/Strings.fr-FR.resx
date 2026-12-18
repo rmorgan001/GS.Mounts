@@ -2257,6 +2257,17 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>La barre et le nombre dessous montrent combien de prises ont été faites sur le nombre demandé. Une erreur signalée par le port s’affiche en dessous.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Options Snap</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Ce bouton retourne la carte sur ses réglages : pour chaque port la minuterie, les répétitions, le délai, et s’il faut faire du dithering et à quel rythme. Le dithering déplace un peu l’étoile guide entre les prises, via PHD2 ; son adresse, l’amplitude du déplacement et le temps de stabilisation s’y trouvent donc aussi. Le même bouton remet la carte à l’endroit.</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>Comment fonctionne l’onglet Modèle 3D</value></data>
+  <data name="TourModelViewTitle" xml:space="preserve"><value>La monture en 3D</value></data>
+  <data name="TourModelViewBody" xml:space="preserve"><value>La monture dessinée telle qu’elle est maintenant, et qui bouge avec elle. Faites glisser pour tourner la vue, faites défiler pour zoomer et déplacez-la dans la fenêtre. Pendant le chargement du modèle, une note l’indique.</value></data>
+  <data name="TourModelCoordsTitle" xml:space="preserve"><value>Les coordonnées</value></data>
+  <data name="TourModelCoordsBody" xml:space="preserve"><value>La position de la monture écrite sur le modèle, en étiquettes séparées ou dans un seul panneau sur un bord, selon votre choix dans les options. Un double-clic sur une ascension droite la fait passer des heures aux degrés. Le bouton de connexion est ici aussi.</value></data>
+  <data name="TourModelStateTitle" xml:space="preserve"><value>L’état de la monture</value></data>
+  <data name="TourModelStateBody" xml:space="preserve"><value>De petits indicateurs de ce que fait la monture, comme le suivi ou le pointage. On peut les désactiver dans les options.</value></data>
+  <data name="TourModelHeadingTitle" xml:space="preserve"><value>La boussole</value></data>
+  <data name="TourModelHeadingBody" xml:space="preserve"><value>L’aiguille montre vers où regarde la caméra, en relèvement de boussole, et la pointe rouge indique le nord. Un clic tourne la vue vers le nord. On peut la désactiver dans les options.</value></data>
+  <data name="TourModelOptionsTitle" xml:space="preserve"><value>Options de la vue 3D</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>Ce bouton retourne la carte sur ses options : ce qui est écrit sur le modèle et comment, les couleurs, la monture, le télescope et le pilier dessinés, et la caméra. Faites glisser, défiler ou déplacer le modèle jusqu’à la bonne vue, puis enregistrez-la là ; la vue s’ouvrira ainsi à chaque fois. Le même bouton remet la carte à l’endroit.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>D'où viennent les lignes</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source choisit ce qui est lu : la vue en direct, qui montre ce qui se passe maintenant, ou l'un des fichiers journaux enregistrés dans le dossier de données. Un fichier enregistré est lu quand vous le choisissez ; appuyez sur Recharger pour le relire.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Emplacement</value></data>

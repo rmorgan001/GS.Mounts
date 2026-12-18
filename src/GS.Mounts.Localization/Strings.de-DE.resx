@@ -2257,6 +2257,17 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>Der Balken und die Zahl darunter zeigen, wie viele Aufnahmen von den gewünschten gemacht sind. Meldet der Anschluss einen Fehler, steht er darunter.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Snap-Optionen</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Diese Taste dreht die Karte zu ihren Einstellungen um: für jeden Anschluss die Belichtung, die Wiederholungen, die Pause und ob und wie oft gedithert wird. Dithern bewegt den Leitstern zwischen den Aufnahmen etwas, über PHD2; darum stehen dort auch dessen Adresse, die Größe der Bewegung und die Beruhigungszeit. Dieselbe Taste dreht die Karte zurück.</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>So funktioniert die Registerkarte 3D-Modell</value></data>
+  <data name="TourModelViewTitle" xml:space="preserve"><value>Die Montierung in 3D</value></data>
+  <data name="TourModelViewBody" xml:space="preserve"><value>Die Montierung, wie sie jetzt steht, und mit ihr bewegt. Ziehen dreht die Ansicht, Scrollen zoomt, und Verschieben bewegt sie im Fenster. Solange das Modell lädt, sagt ein Hinweis das.</value></data>
+  <data name="TourModelCoordsTitle" xml:space="preserve"><value>Die Koordinaten</value></data>
+  <data name="TourModelCoordsBody" xml:space="preserve"><value>Die Position der Montierung über dem Modell, als einzelne Beschriftungen oder in einem Feld am Rand, wie Sie es in den Optionen gewählt haben. Ein Doppelklick auf eine Rektaszension schaltet zwischen Stunden und Grad um. Auch die Schaltfläche zum Verbinden ist hier.</value></data>
+  <data name="TourModelStateTitle" xml:space="preserve"><value>Der Zustand der Montierung</value></data>
+  <data name="TourModelStateBody" xml:space="preserve"><value>Kleine Anzeigen dafür, was die Montierung tut, etwa Nachführen oder Schwenken. In den Optionen lassen sie sich abschalten.</value></data>
+  <data name="TourModelHeadingTitle" xml:space="preserve"><value>Der Kompass</value></data>
+  <data name="TourModelHeadingBody" xml:space="preserve"><value>Die Nadel zeigt, wohin die Kamera blickt, als Kompasspeilung, und die rote Spitze zeigt nach Norden. Ein Klick dreht die Ansicht nach Norden. In den Optionen lässt er sich abschalten.</value></data>
+  <data name="TourModelOptionsTitle" xml:space="preserve"><value>Optionen der 3D-Ansicht</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>Diese Taste dreht die Karte zu ihren Optionen um: was über dem Modell steht und wie, die Farben, welche Montierung, welches Teleskop und welche Säule gezeichnet werden, und die Kamera. Ziehen, scrollen oder verschieben Sie das Modell, bis die Ansicht stimmt, und speichern Sie sie dort, dann öffnet sich die Ansicht jedes Mal so. Dieselbe Taste dreht die Karte zurück.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Woher die Zeilen kommen</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Quelle wählt, was gelesen wird: die Live-Ansicht, die zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner. Eine gespeicherte Datei wird beim Auswählen gelesen; mit Neu laden lesen Sie sie erneut.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot wählen</value></data>

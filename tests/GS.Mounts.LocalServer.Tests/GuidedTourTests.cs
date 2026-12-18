@@ -318,6 +318,15 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_model_topic_lights_what_the_model_card_draws()
+    {
+        var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Model3DCard.razor"));
+        foreach (var word in new[] { "model3d-card", "model3d-canvas", "coord-grid", "class=\"coords\"", "mount-state", "grid-state", "class=\"heading", "class=\"turn\"" })
+            card.ShouldContain(word);
+        TourSteps.Topics.Single(t => t.Name == "ModelTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=model");
+    }
+
+    [Fact]
     public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");

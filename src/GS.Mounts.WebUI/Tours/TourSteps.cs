@@ -184,11 +184,21 @@ public static partial class TourSteps
         new(".snap-card .tools button.turn", "SnapOptions", "mount/{slot}?tab=snap")
     ];
 
+    /// <summary>A mount's 3D Model tab: the mount drawn as it stands, what is written over it and where it is set up.</summary>
+    public static IReadOnlyList<TourStep> ModelTab { get; } =
+    [
+        new(".model3d-card .model3d-canvas", "ModelView", "mount/{slot}?tab=model"),
+        new(".model3d-card .coords, .model3d-card .coord-grid", "ModelCoords", "mount/{slot}?tab=model"),
+        new(".model3d-card .mount-state, .model3d-card .grid-state", "ModelState", "mount/{slot}?tab=model"),
+        new(".model3d-card button.heading", "ModelHeading", "mount/{slot}?tab=model"),
+        new(".model3d-card .tools button.turn", "ModelOptions", "mount/{slot}?tab=model")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
