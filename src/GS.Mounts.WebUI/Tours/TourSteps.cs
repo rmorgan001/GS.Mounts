@@ -74,17 +74,22 @@ public static partial class TourSteps
         new("[data-card=\"phone\"]", "PhoneAlerts", "settings")
     ];
 
+    /// <summary>Where the site's own files are served from: the pages' library, not the site's root.</summary>
+    public const string Assets = "_content/GS.Mounts.WebUI/";
+
+    private const string MenuPicture = Assets + "images/tray-menu.jpg";
+
     /// <summary>
     /// The server's icon in the Windows tray and its menu. They are not on any page, so the steps light nothing: each is
-    /// a card, the first two with a picture.
+    /// a card: the first shows the icon, the rest the menu.
     /// </summary>
     public static IReadOnlyList<TourStep> Tray { get; } =
     [
-        new("", "TrayIcon", Image: "greenswamp.ico"),
-        new("", "TrayMenu", Image: "images/tray-menu.jpg"),
-        new("", "TrayStop"),
-        new("", "TrayOpen"),
-        new("", "TrayExit")
+        new("", "TrayIcon", Image: Assets + "greenswamp.ico"),
+        new("", "TrayMenu", Image: MenuPicture),
+        new("", "TrayStop", Image: MenuPicture),
+        new("", "TrayOpen", Image: MenuPicture),
+        new("", "TrayExit", Image: MenuPicture)
     ];
 
     /// <summary>The topics, in the order the Tour menu lists them.</summary>

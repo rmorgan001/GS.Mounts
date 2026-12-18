@@ -274,7 +274,8 @@ public sealed class GuidedTourTests : IDisposable
 
         topic.Steps.ShouldAllBe(s => s.Selector.Length == 0 && s.Page == null);
         foreach (var picture in topic.Steps.Select(s => s.Image).OfType<string>())
-            File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", picture.Replace('/', Path.DirectorySeparatorChar)))
+            File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot",
+                    picture.StartsWith(TourSteps.Assets, StringComparison.Ordinal) ? picture[TourSteps.Assets.Length..] : "missing"))
                 .ShouldBeTrue(picture);
     }
 
