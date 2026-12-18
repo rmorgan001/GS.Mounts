@@ -7,6 +7,11 @@
     var SPEAK = 'gsm-tour-speak';
     var tour = null;
     var offerBox = null;
+    var menuBox = null;
+    var coachBox = null;
+    var coachRing = null;
+    var coachRef = null;
+    var coachHidden = false;
 
     function remember(key, value) {
         try { localStorage.setItem(key, value); } catch (e) { /* private browsing: it is asked again */ }
@@ -31,8 +36,9 @@
         return b;
     }
 
+    // What the tour holds still while it is open: the page's shell, or the hand control page, which has none.
     function shell() {
-        return document.querySelector('.shell');
+        return document.querySelector('.shell') || document.querySelector('.hc-page');
     }
 
     function lit(selector) {
@@ -57,6 +63,7 @@
 
     function close() {
         removeOffer();
+        removeMenu();
         if (!tour) return;
         var done = tour;
         tour = null;
@@ -115,10 +122,24 @@
         card.style.top = top + 'px';
     }
 
+    // A step of a topic may be on another page. It is taken to be there until the page has been reached.
+    function elsewhere(step) {
+        return !!step.page && step.page !== tour.here;
+    }
+
+    // A step passed over is not counted again: "step 2 of 4" must not count what was never shown.
+    function available(step) {
+        return !step.passed && (elsewhere(step) || !!lit(step.selector));
+    }
+
     // A step whose part is not on the page is passed over, in the direction going.
     function show(index, direction) {
+        if (tour.going) return;
         var steps = tour.steps;
-        while (index >= 0 && index < steps.length && !lit(steps[index].selector)) index += direction;
+        while (index >= 0 && index < steps.length && !available(steps[index])) {
+            steps[index].passed = true;
+            index += direction;
+        }
         if (index < 0 || index >= steps.length) {
             if (direction > 0 && tour.shown) close();
             return;
@@ -126,10 +147,18 @@
         tour.index = index;
         tour.shown = true;
         var step = steps[index];
+        if (elsewhere(step)) {
+            // Go there; arrive() carries on when the page is drawn. If it never is, the tour is not left stuck.
+            tour.going = true;
+            tour.direction = direction;
+            tour.rescue = setTimeout(function () { if (tour) tour.going = false; }, 6000);
+            tell('Go', step.go);
+            return;
+        }
         var element = lit(step.selector);
         element.scrollIntoView({ block: 'center', inline: 'nearest' });
 
-        var count = steps.filter(function (s) { return lit(s.selector); });
+        var count = steps.filter(available);
         var number = count.indexOf(step) + 1;
         tour.count.textContent = tour.labels.stepOf.replace('{0}', number).replace('{1}', count.length);
         tour.title.textContent = step.title;
@@ -143,8 +172,40 @@
         if (speakOn()) tell('Say', step.title + '. ' + step.body);
     }
 
-    function start(steps, labels, ref) {
+    // The page a topic was taken to has been drawn: wait a little for the part it is about, then show that step.
+    function arrive(here) {
+        if (!tour) return;
+        clearTimeout(tour.rescue);
+        tour.here = here;
+        if (tour.arriving) return;
+        tour.arriving = true;
+        var waited = 0;
+        (function wait() {
+            if (!tour) return;
+            if (lit(tour.steps[tour.index].selector) || waited >= 3000) {
+                tour.going = false;
+                tour.arriving = false;
+                // The new page has its own shell: it is held still too.
+                if (shell()) shell().inert = true;
+                show(tour.index, tour.direction || 1);
+                if (tour && !tour.going) place();
+                return;
+            }
+            waited += 100;
+            setTimeout(wait, 100);
+        })();
+    }
+
+    // A tour that is on its way to a page of another layout is taken over by the button that page has.
+    function resume(ref, here) {
+        if (!tour || !tour.going) return;
+        tour.ref = ref;
+        arrive(here);
+    }
+
+    function start(steps, labels, ref, here) {
         close();
+        removeCoach();
         if (!steps || !steps.length) return;
         var before = document.activeElement;
         var root = make('div', 'tour-root');
@@ -210,7 +271,7 @@
 
         removeOffer();
         tour = {
-            steps: steps, labels: labels, ref: ref, index: 0, root: root, spot: spot, card: card, count: count,
+            steps: steps, labels: labels, ref: ref, here: here, going: false, direction: 1, rescue: 0, index: 0, root: root, spot: spot, card: card, count: count,
             title: title, body: body, back: back, next: next, keys: keys, again: again, before: before, shown: false
         };
         document.body.appendChild(root);
@@ -248,5 +309,118 @@
         offerBox = box;
     }
 
-    window.gsmTour = { start: start, offer: offer, close: close };
+    function removeMenu() {
+        if (!menuBox) return;
+        menuBox.remove();
+        menuBox = null;
+        document.removeEventListener('keydown', menuKeys, true);
+        document.removeEventListener('click', menuOutside, true);
+    }
+
+    function menuKeys(e) {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        var anchor = document.querySelector('.tour-button');
+        removeMenu();
+        if (anchor) anchor.focus();
+    }
+
+    // A click anywhere else puts the menu away; the Tour button itself toggles it.
+    function menuOutside(e) {
+        if (menuBox && !menuBox.contains(e.target) && !e.target.closest('.tour-button')) removeMenu();
+    }
+
+    // The Tour button: this page's tour, and each topic. Choosing one asks the server to start it.
+    function menu(choices, labels, ref) {
+        if (menuBox) { removeMenu(); return; }
+        close();
+        var anchor = document.querySelector('.tour-button');
+        if (!anchor || !choices || !choices.length) return;
+        var box = make('div', 'tour-menu');
+        box.setAttribute('role', 'group');
+        box.setAttribute('aria-label', labels.tour);
+        choices.forEach(function (choice) {
+            box.appendChild(button(choice.label, 'tour-menu-item', choice.label, function () {
+                removeMenu();
+                try { ref.invokeMethodAsync('Pick', choice.id).catch(function () { }); } catch (e) { }
+            }));
+        });
+        document.body.appendChild(box);
+        var at = anchor.getBoundingClientRect();
+        box.style.top = (at.bottom + 8) + 'px';
+        box.style.right = Math.max(8, window.innerWidth - at.right) + 'px';
+        menuBox = box;
+        document.addEventListener('keydown', menuKeys, true);
+        document.addEventListener('click', menuOutside, true);
+        box.firstChild.focus();
+    }
+
+    // The wizard's guide: unlike a tour it dims nothing and holds nothing still, because the page is being filled in.
+    // One card for the step shown, beside the page, with the step's part ringed. "Got it" puts it away until the next
+    // step; "Hide guide" until the wizard is left.
+    function removeCoach() {
+        if (coachBox) coachBox.remove();
+        coachBox = null;
+        if (coachRing) coachRing.classList.remove('tour-coach-ring');
+        coachRing = null;
+    }
+
+    function coach(card, ref) {
+        removeCoach();
+        coachRef = ref;
+        if (coachHidden || tour || !card) return;
+        var box = make('div', 'tour-coach');
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', card.label);
+        // The same switch as the tours have, and the same choice: what is said is the tours' voice.
+        var head = make('div', 'tour-head');
+        var aloud = button(card.readAloud, 'tour-aloud', card.readAloudTip, function () {
+            var on = !speakOn();
+            remember(SPEAK, on ? 'on' : 'off');
+            aloud.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (on) callCoach('Say', card.title + '. ' + card.body);
+            else callCoach('Silence');
+        });
+        aloud.setAttribute('aria-pressed', speakOn() ? 'true' : 'false');
+        head.appendChild(aloud);
+        var title = make('h2', 'tour-title', card.title);
+        var body = make('p', 'tour-body', card.body);
+        var foot = make('div', 'tour-foot');
+        var hide = button(card.hide, 'tour-skip', card.hide, function () { coachHidden = true; removeCoach(); silenceCoach(); });
+        var got = button(card.gotIt, 'tour-next', card.gotIt, function () { removeCoach(); silenceCoach(); });
+        foot.append(hide, got);
+        box.append(head, title, body, foot);
+        document.body.appendChild(box);
+        coachBox = box;
+        var part = card.selector ? document.querySelector(card.selector) : null;
+        if (part) {
+            part.classList.add('tour-coach-ring');
+            coachRing = part;
+        }
+        if (speakOn()) callCoach('Say', card.title + '. ' + card.body);
+    }
+
+    function callCoach(method, text) {
+        if (!coachRef) return;
+        try {
+            var call = text === undefined ? coachRef.invokeMethodAsync(method) : coachRef.invokeMethodAsync(method, text);
+            if (call && call.catch) call.catch(function () { });
+        } catch (e) { /* the connection to the server is gone */ }
+    }
+
+    function silenceCoach() {
+        if (speakOn()) callCoach('Silence');
+    }
+
+
+    // The wizard has been left: the card goes, and the next wizard starts with its guide shown again.
+    function coachClose() {
+        removeCoach();
+        silenceCoach();
+        coachRef = null;
+        coachHidden = false;
+    }
+
+    window.gsmTour = { start: start, offer: offer, close: close, menu: menu, arrive: arrive, resume: resume, coach: coach, coachClose: coachClose };
 })();

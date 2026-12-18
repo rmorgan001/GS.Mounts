@@ -143,6 +143,23 @@
             <FieldHelp About="@(Text["GuidedTours"])" Note="@Text["HintGuidedTours"]">
                 <label class="check"><input type="checkbox" name="GuidedTours" @bind="_view.GuidedTours" /> @Text["GuidedTours"]</label>
             </FieldHelp>
+            <FieldHelp About="@(Text["WizardGuide"])" Note="@Text["HintWizardGuide"]">
+                <label class="check"><input type="checkbox" name="WizardGuide" @bind="_view.WizardGuide" /> @Text["WizardGuide"]</label>
+            </FieldHelp>
+            @if (_voices.Count > 0)
+            {
+                <FieldHelp About="@(Text["TourVoice"])" Note="@Text["HintTourVoice"]">
+                    <label>@Text["TourVoice"]
+                        <select name="TourVoice" @bind="_view.TourVoice">
+                            <option value="">@Text["Default"]</option>
+                            @foreach (var voice in _voices)
+                            {
+                                <option value="@voice">@voice</option>
+                            }
+                        </select>
+                    </label>
+                </FieldHelp>
+            }
             <FieldHelp About="@(Text["VoiceOn"])" Note="@Text["HintVoiceOn"]">
                 <label class="check"><input type="checkbox" name="VoiceOn" @bind="_view.VoiceOn" /> @Text["VoiceOn"]</label>
             </FieldHelp>
@@ -274,6 +291,7 @@
 
 @code {
     private ServerSettingsViewModel? _view;
+    private IReadOnlyList<string> _voices = [];
     private ISupport? _support;
     private GS.Mounts.Abstractions.Updates.IUpdates? _updates;
     private bool _gamepad;
@@ -297,6 +315,14 @@
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         _support = Services.GetService(typeof(ISupport)) as ISupport;
+        try
+        {
+            _voices = (Services.GetService(typeof(ISpeech)) as ISpeech)?.Voices() ?? [];
+        }
+        catch (Exception)
+        {
+            // A computer without speech has no voices to offer.
+        }
         _updates = Services.GetService(typeof(GS.Mounts.Abstractions.Updates.IUpdates)) as GS.Mounts.Abstractions.Updates.IUpdates;
         _gamepad = Services.GetService(typeof(GS.Mounts.Abstractions.Gamepad.IGamepadControl)) is not null;
         if (Services.GetService(typeof(ISettingsFiles)) is ISettingsFiles files)

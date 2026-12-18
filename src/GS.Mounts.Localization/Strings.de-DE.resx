@@ -2115,7 +2115,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="GuidedTours" xml:space="preserve"><value>Geführte Rundgänge</value></data>
   <data name="HintGuidedTours" xml:space="preserve"><value>Zeigt in der oberen Leiste eine Schaltfläche „Rundgang“ und bietet beim ersten Öffnen einer Seite einen kurzen Rundgang an. Ausgeschaltet kann kein Rundgang gestartet werden</value></data>
   <data name="Tour" xml:space="preserve"><value>Rundgang</value></data>
-  <data name="HintTour" xml:space="preserve"><value>Ein kurzer Rundgang durch diese Seite: wofür jeder Teil da ist</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Rundgänge: ein kurzer Rundgang durch diese Seite oder So benutzen Sie das Telefon</value></data>
   <data name="TourNext" xml:space="preserve"><value>Weiter</value></data>
   <data name="TourBack" xml:space="preserve"><value>Zurück</value></data>
   <data name="TourSkip" xml:space="preserve"><value>Rundgang überspringen</value></data>
@@ -2158,4 +2158,43 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourMountPanelsBody" xml:space="preserve"><value>Haken Sie die Karten an, die Sie auf diesem Reiter wollen. Eine abgeschaltete Karte braucht keinen Platz und arbeitet nicht.</value></data>
   <data name="TourMountStatusTitle" xml:space="preserve"><value>Statusleiste</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>Die Achswinkel, die Bewegung, die Zeiten und die Versorgungsspannung am unteren Fensterrand.</value></data>
+  <data name="TourMenuPage" xml:space="preserve"><value>Diese Seite</value></data>
+  <data name="TourTopicPhone" xml:space="preserve"><value>So benutzen Sie das Telefon</value></data>
+  <data name="TourPhoneAccessTitle" xml:space="preserve"><value>Zugriff per Telefon</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Jede Montierung lässt Telefone selbst zu. Haken Sie in dieser Karte „Zugriff per Telefon“ an und speichern Sie. Anfangs ist es aus, und zum Ändern muss die Montierung getrennt sein.</value></data>
+  <data name="TourPhoneCodeTitle" xml:space="preserve"><value>Telefone und Tablets</value></data>
+  <data name="TourPhoneCodeBody" xml:space="preserve"><value>Richten Sie die Kamera des Telefons auf diesen Code. Er öffnet die Handsteuerung dieser Montierung und fragt nach der PIN, die nie im Code steckt. Am Telefon können Sie die Montierung von Hand bewegen, parken und alles anhalten.</value></data>
+  <data name="TourPhoneServerTitle" xml:space="preserve"><value>Netzwerkzugriff und PIN für die Handsteuerung</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>Telefone kommen über Ihr Netzwerk herein. Haken Sie „Netzwerkzugriff“ an, legen Sie eine dreistellige PIN fest, speichern Sie und starten Sie den Server neu. Ein Telefon öffnet die hier gezeigte Adresse, gibt die PIN einmal ein und wird 30 Tage lang gemerkt.</value></data>
+  <data name="TourPhoneTrustTitle" xml:space="preserve"><value>Diesem Server vertrauen</value></data>
+  <data name="TourPhoneTrustBody" xml:space="preserve"><value>Ist die sichere Adresse eingeschaltet, scannen Sie diesen Code einmal auf jedem Telefon, bevor Sie die erste Seite öffnen. Er installiert das Zertifikat, das das Öffnen der sicheren Adresse unbedenklich macht.</value></data>
+  <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>Telefonbenachrichtigungen</value></data>
+  <data name="TourPhoneAlertsBody" xml:space="preserve"><value>Senden Sie Meldungen als Benachrichtigungen an ein Telefon, über ntfy, Pushover oder einen eigenen Webhook. Es ist ausgeschaltet, bis Sie es einschalten, und jeder Kanal lässt sich testen, bevor Sie sich darauf verlassen.</value></data>
+  <data name="TourVoice" xml:space="preserve"><value>Stimme der Rundgänge</value></data>
+  <data name="HintTourVoice" xml:space="preserve"><value>Die installierte Stimme, die die Rundgänge vorliest. „Vorlesen“ nutzt sie auf diesem Computer; „Standard“ ist die übliche Stimme des Computers</value></data>
+  <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Das zeigt das Telefon</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben: der Name der Montierung, ob Telefon und Montierung verbunden sind, was die Montierung tut und wohin sie zeigt. „Rot“ färbt die Seite dunkelrot, für den Einsatz im Dunkeln.</value></data>
+  <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
+  <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
+  <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Halten Sie eine Richtung gedrückt, um die Montierung zu bewegen, und lassen Sie los, um anzuhalten. Es funktioniert, sobald die Montierung auf den vollständigen Seiten verbunden ist.</value></data>
+  <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parken / Nachführung</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parken eine Sekunde gedrückt halten, um die Montierung zu parken; ist sie geparkt, wird die Schaltfläche zu Entparken. Nachführung schaltet die Nachführung ein oder aus.</value></data>
+  <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ein Antippen hält die Bewegung der Montierung an. 2 Sekunden gedrückt halten löst einen Notstopp aus; bestätigen Sie „Alles stoppen“, um alles an dieser Montierung zu stoppen.</value></data>
+  <data name="WizardGuide" xml:space="preserve"><value>Hilfe im Assistenten</value></data>
+  <data name="HintWizardGuide" xml:space="preserve"><value>Zeigt bei jedem Schritt des Einrichtungsassistenten eine kurze Karte, die sagt, was dort zu tun ist. Sie setzt eingeschaltete „Geführte Rundgänge“ voraus</value></data>
+  <data name="TourCoachGotIt" xml:space="preserve"><value>Verstanden</value></data>
+  <data name="TourCoachHide" xml:space="preserve"><value>Hilfe ausblenden</value></data>
+  <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Montierung und Verbindung</value></data>
+  <data name="TourWizardCoachSiteTitle" xml:space="preserve"><value>Beobachtungsort</value></data>
+  <data name="TourWizardCoachHomeTitle" xml:space="preserve"><value>Home- und Parkposition</value></data>
+  <data name="TourWizardCoachLimitsTitle" xml:space="preserve"><value>Grenzen</value></data>
+  <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Zusammenfassung und Speichern</value></data>
+  <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Geben Sie der Montierung einen Namen und wählen Sie „Treiber“ und „Aufstellung“. Stellen Sie bei einer echten Montierung „Verbindung“ ein: den seriellen Anschluss, an dem sie hängt, oder ihre Netzwerkadresse. Der Simulator braucht nichts davon. „Weiter“ funktioniert, sobald dieser Schritt vollständig ist.</value></data>
+  <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Geben Sie an, wo die Montierung steht: Wählen Sie einen gespeicherten Ort oder tragen Sie Name, Breite, Länge und Höhe ein. GPS kann sie ausfüllen. Prüfen Sie den unter den Feldern angezeigten Ort; westliche Längen sind negativ. Ohne Standort kann sich eine Montierung nicht verbinden.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung auf dem Bild: Gegengewichte unten, das Teleskop zum Pol gerichtet. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie „Parkposition“ und entscheiden Sie, ob „Nach dem Entparken nachführen“ gelten soll.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass das Teleskop gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind.</value></data>
+  <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Prüfen Sie hier alles. „Ändern“ neben einer Überschrift führt zu diesem Schritt zurück. Wenn alles stimmt, drücken Sie „Fertigstellen“, um die Montierung zu speichern.</value></data>
+  <data name="QuickStartTour" xml:space="preserve"><value>Drücken Sie „Rundgang“ neben der Hilfeschaltfläche für einen geführten Rundgang durch die Seite, auf der Sie sind, oder zu „So benutzen Sie das Telefon“.</value></data>
 </root>

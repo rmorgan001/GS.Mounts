@@ -2,6 +2,8 @@
 @page "/quickstart"
 @layout HelpLayout
 @inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.Layout
 
 <PageTitle>@Text["QuickStartTitle"]</PageTitle>
@@ -17,4 +19,9 @@
         <li>@Text["QuickStartStep4"]</li>
         <li>@Text["QuickStartStep5"]</li>
     </ol>
+    @* Only where the tours are on: the Tour button is not there otherwise. *@
+    @if ((Services.GetService(typeof(ISettingsService)) as ISettingsService)?.Server.GuidedTours ?? true)
+    {
+        <p class="quick-start-tour">@Text["QuickStartTour"]</p>
+    }
 </main>

@@ -2115,7 +2115,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="GuidedTours" xml:space="preserve"><value>Visite guidate</value></data>
   <data name="HintGuidedTours" xml:space="preserve"><value>Mostra un pulsante Visita nella barra superiore e propone una breve visita la prima volta che si apre una pagina. Se disattivato, nessuna visita può partire</value></data>
   <data name="Tour" xml:space="preserve"><value>Visita</value></data>
-  <data name="HintTour" xml:space="preserve"><value>Una breve visita di questa pagina: a cosa serve ogni parte</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Visite: una breve visita di questa pagina, o come usare il telefono</value></data>
   <data name="TourNext" xml:space="preserve"><value>Avanti</value></data>
   <data name="TourBack" xml:space="preserve"><value>Indietro</value></data>
   <data name="TourSkip" xml:space="preserve"><value>Salta la visita</value></data>
@@ -2158,4 +2158,43 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourMountPanelsBody" xml:space="preserve"><value>Spunta i riquadri che vuoi in questa scheda. Un riquadro disattivato non occupa spazio e non lavora.</value></data>
   <data name="TourMountStatusTitle" xml:space="preserve"><value>Barra di stato</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>Gli angoli degli assi, il movimento, gli orari e la tensione di alimentazione, in fondo alla finestra.</value></data>
+  <data name="TourMenuPage" xml:space="preserve"><value>Questa pagina</value></data>
+  <data name="TourTopicPhone" xml:space="preserve"><value>Come usare il telefono</value></data>
+  <data name="TourPhoneAccessTitle" xml:space="preserve"><value>Accesso da telefono</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Ogni montatura ammette i telefoni per conto proprio. Spunta «Accesso da telefono» in questo riquadro e salva. All’inizio è disattivato e, per cambiarlo, la montatura deve essere disconnessa.</value></data>
+  <data name="TourPhoneCodeTitle" xml:space="preserve"><value>Telefoni e tablet</value></data>
+  <data name="TourPhoneCodeBody" xml:space="preserve"><value>Inquadra questo codice con la fotocamera del telefono. Apre il controllo manuale di questa montatura e chiede il PIN, che non è mai nel codice. Dal telefono puoi muovere la montatura a mano, parcheggiarla e fermare tutto.</value></data>
+  <data name="TourPhoneServerTitle" xml:space="preserve"><value>Accesso dalla rete e PIN della pulsantiera</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>I telefoni entrano dalla tua rete. Spunta «Accesso dalla rete», imposta un PIN di tre cifre e salva, poi riavvia il server. Un telefono apre l’indirizzo mostrato qui, digita il PIN una volta e viene ricordato per 30 giorni.</value></data>
+  <data name="TourPhoneTrustTitle" xml:space="preserve"><value>Fidati di questo server</value></data>
+  <data name="TourPhoneTrustBody" xml:space="preserve"><value>Con l’indirizzo sicuro attivo, scansiona questo codice una volta su ogni telefono prima della sua prima pagina. Installa il certificato che rende sicuro aprire l’indirizzo sicuro.</value></data>
+  <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>Avvisi sul telefono</value></data>
+  <data name="TourPhoneAlertsBody" xml:space="preserve"><value>Invia gli avvisi al telefono come notifiche, tramite ntfy, Pushover o un webhook tuo. È disattivato finché non lo attivi e ogni canale può essere provato prima di farci affidamento.</value></data>
+  <data name="TourVoice" xml:space="preserve"><value>Voce delle visite</value></data>
+  <data name="HintTourVoice" xml:space="preserve"><value>La voce installata che legge le visite ad alta voce. «Leggi ad alta voce» la usa su questo computer; «Predefinito» è la voce abituale del computer</value></data>
+  <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Cosa mostra il telefono</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina del telefono. In alto: il nome della montatura, se telefono e montatura sono collegati, cosa sta facendo la montatura e dove punta. «Rosso» rende la pagina rosso scuro, per usarla al buio.</value></data>
+  <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
+  <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
+  <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuta una direzione per muovere la montatura e rilascia per fermarla. Funziona dopo che la montatura è stata collegata nelle pagine complete.</value></data>
+  <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parcheggia / Inseguimento</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Tieni premuto Parcheggia per un secondo per parcheggiare la montatura; una volta parcheggiata il pulsante diventa Togli dal parcheggio. Inseguimento attiva o disattiva l’inseguimento.</value></data>
+  <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Ferma</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Un tocco ferma il movimento della montatura. Tienilo premuto 2 secondi per un arresto di emergenza e conferma «Ferma tutto» per fermare tutto su questa montatura.</value></data>
+  <data name="WizardGuide" xml:space="preserve"><value>Guida nella procedura</value></data>
+  <data name="HintWizardGuide" xml:space="preserve"><value>Mostra una breve scheda a ogni passaggio della procedura guidata di configurazione che dice cosa fare. Richiede che «Visite guidate» sia attivo</value></data>
+  <data name="TourCoachGotIt" xml:space="preserve"><value>Ho capito</value></data>
+  <data name="TourCoachHide" xml:space="preserve"><value>Nascondi la guida</value></data>
+  <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Montatura e collegamento</value></data>
+  <data name="TourWizardCoachSiteTitle" xml:space="preserve"><value>Sito di osservazione</value></data>
+  <data name="TourWizardCoachHomeTitle" xml:space="preserve"><value>Posizione iniziale e di parcheggio</value></data>
+  <data name="TourWizardCoachLimitsTitle" xml:space="preserve"><value>Limiti</value></data>
+  <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Riepilogo e salvataggio</value></data>
+  <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Dai un nome alla montatura e scegli «Driver» e «Allineamento». Per una montatura reale imposta «Connessione»: la porta seriale a cui è collegata, oppure il suo indirizzo di rete. Il simulatore non ne ha bisogno. «Avanti» funziona quando questo passaggio è completo.</value></data>
+  <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indica dove si trova la montatura: scegli un sito salvato, oppure scrivi nome, latitudine, longitudine ed elevazione. Il GPS può compilarli. Controlla il luogo mostrato sotto i campi; le longitudini ovest sono negative. Senza un sito la montatura non può collegarsi.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Metti la montatura nella posizione del disegno: contrappesi in basso, telescopio puntato al polo. Poi spunta «La mia montatura è in questa posizione», scegli «Posizione di parcheggio» e decidi se attivare «Inseguire dopo lo sblocco dal parcheggio».</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il telescopio urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro.</value></data>
+  <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Controlla tutto qui. «Modifica» accanto a un titolo ti riporta a quel passaggio. Quando è tutto giusto, premi «Fine» per salvare la montatura.</value></data>
+  <data name="QuickStartTour" xml:space="preserve"><value>Premi «Visita», accanto al pulsante della guida, per una visita guidata della pagina in cui ti trovi, oppure di «Come usare il telefono».</value></data>
 </root>

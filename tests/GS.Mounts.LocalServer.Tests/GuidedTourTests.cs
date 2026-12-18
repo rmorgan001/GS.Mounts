@@ -61,6 +61,67 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_tours_use_the_computers_usual_voice_until_one_is_chosen()
+    {
+        new ServerSettings().TourVoice.ShouldBe("");
+    }
+
+    [Fact]
+    public void The_wizard_guide_is_on_until_switched_off_and_is_saved()
+    {
+        new ServerSettings().WizardGuide.ShouldBeTrue();
+        var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),
+            new RegistrationCheck("server.exe", new Profile(), () => []), () => true));
+        view.WizardGuide.ShouldBeTrue();
+
+        view.WizardGuide = false;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.Server.WizardGuide.ShouldBeFalse();
+
+        view.WizardGuide = true;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.Server.WizardGuide.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task The_server_settings_offer_the_wizard_guide_beside_the_tours()
+    {
+        var page = await Page("/settings", on: true);
+
+        page.ShouldContain("name=\"WizardGuide\"");
+        page.IndexOf("name=\"GuidedTours\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("name=\"WizardGuide\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_guide_has_a_card_for_each_step_the_wizard_has_and_a_part_to_ring()
+    {
+        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Wizard");
+        var wizard = File.ReadAllText(Path.Combine(pages, "SetupWizard.razor"));
+        var names = Regex.Match(wizard, @"Names = \[(.*?)\]").Groups[1].Value;
+
+        Regex.Matches(names, "\"(\\w+)\"").Select(m => m.Groups[1].Value).ShouldBe(TourSteps.WizardSteps);
+        wizard.ShouldContain("<WizardCoach Step=");
+        // ".cards.wizard > section": a part the wizard's page still has.
+        Regex.IsMatch(wizard, "class=\"cards [^\"]*\\bwizard\\b").ShouldBeTrue();
+        TourSteps.WizardCard.ShouldBe(".cards.wizard > section");
+    }
+
+    [Fact]
+    public void The_chosen_tour_voice_is_saved_and_can_be_cleared()
+    {
+        var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),
+            new RegistrationCheck("server.exe", new Profile(), () => []), () => true));
+
+        view.TourVoice = "Microsoft Zira Desktop";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.Server.TourVoice.ShouldBe("Microsoft Zira Desktop");
+
+        view.TourVoice = "";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        _h.Settings.Server.TourVoice.ShouldBe("");
+    }
+
+    [Fact]
     public void The_settings_page_keeps_the_switch()
     {
         var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),
@@ -107,6 +168,17 @@ public sealed class GuidedTourTests : IDisposable
         header.ShouldContain("class=\"help-button\"");
     }
 
+    [Fact]
+    public async Task The_quick_start_points_to_the_Tour_button_while_tours_are_on()
+    {
+        var on = await Page("/quickstart", on: true);
+        var off = await Page("/quickstart", on: false);
+
+        on.ShouldContain("quick-start-tour");
+        on.ShouldContain("Tour");
+        off.ShouldNotContain("quick-start-tour");
+    }
+
     // ---- The steps -------------------------------------------------------------------------------------
 
     [Theory]
@@ -149,7 +221,9 @@ public sealed class GuidedTourTests : IDisposable
         string[] wanted =
         [
             "Tour", "HintTour", "TourNext", "TourBack", "TourSkip", "TourFinish", "TourStepOf", "TourReadAloud",
-            "HintTourReadAloud", "TourOfferQuestion", "TourOfferYes", "TourOfferNo", "GuidedTours", "HintGuidedTours",
+            "HintTourReadAloud", "TourOfferQuestion", "TourOfferYes", "TourOfferNo", "GuidedTours", "HintGuidedTours", "TourVoice", "HintTourVoice", "WizardGuide", "HintWizardGuide", "TourCoachGotIt", "TourCoachHide",
+            .. TourSteps.WizardSteps.SelectMany(n => new[] { $"TourWizardCoach{n}Title", $"TourWizardCoach{n}Body" }),
+            "TourMenuPage", .. TourSteps.Topics.Select(t => $"TourTopic{t.Name}"),
             .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" })
         ];
 
@@ -176,6 +250,59 @@ public sealed class GuidedTourTests : IDisposable
 
         css.ShouldNotBeEmpty();
         missing.ShouldBeEmpty(string.Join(Environment.NewLine, missing));
+    }
+
+    // ---- Topics -----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_phone_topic_goes_from_a_mounts_setup_to_its_hand_control_and_then_the_settings()
+    {
+        var topic = TourSteps.Topics.ShouldHaveSingleItem();
+
+        topic.Name.ShouldBe("Phone");
+        topic.Steps.Select(s => TourSteps.PageOf(s, 2)).Distinct().ShouldBe(["mount/2/setup", "hc/2", "settings"]);
+        TourSteps.IsHandControl("hc/2").ShouldBeTrue();
+        TourSteps.IsHandControl("/HC/2/").ShouldBeTrue();
+        TourSteps.IsHandControl("mount/2/setup").ShouldBeFalse();
+        TourSteps.IsHandControl("settings").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_hand_control_has_no_Tour_button_of_its_own()
+    {
+        var page = await Page("/hc/1", on: true);
+
+        page.ShouldNotContain("class=\"tour-button\"");
+    }
+
+    [Theory]
+    [InlineData("/mount/3/setup", 3)]
+    [InlineData("/mount/12", 12)]
+    [InlineData("/settings", 1)]
+    [InlineData("/", 1)]
+    [InlineData("/mount/0", 1)]
+    public void A_topic_uses_the_mount_the_reader_is_on_or_the_first(string path, int slot)
+    {
+        TourSteps.SlotOf(path).ShouldBe(slot);
+    }
+
+    [Fact]
+    public void Two_spellings_of_a_page_are_the_same_page()
+    {
+        TourSteps.Normal("/Mount/1/Setup/").ShouldBe(TourSteps.Normal("mount/1/setup?tab=x"));
+        TourSteps.PageOf(new TourStep("a", "B"), 1).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Every_page_a_topic_goes_to_is_one_that_the_site_has()
+    {
+        var routes = string.Join("\n", Directory.EnumerateFiles(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages"), "*.razor")
+            .Select(File.ReadAllText).SelectMany(t => Regex.Matches(t, "^@page \"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value)));
+        var missing = TourSteps.Topics.SelectMany(t => t.Steps).Where(s => s.Page is not null)
+            .Select(s => "/" + s.Page!.Replace("{slot}", "{Slot:int}")).Distinct()
+            .Where(page => !routes.Split('\n').Contains(page)).ToList();
+
+        missing.ShouldBeEmpty(string.Join(", ", missing));
     }
 
     [Fact]

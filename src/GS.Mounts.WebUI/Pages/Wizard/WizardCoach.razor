@@ -1,0 +1,84 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IJSRuntime Browsing
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.Tours
+@using Microsoft.JSInterop
+
+@* The guide of the setup wizard: a card that says what to do on the step shown, and moves on with the steps. It draws
+   nothing itself: tour.js shows the card beside the page, which stays in use. Not there at all when guided tours, or
+   the wizard guide, are switched off in the server settings. *@
+
+@code {
+    /// <summary>The wizard's step, 1 to 5.</summary>
+    [Parameter]
+    public int Step { get; set; }
+
+    private DotNetObjectReference<WizardCoach>? _self;
+    private int _shown;
+
+    private ISettingsService? Settings => Services.GetService(typeof(ISettingsService)) as ISettingsService;
+
+    // Read each time, so that switching it off in the settings is felt at the next step.
+    private bool Enabled() => Settings is null || (Settings.Server.GuidedTours && Settings.Server.WizardGuide);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var step = Step;
+        if (step < 1 || step > TourSteps.WizardSteps.Count || !Enabled())
+        {
+            if (_shown != 0) await Hide();
+            return;
+        }
+        if (_shown == step) return;
+        _shown = step;
+        _self ??= DotNetObjectReference.Create(this);
+        var name = TourSteps.WizardSteps[step - 1];
+        await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.coach", new
+        {
+            title = Text["TourWizardCoach" + name + "Title"].Value,
+            body = Text["TourWizardCoach" + name + "Body"].Value,
+            selector = TourSteps.WizardCard,
+            gotIt = Text["TourCoachGotIt"].Value,
+            hide = Text["TourCoachHide"].Value,
+            readAloud = Text["TourReadAloud"].Value,
+            readAloudTip = Text["HintTourReadAloud"].Value,
+            label = Text["WizardGuide"].Value
+        }, _self).AsTask());
+    }
+
+    private async Task Hide()
+    {
+        _shown = 0;
+        await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.coachClose").AsTask());
+    }
+
+    /// <summary>Speaks a card through the server's voice, if the voice is switched on.</summary>
+    [JSInvokable]
+    public void Say(string text) => TourSpeech.Say(Services, text);
+
+    /// <summary>Stops what is being said.</summary>
+    [JSInvokable]
+    public void Silence() => TourSpeech.Silence(Services);
+
+    // The browser may have gone, or not yet have the script: a card that cannot be shown is not worth a fault.
+    private static async Task Quietly(Func<Task> call)
+    {
+        try
+        {
+            await call();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or InvalidOperationException or TaskCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        // Leaving the wizard puts the card away; the page is going, so no answer is waited for.
+        _ = Quietly(() => Browsing.InvokeVoidAsync("gsmTour.coachClose").AsTask());
+        _self?.Dispose();
+    }
+}

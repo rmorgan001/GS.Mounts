@@ -11,15 +11,24 @@
 
 @* The Tour button of the top bar, and the owner of the tour: the steps are chosen here, in the page's language, and
    tour.js shows them. Not there at all when guided tours are switched off in the server settings. *@
-@if (_on)
+@if (_on && !Hidden)
 {
-    <button type="button" class="tour-button" title="@Text["HintTour"]" aria-label="@Text["HintTour"]" @onclick="Start">@Text["Tour"]</button>
+    <button type="button" class="tour-button" title="@Text["HintTour"]" aria-label="@Text["HintTour"]" @onclick="Menu">@Text["Tour"]</button>
 }
 
 @code {
+    /// <summary>
+    /// In the hand control's layout, which has no top bar: the button is not drawn and nothing is offered, but a tour
+    /// that has come to the page is carried on, and can go on from it.
+    /// </summary>
+    [Parameter]
+    public bool Hidden { get; set; }
+
     private DotNetObjectReference<TourButton>? _self;
     private bool _on;
     private bool _drawn;
+    private bool _going;
+    private bool _crossing;
 
     private ISettingsService? Settings => Services.GetService(typeof(ISettingsService)) as ISettingsService;
 
@@ -36,11 +45,19 @@
         _ = InvokeAsync(async () =>
         {
             _on = Enabled();
-            await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.close").AsTask());
+            // A topic that has taken the reader to another page carries on there; any other move ends the tour.
+            var carrying = _going && _on;
+            var crossing = _crossing;
+            _going = _crossing = false;
+            // Into or out of the hand control's layout the page's top bar is replaced, and with it this button: the
+            // one that is there afterwards picks the tour up.
+            if (carrying && crossing) return;
+            if (!carrying) await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.close").AsTask());
             StateHasChanged();
             // After the new page is drawn: what it would light is not there before.
             await Task.Yield();
-            await Offer();
+            if (carrying) await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.arrive", Here()).AsTask());
+            else await Offer();
         });
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -48,16 +65,46 @@
         if (!firstRender) return;
         _drawn = true;
         _self = DotNetObjectReference.Create(this);
+        await Quietly(() => Browsing.InvokeVoidAsync("gsmTour.resume", _self, Here()).AsTask());
         await Offer();
     }
 
     private Task Offer() =>
-        _on && _drawn
+        _on && _drawn && !Hidden
             ? Quietly(() => Browsing.InvokeVoidAsync("gsmTour.offer", Tour().Name, Labels(), _self).AsTask())
             : Task.CompletedTask;
 
     private Task Start() => Quietly(() => Browsing.InvokeVoidAsync(
-        "gsmTour.start", Tour().Steps.Select(Describe), Labels(), _self).AsTask());
+        "gsmTour.start", Tour().Steps.Select(step => Describe(step, 0)), Labels(), _self, Here()).AsTask());
+
+    // The Tour button offers this page's tour and each topic.
+    private Task Menu() => Quietly(() => Browsing.InvokeVoidAsync("gsmTour.menu", Choices(), Labels(), _self).AsTask());
+
+    private IEnumerable<object> Choices() =>
+        new object[] { new { id = "", label = Text["TourMenuPage"].Value } }
+            .Concat(TourSteps.Topics.Select(topic => new { id = topic.Name, label = Text["TourTopic" + topic.Name].Value }));
+
+    /// <summary>Called by the menu: the tour of the page, or the topic of that name.</summary>
+    [JSInvokable]
+    public Task Pick(string id)
+    {
+        var topic = TourSteps.Topics.FirstOrDefault(t => t.Name == id);
+        if (topic is null) return Start();
+        var slot = TourSteps.SlotOf(new Uri(Address.Uri).AbsolutePath);
+        return Quietly(() => Browsing.InvokeVoidAsync(
+            "gsmTour.start", topic.Steps.Select(step => Describe(step, slot)), Labels(), _self, Here()).AsTask());
+    }
+
+    /// <summary>Called by a topic's step that is on another page: goes there, and the tour carries on when it has arrived.</summary>
+    [JSInvokable]
+    public Task Go(string page) => InvokeAsync(() =>
+    {
+        _going = true;
+        _crossing = TourSteps.IsHandControl(Here()) != TourSteps.IsHandControl(page);
+        Address.NavigateTo(page);
+    });
+
+    private string Here() => TourSteps.Normal(new Uri(Address.Uri).AbsolutePath);
 
     /// <summary>Called by the offer's "Show me".</summary>
     [JSInvokable]
@@ -65,16 +112,11 @@
 
     /// <summary>Speaks a step through the server's voice, if the voice is switched on.</summary>
     [JSInvokable]
-    public void Say(string text)
-    {
-        if (Settings?.Server.VoiceOn == false || Services.GetService(typeof(ISpeech)) is not ISpeech speech) return;
-        // The computer's usual voice, at full volume: a tour has no voice or volume of its own.
-        speech.Say(text, "", 100);
-    }
+    public void Say(string text) => TourSpeech.Say(Services, text);
 
     /// <summary>Stops what is being said.</summary>
     [JSInvokable]
-    public void Silence() => (Services.GetService(typeof(ISpeech)) as ISpeech)?.Silence();
+    public void Silence() => TourSpeech.Silence(Services);
 
     private (string Name, IReadOnlyList<TourStep> Steps) Tour()
     {
@@ -82,9 +124,11 @@
         return TourSteps.For(page.AbsolutePath, page.Query);
     }
 
-    private object Describe(TourStep step) => new
+    private object Describe(TourStep step, int slot) => new
     {
         selector = step.Selector,
+        page = TourSteps.PageOf(step, slot),
+        go = step.Page?.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         title = Text["Tour" + step.Key + "Title"].Value,
         body = Text["Tour" + step.Key + "Body"].Value
     };

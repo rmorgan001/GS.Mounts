@@ -2115,7 +2115,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="GuidedTours" xml:space="preserve"><value>Visites guidées</value></data>
   <data name="HintGuidedTours" xml:space="preserve"><value>Affiche un bouton Visite dans la barre du haut et propose une courte visite à la première ouverture d’une page. Désactivé, aucune visite ne peut démarrer</value></data>
   <data name="Tour" xml:space="preserve"><value>Visite</value></data>
-  <data name="HintTour" xml:space="preserve"><value>Une courte visite de cette page : à quoi sert chaque partie</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Visites : une courte visite de cette page, ou comment utiliser le téléphone</value></data>
   <data name="TourNext" xml:space="preserve"><value>Suivant</value></data>
   <data name="TourBack" xml:space="preserve"><value>Précédent</value></data>
   <data name="TourSkip" xml:space="preserve"><value>Passer la visite</value></data>
@@ -2158,4 +2158,43 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourMountPanelsBody" xml:space="preserve"><value>Cochez les cartes que vous voulez sur cet onglet. Une carte désactivée ne prend aucune place et ne travaille pas.</value></data>
   <data name="TourMountStatusTitle" xml:space="preserve"><value>Barre d’état</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>Les angles des axes, le mouvement, les heures et la tension d’alimentation, au pied de la fenêtre.</value></data>
+  <data name="TourMenuPage" xml:space="preserve"><value>Cette page</value></data>
+  <data name="TourTopicPhone" xml:space="preserve"><value>Utiliser le téléphone</value></data>
+  <data name="TourPhoneAccessTitle" xml:space="preserve"><value>Accès par téléphone</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Chaque monture admet les téléphones pour elle-même. Cochez « Accès par téléphone » dans cette carte et enregistrez. C’est désactivé au départ, et la monture doit être déconnectée pour le changer.</value></data>
+  <data name="TourPhoneCodeTitle" xml:space="preserve"><value>Téléphones et tablettes</value></data>
+  <data name="TourPhoneCodeBody" xml:space="preserve"><value>Dirigez l’appareil photo du téléphone vers ce code. Il ouvre la commande manuelle de cette monture et demande le code PIN, qui n’est jamais dans le code. Depuis le téléphone, vous pouvez déplacer la monture à la main, la parquer et tout arrêter.</value></data>
+  <data name="TourPhoneServerTitle" xml:space="preserve"><value>Accès réseau et PIN de la raquette</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>Les téléphones se connectent par votre réseau. Cochez « Accès réseau », choisissez un code PIN à trois chiffres et enregistrez, puis redémarrez le serveur. Un téléphone ouvre l’adresse indiquée ici, saisit le PIN une fois et est mémorisé pendant 30 jours.</value></data>
+  <data name="TourPhoneTrustTitle" xml:space="preserve"><value>Faire confiance à ce serveur</value></data>
+  <data name="TourPhoneTrustBody" xml:space="preserve"><value>Lorsque l’adresse sécurisée est activée, scannez ce code une fois sur chaque téléphone avant sa première page. Il installe le certificat qui rend l’adresse sécurisée sûre à ouvrir.</value></data>
+  <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>Alertes sur téléphone</value></data>
+  <data name="TourPhoneAlertsBody" xml:space="preserve"><value>Envoyez les alertes sur un téléphone sous forme de notifications, via ntfy, Pushover ou un webhook à vous. C’est désactivé tant que vous ne l’activez pas, et chaque canal peut être testé avant de vous y fier.</value></data>
+  <data name="TourVoice" xml:space="preserve"><value>Voix des visites</value></data>
+  <data name="HintTourVoice" xml:space="preserve"><value>La voix installée qui lit les visites à voix haute. « Lecture à voix haute » l’utilise sur cet ordinateur ; « Par défaut » est la voix habituelle de l’ordinateur</value></data>
+  <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Ce que le téléphone affiche</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut : le nom de la monture, si le téléphone et la monture sont liés, ce que fait la monture et où elle pointe. « Rouge » rend la page rouge sombre pour l’usage dans le noir.</value></data>
+  <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choisissez la vitesse de déplacement de la monture avant d’utiliser le pavé. Ce sont les vitesses réglées pour cette monture.</value></data>
+  <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Raquette de commande</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Maintenez une direction appuyée pour déplacer la monture et relâchez pour arrêter. Cela fonctionne une fois la monture connectée sur les pages complètes.</value></data>
+  <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parquer / Suivi</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Maintenez Parquer une seconde pour parquer la monture ; une fois parquée, le bouton devient Déparquer. Suivi active ou désactive le suivi.</value></data>
+  <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Un contact arrête le mouvement de la monture. Maintenez-le 2 secondes pour un arrêt d’urgence, puis confirmez « Tout arrêter » pour tout arrêter sur cette monture.</value></data>
+  <data name="WizardGuide" xml:space="preserve"><value>Guide de l’assistant</value></data>
+  <data name="HintWizardGuide" xml:space="preserve"><value>Affiche une courte carte à chaque étape de l’assistant de configuration pour dire quoi y faire. Elle nécessite que « Visites guidées » soit activé</value></data>
+  <data name="TourCoachGotIt" xml:space="preserve"><value>Compris</value></data>
+  <data name="TourCoachHide" xml:space="preserve"><value>Masquer le guide</value></data>
+  <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Monture et liaison</value></data>
+  <data name="TourWizardCoachSiteTitle" xml:space="preserve"><value>Site d’observation</value></data>
+  <data name="TourWizardCoachHomeTitle" xml:space="preserve"><value>Positions d’origine et de parc</value></data>
+  <data name="TourWizardCoachLimitsTitle" xml:space="preserve"><value>Limites</value></data>
+  <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Récapitulatif et enregistrement</value></data>
+  <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Donnez un nom à la monture et choisissez son « Pilote » et son « Type de monture ». Pour une vraie monture, réglez « Connexion » : le port série où elle est branchée, ou son adresse réseau. Le simulateur n’en a pas besoin. « Suivant » fonctionne dès que cette étape est complète.</value></data>
+  <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indiquez où se trouve la monture : choisissez un site enregistré, ou saisissez un nom, la latitude, la longitude et l’altitude. Le GPS peut les remplir. Vérifiez le lieu affiché sous les champs ; les longitudes ouest sont négatives. Une monture ne peut pas se connecter sans site.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Placez la monture dans la position du dessin : contrepoids en bas, télescope pointé vers le pôle. Cochez ensuite « Ma monture est dans cette position », choisissez « Position de parc » et décidez si « Suivre après le déparquage » doit s’appliquer.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Les limites évitent que le télescope heurte le pilier ou le trépied. Si quelque chose près de la monture risque d’être heurté, cochez la case : l’assistant propose des limites plus étroites. Laissez « Limites actives » coché sauf si vous êtes sûr.</value></data>
+  <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Vérifiez tout ici. « Modifier » à côté d’un titre ramène à cette étape. Quand tout est bon, appuyez sur « Terminer » pour enregistrer la monture.</value></data>
+  <data name="QuickStartTour" xml:space="preserve"><value>Appuyez sur « Visite », à côté du bouton d’aide, pour une visite guidée de la page où vous êtes, ou de « Utiliser le téléphone ».</value></data>
 </root>

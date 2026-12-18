@@ -359,7 +359,11 @@ public sealed class VoiceTests : IDisposable
             System.Text.RegularExpressions.RegexOptions.Singleline);
         var setup = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        foreach (var words in new[] { "Volume", "Anna", "George", "Test voice" }) server.ShouldNotContain(words);
+        // The server's page has no volume or test of its own, and offers the voices only to read the guided tours.
+        foreach (var words in new[] { "Volume", "Test voice" }) server.ShouldNotContain(words);
+        var tourVoice = System.Text.RegularExpressions.Regex.Match(server, "<select[^>]*name=\"TourVoice\".*?</select>",
+            System.Text.RegularExpressions.RegexOptions.Singleline).Value;
+        foreach (var words in new[] { "Anna", "George" }) tourVoice.ShouldContain(words);
         var voice = System.Text.RegularExpressions.Regex
             .Matches(setup, "<section[^>]*>(.*?)</section>", System.Text.RegularExpressions.RegexOptions.Singleline)
             .Select(m => m.Groups[1].Value).Single(c => c.Contains("Voice</h3>"));
