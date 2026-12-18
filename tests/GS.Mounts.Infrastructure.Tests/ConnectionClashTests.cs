@@ -66,14 +66,17 @@ public sealed class ConnectionClashTests : IDisposable
     }
 
     [Fact]
-    public void A_mount_going_back_to_a_driver_that_uses_the_port_is_refused_it()
+    public void Two_mounts_may_be_saved_on_one_port_and_the_port_is_named_in_the_warning()
     {
         var settings = Open();
         settings.Save(On(1, "Simulator", "COM3"));
         settings.Save(On(6, "SkyWatcher", "COM3"));
 
-        Should.Throw<SettingsException>(() => settings.Save(On(1, "SkyWatcher", "COM3")))
-            .Message.ShouldBe("This adapter is already used by GS Mount 6");
+        Should.NotThrow(() => settings.Save(On(1, "SkyWatcher", "COM3")));
+        var drivers = new[] { new Schema("Simulator", false), new Schema("SkyWatcher", true) };
+        SettingsValidator.SharedConnection(settings.GetSlot(1), [settings.GetSlot(6)], drivers)
+            .ShouldBe("COM3 is also used by GS Mount 6, so only one of them can connect at a time");
+        SettingsValidator.SharedConnection(settings.GetSlot(1), [], drivers).ShouldBeNull();
     }
 
     [Fact]
