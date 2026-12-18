@@ -65,14 +65,14 @@ internal sealed class PopOutWindow : Window
         _web.EnvironmentRequested += (_, e) => MainWindow.ConfigureEnvironment(e);
         _web.NavigationStarted += (_, e) =>
         {
-            Log.Write($"Pop-out navigation started: {e.Request}");
+            Log.Write($"Pop-out navigation started: {ServerAddress.DescribePage(e.Request)}");
             guard(e.Request, () => e.Cancel = true);
         };
         // A notice can take a pop-out to a page with the "on top" box.
         MainWindow.FollowOnTop(this, _web);
         _web.NavigationCompleted += async (_, e) =>
         {
-            Log.Write($"Pop-out navigated: {e.Request} success={e.IsSuccess}");
+            Log.Write($"Pop-out navigated: {ServerAddress.DescribePage(e.Request)} success={e.IsSuccess}");
             if (!e.IsSuccess || _sized) return;
             _sized = true;
             try
@@ -95,7 +95,7 @@ internal sealed class PopOutWindow : Window
         {
             KeepOnScreen();
             if (TryGetPlatformHandle() is { } handle) TitleBar.Apply(handle.Handle, 0x1E1E1E, 0xFFFFFF);
-            Log.Write($"Pop-out opened, loading {page}");
+            Log.Write($"Pop-out opened, loading {ServerAddress.DescribePage(page)}");
             _web.Source = page;
             _theme.Start();
         };

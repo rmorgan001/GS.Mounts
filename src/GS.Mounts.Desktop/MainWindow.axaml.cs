@@ -15,11 +15,14 @@ public partial class MainWindow : Window
 
     private const int MaxRetries = 3;
 
-    private readonly Uri _origin;
+    private Uri _origin;
     private readonly DispatcherTimer _theme = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Dictionary<object, (int Background, int Text)> _barColours = [];
-    private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(10) };
+    private readonly DispatcherTimer _retry = new() { Interval = TimeSpan.FromSeconds(3) };
     private bool _loaded;
+    private bool _asked;
+    private bool _unsaved;
+    private int _inFlight;
     private bool _following;
     private int _retries;
     private readonly List<PopOutWindow> _children = [];
@@ -32,10 +35,10 @@ public partial class MainWindow : Window
     public MainWindow(string[] args)
     {
         // An address on the command line wins, for a server on another port.
-        var text = args.FirstOrDefault(a => !a.StartsWith('-')) ?? DefaultAddress;
-        _origin = Uri.TryCreate(text, UriKind.Absolute, out var given) && given.Scheme is "http" or "https"
-            ? given
-            : new Uri(DefaultAddress);
+        var text = args.FirstOrDefault(a => !a.StartsWith('-'));
+        _origin = text is null
+            ? ServerAddress.Load() ?? new Uri(DefaultAddress)
+            : ServerAddress.Parse(text) ?? new Uri(DefaultAddress);
 
         InitializeComponent();
         DrawBar(0xFFFFFF, 0x1E1E1E);
@@ -47,7 +50,7 @@ public partial class MainWindow : Window
         Restore();
         Opened += (_, _) =>
         {
-            Log.Write($"Window opened, loading {_origin}");
+            Log.Write($"Window opened, loading {ServerAddress.Describe(_origin)}");
             KeepOnScreen();
             // Light text and buttons on the dark bar until the page's own colours are known.
             if (TryGetPlatformHandle() is { } first) TitleBar.Apply(first.Handle, 0x1E1E1E, 0xFFFFFF);
@@ -59,9 +62,36 @@ public partial class MainWindow : Window
         if (Program.Instance is { } instance) instance.Requested += address => Dispatcher.UIThread.Post(() => Show(address));
         Web.NavigationCompleted += (_, e) =>
         {
-            Log.Write($"Navigated: {e.Request} success={e.IsSuccess}");
-            if (e.IsSuccess) _loaded = true;
+            Log.Write($"Navigated: {ServerAddress.DescribePage(e.Request)} success={e.IsSuccess}");
+            var server = IsServer(e.Request);
+            // Loads of the server's own pages that are still going; a load that was replaced by a newer one ends
+            // before it, and is not the answer.
+            var last = _inFlight <= 1;
+            _inFlight = Math.Max(0, _inFlight - 1);
+            if (e.IsSuccess)
+            {
+                _loaded = true;
+                _asked = false;
+                _retries = 0;
+                _inFlight = 0;
+                HideUnreachable();
+                // An address the person typed is kept only once the server at it has shown a page.
+                if (_unsaved && server)
+                {
+                    _unsaved = false;
+                    ServerAddress.Save(_origin);
+                }
+            }
+            else if (server && last && _asked && !(Unreachable.IsVisible && RetryButton.IsEnabled))
+            {
+                // (Not while the message is already up for the person to read and edit: a late failure must not
+                // overwrite what they are typing.)
+                // The person asked for this load (F5, the reload button). The automatic tries give up on the timer, after the last one has been shown.
+                _retry.Stop();
+                ShowUnreachable();
+            }
         };
+        RetryButton.Click += (_, _) => RetryNow();
         _retry.Tick += (_, _) => RetryIfNotLoaded();
         _theme.Tick += async (_, _) =>
         {
@@ -106,7 +136,11 @@ public partial class MainWindow : Window
             Log.Write($"Environment requested: {e.GetType().Name}");
             ConfigureEnvironment(e);
         };
-        Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {e.Request}");
+        Web.NavigationStarted += (_, e) =>
+        {
+            if (IsServer(e.Request)) _inFlight++;
+        };
+        Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {ServerAddress.DescribePage(e.Request)}");
         Web.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);
         FollowOnTop(this, Web);
         Web.NewWindowRequested += (_, e) =>
@@ -139,7 +173,7 @@ public partial class MainWindow : Window
         Activate();
         if (Uri.TryCreate(address, UriKind.Absolute, out var page) && IsServer(page) && page.AbsolutePath != "/")
         {
-            Log.Write($"Showing {page}");
+            Log.Write($"Showing {ServerAddress.DescribePage(page)}");
             Web.Navigate(page);
         }
     }
@@ -196,9 +230,14 @@ public partial class MainWindow : Window
     }
 
     // Loads the page again, for a window that came up blank or before the server was ready.
-    private void Reload()
+    private void Reload() => Load(asked: true);
+
+    // asked: the person wanted this load, so a failure of it is shown to them at once. The retry timer's own loads
+    // are not, because it has its own count.
+    private void Load(bool asked)
     {
         Log.Write("Reload");
+        _asked = asked;
         // A page that is showing is refreshed where it is; one that never loaded is asked for again.
         var showing = _loaded;
         _loaded = false;
@@ -242,18 +281,83 @@ public partial class MainWindow : Window
         RequestedThemeVariant = TitleStrip.VariantFor(background);
     }
 
-    // A page that has not loaded after ten seconds is loaded again, up to three times.
+    // A page that has not loaded after three seconds is loaded again, up to three times.
     private void RetryIfNotLoaded()
     {
-        if (_loaded || _retries >= MaxRetries)
+        if (_loaded)
         {
             _retry.Stop();
             return;
         }
 
+        if (_retries >= MaxRetries)
+        {
+            _retry.Stop();
+            ShowUnreachable();
+            return;
+        }
+
         _retries++;
         Log.Write($"Page not loaded, retry {_retries}");
-        Reload();
+        ShowTrying();
+        Load(asked: false);
+    }
+
+    // Tells the person the server is not answering, and how to go on, instead of leaving a blank window.
+    private void ShowUnreachable()
+    {
+        Log.Write($"Giving up on the page; showing the unreachable message for {ServerAddress.Describe(_origin)}");
+        _asked = false;
+        _unsaved = false;
+        _inFlight = 0;
+        UnreachableTitle.Text = "Cannot reach the GreenSwamp Mounts server";
+        AddressBox.IsVisible = true;
+        UnreachableDetail.Text = $"Nothing answered at {_origin}. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
+        UnreachableProblem.Text = "";
+        // Typing in the box again is the person's own edit; the address shown is the one that failed.
+        AddressBox.Text = _origin.ToString();
+        RetryButton.IsEnabled = true;
+        Web.IsVisible = false;
+        Unreachable.IsVisible = true;
+    }
+
+    // Shows that the address is being tried, and which try it is, so a wait is not a blank window. The first try of a
+    // start is not shown (a server that answers at once would only flash it); the tries after it are.
+    private void ShowTrying()
+    {
+        UnreachableTitle.Text = "Connecting to the GreenSwamp Mounts server";
+        UnreachableDetail.Text = $"Trying {_origin}\nAttempt {_retries + 1} of {MaxRetries + 1}";
+        UnreachableProblem.Text = "";
+        AddressBox.IsVisible = false;
+        RetryButton.IsEnabled = false;
+        Web.IsVisible = false;
+        Unreachable.IsVisible = true;
+    }
+
+    private void HideUnreachable()
+    {
+        Unreachable.IsVisible = false;
+        Web.IsVisible = true;
+    }
+
+    private void RetryNow()
+    {
+        var text = AddressBox.Text?.Trim();
+        if (ServerAddress.Parse(text) is not { } address)
+        {
+            UnreachableProblem.Text = $"\"{text}\" is not a web address. Use a form like {DefaultAddress}, without a user name or password.";
+            return;
+        }
+
+        Log.Write($"Retry requested at {ServerAddress.Describe(address)}");
+        _origin = address;
+        _unsaved = true;
+        _retries = 0;
+        // The message stays up, and says so, until the page has loaded or the address has failed again. The web view
+        // loads while hidden.
+        ShowTrying();
+        Load(asked: false);
+        _retry.Start();
     }
 
     // Keeps web view data in a per-user folder, not beside the exe (read-only once installed).
@@ -278,7 +382,7 @@ public partial class MainWindow : Window
     // Pop-out pages (charts, the 3D view) open in a window of their own, like this one.
     private void OpenChild(Uri uri)
     {
-        Log.Write($"Pop-out requested: {uri} ({_children.Count} open)");
+        Log.Write($"Pop-out requested: {ServerAddress.DescribePage(uri)} ({_children.Count} open)");
         var window = new PopOutWindow(uri, GuardNavigation, _children.Count) { Icon = Icon };
         window.Closed += (_, _) => _children.Remove(window);
         _children.Add(window);
