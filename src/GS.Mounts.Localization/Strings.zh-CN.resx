@@ -2115,7 +2115,7 @@
   <data name="GuidedTours" xml:space="preserve"><value>导览</value></data>
   <data name="HintGuidedTours" xml:space="preserve"><value>在顶部栏显示“导览”按钮，并在首次打开某个页面时提供简短导览。关闭后，任何导览都无法启动</value></data>
   <data name="Tour" xml:space="preserve"><value>导览</value></data>
-  <data name="HintTour" xml:space="preserve"><value>本页的简短导览：每个部分的用途</value></data>
+  <data name="HintTour" xml:space="preserve"><value>导览：本页的简短导览，或如何使用手机</value></data>
   <data name="TourNext" xml:space="preserve"><value>下一步</value></data>
   <data name="TourBack" xml:space="preserve"><value>上一步</value></data>
   <data name="TourSkip" xml:space="preserve"><value>跳过导览</value></data>
@@ -2158,4 +2158,43 @@
   <data name="TourMountPanelsBody" xml:space="preserve"><value>勾选您想在此标签页上看到的卡片。关闭的卡片不占空间，也不工作。</value></data>
   <data name="TourMountStatusTitle" xml:space="preserve"><value>状态栏</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>窗口底部显示轴角度、运动状态、时间和供电电压。</value></data>
+  <data name="TourMenuPage" xml:space="preserve"><value>本页</value></data>
+  <data name="TourTopicPhone" xml:space="preserve"><value>如何使用手机</value></data>
+  <data name="TourPhoneAccessTitle" xml:space="preserve"><value>手机访问</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>每台赤道仪各自决定是否允许手机接入。在此卡片中勾选“手机访问”并保存。默认关闭，更改时赤道仪必须处于断开状态。</value></data>
+  <data name="TourPhoneCodeTitle" xml:space="preserve"><value>手机和平板</value></data>
+  <data name="TourPhoneCodeBody" xml:space="preserve"><value>用手机相机对准此二维码。它会打开这台赤道仪的手动控制页面并要求输入 PIN，PIN 不在二维码中。在手机上您可以手动移动赤道仪、归位停靠，并停止一切运动。</value></data>
+  <data name="TourPhoneServerTitle" xml:space="preserve"><value>网络访问和手控 PIN</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>手机通过您的网络接入。勾选“网络访问”，设置三位数 PIN 并保存，然后重启服务器。手机打开此处显示的地址，输入一次 PIN 后会被记住 30 天。</value></data>
+  <data name="TourPhoneTrustTitle" xml:space="preserve"><value>信任此服务器</value></data>
+  <data name="TourPhoneTrustBody" xml:space="preserve"><value>启用安全地址后，请在每部手机打开第一个页面之前扫描一次此二维码。它会安装证书，使安全地址可以放心打开。</value></data>
+  <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>手机提醒</value></data>
+  <data name="TourPhoneAlertsBody" xml:space="preserve"><value>通过 ntfy、Pushover 或您自己的 Webhook，把警报作为通知发送到手机。在您开启之前它是关闭的，每个通道在依赖它之前都可以先测试。</value></data>
+  <data name="TourVoice" xml:space="preserve"><value>导览语音</value></data>
+  <data name="HintTourVoice" xml:space="preserve"><value>朗读导览所用的已安装语音。“朗读”在这台电脑上使用它；“默认”是电脑的常用语音</value></data>
+  <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>手机上显示的内容</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。顶部显示赤道仪名称、手机与赤道仪是否已连接、赤道仪正在做什么以及指向哪里。“红色”会把页面变成暗红色，方便在黑暗中使用。</value></data>
+  <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
+  <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
+  <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住某个方向即可移动赤道仪，松开即停止。赤道仪需先在完整页面上连接后才能使用。</value></data>
+  <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>停放 / 跟踪</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>按住“停放”一秒即可让赤道仪归位；归位后按钮会变成“解除停放”。“跟踪”用于开启或关闭跟踪。</value></data>
+  <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>停止</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>轻触即可让赤道仪停止移动。按住 2 秒会触发紧急停止，确认“全部停止”即可停止这台赤道仪上的一切。</value></data>
+  <data name="WizardGuide" xml:space="preserve"><value>向导指引</value></data>
+  <data name="HintWizardGuide" xml:space="preserve"><value>在设置向导的每一步显示一张简短卡片，说明该步骤要做什么。需要先开启“导览”</value></data>
+  <data name="TourCoachGotIt" xml:space="preserve"><value>知道了</value></data>
+  <data name="TourCoachHide" xml:space="preserve"><value>隐藏指引</value></data>
+  <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>赤道仪与连接</value></data>
+  <data name="TourWizardCoachSiteTitle" xml:space="preserve"><value>观测地点</value></data>
+  <data name="TourWizardCoachHomeTitle" xml:space="preserve"><value>原点与停放位置</value></data>
+  <data name="TourWizardCoachLimitsTitle" xml:space="preserve"><value>限位</value></data>
+  <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>汇总并保存</value></data>
+  <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>给赤道仪起个名字，并选择“驱动”和“架台类型”。真实赤道仪还要设置“连接方式”：它所接的串口，或它的网络地址。模拟器不需要。本步骤完成后，“下一步”才可用。</value></data>
+  <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>说明赤道仪所在的位置：选择已保存的观测地，或输入名称、纬度、经度和海拔。GPS 可以自动填写。请核对输入框下方显示的地点；西经为负数。没有观测地，赤道仪无法连接。</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>把赤道仪摆到图中的位置：配重朝下，望远镜指向天极。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定是否启用“解除停放后开始跟踪”。</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止望远镜撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
+  <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
+  <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
 </root>

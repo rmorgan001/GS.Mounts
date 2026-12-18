@@ -27,9 +27,26 @@
 6. **Translations are mine**, not a translator's. They use each language's own existing words for tabs, menus and buttons (looked up from the resx files), but the sentences need a native reader's review.
 7. **The settings checkbox sits in the Server settings card beside the voice switch**, not in a card of its own.
 
+## Topic tours (added after the first slice)
+
+The Tour button now opens a small menu: **This page** (the page's tour, as before) and each topic. The first topic is **How to use the phone**, five steps that go from a mount's Setup tab (Phone access, then its QR code) to the Settings page (network access and PIN, the trust-this-server code, Phone alerts). A topic's step names the page it is on; `tour.js` asks the server (`Go`) to navigate and carries on when the page has been drawn (`arrive`), in either direction.
+
+8. **The Tour button opens a menu** instead of starting the page's tour directly. The offer's "Show me" still starts the page's tour.
+9. **The phone topic uses the mount the reader is on, else mount 1.** If mount 1 does not exist its steps are passed over.
+10. **A step that is passed over is not counted**, so "Step 2 of 4" never counts what was not shown. Steps on another page are counted until reached.
+11. **Parts are lit by their card, not their checkbox**: a collapsed card hides its checkboxes. The Phone access step lights the "Visible tabs" card, which holds it.
+12. **"How to use the phone" covers both** the phone's hand control (access, QR code, PIN, trust) and phone alerts. The owner's words were only "How to use the phone".
+
+13. **A voice for the tours** (`ServerSettings.TourVoice`, a "Tour voice" drop-down beside the Guided tours checkbox, listing the installed voices; empty is the computer's usual one). It is the voice of the tours' read aloud only. `VoiceTests.The_pages_have_the_options` used to say the server page lists no voice names; it now says the names are only in the tour voice list, and that the page still has no volume or test button.
+
+14. **The phone topic goes to the real hand control page** (`hc/{slot}`), which has its own layout with no top bar. A tour that crosses into or out of that layout is handed to the Tour button of the new layout (a hidden one, in `HandControlLayout`): `gsmTour.resume`. The tour holds `.hc-page` still, as it does `.shell`, so the real move pad cannot be pressed during a tour.
+15. **The setup wizard has a guide, not a tour**: a card for the step shown (`TourWizardCoach{Step}`), with the step's part ringed, that moves on with the steps. Unlike a tour it dims nothing and holds nothing still, since the page is being filled in. "Got it" hides it until the next step; "Hide guide" until the wizard is left. It has its own switch, **Wizard guide**, beside Guided tours, and is off when Guided tours is off. It reads aloud only if the tours' Read aloud is on. The Back button shows the card again for the step it returns to.
+16. **The quick start window points to the Tour button** with one line under its five steps (not a sixth step: a test holds five), only while guided tours are on.
+
 ## Not done in this slice
 
 - Tours for the Charts, Snap, 3D Model, PEC, Setup and Stats tabs, and for Sites, Settings, Logs and Notices.
 - A full tour that chains pages and pop-out windows.
 - Reading the tour aloud in the browser for people viewing from a phone.
+- The phone topic checked on a real mount: in a browser test with stand-in parts the menu, the jump from page to page and back, the counter and Esc all worked, but the Setup and Phone alerts cards are not in that test host, so the five real steps have not been seen.
 - Seeing it on screen: only the server side, the strings and the markup are tested. The lit part, the card's position and the speech have not been looked at or heard.

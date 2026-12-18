@@ -2115,7 +2115,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="GuidedTours" xml:space="preserve"><value>Guided tours</value></data>
   <data name="HintGuidedTours" xml:space="preserve"><value>Shows a Tour button in the top bar and offers a short tour the first time a page is opened. Off, no tour can start</value></data>
   <data name="Tour" xml:space="preserve"><value>Tour</value></data>
-  <data name="HintTour" xml:space="preserve"><value>A short tour of this page: what each part is for</value></data>
+  <data name="HintTour" xml:space="preserve"><value>Tours: a short tour of this page, or how to use the phone</value></data>
   <data name="TourNext" xml:space="preserve"><value>Next</value></data>
   <data name="TourBack" xml:space="preserve"><value>Back</value></data>
   <data name="TourSkip" xml:space="preserve"><value>Skip tour</value></data>
@@ -2158,4 +2158,43 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourMountPanelsBody" xml:space="preserve"><value>Tick the cards you want on this tab. A card that is switched off takes no room and does no work.</value></data>
   <data name="TourMountStatusTitle" xml:space="preserve"><value>Status bar</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>The axis angles, the motion, the times and the supply voltage, along the foot of the window.</value></data>
+  <data name="TourMenuPage" xml:space="preserve"><value>This page</value></data>
+  <data name="TourTopicPhone" xml:space="preserve"><value>How to use the phone</value></data>
+  <data name="TourPhoneAccessTitle" xml:space="preserve"><value>Phone access</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Each mount lets phones in on its own. Tick “Phone access” in this card and save. It is off to start with, and the mount must be disconnected to change it.</value></data>
+  <data name="TourPhoneCodeTitle" xml:space="preserve"><value>Phones and tablets</value></data>
+  <data name="TourPhoneCodeBody" xml:space="preserve"><value>Point the phone’s camera at this code. It opens the hand control for this mount and asks for the PIN, which is never in the code. On the phone you can move the mount by hand, park it and stop everything.</value></data>
+  <data name="TourPhoneServerTitle" xml:space="preserve"><value>Network access and PIN for the hand control</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>Phones come in over your network. Tick “Network access”, set a three-digit PIN and save, then restart the server. A phone opens the address shown here, types the PIN once and is remembered for 30 days.</value></data>
+  <data name="TourPhoneTrustTitle" xml:space="preserve"><value>Trust this server</value></data>
+  <data name="TourPhoneTrustBody" xml:space="preserve"><value>With the secure address on, scan this code once on each phone before its first page. It installs the certificate that makes the secure address safe to open.</value></data>
+  <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>Phone alerts</value></data>
+  <data name="TourPhoneAlertsBody" xml:space="preserve"><value>Send alerts to a phone as notifications, through ntfy, Pushover or a webhook of your own. It is off until you turn it on, and each channel can be tested before you rely on it.</value></data>
+  <data name="TourVoice" xml:space="preserve"><value>Tour voice</value></data>
+  <data name="HintTourVoice" xml:space="preserve"><value>The installed voice that reads the tours aloud. “Read aloud” uses it on this computer; “Default” is the computer’s usual voice</value></data>
+  <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>What the phone shows</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top: the mount’s name, whether the phone and the mount are linked, what the mount is doing and where it points. “Red” turns the page dark red for use in the dark.</value></data>
+  <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Rate</value></data>
+  <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choose how fast the mount moves before you use the pad. These are the rates set up for this mount.</value></data>
+  <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Hand control</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold a direction to move the mount, and let go to stop. It works once the mount has been connected on the full pages.</value></data>
+  <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Park / Tracking</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Hold Park for a second to park the mount; once it is parked the button becomes Unpark. Tracking turns tracking on or off.</value></data>
+  <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stop</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>A touch stops the mount moving. Hold it for 2 seconds for an emergency stop, and confirm “Stop everything” to stop everything on this mount.</value></data>
+  <data name="WizardGuide" xml:space="preserve"><value>Wizard guide</value></data>
+  <data name="HintWizardGuide" xml:space="preserve"><value>Shows a short card on each step of the setup wizard saying what to do there. It needs “Guided tours” to be on</value></data>
+  <data name="TourCoachGotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="TourCoachHide" xml:space="preserve"><value>Hide guide</value></data>
+  <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Mount and connection</value></data>
+  <data name="TourWizardCoachSiteTitle" xml:space="preserve"><value>Observing site</value></data>
+  <data name="TourWizardCoachHomeTitle" xml:space="preserve"><value>Home and park position</value></data>
+  <data name="TourWizardCoachLimitsTitle" xml:space="preserve"><value>Limits</value></data>
+  <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Summary and save</value></data>
+  <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Give the mount a name and choose its “Driver” and “Alignment”. For a real mount, set its “Connection”: the serial port it is plugged into, or its network address. The Simulator needs none. “Next” works once this step is complete.</value></data>
+  <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Say where the mount is: choose a saved site, or type a name, latitude, longitude and elevation. GPS can fill them in. Check the place shown under the boxes; west longitudes are negative. A mount cannot connect without a site.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture: counterweights down, the telescope pointing at the pole. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the telescope from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
+  <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Check everything here. “Edit” beside a heading takes you back to that step. When it is right, press “Finish” to save the mount.</value></data>
+  <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>
 </root>

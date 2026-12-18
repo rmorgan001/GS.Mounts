@@ -10,7 +10,16 @@ namespace GS.Mounts.WebUI.Tours;
 /// <param name="Key">
 /// The step's name: its title is the text <c>Tour{Key}Title</c> and its words <c>Tour{Key}Body</c>.
 /// </param>
-public sealed record TourStep(string Selector, string Key);
+/// <param name="Page">
+/// The page the part is on, such as <c>mount/{slot}/setup</c>, when it is not the page the tour began on: the tour
+/// goes there. Null for a part on the page the tour is shown on.
+/// </param>
+public sealed record TourStep(string Selector, string Key, string? Page = null);
+
+/// <summary>A tour about a subject rather than a page: it may take the reader from page to page.</summary>
+/// <param name="Name">The topic's name; its words in the menu are <c>TourTopic{Name}</c>.</param>
+/// <param name="Steps">What it shows, in order.</param>
+public sealed record TourTopic(string Name, IReadOnlyList<TourStep> Steps);
 
 /// <summary>The tours, and which one a page has.</summary>
 public static partial class TourSteps
@@ -46,8 +55,53 @@ public static partial class TourSteps
         new("footer.status-bar", "MountStatus")
     ];
 
+    /// <summary>How to use the phone: letting a mount in, the server's network door, trusting it, and alerts.</summary>
+    public static IReadOnlyList<TourStep> Phone { get; } =
+    [
+        new("[data-card=\"tabs\"]", "PhoneAccess", "mount/{slot}/setup"),
+        new("[data-card=\"tabs\"] figure.qr", "PhoneCode", "mount/{slot}/setup"),
+        new(".hc-status", "PhoneHandStatus", "hc/{slot}"),
+        new(".hc-rates", "PhoneHandRates", "hc/{slot}"),
+        new(".hc-pad-side", "PhoneHandPad", "hc/{slot}"),
+        new(".hc-row", "PhoneHandPark", "hc/{slot}"),
+        new(".hc-stop", "PhoneHandStop", "hc/{slot}"),
+        new("[data-card=\"server\"]", "PhoneServer", "settings"),
+        new("figure.qr[data-qr=\"trust\"]", "PhoneTrust", "settings"),
+        new("[data-card=\"phone\"]", "PhoneAlerts", "settings")
+    ];
+
+    /// <summary>The topics, in the order the Tour menu lists them.</summary>
+    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone)];
+
+    /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
+    public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];
+
+    /// <summary>The part of the wizard's page that holds the step, which the guide rings.</summary>
+    public const string WizardCard = ".cards.wizard > section";
+
     [GeneratedRegex(@"^/mount/\d+/?$")]
     private static partial Regex MainTab();
+
+    [GeneratedRegex(@"^/mount/(\d+)(/|$)")]
+    private static partial Regex MountPath();
+
+    /// <summary>The mount a page is about, or the first when it is about none.</summary>
+    public static int SlotOf(string path) =>
+        int.TryParse(MountPath().Match("/" + path.Trim('/')).Groups[1].Value, out var slot) && slot > 0 ? slot : 1;
+
+    /// <summary>A step's page for a mount, in the form compares; null when it is on the page it began on.</summary>
+    public static string? PageOf(TourStep step, int slot) =>
+        step.Page is null ? null : Normal(step.Page.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>The hand control pages, which have a layout of their own: no top bar, no menu, no Tour button.</summary>
+    public static bool IsHandControl(string page) => Normal(page).Split('/')[0] == "hc";
+
+    /// <summary>A page's path without its query or slashes, in lower case, so that two spellings of one page compare equal.</summary>
+    public static string Normal(string path)
+    {
+        var query = path.IndexOf('?');
+        return (query < 0 ? path : path[..query]).Trim('/').ToLowerInvariant();
+    }
 
     /// <summary>
     /// The tour for a page: its name, which is also what is remembered of having been offered it, and its steps. The
@@ -65,5 +119,5 @@ public static partial class TourSteps
     }
 
     /// <summary>Every step of every tour, for checking them.</summary>
-    public static IEnumerable<TourStep> All => Window.Concat(Overview).Concat(Mount);
+    public static IEnumerable<TourStep> All => Window.Concat(Overview).Concat(Mount).Concat(Topics.SelectMany(t => t.Steps));
 }

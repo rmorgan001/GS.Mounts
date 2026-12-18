@@ -1282,3 +1282,4 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 /* The quick start guide, in a window of its own. */
 .quick-start-window { padding: 1rem 1.25rem; max-width: 40rem; }
 .quick-start-window ol { padding-left: 1.4rem; display: grid; gap: .7rem; line-height: 1.5; }
+.quick-start-window .quick-start-tour { margin-top: 1rem; line-height: 1.5; color: var(--mare); }

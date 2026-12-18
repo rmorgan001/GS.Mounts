@@ -102,6 +102,14 @@ public sealed record ServerSettings
     /// </summary>
     public bool GuidedTours { get; init; } = true;
 
+    /// <summary>
+    /// The setup wizard shows a card on each step saying what to do there. Only while <see cref="GuidedTours"/> is on.
+    /// </summary>
+    public bool WizardGuide { get; init; } = true;
+
+    /// <summary>The name of the installed voice that reads the guided tours aloud, or empty for the computer's usual one.</summary>
+    public string TourVoice { get; init; } = "";
+
     /// <summary>A beep is sounded when a slew is complete, whether or not the voice is on.</summary>
     public bool AllowBeeps { get; init; }
 

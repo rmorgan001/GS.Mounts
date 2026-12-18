@@ -104,6 +104,12 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The guided tours are offered.</summary>
     public bool GuidedTours { get; set; } = true;
 
+    /// <summary>The setup wizard shows what to do on each step.</summary>
+    public bool WizardGuide { get; set; } = true;
+
+    /// <summary>The voice that reads the tours aloud; empty is the computer's usual one.</summary>
+    public string TourVoice { get; set; } = "";
+
     /// <summary>A beep is sounded when a slew is complete.</summary>
     public bool AllowBeeps { get; set; }
 
@@ -285,6 +291,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
         NewCertificatePassword = "";
         VoiceOn = saved.VoiceOn;
         GuidedTours = saved.GuidedTours;
+        TourVoice = saved.TourVoice;
+        WizardGuide = saved.WizardGuide;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
@@ -356,6 +364,8 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
                 VoiceOn = VoiceOn,
                 GuidedTours = GuidedTours,
+                TourVoice = TourVoice ?? "",
+                WizardGuide = WizardGuide,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,
                 BeepDuration = length,
