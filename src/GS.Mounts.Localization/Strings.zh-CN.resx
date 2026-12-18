@@ -2285,6 +2285,8 @@
   <data name="TourPecOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：一次采集的圈数、谐波数、蜗杆周期、PHD2 的方向是否反转、其地址、增益、相位偏移，以及连接时是否回放。它还列出 PEC 需要从赤道仪获得的数据，并指出缺少哪些。再按同一个按钮即可翻回来。</value></data>
   <data name="TourPecHelpTitle" xml:space="preserve"><value>分步帮助</value></data>
   <data name="TourPecHelpBody" xml:space="preserve"><value>这会打开帮助窗口中关于 PEC 的部分，从第一次采集到回放的整个过程，一步一步讲解。</value></data>
+  <data name="TourNeedsMountTitle" xml:space="preserve"><value>请先连接赤道仪</value></data>
+  <data name="TourNeedsMountBody" xml:space="preserve"><value>这个导览介绍的选项卡只在赤道仪已连接时才显示，而 {0} 未连接。请先连接，打开该选项卡，然后在“导览”菜单中再次选择“{1}”。</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>记录从哪里来</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>“来源”选择要读取的内容：显示当前情况的实时视图，或保存在数据文件夹中的某个日志文件。选择已保存的文件时才会读取它；按“重新加载”可再次读取。</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>插槽</value></data>

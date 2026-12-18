@@ -91,6 +91,17 @@
         var topic = TourSteps.Topics.FirstOrDefault(t => t.Name == id);
         if (topic is null) return Start();
         var slot = TourSteps.SlotOf(new Uri(Address.Uri).AbsolutePath);
+        // A tab that is shown only for a connected mount: say so, rather than pass every step over.
+        if (TourSteps.NeedsMount(topic) && (Services.GetService(typeof(ISlotSetup)) as ISlotSetup)?.IsConnected(slot) == false)
+            return Quietly(() => Browsing.InvokeVoidAsync("gsmTour.start", new object[]
+            {
+                new
+                {
+                    selector = "", image = (string?)null, sample = (object?)null, page = (string?)null, go = (string?)null,
+                    title = Text["TourNeedsMountTitle"].Value,
+                    body = Text["TourNeedsMountBody", GS.Mounts.WebUI.ViewModels.AlertsViewModel.Label(slot), Text["TourTopic" + topic.Name].Value].Value
+                }
+            }, Labels(), _self, Here()).AsTask());
         return Quietly(() => Browsing.InvokeVoidAsync(
             "gsmTour.start", topic.Steps.Select(step => Describe(step, slot)), Labels(), _self, Here()).AsTask());
     }

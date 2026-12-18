@@ -2285,6 +2285,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourPecOptionsBody" xml:space="preserve"><value>Ce bouton retourne la carte sur ses options : combien de tours dure un enregistrement, le nombre d’harmoniques, la période de la vis, si le sens de PHD2 est inversé, son adresse, le gain, le décalage de phase et s’il faut lire à la connexion. Elle liste aussi les données dont le PEC a besoin de la monture et indique lesquelles manquent. Le même bouton remet la carte à l’endroit.</value></data>
   <data name="TourPecHelpTitle" xml:space="preserve"><value>Aide pas à pas</value></data>
   <data name="TourPecHelpBody" xml:space="preserve"><value>Ceci ouvre la fenêtre d’aide à sa section sur le PEC, avec toute la marche à suivre du premier enregistrement à la lecture, étape par étape.</value></data>
+  <data name="TourNeedsMountTitle" xml:space="preserve"><value>Connectez d’abord la monture</value></data>
+  <data name="TourNeedsMountBody" xml:space="preserve"><value>Cette visite porte sur un onglet qui n’apparaît que lorsqu’une monture est connectée, et {0} n’est pas connectée. Connectez-la, ouvrez l’onglet, puis choisissez de nouveau « {1} » dans le menu Visite.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>D'où viennent les lignes</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source choisit ce qui est lu : la vue en direct, qui montre ce qui se passe maintenant, ou l'un des fichiers journaux enregistrés dans le dossier de données. Un fichier enregistré est lu quand vous le choisissez ; appuyez sur Recharger pour le relire.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Emplacement</value></data>
