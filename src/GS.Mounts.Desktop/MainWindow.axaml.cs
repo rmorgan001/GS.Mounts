@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private bool _loaded;
     private bool _asked;
     private bool _unsaved;
+    private int _inFlight;
     private bool _following;
     private int _retries;
     private readonly List<PopOutWindow> _children = [];
@@ -61,20 +62,27 @@ public partial class MainWindow : Window
         if (Program.Instance is { } instance) instance.Requested += address => Dispatcher.UIThread.Post(() => Show(address));
         Web.NavigationCompleted += (_, e) =>
         {
-            Log.Write($"Navigated: {e.Request} success={e.IsSuccess}");
+            Log.Write($"Navigated: {ServerAddress.DescribePage(e.Request)} success={e.IsSuccess}");
+            var server = IsServer(e.Request);
+            // Loads of the server's own pages that are still going; a load that was replaced by a newer one ends
+            // before it, and is not the answer.
+            var last = _inFlight <= 1;
+            _inFlight = Math.Max(0, _inFlight - 1);
             if (e.IsSuccess)
             {
                 _loaded = true;
                 _asked = false;
+                _retries = 0;
+                _inFlight = 0;
                 HideUnreachable();
-                // An address the person typed is kept only once it has shown the page.
-                if (_unsaved)
+                // An address the person typed is kept only once the server at it has shown a page.
+                if (_unsaved && server)
                 {
                     _unsaved = false;
                     ServerAddress.Save(_origin);
                 }
             }
-            else if ((_asked || _retries >= MaxRetries) && !(Unreachable.IsVisible && RetryButton.IsEnabled))
+            else if (server && last && (_asked || _retries >= MaxRetries) && !(Unreachable.IsVisible && RetryButton.IsEnabled))
             {
                 // (Not while the message is already up for the person to read and edit: a late failure must not
                 // overwrite what they are typing.)
@@ -128,7 +136,11 @@ public partial class MainWindow : Window
             Log.Write($"Environment requested: {e.GetType().Name}");
             ConfigureEnvironment(e);
         };
-        Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {e.Request}");
+        Web.NavigationStarted += (_, e) =>
+        {
+            if (IsServer(e.Request)) _inFlight++;
+        };
+        Web.NavigationStarted += (_, e) => Log.Write($"Navigation started: {ServerAddress.DescribePage(e.Request)}");
         Web.NavigationStarted += (_, e) => GuardNavigation(e.Request, () => e.Cancel = true);
         FollowOnTop(this, Web);
         Web.NewWindowRequested += (_, e) =>
@@ -161,7 +173,7 @@ public partial class MainWindow : Window
         Activate();
         if (Uri.TryCreate(address, UriKind.Absolute, out var page) && IsServer(page) && page.AbsolutePath != "/")
         {
-            Log.Write($"Showing {page}");
+            Log.Write($"Showing {ServerAddress.DescribePage(page)}");
             Web.Navigate(page);
         }
     }
@@ -295,6 +307,8 @@ public partial class MainWindow : Window
     {
         Log.Write($"Giving up on the page; showing the unreachable message for {ServerAddress.Describe(_origin)}");
         _asked = false;
+        _unsaved = false;
+        _inFlight = 0;
         UnreachableDetail.Text = $"Nothing answered at {_origin}. Start the GreenSwamp Mounts server, or change the address if it uses another one, then press Retry.";
         UnreachableProblem.Text = "";
         // Typing in the box again is the person's own edit; the address shown is the one that failed.
@@ -354,7 +368,7 @@ public partial class MainWindow : Window
     // Pop-out pages (charts, the 3D view) open in a window of their own, like this one.
     private void OpenChild(Uri uri)
     {
-        Log.Write($"Pop-out requested: {uri} ({_children.Count} open)");
+        Log.Write($"Pop-out requested: {ServerAddress.DescribePage(uri)} ({_children.Count} open)");
         var window = new PopOutWindow(uri, GuardNavigation, _children.Count) { Icon = Icon };
         window.Closed += (_, _) => _children.Remove(window);
         _children.Add(window);

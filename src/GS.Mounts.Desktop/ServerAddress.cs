@@ -16,6 +16,9 @@ internal static class ServerAddress
     /// <summary>The address as the log may show it: scheme, host and port.</summary>
     public static string Describe(Uri address) => $"{address.Scheme}://{address.Host}:{address.Port}";
 
+    /// <summary>A page as the log may show it: the address and path, without user name, query or fragment.</summary>
+    public static string DescribePage(Uri? page) => page is null ? "(none)" : $"{Describe(page)}{page.AbsolutePath}";
+
     /// <summary>The saved address, or null if there is none or it cannot be read or is not a web address.</summary>
     public static Uri? Load()
     {
