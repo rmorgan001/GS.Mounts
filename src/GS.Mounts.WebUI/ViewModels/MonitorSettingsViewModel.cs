@@ -49,6 +49,9 @@ public sealed class MonitorSettingsViewModel : ObservableObject
 
     public bool StartMonitor { get; set; }
     public bool LogMonitor { get; set; }
+
+    /// <summary>What the live view shows is also written to its own file; set from the page's box, not the dialog.</summary>
+    public bool LiveToFile { get; private set; }
     public bool LogSession { get; set; }
 
     /// <summary>The refusal has been read.</summary>
@@ -81,14 +84,14 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         Fill(_devices, logging.Devices);
         Fill(_categories, logging.Categories);
         Fill(_types, logging.Types);
-        (StartMonitor, LogMonitor, LogSession) =
-            (logging.StartMonitor, logging.LogMonitor, logging.LogSession);
+        (StartMonitor, LogMonitor, LogSession, LiveToFile) =
+            (logging.StartMonitor, logging.LogMonitor, logging.LogSession, logging.LiveToFile);
         ErrorMessage = null;
     }
 
     /// <summary>
     /// Ticks what the session log takes: information, warnings and errors, from every device and category that anything
-    /// writes to; and the live monitor and its log have their own boxes on the page, so they are left as they are.
+    /// writes to; the monitor log is off, and the live view and its file have their own boxes on the page, so they are left as they are.
     /// Nothing is saved until asked.
     /// </summary>
     public void Reset()
@@ -97,7 +100,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         Fill(_devices, Devices);
         Fill(_categories, Categories);
         Fill(_types, [MonitorType.Information, MonitorType.Warning, MonitorType.Error]);
-        LogSession = true;
+        (LogMonitor, LogSession) = (false, true);
         ErrorMessage = null;
     }
 
@@ -107,11 +110,14 @@ public sealed class MonitorSettingsViewModel : ObservableObject
     /// <summary>The monitor log is on now, as saved: its files are being written.</summary>
     public bool MonitorLogOn => _setup.Get().Logging.LogMonitor;
 
+    /// <summary>The live view's file is on now, as saved.</summary>
+    public bool LiveToFileOn => _setup.Get().Logging.LiveToFile;
+
     /// <summary>Switches the live monitor on or off at once, leaving every other saved choice as it is.</summary>
     public void SetRunning(bool on) => SaveSwitch(logging => logging with { StartMonitor = on });
 
-    /// <summary>Switches writing to the monitor log file on or off at once, leaving every other saved choice as it is.</summary>
-    public void SetLogToFile(bool on) => SaveSwitch(logging => logging with { LogMonitor = on });
+    /// <summary>Switches writing the live view to its file on or off at once, leaving every other saved choice as it is.</summary>
+    public void SetLiveToFile(bool on) => SaveSwitch(logging => logging with { LiveToFile = on });
 
     private void SaveSwitch(Func<MonitorSettings, MonitorSettings> change)
     {
@@ -119,7 +125,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         {
             var settings = _setup.Get();
             _setup.Save(settings with { Logging = change(settings.Logging) });
-            (StartMonitor, LogMonitor) = (_setup.Get().Logging.StartMonitor, _setup.Get().Logging.LogMonitor);
+            (StartMonitor, LiveToFile) = (_setup.Get().Logging.StartMonitor, _setup.Get().Logging.LiveToFile);
             ErrorMessage = null;
         }
         catch (Exception e)
@@ -139,7 +145,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
                 Logging = new MonitorSettings
                 {
                     Devices = [.. _devices.Order()], Categories = [.. _categories.Order()],
-                    Types = [.. _types.Order()], StartMonitor = StartMonitor, LogMonitor = LogMonitor,
+                    Types = [.. _types.Order()], StartMonitor = StartMonitor, LogMonitor = LogMonitor, LiveToFile = LiveToFile,
                     LogSession = LogSession
                 }
             });

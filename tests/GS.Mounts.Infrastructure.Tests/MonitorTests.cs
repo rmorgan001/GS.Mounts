@@ -74,11 +74,24 @@ public sealed class MonitorTests : IDisposable
     {
         MountMonitor monitor;
         using (monitor = Open(Everything with { StartMonitor = false })) Log(monitor, MonitorType.Data, "traffic");
-        Lines("GSLiveLog").ShouldHaveSingleItem().ShouldEndWith("|traffic");
+        Lines("GSMonitorLog").ShouldHaveSingleItem().ShouldEndWith("|traffic");
         monitor.Recent().ShouldBeEmpty();
 
         using (monitor = Open(Everything with { LogMonitor = false })) Log(monitor, MonitorType.Data, "more");
         monitor.Recent().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void The_live_view_s_own_file_holds_what_the_live_view_shows_and_only_while_it_is_on()
+    {
+        MountMonitor monitor;
+        using (monitor = Open(Everything with { LogMonitor = false, LiveToFile = true })) Log(monitor, MonitorType.Data, "seen");
+        Lines("GSLiveLog").ShouldHaveSingleItem().ShouldEndWith("|seen");
+        Lines("GSMonitorLog").ShouldBeEmpty();
+
+        using (monitor = Open(Everything with { LogMonitor = false, LiveToFile = true, StartMonitor = false }))
+            Log(monitor, MonitorType.Data, "not seen");
+        Lines("GSLiveLog").ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -141,7 +154,7 @@ public sealed class MonitorTests : IDisposable
         Log(monitor, MonitorType.Error, "three");
         monitor.Dispose();
 
-        Ids(Lines("GSLiveLog")).ShouldBe(["00001", "00002", "00003"]);
+        Ids(Lines("GSMonitorLog")).ShouldBe(["00001", "00002", "00003"]);
         Ids(Lines("GSSessionLog")).ShouldBe(["00001", "00003"]);
         Ids(Lines("GSErrorLog")).ShouldBe(["00003"]);
         monitor.Recent().Select(e => e.Index).ShouldBe([1L, 2L, 3L]);
@@ -157,11 +170,11 @@ public sealed class MonitorTests : IDisposable
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, "the server");
         }
 
-        Directory.GetFiles(_folder.Path, "GSLiveLog*.txt").ShouldBeEmpty();
+        Directory.GetFiles(_folder.Path, "GSMonitorLog*.txt").ShouldBeEmpty();
         foreach (var (folder, slot) in new[] { ("Mount2Logs", 2), ("Mount3Logs", 3), ("ServerLogs", 0) })
-            Directory.GetFiles(Path.Combine(_folder.Path, folder), $"GSLiveLog{slot}-*.txt").ShouldHaveSingleItem();
+            Directory.GetFiles(Path.Combine(_folder.Path, folder), $"GSMonitorLog{slot}-*.txt").ShouldHaveSingleItem();
         // One entry to a mount's file.
-        File.ReadAllLines(Directory.GetFiles(Path.Combine(_folder.Path, "Mount2Logs"), "GSLiveLog*.txt").Single())
+        File.ReadAllLines(Directory.GetFiles(Path.Combine(_folder.Path, "Mount2Logs"), "GSMonitorLog*.txt").Single())
             .ShouldHaveSingleItem().ShouldContain("|two");
     }
 
@@ -218,7 +231,7 @@ public sealed class MonitorTests : IDisposable
 
         Lines("GSSessionLog").Length.ShouldBe(session);
         Lines("GSErrorLog").Length.ShouldBe(errors);
-        Lines("GSLiveLog").ShouldBeEmpty();
+        Lines("GSMonitorLog").ShouldBeEmpty();
     }
 
     [Fact]
@@ -254,7 +267,7 @@ public sealed class MonitorTests : IDisposable
         // The one left out of the view went to the session log, and took the number between.
         seen.Select(e => e.Index).ShouldBe([1L, 3L]);
         monitor.Recent().ShouldBe(seen);
-        Lines("GSLiveLog").Length.ShouldBe(2);
+        Lines("GSMonitorLog").Length.ShouldBe(2);
     }
 
     [Fact]

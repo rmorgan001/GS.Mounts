@@ -216,9 +216,13 @@
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
   <data name="LogSession" xml:space="preserve"><value>Session log</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Live view</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>Live view to file</value></data>
-  <data name="MonitorLogOn"><value>Live view to file is on</value></data>
-  <data name="TipMonitorLogOn"><value>Lines are being written to the live view log files, which grow large. Switch off Live view to file when it is no longer needed.</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Monitor log</value></data>
+  <data name="LiveToFile"><value>Live view to file</value></data>
+  <data name="TipLiveToFile"><value>Write the lines the live view shows to the live view log file, so it can be kept and sent to someone. It only writes while the live view is on.</value></data>
+  <data name="LiveToFileOn"><value>Live view to file is on</value></data>
+  <data name="TipLiveToFileOn"><value>Lines are being written to the live view log files, which grow large. Switch off Live view to file when it is no longer needed.</value></data>
+  <data name="MonitorLogOn"><value>Monitor log is on</value></data>
+  <data name="TipMonitorLogOn"><value>Lines are being written to the monitor log files, which grow large. Switch off Monitor log in the Monitor dialog when it is no longer needed.</value></data>
   <data name="Devices" xml:space="preserve"><value>Devices</value></data>
   <data name="Categories" xml:space="preserve"><value>Categories</value></data>
   <data name="Types" xml:space="preserve"><value>Types</value></data>
@@ -1326,7 +1330,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>How many seconds to wait for the receiver to send a position before giving up.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Use the GGA sentence, which carries the position and the height above sea level.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Use the RMC sentence, which carries the position, date and time.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>What the server and its mounts did, one line each. Source: the live view, or a log file from an earlier run. Slot, Devices, Category and Types narrow the lines shown. Reload reads a file again. Live view, at the top, switches the live view on, and Live view to file writes what it shows to the live view log file. Monitor chooses what is recorded.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>What the server and its mounts did, one line each. Source: the live view, or a log file from an earlier run. Slot, Devices, Category and Types narrow the lines shown. Reload reads a file again. Live view, at the top, switches the live view on, and Live view to file writes what it shows to the live view log file. Monitor chooses what is recorded and whether a monitor log is kept.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Problems and events the server has noticed. Unread shows what you have not marked read; All also shows what you have. The first list narrows the notices to the server or one mount, and the second to one severity. Mark all read and Clear read tidy the list; Export CSV saves it as a file.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Expand all</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Collapse all</value></data>
@@ -1376,7 +1380,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipLogsLevel" xml:space="preserve"><value>Show only lines of one type: Information, Warning, Error, Data (detailed traffic) or Debug (troubleshooting detail). Data and Debug appear only while the live view is on.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Write information, warnings and errors to the session log file, a new one for each run of the server. It is the first place to look when something went wrong, so leave it on.</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>Switch the live view on when the server starts, so that the detailed lines are collected from the beginning. It uses a little more memory and time, so switch it on to chase a problem rather than leave it on.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Write the lines the live view shows to the live view log file, so it can be kept and sent to someone. They are the lines that match the devices, categories and types set with the Monitor button. It works whether or not the live view is on.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Write the lines that match the ticked devices, categories and types to the monitor log file, so it can be kept and sent to someone. It works whether or not the live view is on.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>Which parts of the system the monitor collects lines from: the server itself, a telescope (its ASCOM and API calls and the mount traffic), or the user interface.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Which kinds of line the monitor keeps: the driver, the COM and API interfaces, server processes, commands to and replies from a mount, alignment, and anything else.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Which levels the monitor keeps. Information, Warning and Error are the ones that matter day to day; Data (detailed traffic) and Debug (troubleshooting detail) are very busy and are for chasing a problem.</value></data>
@@ -2219,7 +2223,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>The error log</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… holds only the errors, so a problem can be found without reading a whole session. Every error in the session log is here too, with the same number. It is always written.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>The live view and chart logs</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… keeps what the live view shows, with its filters: much more detail, and large. It is off until “Live view to file” is ticked at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page in the menu reads all of these, the live view too.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page in the menu reads all of these, the live view too.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies of your settings</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings holds the newest copy of your settings and sites, and BackupSettings the last 20. A copy is taken at every start, after each save, before an upgrade, and at a clean exit, so a bad change can be put back. They hold your site locations.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>The support package</value></data>

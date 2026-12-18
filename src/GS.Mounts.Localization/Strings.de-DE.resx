@@ -216,9 +216,13 @@
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
   <data name="LogSession" xml:space="preserve"><value>Sitzungsprotokoll</value></data>
   <data name="StartMonitor" xml:space="preserve"><value>Live-Ansicht</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>Live-Ansicht in Datei</value></data>
-  <data name="MonitorLogOn"><value>Live-Ansicht in Datei ist an</value></data>
-  <data name="TipMonitorLogOn"><value>Zeilen werden in die Protokolldateien der Live-Ansicht geschrieben, die groß werden. Schalten Sie „Live-Ansicht in Datei“ aus, wenn Sie es nicht mehr brauchen.</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Monitorprotokoll</value></data>
+  <data name="LiveToFile"><value>Live-Ansicht in Datei</value></data>
+  <data name="TipLiveToFile"><value>Die Zeilen, die die Live-Ansicht zeigt, in die Protokolldatei der Live-Ansicht schreiben, damit sie aufbewahrt und weitergegeben werden können. Es schreibt nur, solange die Live-Ansicht an ist.</value></data>
+  <data name="LiveToFileOn"><value>Live-Ansicht in Datei ist an</value></data>
+  <data name="TipLiveToFileOn"><value>Zeilen werden in die Protokolldateien der Live-Ansicht geschrieben, die groß werden. Schalten Sie „Live-Ansicht in Datei“ aus, wenn Sie es nicht mehr brauchen.</value></data>
+  <data name="MonitorLogOn"><value>Monitorprotokoll ist an</value></data>
+  <data name="TipMonitorLogOn"><value>Zeilen werden in die Dateien des Monitorprotokolls geschrieben, die groß werden. Schalten Sie „Monitorprotokoll“ im Dialog Monitor aus, wenn Sie es nicht mehr brauchen.</value></data>
   <data name="Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Categories" xml:space="preserve"><value>Kategorien</value></data>
   <data name="Types" xml:space="preserve"><value>Typen</value></data>
@@ -1326,7 +1330,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Wie viele Sekunden auf eine Position des Empfängers gewartet wird, bevor aufgegeben wird.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Den GGA-Satz verwenden; er enthält die Position und die Höhe über dem Meer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Den RMC-Satz verwenden; er enthält Position, Datum und Uhrzeit.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: die Live-Ansicht oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Live-Ansicht oben schaltet die Live-Ansicht ein, und Live-Ansicht in Datei schreibt, was sie zeigt, in die Protokolldatei der Live-Ansicht. Monitor legt fest, was aufgezeichnet wird.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: die Live-Ansicht oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Live-Ansicht oben schaltet die Live-Ansicht ein, und Live-Ansicht in Datei schreibt, was sie zeigt, in die Protokolldatei der Live-Ansicht. Monitor legt fest, was aufgezeichnet wird und ob ein Monitorprotokoll geführt wird.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Die erste Liste beschränkt die Hinweise auf den Server oder eine Montierung, die zweite auf eine Schwere. Alle gelesen und Gelesene löschen räumen die Liste auf; CSV exportieren speichert sie als Datei.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
@@ -1376,7 +1380,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipLogsLevel" xml:space="preserve"><value>Nur Zeilen eines Typs zeigen: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug erscheinen nur, solange die Live-Ansicht an ist.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Informationen, Warnungen und Fehler in die Sitzungsprotokolldatei schreiben, bei jedem Start des Servers in eine neue. Hier schaut man zuerst nach, wenn etwas schiefging; deshalb eingeschaltet lassen.</value></data>
   <data name="TipStartMonitor" xml:space="preserve"><value>Die Live-Ansicht beim Start des Servers einschalten, damit die ausführlichen Zeilen von Anfang an gesammelt werden. Sie braucht etwas mehr Speicher und Zeit; schalten Sie sie zur Fehlersuche ein, statt sie dauerhaft laufen zu lassen.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Die Zeilen, die die Live-Ansicht zeigt, in die Protokolldatei der Live-Ansicht schreiben, damit sie aufbewahrt und weitergegeben werden können. Es sind die Zeilen, die zu den mit der Schaltfläche Monitor gewählten Geräten, Kategorien und Typen passen. Es wirkt mit oder ohne eingeschaltete Live-Ansicht.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Die Zeilen, die zu den angekreuzten Geräten, Kategorien und Typen passen, in die Monitor-Protokolldatei schreiben, damit sie aufbewahrt und weitergegeben werden können. Es wirkt mit oder ohne eingeschaltete Live-Ansicht.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>Von welchen Teilen des Systems der Monitor Zeilen sammelt: vom Server selbst, von einem Teleskop (ASCOM- und API-Aufrufe sowie Montierungsverkehr) oder von der Benutzeroberfläche.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Welche Arten von Zeilen der Monitor behält: Treiber, COM- und API-Schnittstellen, Serverprozesse, Befehle an die Montierung und ihre Antworten, Ausrichtung und alles Übrige.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Welche Stufen der Monitor behält. Information, Warnung und Fehler sind im Alltag wichtig; Daten (ausführlicher Verkehr) und Debug (Fehlersuche) sind sehr umfangreich und dienen der Fehlersuche.</value></data>
@@ -2219,7 +2223,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Das Fehlerprotokoll</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… enthält nur die Fehler, damit man ein Problem findet, ohne eine ganze Sitzung zu lesen. Jeder Fehler steht auch im Sitzungsprotokoll, mit derselben Nummer. Es wird immer geschrieben.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>Live-Ansicht- und Diagrammprotokolle</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… hält fest, was die Live-Ansicht mit ihren Filtern zeigt: viel mehr Einzelheiten und entsprechend groß. Es ist aus, bis oben auf der Seite Protokolle „Live-Ansicht in Datei“ angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch die Live-Ansicht.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was die Monitor-Auswahl ergibt, und GSLiveLog…, was die Live-Ansicht zeigt: viel mehr Einzelheiten und entsprechend groß. Beide sind aus, bis „Monitorprotokoll“ im Dialog Monitor oder „Live-Ansicht in Datei“ oben auf der Seite Protokolle angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch die Live-Ansicht.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Kopien Ihrer Einstellungen</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings enthält die neueste Kopie Ihrer Einstellungen und Orte, BackupSettings die letzten 20. Eine Kopie entsteht bei jedem Start, nach jedem Speichern, vor einem Upgrade und bei einem sauberen Beenden, sodass sich eine schlechte Änderung zurücknehmen lässt. Sie enthalten Ihre Standorte.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Das Support-Paket</value></data>
