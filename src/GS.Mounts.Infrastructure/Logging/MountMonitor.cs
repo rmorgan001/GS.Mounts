@@ -268,7 +268,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         if (entry.Type is MonitorType.Warning or MonitorType.Error)
             Guard(() => Alerted?.Invoke(this, entry));
 
-        if (logged) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
+        if (logged) FileOf(_monitors, "GSLiveLog", entry.Slot).Write(entry);
         if (!shown) return;
         lock (_recent)
         {
@@ -330,7 +330,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         var limit = DateTime.UtcNow.AddDays(-days);
         // GSServer's names and its measure of age. Its chart logs are GSPlotChartLog and GSPulsesChartLog.
         foreach (var name in new[]
-                     { "GSSessionLog", "GSErrorLog", "GSChartingLog", "GSMonitorLog", "GSPlotChartLog", "GSPulsesChartLog" })
+                     { "GSSessionLog", "GSErrorLog", "GSChartingLog", "GSMonitorLog", "GSLiveLog", "GSPlotChartLog", "GSPulsesChartLog" })
         foreach (var path in Directory.GetFiles(directory, name + "*.txt", SearchOption.AllDirectories))
         {
             Guard(() =>

@@ -88,7 +88,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
 
     /// <summary>
     /// Ticks what the session log takes: information, warnings and errors, from every device and category that anything
-    /// writes to; the monitor's log is off. The live monitor has its own box on the page, so it is left as it is.
+    /// writes to; and the live monitor and its log have their own boxes on the page, so they are left as they are.
     /// Nothing is saved until asked.
     /// </summary>
     public void Reset()
@@ -97,7 +97,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         Fill(_devices, Devices);
         Fill(_categories, Categories);
         Fill(_types, [MonitorType.Information, MonitorType.Warning, MonitorType.Error]);
-        (LogMonitor, LogSession) = (false, true);
+        LogSession = true;
         ErrorMessage = null;
     }
 
@@ -108,13 +108,18 @@ public sealed class MonitorSettingsViewModel : ObservableObject
     public bool MonitorLogOn => _setup.Get().Logging.LogMonitor;
 
     /// <summary>Switches the live monitor on or off at once, leaving every other saved choice as it is.</summary>
-    public void SetRunning(bool on)
+    public void SetRunning(bool on) => SaveSwitch(logging => logging with { StartMonitor = on });
+
+    /// <summary>Switches writing to the monitor log file on or off at once, leaving every other saved choice as it is.</summary>
+    public void SetLogToFile(bool on) => SaveSwitch(logging => logging with { LogMonitor = on });
+
+    private void SaveSwitch(Func<MonitorSettings, MonitorSettings> change)
     {
         try
         {
             var settings = _setup.Get();
-            _setup.Save(settings with { Logging = settings.Logging with { StartMonitor = on } });
-            StartMonitor = on;
+            _setup.Save(settings with { Logging = change(settings.Logging) });
+            (StartMonitor, LogMonitor) = (_setup.Get().Logging.StartMonitor, _setup.Get().Logging.LogMonitor);
             ErrorMessage = null;
         }
         catch (Exception e)

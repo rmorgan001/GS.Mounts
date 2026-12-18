@@ -80,7 +80,8 @@ public sealed class LogsPageTests : IDisposable
         int? slot, MonitorDevice? device, MonitorCategory? category, MonitorType? type, string expected)
     {
         Write();
-        var view = new LogsViewModel(Source) { Slot = slot };
+        var view = new LogsViewModel(Source);
+        if (slot is { } s) view.Slots.Add(s);
         if (device is { } d) view.Devices.Add(d);
         if (category is { } c) view.Categories.Add(c);
         if (type is { } t) view.Types.Add(t);
@@ -88,6 +89,47 @@ public sealed class LogsPageTests : IDisposable
         view.Refresh();
 
         string.Join(",", view.Entries.Select(e => e.Message)).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void What_was_ticked_is_given_back_and_what_is_not_understood_is_left_out()
+    {
+        Write();
+        var view = new LogsViewModel(Source);
+        view.Slots.Add(2);
+        view.Devices.Add(MonitorDevice.Telescope);
+        view.Categories.Add(MonitorCategory.Driver);
+        view.Types.Add(MonitorType.Warning);
+        var kept = view.Remember();
+
+        var again = new LogsViewModel(Source);
+        again.Restore(kept);
+        again.Slots.ShouldBe([2]);
+        again.Devices.ShouldBe([MonitorDevice.Telescope]);
+        again.Categories.ShouldBe([MonitorCategory.Driver]);
+        again.Types.ShouldBe([MonitorType.Warning]);
+
+        again.Restore("""{"Slots":[1],"Devices":["Nothing"],"Categories":null,"Types":["Error"]}""");
+        again.Slots.ShouldBe([1]);
+        again.Devices.ShouldBeEmpty();
+        again.Categories.ShouldBeEmpty();
+        again.Types.ShouldBe([MonitorType.Error]);
+
+        again.Restore("not json");
+        again.Slots.ShouldBe([1]);
+    }
+
+    [Fact]
+    public void Several_slots_show_the_lines_of_any_of_them()
+    {
+        Write();
+        var view = new LogsViewModel(Source);
+        view.Slots.Add(0);
+        view.Slots.Add(2);
+
+        view.Refresh();
+
+        string.Join(",", view.Entries.Select(e => e.Message)).ShouldBe("started,careful | now");
     }
 
     [Fact]
@@ -130,8 +172,8 @@ public sealed class LogsPageTests : IDisposable
         Write();
         var source = Source;
         // Each mount's monitor log is in its own folder; this is the server's.
-        SessionHarness.Until(() => source.Files().Any(f => f.StartsWith("GSMonitorLog0-")), "the files");
-        var file = source.Files().Single(f => f.StartsWith("GSMonitorLog0-"));
+        SessionHarness.Until(() => source.Files().Any(f => f.StartsWith("GSLiveLog0-")), "the files");
+        var file = source.Files().Single(f => f.StartsWith("GSLiveLog0-"));
         var view = new LogsViewModel(source) { File = file };
 
         SessionHarness.Until(() =>
@@ -190,7 +232,7 @@ public sealed class LogsPageTests : IDisposable
 
         var page = await client.GetStringAsync("/logs");
 
-        page.ShouldContain("Live monitor");
+        page.ShouldContain("Live view");
         page.ShouldContain("careful | now");
         page.ShouldContain("<th>ID</th>");
         page.ShouldContain("<td>00001</td>");

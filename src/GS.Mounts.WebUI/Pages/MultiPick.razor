@@ -1,4 +1,4 @@
-@typeparam T where T : struct, Enum
+@typeparam T where T : notnull
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
 
@@ -7,11 +7,11 @@
     <details class="multi">
         <summary>@Summary</summary>
         <div class="multi-list">
-            @foreach (var value in Enum.GetValues<T>())
+            @foreach (var value in Options)
             {
                 <label class="check">
                     <input type="checkbox" checked="@Selected.Contains(value)"
-                           @onchange="e => Toggle(value, e.Value is true)" /> @value
+                           @onchange="e => Toggle(value, e.Value is true)" /> @Name(value)
                 </label>
             }
         </div>
@@ -21,15 +21,23 @@
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
 
+    /// <summary>The choices, in the order shown.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<T> Options { get; set; } = null!;
+
     /// <summary>What is ticked; the view model's own set.</summary>
     [Parameter, EditorRequired] public ISet<T> Selected { get; set; } = null!;
+
+    /// <summary>How a choice is written; its own text if not given.</summary>
+    [Parameter] public Func<T, string>? Display { get; set; }
 
     /// <summary>Told after each tick.</summary>
     [Parameter] public EventCallback Changed { get; set; }
 
+    private string Name(T value) => Display?.Invoke(value) ?? value.ToString() ?? "";
+
     private string Summary => Selected.Count == 0
         ? Text["All"].Value
-        : string.Join(", ", Enum.GetValues<T>().Where(Selected.Contains));
+        : string.Join(", ", Options.Where(Selected.Contains).Select(Name));
 
     private async Task Toggle(T value, bool on)
     {

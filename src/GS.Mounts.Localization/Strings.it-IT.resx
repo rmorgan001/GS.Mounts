@@ -215,10 +215,10 @@
   <data name="ClockOffset" xml:space="preserve"><value>Anticipo su Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
   <data name="LogSession" xml:space="preserve"><value>Log di sessione</value></data>
-  <data name="StartMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>Log del monitor</value></data>
-  <data name="MonitorLogOn"><value>Log del monitor attivo</value></data>
-  <data name="TipMonitorLogOn"><value>Le righe vengono scritte nei file del log del monitor, che diventano grandi. Disattivalo sotto Monitor quando non serve più.</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>Vista live</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Vista live su file</value></data>
+  <data name="MonitorLogOn"><value>Vista live su file attiva</value></data>
+  <data name="TipMonitorLogOn"><value>Le righe vengono scritte nei file di registro della vista live, che diventano grandi. Disattiva «Vista live su file» quando non serve più.</value></data>
   <data name="Devices" xml:space="preserve"><value>Dispositivi</value></data>
   <data name="Categories" xml:space="preserve"><value>Categorie</value></data>
   <data name="Types" xml:space="preserve"><value>Tipi</value></data>
@@ -226,12 +226,12 @@
   <data name="SupportGoFundMe" xml:space="preserve"><value>Sostieni su GoFundMe</value></data>
   <data name="SupportGoFundMeTip" xml:space="preserve"><value>Sostieni il progetto GSServer su GoFundMe (si apre in una nuova scheda)</value></data>
   <data name="Source" xml:space="preserve"><value>Origine</value></data>
-  <data name="LiveMonitor" xml:space="preserve"><value>Monitor in tempo reale</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>Vista live</value></data>
   <data name="Slot" xml:space="preserve"><value>Slot</value></data>
   <data name="All" xml:space="preserve"><value>Tutti</value></data>
   <data name="Level" xml:space="preserve"><value>Livello</value></data>
   <data name="Reload" xml:space="preserve"><value>Ricarica</value></data>
-  <data name="MonitorStopped" xml:space="preserve"><value>Il monitor in tempo reale è spento. Si accende in</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>La vista live è spenta. Si accende con la casella Vista live in alto nella pagina; cosa mostra si sceglie in</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} voci su {1}, le più recenti per prime.</value></data>
   <data name="Method" xml:space="preserve"><value>Metodo</value></data>
   <data name="Time" xml:space="preserve"><value>Ora</value></data>
@@ -748,7 +748,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintImportBack" xml:space="preserve"><value>Torna al passo precedente</value></data>
   <data name="HintLogsAll" xml:space="preserve"><value>Mostra di nuovo tutte le voci</value></data>
   <data name="HintLogsReload" xml:space="preserve"><value>Rileggi il registro</value></data>
-  <data name="HintMonitor" xml:space="preserve"><value>Apri il monitor in tempo reale</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>Scegli cosa mostra e registra la vista live</value></data>
   <data name="HintSaveView" xml:space="preserve"><value>Memorizza questa vista del modello</value></data>
   <data name="HintRaHours" xml:space="preserve"><value>Mostra l’ascensione retta in ore</value></data>
   <data name="HintRaDegrees" xml:space="preserve"><value>Mostra l’ascensione retta in gradi</value></data>
@@ -1326,7 +1326,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Quanti secondi attendere una posizione dal ricevitore prima di rinunciare.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Usa la frase GGA, che contiene la posizione e l'altezza sul livello del mare.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Usa la frase RMC, che contiene posizione, data e ora.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Cosa hanno fatto il server e le sue montature, una riga per voce. Origine: il monitor in tempo reale o un file di registro di un'esecuzione precedente. Slot, Dispositivi, Categoria e Tipi restringono le righe mostrate. Ricarica rilegge un file. Monitor sceglie cosa registra il monitor in tempo reale e se lo scrive anche in un file.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Cosa hanno fatto il server e le sue montature, una riga per voce. Origine: la vista live o un file di registro di un'esecuzione precedente. Slot, Dispositivi, Categoria e Tipi restringono le righe mostrate. Ricarica rilegge un file. Vista live, in alto, attiva la vista live, e Vista live su file scrive ciò che mostra nel file di registro della vista live. Monitor sceglie cosa viene registrato.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Problemi ed eventi rilevati dal server. Non lette mostra ciò che non hai segnato come letto; Tutte mostra anche il resto. Il primo elenco limita le notifiche al server o a una montatura, il secondo a una gravità. Segna tutte come lette e Cancella le lette riordinano l'elenco; Esporta CSV lo salva in un file.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Espandi tutto</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Comprimi tutto</value></data>
@@ -1369,14 +1369,14 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipChartPulseScale" xml:space="preserve"><value>L'unità in cui è disegnato ogni impulso di guida: i secondi d'arco percorsi, la sua durata in millisecondi o i passi motore compiuti.</value></data>
   <data name="TipChartPulseLogging" xml:space="preserve"><value>Scrive ogni impulso di guida nel file di registro oltre a disegnarlo, così i dati si potranno aprire poi in un foglio di calcolo.</value></data>
   <data name="TipChartSeries" xml:space="preserve"><value>Mostra o nasconde questa linea e scegli il colore, come è disegnata (linea, colonne, gradini o punti), la dimensione dei punti e se è capovolta.</value></data>
-  <data name="TipLogsSource" xml:space="preserve"><value>Quale registro leggere: il monitor in tempo reale, che mostra ciò che accade ora, oppure uno dei file di registro nella cartella dei dati.</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>Quale registro leggere: la vista live, che mostra cosa succede adesso, o uno dei file di registro salvati nella cartella dei dati.</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>Mostra solo le righe di una montatura o del server stesso. Tutti mostra ogni montatura e il server insieme.</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>Mostra solo un tipo di righe: il driver, le interfacce COM e API, il lavoro del server stesso, i comandi alla montatura e le sue risposte, oppure l'allineamento.</value></data>
   <data name="TipLogsDevices" xml:space="preserve"><value>Mostra solo le righe di un dispositivo: il server stesso, un telescopio (chiamate ASCOM e API e traffico con la montatura) o l'interfaccia utente.</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>Mostra solo le righe di un tipo: Informazione, Avviso, Errore, Dati (traffico dettagliato) o Debug (dettagli per la diagnosi). Dati e Debug compaiono solo mentre il monitor in tempo reale è attivo.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Mostra solo le righe di un tipo: Informazione, Avviso, Errore, Dati (traffico dettagliato) o Debug (dettagli per la diagnosi). Dati e Debug compaiono solo mentre la vista live è attiva.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Scrive informazioni, avvisi ed errori nel file di registro della sessione, uno nuovo a ogni avvio del server. È il primo posto dove guardare quando qualcosa va storto, quindi lascialo attivo.</value></data>
-  <data name="TipStartMonitor" xml:space="preserve"><value>Avvia il monitor in tempo reale all'avvio del server, così le righe dettagliate vengono raccolte fin dall'inizio. Usa un po' più di memoria e di tempo: attivalo per cercare un problema, non lasciarlo sempre acceso.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Scrive le righe che corrispondono a dispositivi, categorie e tipi selezionati nel file di registro del monitor, così si possono conservare e inviare a qualcuno. Funziona con o senza il monitor in tempo reale.</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>Attiva la vista live all'avvio del server, così le righe dettagliate vengono raccolte fin dall'inizio. Usa un po' più di memoria e di tempo: attivala per cercare un problema, non lasciarla sempre accesa.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Scrive nel file di registro della vista live le righe che mostra, così si possono conservare e inviare a qualcuno. Sono le righe che corrispondono a dispositivi, categorie e tipi scelti con il pulsante Monitor. Funziona con la vista live attiva o no.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>Da quali parti del sistema il monitor raccoglie righe: il server stesso, un telescopio (le sue chiamate ASCOM e API e il traffico con la montatura) oppure l'interfaccia utente.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Quali tipi di righe conserva il monitor: driver, interfacce COM e API, processi del server, comandi alla montatura e sue risposte, allineamento e tutto il resto.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Quali livelli conserva il monitor. Informazione, Avviso ed Errore sono quelli che contano ogni giorno; Dati (traffico dettagliato) e Debug (diagnosi) sono molto fitti e servono per cercare un problema.</value></data>
@@ -2218,8 +2218,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourLogSessionBody" xml:space="preserve"><value>GSSessionLog… racconta una sessione: cosa si è connesso, cosa si è mosso, e ogni avviso ed errore, una riga ciascuno. Inizia con le impostazioni con cui la montatura è stata avviata. A ogni avvio viene creato un nuovo file, con data e ora nel nome. È attivo per impostazione predefinita; «Log di sessione» nella pagina Impostazioni lo disattiva. Ogni riga riporta: ora, un numero che identifica la voce in ogni registro, la montatura, poi l’argomento e il messaggio. Gli strumenti di registro di GSServer possono leggerlo.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Il registro degli errori</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… contiene solo gli errori, per trovare un problema senza leggere un’intera sessione. Ogni errore è anche nel registro di sessione, con lo stesso numero. Viene sempre scritto.</value></data>
-  <data name="TourLogMonitorTitle" xml:space="preserve"><value>I registri del monitor e dei grafici</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserva ciò che il monitor mostra, con i suoi filtri: molti più dettagli, e quindi grande. È disattivato finché «Log del monitor» non è selezionato nella pagina Impostazioni. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log del menu legge tutto questo, anche il monitor in tempo reale.</value></data>
+  <data name="TourLogMonitorTitle" xml:space="preserve"><value>I registri della vista live e dei grafici</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… conserva ciò che la vista live mostra, con i suoi filtri: molti più dettagli, e quindi grande. È disattivato finché «Vista live su file» non è selezionato in alto nella pagina Log. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log del menu legge tutto questo, anche la vista live.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copie delle tue impostazioni</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contiene la copia più recente delle tue impostazioni e dei siti, e BackupSettings le ultime 20. Una copia viene fatta a ogni avvio, dopo ogni salvataggio, prima di un aggiornamento e a una chiusura regolare, così una modifica sbagliata si può annullare. Contengono le posizioni dei tuoi siti.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Il pacchetto di assistenza</value></data>

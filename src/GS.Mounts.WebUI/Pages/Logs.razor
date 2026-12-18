@@ -2,8 +2,10 @@
 @page "/logs"
 @implements IDisposable
 @inject IServiceProvider Services
+@inject IJSRuntime Browser
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
+@using Microsoft.JSInterop
 @using GS.Mounts.Abstractions.Monitoring
 @using GS.Mounts.Abstractions.Settings
 
@@ -16,6 +18,12 @@
                 <label class="check">
                     <input type="checkbox" checked="@_monitor.Running" @onchange="e => SetRunning(e.Value is true)" />
                     @Text["StartMonitor"]
+                </label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
+                <label class="check">
+                    <input type="checkbox" checked="@_monitor.MonitorLogOn" @onchange="e => SetLogToFile(e.Value is true)" />
+                    @Text["LogMonitor"]
                 </label>
             </FieldHelp>
             @if (_monitor.MonitorLogOn)
@@ -47,25 +55,17 @@
             </label>
         </FieldHelp>
         <FieldHelp About="@(Text["Slot"])" Note="@Text["TipLogsSlot"]">
-            <label class="multi-label">@Text["Slot"]
-                <select @onchange="e => Show(() => _view.Slot = int.TryParse(e.Value?.ToString(), out var s) ? s : null)">
-                    <option value="">@Text["All"]</option>
-                    <option value="0">@Text["Server"]</option>
-                    @for (var number = 1; number <= SlotSettings.SlotCount; number++)
-                    {
-                        <option value="@number">@Text["Mount", number]</option>
-                    }
-                </select>
-            </label>
+            <MultiPick T="int" Label="@Text["Slot"]" Options="_slots" Display="SlotName" Selected="_view.Slots"
+                       Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Devices"])" Note="@Text["TipLogsDevices"]">
-            <MultiPick T="MonitorDevice" Label="@Text["Devices"]" Selected="_view.Devices" Changed="() => _view.Refresh()" />
+            <MultiPick T="MonitorDevice" Label="@Text["Devices"]" Options="Enum.GetValues<MonitorDevice>()" Selected="_view.Devices" Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Category"])" Note="@Text["TipLogsCategory"]">
-            <MultiPick T="MonitorCategory" Label="@Text["Category"]" Selected="_view.Categories" Changed="() => _view.Refresh()" />
+            <MultiPick T="MonitorCategory" Label="@Text["Category"]" Options="Enum.GetValues<MonitorCategory>()" Selected="_view.Categories" Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Types"])" Note="@Text["TipLogsLevel"]">
-            <MultiPick T="MonitorType" Label="@Text["Types"]" Selected="_view.Types" Changed="() => _view.Refresh()" />
+            <MultiPick T="MonitorType" Label="@Text["Types"]" Options="Enum.GetValues<MonitorType>()" Selected="_view.Types" Changed="FiltersChanged" />
         </FieldHelp>
         @if (_view.File.Length > 0)
         {
@@ -123,9 +123,6 @@
                 <div class="row">
                     <FieldHelp About="@(Text["LogSession"])" Note="@Text["TipLogSession"]">
                         <label class="check"><input type="checkbox" @bind="_monitor.LogSession" /> @Text["LogSession"]</label>
-                    </FieldHelp>
-                    <FieldHelp About="@(Text["LogMonitor"])" Note="@Text["TipLogMonitor"]">
-                        <label class="check"><input type="checkbox" @bind="_monitor.LogMonitor" /> @Text["LogMonitor"]</label>
                     </FieldHelp>
                 </div>
                 <FieldHelp About="@(Text["Devices"])" Note="@Text["TipMonitorDevices"]">
@@ -202,9 +199,40 @@
         _view.Refresh();
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && _view is not null) _ = KeepCurrent();
+        if (!firstRender || _view is null) return;
+        try
+        {
+            // What was ticked last time, kept by this browser.
+            _view.Restore(await Browser.InvokeAsync<string?>("gsmWindow.keptText", Kept));
+            _view.Refresh();
+            StateHasChanged();
+        }
+        catch (JSException)
+        {
+            // Nothing can be kept here; the filters start as all.
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+        _ = KeepCurrent();
+    }
+
+    private const string Kept = "gsm-logs-filters";
+
+    private async Task FiltersChanged()
+    {
+        _view!.Refresh();
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.keep", Kept, _view.Remember());
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
+        {
+            // Not kept; it still shows what was ticked.
+        }
     }
 
     // Only the live monitor moves by itself; a file is read when asked for.
@@ -241,6 +269,12 @@
         _monitorShown = false;
         _view!.Refresh();
     }
+
+    private static readonly IReadOnlyList<int> _slots = [.. Enumerable.Range(0, SlotSettings.SlotCount + 1)];
+
+    private string SlotName(int slot) => slot == 0 ? Text["Server"].Value : Text["Mount", slot].Value;
+
+    private void SetLogToFile(bool on) => _monitor!.SetLogToFile(on);
 
     private void SetRunning(bool on)
     {

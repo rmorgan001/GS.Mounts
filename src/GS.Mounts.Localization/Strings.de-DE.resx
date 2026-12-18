@@ -215,10 +215,10 @@
   <data name="ClockOffset" xml:space="preserve"><value>Vorsprung vor Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
   <data name="LogSession" xml:space="preserve"><value>Sitzungsprotokoll</value></data>
-  <data name="StartMonitor" xml:space="preserve"><value>Live-Monitor</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>Monitorprotokoll</value></data>
-  <data name="MonitorLogOn"><value>Monitorprotokoll ist an</value></data>
-  <data name="TipMonitorLogOn"><value>Zeilen werden in die Dateien des Monitorprotokolls geschrieben, die groß werden. Schalten Sie es unter Monitor aus, wenn Sie es nicht mehr brauchen.</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>Live-Ansicht</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Live-Ansicht in Datei</value></data>
+  <data name="MonitorLogOn"><value>Live-Ansicht in Datei ist an</value></data>
+  <data name="TipMonitorLogOn"><value>Zeilen werden in die Protokolldateien der Live-Ansicht geschrieben, die groß werden. Schalten Sie „Live-Ansicht in Datei“ aus, wenn Sie es nicht mehr brauchen.</value></data>
   <data name="Devices" xml:space="preserve"><value>Geräte</value></data>
   <data name="Categories" xml:space="preserve"><value>Kategorien</value></data>
   <data name="Types" xml:space="preserve"><value>Typen</value></data>
@@ -226,12 +226,12 @@
   <data name="SupportGoFundMe" xml:space="preserve"><value>Auf GoFundMe unterstützen</value></data>
   <data name="SupportGoFundMeTip" xml:space="preserve"><value>Das GSServer-Projekt auf GoFundMe unterstützen (öffnet in neuem Tab)</value></data>
   <data name="Source" xml:space="preserve"><value>Quelle</value></data>
-  <data name="LiveMonitor" xml:space="preserve"><value>Live-Monitor</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>Live-Ansicht</value></data>
   <data name="Slot" xml:space="preserve"><value>Steckplatz</value></data>
   <data name="All" xml:space="preserve"><value>Alle</value></data>
   <data name="Level" xml:space="preserve"><value>Stufe</value></data>
   <data name="Reload" xml:space="preserve"><value>Neu laden</value></data>
-  <data name="MonitorStopped" xml:space="preserve"><value>Der Live-Monitor ist ausgeschaltet. Eingeschaltet wird er unter</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>Die Live-Ansicht ist ausgeschaltet. Einschalten mit dem Kästchen Live-Ansicht oben auf der Seite; was sie zeigt, wird festgelegt unter</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} von {1} Einträgen, neueste zuerst.</value></data>
   <data name="Method" xml:space="preserve"><value>Methode</value></data>
   <data name="Time" xml:space="preserve"><value>Zeit</value></data>
@@ -748,7 +748,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintImportBack" xml:space="preserve"><value>Einen Schritt zurück</value></data>
   <data name="HintLogsAll" xml:space="preserve"><value>Wieder alle Einträge zeigen</value></data>
   <data name="HintLogsReload" xml:space="preserve"><value>Das Protokoll neu lesen</value></data>
-  <data name="HintMonitor" xml:space="preserve"><value>Den Live-Monitor öffnen</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>Festlegen, was die Live-Ansicht zeigt und aufzeichnet</value></data>
   <data name="HintSaveView" xml:space="preserve"><value>Diese Ansicht des Modells merken</value></data>
   <data name="HintRaHours" xml:space="preserve"><value>Rektaszension in Stunden zeigen</value></data>
   <data name="HintRaDegrees" xml:space="preserve"><value>Rektaszension in Grad zeigen</value></data>
@@ -1326,7 +1326,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Wie viele Sekunden auf eine Position des Empfängers gewartet wird, bevor aufgegeben wird.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Den GGA-Satz verwenden; er enthält die Position und die Höhe über dem Meer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Den RMC-Satz verwenden; er enthält Position, Datum und Uhrzeit.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: der Live-Monitor oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Monitor legt fest, was der Live-Monitor aufzeichnet und ob er auch in eine Datei schreibt.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: die Live-Ansicht oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Live-Ansicht oben schaltet die Live-Ansicht ein, und Live-Ansicht in Datei schreibt, was sie zeigt, in die Protokolldatei der Live-Ansicht. Monitor legt fest, was aufgezeichnet wird.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Die erste Liste beschränkt die Hinweise auf den Server oder eine Montierung, die zweite auf eine Schwere. Alle gelesen und Gelesene löschen räumen die Liste auf; CSV exportieren speichert sie als Datei.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
@@ -1369,14 +1369,14 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipChartPulseScale" xml:space="preserve"><value>Die Einheit, in der jeder Korrekturimpuls gezeichnet wird: die bewegten Bogensekunden, seine Dauer in Millisekunden oder die bewegten Motorschritte.</value></data>
   <data name="TipChartPulseLogging" xml:space="preserve"><value>Jeden Korrekturimpuls zusätzlich zum Zeichnen in die Protokolldatei schreiben, damit sich die Daten später in einer Tabellenkalkulation öffnen lassen.</value></data>
   <data name="TipChartSeries" xml:space="preserve"><value>Diese Linie ein- oder ausblenden und ihre Farbe, die Darstellung (Linie, Säulen, Stufen oder Punkte), die Punktgröße und das Spiegeln nach unten wählen.</value></data>
-  <data name="TipLogsSource" xml:space="preserve"><value>Welches Protokoll gelesen wird: der Live-Monitor, der zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner.</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>Welches Protokoll gelesen wird: die Live-Ansicht, die zeigt, was gerade geschieht, oder eine der Protokolldateien im Datenordner.</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>Nur die Zeilen einer Montierung oder des Servers selbst zeigen. „Alle“ zeigt jede Montierung und den Server zusammen.</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>Nur eine Art von Zeilen zeigen: den Treiber, die COM- und API-Schnittstellen, die Arbeit des Servers selbst, Befehle an die Montierung und ihre Antworten oder die Ausrichtung.</value></data>
   <data name="TipLogsDevices" xml:space="preserve"><value>Nur Zeilen eines Geräts zeigen: den Server selbst, ein Teleskop (ASCOM- und API-Aufrufe und der Verkehr mit der Montierung) oder die Benutzeroberfläche.</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>Nur Zeilen eines Typs zeigen: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug erscheinen nur, solange der Live-Monitor läuft.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Nur Zeilen eines Typs zeigen: Information, Warnung, Fehler, Daten (ausführlicher Verkehr) oder Debug (Detailangaben zur Fehlersuche). Daten und Debug erscheinen nur, solange die Live-Ansicht an ist.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Informationen, Warnungen und Fehler in die Sitzungsprotokolldatei schreiben, bei jedem Start des Servers in eine neue. Hier schaut man zuerst nach, wenn etwas schiefging; deshalb eingeschaltet lassen.</value></data>
-  <data name="TipStartMonitor" xml:space="preserve"><value>Den Live-Monitor beim Start des Servers starten, damit die ausführlichen Zeilen von Anfang an gesammelt werden. Er braucht etwas mehr Speicher und Zeit; schalten Sie ihn zur Fehlersuche ein, statt ihn dauerhaft laufen zu lassen.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Die Zeilen, die zu den angekreuzten Geräten, Kategorien und Typen passen, in die Monitor-Protokolldatei schreiben, damit sie aufbewahrt und weitergegeben werden können. Es wirkt mit oder ohne Live-Monitor.</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>Die Live-Ansicht beim Start des Servers einschalten, damit die ausführlichen Zeilen von Anfang an gesammelt werden. Sie braucht etwas mehr Speicher und Zeit; schalten Sie sie zur Fehlersuche ein, statt sie dauerhaft laufen zu lassen.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Die Zeilen, die die Live-Ansicht zeigt, in die Protokolldatei der Live-Ansicht schreiben, damit sie aufbewahrt und weitergegeben werden können. Es sind die Zeilen, die zu den mit der Schaltfläche Monitor gewählten Geräten, Kategorien und Typen passen. Es wirkt mit oder ohne eingeschaltete Live-Ansicht.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>Von welchen Teilen des Systems der Monitor Zeilen sammelt: vom Server selbst, von einem Teleskop (ASCOM- und API-Aufrufe sowie Montierungsverkehr) oder von der Benutzeroberfläche.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Welche Arten von Zeilen der Monitor behält: Treiber, COM- und API-Schnittstellen, Serverprozesse, Befehle an die Montierung und ihre Antworten, Ausrichtung und alles Übrige.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Welche Stufen der Monitor behält. Information, Warnung und Fehler sind im Alltag wichtig; Daten (ausführlicher Verkehr) und Debug (Fehlersuche) sind sehr umfangreich und dienen der Fehlersuche.</value></data>
@@ -2218,8 +2218,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogSessionBody" xml:space="preserve"><value>GSSessionLog… erzählt eine Sitzung: was verbunden wurde, was sich bewegt hat und jede Warnung und jeden Fehler, je eine Zeile. Es beginnt mit den Einstellungen, mit denen die Montierung gestartet wurde. Für jeden Start gibt es eine neue Datei, benannt mit Datum und Stunde. Es ist standardmäßig an; „Sitzungsprotokoll“ auf der Seite Einstellungen schaltet es aus. Jede Zeile enthält: Zeit, eine Nummer, die den Eintrag in jedem Protokoll benennt, die Montierung, dann Thema und Meldung. Die Protokollwerkzeuge von GSServer können es lesen.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Das Fehlerprotokoll</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… enthält nur die Fehler, damit man ein Problem findet, ohne eine ganze Sitzung zu lesen. Jeder Fehler steht auch im Sitzungsprotokoll, mit derselben Nummer. Es wird immer geschrieben.</value></data>
-  <data name="TourLogMonitorTitle" xml:space="preserve"><value>Monitor- und Diagrammprotokolle</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was der Monitor mit seinen Filtern zeigt: viel mehr Einzelheiten und entsprechend groß. Es ist aus, bis „Monitorprotokoll“ auf der Seite Einstellungen angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch den Live-Monitor.</value></data>
+  <data name="TourLogMonitorTitle" xml:space="preserve"><value>Live-Ansicht- und Diagrammprotokolle</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… hält fest, was die Live-Ansicht mit ihren Filtern zeigt: viel mehr Einzelheiten und entsprechend groß. Es ist aus, bis oben auf der Seite Protokolle „Live-Ansicht in Datei“ angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch die Live-Ansicht.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Kopien Ihrer Einstellungen</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings enthält die neueste Kopie Ihrer Einstellungen und Orte, BackupSettings die letzten 20. Eine Kopie entsteht bei jedem Start, nach jedem Speichern, vor einem Upgrade und bei einem sauberen Beenden, sodass sich eine schlechte Änderung zurücknehmen lässt. Sie enthalten Ihre Standorte.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Das Support-Paket</value></data>

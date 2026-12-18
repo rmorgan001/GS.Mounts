@@ -215,10 +215,10 @@
   <data name="ClockOffset" xml:space="preserve"><value>Avance sur Windows</value></data>
   <data name="Monitor" xml:space="preserve"><value>Moniteur</value></data>
   <data name="LogSession" xml:space="preserve"><value>Journal de session</value></data>
-  <data name="StartMonitor" xml:space="preserve"><value>Moniteur en direct</value></data>
-  <data name="LogMonitor" xml:space="preserve"><value>Journal du moniteur</value></data>
-  <data name="MonitorLogOn"><value>Journal du moniteur actif</value></data>
-  <data name="TipMonitorLogOn"><value>Des lignes sont écrites dans les fichiers du journal du moniteur, qui deviennent volumineux. Désactivez-le sous Moniteur quand il n'est plus utile.</value></data>
+  <data name="StartMonitor" xml:space="preserve"><value>Vue en direct</value></data>
+  <data name="LogMonitor" xml:space="preserve"><value>Vue en direct dans un fichier</value></data>
+  <data name="MonitorLogOn"><value>Vue en direct dans un fichier : activé</value></data>
+  <data name="TipMonitorLogOn"><value>Des lignes sont écrites dans les fichiers journaux de la vue en direct, qui deviennent volumineux. Décochez « Vue en direct dans un fichier » quand ce n'est plus utile.</value></data>
   <data name="Devices" xml:space="preserve"><value>Périphériques</value></data>
   <data name="Categories" xml:space="preserve"><value>Catégories</value></data>
   <data name="Types" xml:space="preserve"><value>Types</value></data>
@@ -226,12 +226,12 @@
   <data name="SupportGoFundMe" xml:space="preserve"><value>Soutenir sur GoFundMe</value></data>
   <data name="SupportGoFundMeTip" xml:space="preserve"><value>Soutenir le projet GSServer sur GoFundMe (s’ouvre dans un nouvel onglet)</value></data>
   <data name="Source" xml:space="preserve"><value>Source</value></data>
-  <data name="LiveMonitor" xml:space="preserve"><value>Moniteur en direct</value></data>
+  <data name="LiveMonitor" xml:space="preserve"><value>Vue en direct</value></data>
   <data name="Slot" xml:space="preserve"><value>Emplacement</value></data>
   <data name="All" xml:space="preserve"><value>Tous</value></data>
   <data name="Level" xml:space="preserve"><value>Niveau</value></data>
   <data name="Reload" xml:space="preserve"><value>Recharger</value></data>
-  <data name="MonitorStopped" xml:space="preserve"><value>Le moniteur en direct est arrêté. Il s’active dans</value></data>
+  <data name="MonitorStopped" xml:space="preserve"><value>La vue en direct est arrêtée. Cochez la case Vue en direct en haut de la page pour l’activer ; ce qu’elle montre se choisit dans</value></data>
   <data name="ShowingEntries" xml:space="preserve"><value>{0} entrées sur {1}, les plus récentes d’abord.</value></data>
   <data name="Method" xml:space="preserve"><value>Méthode</value></data>
   <data name="Time" xml:space="preserve"><value>Heure</value></data>
@@ -748,7 +748,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintImportBack" xml:space="preserve"><value>Revenir à l’étape précédente</value></data>
   <data name="HintLogsAll" xml:space="preserve"><value>Afficher à nouveau toutes les entrées</value></data>
   <data name="HintLogsReload" xml:space="preserve"><value>Relire le journal</value></data>
-  <data name="HintMonitor" xml:space="preserve"><value>Ouvrir le moniteur en direct</value></data>
+  <data name="HintMonitor" xml:space="preserve"><value>Choisir ce que la vue en direct montre et enregistre</value></data>
   <data name="HintSaveView" xml:space="preserve"><value>Mémoriser cette vue du modèle</value></data>
   <data name="HintRaHours" xml:space="preserve"><value>Afficher l’ascension droite en heures</value></data>
   <data name="HintRaDegrees" xml:space="preserve"><value>Afficher l’ascension droite en degrés</value></data>
@@ -1326,7 +1326,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipGpsTimeout" xml:space="preserve"><value>Le nombre de secondes d'attente d'une position du récepteur avant d'abandonner.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Utiliser la trame GGA, qui donne la position et l'altitude au-dessus du niveau de la mer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Utiliser la trame RMC, qui donne la position, la date et l'heure.</value></data>
-  <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : le moniteur en direct ou un fichier journal d'une exécution précédente. Emplacement, Périphériques, Catégorie et Types limitent les lignes affichées. Recharger relit un fichier. Moniteur choisit ce que le moniteur en direct enregistre et s'il l'écrit aussi dans un fichier.</value></data>
+  <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : la vue en direct ou un fichier journal d'une exécution précédente. Emplacement, Périphériques, Catégorie et Types limitent les lignes affichées. Recharger relit un fichier. Vue en direct, en haut, active la vue en direct, et Vue en direct dans un fichier écrit ce qu'elle montre dans le fichier journal de la vue en direct. Moniteur choisit ce qui est enregistré.</value></data>
   <data name="HelpNotices" xml:space="preserve"><value>Les problèmes et événements relevés par le serveur. Non lues montre ce que vous n'avez pas marqué comme lu ; Toutes montre aussi le reste. La première liste limite les notices au serveur ou à une monture, la seconde à une gravité. Tout marquer comme lu et Effacer les lues rangent la liste ; Exporter en CSV l'enregistre dans un fichier.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
@@ -1369,14 +1369,14 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipChartPulseScale" xml:space="preserve"><value>L'unité dans laquelle chaque impulsion de guidage est tracée : les secondes d'arc parcourues, sa durée en millisecondes, ou les pas moteur effectués.</value></data>
   <data name="TipChartPulseLogging" xml:space="preserve"><value>Écrire chaque impulsion de guidage dans le fichier journal en plus de la dessiner, pour pouvoir ouvrir les données plus tard dans un tableur.</value></data>
   <data name="TipChartSeries" xml:space="preserve"><value>Afficher ou masquer cette courbe, et choisir sa couleur, son tracé (ligne, colonnes, marches ou points), la taille de ses points et si elle est inversée.</value></data>
-  <data name="TipLogsSource" xml:space="preserve"><value>Quel journal lire : le moniteur en direct, qui montre ce qui se passe maintenant, ou l'un des fichiers journaux du dossier de données.</value></data>
+  <data name="TipLogsSource" xml:space="preserve"><value>Quel journal lire : la vue en direct, qui montre ce qui se passe maintenant, ou l'un des fichiers journaux enregistrés dans le dossier de données.</value></data>
   <data name="TipLogsSlot" xml:space="preserve"><value>Ne montrer que les lignes d'une monture, ou du serveur lui-même. Tout montre chaque monture et le serveur ensemble.</value></data>
   <data name="TipLogsCategory" xml:space="preserve"><value>Ne montrer qu'un type de lignes : le pilote, les interfaces COM et API, le travail du serveur lui-même, les commandes envoyées à une monture et ses réponses, ou l'alignement.</value></data>
   <data name="TipLogsDevices" xml:space="preserve"><value>Ne montrer que les lignes d'un périphérique : le serveur lui-même, un télescope (appels ASCOM et API et échanges avec la monture) ou l'interface utilisateur.</value></data>
-  <data name="TipLogsLevel" xml:space="preserve"><value>Ne montrer que les lignes d'un type : Information, Avertissement, Erreur, Données (échanges détaillés) ou Debug (détails de dépannage). Données et Debug n'apparaissent que pendant que le moniteur en direct tourne.</value></data>
+  <data name="TipLogsLevel" xml:space="preserve"><value>Ne montrer que les lignes d'un type : Information, Avertissement, Erreur, Données (échanges détaillés) ou Debug (détails de dépannage). Données et Debug n'apparaissent que pendant que la vue en direct est activée.</value></data>
   <data name="TipLogSession" xml:space="preserve"><value>Écrire les informations, avertissements et erreurs dans le fichier journal de session, un nouveau à chaque lancement du serveur. C'est le premier endroit où regarder quand quelque chose a mal tourné ; laissez-le activé.</value></data>
-  <data name="TipStartMonitor" xml:space="preserve"><value>Démarrer le moniteur en direct au lancement du serveur, pour que les lignes détaillées soient collectées dès le début. Il utilise un peu plus de mémoire et de temps ; activez-le pour traquer un problème plutôt que de le laisser actif.</value></data>
-  <data name="TipLogMonitor" xml:space="preserve"><value>Écrire les lignes qui correspondent aux périphériques, catégories et types cochés dans le fichier journal du moniteur, pour les conserver et les envoyer à quelqu'un. Cela fonctionne avec ou sans le moniteur en direct.</value></data>
+  <data name="TipStartMonitor" xml:space="preserve"><value>Activer la vue en direct au lancement du serveur, pour que les lignes détaillées soient collectées dès le début. Elle utilise un peu plus de mémoire et de temps ; activez-la pour traquer un problème plutôt que de la laisser active.</value></data>
+  <data name="TipLogMonitor" xml:space="preserve"><value>Écrire les lignes que montre la vue en direct dans le fichier journal de la vue en direct, pour les conserver et les envoyer à quelqu'un. Ce sont les lignes qui correspondent aux périphériques, catégories et types choisis avec le bouton Moniteur. Cela fonctionne que la vue en direct soit activée ou non.</value></data>
   <data name="TipMonitorDevices" xml:space="preserve"><value>De quelles parties du système le moniteur collecte des lignes : le serveur lui-même, un télescope (ses appels ASCOM et API et les échanges avec la monture) ou l'interface utilisateur.</value></data>
   <data name="TipMonitorCategories" xml:space="preserve"><value>Quels types de lignes le moniteur conserve : pilote, interfaces COM et API, processus du serveur, commandes envoyées à une monture et ses réponses, alignement, et tout le reste.</value></data>
   <data name="TipMonitorTypes" xml:space="preserve"><value>Quels niveaux le moniteur conserve. Information, Avertissement et Erreur sont ceux qui comptent au quotidien ; Données (échanges détaillés) et Debug (dépannage) sont très volumineux et servent à traquer un problème.</value></data>
@@ -2218,8 +2218,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourLogSessionBody" xml:space="preserve"><value>GSSessionLog… raconte une session : ce qui s’est connecté, ce qui a bougé, et chaque avertissement et erreur, une ligne chacun. Il commence par les paramètres avec lesquels la monture a démarré. Un nouveau fichier est créé à chaque démarrage, nommé avec la date et l’heure. Il est activé par défaut ; « Journal de session » dans la page Paramètres le désactive. Chaque ligne indique : l’heure, un numéro qui désigne l’entrée dans tous les journaux, la monture, puis le sujet et le message. Les outils de journaux de GSServer peuvent le lire.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Le journal d’erreurs</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… ne contient que les erreurs, pour trouver un problème sans lire toute une session. Chaque erreur figure aussi dans le journal de session, avec le même numéro. Il est toujours écrit.</value></data>
-  <data name="TourLogMonitorTitle" xml:space="preserve"><value>Les journaux du moniteur et des graphiques</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserve ce que le moniteur affiche, avec ses filtres : beaucoup plus de détails, et donc volumineux. Il est désactivé tant que « Journal du moniteur » n’est pas coché dans la page Paramètres. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux du menu lit tout cela, le moniteur en direct aussi.</value></data>
+  <data name="TourLogMonitorTitle" xml:space="preserve"><value>Les journaux de la vue en direct et des graphiques</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSLiveLog… conserve ce que la vue en direct affiche, avec ses filtres : beaucoup plus de détails, et donc volumineux. Il est désactivé tant que « Vue en direct dans un fichier » n’est pas coché en haut de la page Journaux. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux du menu lit tout cela, la vue en direct aussi.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies de vos paramètres</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contient la copie la plus récente de vos paramètres et sites, et BackupSettings les 20 dernières. Une copie est faite à chaque démarrage, après chaque enregistrement, avant une mise à niveau et à une fermeture normale, de sorte qu’une mauvaise modification puisse être annulée. Elles contiennent l’emplacement de vos sites.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Le paquet d’assistance</value></data>

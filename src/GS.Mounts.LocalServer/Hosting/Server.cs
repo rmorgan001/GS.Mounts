@@ -292,7 +292,7 @@ internal static class Server
                 monitorLogNoticed = on;
                 if (on)
                     Warn(AlertCatalog.MonitorLog, AlertSeverity.Warning, "Logs",
-                        "The monitor log is on and its files grow large. Switch it off on the Logs page, under Monitor, when it is no longer needed");
+                        "Live view to file is on, so the live view log files grow large. Switch it off with the Live view to file box at the top of the Logs page when it is no longer needed");
                 else alerts.Resolve(AlertCatalog.MonitorLog);
             }
             FollowMonitorLog();

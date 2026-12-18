@@ -415,6 +415,8 @@ dl.stale dd { opacity: .45; }
 .filters .setting-help { align-items: flex-end; }
 .filters .setting-help > details.help-tip { margin-bottom: 4px; }
 .page-live { display: inline-flex; align-items: center; gap: 14px; margin-left: 18px; font-size: .9rem; font-weight: 400; }
+.page-live label.check { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.05rem; cursor: pointer; }
+.page-live input[type="checkbox"] { width: 1.4rem; height: 1.4rem; margin: 0; cursor: pointer; }
 .page-live .setting-help > details.help-tip { margin-bottom: 0; }
 .page-live .setting-help > details.help-tip > p { right: auto; width: min(20rem, 80vw); font-size: .9rem; }
 .monitor-log-on { padding: .1rem .6rem; color: var(--yellow); border: 1px solid var(--yellow); border-radius: 999px; font-size: .8rem; }
