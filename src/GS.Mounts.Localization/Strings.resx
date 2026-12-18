@@ -2214,6 +2214,25 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourTrayExitTitle" xml:space="preserve"><value>Support and Exit</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>Support makes a support package, to send when you ask for help. Exit shuts the server down; if a program is connected to a mount it asks first, and stops the mounts. Closing the browser window does not stop the server: it keeps running in the tray until you choose Exit.</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>How the log files work</value></data>
+  <data name="TourTopicLogsPage" xml:space="preserve"><value>How the Logs page works</value></data>
+  <data name="TourLogsSourceTitle" xml:space="preserve"><value>Where the lines come from</value></data>
+  <data name="TourLogsSourceBody" xml:space="preserve"><value>Source chooses what to read: the live view, which shows what is happening now, or one of the log files saved in the data folder. A saved file is read when you choose it; press Reload to read it again.</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>
+  <data name="TourLogsSlotBody" xml:space="preserve"><value>Slot limits the lines to the server or to chosen mounts. Tick as many as you like; nothing ticked shows all of them.</value></data>
+  <data name="TourLogsDevicesTitle" xml:space="preserve"><value>Devices</value></data>
+  <data name="TourLogsDevicesBody" xml:space="preserve"><value>Devices limits the lines by where they came from: the server itself, a telescope (the ASCOM and API calls and the traffic with the mount) or the user interface.</value></data>
+  <data name="TourLogsCategoryTitle" xml:space="preserve"><value>Category</value></data>
+  <data name="TourLogsCategoryBody" xml:space="preserve"><value>Category limits the lines to one part of the program: the driver, the COM and API interfaces, the server’s own work, commands to and replies from a mount, or alignment.</value></data>
+  <data name="TourLogsTypesTitle" xml:space="preserve"><value>Types</value></data>
+  <data name="TourLogsTypesBody" xml:space="preserve"><value>Types limits the lines by what they are: Information, Warning, Error, Data (detailed traffic) or Debug (troubleshooting detail). Data and Debug are only collected while the live view is on. This browser remembers what you tick in these four lists.</value></data>
+  <data name="TourLogsLiveTitle" xml:space="preserve"><value>Live view</value></data>
+  <data name="TourLogsLiveBody" xml:space="preserve"><value>Live view switches the live view on or off straight away. While it is on, the lines that match what the Monitor button chooses are collected, and the list follows them as they happen. It uses a little more memory and time, so switch it on to chase a problem.</value></data>
+  <data name="TourLogsLiveFileTitle" xml:space="preserve"><value>Live view to file</value></data>
+  <data name="TourLogsLiveFileBody" xml:space="preserve"><value>Live view to file also writes what the live view shows to a file, so it can be kept and sent to someone. It only writes while the live view is on. The files grow large, so a notice reminds you when the server starts with it on.</value></data>
+  <data name="TourLogsMonitorTitle" xml:space="preserve"><value>The Monitor button</value></data>
+  <data name="TourLogsMonitorBody" xml:space="preserve"><value>Monitor opens a dialog that chooses what is collected: the devices, categories and types. It has two more switches: Session log writes information, warnings and errors to the session log, so leave it on; Monitor log writes the lines your choices pick out to the monitor log file, with or without the live view. Reset ticks what the session log holds.</value></data>
+  <data name="TourLogsTableTitle" xml:space="preserve"><value>The lines</value></data>
+  <data name="TourLogsTableBody" xml:space="preserve"><value>Each line has its ID number, the time, the mount, the device, the category and the type, then the thread and method that wrote it, and its message. The newest are last.</value></data>
   <data name="TourLogFolderTitle" xml:space="preserve"><value>Where the logs are</value></data>
   <data name="TourLogFolderBody" xml:space="preserve"><value>Everything the server writes down is in the GS.Mounts folder inside your Documents. Open it in File Explorer to look. Logs are kept for 7 days by default; “Keep logs (days)” on the Settings page changes that, and older ones are deleted. Uninstalling leaves them.</value></data>
   <data name="TourLogMountTitle" xml:space="preserve"><value>One folder for each mount</value></data>

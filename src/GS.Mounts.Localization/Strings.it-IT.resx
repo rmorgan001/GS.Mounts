@@ -2214,6 +2214,25 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourTrayExitTitle" xml:space="preserve"><value>Assistenza ed Esci</value></data>
   <data name="TourTrayExitBody" xml:space="preserve"><value>«Assistenza» crea un pacchetto di supporto, da inviare quando chiedi aiuto. «Esci» spegne il server; se un programma è collegato a una montatura, chiede prima conferma e ferma le montature. Chiudere la finestra del browser non ferma il server: continua a funzionare nell’area di notifica finché non scegli «Esci».</value></data>
   <data name="TourTopicLogs" xml:space="preserve"><value>Come funzionano i file di registro</value></data>
+  <data name="TourTopicLogsPage" xml:space="preserve"><value>Come funziona la pagina Log</value></data>
+  <data name="TourLogsSourceTitle" xml:space="preserve"><value>Da dove vengono le righe</value></data>
+  <data name="TourLogsSourceBody" xml:space="preserve"><value>Origine sceglie cosa leggere: la vista live, che mostra cosa succede adesso, o uno dei file di registro salvati nella cartella dei dati. Un file salvato viene letto quando lo scegli; premi Ricarica per rileggerlo.</value></data>
+  <data name="TourLogsSlotTitle" xml:space="preserve"><value>Scegliere lo slot</value></data>
+  <data name="TourLogsSlotBody" xml:space="preserve"><value>Slot limita le righe al server o alle montature scelte. Selezionane quante vuoi; senza selezioni le mostra tutte.</value></data>
+  <data name="TourLogsDevicesTitle" xml:space="preserve"><value>Dispositivi</value></data>
+  <data name="TourLogsDevicesBody" xml:space="preserve"><value>Dispositivi limita le righe in base alla provenienza: il server stesso, un telescopio (le chiamate ASCOM e API e il traffico con la montatura) o l'interfaccia utente.</value></data>
+  <data name="TourLogsCategoryTitle" xml:space="preserve"><value>Categoria</value></data>
+  <data name="TourLogsCategoryBody" xml:space="preserve"><value>Categoria limita le righe a una parte del programma: il driver, le interfacce COM e API, il lavoro del server stesso, i comandi alla montatura e le sue risposte, oppure l'allineamento.</value></data>
+  <data name="TourLogsTypesTitle" xml:space="preserve"><value>Tipi</value></data>
+  <data name="TourLogsTypesBody" xml:space="preserve"><value>Tipi limita le righe in base a ciò che sono: Informazione, Avviso, Errore, Dati (traffico dettagliato) o Debug (dettagli per la diagnosi). Dati e Debug vengono raccolti solo mentre la vista live è attiva. Questo browser ricorda ciò che selezioni in queste quattro liste.</value></data>
+  <data name="TourLogsLiveTitle" xml:space="preserve"><value>Vista live</value></data>
+  <data name="TourLogsLiveBody" xml:space="preserve"><value>Vista live attiva o disattiva subito la vista live. Finché è attiva, vengono raccolte le righe che corrispondono alla scelta del pulsante Monitor e l'elenco le segue man mano che avvengono. Usa un po' più di memoria e di tempo: attivala per cercare un problema.</value></data>
+  <data name="TourLogsLiveFileTitle" xml:space="preserve"><value>Vista live su file</value></data>
+  <data name="TourLogsLiveFileBody" xml:space="preserve"><value>Vista live su file scrive anche ciò che mostra la vista live in un file, così si può conservare e inviare a qualcuno. Scrive solo mentre la vista live è attiva. I file diventano grandi, perciò un avviso te lo ricorda all'avvio del server quando è attiva.</value></data>
+  <data name="TourLogsMonitorTitle" xml:space="preserve"><value>Il pulsante Monitor</value></data>
+  <data name="TourLogsMonitorBody" xml:space="preserve"><value>Monitor apre una finestra che sceglie cosa viene raccolto: dispositivi, categorie e tipi. Ha altri due interruttori: Log di sessione scrive informazioni, avvisi ed errori nel log di sessione, quindi lascialo attivo; Log del monitor scrive le righe che le tue scelte selezionano nel file del log del monitor, con o senza la vista live. Ripristina seleziona ciò che contiene il log di sessione.</value></data>
+  <data name="TourLogsTableTitle" xml:space="preserve"><value>Le righe</value></data>
+  <data name="TourLogsTableBody" xml:space="preserve"><value>Ogni riga ha il suo numero ID, l'ora, la montatura, il dispositivo, la categoria e il tipo, poi il thread e il metodo che l'hanno scritta, e il messaggio. Le più recenti sono in fondo.</value></data>
   <data name="TourLogFolderTitle" xml:space="preserve"><value>Dove sono i registri</value></data>
   <data name="TourLogFolderBody" xml:space="preserve"><value>Tutto ciò che il server annota si trova nella cartella GS.Mounts dentro Documenti. Aprila in Esplora file. I registri sono conservati 7 giorni per impostazione predefinita; «Conserva i log (giorni)» nella pagina Impostazioni lo cambia, e quelli più vecchi vengono eliminati. La disinstallazione li lascia.</value></data>
   <data name="TourLogMountTitle" xml:space="preserve"><value>Una cartella per ogni montatura</value></data>

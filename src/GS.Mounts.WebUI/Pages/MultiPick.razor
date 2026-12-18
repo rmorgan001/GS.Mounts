@@ -3,7 +3,7 @@
 @inject IStringLocalizer<Strings> Text
 
 @* A filter that takes any number of its choices. Nothing ticked means all of them. *@
-<label class="multi-label">@Label
+<label class="multi-label" data-filter="@Filter">@Label
     <details class="multi">
         <summary>@Summary</summary>
         <div class="multi-list">
@@ -20,6 +20,9 @@
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>The filter's name, for the guided tour to find it by.</summary>
+    [Parameter] public string? Filter { get; set; }
 
     /// <summary>The choices, in the order shown.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<T> Options { get; set; } = null!;

@@ -128,8 +128,23 @@ public static partial class TourSteps
         new("", "LogSupport", Image: LogPicture)
     ];
 
+    /// <summary>The Logs page: where its lines come from, the filters, the live view and its file, the Monitor dialog, and the lines.</summary>
+    public static IReadOnlyList<TourStep> LogsPage { get; } =
+    [
+        new("[data-filter=\"source\"]", "LogsSource", "logs"),
+        new("[data-filter=\"slot\"]", "LogsSlot", "logs"),
+        new("[data-filter=\"devices\"]", "LogsDevices", "logs"),
+        new("[data-filter=\"category\"]", "LogsCategory", "logs"),
+        new("[data-filter=\"types\"]", "LogsTypes", "logs"),
+        new("[data-live=\"view\"]", "LogsLive", "logs"),
+        new("[data-live=\"file\"]", "LogsLiveFile", "logs"),
+        new("button.monitor-open", "LogsMonitor", "logs"),
+        new("table.log", "LogsTable", "logs")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
-    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("Notices", Notices)];
+    public static IReadOnlyList<TourTopic> Topics { get; } =
+        [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage), new("Notices", Notices)];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];
