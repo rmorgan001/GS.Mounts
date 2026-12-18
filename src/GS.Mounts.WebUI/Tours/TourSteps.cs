@@ -92,6 +92,24 @@ public static partial class TourSteps
         new("", "TrayExit", Image: MenuPicture)
     ];
 
+    /// <summary>
+    /// The notices: the badge in the top bar, the Notices page, the card in the settings that says how they reach you and
+    /// the tray menu's entry. The steps on a page with no notices are passed over; the card on what a notice says is not
+    /// tied to a part, so that it is there to read either way.
+    /// </summary>
+    public static IReadOnlyList<TourStep> Notices { get; } =
+    [
+        new("header .alert-centre .alert-badge", "NoticesBadge"),
+        new(".notice-tabs", "NoticesTabs", "notices"),
+        new(".alert-filters select", "NoticesFilter", "notices"),
+        new("", "NoticesWhat", "notices"),
+        new(".notice-group", "NoticesGroup", "notices"),
+        new(".ack-all", "NoticesTidy", "notices"),
+        new(".alerts-page a.export", "NoticesExport", "notices"),
+        new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),
+        new("", "NoticesTray", "settings", Assets + "images/tray-menu.jpg")
+    ];
+
     private const string LogPicture = Assets + "images/log-folder.jpg";
 
     /// <summary>The log files and the folders beside them in Documents\GS.Mounts: each step is a card with a picture of them.</summary>
@@ -107,7 +125,7 @@ public static partial class TourSteps
     ];
 
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
-    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs)];
+    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("Notices", Notices)];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];

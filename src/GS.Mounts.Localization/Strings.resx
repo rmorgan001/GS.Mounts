@@ -2223,4 +2223,23 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings holds the newest copy of your settings and sites, and BackupSettings the last 20. A copy is taken at every start, after each save, before an upgrade, and at a clean exit, so a bad change can be put back. They hold your site locations.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>The support package</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>“Create support package” (on the Settings page, in the tray’s Support menu and in the help) makes the zip file beside the folders: a fresh copy of the settings and the last two days of logs, with a file describing the computer. Send it when you ask for help. It holds your site locations.</value></data>
+  <data name="TourTopicNotices" xml:space="preserve"><value>How notices work</value></data>
+  <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>The notice badge</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>When the server notices something, a badge appears in the top bar with a count for each kind: red for errors, amber for warnings and a third colour for information. Click it to slide out the list. With nothing to report there is no badge, so this step is passed over.</value></data>
+  <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Unread and All</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“Unread” shows the notices you have not marked read, with how many there are. “All” also shows the ones you have.</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Narrow the list</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>The first list limits the notices to the server or to one mount. The second limits them to one severity, from Information up to Critical.</value></data>
+  <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Reading a notice</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Under it, “Mark read” puts it away from Unread, “Go to GS Mount 1” opens that mount, and “Logs at that time” opens the Logs page at the moment it happened.</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Notices by mount</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Notices are grouped under the mount they belong to, or under the server. “Mark read” at the head of a group marks all of that mount’s notices.</value></data>
+  <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Tidying up</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“Mark all read” marks every notice shown as read; if a mount or the server is chosen in the first list, only theirs. “Clear read” removes from the list the notices that are read and have ended.</value></data>
+  <data name="TourNoticesExportTitle" xml:space="preserve"><value>Saving the list</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>“Export CSV” saves the notices as a file you can open in a spreadsheet or send with a question.</value></data>
+  <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Pop-ups and Windows notifications</value></data>
+  <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>This card chooses how notices reach you without opening the list. Warnings can also appear briefly as a pop-up message on the page, and errors can also raise a Windows notification. Critical notices always do.</value></data>
+  <data name="TourNoticesTrayTitle" xml:space="preserve"><value>The tray</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>The tray menu has a Notices entry with the number open, here “Notices (0)”. It opens the Notices page. A gold or red mark on the tray icon says there is a warning or an error to look at.</value></data>
 </root>

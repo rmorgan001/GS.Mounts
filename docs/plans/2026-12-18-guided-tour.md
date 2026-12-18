@@ -49,6 +49,9 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 19. **A "How the log files work" topic** (`Logs`): seven steps on the files and folders in `Documents\GS.Mounts`: where they are and how long they are kept, the folder of each mount and `ServerLogs`, the session log, the error log, the monitor and chart logs, the copies of the settings (`LatestSettings`, `BackupSettings`) and the support package. Like the tray topic its steps light no part: each is a centred card, and all show the owner's Explorer screenshot of the folder (`wwwroot/images/log-folder.jpg`, from `GS_Mounts_Logs1.jpg`). What each file holds was read from the code (`LogFiles`, `MountMonitor`), not from memory. The chart logs are described only as "the numbers behind the charts".
 20. **The logs text is mine in German, French, Italian and Chinese**, using each language's own names for the settings it mentions; it needs a native reader's review.
 
+21. **A "How notices work" topic** (`Notices`): nine steps. The badge in the top bar, then (on `notices`) the Unread/All tabs, the two filter lists, a card on reading a notice (no part to light: it is there to read even when the list is empty), a mount's group of notices, "Mark all read", "Export CSV"; then (on `settings`) the card that chooses pop-ups and Windows notifications, and a card with the tray menu's screenshot on its Notices entry and the tray icon's marks. Steps whose part is not there (no badge, no notices) are passed over as usual. The words are each language's own names for the buttons and settings.
+22. **The notices text is mine in German, French, Italian and Chinese**; it needs a native reader's review.
+
 ## Not done in this slice
 
 - Tours for the Charts, Snap, 3D Model, PEC, Setup and Stats tabs, and for Sites, Settings, Logs and Notices.
