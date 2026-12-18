@@ -14,7 +14,11 @@ namespace GS.Mounts.WebUI.Tours;
 /// The page the part is on, such as <c>mount/{slot}/setup</c>, when it is not the page the tour began on: the tour
 /// goes there. Null for a part on the page the tour is shown on.
 /// </param>
-public sealed record TourStep(string Selector, string Key, string? Page = null);
+/// <param name="Image">
+/// A picture for the card, as an address under the site's root. A step with no <paramref name="Selector"/> lights no part:
+/// it is a card in the middle of the dimmed page, for what is not on the page at all, such as the tray icon.
+/// </param>
+public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null);
 
 /// <summary>A tour about a subject rather than a page: it may take the reader from page to page.</summary>
 /// <param name="Name">The topic's name; its words in the menu are <c>TourTopic{Name}</c>.</param>
@@ -70,8 +74,21 @@ public static partial class TourSteps
         new("[data-card=\"phone\"]", "PhoneAlerts", "settings")
     ];
 
+    /// <summary>
+    /// The server's icon in the Windows tray and its menu. They are not on any page, so the steps light nothing: each is
+    /// a card, the first two with a picture.
+    /// </summary>
+    public static IReadOnlyList<TourStep> Tray { get; } =
+    [
+        new("", "TrayIcon", Image: "greenswamp.ico"),
+        new("", "TrayMenu", Image: "images/tray-menu.jpg"),
+        new("", "TrayStop"),
+        new("", "TrayOpen"),
+        new("", "TrayExit")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
-    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone)];
+    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray)];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];

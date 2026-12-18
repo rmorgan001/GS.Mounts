@@ -42,6 +42,7 @@
     }
 
     function lit(selector) {
+        if (!selector) return null;
         var element = document.querySelector(selector);
         if (!element) return null;
         var box = element.getBoundingClientRect();
@@ -88,8 +89,10 @@
     function place() {
         if (!tour) return;
         var step = tour.steps[tour.index];
+        if (floating(step)) { centre(); return; }
         var element = lit(step.selector);
         if (!element) return;
+        tour.spot.style.outline = '';
         var pad = 6, gap = 12, margin = 10;
         var box = element.getBoundingClientRect();
         var spot = tour.spot.style;
@@ -122,6 +125,27 @@
         card.style.top = top + 'px';
     }
 
+    // A step with no part to light is a card in the middle of the dimmed page: what it tells of is not on the page.
+    function floating(step) {
+        return !step.selector;
+    }
+
+    function centre() {
+        var margin = 10, vw = window.innerWidth, vh = window.innerHeight;
+        var spot = tour.spot.style;
+        // A point at the middle: its shadow dims the whole page, and it has no ring.
+        spot.left = (vw / 2) + 'px';
+        spot.top = (vh / 2) + 'px';
+        spot.width = '0px';
+        spot.height = '0px';
+        spot.outline = 'none';
+        var card = tour.card;
+        card.style.width = Math.min(420, vw - 2 * margin) + 'px';
+        var w = card.offsetWidth, h = card.offsetHeight;
+        card.style.left = Math.max(margin, (vw - w) / 2) + 'px';
+        card.style.top = Math.max(margin, (vh - h) / 2) + 'px';
+    }
+
     // A step of a topic may be on another page. It is taken to be there until the page has been reached.
     function elsewhere(step) {
         return !!step.page && step.page !== tour.here;
@@ -129,7 +153,7 @@
 
     // A step passed over is not counted again: "step 2 of 4" must not count what was never shown.
     function available(step) {
-        return !step.passed && (elsewhere(step) || !!lit(step.selector));
+        return !step.passed && (floating(step) || elsewhere(step) || !!lit(step.selector));
     }
 
     // A step whose part is not on the page is passed over, in the direction going.
@@ -156,13 +180,15 @@
             return;
         }
         var element = lit(step.selector);
-        element.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (element) element.scrollIntoView({ block: 'center', inline: 'nearest' });
 
         var count = steps.filter(available);
         var number = count.indexOf(step) + 1;
         tour.count.textContent = tour.labels.stepOf.replace('{0}', number).replace('{1}', count.length);
         tour.title.textContent = step.title;
         tour.body.textContent = step.body;
+        tour.image.hidden = !step.image;
+        if (step.image) tour.image.src = step.image;
         tour.back.disabled = number <= 1;
         var last = number >= count.length;
         tour.next.textContent = last ? tour.labels.finish : tour.labels.next;
@@ -182,7 +208,7 @@
         var waited = 0;
         (function wait() {
             if (!tour) return;
-            if (lit(tour.steps[tour.index].selector) || waited >= 3000) {
+            if (floating(tour.steps[tour.index]) || lit(tour.steps[tour.index].selector) || waited >= 3000) {
                 tour.going = false;
                 tour.arriving = false;
                 // The new page has its own shell: it is held still too.
@@ -232,6 +258,9 @@
 
         var title = make('h2', 'tour-title');
         title.id = 'tour-title';
+        var image = make('img', 'tour-image');
+        image.alt = '';
+        image.hidden = true;
         var body = make('p', 'tour-body');
         body.id = 'tour-body';
 
@@ -242,7 +271,7 @@
         var pair = make('span', 'tour-pair');
         pair.append(back, next);
         foot.append(skip, pair);
-        card.append(head, title, body, foot);
+        card.append(head, title, image, body, foot);
         root.append(spot, card);
 
         // Clicks anywhere on the dimmed page go nowhere.
@@ -272,7 +301,7 @@
         removeOffer();
         tour = {
             steps: steps, labels: labels, ref: ref, here: here, going: false, direction: 1, rescue: 0, index: 0, root: root, spot: spot, card: card, count: count,
-            title: title, body: body, back: back, next: next, keys: keys, again: again, before: before, shown: false
+            title: title, body: body, image: image, back: back, next: next, keys: keys, again: again, before: before, shown: false
         };
         document.body.appendChild(root);
         if (shell()) shell().inert = true;
