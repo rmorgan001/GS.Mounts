@@ -1225,7 +1225,7 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 /* The buttons at the top of the Overview: the wizard, the update check, the support package and the website. */
 .overview-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
 .overview-actions .icon { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-/* One look for all of them: a raised pill with the icon in a tinted chip. The wizard is the primary action, in green. */
+/* One look for all of them: a raised pill with the icon in a tinted chip. All the same colours; only an available update turns green. */
 .overview-actions a.wizard-button, .action-button { display: inline-flex; align-items: center; gap: .55rem; }
 .action-button, a.wizard-button { min-height: 2.4rem; padding: .3rem 1.1rem .3rem .45rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--panel-raised); color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color .12s, border-color .12s, transform .12s, box-shadow .12s; }
 .action-button .icon, a.wizard-button .icon { box-sizing: content-box; width: 18px; height: 18px; padding: .3rem; border-radius: 50%; background: var(--green-soft); color: var(--green); }
@@ -1234,9 +1234,6 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .action-button:focus-visible, a.wizard-button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
 .action-button:disabled { opacity: .5; cursor: default; }
 .action-button.update-available { border-color: var(--green); color: var(--green); background: var(--green-soft); }
-a.wizard-button { border-color: var(--green); background: var(--green); color: var(--green-ink); }
-a.wizard-button .icon { background: color-mix(in srgb, var(--green-ink) 18%, transparent); color: var(--green-ink); }
-a.wizard-button:hover { border-color: var(--green-hover); background: var(--green-hover); }
 .overview-actions .update-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--green); }
 .update-popover { max-width: 34rem; margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid var(--green); border-radius: var(--radius-sm); background: var(--panel, transparent); }
 .update-popover h3 { margin: 0 0 .25rem; }
