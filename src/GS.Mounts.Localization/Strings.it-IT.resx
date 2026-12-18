@@ -2223,4 +2223,25 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contiene la copia più recente delle tue impostazioni e dei siti, e BackupSettings le ultime 20. Una copia viene fatta a ogni avvio, dopo ogni salvataggio, prima di un aggiornamento e a una chiusura regolare, così una modifica sbagliata si può annullare. Contengono le posizioni dei tuoi siti.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Il pacchetto di assistenza</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>«Crea pacchetto di assistenza» (nella pagina Impostazioni, nel menu Assistenza dell’icona e nella guida) crea il file zip accanto alle cartelle: una copia aggiornata delle impostazioni e i registri degli ultimi due giorni, con un file che descrive il computer. Invialo quando chiedi aiuto. Contiene le posizioni dei tuoi siti.</value></data>
+  <data name="TourTopicNotices" xml:space="preserve"><value>Come funzionano le notifiche</value></data>
+  <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Il badge delle notifiche</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quando il server nota qualcosa, nella barra in alto compare un badge con un conteggio per ogni tipo: rosso per gli errori, ambra per gli avvertimenti e un terzo colore per le informazioni. Fai clic per far scorrere l’elenco. Se non c’è nulla da segnalare il badge non c’è, e questo passaggio viene saltato.</value></data>
+  <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Non lette e Tutte</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>«Non lette» mostra le notifiche che non hai segnato come lette, con il loro numero. «Tutte» mostra anche quelle già lette.</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Restringere l’elenco</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>Il primo elenco limita le notifiche al server o a una montatura. Il secondo le limita a una gravità, da Informazione a Critico.</value></data>
+  <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Leggere una notifica</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Ogni notifica indica la gravità, l’ora dell’ultima volta e cosa è successo. «×3» significa che è successa tre volte ed è mostrata una sola volta; «Terminata» significa che il problema è rientrato. Sotto, «Segna come letto» la toglie da Non lette, «Vai a GS Mount 1» apre quella montatura e «Log di quel momento» apre la pagina Log all’istante in cui è successo.</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Le notifiche per montatura</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Le notifiche sono raggruppate sotto la montatura a cui appartengono, o sotto il server. «Segna come letto» in cima a un gruppo segna tutte le notifiche di quella montatura.</value></data>
+  <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come letta ogni notifica mostrata; se nel primo elenco è scelta una montatura o il server, solo le loro. «Cancella lette» toglie dall’elenco le notifiche lette e terminate.</value></data>
+  <data name="TourNoticesExportTitle" xml:space="preserve"><value>Salvare l’elenco</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>«Esporta CSV» salva le notifiche in un file che puoi aprire in un foglio di calcolo o inviare insieme a una domanda.</value></data>
+  <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messaggi e notifiche di Windows</value></data>
+  <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Questo riquadro sceglie come le notifiche ti raggiungono senza aprire l’elenco. Gli avvertimenti possono comparire anche brevemente come messaggio nella pagina, e gli errori possono generare anche una notifica di Windows. Quelle critiche lo fanno sempre.</value></data>
+  <data name="TourNoticesTrayTitle" xml:space="preserve"><value>L’area di notifica</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Il menu dell’icona ha una voce Notifiche con il numero di quelle aperte, qui «Notifiche (0)». Apre la pagina Notifiche. Un segno dorato o rosso sull’icona indica un avvertimento o un errore da controllare.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Esempio</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>La montatura non risponde più.</value></data>
 </root>

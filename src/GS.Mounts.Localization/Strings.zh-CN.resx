@@ -2223,4 +2223,25 @@
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，BackupSettings 保存最近 20 份。每次启动、每次保存之后、升级之前以及正常退出时都会生成一份，因此错误的更改可以恢复。它们包含您的站点位置。</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>“创建支持包”（在“设置”页、托盘的“技术支持”菜单和帮助中）会在这些文件夹旁生成 zip 文件：设置的最新副本、最近两天的日志，以及一个描述这台电脑的文件。求助时请发送它。它包含您的站点位置。</value></data>
+  <data name="TourTopicNotices" xml:space="preserve"><value>通知如何工作</value></data>
+  <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>通知徽标</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：红色表示错误，琥珀色表示警告，第三种颜色表示信息。单击它可滑出列表。没有可报告的内容时不会有徽标，此步骤会被跳过。</value></data>
+  <data name="TourNoticesTabsTitle" xml:space="preserve"><value>未读与全部</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示您尚未标为已读的通知及其数量。“全部”也显示您已读过的通知。</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>缩小列表范围</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>第一个列表将通知限定为服务器或某台赤道仪。第二个将其限定为某一严重程度，从“信息”到“严重”。</value></data>
+  <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。其下，“标为已读”会把它移出“未读”，“转到 GS Mount 1”会打开该赤道仪，“查看当时日志”会在事发时刻打开“日志”页。</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>按赤道仪分组的通知</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>通知按所属的赤道仪或服务器分组。组首的“标为已读”会把该赤道仪的所有通知标为已读。</value></data>
+  <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把显示的每条通知标为已读；如果在第一个列表中选了某台赤道仪或服务器，则只标它们的。“清除已读”会从列表中移除已读且已结束的通知。</value></data>
+  <data name="TourNoticesExportTitle" xml:space="preserve"><value>保存列表</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>“导出 CSV”会把通知保存为文件，可在电子表格中打开，或连同问题一起发送。</value></data>
+  <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>弹出消息与 Windows 通知</value></data>
+  <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>此卡片决定通知无需打开列表就能送达您的方式。警告还可在页面上短暂显示为弹出消息，错误还可触发 Windows 通知。严重通知总是如此。</value></data>
+  <data name="TourNoticesTrayTitle" xml:space="preserve"><value>托盘</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>托盘图标的菜单有一个“通知”项，显示未处理的数量，这里是“通知（0）”。它会打开“通知”页。图标上出现金色或红色标记，表示有警告或错误需要查看。</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>示例</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>赤道仪不再响应。</value></data>
 </root>

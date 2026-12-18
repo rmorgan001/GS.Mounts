@@ -2223,4 +2223,25 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings enthält die neueste Kopie Ihrer Einstellungen und Orte, BackupSettings die letzten 20. Eine Kopie entsteht bei jedem Start, nach jedem Speichern, vor einem Upgrade und bei einem sauberen Beenden, sodass sich eine schlechte Änderung zurücknehmen lässt. Sie enthalten Ihre Standorte.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Das Support-Paket</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>„Supportpaket erstellen“ (auf der Seite Einstellungen, im Support-Menü des Symbols und in der Hilfe) erzeugt die Zip-Datei neben den Ordnern: eine frische Kopie der Einstellungen und die Protokolle der letzten zwei Tage samt einer Datei, die den Computer beschreibt. Senden Sie sie, wenn Sie um Hilfe bitten. Sie enthält Ihre Standorte.</value></data>
+  <data name="TourTopicNotices" xml:space="preserve"><value>So funktionieren Meldungen</value></data>
+  <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Das Meldungs-Symbol</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Bemerkt der Server etwas, erscheint in der oberen Leiste ein Zähler für jede Art: rot für Fehler, bernsteinfarben für Warnungen und eine dritte Farbe für Informationen. Ein Klick öffnet die Liste seitlich. Gibt es nichts zu melden, fehlt das Symbol, und dieser Schritt wird übersprungen.</value></data>
+  <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Ungelesen und Alle</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>„Ungelesen“ zeigt die Meldungen, die Sie noch nicht als gelesen markiert haben, mit ihrer Zahl. „Alle“ zeigt auch die gelesenen.</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Die Liste eingrenzen</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>Die erste Liste beschränkt die Meldungen auf den Server oder eine Montierung. Die zweite beschränkt sie auf eine Schwere, von Information bis Kritisch.</value></data>
+  <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Eine Meldung lesen</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Jede Meldung zeigt ihre Schwere, wann sie zuletzt auftrat und was geschah. „×3“ heißt, sie trat dreimal auf und wird einmal gezeigt; „Beendet“ heißt, das Problem ist behoben. Darunter nimmt „Als gelesen markieren“ sie aus „Ungelesen“, „Zu GS Mount 1“ öffnet diese Montierung, und „Protokolle zu dieser Zeit“ öffnet die Seite Protokolle zum Zeitpunkt des Ereignisses.</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Meldungen je Montierung</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Meldungen sind unter der Montierung gruppiert, zu der sie gehören, oder unter dem Server. „Als gelesen markieren“ am Kopf einer Gruppe markiert alle Meldungen dieser Montierung.</value></data>
+  <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Aufräumen</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>„Alle als gelesen markieren“ markiert jede gezeigte Meldung als gelesen; ist in der ersten Liste eine Montierung oder der Server gewählt, nur deren Meldungen. „Gelesene entfernen“ entfernt aus der Liste die Meldungen, die gelesen und beendet sind.</value></data>
+  <data name="TourNoticesExportTitle" xml:space="preserve"><value>Die Liste speichern</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>„Als CSV exportieren“ speichert die Meldungen als Datei, die Sie in einer Tabellenkalkulation öffnen oder mit einer Frage senden können.</value></data>
+  <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Einblendungen und Windows-Benachrichtigungen</value></data>
+  <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Diese Karte bestimmt, wie Meldungen Sie erreichen, ohne dass Sie die Liste öffnen. Warnungen können zusätzlich kurz als Einblendung auf der Seite erscheinen, und Fehler können zusätzlich eine Windows-Benachrichtigung auslösen. Kritische Meldungen tun das immer.</value></data>
+  <data name="TourNoticesTrayTitle" xml:space="preserve"><value>Der Infobereich</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine goldene oder rote Markierung am Symbol zeigt eine Warnung oder einen Fehler an.</value></data>
+  <data name="TourNoticesExample" xml:space="preserve"><value>Beispiel</value></data>
+  <data name="TourNoticesExampleMessage" xml:space="preserve"><value>Die Montierung antwortet nicht mehr.</value></data>
 </root>

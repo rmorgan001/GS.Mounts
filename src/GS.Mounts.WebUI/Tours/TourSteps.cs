@@ -14,11 +14,15 @@ namespace GS.Mounts.WebUI.Tours;
 /// The page the part is on, such as <c>mount/{slot}/setup</c>, when it is not the page the tour began on: the tour
 /// goes there. Null for a part on the page the tour is shown on.
 /// </param>
+/// <param name="Sample">
+/// The card shows an example notice, drawn in the card and labelled as an example: the list may be empty, and a made-up
+/// notice must not be put in it, where the tray and the phone would take it for a real one.
+/// </param>
 /// <param name="Image">
 /// A picture for the card, as an address under the site's root. A step with no <paramref name="Selector"/> lights no part:
 /// it is a card in the middle of the dimmed page, for what is not on the page at all, such as the tray icon.
 /// </param>
-public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null);
+public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null, bool Sample = false);
 
 /// <summary>A tour about a subject rather than a page: it may take the reader from page to page.</summary>
 /// <param name="Name">The topic's name; its words in the menu are <c>TourTopic{Name}</c>.</param>
@@ -92,6 +96,24 @@ public static partial class TourSteps
         new("", "TrayExit", Image: MenuPicture)
     ];
 
+    /// <summary>
+    /// The notices: the badge in the top bar, the Notices page, the card in the settings that says how they reach you and
+    /// the tray menu's entry. The steps on a page with no notices are passed over; the card on what a notice says is not
+    /// tied to a part, so that it is there to read either way.
+    /// </summary>
+    public static IReadOnlyList<TourStep> Notices { get; } =
+    [
+        new("header .alert-centre .alert-badge", "NoticesBadge"),
+        new(".notice-tabs", "NoticesTabs", "notices"),
+        new(".alert-filters select", "NoticesFilter", "notices"),
+        new("", "NoticesWhat", "notices", Sample: true),
+        new(".notice-group", "NoticesGroup", "notices"),
+        new(".ack-all", "NoticesTidy", "notices"),
+        new(".alerts-page a.export", "NoticesExport", "notices"),
+        new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),
+        new("", "NoticesTray", "settings", Assets + "images/tray-menu.jpg")
+    ];
+
     private const string LogPicture = Assets + "images/log-folder.jpg";
 
     /// <summary>The log files and the folders beside them in Documents\GS.Mounts: each step is a card with a picture of them.</summary>
@@ -107,7 +129,7 @@ public static partial class TourSteps
     ];
 
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
-    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs)];
+    public static IReadOnlyList<TourTopic> Topics { get; } = [new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("Notices", Notices)];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
     public static IReadOnlyList<string> WizardSteps { get; } = ["Connection", "Site", "Home", "Limits", "Summary"];
