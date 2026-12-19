@@ -46,6 +46,9 @@ public sealed record SessionServices
     /// <summary>Keeps recent guide pulses for the user interface.</summary>
     public Web.PulseHistory? Pulses { get; init; }
 
+    /// <summary>Watches the server process for the performance figures; null leaves them at nothing.</summary>
+    public Infrastructure.Diagnostics.ProcessSampler? Process { get; init; }
+
     /// <summary>The words of each mount's health.</summary>
     public Abstractions.Health.IHealthText HealthText { get; init; } = new Health.HealthText(() => "en-US");
 

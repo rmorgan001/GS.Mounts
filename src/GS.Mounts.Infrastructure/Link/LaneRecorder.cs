@@ -49,6 +49,18 @@ internal sealed class LaneRecorder
         }
     }
 
+    /// <summary>Forgets everything counted.</summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            Array.Clear(_recent);
+            _waits = _trips = 0;
+            _waitTotal = _waitMaximum = _tripTotal = _tripMaximum = TimeSpan.Zero;
+            _timeouts = _resyncs = _retries = _late = 0;
+        }
+    }
+
     public void Timeout() { lock (_gate) _timeouts++; }
     public void Resync() { lock (_gate) _resyncs++; }
     public void Retry() { lock (_gate) _retries++; }

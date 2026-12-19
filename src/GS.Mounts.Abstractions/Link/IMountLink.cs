@@ -26,6 +26,9 @@ public interface IMountLink
     /// <summary>Current counters.</summary>
     LinkStatistics Statistics { get; }
 
+    /// <summary>Starts the counters of <see cref="Statistics"/> again from nothing. A link that keeps none ignores it.</summary>
+    void ResetStatistics() { }
+
     /// <summary>The figures of the last five minutes, or null from a link that keeps none.</summary>
     LinkWindow? Window => null;
 

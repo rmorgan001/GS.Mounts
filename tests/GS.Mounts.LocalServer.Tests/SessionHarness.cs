@@ -81,6 +81,9 @@ public sealed class SessionHarness : IDisposable
     public SimulatorDriverFactory Simulator { get; } = new();
     public SessionServices Services { get; }
 
+    /// <summary>The server's process sampler, not started: tests take samples themselves.</summary>
+    public Infrastructure.Diagnostics.ProcessSampler Process { get; }
+
     /// <summary>The programs the sessions see: none but those a test adds.</summary>
     internal FakeProcessTable Processes { get; } = new();
     public SlotManager Slots { get; }
@@ -99,8 +102,11 @@ public sealed class SessionHarness : IDisposable
         _waiter = new HighResolutionWaiter(Clock);
         Settings = new SettingsService(_folder, [Simulator, .. more]);
         Sites = new Infrastructure.Sites.SiteManager(_folder, Settings);
+        Process = new Infrastructure.Diagnostics.ProcessSampler(
+            Clock, Infrastructure.Diagnostics.ProcessSampler.Read, Environment.ProcessorCount);
         Services = new SessionServices
         {
+            Process = Process,
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
             PecFolder = Path.Combine(_folder, "Pec"), Alerts = Alerts, Processes = Processes
@@ -132,6 +138,7 @@ public sealed class SessionHarness : IDisposable
     public void Dispose()
     {
         Slots.Dispose();
+        Process.Dispose();
         Alerts?.Dispose();
         _waiter.Dispose();
         Clock.Dispose();

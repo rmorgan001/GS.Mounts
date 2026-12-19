@@ -85,7 +85,7 @@ public sealed class TelescopeTests : IDisposable
         telescope.Description.ShouldContain("GS Mount 1");
         telescope.DriverInfo.ShouldContain("GreenSwamp");
         telescope.DriverVersion.ShouldNotBeNullOrWhiteSpace();
-        telescope.SupportedActions.Count.ShouldBe(0);
+        telescope.SupportedActions.Count.ShouldBe(5);
         telescope.Connected.ShouldBeFalse();
         telescope.Connecting.ShouldBeFalse();
     }
@@ -104,7 +104,8 @@ public sealed class TelescopeTests : IDisposable
             () => _ = telescope.TrackingRates, () => telescope.CanMoveAxis(TelescopeAxes.axisPrimary),
             () => telescope.AxisRates(TelescopeAxes.axisPrimary), () => telescope.AbortSlew(),
             () => telescope.Park(), () => telescope.MoveAxis(TelescopeAxes.axisPrimary, 1),
-            () => telescope.CommandBlind("x", false), () => _ = telescope.SiteLatitude
+            () => telescope.CommandBlind("x", false), () => _ = telescope.SiteLatitude,
+            () => telescope.Action("gs.health", "")
         ];
 
         foreach (var member in members) Should.Throw<AscomNotConnected>(member);

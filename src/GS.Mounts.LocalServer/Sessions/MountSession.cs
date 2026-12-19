@@ -55,6 +55,17 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The slot's clock, for stamping the time a request arrived.</summary>
     public GS.Mounts.Abstractions.Timing.IMountClock Clock => services.Clock;
 
+    private PerformanceFigures? _performance;
+
+    /// <summary>The slot's performance figures, as the <c>gs.*</c> actions give them.</summary>
+    public PerformanceFigures Performance
+    {
+        get
+        {
+            lock (_gate) return _performance ??= new PerformanceFigures(this, services.Process);
+        }
+    }
+
     private Infrastructure.Health.MountHealthService? _health;
 
     /// <summary>The slot's health, found each second from the first time it is asked for.</summary>
@@ -68,7 +79,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 {
                     _health = new Infrastructure.Health.MountHealthService(
                         slot, () => LocalServer.Health.SlotHealthSource.Read(this, services), services.Time,
-                        services.HealthText);
+                        services.HealthText,
+                        change => services.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Server,
+                            MonitorType.Information, slot, change, "Health"));
                     if (!_disposed) _health.Start();
                 }
                 return _health;
