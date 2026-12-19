@@ -213,6 +213,8 @@ public sealed class PolarTabPageTests : IDisposable
 
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
 
+        // A string parameter given as plain text, not @expression, shows the code itself.
+        page.ShouldNotContain("_view.");
         page.ShouldContain("pole-clock-card");
         page.ShouldContain("drift-card");
         page.ShouldContain("drift-stages");
