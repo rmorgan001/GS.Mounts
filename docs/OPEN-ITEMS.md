@@ -75,8 +75,12 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
 - **Differences from the spec.** The recorder keeps the last 1000 pulses (5 minutes) and takes exact percentiles, not
   fixed-bucket histograms. `MountApi.AxisPulse` is not stamped, as `PulseAxis` is the layer's entry for it. The process
   figures are reset along with a slot by `gs.metrics.reset`, as they belong to the server.
-- **Not done.** The Load test on the N100 (step 6). ConformU with the new actions, which should still report 0 errors.
-  The `Summary` pulse part and the `Health|` lines have not been seen in a real session log with a connected mount; only
+- **ConformU.** Run on 2026-12-19 against `main` at `f3c646b`, on simulator slot 1 (`ASCOM.GS.Mount1.Telescope`, a
+  per-user registration that was removed afterwards): 0 errors, 0 issues, with the five `gs.*` actions in
+  `SupportedActions`. The run rewrote the `lineage` line of `%ProgramData%\GreenSwampMounts\settings.json` and changed
+  `settings.json.bak` and `notices.json` (the last not looked at).
+- **Not done.** The Load test on the N100 (step 6), including ten action calls a second leaving the dispatch figures
+  unchanged (`GS_LOAD_ACTIONS=1`). The `Summary` pulse part and the `Health|` lines have not been seen in a real session log with a connected mount; only
   the process line has (a simulated run on 2026-12-19). The note on amber and red seconds for the GreenSwampAlpaca
   requirements doc, which is outside this repository.
 - **Held back until a Load test scenario fails** (not built): letting `PulseGuide` hand its job over without waiting on
