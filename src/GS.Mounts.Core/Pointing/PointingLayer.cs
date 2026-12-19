@@ -974,6 +974,34 @@ public sealed class PointingLayer : IDisposable
         return StartHorizontal(target, nameof(SlewToAltAzAsync));
     }
 
+    /// <summary>
+    /// Why a slew to these coordinates would be refused now, or null if it would not. It is the check
+    /// <see cref="SlewToCoordinatesAsync"/> makes before it moves, made without moving: the limits, a flip zone and a
+    /// target below the horizon limit all show here.
+    /// </summary>
+    public string? SlewProblem(EquatorialCoordinates target)
+    {
+        try
+        {
+            if (!Can.CanSlewAsync) return "This mount cannot slew to coordinates";
+            InRange(target.RightAscensionHours, 0, 24, "RightAscension");
+            InRange(target.DeclinationDegrees, -90, 90, "Declination");
+            lock (_commands)
+            {
+                RequireIdle(nameof(SlewToCoordinatesAsync));
+                if (!_tracking) return "Tracking must be on to slew to coordinates";
+                var goal = SlewGoal.Equatorial(_geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false);
+                RequireReachable(goal);
+            }
+            return null;
+        }
+        catch (Exception e) when (e is SlewException or InvalidOperationException or ObjectDisposedException
+                                      or RangeException)
+        {
+            return e.Message;
+        }
+    }
+
     private Task StartEquatorial(EquatorialCoordinates target, string name)
     {
         InRange(target.RightAscensionHours, 0, 24, "RightAscension");

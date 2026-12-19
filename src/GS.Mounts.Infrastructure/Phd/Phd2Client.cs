@@ -55,7 +55,7 @@ public readonly record struct PhdSample(double Timestamp, double RaPixels, doubl
 /// What the charts, dithering and drift alignment need. It changes nothing in PHD2 but what a method says: the
 /// guide mode of declination, looping, a guide star, guiding and stopping.
 /// </summary>
-public sealed class Phd2Client : IDisposable
+public sealed class Phd2Client : IPhdGuide
 {
     private static readonly TimeSpan Answer = TimeSpan.FromSeconds(10);
     // PHD2 reports the end of settling itself; this much longer and it has not.

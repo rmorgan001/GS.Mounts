@@ -1,0 +1,721 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.LocalServer.Sessions;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The drift alignment's stages, against a stand-in for PHD2 and for the mount.</summary>
+public sealed class DriftAlignTests : IDisposable
+{
+    // What PHD2 holds, shared by every connection to it.
+    private sealed class World
+    {
+        public string DecMode = "Auto", AppState = "Looping";
+        public bool Connected = true, Calibrated = true;
+        public double Scale = 2;
+        public readonly List<string> Calls = [];
+        public readonly List<FakeGuide> Guides = [];
+        public int ConnectAttempts;
+        public bool Refuse;
+
+        public void Call(string what)
+        {
+            lock (Calls) Calls.Add(what);
+        }
+
+        public string[] Made()
+        {
+            lock (Calls) return [.. Calls];
+        }
+    }
+
+    private sealed class FakeGuide : IPhdGuide
+    {
+        private readonly World _world;
+        private readonly TaskCompletionSource _closed = new();
+
+        public FakeGuide(World world)
+        {
+            _world = world;
+            world.Guides.Add(this);
+        }
+
+        public bool Disposed { get; private set; }
+        public event Action<PhdSample>? Sample;
+        public event Action<PhdEvent>? Notice;
+        public Task Closed => _closed.Task;
+        public void Emit(PhdSample sample) => Sample?.Invoke(sample);
+        public void Say(PhdEvent notice) => Notice?.Invoke(notice);
+        public void Drop() => _closed.TrySetResult();
+
+        public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Scale);
+
+        public Task<string> GetAppStateAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.AppState);
+
+        public Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Connected);
+
+        public Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Calibrated);
+
+        public Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default)
+        {
+            _world.Call("get_dec");
+            return Task.FromResult(_world.DecMode);
+        }
+
+        public Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default)
+        {
+            _world.Call($"set_dec:{mode}");
+            _world.DecMode = mode;
+            return Task.CompletedTask;
+        }
+
+        public Task LoopAsync(CancellationToken cancellationToken = default)
+        {
+            _world.Call("loop");
+            _world.AppState = "Looping";
+            return Task.CompletedTask;
+        }
+
+        public Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default)
+        {
+            _world.Call("find_star");
+            return Task.FromResult((100.0, 100.0));
+        }
+
+        public Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds, CancellationToken cancellationToken = default)
+        {
+            _world.Call($"guide:{settlePixels}:{settleSeconds}:{timeoutSeconds}");
+            _world.AppState = "Guiding";
+            return Task.CompletedTask;
+        }
+
+        public Task StopCaptureAsync(CancellationToken cancellationToken = default)
+        {
+            _world.Call("stop_capture");
+            _world.AppState = "Stopped";
+            Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+            return Task.CompletedTask;
+        }
+
+        public void Dispose() => Disposed = true;
+    }
+
+    private sealed class FakeMount : IDriftMount
+    {
+        public DriftMountInfo? Mount { get; set; } = new(true, 51.5, 6.5, true);
+        public string? Refusal { get; set; }
+        public double Horizon { get; set; }
+        public TaskCompletionSource? Slew { get; set; }
+        public List<EquatorialCoordinates> Slews { get; } = [];
+        public int Aborts;
+
+        public DriftMountInfo? Info() => Mount;
+
+        public string? Problem(EquatorialCoordinates target) => Refusal;
+
+        public Task SlewTo(EquatorialCoordinates target)
+        {
+            lock (Slews) Slews.Add(target);
+            return Slew?.Task ?? Task.CompletedTask;
+        }
+
+        public void AbortSlew()
+        {
+            Interlocked.Increment(ref Aborts);
+            Slew?.TrySetCanceled();
+        }
+
+        public double HorizonAltitude(double azimuthDegrees) => Horizon;
+    }
+
+    private sealed class Recorder : IMonitor
+    {
+        public List<(MonitorCategory Category, string Message)> Lines { get; } = [];
+        public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
+        void IMonitor.Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
+            string method)
+        {
+            lock (Lines) Lines.Add((category, message));
+        }
+        public void Pulse(PulseEntry pulse) { }
+    }
+
+    private readonly World _world = new();
+    private readonly FakeMount _mount = new();
+    private readonly Recorder _log = new();
+    private DriftSettings _settings = new();
+    private double _clock = 1_000_000;
+
+    private readonly DriftOptions _fast = new()
+    {
+        StarLostLimit = TimeSpan.FromMilliseconds(250), FindStarAttempts = 3, FindStarRetryDelay = TimeSpan.FromMilliseconds(10),
+        ReconnectDelay = TimeSpan.FromMilliseconds(20), ReconnectLongest = TimeSpan.FromMilliseconds(80),
+        RestoreTimeout = TimeSpan.FromSeconds(3)
+    };
+
+    private DriftAlignService? _service;
+
+    private DriftAlignService Service => _service ??= new DriftAlignService(
+        1, () => _settings, _mount, Connect, _log, options: _fast);
+
+    public void Dispose() => _service?.Dispose();
+
+    private Task<IPhdGuide> Connect(DriftSettings settings, CancellationToken token)
+    {
+        Interlocked.Increment(ref _world.ConnectAttempts);
+        if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
+        return Task.FromResult<IPhdGuide>(new FakeGuide(_world));
+    }
+
+    private FakeGuide Guide => _world.Guides.Last();
+
+    private void Until(Func<bool> condition, string what) => SessionHarness.Until(condition, what, 10);
+
+    // The stage has ended and put PHD2 back.
+    private void Ended() => SpinWait.SpinUntil(() => Service.Finished.IsCompleted, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+
+    private void WaitFor(DriftPhase phase) => Until(() => Service.Read().Phase == phase, $"phase {phase}");
+
+    private void Measuring()
+    {
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+    }
+
+    // PHD2's frames: declination offset in pixels that makes the given drift, at the world's scale.
+    private void Feed(double arcsecPerMinute, double minutes = 3, double offset = 0, double noise = 0)
+    {
+        var seconds = minutes * 60;
+        for (var t = 0.0; t <= seconds; t += 10)
+        {
+            var jitter = noise * ((int)(t / 10) % 2 == 0 ? 1 : -1);
+            Guide.Emit(new PhdSample(_clock + t, 0.1, (offset + arcsecPerMinute * t / 60 + jitter) / _world.Scale));
+        }
+        _clock += seconds + 10;
+    }
+
+    [Fact]
+    public void A_stage_asks_before_it_slews_and_nothing_has_moved()
+    {
+        Service.Start(DriftStage.Azimuth).ShouldBeTrue();
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        var state = Service.Read();
+        state.Target!.Target.DeclinationDegrees.ShouldBe(10);
+        state.Target.Target.RightAscensionHours.ShouldBe(6.5);
+        state.Target.Side.ShouldBeNull();
+        _mount.Slews.ShouldBeEmpty();
+        _world.Made().ShouldNotContain(c => c.StartsWith("set_dec") || c == "loop");
+        state.Azimuth.Status.ShouldBe(DriftStatus.Measuring);
+        state.Altitude.Status.ShouldBe(DriftStatus.NotStarted);
+    }
+
+    [Fact]
+    public void Confirmed_it_slews_then_has_PHD2_guide_with_declination_off()
+    {
+        _settings = _settings with { SettlePixels = 1.2, SettleSeconds = 8, SettleTimeoutSeconds = 40 };
+
+        Measuring();
+
+        _mount.Slews.ShouldBe([new EquatorialCoordinates(6.5, 10)]);
+        _world.Made().ShouldBe(["get_dec", "set_dec:Off", "loop", "find_star", "guide:1.2:8:40"]);
+        _world.DecMode.ShouldBe("Off");
+        Service.Read().Phd.ShouldBe(DriftPhdLink.Guiding);
+    }
+
+    [Fact]
+    public void A_stage_with_no_confirmation_asked_for_goes_straight_to_the_slew()
+    {
+        _settings = _settings with { ConfirmEachSlew = false };
+
+        Service.Start(DriftStage.Azimuth);
+
+        WaitFor(DriftPhase.Measuring);
+        _mount.Slews.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_measurement_gives_the_error_and_the_stage_waits_for_the_knob()
+    {
+        Measuring();
+
+        Feed(arcsecPerMinute: 1);
+        WaitFor(DriftPhase.Adjusting);
+
+        var state = Service.Read();
+        state.Fit!.SlopeArcsecondsPerMinute.ShouldBe(1, 1e-6);
+        state.ErrorArcminutes!.Value.ShouldBe(PolarError.Arcminutes(1, 10), 1e-9);
+        state.Note.ShouldBe(DriftNote.None);
+        state.Azimuth.Status.ShouldBe(DriftStatus.Adjusting);
+        state.Azimuth.ErrorArcminutes.ShouldNotBeNull().ShouldBe(state.ErrorArcminutes!.Value, 1e-9);
+        state.Samples.Count.ShouldBe(19);
+    }
+
+    [Fact]
+    public void The_offsets_are_in_arc_seconds_by_the_pixel_scale()
+    {
+        _world.Scale = 2.5;
+        Measuring();
+
+        Guide.Emit(new PhdSample(_clock, 0, 1.5));
+        Guide.Emit(new PhdSample(_clock + 10, 0, 2));
+
+        Until(() => Service.Read().Samples.Count == 2, "the samples");
+        Service.Read().Samples.ShouldBe([new(0, 3.75), new(10, 5)]);
+    }
+
+    [Fact]
+    public void An_error_under_the_target_ends_the_stage_and_puts_PHD2_back()
+    {
+        _world.DecMode = "Auto";
+        Measuring();
+
+        Feed(0.3);
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        var state = Service.Read();
+        state.Azimuth.Status.ShouldBe(DriftStatus.Done);
+        _world.DecMode.ShouldBe("Auto");
+        _world.Made().ShouldContain("stop_capture");
+        _world.Made().Last().ShouldBe("set_dec:Auto");
+        Guide.Disposed.ShouldBeTrue();
+        state.Phd.ShouldBe(DriftPhdLink.Off);
+        _mount.Aborts.ShouldBe(0, "tracking is left where it is and nothing is parked");
+    }
+
+    [Fact]
+    public void A_large_error_says_to_use_the_clock_first()
+    {
+        Measuring();
+
+        Feed(4);
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.Read().Note.ShouldBe(DriftNote.LargeError);
+    }
+
+    [Fact]
+    public void A_noisy_fit_says_to_measure_longer_and_is_not_taken_as_done()
+    {
+        Measuring();
+
+        Feed(0, noise: 6);
+        WaitFor(DriftPhase.Adjusting);
+
+        var state = Service.Read();
+        state.Fit!.Noisy.ShouldBeTrue();
+        state.Note.ShouldBe(DriftNote.Noisy);
+    }
+
+    [Fact]
+    public void An_aligned_mount_has_no_trend_and_is_done_when_the_noise_is_small()
+    {
+        Measuring();
+
+        Feed(0, noise: 0.05);
+        WaitFor(DriftPhase.Done);
+
+        Service.Read().Fit!.Noisy.ShouldBeTrue("a flat line explains little");
+    }
+
+    [Fact]
+    public void Measuring_again_after_a_knob_says_which_way_to_turn()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Advice.ShouldBeNull("nothing to compare with yet");
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Service.Read().Samples.ShouldBeEmpty();
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: not null }, "the second report");
+        Service.Read().Advice.ShouldBe(NudgeAdvice.KeepTurning);
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(3);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.TurnOtherWay }, "the third report");
+    }
+
+    [Fact]
+    public void Measure_again_does_nothing_unless_the_stage_is_waiting_for_it()
+    {
+        Measuring();
+
+        Service.MeasureAgain();
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Measuring);
+    }
+
+    [Fact]
+    public void A_second_start_while_one_runs_is_refused()
+    {
+        Service.Start(DriftStage.Azimuth).ShouldBeTrue();
+
+        Service.Start(DriftStage.Altitude).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_altitude_star_is_taken_at_the_height_on_the_chosen_side()
+    {
+        _settings = _settings with { Side = AltitudeSide.West, AltitudeTargetDegrees = 20 };
+        _mount.Horizon = 14;
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        var target = Service.Read().Target!;
+        var expected = DriftTargets.Altitude(51.5, 6.5, HorizonSide.West, 14, 20)!.Value;
+        target.Target.ShouldBe(expected);
+        (target.Side, target.HorizonDegrees).ShouldBe((HorizonSide.West, 14.0));
+        target.Target.AltitudeDegrees.ShouldBe(34);
+    }
+
+    [Fact]
+    public void With_the_side_left_to_the_horizon_the_lower_side_would_be_chosen_and_a_tie_goes_east()
+    {
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        Service.Read().Target!.Side.ShouldBe(HorizonSide.East);
+    }
+
+    [Fact]
+    public void An_altitude_the_equator_does_not_reach_has_no_target()
+    {
+        _mount.Mount = new DriftMountInfo(true, 60, 6.5, true);
+        _settings = _settings with { AltitudeTargetDegrees = 40 };
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.Failed);
+
+        Service.Read().Note.ShouldBe(DriftNote.NoTarget);
+        _world.ConnectAttempts.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_target_the_mount_would_refuse_is_rejected_with_the_reason_before_PHD2_or_the_question()
+    {
+        _mount.Refusal = "The target is outside the limits of the mount";
+
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+
+        var state = Service.Read();
+        (state.Note, state.Detail).ShouldBe((DriftNote.TargetRefused, "The target is outside the limits of the mount"));
+        _world.ConnectAttempts.ShouldBe(0);
+        _mount.Slews.ShouldBeEmpty();
+        state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+    }
+
+    [Theory]
+    [InlineData(0, DriftNote.NoMount)]
+    [InlineData(1, DriftNote.AltAzMount)]
+    [InlineData(2, DriftNote.TrackingOff)]
+    public void A_mount_that_cannot_do_it_says_so_before_PHD2_is_asked(int which, DriftNote note)
+    {
+        _mount.Mount = which switch
+        {
+            0 => null,
+            1 => new DriftMountInfo(false, 51.5, 6.5, true),
+            _ => new DriftMountInfo(true, 51.5, 6.5, false)
+        };
+
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+
+        Service.Read().Note.ShouldBe(note);
+        _world.ConnectAttempts.ShouldBe(0);
+    }
+
+    [Fact]
+    public void PHD2_not_running_says_so_and_changes_nothing()
+    {
+        _world.Refuse = true;
+
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+
+        var state = Service.Read();
+        state.Note.ShouldBe(DriftNote.PhdNotRunning);
+        state.Detail!.ShouldContain("did not answer");
+        _mount.Slews.ShouldBeEmpty();
+        _world.Made().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void PHD2_without_its_camera_or_without_a_calibration_stops_the_stage_and_is_never_asked_to_calibrate()
+    {
+        _world.Connected = false;
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+        Service.Read().Note.ShouldBe(DriftNote.PhdNotConnected);
+        Ended();
+
+        _world.Connected = true;
+        _world.Calibrated = false;
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Note == DriftNote.PhdNotCalibrated, "the note");
+
+        _world.Made().ShouldNotContain(c => c.StartsWith("set_dec") || c.StartsWith("guide") || c.Contains("calib"));
+        _mount.Slews.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_slew_that_fails_says_why_and_PHD2_is_left_as_it_was()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        _mount.Slew.SetException(new InvalidOperationException("The mount did not reach the target"));
+        WaitFor(DriftPhase.Failed);
+
+        Service.Read().Note.ShouldBe(DriftNote.SlewFailed);
+        Service.Read().Detail.ShouldBe("The mount did not reach the target");
+        Ended();
+        _world.DecMode.ShouldBe("Auto");
+        _world.Made().ShouldNotContain("set_dec:Off");
+    }
+
+    [Fact]
+    public void Stop_while_slewing_aborts_the_slew_and_leaves_PHD2_alone()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        Service.Stop();
+        Ended();
+
+        _mount.Aborts.ShouldBeGreaterThan(0);
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        _world.Made().ShouldNotContain("set_dec:Off");
+        _world.DecMode.ShouldBe("Auto");
+    }
+
+    [Fact]
+    public void Stop_while_asked_to_confirm_ends_the_stage_without_a_slew()
+    {
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        Service.Stop();
+        Ended();
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        _mount.Slews.ShouldBeEmpty();
+        Service.Read().Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+    }
+
+    [Fact]
+    public void Stop_while_measuring_restores_the_guide_mode_and_stops_guiding()
+    {
+        _world.DecMode = "North";
+        Measuring();
+        _world.DecMode.ShouldBe("Off");
+
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe("North");
+        _world.Made().ShouldContain("stop_capture");
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        Service.Read().Note.ShouldBe(DriftNote.None, "stopping guiding is not the person stopping it by hand");
+        _mount.Aborts.ShouldBe(0, "it is not a slew");
+    }
+
+    [Fact]
+    public void Closing_the_server_mid_measurement_restores_the_guide_mode()
+    {
+        _world.DecMode = "Auto";
+        Measuring();
+        Feed(1, minutes: 1);
+
+        Service.Dispose();
+
+        _world.DecMode.ShouldBe("Auto");
+        Guide.Disposed.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_stage_can_be_started_again_after_it_was_stopped_or_failed()
+    {
+        _mount.Refusal = "no";
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+        Ended();
+        _mount.Refusal = null;
+
+        Service.Start(DriftStage.Azimuth).ShouldBeTrue();
+
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Read().Note.ShouldBe(DriftNote.None);
+    }
+
+    [Fact]
+    public void Losing_the_star_for_longer_than_the_limit_pauses_and_nothing_is_slewed()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        var slews = _mount.Slews.Count;
+
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, "lost"));
+        WaitFor(DriftPhase.Paused);
+
+        Service.Read().Note.ShouldBe(DriftNote.StarLost);
+        Service.Read().Phd.ShouldBe(DriftPhdLink.StarLost);
+        _mount.Slews.Count.ShouldBe(slews);
+    }
+
+    [Fact]
+    public void The_star_coming_back_resumes_with_the_measurement_started_again()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        WaitFor(DriftPhase.Paused);
+
+        Guide.Emit(new PhdSample(_clock, 0, 0));
+        Until(() => Service.Read().Phase == DriftPhase.Measuring, "the resume");
+
+        Service.Read().Note.ShouldBe(DriftNote.None);
+        Service.Read().Samples.Count.ShouldBe(1, "the gap would have bent the line, so it started again");
+    }
+
+    [Fact]
+    public void A_star_lost_only_briefly_does_not_pause()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        var count = Service.Read().Samples.Count;
+
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        Guide.Emit(new PhdSample(_clock, 0, 1));
+        Thread.Sleep(400);
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Measuring);
+        Service.Read().Samples.Count.ShouldBe(count + 1);
+    }
+
+    [Fact]
+    public void The_person_stopping_guiding_in_PHD2_pauses_at_once_and_starting_it_again_resumes()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+
+        Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(DriftNote.GuidingStopped);
+
+        Guide.Emit(new PhdSample(_clock, 0, 0));
+        Until(() => Service.Read().Phase == DriftPhase.Measuring, "the resume");
+    }
+
+    [Fact]
+    public void A_lost_connection_pauses_reconnects_and_guides_on()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        var first = Guide;
+        _world.AppState = "Stopped";
+
+        first.Drop();
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+
+        Until(() => Service.Read().Phase == DriftPhase.Measuring, "the reconnect");
+        _world.Guides.Count.ShouldBe(2);
+        first.Disposed.ShouldBeTrue();
+        _world.Made().Skip(5).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+    }
+
+    [Fact]
+    public void A_stop_with_the_connection_gone_still_puts_the_guide_mode_back()
+    {
+        _world.DecMode = "Auto";
+        Measuring();
+        _world.Refuse = true;
+
+        Guide.Drop();
+        WaitFor(DriftPhase.Paused);
+        _world.Refuse = false;
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe("Auto");
+    }
+
+    [Fact]
+    public void PHD2s_own_message_is_kept_for_the_card()
+    {
+        Measuring();
+
+        Guide.Say(new PhdEvent(PhdEventKind.Alert, "Camera disconnected"));
+
+        Until(() => Service.Read().PhdMessage == "Camera disconnected", "the alert");
+    }
+
+    [Fact]
+    public void Each_stage_keeps_its_own_standing()
+    {
+        Measuring();
+        Feed(0.3);
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        var state = Service.Read();
+        (state.Azimuth.Status, state.Altitude.Status).ShouldBe((DriftStatus.Done, DriftStatus.Measuring));
+        state.Stage.ShouldBe(DriftStage.Altitude);
+        state.Samples.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Each_stage_is_logged_with_its_target_and_its_figures()
+    {
+        Measuring();
+        Feed(1);
+        WaitFor(DriftPhase.Adjusting);
+
+        string[] Lines()
+        {
+            lock (_log.Lines) return [.. _log.Lines.Where(l => l.Category == MonitorCategory.Alignment).Select(l => l.Message)];
+        }
+
+        // The phase changes a moment before the report is written.
+        Until(() => Lines().Any(l => l.Contains("samples")), "the report");
+        var lines = Lines();
+
+        lines.ShouldContain(l => l.StartsWith("Drift Azimuth: target RA 6.5000 h, Dec 10.0"));
+        lines.ShouldContain(l => l.Contains("19 samples") && l.Contains("slope 1.000 arcsec/min") && l.Contains("error 3.9 arcmin"));
+    }
+}
