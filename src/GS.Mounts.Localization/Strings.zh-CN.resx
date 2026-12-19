@@ -2400,4 +2400,6 @@
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>多数极轴镜随赤经轴转动，所以只有该轴在起始位置时，时钟才正确。偏离超过容差时，会出现此提示和按钮。按钮先询问，再在关闭跟踪的情况下只把赤经轴转到起始位置，赤纬轴保持不动。停止键与任何转动一样有效。赤经在起始位置时，此步会被跳过。</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>极轴选项卡设置</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>齿轮把卡片翻到它用到的全部设置：星、分划板约定、极轴镜显示天空的方式、自定义旋转、位置的写法、折射，以及赤经轴可偏离起始位置多远。保存即保留，取消即丢弃。Sky-Watcher 约定仍需对照手控器上的北极星位置核对，请先比较二者再采用。</value></data>
+  <data name="PoleClockPhoneHint" xml:space="preserve"><value>全屏显示北极星时钟</value></data>
+  <data name="PoleClockInUse" xml:space="preserve"><value>表盘：{0} · 图像：{1}</value></data>
 </root>

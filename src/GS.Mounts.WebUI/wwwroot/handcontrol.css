@@ -123,3 +123,29 @@ html.hc-red .hc-sheet { background:#080000; }
   .hc-stop { min-height:52px; font-size:22px; }
   .hc-note { min-height:0; font-size:12px; } .hc-banner { padding:3px; font-size:13px; }
 }
+
+/* The pole-star clock over the hand control: the pad and everything else but Stop are out of the way, in the page's
+   own colours, so red mode stays red. In portrait the dial fills the width; held across, it has the left half. */
+.hc-page.hc-polar-on > :not(.hc-polar):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet):not(.hc-banner) { display:none; }
+.hc-polar { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
+.hc-polar-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hc-polar-bar button { min-height:44px; padding:0 18px; }
+.hc-polar .pole-clock { flex:1 1 auto; min-height:0; width:100%; }
+.hc-polar .pole-clock .pole-reticle { flex:1 1 auto; min-height:0; width:100%; max-height:100%; }
+.hc-polar .pole-unavailable { color:var(--warn); }
+.hc-polar .pole-readout { font-size:28px; }
+.hc-polar .pole-reticle .rim, .hc-polar .pole-reticle .star-circle, .hc-polar .pole-reticle .mark { stroke:var(--fg); }
+.hc-polar .pole-reticle .numeral, .hc-polar .pole-reticle .pole { fill:var(--fg); }
+.hc-polar .pole-reticle .star { fill:var(--bad); stroke:var(--bg); }
+.hc-polar .pole-ra-home { border-color:var(--warn); }
+.hc-polar .pole-warning { color:var(--warn); }
+.hc-polar .pole-ra-home button { min-height:52px; padding:0 14px; }
+.hc-polar-in-use { margin:0; text-align:center; color:var(--dim); font-size:13px; }
+@media (orientation:landscape) {
+  .hc-page.hc-polar-on { grid-template-areas:"polar polar" "polar polar" "polar polar" "stop stop"; }
+  .hc-polar { grid-area:polar; }
+  .hc-polar .pole-clock { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-auto-rows:min-content; align-content:center; gap:4px 16px; text-align:left; }
+  .hc-polar .pole-clock .pole-reticle { grid-column:1; grid-row:1 / 20; align-self:center; max-height:70vh; }
+  .hc-polar .pole-clock > :not(.pole-reticle) { grid-column:2; }
+  .hc-polar .pole-readout { font-size:24px; }
+}
