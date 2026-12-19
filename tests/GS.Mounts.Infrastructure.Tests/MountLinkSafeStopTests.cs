@@ -222,9 +222,12 @@ public sealed class MountLinkSafeStopTests : IDisposable
         Wait(() => !_mount.Written.IsEmpty);
 
         var stop = Request("stop", RequestKind.Stop);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         _link.Submit(stop);
 
         await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        // Far short of the thirty seconds the poll would be waited for, with room for a busy build computer.
+        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(10));
         (await stop.Done.Task).IsOk.ShouldBeTrue();
         (await poll.Done.Task).IsOk.ShouldBeFalse();
         _link.State.ShouldBe(LinkState.Connected);
@@ -265,6 +268,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
         _link.Submit(stop);
         await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
+        written.IsRunning.ShouldBeTrue("the set was never written, so its wait was never timed");
         // The set's wait is 300 ms; a little is allowed for the timer's coarseness.
         written.Elapsed.ShouldBeGreaterThan(TimeSpan.FromMilliseconds(250));
     }

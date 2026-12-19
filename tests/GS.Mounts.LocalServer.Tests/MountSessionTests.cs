@@ -307,8 +307,9 @@ public sealed class MountSessionTests : IDisposable
         pulse!.Slot.ShouldBe(1);
         pulse.Axis.ShouldBe(Axis.Axis2);
         pulse.RequestedMilliseconds.ShouldBe(100);
-        // Measured on the real clock: near the 100 asked for, and not so tight that a busy build computer fails it.
-        pulse.ActualMilliseconds.ShouldBeInRange(90, 500);
+        // Measured on the real clock: near the 100 asked for, with room above for a busy build computer
+        // but not so much that a wrong unit or a doubled pulse goes unnoticed.
+        pulse.ActualMilliseconds.ShouldBeInRange(90, 250);
         pulse.Rejected.ShouldBeFalse();
     }
 
