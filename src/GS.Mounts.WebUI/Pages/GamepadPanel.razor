@@ -91,7 +91,7 @@
         if (Services.GetService(typeof(IGamepadControl)) is IGamepadControl control
             && Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) is GS.Mounts.Abstractions.Settings.ISettingsService settings)
         {
-            _view = new GamepadViewModel(settings, control);
+            _view = new GamepadViewModel(settings, control, Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor);
             // Shows the buttons as they are pressed.
             _look = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, 300, 300);
         }

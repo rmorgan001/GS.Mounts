@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Gamepad;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Gamepad;
@@ -208,6 +209,23 @@ public sealed class GamepadTests : IDisposable
         var map = _h.Settings.Server.GamepadButtons;
         map[nameof(GamepadAction.Stop)].ShouldBe("Hat Up");
         map.ContainsKey(nameof(GamepadAction.Up)).ShouldBeFalse();
+    }
+
+    // The pad's choices are the person's, so each is in the log, as the other pages' are.
+    [Fact]
+    public void The_pad_s_choices_are_logged()
+    {
+        using var controller = new GamepadController(
+            _h.Settings, new SlotDirectory(_h.Slots, _h.Settings), _pad, _h.Monitor);
+        var view = new GamepadViewModel(_h.Settings, controller, _h.Monitor);
+
+        view.ChooseMount(2);
+        view.SetOn(true);
+        view.Clear(GamepadAction.Up);
+        view.ResetButtons();
+
+        var said = _h.Monitor.Records.Where(r => r.Device == MonitorDevice.Ui).Select(r => r.Message).ToArray();
+        said.ShouldBe(["GamepadMount|2", "GamepadOn|on", "GamepadClear|Up", "GamepadResetButtons"]);
     }
 
     [Fact]

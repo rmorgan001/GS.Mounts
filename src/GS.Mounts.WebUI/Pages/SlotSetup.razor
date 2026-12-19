@@ -898,7 +898,10 @@ else
                     : (address, port) =>
                     {
                         if (saved.Server.CdcAddress != address || saved.Server.CdcPort != port)
+                        {
                             saved.UpdateServer(saved.Server with { CdcAddress = address, CdcPort = port });
+                            GS.Mounts.Abstractions.Monitoring.UiLog.Write(Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor, 0, "RememberCdcAddress", $"{address}:{port}");
+                        }
                     }
             };
         }
