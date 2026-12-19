@@ -2526,4 +2526,58 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HcSwitchDo" xml:space="preserve"><value>Wechseln</value></data>
   <data name="HcSwitchNotSetUp" xml:space="preserve"><value>Montierung {0} ist auf dem Server nicht eingerichtet. Auf dem Server das Setup öffnen, für Montierung {0} einen Treiber wählen und speichern.</value></data>
   <data name="HcSwitchNoAccess" xml:space="preserve"><value>Montierung {0} lässt keine Telefone zu. Auf dem Server das Setup für Montierung {0} öffnen, in der Karte Telefonzugriff „Telefonzugriff“ ankreuzen und speichern. Die Montierung muss dafür getrennt sein.</value></data>
+  <data name="TourTopicSetupPage" xml:space="preserve"><value>So funktioniert die Setup-Seite</value></data>
+  <data name="TourTopicSitesPage" xml:space="preserve"><value>So funktioniert die Seite Standorte</value></data>
+  <data name="TourSetupCardsTitle" xml:space="preserve"><value>Karten öffnen und schließen</value></data>
+  <data name="TourSetupCardsBody" xml:space="preserve"><value>Das Setup liegt in Karten, die zuerst geschlossen sind. Klicken Sie auf die Überschrift einer Karte, um sie zu öffnen. Die zwei Tasten oben öffnen oder schließen alle Karten auf einmal, und „Kartenreihenfolge zurücksetzen“ bringt die Karten in ihre übliche Reihenfolge.</value></data>
+  <data name="TourSetupMountTitle" xml:space="preserve"><value>Diese Montierung</value></data>
+  <data name="TourSetupMountBody" xml:space="preserve"><value>Ihr Name, der Treiber und die Verbindung: ein serieller Anschluss mit Baudrate oder eine Netzwerkadresse mit Port. Außerdem: ob Rohbefehle erlaubt sind, wie oft die Montierung in Bewegung und im Leerlauf abgefragt wird, und die Refraktion. Zum Ändern muss die Montierung getrennt sein.</value></data>
+  <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Erweitert</value></data>
+  <data name="TourSetupAdvancedBody" xml:space="preserve"><value>Die erlaubte Positionsänderung und die eigenen erweiterten Einstellungen des Treibers. „Auf Standardwerte zurücksetzen“ stellt sie wieder her, und die Treibereinstellungen öffnen sich in einem eigenen Dialog.</value></data>
+  <data name="TourSetupSiteTitle" xml:space="preserve"><value>Beobachtungsort</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Wo die Montierung steht: Wählen Sie einen gespeicherten Standort oder geben Sie Breite, Länge, Höhe und Temperatur selbst ein. „Als neuen Standort speichern“ hält sie für andere Montierungen bereit, und Sie können Anwendungen erlauben, den Standort zu ändern.</value></data>
+  <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Teleskop</value></data>
+  <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Der Name und die Beschreibung, die ASCOM-Programme für diese Montierung sehen. Lassen Sie sie unverändert, um den üblichen Namen zu verwenden.</value></data>
+  <data name="TourSetupCanTitle" xml:space="preserve"><value>Fähigkeiten der Montierung</value></data>
+  <data name="TourSetupCanBody" xml:space="preserve"><value>Was diese Montierung ASCOM-Programmen als möglich meldet. Ändern Sie es nur, wenn ein Programm eine andere Antwort braucht; „Zurücksetzen“ stellt die Antworten des Treibers wieder her.</value></data>
+  <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Rückfragen und Tasten</value></data>
+  <data name="TourSetupPromptsBody" xml:space="preserve"><value>Ob vor dem Parken oder der Suche nach Home nachgefragt wird, ob beim Verbinden nach der Home-Position gefragt wird, ob die Richtungstasten während einer Zielfahrt gesperrt sind, und wie oft die Alt-Az-Position aktualisiert wird.</value></data>
+  <data name="TourSetupTabsTitle" xml:space="preserve"><value>Sichtbare Reiter</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Diagramme, Snap, 3D-Modell, Statistik, PEC und Polar. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
+  <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Sprache</value></data>
+  <data name="TourSetupVoiceBody" xml:space="preserve"><value>Schaltet gesprochene Ansagen für diese Montierung ein, mit dem Wort vor jeder Ansage, den Arten von Ansagen sowie der Stimme und ihrer Lautstärke. „Stimme testen“ spricht ein Beispiel.</value></data>
+  <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Grenzen</value></data>
+  <data name="TourSetupLimitsBody" xml:space="preserve"><value>Hält die Montierung davon ab, dorthin zu fahren, wohin sie nicht soll: die niedrigste Höhe, wie weit über den Meridian hinaus bis zum Umschlag, die größte Synchronisation, den Achsenweg und die Meridian-Nachführgrenze. Ist „Grenzen“ aus, überschreitet eine nachführende oder fahrende Montierung jede Grenze.</value></data>
+  <data name="TourSetupRatesTitle" xml:space="preserve"><value>Raten</value></data>
+  <data name="TourSetupRatesBody" xml:space="preserve"><value>Führungsraten und der kleinste Impuls je Achse, die Nachführraten (siderisch, solar, lunar und King), der RA-Nachführversatz und die Genauigkeit der Zielfahrt.</value></data>
+  <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Bewegungsraten</value></data>
+  <data name="TourSetupMoveRatesBody" xml:space="preserve"><value>Die Geschwindigkeiten der Richtungstasten in Grad pro Sekunde und welche davon die Geschwindigkeitswahl der Handsteuerung nimmt.</value></data>
+  <data name="TourSetupPulseRatesTitle" xml:space="preserve"><value>Impulsraten</value></data>
+  <data name="TourSetupPulseRatesBody" xml:space="preserve"><value>Die Rate, Dauer und der Abstand jedes Impulses, den die Montierung ausführen kann. „Zurücksetzen“ stellt sie wieder her.</value></data>
+  <data name="TourSetupHealthTitle" xml:space="preserve"><value>Gesundheitsgrenzen</value></data>
+  <data name="TourSetupHealthBody" xml:space="preserve"><value>Jede Gesundheitsprüfung hat eine gelbe und eine rote Stufe. Wird Gelb überschritten, ist es eine Warnung, bei Rot ein Fehler. „Auf Standardwerte zurücksetzen“ stellt sie wieder her.</value></data>
+  <data name="TourSetupWatchdogTitle" xml:space="preserve"><value>Client-Wächter</value></data>
+  <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Überwacht die Programme und Seiten, die diese Montierung steuern. Es kann ein MoveAxis nach einigen Sekunden anhalten, und wenn einige Minuten nichts benutzt wurde, warnt es Sie und handelt dann, etwa durch Parken an einer gewählten Position. Die Webseiten können als anwesend zählen, und ein beendetes Client-Programm wird bemerkt.</value></data>
+  <data name="TourSetupSaveTitle" xml:space="preserve"><value>Speichern</value></data>
+  <data name="TourSetupSaveBody" xml:space="preserve"><value>„Einstellungen speichern“ speichert jede Änderung der Seite, „Änderungen verwerfen“ stellt das Gespeicherte wieder her, und „Kartenreihenfolge zurücksetzen“ bringt die Karten in ihre übliche Reihenfolge. Manche Änderungen brauchen eine getrennte Montierung; die Seite sagt es Ihnen.</value></data>
+  <data name="TourSitesTableTitle" xml:space="preserve"><value>Die Standorte</value></data>
+  <data name="TourSitesTableBody" xml:space="preserve"><value>Jeder Beobachtungsort: Name, Koordinaten (anklicken, um den Ort auf einer Karte zu sehen), Höhe, Anzahl der Horizontpunkte und welche Montierungen ihn nutzen.</value></data>
+  <data name="TourSitesRowTitle" xml:space="preserve"><value>Bearbeiten und löschen</value></data>
+  <data name="TourSitesRowBody" xml:space="preserve"><value>Bearbeiten öffnet den Standort im Formular unter der Liste. Löschen entfernt ihn und fragt zuerst nach, wenn eine Montierung ihn nutzt.</value></data>
+  <data name="TourSitesAddTitle" xml:space="preserve"><value>Standort hinzufügen</value></data>
+  <data name="TourSitesAddBody" xml:space="preserve"><value>Öffnet das Formular für einen neuen Standort.</value></data>
+  <data name="TourSitesFormTitle" xml:space="preserve"><value>Das Standortformular</value></data>
+  <data name="TourSitesFormBody" xml:space="preserve"><value>Hinzufügen oder Bearbeiten öffnet ein Formular mit den Angaben des Standorts. Die folgenden Schritte beleuchten seine Teile und werden übersprungen, solange das Formular geschlossen ist.</value></data>
+  <data name="TourSitesGpsTitle" xml:space="preserve"><value>GPS</value></data>
+  <data name="TourSitesGpsBody" xml:space="preserve"><value>Trägt Breite und Länge von einem GPS-Empfänger an einem seriellen Anschluss ein. Anschluss, Geschwindigkeit und Wartezeit werden gemerkt.</value></data>
+  <data name="TourSitesPlaceTitle" xml:space="preserve"><value>Name und Ort</value></data>
+  <data name="TourSitesPlaceBody" xml:space="preserve"><value>Name, Breite, Länge, Höhe und Temperatur des Standorts. Breite und Länge dürfen als Dezimalgrad oder als Grad, Minuten und Sekunden eingegeben werden; die andere Form steht darunter. „In Google Maps anzeigen“ öffnet den Ort in einer Karte.</value></data>
+  <data name="TourSitesHorizonTitle" xml:space="preserve"><value>Der Horizont</value></data>
+  <data name="TourSitesHorizonBody" xml:space="preserve"><value>Der Himmel von oben gesehen, der Horizont als Ring von Höhen gezeichnet. Ohne Punkte wird ein flacher Horizont verwendet.</value></data>
+  <data name="TourSitesHorizonRowsTitle" xml:space="preserve"><value>Horizontpunkte</value></data>
+  <data name="TourSitesHorizonRowsBody" xml:space="preserve"><value>Jeder Punkt besteht aus einem Azimut (0 bis 360°) und der Höhe des Horizonts dort (0 bis 90°). „Punkt hinzufügen“ fügt eine Zeile hinzu, „Entfernen“ nimmt eine weg.</value></data>
+  <data name="TourSitesImportTitle" xml:space="preserve"><value>Importieren und exportieren</value></data>
+  <data name="TourSitesImportBody" xml:space="preserve"><value>„Datei importieren“ liest eine Horizontdatei (.hrz, .txt oder .csv), und „Datei exportieren“ speichert die Punkte in einer Datei.</value></data>
+  <data name="TourSitesSaveTitle" xml:space="preserve"><value>Speichern</value></data>
+  <data name="TourSitesSaveBody" xml:space="preserve"><value>Speichern behält den Standort, Abbrechen schließt das Formular ohne ihn.</value></data>
 </root>

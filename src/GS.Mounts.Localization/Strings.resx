@@ -2526,4 +2526,58 @@ A change takes effect when the server restarts.</value></data>
   <data name="HcSwitchDo" xml:space="preserve"><value>Switch</value></data>
   <data name="HcSwitchNotSetUp" xml:space="preserve"><value>Mount {0} is not set up on the server. On the server, open Setup, choose a driver for mount {0} and save.</value></data>
   <data name="HcSwitchNoAccess" xml:space="preserve"><value>Mount {0} does not let phones in. On the server, open Setup for mount {0}, tick “Phone access” in the Phone access card and save. The mount must be disconnected to change it.</value></data>
+  <data name="TourTopicSetupPage" xml:space="preserve"><value>How the Setup page works</value></data>
+  <data name="TourTopicSitesPage" xml:space="preserve"><value>How the Sites page works</value></data>
+  <data name="TourSetupCardsTitle" xml:space="preserve"><value>Open and close the cards</value></data>
+  <data name="TourSetupCardsBody" xml:space="preserve"><value>The setup is in cards that start closed. Click a card’s heading to open it. The two buttons at the top open or close every card at once, and “Reset card order” puts the cards back in their usual order.</value></data>
+  <data name="TourSetupMountTitle" xml:space="preserve"><value>This mount</value></data>
+  <data name="TourSetupMountBody" xml:space="preserve"><value>Its name, the driver and how it is connected: a serial port with its baud rate, or a network address and port. Also here: whether raw commands are allowed, how often the mount is polled while moving and while idle, and refraction. The mount must be disconnected to change them.</value></data>
+  <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Advanced</value></data>
+  <data name="TourSetupAdvancedBody" xml:space="preserve"><value>The position jump allowance and the driver’s own advanced settings. “Reset to defaults” puts them back, and the driver’s settings open in a dialog of their own.</value></data>
+  <data name="TourSetupSiteTitle" xml:space="preserve"><value>Observing site</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Where the mount stands: choose a saved site, or enter the latitude, longitude, elevation and temperature yourself. “Save as new site” keeps them for other mounts, and you can let applications change the site.</value></data>
+  <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescope</value></data>
+  <data name="TourSetupTelescopeBody" xml:space="preserve"><value>The name and description that ASCOM programs see for this mount. Leave them as they are to use the usual name.</value></data>
+  <data name="TourSetupCanTitle" xml:space="preserve"><value>Mount abilities</value></data>
+  <data name="TourSetupCanBody" xml:space="preserve"><value>What this mount tells ASCOM programs it can do. Change them only when a program needs a different answer; “Reset” puts the driver’s own answers back.</value></data>
+  <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Prompts and keys</value></data>
+  <data name="TourSetupPromptsBody" xml:space="preserve"><value>Whether to ask before parking or finding home, whether to ask about the home position when connecting, whether the direction keys stop working during a go to, and how often the altazimuth position updates.</value></data>
+  <data name="TourSetupTabsTitle" xml:space="preserve"><value>Visible tabs</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Charts, Snap, 3D Model, Stats, PEC and Polar. The same card lets phones and tablets use this mount.</value></data>
+  <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voice</value></data>
+  <data name="TourSetupVoiceBody" xml:space="preserve"><value>Turns spoken announcements on for this mount, with the words to say before each one, which kinds of announcement to make, and the voice and its volume. “Test voice” says a sample.</value></data>
+  <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limits</value></data>
+  <data name="TourSetupLimitsBody" xml:space="preserve"><value>Keeps the mount from going where it should not: the lowest altitude, how far past the meridian before a flip, the largest sync, axis travel and the meridian tracking limit. Switching Limits off lets a tracking or moving mount pass every limit.</value></data>
+  <data name="TourSetupRatesTitle" xml:space="preserve"><value>Rates</value></data>
+  <data name="TourSetupRatesBody" xml:space="preserve"><value>Guide rates and the least pulse for each axis, the tracking rates (sidereal, solar, lunar and King), the RA tracking offset and the go to precision.</value></data>
+  <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Move rates</value></data>
+  <data name="TourSetupMoveRatesBody" xml:space="preserve"><value>The speeds the direction buttons use, in degrees per second, and which of them the hand control’s speed chips pick.</value></data>
+  <data name="TourSetupPulseRatesTitle" xml:space="preserve"><value>Pulse rates</value></data>
+  <data name="TourSetupPulseRatesBody" xml:space="preserve"><value>The rate, duration and interval of each pulse the mount can make. “Reset” puts them back.</value></data>
+  <data name="TourSetupHealthTitle" xml:space="preserve"><value>Health thresholds</value></data>
+  <data name="TourSetupHealthBody" xml:space="preserve"><value>Each health check has an amber and a red level. A check that passes amber is a warning, and one that passes red is an error. “Reset to defaults” puts them back.</value></data>
+  <data name="TourSetupWatchdogTitle" xml:space="preserve"><value>Client watchdog</value></data>
+  <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Watches the programs and pages controlling this mount. It can stop a MoveAxis after some seconds, and when nothing has been used for some minutes it warns you and then acts, such as parking at a chosen position. You can count the web pages as being there, and notice a client program that has exited.</value></data>
+  <data name="TourSetupSaveTitle" xml:space="preserve"><value>Saving</value></data>
+  <data name="TourSetupSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, “Discard changes” puts back what was saved, and “Reset card order” puts the cards back in their usual order. Some changes need the mount to be disconnected, and the page tells you when.</value></data>
+  <data name="TourSitesTableTitle" xml:space="preserve"><value>The sites</value></data>
+  <data name="TourSitesTableBody" xml:space="preserve"><value>Every observing site: its name, its coordinates (click them to see the place on a map), its elevation, how many horizon points it has and which mounts use it.</value></data>
+  <data name="TourSitesRowTitle" xml:space="preserve"><value>Edit and delete</value></data>
+  <data name="TourSitesRowBody" xml:space="preserve"><value>Edit opens the site in the form below the list. Delete removes it, and asks first when a mount uses it.</value></data>
+  <data name="TourSitesAddTitle" xml:space="preserve"><value>Add a site</value></data>
+  <data name="TourSitesAddBody" xml:space="preserve"><value>Opens the form for a new site.</value></data>
+  <data name="TourSitesFormTitle" xml:space="preserve"><value>The site form</value></data>
+  <data name="TourSitesFormBody" xml:space="preserve"><value>Add or Edit opens a form with the site’s details. The steps after this one light its parts, and are passed over while the form is closed.</value></data>
+  <data name="TourSitesGpsTitle" xml:space="preserve"><value>GPS</value></data>
+  <data name="TourSitesGpsBody" xml:space="preserve"><value>Fills in the latitude and longitude from a GPS receiver on a serial port. The port, speed and wait you use are remembered.</value></data>
+  <data name="TourSitesPlaceTitle" xml:space="preserve"><value>Name and place</value></data>
+  <data name="TourSitesPlaceBody" xml:space="preserve"><value>The site’s name, latitude, longitude, elevation and temperature. The latitude and longitude may be decimal degrees or degrees, minutes and seconds, and the other form is shown beneath. “Show on Google Maps” opens the place in a map.</value></data>
+  <data name="TourSitesHorizonTitle" xml:space="preserve"><value>The horizon</value></data>
+  <data name="TourSitesHorizonBody" xml:space="preserve"><value>The sky seen from above, with the horizon drawn as a ring of altitudes. A flat horizon is used until you add points.</value></data>
+  <data name="TourSitesHorizonRowsTitle" xml:space="preserve"><value>Horizon points</value></data>
+  <data name="TourSitesHorizonRowsBody" xml:space="preserve"><value>Each point is an azimuth (0 to 360°) and the altitude of the horizon there (0 to 90°). “Add point” adds a row and “Remove” takes one away.</value></data>
+  <data name="TourSitesImportTitle" xml:space="preserve"><value>Import and export</value></data>
+  <data name="TourSitesImportBody" xml:space="preserve"><value>“Import file” reads a horizon file (.hrz, .txt or .csv), and “Export file” saves the points to a file.</value></data>
+  <data name="TourSitesSaveTitle" xml:space="preserve"><value>Saving</value></data>
+  <data name="TourSitesSaveBody" xml:space="preserve"><value>Save keeps the site, and Cancel closes the form without it.</value></data>
 </root>

@@ -51,7 +51,7 @@
     </table>
     @if (!_view.Editing)
     {
-        <div class="row actions"><button type="button" @onclick="_view.Add" title="@Text["HintSiteAdd"]">@Text["AddSite"]</button></div>
+        <div class="row actions sites-add"><button type="button" @onclick="_view.Add" title="@Text["HintSiteAdd"]">@Text["AddSite"]</button></div>
     }
     else
     {
@@ -59,7 +59,7 @@
             <section>
                 @if (_gps is not null)
                 {
-                    <div class="row"><button type="button" @onclick="_gps.Open" title="@Text["HintGpsLookup"]">GPS</button></div>
+                    <div class="row site-gps"><button type="button" @onclick="_gps.Open" title="@Text["HintGpsLookup"]">GPS</button></div>
                 }
                 <FieldHelp About="@(Text["Name"])" Note="@Text["TipSitesName"]">
                     <label>@Text["Name"] <input @bind="_view.Name" maxlength="64" /></label>
@@ -120,7 +120,7 @@
                         <a class="button" href="data:text/plain;charset=utf-8,@Uri.EscapeDataString(file)" download="@FileName()" title="@Text["HintHorizonExport"]">@Text["ExportHorizon"]</a>
                     }
                 </div>
-                <div class="row">
+                <div class="row site-save">
                     <button type="button" @onclick="() => _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>
                     <button type="button" @onclick="_view.Cancel" title="@Text["HintCancel"]">@Text["Cancel"]</button>
                 </div>

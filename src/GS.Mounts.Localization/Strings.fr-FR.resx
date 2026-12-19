@@ -2526,4 +2526,58 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HcSwitchDo" xml:space="preserve"><value>Changer</value></data>
   <data name="HcSwitchNotSetUp" xml:space="preserve"><value>La monture {0} n’est pas configurée sur le serveur. Sur le serveur, ouvrez Configuration, choisissez un pilote pour la monture {0} et enregistrez.</value></data>
   <data name="HcSwitchNoAccess" xml:space="preserve"><value>La monture {0} n’admet pas les téléphones. Sur le serveur, ouvrez Configuration pour la monture {0}, cochez « Accès téléphone » dans la carte Accès téléphone et enregistrez. La monture doit être déconnectée pour le changer.</value></data>
+  <data name="TourTopicSetupPage" xml:space="preserve"><value>Comment fonctionne la page Configuration</value></data>
+  <data name="TourTopicSitesPage" xml:space="preserve"><value>Comment fonctionne la page Sites</value></data>
+  <data name="TourSetupCardsTitle" xml:space="preserve"><value>Ouvrir et fermer les cartes</value></data>
+  <data name="TourSetupCardsBody" xml:space="preserve"><value>La configuration est répartie en cartes, d’abord fermées. Cliquez sur le titre d’une carte pour l’ouvrir. Les deux boutons du haut ouvrent ou ferment toutes les cartes d’un coup, et « Rétablir l’ordre des cartes » remet les cartes dans leur ordre habituel.</value></data>
+  <data name="TourSetupMountTitle" xml:space="preserve"><value>Cette monture</value></data>
+  <data name="TourSetupMountBody" xml:space="preserve"><value>Son nom, le pilote et la connexion : un port série avec sa vitesse, ou une adresse réseau et un port. Ici aussi : si les commandes brutes sont permises, la fréquence d’interrogation de la monture en mouvement et au repos, et la réfraction. La monture doit être déconnectée pour les modifier.</value></data>
+  <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Avancé</value></data>
+  <data name="TourSetupAdvancedBody" xml:space="preserve"><value>La tolérance de saut de position et les réglages avancés propres au pilote. « Rétablir les valeurs par défaut » les remet, et les réglages du pilote s’ouvrent dans un dialogue à part.</value></data>
+  <data name="TourSetupSiteTitle" xml:space="preserve"><value>Site d’observation</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Où se trouve la monture : choisissez un site enregistré, ou saisissez vous-même la latitude, la longitude, l’altitude et la température. « Enregistrer comme nouveau site » les garde pour d’autres montures, et vous pouvez laisser les applications modifier le site.</value></data>
+  <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Télescope</value></data>
+  <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Le nom et la description que les programmes ASCOM voient pour cette monture. Laissez-les tels quels pour garder le nom habituel.</value></data>
+  <data name="TourSetupCanTitle" xml:space="preserve"><value>Capacités de la monture</value></data>
+  <data name="TourSetupCanBody" xml:space="preserve"><value>Ce que cette monture dit aux programmes ASCOM qu’elle sait faire. Ne les changez que si un programme a besoin d’une autre réponse ; « Réinitialiser » remet les réponses du pilote.</value></data>
+  <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Confirmations et touches</value></data>
+  <data name="TourSetupPromptsBody" xml:space="preserve"><value>S’il faut demander avant de garer ou de chercher le point d’origine, s’il faut interroger sur la position d’origine à la connexion, si les touches de direction sont désactivées pendant un pointage, et la fréquence de mise à jour de la position alt-az.</value></data>
+  <data name="TourSetupTabsTitle" xml:space="preserve"><value>Onglets visibles</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Graphiques, Snap, Modèle 3D, Statistiques, PEC et Polaire. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
+  <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voix</value></data>
+  <data name="TourSetupVoiceBody" xml:space="preserve"><value>Active les annonces vocales pour cette monture, avec le préfixe de chaque annonce, les types d’annonces à faire, la voix et son volume. « Tester la voix » dit un exemple.</value></data>
+  <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limites</value></data>
+  <data name="TourSetupLimitsBody" xml:space="preserve"><value>Empêche la monture d’aller où elle ne doit pas : l’altitude minimale, l’écart au-delà du méridien avant le retournement, la synchronisation maximale, la course des axes et la limite de suivi au méridien. Avec les limites désactivées, une monture qui suit ou se déplace dépasse toutes les limites.</value></data>
+  <data name="TourSetupRatesTitle" xml:space="preserve"><value>Vitesses</value></data>
+  <data name="TourSetupRatesBody" xml:space="preserve"><value>Les vitesses de guidage et l’impulsion minimale de chaque axe, les vitesses de suivi (sidérale, solaire, lunaire et King), le décalage de suivi en AD et la précision du pointage.</value></data>
+  <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Vitesses de déplacement</value></data>
+  <data name="TourSetupMoveRatesBody" xml:space="preserve"><value>Les vitesses des boutons de direction, en degrés par seconde, et lesquelles sont choisies par les pastilles de vitesse de la commande manuelle.</value></data>
+  <data name="TourSetupPulseRatesTitle" xml:space="preserve"><value>Vitesses d’impulsion</value></data>
+  <data name="TourSetupPulseRatesBody" xml:space="preserve"><value>La vitesse, la durée et l’intervalle de chaque impulsion que la monture peut faire. « Réinitialiser » les remet.</value></data>
+  <data name="TourSetupHealthTitle" xml:space="preserve"><value>Seuils de santé</value></data>
+  <data name="TourSetupHealthBody" xml:space="preserve"><value>Chaque contrôle de santé a un niveau orange et un niveau rouge. Passé l’orange, c’est un avertissement ; passé le rouge, c’est une erreur. « Rétablir les valeurs par défaut » les remet.</value></data>
+  <data name="TourSetupWatchdogTitle" xml:space="preserve"><value>Surveillance des clients</value></data>
+  <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Surveille les programmes et pages qui commandent cette monture. Il peut arrêter un MoveAxis après quelques secondes, et quand plus rien n’a servi depuis quelques minutes il vous prévient puis agit, par exemple en garant la monture à une position choisie. Les pages web peuvent compter comme présentes, et un programme client terminé est remarqué.</value></data>
+  <data name="TourSetupSaveTitle" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="TourSetupSaveBody" xml:space="preserve"><value>« Enregistrer les réglages » enregistre toutes les modifications de la page, « Abandonner les modifications » remet ce qui était enregistré, et « Rétablir l’ordre des cartes » remet les cartes dans leur ordre habituel. Certaines modifications exigent que la monture soit déconnectée ; la page vous le dit.</value></data>
+  <data name="TourSitesTableTitle" xml:space="preserve"><value>Les sites</value></data>
+  <data name="TourSitesTableBody" xml:space="preserve"><value>Chaque site d’observation : son nom, ses coordonnées (cliquez dessus pour voir le lieu sur une carte), son altitude, son nombre de points d’horizon et les montures qui l’utilisent.</value></data>
+  <data name="TourSitesRowTitle" xml:space="preserve"><value>Modifier et supprimer</value></data>
+  <data name="TourSitesRowBody" xml:space="preserve"><value>Modifier ouvre le site dans le formulaire sous la liste. Supprimer le retire, et demande d’abord confirmation quand une monture l’utilise.</value></data>
+  <data name="TourSitesAddTitle" xml:space="preserve"><value>Ajouter un site</value></data>
+  <data name="TourSitesAddBody" xml:space="preserve"><value>Ouvre le formulaire d’un nouveau site.</value></data>
+  <data name="TourSitesFormTitle" xml:space="preserve"><value>Le formulaire du site</value></data>
+  <data name="TourSitesFormBody" xml:space="preserve"><value>Ajouter ou Modifier ouvre un formulaire avec les détails du site. Les étapes suivantes éclairent ses parties, et sont passées tant que le formulaire est fermé.</value></data>
+  <data name="TourSitesGpsTitle" xml:space="preserve"><value>GPS</value></data>
+  <data name="TourSitesGpsBody" xml:space="preserve"><value>Remplit la latitude et la longitude depuis un récepteur GPS sur un port série. Le port, la vitesse et l’attente utilisés sont mémorisés.</value></data>
+  <data name="TourSitesPlaceTitle" xml:space="preserve"><value>Nom et lieu</value></data>
+  <data name="TourSitesPlaceBody" xml:space="preserve"><value>Le nom, la latitude, la longitude, l’altitude et la température du site. La latitude et la longitude peuvent être en degrés décimaux ou en degrés, minutes et secondes, et l’autre forme est affichée dessous. « Afficher dans Google Maps » ouvre le lieu dans une carte.</value></data>
+  <data name="TourSitesHorizonTitle" xml:space="preserve"><value>L’horizon</value></data>
+  <data name="TourSitesHorizonBody" xml:space="preserve"><value>Le ciel vu de dessus, l’horizon dessiné comme un anneau d’altitudes. Un horizon plat est utilisé tant que vous n’ajoutez pas de points.</value></data>
+  <data name="TourSitesHorizonRowsTitle" xml:space="preserve"><value>Points d’horizon</value></data>
+  <data name="TourSitesHorizonRowsBody" xml:space="preserve"><value>Chaque point est un azimut (0 à 360°) et l’altitude de l’horizon à cet endroit (0 à 90°). « Ajouter un point » ajoute une ligne et « Retirer » en retire une.</value></data>
+  <data name="TourSitesImportTitle" xml:space="preserve"><value>Importer et exporter</value></data>
+  <data name="TourSitesImportBody" xml:space="preserve"><value>« Importer un fichier » lit un fichier d’horizon (.hrz, .txt ou .csv), et « Exporter le fichier » enregistre les points dans un fichier.</value></data>
+  <data name="TourSitesSaveTitle" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="TourSitesSaveBody" xml:space="preserve"><value>Enregistrer garde le site, et Annuler ferme le formulaire sans lui.</value></data>
 </root>

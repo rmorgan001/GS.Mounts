@@ -55,7 +55,9 @@ public sealed class LanguageTests : IDisposable
         "TabPec", "PecSeconds", "PecExportJson", "PecExportPemPro", "PecPhase", "PecDrift", "PecName", "PecSource",
         "PecCorrection", "PecGain",
         // The pole-star clock: star names and a maker's name.
-        "PoleStarPolaris", "PoleStarSigmaOctantis", "PoleClockSkyWatcher"
+        "PoleStarPolaris", "PoleStarSigmaOctantis", "PoleClockSkyWatcher",
+        // An acronym: the Sites tour's step on the GPS button.
+        "TourSitesGpsTitle"
     ];
 
     [Theory]

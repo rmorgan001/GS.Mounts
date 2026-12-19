@@ -340,6 +340,34 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_setup_topic_goes_through_every_card_of_a_mounts_setup_page_and_its_save_row()
+    {
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+        var topic = TourSteps.Topics.Single(t => t.Name == "SetupPage");
+
+        topic.Steps.ShouldAllBe(s => s.Page == "mount/{slot}/setup");
+        // Each card of the page that holds settings has a step, in the order the page draws them.
+        var cards = Regex.Matches(page, "<section[^>]*data-card=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToList();
+        var lit = topic.Steps.Select(s => Regex.Match(s.Selector, "data-card=\\\"(\\w+)\\\"").Groups[1].Value).Where(c => c.Length > 0).ToList();
+        lit.ShouldBe(cards);
+        page.ShouldContain("setup-all");
+        page.ShouldContain("row actions sticky");
+        TourSteps.PageOf(topic.Steps[0], 2).ShouldBe("mount/2/setup");
+    }
+
+    [Fact]
+    public void The_sites_topic_lights_the_list_and_the_parts_of_the_form()
+    {
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "Sites.razor"));
+        var topic = TourSteps.Topics.Single(t => t.Name == "SitesPage");
+
+        foreach (var word in new[] { "class=\"sites\"", "sites-add", "site-gps", "site-save", "horizon-rows", "button file" }) page.ShouldContain(word);
+        topic.Steps.ShouldAllBe(s => s.Page == "sites");
+        // The step that says the form's parts are passed over while it is closed lights nothing.
+        topic.Steps.Single(s => s.Key == "SitesForm").Selector.ShouldBe("");
+    }
+
+    [Fact]
     public void The_pec_topic_lights_what_the_pec_card_draws()
     {
         var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "PecCard.razor"));
