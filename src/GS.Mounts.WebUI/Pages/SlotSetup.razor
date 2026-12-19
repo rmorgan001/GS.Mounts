@@ -895,14 +895,8 @@ else
                 Port = (saved?.Server.CdcPort ?? 3292).ToString(System.Globalization.CultureInfo.CurrentCulture),
                 Remember = saved is null
                     ? null
-                    : (address, port) =>
-                    {
-                        if (saved.Server.CdcAddress != address || saved.Server.CdcPort != port)
-                        {
-                            saved.UpdateServer(saved.Server with { CdcAddress = address, CdcPort = port });
-                            GS.Mounts.Abstractions.Monitoring.UiLog.Write(Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor, 0, "RememberCdcAddress", $"{address}:{port}");
-                        }
-                    }
+                    : (address, port) => RememberedChoices.Cdc(
+                        saved, Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor, address, port)
             };
         }
         _asked = Guid.TryParse(Session, out var id) ? id : null;

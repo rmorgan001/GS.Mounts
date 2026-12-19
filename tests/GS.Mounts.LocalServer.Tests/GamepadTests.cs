@@ -229,6 +229,52 @@ public sealed class GamepadTests : IDisposable
     }
 
     [Fact]
+    public void Choosing_a_pad_and_starting_or_cancelling_a_learn_are_logged()
+    {
+        using var controller = new GamepadController(
+            _h.Settings, new SlotDirectory(_h.Slots, _h.Settings), _pad, _h.Monitor);
+        var view = new GamepadViewModel(_h.Settings, controller, _h.Monitor);
+
+        view.ChooseDevice("Pad two");
+        view.ChooseDevice(null);
+        view.Learn(GamepadAction.Stop);
+        view.CancelLearn();
+
+        var said = _h.Monitor.Records.Where(r => r.Device == MonitorDevice.Ui).Select(r => r.Message).ToArray();
+        said.ShouldBe(["GamepadDevice|Pad two", "GamepadDevice|any", "GamepadLearn|Stop", "GamepadLearnCancelled"]);
+    }
+
+    [Fact]
+    public async Task A_button_that_is_learned_is_logged_with_the_action_it_went_to()
+    {
+        using var controller = new GamepadController(
+            _h.Settings, new SlotDirectory(_h.Slots, _h.Settings), _pad, _h.Monitor);
+        Use(0);
+        controller.BeginLearn(GamepadAction.Stop);
+
+        _pad.Held = ["Hat Up"];
+        await controller.PollAsync();
+
+        _h.Monitor.Records.Where(r => r.Device == MonitorDevice.Ui).Select(r => r.Message)
+            .ShouldContain("GamepadLearned|Stop|Hat Up");
+    }
+
+    [Fact]
+    public void The_remembered_GPS_port_and_Cartes_du_Ciel_address_are_logged_once_each_time_they_change()
+    {
+        RememberedChoices.Gps(_h.Settings, _h.Monitor, "COM7", 9600, 30);
+        RememberedChoices.Gps(_h.Settings, _h.Monitor, "COM7", 9600, 30); // as it was: not logged again
+        RememberedChoices.Cdc(_h.Settings, _h.Monitor, "192.168.0.5", 3300);
+        RememberedChoices.Cdc(_h.Settings, _h.Monitor, "192.168.0.5", 3300);
+
+        var server = _h.Settings.Server;
+        (server.GpsPort, server.GpsBaud, server.GpsTimeout).ShouldBe(("COM7", 9600, 30));
+        (server.CdcAddress, server.CdcPort).ShouldBe(("192.168.0.5", 3300));
+        _h.Monitor.Records.Where(r => r.Device == MonitorDevice.Ui).Select(r => r.Message)
+            .ShouldBe(["RememberGpsPort|COM7|9600|30", "RememberCdcAddress|192.168.0.5:3300"]);
+    }
+
+    [Fact]
     public async Task The_action_that_lost_its_button_is_told_of()
     {
         Use(0);
