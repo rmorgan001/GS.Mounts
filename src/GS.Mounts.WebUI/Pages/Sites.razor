@@ -151,14 +151,8 @@
                 RememberedTimeout = saved?.Server.GpsTimeout,
                 Remember = saved is null
                     ? null
-                    : (port, baud, seconds) =>
-                    {
-                        if (saved.Server.GpsPort != port || saved.Server.GpsBaud != baud || saved.Server.GpsTimeout != seconds)
-                        {
-                            saved.UpdateServer(saved.Server with { GpsPort = port, GpsBaud = baud, GpsTimeout = seconds });
-                            GS.Mounts.Abstractions.Monitoring.UiLog.Write(Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor, 0, "RememberGpsPort", $"{port}|{baud}|{seconds}");
-                        }
-                    }
+                    : (port, baud, seconds) => RememberedChoices.Gps(
+                        saved, Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor, port, baud, seconds)
             };
         }
     }
