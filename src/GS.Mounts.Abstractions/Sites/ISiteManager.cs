@@ -20,9 +20,18 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.Abstractions.Sites;
 
 /// <summary>What a user gives of a site; the manager assigns the rest.</summary>
+/// <param name="Name">Common name, unique without regard to case.</param>
+/// <param name="LatitudeDeg">Latitude in degrees, north positive.</param>
+/// <param name="LongitudeDeg">Longitude in degrees, east positive.</param>
+/// <param name="ElevationM">Elevation in metres.</param>
+/// <param name="TemperatureC">Usual temperature in degrees Celsius.</param>
+/// <param name="Horizon">
+/// The horizon profile. Null on an update leaves the site's as it is, so a change of place does not lose it; an
+/// empty list clears it.
+/// </param>
 public sealed record SiteInput(
     string Name, double LatitudeDeg, double LongitudeDeg, double ElevationM,
-    double TemperatureC = ObservingSite.UsualTemperatureC);
+    double TemperatureC = ObservingSite.UsualTemperatureC, IReadOnlyList<HorizonPoint>? Horizon = null);
 
 /// <summary>What to do about slots linked to a site being deleted.</summary>
 public enum SiteDeleteMode
@@ -99,6 +108,12 @@ public interface ISiteManager
 
     /// <summary>The warning is of something that failed, not only of something limited.</summary>
     bool WarningIsError => false;
+
+    /// <summary>
+    /// The altitude of the horizon at an azimuth where a slot's site is: its saved site's profile, and 0 for a
+    /// slot with its own values, none, or a site with no profile.
+    /// </summary>
+    double HorizonAltitude(SlotSite? setting, double azimuthDegrees) => 0;
 
     /// <summary>The place a slot's setting stands for, or null if it has none or its site is gone.</summary>
     ObservingSite? Resolve(SlotSite? setting);

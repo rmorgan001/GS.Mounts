@@ -122,6 +122,7 @@ public sealed class DriftAlignTests : IDisposable
         public DriftMountInfo? Mount { get; set; } = new(true, 51.5, 6.5, true);
         public string? Refusal { get; set; }
         public double Horizon { get; set; }
+        public Func<double, double>? HorizonAt { get; set; }
         public TaskCompletionSource? Slew { get; set; }
         public List<EquatorialCoordinates> Slews { get; } = [];
         public int Aborts;
@@ -142,7 +143,7 @@ public sealed class DriftAlignTests : IDisposable
             Slew?.TrySetCanceled();
         }
 
-        public double HorizonAltitude(double azimuthDegrees) => Horizon;
+        public double HorizonAltitude(double azimuthDegrees) => HorizonAt?.Invoke(azimuthDegrees) ?? Horizon;
     }
 
     private sealed class Recorder : IMonitor
@@ -391,6 +392,32 @@ public sealed class DriftAlignTests : IDisposable
         target.Target.ShouldBe(expected);
         (target.Side, target.HorizonDegrees).ShouldBe((HorizonSide.West, 14.0));
         target.Target.AltitudeDegrees.ShouldBe(34);
+    }
+
+    [Fact]
+    public void The_height_is_taken_above_the_horizon_where_the_star_really_stands()
+    {
+        // 10 degrees up due east, but 18 where the star is, a little south of it.
+        _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
+        _mount.HorizonAt = az => Math.Abs(az - 90) < 1e-9 ? 10 : 18;
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        var target = Service.Read().Target!;
+        target.HorizonDegrees.ShouldBe(18);
+        target.Target.AltitudeDegrees.ShouldBe(38, 1e-6);
+    }
+
+    [Fact]
+    public void With_the_side_left_to_the_horizon_the_side_with_the_lower_horizon_is_chosen()
+    {
+        _mount.HorizonAt = az => az < 180 ? 25 : 5;
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        Service.Read().Target!.Side.ShouldBe(HorizonSide.West);
     }
 
     [Fact]

@@ -2402,4 +2402,16 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle sue impostazioni: la stella, la convenzione del reticolo, come il cannocchiale polare mostra il cielo, una rotazione personalizzata, come si scrive il posto, la rifrazione e quanto l’AR può stare lontano dall’origine. Salva le tiene, Annulla le scarta. La convenzione Sky-Watcher va ancora verificata con la posizione di Polaris della pulsantiera; confronta le due prima di fidartene.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Mostra l’orologio della stella polare a schermo intero</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Quadrante: {0} · immagine: {1}</value></data>
+  <data name="Horizon" xml:space="preserve"><value>Orizzonte</value></data>
+  <data name="HorizonNote" xml:space="preserve"><value>Quanto alti alberi, edifici o colline si ergono sull’orizzonte in ogni direzione: un azimut (0 nord, 90 est, 180 sud, 270 ovest) e un’altezza, entrambi in gradi. L’allineamento per deriva lo usa per scegliere la stella a est o a ovest. Lasciare vuoto per un orizzonte piatto.</value></data>
+  <data name="HorizonFlat" xml:space="preserve"><value>piatto</value></data>
+  <data name="HorizonPoints" xml:space="preserve"><value>{0} punti</value></data>
+  <data name="AddPoint" xml:space="preserve"><value>Aggiungi punto</value></data>
+  <data name="RemovePoint" xml:space="preserve"><value>Rimuovi</value></data>
+  <data name="ImportHorizon" xml:space="preserve"><value>Importa file</value></data>
+  <data name="ExportHorizon" xml:space="preserve"><value>Esporta file</value></data>
+  <data name="HintHorizonAdd" xml:space="preserve"><value>Aggiungere una riga alla tabella dell’orizzonte</value></data>
+  <data name="HintHorizonRemove" xml:space="preserve"><value>Rimuovere questo punto dall’orizzonte</value></data>
+  <data name="HintHorizonImport" xml:space="preserve"><value>Sostituire la tabella con un file orizzonte di righe azimut e altezza, come quelli di NINA e Stellarium</value></data>
+  <data name="HintHorizonExport" xml:space="preserve"><value>Salvare l’orizzonte come file di testo di righe azimut e altezza leggibile da NINA</value></data>
 </root>

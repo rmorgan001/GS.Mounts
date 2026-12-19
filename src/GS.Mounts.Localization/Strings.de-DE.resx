@@ -2402,4 +2402,16 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte um und zeigt alle Einstellungen, die sie nutzt: den Stern, die Konvention der Strichplatte, wie Ihr Polsucher den Himmel zeigt, eine eigene Drehung, wie die Stelle geschrieben wird, die Refraktion und wie weit RA von der Ausgangsstellung entfernt sein darf. Speichern behält sie, Abbrechen verwirft sie. Die Sky-Watcher-Konvention ist noch mit der Polarstern-Position Ihrer Handbox zu prüfen; vergleichen Sie beide, bevor Sie sich darauf verlassen.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Die Polarsternuhr im Vollbild zeigen</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Zifferblatt: {0} · Bild: {1}</value></data>
+  <data name="Horizon" xml:space="preserve"><value>Horizont</value></data>
+  <data name="HorizonNote" xml:space="preserve"><value>Wie hoch Bäume, Gebäude oder Hügel in jeder Richtung über dem Horizont stehen: ein Azimut (0 Nord, 90 Ost, 180 Süd, 270 West) und eine Höhe, beide in Grad. Die Driftausrichtung nutzt das, um den östlichen oder westlichen Stern zu wählen. Leer lassen für einen ebenen Horizont.</value></data>
+  <data name="HorizonFlat" xml:space="preserve"><value>eben</value></data>
+  <data name="HorizonPoints" xml:space="preserve"><value>{0} Punkte</value></data>
+  <data name="AddPoint" xml:space="preserve"><value>Punkt hinzufügen</value></data>
+  <data name="RemovePoint" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="ImportHorizon" xml:space="preserve"><value>Datei importieren</value></data>
+  <data name="ExportHorizon" xml:space="preserve"><value>Datei exportieren</value></data>
+  <data name="HintHorizonAdd" xml:space="preserve"><value>Eine Zeile zur Horizont-Tabelle hinzufügen</value></data>
+  <data name="HintHorizonRemove" xml:space="preserve"><value>Diesen Punkt aus dem Horizont entfernen</value></data>
+  <data name="HintHorizonImport" xml:space="preserve"><value>Die Tabelle durch eine Horizont-Datei mit Azimut-Höhe-Zeilen ersetzen, wie NINA und Stellarium sie speichern</value></data>
+  <data name="HintHorizonExport" xml:space="preserve"><value>Den Horizont als Textdatei mit Azimut-Höhe-Zeilen speichern, die NINA lesen kann</value></data>
 </root>

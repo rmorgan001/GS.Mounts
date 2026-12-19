@@ -22,7 +22,15 @@ namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>One site in the table.</summary>
 public sealed record SiteRow(
-    int Id, string Name, string Decimal, string Dms, string Elevation, IReadOnlyList<int> Slots, string MapUrl = "");
+    int Id, string Name, string Decimal, string Dms, string Elevation, IReadOnlyList<int> Slots, string MapUrl = "",
+    int HorizonPoints = 0);
+
+/// <summary>One line of the horizon table, as typed.</summary>
+public sealed class HorizonRow
+{
+    public string Azimuth { get; set; } = "";
+    public string Altitude { get; set; } = "";
+}
 
 /// <summary>The sites page: the saved sites, one being added or edited, and one being deleted.</summary>
 public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
@@ -39,7 +47,8 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
             $"{Number(s.LatitudeDeg)}\u00b0, {Number(s.LongitudeDeg)}\u00b0",
             $"{CoordinateText.Dms(s.LatitudeDeg, CoordinateAxis.Latitude, Culture)}, "
             + CoordinateText.Dms(s.LongitudeDeg, CoordinateAxis.Longitude, Culture),
-            $"{Number(s.ElevationM)} m", sites.SlotsUsing(s.Id), MapLink(s.LatitudeDeg, s.LongitudeDeg)))
+            $"{Number(s.ElevationM)} m", sites.SlotsUsing(s.Id), MapLink(s.LatitudeDeg, s.LongitudeDeg),
+            s.Horizon?.Count ?? 0))
     ];
 
     /// <summary>Google Maps at the place typed in the form, or null while it cannot be read.</summary>
@@ -55,6 +64,51 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
 
     /// <summary>The form is open.</summary>
     public bool Editing { get; private set; }
+
+    /// <summary>The horizon table being edited, a line to a point.</summary>
+    public List<HorizonRow> Horizon { get; } = [];
+
+    /// <summary>The points the table holds that can be read, for the plot and the export; lines left empty or half typed are skipped.</summary>
+    public IReadOnlyList<HorizonPoint> HorizonPreview
+    {
+        get
+        {
+            var points = new List<HorizonPoint>();
+            foreach (var row in Horizon)
+                if (Read(row.Azimuth) is { } az && Read(row.Altitude) is { } alt && az is >= 0 and <= 360 && alt is >= 0 and <= 90)
+                    points.Add(new HorizonPoint(az == 360 ? 0 : az, alt));
+            return [.. points.DistinctBy(p => p.AzimuthDegrees).OrderBy(p => p.AzimuthDegrees)];
+        }
+    }
+
+    /// <summary>The preview as a plain text file, or null with nothing to write.</summary>
+    public string? HorizonFile => HorizonPreview is { Count: > 0 } points ? HorizonProfile.Format(points) : null;
+
+    /// <summary>A line added to the table.</summary>
+    public void AddHorizonRow() => Horizon.Add(new HorizonRow());
+
+    public void RemoveHorizonRow(HorizonRow row) => Horizon.Remove(row);
+
+    /// <summary>Replaces the table with a text file's points. False, with the reason as the field's fault, if it cannot be read.</summary>
+    public bool ImportHorizon(string text)
+    {
+        _errors.Remove(nameof(SiteInput.Horizon));
+        try
+        {
+            var points = HorizonProfile.Parse(text);
+            Horizon.Clear();
+            Horizon.AddRange(points.Select(p => new HorizonRow { Azimuth = Number(p.AzimuthDegrees), Altitude = Number(p.AltitudeDegrees) }));
+            return true;
+        }
+        catch (FormatException e)
+        {
+            _errors[nameof(SiteInput.Horizon)] = e.Message;
+            return false;
+        }
+    }
+
+    private static double? Read(string text) =>
+        double.TryParse(text, NumberStyles.Float, Culture, out var value) && double.IsFinite(value) ? value : null;
 
     public string Name { get; set; } = "";
     public string Latitude { get; set; } = "";
@@ -100,6 +154,7 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
     public void Add()
     {
         Open(null, "", "", "", "0");
+        Horizon.Clear();
         _temperature = ObservingSite.UsualTemperatureC;
         Temperature = ViewModels.Temperature.Show(_temperature, _fahrenheit);
     }
@@ -132,6 +187,11 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
     {
         var s = sites.Get(id) ?? throw new InvalidOperationException($"There is no site {id}");
         Open(id, s.Name, Number(s.LatitudeDeg), Number(s.LongitudeDeg), Number(s.ElevationM));
+        Horizon.Clear();
+        Horizon.AddRange((s.Horizon ?? []).Select(p => new HorizonRow
+        {
+            Azimuth = Number(p.AzimuthDegrees), Altitude = Number(p.AltitudeDegrees)
+        }));
         _temperature = s.TemperatureC;
         Temperature = ViewModels.Temperature.Show(_temperature, _fahrenheit);
     });
@@ -155,9 +215,22 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
             _errors[nameof(SiteInput.ElevationM)] = "Elevation must be a number of metres";
             elevation = double.NaN;
         }
+        var horizon = new List<HorizonPoint>();
+        foreach (var row in Horizon)
+        {
+            if (row.Azimuth.Trim().Length == 0 && row.Altitude.Trim().Length == 0) continue;
+            if (Read(row.Azimuth) is { } az && Read(row.Altitude) is { } alt) horizon.Add(new HorizonPoint(az, alt));
+            else
+            {
+                _errors[nameof(SiteInput.Horizon)] = $"Each horizon point needs an azimuth and an altitude in degrees: {row.Azimuth} {row.Altitude}";
+                break;
+            }
+        }
+        // Nothing is saved with a line of the table that cannot be read; the other faults show once it is put right.
+        if (_errors.ContainsKey(nameof(SiteInput.Horizon))) return false;
         try
         {
-            var input = new SiteInput(Name, latitude, longitude, elevation, Celsius);
+            var input = new SiteInput(Name, latitude, longitude, elevation, Celsius, horizon);
             // A field that could not be read is not a number, so the manager refuses it along with any other fault.
             if (_editing is { } id) sites.Update(id, input);
             else sites.Create(input);

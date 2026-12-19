@@ -2402,4 +2402,16 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur tous ses réglages : l’étoile, la convention du réticule, la façon dont votre lunette polaire montre le ciel, une rotation personnalisée, l’écriture de la place, la réfraction et l’écart permis de l’AD à l’origine. Enregistrer les garde, Annuler les abandonne. La convention Sky-Watcher reste à vérifier avec la position de Polaris de votre raquette ; comparez les deux avant de vous y fier.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Afficher l’horloge de l’étoile polaire en plein écran</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Cadran : {0} · image : {1}</value></data>
+  <data name="Horizon" xml:space="preserve"><value>Horizon local</value></data>
+  <data name="HorizonNote" xml:space="preserve"><value>À quelle hauteur les arbres, les bâtiments ou les collines dépassent l’horizon dans chaque direction : un azimut (0 nord, 90 est, 180 sud, 270 ouest) et une hauteur, tous deux en degrés. L’alignement par dérive s’en sert pour choisir l’étoile à l’est ou à l’ouest. Laissez vide pour un horizon plat.</value></data>
+  <data name="HorizonFlat" xml:space="preserve"><value>plat</value></data>
+  <data name="HorizonPoints" xml:space="preserve"><value>{0} points saisis</value></data>
+  <data name="AddPoint" xml:space="preserve"><value>Ajouter un point</value></data>
+  <data name="RemovePoint" xml:space="preserve"><value>Retirer</value></data>
+  <data name="ImportHorizon" xml:space="preserve"><value>Importer un fichier</value></data>
+  <data name="ExportHorizon" xml:space="preserve"><value>Exporter le fichier</value></data>
+  <data name="HintHorizonAdd" xml:space="preserve"><value>Ajouter une ligne au tableau de l’horizon</value></data>
+  <data name="HintHorizonRemove" xml:space="preserve"><value>Retirer ce point de l’horizon</value></data>
+  <data name="HintHorizonImport" xml:space="preserve"><value>Remplacer le tableau par un fichier d’horizon de lignes azimut et hauteur, comme NINA et Stellarium</value></data>
+  <data name="HintHorizonExport" xml:space="preserve"><value>Enregistrer l’horizon en fichier texte de lignes azimut et hauteur que NINA sait lire</value></data>
 </root>

@@ -2402,4 +2402,16 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>The gear turns the card over to every setting it uses: the star, the reticle convention, how your polar scope shows the sky, a custom rotation, how the place is written, refraction, and how far RA may be from home. Save keeps them and Cancel drops them. The Sky-Watcher convention is still to be checked against your hand controller’s Polaris position, so compare the two before you rely on it.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Show the pole-star clock full screen</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Dial: {0} · image: {1}</value></data>
+  <data name="Horizon" xml:space="preserve"><value>Horizon</value></data>
+  <data name="HorizonNote" xml:space="preserve"><value>How high trees, buildings or hills stand above the horizon in each direction: an azimuth (0 north, 90 east, 180 south, 270 west) and an altitude, both in degrees. The drift alignment uses it to choose the east or west star. Leave it empty for a flat horizon.</value></data>
+  <data name="HorizonFlat" xml:space="preserve"><value>flat</value></data>
+  <data name="HorizonPoints" xml:space="preserve"><value>{0} points</value></data>
+  <data name="AddPoint" xml:space="preserve"><value>Add point</value></data>
+  <data name="RemovePoint" xml:space="preserve"><value>Remove</value></data>
+  <data name="ImportHorizon" xml:space="preserve"><value>Import file</value></data>
+  <data name="ExportHorizon" xml:space="preserve"><value>Export file</value></data>
+  <data name="HintHorizonAdd" xml:space="preserve"><value>Add a line to the horizon table</value></data>
+  <data name="HintHorizonRemove" xml:space="preserve"><value>Remove this point from the horizon</value></data>
+  <data name="HintHorizonImport" xml:space="preserve"><value>Replace the table with a horizon file of azimuth and altitude lines, as NINA and Stellarium keep</value></data>
+  <data name="HintHorizonExport" xml:space="preserve"><value>Save the horizon as a text file of azimuth and altitude lines that NINA can read</value></data>
 </root>

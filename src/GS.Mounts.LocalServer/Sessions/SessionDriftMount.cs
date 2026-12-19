@@ -15,7 +15,7 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>A slot's mount, as the drift alignment sees it. Every slew goes through the session's commands.</summary>
-internal sealed class SessionDriftMount(MountSession session) : IDriftMount
+internal sealed class SessionDriftMount(MountSession session, Func<double, double> horizon) : IDriftMount
 {
     /// <inheritdoc />
     public DriftMountInfo? Info()
@@ -40,6 +40,5 @@ internal sealed class SessionDriftMount(MountSession session) : IDriftMount
     }
 
     /// <inheritdoc />
-    /// <remarks>Sites carry no horizon profile yet, so the horizon is flat.</remarks>
-    public double HorizonAltitude(double azimuthDegrees) => 0;
+    public double HorizonAltitude(double azimuthDegrees) => horizon(azimuthDegrees);
 }

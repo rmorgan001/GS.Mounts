@@ -1,0 +1,64 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@using GS.Mounts.Core.Domain
+@inject IStringLocalizer<Strings> Text
+
+@* The sky from above: the zenith in the middle, the horizon at the rim, north up and east to the right. What stands above the horizon is shaded. *@
+<svg class="horizon-plot" viewBox="-110 -110 220 220" role="img" aria-label="@Text["Horizon"]">
+    <circle class="sky" r="90" />
+    @foreach (var altitude in new[] { 30, 60 })
+    {
+        <circle class="ring" r="@Radius(altitude)" />
+    }
+    <line class="axis" x1="0" y1="-90" x2="0" y2="90" />
+    <line class="axis" x1="-90" y1="0" x2="90" y2="0" />
+    @if (Path is { Length: > 0 } path)
+    {
+        <path class="obstruction" d="@path" fill-rule="evenodd" />
+    }
+    <circle class="rim" r="90" />
+    <text class="compass" x="0" y="-95" text-anchor="middle">N</text>
+    <text class="compass" x="102" y="4" text-anchor="middle">E</text>
+    <text class="compass" x="0" y="105" text-anchor="middle">S</text>
+    <text class="compass" x="-102" y="4" text-anchor="middle">W</text>
+    @foreach (var p in Points)
+    {
+        var (x, y) = At(p.AzimuthDegrees, p.AltitudeDegrees);
+        <circle class="point" cx="@F(x)" cy="@F(y)" r="2.2" />
+    }
+</svg>
+
+@code {
+    /// <summary>The profile to draw; none is a flat horizon.</summary>
+    [Parameter] public IReadOnlyList<HorizonPoint> Points { get; set; } = [];
+
+    private static string F(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static double Radius(double altitude) => 90 - altitude;
+
+    // Altitude measured in from the rim, azimuth clockwise from the top.
+    private static (double X, double Y) At(double azimuth, double altitude)
+    {
+        var r = Radius(altitude);
+        var a = azimuth * Math.PI / 180;
+        return (r * Math.Sin(a), -r * Math.Cos(a));
+    }
+
+    // The outline of the profile at each whole degree, between the rim and the outline.
+    private string Path
+    {
+        get
+        {
+            if (Points.Count == 0) return "";
+            var outer = new System.Text.StringBuilder();
+            var inner = new System.Text.StringBuilder();
+            for (var az = 0; az < 360; az += 2)
+            {
+                var (ox, oy) = At(az, 0);
+                var (ix, iy) = At(az, HorizonProfile.AltitudeAt(Points, az));
+                outer.Append(az == 0 ? 'M' : 'L').Append(F(ox)).Append(' ').Append(F(oy));
+                inner.Append(az == 0 ? 'M' : 'L').Append(F(ix)).Append(' ').Append(F(iy));
+            }
+            return $"{outer}Z{inner}Z";
+        }
+    }
+}

@@ -62,6 +62,15 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
 - A hang of the whole web server was seen once while the server ran under Visual Studio; it was found by the owner
   and its cause was not recorded here.
 
+## Specified, not built (2026-12-19)
+
+- **Performance instrumentation.** The spec is `C:\Temp\GReenSwamp fixes\Flip-Issues\GS.Mounts performance instrumentation spec.md`
+  (written 2026-12-19 against `main` at `27a63c2`). It adds five `gs.*` ASCOM actions (`gs.linkstatistics`,
+  `gs.pulsetimings`, `gs.health`, `gs.process`, `gs.metrics.reset`) so the GS.TestHarness Load test can judge GS.Mounts,
+  three timestamps per guide pulse with percentiles, process figures in the per-minute `Summary` line, and a log line for
+  each health status change. Its "fixes held back until a test fails" are to be built only if a Load test scenario
+  fails. Not started.
+
 ## Safety choices to revisit
 
 | Item | Checked |

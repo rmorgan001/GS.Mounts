@@ -103,6 +103,12 @@ public sealed class SiteManager : ISiteManager
     };
 
     /// <inheritdoc />
+    public double HorizonAltitude(SlotSite? setting, double azimuthDegrees) =>
+        setting is { Mode: SiteMode.Linked, SiteId: { } id }
+            ? HorizonProfile.AltitudeAt(Get(id)?.Horizon, azimuthDegrees)
+            : 0;
+
+    /// <inheritdoc />
     public IReadOnlyList<int> SlotsUsing(int id) =>
     [
         .. Enumerable.Range(1, SlotSettings.SlotCount)
@@ -121,7 +127,7 @@ public sealed class SiteManager : ISiteManager
             var now = _time.GetUtcNow().UtcDateTime;
             made = new Site(
                 id, valid.Name, valid.LatitudeDeg, valid.LongitudeDeg, valid.ElevationM, now, now,
-                valid.TemperatureC);
+                valid.TemperatureC, valid.Horizon is { Count: > 0 } ? valid.Horizon : null);
             _store.Save(data with { NextId = id + 1, Sites = [.. data.Sites, made] });
         }
         UiLog.Write(Monitor, 0, "CreateSite", $"{made.Id}|{made.Name}");
@@ -142,6 +148,7 @@ public sealed class SiteManager : ISiteManager
             {
                 Name = valid.Name, LatitudeDeg = valid.LatitudeDeg, LongitudeDeg = valid.LongitudeDeg,
                 ElevationM = valid.ElevationM, TemperatureC = valid.TemperatureC,
+                Horizon = valid.Horizon is null ? old.Horizon : valid.Horizon is { Count: > 0 } ? valid.Horizon : null,
                 ModifiedUtc = _time.GetUtcNow().UtcDateTime
             };
             _store.Save(data with { Sites = [.. data.Sites.Select(s => s.Id == id ? changed : s)] });
@@ -190,9 +197,24 @@ public sealed class SiteManager : ISiteManager
             errors.Add(new(nameof(SiteInput.ElevationM), "Elevation must be -500 to 10000 metres"));
         if (input.TemperatureC is not (>= -50 and <= 60))
             errors.Add(new(nameof(SiteInput.TemperatureC), "Temperature must be -50 to 60 degrees Celsius"));
+        IReadOnlyList<HorizonPoint>? horizon = null;
+        if (input.Horizon is not null)
+        {
+            try
+            {
+                horizon = HorizonProfile.Tidy(input.Horizon);
+            }
+            catch (ArgumentException e)
+            {
+                errors.Add(new(nameof(SiteInput.Horizon), e.Message));
+            }
+        }
         return errors.Count > 0
             ? throw new SiteValidationException(errors)
-            : input with { Name = name, LongitudeDeg = input.LongitudeDeg == 180 ? -180 : input.LongitudeDeg };
+            : input with
+            {
+                Name = name, LongitudeDeg = input.LongitudeDeg == 180 ? -180 : input.LongitudeDeg, Horizon = horizon
+            };
     }
 
     // An id no site has had: past the stored next one, every entry in the file and every link a slot holds.
@@ -228,9 +250,13 @@ public sealed class SiteManager : ISiteManager
                 var name = Unused(site.Name?.Trim() ?? "", sites);
                 if (name != site.Name?.Trim()) messages.Add($"sites: {site.Name} is now called {name}");
                 var valid = Valid(new SiteInput(
-                        name, site.LatitudeDeg, site.LongitudeDeg, site.ElevationM, site.TemperatureC),
+                        name, site.LatitudeDeg, site.LongitudeDeg, site.ElevationM, site.TemperatureC, site.Horizon),
                     new Data(1, sites, []), except: null);
-                sites.Add(site with { Name = valid.Name, LongitudeDeg = valid.LongitudeDeg });
+                sites.Add(site with
+                {
+                    Name = valid.Name, LongitudeDeg = valid.LongitudeDeg,
+                    Horizon = valid.Horizon is { Count: > 0 } ? valid.Horizon : null
+                });
             }
             catch (Exception e) when (e is JsonException or SettingsException or InvalidOperationException)
             {
