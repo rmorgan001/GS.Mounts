@@ -1940,18 +1940,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="HcEmergencyStop" xml:space="preserve">
     <value>Emergency stop</value>
   </data>
-  <data name="HcEmergencyTitle" xml:space="preserve">
-    <value>Stop everything on this mount?</value>
-  </data>
-  <data name="HcEmergencyText" xml:space="preserve">
-    <value>Movement stops and tracking goes off. Nothing starts again until you turn tracking on.</value>
-  </data>
-  <data name="HcStopEverything" xml:space="preserve">
-    <value>Stop everything</value>
-  </data>
-  <data name="HcEmergencyHold" xml:space="preserve">
-    <value>Hold Stop for 2 seconds: emergency stop</value>
-  </data>
   <data name="HcGuidingActive" xml:space="preserve">
     <value>Guiding active</value>
   </data>
