@@ -313,6 +313,7 @@ public sealed class GsServerImport(
         if (link is not null)
             Log(read.Slot, $"Imported site: {(made is null ? "linked to" : "created")} {sites!.Get(link.SiteId!.Value)?.Name}");
 
+        UiLog.Write(monitor, read.Slot, "ImportSettings", $"{read.Origin}|{string.Join(',', chosen.Order())}");
         Log(read.Slot, read.Origin == GsServer
             ? string.Format(CultureInfo.InvariantCulture, "Imported from GSServer: {0}, version {1}; groups {2}",
                 read.Source.Path, read.Source.Version, string.Join(", ", chosen.Order()))

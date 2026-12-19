@@ -26,7 +26,8 @@ namespace GS.Mounts.LocalServer.Web;
 /// keypad can be a page of its own.
 /// </summary>
 public sealed class LanGuard(
-    AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess, Func<int?>? httpsPort = null)
+    AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess, Func<int?>? httpsPort = null,
+    Action<string, string>? onPin = null)
 {
     /// <summary>The path the PIN is posted to.</summary>
     public const string PinPath = "/hc/pin";
@@ -122,7 +123,10 @@ public sealed class LanGuard(
             entered = form["pin"].ToString();
         }
         var address = context.Connection.RemoteIpAddress?.MapToIPv4().ToString() ?? "unknown";
-        switch (pin.Enter(address, entered))
+        var result = pin.Enter(address, entered);
+        // Who tried and how it went; never what was typed.
+        onPin?.Invoke(result switch { PinResult.Ok => "PinAccepted", PinResult.LockedOut => "PinLockedOut", _ => "PinRejected" }, address);
+        switch (result)
         {
             case PinResult.Ok:
                 context.Response.Cookies.Append(AccessPin.CookieName, pin.Cookie(), new CookieOptions

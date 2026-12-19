@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Timing;
 using Microsoft.AspNetCore.Components.Server.Circuits;
 
@@ -22,7 +23,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// Knows when a browser was last on the user interface, so that a server COM started stays while one is
 /// (spec section 11.5).
 /// </summary>
-public sealed class CircuitTracker(IMountClock clock) : CircuitHandler
+public sealed class CircuitTracker(IMountClock clock, IMonitor? monitor = null) : CircuitHandler
 {
     private readonly Lock _gate = new();
     private int _open;
@@ -38,6 +39,11 @@ public sealed class CircuitTracker(IMountClock clock) : CircuitHandler
     public bool AnyOpen
     {
         get { lock (_gate) return _open > 0; }
+    }
+
+    private int Open()
+    {
+        lock (_gate) return _open;
     }
 
     public void Opened()
@@ -57,12 +63,14 @@ public sealed class CircuitTracker(IMountClock clock) : CircuitHandler
     public override Task OnConnectionUpAsync(Circuit circuit, CancellationToken cancellationToken)
     {
         Opened();
+        UiLog.Data(monitor, 0, "BrowserConnected", Open().ToString(System.Globalization.CultureInfo.InvariantCulture));
         return Task.CompletedTask;
     }
 
     public override Task OnConnectionDownAsync(Circuit circuit, CancellationToken cancellationToken)
     {
         Closed();
+        UiLog.Data(monitor, 0, "BrowserDisconnected", Open().ToString(System.Globalization.CultureInfo.InvariantCulture));
         return Task.CompletedTask;
     }
 }

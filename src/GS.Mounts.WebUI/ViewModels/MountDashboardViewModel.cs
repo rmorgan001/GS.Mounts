@@ -895,6 +895,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         "stats" => State.Choices?.ShowStatsTab != false,
         // Off unless chosen in Setup.
         "pec" => State.Choices?.ShowPecTab == true,
+        "polar" => State.Choices?.ShowPolarTab != false,
         _ => true
     };
 

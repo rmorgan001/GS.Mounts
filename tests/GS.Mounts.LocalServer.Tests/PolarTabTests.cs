@@ -112,6 +112,29 @@ public sealed class PolarTabTests : IDisposable
     }
 
     [Fact]
+    public void A_refused_pole_clock_copy_says_why_and_a_good_save_clears_the_reason()
+    {
+        var view = View();
+        view.OpenPoleClock();
+        // An emptied box reaches the copy as not a number.
+        view.PoleClockDraft = view.PoleClockDraft! with { CustomRotationDegrees = double.NaN };
+
+        view.SavePoleClock().ShouldBeFalse();
+
+        view.PoleClockError.ShouldNotBeNullOrEmpty();
+        view.PoleClockError!.ShouldContain("rotation");
+        view.PoleClockDraft.ShouldNotBeNull();
+        _h.Settings.GetSlot(1).Polar.PoleClock.CustomRotationDegrees.ShouldBe(0);
+
+        view.PoleClockDraft = view.PoleClockDraft with { CustomRotationDegrees = 15 };
+        view.SavePoleClock().ShouldBeTrue(view.PoleClockError);
+
+        view.PoleClockError.ShouldBeNull();
+        view.PoleClockDraft.ShouldBeNull();
+        _h.Settings.GetSlot(1).Polar.PoleClock.CustomRotationDegrees.ShouldBe(15);
+    }
+
+    [Fact]
     public void Settings_the_validator_refuses()
     {
         var bad = new[]

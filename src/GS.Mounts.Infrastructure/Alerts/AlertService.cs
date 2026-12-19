@@ -174,15 +174,23 @@ public sealed partial class AlertService : IAlertService, IDisposable
         a => a with { Resolved = true, ResolvedUtc = _time.GetUtcNow().UtcDateTime });
 
     /// <inheritdoc />
-    public void Acknowledge(long id) => Change(a => a.Id == id && Fresh(a), Seen);
+    public void Acknowledge(long id)
+    {
+        UiLog.Write(monitor, 0, "AcknowledgeAlert", id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Change(a => a.Id == id && Fresh(a), Seen);
+    }
 
     /// <inheritdoc />
-    public void AcknowledgeAll(int? slot = null) =>
+    public void AcknowledgeAll(int? slot = null)
+    {
+        UiLog.Write(monitor, slot ?? 0, "AcknowledgeAllAlerts");
         Change(a => Fresh(a) && (slot is null || a.Slot == slot), Seen);
+    }
 
     /// <inheritdoc />
     public void ClearRead()
     {
+        UiLog.Write(monitor, 0, "ClearReadAlerts");
         int removed;
         lock (_gate) removed = _alerts.RemoveAll(ReadAndOver);
         if (removed > 0) Announce();

@@ -63,6 +63,21 @@ public sealed class VisibleTabsTests : IDisposable
     }
 
     [Fact]
+    public void The_polar_tab_is_on_until_it_is_switched_off_in_setup()
+    {
+        new SlotSettings { Slot = 1 }.ShowPolarTab.ShouldBeTrue();
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("polar").ShouldBeTrue();
+
+        var view = Setup();
+        view.ShowPolarTab.ShouldBeTrue();
+        view.ShowPolarTab = false;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).ShowPolarTab.ShouldBeFalse();
+        new MountDashboardViewModel(Directory.Panel(1)).TabShown("polar").ShouldBeFalse();
+    }
+
+    [Fact]
     public void The_pec_tab_is_off_until_it_is_chosen()
     {
         new SlotSettings { Slot = 1 }.ShowPecTab.ShouldBeFalse();

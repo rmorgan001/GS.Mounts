@@ -82,7 +82,7 @@ public sealed class MountPanel(
             mount?.Options.EquatorialSystem, mount?.PPec?.Read(), slot.Optics,
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
-                slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab),
+                slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab),
             slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition,
             stale ? null : mount?.Speeds.Latest.Axis1, stale ? null : mount?.Speeds.Latest.Axis2,
             mount is null || snapshot is null
@@ -340,9 +340,12 @@ public sealed class MountPanel(
         });
     }
 
+    public void NoteView(string what, string detail = "") => UiLog.Data(monitor, session.Slot, what, detail);
+
     public void NoteHandStop(Axis axis)
     {
         if (monitor is null) return;
+        UiLog.Data(monitor, session.Slot, "HcMouseUp", axis == Axis.Axis1 ? "Ra" : "Dec");
         Attempt(() => HandEntry($"{Math.Max(1, Volatile.Read(ref _handSpeed))}|Moving|" +
                                 (axis == Axis.Axis1 ? "SlewNoneRa" : "SlewNoneDec")));
     }
@@ -650,8 +653,7 @@ public sealed class MountPanel(
         if (direct)
             monitor.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot, detail, command);
         else
-            monitor.Log(MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Information, session.Slot,
-                detail.Length == 0 ? command : $"{command}|{detail}", "Execute");
+            UiLog.Write(monitor, session.Slot, command, detail);
     }
 
     private static string Invariant(FormattableString text) => FormattableString.Invariant(text);

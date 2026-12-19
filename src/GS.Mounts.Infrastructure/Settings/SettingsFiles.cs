@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions;
@@ -32,7 +33,7 @@ namespace GS.Mounts.Infrastructure.Settings;
 public sealed class SettingsFiles(
     ISettingsService settings, IReadOnlyList<string> drivers, Func<int, bool> isConnected,
     ISiteManager? sites = null, IReadOnlyList<IDriverSettingsSchema>? schemas = null,
-    ISecretStore? secrets = null) : ISettingsFiles
+    ISecretStore? secrets = null, IMonitor? monitor = null) : ISettingsFiles
 {
     private const string MountType = "GreenSwampMounts.Mount";
     private const string ServerType = "GreenSwampMounts.Server";
@@ -69,6 +70,7 @@ public sealed class SettingsFiles(
         var read = ReadSlot(slot, json);
         // Whether the mount is parked is where it is now, not something a file can say.
         settings.UpdateSlot(slot, now => read with { Park = read.Park with { AtPark = now.Park.AtPark } });
+        UiLog.Write(monitor, slot, "ImportSlotFile");
     }
 
     /// <summary>
@@ -107,6 +109,7 @@ public sealed class SettingsFiles(
         read = read with { AccessCodeHash = now.AccessCodeHash, LanEnabled = now.LanEnabled };
         Require(SettingsValidator.Check(read));
         settings.UpdateServer(read);
+        UiLog.Write(monitor, 0, "ImportServerFile");
         // The saved token is for the server it was made for, and is not sent to another.
         if (secrets is not null && !string.Equals(read.PhoneAlerts?.Ntfy?.Server, now.PhoneAlerts?.Ntfy?.Server,
                 StringComparison.OrdinalIgnoreCase))

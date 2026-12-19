@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -25,7 +26,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>Reads and saves slots for the setup page. The settings service holds the rules.</summary>
 public sealed class SlotSetup(
     SlotManager slots, ISettingsService settings, IReadOnlyList<IMountDriverFactory> drivers,
-    Func<IReadOnlyList<SerialPortChoice>>? ports = null) : ISlotSetup
+    Func<IReadOnlyList<SerialPortChoice>>? ports = null, IMonitor? monitor = null) : ISlotSetup
 {
     public IReadOnlyList<SerialPortChoice> SerialPorts() => (ports ?? UsbPorts.Present)();
 
@@ -40,13 +41,21 @@ public sealed class SlotSetup(
 
     public void Announce(int slot, MountAnnouncement what) => slots[slot].Announce(what);
 
-    public void Save(int slot, Func<SlotSettings, SlotSettings> change) => settings.UpdateSlot(slot, latest =>
+    public void Save(int slot, Func<SlotSettings, SlotSettings> change)
     {
-        var next = change(latest);
-        // The setup page offers only installed drivers; a file may name others, which the service keeps.
-        if (next.IsConfigured && drivers.All(d => d.DriverId != next.DriverId))
-            throw new SettingsException($"Driver {next.DriverId} is not installed");
-        ParkGuard.RequireStill(slots[slot], latest.Park, next.Park);
-        return next;
-    });
+        SlotSettings? before = null, after = null;
+        settings.UpdateSlot(slot, latest =>
+        {
+            var next = change(latest);
+            // The setup page offers only installed drivers; a file may name others, which the service keeps.
+            if (next.IsConfigured && drivers.All(d => d.DriverId != next.DriverId))
+                throw new SettingsException($"Driver {next.DriverId} is not installed");
+            ParkGuard.RequireStill(slots[slot], latest.Park, next.Park);
+            (before, after) = (latest, next);
+            return next;
+        });
+        // After it is saved, and only for what changed: the names of the settings, never their values.
+        if (before is not null && after is not null && UiLog.Changed(before, after) is { Length: > 0 } changed)
+            UiLog.Write(monitor, slot, "SaveSlotSettings", changed);
+    }
 }

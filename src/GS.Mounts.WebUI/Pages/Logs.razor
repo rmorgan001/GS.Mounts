@@ -63,7 +63,7 @@
                        Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Devices"])" Note="@Text["TipLogsDevices"]">
-            <MultiPick T="MonitorDevice" Filter="devices" Label="@Text["Devices"]" Options="Enum.GetValues<MonitorDevice>()" Selected="_view.Devices" Changed="FiltersChanged" />
+            <MultiPick T="MonitorDevice" Filter="devices" Label="@Text["Devices"]" Options="MonitorSettingsViewModel.Devices" Selected="_view.Devices" Changed="FiltersChanged" />
         </FieldHelp>
         <FieldHelp About="@(Text["Category"])" Note="@Text["TipLogsCategory"]">
             <MultiPick T="MonitorCategory" Filter="category" Label="@Text["Category"]" Options="Enum.GetValues<MonitorCategory>()" Selected="_view.Categories" Changed="FiltersChanged" />

@@ -82,12 +82,11 @@
     private static T Pick<T>(ChangeEventArgs e) where T : struct, Enum =>
         Enum.TryParse<T>(e.Value?.ToString(), out var value) ? value : default;
 
-    // A number that is not one, or is out of its range, is left for the save to refuse, with its reason.
-    private void Number(ChangeEventArgs e, Func<double, PoleClockSettings> next)
-    {
-        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-            Change(next(value));
-    }
+    // A number that is not one, or is out of its range, is left for the save to refuse, with its reason: a box that
+    // was emptied is not a reason to keep the old figure while it shows nothing.
+    private void Number(ChangeEventArgs e, Func<double, PoleClockSettings> next) =>
+        Change(next(double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value : double.NaN));
 
     private static string Figure(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

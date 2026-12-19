@@ -357,6 +357,7 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     /// <summary>The PEC tab, and its button on the Actions card, are shown.</summary>
     public bool ShowPecTab { get; set; }
+    public bool ShowPolarTab { get; set; } = true;
 
     // Guiding and go to figures.
     public string MinPulseRa { get; set; } = "";
@@ -703,7 +704,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         Refraction = s.Refraction;
         (ConfirmPark, ConfirmFindHome, HomeWarning, DisableKeysOnGoTo) = (s.ConfirmPark, s.ConfirmFindHome, s.HomeWarning, s.DisableKeysOnGoTo);
         (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
-        ShowPecTab = s.ShowPecTab;
+        (ShowPecTab, ShowPolarTab) = (s.ShowPecTab, s.ShowPolarTab);
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
         // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
         if (s.DriverSettings["capabilities"] is JsonObject old)
@@ -921,6 +922,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowModelTab = ShowModelTab,
             ShowStatsTab = ShowStatsTab,
             ShowPecTab = ShowPecTab,
+            ShowPolarTab = ShowPolarTab,
             AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
             MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),
             MinPulseDecMs = Whole(MinPulseDec, "Least declination pulse"),

@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -53,7 +54,12 @@ public sealed class SlotDirectory(
         return new MountHealthDetail(health.Current, health.History);
     }
 
-    public void StopAll() => slots.EmergencyStopAll();
+    public void StopAll()
+    {
+        // Logged first: the stop is not held up by it, and a stop that fails part way is still on record.
+        UiLog.Write(monitor, 0, "StopAllMounts");
+        slots.EmergencyStopAll();
+    }
 
     private SlotOverview Row(MountSession session)
     {

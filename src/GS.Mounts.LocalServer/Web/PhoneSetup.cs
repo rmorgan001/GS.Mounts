@@ -25,7 +25,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>The phone alerts' settings and secrets, for the settings page.</summary>
 public sealed class PhoneSetup(
     ISettingsService settings, ISecretStore secrets, IReadOnlyList<IAlertSender> senders,
-    Func<ChannelSet, PhoneStatus> status) : IPhoneSetup
+    Func<ChannelSet, PhoneStatus> status, IMonitor? monitor = null) : IPhoneSetup
 {
     private static readonly ResourceManager Words = new(typeof(Strings));
 
@@ -72,16 +72,23 @@ public sealed class PhoneSetup(
         if (After(SecretNames.WebhookUrl) is { Length: > 0 } url && PhoneUrl.Problem(url) is { } problem)
             throw new SettingsException(problem);
 
-        var before = settings.Server.PhoneAlerts.Webhook.HeaderNames;
+        var oldPhone = settings.Server.PhoneAlerts;
+        var before = oldPhone.Webhook.HeaderNames;
         // Checked and saved first: a refused setting leaves the secrets as they were.
         settings.UpdateServer(settings.Server with { PhoneAlerts = phone });
         foreach (var (name, value) in typed) secrets.Set(name, value);
         foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
+        // The settings and which secrets were typed, by name: a secret's value is never logged.
+        var changed = UiLog.Changed(oldPhone, phone);
+        var typedNames = string.Join(',', typed.Keys.Order());
+        if (changed.Length > 0 || typedNames.Length > 0)
+            UiLog.Write(monitor, 0, "SavePhoneAlerts", typedNames.Length == 0 ? changed : $"{changed}|secrets:{typedNames}");
     }
 
     /// <inheritdoc />
     public async Task<string?> TestAsync(ChannelSet channel, CancellationToken token)
     {
+        UiLog.Write(monitor, 0, "TestPhoneAlert", channel.ToString());
         var now = DateTime.UtcNow;
         var words = Words.GetString("PhoneTestMessage", CultureInfo.CurrentUICulture) ?? "Phone alerts work";
         var result = await senders.Single(s => s.Channel == channel).SendAsync(

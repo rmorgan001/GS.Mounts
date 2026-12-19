@@ -305,6 +305,9 @@ public sealed record SlotSettings
     /// </summary>
     public bool ShowPecTab { get; init; }
 
+    /// <summary>The Polar tab is shown on the mount's pages (an equatorial mount's; an alt-az mount has none).</summary>
+    public bool ShowPolarTab { get; init; } = true;
+
     /// <summary>The spiral search's steps and limits.</summary>
     public SpiralSettings Spiral { get; init; } = new();
 
