@@ -287,7 +287,8 @@ public sealed class MountSessionTests : IDisposable
         SessionHarness.Until(() => session.IsOpen && session.Mount.Layer.Fault is not null, "the fault", 20);
         session.Mount.Layer.Tracking.ShouldBeFalse();
         session.Mount.Layer.Fault.ShouldNotBeNull().ShouldContain("Serial fault");
-        _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Error && e.Slot == 1);
+        // The fault is set a moment before its entry is written, so the entry is waited for.
+        SessionHarness.Until(() => _h.Monitor.Entries.Any(e => e.Type == MonitorType.Error && e.Slot == 1), "the error entry");
         // GSServer's entries: the fault, then the attempt to reopen and how it went.
         SessionHarness.Until(() => _h.Monitor.Records.Count(r => r.Method == "SerialRecovery") == 2, "the recovery");
         _h.Monitor.Records.Where(r => r.Method == "SerialRecovery").Select(r => r.Message)
