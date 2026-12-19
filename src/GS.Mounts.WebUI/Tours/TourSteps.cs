@@ -269,6 +269,12 @@ public static partial class TourSteps
         return MainTab().IsMatch(path) && (tab.Length == 0 || tab == "main") ? ("mount", Mount) : ("window", Window);
     }
 
+    /// <summary>
+    /// A topic about a tab of a mount's page, which the page shows only while the mount is connected: with no mount
+    /// connected there is nothing to light, so the tour says so instead of passing every step over.
+    /// </summary>
+    public static bool NeedsMount(TourTopic topic) => topic.Steps.Any(s => s.Page?.Contains("?tab=", StringComparison.Ordinal) == true);
+
     /// <summary>Every step of every tour, for checking them.</summary>
     public static IEnumerable<TourStep> All => Window.Concat(Overview).Concat(Mount).Concat(Topics.SelectMany(t => t.Steps));
 }

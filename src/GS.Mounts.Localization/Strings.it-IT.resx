@@ -2285,6 +2285,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourPecOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue opzioni: quanti giri dura un’acquisizione, il numero di armoniche, il periodo della vite, se il verso di PHD2 è invertito, il suo indirizzo, il guadagno, lo sfasamento e se riprodurre alla connessione. Elenca anche i dati che il PEC chiede alla montatura e mostra quali mancano. Lo stesso pulsante rigira la scheda.</value></data>
   <data name="TourPecHelpTitle" xml:space="preserve"><value>Aiuto passo per passo</value></data>
   <data name="TourPecHelpBody" xml:space="preserve"><value>Questo apre la finestra della guida alla sua sezione sul PEC, con tutta la procedura dalla prima acquisizione alla riproduzione, un passo alla volta.</value></data>
+  <data name="TourNeedsMountTitle" xml:space="preserve"><value>Prima connetti la montatura</value></data>
+  <data name="TourNeedsMountBody" xml:space="preserve"><value>Questa visita riguarda una scheda che compare solo con una montatura connessa, e {0} non è connessa. Connettila, apri la scheda, poi scegli di nuovo «{1}» dal menu Visita.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Da dove vengono le righe</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Origine sceglie cosa leggere: la vista live, che mostra cosa succede adesso, o uno dei file di registro salvati nella cartella dei dati. Un file salvato viene letto quando lo scegli; premi Ricarica per rileggerlo.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Scegliere lo slot</value></data>

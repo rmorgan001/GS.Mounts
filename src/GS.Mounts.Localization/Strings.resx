@@ -2285,6 +2285,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPecOptionsBody" xml:space="preserve"><value>This button turns the card over to its options: how many turns a capture takes, the number of harmonics, the worm period, whether PHD2’s direction is reversed, its address, the gain, the phase shift and whether to play on connecting. It also lists the data PEC needs from the mount, and shows which of it is missing. The same button turns the card back.</value></data>
   <data name="TourPecHelpTitle" xml:space="preserve"><value>Step-by-step help</value></data>
   <data name="TourPecHelpBody" xml:space="preserve"><value>This opens the help window at its section on PEC, with the whole procedure from the first capture to playback, one step at a time.</value></data>
+  <data name="TourNeedsMountTitle" xml:space="preserve"><value>Connect the mount first</value></data>
+  <data name="TourNeedsMountBody" xml:space="preserve"><value>This tour is about a tab that is shown only while a mount is connected, and {0} is not connected. Connect it, open the tab, then choose “{1}” from the Tour menu again.</value></data>
   <data name="TourLogsSourceTitle" xml:space="preserve"><value>Where the lines come from</value></data>
   <data name="TourLogsSourceBody" xml:space="preserve"><value>Source chooses what to read: the live view, which shows what is happening now, or one of the log files saved in the data folder. A saved file is read when you choose it; press Reload to read it again.</value></data>
   <data name="TourLogsSlotTitle" xml:space="preserve"><value>Slot</value></data>

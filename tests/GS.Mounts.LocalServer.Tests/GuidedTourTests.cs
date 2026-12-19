@@ -336,6 +336,13 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_tab_topics_need_a_connected_mount()
+    {
+        TourSteps.Topics.Where(TourSteps.NeedsMount).Select(t => t.Name)
+            .ShouldBe(["ChartsTab", "StatsTab", "SnapTab", "ModelTab", "PecTab"]);
+    }
+
+    [Fact]
     public void The_settings_topic_lights_cards_and_buttons_that_the_page_has()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
