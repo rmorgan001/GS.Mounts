@@ -94,7 +94,7 @@
     <tbody>
         @foreach (var slot in _view!.Slots)
         {
-            <tr class="@(slot.DriverId is null ? "unused" : "")">
+            <tr class="@(slot.DriverId is null ? "unused" : slot.Link != GS.Mounts.Core.Domain.LinkState.Disconnected ? "live" : "idle")">
                 <td class="health">
                     @if (slot.Health is { } health)
                     {
