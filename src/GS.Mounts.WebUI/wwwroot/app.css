@@ -1303,7 +1303,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .quick-start-window .quick-start-tour { margin-top: 1rem; line-height: 1.5; color: var(--mare); }
 
 /* The Polar tab: two cards side by side from 1024px, one above the other below that. */
-.polar-tab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 12px; align-items: start; width: 100%; }
+.polar-tab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 12px; align-items: stretch; width: 100%; }
 @media (max-width: 1023px) { .polar-tab { grid-template-columns: 1fr; } }
 .polar-tab .polar-note { grid-column: 1 / -1; }
 
