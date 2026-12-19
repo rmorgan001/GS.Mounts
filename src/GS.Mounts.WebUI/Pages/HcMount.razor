@@ -32,7 +32,10 @@ else
     var padBlocked = !connected || slewing || parked;
     var goTo = snap is not null && HandStatus.IsGoTo(snap.Slew);
     var guiding = HandStatus.Guiding(state.Guiding);
-    <div class="hc-page">
+    // The pole-star clock is for an equatorial mount that is connected; it closes if that stops being so.
+    var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
+    var polar = _polar && equatorial;
+    <div class="hc-page @(polar ? "hc-polar-on" : null)">
         <div id="hc-lost" hidden>@Text["HcLost"]</div>
         @if (guiding)
         {
@@ -44,6 +47,10 @@ else
                 <a class="hc-name" href="hc?choose">@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot) · @state.DisplayName</a>
                 <span class="hc-dots"><span><span class="hc-dot ok"></span>@Text["HcPhoneLink"]</span>
                     <span><span class="hc-dot @LinkClass(snap, stale)"></span>@Text["HcMountLink"]</span></span>
+                @if (equatorial)
+                {
+                    <button type="button" class="hc-polar-open" title="@Text["PoleClockPhoneHint"]" @onclick="OpenPolar">@Text["TabPolar"]</button>
+                }
                 <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
             </div>
             <div class="hc-state @(IsBad(state, snap) ? "bad" : "") @(stale ? "hc-stale" : "")">@StateWord(state, snap, slewing, parked, parking)</div>
@@ -79,6 +86,25 @@ else
                 <div class="hc-note" style="grid-column:1 / -1" @onclick="_view.ClearError">@error</div>
             }
         </section>
+
+        @if (polar && _panel is not null)
+        {
+            @* The pole-star clock over the hand control. The pad is hidden and the Stop below stays; there are no settings
+               here, only the ones saved on the Polar tab's card. *@
+            var clock = _panel.ReadPoleClock();
+            <section class="hc-polar" aria-label="@Text["PolarPoleClock"]">
+                <div class="hc-polar-bar">
+                    <h1>@Text["PolarPoleClock"]</h1>
+                    <button type="button" title="@Text["Close"]" @onclick="ClosePolar">@Text["Close"]</button>
+                </div>
+                <PoleClockFront State="clock" Ask="AskRotate" />
+                <p class="hc-polar-in-use">@Text["PoleClockInUse", ConventionName(clock.Settings), OrientationName(clock.Settings)]</p>
+                @if (_rotateError is { } rotateError)
+                {
+                    <div class="hc-note" role="alert" @onclick="() => _rotateError = null">@rotateError</div>
+                }
+            </section>
+        }
 
         <div class="hc-rates" role="group" aria-label="@Text["MoveRate"]">
             @for (var i = 0; i < Chips.Length; i++)
@@ -138,6 +164,15 @@ else
             </div>
         }
 
+        @if (_askRotate && polar)
+        {
+            <div class="hc-sheet" role="alertdialog" aria-label="@Text["PoleClockRotate"]">
+                <p>@Text["PoleClockRotateQuestion"]</p>
+                <button type="button" title="@Text["PoleClockRotateHint"]" @onclick="ConfirmRotate">@Text["PoleClockRotate"]</button>
+                <button type="button" title="@Text["Cancel"]" @onclick="() => _askRotate = false">@Text["Cancel"]</button>
+            </div>
+        }
+
         @if (_picking)
         {
             <div class="hc-sheet" role="dialog" aria-label="@Text["HcParkPick"]">
@@ -172,6 +207,9 @@ else
     private readonly EmergencyPrompt _prompt = new(TimeProvider.System);
     private int _chip = 1;
     private bool _red, _reverseNs, _reverseEw, _picking;
+    private bool _polar, _askRotate;
+    private string? _rotateError;
+    private IMountPanel? _panel;
 
     [Parameter]
     public int Slot { get; set; }
@@ -184,6 +222,7 @@ else
         if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null) && Allowed())
         {
             var panel = Directory.Panel(Slot);
+            _panel = panel;
             _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false };
             _session = new HandControlSession(_view, panel);
             Browser.Lost += LetGo;
@@ -348,6 +387,41 @@ else
         ChipNumberOf(chip) is { } number && _view is not null
             ? $"{Text["MoveRateNumber", number]} · {_view.MoveRates[number - 1]:0.###}°/s"
             : Text[Chips[chip].Key].Value;
+
+    private void OpenPolar() => (_polar, _rotateError) = (true, null);
+
+    private void ClosePolar() => (_polar, _askRotate) = (false, false);
+
+    private void AskRotate() => _askRotate = true;
+
+    // Asked on the phone and then done as on the card: a normal slew, which Stop ends.
+    private void ConfirmRotate()
+    {
+        _askRotate = false;
+        if (_panel is null || !Allowed()) return;
+        try
+        {
+            _panel.RotateRaToHome();
+        }
+        catch (Exception e)
+        {
+            _rotateError = e.Message;
+        }
+    }
+
+    private string ConventionName(GS.Mounts.Abstractions.Settings.PoleClockSettings settings) => Text[settings.Convention switch
+    {
+        GS.Mounts.Core.Astronomy.ReticleConvention.DirectSkyView => "PoleClockDirect",
+        GS.Mounts.Core.Astronomy.ReticleConvention.Custom => "PoleClockCustom",
+        _ => "PoleClockSkyWatcher"
+    }].Value;
+
+    private string OrientationName(GS.Mounts.Abstractions.Settings.PoleClockSettings settings) => Text[settings.Orientation switch
+    {
+        GS.Mounts.Core.Astronomy.ImageOrientation.Erect => "PoleClockErect",
+        GS.Mounts.Core.Astronomy.ImageOrientation.Mirrored => "PoleClockMirrored",
+        _ => "PoleClockInverted"
+    }].Value;
 
     private async Task ToggleRed()
     {
