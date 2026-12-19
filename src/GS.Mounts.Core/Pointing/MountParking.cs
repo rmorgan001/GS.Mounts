@@ -123,6 +123,13 @@ public sealed class MountParking(
         if (!IsAtHome(home)) Go(home, "home", cancellationToken);
     }
 
+    /// <summary>Slews to a position, tracking off, unless the mount is parked.</summary>
+    public void GoTo(AxisPosition target, string name, CancellationToken cancellationToken)
+    {
+        RequireUnparked(name);
+        Go(target, name, cancellationToken);
+    }
+
     private void Go(AxisPosition target, string name, CancellationToken cancellationToken)
     {
         stopTracking();

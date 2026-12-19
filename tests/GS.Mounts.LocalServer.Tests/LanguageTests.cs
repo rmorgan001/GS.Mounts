@@ -53,7 +53,9 @@ public sealed class LanguageTests : IDisposable
         "InfoVersionY", "Ok", "AlertInfo", "PortUsb", "Gamepad",
         // PEC: an acronym, a unit, file formats, and words German or French spell as English does.
         "TabPec", "PecSeconds", "PecExportJson", "PecExportPemPro", "PecPhase", "PecDrift", "PecName", "PecSource",
-        "PecCorrection", "PecGain"
+        "PecCorrection", "PecGain",
+        // The pole-star clock: star names and a maker's name.
+        "PoleStarPolaris", "PoleStarSigmaOctantis", "PoleClockSkyWatcher"
     ];
 
     [Theory]

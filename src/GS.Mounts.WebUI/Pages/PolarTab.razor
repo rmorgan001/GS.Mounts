@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@implements IDisposable
 @inject IServiceProvider Services
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.Core.Domain
@@ -14,11 +15,16 @@
 }
 else if (_view is not null)
 {
+    var clock = Panel.ReadPoleClock();
     <div class="polar-tab">
+        @if (_turnError is { } turnError)
+        {
+            <Notice Role="alert" Dismissed="@(() => _turnError = null)" About="@turnError">@turnError</Notice>
+        }
         <FlipCard Title="@Text["PolarPoleClock"]" BlockedTip="@Text["PolarStopFirst"]" Class="pole-clock-card" Opened="_view.OpenPoleClock"
                   Save="_view.SavePoleClock" Cancel="_view.CancelPoleClock" Error="_view.PoleClockError">
-            <Front></Front>
-            <Back></Back>
+            <Front><PoleClockFront State="clock" Rotate="RotateRaHome" /></Front>
+            <Back><PoleClockBack Draft="_view.PoleClockDraft ?? clock.Settings" SiteName="@clock.SiteName" Changed="d => _view.PoleClockDraft = d" /></Back>
         </FlipCard>
         <FlipCard Title="@Text["PolarDrift"]" BlockedTip="@Text["PolarStopFirst"]" Class="drift-card" Opened="_view.OpenDrift"
                   Save="_view.SaveDrift" Cancel="_view.CancelDrift" Error="_view.DriftError">
@@ -36,6 +42,32 @@ else if (_view is not null)
 
     [Parameter, EditorRequired]
     public MountPanelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    private Timer? _second;
+
+    // The clock moves once a second, so the card draws itself again then.
+    protected override void OnInitialized() =>
+        _second = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    public void Dispose() => _second?.Dispose();
+
+    private Task RotateRaHome()
+    {
+        try
+        {
+            Panel.RotateRaToHome();
+        }
+        catch (Exception e)
+        {
+            _turnError = e.Message;
+        }
+        return Task.CompletedTask;
+    }
+
+    private string? _turnError;
 
     protected override void OnParametersSet()
     {

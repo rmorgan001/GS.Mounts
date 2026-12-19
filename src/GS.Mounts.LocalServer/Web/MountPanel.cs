@@ -23,6 +23,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Actuators;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
@@ -182,6 +183,43 @@ public sealed class MountPanel(
     public PhdState ReadPhd() => session.Phd.Read();
 
     public PecPanelState ReadPec() => session.Pec.Read();
+
+    public PoleClockState ReadPoleClock()
+    {
+        var slot = settings.GetSlot(session.Slot);
+        var mount = session.ActiveOrNull;
+        if (mount?.Options.Geometry.Mode == AlignmentMode.AltAz) return PoleClockState.None;
+        var site = mount?.Options.Site ?? sites?.Resolve(slot.Site);
+        if (site is not { } place) return PoleClockState.None;
+        var clock = slot.Polar.PoleClock;
+        var utc = DateTime.UtcNow;
+        var reading = PoleStarClock.Read(session.Celestial, place, utc,
+            new PoleClockOptions(clock.TargetStar, clock.Convention, clock.Orientation, clock.CustomRotationDegrees, clock.Refraction));
+        var name = slot.Site switch
+        {
+            { Mode: SiteMode.Linked, SiteId: { } id } => sites?.Get(id)?.Name,
+            { Custom: { } custom } => custom.Name,
+            _ => null
+        };
+        double? offset = null;
+        var tracking = false;
+        var busy = false;
+        if (mount is not null)
+        {
+            offset = mount.Layer.RaOffsetFromHomeDegrees;
+            tracking = mount.Layer.Tracking;
+            busy = mount.Layer.Slewing;
+        }
+        return new PoleClockState(
+            true, reading, name ?? "", place.LatitudeDegrees, place.LongitudeDegrees, utc, offset,
+            offset is { } away && Math.Abs(away) > clock.RaHomeToleranceDegrees, tracking, busy, clock);
+    }
+
+    public void RotateRaToHome()
+    {
+        Ui("RotateRaToHome");
+        Command(layer => _ = layer.RotateRaToHome());
+    }
 
     public PecStatus ReadPecStatus() => session.Pec.Status();
 

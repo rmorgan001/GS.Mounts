@@ -263,6 +263,15 @@ public interface IMountPanel
     /// <summary>The slot's software PEC: its capture, its models and its playback.</summary>
     PecPanelState ReadPec() => PecPanelState.None;
 
+    /// <summary>The pole-star clock for the slot's site, made with the settings saved on the Polar tab.</summary>
+    PoleClockState ReadPoleClock() => PoleClockState.None;
+
+    /// <summary>
+    /// Turns the right ascension axis to its home position, tracking off and the declination axis left where it is,
+    /// as a normal slew: it can be stopped like any.
+    /// </summary>
+    void RotateRaToHome() => throw new NotSupportedException("This mount cannot turn its right ascension axis home");
+
     /// <summary>Starts gathering a new curve. Playback stops while it runs.</summary>
     /// <param name="source">Where the errors come from.</param>
     /// <param name="cycles">Worm turns to gather, 1 to 5.</param>

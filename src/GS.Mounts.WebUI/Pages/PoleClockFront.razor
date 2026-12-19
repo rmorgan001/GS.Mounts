@@ -1,0 +1,91 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Astronomy
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+
+@* Where the pole star should sit on the polar scope's dial now: the drawing, the reading, what it is worked out from,
+   and the right ascension axis's place if it is not at home. It moves nothing but the confirmed turn to home. *@
+@if (State.Reading is not { } reading)
+{
+    <p class="pole-unavailable" role="note">@Text["PoleClockNoSite"]</p>
+}
+else
+{
+    var star = reading.Star == PoleStar.Polaris ? Text["PoleStarPolaris"] : Text["PoleStarSigmaOctantis"];
+    var settings = State.Settings;
+    var (dotX, dotY) = PoleClockDrawing.Point(reading.DialAngleDegrees, PoleClockDrawing.StarRadius(reading.PolarDistanceDegrees));
+    <div class="pole-clock">
+        <svg class="pole-reticle" viewBox="-100 -100 200 200" role="img" aria-label="@Text["PoleClockAt", star, Place(reading)]">
+            <circle class="rim" cx="0" cy="0" r="@PoleClockDrawing.F(PoleClockDrawing.Rim)" />
+            <circle class="star-circle" cx="0" cy="0" r="@PoleClockDrawing.F(PoleClockDrawing.StarRadius(reading.PolarDistanceDegrees))" />
+            @foreach (var mark in PoleClockDrawing.Marks())
+            {
+                <line class="@(mark.Quarter ? "mark quarter" : "mark")" x1="@PoleClockDrawing.F(mark.X1)" y1="@PoleClockDrawing.F(mark.Y1)"
+                      x2="@PoleClockDrawing.F(mark.X2)" y2="@PoleClockDrawing.F(mark.Y2)" />
+            }
+            @foreach (var numeral in PoleClockDrawing.Numerals())
+            {
+                @* Razor reads a text tag as its own, so the SVG's is written out. *@
+                @((MarkupString)$"<text class=\"numeral\" x=\"{PoleClockDrawing.F(numeral.X)}\" y=\"{PoleClockDrawing.F(numeral.Y)}\" text-anchor=\"middle\" dominant-baseline=\"central\">{numeral.Text}</text>")
+            }
+            <circle class="pole" cx="0" cy="0" r="2" />
+            <circle class="star" cx="@PoleClockDrawing.F(dotX)" cy="@PoleClockDrawing.F(dotY)" r="6" />
+        </svg>
+        <p class="pole-readout">@Text["PoleClockAt", star, Place(reading)]</p>
+        <p class="pole-detail">@Text["PoleClockHa", reading.HourAngleText] · @Text["PoleClockLst", Hms(reading.LocalApparentSiderealHours)]</p>
+        <p class="pole-site">@Site()</p>
+        @if (settings.Refraction)
+        {
+            <p class="pole-note" role="note">@Text["PoleClockRefractionNote", (reading.PoleRaiseDegrees * 60).ToString("0.#", CultureInfo.CurrentCulture)]</p>
+        }
+        @if (State.RaAwayFromHome)
+        {
+            <div class="pole-ra-home" role="note">
+                <p class="pole-warning">@Text["PoleClockTurnRaHome"]</p>
+                <ConfirmButton Class="go" Label="@Text["PoleClockRotate"]" Question="@Text["PoleClockRotateQuestion"]"
+                               Yes="@Text["PoleClockRotate"]" Hint="@Text["PoleClockRotateHint"]" Disabled="@State.Busy"
+                               Confirmed="Rotating" />
+            </div>
+        }
+        @if (State.TrackingOn)
+        {
+            <p class="pole-note" role="note">@Text["PoleClockTrackingNote"]</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public PoleClockState State { get; set; } = PoleClockState.None;
+
+    /// <summary>The confirmed turn of the right ascension axis to home.</summary>
+    [Parameter]
+    public Func<Task>? Rotate { get; set; }
+
+    // The place as the card's Display setting says: a clock time, degrees, or both.
+    private string Place(PoleClockReading reading) => State.Settings.Display switch
+    {
+        ClockDisplay.Degrees => Degrees(reading),
+        ClockDisplay.Both => $"{reading.ClockText} ({Degrees(reading)})",
+        _ => reading.ClockText
+    };
+
+    private static string Degrees(PoleClockReading reading) =>
+        $"{reading.DialAngleDegrees.ToString("0.#", CultureInfo.CurrentCulture)}°";
+
+    private static string Hms(double hours) => TimeSpan.FromHours(hours % 24).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
+
+    private string Site()
+    {
+        var place = $"{Math.Abs(State.LatitudeDegrees):0.00}°{(State.LatitudeDegrees >= 0 ? "N" : "S")} "
+                    + $"{Math.Abs(State.LongitudeDegrees):0.00}°{(State.LongitudeDegrees >= 0 ? "E" : "W")}";
+        var utc = $"UTC {State.Utc:yyyy-MM-dd HH:mm:ss}";
+        return State.SiteName.Length > 0 ? $"{State.SiteName} · {place} · {utc}" : $"{place} · {utc}";
+    }
+
+    private Task Rotating() => Rotate?.Invoke() ?? Task.CompletedTask;
+}

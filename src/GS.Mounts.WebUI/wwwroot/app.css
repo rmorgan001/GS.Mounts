@@ -1323,3 +1323,20 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 }
 .flip-card.polar-flip .polar-error { color: var(--red); margin: 0; }
 .polar-tab-note { padding: 12px; }
+
+/* The pole-star clock card. */
+.pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.pole-clock .pole-reticle { width: min(100%, 22rem); height: auto; }
+.pole-reticle .rim { fill: none; stroke: var(--green); stroke-width: 1.5; }
+.pole-reticle .star-circle { fill: none; stroke: var(--green); stroke-width: 1; stroke-dasharray: 3 3; opacity: .8; }
+.pole-reticle .mark { stroke: var(--green); stroke-width: 1; }
+.pole-reticle .mark.quarter { stroke-width: 2; }
+.pole-reticle .numeral { fill: var(--green); font-size: 11px; font-weight: 700; }
+.pole-reticle .pole { fill: var(--green); }
+.pole-reticle .star { fill: var(--red); stroke: var(--red-ink); stroke-width: 1; }
+.pole-clock .pole-readout { margin: 0; font-size: 1.8rem; font-weight: 700; }
+.pole-clock .pole-detail, .pole-clock .pole-site { margin: 0; font-size: .85rem; opacity: .85; }
+.pole-clock .pole-note { margin: 0; font-size: .9rem; }
+.pole-clock .pole-ra-home { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--amber, #e0a030); border-radius: var(--radius-sm); }
+.pole-clock .pole-warning { margin: 0; color: var(--amber, #e0a030); font-weight: 700; }
+.pole-options { display: flex; flex-direction: column; gap: 8px; }

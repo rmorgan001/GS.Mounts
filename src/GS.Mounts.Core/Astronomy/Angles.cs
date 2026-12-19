@@ -26,6 +26,9 @@ public static class Angles
     /// <summary>Wraps hours into [0, 24).</summary>
     public static double Normalize24(double hours) => Wrap(hours, 24);
 
+    /// <summary>Degrees in [-180, 180).</summary>
+    public static double Normalize180(double degrees) => Wrap(degrees + 180, 360) - 180;
+
     /// <summary>Wraps hours into [-12, 12), the range used for hour angles.</summary>
     public static double Normalize12(double hours) => Wrap(hours + 12, 24) - 12;
 

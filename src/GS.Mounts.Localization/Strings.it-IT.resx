@@ -2348,4 +2348,56 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>Ferma prima la misura</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Tieni queste impostazioni e gira la scheda</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Scarta le modifiche e gira la scheda</value></data>
+  <data name="PoleStarPolaris" xml:space="preserve"><value>Polaris</value></data>
+  <data name="PoleStarSigmaOctantis" xml:space="preserve"><value>Sigma Octantis</value></data>
+  <data name="PoleClockAt" xml:space="preserve"><value>{0} a {1}</value></data>
+  <data name="PoleClockHa" xml:space="preserve"><value>AO {0}</value></data>
+  <data name="PoleClockLst" xml:space="preserve"><value>TSL {0}</value></data>
+  <data name="PoleClockNoSite" xml:space="preserve"><value>Il sito di questa montatura non è noto: l'orologio non può essere calcolato.</value></data>
+  <data name="PoleClockTurnRaHome" xml:space="preserve"><value>Porta prima l'AR nella posizione di origine</value></data>
+  <data name="PoleClockRotate" xml:space="preserve"><value>Ruota l'AR alla posizione di origine del cannocchiale polare</value></data>
+  <data name="PoleClockRotateQuestion" xml:space="preserve"><value>Portare l'asse AR nella posizione di origine? La montatura si muove con l'inseguimento spento e l'asse Dec resta dov'è.</value></data>
+  <data name="PoleClockRotateHint" xml:space="preserve"><value>Porta il solo asse AR nella posizione di origine, così un cannocchiale polare che ruota con esso è all'angolo previsto per il suo quadrante</value></data>
+  <data name="PoleClockTrackingNote" xml:space="preserve"><value>L'inseguimento è attivo. Spegnilo mentre usi il cannocchiale polare.</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Punta al polo rifratto, {0}′ sopra il polo vero.</value></data>
+  <data name="PoleClockTarget" xml:space="preserve"><value>Stella da usare</value></data>
+  <data name="PoleClockConvention" xml:space="preserve"><value>Convenzione del reticolo</value></data>
+  <data name="PoleClockOrientation" xml:space="preserve"><value>Orientamento dell'immagine</value></data>
+  <data name="PoleClockRotation" xml:space="preserve"><value>Rotazione personalizzata</value></data>
+  <data name="PoleClockDisplay" xml:space="preserve"><value>Visualizzazione</value></data>
+  <data name="PoleClockRefraction" xml:space="preserve"><value>Rifrazione</value></data>
+  <data name="PoleClockSite" xml:space="preserve"><value>Sito</value></data>
+  <data name="PoleClockTolerance" xml:space="preserve"><value>Tolleranza dell'origine AR</value></data>
+  <data name="PoleClockAuto" xml:space="preserve"><value>Automatica per emisfero</value></data>
+  <data name="PoleClockSkyWatcher" xml:space="preserve"><value>Sky-Watcher</value></data>
+  <data name="PoleClockDirect" xml:space="preserve"><value>Vista diretta del cielo</value></data>
+  <data name="PoleClockCustom" xml:space="preserve"><value>Personalizzata</value></data>
+  <data name="PoleClockInverted" xml:space="preserve"><value>Invertita (ruotata di 180°)</value></data>
+  <data name="PoleClockErect" xml:space="preserve"><value>Dritta</value></data>
+  <data name="PoleClockMirrored" xml:space="preserve"><value>Speculare</value></data>
+  <data name="PoleClockClockFormat" xml:space="preserve"><value>Orologio (h:mm)</value></data>
+  <data name="PoleClockDegrees" xml:space="preserve"><value>Gradi</value></data>
+  <data name="PoleClockBoth" xml:space="preserve"><value>Entrambi</value></data>
+  <data name="PoleClockSitesLink" xml:space="preserve"><value>Gestione dei siti</value></data>
+  <data name="TipPoleClockTarget" xml:space="preserve"><value>La stella mostrata sul quadrante. Automatica usa Polaris a nord e Sigma Octantis a sud.</value></data>
+  <data name="TipPoleClockConvention" xml:space="preserve"><value>Dove sta lo zero del quadrante e in che verso gira. Sky-Watcher è per i loro cannocchiali polari e va ancora verificato con una pulsantiera SynScan.</value></data>
+  <data name="TipPoleClockOrientation" xml:space="preserve"><value>Come il cannocchiale polare o il cercatore mostra il cielo: invertito, dritto o speculare.</value></data>
+  <data name="TipPoleClockRotation" xml:space="preserve"><value>Rotazione aggiuntiva del quadrante in gradi, in senso orario, per un reticolo con lo zero altrove. Con la convenzione personalizzata.</value></data>
+  <data name="TipPoleClockDisplay" xml:space="preserve"><value>Come si scrive la posizione della stella: come ora di orologio, in gradi sul quadrante, o entrambi.</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>Attiva: l'orologio punta al polo sollevato dalla rifrazione, con la temperatura del sito e l'atmosfera standard.</value></data>
+  <data name="TipPoleClockSite" xml:space="preserve"><value>Il sito per cui è calcolato l'orologio. Cambialo nella gestione dei siti.</value></data>
+  <data name="TipPoleClockTolerance" xml:space="preserve"><value>Oltre questo numero di gradi l'asse di ascensione retta si dice lontano dall'origine.</value></data>
+  <data name="TourTopicPolarTab" xml:space="preserve"><value>Come funziona la scheda Polare</value></data>
+  <data name="TourPolarDialTitle" xml:space="preserve"><value>Il quadrante del cannocchiale polare</value></data>
+  <data name="TourPolarDialBody" xml:space="preserve"><value>Un disegno del reticolo del cannocchiale polare, con il polo al centro. Il cerchio tratteggiato è il percorso della stella polare attorno al polo e il punto rosso è dove la stella deve trovarsi adesso. Porta la stella in quel punto nel cannocchiale polare con le viti di altezza e azimut della montatura.</value></data>
+  <data name="TourPolarReadingTitle" xml:space="preserve"><value>La lettura</value></data>
+  <data name="TourPolarReadingBody" xml:space="preserve"><value>La stella e il suo posto sul quadrante, per esempio «Polaris a 7:32». È Polaris a nord e Sigma Octantis a sud, salvo che le impostazioni della scheda ne indichino una. Le impostazioni scelgono anche se il posto è un’ora di orologio, in gradi, o entrambi.</value></data>
+  <data name="TourPolarDetailTitle" xml:space="preserve"><value>Angolo orario e tempo siderale</value></data>
+  <data name="TourPolarDetailBody" xml:space="preserve"><value>L’angolo orario della stella e il tempo siderale locale da cui è calcolato. Entrambi sono ridisegnati ogni secondo in base all’orologio di questo computer.</value></data>
+  <data name="TourPolarSiteTitle" xml:space="preserve"><value>Da cosa è calcolato</value></data>
+  <data name="TourPolarSiteBody" xml:space="preserve"><value>Il nome del sito, la latitudine, la longitudine e l’ora UTC. Se l’orologio non concorda con il cannocchiale polare, controlla prima questi dati: un sito sbagliato o l’orologio del computer sbagliato mette la stella nel posto sbagliato.</value></data>
+  <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>Portare l’AR all’origine</value></data>
+  <data name="TourPolarRaHomeBody" xml:space="preserve"><value>La maggior parte dei cannocchiali polari ruota con l’asse AR, quindi l’orologio è giusto solo con quell’asse nella posizione di origine. Quando ne è più lontano della tolleranza compaiono questa nota e il suo pulsante. Il pulsante chiede conferma, poi porta il solo asse AR all’origine con l’inseguimento spento; l’asse di declinazione resta dov’è. Stop funziona come per ogni puntamento. Questo passo è saltato finché l’AR è all’origine.</value></data>
+  <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Impostazioni della scheda Polare</value></data>
+  <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle sue impostazioni: la stella, la convenzione del reticolo, come il cannocchiale polare mostra il cielo, una rotazione personalizzata, come si scrive il posto, la rifrazione e quanto l’AR può stare lontano dall’origine. Salva le tiene, Annulla le scarta. La convenzione Sky-Watcher va ancora verificata con la posizione di Polaris della pulsantiera; confronta le due prima di fidartene.</value></data>
 </root>

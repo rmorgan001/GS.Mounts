@@ -327,6 +327,19 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_polar_topic_lights_what_the_pole_star_clock_draws()
+    {
+        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        var tab = File.ReadAllText(Path.Combine(pages, "PolarTab.razor"));
+        var front = File.ReadAllText(Path.Combine(pages, "PoleClockFront.razor"));
+        var flip = File.ReadAllText(Path.Combine(pages, "FlipCard.razor"));
+        tab.ShouldContain("pole-clock-card");
+        foreach (var word in new[] { "pole-reticle", "pole-readout", "pole-detail", "pole-site", "pole-ra-home" }) front.ShouldContain(word);
+        flip.ShouldContain("class=\"turn\"");
+        TourSteps.Topics.Single(t => t.Name == "PolarTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=polar");
+    }
+
+    [Fact]
     public void The_pec_topic_lights_what_the_pec_card_draws()
     {
         var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "PecCard.razor"));
@@ -339,7 +352,7 @@ public sealed class GuidedTourTests : IDisposable
     public void Only_the_tab_topics_need_a_connected_mount()
     {
         TourSteps.Topics.Where(TourSteps.NeedsMount).Select(t => t.Name)
-            .ShouldBe(["ChartsTab", "StatsTab", "SnapTab", "ModelTab", "PecTab"]);
+            .ShouldBe(["ChartsTab", "StatsTab", "SnapTab", "ModelTab", "PecTab", "PolarTab"]);
     }
 
     [Fact]

@@ -207,11 +207,25 @@ public static partial class TourSteps
         new(".pec-card .tools a.pec-help", "PecHelp", "mount/{slot}?tab=pec")
     ];
 
+    /// <summary>
+    /// A mount's Polar tab: the pole-star clock, what it is worked out from, turning RA to home and the card's settings.
+    /// The step for turning RA home is passed over while RA is at home.
+    /// </summary>
+    public static IReadOnlyList<TourStep> PolarTab { get; } =
+    [
+        new(".pole-clock-card .pole-reticle", "PolarDial", "mount/{slot}?tab=polar"),
+        new(".pole-clock-card .pole-readout", "PolarReading", "mount/{slot}?tab=polar"),
+        new(".pole-clock-card .pole-detail", "PolarDetail", "mount/{slot}?tab=polar"),
+        new(".pole-clock-card .pole-site", "PolarSite", "mount/{slot}?tab=polar"),
+        new(".pole-clock-card .pole-ra-home", "PolarRaHome", "mount/{slot}?tab=polar"),
+        new(".pole-clock-card .tools button.turn", "PolarOptions", "mount/{slot}?tab=polar")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>

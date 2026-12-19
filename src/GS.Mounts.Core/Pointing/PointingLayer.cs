@@ -1533,6 +1533,35 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// How far the right ascension axis is turned from its home position, -180 to 180 degrees, as the polar scope
+    /// sees it; null for a mount that is not equatorial.
+    /// </summary>
+    public double? RaOffsetFromHomeDegrees =>
+        _options.Geometry.Mode == AlignmentMode.AltAz
+            ? null
+            : Angles.Normalize180(_position().Axis1Degrees - _options.HomePosition.Axis1Degrees);
+
+    /// <summary>
+    /// Turns the right ascension axis to its home position and leaves the declination axis where it is, so that a
+    /// polar scope that turns with the axis is at the angle its dial was made for. Tracking is turned off, as in
+    /// <see cref="FindHome"/>, and the slew is a motion like it: it ends at once on an abort. Returns at once.
+    /// </summary>
+    public Task RotateRaToHome()
+    {
+        Require(Can.CanFindHome, nameof(RotateRaToHome));
+        if (_options.Geometry.Mode == AlignmentMode.AltAz)
+            throw new InvalidOperationException("Only an equatorial mount has a right ascension axis to turn home");
+        lock (_commands)
+        {
+            RequireIdle(nameof(RotateRaToHome));
+            ApplyTracking(false);
+            var target = new AxisPosition(_options.HomePosition.Axis1Degrees, _position().Axis2Degrees);
+            return Begin(new Motion(SlewState.Home) { Aim = _ => target },
+                token => _parking.GoTo(target, "right ascension home", token));
+        }
+    }
+
     /// <summary>How far the auto home under way has got, 0 to 100, or null if none is.</summary>
     public int? AutoHomeProgress => _motion?.Progress;
 
