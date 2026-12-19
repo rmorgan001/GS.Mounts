@@ -1301,3 +1301,25 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .quick-start-window { padding: 1rem 1.25rem; max-width: 40rem; }
 .quick-start-window ol { padding-left: 1.4rem; display: grid; gap: .7rem; line-height: 1.5; }
 .quick-start-window .quick-start-tour { margin-top: 1rem; line-height: 1.5; color: var(--mare); }
+
+/* The Polar tab: two cards side by side from 1024px, one above the other below that. */
+.polar-tab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 12px; align-items: start; width: 100%; }
+@media (max-width: 1023px) { .polar-tab { grid-template-columns: 1fr; } }
+.polar-tab .polar-note { grid-column: 1 / -1; }
+
+/* A card whose two sides sit in one place, so that it is as tall as the taller of them and the page does not jump. */
+.flip-card.polar-flip { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.flip-card.polar-flip .flip { display: grid; flex: none; }
+.flip-card.polar-flip .face { position: relative; inset: auto; grid-area: 1 / 1; min-width: 0; transition: transform .4s ease, visibility .4s; }
+.flip-card.polar-flip .face.back { display: flex; flex-direction: column; gap: 8px; padding-right: 0; overflow: visible; }
+.flip-card.polar-flip .face-body { flex: 1; }
+.flip-card.polar-flip .face-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+/* With reduced motion the card does not turn: one side fades into the other. */
+@media (prefers-reduced-motion: reduce) {
+    .flip-card.polar-flip .face { transition: opacity .15s linear, visibility .15s; }
+    .flip-card.polar-flip .face.back, .flip-card.polar-flip.turned .face.front, .flip-card.polar-flip.turned .face.back { transform: none; }
+    .flip-card.polar-flip .face.back, .flip-card.polar-flip.turned .face.front { opacity: 0; }
+    .flip-card.polar-flip.turned .face.back { opacity: 1; }
+}
+.flip-card.polar-flip .polar-error { color: var(--red); margin: 0; }
+.polar-tab-note { padding: 12px; }

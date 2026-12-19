@@ -69,6 +69,37 @@ public static class SettingsValidator
             pulses.RaDuration, pulses.RaRejected, pulses.RaPhd, pulses.DecDuration, pulses.DecRejected, pulses.DecPhd
         }.All(CanBeDrawn);
 
+    // The Polar tab's two cards. Each is checked on its own so that the message says which one is wrong.
+    private static IEnumerable<SettingsProblem> PolarProblems(PolarSettings? polar)
+    {
+        if (polar is null)
+        {
+            yield return new("polar", "The Polar tab's settings are missing");
+            yield break;
+        }
+        var clock = polar.PoleClock;
+        if (clock is null
+            || !Enum.IsDefined(clock.TargetStar) || !Enum.IsDefined(clock.Convention)
+            || !Enum.IsDefined(clock.Orientation) || !Enum.IsDefined(clock.Display)
+            || !(clock.CustomRotationDegrees >= -180 && clock.CustomRotationDegrees <= 180)
+            || !(clock.RaHomeToleranceDegrees >= 0 && clock.RaHomeToleranceDegrees <= 90))
+            yield return new("polar.poleClock",
+                "The pole-star clock needs a custom rotation of -180 to 180 degrees and an RA home tolerance of 0 to 90 degrees");
+        var drift = polar.Drift;
+        if (drift is null
+            || string.IsNullOrWhiteSpace(drift.Phd2Host) || drift.Phd2Instance is < 1 or > 100
+            || !(drift.MeasurementMinutes >= DriftSettings.LeastMinutes && drift.MeasurementMinutes <= DriftSettings.MostMinutes)
+            || !(drift.TargetAccuracyArcminutes > 0 && drift.TargetAccuracyArcminutes <= 10)
+            || !(drift.AzimuthDecToleranceDegrees >= 0 && drift.AzimuthDecToleranceDegrees <= 45)
+            || !Enum.IsDefined(drift.Side)
+            || !(drift.AltitudeTargetDegrees >= 5 && drift.AltitudeTargetDegrees <= 60)
+            || !(drift.SettlePixels > 0 && drift.SettlePixels <= 10)
+            || drift.SettleSeconds is < 1 or > 120 || drift.SettleTimeoutSeconds is < 1 or > 600
+            || !(drift.PlotWindowMinutes >= 0 && drift.PlotWindowMinutes <= DriftSettings.MostMinutes))
+            yield return new("polar.drift",
+                "The drift alignment needs a PHD2 host and an instance of 1 to 100, a measurement of 1 to 10 minutes, a target accuracy above 0 and up to 10 arcminutes, an altitude of 5 to 60 degrees, and settle figures within PHD2's limits");
+    }
+
     private static bool CanRun(SnapPortSettings? port) =>
         port is not null && port.TimerSeconds is > 0 and <= SnapPortSettings.LongestSeconds
         && port.DelaySeconds is >= 0 and <= SnapPortSettings.LongestSeconds
@@ -252,6 +283,7 @@ public static class SettingsValidator
             || pec.CaptureCycles is < 1 or > 5 || pec.Harmonics is < 1 or > 10 || pec.Model is null)
             yield return new("pec",
                 "PEC needs a gain of 0 to 1.2, a phase shift of -180 to 180 degrees, a worm period of 0 to 7200 seconds, 1 to 5 capture cycles and 1 to 10 harmonics");
+        foreach (var problem in PolarProblems(slot.Polar)) yield return problem;
         if (slot.DecBacklashSteps is < 0 or > SlotSettings.LargestBacklashSteps)
             yield return new("decBacklashSteps",
                 $"Declination backlash must be 0 to {SlotSettings.LargestBacklashSteps} steps");

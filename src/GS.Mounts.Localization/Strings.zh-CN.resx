@@ -2340,4 +2340,12 @@
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>托盘图标的菜单有一个“通知”项，显示未处理的数量，这里是“通知（0）”。它会打开“通知”页。图标上出现金色或红色标记，表示有警告或错误需要查看。</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>示例</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>赤道仪不再响应。</value></data>
+  <data name="TabPolar" xml:space="preserve"><value>极轴</value></data>
+  <data name="PolarAltAzOnly" xml:space="preserve"><value>极轴校准仅适用于赤道仪</value></data>
+  <data name="PolarPoleClock" xml:space="preserve"><value>北极星时钟</value></data>
+  <data name="PolarDrift" xml:space="preserve"><value>漂移校准</value></data>
+  <data name="PolarSettingsOf" xml:space="preserve"><value>设置：{0}</value></data>
+  <data name="PolarStopFirst" xml:space="preserve"><value>请先停止测量</value></data>
+  <data name="PolarSaveHint" xml:space="preserve"><value>保存这些设置并翻回卡片</value></data>
+  <data name="PolarCancelHint" xml:space="preserve"><value>放弃更改并翻回卡片</value></data>
 </root>

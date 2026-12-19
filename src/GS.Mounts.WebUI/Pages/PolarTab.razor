@@ -1,0 +1,45 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.ViewModels
+
+@* Polar alignment: the pole-star clock and the drift alignment, side by side, each turning over to its settings. *@
+@if (State.Mode == AlignmentMode.AltAz)
+{
+    <section class="polar-tab-note wide" role="note">
+        <p>@Text["PolarAltAzOnly"]</p>
+    </section>
+}
+else if (_view is not null)
+{
+    <div class="polar-tab">
+        <FlipCard Title="@Text["PolarPoleClock"]" BlockedTip="@Text["PolarStopFirst"]" Class="pole-clock-card" Opened="_view.OpenPoleClock"
+                  Save="_view.SavePoleClock" Cancel="_view.CancelPoleClock" Error="_view.PoleClockError">
+            <Front></Front>
+            <Back></Back>
+        </FlipCard>
+        <FlipCard Title="@Text["PolarDrift"]" BlockedTip="@Text["PolarStopFirst"]" Class="drift-card" Opened="_view.OpenDrift"
+                  Save="_view.SaveDrift" Cancel="_view.CancelDrift" Error="_view.DriftError">
+            <Front></Front>
+            <Back></Back>
+        </FlipCard>
+    </div>
+}
+
+@code {
+    private PolarTabViewModel? _view;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        if (_view is null && Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup)
+            _view = new PolarTabViewModel(setup, Slot);
+    }
+}

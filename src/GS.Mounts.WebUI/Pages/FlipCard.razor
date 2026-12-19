@@ -1,0 +1,118 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Js
+@using GS.Mounts.WebUI.Layout
+@using Microsoft.JSInterop
+
+@* A card with a tool on its front and, on its back, every setting the tool uses. The gear turns it over; Save and
+   Cancel on the back turn it back. Only the side showing can be reached by the keyboard or a screen reader. *@
+<section class="flip-card polar-flip @Class @(_turned ? "turned" : null)" aria-labelledby="@_heading">
+    <h3 id="@_heading">@Title</h3>
+    <div class="tools">
+        <button type="button" class="turn" @ref="_gear" disabled="@(!CanFlip)" inert="@_turned" @onclick="Turn"
+                title="@(CanFlip ? Text["PolarSettingsOf", Title] : BlockedTip)" aria-label="@Text["PolarSettingsOf", Title]">
+            <MenuIcon Name="settings" />
+        </button>
+    </div>
+    <div class="flip">
+        <div class="face front" inert="@_turned">@Front</div>
+        <div class="face back" inert="@(!_turned)" @ref="_back">
+            <div class="face-body">@Back</div>
+            @if (Error is { } error)
+            {
+                <p class="polar-error" role="alert">@error</p>
+            }
+            <div class="face-buttons">
+                <button type="button" class="go" @onclick="Saved" title="@Text["PolarSaveHint"]">@Text["Save"]</button>
+                <button type="button" @onclick="Cancelled" title="@Text["PolarCancelHint"]">@Text["Cancel"]</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    private static int _next;
+    private readonly string _heading = $"flip-card-{Interlocked.Increment(ref _next)}";
+    private ElementReference _gear, _back;
+    private bool _turned;
+    private bool _focusBack, _focusGear;
+
+    /// <summary>The heading, also the name of the card's settings button.</summary>
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    /// <summary>What the tool shows.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment Front { get; set; } = default!;
+
+    /// <summary>Every setting the tool uses.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment Back { get; set; } = default!;
+
+    /// <summary>False while the tool is doing something that must not be interrupted by changing its settings.</summary>
+    [Parameter]
+    public bool CanFlip { get; set; } = true;
+
+    /// <summary>What the gear says while the card cannot be turned.</summary>
+    [Parameter]
+    public string BlockedTip { get; set; } = "";
+
+    /// <summary>Another class for the card.</summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>The back is about to be shown: take a copy of the settings to change.</summary>
+    [Parameter]
+    public EventCallback Opened { get; set; }
+
+    /// <summary>Save was pressed; true if the settings were saved, false if they were refused (the card stays turned).</summary>
+    [Parameter]
+    public Func<bool>? Save { get; set; }
+
+    /// <summary>Cancel was pressed: drop the copy.</summary>
+    [Parameter]
+    public Action? Cancel { get; set; }
+
+    /// <summary>Why the last save was refused, shown above the buttons.</summary>
+    [Parameter]
+    public string? Error { get; set; }
+
+    private async Task Turn()
+    {
+        if (!CanFlip || _turned) return;
+        await Opened.InvokeAsync();
+        _turned = true;
+        _focusBack = true;
+    }
+
+    private void Saved()
+    {
+        if (Save?.Invoke() ?? true) Return();
+    }
+
+    private void Cancelled()
+    {
+        Cancel?.Invoke();
+        Return();
+    }
+
+    private void Return()
+    {
+        _turned = false;
+        _focusGear = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusBack)
+        {
+            _focusBack = false;
+            await Js.InvokeVoidAsync("gsmFlipCard.focusFirst", _back);
+        }
+        else if (_focusGear)
+        {
+            _focusGear = false;
+            await _gear.FocusAsync(preventScroll: true);
+        }
+    }
+}
