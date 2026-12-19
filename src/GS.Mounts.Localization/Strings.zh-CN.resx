@@ -2519,4 +2519,7 @@
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
+  <data name="HcView" xml:space="preserve"><value>视图</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>视图：3D 模型和北极星时钟</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>全屏显示赤道仪的 3D 模型</value></data>
 </root>

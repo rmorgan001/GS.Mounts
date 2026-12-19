@@ -2519,4 +2519,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
+  <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Ansichten: das 3D-Modell und die Polsternuhr</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>3D-Modell der Montierung im Vollbild zeigen</value></data>
 </root>

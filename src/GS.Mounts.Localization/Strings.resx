@@ -2519,4 +2519,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
+  <data name="HcView" xml:space="preserve"><value>View</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Views: the 3D model and the pole-star clock</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>Show the 3D model of the mount full screen</value></data>
 </root>

@@ -16,7 +16,7 @@
 <section class="model3d-card @(_turned ? "turned" : null)" data-card="model">
     <h3>@Text["Model3D"]</h3>
     <div class="tools">
-        @if (_setup is not null)
+        @if (Editable)
         {
             <button type="button" class="turn" @onclick="() => _turned = !_turned" aria-pressed="@(_turned ? "true" : "false")"
                     title="@Text[_turned ? "Model3DBack" : "Model3DOptions"]"
@@ -105,7 +105,7 @@
             }
         </div>
         <div class="face back" inert="@(!_turned)">
-            @if (_setup is not null)
+            @if (Editable)
             {
                 <Model3DOptions Settings="Settings" Changed="Change">
                     <fieldset class="camera-view">
@@ -225,7 +225,7 @@
 
     private void SwitchUnits(CoordinateItem item)
     {
-        if (item.IsRa && _setup is not null) Change(s => s with { RaInDegrees = !s.RaInDegrees });
+        if (item.IsRa && Editable) Change(s => s with { RaInDegrees = !s.RaInDegrees });
     }
 
     private RenderFragment ConnectButton => __builder =>
@@ -285,6 +285,12 @@
     /// <summary>Offer the window of its own.</summary>
     [Parameter]
     public bool Breakout { get; set; }
+
+    /// <summary>On the phone's hand control: the view is only looked at, and its options are not offered.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    private bool Editable => _setup is not null && !ReadOnly;
 
     private Model3DSettings Settings { get; set; } = new();
 

@@ -2519,4 +2519,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Réglages de l’alignement par dérive</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur : où se trouve PHD2, la durée de chaque mesure, la précision visée, la tolérance de l’étoile d’azimut, le côté et la hauteur, la confirmation de chaque pointage, les valeurs de stabilisation de PHD2 et la fenêtre du graphique. Impossible de la retourner pendant qu’une étape tourne.</value></data>
+  <data name="HcView" xml:space="preserve"><value>Vue</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Vues : le modèle 3D et l’horloge de l’étoile polaire</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>Afficher le modèle 3D de la monture en plein écran</value></data>
 </root>

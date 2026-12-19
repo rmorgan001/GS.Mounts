@@ -2519,4 +2519,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Gira un po’ la manopola e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Impostazioni dell’allineamento per deriva</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle impostazioni: dove si trova PHD2, la durata di ogni misura, la precisione richiesta, la tolleranza della stella d’azimut, il lato e l’altezza, se ogni puntamento è confermato, i valori di stabilizzazione di PHD2 e la finestra del grafico. Non si può girare mentre una fase è in corso.</value></data>
+  <data name="HcView" xml:space="preserve"><value>Vista</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Viste: il modello 3D e l’orologio della stella polare</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>Mostra il modello 3D della montatura a schermo intero</value></data>
 </root>

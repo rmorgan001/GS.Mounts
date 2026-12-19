@@ -35,7 +35,8 @@ else
     // The pole-star clock is for an equatorial mount that is connected; it closes if that stops being so.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
     var polar = _polar && equatorial;
-    <div class="hc-page @(polar ? "hc-polar-on" : null)">
+    var model = _model;
+    <div class="hc-page @(polar || model ? "hc-polar-on" : null)">
         <div id="hc-lost" hidden>@Text["HcLost"]</div>
         @if (guiding)
         {
@@ -47,10 +48,17 @@ else
                 <a class="hc-name" href="hc?choose">@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot) · @state.DisplayName</a>
                 <span class="hc-dots"><span><span class="hc-dot ok"></span>@Text["HcPhoneLink"]</span>
                     <span><span class="hc-dot @LinkClass(snap, stale)"></span>@Text["HcMountLink"]</span></span>
-                @if (equatorial)
-                {
-                    <button type="button" class="hc-polar-open" title="@Text["PoleClockPhoneHint"]" @onclick="OpenPolar">@Text["TabPolar"]</button>
-                }
+                @* What else can be looked at: a menu that opens over the page, with the choices always in it. *@
+                <details class="hc-view" open="@_menu">
+                    <summary class="hc-view-open" title="@Text["HintHcView"]" @onclick="ToggleMenu" @onclick:preventDefault>@Text["HcView"]</summary>
+                    <div class="hc-view-menu" role="menu">
+                        <button type="button" role="menuitem" class="hc-model-open" title="@Text["HintHc3d"]" @onclick="OpenModel">@Text["Model3D"]</button>
+                        @if (equatorial)
+                        {
+                            <button type="button" role="menuitem" class="hc-polar-open" title="@Text["PoleClockPhoneHint"]" @onclick="OpenPolar">@Text["TabPolar"]</button>
+                        }
+                    </div>
+                </details>
                 <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
             </div>
             <div class="hc-state @(IsBad(state, snap) ? "bad" : "") @(stale ? "hc-stale" : "")">@StateWord(state, snap, slewing, parked, parking)</div>
@@ -86,6 +94,20 @@ else
                 <div class="hc-note" style="grid-column:1 / -1" @onclick="_view.ClearError">@error</div>
             }
         </section>
+
+        @if (model)
+        {
+            @* The 3D model of the mount over the hand control, to look at: its options are on the mount's own pages. *@
+            <section class="hc-3d" aria-label="@Text["Model3D"]">
+                <div class="hc-polar-bar">
+                    <h1>@Text["Model3D"]</h1>
+                    <button type="button" title="@Text["Close"]" @onclick="CloseModel">@Text["Close"]</button>
+                </div>
+                <div class="cards dash">
+                    <Model3DCard Slot="Slot" View="_view" ReadOnly="true" />
+                </div>
+            </section>
+        }
 
         @if (polar && _panel is not null)
         {
@@ -207,7 +229,7 @@ else
     private readonly EmergencyPrompt _prompt = new(TimeProvider.System);
     private int _chip = 1;
     private bool _red, _reverseNs, _reverseEw, _picking;
-    private bool _polar, _askRotate;
+    private bool _polar, _askRotate, _model, _menu;
     private string? _rotateError;
     private IMountPanel? _panel;
 
@@ -389,9 +411,23 @@ else
             : Text[Chips[chip].Key].Value;
 
     // What the phone looked at, for the monitor only; turning the axis home is logged by the panel when it is done.
+    private void ToggleMenu() => _menu = !_menu;
+
+    private void OpenModel()
+    {
+        (_model, _menu, _polar, _askRotate) = (true, false, false, false);
+        _panel?.NoteView("Model3DOverlay", "opened");
+    }
+
+    private void CloseModel()
+    {
+        _model = false;
+        _panel?.NoteView("Model3DOverlay", "closed");
+    }
+
     private void OpenPolar()
     {
-        (_polar, _rotateError) = (true, null);
+        (_polar, _rotateError, _menu, _model) = (true, null, false, false);
         _panel?.NoteView("PolarOverlay", "opened");
     }
 
