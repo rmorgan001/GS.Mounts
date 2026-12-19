@@ -14,6 +14,7 @@
         <li><a href="help#limits">Limiti e velocità di guida</a></li>
         <li><a href="help#dashboard">Usare una montatura</a></li>
         <li><a href="help#pec">Correzione dell’errore periodico (PEC)</a></li>
+        <li><a href="help#polar">Allineamento polare</a></li>
         <li><a href="help#health">Stato delle montature</a></li>
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
@@ -186,6 +187,7 @@
                 scrive un sito diverso, la montatura riceve una copia propria. Le applicazioni non modificano mai i siti
                 salvati.</li>
             <li>Le coordinate nella tabella, e <strong>Mostra su Google Maps</strong> nel modulo, aprono il luogo in Google Maps in una nuova scheda. Nulla viene inviato a Google prima del clic.</li>
+            <li>Un sito salvato può avere un <strong>orizzonte</strong>: l’altezza di alberi, edifici o colline in ogni direzione, come tabella di punti azimut e altezza con un grafico, oppure letto da e scritto in un file di testo di righe azimut e altezza. L’allineamento per deriva lo usa per scegliere la stella a est o a ovest. Una montatura con valori propri ha un orizzonte piatto.</li>
         </ul>
         <p class="note">Il passaggio a un sito dall’altra parte dell’equatore si applica alla successiva connessione
             della montatura.</p>
@@ -400,6 +402,29 @@
             <li><strong>Importa file JSON o PEMPro</strong> accetta un file JSON di questo server o un file PEC di EQMOD creato da PEMPro (<em>To File</em>) o PECPrep. Una curva fatta altrove può richiedere uno spostamento di fase per adattarsi alla vite di qui; usa lo <strong>spostamento di fase</strong>.</li>
             <li>Le curve sono conservate una per file, con il nome della curva, nella cartella <code>Pec</code> della cartella dati del server, con una cartella per ogni montatura.</li>
         </ol>
+    </section>
+
+    <section id="polar">
+        <h2>Allineamento polare</h2>
+        <p>La scheda <strong>Polare</strong> aiuta a puntare l’asse polare della montatura verso il polo celeste. Ha due carte, e l’ingranaggio di ciascuna la gira sulle sue impostazioni. È per montature equatoriali. La scheda è attiva all’inizio e si può nascondere in <strong>Schede visibili</strong> nella <strong>Configurazione</strong>.</p>
+        <h3>Orologio della stella polare</h3>
+        <ul>
+            <li>Il quadrante disegna il reticolo del cannocchiale polare con il polo al centro. Il punto rosso è dove Polaris (Sigma Octantis nell’emisfero sud) dovrebbe trovarsi ora, e la lettura lo dice come un’ora, per esempio “Polaris alle 7:32”.</li>
+            <li>Sotto ci sono l’angolo orario della stella, il tempo siderale locale, il sito e l’ora UTC da cui è calcolato. Se l’orologio non concorda con il cannocchiale polare, controlla prima il sito e l’ora del computer.</li>
+            <li>La maggior parte dei cannocchiali polari ruota con l’asse AR, quindi l’orologio è giusto solo con AR nella posizione di origine. In caso contrario una nota ambra lo dice, e <strong>Ruota l'AR alla posizione di origine del cannocchiale polare</strong> ruota solo quell’asse dopo la tua conferma. Nient’altro su questa carta muove la montatura.</li>
+            <li>L’ingranaggio imposta la stella, la convenzione del reticolo, come il cannocchiale polare mostra il cielo, una rotazione personalizzata, come è scritto il luogo, la rifrazione e quanto AR può discostarsi dall’origine.</li>
+            <li>Su un telefono, il pulsante <strong>Polare</strong> della pagina della pulsantiera mostra lo stesso orologio a tutto schermo, con Stop in basso.</li>
+        </ul>
+        <h3>Allineamento per deriva</h3>
+        <ol>
+            <li>PHD2 deve essere in esecuzione, con camera e montatura connesse e calibrate. La carta non chiede mai di calibrare e non cambia nulla in PHD2 se non la modalità di guida in declinazione, che rimette a posto alla fine della fase. Dove gira PHD2 si imposta sul retro della carta.</li>
+            <li>Premi <strong>Avvia azimut</strong>. La carta controlla PHD2 e la montatura, sceglie una stella vicino al meridiano e chiede di confermare il puntamento. Un bersaglio che la montatura rifiuterebbe viene scartato prima, con il motivo. Nulla si muove senza la tua conferma, a meno che tu la disattivi sul retro.</li>
+            <li>PHD2 trova poi una stella e guida con la guida in declinazione spenta, così la deriva si vede. La carta registra gli scarti in declinazione per la durata della misura, li disegna con una retta adattata e indica l’errore in primi d’arco.</li>
+            <li>Sopra 10′ usa prima l’orologio della stella polare. Altrimenti gira un po’ la manopola dell’azimut e premi <strong>Misura di nuovo</strong>: la carta dice di continuare in quel verso o di girare dall’altra parte. Ripeti finché l’errore è sotto la precisione richiesta e la fase è finita.</li>
+            <li>Poi premi <strong>Avvia altezza</strong> e fai lo stesso con una stella bassa a est o a ovest. <strong>Auto</strong> prende il lato con l’orizzonte più basso, dall’orizzonte del sito (vedi <strong>Siti di osservazione</strong>); la domanda mostra il lato e l’altezza d’orizzonte usata.</li>
+            <li>Se PHD2 perde la stella per 30 secondi, la guida viene fermata in PHD2 o la sua connessione cade, la fase va in pausa e nulla si muove finché non torna tutto. Chiudere il browser non ferma una misura. <strong>Ferma</strong> la termina, rimette la modalità di guida in declinazione di PHD2 e ferma un puntamento iniziato; non parcheggia e non ferma l’inseguimento.</li>
+        </ol>
+        <p class="note">La convenzione del reticolo Sky-Watcher è provvisoria finché non sarà confrontata con la posizione di Polaris di una pulsantiera SynScan a più ore della notte.</p>
     </section>
 
     <section id="health">

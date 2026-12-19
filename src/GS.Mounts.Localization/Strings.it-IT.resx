@@ -2414,4 +2414,109 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintHorizonRemove" xml:space="preserve"><value>Rimuovere questo punto dall’orizzonte</value></data>
   <data name="HintHorizonImport" xml:space="preserve"><value>Sostituire la tabella con un file orizzonte di righe azimut e altezza, come quelli di NINA e Stellarium</value></data>
   <data name="HintHorizonExport" xml:space="preserve"><value>Salvare l’orizzonte come file di testo di righe azimut e altezza leggibile da NINA</value></data>
+  <data name="DriftAzimuth" xml:space="preserve"><value>Azimut</value></data>
+  <data name="DriftAltitude" xml:space="preserve"><value>Altezza</value></data>
+  <data name="DriftEast" xml:space="preserve"><value>Est</value></data>
+  <data name="DriftWest" xml:space="preserve"><value>Ovest</value></data>
+  <data name="DriftSideAuto" xml:space="preserve"><value>Auto (l’orizzonte più basso)</value></data>
+  <data name="DriftPhdOff" xml:space="preserve"><value>PHD2: non connesso</value></data>
+  <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connesso</value></data>
+  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: in guida</value></data>
+  <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: stella persa</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Pronto</value></data>
+  <data name="DriftPhasePreparing" xml:space="preserve"><value>Controllo di PHD2 e della montatura</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>In attesa della tua conferma del puntamento</value></data>
+  <data name="DriftPhaseSlewing" xml:space="preserve"><value>Puntamento verso la stella</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 sceglie una stella</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 si sta stabilizzando</value></data>
+  <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Misura della deriva</value></data>
+  <data name="DriftPhaseReporting" xml:space="preserve"><value>Calcolo dell’errore</value></data>
+  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Gira la manopola, poi misura di nuovo</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DriftPhasePaused" xml:space="preserve"><value>In pausa: nulla si muoverà</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>Fermato</value></data>
+  <data name="DriftStatusNotStarted" xml:space="preserve"><value>Non iniziato</value></data>
+  <data name="DriftStatusMeasuring" xml:space="preserve"><value>Misura in corso</value></data>
+  <data name="DriftStatusAdjusting" xml:space="preserve"><value>Regolazione</value></data>
+  <data name="DriftStatusDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DriftLastError" xml:space="preserve"><value>Ultimo errore {0}′</value></data>
+  <data name="DriftReadout" xml:space="preserve"><value>{0}: errore {1}′</value></data>
+  <data name="DriftReadoutNone" xml:space="preserve"><value>Avvia una fase per misurarne l’errore.</value></data>
+  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>continua a girare in questo verso</value></data>
+  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>gira nell’altro verso</value></data>
+  <data name="DriftAdviceUnclear" xml:space="preserve"><value>nessun cambiamento chiaro: gira ancora un po’, poi misura di nuovo</value></data>
+  <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 segnala: {0}</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 non risponde. Avvia PHD2, collega la sua camera e la montatura, poi riprova.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 non è connesso alla camera e alla montatura. Collegale in PHD2 e riprova.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 non è calibrato. Calibralo prima in PHD2; GS.Mounts non lo chiede mai.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 ha rifiutato una richiesta: {0}</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Nessuna montatura è connessa.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’allineamento per deriva è per montature equatoriali.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>L’inseguimento è spento. Accendilo, poi ricomincia.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La montatura non punterebbe lì: {0}</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>A questa latitudine non c’è una stella utilizzabile con quell’altezza. Scegli l’altro lato o abbassa l’altezza.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Il puntamento è fallito: {0}</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Nulla si muoverà finché non torna.</value></data>
+  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Riavviala per proseguire.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Provo a riconnettere.</value></data>
+  <data name="DriftNoteBusy" xml:space="preserve"><value>Un’altra fase è in corso.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppi pochi campioni per calcolare la deriva. Misura più a lungo.</value></data>
+  <data name="DriftNoteLargeError" xml:space="preserve"><value>Errore grande: usa prima l’orologio della stella polare.</value></data>
+  <data name="DriftNoteNoisy" xml:space="preserve"><value>La retta si adatta male: rumoroso. Misura più a lungo.</value></data>
+  <data name="DriftConfirmTitle" xml:space="preserve"><value>Conferma il puntamento</value></data>
+  <data name="DriftConfirmQuestion" xml:space="preserve"><value>Puntare a AR {0}, Dec {1}° (altezza {2}°, azimut {3}°)?</value></data>
+  <data name="DriftConfirmSide" xml:space="preserve"><value>Lato {0}: orizzonte {1}°, bersaglio {2}°</value></data>
+  <data name="DriftConfirm" xml:space="preserve"><value>Punta</value></data>
+  <data name="HintDriftConfirm" xml:space="preserve"><value>Puntare a questa stella e iniziare la misura</value></data>
+  <data name="HintDriftConfirmCancel" xml:space="preserve"><value>Non puntare; terminare questa fase</value></data>
+  <data name="DriftFit" xml:space="preserve"><value>Pendenza {0} arcsec/min · R² {1}</value></data>
+  <data name="DriftProgress" xml:space="preserve"><value>{0} di {1} s misurati</value></data>
+  <data name="DriftPlotLabel" xml:space="preserve"><value>Grafico della deriva: {0} rispetto a {1}</value></data>
+  <data name="DriftPlotY" xml:space="preserve"><value>scarto in declinazione (arcsec)</value></data>
+  <data name="DriftPlotX" xml:space="preserve"><value>tempo (s)</value></data>
+  <data name="DriftStartAzimuth" xml:space="preserve"><value>Avvia azimut</value></data>
+  <data name="DriftStartAltitude" xml:space="preserve"><value>Avvia altezza</value></data>
+  <data name="DriftMeasureAgain" xml:space="preserve"><value>Misura di nuovo</value></data>
+  <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Calcolare l’errore di azimut con una stella vicino al meridiano</value></data>
+  <data name="HintDriftStartAltitude" xml:space="preserve"><value>Calcolare l’errore di altezza con una stella bassa a est o a ovest</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Misurare di nuovo la deriva dopo aver girato la manopola e confrontare</value></data>
+  <data name="HintDriftStop" xml:space="preserve"><value>Terminare la fase, ripristinare la guida in declinazione di PHD2 e fermare ogni puntamento iniziato</value></data>
+  <data name="DriftHost" xml:space="preserve"><value>Host PHD2</value></data>
+  <data name="DriftInstance" xml:space="preserve"><value>Istanza PHD2</value></data>
+  <data name="DriftMinutes" xml:space="preserve"><value>Durata della misura (min)</value></data>
+  <data name="DriftAccuracy" xml:space="preserve"><value>Precisione richiesta (′)</value></data>
+  <data name="DriftTolerance" xml:space="preserve"><value>Tolleranza in Dec della stella d’azimut (°)</value></data>
+  <data name="DriftSide" xml:space="preserve"><value>Lato per l’altezza</value></data>
+  <data name="DriftHeight" xml:space="preserve"><value>Altezza bersaglio (°)</value></data>
+  <data name="DriftConfirmEach" xml:space="preserve"><value>Conferma ogni puntamento</value></data>
+  <data name="DriftConfirmOffWarning" xml:space="preserve"><value>Se è disattivato, la montatura punta appena parte una fase, senza chiedere nulla. Limiti, Stop e watchdog restano attivi.</value></data>
+  <data name="DriftSettlePixels" xml:space="preserve"><value>Stabilizzazione: entro (px)</value></data>
+  <data name="DriftSettleSeconds" xml:space="preserve"><value>Stabilizzazione: per (s)</value></data>
+  <data name="DriftSettleTimeout" xml:space="preserve"><value>Stabilizzazione: timeout (s)</value></data>
+  <data name="DriftPlotWindow" xml:space="preserve"><value>Finestra del grafico (min, 0 = tutta la misura)</value></data>
+  <data name="TipDriftHost" xml:space="preserve"><value>Il nome o l’indirizzo del computer su cui gira PHD2. Lascia localhost se PHD2 è su questo computer.</value></data>
+  <data name="TipDriftInstance" xml:space="preserve"><value>Con quale istanza di PHD2 parlare. La sua porta è 4400 più il numero dell’istanza meno uno, quindi la prima è 4400.</value></data>
+  <data name="TipDriftMinutes" xml:space="preserve"><value>La durata di ogni misura, da 1 a 10 minuti. Più lunga è più precisa, ma rende più lenta la regolazione.</value></data>
+  <data name="TipDriftAccuracy" xml:space="preserve"><value>L’errore, in primi d’arco, sotto il quale una fase è finita.</value></data>
+  <data name="TipDriftTolerance" xml:space="preserve"><value>Quanto lontano dalla declinazione 0 può essere la stella d’azimut, da entrambi i lati. Una stella un po’ fuori dall’equatore è più alta.</value></data>
+  <data name="TipDriftSide" xml:space="preserve"><value>Su quale lato si prende la stella d’altezza. Auto sceglie il lato con l’orizzonte più basso nel profilo dell’orizzonte del sito.</value></data>
+  <data name="TipDriftHeight" xml:space="preserve"><value>Di quanti gradi sopra l’orizzonte di quel lato si prende la stella d’altezza.</value></data>
+  <data name="TipDriftConfirmEach" xml:space="preserve"><value>Chiedere prima di ogni puntamento, mostrando dove va. Se disattivato, una fase punta appena parte.</value></data>
+  <data name="TipDriftSettlePixels" xml:space="preserve"><value>Quanto vicina, in pixel, deve essere la stella guida alla sua posizione perché PHD2 la consideri stabilizzata.</value></data>
+  <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Per quanti secondi deve restare così vicina.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che la fase rinunci.</value></data>
+  <data name="TipDriftPlotWindow" xml:space="preserve"><value>Quanti degli ultimi minuti mostra il grafico. 0 mostra tutta la misura.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 e a che punto è la fase</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>A sinistra cosa fa PHD2: non connesso, connesso, in guida o stella persa. A destra a che punto è la fase: puntamento, misura o attesa che giri una manopola. Nulla si muove finché dice in pausa.</value></data>
+  <data name="TourDriftStagesTitle" xml:space="preserve"><value>Le due fasi</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut usa una stella vicino al meridiano, l’altezza una bassa a est o a ovest. Ognuna mostra se non è iniziata, in misura, in regolazione o finita, e l’ultimo errore misurato in primi d’arco. Prima l’azimut, poi l’altezza.</value></data>
+  <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’errore e il verso in cui girare</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare.</value></data>
+  <data name="TourDriftPlotTitle" xml:space="preserve"><value>Il grafico della deriva</value></data>
+  <data name="TourDriftPlotBody" xml:space="preserve"><value>Scarto in declinazione in secondi d’arco rispetto al tempo per questa misura, con la retta adattata. La sua pendenza è la deriva; il segno dipende dalla camera, conta solo il cambiamento. Una retta piatta vicino a zero indica un asse allineato. Un adattamento scarso è segnalato come rumoroso.</value></data>
+  <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Avvia, misura di nuovo, ferma</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Gira un po’ la manopola e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento.</value></data>
+  <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Impostazioni dell’allineamento per deriva</value></data>
+  <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle impostazioni: dove si trova PHD2, la durata di ogni misura, la precisione richiesta, la tolleranza della stella d’azimut, il lato e l’altezza, se ogni puntamento è confermato, i valori di stabilizzazione di PHD2 e la finestra del grafico. Non si può girare mentre una fase è in corso.</value></data>
 </root>

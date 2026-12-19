@@ -2414,4 +2414,109 @@
   <data name="HintHorizonRemove" xml:space="preserve"><value>从地平线中移除此点</value></data>
   <data name="HintHorizonImport" xml:space="preserve"><value>用方位角和高度逐行的地平线文件（NINA 和 Stellarium 所用格式）替换表格</value></data>
   <data name="HintHorizonExport" xml:space="preserve"><value>将地平线保存为 NINA 可读取的方位角和高度文本文件</value></data>
+  <data name="DriftAzimuth" xml:space="preserve"><value>方位角</value></data>
+  <data name="DriftAltitude" xml:space="preserve"><value>高度</value></data>
+  <data name="DriftEast" xml:space="preserve"><value>东</value></data>
+  <data name="DriftWest" xml:space="preserve"><value>西</value></data>
+  <data name="DriftSideAuto" xml:space="preserve"><value>自动（较低的地平线）</value></data>
+  <data name="DriftPhdOff" xml:space="preserve"><value>PHD2：未连接</value></data>
+  <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2：已连接</value></data>
+  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2：导星中</value></data>
+  <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2：丢星</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>就绪</value></data>
+  <data name="DriftPhasePreparing" xml:space="preserve"><value>正在检查 PHD2 和赤道仪</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>等待您确认转向</value></data>
+  <data name="DriftPhaseSlewing" xml:space="preserve"><value>正在转向恒星</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 正在选择导星</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定</value></data>
+  <data name="DriftPhaseMeasuring" xml:space="preserve"><value>正在测量漂移</value></data>
+  <data name="DriftPhaseReporting" xml:space="preserve"><value>正在计算误差</value></data>
+  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>请转动旋钮，然后重新测量</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftPhasePaused" xml:space="preserve"><value>已暂停：不会移动任何东西</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>已停止</value></data>
+  <data name="DriftStatusNotStarted" xml:space="preserve"><value>未开始</value></data>
+  <data name="DriftStatusMeasuring" xml:space="preserve"><value>测量中</value></data>
+  <data name="DriftStatusAdjusting" xml:space="preserve"><value>调整中</value></data>
+  <data name="DriftStatusDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftLastError" xml:space="preserve"><value>上次误差 {0}′</value></data>
+  <data name="DriftReadout" xml:space="preserve"><value>{0}误差 {1}′</value></data>
+  <data name="DriftReadoutNone" xml:space="preserve"><value>开始一个阶段以测量其误差。</value></data>
+  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>继续朝这个方向转</value></data>
+  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>向另一个方向转</value></data>
+  <data name="DriftAdviceUnclear" xml:space="preserve"><value>变化不明显：再多转一点，然后重新测量</value></data>
+  <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 提示：{0}</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，连接其相机和赤道仪，然后重试。</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接后重试。</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准。请先在 PHD2 中校准；GS.Mounts 从不要求它校准。</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 拒绝了一个请求：{0}</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>没有连接赤道仪。</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>漂移校准仅适用于赤道仪。</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>跟踪已关闭。请打开后重新开始。</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>赤道仪不会转向那里：{0}</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>在此纬度和该高度下没有可用的星。请选择另一侧或降低目标高度。</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>转向失败：{0}</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。在它回来之前不会移动任何东西。</value></data>
+  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请重新开始以继续。</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。正在尝试重新连接。</value></data>
+  <data name="DriftNoteBusy" xml:space="preserve"><value>另一个阶段正在运行。</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请延长测量时间。</value></data>
+  <data name="DriftNoteLargeError" xml:space="preserve"><value>误差较大：请先使用极星时钟。</value></data>
+  <data name="DriftNoteNoisy" xml:space="preserve"><value>拟合直线较差：噪声大。请延长测量时间。</value></data>
+  <data name="DriftConfirmTitle" xml:space="preserve"><value>确认转向</value></data>
+  <data name="DriftConfirmQuestion" xml:space="preserve"><value>转向赤经 {0}、赤纬 {1}°（高度 {2}°，方位角 {3}°）？</value></data>
+  <data name="DriftConfirmSide" xml:space="preserve"><value>{0}侧：地平线 {1}°，目标 {2}°</value></data>
+  <data name="DriftConfirm" xml:space="preserve"><value>转向</value></data>
+  <data name="HintDriftConfirm" xml:space="preserve"><value>转向此星并开始测量</value></data>
+  <data name="HintDriftConfirmCancel" xml:space="preserve"><value>不转向；结束此阶段</value></data>
+  <data name="DriftFit" xml:space="preserve"><value>斜率 {0} 角秒/分 · R² {1}</value></data>
+  <data name="DriftProgress" xml:space="preserve"><value>已测量 {0}/{1} 秒</value></data>
+  <data name="DriftPlotLabel" xml:space="preserve"><value>漂移图：{0} 随 {1} 变化</value></data>
+  <data name="DriftPlotY" xml:space="preserve"><value>赤纬偏移（角秒）</value></data>
+  <data name="DriftPlotX" xml:space="preserve"><value>时间（秒）</value></data>
+  <data name="DriftStartAzimuth" xml:space="preserve"><value>开始方位角</value></data>
+  <data name="DriftStartAltitude" xml:space="preserve"><value>开始高度</value></data>
+  <data name="DriftMeasureAgain" xml:space="preserve"><value>重新测量</value></data>
+  <data name="HintDriftStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差</value></data>
+  <data name="HintDriftStartAltitude" xml:space="preserve"><value>用东侧或西侧低处的星测量高度误差</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>转动旋钮后重新测量漂移并比较</value></data>
+  <data name="HintDriftStop" xml:space="preserve"><value>结束该阶段，恢复 PHD2 的赤纬导星并停止已开始的转向</value></data>
+  <data name="DriftHost" xml:space="preserve"><value>PHD2 主机</value></data>
+  <data name="DriftInstance" xml:space="preserve"><value>PHD2 实例</value></data>
+  <data name="DriftMinutes" xml:space="preserve"><value>测量时间（分钟）</value></data>
+  <data name="DriftAccuracy" xml:space="preserve"><value>目标精度（′）</value></data>
+  <data name="DriftTolerance" xml:space="preserve"><value>方位角星赤纬容差（°）</value></data>
+  <data name="DriftSide" xml:space="preserve"><value>高度侧</value></data>
+  <data name="DriftHeight" xml:space="preserve"><value>高度目标（°）</value></data>
+  <data name="DriftConfirmEach" xml:space="preserve"><value>每次转向都确认</value></data>
+  <data name="DriftConfirmOffWarning" xml:space="preserve"><value>关闭后，阶段一开始赤道仪就会转向，不会先询问。限位、停止和看门狗仍然有效。</value></data>
+  <data name="DriftSettlePixels" xml:space="preserve"><value>稳定：误差在（像素）内</value></data>
+  <data name="DriftSettleSeconds" xml:space="preserve"><value>稳定：持续（秒）</value></data>
+  <data name="DriftSettleTimeout" xml:space="preserve"><value>稳定：超时（秒）</value></data>
+  <data name="DriftPlotWindow" xml:space="preserve"><value>图表窗口（分钟，0 = 整个测量）</value></data>
+  <data name="TipDriftHost" xml:space="preserve"><value>运行 PHD2 的电脑的名称或地址。PHD2 在本机上时保持 localhost。</value></data>
+  <data name="TipDriftInstance" xml:space="preserve"><value>与哪个 PHD2 实例通信。端口为 4400 加实例号再减一，因此第一个是 4400。</value></data>
+  <data name="TipDriftMinutes" xml:space="preserve"><value>每次测量的时长，1 到 10 分钟。越长越准确，但调节也越慢。</value></data>
+  <data name="TipDriftAccuracy" xml:space="preserve"><value>误差低于此值（角分）时，该阶段视为完成。</value></data>
+  <data name="TipDriftTolerance" xml:space="preserve"><value>方位角星可偏离赤纬 0 多远（两侧均可）。略偏离赤道的星在天空中更高。</value></data>
+  <data name="TipDriftSide" xml:space="preserve"><value>高度星取在哪一侧。自动会按站点的地平线轮廓选择地平线较低的一侧。</value></data>
+  <data name="TipDriftHeight" xml:space="preserve"><value>高度星取在该侧地平线以上多少度。</value></data>
+  <data name="TipDriftConfirmEach" xml:space="preserve"><value>每次转向前询问并显示目标位置。关闭后，阶段一开始就会转向。</value></data>
+  <data name="TipDriftSettlePixels" xml:space="preserve"><value>导星必须距锁定位置多近（像素），PHD2 才认为已稳定。</value></data>
+  <data name="TipDriftSettleSeconds" xml:space="preserve"><value>必须保持这么近多少秒。</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则该阶段放弃。</value></data>
+  <data name="TipDriftPlotWindow" xml:space="preserve"><value>图表显示最近多少分钟。0 表示显示整个测量。</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 与阶段进度</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>左侧显示 PHD2 的状态：未连接、已连接、导星中或丢星。右侧显示阶段进度，例如转向、测量或等待您转动旋钮。显示已暂停时不会移动任何东西。</value></data>
+  <data name="TourDriftStagesTitle" xml:space="preserve"><value>两个阶段</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中或完成，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
+  <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。</value></data>
+  <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
+  <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
+  <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。</value></data>
+  <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
+  <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
 </root>

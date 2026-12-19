@@ -2414,4 +2414,109 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintHorizonRemove" xml:space="preserve"><value>Diesen Punkt aus dem Horizont entfernen</value></data>
   <data name="HintHorizonImport" xml:space="preserve"><value>Die Tabelle durch eine Horizont-Datei mit Azimut-Höhe-Zeilen ersetzen, wie NINA und Stellarium sie speichern</value></data>
   <data name="HintHorizonExport" xml:space="preserve"><value>Den Horizont als Textdatei mit Azimut-Höhe-Zeilen speichern, die NINA lesen kann</value></data>
+  <data name="DriftAzimuth" xml:space="preserve"><value>Azimut</value></data>
+  <data name="DriftAltitude" xml:space="preserve"><value>Höhe</value></data>
+  <data name="DriftEast" xml:space="preserve"><value>Osten</value></data>
+  <data name="DriftWest" xml:space="preserve"><value>Westen</value></data>
+  <data name="DriftSideAuto" xml:space="preserve"><value>Automatisch (niedrigerer Horizont)</value></data>
+  <data name="DriftPhdOff" xml:space="preserve"><value>PHD2: nicht verbunden</value></data>
+  <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: verbunden</value></data>
+  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: Nachführung läuft</value></data>
+  <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: Stern verloren</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Bereit</value></data>
+  <data name="DriftPhasePreparing" xml:space="preserve"><value>PHD2 und Montierung werden geprüft</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Wartet auf Ihre Bestätigung des Schwenks</value></data>
+  <data name="DriftPhaseSlewing" xml:space="preserve"><value>Schwenkt zum Stern</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 wählt einen Stern</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 beruhigt sich</value></data>
+  <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Drift wird gemessen</value></data>
+  <data name="DriftPhaseReporting" xml:space="preserve"><value>Fehler wird berechnet</value></data>
+  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Knopf drehen, dann erneut messen</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DriftPhasePaused" xml:space="preserve"><value>Pausiert: nichts bewegt sich</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="DriftStatusNotStarted" xml:space="preserve"><value>Nicht gestartet</value></data>
+  <data name="DriftStatusMeasuring" xml:space="preserve"><value>Messung läuft</value></data>
+  <data name="DriftStatusAdjusting" xml:space="preserve"><value>Einstellen</value></data>
+  <data name="DriftStatusDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DriftLastError" xml:space="preserve"><value>Letzter Fehler {0}′</value></data>
+  <data name="DriftReadout" xml:space="preserve"><value>{0}: Fehler {1}′</value></data>
+  <data name="DriftReadoutNone" xml:space="preserve"><value>Eine Stufe starten, um ihren Fehler zu messen.</value></data>
+  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>weiter in diese Richtung drehen</value></data>
+  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>in die andere Richtung drehen</value></data>
+  <data name="DriftAdviceUnclear" xml:space="preserve"><value>keine klare Änderung: etwas weiter drehen, dann erneut messen</value></data>
+  <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 meldet: {0}</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. PHD2 starten, Kamera und Montierung verbinden und es erneut versuchen.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. In PHD2 verbinden und es erneut versuchen.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 ist nicht kalibriert. Zuerst in PHD2 kalibrieren; GS.Mounts verlangt das nie.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 hat eine Anfrage abgelehnt: {0}</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Es ist keine Montierung verbunden.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Die Driftmethode ist für parallaktische Montierungen.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Die Nachführung ist aus. Einschalten und dann erneut starten.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>Die Montierung würde dorthin nicht schwenken: {0}</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>Bei dieser Breite ist mit dieser Höhe kein Stern nutzbar. Die andere Seite wählen oder die Zielhöhe senken.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Der Schwenk ist fehlgeschlagen: {0}</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Nichts bewegt sich, bis er zurück ist.</value></data>
+  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Die Nachführung wurde in PHD2 gestoppt. Zum Weitermachen wieder starten.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Es wird neu verbunden.</value></data>
+  <data name="DriftNoteBusy" xml:space="preserve"><value>Eine andere Stufe läuft.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Länger messen.</value></data>
+  <data name="DriftNoteLargeError" xml:space="preserve"><value>Großer Fehler: zuerst die Polstern-Uhr benutzen.</value></data>
+  <data name="DriftNoteNoisy" xml:space="preserve"><value>Die Gerade passt schlecht: verrauscht. Länger messen.</value></data>
+  <data name="DriftConfirmTitle" xml:space="preserve"><value>Schwenk bestätigen</value></data>
+  <data name="DriftConfirmQuestion" xml:space="preserve"><value>Zu RA {0}, Dek {1}° schwenken (Höhe {2}°, Azimut {3}°)?</value></data>
+  <data name="DriftConfirmSide" xml:space="preserve"><value>Seite {0}: Horizont {1}°, Ziel {2}°</value></data>
+  <data name="DriftConfirm" xml:space="preserve"><value>Schwenken</value></data>
+  <data name="HintDriftConfirm" xml:space="preserve"><value>Zu diesem Stern schwenken und die Messung beginnen</value></data>
+  <data name="HintDriftConfirmCancel" xml:space="preserve"><value>Nicht schwenken; diese Stufe beenden</value></data>
+  <data name="DriftFit" xml:space="preserve"><value>Steigung {0} Bogensek./min · R² {1}</value></data>
+  <data name="DriftProgress" xml:space="preserve"><value>{0} von {1} s gemessen</value></data>
+  <data name="DriftPlotLabel" xml:space="preserve"><value>Driftdiagramm: {0} über {1}</value></data>
+  <data name="DriftPlotY" xml:space="preserve"><value>Deklinationsabweichung (Bogensek.)</value></data>
+  <data name="DriftPlotX" xml:space="preserve"><value>Zeit (s)</value></data>
+  <data name="DriftStartAzimuth" xml:space="preserve"><value>Azimut starten</value></data>
+  <data name="DriftStartAltitude" xml:space="preserve"><value>Höhe starten</value></data>
+  <data name="DriftMeasureAgain" xml:space="preserve"><value>Erneut messen</value></data>
+  <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Den Azimutfehler mit einem Stern nahe dem Meridian bestimmen</value></data>
+  <data name="HintDriftStartAltitude" xml:space="preserve"><value>Den Höhenfehler mit einem tiefen Stern im Osten oder Westen bestimmen</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Nach dem Drehen des Knopfs den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftStop" xml:space="preserve"><value>Die Stufe beenden, die Deklinationsnachführung von PHD2 zurücksetzen und einen begonnenen Schwenk stoppen</value></data>
+  <data name="DriftHost" xml:space="preserve"><value>PHD2-Rechner</value></data>
+  <data name="DriftInstance" xml:space="preserve"><value>PHD2-Instanz</value></data>
+  <data name="DriftMinutes" xml:space="preserve"><value>Messdauer (min)</value></data>
+  <data name="DriftAccuracy" xml:space="preserve"><value>Zielgenauigkeit (′)</value></data>
+  <data name="DriftTolerance" xml:space="preserve"><value>Dek-Toleranz des Azimutsterns (°)</value></data>
+  <data name="DriftSide" xml:space="preserve"><value>Seite für die Höhe</value></data>
+  <data name="DriftHeight" xml:space="preserve"><value>Zielhöhe für die Höhe (°)</value></data>
+  <data name="DriftConfirmEach" xml:space="preserve"><value>Jeden Schwenk bestätigen</value></data>
+  <data name="DriftConfirmOffWarning" xml:space="preserve"><value>Ist dies aus, schwenkt die Montierung sofort beim Start einer Stufe, ohne vorher zu fragen. Grenzen, Stopp und Watchdog gelten weiter.</value></data>
+  <data name="DriftSettlePixels" xml:space="preserve"><value>Beruhigung: innerhalb (px)</value></data>
+  <data name="DriftSettleSeconds" xml:space="preserve"><value>Beruhigung: für (s)</value></data>
+  <data name="DriftSettleTimeout" xml:space="preserve"><value>Beruhigung: Zeitlimit (s)</value></data>
+  <data name="DriftPlotWindow" xml:space="preserve"><value>Diagrammfenster (min, 0 = ganze Messung)</value></data>
+  <data name="TipDriftHost" xml:space="preserve"><value>Name oder Adresse des Rechners, auf dem PHD2 läuft. Bei „localhost“ lassen, wenn PHD2 auf diesem Rechner läuft.</value></data>
+  <data name="TipDriftInstance" xml:space="preserve"><value>Mit welcher PHD2-Instanz gesprochen wird. Der Port ist 4400 plus Instanznummer minus eins, die erste also 4400.</value></data>
+  <data name="TipDriftMinutes" xml:space="preserve"><value>Wie lange jede Messung dauert, 1 bis 10 Minuten. Länger ist genauer, aber das Einstellen dauert länger.</value></data>
+  <data name="TipDriftAccuracy" xml:space="preserve"><value>Der Fehler in Bogenminuten, unter dem eine Stufe als fertig gilt.</value></data>
+  <data name="TipDriftTolerance" xml:space="preserve"><value>Wie weit der Azimutstern von Deklination 0 entfernt sein darf, nach beiden Seiten. Ein Stern etwas abseits des Äquators steht höher.</value></data>
+  <data name="TipDriftSide" xml:space="preserve"><value>Auf welcher Seite der Höhenstern genommen wird. Automatisch wählt die Seite mit dem niedrigeren Horizont aus dem Horizontprofil des Standorts.</value></data>
+  <data name="TipDriftHeight" xml:space="preserve"><value>Wie viele Grad über dem Horizont dieser Seite der Höhenstern genommen wird.</value></data>
+  <data name="TipDriftConfirmEach" xml:space="preserve"><value>Vor jedem Schwenk fragen und zeigen, wohin er geht. Ausgeschaltet schwenkt eine Stufe sofort beim Start.</value></data>
+  <data name="TipDriftSettlePixels" xml:space="preserve"><value>Wie nah, in Pixeln, der Leitstern an seiner Position sein muss, damit PHD2 ihn als beruhigt ansieht.</value></data>
+  <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Wie viele Sekunden sie so nah bleiben muss.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor die Stufe aufgibt.</value></data>
+  <data name="TipDriftPlotWindow" xml:space="preserve"><value>Wie viele der letzten Minuten das Diagramm zeigt. 0 zeigt die ganze Messung.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 und wo die Stufe steht</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Links steht, was PHD2 tut: nicht verbunden, verbunden, Nachführung oder Stern verloren. Rechts steht, wo die Stufe ist, etwa Schwenken, Messen oder Warten auf das Drehen eines Knopfs. Bei „Pausiert“ bewegt sich nichts.</value></data>
+  <data name="TourDriftStagesTitle" xml:space="preserve"><value>Die zwei Stufen</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimut nutzt einen Stern nahe dem Meridian, Höhe einen tief im Osten oder Westen. Jede zeigt, ob sie nicht gestartet ist, misst, einstellt oder fertig ist, und den zuletzt gemessenen Fehler in Bogenminuten. Zuerst Azimut, dann Höhe.</value></data>
+  <data name="TourDriftReadoutTitle" xml:space="preserve"><value>Der Fehler und die Drehrichtung</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen.</value></data>
+  <data name="TourDriftPlotTitle" xml:space="preserve"><value>Das Driftdiagramm</value></data>
+  <data name="TourDriftPlotBody" xml:space="preserve"><value>Deklinationsabweichung in Bogensekunden über der Zeit dieser Messung, mit der angepassten Geraden. Ihre Steigung ist der Drift; das Vorzeichen hängt von der Kamera ab, nur die Änderung zählt. Eine flache Gerade nahe null bedeutet eine ausgerichtete Achse. Eine schlechte Anpassung wird als verrauscht markiert.</value></data>
+  <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Starten, erneut messen, stoppen</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht.</value></data>
+  <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
+  <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
 </root>

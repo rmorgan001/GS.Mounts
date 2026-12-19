@@ -16,6 +16,7 @@
 else if (_view is not null)
 {
     var clock = Panel.ReadPoleClock();
+    var drift = Panel.ReadDrift();
     <div class="polar-tab">
         @if (_turnError is { } turnError)
         {
@@ -26,7 +27,15 @@ else if (_view is not null)
             <Front><PoleClockFront State="clock" Rotate="RotateRaHome" /></Front>
             <Back><PoleClockBack Draft="_view.PoleClockDraft ?? clock.Settings" SiteName="@clock.SiteName" Changed="d => _view.PoleClockDraft = d" /></Back>
         </FlipCard>
-        @* The drift alignment's card comes with its own slice; its settings and view model are ready, and an empty card is not shown. *@
+        @if (_driftFailure is { } driftFailure)
+        {
+            <Notice Role="alert" Dismissed="@(() => _driftFailure = null)" About="@driftFailure">@driftFailure</Notice>
+        }
+        <FlipCard Title="@Text["PolarDrift"]" CanFlip="@(!drift.Running)" BlockedTip="@Text["PolarStopFirst"]" Class="drift-card" Opened="_view.OpenDrift"
+                  Save="_view.SaveDrift" Cancel="_view.CancelDrift" Error="_view.DriftError">
+            <Front><DriftFront State="drift" Settings="_view.Drift" Start="StartDrift" Confirm="ConfirmDrift" Again="MeasureDriftAgain" Stop="StopDrift" /></Front>
+            <Back><DriftBack Draft="_view.DriftDraft ?? _view.Drift" Changed="d => _view.DriftDraft = d" /></Back>
+        </FlipCard>
     </div>
 }
 
@@ -63,7 +72,28 @@ else if (_view is not null)
         return Task.CompletedTask;
     }
 
-    private string? _turnError;
+    private string? _turnError, _driftFailure;
+
+    // A call to the drift alignment that the server refuses is told to the person, not thrown at the page.
+    private void Drift(Action call)
+    {
+        try
+        {
+            call();
+        }
+        catch (Exception e)
+        {
+            _driftFailure = e.Message;
+        }
+    }
+
+    private void StartDrift(DriftStage stage) => Drift(() => Panel.StartDrift(stage));
+
+    private void ConfirmDrift() => Drift(Panel.ConfirmDriftSlew);
+
+    private void MeasureDriftAgain() => Drift(Panel.MeasureDriftAgain);
+
+    private void StopDrift() => Drift(Panel.StopDrift);
 
     protected override void OnParametersSet()
     {

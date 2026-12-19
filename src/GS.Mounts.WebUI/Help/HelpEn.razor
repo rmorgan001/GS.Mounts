@@ -16,6 +16,7 @@
         <li><a href="help#limits">Limits and guide rates</a></li>
         <li><a href="help#dashboard">Operating a mount</a></li>
         <li><a href="help#pec">Periodic error correction (PEC)</a></li>
+        <li><a href="help#polar">Polar alignment</a></li>
         <li><a href="help#health">Mount health</a></li>
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
@@ -178,6 +179,7 @@
             <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
                 different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
             <li>The coordinates in the table, and <strong>Show on Google Maps</strong> in the form, open the place in Google Maps in a new tab. Nothing is sent to Google until you click.</li>
+            <li>A saved site can have a <strong>horizon</strong>: how high trees, buildings or hills stand in each direction, as a table of azimuth and altitude points with a plot, or read from and written to a plain text file of azimuth and altitude lines. The drift alignment uses it to choose the east or west star. A mount with its own custom values has a flat horizon.</li>
         </ul>
         <p class="note">A change to a site on the other side of the equator applies when the mount next connects.</p>
     </section>
@@ -384,6 +386,29 @@
             <li><strong>Import JSON or PEMPro file</strong> takes in a JSON file from this server, or an EQMOD PEC file made by PEMPro (<em>To File</em>) or PECPrep. A curve made elsewhere may need its phase shifted to fit the worm here; use <strong>Phase shift</strong>.</li>
             <li>Curves are kept one to a file, named for the curve, in the <code>Pec</code> folder of the server's data folder, with a folder for each mount.</li>
         </ol>
+    </section>
+
+    <section id="polar">
+        <h2>Polar alignment</h2>
+        <p>The <strong>Polar</strong> tab helps you point the mount’s polar axis at the celestial pole. It has two cards, and the gear on each turns it over to its settings. It is for equatorial mounts. Its tab is on to start with and can be hidden under <strong>Visible tabs</strong> in <strong>Setup</strong>.</p>
+        <h3>Pole-star clock</h3>
+        <ul>
+            <li>The dial draws the polar scope’s reticle with the pole at the centre. The red dot is where Polaris (Sigma Octantis in the southern hemisphere) should sit now, and the reading says it as a clock time such as “Polaris at 7:32”.</li>
+            <li>Under it are the star’s hour angle, the local sidereal time, and the site and UTC time it is worked out from. If the clock disagrees with your polar scope, check the site and the computer’s time first.</li>
+            <li>Most polar scopes turn with the RA axis, so the clock is right only with RA at its home position. If it is not, an amber note says so, and <strong>Rotate RA to polar-scope home</strong> turns only that axis once you confirm. Nothing else on this card moves the mount.</li>
+            <li>The gear sets the star, the reticle convention, how your polar scope shows the sky, a custom rotation, how the place is written, refraction and how far RA may be from home.</li>
+            <li>On a phone, the <strong>Polar</strong> button on the hand control page shows the same clock full screen, with Stop kept at the bottom.</li>
+        </ul>
+        <h3>Drift alignment</h3>
+        <ol>
+            <li>Have PHD2 running with its camera and mount connected and calibrated. The card never asks PHD2 to calibrate and changes nothing in it except the declination guide mode, which it puts back when the stage ends. Where PHD2 runs is set on the back of the card.</li>
+            <li>Press <strong>Start azimuth</strong>. The card checks PHD2 and the mount, works out a star near the meridian and asks you to confirm the slew. A target the mount would refuse is rejected first, with the reason. Nothing moves until you confirm, unless you turn that off on the back.</li>
+            <li>PHD2 then finds a star and guides with declination guiding off, so that the drift shows. The card records the declination offsets for the measurement time, draws them with a fitted line, and reports the error in arc minutes.</li>
+            <li>Over 10′, use the pole-star clock first. Otherwise turn the azimuth knob a little and press <strong>Measure again</strong>: the card says to keep turning that way or to turn the other way. Repeat until the error is under the target accuracy and the stage is done.</li>
+            <li>Then press <strong>Start altitude</strong> and do the same with a star low in the east or west. <strong>Auto</strong> takes the side with the lower horizon, from the site’s horizon (see <strong>Observing sites</strong>); the question shows the side and the horizon height used.</li>
+            <li>If PHD2 loses the star for 30 seconds, guiding is stopped in PHD2 or its connection drops, the stage pauses and nothing moves until it is back. Closing the browser does not stop a measurement. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking.</li>
+        </ol>
+        <p class="note">The Sky-Watcher reticle convention is provisional until it has been compared with a SynScan hand controller’s Polaris position at several times of night.</p>
     </section>
 
     <section id="health">

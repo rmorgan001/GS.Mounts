@@ -1,0 +1,117 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Astronomy
+@using GS.Mounts.WebUI.ViewModels
+
+@* The drift alignment: PHD2's link, the two stages and how far each has got, the error and which way to turn, the
+   drift plot and the buttons. The mount slews only after the question here is answered. *@
+@{
+    var stageName = State.Stage is { } current ? StageName(current) : "";
+    var accurate = DriftCardView.UnderTarget(State, Settings);
+}
+<div class="drift-alignment">
+    <p class="drift-header">
+        <span class="drift-link @("link-" + State.Phd.ToString().ToLowerInvariant())">@Text[DriftCardView.LinkKey(State.Phd)]</span>
+        <span class="drift-phase">@Text[DriftCardView.PhaseKey(State.Phase)]</span>
+    </p>
+    <div class="drift-stages">
+        @foreach (var (stage, panel) in new[] { (DriftStage.Azimuth, State.Azimuth), (DriftStage.Altitude, State.Altitude) })
+        {
+            <div class="drift-stage @(State.Stage == stage && State.Running ? "current" : null)">
+                <h4>@StageName(stage)</h4>
+                <p class="drift-status">@Text[DriftCardView.StatusKey(panel.Status)]</p>
+                <p class="drift-last">@(DriftCardView.Error(panel) is { } e ? Text["DriftLastError", e].Value : "—")</p>
+            </div>
+        }
+    </div>
+    @if (State.ErrorArcminutes is { } error)
+    {
+        <p class="drift-readout @(accurate ? "ok" : null)">
+            @Text["DriftReadout", stageName, DriftCardView.Arcminutes(error)]
+            @if (State.Advice is { } advice && !accurate)
+            {
+                <span class="drift-advice"> — @Text[DriftCardView.AdviceKey(advice)]</span>
+            }
+        </p>
+    }
+    else
+    {
+        <p class="drift-readout">@Text["DriftReadoutNone"]</p>
+    }
+    @if (DriftCardView.NoteKey(State.Note) is { } note)
+    {
+        <p class="@(DriftCardView.IsProblem(State.Note) ? "drift-note problem" : "drift-note")" role="@(DriftCardView.IsProblem(State.Note) ? "alert" : "note")">@Text[note, State.Detail ?? ""]</p>
+    }
+    @if (State.PhdMessage is { Length: > 0 } message)
+    {
+        <p class="drift-phd-message" role="note">@Text["DriftPhdSays", message]</p>
+    }
+    @if (DriftCardView.Confirming(State))
+    {
+        var target = State.Target!;
+        <div class="drift-confirm" role="group" aria-label="@Text["DriftConfirmTitle"]">
+            <p>@Text["DriftConfirmQuestion", DriftCardView.Hms(target.Target.RightAscensionHours),
+                    target.Target.DeclinationDegrees.ToString("0.0", CultureInfo.CurrentCulture),
+                    target.Target.AltitudeDegrees.ToString("0", CultureInfo.CurrentCulture),
+                    target.Target.AzimuthDegrees.ToString("0", CultureInfo.CurrentCulture)]</p>
+            @if (target.Side is { } side)
+            {
+                <p>@Text["DriftConfirmSide", Text[side == HorizonSide.East ? "DriftEast" : "DriftWest"],
+                        (target.HorizonDegrees ?? 0).ToString("0.#", CultureInfo.CurrentCulture),
+                        target.Target.AltitudeDegrees.ToString("0.#", CultureInfo.CurrentCulture)]</p>
+            }
+            <div class="row">
+                <button type="button" class="go" @onclick="() => Confirm()" title="@Text["HintDriftConfirm"]">@Text["DriftConfirm"]</button>
+                <button type="button" @onclick="() => Stop()" title="@Text["HintDriftConfirmCancel"]">@Text["Cancel"]</button>
+            </div>
+        </div>
+    }
+    <div class="drift-plot-wrap">
+        <DriftPlot State="State" Settings="Settings" />
+        @if (State.Fit is { } fit)
+        {
+            <p class="drift-fit">@Text["DriftFit", fit.SlopeArcsecondsPerMinute.ToString("0.00", CultureInfo.CurrentCulture),
+                    fit.RSquared.ToString("0.00", CultureInfo.CurrentCulture)]</p>
+        }
+        @if (State.Phase == DriftPhase.Measuring && State.MeasureSeconds > 0)
+        {
+            <p class="drift-progress">@Text["DriftProgress", State.MeasuredSeconds.ToString("0", CultureInfo.CurrentCulture),
+                    State.MeasureSeconds.ToString("0", CultureInfo.CurrentCulture)]</p>
+        }
+    </div>
+    <div class="drift-buttons row">
+        <button type="button" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Azimuth)"
+                title="@Text["HintDriftStartAzimuth"]">@Text["DriftStartAzimuth"]</button>
+        <button type="button" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Altitude)"
+                title="@Text["HintDriftStartAltitude"]">@Text["DriftStartAltitude"]</button>
+        <button type="button" disabled="@(!DriftCardView.CanMeasureAgain(State))" @onclick="() => Again()"
+                title="@Text["HintDriftMeasureAgain"]">@Text["DriftMeasureAgain"]</button>
+        <button type="button" class="stop" disabled="@(!DriftCardView.CanStop(State))" @onclick="() => Stop()"
+                title="@Text["HintDriftStop"]">@Text["Stop"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public DriftState State { get; set; } = DriftState.None;
+
+    [Parameter, EditorRequired]
+    public DriftSettings Settings { get; set; } = new();
+
+    [Parameter]
+    public Action<DriftStage> Start { get; set; } = _ => { };
+
+    [Parameter]
+    public Action Confirm { get; set; } = () => { };
+
+    [Parameter]
+    public Action Again { get; set; } = () => { };
+
+    [Parameter]
+    public Action Stop { get; set; } = () => { };
+
+    private string StageName(DriftStage stage) => Text[stage == DriftStage.Azimuth ? "DriftAzimuth" : "DriftAltitude"].Value;
+}

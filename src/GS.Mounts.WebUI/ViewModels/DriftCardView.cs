@@ -1,0 +1,108 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
+
+namespace GS.Mounts.WebUI.ViewModels;
+
+/// <summary>The drift plot as it is drawn: the points and the fitted line in the plot's own units, and its axes.</summary>
+/// <param name="Points">Seconds and arc seconds of each sample shown.</param>
+/// <param name="Line">The fitted line's two ends, or null with no fit.</param>
+/// <param name="FromSeconds">The left edge of the plot.</param>
+/// <param name="ToSeconds">The right edge.</param>
+/// <param name="LowArcseconds">The bottom edge.</param>
+/// <param name="HighArcseconds">The top edge.</param>
+public sealed record DriftPlotView(
+    IReadOnlyList<(double X, double Y)> Points, ((double X, double Y) From, (double X, double Y) To)? Line,
+    double FromSeconds, double ToSeconds, double LowArcseconds, double HighArcseconds)
+{
+    /// <summary>The plot for a state, with the settings' window.</summary>
+    public static DriftPlotView Of(DriftState state, DriftSettings settings)
+    {
+        var all = state.Samples;
+        var last = all.Count > 0 ? all[^1].Seconds : 0;
+        // A window of the latest minutes, or the whole measurement; the right edge is where a measurement ends, so
+        // the plot fills as it goes.
+        var window = settings.PlotWindowMinutes * 60;
+        var from = window > 0 ? Math.Max(0, last - window) : 0;
+        var to = window > 0 ? Math.Max(from + window, last) : Math.Max(Math.Max(state.MeasureSeconds, last), 10);
+        var shown = all.Where(s => s.Seconds >= from).ToList();
+        (double X, double Y)[] points = [.. shown.Select(s => (s.Seconds, s.Arcseconds))];
+        ((double, double), (double, double))? line = null;
+        if (state.Fit is { } fit && points.Length > 1)
+        {
+            var (a, b) = (Math.Max(from, shown[0].Seconds), shown[^1].Seconds);
+            line = ((a, fit.At(a)), (b, fit.At(b)));
+        }
+        var ys = points.Select(p => p.Y).Concat(line is { } l ? [l.Item1.Item2, l.Item2.Item2] : []).ToList();
+        // At least a few arc seconds either way, so a flat line is not stretched into a mountain, and the zero kept in.
+        var (low, high) = ys.Count == 0 ? (-2.0, 2.0) : (Math.Min(ys.Min(), 0), Math.Max(ys.Max(), 0));
+        var pad = Math.Max((high - low) * 0.1, 1);
+        return new DriftPlotView(points, line, from, to, low - pad, high + pad);
+    }
+
+    /// <summary>A point's place across a drawing of the given size.</summary>
+    public (double X, double Y) At(double seconds, double arcseconds, double width, double height) =>
+        (ToSeconds > FromSeconds ? (seconds - FromSeconds) / (ToSeconds - FromSeconds) * width : 0,
+         HighArcseconds > LowArcseconds ? (HighArcseconds - arcseconds) / (HighArcseconds - LowArcseconds) * height : height / 2);
+}
+
+/// <summary>What the drift card says and allows, worked out from the state the server gives it.</summary>
+public static class DriftCardView
+{
+    /// <summary>A stage may be started: nothing is running or waiting.</summary>
+    public static bool CanStart(DriftState state) => !state.Running;
+
+    /// <summary>The knob has been turned and the stage can measure again.</summary>
+    public static bool CanMeasureAgain(DriftState state) => state.Phase == DriftPhase.Adjusting;
+
+    /// <summary>A stage is running, waiting for a confirmation or paused, so Stop ends it.</summary>
+    public static bool CanStop(DriftState state) => state.Running;
+
+    /// <summary>The slew is waiting for the person to confirm it.</summary>
+    public static bool Confirming(DriftState state) => state.Phase == DriftPhase.AwaitingConfirm && state.Target is not null;
+
+    /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
+    public static bool UnderTarget(DriftState state, DriftSettings settings) =>
+        state.ErrorArcminutes is { } error && error < settings.TargetAccuracyArcminutes;
+
+    /// <summary>A stage's last error, as the panel shows it, or null before there is one.</summary>
+    public static string? Error(DriftStageState stage) => stage.ErrorArcminutes is { } e ? Arcminutes(e) : null;
+
+    /// <summary>Arc minutes to a tenth, in the person's culture.</summary>
+    public static string Arcminutes(double value) => value.ToString("0.0", CultureInfo.CurrentCulture);
+
+    /// <summary>Hours as hours, minutes and seconds.</summary>
+    public static string Hms(double hours) =>
+        TimeSpan.FromHours(((hours % 24) + 24) % 24).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
+
+    /// <summary>The resource key of the words for a phase.</summary>
+    public static string PhaseKey(DriftPhase phase) => "DriftPhase" + phase;
+
+    /// <summary>The key for a note, or null when there is nothing to say.</summary>
+    public static string? NoteKey(DriftNote note) => note == DriftNote.None ? null : "DriftNote" + note;
+
+    /// <summary>The key for a nudge answer.</summary>
+    public static string AdviceKey(NudgeAdvice advice) => "DriftAdvice" + advice;
+
+    /// <summary>The key for a stage's status.</summary>
+    public static string StatusKey(DriftStatus status) => "DriftStatus" + status;
+
+    /// <summary>The key for PHD2's link.</summary>
+    public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
+
+    /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
+    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy);
+}

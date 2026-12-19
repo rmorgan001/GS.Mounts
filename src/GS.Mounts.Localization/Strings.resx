@@ -2414,4 +2414,109 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintHorizonRemove" xml:space="preserve"><value>Remove this point from the horizon</value></data>
   <data name="HintHorizonImport" xml:space="preserve"><value>Replace the table with a horizon file of azimuth and altitude lines, as NINA and Stellarium keep</value></data>
   <data name="HintHorizonExport" xml:space="preserve"><value>Save the horizon as a text file of azimuth and altitude lines that NINA can read</value></data>
+  <data name="DriftAzimuth" xml:space="preserve"><value>Azimuth</value></data>
+  <data name="DriftAltitude" xml:space="preserve"><value>Altitude</value></data>
+  <data name="DriftEast" xml:space="preserve"><value>East</value></data>
+  <data name="DriftWest" xml:space="preserve"><value>West</value></data>
+  <data name="DriftSideAuto" xml:space="preserve"><value>Auto (the lower horizon)</value></data>
+  <data name="DriftPhdOff" xml:space="preserve"><value>PHD2: not connected</value></data>
+  <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connected</value></data>
+  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: guiding</value></data>
+  <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: star lost</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Ready</value></data>
+  <data name="DriftPhasePreparing" xml:space="preserve"><value>Checking PHD2 and the mount</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Waiting for you to confirm the slew</value></data>
+  <data name="DriftPhaseSlewing" xml:space="preserve"><value>Slewing to the star</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 is choosing a star</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling</value></data>
+  <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Measuring the drift</value></data>
+  <data name="DriftPhaseReporting" xml:space="preserve"><value>Working out the error</value></data>
+  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Turn the knob, then measure again</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftPhasePaused" xml:space="preserve"><value>Paused: nothing will move</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>Stopped</value></data>
+  <data name="DriftStatusNotStarted" xml:space="preserve"><value>Not started</value></data>
+  <data name="DriftStatusMeasuring" xml:space="preserve"><value>Measuring</value></data>
+  <data name="DriftStatusAdjusting" xml:space="preserve"><value>Adjusting</value></data>
+  <data name="DriftStatusDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftLastError" xml:space="preserve"><value>Last error {0}′</value></data>
+  <data name="DriftReadout" xml:space="preserve"><value>{0}: error {1}′</value></data>
+  <data name="DriftReadoutNone" xml:space="preserve"><value>Start a stage to measure its error.</value></data>
+  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>keep turning this way</value></data>
+  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
+  <data name="DriftAdviceUnclear" xml:space="preserve"><value>no clear change: turn a little more, then measure again</value></data>
+  <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 says: {0}</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, connect its camera and mount, and try again.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2 and try again.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 has no calibration. Calibrate it in PHD2 first; GS.Mounts never asks it to.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 refused a request: {0}</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>No mount is connected.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Drift alignment is for equatorial mounts.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Tracking is off. Turn it on, then start again.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>The mount would not slew there: {0}</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>No star can be used at this latitude with that height. Pick the other side or lower the target height.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>The slew failed: {0}</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Nothing will move until it is back.</value></data>
+  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Start it again to carry on.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. Trying to reconnect.</value></data>
+  <data name="DriftNoteBusy" xml:space="preserve"><value>Another stage is running.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Measure longer.</value></data>
+  <data name="DriftNoteLargeError" xml:space="preserve"><value>Large error: use the pole-star clock first.</value></data>
+  <data name="DriftNoteNoisy" xml:space="preserve"><value>The line fits poorly: noisy. Measure longer.</value></data>
+  <data name="DriftConfirmTitle" xml:space="preserve"><value>Confirm the slew</value></data>
+  <data name="DriftConfirmQuestion" xml:space="preserve"><value>Slew to RA {0}, Dec {1}° (altitude {2}°, azimuth {3}°)?</value></data>
+  <data name="DriftConfirmSide" xml:space="preserve"><value>{0} side: horizon {1}°, target {2}°</value></data>
+  <data name="DriftConfirm" xml:space="preserve"><value>Slew</value></data>
+  <data name="HintDriftConfirm" xml:space="preserve"><value>Slew to this star and start the measurement</value></data>
+  <data name="HintDriftConfirmCancel" xml:space="preserve"><value>Do not slew; end this stage</value></data>
+  <data name="DriftFit" xml:space="preserve"><value>Slope {0} arcsec/min · R² {1}</value></data>
+  <data name="DriftProgress" xml:space="preserve"><value>{0} of {1} s measured</value></data>
+  <data name="DriftPlotLabel" xml:space="preserve"><value>Drift plot: {0} against {1}</value></data>
+  <data name="DriftPlotY" xml:space="preserve"><value>declination offset (arcsec)</value></data>
+  <data name="DriftPlotX" xml:space="preserve"><value>time (s)</value></data>
+  <data name="DriftStartAzimuth" xml:space="preserve"><value>Start azimuth</value></data>
+  <data name="DriftStartAltitude" xml:space="preserve"><value>Start altitude</value></data>
+  <data name="DriftMeasureAgain" xml:space="preserve"><value>Measure again</value></data>
+  <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Work out the azimuth error with a star near the meridian</value></data>
+  <data name="HintDriftStartAltitude" xml:space="preserve"><value>Work out the altitude error with a star low in the east or west</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Measure the drift again after turning the knob, and compare</value></data>
+  <data name="HintDriftStop" xml:space="preserve"><value>End the stage, put PHD2’s declination guiding back and stop any slew it began</value></data>
+  <data name="DriftHost" xml:space="preserve"><value>PHD2 host</value></data>
+  <data name="DriftInstance" xml:space="preserve"><value>PHD2 instance</value></data>
+  <data name="DriftMinutes" xml:space="preserve"><value>Measurement time (min)</value></data>
+  <data name="DriftAccuracy" xml:space="preserve"><value>Target accuracy (′)</value></data>
+  <data name="DriftTolerance" xml:space="preserve"><value>Azimuth star Dec tolerance (°)</value></data>
+  <data name="DriftSide" xml:space="preserve"><value>Altitude side</value></data>
+  <data name="DriftHeight" xml:space="preserve"><value>Altitude target height (°)</value></data>
+  <data name="DriftConfirmEach" xml:space="preserve"><value>Confirm each slew</value></data>
+  <data name="DriftConfirmOffWarning" xml:space="preserve"><value>With this off the mount slews as soon as a stage starts, with nothing asked first. Limits, Stop and the watchdog still apply.</value></data>
+  <data name="DriftSettlePixels" xml:space="preserve"><value>Settle: within (px)</value></data>
+  <data name="DriftSettleSeconds" xml:space="preserve"><value>Settle: for (s)</value></data>
+  <data name="DriftSettleTimeout" xml:space="preserve"><value>Settle: timeout (s)</value></data>
+  <data name="DriftPlotWindow" xml:space="preserve"><value>Plot window (min, 0 = whole measurement)</value></data>
+  <data name="TipDriftHost" xml:space="preserve"><value>The name or address of the computer PHD2 runs on. Leave it as localhost when PHD2 is on this computer.</value></data>
+  <data name="TipDriftInstance" xml:space="preserve"><value>Which PHD2 instance to talk to. Its port is 4400 plus the instance number minus one, so the first is 4400.</value></data>
+  <data name="TipDriftMinutes" xml:space="preserve"><value>How long each measurement lasts, from 1 to 10 minutes. Longer is more accurate, and slower to turn the knobs against.</value></data>
+  <data name="TipDriftAccuracy" xml:space="preserve"><value>The error, in arc minutes, below which a stage counts as done.</value></data>
+  <data name="TipDriftTolerance" xml:space="preserve"><value>How far from declination 0 the azimuth star may be, either side. A star a little off the equator is higher in the sky.</value></data>
+  <data name="TipDriftSide" xml:space="preserve"><value>Which side the altitude star is taken on. Auto picks the side whose horizon, from the site’s horizon profile, is lower.</value></data>
+  <data name="TipDriftHeight" xml:space="preserve"><value>How many degrees above that side’s horizon the altitude star is taken.</value></data>
+  <data name="TipDriftConfirmEach" xml:space="preserve"><value>Ask before each slew, showing where it goes. Turning this off lets a stage slew as soon as it starts.</value></data>
+  <data name="TipDriftSettlePixels" xml:space="preserve"><value>How close, in pixels, the guide star must be to its lock position for PHD2 to call it settled.</value></data>
+  <data name="TipDriftSettleSeconds" xml:space="preserve"><value>How many seconds it must stay that close.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before the stage gives up.</value></data>
+  <data name="TipDriftPlotWindow" xml:space="preserve"><value>How many of the latest minutes the plot shows. 0 shows the whole measurement.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 and where the stage is</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>The left says what PHD2 is doing: not connected, connected, guiding or star lost. The right says where the stage has got to, such as slewing, measuring, or waiting for you to turn a knob. Nothing moves while it says paused.</value></data>
+  <data name="TourDriftStagesTitle" xml:space="preserve"><value>The two stages</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting or done, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
+  <data name="TourDriftReadoutTitle" xml:space="preserve"><value>The error and which way to turn</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first.</value></data>
+  <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
+  <data name="TourDriftPlotBody" xml:space="preserve"><value>Declination offset in arc seconds against time for this measurement, with the straight line fitted through it. Its slope is the drift; the sign depends on your camera, so only the change matters. A flat line near zero is an aligned axis. A poor fit is flagged as noisy.</value></data>
+  <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Start, measure again, stop</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking.</value></data>
+  <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
+  <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
 </root>
