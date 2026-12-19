@@ -24,9 +24,11 @@ namespace GS.Mounts.Core.Domain;
 /// <param name="CreatedUtc">When it was created.</param>
 /// <param name="ModifiedUtc">When it was last changed.</param>
 /// <param name="TemperatureC">Usual temperature in degrees Celsius.</param>
+/// <param name="Horizon">What stands above the horizon in each direction, or null for a flat one.</param>
 public sealed record Site(
     int Id, string Name, double LatitudeDeg, double LongitudeDeg, double ElevationM, DateTime CreatedUtc,
-    DateTime ModifiedUtc, double TemperatureC = ObservingSite.UsualTemperatureC)
+    DateTime ModifiedUtc, double TemperatureC = ObservingSite.UsualTemperatureC,
+    IReadOnlyList<HorizonPoint>? Horizon = null)
 {
     /// <summary>The site as the sky calculations use it.</summary>
     public ObservingSite ToObservingSite() => new(LatitudeDeg, LongitudeDeg, ElevationM, TemperatureC);

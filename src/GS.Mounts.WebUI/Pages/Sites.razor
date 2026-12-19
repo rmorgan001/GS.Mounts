@@ -3,6 +3,7 @@
 @inject IServiceProvider Services
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.Abstractions.Sites
+@using Microsoft.AspNetCore.Components.Forms
 
 <PageTitle>@Text["Sites"] - @Text["AppName"]</PageTitle>
 <h2 class="full-page">@Text["Sites"]</h2>
@@ -24,7 +25,7 @@
     }
     <table class="sites">
         <thead>
-            <tr><th>#</th><th>@Text["Name"]</th><th>@Text["Coordinates"]</th><th>@Text["Elevation"]</th><th>@Text["UsedBy"]</th><th></th></tr>
+            <tr><th>#</th><th>@Text["Name"]</th><th>@Text["Coordinates"]</th><th>@Text["Elevation"]</th><th>@Text["Horizon"]</th><th>@Text["UsedBy"]</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var site in _view.Rows)
@@ -36,6 +37,7 @@
                         <a href="@site.MapUrl" target="_blank" rel="noopener noreferrer" title="@Text["HintShowOnMap"]">@site.Decimal</a><br /><small>@site.Dms</small>
                     </td>
                     <td>@site.Elevation</td>
+                    <td>@(site.HorizonPoints == 0 ? Text["HorizonFlat"].Value : Text["HorizonPoints", site.HorizonPoints].Value)</td>
                     <td>@string.Join(", ", site.Slots.Select(s => Text["Mount", s].Value))</td>
                     <td>
                         <div class="row">
@@ -89,6 +91,35 @@
                     <TemperatureBox @bind-Value="_view.Temperature" @bind-Fahrenheit="_view.Fahrenheit" />
                 </FieldHelp>
                 <p class="fault">@Fault(nameof(SiteInput.TemperatureC))</p>
+                <h4>@Text["Horizon"]</h4>
+                <p class="note">@Text["HorizonNote"]</p>
+                <HorizonPlot Points="_view.HorizonPreview" />
+                @if (_view.Horizon.Count > 0)
+                {
+                    <table class="horizon-rows">
+                        <thead><tr><th>@Text["Azimuth"]</th><th>@Text["Altitude"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var row in _view.Horizon)
+                            {
+                                <tr>
+                                    <td><input @bind="row.Azimuth" @bind:event="oninput" inputmode="decimal" placeholder="0 - 360" aria-label="@Text["Azimuth"]" /></td>
+                                    <td><input @bind="row.Altitude" @bind:event="oninput" inputmode="decimal" placeholder="0 - 90" aria-label="@Text["Altitude"]" /></td>
+                                    <td><button type="button" @onclick="() => _view.RemoveHorizonRow(row)" title="@Text["HintHorizonRemove"]">@Text["RemovePoint"]</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <p class="fault">@Fault(nameof(SiteInput.Horizon))</p>
+                <div class="row">
+                    <button type="button" @onclick="_view.AddHorizonRow" title="@Text["HintHorizonAdd"]">@Text["AddPoint"]</button>
+                    <label class="button file" title="@Text["HintHorizonImport"]">@Text["ImportHorizon"]
+                        <InputFile OnChange="ImportHorizon" accept=".hrz,.txt,.csv" /></label>
+                    @if (_view.HorizonFile is { } file)
+                    {
+                        <a class="button" href="data:text/plain;charset=utf-8,@Uri.EscapeDataString(file)" download="@FileName()" title="@Text["HintHorizonExport"]">@Text["ExportHorizon"]</a>
+                    }
+                </div>
                 <div class="row">
                     <button type="button" @onclick="() => _view.Save()" title="@Text["HintSave"]">@Text["Save"]</button>
                     <button type="button" @onclick="_view.Cancel" title="@Text["HintCancel"]">@Text["Cancel"]</button>
@@ -128,6 +159,23 @@
             };
         }
     }
+
+    private const long LargestHorizonFile = 64 * 1024;
+
+    private async Task ImportHorizon(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestHorizonFile));
+            _view!.ImportHorizon(await reader.ReadToEndAsync());
+        }
+        catch (IOException)
+        {
+            _view!.ImportHorizon("not a horizon file");
+        }
+    }
+
+    private string FileName() => $"{(string.IsNullOrWhiteSpace(_view!.Name) ? "horizon" : string.Concat(_view.Name.Where(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '_')).Trim())}.hrz";
 
     private string? Fault(string field) => _view!.FieldErrors.GetValueOrDefault(field);
 }

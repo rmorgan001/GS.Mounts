@@ -106,7 +106,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
                 return _drift ??= new DriftAlignService(
-                    slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(this),
+                    slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(
+                        this, az => services.Sites.HorizonAltitude(services.Settings.GetSlot(slot).Site, az)),
                     ConnectPhd2, services.Monitor, services.Time);
             }
         }

@@ -64,6 +64,83 @@ public sealed class SiteManagerTests : IDisposable
         Open().Get(1).ShouldBe(first);
     }
 
+    private static readonly HorizonPoint[] Trees = [new(180, 5), new(0, 12), new(90, 20)];
+
+    [Fact]
+    public void A_horizon_is_kept_sorted_and_survives_a_reopen()
+    {
+        var made = Open().Create(Input() with { Horizon = Trees });
+
+        made.Horizon.ShouldBe([new HorizonPoint(0, 12), new HorizonPoint(90, 20), new HorizonPoint(180, 5)]);
+        Open().Get(made.Id)!.Horizon.ShouldBe(made.Horizon);
+    }
+
+    [Fact]
+    public void A_site_with_no_horizon_has_none_and_reads_flat()
+    {
+        var sites = Open();
+        var made = sites.Create(Input());
+        Link(1, made.Id);
+
+        made.Horizon.ShouldBeNull();
+        sites.HorizonAltitude(SlotSite.LinkedTo(made.Id), 90).ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_bad_horizon_is_refused_with_the_reason_under_its_own_field()
+    {
+        var sites = Open();
+
+        var thrown = Should.Throw<SiteValidationException>(() => sites.Create(Input() with { Horizon = [new(10, 95)] }));
+
+        thrown.Errors.ShouldContain(e => e.Field == nameof(SiteInput.Horizon) && e.Message.Contains("95"));
+        sites.GetAll().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Changing_the_place_without_a_horizon_keeps_the_one_it_had_and_an_empty_list_clears_it()
+    {
+        var sites = Open();
+        var made = sites.Create(Input() with { Horizon = Trees });
+
+        sites.Update(made.Id, Input("Garden", 52, -1.5, 100)).Horizon.ShouldNotBeNull().Count.ShouldBe(3);
+        Open().Get(made.Id)!.Horizon!.Count.ShouldBe(3);
+
+        sites.Update(made.Id, Input("Garden", 52, -1.5, 100) with { Horizon = [] }).Horizon.ShouldBeNull();
+        Open().Get(made.Id)!.Horizon.ShouldBeNull();
+        JsonNode.Parse(File.ReadAllText(FilePath))!["sites"]![0]!["horizon"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_horizon_at_a_slots_site_is_read_from_its_linked_site_only()
+    {
+        var sites = Open();
+        var made = sites.Create(Input() with { Horizon = [new(90, 20), new(270, 4)] });
+
+        sites.HorizonAltitude(SlotSite.LinkedTo(made.Id), 90).ShouldBe(20);
+        sites.HorizonAltitude(SlotSite.LinkedTo(made.Id), 270).ShouldBe(4);
+        sites.HorizonAltitude(SlotSite.LinkedTo(made.Id), 180).ShouldBe(12, 1e-9);
+        sites.HorizonAltitude(SlotSite.LinkedTo(99), 90).ShouldBe(0);
+        sites.HorizonAltitude(null, 90).ShouldBe(0);
+        sites.HorizonAltitude(SlotSite.Of(CustomSite.From(new ObservingSite(1, 2, 3))), 90).ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_horizon_with_an_unusable_point_in_the_file_leaves_the_entry_alone_and_says_so()
+    {
+        var sites = Open();
+        var made = sites.Create(Input() with { Horizon = Trees });
+        var json = JsonNode.Parse(File.ReadAllText(FilePath))!.AsObject();
+        json["sites"]![0]!["horizon"]![0]!["altitudeDegrees"] = 120;
+        File.WriteAllText(FilePath, json.ToJsonString());
+
+        var again = Open();
+
+        again.GetAll().ShouldBeEmpty();
+        again.LoadMessages.ShouldContain(m => m.Contains("120"));
+        made.Id.ShouldBe(1);
+    }
+
     [Fact]
     public void Updating_keeps_the_number_and_when_it_was_created()
     {
@@ -257,7 +334,7 @@ public sealed class SiteManagerTests : IDisposable
         file["nextId"]!.GetValue<int>().ShouldBe(3);
         var site = file["sites"]![0]!.AsObject();
         site.Select(p => p.Key).ShouldBe(
-            ["id", "name", "latitudeDeg", "longitudeDeg", "elevationM", "createdUtc", "modifiedUtc", "temperatureC"],
+            ["id", "name", "latitudeDeg", "longitudeDeg", "elevationM", "createdUtc", "modifiedUtc", "temperatureC", "horizon"],
             ignoreOrder: true);
         File.ReadAllText(FilePath + ".bak").ShouldBe(first);
         File.Exists(FilePath + ".tmp").ShouldBeFalse();

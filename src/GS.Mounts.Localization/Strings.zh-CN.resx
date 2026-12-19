@@ -2402,4 +2402,16 @@
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>齿轮把卡片翻到它用到的全部设置：星、分划板约定、极轴镜显示天空的方式、自定义旋转、位置的写法、折射，以及赤经轴可偏离起始位置多远。保存即保留，取消即丢弃。Sky-Watcher 约定仍需对照手控器上的北极星位置核对，请先比较二者再采用。</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>全屏显示北极星时钟</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>表盘：{0} · 图像：{1}</value></data>
+  <data name="Horizon" xml:space="preserve"><value>地平线</value></data>
+  <data name="HorizonNote" xml:space="preserve"><value>树木、建筑或山丘在各个方向上高出地平线的程度：方位角（0 为北，90 为东，180 为南，270 为西）和高度，均以度为单位。漂移校准用它来选择东侧或西侧的星。留空表示平坦的地平线。</value></data>
+  <data name="HorizonFlat" xml:space="preserve"><value>平坦</value></data>
+  <data name="HorizonPoints" xml:space="preserve"><value>{0} 个点</value></data>
+  <data name="AddPoint" xml:space="preserve"><value>添加点</value></data>
+  <data name="RemovePoint" xml:space="preserve"><value>移除</value></data>
+  <data name="ImportHorizon" xml:space="preserve"><value>导入文件</value></data>
+  <data name="ExportHorizon" xml:space="preserve"><value>导出文件</value></data>
+  <data name="HintHorizonAdd" xml:space="preserve"><value>向地平线表格添加一行</value></data>
+  <data name="HintHorizonRemove" xml:space="preserve"><value>从地平线中移除此点</value></data>
+  <data name="HintHorizonImport" xml:space="preserve"><value>用方位角和高度逐行的地平线文件（NINA 和 Stellarium 所用格式）替换表格</value></data>
+  <data name="HintHorizonExport" xml:space="preserve"><value>将地平线保存为 NINA 可读取的方位角和高度文本文件</value></data>
 </root>

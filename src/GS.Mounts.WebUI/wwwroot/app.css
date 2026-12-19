@@ -1340,3 +1340,14 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pole-clock .pole-ra-home { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--amber, #e0a030); border-radius: var(--radius-sm); }
 .pole-clock .pole-warning { margin: 0; color: var(--amber, #e0a030); font-weight: 700; }
 .pole-options { display: flex; flex-direction: column; gap: 8px; }
+
+/* The horizon profile on the sites page. */
+.horizon-plot { width: min(100%, 16rem); height: auto; display: block; margin: .4rem 0; }
+.horizon-plot .sky { fill: color-mix(in srgb, var(--green) 6%, transparent); }
+.horizon-plot .ring, .horizon-plot .axis { fill: none; stroke: var(--line-strong); stroke-width: .6; stroke-dasharray: 2 3; }
+.horizon-plot .rim { fill: none; stroke: var(--green); stroke-width: 1.2; }
+.horizon-plot .obstruction { fill: var(--red); fill-opacity: .45; stroke: var(--red); stroke-width: .6; }
+.horizon-plot .point { fill: var(--moon); }
+.horizon-plot .compass { fill: var(--moon); font-size: 9px; font-weight: 700; }
+table.horizon-rows { width: auto; margin: .4rem 0; }
+table.horizon-rows input { width: 7rem; }

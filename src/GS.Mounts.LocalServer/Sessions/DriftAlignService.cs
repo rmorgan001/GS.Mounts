@@ -295,6 +295,17 @@ public sealed class DriftAlignService : IDisposable
             if (DriftTargets.Altitude(
                     info.LatitudeDegrees, info.SiderealHours, chosen, horizon, settings.AltitudeTargetDegrees) is not { } target)
                 return Failed<Plan>(DriftNote.NoTarget);
+            // The side was chosen with the horizon due east or west; the star stands in its own direction, so the
+            // height is taken again where it really is.
+            var there = _mount.HorizonAltitude(target.AzimuthDegrees);
+            if (Math.Abs(there - horizon) > 1e-9)
+            {
+                horizon = there;
+                if (DriftTargets.Altitude(
+                        info.LatitudeDegrees, info.SiderealHours, chosen, horizon, settings.AltitudeTargetDegrees) is not { } nearer)
+                    return Failed<Plan>(DriftNote.NoTarget);
+                target = nearer;
+            }
             state = new DriftTargetState(target, chosen, horizon);
         }
         var coordinates = new EquatorialCoordinates(state.Target.RightAscensionHours, state.Target.DeclinationDegrees);
