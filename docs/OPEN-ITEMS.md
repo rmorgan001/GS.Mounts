@@ -81,8 +81,11 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
   `settings.json.bak` and `notices.json` (the last not looked at).
 - **Not done.** The Load test on the N100 (step 6), including ten action calls a second leaving the dispatch figures
   unchanged (`GS_LOAD_ACTIONS=1`). The `Summary` pulse part and the `Health|` lines have not been seen in a real session log with a connected mount; only
-  the process line has (a simulated run on 2026-12-19). The note on amber and red seconds for the GreenSwampAlpaca
-  requirements doc, which is outside this repository.
+  the process line has (a simulated run on 2026-12-19).
+- **Written, not yet in the doc.** The note on amber and red seconds for the GreenSwampAlpaca requirements doc is
+  written as `GreenSwampAlpaca requirements note - amber and red seconds.md` in `C:\Temp\GReenSwamp fixes\Flip-Issues`
+  (outside this repository). That requirements doc was not found on this machine, so the note has still to be pasted
+  into it.
 - **Held back until a Load test scenario fails** (not built): letting `PulseGuide` hand its job over without waiting on
   `_commands` (P1, P2); clearing Windows power throttling at start and, if needed, raising the two pulse threads (P3, P5,
   S7); moving `Starting` handlers off the pulse thread and sustained low-latency GC (P4). A 15 s all-simulator load run
