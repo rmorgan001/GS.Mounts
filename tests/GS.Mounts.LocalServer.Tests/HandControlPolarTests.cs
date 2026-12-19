@@ -50,6 +50,67 @@ public sealed class HandControlPolarTests : IDisposable
         page.ShouldNotContain("hc-polar-on");
     }
 
+    [Theory]
+    [InlineData("GermanPolar")]
+    [InlineData("AltAz")]
+    public async Task Every_mount_has_a_view_menu_with_the_3d_model_and_it_starts_closed(string mountType)
+    {
+        var page = await Page(mountType);
+
+        page.ShouldContain("class=\"hc-view\"");
+        page.ShouldContain("class=\"hc-model-open\"");
+        page.ShouldContain("title=\"Show the 3D model of the mount full screen\"");
+        page.ShouldNotContain("class=\"hc-3d\"");
+        page.ShouldNotContain("hc-polar-on");
+        // The menu is a details element that is closed.
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<details class=\"hc-view\"(?![^>]*\\bopen\\b)").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task The_top_left_shows_only_the_mount_number_and_lists_the_mounts_to_choose()
+    {
+        var page = await Page("GermanPolar");
+
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<summary[^>]*>1</summary>").ShouldBeTrue();
+        page.ShouldNotContain("<a class=\"hc-name\"");
+        // Choosing it lists the mounts, each a link to its own hand control.
+        page.ShouldContain("class=\"hc-name hc-mounts\"");
+        page.ShouldContain("href=\"hc/1\"");
+    }
+
+    [Fact]
+    public async Task The_phone_has_a_connect_button_and_lights_for_the_phone_and_the_desktop()
+    {
+        var page = await Page("GermanPolar");
+
+        // Not connected from this page (the harness connects another client): the button offers to connect and the
+        // phone's light is off.
+        page.ShouldContain("class=\"hc-connect\"");
+        page.ShouldContain(">Connect<");
+        page.ShouldContain("class=\"hc-dot bad\"");
+        page.ShouldContain("Phone");
+        page.ShouldContain("Desktop");
+        page.ShouldNotContain("Mount</span>");
+    }
+
+    [Fact]
+    public void The_3d_overlay_is_for_looking_only_and_keeps_stop_and_the_confirm_sheet()
+    {
+        var root = Root();
+        var page = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var overlay = page[page.IndexOf("<section class=\"hc-3d\"", StringComparison.Ordinal)..];
+        overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
+        overlay.ShouldContain("<Model3DCard");
+        overlay.ShouldContain("ReadOnly=\"true\"");
+        overlay.ShouldNotContain("Breakout");
+        // The close button floats over the model, which has the whole height.
+        overlay.ShouldContain("class=\"hc-3d-close\"");
+        overlay.ShouldNotContain("hc-polar-bar");
+        var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
+        css.Split('\n').Single(l => l.StartsWith(".hc-page.hc-polar-on >", StringComparison.Ordinal))
+            .ShouldContain(":not(.hc-3d)");
+    }
+
     [Fact]
     public async Task An_altitude_azimuth_mount_has_no_polar_button()
     {

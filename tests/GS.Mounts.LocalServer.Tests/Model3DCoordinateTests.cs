@@ -93,14 +93,15 @@ public sealed class Model3DCoordinateTests : IDisposable
     // ---- The front --------------------------------------------------------------------------------------
 
     [Fact]
-    public async Task A_mount_with_nothing_chosen_shows_only_the_connection_button()
+    public async Task A_mount_with_nothing_chosen_shows_no_coordinates_and_no_connection_button()
     {
         var front = Front(await Page());
 
         Labels(front).ShouldBeEmpty();
         front.ShouldNotContain("mount-state");
         front.ShouldNotContain("class=\"coord-grid");
-        front.ShouldContain(">Disconnect<");
+        front.ShouldNotContain("connect-btn");
+        front.ShouldNotContain(">Disconnect<");
     }
 
     [Fact]
@@ -116,7 +117,8 @@ public sealed class Model3DCoordinateTests : IDisposable
         var state = Regex.Match(front, "<div class=\"mount-state[^\"]*\".*", RegexOptions.Singleline).Value;
         foreach (var words in new[] { "Tracking", "Slewing", "Parked", "At home", "Guiding", "Pier side", "UTC" })
             state.ShouldContain(words);
-        front.ShouldContain(">Disconnect<");
+        front.ShouldNotContain("connect-btn");
+        front.ShouldNotContain(">Disconnect<");
         front.ShouldNotContain("class=\"coord-grid");
     }
 
@@ -142,7 +144,7 @@ public sealed class Model3DCoordinateTests : IDisposable
     }
 
     [Fact]
-    public async Task Button_only_leaves_the_connection_button()
+    public async Task Button_only_shows_no_coordinates_and_no_connection_button()
     {
         Choose(s => s with { Coordinates = CoordinatesLayout.ButtonOnly });
 
@@ -150,7 +152,8 @@ public sealed class Model3DCoordinateTests : IDisposable
 
         Labels(front).ShouldBeEmpty();
         front.ShouldNotContain("mount-state");
-        front.ShouldContain(">Disconnect<");
+        front.ShouldNotContain("connect-btn");
+        front.ShouldNotContain(">Disconnect<");
     }
 
     [Fact]
@@ -167,13 +170,14 @@ public sealed class Model3DCoordinateTests : IDisposable
     }
 
     [Fact]
-    public async Task A_mount_not_connected_offers_to_connect_and_shows_no_state()
+    public async Task A_mount_not_connected_shows_no_state_and_no_connection_button()
     {
         ShowEach();
 
         var front = Front(await Page("/mount/1/model", connected: false));
 
-        front.ShouldContain(">Connect<");
+        front.ShouldNotContain("connect-btn");
+        front.ShouldNotContain(">Connect<");
         front.ShouldContain("--");
         front.ShouldNotContain("mount-state");
     }

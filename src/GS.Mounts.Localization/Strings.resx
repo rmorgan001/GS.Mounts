@@ -1887,7 +1887,7 @@ A change takes effect when the server restarts.</value></data>
     <value>No data</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Mount</value>
+    <value>Desktop</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Phone</value>
@@ -1896,7 +1896,7 @@ A change takes effect when the server restarts.</value></data>
     <value>More park positions can be added on the full pages.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Connect the mount on the full pages first.</value>
+    <value>Connect the mount first, with the Connect button above.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>connected</value>
@@ -2178,15 +2178,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Tour voice</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>The installed voice that reads the tours aloud. “Read aloud” uses it on this computer; “Default” is the computer’s usual voice</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>What the phone shows</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top: the mount’s name, whether the phone and the mount are linked, what the mount is doing and where it points. “Red” turns the page dark red for use in the dark.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top left is the mount’s number: tap it for a list of 1 to 6 to switch mounts. Two lights show whether the phone and the desktop (the server) are connected to the mount, and a Connect / Disconnect button, which asks first, joins or leaves it. “Red” turns the page dark red for use in the dark, and “View” opens the 3D model or the Polar page.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Rate</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choose how fast the mount moves before you use the pad. These are the rates set up for this mount.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Hand control</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold a direction to move the mount, and let go to stop. It works once the mount has been connected on the full pages.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold a direction to move the mount, and let go to stop. It works once the mount has been connected, from the Connect button above.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Park / Tracking</value></data>
-  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Hold Park for a second to park the mount; once it is parked the button becomes Unpark. Tracking turns tracking on or off.</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Park, Unpark and Tracking each ask you to confirm first. Hold Park for a second, or tap it to choose the park position; once parked the button becomes Unpark.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stop</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>A touch stops the mount moving. Hold it for 2 seconds for an emergency stop, and confirm “Stop everything” to stop everything on this mount.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stop asks you to confirm. Then choose Stop, which stops this mount only, or Stop and tracking off. Space and Esc on a keyboard do the same.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Wizard guide</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Shows a short card on each step of the setup wizard saying what to do there. It needs “Guided tours” to be on</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Got it</value></data>
@@ -2519,4 +2519,23 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
+  <data name="HcView" xml:space="preserve"><value>View</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Views: the 3D model and the pole-star clock</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>Show the 3D model of the mount full screen</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Stop the mount?</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Only this mount is stopped. Stop ends its movement and leaves tracking as it is. Stop and tracking off also turns its tracking off; nothing starts again until you turn it on.</value></data>
+  <data name="HcStopOnly" xml:space="preserve"><value>Stop</value></data>
+  <data name="HintHcStopOnly" xml:space="preserve"><value>Stop the movement now; tracking stays as it is</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Stop: asks first, then stops the mount</value></data>
+  <data name="HcConfirmPark" xml:space="preserve"><value>Park the mount at {0}?</value></data>
+  <data name="HcConfirmUnpark" xml:space="preserve"><value>Unpark the mount?</value></data>
+  <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Turn tracking on?</value></data>
+  <data name="HcConfirmTrackingOff" xml:space="preserve"><value>Turn tracking off?</value></data>
+  <data name="HcTrackingOnDo" xml:space="preserve"><value>Turn on</value></data>
+  <data name="HcTrackingOffDo" xml:space="preserve"><value>Turn off</value></data>
+  <data name="HcStopAndTrackingOff" xml:space="preserve"><value>Stop and tracking off</value></data>
+  <data name="HcConfirmSwitch" xml:space="preserve"><value>Switch to mount {0}?</value></data>
+  <data name="HcSwitchDo" xml:space="preserve"><value>Switch</value></data>
+  <data name="HcSwitchNotSetUp" xml:space="preserve"><value>Mount {0} is not set up on the server. On the server, open Setup, choose a driver for mount {0} and save.</value></data>
+  <data name="HcSwitchNoAccess" xml:space="preserve"><value>Mount {0} does not let phones in. On the server, open Setup for mount {0}, tick “Phone access” in the Phone access card and save. The mount must be disconnected to change it.</value></data>
 </root>

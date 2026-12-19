@@ -91,8 +91,17 @@ public sealed class HandControlInstallTests : IDisposable
         script.ShouldContain("letSleep();");
     }
 
+    // Park is drawn again after Unpark; a button drawn later is only bound if the page binds after every drawing.
     [Fact]
-    public async Task The_script_asks_for_the_emergency_stop_after_two_seconds_on_Stop_or_on_Space()
+    public void The_page_binds_its_buttons_after_every_drawing()
+    {
+        var page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+
+        page.ShouldContain("gsmHc.bind");
+    }
+
+    [Fact]
+    public async Task Stop_and_Space_ask_first_with_no_hold()
     {
         var (host, client) = await Start();
         await using var _ = host;
@@ -102,9 +111,9 @@ public sealed class HandControlInstallTests : IDisposable
         var styles = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.css");
 
         script.ShouldContain("call('AskEmergency')");
-        script.ShouldContain("}, 2000);");
-        script.ShouldContain("addEventListener('keyup'");
-        styles.ShouldContain(".hc-stop[data-filling]::after { width:100%; transition:width 2s linear; }");
+        script.ShouldNotContain("call('Stop')");
+        script.ShouldNotContain("}, 2000);");
+        styles.ShouldNotContain("data-filling]::after { width:100%; transition:width 2s");
     }
 
     [Fact]

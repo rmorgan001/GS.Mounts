@@ -110,7 +110,7 @@
         });
     }
 
-    // A button that is pressed at once (Stop), and one that is held for a time or tapped (Park).
+    // A button that acts as it is pressed (Stop, which asks first), and one that is held for a time or tapped (Park).
     function bindActions(root) {
         root.querySelectorAll('[data-hc-now]').forEach(function (b) {
             if (b.__hc) return;
@@ -123,7 +123,7 @@
             });
         });
         root.querySelectorAll('[data-hc-hold]').forEach(function (b) {
-            // Apart from the other flag: Stop acts at once and is also a long hold.
+            // Apart from the other flag, so that a button may have both.
             if (b.__hch) return;
             b.__hch = true;
             var ms = Number(b.getAttribute('data-hc-ms')) || 1000;
@@ -199,19 +199,13 @@
             window.addEventListener('pagehide', function () { releaseAll(true); });
             window.addEventListener('blur', function () { releaseAll(true); });
             window.addEventListener('offline', failed);
-            // Space or Esc is Stop; held for two seconds it is the emergency stop, as the button is.
-            var keyHold = null;
+            // Space or Esc is Stop, which asks first, as the button does.
             document.addEventListener('keydown', function (e) {
                 if (e.repeat) return;
                 if (e.key === ' ' || e.key === 'Escape') {
                     e.preventDefault();
-                    call('Stop');
-                    clearTimeout(keyHold);
-                    keyHold = setTimeout(function () { keyHold = null; call('AskEmergency'); }, 2000);
+                    call('AskEmergency');
                 }
-            });
-            document.addEventListener('keyup', function (e) {
-                if (e.key === ' ' || e.key === 'Escape') { clearTimeout(keyHold); keyHold = null; }
             });
             // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.
             ping = setInterval(function () {

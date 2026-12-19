@@ -1887,7 +1887,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>Pas de données</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Monture</value>
+    <value>Ordinateur</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Téléphone</value>
@@ -1896,7 +1896,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>D’autres positions de parcage peuvent être ajoutées sur les pages complètes.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Connectez d’abord la monture sur les pages complètes.</value>
+    <value>Connectez d’abord la monture, avec le bouton Connecter ci-dessus.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>connectée</value>
@@ -2178,15 +2178,15 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voix des visites</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voix installée qui lit les visites à voix haute. « Lecture à voix haute » l’utilise sur cet ordinateur ; « Par défaut » est la voix habituelle de l’ordinateur</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Ce que le téléphone affiche</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut : le nom de la monture, si le téléphone et la monture sont liés, ce que fait la monture et où elle pointe. « Rouge » rend la page rouge sombre pour l’usage dans le noir.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut à gauche, le numéro de la monture : touchez-le pour une liste de 1 à 6 et changer de monture. Deux voyants montrent si le téléphone et l’ordinateur (le serveur) sont connectés à la monture ; le bouton Connecter / Déconnecter demande d’abord confirmation. « Rouge » rend la page rouge sombre pour l’usage dans le noir ; « Vue » ouvre le modèle 3D ou la page Polaire.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Vitesse</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choisissez la vitesse de déplacement de la monture avant d’utiliser le pavé. Ce sont les vitesses réglées pour cette monture.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Raquette de commande</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Maintenez une direction appuyée pour déplacer la monture et relâchez pour arrêter. Cela fonctionne une fois la monture connectée sur les pages complètes.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Maintenez une direction appuyée pour déplacer la monture et relâchez pour arrêter. Cela fonctionne une fois la monture connectée, avec le bouton Connecter ci-dessus.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parquer / Suivi</value></data>
-  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Maintenez Parquer une seconde pour parquer la monture ; une fois parquée, le bouton devient Déparquer. Suivi active ou désactive le suivi.</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Garer, Dégarer et Suivi demandent d’abord confirmation. Maintenez Garer une seconde, ou touchez-le pour choisir la position de parking ; une fois garée, le bouton devient Dégarer.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Arrêter</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Un contact arrête le mouvement de la monture. Maintenez-le 2 secondes pour un arrêt d’urgence, puis confirmez « Tout arrêter » pour tout arrêter sur cette monture.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Arrêt demande confirmation. Choisissez ensuite Arrêt, qui arrête cette monture seule, ou Arrêt et suivi coupé. Espace et Échap au clavier font de même.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guide de l’assistant</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Affiche une courte carte à chaque étape de l’assistant de configuration pour dire quoi y faire. Elle nécessite que « Visites guidées » soit activé</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Compris</value></data>
@@ -2519,4 +2519,23 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Réglages de l’alignement par dérive</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur : où se trouve PHD2, la durée de chaque mesure, la précision visée, la tolérance de l’étoile d’azimut, le côté et la hauteur, la confirmation de chaque pointage, les valeurs de stabilisation de PHD2 et la fenêtre du graphique. Impossible de la retourner pendant qu’une étape tourne.</value></data>
+  <data name="HcView" xml:space="preserve"><value>Vue</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Vues : le modèle 3D et l’horloge de l’étoile polaire</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>Afficher le modèle 3D de la monture en plein écran</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Arrêter la monture ?</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Seule cette monture est arrêtée. Arrêt met fin à son mouvement et laisse le suivi comme il est. Arrêt et suivi coupé coupe aussi son suivi ; rien ne repart avant que vous le rétablissiez.</value></data>
+  <data name="HcStopOnly" xml:space="preserve"><value>Arrêt</value></data>
+  <data name="HintHcStopOnly" xml:space="preserve"><value>Arrêter le mouvement maintenant ; le suivi reste comme il est</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Arrêt : demande d’abord, puis arrête la monture</value></data>
+  <data name="HcConfirmPark" xml:space="preserve"><value>Garer la monture à {0} ?</value></data>
+  <data name="HcConfirmUnpark" xml:space="preserve"><value>Dégarer la monture ?</value></data>
+  <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Activer le suivi ?</value></data>
+  <data name="HcConfirmTrackingOff" xml:space="preserve"><value>Désactiver le suivi ?</value></data>
+  <data name="HcTrackingOnDo" xml:space="preserve"><value>Activer</value></data>
+  <data name="HcTrackingOffDo" xml:space="preserve"><value>Désactiver</value></data>
+  <data name="HcStopAndTrackingOff" xml:space="preserve"><value>Arrêt et suivi coupé</value></data>
+  <data name="HcConfirmSwitch" xml:space="preserve"><value>Passer à la monture {0} ?</value></data>
+  <data name="HcSwitchDo" xml:space="preserve"><value>Changer</value></data>
+  <data name="HcSwitchNotSetUp" xml:space="preserve"><value>La monture {0} n’est pas configurée sur le serveur. Sur le serveur, ouvrez Configuration, choisissez un pilote pour la monture {0} et enregistrez.</value></data>
+  <data name="HcSwitchNoAccess" xml:space="preserve"><value>La monture {0} n’admet pas les téléphones. Sur le serveur, ouvrez Configuration pour la monture {0}, cochez « Accès téléphone » dans la carte Accès téléphone et enregistrez. La monture doit être déconnectée pour le changer.</value></data>
 </root>

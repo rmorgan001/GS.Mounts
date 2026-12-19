@@ -18,6 +18,7 @@ using System.Globalization;
 using System.Net;
 using System.Resources;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -229,6 +230,33 @@ public sealed class VoiceAreaTests : IDisposable
         Hear("flip east west on");
         Hear("flip north south off");
         (view.FlipEastWest, view.OneClick).ShouldBe((true, false));
+    }
+
+    // What is spoken and shown for a refused command is also logged, as an error, with the command's name.
+    [Fact]
+    public void A_refused_command_is_logged_as_an_error()
+    {
+        var view = new MountDashboardViewModel(new SlotDirectory(_slots, _h.Settings, monitor: _h.Monitor).Panel(1));
+        view.TargetRightAscension = "not a number";
+
+        view.SlewCommand.Execute(null);
+
+        var entry = _h.Monitor.Records.Single(e => e.Type == MonitorType.Error);
+        entry.Method.ShouldBe("Slew");
+        entry.Message.ShouldContain("Right ascension must be a number");
+    }
+
+    [Fact]
+    public void The_phone_s_rate_buttons_are_not_said()
+    {
+        var phone = new MountDashboardViewModel(Directory.Panel(1)) { SpeakRate = false };
+
+        phone.MoveRate = 2;
+        // A later announcement shows that all before it has been spoken.
+        phone.ChooseOneClick(true);
+
+        Hear("one click on");
+        Times($"move rate {2} degrees per second").ShouldBe(0);
     }
 
     // Setting a switch as the page remembers it is not a person choosing it.

@@ -293,6 +293,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : snapshot?.IsPulseGuidingRa == true;
     }
 
+    /// <summary>
+    /// Whether choosing a rate is spoken. The phone's hand control turns it off: it is there beside the mount, and
+    /// the rate is on its buttons.
+    /// </summary>
+    public bool SpeakRate { get; init; } = true;
+
     /// <summary>The mount's rates to choose from.</summary>
     public IReadOnlyList<double> MoveRates => State.MoveRates ?? SlotSettings.DefaultMoveRates;
 
@@ -307,7 +313,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             var before = MoveRate;
             _chosen = value;
             if (MoveRate == before) return;
-            _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
+            if (SpeakRate) _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
             _panel.NoteHandSpeed(Speed, MoveRate > before);
         }
     }
@@ -1089,7 +1095,8 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : throw new FormatException($"{name} must be a number");
 
     // A stop that follows by itself leaves any message where the user can read it.
-    private bool Try(Action action, bool keepMessage = false, bool announce = true)
+    private bool Try(Action action, bool keepMessage = false, bool announce = true,
+        [System.Runtime.CompilerServices.CallerMemberName] string command = "")
     {
         try
         {
@@ -1102,6 +1109,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             // Whatever refused the command, the message is for the person who gave it.
             ErrorMessage = e.Message;
+            // Logged too, as an error: what is spoken and shown is otherwise gone.
+            try { _panel.NoteFailure(command, e); }
+            catch (Exception) { /* the log must not hide the message */ }
             if (announce) _panel.Announce(MountAnnouncement.Refused);
         }
         Refresh();

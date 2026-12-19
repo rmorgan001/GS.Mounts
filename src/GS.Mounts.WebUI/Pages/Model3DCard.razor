@@ -16,7 +16,7 @@
 <section class="model3d-card @(_turned ? "turned" : null)" data-card="model">
     <h3>@Text["Model3D"]</h3>
     <div class="tools">
-        @if (_setup is not null)
+        @if (Editable)
         {
             <button type="button" class="turn" @onclick="() => _turned = !_turned" aria-pressed="@(_turned ? "true" : "false")"
                     title="@Text[_turned ? "Model3DBack" : "Model3DOptions"]"
@@ -46,9 +46,6 @@
                 @* Everything in one panel on an edge; the viewer moves the model into the room beside it. *@
                 <aside class="coord-grid @PanelPlace @(State.Stale ? "stale" : "")"
                        @ref="_panel" aria-label="@Text["Coordinates"]">
-                    <header class="grid-head">
-                        @ConnectButton
-                    </header>
                     <dl class="grid-rows">
                         @foreach (var item in Shown)
                         {
@@ -68,9 +65,9 @@
             }
             else
             {
-                <div class="coords">
-                    @if (Settings.Coordinates == CoordinatesLayout.Individual)
-                    {
+                @if (Settings.Coordinates == CoordinatesLayout.Individual)
+                {
+                    <div class="coords">
                         @foreach (var item in Shown)
                         {
                             <span class="coord @(item.IsRa ? "ra" : "") @(State.Stale ? "stale" : "")"
@@ -78,9 +75,8 @@
                                 <span class="label">@item.Label</span><span class="value">@item.Value</span>
                             </span>
                         }
-                    }
-                    @ConnectButton
-                </div>
+                    </div>
+                }
                 @if (Settings.ShowMountState && State.Snapshot is { } now)
                 {
                     <div class="mount-state @(Settings.Heading ? "beside-heading" : "") @(State.Stale ? "stale" : "")"
@@ -105,7 +101,7 @@
             }
         </div>
         <div class="face back" inert="@(!_turned)">
-            @if (_setup is not null)
+            @if (Editable)
             {
                 <Model3DOptions Settings="Settings" Changed="Change">
                     <fieldset class="camera-view">
@@ -140,21 +136,6 @@
             }
         </div>
     </div>
-    @if (_connection.Asking)
-    {
-        @* Here and not beside its button: the panels on the view would hold the question inside them. *@
-        var label = Text[_connecting ? "Connect" : "Disconnect"];
-        var question = Text[_connecting ? ConnectQuestion.Key(State.Choices) : "ConfirmDisconnect"];
-        <div class="confirm-backdrop" @onkeydown='e => { if (e.Key == "Escape") _connection.Cancel(); }' @onkeydown:stopPropagation="true">
-            <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@question">
-                <p>@question</p>
-                <div class="row">
-                    <button type="button" class="stop" @ref="_yes" @onclick="_connection.ConfirmAsync" title="@Text["HintConfirmYes"]">@label</button>
-                    <button type="button" @onclick="_connection.Cancel" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
-                </div>
-            </div>
-        </div>
-    }
 </section>
 
 @code {
@@ -225,34 +206,8 @@
 
     private void SwitchUnits(CoordinateItem item)
     {
-        if (item.IsRa && _setup is not null) Change(s => s with { RaInDegrees = !s.RaInDegrees });
+        if (item.IsRa && Editable) Change(s => s with { RaInDegrees = !s.RaInDegrees });
     }
-
-    private RenderFragment ConnectButton => __builder =>
-    {
-        var here = State.ConnectedHere;
-        <button type="button" class="connect-btn @(here ? "connected" : "")" @onclick="AskConnection" title="@Text[here ? "HintDisconnect" : "HintConnect"]">@Text[here ? "Disconnect" : "Connect"]</button>
-    };
-
-    private ConfirmViewModel _connection = default!;
-    // What was asked, so that yes does that even if another window has connected or disconnected meanwhile.
-    private bool _connecting;
-    private ElementReference _yes;
-    private bool _focusYes;
-
-    private void AskConnection()
-    {
-        _connecting = !State.ConnectedHere;
-        _connection.Ask();
-        _focusYes = true;
-    }
-
-    // Waits for the mount, so it runs away from the dispatcher that handles the page's clicks.
-    private Task ToggleConnection() => Task.Run(() =>
-    {
-        if (_connecting) View.ConnectCommand.Execute(null);
-        else View.DisconnectCommand.Execute(null);
-    });
 
     private RenderFragment Flags(MountSnapshot snapshot) => __builder =>
     {
@@ -286,6 +241,12 @@
     [Parameter]
     public bool Breakout { get; set; }
 
+    /// <summary>On the phone's hand control: the view is only looked at, and its options are not offered.</summary>
+    [Parameter]
+    public bool ReadOnly { get; set; }
+
+    private bool Editable => _setup is not null && !ReadOnly;
+
     private Model3DSettings Settings { get; set; } = new();
 
     private AxisPosition? _home;
@@ -298,7 +259,6 @@
     protected override void OnInitialized()
     {
         _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
-        _connection = new ConfirmViewModel(ToggleConnection);
     }
 
     // Read each time: the setup page, or this card in another window, may have changed them.
@@ -311,13 +271,6 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // As a ConfirmButton's question: the keyboard is in the dialog, where Escape cancels.
-        if (_focusYes && _connection.Asking)
-        {
-            _focusYes = false;
-            await _yes.FocusAsync();
-        }
-
         if (_syncing || _disposed) return;
         _syncing = true;
         var before = (Loaded, Failure);

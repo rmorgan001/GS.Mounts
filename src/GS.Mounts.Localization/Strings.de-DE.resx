@@ -1887,7 +1887,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Keine Daten</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Montierung</value>
+    <value>Computer</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Telefon</value>
@@ -1896,7 +1896,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Weitere Parkpositionen lassen sich auf den vollständigen Seiten hinzufügen.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Verbinden Sie die Montierung zuerst auf den vollständigen Seiten.</value>
+    <value>Zuerst die Montierung verbinden, mit der Taste Verbinden oben.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>verbunden</value>
@@ -2178,15 +2178,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Stimme der Rundgänge</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>Die installierte Stimme, die die Rundgänge vorliest. „Vorlesen“ nutzt sie auf diesem Computer; „Standard“ ist die übliche Stimme des Computers</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Das zeigt das Telefon</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben: der Name der Montierung, ob Telefon und Montierung verbunden sind, was die Montierung tut und wohin sie zeigt. „Rot“ färbt die Seite dunkelrot, für den Einsatz im Dunkeln.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Zwei Lichter zeigen, ob Telefon und Computer (der Server) mit der Montierung verbunden sind; die Taste Verbinden / Trennen fragt vorher nach. „Rot“ färbt die Seite dunkelrot, für den Einsatz im Dunkeln; „Ansicht“ öffnet das 3D-Modell oder die Polar-Seite.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Halten Sie eine Richtung gedrückt, um die Montierung zu bewegen, und lassen Sie los, um anzuhalten. Es funktioniert, sobald die Montierung auf den vollständigen Seiten verbunden ist.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Halten Sie eine Richtung gedrückt, um die Montierung zu bewegen, und lassen Sie los, um anzuhalten. Es funktioniert, sobald die Montierung über die Taste Verbinden oben verbunden ist.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parken / Nachführung</value></data>
-  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parken eine Sekunde gedrückt halten, um die Montierung zu parken; ist sie geparkt, wird die Schaltfläche zu Entparken. Nachführung schaltet die Nachführung ein oder aus.</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parken, Entparken und Nachführung fragen vorher nach. Halten Sie Parken eine Sekunde gedrückt oder tippen Sie darauf, um die Parkposition zu wählen; ist geparkt, wird die Taste zu Entparken.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stoppen</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ein Antippen hält die Bewegung der Montierung an. 2 Sekunden gedrückt halten löst einen Notstopp aus; bestätigen Sie „Alles stoppen“, um alles an dieser Montierung zu stoppen.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stopp fragt vorher nach. Dann wählen Sie Stopp, das nur diese Montierung anhält, oder Stopp und Nachführung aus. Leertaste und Esc tun dasselbe.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Hilfe im Assistenten</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Zeigt bei jedem Schritt des Einrichtungsassistenten eine kurze Karte, die sagt, was dort zu tun ist. Sie setzt eingeschaltete „Geführte Rundgänge“ voraus</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Verstanden</value></data>
@@ -2519,4 +2519,23 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
+  <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Ansichten: das 3D-Modell und die Polsternuhr</value></data>
+  <data name="HintHc3d" xml:space="preserve"><value>3D-Modell der Montierung im Vollbild zeigen</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Die Montierung anhalten?</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Nur diese Montierung wird angehalten. Stopp beendet ihre Bewegung und lässt die Nachführung, wie sie ist. Stopp und Nachführung aus schaltet auch ihre Nachführung aus; nichts startet wieder, bis Sie sie einschalten.</value></data>
+  <data name="HcStopOnly" xml:space="preserve"><value>Stopp</value></data>
+  <data name="HintHcStopOnly" xml:space="preserve"><value>Die Bewegung jetzt anhalten; die Nachführung bleibt, wie sie ist</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Stopp: fragt zuerst und hält dann die Montierung an</value></data>
+  <data name="HcConfirmPark" xml:space="preserve"><value>Die Montierung auf {0} parken?</value></data>
+  <data name="HcConfirmUnpark" xml:space="preserve"><value>Die Montierung entparken?</value></data>
+  <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Nachführung einschalten?</value></data>
+  <data name="HcConfirmTrackingOff" xml:space="preserve"><value>Nachführung ausschalten?</value></data>
+  <data name="HcTrackingOnDo" xml:space="preserve"><value>Einschalten</value></data>
+  <data name="HcTrackingOffDo" xml:space="preserve"><value>Ausschalten</value></data>
+  <data name="HcStopAndTrackingOff" xml:space="preserve"><value>Stopp und Nachführung aus</value></data>
+  <data name="HcConfirmSwitch" xml:space="preserve"><value>Zu Montierung {0} wechseln?</value></data>
+  <data name="HcSwitchDo" xml:space="preserve"><value>Wechseln</value></data>
+  <data name="HcSwitchNotSetUp" xml:space="preserve"><value>Montierung {0} ist auf dem Server nicht eingerichtet. Auf dem Server das Setup öffnen, für Montierung {0} einen Treiber wählen und speichern.</value></data>
+  <data name="HcSwitchNoAccess" xml:space="preserve"><value>Montierung {0} lässt keine Telefone zu. Auf dem Server das Setup für Montierung {0} öffnen, in der Karte Telefonzugriff „Telefonzugriff“ ankreuzen und speichern. Die Montierung muss dafür getrennt sein.</value></data>
 </root>
