@@ -1,0 +1,97 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.Json.Nodes;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The pole-star clock on the phone's hand control page.</summary>
+public sealed class HandControlPolarTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private async Task<string> Page(string mountType)
+    {
+        _h.Configure(1, s => s with { DriverSettings = new JsonObject { ["mountType"] = mountType } });
+        _h.Slots[1].Connect(1);
+        await using var host = await WebUiHost.StartAsync(
+            TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync("/hc/1"));
+    }
+
+    [Theory]
+    [InlineData("Polar")]
+    [InlineData("GermanPolar")]
+    public async Task An_equatorial_mount_has_a_polar_button_and_the_clock_starts_closed(string mountType)
+    {
+        var page = await Page(mountType);
+
+        page.ShouldContain("class=\"hc-polar-open\"");
+        page.ShouldContain("title=\"Show the pole-star clock full screen\"");
+        page.ShouldNotContain("class=\"hc-polar\"");
+        page.ShouldNotContain("hc-polar-on");
+    }
+
+    [Fact]
+    public async Task An_altitude_azimuth_mount_has_no_polar_button()
+    {
+        var page = await Page("AltAz");
+
+        page.ShouldContain("hc-pad");
+        page.ShouldNotContain("hc-polar-open");
+    }
+
+    [Fact]
+    public void The_overlay_hides_the_pad_but_keeps_stop_and_the_confirm_sheet()
+    {
+        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
+        var rule = css.Split('\n').Single(l => l.StartsWith(".hc-page.hc-polar-on >", StringComparison.Ordinal));
+
+        rule.ShouldContain(":not(.hc-polar)");
+        rule.ShouldContain(":not(.hc-stop)");
+        rule.ShouldContain(":not(.hc-sheet)");
+        rule.ShouldContain("display:none");
+        // The pad is a sibling of the others, and is not excluded.
+        rule.ShouldNotContain("hc-pad");
+    }
+
+    [Fact]
+    public void The_overlay_has_no_settings_of_its_own_and_uses_the_pages_colours()
+    {
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var overlay = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
+        overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
+
+        overlay.ShouldContain("PoleClockFront");
+        overlay.ShouldContain("Ask=\"AskRotate\"");
+        overlay.ShouldNotContain("PoleClockBack");
+        overlay.ShouldNotContain("FlipCard");
+        File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"))
+            .ShouldContain(".hc-polar .pole-reticle .star { fill:var(--bad)");
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GS.Mounts.sln"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("The solution folder was not found");
+    }
+}

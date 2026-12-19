@@ -2400,4 +2400,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>Most polar scopes turn with the RA axis, so the clock is right only with that axis at its home position. When it is further away than the tolerance, this note and its button show. The button asks first, then turns the RA axis alone to home with tracking off, and the declination axis stays where it is. Stop works as for any slew. This step is passed over while RA is at home.</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Polar tab settings</value></data>
   <data name="TourPolarOptionsBody" xml:space="preserve"><value>The gear turns the card over to every setting it uses: the star, the reticle convention, how your polar scope shows the sky, a custom rotation, how the place is written, refraction, and how far RA may be from home. Save keeps them and Cancel drops them. The Sky-Watcher convention is still to be checked against your hand controller’s Polaris position, so compare the two before you rely on it.</value></data>
+  <data name="PoleClockPhoneHint" xml:space="preserve"><value>Show the pole-star clock full screen</value></data>
+  <data name="PoleClockInUse" xml:space="preserve"><value>Dial: {0} · image: {1}</value></data>
 </root>

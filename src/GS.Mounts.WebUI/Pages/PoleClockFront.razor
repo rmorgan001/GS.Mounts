@@ -46,9 +46,17 @@ else
         {
             <div class="pole-ra-home" role="note">
                 <p class="pole-warning">@Text["PoleClockTurnRaHome"]</p>
-                <ConfirmButton Class="go" Label="@Text["PoleClockRotate"]" Question="@Text["PoleClockRotateQuestion"]"
-                               Yes="@Text["PoleClockRotate"]" Hint="@Text["PoleClockRotateHint"]" Disabled="@State.Busy"
-                               Confirmed="Rotating" />
+                @if (Ask is not null)
+                {
+                    @* On the phone the page asks in its own way, which keeps the hand control's colours. *@
+                    <button type="button" class="go" title="@Text["PoleClockRotateHint"]" disabled="@State.Busy" @onclick="() => Ask()">@Text["PoleClockRotate"]</button>
+                }
+                else
+                {
+                    <ConfirmButton Class="go" Label="@Text["PoleClockRotate"]" Question="@Text["PoleClockRotateQuestion"]"
+                                   Yes="@Text["PoleClockRotate"]" Hint="@Text["PoleClockRotateHint"]" Disabled="@State.Busy"
+                                   Confirmed="Rotating" />
+                }
             </div>
         }
         @if (State.TrackingOn)
@@ -65,6 +73,10 @@ else
     /// <summary>The confirmed turn of the right ascension axis to home.</summary>
     [Parameter]
     public Func<Task>? Rotate { get; set; }
+
+    /// <summary>The phone's way of asking: when it is given, the button only says it was pressed and the page asks.</summary>
+    [Parameter]
+    public Action? Ask { get; set; }
 
     // The place as the card's Display setting says: a clock time, degrees, or both.
     private string Place(PoleClockReading reading) => State.Settings.Display switch
