@@ -497,7 +497,13 @@ public sealed class MountLink : IMountLink, IDisposable
     private void Summarise()
     {
         _summarisedAt = _clock.GetTimestamp();
-        if (_options.SummaryInterval is null || _latency.Summary() is not { } summary) return;
+        if (_options.SummaryInterval is null) return;
+        var reads = _latency.Summary();
+        var extra = _options.SummaryExtra?.Invoke();
+        if (string.IsNullOrEmpty(extra)) extra = null;
+        if (reads is null && extra is null) return;
+        // The extra starts with a bar that joins it to the reads; with no reads it begins the line.
+        var summary = reads is null ? extra![1..] : reads + extra;
         _log.Add(new LinkLogEntry(_slot, LinkEvent.Summary, 0, RequestKind.Query, ReplyStatus.Ok, _summarisedAt,
             TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(summary)));
     }

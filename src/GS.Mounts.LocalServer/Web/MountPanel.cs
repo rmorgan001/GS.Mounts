@@ -661,8 +661,9 @@ public sealed class MountPanel(
 
     public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond)
     {
+        var received = session.Clock.GetTimestamp();
         Ui("PulseGuide", Invariant($"{direction}|{milliseconds}|{degreesPerSecond}"), direct: true);
-        Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond));
+        Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond, received));
     }
 
     private void Command(Action<PointingLayer> command) => session.Command(command);

@@ -78,6 +78,9 @@ public sealed class FakePulses : IPulseControl
 
     public List<(Axis Axis, double Rate, int Milliseconds)> Started { get; } = [];
 
+    /// <summary>The time each start was told the request arrived and the lock was held, by the clock.</summary>
+    public List<(long Received, long Locked)> Stamps { get; } = [];
+
     public int Cancelled { get; private set; }
 
     /// <summary>A pulse that will not end.</summary>
@@ -85,10 +88,13 @@ public sealed class FakePulses : IPulseControl
 
     public bool IsPulsing(Axis axis) => _busy[(int)axis];
 
-    public void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0)
+    public void Pulse(
+        Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0,
+        long receivedTicks = 0, long lockedTicks = 0)
     {
         if (_busy[(int)axis]) throw new InvalidOperationException("busy");
         Started.Add((axis, guideRateDegreesPerSecond, milliseconds));
+        Stamps.Add((receivedTicks, lockedTicks));
         _busy[(int)axis] = true;
     }
 

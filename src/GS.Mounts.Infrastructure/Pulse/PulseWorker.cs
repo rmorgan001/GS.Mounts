@@ -33,8 +33,13 @@ public sealed class PulseWorker : IDisposable
 
     private static readonly TimeSpan ReplyTimeout = TimeSpan.FromSeconds(5);
 
-    private sealed class Job(double rate, int milliseconds, int backlash)
+    private sealed class Job(double rate, int milliseconds, int backlash, long received, long locked, long queued)
     {
+        public long Received { get; } = received;
+        public long Locked { get; } = locked;
+        public long Queued { get; } = queued;
+        public long Woke { get; set; }
+        public long Sent { get; set; }
         public int Backlash { get; } = backlash;
         public double Rate { get; } = rate;
         public int Milliseconds { get; } = milliseconds;
@@ -116,7 +121,14 @@ public sealed class PulseWorker : IDisposable
     /// </summary>
     /// <exception cref="InvalidOperationException">A pulse is already running, or the worker has stopped.</exception>
     /// <exception cref="MountException">The start command failed.</exception>
-    public void Pulse(double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0)
+    /// <param name="guideRateDegreesPerSecond">Signed rate added to tracking.</param>
+    /// <param name="milliseconds">How long the pulse lasts, backlash included.</param>
+    /// <param name="backlashMilliseconds">The part of that added to take up backlash.</param>
+    /// <param name="receivedTicks">When the request arrived, by the clock; 0 if not known.</param>
+    /// <param name="lockedTicks">When the lock was held, by the clock; 0 if not known.</param>
+    public void Pulse(
+        double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0, long receivedTicks = 0,
+        long lockedTicks = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(milliseconds);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(milliseconds, MaximumMilliseconds);
@@ -127,7 +139,10 @@ public sealed class PulseWorker : IDisposable
             if (_stopping) throw new InvalidOperationException($"The {_axis} pulse worker has stopped");
             if (_job is not null) throw new InvalidOperationException($"A pulse is already active on {_axis}");
             if (milliseconds == 0) return;
-            _job = job = new Job(guideRateDegreesPerSecond, milliseconds, backlashMilliseconds);
+            // One reading of the clock, and nothing else, before the worker is woken.
+            _job = job = new Job(
+                guideRateDegreesPerSecond, milliseconds, backlashMilliseconds, receivedTicks, lockedTicks,
+                _clock.GetTimestamp());
             Idle.Reset();
         }
         _ready.Set();
@@ -166,8 +181,10 @@ public sealed class PulseWorker : IDisposable
         while (true)
         {
             _ready.WaitOne();
+            var woke = _clock.GetTimestamp();
             Job? job;
             lock (_gate) job = _job;
+            if (job is not null) job.Woke = woke;
             if (job is not null) Execute(job);
             lock (_gate)
             {
@@ -239,6 +256,7 @@ public sealed class PulseWorker : IDisposable
                 return;
             }
             var startArrival = Arrival(start[0]);
+            job.Sent = start[0].SendEndTicks;
             job.Started.Set();
 
             // Send early by the wire time, assuming the restore is the same size as the start.
@@ -262,7 +280,8 @@ public sealed class PulseWorker : IDisposable
         finally
         {
             var record = new PulseRecord(
-                _axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash, refused, elapsed);
+                _axis, job.Milliseconds, actual, job.Rate, rejected, job.Backlash, refused, elapsed,
+                job.Received, job.Locked, job.Queued, job.Woke, job.Sent);
             LastPulse = record;
             lock (_gate)
             {

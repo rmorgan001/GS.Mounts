@@ -70,6 +70,12 @@ public sealed record MountLinkOptions
     /// <summary>How often the log is told how fast each read is answered; null never.</summary>
     public TimeSpan? SummaryInterval { get; init; }
 
+    /// <summary>
+    /// More for the summary line, such as the guide pulse timings, starting with a bar; null or empty adds nothing.
+    /// Called on the link thread, so it must not block.
+    /// </summary>
+    public Func<string?>? SummaryExtra { get; init; }
+
     /// <summary>Submits the driver's emergency stop when the link faults. Called on the link thread.</summary>
     public Action? EmergencyStop { get; init; }
 

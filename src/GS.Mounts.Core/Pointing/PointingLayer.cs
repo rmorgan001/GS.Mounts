@@ -1839,8 +1839,13 @@ public sealed class PointingLayer : IDisposable
     /// <param name="direction">The way to guide.</param>
     /// <param name="milliseconds">How long for.</param>
     /// <param name="degreesPerSecond">A speed for this pulse only; null guides at the guide rate.</param>
-    public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond = null)
+    /// <param name="receivedTicks">
+    /// When the request reached the server, by the slot's clock, for the pulse timings; 0 takes the time of this call.
+    /// </param>
+    public void PulseGuide(
+        GuideDirection direction, int milliseconds, double? degreesPerSecond = null, long receivedTicks = 0)
     {
+        if (receivedTicks == 0) receivedTicks = _time.GetTimestamp();
         Require(Can.CanPulseGuide, nameof(PulseGuide));
         if (!Enum.IsDefined(direction))
             throw new ArgumentOutOfRangeException(nameof(direction), direction, "Unknown guide direction");
@@ -1848,7 +1853,12 @@ public sealed class PointingLayer : IDisposable
         // Noted before anything can refuse it: a pulse that was not run has still arrived.
         var at = _time.GetUtcNow().UtcTicks;
         Interlocked.Exchange(ref _pulseArrived[(int)direction], at);
-        if (!_tracking) Interlocked.Exchange(ref _pulseRefused, at);
+        var axisOfPulse = direction is GuideDirection.North or GuideDirection.South ? Axis.Axis2 : Axis.Axis1;
+        if (!_tracking)
+        {
+            Interlocked.Exchange(ref _pulseRefused, at);
+            PulseUntimed?.Invoke(new UntimedPulse(axisOfPulse, UntimedPulseKind.Refused, receivedTicks, 0));
+        }
         lock (_commands)
         {
             RequireStill(nameof(PulseGuide));
@@ -1861,6 +1871,9 @@ public sealed class PointingLayer : IDisposable
             }
             if (!_tracking) throw new InvalidOperationException("PulseGuide needs tracking to be on");
             if (milliseconds == 0) return;
+            // A pulse that is refused below is counted, though it is not timed.
+            var untimed = (UntimedPulseKind kind, long locked) =>
+                PulseUntimed?.Invoke(new UntimedPulse(axisOfPulse, kind, receivedTicks, locked));
 
             var declination = direction is GuideDirection.North or GuideDirection.South;
             var axis = declination ? Axis.Axis2 : Axis.Axis1;
@@ -1876,9 +1889,12 @@ public sealed class PointingLayer : IDisposable
                     var altitude = ToHorizontalAfter(axis, step);
                     if (_options.MinimumAltitudeDegrees is { } lowest && altitude.Now >= lowest
                         && altitude.Then < lowest)
+                    {
+                        untimed(UntimedPulseKind.Refused, 0);
                         throw new InvalidOperationException("The pulse would pass the horizon limit");
+                    }
                 }
-                PulseTarget(axis, positive ? rate : -rate, TimeSpan.FromMilliseconds(milliseconds));
+                PulseTarget(axis, positive ? rate : -rate, TimeSpan.FromMilliseconds(milliseconds), receivedTicks);
             }
             else
             {
@@ -1899,20 +1915,39 @@ public sealed class PointingLayer : IDisposable
                 if (length < least)
                 {
                     Note("PulseGuide", $"leftOut|{length}|{least}", NoteLevel.Data, ofMount: true);
+                    untimed(UntimedPulseKind.Refused, 0);
                     return;
                 }
                 // A guiding pulse moves arc seconds; one at a chosen speed can move degrees, so its end is checked.
-                if (degreesPerSecond is not null) RequireWithinLimits(axis, signed * milliseconds / 1000.0);
+                if (degreesPerSecond is not null)
+                {
+                    try
+                    {
+                        RequireWithinLimits(axis, signed * milliseconds / 1000.0);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        untimed(UntimedPulseKind.Refused, 0);
+                        throw;
+                    }
+                }
                 // So that Update cannot send a tracking rate while the pulse is starting.
                 lock (_apply)
                 {
+                    var locked = _time.GetTimestamp();
                     Superseded(axis);
-                    _pulses.Pulse(axis, signed, length, length - milliseconds);
+                    _pulses.Pulse(axis, signed, length, length - milliseconds, receivedTicks, locked);
                     if (declination && signed != 0) _lastDecPulsePositive = signed > 0;
                 }
             }
         }
     }
+
+    /// <summary>
+    /// Raised, on the calling thread, for a guide pulse that did not go to a pulse worker: one refused or left out,
+    /// and each altazimuth pulse. The pulse timings count these.
+    /// </summary>
+    public event Action<UntimedPulse>? PulseUntimed;
 
     // Which way an equatorial axis turns to go north or east (as GSServer PulseGuide).
     private int AxisSign(Axis axis, bool positive)
@@ -1951,10 +1986,11 @@ public sealed class PointingLayer : IDisposable
         return (here, then.AltitudeDegrees);
     }
 
-    private void PulseTarget(Axis axis, double rate, TimeSpan duration)
+    private void PulseTarget(Axis axis, double rate, TimeSpan duration, long receivedTicks)
     {
         lock (_apply)
         {
+            PulseUntimed?.Invoke(new UntimedPulse(axis, UntimedPulseKind.Target, receivedTicks, _time.GetTimestamp()));
             if (AltAzPulsing(axis)) throw new InvalidOperationException($"A pulse is already active on {axis}");
             if (_tracker is null) NewTracker(null);
             var amount = rate * duration.TotalSeconds;

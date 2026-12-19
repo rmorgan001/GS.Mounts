@@ -29,9 +29,15 @@ namespace GS.Mounts.Infrastructure.Pulse;
 /// <param name="BacklashMilliseconds">The part of the length added to take up backlash.</param>
 /// <param name="Refused">The mount refused the start, or did not answer it.</param>
 /// <param name="ElapsedMilliseconds">How long the pulse took, where that is not its actual length.</param>
+/// <param name="ReceivedTicks">When the request reached the server, by the slot's clock; 0 if not taken.</param>
+/// <param name="LockedTicks">When the pointing layer held the lock the start needs; 0 if not taken.</param>
+/// <param name="QueuedTicks">When the job was handed to the worker; 0 if it never was.</param>
+/// <param name="WokeTicks">When the worker thread woke for it; 0 if it did not.</param>
+/// <param name="SentTicks">When the start command left for the mount; 0 if it was not sent.</param>
 public sealed record PulseRecord(
     Axis Axis, int RequestedMilliseconds, double ActualMilliseconds, double GuideRateDegreesPerSecond, bool Rejected,
-    int BacklashMilliseconds = 0, bool Refused = false, double? ElapsedMilliseconds = null);
+    int BacklashMilliseconds = 0, bool Refused = false, double? ElapsedMilliseconds = null,
+    long ReceivedTicks = 0, long LockedTicks = 0, long QueuedTicks = 0, long WokeTicks = 0, long SentTicks = 0);
 
 /// <summary>How a cancelled pulse ends.</summary>
 public enum PulseEnd

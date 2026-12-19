@@ -439,9 +439,13 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         set => Set(nameof(GuideRateDeclination), value, () => Move(layer => layer.GuideRateDeclination = value));
     }
 
-    public void PulseGuide(GuideDirections Direction, int Duration) => Motion(nameof(PulseGuide),
-        Text($"{Direction},{Duration}"),
-        layer => layer.PulseGuide((GuideDirection)(int)Direction, Duration));
+    public void PulseGuide(GuideDirections Direction, int Duration)
+    {
+        // Before anything else: the time the request arrived, for the pulse timings.
+        var received = Context.Clock.GetTimestamp();
+        Motion(nameof(PulseGuide), Text($"{Direction},{Duration}"),
+            layer => layer.PulseGuide((GuideDirection)(int)Direction, Duration, receivedTicks: received));
+    }
 
     // ---- Pier side ---------------------------------------------------------------------------------------
 

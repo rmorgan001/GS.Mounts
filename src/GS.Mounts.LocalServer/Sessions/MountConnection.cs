@@ -34,6 +34,9 @@ namespace GS.Mounts.LocalServer.Sessions;
 public sealed record ActiveMount(
     IMountDriver Driver, IMountLink Link, MountStateService State, PointingLayer Layer)
 {
+    /// <summary>How long guide pulses took to reach the mount, for each axis.</summary>
+    public required PulseTimingRecorder PulseTimings { get; init; }
+
     /// <summary>How fast the axes are turning, from the positions read.</summary>
     public AxisSpeedMeter Speeds { get; } = new();
 
@@ -136,9 +139,11 @@ internal sealed class MountConnection : IDisposable
                 ?? throw new SlotNotConfiguredException($"{SlotLabel.ChooserName(_slot)} has no connection chosen — open Setup"));
             _teardown.Push(transport.Dispose);
         }
+        var pulseTimings = new PulseTimingRecorder(_services.Clock);
         var link = new MountLink(_slot, transport, _services.Clock, _services.LinkLog, _services.Claims,
             new MountLinkOptions
             {
+                SummaryExtra = pulseTimings.Summary,
                 EmergencyStop = driver.EmergencyStopAll, Safety = driver as IStopSafety,
                 ReopenAttempts = settings.ReconnectAttempts,
                 ReplyWaitFloor = device.ReplyWaitFloor, SummaryInterval = TimeSpan.FromMinutes(1)
@@ -177,6 +182,7 @@ internal sealed class MountConnection : IDisposable
             worker.Completed += (_, pulse) =>
             {
                 _records.Pulse(pulse, layer!.Options.DecBacklashSteps, ended: true);
+                pulseTimings.Add(pulse);
                 var entry = new PulseEntry(
                     _slot, pulse.Axis,
                     _services.Time.GetUtcNow().UtcDateTime.AddMilliseconds(-(pulse.ElapsedMilliseconds ?? pulse.ActualMilliseconds)),
@@ -194,6 +200,7 @@ internal sealed class MountConnection : IDisposable
 
         layer = new PointingLayer(options, driver, state.ReadFreshPosition, _services.Time,
             (delay, token) => !token.WaitHandle.WaitOne(delay), pulses, _services.Celestial, driver as IHomeSensor);
+        layer.PulseUntimed += pulseTimings.Add;
         _teardown.Push(layer.Dispose);
         _teardown.Push(state.Dispose);
         state.Attach(layer);
@@ -310,7 +317,7 @@ internal sealed class MountConnection : IDisposable
             // Taken down first: it asks the mount things.
             _teardown.Push(correction.Dispose);
         }
-        var mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction };
+        var mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction, PulseTimings = pulseTimings };
         _mount = mount;
         state.Changed += (_, s) => mount.Speeds.Add(
             s, layer.Options.BaseRates.For(s.TrackingRate), layer.Options.Geometry.Mode == AlignmentMode.AltAz);
