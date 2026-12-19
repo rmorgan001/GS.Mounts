@@ -354,6 +354,11 @@ internal static class Server
             });
 
             using var waiter = new HighResolutionWaiter(clock);
+            // One for the server: it writes the process part of the once-a-minute Summary line.
+            using var processSampler = new Infrastructure.Diagnostics.ProcessSampler(
+                clock, Infrastructure.Diagnostics.ProcessSampler.Read, Environment.ProcessorCount,
+                line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line,
+                    "Summary")).Start();
             var pulses = new PulseHistory();
             using var clockSync = new Health.WindowsClockSync();
             using var speech = new Voice.WindowsSpeech();
