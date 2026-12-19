@@ -423,7 +423,7 @@ internal static class Server
             sites.Monitor = monitor;
             var slotDirectory = new SlotDirectory(slots, settings, pulses, sites, monitor);
             using var gamepad = new Gamepad.GamepadController(
-                settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()));
+                settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()), monitor);
             using var looking = new Gamepad.GamepadLoop(gamepad);
             var access = new AccessPin(secrets, TimeProvider.System,
                 line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0, line));

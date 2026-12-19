@@ -19,8 +19,12 @@ using GS.Mounts.Abstractions.Settings;
 namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>The server's gamepad: which mount it drives, which pad, and each action's button.</summary>
-public sealed class GamepadViewModel(ISettingsService settings, IGamepadControl control)
+public sealed class GamepadViewModel(
+    ISettingsService settings, IGamepadControl control, GS.Mounts.Abstractions.Monitoring.IMonitor? monitor = null)
 {
+    private void Note(string command, string detail = "") =>
+        GS.Mounts.Abstractions.Monitoring.UiLog.Write(monitor, 0, command, detail);
+
     public static IReadOnlyList<GamepadAction> Actions { get; } = Enum.GetValues<GamepadAction>();
 
     public bool On => settings.Server.GamepadOn;
@@ -39,26 +43,53 @@ public sealed class GamepadViewModel(ISettingsService settings, IGamepadControl 
     /// <summary>The action that lost its button to the last one learned, or null.</summary>
     public GamepadAction? LostButton => control.LostButton;
 
-    public void SetOn(bool on) => settings.UpdateServer(settings.Server with { GamepadOn = on });
+    public void SetOn(bool on)
+    {
+        settings.UpdateServer(settings.Server with { GamepadOn = on });
+        Note("GamepadOn", on ? "on" : "off");
+    }
 
-    public void ChooseMount(int mount) => settings.UpdateServer(settings.Server with { GamepadMount = mount });
+    public void ChooseMount(int mount)
+    {
+        settings.UpdateServer(settings.Server with { GamepadMount = mount });
+        Note("GamepadMount", mount.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
 
-    public void ChooseDevice(string? device) =>
+    public void ChooseDevice(string? device)
+    {
         settings.UpdateServer(settings.Server with { GamepadDevice = string.IsNullOrEmpty(device) ? null : device });
+        Note("GamepadDevice", string.IsNullOrEmpty(device) ? "any" : device);
+    }
 
     /// <summary>The button an action has, or null.</summary>
     public string? ButtonOf(GamepadAction action) => settings.Server.GamepadButtons.GetValueOrDefault(action.ToString());
 
-    public void Learn(GamepadAction action) => control.BeginLearn(action);
-
-    public void CancelLearn() => control.CancelLearn();
-
-    public void Clear(GamepadAction action) => settings.UpdateServer(settings.Server with
+    public void Learn(GamepadAction action)
     {
-        GamepadButtons = settings.Server.GamepadButtons.Where(m => m.Key != action.ToString())
-            .ToDictionary(m => m.Key, m => m.Value)
-    });
+        control.BeginLearn(action);
+        Note("GamepadLearn", action.ToString());
+    }
+
+    public void CancelLearn()
+    {
+        control.CancelLearn();
+        Note("GamepadLearnCancelled");
+    }
+
+    public void Clear(GamepadAction action)
+    {
+        settings.UpdateServer(settings.Server with
+        {
+            GamepadButtons = settings.Server.GamepadButtons.Where(m => m.Key != action.ToString())
+                .ToDictionary(m => m.Key, m => m.Value)
+        });
+        Note("GamepadClear", action.ToString());
+    }
 
     /// <summary>Puts the usual mapping back.</summary>
-    public void ResetButtons() => settings.UpdateServer(settings.Server with { GamepadButtons = GamepadDefaults.Buttons() });
+    public void ResetButtons()
+    {
+        settings.UpdateServer(settings.Server with { GamepadButtons = GamepadDefaults.Buttons() });
+        Note("GamepadResetButtons");
+    }
 }

@@ -25,7 +25,9 @@ namespace GS.Mounts.LocalServer.Gamepad;
 /// The one gamepad of the server. Its buttons are mapped once for every mount, and the mount it drives is chosen,
 /// since a pad cannot be shared. The buttons act as the hand control's do.
 /// </summary>
-public sealed class GamepadController(ISettingsService settings, ISlotDirectory slots, IGamepadDevice device)
+public sealed class GamepadController(
+    ISettingsService settings, ISlotDirectory slots, IGamepadDevice device,
+    GS.Mounts.Abstractions.Monitoring.IMonitor? monitor = null)
     : IGamepadControl, IDisposable
 {
     // North and south drive axis 2; east and west drive axis 1; a diagonal drives both, as the hand control's pad.
@@ -119,6 +121,7 @@ public sealed class GamepadController(ISettingsService settings, ISlotDirectory 
             .ToDictionary(m => m.Key, m => m.Value);
         map[action.ToString()] = button;
         settings.UpdateServer(settings.Server with { GamepadButtons = map });
+        GS.Mounts.Abstractions.Monitoring.UiLog.Write(monitor, 0, "GamepadLearned", $"{action}|{button}");
         Learning = null;
     }
 

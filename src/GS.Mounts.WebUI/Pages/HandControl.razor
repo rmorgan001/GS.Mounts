@@ -103,7 +103,7 @@
     {
         if (Services.GetService(typeof(GS.Mounts.Abstractions.Gamepad.IGamepadControl)) is GS.Mounts.Abstractions.Gamepad.IGamepadControl control
             && Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) is GS.Mounts.Abstractions.Settings.ISettingsService settings)
-            _gamepad = new GamepadViewModel(settings, control);
+            _gamepad = new GamepadViewModel(settings, control, Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor);
     }
 
     private void UseGamepad()
