@@ -1095,7 +1095,8 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : throw new FormatException($"{name} must be a number");
 
     // A stop that follows by itself leaves any message where the user can read it.
-    private bool Try(Action action, bool keepMessage = false, bool announce = true)
+    private bool Try(Action action, bool keepMessage = false, bool announce = true,
+        [System.Runtime.CompilerServices.CallerMemberName] string command = "")
     {
         try
         {
@@ -1108,6 +1109,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         {
             // Whatever refused the command, the message is for the person who gave it.
             ErrorMessage = e.Message;
+            // Logged too, as an error: what is spoken and shown is otherwise gone.
+            try { _panel.NoteFailure(command, e); }
+            catch (Exception) { /* the log must not hide the message */ }
             if (announce) _panel.Announce(MountAnnouncement.Refused);
         }
         Refresh();

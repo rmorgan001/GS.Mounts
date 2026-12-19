@@ -366,6 +366,14 @@ public sealed class MountPanel(
         });
     }
 
+    public void NoteFailure(string command, Exception error)
+    {
+        if (monitor is null) return;
+        Attempt(() => monitor.Log(
+            MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Error, session.Slot,
+            $"{error.GetType().Name}: {error.Message}", command));
+    }
+
     public void NoteView(string what, string detail = "") => UiLog.Data(monitor, session.Slot, what, detail);
 
     public void NoteHandStop(Axis axis)

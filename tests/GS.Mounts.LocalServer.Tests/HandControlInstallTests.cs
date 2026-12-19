@@ -91,6 +91,15 @@ public sealed class HandControlInstallTests : IDisposable
         script.ShouldContain("letSleep();");
     }
 
+    // Park is drawn again after Unpark; a button drawn later is only bound if the page binds after every drawing.
+    [Fact]
+    public void The_page_binds_its_buttons_after_every_drawing()
+    {
+        var page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+
+        page.ShouldContain("gsmHc.bind");
+    }
+
     [Fact]
     public async Task Stop_and_Space_ask_first_with_no_hold()
     {

@@ -353,4 +353,7 @@ public interface IMountPanel
 
     /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>
     void NoteView(string what, string detail = "") { }
+
+    /// <summary>A command from the pages failed: logged as an error, with what was asked and why it failed.</summary>
+    void NoteFailure(string command, Exception error) { }
 }
