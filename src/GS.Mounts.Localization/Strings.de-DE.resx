@@ -1940,18 +1940,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HcEmergencyStop" xml:space="preserve">
     <value>Notstopp</value>
   </data>
-  <data name="HcEmergencyTitle" xml:space="preserve">
-    <value>Alles an dieser Montierung stoppen?</value>
-  </data>
-  <data name="HcEmergencyText" xml:space="preserve">
-    <value>Die Bewegung stoppt und die Nachführung wird ausgeschaltet. Nichts startet von selbst wieder, bis Sie die Nachführung einschalten.</value>
-  </data>
-  <data name="HcStopEverything" xml:space="preserve">
-    <value>Alles stoppen</value>
-  </data>
-  <data name="HcEmergencyHold" xml:space="preserve">
-    <value>Stopp 2 Sekunden halten: Notstopp</value>
-  </data>
   <data name="HcGuidingActive" xml:space="preserve">
     <value>Nachführung aktiv</value>
   </data>

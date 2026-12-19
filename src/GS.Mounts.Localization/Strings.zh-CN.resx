@@ -1940,18 +1940,6 @@
   <data name="HcEmergencyStop" xml:space="preserve">
     <value>紧急停止</value>
   </data>
-  <data name="HcEmergencyTitle" xml:space="preserve">
-    <value>停止此赤道仪上的一切？</value>
-  </data>
-  <data name="HcEmergencyText" xml:space="preserve">
-    <value>运动将停止，跟踪将关闭。在您重新开启跟踪之前，不会自动重新开始。</value>
-  </data>
-  <data name="HcStopEverything" xml:space="preserve">
-    <value>全部停止</value>
-  </data>
-  <data name="HcEmergencyHold" xml:space="preserve">
-    <value>按住停止 2 秒：紧急停止</value>
-  </data>
   <data name="HcGuidingActive" xml:space="preserve">
     <value>正在导星</value>
   </data>
