@@ -1351,3 +1351,31 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .horizon-plot .compass { fill: var(--moon); font-size: 9px; font-weight: 700; }
 table.horizon-rows { width: auto; margin: .4rem 0; }
 table.horizon-rows input { width: 7rem; }
+
+/* The drift alignment card. */
+.drift-alignment { display: flex; flex-direction: column; gap: 8px; }
+.drift-alignment p { margin: 0; }
+.drift-header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .85rem; }
+.drift-link { font-weight: 700; }
+.drift-link.link-guiding, .drift-link.link-connected { color: var(--green); }
+.drift-link.link-starlost { color: var(--red); }
+.drift-link.link-off { opacity: .7; }
+.drift-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.drift-stage { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; }
+.drift-stage.current { border-color: var(--green); }
+.drift-stage h4 { margin: 0 0 2px; }
+.drift-stage .drift-last { font-size: .85rem; opacity: .85; }
+.drift-readout { font-size: 1.15rem; font-weight: 700; }
+.drift-readout.ok { color: var(--green); }
+.drift-note.problem { color: var(--red); }
+.drift-phd-message, .drift-fit, .drift-progress { font-size: .85rem; opacity: .85; }
+.drift-confirm { border: 1px solid var(--green); border-radius: var(--radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.drift-plot-wrap { display: flex; flex-direction: column; gap: 2px; }
+.drift-plot { width: 100%; height: auto; max-height: 16rem; }
+.drift-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
+.drift-plot .zero { stroke: var(--line-strong); stroke-width: .6; stroke-dasharray: 3 3; }
+.drift-plot .fit { stroke: var(--green); stroke-width: 1.6; }
+.drift-plot .sample { fill: var(--moon); }
+.drift-plot .tick { fill: var(--moon); font-size: 8px; opacity: .8; }
+.drift-options { display: flex; flex-direction: column; gap: 8px; }
+

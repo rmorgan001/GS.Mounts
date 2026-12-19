@@ -1,0 +1,47 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* Declination offset against time for the measurement, with the fitted line. Its sign depends on the camera, so only
+   the slope of the line means anything. *@
+@{
+    var plot = DriftPlotView.Of(State, Settings);
+    const double w = 300, h = 120;
+    var zero = plot.At(0, 0, w, h).Y;
+    var label = Text["DriftPlotLabel", Text["DriftPlotY"], Text["DriftPlotX"]].Value;
+}
+<svg class="drift-plot" viewBox="-34 -6 346 146" role="img" aria-label="@label">
+    <rect class="frame" x="0" y="0" width="@F(w)" height="@F(h)" />
+    <line class="zero" x1="0" y1="@F(zero)" x2="@F(w)" y2="@F(zero)" />
+    @if (plot.Line is { } line)
+    {
+        var (a, b) = (plot.At(line.From.X, line.From.Y, w, h), plot.At(line.To.X, line.To.Y, w, h));
+        <line class="fit" x1="@F(a.X)" y1="@F(a.Y)" x2="@F(b.X)" y2="@F(b.Y)" />
+    }
+    @foreach (var point in plot.Points)
+    {
+        var at = plot.At(point.X, point.Y, w, h);
+        <circle class="sample" cx="@F(at.X)" cy="@F(at.Y)" r="1.6" />
+    }
+    @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"6\" text-anchor=\"end\">{F1(plot.HighArcseconds)}</text>")
+    @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(h)}\" text-anchor=\"end\">{F1(plot.LowArcseconds)}</text>")
+    @((MarkupString)$"<text class=\"tick\" x=\"0\" y=\"{F(h + 11)}\">{F0(plot.FromSeconds)}</text>")
+    @((MarkupString)$"<text class=\"tick\" x=\"{F(w)}\" y=\"{F(h + 11)}\" text-anchor=\"end\">{F0(plot.ToSeconds)} s</text>")
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public DriftState State { get; set; } = DriftState.None;
+
+    [Parameter, EditorRequired]
+    public DriftSettings Settings { get; set; } = new();
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string F0(double value) => value.ToString("0", CultureInfo.InvariantCulture);
+
+    private static string F1(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+}

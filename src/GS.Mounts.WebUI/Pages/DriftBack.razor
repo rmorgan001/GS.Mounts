@@ -1,0 +1,111 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+
+@* Every setting the drift alignment uses. It changes a copy, which the card's Save writes and its Cancel drops. *@
+<div class="card-options drift-options">
+    <FieldHelp About="@Text["DriftHost"]" Note="@Text["TipDriftHost"]">
+        <label>@Text["DriftHost"]
+            <input type="text" name="driftHost" maxlength="255" value="@Draft.Phd2Host" @onchange="e => Change(Draft with { Phd2Host = e.Value?.ToString() ?? string.Empty })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftInstance"]" Note="@Text["TipDriftInstance"]">
+        <label>@Text["DriftInstance"]
+            <input type="number" name="driftInstance" min="1" max="100" step="1" value="@Draft.Phd2Instance"
+                   @onchange="e => Whole(e, v => Draft with { Phd2Instance = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftMinutes"]" Note="@Text["TipDriftMinutes"]">
+        <label>@Text["DriftMinutes"]
+            <input type="number" name="driftMinutes" min="@DriftSettings.LeastMinutes" max="@DriftSettings.MostMinutes" step="0.5"
+                   value="@Figure(Draft.MeasurementMinutes)" @onchange="e => Number(e, v => Draft with { MeasurementMinutes = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftAccuracy"]" Note="@Text["TipDriftAccuracy"]">
+        <label>@Text["DriftAccuracy"]
+            <input type="number" name="driftAccuracy" min="0.1" max="10" step="0.1" value="@Figure(Draft.TargetAccuracyArcminutes)"
+                   @onchange="e => Number(e, v => Draft with { TargetAccuracyArcminutes = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftTolerance"]" Note="@Text["TipDriftTolerance"]">
+        <label>@Text["DriftTolerance"]
+            <input type="number" name="driftTolerance" min="0" max="45" step="1" value="@Figure(Draft.AzimuthDecToleranceDegrees)"
+                   @onchange="e => Number(e, v => Draft with { AzimuthDecToleranceDegrees = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftSide"]" Note="@Text["TipDriftSide"]">
+        <label>@Text["DriftSide"]
+            <select name="driftSide" value="@Draft.Side" @onchange="e => Change(Draft with { Side = Pick<AltitudeSide>(e) })">
+                <option value="@AltitudeSide.Auto">@Text["DriftSideAuto"]</option>
+                <option value="@AltitudeSide.East">@Text["DriftEast"]</option>
+                <option value="@AltitudeSide.West">@Text["DriftWest"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftHeight"]" Note="@Text["TipDriftHeight"]">
+        <label>@Text["DriftHeight"]
+            <input type="number" name="driftHeight" min="5" max="60" step="1" value="@Figure(Draft.AltitudeTargetDegrees)"
+                   @onchange="e => Number(e, v => Draft with { AltitudeTargetDegrees = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftConfirmEach"]" Note="@Text["TipDriftConfirmEach"]">
+        <label class="check"><input type="checkbox" name="driftConfirmEach" checked="@Draft.ConfirmEachSlew"
+                                    @onchange="e => Change(Draft with { ConfirmEachSlew = e.Value is true })" /> @Text["DriftConfirmEach"]</label>
+    </FieldHelp>
+    @if (!Draft.ConfirmEachSlew)
+    {
+        <p class="polar-error" role="note">@Text["DriftConfirmOffWarning"]</p>
+    }
+    <FieldHelp About="@Text["DriftSettlePixels"]" Note="@Text["TipDriftSettlePixels"]">
+        <label>@Text["DriftSettlePixels"]
+            <input type="number" name="driftSettlePixels" min="0.1" max="10" step="0.1" value="@Figure(Draft.SettlePixels)"
+                   @onchange="e => Number(e, v => Draft with { SettlePixels = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftSettleSeconds"]" Note="@Text["TipDriftSettleSeconds"]">
+        <label>@Text["DriftSettleSeconds"]
+            <input type="number" name="driftSettleSeconds" min="1" max="120" step="1" value="@Draft.SettleSeconds"
+                   @onchange="e => Whole(e, v => Draft with { SettleSeconds = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftSettleTimeout"]" Note="@Text["TipDriftSettleTimeout"]">
+        <label>@Text["DriftSettleTimeout"]
+            <input type="number" name="driftSettleTimeout" min="1" max="600" step="1" value="@Draft.SettleTimeoutSeconds"
+                   @onchange="e => Whole(e, v => Draft with { SettleTimeoutSeconds = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["DriftPlotWindow"]" Note="@Text["TipDriftPlotWindow"]">
+        <label>@Text["DriftPlotWindow"]
+            <input type="number" name="driftPlotWindow" min="0" max="10" step="0.5" value="@Figure(Draft.PlotWindowMinutes)"
+                   @onchange="e => Number(e, v => Draft with { PlotWindowMinutes = v })" />
+        </label>
+    </FieldHelp>
+</div>
+
+@code {
+    /// <summary>The copy being changed.</summary>
+    [Parameter, EditorRequired]
+    public DriftSettings Draft { get; set; } = new();
+
+    /// <summary>The copy was changed.</summary>
+    [Parameter, EditorRequired]
+    public Action<DriftSettings> Changed { get; set; } = _ => { };
+
+    private void Change(DriftSettings next) => Changed(next);
+
+    private static T Pick<T>(ChangeEventArgs e) where T : struct, Enum =>
+        Enum.TryParse<T>(e.Value?.ToString(), out var value) ? value : default;
+
+    // A box that is not a number is left for the save to refuse with its reason, rather than keeping the old figure
+    // while it shows nothing.
+    private void Number(ChangeEventArgs e, Func<double, DriftSettings> next) =>
+        Change(next(double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value : double.NaN));
+
+    private void Whole(ChangeEventArgs e, Func<int, DriftSettings> next) =>
+        Change(next(int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+            ? value : int.MinValue));
+
+    private static string Figure(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}
