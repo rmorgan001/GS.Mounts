@@ -52,6 +52,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>The transform that gives a star's apparent place.</summary>
     public GS.Mounts.Core.Astronomy.ICelestialTransform Celestial => services.Celestial;
 
+    /// <summary>The slot's clock, for stamping the time a request arrived.</summary>
+    public GS.Mounts.Abstractions.Timing.IMountClock Clock => services.Clock;
+
     private Infrastructure.Health.MountHealthService? _health;
 
     /// <summary>The slot's health, found each second from the first time it is asked for.</summary>

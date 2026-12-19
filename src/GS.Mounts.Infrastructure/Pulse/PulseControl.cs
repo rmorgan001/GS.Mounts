@@ -45,8 +45,10 @@ public sealed class PulseControl : IPulseControl, IDisposable
     public bool IsPulsing(Axis axis) => Worker(axis).IsPulsing;
 
     /// <inheritdoc />
-    public void Pulse(Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0) =>
-        Worker(axis).Pulse(guideRateDegreesPerSecond, milliseconds, backlashMilliseconds);
+    public void Pulse(
+        Axis axis, double guideRateDegreesPerSecond, int milliseconds, int backlashMilliseconds = 0,
+        long receivedTicks = 0, long lockedTicks = 0) =>
+        Worker(axis).Pulse(guideRateDegreesPerSecond, milliseconds, backlashMilliseconds, receivedTicks, lockedTicks);
 
     /// <inheritdoc />
     public void Cancel()

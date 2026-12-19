@@ -49,6 +49,24 @@ public sealed class PulseWorkerTests : IDisposable
     }
 
     [Fact]
+    public void A_pulse_carries_the_times_it_passed_each_point_in_order()
+    {
+        var received = _clock.GetTimestamp();
+        _clock.Advance(TimeSpan.FromMilliseconds(3));
+        var locked = _clock.GetTimestamp();
+
+        _worker.Pulse(0.002, 100, 0, received, locked);
+        var record = Finish();
+
+        record.ReceivedTicks.ShouldBe(received);
+        record.LockedTicks.ShouldBe(locked);
+        record.QueuedTicks.ShouldBeGreaterThanOrEqualTo(locked);
+        record.WokeTicks.ShouldBeGreaterThanOrEqualTo(record.QueuedTicks);
+        record.SentTicks.ShouldBeGreaterThan(0);
+        _clock.GetElapsedTime(record.ReceivedTicks, record.LockedTicks).TotalMilliseconds.ShouldBe(3, 1e-6);
+    }
+
+    [Fact]
     public void A_pulse_starts_waits_and_restores_for_exactly_its_length()
     {
         var begin = _clock.GetTimestamp();
