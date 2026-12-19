@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
