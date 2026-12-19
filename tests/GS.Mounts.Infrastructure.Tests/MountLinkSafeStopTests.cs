@@ -215,17 +215,16 @@ public sealed class MountLinkSafeStopTests : IDisposable
     public async Task A_stop_does_not_wait_for_a_poll_whose_reply_is_late()
     {
         Link((command, _) => command == "stop" ? AtRest : null, safety: false);
-        var poll = Request("poll", RequestKind.Poll, Lane.Normal, firstByteMs: 3000, retries: 0);
+        // A reply so late that the stop can only finish in time by not waiting for it: the poll would be waited for
+        // half a minute, and the stop must be done within the five seconds given, however busy the computer is.
+        var poll = Request("poll", RequestKind.Poll, Lane.Normal, firstByteMs: 30000, retries: 0);
         _link.Submit(poll);
         Wait(() => !_mount.Written.IsEmpty);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var stop = Request("stop", RequestKind.Stop);
         _link.Submit(stop);
 
         await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        // Well short of the three seconds the poll would be waited for, with room for a busy build computer.
-        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2));
         (await stop.Done.Task).IsOk.ShouldBeTrue();
         (await poll.Done.Task).IsOk.ShouldBeFalse();
         _link.State.ShouldBe(LinkState.Connected);
@@ -250,16 +249,23 @@ public sealed class MountLinkSafeStopTests : IDisposable
     [Fact]
     public async Task A_command_that_changes_the_mount_is_waited_for_whatever_is_to_be_stopped()
     {
-        Link((command, _) => command == "stop" ? AtRest : null, safety: false);
+        // Timed from the moment the set is written, which is when its wait begins: a busy computer that is slow to
+        // notice the write cannot make the stop seem to have come sooner than the set's wait allowed.
+        var written = new System.Diagnostics.Stopwatch();
+        Link((command, _) =>
+        {
+            if (command == "set") written.Start();
+            return command == "stop" ? AtRest : null;
+        }, safety: false);
         var set = Request("set", RequestKind.Set, Lane.Normal, firstByteMs: 300, retries: 0);
         _link.Submit(set);
         Wait(() => !_mount.Written.IsEmpty);
         var stop = Request("stop", RequestKind.Stop);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
 
         _link.Submit(stop);
-        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-        watch.Elapsed.ShouldBeGreaterThan(TimeSpan.FromMilliseconds(200));
+        // The set's wait is 300 ms; a little is allowed for the timer's coarseness.
+        written.Elapsed.ShouldBeGreaterThan(TimeSpan.FromMilliseconds(250));
     }
 }
