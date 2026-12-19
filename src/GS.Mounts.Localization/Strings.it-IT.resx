@@ -2526,4 +2526,58 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HcSwitchDo" xml:space="preserve"><value>Cambia</value></data>
   <data name="HcSwitchNotSetUp" xml:space="preserve"><value>La montatura {0} non è configurata sul server. Sul server apri Impostazioni, scegli un driver per la montatura {0} e salva.</value></data>
   <data name="HcSwitchNoAccess" xml:space="preserve"><value>La montatura {0} non ammette i telefoni. Sul server apri Impostazioni per la montatura {0}, spunta “Accesso telefono” nella scheda Accesso telefono e salva. La montatura deve essere disconnessa per cambiarlo.</value></data>
+  <data name="TourTopicSetupPage" xml:space="preserve"><value>Come funziona la pagina Impostazioni</value></data>
+  <data name="TourTopicSitesPage" xml:space="preserve"><value>Come funziona la pagina Siti</value></data>
+  <data name="TourSetupCardsTitle" xml:space="preserve"><value>Aprire e chiudere le schede</value></data>
+  <data name="TourSetupCardsBody" xml:space="preserve"><value>Le impostazioni sono in schede inizialmente chiuse. Fai clic sul titolo di una scheda per aprirla. I due pulsanti in alto aprono o chiudono tutte le schede insieme, e «Ripristina l’ordine delle schede» rimette le schede nel loro ordine abituale.</value></data>
+  <data name="TourSetupMountTitle" xml:space="preserve"><value>Questa montatura</value></data>
+  <data name="TourSetupMountBody" xml:space="preserve"><value>Il nome, il driver e il collegamento: una porta seriale con la sua velocità, oppure un indirizzo di rete e una porta. Qui ci sono anche: se i comandi grezzi sono ammessi, ogni quanto la montatura viene interrogata in movimento e da ferma, e la rifrazione. Per modificarli la montatura deve essere disconnessa.</value></data>
+  <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Avanzate</value></data>
+  <data name="TourSetupAdvancedBody" xml:space="preserve"><value>La tolleranza di salto di posizione e le impostazioni avanzate del driver. «Ripristina i valori predefiniti» le rimette com’erano, e le impostazioni del driver si aprono in una finestra a parte.</value></data>
+  <data name="TourSetupSiteTitle" xml:space="preserve"><value>Sito di osservazione</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Dove si trova la montatura: scegli un sito salvato, oppure inserisci tu latitudine, longitudine, altitudine e temperatura. «Salva come nuovo sito» li conserva per altre montature, e puoi lasciare che le applicazioni cambino il sito.</value></data>
+  <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescopio</value></data>
+  <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Il nome e la descrizione che i programmi ASCOM vedono per questa montatura. Lasciali come sono per usare il nome abituale.</value></data>
+  <data name="TourSetupCanTitle" xml:space="preserve"><value>Capacità della montatura</value></data>
+  <data name="TourSetupCanBody" xml:space="preserve"><value>Ciò che questa montatura dice ai programmi ASCOM di saper fare. Cambiale solo se un programma ha bisogno di una risposta diversa; «Ripristina» rimette le risposte del driver.</value></data>
+  <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Conferme e tasti</value></data>
+  <data name="TourSetupPromptsBody" xml:space="preserve"><value>Se chiedere conferma prima di parcheggiare o cercare la posizione iniziale, se chiedere della posizione iniziale al collegamento, se i tasti direzionali si disattivano durante un puntamento, e ogni quanto si aggiorna la posizione altazimutale.</value></data>
+  <data name="TourSetupTabsTitle" xml:space="preserve"><value>Schede visibili</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, Modello 3D, Statistiche, PEC e Polare. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
+  <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voce</value></data>
+  <data name="TourSetupVoiceBody" xml:space="preserve"><value>Attiva gli annunci vocali per questa montatura, con le parole da dire prima di ciascuno, quali tipi di annuncio fare, la voce e il suo volume. «Prova la voce» pronuncia un esempio.</value></data>
+  <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limiti</value></data>
+  <data name="TourSetupLimitsBody" xml:space="preserve"><value>Impedisce alla montatura di andare dove non deve: l’altezza minima, di quanto oltre il meridiano prima del ribaltamento, la sincronizzazione massima, la corsa degli assi e il limite di inseguimento al meridiano. Con i limiti disattivati, una montatura che insegue o si muove supera ogni limite.</value></data>
+  <data name="TourSetupRatesTitle" xml:space="preserve"><value>Velocità</value></data>
+  <data name="TourSetupRatesBody" xml:space="preserve"><value>Le velocità di guida e l’impulso minimo per ogni asse, le velocità di inseguimento (siderale, solare, lunare e King), lo scostamento di inseguimento in AR e la precisione del puntamento.</value></data>
+  <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Velocità di movimento</value></data>
+  <data name="TourSetupMoveRatesBody" xml:space="preserve"><value>Le velocità dei pulsanti direzionali, in gradi al secondo, e quali di esse scelgono i selettori di velocità della pulsantiera.</value></data>
+  <data name="TourSetupPulseRatesTitle" xml:space="preserve"><value>Velocità degli impulsi</value></data>
+  <data name="TourSetupPulseRatesBody" xml:space="preserve"><value>La velocità, la durata e l’intervallo di ogni impulso che la montatura può fare. «Ripristina» li rimette com’erano.</value></data>
+  <data name="TourSetupHealthTitle" xml:space="preserve"><value>Soglie di salute</value></data>
+  <data name="TourSetupHealthBody" xml:space="preserve"><value>Ogni controllo di salute ha un livello ambra e uno rosso. Superato l’ambra è un avviso, superato il rosso è un errore. «Ripristina i valori predefiniti» li rimette com’erano.</value></data>
+  <data name="TourSetupWatchdogTitle" xml:space="preserve"><value>Controllo dei client</value></data>
+  <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Sorveglia i programmi e le pagine che controllano questa montatura. Può fermare un MoveAxis dopo alcuni secondi e, quando nulla è stato usato per alcuni minuti, ti avvisa e poi agisce, ad esempio parcheggiando in una posizione scelta. Le pagine web possono contare come presenti, e un programma client terminato viene rilevato.</value></data>
+  <data name="TourSetupSaveTitle" xml:space="preserve"><value>Salvataggio</value></data>
+  <data name="TourSetupSaveBody" xml:space="preserve"><value>«Salva impostazioni» salva ogni modifica della pagina, «Annulla le modifiche» rimette quanto era salvato, e «Ripristina l’ordine delle schede» rimette le schede nel loro ordine abituale. Alcune modifiche richiedono la montatura disconnessa, e la pagina te lo dice.</value></data>
+  <data name="TourSitesTableTitle" xml:space="preserve"><value>I siti</value></data>
+  <data name="TourSitesTableBody" xml:space="preserve"><value>Ogni sito di osservazione: il nome, le coordinate (fai clic per vedere il luogo su una mappa), l’altitudine, quanti punti d’orizzonte ha e quali montature lo usano.</value></data>
+  <data name="TourSitesRowTitle" xml:space="preserve"><value>Modifica ed elimina</value></data>
+  <data name="TourSitesRowBody" xml:space="preserve"><value>Modifica apre il sito nel modulo sotto l’elenco. Elimina lo rimuove, e chiede prima conferma quando una montatura lo usa.</value></data>
+  <data name="TourSitesAddTitle" xml:space="preserve"><value>Aggiungi un sito</value></data>
+  <data name="TourSitesAddBody" xml:space="preserve"><value>Apre il modulo per un nuovo sito.</value></data>
+  <data name="TourSitesFormTitle" xml:space="preserve"><value>Il modulo del sito</value></data>
+  <data name="TourSitesFormBody" xml:space="preserve"><value>Aggiungi o Modifica apre un modulo con i dati del sito. I passi seguenti ne illuminano le parti, e vengono saltati finché il modulo è chiuso.</value></data>
+  <data name="TourSitesGpsTitle" xml:space="preserve"><value>GPS</value></data>
+  <data name="TourSitesGpsBody" xml:space="preserve"><value>Compila latitudine e longitudine da un ricevitore GPS su una porta seriale. La porta, la velocità e l’attesa usate vengono ricordate.</value></data>
+  <data name="TourSitesPlaceTitle" xml:space="preserve"><value>Nome e luogo</value></data>
+  <data name="TourSitesPlaceBody" xml:space="preserve"><value>Il nome, la latitudine, la longitudine, l’altitudine e la temperatura del sito. Latitudine e longitudine possono essere in gradi decimali o in gradi, primi e secondi, e l’altra forma compare sotto. «Mostra su Google Maps» apre il luogo in una mappa.</value></data>
+  <data name="TourSitesHorizonTitle" xml:space="preserve"><value>L’orizzonte</value></data>
+  <data name="TourSitesHorizonBody" xml:space="preserve"><value>Il cielo visto dall’alto, con l’orizzonte disegnato come un anello di altezze. Si usa un orizzonte piatto finché non aggiungi punti.</value></data>
+  <data name="TourSitesHorizonRowsTitle" xml:space="preserve"><value>Punti d’orizzonte</value></data>
+  <data name="TourSitesHorizonRowsBody" xml:space="preserve"><value>Ogni punto è un azimut (da 0 a 360°) e l’altezza dell’orizzonte in quel punto (da 0 a 90°). «Aggiungi punto» aggiunge una riga e «Rimuovi» ne toglie una.</value></data>
+  <data name="TourSitesImportTitle" xml:space="preserve"><value>Importa ed esporta</value></data>
+  <data name="TourSitesImportBody" xml:space="preserve"><value>«Importa file» legge un file d’orizzonte (.hrz, .txt o .csv), ed «Esporta file» salva i punti in un file.</value></data>
+  <data name="TourSitesSaveTitle" xml:space="preserve"><value>Salvataggio</value></data>
+  <data name="TourSitesSaveBody" xml:space="preserve"><value>Salva conserva il sito, e Annulla chiude il modulo senza di esso.</value></data>
 </root>

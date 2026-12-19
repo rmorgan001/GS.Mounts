@@ -228,11 +228,53 @@ public static partial class TourSteps
         new(".drift-card .tools button.turn", "DriftOptions", "mount/{slot}?tab=polar")
     ];
 
+    /// <summary>
+    /// A mount's Setup page: its cards, one by one, and the row of buttons that saves them. The page is the mount's own,
+    /// and a step for a card that is not on it is passed over.
+    /// </summary>
+    public static IReadOnlyList<TourStep> SetupPage { get; } =
+    [
+        new(".setup-all", "SetupCards", "mount/{slot}/setup"),
+        new("[data-card=\"mount\"]", "SetupMount", "mount/{slot}/setup"),
+        new("[data-card=\"advanced\"]", "SetupAdvanced", "mount/{slot}/setup"),
+        new("[data-card=\"site\"]", "SetupSite", "mount/{slot}/setup"),
+        new("[data-card=\"telescope\"]", "SetupTelescope", "mount/{slot}/setup"),
+        new("[data-card=\"can\"]", "SetupCan", "mount/{slot}/setup"),
+        new("[data-card=\"prompts\"]", "SetupPrompts", "mount/{slot}/setup"),
+        new("[data-card=\"tabs\"]", "SetupTabs", "mount/{slot}/setup"),
+        new("[data-card=\"voice\"]", "SetupVoice", "mount/{slot}/setup"),
+        new("[data-card=\"limits\"]", "SetupLimits", "mount/{slot}/setup"),
+        new("[data-card=\"rates\"]", "SetupRates", "mount/{slot}/setup"),
+        new("[data-card=\"moverates\"]", "SetupMoveRates", "mount/{slot}/setup"),
+        new("[data-card=\"pulserates\"]", "SetupPulseRates", "mount/{slot}/setup"),
+        new("[data-card=\"health\"]", "SetupHealth", "mount/{slot}/setup"),
+        new("[data-card=\"watchdog\"]", "SetupWatchdog", "mount/{slot}/setup"),
+        new(".row.actions.sticky", "SetupSave", "mount/{slot}/setup")
+    ];
+
+    /// <summary>
+    /// The Sites page: the list and its buttons, then the parts of the form that Add or Edit opens. The form's steps are
+    /// passed over while it is closed; the step between them, which lights nothing, says so.
+    /// </summary>
+    public static IReadOnlyList<TourStep> SitesPage { get; } =
+    [
+        new("table.sites", "SitesTable", "sites"),
+        new("table.sites td .row", "SitesRow", "sites"),
+        new(".sites-add", "SitesAdd", "sites"),
+        new("", "SitesForm", "sites"),
+        new(".site-gps", "SitesGps", "sites"),
+        new(".cards.actions section", "SitesPlace", "sites"),
+        new(".horizon-plot", "SitesHorizon", "sites"),
+        new(".horizon-rows", "SitesHorizonRows", "sites"),
+        new("label.button.file", "SitesImport", "sites"),
+        new(".site-save", "SitesSave", "sites")
+    ];
+
     /// <summary>The topics, in the order the Tour menu lists them.</summary>
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>

@@ -68,9 +68,13 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 
 30. **The texts are mine in German, French, Italian and Chinese**, using each language's own labels for the buttons they name (looked up from the resx files). Where a step title came out the same as English in a language, it was reworded, since the language test caps identical texts.
 
+31. **The Setup tour is "SetupPage" and goes through every card of a mount's Setup page** (16 steps: the card buttons, the 14 cards, the save row), on page `mount/{slot}/setup`. A test checks that the steps match the page's cards in order, so a new card without a step fails it. The text for each card was written from the labels the card holds, not from a spec.
+
+32. **The Sites tour is "SitesPage" (10 steps).** The form's steps (GPS, name and place, horizon, points, import and export, save) light parts that exist only while Add or Edit has the form open, so they are passed over while it is closed. A step with no selector says so. Three classes were added to Sites.razor for it: `sites-add`, `site-gps` and `site-save`. The step on the GPS button has the title "GPS" in every language, so it is on the language test's list of words that stay the same.
+
 ## Not done in this slice
 
-- Tours for the Setup tab and for the Sites page.
+- ~~Tours for the Setup tab and for the Sites page.~~ Built 2026-12-19 (see 31 and 32).
 - A full tour that chains pages and pop-out windows.
 - Reading the tour aloud in the browser for people viewing from a phone.
 - The phone topic checked on a real mount: in a browser test with stand-in parts the menu, the jump from page to page and back, the counter and Esc all worked, but the Setup and Phone alerts cards are not in that test host, so the five real steps have not been seen.

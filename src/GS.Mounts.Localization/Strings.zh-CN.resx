@@ -2526,4 +2526,58 @@
   <data name="HcSwitchDo" xml:space="preserve"><value>切换</value></data>
   <data name="HcSwitchNotSetUp" xml:space="preserve"><value>赤道仪 {0} 尚未在服务器上设置。请在服务器上打开“设置”，为赤道仪 {0} 选择驱动并保存。</value></data>
   <data name="HcSwitchNoAccess" xml:space="preserve"><value>赤道仪 {0} 不允许手机接入。请在服务器上打开赤道仪 {0} 的“设置”，在手机接入卡片中勾选“手机接入”并保存。更改时赤道仪必须处于断开状态。</value></data>
+  <data name="TourTopicSetupPage" xml:space="preserve"><value>Setup 页面如何使用</value></data>
+  <data name="TourTopicSitesPage" xml:space="preserve"><value>地点页面如何使用</value></data>
+  <data name="TourSetupCardsTitle" xml:space="preserve"><value>展开和折叠卡片</value></data>
+  <data name="TourSetupCardsBody" xml:space="preserve"><value>设置分成若干卡片，起初都是折叠的。点击卡片标题即可展开。顶部的两个按钮可一次展开或折叠所有卡片，“恢复卡片顺序”会把卡片恢复为通常的顺序。</value></data>
+  <data name="TourSetupMountTitle" xml:space="preserve"><value>这台赤道仪</value></data>
+  <data name="TourSetupMountBody" xml:space="preserve"><value>名称、驱动程序和连接方式：串口及其波特率，或网络地址和端口。这里还有：是否允许原始命令、赤道仪运动时和空闲时的轮询间隔，以及大气折射。更改这些设置时赤道仪必须处于断开状态。</value></data>
+  <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>高级</value></data>
+  <data name="TourSetupAdvancedBody" xml:space="preserve"><value>位置跳变容许值和驱动程序自带的高级设置。“恢复默认值”会把它们还原，驱动程序的设置会在单独的对话框中打开。</value></data>
+  <data name="TourSetupSiteTitle" xml:space="preserve"><value>观测地点</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。</value></data>
+  <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>望远镜</value></data>
+  <data name="TourSetupTelescopeBody" xml:space="preserve"><value>ASCOM 程序看到的这台赤道仪的名称和说明。保持原样即可使用通常的名称。</value></data>
+  <data name="TourSetupCanTitle" xml:space="preserve"><value>赤道仪功能</value></data>
+  <data name="TourSetupCanBody" xml:space="preserve"><value>这台赤道仪向 ASCOM 程序报告的功能。只有程序需要不同回答时才修改；“重置”会恢复驱动程序自己的回答。</value></data>
+  <data name="TourSetupPromptsTitle" xml:space="preserve"><value>提示和按键</value></data>
+  <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
+  <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：图表、Snap、3D 模型、统计、PEC 和极轴。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
+  <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
+  <data name="TourSetupVoiceBody" xml:space="preserve"><value>为这台赤道仪开启语音播报，可设置每条播报前的前缀、要播报的类型，以及声音和音量。“试听语音”会朗读一个示例。</value></data>
+  <data name="TourSetupLimitsTitle" xml:space="preserve"><value>限位</value></data>
+  <data name="TourSetupLimitsBody" xml:space="preserve"><value>防止赤道仪转到不该去的位置：最低高度、过中天多远后翻转、最大同步量、轴行程和过中天跟踪限位。关闭“限位”后，正在跟踪或移动的赤道仪会越过所有限位。</value></data>
+  <data name="TourSetupRatesTitle" xml:space="preserve"><value>速率</value></data>
+  <data name="TourSetupRatesBody" xml:space="preserve"><value>每个轴的导星速率和最小脉冲、跟踪速率（恒星、太阳、月球和 King）、赤经跟踪偏移以及转到目标的精度。</value></data>
+  <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>移动速率</value></data>
+  <data name="TourSetupMoveRatesBody" xml:space="preserve"><value>方向按钮使用的速度（度/秒），以及手动控制器的速度按钮选用其中的哪几档。</value></data>
+  <data name="TourSetupPulseRatesTitle" xml:space="preserve"><value>脉冲速率</value></data>
+  <data name="TourSetupPulseRatesBody" xml:space="preserve"><value>赤道仪可发出的每个脉冲的速率、持续时间和间隔。“重置”会将其还原。</value></data>
+  <data name="TourSetupHealthTitle" xml:space="preserve"><value>健康阈值</value></data>
+  <data name="TourSetupHealthBody" xml:space="preserve"><value>每项健康检查都有黄色和红色两个级别。超过黄色是警告，超过红色是错误。“恢复默认值”会将其还原。</value></data>
+  <data name="TourSetupWatchdogTitle" xml:space="preserve"><value>客户端看门狗</value></data>
+  <data name="TourSetupWatchdogBody" xml:space="preserve"><value>监视控制这台赤道仪的程序和页面。它可以在几秒后停止 MoveAxis；若几分钟内没有任何操作，它会先提醒你，再采取行动，例如停放到选定位置。可以把网页算作在场，并能察觉已退出的客户端程序。</value></data>
+  <data name="TourSetupSaveTitle" xml:space="preserve"><value>保存</value></data>
+  <data name="TourSetupSaveBody" xml:space="preserve"><value>“保存设置”会保存页面上的所有更改，“放弃更改”会恢复已保存的内容，“恢复卡片顺序”会把卡片恢复为通常的顺序。有些更改需要赤道仪处于断开状态，页面会告诉你。</value></data>
+  <data name="TourSitesTableTitle" xml:space="preserve"><value>地点列表</value></data>
+  <data name="TourSitesTableBody" xml:space="preserve"><value>每个观测地点：名称、坐标（点击可在地图上查看位置）、海拔、地平线点数以及使用它的赤道仪。</value></data>
+  <data name="TourSitesRowTitle" xml:space="preserve"><value>编辑和删除</value></data>
+  <data name="TourSitesRowBody" xml:space="preserve"><value>“编辑”会在列表下方的表单中打开该地点。“删除”会移除它，若有赤道仪在使用它，会先询问。</value></data>
+  <data name="TourSitesAddTitle" xml:space="preserve"><value>添加地点</value></data>
+  <data name="TourSitesAddBody" xml:space="preserve"><value>打开新地点的表单。</value></data>
+  <data name="TourSitesFormTitle" xml:space="preserve"><value>地点表单</value></data>
+  <data name="TourSitesFormBody" xml:space="preserve"><value>“添加”或“编辑”会打开地点详情表单。后面的步骤会高亮表单的各个部分，表单关闭时这些步骤会被跳过。</value></data>
+  <data name="TourSitesGpsTitle" xml:space="preserve"><value>GPS</value></data>
+  <data name="TourSitesGpsBody" xml:space="preserve"><value>从串口上的 GPS 接收器填入纬度和经度。所用的端口、速度和等待时间会被记住。</value></data>
+  <data name="TourSitesPlaceTitle" xml:space="preserve"><value>名称和位置</value></data>
+  <data name="TourSitesPlaceBody" xml:space="preserve"><value>地点的名称、纬度、经度、海拔和温度。纬度和经度可以用十进制度数或度分秒输入，另一种形式会显示在下方。“在 Google 地图中显示”会在地图中打开该位置。</value></data>
+  <data name="TourSitesHorizonTitle" xml:space="preserve"><value>地平线</value></data>
+  <data name="TourSitesHorizonBody" xml:space="preserve"><value>从上方看到的天空，地平线画成一圈高度。在添加点之前使用平坦的地平线。</value></data>
+  <data name="TourSitesHorizonRowsTitle" xml:space="preserve"><value>地平线点</value></data>
+  <data name="TourSitesHorizonRowsBody" xml:space="preserve"><value>每个点由方位角（0 到 360°）和该处地平线的高度（0 到 90°）组成。“添加点”会增加一行，“移除”会删除一行。</value></data>
+  <data name="TourSitesImportTitle" xml:space="preserve"><value>导入和导出</value></data>
+  <data name="TourSitesImportBody" xml:space="preserve"><value>“导入文件”读取地平线文件（.hrz、.txt 或 .csv），“导出文件”把这些点保存到文件。</value></data>
+  <data name="TourSitesSaveTitle" xml:space="preserve"><value>保存</value></data>
+  <data name="TourSitesSaveBody" xml:space="preserve"><value>“保存”会保留该地点，“取消”会关闭表单而不保留。</value></data>
 </root>
