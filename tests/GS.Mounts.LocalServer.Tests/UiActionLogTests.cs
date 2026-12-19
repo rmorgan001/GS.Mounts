@@ -128,6 +128,22 @@ public sealed class UiActionLogTests : IDisposable
     }
 
     [Fact]
+    public void A_view_note_is_data_for_the_slot_and_only_collected_while_the_monitor_wants_it()
+    {
+        var panel = new SlotDirectory(_h.Slots, _h.Settings, monitor: _log).Panel(1);
+
+        panel.NoteView("PolarOverlay", "opened");
+        _log.Lines.ShouldBeEmpty();
+
+        _log.Collect = true;
+        panel.NoteView("PolarOverlay", "opened");
+
+        var line = _log.Lines.ShouldHaveSingleItem();
+        (line.Device, line.Category, line.Type, line.Slot, line.Message)
+            .ShouldBe((MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Data, 1, "PolarOverlay|opened"));
+    }
+
+    [Fact]
     public void Changed_compares_lists_by_what_they_hold()
     {
         UiLog.Changed(new Pair([1, 2], "a"), new Pair([1, 2], "a")).ShouldBe("");
