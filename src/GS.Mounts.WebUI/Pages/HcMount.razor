@@ -11,6 +11,7 @@
 @inject CircuitOrigin Origin
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
 @using GS.Mounts.Abstractions.Ui
 @using Microsoft.JSInterop
 
@@ -45,9 +46,26 @@ else
 
         <section class="hc-status" aria-live="off">
             <div class="hc-bar" style="grid-column:1 / -1">
-                <a class="hc-name" href="hc?choose">@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot) · @state.DisplayName</a>
-                <span class="hc-dots"><span><span class="hc-dot ok"></span>@Text["HcPhoneLink"]</span>
+                @* Which mount this is, by its number alone; the full name is its tooltip. Choosing it lists the mounts a phone
+                   may use, each a link to that mount's hand control. *@
+                <details class="hc-name hc-mounts" open="@_slotMenu">
+                    <summary title="@GS.Mounts.Abstractions.SlotLabel.ChooserName(Slot) · @state.DisplayName" @onclick="() => _slotMenu = !_slotMenu" @onclick:preventDefault>@Slot</summary>
+                    <div class="hc-mounts-list" role="menu">
+                        @for (var number = 1; number <= GS.Mounts.Abstractions.Settings.SlotSettings.SlotCount; number++)
+                        {
+                            var n = number;
+                            <a href="hc/@n" role="menuitem" class="@(n == Slot ? "current" : null)" title="@GS.Mounts.Abstractions.SlotLabel.ChooserName(n)"
+                               @onclick="() => Switch(n)" @onclick:preventDefault>@n</a>
+                        }
+                    </div>
+                </details>
+                @* Each light is green while that one is connected to the mount: this phone as one of its clients, and the
+                   desktop (the server) with the mount itself. *@
+                <span class="hc-dots"><span><span class="hc-dot @(state.ConnectedHere ? "ok" : "bad")"></span>@Text["HcPhoneLink"]</span>
                     <span><span class="hc-dot @LinkClass(snap, stale)"></span>@Text["HcMountLink"]</span></span>
+                <button type="button" class="hc-connect@(state.ConnectedHere ? " connected" : "")" title="@Text[state.ConnectedHere ? "HintDisconnect" : "HintConnect"]"
+                        @onclick="() => _confirm = state.ConnectedHere ? PhoneAction.Disconnect : PhoneAction.Connect">@Text[state.ConnectedHere ? "Disconnect" : "Connect"]</button>
+                <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
                 @* What else can be looked at: a menu that opens over the page, with the choices always in it. *@
                 <details class="hc-view" open="@_menu">
                     <summary class="hc-view-open" title="@Text["HintHcView"]" @onclick="ToggleMenu" @onclick:preventDefault>@Text["HcView"]</summary>
@@ -59,7 +77,6 @@ else
                         }
                     </div>
                 </details>
-                <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
             </div>
             <div class="hc-state @(IsBad(state, snap) ? "bad" : "") @(stale ? "hc-stale" : "")">@StateWord(state, snap, slewing, parked, parking)</div>
             @if (snap is not null && connected)
@@ -99,10 +116,8 @@ else
         {
             @* The 3D model of the mount over the hand control, to look at: its options are on the mount's own pages. *@
             <section class="hc-3d" aria-label="@Text["Model3D"]">
-                <div class="hc-polar-bar">
-                    <h1>@Text["Model3D"]</h1>
-                    <button type="button" title="@Text["Close"]" @onclick="CloseModel">@Text["Close"]</button>
-                </div>
+                @* Over the model's corner, so that the model has the whole height. *@
+                <button type="button" class="hc-3d-close" title="@Text["Close"]" @onclick="CloseModel">@Text["Close"]</button>
                 <div class="cards dash">
                     <Model3DCard Slot="Slot" View="_view" ReadOnly="true" />
                 </div>
@@ -162,7 +177,7 @@ else
         <div class="hc-row">
             @if (parked)
             {
-                <button type="button" title="@Text["Unpark"]" class="hc-park" disabled="@(!connected)" @onclick="() => _view.UnparkCommand.Execute(null)">@Text["Unpark"]<small>@ParkLabel()</small></button>
+                <button type="button" title="@Text["Unpark"]" class="hc-park" disabled="@(!connected)" @onclick="() => _confirm = PhoneAction.Unpark">@Text["Unpark"]<small>@ParkLabel()</small></button>
             }
             else
             {
@@ -170,19 +185,59 @@ else
                         disabled="@(!connected || parking)">@(parking ? Text["HcParkTo", ParkLabel()] : Text["Park"])<small>@(parking ? "" : ParkLabel() + " · " + Text["HcParkHold"])</small></button>
             }
             <button type="button" title="@Text["Tracking"]" aria-pressed="@((snap?.Tracking ?? false).ToString().ToLowerInvariant())"
-                    disabled="@(!connected || parked || parking || slewing)" @onclick="() => _view.ToggleTrackingCommand.Execute(null)">@Text["Tracking"]<small>@(snap is { Tracking: true } ? snap.TrackingRate.ToString() : Text["TrackingOff"])</small></button>
+                    disabled="@(!connected || parked || parking || slewing)" @onclick="() => _confirm = snap is { Tracking: true } ? PhoneAction.TrackingOff : PhoneAction.TrackingOn">@Text["Tracking"]<small>@(snap is { Tracking: true } ? snap.TrackingRate.ToString() : Text["TrackingOff"])</small></button>
         </div>
 
-        <button type="button" title="@Text["HcEmergencyHold"]" class="hc-stop" data-hc-now="Stop" data-hc-hold="AskEmergency" data-hc-ms="2000"
+        @* Always asks first: the warning has Stop and Stop everything. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="AskEmergency"
                 disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
 
         @if (_prompt.IsOpen)
         {
-            <div class="hc-emergency" role="alertdialog" aria-modal="true" aria-label="@Text["HcEmergencyTitle"]">
-                <h1>@Text["HcEmergencyTitle"]</h1>
-                <p>@Text["HcEmergencyText"]</p>
-                <button type="button" class="hc-everything" title="@Text["HcStopEverything"]" @onclick="ConfirmEmergency">@Text["HcStopEverything"]</button>
+            <div class="hc-emergency" role="alertdialog" aria-modal="true" aria-label="@Text["HcStopTitle"]">
+                <h1>@Text["HcStopTitle"]</h1>
+                <p>@Text["HcStopText"]</p>
+                <button type="button" class="hc-everything" title="@Text["HintHcStopOnly"]" @onclick="ConfirmStop">@Text["HcStopOnly"]</button>
+                <button type="button" class="hc-everything" title="@Text["HcStopAndTrackingOff"]" @onclick="ConfirmEmergency">@Text["HcStopAndTrackingOff"]</button>
                 <button type="button" class="hc-cancel" title="@Text["Cancel"]" @onclick="_prompt.Cancel">@Text["Cancel"]</button>
+            </div>
+        }
+
+        @if (_notice is not null)
+        {
+            <div class="hc-sheet" role="alertdialog" aria-label="@Text[_notice, _switchTo]">
+                <p>@Text[_notice, _switchTo]</p>
+                <button type="button" class="hc-no" title="@Text["Close"]" @onclick="() => _notice = null">@Text["Close"]</button>
+            </div>
+        }
+
+        @if (_confirm != PhoneAction.None)
+        {
+            @* Park, unpark and tracking always ask first, as Stop does. *@
+            var question = _confirm switch
+            {
+                PhoneAction.SwitchMount => Text["HcConfirmSwitch", _switchTo].Value,
+                PhoneAction.Connect => Text[ConnectQuestion.Key(state.Choices)].Value,
+                PhoneAction.Disconnect => Text["ConfirmDisconnect"].Value,
+                PhoneAction.Park => Text["HcConfirmPark", ParkLabel()].Value,
+                PhoneAction.Unpark => Text["HcConfirmUnpark"].Value,
+                PhoneAction.TrackingOn => Text["HcConfirmTrackingOn"].Value,
+                _ => Text["HcConfirmTrackingOff"].Value
+            };
+            var doText = _confirm switch
+            {
+                PhoneAction.SwitchMount => Text["HcSwitchDo"].Value,
+                PhoneAction.Connect => Text["Connect"].Value,
+                PhoneAction.Disconnect => Text["Disconnect"].Value,
+                PhoneAction.Park => Text["Park"].Value,
+                PhoneAction.Unpark => Text["Unpark"].Value,
+                PhoneAction.TrackingOn => Text["HcTrackingOnDo"].Value,
+                _ => Text["HcTrackingOffDo"].Value
+            };
+            <div class="hc-sheet" role="alertdialog" aria-label="@question">
+                <p>@question</p>
+                <button type="button" class="hc-yes@(_confirm is PhoneAction.Disconnect or PhoneAction.TrackingOff ? " hc-danger" : "")" title="@doText" @onclick="DoConfirmed">@doText</button>
+                <button type="button" class="hc-no" title="@Text["Cancel"]" @onclick="() => _confirm = PhoneAction.None">@Text["Cancel"]</button>
             </div>
         }
 
@@ -229,7 +284,11 @@ else
     private readonly EmergencyPrompt _prompt = new(TimeProvider.System);
     private int _chip = 1;
     private bool _red, _reverseNs, _reverseEw, _picking;
-    private bool _polar, _askRotate, _model, _menu;
+    private bool _polar, _askRotate, _model, _menu, _slotMenu;
+    private enum PhoneAction { None, Connect, Disconnect, Park, Unpark, TrackingOn, TrackingOff, SwitchMount }
+    private PhoneAction _confirm;
+    private int _switchTo;
+    private string? _notice;
     private string? _rotateError;
     private IMountPanel? _panel;
 
@@ -245,7 +304,7 @@ else
         {
             var panel = Directory.Panel(Slot);
             _panel = panel;
-            _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false };
+            _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false, SpeakRate = false };
             _session = new HandControlSession(_view, panel);
             Browser.Lost += LetGo;
         }
@@ -331,6 +390,14 @@ else
         await InvokeAsync(StateHasChanged);
     }
 
+    // Stop after asking: the movement ends and tracking stays as it was.
+    private async Task ConfirmStop()
+    {
+        if (_session is null || !_prompt.Confirm()) return;
+        await _session.Stop();
+        StateHasChanged();
+    }
+
     private async Task ConfirmEmergency()
     {
         if (_session is null || !_prompt.Confirm()) return;
@@ -363,7 +430,32 @@ else
     public async Task ParkHold()
     {
         if (!Allowed()) return;
-        await InvokeAsync(() => _view?.ParkCommand.Execute(null));
+        // Held for a second, and still asked: the hold only chooses to park.
+        await InvokeAsync(() =>
+        {
+            _confirm = PhoneAction.Park;
+            StateHasChanged();
+        });
+    }
+
+    private void DoConfirmed()
+    {
+        var action = _confirm;
+        _confirm = PhoneAction.None;
+        if (_view is null || !Allowed()) return;
+        switch (action)
+        {
+            case PhoneAction.SwitchMount:
+                _panel?.NoteView("HandControlSlot", _switchTo.ToString());
+                Navigation.NavigateTo($"hc/{_switchTo}", forceLoad: true);
+                break;
+            // Both wait for the mount, so they run away from the dispatcher that handles the page's clicks.
+            case PhoneAction.Connect: _ = Task.Run(() => _view.ConnectCommand.Execute(null)); break;
+            case PhoneAction.Disconnect: _ = Task.Run(() => _view.DisconnectCommand.Execute(null)); break;
+            case PhoneAction.Park: _view.ParkCommand.Execute(null); break;
+            case PhoneAction.Unpark: _view.UnparkCommand.Execute(null); break;
+            case PhoneAction.TrackingOn or PhoneAction.TrackingOff: _view.ToggleTrackingCommand.Execute(null); break;
+        }
     }
 
     private static Axis ToAxis(int axis) => axis == 1 ? Axis.Axis1 : Axis.Axis2;
@@ -412,6 +504,28 @@ else
 
     // What the phone looked at, for the monitor only; turning the axis home is logged by the panel when it is done.
     private void ToggleMenu() => _menu = !_menu;
+
+    // Whether a phone may use a mount: set up on the server, with phone access ticked in its setup.
+    private string? AccessProblem(int number)
+    {
+        var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
+        if (!Directory.Overview().Any(o => o.Slot == number && o.DriverId is not null)) return "HcSwitchNotSetUp";
+        return PhoneAccess.MountAllowed(Origin.FromNetwork, settings, number) ? null : "HcSwitchNoAccess";
+    }
+
+    // Checked first, with a warning that says what to change on the server. Then asked, and then a page of its own, so
+    // that the rates and choices remembered for that mount are read for it.
+    private void Switch(int number)
+    {
+        _slotMenu = false;
+        if (number == Slot) return;
+        if (AccessProblem(number) is { } problem)
+        {
+            (_switchTo, _notice) = (number, problem);
+            return;
+        }
+        (_switchTo, _confirm) = (number, PhoneAction.SwitchMount);
+    }
 
     private void OpenModel()
     {

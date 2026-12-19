@@ -28,7 +28,7 @@ html.hc-red .hc-dot.ok { background:#802020; }
 .hc-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .hc-bar button { min-height:40px; padding:0 12px; }
 .hc-bar [aria-pressed=true] { background:var(--lit); }
-.hc-name { flex:1 1 0; min-width:0; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-name { flex:1 1 0; min-width:0; text-align:left; font-size:28px; font-weight:700; line-height:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hc-bar { flex-wrap:nowrap; }
 
 .hc-rates { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
@@ -53,10 +53,6 @@ html.hc-red .hc-dot.ok { background:#802020; }
 .hc-stop { min-height:88px; font-size:28px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
 html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
 .hc-stop:active { background:#7a1010 !important; }
-/* The ring that fills while Stop is held: two seconds to the emergency stop. */
-.hc-stop { position:relative; overflow:hidden; }
-.hc-stop::after { content:''; position:absolute; left:0; bottom:0; height:6px; width:0; background:#d02020; }
-.hc-stop[data-filling]::after { width:100%; transition:width 2s linear; }
 .hc-banner { background:#3a2a00; color:#e0b040; text-align:center; padding:6px; font-size:16px; border-radius:8px; }
 html.hc-red .hc-banner { background:#2a0000; color:#c02020; }
 .hc-pad button.hc-blocked { outline:2px solid var(--bad); outline-offset:-2px; }
@@ -74,6 +70,13 @@ html.hc-red .hc-emergency { background:#180000; color:#a01010; }
 html.hc-red .hc-sheet { background:#080000; }
 .hc-sheet button { min-height:56px; text-align:left; padding:0 14px; }
 .hc-sheet button[aria-pressed=true] { background:var(--lit); }
+.hc-sheet .hc-yes { background:#1f5a1f !important; border-color:#3c9a3c !important; color:#e0f0e0; font-weight:700; }
+.hc-sheet .hc-yes.hc-danger { background:#6a1414 !important; border-color:#d04040 !important; color:#fff; }
+.hc-sheet .hc-no { background:#2a2a2a !important; color:var(--fg); }
+html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802020 !important; color:#d02020; }
+/* Warnings and questions sit in the middle of the screen, over a dimmed page, so that they are seen. */
+.hc-sheet[role=alertdialog] { top:50%; bottom:auto; left:12px; right:12px; transform:translateY(-50%); border:2px solid var(--warn); border-radius:12px; box-shadow:0 0 0 100vmax rgba(0,0,0,.65); z-index:60; }
+.hc-sheet[role=alertdialog] p { color:var(--fg); font-size:20px; }
 .hc-sheet p { margin:0; color:var(--dim); font-size:14px; }
 .hc-list { display:flex; flex-direction:column; gap:10px; max-width:420px; margin:auto; width:100%; }
 .hc-list a { display:block; padding:16px; border:1px solid var(--edge); border-radius:14px; background:var(--key); color:inherit; text-decoration:none; font-size:18px; }
@@ -128,9 +131,20 @@ html.hc-red .hc-sheet { background:#080000; }
    own colours, so red mode stays red. In portrait the dial fills the width; held across, it has the left half. */
 .hc-page.hc-polar-on > :not(.hc-polar):not(.hc-3d):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet):not(.hc-banner) { display:none; }
 .hc-polar { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
-.hc-3d { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
-.hc-3d .cards.dash { flex:1 1 auto; min-height:0; display:flex; }
-.hc-3d .model3d-card { flex:1 1 auto; min-height:0; }
+.hc-mounts { position:relative; }
+.hc-mounts summary { list-style:none; cursor:pointer; }
+.hc-mounts summary::-webkit-details-marker { display:none; }
+.hc-mounts summary::after { content:" \25BE"; font-size:14px; font-weight:400; }
+.hc-mounts-list { position:fixed; left:12px; right:12px; top:64px; z-index:50; display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:12px; background:var(--bg); border:1px solid var(--edge); border-radius:10px; }
+.hc-mounts:not([open]) .hc-mounts-list { display:none; }
+.hc-mounts-list a { display:flex; align-items:center; justify-content:center; min-height:72px; font-size:26px; font-weight:700; color:var(--fg); text-decoration:underline; background:var(--key); border:1px solid var(--edge); border-radius:8px; }
+.hc-mounts-list a.current { background:var(--lit); text-decoration:none; }
+.hc-3d { position:relative; flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+.hc-3d .cards.dash { flex:1 1 auto; min-height:0; display:flex; margin:0; padding:0; }
+.hc-3d .cards.dash > section.model3d-card { flex:1 1 auto; min-height:0; align-self:stretch; width:100%; }
+.hc-3d .model3d-card .flip { min-height:0; height:100%; }
+.hc-3d .model3d-card > h3 { display:none; }
+.hc-3d-close { position:absolute; top:8px; left:8px; z-index:20; min-height:44px; padding:0 18px; background:var(--key); color:var(--fg); border:1px solid var(--edge); border-radius:6px; opacity:.92; }
 .hc-view { position:relative; }
 .hc-view summary { list-style:none; display:flex; align-items:center; min-height:40px; padding:0 12px; border:1px solid var(--edge); background:var(--key); color:var(--fg); border-radius:6px; cursor:pointer; }
 .hc-view summary::-webkit-details-marker { display:none; }
@@ -138,6 +152,7 @@ html.hc-red .hc-sheet { background:#080000; }
 .hc-view-menu { position:absolute; right:0; top:calc(100% + 4px); z-index:50; display:flex; flex-direction:column; min-width:11rem; padding:4px; background:var(--bg); border:1px solid var(--edge); border-radius:6px; }
 .hc-view:not([open]) .hc-view-menu { display:none; }
 .hc-view-menu button { justify-content:flex-start; min-height:44px; text-align:left; }
+.hc-bar .hc-connect.connected { border-color:var(--edge); }
 .hc-polar-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .hc-polar-bar button { min-height:44px; padding:0 18px; }
 .hc-polar .pole-clock { flex:1 1 auto; min-height:0; width:100%; }

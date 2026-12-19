@@ -221,9 +221,6 @@ main:has(> h2.full-page) .cards.actions { grid-template-columns: minmax(0, 28rem
 .model3d-card .coord .label, .model3d-card .m3-chip .label, .grid-row dt { font-size: .68rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--yellow); }
 .model3d-card .coord .value, .model3d-card .m3-chip .value, .grid-row dd { margin: 0; font-family: var(--font-code); font-size: .8rem; color: var(--moon); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .model3d-card .coord.stale .value, .model3d-card .mount-state.stale, .coord-grid.stale dd, .coord-grid.stale .grid-state { opacity: .45; }
-.model3d-card button.connect-btn { padding: .2rem .65rem; border-color: var(--green); background: var(--green); color: var(--green-ink); font-size: .78rem; font-weight: 600; pointer-events: auto; }
-.model3d-card button.connect-btn.connected { border-color: color-mix(in srgb, var(--line-strong) 80%, transparent); background: color-mix(in srgb, var(--sky) 72%, transparent); color: var(--moon); }
-.model3d-card button.connect-btn.connected:hover:not(:disabled) { border-color: color-mix(in srgb, var(--red) 60%, transparent); color: var(--red); }
 .model3d-card .mount-state { position: absolute; bottom: .55rem; left: .55rem; right: .55rem; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; pointer-events: none; }
 .model3d-card .mount-state.beside-heading { right: 6.6rem; }
 .model3d-card .m3-chip.flag { align-items: center; gap: .35rem; font-size: .72rem; font-weight: 600; color: var(--mare); white-space: nowrap; }
@@ -237,8 +234,6 @@ main:has(> h2.full-page) .cards.actions { grid-template-columns: minmax(0, 28rem
 .coord-grid.pos-right { left: auto; right: .6rem; }
 .coord-grid.horizontal { right: .6rem; width: auto; max-height: 48%; flex-direction: row; flex-wrap: wrap; align-items: center; }
 .coord-grid.pos-bottom { top: auto; bottom: .6rem; }
-.grid-head { position: static; display: flex; align-items: center; justify-content: flex-end; gap: .5rem; padding: .5rem .6rem .3rem; min-height: 0; border: 0; }
-.grid-head::before { content: none; }
 .grid-rows { margin: 0; padding: 0 .4rem .3rem; }
 .grid-row { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .25rem .3rem; }
 .grid-row + .grid-row { box-shadow: 0 -1px 0 color-mix(in srgb, var(--line-strong) 45%, transparent); }

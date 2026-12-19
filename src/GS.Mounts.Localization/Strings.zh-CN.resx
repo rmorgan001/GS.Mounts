@@ -1887,7 +1887,7 @@
     <value>无数据</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>赤道仪</value>
+    <value>电脑</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>手机</value>
@@ -1896,7 +1896,7 @@
     <value>可在完整页面中添加更多停放位置。</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>请先在完整页面中连接赤道仪。</value>
+    <value>请先用上方的“连接”按钮连接赤道仪。</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>已连接</value>
@@ -2178,15 +2178,15 @@
   <data name="TourVoice" xml:space="preserve"><value>导览语音</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>朗读导览所用的已安装语音。“朗读”在这台电脑上使用它；“默认”是电脑的常用语音</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>手机上显示的内容</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。顶部显示赤道仪名称、手机与赤道仪是否已连接、赤道仪正在做什么以及指向哪里。“红色”会把页面变成暗红色，方便在黑暗中使用。</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪编号：点按可看到 1 到 6 的列表并切换赤道仪。两个指示灯显示手机和电脑（服务器）是否已连接到赤道仪；“连接/断开”按钮会先请你确认。“红色”会把页面变成暗红色，方便在黑暗中使用；“视图”可打开 3D 模型或极轴页面。</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住某个方向即可移动赤道仪，松开即停止。赤道仪需先在完整页面上连接后才能使用。</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住某个方向即可移动赤道仪，松开即停止。用上方的“连接”按钮连接赤道仪后才能使用。</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>停放 / 跟踪</value></data>
-  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>按住“停放”一秒即可让赤道仪归位；归位后按钮会变成“解除停放”。“跟踪”用于开启或关闭跟踪。</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>停放、解除停放和跟踪都会先请你确认。按住“停放”一秒，或点按它来选择停放位置；停放后按钮变为“解除停放”。</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>停止</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>轻触即可让赤道仪停止移动。按住 2 秒会触发紧急停止，确认“全部停止”即可停止这台赤道仪上的一切。</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>“停止”会先请你确认。然后选择只停止这台赤道仪的“停止”，或“停止并关闭跟踪”。键盘上的空格和 Esc 效果相同。</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>向导指引</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>在设置向导的每一步显示一张简短卡片，说明该步骤要做什么。需要先开启“导览”</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>知道了</value></data>
@@ -2522,4 +2522,20 @@
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
   <data name="HintHcView" xml:space="preserve"><value>视图：3D 模型和北极星时钟</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>全屏显示赤道仪的 3D 模型</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>停止赤道仪？</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>只会停止这台赤道仪。“停止”结束它的运动，跟踪保持不变。“停止并关闭跟踪”还会关闭它的跟踪，打开跟踪之前什么都不会再启动。</value></data>
+  <data name="HcStopOnly" xml:space="preserve"><value>停止</value></data>
+  <data name="HintHcStopOnly" xml:space="preserve"><value>立即停止运动；跟踪保持不变</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>停止：先确认，再停止赤道仪</value></data>
+  <data name="HcConfirmPark" xml:space="preserve"><value>将赤道仪停放到 {0}？</value></data>
+  <data name="HcConfirmUnpark" xml:space="preserve"><value>解除赤道仪停放？</value></data>
+  <data name="HcConfirmTrackingOn" xml:space="preserve"><value>打开跟踪？</value></data>
+  <data name="HcConfirmTrackingOff" xml:space="preserve"><value>关闭跟踪？</value></data>
+  <data name="HcTrackingOnDo" xml:space="preserve"><value>打开</value></data>
+  <data name="HcTrackingOffDo" xml:space="preserve"><value>关闭</value></data>
+  <data name="HcStopAndTrackingOff" xml:space="preserve"><value>停止并关闭跟踪</value></data>
+  <data name="HcConfirmSwitch" xml:space="preserve"><value>切换到赤道仪 {0}？</value></data>
+  <data name="HcSwitchDo" xml:space="preserve"><value>切换</value></data>
+  <data name="HcSwitchNotSetUp" xml:space="preserve"><value>赤道仪 {0} 尚未在服务器上设置。请在服务器上打开“设置”，为赤道仪 {0} 选择驱动并保存。</value></data>
+  <data name="HcSwitchNoAccess" xml:space="preserve"><value>赤道仪 {0} 不允许手机接入。请在服务器上打开赤道仪 {0} 的“设置”，在手机接入卡片中勾选“手机接入”并保存。更改时赤道仪必须处于断开状态。</value></data>
 </root>

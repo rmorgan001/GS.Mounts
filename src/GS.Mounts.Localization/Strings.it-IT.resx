@@ -1887,7 +1887,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Nessun dato</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Montatura</value>
+    <value>Computer</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Telefono</value>
@@ -1896,7 +1896,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Altre posizioni di parcheggio si aggiungono nelle pagine complete.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Collegare prima la montatura nelle pagine complete.</value>
+    <value>Prima collega la montatura, con il pulsante Connetti qui sopra.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>collegata</value>
@@ -2178,15 +2178,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voce delle visite</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voce installata che legge le visite ad alta voce. «Leggi ad alta voce» la usa su questo computer; «Predefinito» è la voce abituale del computer</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Cosa mostra il telefono</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina del telefono. In alto: il nome della montatura, se telefono e montatura sono collegati, cosa sta facendo la montatura e dove punta. «Rosso» rende la pagina rosso scuro, per usarla al buio.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Due spie mostrano se telefono e computer (il server) sono collegati alla montatura; il pulsante Connetti / Disconnetti chiede prima conferma. «Rosso» rende la pagina rosso scuro, per usarla al buio; «Vista» apre il modello 3D o la pagina Polare.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuta una direzione per muovere la montatura e rilascia per fermarla. Funziona dopo che la montatura è stata collegata nelle pagine complete.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuta una direzione per muovere la montatura e rilascia per fermarla. Funziona dopo che la montatura è stata connessa con il pulsante Connetti qui sopra.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parcheggia / Inseguimento</value></data>
-  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Tieni premuto Parcheggia per un secondo per parcheggiare la montatura; una volta parcheggiata il pulsante diventa Togli dal parcheggio. Inseguimento attiva o disattiva l’inseguimento.</value></data>
+  <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parcheggia, Togli dal parcheggio e Inseguimento chiedono prima conferma. Tieni premuto Parcheggia per un secondo, oppure toccalo per scegliere la posizione di parcheggio; una volta parcheggiata il pulsante diventa Togli dal parcheggio.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Ferma</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Un tocco ferma il movimento della montatura. Tienilo premuto 2 secondi per un arresto di emergenza e conferma «Ferma tutto» per fermare tutto su questa montatura.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ferma chiede conferma. Poi scegli Ferma, che ferma solo questa montatura, oppure Ferma e spegni inseguimento. Spazio ed Esc sulla tastiera fanno lo stesso.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guida nella procedura</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Mostra una breve scheda a ogni passaggio della procedura guidata di configurazione che dice cosa fare. Richiede che «Visite guidate» sia attivo</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Ho capito</value></data>
@@ -2522,4 +2522,20 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vista</value></data>
   <data name="HintHcView" xml:space="preserve"><value>Viste: il modello 3D e l’orologio della stella polare</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>Mostra il modello 3D della montatura a schermo intero</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Fermare la montatura?</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Viene fermata solo questa montatura. Ferma termina il suo movimento e lascia l’inseguimento com’è. Ferma e spegni inseguimento spegne anche il suo inseguimento; nulla riparte finché non lo riaccendi.</value></data>
+  <data name="HcStopOnly" xml:space="preserve"><value>Ferma</value></data>
+  <data name="HintHcStopOnly" xml:space="preserve"><value>Ferma subito il movimento; l’inseguimento resta com’è</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Stop: chiede prima, poi ferma la montatura</value></data>
+  <data name="HcConfirmPark" xml:space="preserve"><value>Parcheggiare la montatura su {0}?</value></data>
+  <data name="HcConfirmUnpark" xml:space="preserve"><value>Togliere la montatura dal parcheggio?</value></data>
+  <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Attivare l’inseguimento?</value></data>
+  <data name="HcConfirmTrackingOff" xml:space="preserve"><value>Disattivare l’inseguimento?</value></data>
+  <data name="HcTrackingOnDo" xml:space="preserve"><value>Attiva</value></data>
+  <data name="HcTrackingOffDo" xml:space="preserve"><value>Disattiva</value></data>
+  <data name="HcStopAndTrackingOff" xml:space="preserve"><value>Ferma e spegni inseguimento</value></data>
+  <data name="HcConfirmSwitch" xml:space="preserve"><value>Passare alla montatura {0}?</value></data>
+  <data name="HcSwitchDo" xml:space="preserve"><value>Cambia</value></data>
+  <data name="HcSwitchNotSetUp" xml:space="preserve"><value>La montatura {0} non è configurata sul server. Sul server apri Impostazioni, scegli un driver per la montatura {0} e salva.</value></data>
+  <data name="HcSwitchNoAccess" xml:space="preserve"><value>La montatura {0} non ammette i telefoni. Sul server apri Impostazioni per la montatura {0}, spunta “Accesso telefono” nella scheda Accesso telefono e salva. La montatura deve essere disconnessa per cambiarlo.</value></data>
 </root>

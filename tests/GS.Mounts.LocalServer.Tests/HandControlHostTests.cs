@@ -78,7 +78,9 @@ public sealed class HandControlHostTests : IDisposable
 
         var page = await lan.GetStringAsync("hc/1");
         page.ShouldContain("hc-pad");
-        page.ShouldContain("data-hc-now=\"Stop\"");
+        // Stop always asks first.
+        page.ShouldContain("data-hc-now=\"AskEmergency\"");
+        page.ShouldNotContain("data-hc-now=\"Stop\"");
         (await lan.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         (await lan.GetAsync("_framework/blazor.web.js")).StatusCode.ShouldBe(HttpStatusCode.OK);
         // This computer was never asked.

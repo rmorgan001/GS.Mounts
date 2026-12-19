@@ -293,6 +293,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             : snapshot?.IsPulseGuidingRa == true;
     }
 
+    /// <summary>
+    /// Whether choosing a rate is spoken. The phone's hand control turns it off: it is there beside the mount, and
+    /// the rate is on its buttons.
+    /// </summary>
+    public bool SpeakRate { get; init; } = true;
+
     /// <summary>The mount's rates to choose from.</summary>
     public IReadOnlyList<double> MoveRates => State.MoveRates ?? SlotSettings.DefaultMoveRates;
 
@@ -307,7 +313,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
             var before = MoveRate;
             _chosen = value;
             if (MoveRate == before) return;
-            _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
+            if (SpeakRate) _panel.Announce(MountAnnouncement.MoveRate, Figure(MoveRate));
             _panel.NoteHandSpeed(Speed, MoveRate > before);
         }
     }

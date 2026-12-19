@@ -231,6 +231,19 @@ public sealed class VoiceAreaTests : IDisposable
         (view.FlipEastWest, view.OneClick).ShouldBe((true, false));
     }
 
+    [Fact]
+    public void The_phone_s_rate_buttons_are_not_said()
+    {
+        var phone = new MountDashboardViewModel(Directory.Panel(1)) { SpeakRate = false };
+
+        phone.MoveRate = 2;
+        // A later announcement shows that all before it has been spoken.
+        phone.ChooseOneClick(true);
+
+        Hear("one click on");
+        Times($"move rate {2} degrees per second").ShouldBe(0);
+    }
+
     // Setting a switch as the page remembers it is not a person choosing it.
     [Fact]
     public void A_remembered_switch_is_not_announced()
