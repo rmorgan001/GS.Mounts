@@ -1,0 +1,195 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Astronomy;
+
+namespace GS.Mounts.Abstractions.Ui;
+
+/// <summary>The two stages of a drift alignment.</summary>
+public enum DriftStage
+{
+    /// <summary>A star near the meridian, which shows the azimuth error.</summary>
+    Azimuth,
+    /// <summary>A star low in the east or west, which shows the altitude error.</summary>
+    Altitude
+}
+
+/// <summary>Where the running stage has got to.</summary>
+public enum DriftPhase
+{
+    /// <summary>Nothing is running.</summary>
+    Idle,
+    /// <summary>PHD2 is being asked whether it is ready, and the target worked out.</summary>
+    Preparing,
+    /// <summary>The target is chosen and the slew waits to be confirmed.</summary>
+    AwaitingConfirm,
+    /// <summary>The mount is slewing to the target.</summary>
+    Slewing,
+    /// <summary>PHD2 is looping and choosing a star.</summary>
+    Acquiring,
+    /// <summary>PHD2 is guiding and settling, with declination guiding off.</summary>
+    Settling,
+    /// <summary>Declination offsets are being recorded.</summary>
+    Measuring,
+    /// <summary>The measurement is being turned into an error.</summary>
+    Reporting,
+    /// <summary>The error is shown and the person is turning a knob; Measure again goes on.</summary>
+    Adjusting,
+    /// <summary>The error is under the target accuracy.</summary>
+    Done,
+    /// <summary>PHD2 or its star is gone; nothing is slewed until it is back.</summary>
+    Paused,
+    /// <summary>The stage could not go on; the note says why.</summary>
+    Failed
+}
+
+/// <summary>What the person should be told besides the phase. The page puts it in words.</summary>
+public enum DriftNote
+{
+    /// <summary>Nothing.</summary>
+    None,
+    /// <summary>PHD2 did not answer.</summary>
+    PhdNotRunning,
+    /// <summary>PHD2 is not connected to its camera and mount.</summary>
+    PhdNotConnected,
+    /// <summary>PHD2 has no calibration; it is never asked for one.</summary>
+    PhdNotCalibrated,
+    /// <summary>PHD2 refused or failed a call; the detail is its message.</summary>
+    PhdFailed,
+    /// <summary>No mount is connected.</summary>
+    NoMount,
+    /// <summary>An altazimuth mount: drift alignment is for equatorial mounts.</summary>
+    AltAzMount,
+    /// <summary>Tracking is off, so the mount cannot slew to coordinates.</summary>
+    TrackingOff,
+    /// <summary>The mount would refuse the slew; the detail is why.</summary>
+    TargetRefused,
+    /// <summary>No target at this latitude: the altitude is above what the equator reaches or the highest allowed.</summary>
+    NoTarget,
+    /// <summary>The slew failed or was refused on the way; the detail is why.</summary>
+    SlewFailed,
+    /// <summary>PHD2 lost the star for longer than the limit.</summary>
+    StarLost,
+    /// <summary>PHD2 was stopped from guiding by hand.</summary>
+    GuidingStopped,
+    /// <summary>The connection to PHD2 dropped.</summary>
+    ConnectionLost,
+    /// <summary>Another stage is running.</summary>
+    Busy,
+    /// <summary>Something unexpected stopped the stage; the detail is its message.</summary>
+    Unexpected,
+    /// <summary>Not enough samples to fit a line.</summary>
+    TooFewSamples,
+    /// <summary>The error is above 10 arc minutes: use the pole-star clock first.</summary>
+    LargeError,
+    /// <summary>The fit is poor: measure longer.</summary>
+    Noisy
+}
+
+/// <summary>A stage's standing, as the two panels show it.</summary>
+public enum DriftStatus
+{
+    /// <summary>Not started, or stopped.</summary>
+    NotStarted,
+    /// <summary>Slewing, acquiring or measuring.</summary>
+    Measuring,
+    /// <summary>An error is known and above the target accuracy.</summary>
+    Adjusting,
+    /// <summary>Under the target accuracy.</summary>
+    Done
+}
+
+/// <summary>One stage's panel.</summary>
+/// <param name="Status">Its standing.</param>
+/// <param name="ErrorArcminutes">The last error it measured, if any.</param>
+public sealed record DriftStageState(DriftStatus Status, double? ErrorArcminutes)
+{
+    /// <summary>A stage that has not been run.</summary>
+    public static DriftStageState None { get; } = new(DriftStatus.NotStarted, null);
+}
+
+/// <summary>Where a stage points.</summary>
+/// <param name="Target">The place in the sky.</param>
+/// <param name="Side">East or west for the altitude star; null for the azimuth star.</param>
+/// <param name="HorizonDegrees">The horizon altitude used for the altitude star; null for the azimuth star.</param>
+public sealed record DriftTargetState(DriftTarget Target, HorizonSide? Side, double? HorizonDegrees);
+
+/// <summary>PHD2 as the card's header shows it.</summary>
+public enum DriftPhdLink
+{
+    /// <summary>Not connected.</summary>
+    Off,
+    /// <summary>Connected.</summary>
+    Connected,
+    /// <summary>Guiding.</summary>
+    Guiding,
+    /// <summary>The star is lost.</summary>
+    StarLost
+}
+
+/// <summary>Everything the drift alignment card shows.</summary>
+public sealed record DriftState
+{
+    /// <summary>Nothing running.</summary>
+    public static DriftState None { get; } = new();
+
+    /// <summary>The stage running or last run; null before the first.</summary>
+    public DriftStage? Stage { get; init; }
+
+    /// <summary>Where it has got to.</summary>
+    public DriftPhase Phase { get; init; }
+
+    /// <summary>What to tell the person, besides the phase.</summary>
+    public DriftNote Note { get; init; }
+
+    /// <summary>The words that go with the note: a refusal's reason or PHD2's message. English, from where it came.</summary>
+    public string? Detail { get; init; }
+
+    /// <summary>PHD2's own last message, for the card to show; null if it has said none.</summary>
+    public string? PhdMessage { get; init; }
+
+    /// <summary>Where the stage points, once known.</summary>
+    public DriftTargetState? Target { get; init; }
+
+    /// <summary>The declination offsets of this measurement.</summary>
+    public IReadOnlyList<DriftSample> Samples { get; init; } = [];
+
+    /// <summary>The line through them, once there are enough.</summary>
+    public DriftFit? Fit { get; init; }
+
+    /// <summary>Arc minutes of error, from the last fit.</summary>
+    public double? ErrorArcminutes { get; init; }
+
+    /// <summary>Which way to turn, after a knob was turned and the stage measured again.</summary>
+    public NudgeAdvice? Advice { get; init; }
+
+    /// <summary>Seconds of this measurement so far.</summary>
+    public double MeasuredSeconds { get; init; }
+
+    /// <summary>Seconds a measurement lasts.</summary>
+    public double MeasureSeconds { get; init; }
+
+    /// <summary>PHD2 as the header shows it.</summary>
+    public DriftPhdLink Phd { get; init; }
+
+    /// <summary>The azimuth stage's panel.</summary>
+    public DriftStageState Azimuth { get; init; } = DriftStageState.None;
+
+    /// <summary>The altitude stage's panel.</summary>
+    public DriftStageState Altitude { get; init; } = DriftStageState.None;
+
+    /// <summary>A stage is running (not idle, done or failed): the card cannot be turned over, and Start waits.</summary>
+    public bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed);
+}

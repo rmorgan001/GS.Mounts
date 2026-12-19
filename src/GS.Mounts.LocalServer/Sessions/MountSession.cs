@@ -95,6 +95,29 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         }
     }
 
+    private DriftAlignService? _drift;
+
+    /// <summary>The slot's drift alignment, made the first time it is asked for.</summary>
+    public DriftAlignService Drift
+    {
+        get
+        {
+            lock (_gate)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                return _drift ??= new DriftAlignService(
+                    slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(this),
+                    ConnectPhd2, services.Monitor, services.Time);
+            }
+        }
+    }
+
+    // PHD2's event server for the instance, which listens on 4400 + instance - 1.
+    private static async Task<Infrastructure.Phd.IPhdGuide> ConnectPhd2(
+        Abstractions.Settings.DriftSettings drift, CancellationToken token) =>
+        await Infrastructure.Phd.Phd2Client.ConnectAsync(drift.Phd2Host, 4400 + drift.Phd2Instance - 1, null, token)
+            .ConfigureAwait(false);
+
     /// <summary>
     /// The mount went, or would not come, because something failed: its link was lost, a connection attempt failed,
     /// or it could not be reconnected after sleep. Over once a connection succeeds or the owner disconnects.
@@ -496,13 +519,16 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         Task closing;
         PecEngine? pec;
+        DriftAlignService? drift;
         Infrastructure.Health.MountHealthService? health;
         lock (_gate)
         {
             if (_disposed) return;
             _disposed = true;
-            (pec, health) = (_pec, _health);
+            (pec, health, drift) = (_pec, _health, _drift);
         }
+        // PHD2's declination guide mode is put back before the mount is closed.
+        drift?.Dispose();
         // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants
         // this one, so disposing it while holding the gate could wait for ever.
         pec?.Dispose();

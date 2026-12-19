@@ -1,0 +1,45 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>A slot's mount, as the drift alignment sees it. Every slew goes through the session's commands.</summary>
+internal sealed class SessionDriftMount(MountSession session) : IDriftMount
+{
+    /// <inheritdoc />
+    public DriftMountInfo? Info()
+    {
+        if (session.ActiveOrNull is not { } mount) return null;
+        return new DriftMountInfo(
+            mount.Options.Geometry.Mode != AlignmentMode.AltAz, mount.Options.Site.LatitudeDegrees,
+            mount.Layer.SiderealTimeHours, mount.Layer.Tracking);
+    }
+
+    /// <inheritdoc />
+    public string? Problem(EquatorialCoordinates target) =>
+        session.ActiveOrNull is { } mount ? mount.Layer.SlewProblem(target) : "No mount is connected";
+
+    /// <inheritdoc />
+    public Task SlewTo(EquatorialCoordinates target) => session.Command(layer => layer.SlewToCoordinatesAsync(target));
+
+    /// <inheritdoc />
+    public void AbortSlew()
+    {
+        if (session.ActiveOrNull is not null) session.Command(layer => layer.AbortSlew());
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Sites carry no horizon profile yet, so the horizon is flat.</remarks>
+    public double HorizonAltitude(double azimuthDegrees) => 0;
+}

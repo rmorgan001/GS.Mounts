@@ -336,6 +336,21 @@ public interface IMountPanel
     /// <summary>Writes points of a chart to the log.</summary>
     void LogChart(string chart, IReadOnlyList<string> points) { }
 
+    /// <summary>The drift alignment as the card shows it.</summary>
+    DriftState ReadDrift() => DriftState.None;
+
+    /// <summary>Starts a drift alignment stage: it checks PHD2 and the mount and asks for the slew to be confirmed.</summary>
+    void StartDrift(DriftStage stage) => throw new NotSupportedException("This mount has no drift alignment");
+
+    /// <summary>The person confirms the slew the stage asked about.</summary>
+    void ConfirmDriftSlew() { }
+
+    /// <summary>The knob was turned: measure the stage again.</summary>
+    void MeasureDriftAgain() { }
+
+    /// <summary>Ends the stage, puts PHD2's declination guide mode back and stops any slew it began.</summary>
+    void StopDrift() { }
+
     /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>
     void NoteView(string what, string detail = "") { }
 }

@@ -1,0 +1,224 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+namespace GS.Mounts.Core.Astronomy;
+
+/// <summary>One declination offset of a measurement.</summary>
+/// <param name="Seconds">Seconds from the start of the measurement.</param>
+/// <param name="Arcseconds">Declination offset, in arc seconds. Its sign depends on the camera, so only its change counts.</param>
+public readonly record struct DriftSample(double Seconds, double Arcseconds);
+
+/// <summary>A straight line through a measurement's samples, by ordinary least squares.</summary>
+/// <param name="Count">Samples fitted.</param>
+/// <param name="SlopeArcsecondsPerMinute">The drift rate.</param>
+/// <param name="InterceptArcseconds">The offset at the start.</param>
+/// <param name="RSquared">How much of the scatter the line explains, 0 to 1.</param>
+/// <param name="SlopeStandardError">How far the slope is likely to be out, in arc seconds a minute.</param>
+/// <param name="SpanMinutes">Minutes from the first sample to the last.</param>
+public sealed record DriftFit(
+    int Count, double SlopeArcsecondsPerMinute, double InterceptArcseconds, double RSquared, double SlopeStandardError,
+    double SpanMinutes)
+{
+    /// <summary>Below this the line explains too little to trust: measure longer.</summary>
+    public const double NoisyBelow = 0.5;
+
+    /// <summary>The line explains too little of the scatter.</summary>
+    public bool Noisy => RSquared < NoisyBelow;
+
+    /// <summary>The line at a time, in arc seconds.</summary>
+    public double At(double seconds) => InterceptArcseconds + SlopeArcsecondsPerMinute * seconds / 60;
+
+    /// <summary>
+    /// The least squares line through the samples, or null if there are fewer than three or they all fall at one moment.
+    /// </summary>
+    public static DriftFit? Of(IReadOnlyList<DriftSample> samples)
+    {
+        var n = samples.Count;
+        if (n < 3) return null;
+        // Minutes, so that the slope comes out in arc seconds a minute.
+        double meanX = samples.Average(s => s.Seconds / 60), meanY = samples.Average(s => s.Arcseconds);
+        double sxx = 0, sxy = 0, syy = 0;
+        foreach (var s in samples)
+        {
+            var (dx, dy) = (s.Seconds / 60 - meanX, s.Arcseconds - meanY);
+            sxx += dx * dx;
+            sxy += dx * dy;
+            syy += dy * dy;
+        }
+        if (sxx <= 0) return null;
+        var slope = sxy / sxx;
+        // At x = 0, the start of the measurement, not at the mean.
+        var intercept = meanY - slope * meanX;
+        var sse = Math.Max(0, syy - slope * sxy);
+        // A line with nothing to explain, drawn through points that do not move, fits them perfectly.
+        var r2 = syy <= 0 ? 1 : Math.Clamp(1 - sse / syy, 0, 1);
+        var standardError = Math.Sqrt(sse / (n - 2) / sxx);
+        var span = (samples.Max(s => s.Seconds) - samples.Min(s => s.Seconds)) / 60;
+        return new DriftFit(n, slope, intercept, r2, standardError, span);
+    }
+}
+
+/// <summary>Which way the drift changed when a knob was turned.</summary>
+public enum NudgeAdvice
+{
+    /// <summary>The drift got smaller: the knob is being turned the right way.</summary>
+    KeepTurning,
+    /// <summary>The drift got larger: the knob is being turned the wrong way.</summary>
+    TurnOtherWay,
+    /// <summary>The change is too small to tell from the noise.</summary>
+    Unclear
+}
+
+/// <summary>The polar alignment error a drift in declination stands for, and what to do about it.</summary>
+public static class PolarError
+{
+    /// <summary>
+    /// Arc minutes of error for each arc second a minute of drift at declination 0: the sky turns through 0.2625
+    /// arc minutes of declination drift per arc minute of azimuth error, and 1 / 0.2625 is 3.81.
+    /// </summary>
+    public const double ArcminutesPerDrift = 3.81;
+
+    /// <summary>Above this the error is too large for drift alignment to be the way: use the pole-star clock first.</summary>
+    public const double LargeArcminutes = 10;
+
+    /// <summary>The error in arc minutes, which is never negative.</summary>
+    public static double Arcminutes(double driftArcsecondsPerMinute, double declinationDegrees)
+    {
+        var cos = Math.Cos(declinationDegrees * Math.PI / 180);
+        return cos <= 1e-6 ? double.PositiveInfinity : ArcminutesPerDrift * Math.Abs(driftArcsecondsPerMinute) / cos;
+    }
+
+    /// <summary>
+    /// Compares a measurement with the one before a knob was turned. A change inside twice the two slopes' combined
+    /// standard error is too small to tell.
+    /// </summary>
+    public static NudgeAdvice Compare(DriftFit before, DriftFit after)
+    {
+        var change = Math.Abs(after.SlopeArcsecondsPerMinute) - Math.Abs(before.SlopeArcsecondsPerMinute);
+        var noise = 2 * Math.Sqrt(before.SlopeStandardError * before.SlopeStandardError
+                                  + after.SlopeStandardError * after.SlopeStandardError);
+        return Math.Abs(change) <= noise ? NudgeAdvice.Unclear
+            : change < 0 ? NudgeAdvice.KeepTurning : NudgeAdvice.TurnOtherWay;
+    }
+}
+
+/// <summary>The side of the meridian the altitude star is taken on.</summary>
+public enum HorizonSide
+{
+    /// <summary>Rising: hour angle before the meridian.</summary>
+    East,
+    /// <summary>Setting: hour angle after the meridian.</summary>
+    West
+}
+
+/// <summary>A place in the sky to slew to for a stage.</summary>
+/// <param name="RightAscensionHours">Right ascension, of date.</param>
+/// <param name="DeclinationDegrees">Declination.</param>
+/// <param name="HourAngleHours">Hour angle, negative in the east.</param>
+/// <param name="AltitudeDegrees">Altitude above the true horizon, without refraction.</param>
+/// <param name="AzimuthDegrees">Azimuth from north through east.</param>
+public readonly record struct DriftTarget(
+    double RightAscensionHours, double DeclinationDegrees, double HourAngleHours, double AltitudeDegrees,
+    double AzimuthDegrees);
+
+/// <summary>Why neither side of the sky will do for the altitude star.</summary>
+public enum SideProblem
+{
+    /// <summary>The target would be higher than the celestial equator reaches, or higher than 60 degrees.</summary>
+    TooHigh
+}
+
+/// <summary>The side chosen for the altitude star, with the figures the confirm question shows.</summary>
+/// <param name="Side">The side, or null if neither will do.</param>
+/// <param name="HorizonDegrees">The altitude of that side's horizon.</param>
+/// <param name="TargetDegrees">The altitude of the target: the horizon and the height above it.</param>
+/// <param name="Problem">Why there is no side, or null.</param>
+public sealed record SideChoice(HorizonSide? Side, double HorizonDegrees, double TargetDegrees, SideProblem? Problem);
+
+/// <summary>Where to point for each stage of a drift alignment, from the site and the time.</summary>
+public static class DriftTargets
+{
+    /// <summary>The highest the altitude star is taken, in degrees.</summary>
+    public const double HighestAltitude = 60;
+
+    /// <summary>
+    /// The azimuth star: on the meridian, at declination 0 or as far from it, towards the elevated pole, as the
+    /// tolerance allows, which puts it higher in the sky.
+    /// </summary>
+    public static DriftTarget Azimuth(double latitudeDegrees, double localSiderealHours, double decToleranceDegrees)
+    {
+        var dec = (latitudeDegrees < 0 ? -1 : 1) * Math.Clamp(decToleranceDegrees, 0, 90);
+        var altitude = Math.Clamp(90 - Math.Abs(latitudeDegrees - dec), -90, 90);
+        // On the meridian, north of the zenith when the declination is higher than the zenith's, else south.
+        var azimuth = dec > latitudeDegrees ? 0.0 : 180.0;
+        return new DriftTarget(Wrap(localSiderealHours), dec, 0, altitude, azimuth);
+    }
+
+    /// <summary>
+    /// The altitude star: at declination 0, on a side, at a height above that side's horizon. Null when the
+    /// celestial equator does not reach that high at this latitude, or the target is above the highest allowed.
+    /// </summary>
+    public static DriftTarget? Altitude(
+        double latitudeDegrees, double localSiderealHours, HorizonSide side, double horizonDegrees, double heightDegrees)
+    {
+        var altitude = horizonDegrees + heightDegrees;
+        var cosLat = Math.Cos(latitudeDegrees * Math.PI / 180);
+        if (altitude > HighestAltitude || altitude <= 0 || cosLat <= 1e-6) return null;
+        var cosH = Math.Sin(altitude * Math.PI / 180) / cosLat;
+        if (cosH is > 1 or < -1) return null;
+        var hourAngle = Math.Acos(cosH) * 180 / Math.PI / 15 * (side == HorizonSide.East ? -1 : 1);
+        // Azimuth from north, for declination 0: the star is east of the meridian when the hour angle is negative.
+        var h = hourAngle * 15 * Math.PI / 180;
+        var azimuth = (Math.Atan2(Math.Sin(h), Math.Cos(h) * Math.Sin(latitudeDegrees * Math.PI / 180)) * 180 / Math.PI + 180) % 360;
+        return new DriftTarget(Wrap(localSiderealHours - hourAngle), 0, hourAngle, altitude, azimuth);
+    }
+
+    /// <summary>
+    /// The side whose horizon is lower, so that the star clears what stands there with the most margin. A tie goes to
+    /// the side further from its meridian limit, and a tie of that to the east.
+    /// </summary>
+    /// <param name="latitudeDegrees">The site's latitude.</param>
+    /// <param name="eastHorizonDegrees">The horizon's altitude where the star would be in the east.</param>
+    /// <param name="westHorizonDegrees">The same in the west.</param>
+    /// <param name="heightDegrees">Degrees above the horizon.</param>
+    /// <param name="eastMarginDegrees">How far the east target is from its meridian limit; null for no limit.</param>
+    /// <param name="westMarginDegrees">The same in the west.</param>
+    public static SideChoice ChooseSide(
+        double latitudeDegrees, double eastHorizonDegrees, double westHorizonDegrees, double heightDegrees,
+        double? eastMarginDegrees = null, double? westMarginDegrees = null)
+    {
+        var east = Altitude(latitudeDegrees, 0, HorizonSide.East, eastHorizonDegrees, heightDegrees);
+        var west = Altitude(latitudeDegrees, 0, HorizonSide.West, westHorizonDegrees, heightDegrees);
+        if (east is null && west is null)
+            return new SideChoice(null, 0, heightDegrees + Math.Min(eastHorizonDegrees, westHorizonDegrees), SideProblem.TooHigh);
+        if (west is null) return Chosen(HorizonSide.East, eastHorizonDegrees, heightDegrees);
+        if (east is null) return Chosen(HorizonSide.West, westHorizonDegrees, heightDegrees);
+        var (lowEast, lowWest) = (eastHorizonDegrees, westHorizonDegrees);
+        if (Math.Abs(lowEast - lowWest) > 1e-9)
+            return lowEast < lowWest
+                ? Chosen(HorizonSide.East, eastHorizonDegrees, heightDegrees)
+                : Chosen(HorizonSide.West, westHorizonDegrees, heightDegrees);
+        // No limit is as far from it as can be.
+        var (eastRoom, westRoom) = (eastMarginDegrees ?? double.PositiveInfinity, westMarginDegrees ?? double.PositiveInfinity);
+        return westRoom > eastRoom
+            ? Chosen(HorizonSide.West, westHorizonDegrees, heightDegrees)
+            : Chosen(HorizonSide.East, eastHorizonDegrees, heightDegrees);
+    }
+
+    private static SideChoice Chosen(HorizonSide side, double horizon, double height) =>
+        new(side, horizon, horizon + height, null);
+
+    private static double Wrap(double hours) => ((hours % 24) + 24) % 24;
+}

@@ -215,6 +215,32 @@ public sealed class MountPanel(
             offset is { } away && Math.Abs(away) > clock.RaHomeToleranceDegrees, tracking, busy, clock);
     }
 
+    public DriftState ReadDrift() => session.Drift.Read();
+
+    public void StartDrift(DriftStage stage)
+    {
+        Ui("StartDrift", stage.ToString());
+        session.Drift.Start(stage);
+    }
+
+    public void ConfirmDriftSlew()
+    {
+        Ui("ConfirmDriftSlew");
+        session.Drift.Confirm();
+    }
+
+    public void MeasureDriftAgain()
+    {
+        Ui("MeasureDriftAgain");
+        session.Drift.MeasureAgain();
+    }
+
+    public void StopDrift()
+    {
+        Ui("StopDrift");
+        session.Drift.Stop();
+    }
+
     public void RotateRaToHome()
     {
         Ui("RotateRaToHome");
