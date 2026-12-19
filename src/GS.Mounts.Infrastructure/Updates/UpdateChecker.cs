@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
@@ -68,10 +69,13 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     /// <param name="folder">Where the cache file is kept; null keeps it in memory only.</param>
     /// <param name="clock">The time.</param>
     /// <param name="log">Takes a line for the session log.</param>
+    private readonly IMonitor? _monitor;
+
     public UpdateChecker(
         HttpClient http, Func<UpdateSettings> settings, string running, bool developer, string? folder, TimeProvider clock,
-        Action<string> log)
+        Action<string> log, IMonitor? monitor = null)
     {
+        _monitor = monitor;
         _http = http;
         _settings = settings;
         _running = running.Split('+')[0];
@@ -154,6 +158,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     public void Skip()
     {
         if (State.Available is not { } available) return;
+        UiLog.Write(_monitor, 0, "SkipUpdate", available.Version);
         _cache.Skipped = available.Version;
         State.Skipped = available.Version;
         Save();
@@ -164,6 +169,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     /// <inheritdoc />
     public void ClearSkip()
     {
+        UiLog.Write(_monitor, 0, "ClearSkippedUpdate");
         _cache.Skipped = null;
         State.Skipped = null;
         Save();

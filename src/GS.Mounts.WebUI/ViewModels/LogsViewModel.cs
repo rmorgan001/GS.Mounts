@@ -67,7 +67,8 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
         Types.Clear();
         foreach (var slot in choices.Slots ?? []) Slots.Add(slot);
         foreach (var name in choices.Devices ?? [])
-            if (Enum.TryParse<MonitorDevice>(name, out var device)) Devices.Add(device);
+            if (Enum.TryParse<MonitorDevice>(name, out var device) && MonitorSettingsViewModel.Devices.Contains(device))
+                Devices.Add(device);
         foreach (var name in choices.Categories ?? [])
             if (Enum.TryParse<MonitorCategory>(name, out var category)) Categories.Add(category);
         foreach (var name in choices.Types ?? [])

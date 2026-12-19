@@ -99,11 +99,12 @@ public sealed record WatchdogClient(string? Name, int SecondsAgo);
 /// <param name="ShowStatsTab">The Stats tab is shown.</param>
 /// <param name="HomeWarning">Connecting asks about the home position first.</param>
 /// <param name="ParkedOnReturn">The mount was left parked and will be taken to be at its park position.</param>
+/// <param name="ShowPolarTab">The Polar tab is shown.</param>
 /// <param name="ShowPecTab">The PEC tab, and the PEC button on the Actions card, are shown.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
     bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false,
-    bool ShowPecTab = false);
+    bool ShowPecTab = false, bool ShowPolarTab = true);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>
@@ -334,4 +335,7 @@ public interface IMountPanel
 
     /// <summary>Writes points of a chart to the log.</summary>
     void LogChart(string chart, IReadOnlyList<string> points) { }
+
+    /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>
+    void NoteView(string what, string detail = "") { }
 }

@@ -148,12 +148,15 @@ public sealed class SessionLogEntriesTests : IDisposable
             "Server|Server|set_HcSpeed|3",
             "Ui|Interface|Execute|HcMouseDownLeftCommand",
             "Server|Server|HcMoves|3|Moving|SlewLeft||",
+            "Ui|Interface|View|HcMouseUp|Ra",
             "Server|Server|HcMoves|3|Moving|SlewNoneRa||",
             "Ui|Interface|Execute|HcSpeedupCommand",
             "Server|Server|set_HcSpeed|4",
             "Ui|Interface|Execute|HcMouseDownNECommand",
             "Server|Server|HcMoves|4|Moving|SlewNorthEast||",
+            "Ui|Interface|View|HcMouseUp|Ra",
             "Server|Server|HcMoves|4|Moving|SlewNoneRa||",
+            "Ui|Interface|View|HcMouseUp|Dec",
             "Server|Server|HcMoves|4|Moving|SlewNoneDec||"
         ]);
     }

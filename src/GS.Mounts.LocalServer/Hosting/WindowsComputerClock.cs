@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using GS.Mounts.Abstractions.Ui;
@@ -20,7 +21,7 @@ using GS.Mounts.Abstractions.Ui;
 namespace GS.Mounts.LocalServer.Hosting;
 
 /// <summary>The computer's clock, set as GSServer sets it from a GPS: it needs administrator rights.</summary>
-public sealed class WindowsComputerClock : IComputerClock
+public sealed class WindowsComputerClock(IMonitor? monitor = null) : IComputerClock
 {
     private const int PrivilegeEnabled = 2;
     private const int PrivilegeNotHeld = 1314;
@@ -34,6 +35,7 @@ public sealed class WindowsComputerClock : IComputerClock
     public void Set(DateTime utc)
     {
         utc = utc.ToUniversalTime();
+        UiLog.Write(monitor, 0, "SetComputerClock", utc.ToString("u", System.Globalization.CultureInfo.InvariantCulture));
         if (!OpenProcessToken(GetCurrentProcess(), AdjustPrivileges | Query, out var token))
             throw new Win32Exception(Marshal.GetLastWin32Error());
         try

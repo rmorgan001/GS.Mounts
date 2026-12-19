@@ -76,8 +76,8 @@ internal static class Server
             var host = WebUiHost.StartAsync(
                 port, slots, monitor, circuits, setup, coordinator, import, server, logs, language, sites,
                 new WindowPin(), new GS.Mounts.Infrastructure.Gps.SerialGpsReader(), speech,
-                files, support, alerts, preferences, new WindowsComputerClock(),
-                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(), gamepad, settings, drafts, phone,
+                files, support, alerts, preferences, new WindowsComputerClock(monitor),
+                new GS.Mounts.Infrastructure.Cdc.TcpCartesDuCiel(monitor), gamepad, settings, drafts, phone,
                 access, settings.Server.LanEnabled, https, updates).GetAwaiter().GetResult();
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                 $"The user interface is at {host.Address}");
@@ -372,7 +372,7 @@ internal static class Server
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.
             using var announcing = voice.Start(slots);
-            var circuits = new CircuitTracker(clock);
+            var circuits = new CircuitTracker(clock, monitor);
             using var lifetime = new ServerLifetime(clock, line.Embedding, () => slots.AnyPulseActive,
                 // The slots exist by now, and the lambda reads them only when asked.
                 UiActivity.Of(slots, circuits, clock),
@@ -414,7 +414,8 @@ internal static class Server
                     new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose(),
                 choices);
             var files = new SettingsFiles(
-                settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers], secrets);
+                settings, [.. drivers.Select(d => d.DriverId)], slot => slots[slot].IsRunning, sites, [.. drivers], secrets, monitor);
+            sites.Monitor = monitor;
             var slotDirectory = new SlotDirectory(slots, settings, pulses, sites, monitor);
             using var gamepad = new Gamepad.GamepadController(
                 settings, slotDirectory, new Gamepad.PadSelector(new Gamepad.XInputGamepad(), new Gamepad.WinmmGamepad()));
@@ -427,16 +428,17 @@ internal static class Server
             using var updates = new Infrastructure.Updates.UpdateChecker(
                 http, () => settings.Server.Updates, RunningVersion, DeveloperBuild,
                 location.SimulateAll ? null : location.DataFolder, TimeProvider.System,
-                line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line));
+                line => monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0, line),
+                monitor);
             var ui = StartUi(settings.Server.KestrelPort, slotDirectory, monitor, circuits,
-                new SlotSetup(slots, settings, drivers), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
+                new SlotSetup(slots, settings, drivers, monitor: monitor), coordinator, GsServer(settings, monitor, slots, drivers, sites, files),
                 new ServerSetup(settings, clock, settings.Server.KestrelPort, slots: slots, pin: access,
                     network: settings.Server.LanEnabled, httpsPort: https is null ? null : settings.Server.HttpsPort,
-                    authority: https?.Authority is not null, secrets: secrets),
+                    authority: https?.Authority is not null, secrets: secrets, monitor: monitor),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status), access, https, updates);
+                new PhoneSetup(settings, secrets, senders, phone.Status, monitor), access, https, updates);
             address = ui?.Address;
             if (ui is not null) updates.Start();
             // A person starting the server gets what they chose, unless the window is open already; a client starting it

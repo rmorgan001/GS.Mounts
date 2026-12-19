@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -21,7 +22,7 @@ using GS.Mounts.Abstractions.Ui;
 namespace GS.Mounts.Infrastructure.Cdc;
 
 /// <summary>Cartes du Ciel's server over TCP; each call connects, sends one line and reads the answer.</summary>
-public sealed class TcpCartesDuCiel : ICartesDuCiel
+public sealed class TcpCartesDuCiel(IMonitor? monitor = null) : ICartesDuCiel
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(250);
@@ -33,9 +34,13 @@ public sealed class TcpCartesDuCiel : ICartesDuCiel
 
     /// <inheritdoc />
     public async Task SetObsAsync(string address, int port, double latitude, double longitude, double elevation,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken)
+    {
+        // The place is the mount's own, so it is not logged; only that it was sent, and where.
+        UiLog.Write(monitor, 0, "SendSiteToCartesDuCiel", $"{address}:{port}");
         CartesDuCielProtocol.CheckReply(
             await Ask(address, port, CartesDuCielProtocol.SetCommand(latitude, longitude, elevation), cancellationToken));
+    }
 
     private static async Task<string> Ask(string address, int port, string command, CancellationToken cancellationToken)
     {

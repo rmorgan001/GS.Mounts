@@ -388,11 +388,24 @@ else
             ? $"{Text["MoveRateNumber", number]} · {_view.MoveRates[number - 1]:0.###}°/s"
             : Text[Chips[chip].Key].Value;
 
-    private void OpenPolar() => (_polar, _rotateError) = (true, null);
+    // What the phone looked at, for the monitor only; turning the axis home is logged by the panel when it is done.
+    private void OpenPolar()
+    {
+        (_polar, _rotateError) = (true, null);
+        _panel?.NoteView("PolarOverlay", "opened");
+    }
 
-    private void ClosePolar() => (_polar, _askRotate) = (false, false);
+    private void ClosePolar()
+    {
+        (_polar, _askRotate) = (false, false);
+        _panel?.NoteView("PolarOverlay", "closed");
+    }
 
-    private void AskRotate() => _askRotate = true;
+    private void AskRotate()
+    {
+        _askRotate = true;
+        _panel?.NoteView("PolarOverlay", "rotate asked");
+    }
 
     // Asked on the phone and then done as on the card: a normal slew, which Stop ends.
     private void ConfirmRotate()

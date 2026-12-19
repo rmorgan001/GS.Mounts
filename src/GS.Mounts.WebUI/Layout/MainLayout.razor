@@ -1,6 +1,9 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject ISlotDirectory Directory
+@inject NavigationManager Navigation
+@inject IServiceProvider Services
 @inject IStringLocalizer<Strings> Text
 @using Microsoft.AspNetCore.Components.Sections
 @using GS.Mounts.Abstractions
@@ -95,4 +98,18 @@
     private static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
 
     private Task StopAll() => Task.Run(Directory.StopAll);
+
+    private GS.Mounts.Abstractions.Monitoring.IMonitor? _monitor;
+
+    protected override void OnInitialized()
+    {
+        // Which page the person is on, for the monitor only: a move between pages changes nothing.
+        _monitor = Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor;
+        Navigation.LocationChanged += Moved;
+    }
+
+    private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        GS.Mounts.Abstractions.Monitoring.UiLog.Data(_monitor, 0, "PageShown", Navigation.ToBaseRelativePath(e.Location));
+
+    public void Dispose() => Navigation.LocationChanged -= Moved;
 }

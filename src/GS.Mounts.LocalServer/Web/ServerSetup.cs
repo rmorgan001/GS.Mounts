@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.ComponentModel;
 using System.Diagnostics;
 using GS.Mounts.Abstractions.Settings;
@@ -43,7 +44,7 @@ public sealed class ServerSetup(
     RegistrationCheck? check = null, Func<bool>? administrator = null,
     Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null,
     Action? removeUserRegistration = null, AccessPin? pin = null, bool network = false,
-    int? httpsPort = null, bool authority = false, ISecretStore? secrets = null) : IServerSetup
+    int? httpsPort = null, bool authority = false, ISecretStore? secrets = null, IMonitor? monitor = null) : IServerSetup
 {
     public IReadOnlyList<string> ConnectedMounts =>
         slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
@@ -63,6 +64,7 @@ public sealed class ServerSetup(
 
     public void RegisterServer()
     {
+        UiLog.Write(monitor, 0, "RegisterServer");
         RequireNoneConnected();
         var start = new ProcessStartInfo(ServerProgram, "/register") { UseShellExecute = true, Verb = "runas" };
         int code;
@@ -95,6 +97,7 @@ public sealed class ServerSetup(
 
     public void RegisterChooserNames()
     {
+        UiLog.Write(monitor, 0, "RegisterChooserNames");
         RequireNoneConnected();
         ComRegistration.RegisterProfiles(profile ?? new AscomProfile());
     }
@@ -136,6 +139,8 @@ public sealed class ServerSetup(
     {
         if (secrets is null) throw new NotSupportedException("This server keeps no certificate password");
         secrets.Set(SecretNames.CertificatePassword, string.IsNullOrEmpty(password) ? null : password);
+        // Only that it was set or cleared.
+        UiLog.Write(monitor, 0, "SetCertificatePassword", string.IsNullOrEmpty(password) ? "cleared" : "set");
     }
 
     public IReadOnlyList<string> LockedOut => pin?.LockedOut ?? [];
@@ -144,9 +149,17 @@ public sealed class ServerSetup(
     {
         if (pin is null) throw new NotSupportedException("This server has no PIN");
         pin.Set(value);
+        // Only that it was set or cleared.
+        UiLog.Write(monitor, 0, "SetPin", string.IsNullOrEmpty(value) ? "cleared" : "set");
     }
 
-    public void Save(ServerSettings next) => settings.UpdateServer(next);
+    public void Save(ServerSettings next)
+    {
+        var before = settings.Server;
+        settings.UpdateServer(next);
+        // The names of the settings that changed, not their values.
+        if (UiLog.Changed(before, next) is { Length: > 0 } changed) UiLog.Write(monitor, 0, "SaveServerSettings", changed);
+    }
 
     public ClockStatus Clock()
     {

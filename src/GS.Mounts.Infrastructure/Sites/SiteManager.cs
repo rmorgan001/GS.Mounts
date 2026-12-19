@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
@@ -35,6 +36,9 @@ public sealed class SiteManager : ISiteManager
 
     // The sites in order of id, the next id to give out, and entries of the file that could not be used.
     private sealed record Data(int NextId, IReadOnlyList<Site> Sites, IReadOnlyList<JsonNode?> Unusable);
+
+    /// <summary>Where the pages' changes to sites are logged. Set once the monitor exists; a site made before then is not.</summary>
+    public IMonitor? Monitor { get; set; }
 
     private readonly Lock _changes = new();
     private readonly ISettingsService _settings;
@@ -120,6 +124,7 @@ public sealed class SiteManager : ISiteManager
                 valid.TemperatureC);
             _store.Save(data with { NextId = id + 1, Sites = [.. data.Sites, made] });
         }
+        UiLog.Write(Monitor, 0, "CreateSite", $"{made.Id}|{made.Name}");
         Changed?.Invoke(this, new SiteChange(SiteChangeKind.Created, made.Id));
         return made;
     }
@@ -142,6 +147,7 @@ public sealed class SiteManager : ISiteManager
             _store.Save(data with { Sites = [.. data.Sites.Select(s => s.Id == id ? changed : s)] });
         }
         // Outside the lock: a listener may read, change, or wait for a thread that is changing.
+        UiLog.Write(Monitor, 0, "UpdateSite", $"{id}|{changed.Name}");
         Changed?.Invoke(this, new SiteChange(SiteChangeKind.Updated, id));
         return changed;
     }
@@ -161,6 +167,7 @@ public sealed class SiteManager : ISiteManager
             var data = _store.Value;
             _store.Save(data with { Sites = [.. data.Sites.Where(s => s.Id != id)] });
         }
+        UiLog.Write(Monitor, 0, "DeleteSite", id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Changed?.Invoke(this, new SiteChange(SiteChangeKind.Deleted, id));
     }
 
