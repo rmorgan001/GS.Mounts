@@ -24,9 +24,36 @@ namespace GS.Mounts.Infrastructure.Phd;
 /// <summary>PHD2 refused a request, failed to settle, or went away.</summary>
 public sealed class PhdException(string message) : Exception(message);
 
+/// <summary>What PHD2 says without being asked, apart from the guide steps and the end of settling.</summary>
+public enum PhdEventKind
+{
+    /// <summary>The guide star was lost.</summary>
+    StarLost,
+    /// <summary>The lock position was lost.</summary>
+    LockPositionLost,
+    /// <summary>Guiding was stopped, by whoever did it.</summary>
+    GuidingStopped,
+    /// <summary>PHD2's state changed; the message is the new state.</summary>
+    AppState,
+    /// <summary>PHD2 has a message of its own to show.</summary>
+    Alert
+}
+
+/// <summary>One thing PHD2 said without being asked.</summary>
+/// <param name="Kind">What it was.</param>
+/// <param name="Message">The state's name, or PHD2's own words; empty if it had none.</param>
+public sealed record PhdEvent(PhdEventKind Kind, string Message);
+
+/// <summary>One guide frame's error, as the drift measurement uses it.</summary>
+/// <param name="Timestamp">When PHD2 took it, seconds since 1970 (PHD2's Timestamp).</param>
+/// <param name="RaPixels">Right ascension error in guide camera pixels.</param>
+/// <param name="DecPixels">Declination error in guide camera pixels.</param>
+public readonly record struct PhdSample(double Timestamp, double RaPixels, double DecPixels);
+
 /// <summary>
 /// A connection to PHD2's event server: one JSON object a line, events and the answers to JSON-RPC requests.
-/// Only what the charts and dithering need.
+/// What the charts, dithering and drift alignment need. It changes nothing in PHD2 but what a method says: the
+/// guide mode of declination, looping, a guide star, guiding and stopping.
 /// </summary>
 public sealed class Phd2Client : IDisposable
 {
@@ -54,6 +81,12 @@ public sealed class Phd2Client : IDisposable
     /// thread.
     /// </summary>
     public event Action<double, double>? GuideStep;
+
+    /// <summary>A guide frame's errors with the time PHD2 took it. Raised on the reading thread.</summary>
+    public event Action<PhdSample>? Sample;
+
+    /// <summary>Something PHD2 reported by itself. Raised on the reading thread.</summary>
+    public event Action<PhdEvent>? Notice;
 
     /// <summary>Ends when the connection does.</summary>
     public Task Closed => _closed.Task;
@@ -92,20 +125,72 @@ public sealed class Phd2Client : IDisposable
     }
 
     /// <summary>Dithers and waits until PHD2 has settled.</summary>
-    public async Task DitherAsync(double pixels, double settlePixels, double settleSeconds, double timeoutSeconds,
-        CancellationToken cancellationToken = default)
+    public Task DitherAsync(double pixels, double settlePixels, double settleSeconds, double timeoutSeconds,
+        CancellationToken cancellationToken = default) =>
+        Settling("dither", new JsonObject { ["amount"] = pixels, ["raOnly"] = false },
+            settlePixels, settleSeconds, timeoutSeconds, cancellationToken);
+
+    /// <summary>PHD2's state: Stopped, Selected, Calibrating, Guiding, LostLock, Paused or Looping.</summary>
+    public async Task<string> GetAppStateAsync(CancellationToken cancellationToken = default) =>
+        (await Ask("get_app_state", null, cancellationToken).ConfigureAwait(false))["result"]?.ToString()
+        ?? throw new PhdException("PHD2 did not say what state it is in");
+
+    /// <summary>PHD2 is connected to its camera and mount.</summary>
+    public async Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) =>
+        await Flag("get_connected", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>PHD2 has a calibration. It is never asked to make one.</summary>
+    public async Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) =>
+        await Flag("get_calibrated", cancellationToken).ConfigureAwait(false);
+
+    /// <summary>The guide modes of declination PHD2 has.</summary>
+    public static IReadOnlyList<string> DecGuideModes { get; } = ["Off", "Auto", "North", "South"];
+
+    /// <summary>How PHD2 guides in declination: Off, Auto, North or South.</summary>
+    public async Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default) =>
+        (await Ask("get_dec_guide_mode", null, cancellationToken).ConfigureAwait(false))["result"]?.ToString() is
+            { } mode && DecGuideModes.Contains(mode)
+            ? mode
+            : throw new PhdException("PHD2 did not say how it guides in declination");
+
+    /// <summary>Sets how PHD2 guides in declination. Nothing else of PHD2's settings is changed.</summary>
+    public async Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default)
+    {
+        if (!DecGuideModes.Contains(mode)) throw new PhdException($"{mode} is not a guide mode of declination");
+        await Ask("set_dec_guide_mode", new JsonArray(mode), cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Starts exposures, without guiding.</summary>
+    public Task LoopAsync(CancellationToken cancellationToken = default) => Ask("loop", null, cancellationToken);
+
+    /// <summary>Picks a guide star from the frames PHD2 is taking, and says where it is, in pixels.</summary>
+    public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default) =>
+        (await Ask("find_star", null, cancellationToken).ConfigureAwait(false))["result"] is JsonArray { Count: 2 } at
+        && Number(at[0]) is { } x && Number(at[1]) is { } y
+            ? (x, y)
+            : throw new PhdException("PHD2 found no star to guide on");
+
+    /// <summary>Starts guiding on the selected star without calibrating, and waits until PHD2 has settled.</summary>
+    public Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds,
+        CancellationToken cancellationToken = default) =>
+        Settling("guide", new JsonObject { ["recalibrate"] = false },
+            settlePixels, settleSeconds, timeoutSeconds, cancellationToken);
+
+    /// <summary>Stops guiding and exposures.</summary>
+    public Task StopCaptureAsync(CancellationToken cancellationToken = default) =>
+        Ask("stop_capture", null, cancellationToken);
+
+    // A method whose end is PHD2 saying it has settled.
+    private async Task Settling(string method, JsonObject parameters, double settlePixels, double settleSeconds,
+        double timeoutSeconds, CancellationToken cancellationToken)
     {
         var settled = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
         _settled = settled;
-        await Ask("dither", new JsonObject
+        parameters["settle"] = new JsonObject
         {
-            ["amount"] = pixels,
-            ["raOnly"] = false,
-            ["settle"] = new JsonObject
-            {
-                ["pixels"] = settlePixels, ["time"] = settleSeconds, ["timeout"] = timeoutSeconds
-            }
-        }, cancellationToken).ConfigureAwait(false);
+            ["pixels"] = settlePixels, ["time"] = settleSeconds, ["timeout"] = timeoutSeconds
+        };
+        await Ask(method, parameters, cancellationToken).ConfigureAwait(false);
         JsonObject done;
         try
         {
@@ -121,6 +206,12 @@ public sealed class Phd2Client : IDisposable
             throw new PhdException($"PHD2 did not settle: {done["Error"]}");
     }
 
+    private async Task<bool> Flag(string method, CancellationToken cancellationToken) =>
+        (await Ask(method, null, cancellationToken).ConfigureAwait(false))["result"] is JsonValue value
+        && value.TryGetValue(out bool flag)
+            ? flag
+            : throw new PhdException($"PHD2 did not answer {method} with yes or no");
+
     /// <inheritdoc />
     public void Dispose()
     {
@@ -129,7 +220,7 @@ public sealed class Phd2Client : IDisposable
         _tcp.Dispose();
     }
 
-    private async Task<JsonObject> Ask(string method, JsonObject? parameters, CancellationToken cancellationToken)
+    private async Task<JsonObject> Ask(string method, JsonNode? parameters, CancellationToken cancellationToken)
     {
         var id = Interlocked.Increment(ref _id);
         var answer = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -216,6 +307,22 @@ public sealed class Phd2Client : IDisposable
             case "GuideStep"
                 when Number(message["RADistanceRaw"]) is { } ra && Number(message["DECDistanceRaw"]) is { } dec:
                 GuideStep?.Invoke(ra, dec);
+                Sample?.Invoke(new PhdSample(Number(message["Timestamp"]) ?? double.NaN, ra, dec));
+                break;
+            case "StarLost":
+                Notice?.Invoke(new PhdEvent(PhdEventKind.StarLost, message["Status"]?.ToString() ?? ""));
+                break;
+            case "LockPositionLost":
+                Notice?.Invoke(new PhdEvent(PhdEventKind.LockPositionLost, ""));
+                break;
+            case "GuidingStopped":
+                Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+                break;
+            case "AppState":
+                Notice?.Invoke(new PhdEvent(PhdEventKind.AppState, message["State"]?.ToString() ?? ""));
+                break;
+            case "Alert":
+                Notice?.Invoke(new PhdEvent(PhdEventKind.Alert, message["Msg"]?.ToString() ?? ""));
                 break;
             case "SettleDone":
                 _settled?.TrySetResult(message);

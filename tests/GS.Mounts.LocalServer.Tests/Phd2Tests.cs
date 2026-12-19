@@ -149,6 +149,169 @@ public sealed class Phd2Tests : IDisposable
         await Should.ThrowAsync<PhdException>(() => dither.WaitAsync(TimeSpan.FromSeconds(20)));
     }
 
+    // An answer that is not a number.
+    private static string Raw(JsonObject request, string result) =>
+        $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{request["id"]}}}""";
+
+    [Fact]
+    public async Task PHD2_is_asked_whether_it_is_ready()
+    {
+        _phd.Answer = request => request["method"]!.ToString() switch
+        {
+            "get_app_state" => [Raw(request, "\"Looping\"")],
+            "get_connected" => [Raw(request, "true")],
+            "get_calibrated" => [Raw(request, "false")],
+            _ => []
+        };
+        using var client = await Connect();
+
+        (await client.GetAppStateAsync()).ShouldBe("Looping");
+        (await client.GetConnectedAsync()).ShouldBeTrue();
+        (await client.GetCalibratedAsync()).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_declination_guide_mode_is_read_and_set_and_nothing_else_is_changed()
+    {
+        _phd.Answer = request => request["method"]!.ToString() switch
+        {
+            "get_dec_guide_mode" => [Raw(request, "\"Auto\"")],
+            "set_dec_guide_mode" => [Raw(request, "0")],
+            _ => []
+        };
+        using var client = await Connect();
+
+        (await client.GetDecGuideModeAsync()).ShouldBe("Auto");
+        await client.SetDecGuideModeAsync("Off");
+
+        var set = _phd.Asked.Last();
+        set["method"]!.ToString().ShouldBe("set_dec_guide_mode");
+        set["params"]!.AsArray().Single()!.ToString().ShouldBe("Off");
+    }
+
+    [Fact]
+    public async Task A_guide_mode_PHD2_does_not_have_is_refused_before_it_is_sent()
+    {
+        using var client = await Connect();
+
+        await Should.ThrowAsync<PhdException>(() => client.SetDecGuideModeAsync("Sideways"));
+
+        _phd.Asked.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_guide_mode_that_is_not_one_of_PHD2s_is_not_taken()
+    {
+        _phd.Answer = request => [Raw(request, "\"Both\"")];
+        using var client = await Connect();
+
+        await Should.ThrowAsync<PhdException>(() => client.GetDecGuideModeAsync());
+    }
+
+    [Fact]
+    public async Task Looping_and_finding_a_star_gives_where_it_is()
+    {
+        _phd.Answer = request => request["method"]!.ToString() switch
+        {
+            "loop" => [Raw(request, "0")],
+            "find_star" => [Raw(request, "[512.5,300.25]")],
+            _ => []
+        };
+        using var client = await Connect();
+
+        await client.LoopAsync();
+        (await client.FindStarAsync()).ShouldBe((512.5, 300.25));
+    }
+
+    [Fact]
+    public async Task No_star_found_says_so()
+    {
+        _phd.Answer = request => [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"no star found"},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Message.ShouldContain("no star found");
+    }
+
+    [Fact]
+    public async Task Guiding_does_not_recalibrate_and_waits_to_settle()
+    {
+        _phd.Answer = request => request["method"]!.ToString() == "guide"
+            ? [FakePhd.Result(request, 0), """{"Event":"SettleDone","Status":0}"""]
+            : [];
+        using var client = await Connect();
+
+        await client.GuideAsync(1.5, 10, 60);
+
+        var asked = _phd.Asked.Single();
+        asked["method"]!.ToString().ShouldBe("guide");
+        asked["params"]!["recalibrate"]!.GetValue<bool>().ShouldBeFalse();
+        ((double)asked["params"]!["settle"]!["pixels"]!).ShouldBe(1.5);
+        ((double)asked["params"]!["settle"]!["time"]!).ShouldBe(10);
+        ((double)asked["params"]!["settle"]!["timeout"]!).ShouldBe(60);
+    }
+
+    [Fact]
+    public async Task Guiding_that_does_not_settle_says_why()
+    {
+        _phd.Answer = request =>
+            [FakePhd.Result(request, 0), """{"Event":"SettleDone","Status":1,"Error":"star lost"}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Message.ShouldContain("star lost");
+    }
+
+    [Fact]
+    public async Task Stop_capture_is_sent()
+    {
+        _phd.Answer = request => [FakePhd.Result(request, 0)];
+        using var client = await Connect();
+
+        await client.StopCaptureAsync();
+
+        _phd.Asked.Single()["method"]!.ToString().ShouldBe("stop_capture");
+    }
+
+    [Fact]
+    public async Task What_PHD2_reports_by_itself_is_passed_on()
+    {
+        using var client = await Connect();
+        var notices = new ConcurrentQueue<PhdEvent>();
+        var samples = new ConcurrentQueue<PhdSample>();
+        client.Notice += notices.Enqueue;
+        client.Sample += samples.Enqueue;
+
+        _phd.Send("""{"Event":"GuideStep","Timestamp":1766150000.5,"RADistanceRaw":0.5,"DECDistanceRaw":-0.25}""");
+        _phd.Send("""{"Event":"StarLost","Status":"too dim"}""");
+        _phd.Send("""{"Event":"LockPositionLost"}""");
+        _phd.Send("""{"Event":"GuidingStopped"}""");
+        _phd.Send("""{"Event":"AppState","State":"LostLock"}""");
+        _phd.Send("""{"Event":"Alert","Msg":"Camera disconnected","Type":"error"}""");
+        SessionHarness.Until(() => notices.Count == 5, "the notices");
+
+        samples.Single().ShouldBe(new PhdSample(1766150000.5, 0.5, -0.25));
+        notices.ToArray().ShouldBe(
+        [
+            new(PhdEventKind.StarLost, "too dim"),
+            new(PhdEventKind.LockPositionLost, ""),
+            new(PhdEventKind.GuidingStopped, ""),
+            new(PhdEventKind.AppState, "LostLock"),
+            new(PhdEventKind.Alert, "Camera disconnected")
+        ]);
+    }
+
+    [Fact]
+    public async Task A_guide_step_without_a_time_gives_not_a_number_for_it()
+    {
+        using var client = await Connect();
+        var samples = new ConcurrentQueue<PhdSample>();
+        client.Sample += samples.Enqueue;
+
+        _phd.Send("""{"Event":"GuideStep","RADistanceRaw":1,"DECDistanceRaw":2}""");
+        SessionHarness.Until(() => !samples.IsEmpty, "a sample");
+
+        double.IsNaN(samples.Single().Timestamp).ShouldBeTrue();
+    }
+
     [Fact]
     public void The_feed_gives_guide_steps_in_arc_seconds_until_disconnected()
     {
