@@ -62,14 +62,28 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
 - A hang of the whole web server was seen once while the server ran under Visual Studio; it was found by the owner
   and its cause was not recorded here.
 
-## Specified, not built (2026-12-19)
+## Performance instrumentation (2026-12-19)
 
-- **Performance instrumentation.** The spec is `C:\Temp\GReenSwamp fixes\Flip-Issues\GS.Mounts performance instrumentation spec.md`
-  (written 2026-12-19 against `main` at `27a63c2`). It adds five `gs.*` ASCOM actions (`gs.linkstatistics`,
-  `gs.pulsetimings`, `gs.health`, `gs.process`, `gs.metrics.reset`) so the GS.TestHarness Load test can judge GS.Mounts,
-  three timestamps per guide pulse with percentiles, process figures in the per-minute `Summary` line, and a log line for
-  each health status change. Its "fixes held back until a test fails" are to be built only if a Load test scenario
-  fails. Not started.
+The spec is `C:\Temp\GReenSwamp fixes\Flip-Issues\GS.Mounts performance instrumentation spec.md` (written 2026-12-19
+against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and #70). Step 6 and the checks below are not done.
+
+- **Built.** Five timestamps per guide pulse and a `PulseTimingRecorder` per slot and axis; a `ProcessSampler` and the
+  `Summary|process|...` line; the pulse part of the per-slot `Summary` line; a `Health|...` log line for each check
+  status change and amber and red seconds per check; the five `gs.*` actions and `SupportedActions` through
+  `PerformanceFigures`; and the new figures in `SixMountLoadTests` (a pulse table, `load-<stamp>-pulses.csv`, and
+  `GS_LOAD_ACTIONS=1` to call the actions ten times a second).
+- **Differences from the spec.** The recorder keeps the last 1000 pulses (5 minutes) and takes exact percentiles, not
+  fixed-bucket histograms. `MountApi.AxisPulse` is not stamped, as `PulseAxis` is the layer's entry for it. The process
+  figures are reset along with a slot by `gs.metrics.reset`, as they belong to the server.
+- **Not done.** The Load test on the N100 (step 6). ConformU with the new actions, which should still report 0 errors.
+  The `Summary` pulse part and the `Health|` lines have not been seen in a real session log with a connected mount; only
+  the process line has (a simulated run on 2026-12-19). The note on amber and red seconds for the GreenSwampAlpaca
+  requirements doc, which is outside this repository.
+- **Held back until a Load test scenario fails** (not built): letting `PulseGuide` hand its job over without waiting on
+  `_commands` (P1, P2); clearing Windows power throttling at start and, if needed, raising the two pulse threads (P3, P5,
+  S7); moving `Starting` handlers off the pulse thread and sustained low-latency GC (P4). A 15 s all-simulator load run
+  on 2026-12-19 showed lock waits of up to about 2 s on mounts that were also slewing, with wake under 0.2 ms; that is
+  not one of the plan's scenarios, but it is where the first of these would be looked at if the N100 run fails.
 
 ## Safety choices to revisit
 
