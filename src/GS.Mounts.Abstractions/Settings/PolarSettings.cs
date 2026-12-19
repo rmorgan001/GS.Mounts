@@ -13,40 +13,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Astronomy;
+
 namespace GS.Mounts.Abstractions.Settings;
-
-/// <summary>Which star the pole-star clock shows.</summary>
-public enum PoleStarChoice
-{
-    /// <summary>Polaris in the north, Sigma Octantis in the south.</summary>
-    Auto,
-    /// <summary>Polaris.</summary>
-    Polaris,
-    /// <summary>Sigma Octantis.</summary>
-    SigmaOctantis
-}
-
-/// <summary>Where the dial's zero is and which way it runs.</summary>
-public enum ReticleConvention
-{
-    /// <summary>As Sky-Watcher polar scopes and SynScan hand controllers.</summary>
-    SkyWatcher,
-    /// <summary>The sky as seen looking at the pole.</summary>
-    DirectSkyView,
-    /// <summary>The Sky-Watcher dial turned by the custom rotation.</summary>
-    Custom
-}
-
-/// <summary>How the polar scope shows the sky.</summary>
-public enum ImageOrientation
-{
-    /// <summary>Turned through 180 degrees.</summary>
-    Inverted,
-    /// <summary>The right way up.</summary>
-    Erect,
-    /// <summary>Mirrored.</summary>
-    Mirrored
-}
 
 /// <summary>How the star's place on the dial is written.</summary>
 public enum ClockDisplay
