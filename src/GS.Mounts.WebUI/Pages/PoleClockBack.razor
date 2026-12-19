@@ -1,0 +1,93 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Core.Astronomy
+
+@* Every setting the pole-star clock uses. It changes a copy, which the card's Save writes and its Cancel drops. *@
+<div class="card-options pole-options">
+    <FieldHelp About="@Text["PoleClockTarget"]" Note="@Text["TipPoleClockTarget"]">
+        <label>@Text["PoleClockTarget"]
+            <select name="poleTarget" value="@Draft.TargetStar" @onchange="e => Change(Draft with { TargetStar = Pick<PoleStarChoice>(e) })">
+                <option value="@PoleStarChoice.Auto">@Text["PoleClockAuto"]</option>
+                <option value="@PoleStarChoice.Polaris">@Text["PoleStarPolaris"]</option>
+                <option value="@PoleStarChoice.SigmaOctantis">@Text["PoleStarSigmaOctantis"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockConvention"]" Note="@Text["TipPoleClockConvention"]">
+        <label>@Text["PoleClockConvention"]
+            <select name="poleConvention" value="@Draft.Convention" @onchange="e => Change(Draft with { Convention = Pick<ReticleConvention>(e) })">
+                <option value="@ReticleConvention.SkyWatcher">@Text["PoleClockSkyWatcher"]</option>
+                <option value="@ReticleConvention.DirectSkyView">@Text["PoleClockDirect"]</option>
+                <option value="@ReticleConvention.Custom">@Text["PoleClockCustom"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockOrientation"]" Note="@Text["TipPoleClockOrientation"]">
+        <label>@Text["PoleClockOrientation"]
+            <select name="poleOrientation" value="@Draft.Orientation" @onchange="e => Change(Draft with { Orientation = Pick<ImageOrientation>(e) })">
+                <option value="@ImageOrientation.Inverted">@Text["PoleClockInverted"]</option>
+                <option value="@ImageOrientation.Erect">@Text["PoleClockErect"]</option>
+                <option value="@ImageOrientation.Mirrored">@Text["PoleClockMirrored"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockRotation"]" Note="@Text["TipPoleClockRotation"]">
+        <label>@Text["PoleClockRotation"]
+            <input type="number" name="poleRotation" min="-180" max="180" step="1" value="@Figure(Draft.CustomRotationDegrees)"
+                   @onchange="e => Number(e, v => Draft with { CustomRotationDegrees = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockDisplay"]" Note="@Text["TipPoleClockDisplay"]">
+        <label>@Text["PoleClockDisplay"]
+            <select name="poleDisplay" value="@Draft.Display" @onchange="e => Change(Draft with { Display = Pick<ClockDisplay>(e) })">
+                <option value="@ClockDisplay.Clock">@Text["PoleClockClockFormat"]</option>
+                <option value="@ClockDisplay.Degrees">@Text["PoleClockDegrees"]</option>
+                <option value="@ClockDisplay.Both">@Text["PoleClockBoth"]</option>
+            </select>
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockRefraction"]" Note="@Text["TipPoleClockRefraction"]">
+        <label class="check"><input type="checkbox" name="poleRefraction" checked="@Draft.Refraction"
+                                    @onchange="e => Change(Draft with { Refraction = e.Value is true })" /> @Text["PoleClockRefraction"]</label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockSite"]" Note="@Text["TipPoleClockSite"]">
+        <p class="pole-site-setting">@Text["PoleClockSite"]: <strong>@(SiteName.Length > 0 ? SiteName : "—")</strong>
+            · <a href="sites">@Text["PoleClockSitesLink"]</a></p>
+    </FieldHelp>
+    <FieldHelp About="@Text["PoleClockTolerance"]" Note="@Text["TipPoleClockTolerance"]">
+        <label>@Text["PoleClockTolerance"]
+            <input type="number" name="poleTolerance" min="0" max="90" step="0.1" value="@Figure(Draft.RaHomeToleranceDegrees)"
+                   @onchange="e => Number(e, v => Draft with { RaHomeToleranceDegrees = v })" />
+        </label>
+    </FieldHelp>
+</div>
+
+@code {
+    /// <summary>The copy being changed.</summary>
+    [Parameter, EditorRequired]
+    public PoleClockSettings Draft { get; set; } = new();
+
+    /// <summary>The copy was changed.</summary>
+    [Parameter, EditorRequired]
+    public Action<PoleClockSettings> Changed { get; set; } = _ => { };
+
+    /// <summary>The name of the site the clock is for.</summary>
+    [Parameter]
+    public string SiteName { get; set; } = "";
+
+    private void Change(PoleClockSettings next) => Changed(next);
+
+    private static T Pick<T>(ChangeEventArgs e) where T : struct, Enum =>
+        Enum.TryParse<T>(e.Value?.ToString(), out var value) ? value : default;
+
+    // A number that is not one, or is out of its range, is left for the save to refuse, with its reason.
+    private void Number(ChangeEventArgs e, Func<double, PoleClockSettings> next)
+    {
+        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            Change(next(value));
+    }
+
+    private static string Figure(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}
