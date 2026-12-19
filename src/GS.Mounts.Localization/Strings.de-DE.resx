@@ -2340,4 +2340,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine goldene oder rote Markierung am Symbol zeigt eine Warnung oder einen Fehler an.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Beispiel</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>Die Montierung antwortet nicht mehr.</value></data>
+  <data name="TabPolar" xml:space="preserve"><value>Polausrichtung</value></data>
+  <data name="PolarAltAzOnly" xml:space="preserve"><value>Die Polausrichtung gilt nur für äquatoriale Montierungen</value></data>
+  <data name="PolarPoleClock" xml:space="preserve"><value>Polarsternuhr</value></data>
+  <data name="PolarDrift" xml:space="preserve"><value>Driftmethode</value></data>
+  <data name="PolarSettingsOf" xml:space="preserve"><value>Einstellungen: {0}</value></data>
+  <data name="PolarStopFirst" xml:space="preserve"><value>Zuerst die Messung anhalten</value></data>
+  <data name="PolarSaveHint" xml:space="preserve"><value>Diese Einstellungen behalten und die Karte zurückdrehen</value></data>
+  <data name="PolarCancelHint" xml:space="preserve"><value>Änderungen verwerfen und die Karte zurückdrehen</value></data>
 </root>

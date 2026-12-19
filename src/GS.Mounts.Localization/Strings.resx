@@ -2340,4 +2340,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>The tray menu has a Notices entry with the number open, here “Notices (0)”. It opens the Notices page. A gold or red mark on the tray icon says there is a warning or an error to look at.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Example</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>The mount stopped answering.</value></data>
+  <data name="TabPolar" xml:space="preserve"><value>Polar</value></data>
+  <data name="PolarAltAzOnly" xml:space="preserve"><value>Polar alignment applies to equatorial mounts only</value></data>
+  <data name="PolarPoleClock" xml:space="preserve"><value>Pole-star clock</value></data>
+  <data name="PolarDrift" xml:space="preserve"><value>Drift alignment</value></data>
+  <data name="PolarSettingsOf" xml:space="preserve"><value>Settings of {0}</value></data>
+  <data name="PolarStopFirst" xml:space="preserve"><value>Stop the measurement first</value></data>
+  <data name="PolarSaveHint" xml:space="preserve"><value>Keep these settings and turn the card back</value></data>
+  <data name="PolarCancelHint" xml:space="preserve"><value>Drop the changes and turn the card back</value></data>
 </root>

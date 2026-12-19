@@ -2340,4 +2340,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Le menu de l’icône a une entrée Notifications avec le nombre de celles qui sont ouvertes, ici « Notifications (0) ». Elle ouvre la page Notifications. Une marque dorée ou rouge sur l’icône signale un avertissement ou une erreur à examiner.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Exemple</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>La monture ne répond plus.</value></data>
+  <data name="TabPolar" xml:space="preserve"><value>Polaire</value></data>
+  <data name="PolarAltAzOnly" xml:space="preserve"><value>La mise en station ne concerne que les montures équatoriales</value></data>
+  <data name="PolarPoleClock" xml:space="preserve"><value>Horloge de l'étoile polaire</value></data>
+  <data name="PolarDrift" xml:space="preserve"><value>Alignement par dérive</value></data>
+  <data name="PolarSettingsOf" xml:space="preserve"><value>Réglages : {0}</value></data>
+  <data name="PolarStopFirst" xml:space="preserve"><value>Arrêtez d'abord la mesure</value></data>
+  <data name="PolarSaveHint" xml:space="preserve"><value>Garder ces réglages et retourner la carte</value></data>
+  <data name="PolarCancelHint" xml:space="preserve"><value>Abandonner les changements et retourner la carte</value></data>
 </root>

@@ -69,7 +69,7 @@ public sealed class ChartsAndSnapPageTests : IDisposable
 
         Regex.IsMatch(bar, "</button>\\s*<span class=\"chip[^\"]*\">Clients: 1</span>\\s*<nav").ShouldBeTrue(bar);
         Regex.Matches(bar, "<a [^>]*>([^<]+)</a>").Select(m => m.Groups[1].Value)
-            .ShouldBe(["Main", "Charts", "Snap", "3D Model", "Setup", "Stats"]);
+            .ShouldBe(["Main", "Charts", "Snap", "3D Model", "Polar", "Setup", "Stats"]);
         bar.ShouldNotContain("Control");
     }
 
@@ -119,7 +119,7 @@ public sealed class ChartsAndSnapPageTests : IDisposable
     {
         _h.Slots[1].Connect(1);
 
-        Offered(await Page("/mount/1/setup")).Length.ShouldBe(6);
+        Offered(await Page("/mount/1/setup")).Length.ShouldBe(7);
     }
 
     [Fact]

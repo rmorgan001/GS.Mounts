@@ -338,6 +338,9 @@ public sealed record SlotSettings
     /// <summary>Software periodic error correction: capture and playback.</summary>
     public PecSettings Pec { get; init; } = new();
 
+    /// <summary>The Polar tab: the pole-star clock and the drift alignment.</summary>
+    public PolarSettings Polar { get; init; } = new();
+
     /// <summary>
     /// Motor steps of extra declination travel given to a guide pulse that reverses direction, to take up the
     /// gears' backlash; 0 adds none.
