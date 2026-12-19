@@ -365,7 +365,7 @@ internal static class Server
             var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts, new Voice.ConsoleBeeper());
             using var slots = new SlotManager(new SessionServices
             {
-                Pulses = pulses,
+                Pulses = pulses, Process = processSampler,
                 Settings = settings, Sites = sites, Clock = clock, Time = clock, Waiter = waiter,
                 Celestial = new AscomCelestialTransform(), Monitor = monitor,
                 LinkLog = new MonitorLinkLog(monitor), Claims = new TransportClaims(),

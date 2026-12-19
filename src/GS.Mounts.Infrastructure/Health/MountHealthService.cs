@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions.Health;
 
 namespace GS.Mounts.Infrastructure.Health;
@@ -25,7 +26,12 @@ namespace GS.Mounts.Infrastructure.Health;
 /// <param name="read">What is known of the slot now, asking the mount nothing.</param>
 /// <param name="time">The clock.</param>
 /// <param name="text">The words.</param>
-public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimeProvider time, IHealthText text)
+/// <param name="log">
+/// Told, once for each change of a check's status, <c>slot|check|old->new|value unit|amber|red</c>; null tells nobody.
+/// Called after the service's lock is released, so it may take its time.
+/// </param>
+public sealed class MountHealthService(
+    int slot, Func<HealthInputs> read, TimeProvider time, IHealthText text, Action<string>? log = null)
     : IMountHealthService, IDisposable
 {
     /// <summary>How long a better colour must hold before it shows.</summary>
@@ -42,6 +48,10 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
     private readonly Dictionary<string, (HealthStatus Status, DateTime Since)> _since = [];
     // The round trips of the first minutes of the present connection.
     private readonly List<TimeSpan> _samples = [];
+    // Seconds each check has been amber and red, and when they were last added up; and changes still to be logged.
+    private readonly Dictionary<string, (double Amber, double Red)> _seconds = [];
+    private DateTime? _countedAt;
+    private readonly List<string> _changes = [];
     private DateTime? _connectedSince;
     private TimeSpan? _baseline;
     private MountHealth? _current;
@@ -72,6 +82,26 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
         get { lock (_gate) return [.. _history]; }
     }
 
+    /// <inheritdoc />
+    public IReadOnlyDictionary<string, StatusSeconds> StatusSeconds
+    {
+        get
+        {
+            lock (_gate)
+                return _seconds.ToDictionary(c => c.Key, c => new StatusSeconds(c.Value.Amber, c.Value.Red));
+        }
+    }
+
+    /// <inheritdoc />
+    public void ResetStatusSeconds()
+    {
+        lock (_gate)
+        {
+            _seconds.Clear();
+            _countedAt = time.GetUtcNow().UtcDateTime;
+        }
+    }
+
     /// <summary>Begins evaluating each second.</summary>
     public void Start()
     {
@@ -87,6 +117,7 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
     {
         MountHealth health;
         bool changed;
+        string[] lines;
         lock (_gate)
         {
             // Read under the lock, so that an older reading never follows a newer one.
@@ -116,7 +147,10 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
             changed = _current is null || _current.Overall != shown || _current.Reason != reason;
             Remember(shown, now);
             _current = health = new MountHealth(slot, shown, reason, checks, now);
+            lines = [.. _changes];
+            _changes.Clear();
         }
+        foreach (var line in lines) Write(line);
         if (changed) Tell(health);
         return health;
     }
@@ -206,13 +240,48 @@ public sealed class MountHealthService(int slot, Func<HealthInputs> read, TimePr
         return _baseline.Value;
     }
 
-    private IEnumerable<HealthCheckResult> Since(IReadOnlyList<HealthCheckResult> checks, DateTime now)
+    // Called with _gate held. Adds the time since the last look to what each check was then, and notes each change.
+    private List<HealthCheckResult> Since(IReadOnlyList<HealthCheckResult> checks, DateTime now)
     {
+        // A gap longer than a reading may be left stands for a time nothing was read, so is not counted.
+        var gap = _countedAt is { } counted ? Math.Min((now - counted).TotalSeconds, Patience.TotalSeconds) : 0;
+        var results = new List<HealthCheckResult>(checks.Count);
         foreach (var check in checks)
         {
-            if (!_since.TryGetValue(check.Name, out var was) || was.Status != check.Status)
+            var known = _since.TryGetValue(check.Name, out var was);
+            if (known && gap > 0 && was.Status is HealthStatus.Warning or HealthStatus.Error)
+            {
+                var (amber, red) = _seconds.GetValueOrDefault(check.Name);
+                _seconds[check.Name] = was.Status == HealthStatus.Warning ? (amber + gap, red) : (amber, red + gap);
+            }
+            if (!known || was.Status != check.Status)
+            {
+                // A check first seen well, or not yet judged, is not news.
+                if (known || check.Status is HealthStatus.Warning or HealthStatus.Error)
+                    _changes.Add(string.Create(CultureInfo.InvariantCulture,
+                        $"{slot}|{check.Name}|{(known ? Name(was.Status) : "unknown")}->{Name(check.Status)}|{(check.Value is { } v ? v.ToString("0.##", CultureInfo.InvariantCulture) : "-")} {check.Unit}|{Threshold(check.AmberThreshold)}|{Threshold(check.RedThreshold)}"));
                 _since[check.Name] = was = (check.Status, now);
-            yield return check with { SinceUtc = was.Since };
+            }
+            results.Add(check with { SinceUtc = was.Since });
+        }
+        _countedAt = now;
+        return results;
+    }
+
+    private static string Name(HealthStatus status) => status.ToString().ToLowerInvariant();
+
+    private static string Threshold(double? value) =>
+        value is { } v ? v.ToString("0.##", CultureInfo.InvariantCulture) : "-";
+
+    private void Write(string line)
+    {
+        try
+        {
+            log?.Invoke(line);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("A health change could not be logged: {0}", e.Message);
         }
     }
 

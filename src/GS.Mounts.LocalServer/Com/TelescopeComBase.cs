@@ -193,11 +193,15 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     public short InterfaceVersion => Get(nameof(InterfaceVersion), () => (short)4);
 
-    public ArrayList SupportedActions => Get(nameof(SupportedActions), () => (ArrayList)new DispatchArrayList());
+    public ArrayList SupportedActions => Get(nameof(SupportedActions),
+        () => (ArrayList)new DispatchArrayList([.. PerformanceFigures.ActionNames]));
 
+    // The gs.* actions read figures kept in memory: nothing is sent to the mount.
     public string Action(string ActionName, string ActionParameters) => Call(MemberKind.Method, nameof(Action),
-        $"ActionName:{ActionName}, ActionParameters:'{ActionParameters}'",
-        string () => throw new ActionNotImplementedException(ActionName));
+        $"ActionName:{ActionName}, ActionParameters:'{ActionParameters}'", () =>
+            PerformanceFigures.IsAction(ActionName)
+                ? Session.Performance.Run(ActionName, Mount)
+                : throw new ActionNotImplementedException(ActionName));
 
     // ASCOM's SetupDialog does not return until the user has finished.
     public void SetupDialog() => Invoke(nameof(SetupDialog), "", () =>

@@ -98,6 +98,13 @@ public sealed class MountLink : IMountLink, IDisposable
     public LinkStatistics Statistics => new(_expressStatistics.Snapshot(), _normalStatistics.Snapshot());
 
     /// <inheritdoc />
+    public void ResetStatistics()
+    {
+        _expressStatistics.Reset();
+        _normalStatistics.Reset();
+    }
+
+    /// <inheritdoc />
     public LinkWindow? Window => _window.Snapshot(_options.InitialRoundTrip);
 
     /// <summary>Claims and opens the transport and starts the link thread.</summary>

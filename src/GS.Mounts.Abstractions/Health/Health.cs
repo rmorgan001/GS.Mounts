@@ -77,7 +77,21 @@ public interface IMountHealthService
 
     /// <summary>The colour or the reason changed.</summary>
     event EventHandler<MountHealth> Changed;
+
+    /// <summary>
+    /// For each check, the seconds it has spent amber and red since the last <see cref="ResetStatusSeconds"/>.
+    /// Empty where nothing is kept.
+    /// </summary>
+    IReadOnlyDictionary<string, StatusSeconds> StatusSeconds => new Dictionary<string, StatusSeconds>();
+
+    /// <summary>Starts the seconds spent amber and red again from nothing.</summary>
+    void ResetStatusSeconds() { }
 }
+
+/// <summary>How long a check has been in its warning range and failed.</summary>
+/// <param name="Amber">Seconds as <see cref="HealthStatus.Warning"/>.</param>
+/// <param name="Red">Seconds as <see cref="HealthStatus.Error"/>.</param>
+public readonly record struct StatusSeconds(double Amber, double Red);
 
 /// <summary>What a driver's checks may look at.</summary>
 /// <param name="Slot">The slot.</param>

@@ -126,6 +126,9 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
             session.Command(layer => layer.Tracking = true);
         }
 
+        // The server's own sampler, as the real server runs it: GC pauses and thread pool queue come from it.
+        _h.Process.Reset();
+        _h.Process.Start();
         var process = Process.GetCurrentProcess();
         var cpuAtStart = process.TotalProcessorTime;
         var gcAtStart = (GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
@@ -146,6 +149,11 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
             for (var reader = 0; reader < 2; reader++)
                 tasks.Add(Task.Factory.StartNew(() => Read(session, work, token), TaskCreationOptions.LongRunning));
         }
+        // GS_LOAD_ACTIONS=1: the gs.* actions are called ten times a second on each mount, as the harness will, to show
+        // that reading the figures does not change what they measure.
+        if (Environment.GetEnvironmentVariable("GS_LOAD_ACTIONS") == "1")
+            foreach (var session in sessions)
+                tasks.Add(Task.Factory.StartNew(() => CallActions(session, token), TaskCreationOptions.LongRunning));
         tasks.Add(Task.Factory.StartNew(() => Watch(sessions, clock, process, samples, process_, token),
             TaskCreationOptions.LongRunning));
         await Task.WhenAll(tasks);
@@ -162,9 +170,9 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
         if (Real) sessions[5].Command(layer => layer.Tracking = false);
 
         var cpu = (process.TotalProcessorTime - cpuAtStart).TotalSeconds / elapsed.TotalSeconds / Environment.ProcessorCount * 100;
-        var report = Report(sessions, work, samples, process_, elapsed, cpu, gcAtStart);
+        var report = Report(sessions, work, samples, process_, elapsed, cpu, gcAtStart, _h.Process.Snapshot());
         output.WriteLine(report);
-        var path = Save(report, samples);
+        var path = Save(report, samples, sessions);
         output.WriteLine("Written to " + path);
 
         for (var i = 0; i < Mounts; i++)
@@ -323,11 +331,21 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
         }
     }
 
+    private static void CallActions(MountSession session, CancellationToken token)
+    {
+        var names = PerformanceFigures.ActionNames.Where(n => n != "gs.metrics.reset").ToArray();
+        while (!token.IsCancellationRequested)
+        {
+            foreach (var name in names) session.Performance.Run(name, session.Mount);
+            token.WaitHandle.WaitOne(100);
+        }
+    }
+
     private static string Ms(TimeSpan span) => span.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture);
 
     private static string Report(MountSession[] sessions, Work work,
         ConcurrentQueue<Reading> samples, ConcurrentQueue<(double Seconds, double CpuPercent, long WorkingSetMb, int Threads)> processFigures,
-        TimeSpan elapsed, double cpuPercent, (int, int, int) gcAtStart)
+        TimeSpan elapsed, double cpuPercent, (int, int, int) gcAtStart, Infrastructure.Diagnostics.ProcessFigures server)
     {
         var text = new StringBuilder();
         text.AppendLine($"Six-mount load test{(Real ? ", mount 6 the real Sky-Watcher" : ", all simulators")}, {DateTime.Now:yyyy-MM-dd HH:mm:ss}, {elapsed.TotalSeconds:0} s, {Environment.ProcessorCount} logical processors");
@@ -356,6 +374,20 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
         }
 
         text.AppendLine();
+        text.AppendLine("Guide pulse timings (ms; last 1000 pulses or 5 minutes). Limits: lock p99 2 max 20; wake p99 1 max 5; dispatch p99 5 max 20");
+        text.AppendLine($"{"mount",-7}{"axis",-5}{"n",6}{"refused",8}{"lock p99",10}{"lock max",10}{"wake p99",10}{"wake max",10}{"disp p99",10}{"disp max",10}{"acc p95",9}{"acc max",9}");
+        foreach (var session in sessions)
+        {
+            var timings = session.Mount.PulseTimings.Snapshot();
+            foreach (var (axis, t) in new[] { ("RA", timings.Ra), ("Dec", timings.Dec) })
+            {
+                static string F(double? value) => value is { } v ? v.ToString("0.00", CultureInfo.InvariantCulture) : "-";
+                text.AppendLine($"{session.Slot,-7}{axis,-5}{t.Count,6}{t.Refused,8}{F(t.LockWait?.P99),10}{F(t.LockWait?.Max),10}{F(t.Wake?.P99),10}{F(t.Wake?.Max),10}"
+                    + $"{F(t.Dispatch?.P99),10}{F(t.Dispatch?.Max),10}{F(t.Accuracy?.P95),9}{F(t.Accuracy?.Max),9}");
+            }
+        }
+
+        text.AppendLine();
         text.AppendLine("Polling (achieved against target interval, ms; last 5 sampled)");
         foreach (var group in samples.Where(sample => sample.Poll is not null).GroupBy(sample => sample.Slot).OrderBy(group => group.Key))
         {
@@ -368,12 +400,14 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
         var figures = processFigures.ToArray();
         text.AppendLine($"  CPU (all processors) mean {cpuPercent:0.0}%, peak sample {(figures.Length == 0 ? 0 : figures.Max(f => f.CpuPercent)):0.0}%");
         text.AppendLine($"  Working set peak {(figures.Length == 0 ? 0 : figures.Max(f => f.WorkingSetMb))} MB; threads peak {(figures.Length == 0 ? 0 : figures.Max(f => f.Threads))}");
+        text.AppendLine(string.Create(CultureInfo.InvariantCulture,
+            $"  Server sampler: GC pause max {server.GcPauseMsMax:0.0} ms, total {server.GcPauseMsTotal:0.0} ms; thread pool queue max {server.ThreadPoolQueueLength}; handles {server.Handles}"));
         text.AppendLine($"  Garbage collections during the run: gen0 {GC.CollectionCount(0) - gcAtStart.Item1}, gen1 {GC.CollectionCount(1) - gcAtStart.Item2}, gen2 {GC.CollectionCount(2) - gcAtStart.Item3}");
         return text.ToString();
     }
 
     /// <summary>Writes the report and the samples under <c>out\load</c> at the root of the repository.</summary>
-    private static string Save(string report, ConcurrentQueue<Reading> samples)
+    private static string Save(string report, ConcurrentQueue<Reading> samples, MountSession[] sessions)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !Directory.Exists(Path.Combine(root.FullName, ".git"))) root = root.Parent;
@@ -388,6 +422,21 @@ public sealed class SixMountLoadTests(ITestOutputHelper output) : IDisposable
                 Ms(x.Normal.Percentile95RoundTrip), x.Express.Timeouts + x.Normal.Timeouts,
                 x.Poll?.AchievedMs.ToString("0.0", CultureInfo.InvariantCulture), x.Poll?.TargetMs.ToString("0.0", CultureInfo.InvariantCulture)));
         File.WriteAllText(Path.Combine(folder, $"load-{stamp}.csv"), csv.ToString());
+        // The pulse spans of each axis at the end, one row each, for the harness to read.
+        var pulses = new StringBuilder("slot,axis,count,refused,lock_p50,lock_p95,lock_p99,lock_max,wake_p50,wake_p95,wake_p99,wake_max,dispatch_p50,dispatch_p95,dispatch_p99,dispatch_max,accuracy_p95,accuracy_max\n");
+        foreach (var session in sessions)
+        {
+            var timings = session.Mount.PulseTimings.Snapshot();
+            foreach (var (axis, t) in new[] { ("ra", timings.Ra), ("dec", timings.Dec) })
+            {
+                static string N(double? value) => value?.ToString("0.000", CultureInfo.InvariantCulture) ?? "";
+                static string[] Span(Infrastructure.Pulse.SpanFigures? f) => [N(f?.P50), N(f?.P95), N(f?.P99), N(f?.Max)];
+                pulses.AppendLine(string.Join(',', [session.Slot.ToString(CultureInfo.InvariantCulture), axis,
+                    t.Count.ToString(CultureInfo.InvariantCulture), t.Refused.ToString(CultureInfo.InvariantCulture),
+                    .. Span(t.LockWait), .. Span(t.Wake), .. Span(t.Dispatch), N(t.Accuracy?.P95), N(t.Accuracy?.Max)]));
+            }
+        }
+        File.WriteAllText(Path.Combine(folder, $"load-{stamp}-pulses.csv"), pulses.ToString());
         return folder;
     }
 }
