@@ -62,6 +62,22 @@ the LocalServer suite (1595 passed, 1 skipped, at `49dded7`) and a few runs of t
 - A hang of the whole web server was seen once while the server ran under Visual Studio; it was found by the owner
   and its cause was not recorded here.
 
+## Overview and menu connection marks (2026-12-19)
+
+Built on `main` at `35c7022` (PRs #82, #83, #85 and #86). Built and compiled only; none has been seen on screen, and none
+has a test.
+
+- **Overview rows** (#82). A row whose link is not Disconnected gets a green tint and bar (`live`); a mount that is set up
+  but disconnected is dimmed (`idle`); an unused slot is plain (`unused`). No test for the three row classes.
+- **Menu badge** (#83). A connected mount's number badge in the menu is green and idle ones are grey; the menu looks again
+  every 2 seconds so the colour follows the link. Not seen changing colour as a mount connects or drops.
+- **Overview check** (#85, changed in #86). A big check (`connected-check`) takes the place of the health dot when the
+  link is anything but Disconnected, or an ASCOM or API client (`ComClients`; the pages' own are not counted) is on the
+  slot. It takes the health colour, so a warning still shows. Not seen with a client attached and the link down, which the
+  code allows (any COM call registers a client, connected or not), and not seen with a Degraded or SerialFault link.
+  Open: the check sits inside the `slot.Health is { }` block, so a slot with no health data shows no check; and how long a
+  client stays counted after its last call depends on `ConnectionRegistry`, which was not read.
+
 ## Performance instrumentation (2026-12-19)
 
 The spec is `C:\Temp\GReenSwamp fixes\Flip-Issues\GS.Mounts performance instrumentation spec.md` (written 2026-12-19
