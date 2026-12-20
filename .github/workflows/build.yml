@@ -6,9 +6,11 @@ name: build
 #
 # Pushing a version tag builds that version, signs the program's own binaries and the installer with the Certum
 # SimplySign certificate (the 'signing' environment, below), and publishes it as a GitHub pre-release, with the signed
-# installer attached and notes made from the commit messages since the previous tag:
-#   git tag v0.2.0
-#   git push origin v0.2.0
+# installer attached and the version's notes from CHANGELOG.md. A release is a pull request that sets the version in
+# Directory.Build.props and the installer script and moves CHANGELOG.md's Unreleased notes under it (x.y.nn, the patch
+# two digits: 0.1.04); then tag the merge. The run stops if the tag and those files disagree:
+#   git tag v0.1.04
+#   git push origin v0.1.04
 on:
   push:
     branches: [main]
@@ -48,24 +50,21 @@ jobs:
           }
           "props=$($props -join ' ')" >> $env:GITHUB_OUTPUT
 
-      # A version tag also writes its version into Directory.Build.props and the installer script, on this runner only
-      # (nothing is committed). Both, because a test requires the version the program shows to be the installer's.
-      # The installer script is UTF-8 with a BOM, which Inno Setup needs for its Chinese text, so it is written back with
-      # the BOM; its line endings are kept.
-      - name: Put the tag's version in Directory.Build.props and the installer script
+      # The version is set by the release pull request, not by the tag: a tag whose version isn't the one in
+      # Directory.Build.props, the installer script and CHANGELOG.md stops the run before anything is built.
+      - name: Check the tag is the version in the files
         if: github.ref_type == 'tag'
         shell: pwsh
         run: |
           $version = '${{ github.ref_name }}'.Substring(1)
-          $text = Get-Content Directory.Build.props -Raw
-          $new = [regex]::Replace($text, '<Version>[^<]*</Version>', "<Version>$version</Version>")
-          if ($new -eq $text -and $text -notmatch "<Version>$([regex]::Escape($version))</Version>") { throw 'No <Version> in Directory.Build.props' }
-          Set-Content Directory.Build.props $new -NoNewline -Encoding utf8NoBOM
-          $iss = 'installer\GreenSwampMountsSetup.iss'
-          $text = Get-Content $iss -Raw
-          $new = [regex]::Replace($text, '(#define MyAppVersion ")[^"]*(")', "`${1}$version`$2")
-          if ($new -eq $text -and $text -notmatch [regex]::Escape("#define MyAppVersion `"$version`"")) { throw 'No MyAppVersion in the installer script' }
-          Set-Content $iss $new -NoNewline -Encoding utf8BOM
+          $props = [regex]::Match((Get-Content Directory.Build.props -Raw), '<Version>([^<]*)</Version>').Groups[1].Value
+          $iss = [regex]::Match((Get-Content 'installer\GreenSwampMountsSetup.iss' -Raw), '#define MyAppVersion "([^"]*)"').Groups[1].Value
+          $problems = @()
+          if ($props -ne $version) { $problems += "Directory.Build.props has Version '$props'" }
+          if ($iss -ne $version) { $problems += "the installer script has MyAppVersion '$iss'" }
+          if ((Get-Content CHANGELOG.md -Raw) -notmatch "(?m)^## \[$([regex]::Escape($version))\]") { $problems += "CHANGELOG.md has no '## [$version]' section" }
+          if ($problems) { throw "The tag is ${{ github.ref_name }} but $($problems -join '; '). Merge a release pull request that sets the version first." }
+          Write-Host "The tag matches Directory.Build.props, the installer script and CHANGELOG.md."
 
       - run: dotnet build GS.Mounts.sln -c Release ${{ steps.version.outputs.props }}
       # One project at a time: together they load the runner so that the tests of real timing fail.
@@ -150,18 +149,6 @@ jobs:
           }
           "iscc=/DMyAppVersion=$version" >> $env:GITHUB_OUTPUT
 
-      # The installer script is read by Inno Setup as UTF-8 with a BOM (its Chinese text needs it), so it is written back
-      # with the BOM and its line endings. On this runner only; nothing is committed.
-      - name: Put the tag's version in the installer script
-        shell: pwsh
-        run: |
-          $version = '${{ github.ref_name }}'.Substring(1)
-          $iss = 'installer\GreenSwampMountsSetup.iss'
-          $text = Get-Content $iss -Raw
-          $new = [regex]::Replace($text, '(#define MyAppVersion ")[^"]*(")', "`${1}$version`$2")
-          if ($new -eq $text -and $text -notmatch [regex]::Escape("#define MyAppVersion `"$version`"")) { throw 'No MyAppVersion in the installer script' }
-          Set-Content $iss $new -NoNewline -Encoding utf8BOM
-
       - name: Install Inno Setup
         shell: pwsh
         run: |
@@ -211,17 +198,13 @@ jobs:
           name: output
           path: dist
 
-      - name: Write the release notes from the commits since the previous tag
+      # The version's section of CHANGELOG.md ("## [0.1.04] - ..." up to the next "## [").
+      - name: Write the release notes from CHANGELOG.md
         shell: bash
         run: |
-          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
-          range="${prev:+$prev..}${GITHUB_REF_NAME}"
-          {
-            echo "## Changes"
-            echo
-            git log "$range" --no-merges --pretty=format:'- %s (%h)'
-            echo
-          } > release-notes.md
+          version="${GITHUB_REF_NAME#v}"
+          awk -v h="## [$version]" 'index($0,h)==1 {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then echo "::error::CHANGELOG.md has no notes under ## [$version]"; exit 1; fi
           cat release-notes.md
 
       - name: Create the pre-release
