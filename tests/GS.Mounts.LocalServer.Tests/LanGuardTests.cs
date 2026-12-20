@@ -174,11 +174,32 @@ public sealed class LanGuardTests
         Body(Run("/hc/2").Context).ShouldBe(Body(Run("/hc/1").Context));
     }
 
+    [Fact]
+    public void A_mounts_actions_page_is_there_for_a_phone_while_the_mount_is_on_and_not_when_it_is_off()
+    {
+        Run("/hc/1/actions", cookie: _pin.Cookie()).Reached.ShouldBeTrue();
+        Run("/hc/1/settings", cookie: _pin.Cookie()).Reached.ShouldBeTrue();
+        Run("/hc/1/gauges", cookie: _pin.Cookie()).Reached.ShouldBeTrue();
+
+        _phones.Remove(1);
+
+        var (context, reached) = Run("/hc/1/actions", cookie: _pin.Cookie());
+        reached.ShouldBeFalse();
+        context.Response.StatusCode.ShouldBe(404);
+    }
+
     [Theory]
     [InlineData("/hc/0")]
     [InlineData("/hc/7")]
     [InlineData("/hc/abc")]
     [InlineData("/hc/1/extra")]
+    [InlineData("/hc/1/actionsx")]
+    [InlineData("/hc/1/gaugesx")]
+    [InlineData("/hc/1/settingsx")]
+    [InlineData("/hc/1/actions/settings")]
+    [InlineData("/hc/1/settings/actions")]
+    [InlineData("/hc/12/actions")]
+    [InlineData("/hc//actions")]
     [InlineData("/hc/-1")]
     public void A_mount_number_that_is_not_one_is_not_there_for_a_phone(string path)
     {

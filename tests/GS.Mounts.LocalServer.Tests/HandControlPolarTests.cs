@@ -27,14 +27,14 @@ public sealed class HandControlPolarTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private async Task<string> Page(string mountType)
+    private async Task<string> Page(string mountType, string path = "/hc/1")
     {
         _h.Configure(1, s => s with { DriverSettings = new JsonObject { ["mountType"] = mountType } });
         _h.Slots[1].Connect(1);
         await using var host = await WebUiHost.StartAsync(
             TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };
-        return WebUtility.HtmlDecode(await client.GetStringAsync("/hc/1"));
+        return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
 
     [Theory]
@@ -87,10 +87,13 @@ public sealed class HandControlPolarTests : IDisposable
         // phone's light is off.
         page.ShouldContain("class=\"hc-connect\"");
         page.ShouldContain(">Connect<");
-        page.ShouldContain("class=\"hc-dot bad\"");
-        page.ShouldContain("Phone");
-        page.ShouldContain("Desktop");
-        page.ShouldNotContain("Mount</span>");
+        // The lights are on the settings page, not on this one.
+        page.ShouldNotContain("hc-dot");
+        var settings = await Page("GermanPolar", "/hc/1/settings");
+        settings.ShouldContain("class=\"hc-dot bad\"");
+        settings.ShouldContain("Phone");
+        settings.ShouldContain("Desktop");
+        settings.ShouldNotContain("Mount</span>");
     }
 
     [Fact]
@@ -103,8 +106,9 @@ public sealed class HandControlPolarTests : IDisposable
         overlay.ShouldContain("<Model3DCard");
         overlay.ShouldContain("ReadOnly=\"true\"");
         overlay.ShouldNotContain("Breakout");
-        // The close button floats over the model, which has the whole height.
-        overlay.ShouldContain("class=\"hc-3d-close\"");
+        // The model has the whole height: no Close button, the View button leads back.
+        overlay.ShouldNotContain("hc-3d-close");
+        overlay.ShouldContain("<HcViewMenu");
         overlay.ShouldNotContain("hc-polar-bar");
         var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"));
         css.Split('\n').Single(l => l.StartsWith(".hc-page.hc-polar-on >", StringComparison.Ordinal))
@@ -112,12 +116,13 @@ public sealed class HandControlPolarTests : IDisposable
     }
 
     [Fact]
-    public async Task An_altitude_azimuth_mount_has_no_polar_button()
+    public async Task An_altitude_azimuth_mount_has_the_polar_item_too()
     {
         var page = await Page("AltAz");
 
         page.ShouldContain("hc-pad");
-        page.ShouldNotContain("hc-polar-open");
+        page.ShouldContain("class=\"hc-polar-open\"");
+        System.Text.RegularExpressions.Regex.IsMatch(page, "class=\"hc-polar-open\"[^>]*\\bdisabled\\b").ShouldBeFalse();
     }
 
     [Fact]
@@ -142,8 +147,11 @@ public sealed class HandControlPolarTests : IDisposable
         overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
 
         overlay.ShouldContain("PoleClockFront");
-        overlay.ShouldContain("Ask=\"AskRotate\"");
+        overlay.ShouldContain("AskRotate");
         overlay.ShouldNotContain("PoleClockBack");
+        // As the 3D model: no Close button, the View button leads back.
+        overlay.ShouldNotContain("ClosePolar");
+        overlay.ShouldContain("<HcViewMenu");
         overlay.ShouldNotContain("FlipCard");
         File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "handcontrol.css"))
             .ShouldContain(".hc-polar .pole-reticle .star { fill:var(--bad)");

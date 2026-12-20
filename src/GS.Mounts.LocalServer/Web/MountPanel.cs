@@ -33,17 +33,28 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>One slot's dashboard. All browsers share one place among the slot's clients.</summary>
 public sealed class MountPanel(
     MountSession session, ISettingsService settings, PulseHistory pulses, ISiteManager? sites = null,
-    IMonitor? monitor = null) : IMountPanel
+    IMonitor? monitor = null, long client = MountPanel.Client) : IMountPanel
 {
-    /// <summary>The interface's client id; COM instance ids count up from one.</summary>
+    /// <summary>The desktop interface's client id; COM instance ids count up from one.</summary>
     public const long Client = -1;
+
+    /// <summary>The phone hand control's client id: its own connection, apart from the desktop's.</summary>
+    public const long PhoneClient = -2;
+
+    /// <summary>Whether a client id is one of the user interface's two.</summary>
+    public static bool IsUi(long id) => id is Client or PhoneClient;
 
     private const int LongestParkName = 64;
 
     public MountPanelState Read()
     {
         var slot = settings.GetSlot(session.Slot);
-        var mount = session.ActiveOrNull;
+        // The phone sees the mount only once it has connected itself: the desktop's connection is not the phone's.
+        // The same the other way: a mount that only the phone has open is not the desktop's to show.
+        var hidden = client == PhoneClient
+            ? !session.IsConnected(client)
+            : !session.IsConnected(client) && session.IsConnected(PhoneClient) && session.ClientCount == 1;
+        var mount = hidden ? null : session.ActiveOrNull;
         MountSnapshot? snapshot = null;
         var stale = false;
         if (mount is not null)
@@ -66,7 +77,7 @@ public sealed class MountPanel(
             }
         }
         return new MountPanelState(
-            session.Slot, slot.DisplayName, mount is not null, session.IsConnected(Client), session.ClientCount,
+            session.Slot, slot.DisplayName, mount is not null, session.IsConnected(client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
             slot.MoveRates, slot.GuidePulses, slot.Park,
@@ -434,13 +445,13 @@ public sealed class MountPanel(
     public void Connect()
     {
         Ui("ClickConnectCommand");
-        session.Connect(Client);
+        session.Connect(client);
     }
 
     public void Disconnect()
     {
         Ui("ClickConnectCommand");
-        session.Disconnect(Client);
+        session.Disconnect(client);
     }
 
     public void ChoosePark(string? name)

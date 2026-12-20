@@ -60,6 +60,13 @@ public interface ISlotDirectory
     /// <exception cref="ArgumentOutOfRangeException">There is no such slot.</exception>
     IMountPanel Panel(int slot);
 
+    /// <summary>
+    /// The same dashboard for the phone hand control, which connects to the mount as a client of its own: connecting or
+    /// disconnecting there leaves the desktop's connection as it was, and the other way round. Directories with no such
+    /// distinction give the ordinary panel.
+    /// </summary>
+    IMountPanel PhonePanel(int slot) => Panel(slot);
+
     /// <summary>One slot's health, numbered from 1.</summary>
     MountHealthDetail Health(int slot) => throw new NotSupportedException("Health is not known here");
 

@@ -381,6 +381,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; set; }
 
+    /// <summary>Speak aloud while only the phone is connected.</summary>
+    public bool VoiceWhenPhoneOnly { get; set; } = true;
+
     /// <summary>What is said before each announcement; the slot's number unless changed, and blank for nothing.</summary>
     public string VoicePrefix { get; set; } = "";
 
@@ -719,6 +722,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         (InstrumentName, InstrumentDescription) = (s.InstrumentName ?? "", s.InstrumentDescription ?? "");        _connection.Show(s.Transport);
         _portsProblem = _connection.PortsProblem;
         Voice = s.Voice;
+        VoiceWhenPhoneOnly = s.VoiceWhenPhoneOnly;
         VoicePrefix = s.VoicePrefix ?? UsualPrefix;
         _muted.Clear();
         _muted.UnionWith(s.VoiceMuted);
@@ -938,6 +942,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             },
             InstrumentName = InstrumentName.Trim().Length == 0 ? null : InstrumentName.Trim(),
             InstrumentDescription = InstrumentDescription.Trim().Length == 0 ? null : InstrumentDescription.Trim(),            Voice = Voice,
+            VoiceWhenPhoneOnly = VoiceWhenPhoneOnly,
             VoiceMuted = [.. _muted.Order()],
             // The number left on show is not a choice.
             VoicePrefix = VoicePrefix.Trim() == UsualPrefix ? null : VoicePrefix.Trim(),

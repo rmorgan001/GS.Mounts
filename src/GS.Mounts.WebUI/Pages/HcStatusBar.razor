@@ -1,0 +1,80 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.ViewModels
+
+@* The bottom of every phone page, and the only place the mount's state and its messages are shown: the state in large letters, and under
+   it, only while there is something to say, a fault, a refused command, a limit reached or how to connect. *@
+@{
+    var state = View.State;
+    var (word, trouble) = StateWord(state, state.Snapshot);
+    var messages = Messages().ToList();
+}
+<section class="hc-statusbar" aria-label="@Text["Status"]">
+    <div class="@StateClass(trouble, state.Stale)" role="status">@word</div>
+    @if (messages.Count > 0)
+    {
+        @foreach (var (text, bad, clear) in messages)
+        {
+            <div class="hc-message@(bad ? " bad" : "")" role="status" @onclick="() => Clear(clear)">@text</div>
+        }
+    }
+</section>
+
+@code {
+    /// <summary>The mount's page model, which has what the phone and the desktop are doing.</summary>
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    /// <summary>The phone's Stop has been pressed twice over: the mount's own emergency stop is in force.</summary>
+    [Parameter]
+    public bool Emergency { get; set; }
+
+    /// <summary>A message of the page's own, such as a refusal that is not the mount's.</summary>
+    [Parameter]
+    public string? Extra { get; set; }
+
+    [Parameter]
+    public EventCallback ExtraCleared { get; set; }
+
+    private void Clear(bool clear)
+    {
+        if (!clear) return;
+        if (View.ErrorMessage is not null) View.ClearError();
+        else if (Extra is not null) _ = ExtraCleared.InvokeAsync();
+    }
+
+    // What the mount is doing, in a word or two; red when it is in trouble.
+    private (string Word, bool Bad) StateWord(Abstractions.Ui.MountPanelState state, MountSnapshot? snap)
+    {
+        if (snap is null) return state.Failure is not null ? (Text["HcError"], true) : (Capital(Text["HcNotConnectedWord"]), false);
+        if (snap.FaultMessage is not null) return (Text["HcError"], true);
+        if (Emergency) return (Text["HcEmergencyStop"], true);
+        if (snap.Slew == SlewState.Park) return (Text["HcParking"], false);
+        if (snap.Slew is not (SlewState.None or SlewState.Settling or SlewState.MoveAxis)) return (Text["Slewing"], false);
+        if (snap.Slew == SlewState.MoveAxis) return (Text["HcMoving"], false);
+        if (snap.AtPark) return (Text["Parked"], false);
+        return (snap.Tracking ? Text["Tracking"] : Text["HcIdle"], false);
+    }
+
+    private static string StateClass(bool trouble, bool stale) =>
+        "hc-state" + (trouble ? " bad" : "") + (stale ? " hc-stale" : "");
+
+    private static string Capital(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..];
+
+    private IEnumerable<(string Text, bool Bad, bool Clear)> Messages()
+    {
+        var state = View.State;
+        var snap = state.Snapshot;
+        if (snap is null || state.Capabilities is null) yield return (Text["HcConnectFirst"], false, false);
+        else if (state.Stale || snap.Link != LinkState.Connected)
+            yield return ($"{Text["HcMountLink"]}: {(state.Stale ? Text["HcNoData"] : Text["Link" + snap.Link])}", false, false);
+        if (snap?.FaultMessage is { } fault) yield return (fault, true, false);
+        if (View.ErrorMessage is { } error) yield return (error, true, true);
+        if (Extra is { } extra) yield return (extra, true, true);
+        if (HandStatus.LimitReached(state.Headroom) is { } reached) yield return (Text["HeadroomReached", Text["Headroom" + reached].Value], true, false);
+        if (snap is not null && HandStatus.IsGoTo(snap.Slew))
+            yield return (HandStatus.Client(state.Watchdog) is { } client ? Text["HcSlewStartedBy", client] : Text["HcSlewStartedByClient"], false, false);
+        if (HandStatus.Guiding(state.Guiding)) yield return (Text["HcGuidingWord"], false, false);
+    }
+}

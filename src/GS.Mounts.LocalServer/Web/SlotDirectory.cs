@@ -32,6 +32,8 @@ public sealed class SlotDirectory(
 
     public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses, sites, monitor);
 
+    public IMountPanel PhonePanel(int slot) => new MountPanel(slots[slot], settings, _pulses, sites, monitor, MountPanel.PhoneClient);
+
     public string? Warning
     {
         get

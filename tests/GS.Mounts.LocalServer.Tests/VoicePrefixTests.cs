@@ -82,6 +82,21 @@ public sealed class VoicePrefixTests : IDisposable
     }
 
     [Fact]
+    public void Speaking_while_using_the_phone_is_kept_as_it_was_set_on_the_setup_page()
+    {
+        var view = View();
+        view.VoiceWhenPhoneOnly.ShouldBeTrue();
+        view.VoiceWhenPhoneOnly = false;
+        view.Save();
+        _h.Settings.GetSlot(3).VoiceWhenPhoneOnly.ShouldBeFalse();
+
+        var again = View();
+        again.VoiceWhenPhoneOnly.ShouldBeFalse();
+        again.Save();
+        _h.Settings.GetSlot(3).VoiceWhenPhoneOnly.ShouldBeFalse();
+    }
+
+    [Fact]
     public void It_may_be_twenty_characters_and_no_more()
     {
         _h.Settings.UpdateSlot(3, s => s with { VoicePrefix = new string('a', 20) });

@@ -1,0 +1,28 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.ViewModels
+
+@* Whether this phone is connected to the mount, and whether the desktop (the server) is: each a light and a word. *@
+@{
+    var state = View.State;
+    var snap = state.Snapshot;
+}
+<div class="hc-links" role="group" aria-label="@Text["Status"]">
+    <div class="hc-link"><span class="hc-dot @(state.ConnectedHere ? "ok" : "bad")"></span><span class="hc-link-name">@Text["HcPhoneLink"]</span>
+        <span class="hc-link-word">@Text[state.ConnectedHere ? "LinkConnected" : "HcNotConnectedWord"]</span></div>
+    <div class="hc-link"><span class="hc-dot @DesktopClass(snap, state.Stale)"></span><span class="hc-link-name">@Text["HcMountLink"]</span>
+        <span class="hc-link-word">@DesktopWord(snap, state.Stale)</span></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    /// <summary>The light for the desktop: green while the link is up and current, amber if it is trouble or out of date.</summary>
+    public static string DesktopClass(MountSnapshot? snap, bool stale) =>
+        snap is null ? "bad" : stale || snap.Link != LinkState.Connected ? "wait" : "ok";
+
+    private string DesktopWord(MountSnapshot? snap, bool stale) =>
+        snap is null ? Text["HcNotConnectedWord"] : stale ? Text["HcNoData"] : Text["Link" + snap.Link];
+}

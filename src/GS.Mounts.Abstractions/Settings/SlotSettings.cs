@@ -326,6 +326,12 @@ public sealed record SlotSettings
     /// <summary>Announce aloud what this mount does.</summary>
     public bool Voice { get; init; }
 
+    /// <summary>
+    /// Whether the voice speaks while the phone hand control is connected and the desktop is not. Off keeps the server's computer
+    /// quiet for what is done from the phone.
+    /// </summary>
+    public bool VoiceWhenPhoneOnly { get; init; } = true;
+
     /// <summary>How the mount's 3D view looks.</summary>
     public Model3DSettings Model3D { get; init; } = new();
 

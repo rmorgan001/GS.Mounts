@@ -1,0 +1,147 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/hc/{Slot:int}/settings"
+@layout HandControlLayout
+@implements IAsyncDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject CircuitOrigin Origin
+@inject IJSRuntime Page
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+@using Microsoft.JSInterop
+
+@* The phone's own settings: whether the phone and the desktop are connected to the mount, and the red mode for use in the dark. *@
+<PageTitle>@Text["Settings"] · @Text["Mount", Slot]</PageTitle>
+@if (_view is null)
+{
+    <div class="hc-page hc-actions"><h1>@Text["NoSuchMount"]</h1><a href="hc?choose">@Text["HcChoose"]</a></div>
+}
+else
+{
+    <div class="hc-page hc-actions hc-settings">
+        <div class="hc-bar">
+            <h1>@Text["Settings"] <small>@Text["Mount", Slot]</small></h1>
+            <HcViewMenu Current="settings" Home="() => Go(null)" Model='() => Overlay("model")' Polar='() => Overlay("polar")'
+                        Actions='() => Go("actions")' Gauges='() => Go("gauges")' Settings="() => { }" />
+        </div>
+        <HcLinks View="_view" />
+        @* Which readings the Home page shows: each is on until it is switched off, and the choice is kept on this phone. *@
+        <h2 class="hc-section">@Text["HcShowOnHome"]</h2>
+        <div class="hc-show-list" role="group" aria-label="@Text["HcShowOnHome"]">
+            @foreach (var reading in HcShownItems.All)
+            {
+                var name = reading;
+                <button type="button" class="hc-show" aria-pressed="@(_hidden.Contains(name) ? "false" : "true")" title="@ReadingName(name)"
+                        @onclick="() => Toggle(name)">@ReadingName(name)</button>
+            }
+        </div>
+        <button type="button" class="hc-red-toggle" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
+        <HcStatusBar View="_view" />
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
+    private readonly CancellationTokenSource _closed = new();
+    private MountDashboardViewModel? _view;
+    private bool _red;
+    private HashSet<string> _hidden = [];
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null) && Allowed())
+        {
+            var panel = Directory.PhonePanel(Slot);
+            _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false, SpeakRate = false };
+        }
+        else _view = null;
+    }
+
+    // A phone may use a mount only while its setup says so, which is looked at again each time.
+    private bool Allowed() => PhoneAccess.MountAllowed(
+        Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _view is null) return;
+        try
+        {
+            _red = await Page.InvokeAsync<bool>("gsmHc.redOn");
+            _hidden = HcShownItems.Hidden(await Page.InvokeAsync<string?>("gsmHc.get", HcShownItems.StorageKey, ""));
+            StateHasChanged();
+        }
+        catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
+        {
+            // The page has gone.
+        }
+        _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    // The mount may have been switched off for phones while this was open.
+                    if (!Allowed())
+                    {
+                        Navigation.NavigateTo("hc?choose", forceLoad: true);
+                        return;
+                    }
+                    _view?.Refresh();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    private string ReadingName(string reading) => reading switch
+    {
+        "PierSide" => Text["PierSide"],
+        "Axis1" => Text["Axis1"],
+        "Axis2" => Text["Axis2"],
+        "Clients" => Text["HcClientsShort"],
+        "Headroom" => Text["LimitHeadroom"],
+        "Tracking" => Text["Tracking"],
+        _ => reading
+    };
+
+    private async Task Toggle(string reading)
+    {
+        if (!_hidden.Remove(reading)) _hidden.Add(reading);
+        await Page.InvokeVoidAsync("gsmHc.set", HcShownItems.StorageKey, HcShownItems.Keep(_hidden));
+    }
+
+    // Kept in the phone's own storage, so that every page of the phone is red or not together.
+    private async Task ToggleRed()
+    {
+        _red = !_red;
+        await Page.InvokeVoidAsync("gsmHc.red", _red);
+    }
+
+    private void Overlay(string overlay) => Navigation.NavigateTo($"hc/{Slot}?view={overlay}", forceLoad: true);
+
+    private void Go(string? page) => Navigation.NavigateTo(page is null ? $"hc/{Slot}" : $"hc/{Slot}/{page}", forceLoad: true);
+
+    public ValueTask DisposeAsync()
+    {
+        _closed.Cancel();
+        _view?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

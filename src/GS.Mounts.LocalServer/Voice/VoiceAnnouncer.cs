@@ -71,11 +71,25 @@ public sealed class VoiceAnnouncer
     }
 
     /// <summary>Looks at the mounts from now on, until what is returned is disposed.</summary>
-    public IDisposable Start(SlotManager slots) => new Timer(_ => Watch(slots), null, Every, Every);
+    public IDisposable Start(SlotManager slots)
+    {
+        _slots = slots;
+        return new Timer(_ => Watch(slots), null, Every, Every);
+    }
+
+    private SlotManager? _slots;
+
+    // Only the phone has the mount open: what it does is not for the server's computer to announce unless that is wanted.
+    // Opening and closing are said as the mount is opened or closed, before or after the client is counted: for those, whose doing it is.
+    private bool PhoneOnly(int slot, MountAnnouncement what) => _slots?[slot] is { } s
+        && !s.IsConnected(Web.MountPanel.Client)
+        && (s.IsConnected(Web.MountPanel.PhoneClient)
+            || what is MountAnnouncement.Connected or MountAnnouncement.Disconnected && s.ActingClient == Web.MountPanel.PhoneClient);
 
     /// <summary>Looks at each mount once and says what is new.</summary>
     public void Watch(SlotManager slots)
     {
+        _slots = slots;
         // A look that runs long is not overtaken.
         if (Interlocked.Exchange(ref _watching, 1) != 0) return;
         try
@@ -131,6 +145,15 @@ public sealed class VoiceAnnouncer
                 _narrators[slot - 1].Interrupted();
             if (!_settings.Server.VoiceOn || !mount.Voice) return;
             if (mount.VoiceMuted.Contains(what.Area())) return;
+            var phoneOnly = PhoneOnly(slot, what);
+            if (!mount.VoiceWhenPhoneOnly && phoneOnly)
+            {
+                _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, slot,
+                    $"Voice: {what} not said, the phone is in use");
+                return;
+            }
+            _monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, slot,
+                $"Voice: {what} said (phone only: {phoneOnly}, speak with phone: {mount.VoiceWhenPhoneOnly})");
             var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
             var said = Word("Say" + what, culture);
             if (detail is not null) said = string.Format(culture, said, detail);

@@ -26,6 +26,29 @@ public static class HandStatus
     public static LimitKind? LimitReached(LimitHeadroom? headroom) =>
         headroom is { Acts: true, Degrees: <= 0 } ? headroom.Kind : null;
 
+    /// <summary>Inside this many degrees of the nearest limit is red, as on the desktop's headroom dial.</summary>
+    public const double HeadroomRed = 5;
+
+    /// <summary>Inside this many degrees is amber; further is green.</summary>
+    public const double HeadroomAmber = 15;
+
+    /// <summary>
+    /// How the nearest limit reads: "none" when it is not known, "idle" when nothing is done there, then "bad", "warn" or "ok" by
+    /// the distance, as the dial's red, amber and green.
+    /// </summary>
+    public static string HeadroomBand(LimitHeadroom? headroom) => headroom switch
+    {
+        null => "none",
+        { Acts: false } => "idle",
+        { Degrees: <= HeadroomRed } => "bad",
+        { Degrees: <= HeadroomAmber } => "warn",
+        _ => "ok"
+    };
+
+    /// <summary>The distance as the dial writes it: a tenth of a degree inside ten, whole degrees beyond.</summary>
+    public static string HeadroomDistance(LimitHeadroom headroom) =>
+        Math.Max(0, headroom.Degrees).ToString(headroom.Degrees < 10 ? "0.0" : "0", System.Globalization.CultureInfo.InvariantCulture) + "°";
+
     /// <summary>Whether the East button is blocked: the mount is at its east hour-angle limit.</summary>
     public static bool EastBlocked(LimitHeadroom? headroom) => LimitReached(headroom) == LimitKind.HourAngleEast;
 

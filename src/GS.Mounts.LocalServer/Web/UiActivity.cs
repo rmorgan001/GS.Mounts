@@ -26,7 +26,7 @@ public static class UiActivity
 {
     /// <summary>The clock timestamp of the last activity, or null if there has been none.</summary>
     public static Func<long?> Of(SlotManager slots, CircuitTracker circuits, IMountClock clock) =>
-        () => slots.Sessions.Any(s => s.IsConnected(MountPanel.Client))
+        () => slots.Sessions.Any(s => s.IsConnected(MountPanel.Client) || s.IsConnected(MountPanel.PhoneClient))
             ? clock.GetTimestamp()
             : circuits.LastActivity;
 }

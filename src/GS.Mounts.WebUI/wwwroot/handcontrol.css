@@ -50,7 +50,7 @@ html.hc-red .hc-dot.ok { background:#802020; }
 .hc-park { position:relative; overflow:hidden; }
 .hc-park::after { content:''; position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--fg); }
 .hc-park[data-filling]::after { width:100%; transition:width 1s linear; }
-.hc-stop { min-height:88px; font-size:28px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
+.hc-stop { min-height:74px; font-size:24px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
 html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
 .hc-stop:active { background:#7a1010 !important; }
 .hc-pad button.hc-blocked { outline:2px solid var(--bad); outline-offset:-2px; }
@@ -104,7 +104,7 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
   .hc-pad-side .hc-bar { margin-top:4px !important; }
   .hc-rates button { min-height:44px; } .hc-rates button small { font-size:11px; }
   .hc-row { gap:8px; } .hc-row button { min-height:50px; font-size:16px; } .hc-row button small { font-size:11px; }
-  .hc-stop { min-height:56px; font-size:22px; }
+  .hc-stop { min-height:48px; font-size:20px; }
   .hc-note { min-height:0; font-size:12px; }
 }
 @media (orientation:portrait) and (min-width:768px) { .hc-page { max-width:600px; margin:0 auto; } }
@@ -121,13 +121,13 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
   .hc-rates { gap:6px; } .hc-rates button { min-height:44px; padding:0 4px; font-size:15px; }
   .hc-rates button small { font-size:11px; }
   .hc-row { gap:8px; } .hc-row button { min-height:48px; font-size:16px; } .hc-row button small { font-size:11px; }
-  .hc-stop { min-height:52px; font-size:22px; }
+  .hc-stop { min-height:44px; font-size:20px; }
   .hc-note { min-height:0; font-size:12px; }
 }
 
 /* The pole-star clock over the hand control: the pad and everything else but Stop are out of the way, in the page's
    own colours, so red mode stays red. In portrait the dial fills the width; held across, it has the left half. */
-.hc-page.hc-polar-on > :not(.hc-polar):not(.hc-3d):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet) { display:none; }
+.hc-page.hc-polar-on > :not(.hc-polar):not(.hc-3d):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet):not(.hc-statusbar) { display:none; }
 .hc-polar { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
 .hc-mounts { position:relative; }
 .hc-mounts summary { list-style:none; cursor:pointer; }
@@ -171,4 +171,202 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
   .hc-polar .pole-clock .pole-reticle { grid-column:1; grid-row:1 / 20; align-self:center; max-height:70vh; }
   .hc-polar .pole-clock > :not(.pole-reticle) { grid-column:2; }
   .hc-polar .pole-readout { font-size:24px; }
+}
+
+/* The Actions page: a list of large buttons that scrolls, and sheets with boxes to type in. */
+.hc-page.hc-actions { display:flex; flex-direction:column; overflow-y:auto; touch-action:pan-y; }
+.hc-actions .hc-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.hc-actions .hc-bar h1 small { font-size:14px; color:var(--dim); font-weight:400; }
+.hc-actions .hc-bar button { min-height:44px; padding:0 16px; }
+.hc-actions-list { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.hc-actions-list button { min-height:72px; font-size:18px; min-width:0; overflow-wrap:anywhere; }
+.hc-actions-list [aria-pressed=true] { background:var(--lit); }
+.hc-actions .hc-stop { flex:none; min-height:62px; }
+.hc-form { max-height:calc(100dvh - 24px); overflow-y:auto; touch-action:pan-y; }
+.hc-form label { display:flex; flex-direction:column; gap:4px; color:var(--dim); font-size:14px; }
+.hc-form input, .hc-form select { font:inherit; font-size:20px; padding:10px; color:var(--fg); background:var(--key); border:1px solid var(--edge); border-radius:10px;
+  -webkit-user-select:text; user-select:text; touch-action:manipulation; }
+.hc-form .hc-check { flex-direction:row; align-items:center; gap:10px; font-size:16px; color:var(--fg); }
+.hc-form .hc-check input { width:24px; height:24px; }
+.hc-form .hc-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.hc-form progress { width:100%; }
+.hc-form dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:14px; }
+.hc-form dt { color:var(--dim); } .hc-form dd { margin:0; overflow-wrap:anywhere; }
+.hc-form .hc-yes { background:#1f5a1f !important; border-color:#3c9a3c !important; color:#e0f0e0; font-weight:700; }
+.hc-form .hc-go { font-weight:700; }
+.hc-form .hc-danger, .hc-sheet .hc-danger { background:#6a1414 !important; border-color:#d04040 !important; color:#fff; }
+.hc-sheet.hc-ask { z-index:70; }
+.hc-3d-view { position:absolute; top:8px; right:8px; z-index:20; }
+.hc-polar-tools { display:flex; align-items:center; gap:8px; }
+.hc-view-menu button.current { background:var(--lit); }
+
+/* The Actions page's dialogs: the whole screen, a heading, a body that scrolls and buttons that stay at the bottom. */
+.hc-sheet.hc-form { top:0; bottom:0; max-height:none; z-index:40; padding:0; gap:0; overflow:hidden; border-top:0; }
+.hc-form-head { flex:none; display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:14px 14px 10px; border-bottom:1px solid var(--edge); }
+.hc-form-head h2 small { margin-left:8px; font-size:14px; font-weight:400; color:var(--dim); }
+.hc-form-state { color:var(--warn); font-size:14px; }
+.hc-form-body { flex:1 1 auto; min-height:0; overflow-y:auto; touch-action:pan-y; padding:14px; display:flex; flex-direction:column; gap:14px; }
+.hc-form-foot { flex:none; display:flex; flex-direction:column; gap:10px; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--edge); background:#0c0c0c; }
+html.hc-red .hc-form-foot { background:#080000; }
+.hc-form-foot.hc-pair { display:grid; }
+.hc-form-foot button { min-height:64px; font-size:20px; text-align:center; }
+.hc-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.hc-fields:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
+.hc-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+.hc-grid button { min-height:84px; font-size:20px; font-weight:600; text-align:center; }
+.hc-progress { display:flex; align-items:center; gap:14px; }
+.hc-progress progress { flex:1 1 auto; height:28px; accent-color:var(--fg); }
+.hc-progress span { min-width:3.5em; text-align:right; font-size:22px; font-variant-numeric:tabular-nums; }
+.hc-info .hc-form-body dl { margin:0; display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); gap:0 16px; font-size:16px; }
+.hc-info .hc-form-body dl + dl { margin-top:4px; padding-top:14px; border-top:1px solid var(--edge); }
+.hc-info dt, .hc-info dd { padding:7px 0; border-bottom:1px solid #141414; }
+.hc-info dt { color:var(--dim); }
+.hc-info dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+
+/* The mount number, top left, looks like the buttons beside it: a keycap with its arrow. */
+.hc-mounts summary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:56px; min-height:44px; padding:0 14px; box-sizing:border-box;
+  color:var(--fg); background:var(--key); border:1px solid var(--edge); border-radius:14px; box-shadow:inset 0 -3px 0 rgba(0,0,0,.45); }
+.hc-mounts summary:active, .hc-mounts[open] summary { background:var(--lit); }
+.hc-mounts summary::after { margin-left:0; }
+
+/* The status section at the bottom of every phone page: the phone's link, the desktop's, and the messages. */
+.hc-statusbar { flex:none; display:flex; flex-direction:column; gap:4px; padding:6px 4px 0; border-top:1px solid var(--edge); font-size:14px; color:var(--dim); }
+.hc-links { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; }
+.hc-link { display:inline-flex; align-items:center; white-space:nowrap; }
+.hc-message { color:var(--warn); line-height:1.25; overflow-wrap:anywhere; }
+.hc-message.bad { color:var(--bad); font-weight:600; }
+@media (orientation:landscape) {
+  .hc-page { grid-template-rows:auto auto 1fr auto auto; grid-template-areas:"pad status" "pad rates" "pad row" "stop stop" "bar bar"; }
+  .hc-statusbar { grid-area:bar; flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 18px; }
+}
+.hc-page.hc-actions .hc-statusbar { position:sticky; bottom:0; margin-top:auto; padding-bottom:6px; background:var(--bg); }
+
+/* The View button is a menu: three bars. */
+.hc-view summary.hc-view-open { justify-content:center; min-width:48px; min-height:44px; padding:0 12px; }
+.hc-view summary.hc-view-open::after { content:none; }
+.hc-bars { display:block; width:22px; height:3px; border-radius:2px; background:var(--fg); box-shadow:0 -7px 0 var(--fg), 0 7px 0 var(--fg); }
+
+/* The Settings page: the phone's and the desktop's links, large, and the red button. */
+.hc-settings .hc-links { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+.hc-settings .hc-link { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; font-size:20px; color:var(--fg); background:var(--key); border:1px solid var(--edge); border-radius:14px; }
+.hc-settings .hc-link .hc-dot { width:16px; height:16px; margin:0; flex:none; }
+.hc-settings .hc-link-name { flex:1 1 auto; }
+.hc-settings .hc-link-word { color:var(--dim); }
+.hc-settings .hc-red-toggle { min-height:72px; font-size:22px; font-weight:600; }
+.hc-settings .hc-red-toggle[aria-pressed=true] { background:var(--lit); }
+
+/* The state, large, with the messages under it; held across, the state is at the left and the messages beside it. */
+.hc-statusbar .hc-state { font-size:24px; font-weight:600; line-height:1.15; color:var(--fg); }
+.hc-statusbar .hc-state.bad { color:var(--bad); }
+.hc-statusbar .hc-state.hc-stale { color:var(--dim); }
+.hc-statusbar { padding-top:8px; gap:2px; }
+@media (orientation:landscape) {
+  .hc-statusbar { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:2px 18px; }
+  .hc-statusbar .hc-message { flex:1 1 12rem; min-width:0; }
+}
+@media (orientation:portrait) and (max-height:760px) { .hc-statusbar .hc-state { font-size:20px; } }
+@media (max-height:520px) and (orientation:landscape) { .hc-statusbar .hc-state { font-size:18px; } }
+
+/* The three buttons at the top of the Home page, the mount number, Connect and the menu: one font, one size, together at the top right. */
+.hc-status .hc-bar { justify-content:flex-end; flex-wrap:nowrap; gap:10px; }
+.hc-status .hc-bar > .hc-name { flex:none; overflow:visible; font-size:18px; font-weight:600; }
+.hc-status .hc-bar > .hc-name summary, .hc-status .hc-bar > .hc-connect, .hc-status .hc-bar .hc-view summary {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; height:44px; min-width:56px; padding:0 14px; margin:0;
+  font:inherit; font-size:18px; font-weight:600; line-height:1; white-space:nowrap; color:var(--fg); background:var(--key);
+  border:1px solid var(--edge); border-radius:14px; box-shadow:none; }
+.hc-status .hc-bar > .hc-name summary::after { font-size:inherit; font-weight:inherit; }
+.hc-status .hc-bar > .hc-name summary:active, .hc-status .hc-bar > .hc-name[open] summary, .hc-status .hc-bar .hc-view summary:active { background:var(--lit); }
+@media (orientation:portrait) and (max-height:760px), (max-height:520px) and (orientation:landscape) {
+  .hc-status .hc-bar > .hc-name summary, .hc-status .hc-bar > .hc-connect, .hc-status .hc-bar .hc-view summary { height:40px; }
+}
+
+/* The three buttons at the top of the Home page are justified: they share the whole width equally. */
+.hc-status .hc-bar { justify-content:stretch; }
+.hc-status .hc-bar > .hc-name { flex:1 1 0; min-width:0; }
+.hc-status .hc-bar > .hc-connect { flex:1 1 0; min-width:0; }
+.hc-status .hc-bar > .hc-view { flex:1 1 0; min-width:0; }
+.hc-status .hc-bar > .hc-name summary, .hc-status .hc-bar .hc-view summary { width:100%; }
+.hc-status .hc-bar > .hc-view { position:relative; }
+
+/* The move rate: one list, large. */
+.hc-rates .hc-rate-list { width:100%; min-height:52px; padding:0 12px; box-sizing:border-box; font:inherit; font-size:20px; font-weight:600; color:var(--fg);
+  background:var(--key); border:1px solid var(--edge); border-radius:14px; touch-action:manipulation; }
+.hc-rates .hc-rate-list:disabled { opacity:.35; }
+@media (orientation:portrait) and (max-height:760px), (max-height:520px) and (orientation:landscape) { .hc-rates .hc-rate-list { min-height:44px; font-size:17px; } }
+
+/* The move rate list takes the whole width, so that "Rate 10 · 12.345°/s" is shown in full. */
+.hc-rates { grid-template-columns:minmax(0,1fr); }
+.hc-rates .hc-rate-list { width:100%; min-width:0; text-align:center; text-align-last:center; text-overflow:clip; font-size:clamp(16px, 5vw, 22px); }
+
+/* Red mode over the 3D model: its own colours are not the page's, so a red layer multiplies them down to red on black. */
+html.hc-red .hc-3d::after { content:''; position:absolute; inset:0; z-index:15; pointer-events:none; background:#a01818; mix-blend-mode:multiply; }
+html.hc-red .hc-3d { background:#000; }
+
+/* The limit headroom, in the dial's colours: green beyond 15 degrees, amber inside, red inside 5. */
+.hc-status .hc-head-ok { color:#3c9a3c; }
+.hc-status .hc-head-warn { color:var(--warn); }
+.hc-status .hc-head-bad { color:var(--bad); font-weight:700; }
+.hc-status .hc-head-idle, .hc-status .hc-head-none { color:var(--dim); }
+html.hc-red .hc-status .hc-head-ok { color:var(--fg); }
+
+/* The Gauges page: the Gauges card as it is on the desktop, across the phone's width. */
+.hc-gauges .hc-gauges-wrap { display:block; margin:0; padding:0; }
+.hc-gauges .hc-gauges-wrap > section.gauges-card { position:relative; flex:none; width:100%; box-sizing:border-box; }
+.hc-gauges .gauges { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 12px; }
+.hc-gauges .gauge svg { max-width:none; }
+.hc-gauges .gauge figcaption { font-size:.85rem; }
+@media (orientation:landscape) { .hc-gauges .gauges { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+html.hc-red .hc-gauges-wrap { position:relative; background:#000; }
+html.hc-red .hc-gauges-wrap::after { content:''; position:absolute; inset:0; z-index:15; pointer-events:none; background:#a01818; mix-blend-mode:multiply; }
+
+/* Held upright, the pad takes the height that is left, so that the status bar at the bottom is always on the screen: the keys
+   grow and shrink with it, and never push the bar off. */
+@media (orientation:portrait) {
+  .hc-pad-side { flex:1 1 0; min-height:0; }
+  .hc-pad { flex:1 1 0; min-height:0; width:min(100%, 380px); max-height:380px; margin:0 auto;
+    grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-rows:repeat(3, minmax(0, 1fr)); }
+  .hc-pad button { min-width:0; min-height:0; }
+}
+
+/* The Settings page's list of readings for the Home page: a button for each, lit while it is shown. */
+.hc-settings .hc-section { margin-top:6px; font-size:18px; color:var(--dim); font-weight:600; }
+.hc-show-list { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+.hc-show-list .hc-show { min-height:52px; font-size:18px; text-align:center; }
+.hc-show-list .hc-show[aria-pressed=true] { background:var(--lit); border-color:var(--fg); }
+.hc-show-list .hc-show[aria-pressed=true]::before { content:"\2713 "; }
+.hc-status dl[hidden] { display:none; }
+
+/* The readings of the Home page: equal columns, as many as fit, each a name at the left and its value at the right. The limit headroom
+   is the longest, and has two columns. */
+.hc-status dl.hc-readings { grid-column:1 / -1; display:grid; grid-template-columns:repeat(auto-fit, minmax(10.5rem, 1fr)); gap:0 16px; margin:0; grid-auto-flow:dense; }
+.hc-readings .hc-reading { display:flex; align-items:baseline; justify-content:space-between; gap:8px; min-width:0; padding:3px 0; border-bottom:1px solid #151515; }
+.hc-readings dt { flex:none; color:var(--dim); }
+.hc-readings dd { margin:0; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+.hc-readings .hc-wide { grid-column:span 2; }
+.hc-readings .hc-wide dd { white-space:normal; }
+.hc-status dl.hc-readings dd { white-space:nowrap; }
+.hc-status dl.hc-readings .hc-wide dd { white-space:normal; }
+html.hc-red .hc-readings .hc-reading { border-bottom-color:#2a0000; }
+
+/* Held across: Stop is under the pad at the left, and the status bar is under the buttons at the right, so that neither is ever pushed off
+   the bottom of a short phone; the readings use as many columns as fit. */
+@media (orientation:landscape) {
+  .hc-page { grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto 1fr auto;
+    grid-template-areas:"pad status" "pad rates" "pad row" "stop bar"; }
+  .hc-stop { grid-area:stop; align-self:end; }
+  .hc-statusbar { grid-area:bar; align-self:end; }
+  .hc-status dl.hc-readings { grid-template-columns:repeat(auto-fit, minmax(9.5rem, 1fr)); gap:0 14px; font-size:14px; }
+  .hc-readings .hc-reading { padding:1px 0; }
+}
+
+/* The shortest phones held across (320 to 380 pixels tall): everything a little smaller, so the bar still fits. */
+@media (orientation:landscape) and (max-height:380px) {
+  .hc-page { gap:4px 12px; padding:4px 8px; }
+  .hc-status dl.hc-readings { grid-template-columns:repeat(auto-fit, minmax(7.6rem, 1fr)); font-size:12.5px; gap:0 10px; }
+  .hc-status .hc-bar > .hc-name summary, .hc-status .hc-bar > .hc-connect, .hc-status .hc-bar .hc-view summary { height:36px; font-size:16px; }
+  .hc-rates .hc-rate-list { min-height:36px; font-size:15px; }
+  .hc-row button { min-height:38px; font-size:15px; } .hc-row button small { display:none; }
+  .hc-stop { min-height:38px; font-size:18px; }
+  .hc-pad-side .hc-bar button { min-height:30px; }
+  .hc-statusbar { padding-top:3px; } .hc-statusbar .hc-state { font-size:16px; } .hc-statusbar .hc-message { font-size:12px; }
 }

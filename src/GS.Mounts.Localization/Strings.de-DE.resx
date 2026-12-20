@@ -1144,6 +1144,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Die Koordinaten, die ASCOM-Anwendungen mit der Montierung austauschen: topozentrisch (aktuelle Epoche, vom Standort aus) oder J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Berücksichtigt die Lichtbrechung der Luft beim Umrechnen von und nach J2000. Ohne Wirkung bei topozentrischen Koordinaten.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Der Server-Computer sagt an, was diese Montierung tut, etwa Parken, Schwenken, Nachführen und Fehler.</value></data>
+  <data name="VoiceWhenPhoneOnly" xml:space="preserve"><value>Sprechen bei Nutzung des Telefons</value></data>
+  <data name="TipVoiceWhenPhoneOnly" xml:space="preserve"><value>Lässt den Server-Computer sprechen, während das Telefon benutzt wird, auch wenn der Desktop nicht verbunden ist. Aus hält diesen Computer bei allem still, was vom Telefon aus getan wird.</value></data>
   <data name="TipVoicePrefix" xml:space="preserve"><value>Was die Stimme vor jeder Ansage dieser Montierung sagt: anfangs ihre Nummer. Bis zu 20 Zeichen; leer sagt nichts davor.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Welche Arten von Ereignissen angesagt werden. Entfernen Sie den Haken bei allem, was Sie nicht hören möchten.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Welche in Windows installierte Stimme für diese Montierung spricht. „Stimme testen“ probiert sie vor dem Speichern aus.</value></data>
@@ -1896,7 +1898,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Weitere Parkpositionen lassen sich auf den vollständigen Seiten hinzufügen.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Zuerst die Montierung verbinden, mit der Taste Verbinden oben.</value>
+    <value>Verbinden Sie sie mit der Taste Verbinden auf der Startseite.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>verbunden</value>
@@ -2166,7 +2168,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Stimme der Rundgänge</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>Die installierte Stimme, die die Rundgänge vorliest. „Vorlesen“ nutzt sie auf diesem Computer; „Standard“ ist die übliche Stimme des Computers</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Das zeigt das Telefon</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Zwei Lichter zeigen, ob Telefon und Computer (der Server) mit der Montierung verbunden sind; die Taste Verbinden / Trennen fragt vorher nach. „Rot“ färbt die Seite dunkelrot, für den Einsatz im Dunkeln; „Ansicht“ öffnet das 3D-Modell oder die Polar-Seite.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Die Taste Verbinden / Trennen fragt vorher nach. Die Taste mit den drei Strichen ist das Menü: Start, 3D-Modell, Polar-Seite, Anzeigen, Aktionen und Einstellungen; dort stehen die Verbindungen von Telefon und Computer und der Rotmodus für den Einsatz im Dunkeln. Meldungen, etwa dass die Montierung nicht verbunden ist, erscheinen unten in einer Leiste, wenn es eine gibt.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2508,8 +2510,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
   <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
-  <data name="HintHcView" xml:space="preserve"><value>Ansichten: das 3D-Modell und die Polsternuhr</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Menü: Start, 3D-Modell, Polsternuhr, Anzeigen, Aktionen und Einstellungen</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>3D-Modell der Montierung im Vollbild zeigen</value></data>
+  <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1} ausführen?</value></data>
+  <data name="HintHcActions" xml:space="preserve"><value>Aktionen öffnen: GoTo, Spiralsuche, Flip, Home, ReSync, Montierungsinfo und PEC</value></data>
+  <data name="HcHome" xml:space="preserve"><value>Start</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Einstellungen: Telefon und Computer mit der Montierung verbunden, und der Rotmodus</value></data>
+  <data name="PPecOn" xml:space="preserve"><value>PPEC ein</value></data>
+  <data name="PPecOff" xml:space="preserve"><value>PPEC aus</value></data>
+  <data name="HcShowOnHome" xml:space="preserve"><value>Auf der Startseite anzeigen</value></data>
   <data name="HcStopTitle" xml:space="preserve"><value>Die Montierung anhalten?</value></data>
   <data name="HcStopText" xml:space="preserve"><value>Nur diese Montierung wird angehalten. Stopp beendet ihre Bewegung und lässt die Nachführung, wie sie ist. Stopp und Nachführung aus schaltet auch ihre Nachführung aus; nichts startet wieder, bis Sie sie einschalten.</value></data>
   <data name="HcStopOnly" xml:space="preserve"><value>Stopp</value></data>

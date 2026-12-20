@@ -1,0 +1,434 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/hc/{Slot:int}/actions"
+@layout HandControlLayout
+@implements IAsyncDisposable
+@inject ISlotDirectory Directory
+@inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject CircuitOrigin Origin
+@inject IJSRuntime Page
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+@using GS.Mounts.Abstractions.Ui
+@using System.Globalization
+@using Microsoft.JSInterop
+
+@* The mount's Actions card for a phone: the same commands as the card, as large buttons, and each asks first. *@
+<PageTitle>@Text["Actions"] · @Text["Mount", Slot]</PageTitle>
+@if (_view is null)
+{
+    <div class="hc-page hc-actions"><h1>@Text["NoSuchMount"]</h1><a href="hc?choose">@Text["HcChoose"]</a></div>
+}
+else
+{
+    var state = _view.State;
+    var snap = state.Snapshot;
+    var can = state.Capabilities;
+    var connected = snap is not null && can is not null;
+    var busy = snap is { Slew: not SlewState.None };
+    var parked = snap is { AtPark: true };
+    var flip = state.Mode switch { AlignmentMode.AltAz => "FlipAz", AlignmentMode.Polar => "FlipPolar", _ => "FlipSop" };
+    var cannotFlip = !connected || !can!.CanSetPierSide || parked || busy;
+    var pec = _view.Pec;
+    var ppec = state.PPec;
+    var pecShown = connected && state.Choices?.ShowPecTab == true;
+    <div class="hc-page hc-actions">
+        <div id="hc-lost" hidden>@Text["HcLost"]</div>
+        <div class="hc-bar">
+            <h1>@Text["Actions"] <small>@Text["Mount", Slot]</small></h1>
+            @* The same View button as the hand control's: the other pages of the phone, each a page of its own. *@
+            <HcViewMenu Current="actions" Home="() => Go(null)" Model='() => Go("model")' Polar='() => Go("polar")' Actions="() => { }" Gauges='() => Go("gauges")' Settings='() => Go("settings")' />
+        </div>
+
+        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" @onclick="StopNow">@Text["Stop"]</button>
+
+        <div class="hc-actions-list">
+            <button type="button" class="hc-act-goto" disabled="@(!connected || !can!.CanSlewAsync && !can.CanSync)" title="@Text["HintGoTo"]" @onclick="OpenGoTo">@Text["GoTo"]</button>
+            <button type="button" class="hc-act-spiral" disabled="@(!connected || !can!.CanSlewAsync)" title="@Text["HintSpiral"]" @onclick="OpenSpiral">@Text["SpiralSearch"]</button>
+            <button type="button" class="hc-act-flip" disabled="@cannotFlip" title="@Text[flip + "Tip"]"
+                    @onclick="() => AskFlip(flip)">@Text[flip]</button>
+            <button type="button" class="hc-act-home" disabled="@(!connected || !can!.CanFindHome || parked)" title="@Text["HintFindHome"]"
+                    @onclick="AskHome">@Text["FindHome"]</button>
+            <button type="button" class="hc-act-autohome" disabled="@(!connected || !can!.CanFindHome || !state.HomeSensor || parked)" title="@Text["HintAutoHome"]"
+                    @onclick="OpenAutoHome">@Text["AutoHome"]</button>
+            <button type="button" class="hc-act-resync" disabled="@(!connected || parked || busy)" title="@Text["HintReSync"]" @onclick="OpenReSync">@Text["ReSync"]</button>
+            <button type="button" class="hc-act-info" disabled="@(!connected)" title="@Text["HintMountInfo"]" @onclick="ShowInfo">@Text["MountInfo"]</button>
+            @if (pecShown)
+            {
+                <button type="button" class="hc-act-pec" aria-pressed="@pec.Playing.ToString().ToLowerInvariant()" title="@Text["HintPecButton"]"
+                        disabled="@(!pec.Ready && !pec.Playing)" @onclick="AskPec">@Text[pec.Playing ? "PecOn" : "PecOff"]</button>
+            }
+            @* The mount's own periodic error correction, kept in the mount: on or off, asked first. *@
+            <button type="button" class="hc-act-ppec" aria-pressed="@((ppec?.On == true).ToString().ToLowerInvariant())" disabled="@(!connected || ppec is null)"
+                    title="@Text[ppec is null ? "NoPPec" : "HintPPec"]" @onclick="AskPPec">@Text[ppec?.On == true ? "PPecOn" : "PPecOff"]</button>
+        </div>
+
+        <HcStatusBar View="_view" />
+
+        @if (_view.GoToOpen && can is not null)
+        {
+            <div class="hc-sheet hc-form hc-goto" role="dialog" aria-label="@Text["GoTo"]">
+                <h2>@Text["GoTo"]</h2>
+                <label>@Text["RightAscension"] (h) <input inputmode="decimal" autocomplete="off" @bind="_view.TargetRightAscension" /></label>
+                <label>@Text["Declination"] (°) <input inputmode="decimal" autocomplete="off" @bind="_view.TargetDeclination" /></label>
+                <button type="button" class="hc-go" disabled="@(!can.CanSlewAsync)" title="@Text["HintSlew"]"
+                        @onclick="() => AskTarget(true)">@Text["Slew"]</button>
+                <button type="button" disabled="@(!can.CanSync)" title="@Text["HintSync"]"
+                        @onclick="() => AskTarget(false)">@Text["Sync"]</button>
+                <button type="button" class="hc-no" title="@Text["Cancel"]" @onclick="_view.CloseGoTo">@Text["Cancel"]</button>
+            </div>
+        }
+
+        @if (_spiral)
+        {
+            <div class="hc-sheet hc-form hc-spiral" role="dialog" aria-label="@Text["SpiralSearch"]">
+                <div class="hc-form-head">
+                    <h2>@Text["SpiralSearch"] <small>@Text["Mount", Slot]</small></h2>
+                    <span class="hc-form-state">@(busy ? Text["Slewing"].Value : "")</span>
+                </div>
+                <div class="hc-form-body">
+                    <div class="hc-fields">
+                        <label>@Text["WidthArcsec"] <input type="number" inputmode="numeric" min="1" max="36000" @bind="_view.SpiralWidthArcseconds" /></label>
+                        <label>@Text["HeightArcsec"] <input type="number" inputmode="numeric" min="1" max="36000" @bind="_view.SpiralHeightArcseconds" /></label>
+                    </div>
+                    <label class="hc-check"><input type="checkbox" @bind="_view.SpiralLimits" /> @Text["LimitsOn"]</label>
+                    <div class="hc-grid">
+                        <button type="button" title="@Text["HintSpiralIn"]" @onclick="() => AskSpiral(-1)">@Text["SpiralIn"]</button>
+                        <button type="button" title="@Text["HintSpiralOut"]" @onclick="() => AskSpiral(1)">@Text["SpiralOut"]</button>
+                        <button type="button" title="@Text["HintSpiralNew"]" @onclick="() => AskSpiral(0)">@Text["SpiralNew"]</button>
+                        <button type="button" title="@Text["HintSpiralClear"]" @onclick="_view.SpiralClear">@Text["SpiralClear"]</button>
+                    </div>
+                </div>
+                <div class="hc-form-foot">
+                    <button type="button" class="hc-no" title="@Text["Close"]" @onclick="CloseSpiral">@Text["Close"]</button>
+                </div>
+            </div>
+        }
+
+        @if (_view.AutoHomeOpen && can is not null)
+        {
+            <div class="hc-sheet hc-form hc-autohome" role="dialog" aria-label="@Text["AutoHome"]">
+                <div class="hc-form-head">
+                    <h2>@Text["AutoHome"] <small>@Text["Mount", Slot]</small></h2>
+                    <span class="hc-form-state">@(_view.AutoHomeRunning ? Text["AutoHomeRunning"].Value : "")</span>
+                </div>
+                <div class="hc-form-body">
+                    <div class="hc-progress">
+                        <progress max="100" value="@(state.AutoHomeProgress ?? 0)" aria-label="@Text["AutoHome"]"></progress>
+                        <span>@(state.AutoHomeProgress ?? 0)%</span>
+                    </div>
+                    <div class="hc-fields">
+                        <label>@Text["AutoHomeLimit"]
+                            <input type="number" inputmode="numeric" min="@MountDashboardViewModel.ShortestSearch" max="@MountDashboardViewModel.LongestSearch"
+                                   disabled="@_view.AutoHomeRunning" @bind="_view.AutoHomeLimit" />
+                        </label>
+                        @if (state.Mode == AlignmentMode.GermanPolar)
+                        {
+                            <label>@Text["AutoHomeOffset"]
+                                <select disabled="@_view.AutoHomeRunning" @bind="_view.AutoHomeOffset">
+                                    @foreach (var offset in MountDashboardViewModel.AutoHomeOffsets)
+                                    {
+                                        <option value="@offset">@offset</option>
+                                    }
+                                </select>
+                            </label>
+                        }
+                    </div>
+                </div>
+                <div class="hc-form-foot hc-pair">
+                    <button type="button" class="hc-yes" disabled="@_view.AutoHomeRunning" title="@Text["HintAutoHomeStart"]" @onclick="AskAutoHome">@Text["Start"]</button>
+                    <button type="button" class="hc-no" title="@Text["HintAutoHomeCancel"]" @onclick="CancelAutoHome">@Text["Cancel"]</button>
+                </div>
+            </div>
+        }
+
+        @if (_view.AutoHomeEnded is { } ended)
+        {
+            <div class="hc-sheet" role="alertdialog" aria-label="@Text["AutoHome"]">
+                <p>@Text[$"AutoHomeEnd{ended.End}"]</p>
+                @if (ended.Detail is { } detail)
+                {
+                    <p>@detail</p>
+                }
+                <button type="button" class="hc-no" title="@Text["HintClose"]" @onclick="_view.CloseAutoHomeEnded">@Text["Ok"]</button>
+            </div>
+        }
+
+        @if (_view.ReSyncOpen)
+        {
+            <div class="hc-sheet hc-form hc-resync" role="dialog" aria-label="@Text["ReSync"]">
+                <h2>@Text["ReSync"]</h2>
+                <p>@Text["ReSyncNote"]</p>
+                @Choice(MountDashboardViewModel.ReSyncHome, Text["ReSyncHome"].Value + At(state.Home))
+                @Choice(MountDashboardViewModel.ReSyncUsualPark, Text["ReSyncPark"].Value + ": " + Text["DefaultPark"].Value + At(state.UsualPark))
+                @foreach (var park in _view.ParkPositions)
+                {
+                    @Choice(MountDashboardViewModel.ReSyncParkPrefix + park.Name, Text["ReSyncPark"].Value + ": " + park.Name + At(park.Position))
+                }
+                <button type="button" class="hc-yes hc-danger" title="@Text["HintReSync"]"
+                        @onclick="AskReSync">@Text["ReSync"]</button>
+                <button type="button" class="hc-no" title="@Text["Cancel"]" @onclick="_view.CloseReSync">@Text["Cancel"]</button>
+            </div>
+        }
+
+        @if (_view.MountInfo is { } info)
+        {
+            <div class="hc-sheet hc-form hc-info" role="dialog" aria-label="@Text["MountInfo"]">
+                <div class="hc-form-head">
+                    <h2>@Text["MountInfo"] <small>@Text["Mount", Slot]</small></h2>
+                </div>
+                <div class="hc-form-body">
+                    <dl>
+                        @Row("InfoMount", info.Name)
+                        @Row("InfoVersion", info.Version)
+                        @Row("InfoVersionX", info.Axis1Version)
+                        @Row("InfoVersionY", info.Axis2Version)
+                        @Row("InfoVoltage", info.ControllerVoltage is { } volts ? volts.ToString("F2", CultureInfo.CurrentCulture) + " V" : null)
+                        @Row("InfoCapabilities", info.Capabilities)
+                    </dl>
+                    <dl>
+                        @Row("InfoStepsRa", Number(info.StepsAxis1))
+                        @Row("InfoStepsDec", Number(info.StepsAxis2))
+                        @Row("InfoWormStepsRa", Number(info.WormStepsAxis1))
+                        @Row("InfoWormStepsDec", Number(info.WormStepsAxis2))
+                        @Row("InfoFrequencyRa", Number(info.FrequencyAxis1))
+                        @Row("InfoFrequencyDec", Number(info.FrequencyAxis2))
+                    </dl>
+                </div>
+                <div class="hc-form-foot">
+                    <button type="button" class="hc-no" title="@Text["HintClose"]" @onclick="_view.CloseMountInfo">@Text["Ok"]</button>
+                </div>
+            </div>
+        }
+
+        @if (_question is not null)
+        {
+            @* Every command that moves the mount or changes its position is asked about first. *@
+            <div class="hc-sheet hc-ask" role="alertdialog" aria-label="@_question">
+                <p>@Text["HcActionAsk", Text["Mount", Slot], _question]</p>
+                <button type="button" class="hc-yes@(_danger ? " hc-danger" : "")" title="@_yes" @onclick="Yes">@_yes</button>
+                <button type="button" class="hc-no" title="@Text["Cancel"]" @onclick="No">@Text["Cancel"]</button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
+    private readonly CancellationTokenSource _closed = new();
+    private MountDashboardViewModel? _view;
+    private IMountPanel? _panel;
+    private bool _spiral;
+    private string? _question, _yes;
+    private bool _danger;
+    private Action? _do;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_view?.State.Slot == Slot) return;
+        _view?.Dispose();
+        if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null) && Allowed())
+        {
+            var panel = Directory.PhonePanel(Slot);
+            _panel = panel;
+            _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false, SpeakRate = false };
+            _view.UseSavedSpiral();
+        }
+        else _view = null;
+    }
+
+    // A phone may use a mount only while its setup says so, which is looked at again each time.
+    private bool Allowed() => PhoneAccess.MountAllowed(
+        Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && _view is not null) _ = KeepCurrent(_closed.Token);
+    }
+
+    private async Task KeepCurrent(CancellationToken closed)
+    {
+        using var timer = new PeriodicTimer(Every);
+        var ticks = 0;
+        try
+        {
+            while (await timer.WaitForNextTickAsync(closed))
+            {
+                await InvokeAsync(() =>
+                {
+                    // The mount may have been switched off for phones while this was open.
+                    if (!Allowed())
+                    {
+                        Navigation.NavigateTo("hc?choose", forceLoad: true);
+                        return;
+                    }
+                    _view?.Refresh();
+                    // Someone is here: the client watchdog starts its wait again, about once a second.
+                    if (++ticks % 4 == 0) _view?.KeepGoing();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page has closed.
+        }
+    }
+
+    // ---- Asking first -----------------------------------------------------------------------------------------
+
+    private void Ask(string question, string yes, Action act, bool danger = false) =>
+        (_question, _yes, _do, _danger) = (question, yes, act, danger);
+
+    private void No() => (_question, _do) = (null, null);
+
+    // Run away from the dispatcher that handles the page's clicks: commands wait for the mount.
+    private void Yes()
+    {
+        var act = _do;
+        No();
+        if (act is null || _view is null || !Allowed()) return;
+        _ = Task.Run(act);
+    }
+
+    private void AskFlip(string flip)
+    {
+        if (_view is not null) Ask(Text[flip + "Ask"], Text["FlipYes"], () => _view.FlipSideOfPierCommand.Execute(null));
+    }
+
+    private void AskHome()
+    {
+        if (_view is not null) Ask(Text["FindHomeAsk"], Text["FindHome"], () => _view.FindHomeCommand.Execute(null));
+    }
+
+    // A GoTo asks with the target as typed.
+    private void AskTarget(bool slew)
+    {
+        if (_view is null) return;
+        var verb = Text[slew ? "Slew" : "Sync"].Value;
+        var words = $"{verb} · {Text["RightAscension"]} {_view.TargetRightAscension} h, {Text["Declination"]} {_view.TargetDeclination}°";
+        Ask(words, verb, slew ? _view.ConfirmSlew : _view.ConfirmSync);
+    }
+
+    // 0 lays a new search where the mount points, 1 goes on to the next point and -1 back to the one before.
+    private void AskSpiral(int step)
+    {
+        if (_view is null) return;
+        var name = Text[step == 0 ? "SpiralNew" : step > 0 ? "SpiralOut" : "SpiralIn"].Value;
+        Ask(name, name, step == 0 ? _view.SpiralNew : step > 0 ? _view.SpiralOut : _view.SpiralIn);
+    }
+
+    // The sheet's own note says what it does and where the mount must be; the question puts the choice again.
+    private void AskReSync()
+    {
+        if (_view is not null) Ask(Text["ReSync"] + " · " + Text["ReSyncNote"], Text["ReSync"], _view.ConfirmReSync, true);
+    }
+
+    private void AskPPec()
+    {
+        if (_view is null) return;
+        var word = Text[_view.State.PPec?.On == true ? "PPecOff" : "PPecOn"].Value;
+        Ask(word, word, () => _view.TogglePPecCommand.Execute(null));
+    }
+
+    private void AskPec()
+    {
+        if (_view is null) return;
+        var pec = _view.Pec;
+        if (pec.OutOfSync && !pec.Playing) Ask(Text["PecOutOfSyncShort"], Text["PecUseAnyway"], _view.StartPecAnyway);
+        else Ask(Text[pec.Playing ? "PecOff" : "PecOn"], Text[pec.Playing ? "PecOff" : "PecOn"], _view.TogglePec);
+    }
+
+    // ---- What the page's buttons do ---------------------------------------------------------------------------
+
+    private void StopNow()
+    {
+        if (_view is null || !Allowed()) return;
+        _ = Task.Run(() => _view.AbortCommand.Execute(null));
+    }
+
+    private void OpenGoTo()
+    {
+        if (Allowed()) _view?.OpenGoTo();
+    }
+
+    private void OpenSpiral()
+    {
+        if (_view is null || !Allowed()) return;
+        _view.UseSavedSpiral();
+        _view.ClearError();
+        _spiral = true;
+    }
+
+    // What was chosen is kept for the next time; figures that cannot be saved are shown as refused, and the sheet stays.
+    private void CloseSpiral()
+    {
+        if (_view?.SaveSpiral() ?? true) _spiral = false;
+    }
+
+    private void OpenAutoHome()
+    {
+        if (Allowed()) _view?.OpenAutoHome();
+    }
+
+    private void AskAutoHome()
+    {
+        if (_view is null) return;
+        var session = _view.AutoHomeSession;
+        Ask($"{Text["AutoHome"]} · {Text["AutoHomeLimit"]} {_view.AutoHomeLimit}", Text["Start"], () => _view.StartAutoHome(session));
+    }
+
+    private void CancelAutoHome()
+    {
+        if (_view is null) return;
+        _ = Task.Run(_view.CancelAutoHome);
+    }
+
+    private void OpenReSync()
+    {
+        if (Allowed()) _view?.OpenReSync();
+    }
+
+    private void ShowInfo()
+    {
+        if (_view is null || !Allowed()) return;
+        _ = Task.Run(() => _view.OpenMountInfoCommand.Execute(null));
+    }
+
+    // The hand control, or one of its overlays: a page of its own, so that its script starts fresh.
+    private void Go(string? view) =>
+        Navigation.NavigateTo(view is null ? $"hc/{Slot}" : $"hc/{Slot}?view={view}", forceLoad: true);
+
+    private RenderFragment Choice(string value, string words) => __builder =>
+    {
+        <button type="button" title="@words" aria-pressed="@((_view?.ReSyncChoice == value).ToString().ToLowerInvariant())" @onclick="() => { if (_view is not null) _view.ReSyncChoice = value; }">@words</button>
+    };
+
+    // The axis positions a choice sets: X is axis 1 and Y axis 2, as the park card writes them.
+    private static string At(AxisPosition? at) => at is { } there
+        ? $" · X {there.Axis1Degrees.ToString("0.##", CultureInfo.CurrentCulture)}° Y {there.Axis2Degrees.ToString("0.##", CultureInfo.CurrentCulture)}°"
+        : "";
+
+    private static string Number(long value) => value.ToString(CultureInfo.CurrentCulture);
+
+    private static string Number<T>(T? value) where T : struct, IFormattable => value?.ToString(null, CultureInfo.CurrentCulture) ?? "--";
+
+    private RenderFragment Row(string key, string? value) => __builder =>
+    {
+        <dt>@Text[key]</dt>
+        <dd>@(string.IsNullOrEmpty(value) ? "--" : value)</dd>
+    };
+
+    public ValueTask DisposeAsync()
+    {
+        _closed.Cancel();
+        _view?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

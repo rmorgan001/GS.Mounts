@@ -1144,6 +1144,8 @@
   <data name="TipEquatorialSystem" xml:space="preserve"><value>ASCOM 应用程序与赤道仪交换的坐标：站心坐标（当前历元，从观测点看）或 J2000。</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>在与 J2000 坐标相互换算时考虑大气折射。使用站心坐标时无效。</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>由服务器电脑语音播报本赤道仪的动作，例如停放、转向、跟踪和错误。</value></data>
+  <data name="VoiceWhenPhoneOnly" xml:space="preserve"><value>使用手机时语音播报</value></data>
+  <data name="TipVoiceWhenPhoneOnly" xml:space="preserve"><value>即使桌面未连接，使用手机时也让服务器电脑语音播报。关闭后，在手机上进行的操作不会在此电脑上播报。</value></data>
   <data name="TipVoicePrefix" xml:space="preserve"><value>语音在本赤道仪每条播报前所说的内容，默认是其编号。最多 20 个字符；留空则不加前缀。</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>选择播报哪些类型的事件。不想听到的请取消勾选。</value></data>
   <data name="TipVoice" xml:space="preserve"><value>为本赤道仪播报的 Windows 已安装语音。保存前可用“测试语音”试听。</value></data>
@@ -1896,7 +1898,7 @@
     <value>可在完整页面中添加更多停放位置。</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>请先用上方的“连接”按钮连接赤道仪。</value>
+    <value>请用主页上的“连接”按钮连接。</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>已连接</value>
@@ -2166,7 +2168,7 @@
   <data name="TourVoice" xml:space="preserve"><value>导览语音</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>朗读导览所用的已安装语音。“朗读”在这台电脑上使用它；“默认”是电脑的常用语音</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>手机上显示的内容</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪编号：点按可看到 1 到 6 的列表并切换赤道仪。两个指示灯显示手机和电脑（服务器）是否已连接到赤道仪；“连接/断开”按钮会先请你确认。“红色”会把页面变成暗红色，方便在黑暗中使用；“视图”可打开 3D 模型或极轴页面。</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪的编号：点按可在 1 到 6 的列表中切换赤道仪。“连接 / 断开”按钮会先询问。三条横线的按钮是菜单：主页、3D 模型、极轴页面、仪表、操作和设置，其中有手机和电脑的连接状态以及夜间使用的红色模式。消息（例如赤道仪未连接）有时会显示在底部的栏中。</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
@@ -2508,8 +2510,15 @@
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
-  <data name="HintHcView" xml:space="preserve"><value>视图：3D 模型和北极星时钟</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>菜单：主页、3D 模型、北极星时钟、仪表、操作和设置</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>全屏显示赤道仪的 3D 模型</value></data>
+  <data name="HcActionAsk" xml:space="preserve"><value>{0}：{1}？</value></data>
+  <data name="HintHcActions" xml:space="preserve"><value>打开操作：GoTo、螺旋搜索、翻转、回零、ReSync、赤道仪信息和 PEC</value></data>
+  <data name="HcHome" xml:space="preserve"><value>主页</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>设置：手机和电脑与赤道仪的连接，以及红色模式</value></data>
+  <data name="PPecOn" xml:space="preserve"><value>PPEC 开</value></data>
+  <data name="PPecOff" xml:space="preserve"><value>PPEC 关</value></data>
+  <data name="HcShowOnHome" xml:space="preserve"><value>在主页上显示</value></data>
   <data name="HcStopTitle" xml:space="preserve"><value>停止赤道仪？</value></data>
   <data name="HcStopText" xml:space="preserve"><value>只会停止这台赤道仪。“停止”结束它的运动，跟踪保持不变。“停止并关闭跟踪”还会关闭它的跟踪，打开跟踪之前什么都不会再启动。</value></data>
   <data name="HcStopOnly" xml:space="preserve"><value>停止</value></data>

@@ -29,13 +29,11 @@ else
     var parked = snap is { AtPark: true };
     var parking = snap is { Slew: SlewState.Park };
     var stale = state.Stale;
-    var limit = HandStatus.LimitReached(state.Headroom);
     var padBlocked = !connected || slewing || parked;
-    var goTo = snap is not null && HandStatus.IsGoTo(snap.Slew);
     var guiding = HandStatus.Guiding(state.Guiding);
-    // The pole-star clock is for an equatorial mount that is connected; it closes if that stops being so.
+    // The pole-star clock is on show whether or not a mount is connected; turning the mount to its home is for an equatorial one that is.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
-    var polar = _polar && equatorial;
+    var polar = _polar;
     var model = _model;
     <div class="hc-page @(polar || model ? "hc-polar-on" : null)">
         <div id="hc-lost" hidden>@Text["HcLost"]</div>
@@ -55,56 +53,56 @@ else
                         }
                     </div>
                 </details>
-                @* Each light is green while that one is connected to the mount: this phone as one of its clients, and the
-                   desktop (the server) with the mount itself. *@
-                <span class="hc-dots"><span><span class="hc-dot @(state.ConnectedHere ? "ok" : "bad")"></span>@Text["HcPhoneLink"]</span>
-                    <span><span class="hc-dot @LinkClass(snap, stale)"></span>@Text["HcMountLink"]</span></span>
                 <button type="button" class="hc-connect@(state.ConnectedHere ? " connected" : "")" title="@Text[state.ConnectedHere ? "HintDisconnect" : "HintConnect"]"
                         @onclick="() => _confirm = state.ConnectedHere ? PhoneAction.Disconnect : PhoneAction.Connect">@Text[state.ConnectedHere ? "Disconnect" : "Connect"]</button>
-                <button type="button" title="@Text["HcRed"]" aria-pressed="@_red.ToString().ToLowerInvariant()" @onclick="ToggleRed">@Text["HcRed"]</button>
-                @* What else can be looked at: a menu that opens over the page, with the choices always in it. *@
-                <details class="hc-view" open="@_menu">
-                    <summary class="hc-view-open" title="@Text["HintHcView"]" @onclick="ToggleMenu" @onclick:preventDefault>@Text["HcView"]</summary>
-                    <div class="hc-view-menu" role="menu">
-                        <button type="button" role="menuitem" class="hc-model-open" title="@Text["HintHc3d"]" @onclick="OpenModel">@Text["Model3D"]</button>
-                        @if (equatorial)
-                        {
-                            <button type="button" role="menuitem" class="hc-polar-open" title="@Text["PoleClockPhoneHint"]" @onclick="OpenPolar">@Text["TabPolar"]</button>
-                        }
-                    </div>
-                </details>
+                <HcViewMenu Current="@(model ? "model" : polar ? "polar" : "home")"
+                            Home="GoHome" Model="OpenModel" Polar="OpenPolar" Actions="OpenActions" Gauges="OpenGauges" Settings="OpenSettings" />
             </div>
-            <div class="hc-state @(IsBad(state, snap) ? "bad" : "") @(stale ? "hc-stale" : "")">@StateWord(state, snap, slewing, parked, parking)</div>
             @if (snap is not null && connected)
             {
-                <dl class="@(stale ? "hc-stale" : "")">
-                    @foreach (var item in _coordinates.Coordinates(snap).Where(c => c.Label is "Ra" or "Dec" or "Alt" or "Az"))
+                @* Each reading is shown unless it was switched off on the Settings page. *@
+                var coordinates = _coordinates.Coordinates(snap).Where(c => c.Label is "Ra" or "Dec" or "Alt" or "Az" && Shown(c.Label)).ToList();
+                var pier = state.Mode is AlignmentMode.GermanPolar && Shown("PierSide");
+                @* One grid of equal columns: each reading is a name and its value, side by side, in the order of the Settings page. *@
+                <dl class="hc-readings @(stale ? "hc-stale" : "")">
+                    @foreach (var item in coordinates)
                     {
-                        <dt>@item.Label</dt>
-                        <dd class="@(item.Label == "Alt" && snap.AltAz.AltitudeDegrees < 10 ? "low" : "")">@(stale ? Text["HcNoData"] : item.Value)</dd>
+                        <div class="hc-reading"><dt>@item.Label</dt>
+                            <dd class="@(item.Label == "Alt" && snap.AltAz.AltitudeDegrees < 10 ? "low" : "")">@(stale ? Text["HcNoData"] : item.Value)</dd></div>
                     }
-                    @if (state.Mode is AlignmentMode.GermanPolar)
+                    @if (pier)
                     {
-                        <dt>@Text["PierSide"]</dt>
-                        <dd>@(snap.SideOfPier == PierSide.East ? Text["PierEast"] : Text["PierWest"])</dd>
+                        <div class="hc-reading"><dt>@Text["PierSide"]</dt>
+                            <dd>@(snap.SideOfPier == PierSide.East ? Text["PierEast"] : Text["PierWest"])</dd></div>
+                    }
+                    @* The mount's own two axes, as the dashboard's status bar shows them. *@
+                    @if (Shown("Axis1"))
+                    {
+                        <div class="hc-reading"><dt>@Text["Axis1"]</dt>
+                            <dd class="hc-axis1">@(stale ? Text["HcNoData"] : $"{snap.Axis1.Degrees:F4}°")</dd></div>
+                    }
+                    @if (Shown("Axis2"))
+                    {
+                        <div class="hc-reading"><dt>@Text["Axis2"]</dt>
+                            <dd class="hc-axis2">@(stale ? Text["HcNoData"] : $"{snap.Axis2.Degrees:F4}°")</dd></div>
+                    }
+                    @if (Shown("Clients"))
+                    {
+                        <div class="hc-reading"><dt>@Text["HcClientsShort"]</dt>
+                            <dd>@state.Clients@(guiding ? " · " + Text["HcGuidingWord"] : "")</dd></div>
+                    }
+                    @* How far the nearest limit is, coloured as the desktop's dial is: red inside 5 degrees, amber inside 15, green beyond. *@
+                    @if (Shown("Headroom"))
+                    {
+                        <div class="hc-reading hc-wide"><dt>@Text["LimitHeadroom"]</dt>
+                            <dd class="hc-headroom hc-head-@(stale ? "none" : HandStatus.HeadroomBand(state.Headroom))">@HeadroomWord(state.Headroom, stale)</dd></div>
+                    }
+                    @if (Shown("Tracking"))
+                    {
+                        <div class="hc-reading"><dt>@Text["Tracking"]</dt>
+                            <dd>@(snap.Tracking ? snap.TrackingRate.ToString() : Text["TrackingOff"])</dd></div>
                     }
                 </dl>
-                <dl>
-                    <dt>@Text["HcClientsShort"]</dt>
-                    <dd>@state.Clients@(guiding ? " · " + Text["HcGuidingWord"] : "")</dd>
-                    <dt>@Text["Tracking"]</dt>
-                    <dd>@(snap.Tracking ? snap.TrackingRate.ToString() : Text["TrackingOff"])</dd>
-                    <dt>@Text["MoveRate"]</dt>
-                    <dd>@RateWord()</dd>
-                </dl>
-            }
-            else
-            {
-                <div class="hc-note">@Text["HcConnectFirst"]</div>
-            }
-            @if (_view.ErrorMessage is { } error)
-            {
-                <div class="hc-note" style="grid-column:1 / -1" @onclick="_view.ClearError">@error</div>
             }
         </section>
 
@@ -112,8 +110,10 @@ else
         {
             @* The 3D model of the mount over the hand control, to look at: its options are on the mount's own pages. *@
             <section class="hc-3d" aria-label="@Text["Model3D"]">
-                @* Over the model's corner, so that the model has the whole height. *@
-                <button type="button" class="hc-3d-close" title="@Text["Close"]" @onclick="CloseModel">@Text["Close"]</button>
+                @* Over the model's corner, so that the model has the whole height; the View button leads back. *@
+                <div class="hc-3d-view">
+                    <HcViewMenu Current="model" Home="GoHome" Model="OpenModel" Polar="OpenPolar" Actions="OpenActions" Gauges="OpenGauges" Settings="OpenSettings" />
+                </div>
                 <div class="cards dash">
                     <Model3DCard Slot="Slot" View="_view" ReadOnly="true" />
                 </div>
@@ -128,24 +128,23 @@ else
             <section class="hc-polar" aria-label="@Text["PolarPoleClock"]">
                 <div class="hc-polar-bar">
                     <h1>@Text["PolarPoleClock"]</h1>
-                    <button type="button" title="@Text["Close"]" @onclick="ClosePolar">@Text["Close"]</button>
+                    <span class="hc-polar-tools">
+                        <HcViewMenu Current="polar" Home="GoHome" Model="OpenModel" Polar="OpenPolar" Actions="OpenActions" Gauges="OpenGauges" Settings="OpenSettings" />
+                    </span>
                 </div>
-                <PoleClockFront State="clock" Ask="AskRotate" />
+                <PoleClockFront State="clock" Ask="@(equatorial ? AskRotate : null)" />
                 <p class="hc-polar-in-use">@Text["PoleClockInUse", ConventionName(clock.Settings), OrientationName(clock.Settings)]</p>
-                @if (_rotateError is { } rotateError)
-                {
-                    <div class="hc-note" role="alert" @onclick="() => _rotateError = null">@rotateError</div>
-                }
             </section>
         }
 
+        @* One list of the mount's own move rates, Rate 1 to Rate 10 as its setup page has them. *@
         <div class="hc-rates" role="group" aria-label="@Text["MoveRate"]">
-            @for (var i = 0; i < Chips.Length; i++)
-            {
-                var chip = i;
-                @* Named for the move rate it moves at, as the mount's setup chose it. *@
-                <button type="button" title="@ChipTitle(chip)" aria-pressed="@(chip == _chip ? "true" : "false")" @onclick="() => Choose(chip)">@ChipName(chip)<small>@ChipValue(chip)</small></button>
-            }
+            <select class="hc-rate-list" title="@Text["MoveRate"]" aria-label="@Text["MoveRate"]" disabled="@(RateCount == 0)" @onchange="RateChosen">
+                @for (var n = 1; n <= RateCount; n++)
+                {
+                    <option value="@n" selected="@(n == RateNumber)">@RateName(n)</option>
+                }
+            </select>
         </div>
 
         <div class="hc-pad-side">
@@ -156,14 +155,6 @@ else
                 <button type="button" title="E" class="e@(HandStatus.EastBlocked(state.Headroom) ? " hc-blocked" : "")" data-axis="1" data-sign="-1" disabled="@(padBlocked || HandStatus.EastBlocked(state.Headroom))">E</button>
                 <button type="button" title="S" class="s" data-axis="2" data-sign="-1" disabled="@(padBlocked)">S</button>
             </div>
-            @if (goTo)
-            {
-                <div class="hc-note">@(HandStatus.Client(state.Watchdog) is { } client ? Text["HcSlewStartedBy", client] : Text["HcSlewStartedByClient"])</div>
-            }
-            @if (limit is { } reached)
-            {
-                <div class="hc-note hc-limit" role="status">@Text["HeadroomReached", Text["Headroom" + reached].Value]</div>
-            }
             <div class="hc-bar" style="justify-content:center;margin-top:8px">
                 <button type="button" title="@Text["HcReverseNS"]" aria-pressed="@_reverseNs.ToString().ToLowerInvariant()" @onclick="() => Reverse(true)">@Text["HcReverseNS"]</button>
                 <button type="button" title="@Text["HcReverseEW"]" aria-pressed="@_reverseEw.ToString().ToLowerInvariant()" @onclick="() => Reverse(false)">@Text["HcReverseEW"]</button>
@@ -187,6 +178,9 @@ else
         @* Always asks first: the warning has Stop and Stop everything. *@
         <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="AskEmergency"
                 disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
+
+        @* Phone and desktop status and the mount's messages, at the bottom of every page of the phone. *@
+        <HcStatusBar View="_view" Emergency="@(_session?.Emergency == true)" Extra="@_rotateError" ExtraCleared="() => _rotateError = null" />
 
         @if (_prompt.IsOpen)
         {
@@ -267,9 +261,6 @@ else
 @code {
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
 
-    // 1x sidereal, 16x, 128x and the mount's fastest; the mount's own rates nearest to each are used.
-    private static readonly (string Key, double Sidereal)[] Chips =
-        [("HcGuide", 1), ("HcCenter", 16), ("HcFind", 128), ("HcSlew", 0)];
     private const double SiderealDegreesPerSecond = 360.0 / 86164.0905;
 
     private readonly CancellationTokenSource _closed = new();
@@ -278,9 +269,14 @@ else
     private HandControlSession? _session;
     private DotNetObjectReference<HcMount>? _self;
     private readonly EmergencyPrompt _prompt = new(TimeProvider.System);
-    private int _chip = 1;
-    private bool _red, _reverseNs, _reverseEw, _picking;
-    private bool _polar, _askRotate, _model, _menu, _slotMenu;
+    // The move rate chosen, 1 to 10; 0 until one is, when the rate the old Center button had is used.
+    private int _rate;
+    // The readings switched off on the Settings page, kept on the phone.
+    private HashSet<string> _hidden = [];
+
+    private bool Shown(string reading) => !_hidden.Contains(reading);
+    private bool _reverseNs, _reverseEw, _picking;
+    private bool _polar, _askRotate, _model, _slotMenu;
     private enum PhoneAction { None, Connect, Disconnect, Park, Unpark, TrackingOn, TrackingOff, SwitchMount }
     private PhoneAction _confirm;
     private int _switchTo;
@@ -298,7 +294,7 @@ else
         _view?.Dispose();
         if (Directory.Overview().Any(o => o.Slot == Slot && o.DriverId is not null) && Allowed())
         {
-            var panel = Directory.Panel(Slot);
+            var panel = Directory.PhonePanel(Slot);
             _panel = panel;
             _view = new MountDashboardViewModel(panel) { Failed = Services.FailuresOf(Slot), OneClick = false, SpeakRate = false };
             _session = new HandControlSession(_view, panel);
@@ -328,12 +324,18 @@ else
         {
             _self = DotNetObjectReference.Create(this);
             await Page.InvokeVoidAsync("gsmHc.init", _self);
-            _red = await Page.InvokeAsync<bool>("gsmHc.redOn");
             await Page.InvokeVoidAsync("gsmHc.set", "gs-hc-slot", Slot.ToString());
-            _chip = int.TryParse(await Page.InvokeAsync<string?>("gsmHc.get", $"gs-hc-rate-{Slot}", "1"), out var chip) ? Math.Clamp(chip, 0, 3) : 1;
+            _rate = int.TryParse(await Page.InvokeAsync<string?>("gsmHc.get", $"gs-hc-rate-n-{Slot}", "0"), out var rate) ? Math.Clamp(rate, 0, MaxRates) : 0;
             _reverseNs = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-rev-ns", "0") == "1";
             _reverseEw = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-rev-ew", "0") == "1";
+            _hidden = HcShownItems.Hidden(await Page.InvokeAsync<string?>("gsmHc.get", HcShownItems.StorageKey, ""));
             SetRate();
+            // Opened from the View menu of another page of the phone: ?view=model or ?view=polar.
+            switch (Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query).GetValueOrDefault("view").ToString())
+            {
+                case "model": OpenModel(); break;
+                case "polar": OpenPolar(); break;
+            }
             StateHasChanged();
             _ = KeepCurrent(_closed.Token);
         }
@@ -465,48 +467,35 @@ else
 
     // ---- What the page's buttons do --------------------------------------------------------------------------
 
-    private async Task Choose(int chip)
+    private const int MaxRates = 10;
+
+    // The mount's own move rates, up to ten.
+    private int RateCount => Math.Min(MaxRates, _view?.MoveRates.Count ?? 0);
+
+    // The rate in use: the one chosen, or the rate the old Center button had, kept to what the mount has.
+    private int RateNumber => RateCount == 0 ? 0
+        : Math.Clamp(_rate == 0 ? HandStatus.DefaultNumber(1, _view!.MoveRates) : _rate, 1, RateCount);
+
+    private string RateName(int number) => $"{Text["MoveRateNumber", number]} · {_view!.MoveRates[number - 1]:0.###}°/s";
+
+    private async Task RateChosen(ChangeEventArgs e)
     {
-        _chip = chip;
+        if (!int.TryParse(e.Value?.ToString(), out var number)) return;
+        _rate = Math.Clamp(number, 1, MaxRates);
         SetRate();
-        await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-{Slot}", chip.ToString());
+        await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-n-{Slot}", _rate.ToString());
     }
 
     private void SetRate()
     {
         if (_view is null) return;
-        // The mount's own setting for the chip, as its setup page has it, kept to what the mount can do.
-        var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
-        _view.MoveRate = settings is null || _view.MoveRates.Count == 0
-            ? Chips[_chip].Sidereal == 0 ? _view.MoveRates.Max() : Chips[_chip].Sidereal * SiderealDegreesPerSecond
-            : HandStatus.ChipRate(settings.GetSlot(Slot), _chip, _view.MoveRates);
+        // With no rates to choose from, the old Center speed: 16 times sidereal.
+        _view.MoveRate = RateCount == 0 ? 16 * SiderealDegreesPerSecond : _view.MoveRates[RateNumber - 1];
     }
 
-    private string RateWord() => $"{ChipName(_chip)} · {_view?.MoveRate:0.###}°/s";
-
-    // The number of the move rate a chip moves at; the chip's old name when the mount has no rates to choose from.
-    private int? ChipNumberOf(int chip)
-    {
-        var rates = _view?.MoveRates;
-        if (rates is null || rates.Count == 0) return null;
-        var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
-        return settings is null ? HandStatus.DefaultNumber(chip, rates) : HandStatus.ChipNumber(settings.GetSlot(Slot), chip, rates);
-    }
-
-    private string ChipName(int chip) =>
-        ChipNumberOf(chip) is { } number ? Text["MoveRateNumber", number].Value : Text[Chips[chip].Key].Value;
-
-    // The rate's speed, under its name on the button.
-    private string ChipValue(int chip) =>
-        ChipNumberOf(chip) is { } number && _view is not null ? $"{_view.MoveRates[number - 1]:0.###}°/s" : "";
-
-    private string ChipTitle(int chip) =>
-        ChipNumberOf(chip) is { } number && _view is not null
-            ? $"{Text["MoveRateNumber", number]} · {_view.MoveRates[number - 1]:0.###}°/s"
-            : Text[Chips[chip].Key].Value;
-
-    // What the phone looked at, for the monitor only; turning the axis home is logged by the panel when it is done.
-    private void ToggleMenu() => _menu = !_menu;
+    // The distance and which limit it is; two dashes when there is none to say.
+    private string HeadroomWord(LimitHeadroom? headroom, bool stale) =>
+        headroom is null || stale ? "--" : $"{HandStatus.HeadroomDistance(headroom)} · {Text["Headroom" + headroom.Kind]}";
 
     // Whether a phone may use a mount: set up on the server, with phone access ticked in its setup.
     private string? AccessProblem(int number)
@@ -530,28 +519,31 @@ else
         (_switchTo, _confirm) = (number, PhoneAction.SwitchMount);
     }
 
-    private void OpenModel()
+    // The Actions page is a page of its own, so that this page's script lets go of everything first.
+    private void OpenActions() => Navigation.NavigateTo($"hc/{Slot}/actions", forceLoad: true);
+
+    private void OpenGauges() => Navigation.NavigateTo($"hc/{Slot}/gauges", forceLoad: true);
+
+    private void OpenSettings() => Navigation.NavigateTo($"hc/{Slot}/settings", forceLoad: true);
+
+    // The first page: the pad, with no overlay over it.
+    private void GoHome()
     {
-        (_model, _menu, _polar, _askRotate) = (true, false, false, false);
-        _panel?.NoteView("Model3DOverlay", "opened");
+        if (_model) _panel?.NoteView("Model3DOverlay", "closed");
+        if (_polar) _panel?.NoteView("PolarOverlay", "closed");
+        (_model, _polar, _askRotate) = (false, false, false);
     }
 
-    private void CloseModel()
+    private void OpenModel()
     {
-        _model = false;
-        _panel?.NoteView("Model3DOverlay", "closed");
+        (_model, _polar, _askRotate) = (true, false, false);
+        _panel?.NoteView("Model3DOverlay", "opened");
     }
 
     private void OpenPolar()
     {
-        (_polar, _rotateError, _menu, _model) = (true, null, false, false);
+        (_polar, _rotateError, _model) = (true, null, false);
         _panel?.NoteView("PolarOverlay", "opened");
-    }
-
-    private void ClosePolar()
-    {
-        (_polar, _askRotate) = (false, false);
-        _panel?.NoteView("PolarOverlay", "closed");
     }
 
     private void AskRotate()
@@ -589,12 +581,6 @@ else
         _ => "PoleClockInverted"
     }].Value;
 
-    private async Task ToggleRed()
-    {
-        _red = !_red;
-        await Page.InvokeVoidAsync("gsmHc.red", _red);
-    }
-
     private async Task Reverse(bool northSouth)
     {
         if (northSouth) _reverseNs = !_reverseNs;
@@ -612,21 +598,6 @@ else
 
     private static string LinkClass(MountSnapshot? snap, bool stale) =>
         snap is null ? "bad" : stale || snap.Link != LinkState.Connected ? "wait" : "ok";
-
-    private bool IsBad(MountPanelState state, MountSnapshot? snap) =>
-        state.Failure is not null || snap?.FaultMessage is not null || _session?.Emergency == true;
-
-    private string StateWord(MountPanelState state, MountSnapshot? snap, bool slewing, bool parked, bool parking)
-    {
-        if (snap is null) return state.Failure is not null ? Text["HcError"] : Text["HcNotConnectedWord"];
-        if (snap.FaultMessage is not null) return Text["HcError"];
-        if (_session?.Emergency == true) return Text["HcEmergencyStop"];
-        if (parking) return Text["HcParking"];
-        if (slewing) return Text["Slewing"];
-        if (snap.Slew == SlewState.MoveAxis) return Text["HcMoving"];
-        if (parked) return Text["Parked"];
-        return snap.Tracking ? Text["Tracking"] : Text["HcIdle"];
-    }
 
     public async ValueTask DisposeAsync()
     {

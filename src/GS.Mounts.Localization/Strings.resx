@@ -1144,6 +1144,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>The coordinates ASCOM applications exchange with the mount: Topocentric (of today, as seen from the site) or J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Allows for the air bending light when converting coordinates from and to J2000. It has no effect while the coordinates are topocentric.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Has the server’s computer say what this mount does, such as parking, slewing, tracking and errors.</value></data>
+  <data name="VoiceWhenPhoneOnly" xml:space="preserve"><value>Speak while using phone</value></data>
+  <data name="TipVoiceWhenPhoneOnly" xml:space="preserve"><value>Has the server’s computer speak while the phone is being used, even when the desktop is not connected. Off keeps this computer quiet for what is done from the phone.</value></data>
   <data name="TipVoicePrefix" xml:space="preserve"><value>What the voice says before each announcement from this mount: its number to start with. Up to 20 characters; blank says nothing first.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Which kinds of event are spoken. Untick what you do not want to hear.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Which of the voices installed in Windows speaks for this mount. Test voice tries it before you save.</value></data>
@@ -1896,7 +1898,7 @@ A change takes effect when the server restarts.</value></data>
     <value>More park positions can be added on the full pages.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Connect the mount first, with the Connect button above.</value>
+    <value>Connect it with the Connect button on the Home page.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>connected</value>
@@ -2166,7 +2168,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Tour voice</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>The installed voice that reads the tours aloud. “Read aloud” uses it on this computer; “Default” is the computer’s usual voice</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>What the phone shows</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top left is the mount’s number: tap it for a list of 1 to 6 to switch mounts. Two lights show whether the phone and the desktop (the server) are connected to the mount, and a Connect / Disconnect button, which asks first, joins or leaves it. “Red” turns the page dark red for use in the dark, and “View” opens the 3D model or the Polar page.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>This is the phone’s own page. At the top left is the mount’s number: tap it for a list of 1 to 6 to switch mounts. A Connect / Disconnect button, which asks first, joins or leaves the mount. The three-bar button is the menu: Home, the 3D model, the Polar page, Gauges, Actions and Settings, where the phone’s and the desktop’s links and the red mode for use in the dark are. Messages, such as the mount not being connected, appear in a bar at the bottom when there is one.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Rate</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choose how fast the mount moves before you use the pad. These are the rates set up for this mount.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Hand control</value></data>
@@ -2508,8 +2510,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
   <data name="HcView" xml:space="preserve"><value>View</value></data>
-  <data name="HintHcView" xml:space="preserve"><value>Views: the 3D model and the pole-star clock</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Menu: Home, the 3D model, the pole-star clock, Gauges, Actions and Settings</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>Show the 3D model of the mount full screen</value></data>
+  <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1}?</value></data>
+  <data name="HintHcActions" xml:space="preserve"><value>Open the Actions: GoTo, spiral search, flip, home, ReSync, mount info and PEC</value></data>
+  <data name="HcHome" xml:space="preserve"><value>Home</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Settings: this phone and the desktop connected to the mount, and red mode</value></data>
+  <data name="PPecOn" xml:space="preserve"><value>PPEC on</value></data>
+  <data name="PPecOff" xml:space="preserve"><value>PPEC off</value></data>
+  <data name="HcShowOnHome" xml:space="preserve"><value>Show on the Home page</value></data>
   <data name="HcStopTitle" xml:space="preserve"><value>Stop the mount?</value></data>
   <data name="HcStopText" xml:space="preserve"><value>Only this mount is stopped. Stop ends its movement and leaves tracking as it is. Stop and tracking off also turns its tracking off; nothing starts again until you turn it on.</value></data>
   <data name="HcStopOnly" xml:space="preserve"><value>Stop</value></data>

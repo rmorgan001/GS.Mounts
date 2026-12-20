@@ -149,8 +149,17 @@ public sealed class LanGuard(
     }
 
     // The part of the path after /hc/: a mount number, from 1 to 6, whose setup lets phones in.
-    private bool MountAllowed(string rest) =>
-        rest.Length is 1 && char.IsAsciiDigit(rest[0]) && rest[0] is >= '1' and <= '6' && phoneAccess(rest[0] - '0');
+    // A mount's number, alone or with its Actions, Settings or Gauges page after it, and nothing else.
+    private bool MountAllowed(string rest)
+    {
+        foreach (var page in new[] { "/actions", "/settings", "/gauges" })
+        {
+            if (!rest.EndsWith(page, StringComparison.Ordinal)) continue;
+            rest = rest[..^page.Length];
+            break;
+        }
+        return rest.Length is 1 && char.IsAsciiDigit(rest[0]) && rest[0] is >= '1' and <= '6' && phoneAccess(rest[0] - '0');
+    }
 
     private static bool IsThisComputer(IPAddress? address) =>
         address is null || IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);

@@ -1144,6 +1144,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Les coordonnées échangées entre les applications ASCOM et la monture : topocentriques (du jour, vues du site) ou J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Tient compte de la déviation de la lumière par l’air lors des conversions depuis et vers J2000. Sans effet avec des coordonnées topocentriques.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>L’ordinateur serveur annonce ce que fait cette monture : mise au parc, pointage, suivi, erreurs, etc.</value></data>
+  <data name="VoiceWhenPhoneOnly" xml:space="preserve"><value>Parler pendant l’usage du téléphone</value></data>
+  <data name="TipVoiceWhenPhoneOnly" xml:space="preserve"><value>Fait parler l’ordinateur du serveur pendant l’usage du téléphone, même si le bureau n’est pas connecté. Désactivé, il reste silencieux pour ce qui est fait depuis le téléphone.</value></data>
   <data name="TipVoicePrefix" xml:space="preserve"><value>Ce que la voix dit avant chaque annonce de cette monture : son numéro au départ. Jusqu’à 20 caractères ; vide, rien n’est dit avant.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Les types d’événements annoncés. Décochez ce que vous ne voulez pas entendre.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>La voix installée dans Windows qui parle pour cette monture. Le test permet de l’essayer avant d’enregistrer.</value></data>
@@ -1896,7 +1898,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>D’autres positions de parcage peuvent être ajoutées sur les pages complètes.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Connectez d’abord la monture, avec le bouton Connecter ci-dessus.</value>
+    <value>Connectez-la avec le bouton Connecter de la page Accueil.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>connectée</value>
@@ -2166,7 +2168,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voix des visites</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voix installée qui lit les visites à voix haute. « Lecture à voix haute » l’utilise sur cet ordinateur ; « Par défaut » est la voix habituelle de l’ordinateur</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Ce que le téléphone affiche</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut à gauche, le numéro de la monture : touchez-le pour une liste de 1 à 6 et changer de monture. Deux voyants montrent si le téléphone et l’ordinateur (le serveur) sont connectés à la monture ; le bouton Connecter / Déconnecter demande d’abord confirmation. « Rouge » rend la page rouge sombre pour l’usage dans le noir ; « Vue » ouvre le modèle 3D ou la page Polaire.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut à gauche, le numéro de la monture : touchez-le pour une liste de 1 à 6 et changer de monture. Le bouton Connecter / Déconnecter demande d’abord confirmation. Le bouton à trois barres est le menu : Accueil, modèle 3D, page Polaire, Cadrans, Actions et Réglages, où se trouvent les liaisons du téléphone et de l’ordinateur et le mode rouge pour le noir. Les messages, comme une monture non connectée, apparaissent dans une barre en bas quand il y en a un.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Vitesse</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choisissez la vitesse de déplacement de la monture avant d’utiliser le pavé. Ce sont les vitesses réglées pour cette monture.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Raquette de commande</value></data>
@@ -2508,8 +2510,15 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Réglages de l’alignement par dérive</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur : où se trouve PHD2, la durée de chaque mesure, la précision visée, la tolérance de l’étoile d’azimut, le côté et la hauteur, la confirmation de chaque pointage, les valeurs de stabilisation de PHD2 et la fenêtre du graphique. Impossible de la retourner pendant qu’une étape tourne.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vue</value></data>
-  <data name="HintHcView" xml:space="preserve"><value>Vues : le modèle 3D et l’horloge de l’étoile polaire</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Menu : Accueil, modèle 3D, horloge de l’étoile polaire, Cadrans, Actions et Réglages</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>Afficher le modèle 3D de la monture en plein écran</value></data>
+  <data name="HcActionAsk" xml:space="preserve"><value>{0} : {1} ?</value></data>
+  <data name="HintHcActions" xml:space="preserve"><value>Ouvrir les actions : GoTo, recherche en spirale, flip, origine, ReSync, infos monture et PEC</value></data>
+  <data name="HcHome" xml:space="preserve"><value>Accueil</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Réglages : le téléphone et l’ordinateur connectés à la monture, et le mode rouge</value></data>
+  <data name="PPecOn" xml:space="preserve"><value>PPEC activé</value></data>
+  <data name="PPecOff" xml:space="preserve"><value>PPEC désactivé</value></data>
+  <data name="HcShowOnHome" xml:space="preserve"><value>Afficher sur la page Accueil</value></data>
   <data name="HcStopTitle" xml:space="preserve"><value>Arrêter la monture ?</value></data>
   <data name="HcStopText" xml:space="preserve"><value>Seule cette monture est arrêtée. Arrêt met fin à son mouvement et laisse le suivi comme il est. Arrêt et suivi coupé coupe aussi son suivi ; rien ne repart avant que vous le rétablissiez.</value></data>
   <data name="HcStopOnly" xml:space="preserve"><value>Arrêt</value></data>

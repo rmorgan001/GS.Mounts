@@ -78,6 +78,21 @@ has a test.
   Open: the check sits inside the `slot.Health is { }` block, so a slot with no health data shows no check; and how long a
   client stays counted after its last call depends on `ConnectionRegistry`, which was not read.
 
+## Phone pages, View menu and connection (2026-12-20)
+
+Branch `hand-control-actions-page`; checked with headless-Chrome screenshots and tests, not yet seen on a phone. Every phone page
+has a **View** menu (three bars): Home, 3D model, Polar, Gauges, Actions, Settings. A status bar at the bottom of every page holds
+the state word and all messages (Not connected, faults, limit, guiding). Pages: `HcActions` (`/hc/{slot}/actions`: GoTo, Spiral
+search, Flip SoP, Find home, Auto home, ReSync, Mount info, PEC and PPEC on/off, Stop; each that moves the mount asks first),
+`HcSettings` (phone and desktop lights, Red, and which readings the Home page shows, kept on the phone), `HcGauges` (the desktop
+gauges). Home: one move-rate dropdown (the mount's own rates), Axis 1/2, limit headroom coloured red/amber/green, readings in
+equal columns, and the pad takes the height left so the bar always fits. The hand-rate chips are gone from Setup.
+*Differences from the desktop:* the spiral has no map or camera calculator and Auto home no sensor positions; PPEC Training is not
+on the phone. *Connection:* the phone connects as a client of its own (`MountPanel.PhoneClient`), apart from the desktop's; each sees
+the mount only once it has connected itself (a program such as CdC still shows on the desktop). Per mount, **Speak while using phone**
+(`VoiceWhenPhoneOnly`, on by default) off keeps the server's voice quiet while the phone is connected and the desktop is not. Not
+tried against a real mount from a phone.
+
 ## Phone hand control banner (2026-12-19)
 
 Removed at the user's request: the "Guiding active" banner on the phone hand control (`HcMount.razor`) is gone, with its

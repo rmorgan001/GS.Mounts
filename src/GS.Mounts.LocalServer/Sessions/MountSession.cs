@@ -391,11 +391,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     }
 
     /// <summary>Connects a client, opening the mount if it is the first, and waits for it.</summary>
+    /// <summary>The client that last connected or disconnected: whose doing the mount opening or closing is.</summary>
+    public long ActingClient { get; private set; }
+
     public void Connect(long client) => Wait(ConnectAsync(client), "connect");
 
     /// <summary>The same without waiting.</summary>
     public Task ConnectAsync(long client) => Enqueue(client, () =>
     {
+        ActingClient = client;
         WatchClients(services.Settings.GetSlot(slot).Watchdog);
         if (_connection is null)
         {
@@ -433,9 +437,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     {
         // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
         _watchdog?.ClientGone(client);
+        ActingClient = client;
         _clients.Remove(client);
         // The owner has done with it: no longer a fault but a choice.
-        if (client == Web.MountPanel.Client) _lostToFault = false;
+        if (Web.MountPanel.IsUi(client)) _lostToFault = false;
         if (_clients.Count != 0) return;
         if (lost && KeepForWatchdog())
         {

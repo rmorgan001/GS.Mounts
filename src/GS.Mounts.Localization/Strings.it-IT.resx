@@ -1144,6 +1144,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Le coordinate scambiate tra le applicazioni ASCOM e la montatura: topocentriche (di oggi, viste dal sito) o J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Tiene conto della deviazione della luce nell’aria nelle conversioni da e verso J2000. Non ha effetto con coordinate topocentriche.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Il computer server annuncia ciò che fa questa montatura: parcheggio, puntamento, inseguimento, errori e così via.</value></data>
+  <data name="VoiceWhenPhoneOnly" xml:space="preserve"><value>Parla durante l’uso del telefono</value></data>
+  <data name="TipVoiceWhenPhoneOnly" xml:space="preserve"><value>Fa parlare il computer del server durante l’uso del telefono, anche se il desktop non è collegato. Disattivato, il computer resta in silenzio per ciò che si fa dal telefono.</value></data>
   <data name="TipVoicePrefix" xml:space="preserve"><value>Ciò che la voce dice prima di ogni annuncio di questa montatura: all’inizio il suo numero. Fino a 20 caratteri; se vuoto non dice nulla prima.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Quali tipi di evento vengono annunciati. Togliere la spunta a ciò che non si vuole sentire.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Quale voce installata in Windows parla per questa montatura. La prova la fa ascoltare prima di salvare.</value></data>
@@ -1896,7 +1898,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Altre posizioni di parcheggio si aggiungono nelle pagine complete.</value>
   </data>
   <data name="HcConnectFirst" xml:space="preserve">
-    <value>Prima collega la montatura, con il pulsante Connetti qui sopra.</value>
+    <value>Collegala con il pulsante Connetti nella pagina iniziale.</value>
   </data>
   <data name="HcConnectedWord" xml:space="preserve">
     <value>collegata</value>
@@ -2166,7 +2168,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voce delle visite</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voce installata che legge le visite ad alta voce. «Leggi ad alta voce» la usa su questo computer; «Predefinito» è la voce abituale del computer</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Cosa mostra il telefono</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Due spie mostrano se telefono e computer (il server) sono collegati alla montatura; il pulsante Connetti / Disconnetti chiede prima conferma. «Rosso» rende la pagina rosso scuro, per usarla al buio; «Vista» apre il modello 3D o la pagina Polare.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina propria del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Il pulsante Connetti / Disconnetti chiede prima conferma. Il pulsante a tre barre è il menu: Pagina iniziale, modello 3D, pagina Polare, Indicatori, Azioni e Impostazioni, dove ci sono i collegamenti del telefono e del computer e la modalità rossa per il buio. I messaggi, come la montatura non collegata, compaiono in una barra in basso quando ce n’è uno.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
@@ -2508,8 +2510,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Impostazioni dell’allineamento per deriva</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle impostazioni: dove si trova PHD2, la durata di ogni misura, la precisione richiesta, la tolleranza della stella d’azimut, il lato e l’altezza, se ogni puntamento è confermato, i valori di stabilizzazione di PHD2 e la finestra del grafico. Non si può girare mentre una fase è in corso.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vista</value></data>
-  <data name="HintHcView" xml:space="preserve"><value>Viste: il modello 3D e l’orologio della stella polare</value></data>
+  <data name="HintHcView" xml:space="preserve"><value>Menu: Pagina iniziale, modello 3D, orologio della stella polare, Indicatori, Azioni e Impostazioni</value></data>
   <data name="HintHc3d" xml:space="preserve"><value>Mostra il modello 3D della montatura a schermo intero</value></data>
+  <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1}?</value></data>
+  <data name="HintHcActions" xml:space="preserve"><value>Apri le azioni: GoTo, ricerca a spirale, flip, home, ReSync, info montatura e PEC</value></data>
+  <data name="HcHome" xml:space="preserve"><value>Pagina iniziale</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Impostazioni: telefono e computer collegati alla montatura, e la modalità rossa</value></data>
+  <data name="PPecOn" xml:space="preserve"><value>PPEC attivo</value></data>
+  <data name="PPecOff" xml:space="preserve"><value>PPEC spento</value></data>
+  <data name="HcShowOnHome" xml:space="preserve"><value>Mostra nella pagina iniziale</value></data>
   <data name="HcStopTitle" xml:space="preserve"><value>Fermare la montatura?</value></data>
   <data name="HcStopText" xml:space="preserve"><value>Viene fermata solo questa montatura. Ferma termina il suo movimento e lascia l’inseguimento com’è. Ferma e spegni inseguimento spegne anche il suo inseguimento; nulla riparte finché non lo riaccendi.</value></data>
   <data name="HcStopOnly" xml:space="preserve"><value>Ferma</value></data>
