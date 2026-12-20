@@ -84,7 +84,8 @@ header > button, header > .confirm > button { padding-top: .15rem; padding-botto
 .workspace > nav a.donate .icon { fill: currentColor; stroke: none; }
 .menu-collapsed .workspace > nav a.donate { padding: 8px 0; }
 .workspace > nav .picture { position: relative; display: flex; }
-.workspace > nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--green); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
+.workspace > nav .number { position: absolute; right: -7px; top: -6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--mare); color: var(--green-ink); font-size: 10px; line-height: 14px; text-align: center; }
+.workspace > nav .number.connected { background: var(--green); }
 .menu-collapsed .workspace > nav { width: 62px; padding: 12px 6px; }
 .menu-collapsed .workspace > nav .label { display: none; }
 

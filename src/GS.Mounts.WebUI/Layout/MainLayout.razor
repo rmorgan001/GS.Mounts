@@ -54,7 +54,7 @@
                 var mount = Text["Mount", slot.Slot].Value;
                 var title = SlotLabel.OwnName(slot.Slot, slot.DisplayName) is { } named ? $"{mount}: {named}" : mount;
                 <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
-                    <span class="picture"><MenuIcon Name="mount" /><b class="number">@slot.Slot</b><SlotAlertDot Slot="slot.Slot" /></span>
+                    <span class="picture"><MenuIcon Name="mount" /><b class="number@(slot.Link != GS.Mounts.Core.Domain.LinkState.Disconnected ? " connected" : "")">@slot.Slot</b><SlotAlertDot Slot="slot.Slot" /></span>
                     <span class="label"><SlotName Slot="slot.Slot" Row="slot" /></span>
                 </NavLink>
             }
@@ -108,8 +108,34 @@
         Navigation.LocationChanged += Moved;
     }
 
+    private readonly CancellationTokenSource _closed = new();
+
+    // The menu's number badges show which mounts are connected, so the menu looks again now and then.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _ = KeepCurrent();
+    }
+
+    private async Task KeepCurrent()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_closed.Token)) await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            // The layout has closed.
+        }
+    }
+
     private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
         GS.Mounts.Abstractions.Monitoring.UiLog.Data(_monitor, 0, "PageShown", Navigation.ToBaseRelativePath(e.Location));
 
-    public void Dispose() => Navigation.LocationChanged -= Moved;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= Moved;
+        _closed.Cancel();
+        _closed.Dispose();
+    }
 }
