@@ -171,6 +171,15 @@ public sealed class HandControlActionsTests : IDisposable
     }
 
     [Fact]
+    public void The_list_of_mounts_has_a_view_menu_with_only_settings()
+    {
+        var list = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcSlots.razor"));
+        list.ShouldContain("SettingsOnly=\"true\"");
+        var menu = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcViewMenu.razor"));
+        menu.ShouldContain("@if (!SettingsOnly)");
+    }
+
+    [Fact]
     public void The_phone_connects_apart_from_the_desktop()
     {
         var directory = new SlotDirectory(_h.Slots, _h.Settings);

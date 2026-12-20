@@ -13,7 +13,14 @@
 
 <PageTitle>@Text["AppName"]</PageTitle>
 <div class="hc-page">
-    <h1>@Text["HcChoose"]</h1>
+    <div class="hc-bar hc-list-bar">
+        <h1>@Text["HcChoose"]</h1>
+        @* Settings are the phone's own, so they are there before a mount is chosen; they open on the first mount listed. *@
+        @if (_slots.Count > 0)
+        {
+            <HcViewMenu Current="list" SettingsOnly="true" Settings="OpenSettings" />
+        }
+    </div>
     @if (_slots.Count == 0)
     {
         <p>@Text["HcNoMounts"]</p>
@@ -32,6 +39,8 @@
 
 @code {
     private IReadOnlyList<SlotOverview> _slots = [];
+
+    private void OpenSettings() => Navigation.NavigateTo($"hc/{_slots[0].Slot}/settings", forceLoad: true);
 
     protected override void OnInitialized()
     {

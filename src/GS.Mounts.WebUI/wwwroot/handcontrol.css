@@ -370,3 +370,8 @@ html.hc-red .hc-readings .hc-reading { border-bottom-color:#2a0000; }
   .hc-pad-side .hc-bar button { min-height:30px; }
   .hc-statusbar { padding-top:3px; } .hc-statusbar .hc-state { font-size:16px; } .hc-statusbar .hc-message { font-size:12px; }
 }
+
+/* The list of mounts: its heading at the left, the View button at the right. */
+.hc-list-bar { justify-content:space-between; margin-bottom:8px; }
+.hc-list-bar h1 { margin:0; flex:1 1 auto; min-width:0; }
+.hc-list-bar + .hc-list { margin-top:0; }

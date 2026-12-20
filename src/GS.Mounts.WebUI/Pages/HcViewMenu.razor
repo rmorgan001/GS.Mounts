@@ -5,11 +5,14 @@
 <details class="hc-view" open="@_open">
     <summary class="hc-view-open" title="@Text["HintHcView"]" aria-label="@Text["HcView"]" @onclick="() => _open = !_open" @onclick:preventDefault><span class="hc-bars" aria-hidden="true"></span></summary>
     <div class="hc-view-menu" role="menu">
-        <button type="button" role="menuitem" class="@Class("hc-home-open", "home")" title="@Text["HcHome"]" aria-current="@Is("home")" @onclick="() => Choose(Home)">@Text["HcHome"]</button>
-        <button type="button" role="menuitem" class="@Class("hc-model-open", "model")" title="@Text["HintHc3d"]" aria-current="@Is("model")" @onclick="() => Choose(Model)">@Text["Model3D"]</button>
-        <button type="button" role="menuitem" class="@Class("hc-polar-open", "polar")" title="@Text["PoleClockPhoneHint"]" aria-current="@Is("polar")" @onclick="() => Choose(Polar)">@Text["TabPolar"]</button>
-        <button type="button" role="menuitem" class="@Class("hc-gauges-open", "gauges")" title="@Text["Gauges"]" aria-current="@Is("gauges")" @onclick="() => Choose(Gauges)">@Text["Gauges"]</button>
-        <button type="button" role="menuitem" class="@Class("hc-actions-open", "actions")" title="@Text["HintHcActions"]" aria-current="@Is("actions")" @onclick="() => Choose(Actions)">@Text["Actions"]</button>
+        @if (!SettingsOnly)
+        {
+            <button type="button" role="menuitem" class="@Class("hc-home-open", "home")" title="@Text["HcHome"]" aria-current="@Is("home")" @onclick="() => Choose(Home)">@Text["HcHome"]</button>
+            <button type="button" role="menuitem" class="@Class("hc-model-open", "model")" title="@Text["HintHc3d"]" aria-current="@Is("model")" @onclick="() => Choose(Model)">@Text["Model3D"]</button>
+            <button type="button" role="menuitem" class="@Class("hc-polar-open", "polar")" title="@Text["PoleClockPhoneHint"]" aria-current="@Is("polar")" @onclick="() => Choose(Polar)">@Text["TabPolar"]</button>
+            <button type="button" role="menuitem" class="@Class("hc-gauges-open", "gauges")" title="@Text["Gauges"]" aria-current="@Is("gauges")" @onclick="() => Choose(Gauges)">@Text["Gauges"]</button>
+            <button type="button" role="menuitem" class="@Class("hc-actions-open", "actions")" title="@Text["HintHcActions"]" aria-current="@Is("actions")" @onclick="() => Choose(Actions)">@Text["Actions"]</button>
+        }
         <button type="button" role="menuitem" class="@Class("hc-settings-open", "settings")" title="@Text["HintHcSettings"]" aria-current="@Is("settings")" @onclick="() => Choose(Settings)">@Text["Settings"]</button>
     </div>
 </details>
@@ -20,6 +23,10 @@
     /// <summary>The page being looked at: home, model, polar, gauges, actions or settings.</summary>
     [Parameter, EditorRequired]
     public string Current { get; set; } = "home";
+
+    /// <summary>Only Settings is listed: on the page that lists the mounts, where the others have no mount to be of.</summary>
+    [Parameter]
+    public bool SettingsOnly { get; set; }
 
     [Parameter]
     public EventCallback Home { get; set; }
