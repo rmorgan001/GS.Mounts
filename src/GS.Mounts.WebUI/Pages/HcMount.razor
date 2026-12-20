@@ -39,10 +39,6 @@ else
     var model = _model;
     <div class="hc-page @(polar || model ? "hc-polar-on" : null)">
         <div id="hc-lost" hidden>@Text["HcLost"]</div>
-        @if (guiding)
-        {
-            <div class="hc-banner" role="status">@Text["HcGuidingActive"]</div>
-        }
 
         <section class="hc-status" aria-live="off">
             <div class="hc-bar" style="grid-column:1 / -1">
@@ -191,6 +187,11 @@ else
         @* Always asks first: the warning has Stop and Stop everything. *@
         <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="AskEmergency"
                 disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
+
+        @if (guiding)
+        {
+            <div class="hc-banner" role="status">@Text["HcGuidingActive"]</div>
+        }
 
         @if (_prompt.IsOpen)
         {
