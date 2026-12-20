@@ -100,7 +100,16 @@
                     {
                         <button type="button" class="health-cell health-@health.Overall" title="@Text["HealthShow"]"
                                 @onclick="() => _view.ShowHealth(slot.Slot)">
-                            <span class="health-dot" aria-hidden="true"></span> <span>@health.Reason</span>
+                            @if (slot.Link == GS.Mounts.Core.Domain.LinkState.Connected)
+                            {
+                                @* The dot's place, and its colour: a connected mount is a tick, a warning still shows. *@
+                                <span class="health-dot connected-check" aria-hidden="true">✔</span>
+                            }
+                            else
+                            {
+                                <span class="health-dot" aria-hidden="true"></span>
+                            }
+                            <span>@health.Reason</span>
                         </button>
                     }
                     @if (slot.OpenAlerts > 0)
