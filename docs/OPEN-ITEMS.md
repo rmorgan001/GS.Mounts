@@ -78,6 +78,13 @@ has a test.
   Open: the check sits inside the `slot.Health is { }` block, so a slot with no health data shows no check; and how long a
   client stays counted after its last call depends on `ConnectionRegistry`, which was not read.
 
+## Phone hand control banner (2026-12-19)
+
+Merged at `6d6906a` (PR #88). The "Guiding active" banner on the phone hand control (`HcMount.razor`) moved from the top
+of the page to below the Stop button; "Disconnected — mount stopped" stays at the top. It builds; it has not been seen on a
+phone, and has no test. On a short phone held across, the banner may need a scroll to be seen. It still shows over the
+pole-star clock and the 3D model views (the view rule in `handcontrol.css` allows `.hc-banner`).
+
 ## Performance instrumentation (2026-12-19)
 
 The spec is `C:\Temp\GReenSwamp fixes\Flip-Issues\GS.Mounts performance instrumentation spec.md` (written 2026-12-19
