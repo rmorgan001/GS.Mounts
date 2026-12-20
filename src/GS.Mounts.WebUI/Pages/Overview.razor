@@ -100,9 +100,9 @@
                     {
                         <button type="button" class="health-cell health-@health.Overall" title="@Text["HealthShow"]"
                                 @onclick="() => _view.ShowHealth(slot.Slot)">
-                            @if (slot.Link == GS.Mounts.Core.Domain.LinkState.Connected)
+                            @if (slot.Link != GS.Mounts.Core.Domain.LinkState.Disconnected || slot.ComClients > 0)
                             {
-                                @* The dot's place, and its colour: a connected mount is a tick, a warning still shows. *@
+                                @* The dot's place, and its colour: a mount link or a client connected is a tick, a warning still shows. *@
                                 <span class="health-dot connected-check" aria-hidden="true">✔</span>
                             }
                             else
