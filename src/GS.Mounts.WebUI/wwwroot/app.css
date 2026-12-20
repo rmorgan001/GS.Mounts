@@ -343,6 +343,7 @@ tr.unused td { color: var(--mare); }
 table.overview tr.live td { background: color-mix(in srgb, var(--green) 12%, var(--panel)); font-weight: 600; }
 table.overview tr.live td:first-child { box-shadow: inset 4px 0 0 var(--green); }
 table.overview tr.idle td { opacity: .7; }
+table.overview .health-dot.connected-check { width: auto; height: auto; border-radius: 0; background: none; color: var(--health, var(--green)); font-size: 1.6rem; line-height: 1; font-weight: 700; }
 table.overview tr.live:hover td { background: color-mix(in srgb, var(--green) 20%, var(--panel)); }
 td.fault, td.link-SerialFault, td.link-Degraded { color: var(--red); }
 td.link-Connected { color: var(--green); font-weight: 600; }
