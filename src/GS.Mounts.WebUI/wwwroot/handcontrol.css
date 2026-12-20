@@ -53,8 +53,6 @@ html.hc-red .hc-dot.ok { background:#802020; }
 .hc-stop { min-height:88px; font-size:28px; font-weight:700; background:#3a0c0c !important; border-color:var(--bad) !important; color:#d8a0a0; }
 html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
 .hc-stop:active { background:#7a1010 !important; }
-.hc-banner { background:#3a2a00; color:#e0b040; text-align:center; padding:6px; font-size:16px; border-radius:8px; }
-html.hc-red .hc-banner { background:#2a0000; color:#c02020; }
 .hc-pad button.hc-blocked { outline:2px solid var(--bad); outline-offset:-2px; }
 .hc-limit { color:var(--bad); text-align:center; }
 .hc-emergency { position:fixed; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:24px; text-align:center; background:#2a0000; color:#f0b0b0; }
@@ -107,7 +105,7 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
   .hc-rates button { min-height:44px; } .hc-rates button small { font-size:11px; }
   .hc-row { gap:8px; } .hc-row button { min-height:50px; font-size:16px; } .hc-row button small { font-size:11px; }
   .hc-stop { min-height:56px; font-size:22px; }
-  .hc-note { min-height:0; font-size:12px; } .hc-banner { padding:3px; font-size:13px; }
+  .hc-note { min-height:0; font-size:12px; }
 }
 @media (orientation:portrait) and (min-width:768px) { .hc-page { max-width:600px; margin:0 auto; } }
 @media (min-width:768px) { .hc-pad { grid-template-columns:repeat(3, 96px); grid-template-rows:repeat(3, 96px); } .hc-pad button { min-width:96px; min-height:96px; } }
@@ -124,12 +122,12 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
   .hc-rates button small { font-size:11px; }
   .hc-row { gap:8px; } .hc-row button { min-height:48px; font-size:16px; } .hc-row button small { font-size:11px; }
   .hc-stop { min-height:52px; font-size:22px; }
-  .hc-note { min-height:0; font-size:12px; } .hc-banner { padding:3px; font-size:13px; }
+  .hc-note { min-height:0; font-size:12px; }
 }
 
 /* The pole-star clock over the hand control: the pad and everything else but Stop are out of the way, in the page's
    own colours, so red mode stays red. In portrait the dial fills the width; held across, it has the left half. */
-.hc-page.hc-polar-on > :not(.hc-polar):not(.hc-3d):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet):not(.hc-banner) { display:none; }
+.hc-page.hc-polar-on > :not(.hc-polar):not(.hc-3d):not(.hc-stop):not(#hc-lost):not(.hc-emergency):not(.hc-sheet) { display:none; }
 .hc-polar { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
 .hc-mounts { position:relative; }
 .hc-mounts summary { list-style:none; cursor:pointer; }

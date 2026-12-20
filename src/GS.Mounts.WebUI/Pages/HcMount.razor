@@ -188,11 +188,6 @@ else
         <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="AskEmergency"
                 disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
 
-        @if (guiding)
-        {
-            <div class="hc-banner" role="status">@Text["HcGuidingActive"]</div>
-        }
-
         @if (_prompt.IsOpen)
         {
             <div class="hc-emergency" role="alertdialog" aria-modal="true" aria-label="@Text["HcStopTitle"]">

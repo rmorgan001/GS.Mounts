@@ -80,10 +80,8 @@ has a test.
 
 ## Phone hand control banner (2026-12-19)
 
-Merged at `6d6906a` (PR #88). The "Guiding active" banner on the phone hand control (`HcMount.razor`) moved from the top
-of the page to below the Stop button; "Disconnected — mount stopped" stays at the top. It builds; it has not been seen on a
-phone, and has no test. On a short phone held across, the banner may need a scroll to be seen. It still shows over the
-pole-star clock and the 3D model views (the view rule in `handcontrol.css` allows `.hc-banner`).
+Removed at the user's request: the "Guiding active" banner on the phone hand control (`HcMount.razor`) is gone, with its
+CSS. The guiding count still shows in the status list. The `HcGuidingActive` string is now unused.
 
 ## Performance instrumentation (2026-12-19)
 
