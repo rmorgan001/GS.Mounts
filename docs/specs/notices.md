@@ -122,8 +122,8 @@ Server                                              [Mark read]
 
 ## Saving
 
-- `notices.json` in the data folder, holding the same 500 limit. When trimming, read notices that are over go
-  first.
+- `notices.json` in the data folder, holding the same 500 limit. When trimming, the oldest raised goes first (first in, first out),
+  whatever its state.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
 - A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
 - At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.

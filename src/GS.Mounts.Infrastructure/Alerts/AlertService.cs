@@ -19,7 +19,7 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Infrastructure.Alerts;
 
 /// <summary>
-/// Holds the last 500 alerts, keeps them in a file from one run to the next, and logs each new one raised. Every
+/// Holds the last 500 alerts (the oldest raised goes first), keeps them in a file from one run to the next, and logs each new one raised. Every
 /// error logged by anything else becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
 /// </summary>
 public sealed partial class AlertService : IAlertService, IDisposable
@@ -367,15 +367,10 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private void DropPageReport(int? slot, string message, DateTime now) => _alerts.RemoveAll(
         a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal) && SameFailure(a, slot, message, now));
 
-    // Called with _gate held. Those read and over go first, then those no longer open, then the longest quiet.
+    // Called with _gate held. First in, first out: the oldest raised goes, whatever its state.
     private void Trim()
     {
-        while (_alerts.Count > Kept)
-        {
-            var go = _alerts.Take(_alerts.Count - 1).OrderBy(a => !ReadAndOver(a)).ThenBy(a => a.Open)
-                .ThenBy(a => a.LastUtc).First();
-            _alerts.Remove(go);
-        }
+        if (_alerts.Count > Kept) _alerts.RemoveRange(0, _alerts.Count - Kept);
     }
 
     // At once if nothing was told lately; otherwise once the quarter second is up.

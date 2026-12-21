@@ -147,24 +147,28 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public void The_last_five_hundred_are_kept_open_ones_before_cleared_ones()
+    public void The_last_five_hundred_are_kept_and_the_oldest_goes_first_whatever_its_state()
     {
         var oldest = Raise("open and old");
         Later();
         Raise("cleared");
         _alerts.Resolve("cleared");
-        for (var i = 0; i < AlertService.Kept; i++)
+        Later();
+        Raise("unread but recent");
+        for (var i = 0; i < AlertService.Kept - 2; i++)
         {
             Later(0.01);
             Raise($"k{i}");
         }
+        Raise("one more");
 
         var all = _alerts.All();
 
         all.Count.ShouldBe(500);
-        all.ShouldNotContain(a => a.Key == "cleared");
         all.ShouldNotContain(a => a.Id == oldest.Id);
-        all[0].Key.ShouldBe("k499");
+        all.ShouldNotContain(a => a.Key == "cleared");
+        all.ShouldContain(a => a.Key == "unread but recent");
+        all[0].Key.ShouldBe("one more");
     }
 
     [Fact]
