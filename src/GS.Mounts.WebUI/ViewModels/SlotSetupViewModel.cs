@@ -276,6 +276,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string DisplayName { get; set; } = "";
     public string ActiveIntervalMs { get; set; } = "";
     public string IdleIntervalMs { get; set; } = "";
+
+    /// <summary>How many times a failed connection is reopened before the slot is disconnected, as typed.</summary>
+    public string ReconnectAttempts { get; set; } = "";
     public string Latitude { get; set; } = "";
     public string Longitude { get; set; } = "";
 
@@ -678,6 +681,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
+        ReconnectAttempts = Text(s.ReconnectAttempts);
         PositionJumpAllowance = Text(s.PositionJumpAllowanceDegrees);
         _choice = s.Site is { Mode: SiteMode.Linked, SiteId: { } linked }
             ? linked.ToString(CultureInfo.InvariantCulture)
@@ -911,6 +915,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             DisplayName = DisplayName.Trim(),
             PollIntervalActiveMs = Whole(ActiveIntervalMs, "Active poll interval"),
             PollIntervalIdleMs = Whole(IdleIntervalMs, "Idle poll interval"),
+            ReconnectAttempts = Whole(ReconnectAttempts, "Reconnect attempts"),
             PositionJumpAllowanceDegrees = Number(PositionJumpAllowance, "Position jump allowance"),
             // Left as they were shown, these keep what a client or the mount has saved since.
             Site = SiteBoxes == _shownSite ? latest.Site : site,

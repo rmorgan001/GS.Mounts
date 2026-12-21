@@ -1134,6 +1134,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipAllowRaw" xml:space="preserve"><value>Consente a uno script di inviare direttamente i comandi propri della montatura. Saltano i controlli di sicurezza del server: lasciare disattivato se non serve.</value></data>
   <data name="TipActiveInterval" xml:space="preserve"><value>Ogni quanto si legge la posizione mentre la montatura si muove. Più breve la segue meglio ma carica la linea; a 9600 baud una lettura richiede circa 30-50 ms.</value></data>
   <data name="TipIdleInterval" xml:space="preserve"><value>Ogni quanto si legge la posizione quando la montatura è ferma, in millisecondi.</value></data>
+  <data name="ReconnectAttempts" xml:space="preserve"><value>Tentativi di riconnessione</value></data>
+  <data name="TipReconnectAttempts" xml:space="preserve"><value>Quante volte il collegamento tenta di riaprire la connessione, e di far confermare alla montatura che si è fermata, quando la connessione continua a fallire, prima che lo slot venga disconnesso. Da 1 a 20. Una modifica vale alla prossima connessione della montatura.</value></data>
   <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>La massima velocità di puntamento degli assi simulati, in gradi al secondo. Da 0,1 a 20.</value></data>
   <data name="TipSimulatorAcceleration" xml:space="preserve"><value>Quanto rapidamente gli assi simulati accelerano e rallentano, in gradi al secondo². Da 0,1 a 20.</value></data>
   <data name="TipSimulatorLatency" xml:space="preserve"><value>Il ritardo prima che il controller simulato risponda, come uno vero. Da 0 a 150 ms.</value></data>

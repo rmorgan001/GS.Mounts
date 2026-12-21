@@ -157,6 +157,9 @@ else
                 <FieldHelp About="@(Text["IdleInterval"])" Note="@Text["TipIdleInterval"]">
                     <label title="@Text["PollNote"]">@Text["IdleInterval"] <input @bind="_view.IdleIntervalMs" /></label>
                 </FieldHelp>
+                <FieldHelp About="@(Text["ReconnectAttempts"])" Note="@Text["TipReconnectAttempts"]">
+                    <label>@Text["ReconnectAttempts"] <input @bind="_view.ReconnectAttempts" /></label>
+                </FieldHelp>
                 <FieldHelp About="@(Text["EquatorialSystem"])" Note="@Text["TipEquatorialSystem"]">
                     <label>@Text["EquatorialSystem"]
                         <select @bind="_view.EquatorialSystem">

@@ -1134,6 +1134,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipAllowRaw" xml:space="preserve"><value>Lets a script send the mount’s own commands straight to it. These skip the server’s safety checks, so leave it off unless you need it.</value></data>
   <data name="TipActiveInterval" xml:space="preserve"><value>How often the position is read while the mount is moving. Shorter follows it more closely but loads the line more; a serial line at 9600 baud needs about 30 to 50 ms for a read.</value></data>
   <data name="TipIdleInterval" xml:space="preserve"><value>How often the position is read while the mount is not moving, in milliseconds.</value></data>
+  <data name="ReconnectAttempts" xml:space="preserve"><value>Reconnect attempts</value></data>
+  <data name="TipReconnectAttempts" xml:space="preserve"><value>How many times the link tries to reopen the connection, and have the mount confirm it has stopped, after the connection keeps failing, before the slot is disconnected. 1 to 20. A change applies the next time the mount connects.</value></data>
   <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>The fastest the simulated axes slew, in degrees a second. 0.1 to 20.</value></data>
   <data name="TipSimulatorAcceleration" xml:space="preserve"><value>How quickly the simulated axes speed up and slow down, in degrees a second each second. 0.1 to 20.</value></data>
   <data name="TipSimulatorLatency" xml:space="preserve"><value>The delay before the simulated controller answers, as a real one has. 0 to 150 ms.</value></data>

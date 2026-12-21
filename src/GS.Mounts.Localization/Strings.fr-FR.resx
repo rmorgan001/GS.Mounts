@@ -1134,6 +1134,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipAllowRaw" xml:space="preserve"><value>Permet à un script d’envoyer directement les commandes propres à la monture. Elles échappent aux contrôles de sécurité du serveur : laissez décoché sauf besoin.</value></data>
   <data name="TipActiveInterval" xml:space="preserve"><value>La fréquence de lecture de la position pendant les mouvements. Plus court suit mieux mais charge la liaison ; à 9600 bauds une lecture prend environ 30 à 50 ms.</value></data>
   <data name="TipIdleInterval" xml:space="preserve"><value>La fréquence de lecture de la position quand la monture ne bouge pas, en millisecondes.</value></data>
+  <data name="ReconnectAttempts" xml:space="preserve"><value>Tentatives de reconnexion</value></data>
+  <data name="TipReconnectAttempts" xml:space="preserve"><value>Combien de fois la liaison tente de rouvrir la connexion, et de faire confirmer à la monture qu’elle s’est arrêtée, quand la connexion échoue sans cesse, avant que l’emplacement soit déconnecté. De 1 à 20. Une modification s’applique à la prochaine connexion de la monture.</value></data>
   <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>La vitesse de pointage maximale des axes simulés, en degrés par seconde. De 0,1 à 20.</value></data>
   <data name="TipSimulatorAcceleration" xml:space="preserve"><value>La rapidité avec laquelle les axes simulés accélèrent et freinent, en degrés par seconde². De 0,1 à 20.</value></data>
   <data name="TipSimulatorLatency" xml:space="preserve"><value>Le délai avant la réponse du contrôleur simulé, comme pour un vrai. De 0 à 150 ms.</value></data>

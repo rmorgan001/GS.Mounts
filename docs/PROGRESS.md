@@ -13,6 +13,11 @@ going) with a **Clear** button that empties it for every viewer. Kept in memory 
 latest 100 runs are listed. `HealthEpisodeLog`, fed by `MountHealthService` with the colour it shows. Spec section
 "Last Captured", plan Task 15.
 
+Reconnect attempts (owner, 2026-12-21): a mount's Setup has **Reconnect attempts** (1 to 20, default 3), the number of times
+a failing connection is reopened before the slot is disconnected; it applies the next time the mount connects. The Mount
+health help has "When the connection drops" in all five languages: 3 failed requests Amber, 10 Red, the reopen attempts
+with waits doubling from 0.25 s, and the limit of 5 recoveries in 10 minutes.
+
 ## Section 18 checklist
 
 ### 18.1 Phase 1a

@@ -1134,6 +1134,8 @@
   <data name="TipAllowRaw" xml:space="preserve"><value>允许脚本直接向赤道仪发送其原生指令。这些指令绕过服务器的安全检查，如无需要请保持关闭。</value></data>
   <data name="TipActiveInterval" xml:space="preserve"><value>赤道仪运动时读取位置的间隔。间隔越短跟随越紧，但线路负担越重；9600 波特的串口读取一次约需 30 至 50 毫秒。</value></data>
   <data name="TipIdleInterval" xml:space="preserve"><value>赤道仪静止时读取位置的间隔（毫秒）。</value></data>
+  <data name="ReconnectAttempts" xml:space="preserve"><value>重新连接次数</value></data>
+  <data name="TipReconnectAttempts" xml:space="preserve"><value>连接持续失败后，链路尝试重新打开连接并让赤道仪确认已停止的次数，用尽后该位置将被断开。1 到 20。修改在赤道仪下次连接时生效。</value></data>
   <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>模拟轴的最大转向速率（度/秒）。0.1 至 20。</value></data>
   <data name="TipSimulatorAcceleration" xml:space="preserve"><value>模拟轴加速和减速的快慢（度/秒²）。0.1 至 20。</value></data>
   <data name="TipSimulatorLatency" xml:space="preserve"><value>模拟控制器回复前的延迟，如同真实设备。0 至 150 毫秒。</value></data>

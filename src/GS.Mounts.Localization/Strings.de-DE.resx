@@ -1134,6 +1134,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipAllowRaw" xml:space="preserve"><value>Erlaubt Skripten, eigene Befehle der Montierung direkt zu senden. Sie umgehen die Sicherheitsprüfungen des Servers; nur bei Bedarf einschalten.</value></data>
   <data name="TipActiveInterval" xml:space="preserve"><value>Wie oft die Position gelesen wird, während sich die Montierung bewegt. Kürzer folgt genauer, belastet aber die Leitung; bei 9600 Baud dauert eine Abfrage etwa 30 bis 50 ms.</value></data>
   <data name="TipIdleInterval" xml:space="preserve"><value>Wie oft die Position gelesen wird, während sich die Montierung nicht bewegt, in Millisekunden.</value></data>
+  <data name="ReconnectAttempts" xml:space="preserve"><value>Wiederverbindungsversuche</value></data>
+  <data name="TipReconnectAttempts" xml:space="preserve"><value>Wie oft die Verbindung wieder geöffnet wird und die Montierung bestätigen muss, dass sie angehalten hat, wenn die Verbindung weiter ausfällt, bevor der Platz getrennt wird. 1 bis 20. Eine Änderung gilt, wenn die Montierung das nächste Mal verbindet.</value></data>
   <data name="TipSimulatorMaximumRate" xml:space="preserve"><value>Die höchste Schwenkgeschwindigkeit der simulierten Achsen in Grad je Sekunde. 0,1 bis 20.</value></data>
   <data name="TipSimulatorAcceleration" xml:space="preserve"><value>Wie schnell die simulierten Achsen beschleunigen und bremsen, in Grad je Sekunde². 0,1 bis 20.</value></data>
   <data name="TipSimulatorLatency" xml:space="preserve"><value>Die Verzögerung, bis die simulierte Steuerung antwortet, wie bei einer echten. 0 bis 150 ms.</value></data>
