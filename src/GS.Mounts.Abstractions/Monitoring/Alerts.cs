@@ -110,7 +110,7 @@ public interface IAlertService
     /// <summary>The owner has seen an alert.</summary>
     void Acknowledge(long id);
 
-    /// <summary>The owner has seen every alert, or every one of a slot.</summary>
+    /// <summary>The owner has seen every alert, or every one of a slot (0 is the server).</summary>
     void AcknowledgeAll(int? slot = null);
 
     /// <summary>Removes those that are read and over: every one's, or those of one slot (0 is the server).</summary>

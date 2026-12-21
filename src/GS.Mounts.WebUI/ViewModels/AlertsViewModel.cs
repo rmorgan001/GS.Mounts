@@ -61,7 +61,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     public int Unread => alerts.All().Count(a => a.Unread);
 
     /// <summary>Those not yet read, of the slot chosen or of all with none: the number on the Unread button.</summary>
-    public int UnreadHere => alerts.All().Count(a => a.Unread && (Slot is null || (a.Slot ?? 0) == Slot));
+    public int UnreadHere => alerts.All().Count(a => a.Unread && InSlot(a, Slot));
 
     /// <summary>Unread errors and critical notices: the red badge.</summary>
     public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error);
@@ -72,11 +72,28 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>Unread information: the plain badge.</summary>
     public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info);
 
-    /// <summary>Unread errors and critical notices of a mount, or of the server with 0: the red on its tab.</summary>
-    public int Red(int slot) => alerts.All().Count(a => a.Unread && (a.Slot ?? 0) == slot && a.Severity >= AlertSeverity.Error);
+    /// <summary>
+    /// The unread errors and critical notices (red) and the unread warnings (amber) of each mount, and of the server
+    /// with 0: the numbers on the tabs, in one pass.
+    /// </summary>
+    public IReadOnlyDictionary<int, (int Red, int Amber)> TabCounts()
+    {
+        var counts = new Dictionary<int, (int Red, int Amber)>();
+        foreach (var a in alerts.All().Where(a => a.Unread))
+        {
+            var (red, amber) = counts.GetValueOrDefault(a.Slot ?? 0);
+            if (a.Severity >= AlertSeverity.Error) red++;
+            else if (a.Severity == AlertSeverity.Warning) amber++;
+            counts[a.Slot ?? 0] = (red, amber);
+        }
+        return counts;
+    }
 
-    /// <summary>Unread warnings of a mount, or of the server with 0: the amber on its tab.</summary>
-    public int Amber(int slot) => alerts.All().Count(a => a.Unread && (a.Slot ?? 0) == slot && a.Severity == AlertSeverity.Warning);
+    /// <summary>Unread errors and critical notices of a mount, or of the server with 0.</summary>
+    public int Red(int slot) => TabCounts().GetValueOrDefault(slot).Red;
+
+    /// <summary>Unread warnings of a mount, or of the server with 0.</summary>
+    public int Amber(int slot) => TabCounts().GetValueOrDefault(slot).Amber;
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
@@ -95,9 +112,8 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>Marks read every notice, or those of the slot chosen.</summary>
     public void AcknowledgeAll()
     {
-        Keep(a => Slot is null || (a.Slot ?? 0) == Slot);
-        if (Slot == 0) AcknowledgeSlot(null);
-        else alerts.AcknowledgeAll(Slot);
+        Keep(a => InSlot(a, Slot));
+        alerts.AcknowledgeAll(Slot);
     }
 
     private void Keep(Func<Alert, bool> which)
@@ -109,10 +125,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     public void AcknowledgeSlot(int? slot)
     {
         Keep(a => a.Slot == slot);
-        if (slot is not null) alerts.AcknowledgeAll(slot);
-        else
-            foreach (var alert in alerts.All().Where(a => a.Slot is null))
-                alerts.Acknowledge(alert.Id);
+        alerts.AcknowledgeAll(slot ?? 0);
     }
 
     /// <summary>Removes those that are read and over: those of the slot chosen, or all with none.</summary>
@@ -122,8 +135,11 @@ public sealed class AlertsViewModel(IAlertService alerts)
         alerts.ClearRead(Slot);
     }
 
+    // Of the slot, 0 for the server; with none, of all.
+    private static bool InSlot(Alert a, int? slot) => slot is null || (a.Slot ?? 0) == slot;
+
     private bool Passes(Alert a) =>
-        (Slot is null || (a.Slot ?? 0) == Slot)
+        InSlot(a, Slot)
         && (Severity is null || a.Severity == Severity)
         && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain || _kept.Contains(a.Id));
 

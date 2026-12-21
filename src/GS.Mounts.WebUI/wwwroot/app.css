@@ -1078,7 +1078,6 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .alert-details { color: var(--mare); font-family: var(--font-code); font-size: .8em; }
 .alert-line, .alert-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
 .alert-line time, .alert-slot, .alert-count, .alert-resolved { color: var(--mare); }
-.alert-actions button { padding: .1rem .5rem; }
 .toasts { position: fixed; right: 12px; bottom: 44px; z-index: 880; display: flex; flex-direction: column-reverse; gap: 8px; width: min(22rem, calc(100% - 24px)); text-align: left; font-size: .85rem; }
 .toast { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--panel-raised); border: 1px solid var(--line-strong); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8); white-space: normal; }
 .toast.error, .toast.critical { border-left-color: var(--red); }
@@ -1099,9 +1098,9 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .notice-panel { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel); padding: 12px; margin-top: -1px; }
 .notice-slot-tab { flex: 1 1 0; min-width: 5rem; justify-content: center; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: .35rem .8rem; border-bottom: 1px solid var(--line-strong); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: transparent; color: var(--mare); }
 .notice-slot-tab[aria-selected="true"] { background: var(--panel); color: var(--moon); font-weight: 600; border-color: var(--line-strong); border-top: 2px solid var(--green); border-bottom-color: var(--panel); }
-.notice-slot-tab .tab-red, .notice-slot-tab .tab-amber { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; color: #1b1b1b; }
+.notice-slot-tab .tab-red, .notice-slot-tab .tab-amber { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; }
 .notice-slot-tab .tab-red { background: #e5534b; color: #fff; }
-.notice-slot-tab .tab-amber { background: #e0a526; }
+.notice-slot-tab .tab-amber { background: #e0a526; color: #1b1b1b; }
 .notice-group-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
 .notice-group-head h3 { margin: 0 auto 0 0; font-size: 1rem; }
 .notice-group-head button { padding: .1rem .5rem; }

@@ -192,14 +192,14 @@
     [SupplyParameterFromQuery(Name = "session")]
     public int? Session { get; set; }
 
-    private string? _looked;
+    private (string? At, bool Session)? _looked;
 
     protected override void OnParametersSet()
     {
-        var looking = Session == 1 ? At + "|session" : At;
+        var looking = (At, Session == 1);
         if (_view is null || looking == _looked) return;
         _looked = looking;
-        _view.Follow(At, Session == 1);
+        _view.Follow(At, looking.Item2);
     }
 
     protected override void OnInitialized()

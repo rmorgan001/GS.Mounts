@@ -184,7 +184,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
     public void AcknowledgeAll(int? slot = null)
     {
         UiLog.Write(monitor, slot ?? 0, "AcknowledgeAllAlerts");
-        Change(a => Fresh(a) && (slot is null || a.Slot == slot), Seen);
+        Change(a => Fresh(a) && (slot is null || (a.Slot ?? 0) == slot), Seen);
     }
 
     /// <inheritdoc />

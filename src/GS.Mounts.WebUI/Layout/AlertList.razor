@@ -15,14 +15,14 @@
     </span>
     @if (!Full)
     {
-    <select aria-label="@Text["Slot"]" @onchange="e => Show(() => View.Slot = int.TryParse(e.Value?.ToString(), out var n) ? n : null)">
-        <option value="" selected="@(View.Slot is null)">@Text["All"]</option>
-        <option value="0" selected="@(View.Slot == 0)">@Text["Server"]</option>
-        @for (var number = 1; number <= SlotSettings.SlotCount; number++)
-        {
-            <option value="@number" selected="@(View.Slot == number)">@AlertsViewModel.Label(number)</option>
-        }
-    </select>
+        <select aria-label="@Text["Slot"]" @onchange="e => Show(() => View.Slot = int.TryParse(e.Value?.ToString(), out var n) ? n : null)">
+            <option value="" selected="@(View.Slot is null)">@Text["All"]</option>
+            <option value="0" selected="@(View.Slot == 0)">@Text["Server"]</option>
+            @for (var number = 1; number <= SlotSettings.SlotCount; number++)
+            {
+                <option value="@number" selected="@(View.Slot == number)">@AlertsViewModel.Label(number)</option>
+            }
+        </select>
     }
     <select aria-label="@Text["AlertSeverity"]" @onchange="e => Show(() => View.Severity = Enum.TryParse<AlertSeverity>(e.Value?.ToString(), out var v) ? v : null)">
         <option value="">@Text["All"]</option>
@@ -48,13 +48,13 @@
         @* On the page a tab is the mount, so its name and button are the tab's. *@
         @if (!Full)
         {
-        <div class="notice-group-head">
-            <h3>@group.Label</h3>
-            @if (group.Rows.Any(a => a.Unread || a.ColoursAgain))
-            {
-                <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))" title="@Text[group.Slot is null ? "HintAckServer" : "HintAckMount"]">@Text["AlertAcknowledge"]</button>
-            }
-        </div>
+            <div class="notice-group-head">
+                <h3>@group.Label</h3>
+                @if (group.Rows.Any(a => a.Unread || a.ColoursAgain))
+                {
+                    <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))" title="@Text[group.Slot is null ? "HintAckServer" : "HintAckMount"]">@Text["AlertAcknowledge"]</button>
+                }
+            </div>
         }
         <ul class="alert-rows">
             @foreach (var alert in group.Rows)

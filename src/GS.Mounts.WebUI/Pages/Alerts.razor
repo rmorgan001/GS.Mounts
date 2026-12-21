@@ -17,9 +17,12 @@
     <div class="alerts-page">
         @* One tab for each mount and the server: its buttons and its export are for that tab alone. *@
         <div class="notice-slot-tabs" role="tablist">
+            @{
+                var counts = _view.TabCounts();
+            }
             @foreach (var slot in Tabs)
             {
-                var (red, amber) = (_view.Red(slot), _view.Amber(slot));
+                var (red, amber) = counts.GetValueOrDefault(slot);
                 <button type="button" role="tab" class="notice-slot-tab" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
                         title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (red + amber == 0 ? "" : $": {Text["ColourRed"]} {red}, {Text["ColourAmber"]} {amber}"))"
                         @onclick="() => _view.Slot = slot">
@@ -53,8 +56,7 @@
     private int? OfSlot { get; set; }
 
     // The mount the address last named: only a new one overrides the tab chosen on the page.
-    private int? _named;
-    private bool _opened;
+    private int? _named = -1;
 
     // "Mount 3", or "Server": the tab is small, and its tooltip has the whole name.
     private static string ShortName(int slot) => slot == 0 ? AlertsViewModel.Label(null) : AlertsViewModel.Label(slot).Replace("GS ", "", StringComparison.Ordinal);
@@ -71,11 +73,11 @@
     // Going from one mount's notices to all of them keeps this page, with another address.
     protected override void OnParametersSet()
     {
-        if (_view is null || (_opened && OfSlot == _named)) return;
-        _opened = true;
+        if (_view is null || OfSlot == _named) return;
         _named = OfSlot;
         // With none named, the tab with the most red, then amber, unread; else the first mount.
-        _view.Slot = OfSlot ?? Tabs.Select(s => (Slot: s, Red: _view.Red(s), Amber: _view.Amber(s)))
+        var counts = _view.TabCounts();
+        _view.Slot = OfSlot ?? Tabs.Select(s => (Slot: s, counts.GetValueOrDefault(s).Red, counts.GetValueOrDefault(s).Amber))
             .Where(t => t.Red + t.Amber > 0).OrderByDescending(t => t.Red).ThenByDescending(t => t.Amber)
             .Select(t => t.Slot).FirstOrDefault(1);
     }
