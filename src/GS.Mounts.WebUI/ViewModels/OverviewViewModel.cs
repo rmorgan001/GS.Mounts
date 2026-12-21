@@ -35,6 +35,13 @@ public sealed partial class OverviewViewModel(ISlotDirectory directory) : Observ
 
     public void Refresh() => Slots = directory.Overview();
 
+    /// <summary>Clears one slot's record of what its health did, for every viewer, and reads again.</summary>
+    public void ClearEpisodes(int slot)
+    {
+        directory.ClearEpisodes(slot);
+        Refresh();
+    }
+
     /// <summary>The slot whose health is being shown, or null.</summary>
     public int? HealthSlot { get; private set; }
 

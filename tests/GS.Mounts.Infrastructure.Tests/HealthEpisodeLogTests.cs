@@ -20,7 +20,7 @@ using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
 
-/// <summary>The record of Amber and Red runs kept since the owner last acknowledged it.</summary>
+/// <summary>The record of Amber and Red runs kept since the owner last cleared it.</summary>
 public sealed class HealthEpisodeLogTests
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 20, 2, 0, 0, TimeSpan.Zero));
@@ -155,26 +155,26 @@ public sealed class HealthEpisodeLogTests
     }
 
     [Fact]
-    public void Acknowledging_clears_one_slot_and_leaves_the_others()
+    public void Clearing_clears_one_slot_and_leaves_the_others()
     {
         Show(2, OverallHealth.Amber);
         Show(3, OverallHealth.Red);
         Show(2, OverallHealth.Green);
         Show(3, OverallHealth.Green);
 
-        _log.Acknowledge(2);
+        _log.Clear(2);
 
         _log.Of(2).ShouldBeNull();
         _log.Of(3).ShouldNotBeNull();
     }
 
     [Fact]
-    public void A_run_in_progress_when_acknowledged_is_not_counted_again_but_the_next_run_is()
+    public void A_run_in_progress_when_cleared_is_not_counted_again_but_the_next_run_is()
     {
         Show(1, OverallHealth.Amber);
         Seconds(1, OverallHealth.Amber, 3);
 
-        _log.Acknowledge(1);
+        _log.Clear(1);
         Seconds(1, OverallHealth.Amber, 5);
         Show(1, OverallHealth.Red);
         Seconds(1, OverallHealth.Red, 5);
@@ -194,12 +194,12 @@ public sealed class HealthEpisodeLogTests
     }
 
     [Fact]
-    public void Acknowledging_a_slot_that_is_green_just_clears_it()
+    public void Clearing_a_slot_that_is_green_just_clears_it()
     {
         Show(1, OverallHealth.Amber);
         Show(1, OverallHealth.Green);
 
-        _log.Acknowledge(1);
+        _log.Clear(1);
         Show(1, OverallHealth.Amber);
 
         _log.Of(1)!.Count.ShouldBe(1);

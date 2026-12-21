@@ -21,7 +21,7 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>What each slot's health did since it was last acknowledged, as the Overview gets it.</summary>
+/// <summary>What each slot's health did since it was last cleared, as the Overview gets it.</summary>
 public sealed class SlotEpisodeTests : IDisposable
 {
     private readonly SessionHarness _h = new();
@@ -53,7 +53,7 @@ public sealed class SlotEpisodeTests : IDisposable
     }
 
     [Fact]
-    public void Acknowledging_clears_the_slot_for_every_viewer()
+    public void Clearing_clears_the_slot_for_every_viewer()
     {
         var factory = new Unplugged(_h) { Gone = true };
         using var slots = new SlotManager(_h.Services with { Drivers = [factory], Episodes = _episodes });
@@ -62,18 +62,18 @@ public sealed class SlotEpisodeTests : IDisposable
         var one = new SlotDirectory(slots, _h.Settings);
         var other = new SlotDirectory(slots, _h.Settings);
 
-        one.AcknowledgeEpisodes(1);
+        one.ClearEpisodes(1);
 
         other.Overview().Single(r => r.Slot == 1).Episodes.ShouldBeNull();
     }
 
     [Fact]
-    public void Without_a_log_the_overview_has_no_episodes_and_acknowledging_does_nothing()
+    public void Without_a_log_the_overview_has_no_episodes_and_clearing_does_nothing()
     {
         using var slots = new SlotManager(_h.Services);
         var directory = new SlotDirectory(slots, _h.Settings);
 
-        directory.AcknowledgeEpisodes(1);
+        directory.ClearEpisodes(1);
 
         directory.Overview().ShouldAllBe(row => row.Episodes == null);
     }

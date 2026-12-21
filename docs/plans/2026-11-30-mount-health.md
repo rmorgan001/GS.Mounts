@@ -30,7 +30,7 @@
 3. A mount disconnecting while it is being evaluated: no exception, the next result is Grey or Red (Task 10).
 4. Waking from sleep: no Red from stale figures while the slot is held and reconnecting (Task 10).
 5. A hand-edited `health` object with only some values: the rest take their defaults (Task 3).
-6. Episodes (Task 15): a flicker that returns inside the 30 s wait is one episode; a run in progress when acknowledged is not counted again; a restart starts empty; one acknowledge clears every viewer; no alert is raised.
+6. Episodes (Task 15): a flicker that returns inside the 30 s wait is one episode; a run in progress when cleared is not counted again; a restart starts empty; one Clear empties it for every viewer; no alert is raised.
 
 ## File Structure
 
@@ -46,7 +46,7 @@
 | `src/GS.Mounts.Infrastructure/Health/MountHealthService.cs` | Timing, worst-of, anti-flicker, history, baseline |
 | `src/GS.Mounts.LocalServer/Health/SlotHealthSource.cs`, `HealthText.cs`, `WindowsClockSync.cs` | Gathering inputs, wording, clock |
 | `src/GS.Mounts.WebUI/Pages/Overview.razor`, `HealthDialog.razor`; `ViewModels/MountHealthViewModel.cs` | Pages |
-| `src/GS.Mounts.Infrastructure/Health/HealthEpisodeLog.cs` | Task 15: episodes since last acknowledged, in memory, per server |
+| `src/GS.Mounts.Infrastructure/Health/HealthEpisodeLog.cs` | Task 15: episodes since last cleared, in memory, per server |
 
 ---
 
@@ -279,7 +279,7 @@ Section `id="health"`, heading "Health thresholds": amber and red boxes per edit
 
 ### Task 15: Since you last looked (added 2026-12-20, after the rest is built)
 
-Spec section "Since you last looked". Owner's decisions: nothing is kept across a restart; acknowledging is per server.
+Spec section "Since you last looked". Owner's decisions: nothing is kept across a restart; clearing is per server.
 
 **Files:** Create `Infrastructure/Health/HealthEpisodeLog.cs`; modify `Infrastructure/Health/MountHealthService.cs`, `LocalServer/Sessions/SessionServices.cs`, `Server.cs`, `ISlotDirectory.cs`, `SlotDirectory.cs`, `Pages/Overview.razor`, `OverviewViewModel.cs`, `app.css`, `Localization/Strings*.resx`, `Help/Help{En,De,Fr,It,Zh}.razor`, `docs/PROGRESS.md`, `docs/specs/mount-health.md` (status). Tests: `tests/GS.Mounts.Infrastructure.Tests/HealthEpisodeLogTests.cs`, `tests/GS.Mounts.LocalServer.Tests/OverviewEpisodeTests.cs`.
 
@@ -291,17 +291,17 @@ public sealed class HealthEpisodeLog(TimeProvider time) {
     public void Changed(int slot, OverallHealth shown);          // from the service, on each change of the shown colour
     public void Tick(int slot, OverallHealth shown);             // once a second, adds time
     public HealthEpisodes? Of(int slot);                         // null when there were none
-    public void Acknowledge(int slot);
+    public void Clear(int slot);
 }
-HealthEpisodes? SlotOverview.Episodes;  void ISlotDirectory.AcknowledgeEpisodes(int slot);
+HealthEpisodes? SlotOverview.Episodes;  void ISlotDirectory.ClearEpisodes(int slot);
 ```
-One log per `Server`, shared by every session, so a second viewer sees the same record. Nothing is written to disk. The service reports the colour it **shows** (after anti-flicker), so a flicker that returns inside the 30 s wait is one episode, and a short blip counts for the whole wait. Rules: an episode starts when the shown colour leaves Green for Amber or Red; Amber to Red in the same run keeps one episode and raises `Worst`; Green or Grey ends the run. `Tick` adds a second to Amber or Red time only while shown, and a gap longer than 5 s between ticks adds nothing. `Acknowledge` clears the slot's record; a run in progress stays open but is not counted again, and its later seconds are not added until a new episode starts.
+One log per `Server`, shared by every session, so a second viewer sees the same record. Nothing is written to disk. The service reports the colour it **shows** (after anti-flicker), so a flicker that returns inside the 30 s wait is one episode, and a short blip counts for the whole wait. Rules: an episode starts when the shown colour leaves Green for Amber or Red; Amber to Red in the same run keeps one episode and raises `Worst`; Green or Grey ends the run. `Tick` adds a second to Amber or Red time only while shown, and a gap longer than 5 s between ticks adds nothing. `Clear` empties the slot's record; a run in progress stays open but is not counted again, and its later seconds are not added until a new episode starts.
 
-Overview cell, after Health, heading "Since you last looked": "Red ×2 · last 02:14 · 11 min" (symbol and words, never colour alone; the date is added when not today); empty when `Episodes` is null; the cell is a button that calls `AcknowledgeEpisodes`.
+Overview cell, after Health, heading "Since you last looked": "Red ×2 · last 02:14 · 11 min" (symbol and words, never colour alone; the date is added when not today); empty when `Episodes` is null; the cell has a small button, "Clear", that calls `ClearEpisodes`.
 
-- [ ] Failing tests with `FakeTimeProvider`: Green throughout gives null; Amber then Green is one Amber episode; Amber then Red then Green is one Red episode, with Amber and Red time apart; two runs are two episodes and `LastStartUtc` is the second; Grey ends a run; through the real service: a flicker inside the 30 s wait is one episode, and a short blip is Amber for the whole wait; a 10 s gap between ticks adds nothing; `Acknowledge` clears slot 2 and leaves slot 3; acknowledging during a run does not start a second episode, and a later run does; two directories over one log see the same record; a new `Server` starts empty; evaluating raises no alert (a throwing alert service is never touched). Page tests: the heading is present; the cell text for Amber ×1 and Red ×2; empty when none; the button clears it.
+- [ ] Failing tests with `FakeTimeProvider`: Green throughout gives null; Amber then Green is one Amber episode; Amber then Red then Green is one Red episode, with Amber and Red time apart; two runs are two episodes and `LastStartUtc` is the second; Grey ends a run; through the real service: a flicker inside the 30 s wait is one episode, and a short blip is Amber for the whole wait; a 10 s gap between ticks adds nothing; `Clear` empties slot 2 and leaves slot 3; clearing during a run does not start a second episode, and a later run does; two directories over one log see the same record; a new `Server` starts empty; evaluating raises no alert (a throwing alert service is never touched). Page tests: the heading is present; the cell text for Amber ×1 and Red ×2; empty when none; the button says Clear.
 - [ ] Run `dotnet test GS.Mounts.sln -c Release --filter "FullyQualifiedName~Episode"`; expect compile failure.
 - [ ] Implement. Add the strings in all five languages and the help text. Run the Infrastructure and LocalServer tests; expect all pass.
-- [ ] Run the server on the simulator: force a fault, let it recover, and look at the cell in the dark and night themes; acknowledge from a second browser and see it clear in the first.
+- [ ] Run the server on the simulator: force a fault, let it recover, and look at the cell in the dark and night themes; press Clear in a second browser and see it clear in the first.
 - [ ] Update `PROGRESS.md` with the new test count and set the spec's status line to built.
 - [ ] Commit: `Overview: what happened since you last looked`

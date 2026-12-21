@@ -34,6 +34,8 @@ public sealed class OverviewHealthTests : IDisposable
         public string? Warning => null;
         public IMountPanel Panel(int slot) => inner.Panel(slot);
         public void StopAll() => inner.StopAll();
+        public List<int> Cleared { get; } = [];
+        public void ClearEpisodes(int slot) => Cleared.Add(slot);
     }
 
     private readonly SessionHarness _h = new();
@@ -42,19 +44,25 @@ public sealed class OverviewHealthTests : IDisposable
 
     private static SlotOverview Row(
         int slot, OverallHealth overall, string reason, int open = 0, double? achieved = null, double? target = null,
-        HealthStatus poll = HealthStatus.Unknown, string? driver = "Simulator", int clients = 0) =>
+        HealthStatus poll = HealthStatus.Unknown, string? driver = "Simulator", int clients = 0,
+        HealthEpisodes? episodes = null) =>
         new(slot, driver is null ? "" : "EQ6-R", driver, driver is null ? null : "COM5",
             LinkState.Connected, clients + 1, 12.5, "an old fault", ControlMode.Shared,
-            new MountHealth(slot, overall, reason, [], DateTime.UtcNow), open, achieved, target, poll, clients);
+            new MountHealth(slot, overall, reason, [], DateTime.UtcNow), open, achieved, target, poll, clients, episodes);
+
+    private static readonly DateTime Began = DateTime.UtcNow;
 
     private static readonly SlotOverview[] All =
     [
         Row(1, OverallHealth.Green, "OK \u00b7 3 clients", achieved: 50.4, target: 50, poll: HealthStatus.Ok, clients: 3),
         Row(2, OverallHealth.Amber, "Amber: poll rate 62% of target", open: 2, achieved: 81, target: 50,
-            poll: HealthStatus.Warning),
+            poll: HealthStatus.Warning,
+            episodes: new HealthEpisodes(1, OverallHealth.Amber, Began, TimeSpan.FromSeconds(45), TimeSpan.Zero)),
         Row(3, OverallHealth.Red, "Red: serial fault, reconnecting", achieved: 120, target: 50,
-            poll: HealthStatus.Error),
-        Row(4, OverallHealth.Grey, "Not connected"),
+            poll: HealthStatus.Error,
+            episodes: new HealthEpisodes(2, OverallHealth.Red, Began, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(7))),
+        Row(4, OverallHealth.Grey, "Not connected",
+            episodes: new HealthEpisodes(3, OverallHealth.Amber, Began.AddDays(-2), TimeSpan.FromMinutes(65), TimeSpan.Zero)),
         Row(5, OverallHealth.Grey, "Not configured", driver: null)
     ];
 
@@ -75,12 +83,13 @@ public sealed class OverviewHealthTests : IDisposable
         [.. Regex.Matches(table, "<tr[ >].*?</tr>", RegexOptions.Singleline).Select(m => m.Value).Skip(1)];
 
     [Fact]
-    public async Task It_has_the_five_columns_in_order()
+    public async Task It_has_the_six_columns_in_order()
     {
         var table = await Page();
 
         Regex.Matches(table, "<th[^>]*>(.*?)</th>", RegexOptions.Singleline).Select(m => Text(m.Groups[1].Value))
-            .ShouldBe(["Health", "Mount", "Mount \u00b7 driver \u00b7 port", "Clients", "Poll (actual / target)"]);
+            .ShouldBe(["Health", "Since you last looked", "Mount", "Mount \u00b7 driver \u00b7 port", "Clients",
+                "Poll (actual / target)"]);
         table.ShouldNotContain("an old fault");
         table.ShouldNotContain("12.5");
         table.ShouldNotContain("Shared");
@@ -134,5 +143,72 @@ public sealed class OverviewHealthTests : IDisposable
         Text(rows[0]).ShouldContain("EQ6-R \u00b7 Simulator \u00b7 COM5");
         Text(rows[0]).ShouldContain(" 3 ");
         Text(rows[4]).ShouldContain("\u2014");
+    }
+
+    private static string Episodes(string row) =>
+        Regex.Match(row, "<td class=\"episodes\"[^>]*>.*?</td>", RegexOptions.Singleline).Value;
+
+    [Fact]
+    public async Task A_mount_with_nothing_to_report_has_an_empty_cell_and_no_button()
+    {
+        var rows = RowsOf(await Page());
+
+        Text(Episodes(rows[0])).ShouldBeEmpty();
+        Episodes(rows[0]).ShouldNotContain("<button");
+        Text(Episodes(rows[4])).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task The_cell_says_the_worst_colour_how_many_times_when_last_and_for_how_long()
+    {
+        var rows = RowsOf(await Page());
+        var time = Began.ToLocalTime().ToString("HH:mm");
+
+        Text(Episodes(rows[1])).ShouldContain($"Amber \u00d71 \u00b7 last {time} \u00b7 45 s");
+        Text(Episodes(rows[2])).ShouldContain($"Red \u00d72 \u00b7 last {time} \u00b7 11 min");
+    }
+
+    [Fact]
+    public async Task The_colour_is_a_word_as_well_as_a_dot()
+    {
+        var rows = RowsOf(await Page());
+
+        Episodes(rows[2]).ShouldContain("health-dot health-Red");
+        Text(Episodes(rows[2])).ShouldStartWith("Red");
+        Episodes(rows[1]).ShouldContain("health-dot health-Amber");
+    }
+
+    [Fact]
+    public async Task A_run_on_another_day_has_its_date_and_an_hour_is_said_in_hours()
+    {
+        var rows = RowsOf(await Page());
+        var started = Began.AddDays(-2).ToLocalTime();
+
+        var said = Text(Episodes(rows[3]));
+        said.ShouldContain(started.ToString("HH:mm"));
+        said.ShouldContain(started.Day.ToString());
+        said.ShouldContain("1 h 5 min");
+    }
+
+    [Fact]
+    public async Task The_button_says_clear()
+    {
+        var rows = RowsOf(await Page());
+
+        var button = Regex.Match(Episodes(rows[2]), "<button[^>]*>.*?</button>", RegexOptions.Singleline).Value;
+        Text(button).ShouldBe("Clear");
+        button.ShouldContain("title=\"");
+    }
+
+    [Fact]
+    public void Clearing_goes_to_the_directory_and_reads_again()
+    {
+        var directory = new Rows(new SlotDirectory(_h.Slots, _h.Settings), All);
+        var view = new GS.Mounts.WebUI.ViewModels.OverviewViewModel(directory);
+
+        view.ClearEpisodes(3);
+
+        directory.Cleared.ShouldBe([3]);
+        view.Slots.Count.ShouldBe(5);
     }
 }

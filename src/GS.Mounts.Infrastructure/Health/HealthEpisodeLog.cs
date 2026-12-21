@@ -18,7 +18,7 @@ using GS.Mounts.Abstractions.Health;
 namespace GS.Mounts.Infrastructure.Health;
 
 /// <summary>
-/// What each mount's shown colour did since the owner last acknowledged it: the runs of Amber or Red, the worst colour,
+/// What each mount's shown colour did since the owner last cleared it: the runs of Amber or Red, the worst colour,
 /// and the time spent in each. Held in memory by the server and shared by every viewer; a restart starts it empty.
 /// It records changes of colour and never raises an alert.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
     private sealed class SlotRecord
     {
         public bool InRun;
-        public bool Acknowledged;           // the run in progress was acknowledged: not counted again
+        public bool ClearedMidRun;            // the run in progress was cleared: not counted again
         public int Count;
         public OverallHealth Worst = OverallHealth.Green;
         public DateTime LastStartUtc;
@@ -56,7 +56,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             if (!IsRun(shown))
             {
                 record.InRun = false;
-                record.Acknowledged = false;
+                record.ClearedMidRun = false;
                 return;
             }
 
@@ -64,7 +64,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             {
                 record.InRun = true;
                 record.LastTickUtc = now;
-                if (record.Acknowledged)
+                if (record.ClearedMidRun)
                     return;
                 record.Count++;
                 record.LastStartUtc = now;
@@ -72,7 +72,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
                 return;
             }
 
-            if (!record.Acknowledged && shown == OverallHealth.Red)
+            if (!record.ClearedMidRun && shown == OverallHealth.Red)
                 record.Worst = OverallHealth.Red;
         }
     }
@@ -88,7 +88,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             var record = Record(slot);
             var elapsed = record.LastTickUtc is { } last ? now - last : TimeSpan.Zero;
             record.LastTickUtc = now;
-            if (!record.InRun || record.Acknowledged || elapsed <= TimeSpan.Zero || elapsed > LongestTick)
+            if (!record.InRun || record.ClearedMidRun || elapsed <= TimeSpan.Zero || elapsed > LongestTick)
                 return;
             if (shown == OverallHealth.Amber)
                 record.Amber += elapsed;
@@ -97,7 +97,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
         }
     }
 
-    /// <summary>What happened to the slot since it was last acknowledged, or null if nothing did.</summary>
+    /// <summary>What happened to the slot since it was last cleared, or null if nothing did.</summary>
     /// <param name="slot">The slot.</param>
     public HealthEpisodes? Of(int slot)
     {
@@ -114,7 +114,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
     /// run is a new episode.
     /// </summary>
     /// <param name="slot">The slot.</param>
-    public void Acknowledge(int slot)
+    public void Clear(int slot)
     {
         lock (_lock)
         {
@@ -123,7 +123,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             record.Count = 0;
             record.Worst = OverallHealth.Green;
             record.Amber = record.Red = TimeSpan.Zero;
-            record.Acknowledged = record.InRun;
+            record.ClearedMidRun = record.InRun;
         }
     }
 

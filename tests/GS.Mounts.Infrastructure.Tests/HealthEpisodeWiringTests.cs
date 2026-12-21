@@ -119,13 +119,13 @@ public sealed class HealthEpisodeWiringTests : IDisposable
     }
 
     [Fact]
-    public void Acknowledging_does_not_change_the_colour_shown()
+    public void Clearing_does_not_change_the_colour_shown()
     {
         _health.Evaluate();
         _inputs = Red();
         Seconds(3);
 
-        _episodes.Acknowledge(2);
+        _episodes.Clear(2);
         Seconds(3);
 
         _health.Current.Overall.ShouldBe(OverallHealth.Red);

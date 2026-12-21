@@ -53,7 +53,7 @@ public sealed record SessionServices
     public Abstractions.Health.IHealthText HealthText { get; init; } = new Health.HealthText(() => "en-US");
 
     /// <summary>
-    /// What each mount's health did since it was last acknowledged, shared by every viewer and kept in memory; null
+    /// What each mount's health did since it was last cleared, shared by every viewer and kept in memory; null
     /// keeps no record.
     /// </summary>
     public Infrastructure.Health.HealthEpisodeLog? Episodes { get; init; }

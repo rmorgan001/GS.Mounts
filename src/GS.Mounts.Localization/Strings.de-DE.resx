@@ -1056,6 +1056,13 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Montierung · Treiber · Anschluss</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Zeigen, wie das ermittelt wurde</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Offene Meldungen dieser Montierung</value></data>
+  <data name="EpisodesHeading" xml:space="preserve"><value>Seit dem letzten Blick</value></data>
+  <data name="EpisodesText" xml:space="preserve"><value>{0} ×{1} · zuletzt {2} · {3}</value></data>
+  <data name="EpisodesSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="EpisodesMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EpisodesHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="EpisodesClear" xml:space="preserve"><value>Löschen</value></data>
+  <data name="EpisodesClearTip" xml:space="preserve"><value>Den Verlauf von Gelb und Rot dieser Montierung für alle löschen</value></data>
   <data name="HealthBecause" xml:space="preserve"><value>{0}, weil: {1}</value></data>
   <data name="ColourGreen" xml:space="preserve"><value>Grün</value></data>
   <data name="ColourAmber" xml:space="preserve"><value>Gelb</value></data>

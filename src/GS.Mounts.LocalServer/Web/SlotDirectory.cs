@@ -56,7 +56,7 @@ public sealed class SlotDirectory(
         return new MountHealthDetail(health.Current, health.History);
     }
 
-    public void AcknowledgeEpisodes(int slot) => slots[slot].AcknowledgeEpisodes();
+    public void ClearEpisodes(int slot) => slots[slot].ClearEpisodes();
 
     public void StopAll()
     {

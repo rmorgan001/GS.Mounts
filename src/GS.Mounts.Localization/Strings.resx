@@ -1056,6 +1056,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Mount · driver · port</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Show how this was found</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Open notices of this mount</value></data>
+  <data name="EpisodesHeading" xml:space="preserve"><value>Since you last looked</value></data>
+  <data name="EpisodesText" xml:space="preserve"><value>{0} ×{1} · last {2} · {3}</value></data>
+  <data name="EpisodesSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="EpisodesMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EpisodesHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="EpisodesClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="EpisodesClearTip" xml:space="preserve"><value>Clear this mount's record of Amber and Red, for everyone</value></data>
   <data name="HealthBecause" xml:space="preserve"><value>{0} because {1}</value></data>
   <data name="ColourGreen" xml:space="preserve"><value>Green</value></data>
   <data name="ColourAmber" xml:space="preserve"><value>Amber</value></data>

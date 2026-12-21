@@ -417,6 +417,8 @@
         <dl>
             <dt>Overview</dt>
             <dd>One row for each mount: its health and reason, with <strong>⚠</strong> and the number of open notices; its Chooser name and ProgId; its name, driver and port; the connected ASCOM and API clients; and the time between polls, achieved and asked for.</dd>
+            <dt>Since you last looked</dt>
+            <dd>Worst colour, how many times it went Amber or Red, when the latest began and the time spent, for example “Red ×2 · last 02:14 · 11 min”. Empty when nothing happened. <strong>Clear</strong> empties it for that mount, for everyone. It is kept in memory only, so restarting the server also clears it, and it never raises an alert.</dd>
             <dt>Colours</dt>
             <dd><strong>Green</strong>: connected and every check passes. <strong>Amber</strong>: working, with a warning. <strong>Red</strong>: something failed, including a disconnection caused by a fault. <strong>Grey</strong>: not connected by choice, or not configured. A worse colour shows at once; a better one only after it has held for 30 seconds.</dd>
             <dt>Health dialog</dt>

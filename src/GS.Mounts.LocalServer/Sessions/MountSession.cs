@@ -90,11 +90,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         }
     }
 
-    /// <summary>What the slot's health did since it was last acknowledged, or null if nothing did.</summary>
+    /// <summary>What the slot's health did since it was last cleared, or null if nothing did.</summary>
     public Abstractions.Health.HealthEpisodes? Episodes => services.Episodes?.Of(slot);
 
     /// <summary>Clears the record of what the slot's health did, for every viewer.</summary>
-    public void AcknowledgeEpisodes() => services.Episodes?.Acknowledge(slot);
+    public void ClearEpisodes() => services.Episodes?.Clear(slot);
 
     /// <summary>The slot's alerts still open, warnings and worse.</summary>
     public int OpenAlerts => services.Alerts?.All()

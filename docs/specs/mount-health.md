@@ -1,6 +1,6 @@
 # Mount health
 
-Date: 2026-11-30. Status: approved and built. Addition of 2026-12-20, "Since you last looked", is proposed and not built.
+Date: 2026-11-30. Status: approved and built. Addition of 2026-12-20, "Since you last looked", is built (not yet seen on a real mount).
 
 Sources: the owner's text for build specification sections 13.6 (Mount health, with the Overview layout of 13.1) and
 13.5 "Health impact". The specification itself is not in this repository. Where this document says **(call)**, it is
@@ -159,7 +159,7 @@ Replaces the present table. One row per slot, 1 to 6.
 | Mount · driver · port | For example "EQ6-R · Sky-Watcher · COM5"; "—" if not configured |
 | Clients | Connected COM clients, telescope and API; the pages' own is not counted |
 | Poll (actual / target) | "81 / 50 ms", coloured by the poll rate check; "—" when not connected |
-| Since you last looked | **(call, 2026-12-20)** The episode record above, after Health. Clicking acknowledges it |
+| Since you last looked | **(call, 2026-12-20)** The episode record above, after Health, with a **Clear** button |
 
 Link, Fault, Control and Polls/s columns go. `⚠ N` counts open (unread, unresolved) alerts, so it can be non-zero on
 a Green mount.
@@ -168,22 +168,22 @@ a Green mount.
 
 Added 2026-12-20. The Overview shows only the colour now, so a mount that went Red at 2 am and recovered by 3 am looks
 the same as one that never had a problem. Each slot also keeps a short record of what happened since the owner last
-acknowledged it.
+cleared it.
 
-Owner's decisions: the record is **not** kept across a server restart, and acknowledging is **per server**, not per
+Owner's decisions: the record is **not** kept across a server restart, and clearing is **per server**, not per
 browser, so one viewer clearing it clears it for all.
 
 - **Episode:** a run of Amber or Red as shown (after the 30 s anti-flicker: a worse colour shows at once, so even a short
   blip is shown, and counted, for the whole wait before it clears), from the change away from Green until the
   change back to Green or to Grey. **(call)** Amber turning to Red inside a run is the same episode, and raises its
-  worst colour. A run in progress when the owner acknowledges is not counted again; the next run is a new episode.
+  worst colour. A run in progress when the owner clears is not counted again; the next run is a new episode.
 - **Per slot, in memory:** episode count, worst colour reached, start of the latest episode, seconds spent Amber and
-  seconds spent Red, and when it was last acknowledged. Counting seconds uses the clock the service already has, and a
+  seconds spent Red, and when it was last cleared. Counting seconds uses the clock the service already has, and a
   gap with no evaluations is not counted, as in the history.
 - **Cell:** "Red ×2 · last 02:14 · 11 min" (worst colour, episodes, start of the latest, total time Amber or Red).
   Empty when there were none, so a quiet row means a quiet night. A symbol and the words carry it, not colour alone.
   **(call)** Time is shown in the server's local time, with the date when not today.
-- **Acknowledge:** clicking the cell clears that slot's record for everyone. **(call)** There is no "clear all".
+- **Clear:** the cell has a small button, "Clear", that empties that slot's record for everyone. **(call)** There is no "Clear all".
 - **Not an alert:** it is a record kept from the overall changes. It never raises an alert, a sound or a notice, and
   it never changes a colour.
 - A server restart clears every record. That includes the evidence of a Red disconnect, which a restart already ends.
@@ -225,7 +225,7 @@ migration from 2. An older server will treat the file as newer than it understan
   acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
 - Episodes: Green throughout is empty; Amber then Green is one Amber episode; Amber then Red then Green is one Red
   episode; two runs are two episodes; Grey ends a run; a flicker that returns inside the 30 s wait is one episode, not two, and a short blip counts for the whole wait;
-  seconds Amber and Red are kept apart; a gap with no evaluations adds nothing; acknowledging clears one slot only and
+  seconds Amber and Red are kept apart; a gap with no evaluations adds nothing; clearing empties one slot only and
   not a run in progress; a second viewer sees the same record; a new server starts empty; nothing is raised.
 
 ## Order of work

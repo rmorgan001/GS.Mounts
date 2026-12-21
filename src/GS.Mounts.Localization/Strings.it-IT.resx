@@ -1056,6 +1056,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Montatura · driver · porta</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Mostra come è stato determinato</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Avvisi aperti di questa montatura</value></data>
+  <data name="EpisodesHeading" xml:space="preserve"><value>Dall'ultima occhiata</value></data>
+  <data name="EpisodesText" xml:space="preserve"><value>{0} ×{1} · ultimo {2} · {3}</value></data>
+  <data name="EpisodesSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="EpisodesMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EpisodesHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="EpisodesClear" xml:space="preserve"><value>Cancella</value></data>
+  <data name="EpisodesClearTip" xml:space="preserve"><value>Cancella lo storico di giallo e rosso di questa montatura, per tutti</value></data>
   <data name="HealthBecause" xml:space="preserve"><value>{0} perché {1}</value></data>
   <data name="ColourGreen" xml:space="preserve"><value>Verde</value></data>
   <data name="ColourAmber" xml:space="preserve"><value>Giallo</value></data>

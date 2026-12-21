@@ -87,7 +87,7 @@
 <table class="overview">
     <thead>
         <tr>
-            <th>@Text["Health"]</th><th>@Text["ColumnMount"]</th><th>@Text["ColumnDetails"]</th>
+            <th>@Text["Health"]</th><th>@Text["EpisodesHeading"]</th><th>@Text["ColumnMount"]</th><th>@Text["ColumnDetails"]</th>
             <th>@Text["Clients"]</th><th>@Text["PollRate"]</th>
         </tr>
     </thead>
@@ -116,6 +116,16 @@
                     {
                         <a class="health-alerts" href="notices?slot=@slot.Slot"
                            title="@Text["HealthOpenAlerts"]">⚠ @slot.OpenAlerts</a>
+                    }
+                </td>
+                <td class="episodes">
+                    @if (slot.Episodes is { } episodes)
+                    {
+                        @* The colour is said in words as well as shown: the dot is only company for them. *@
+                        <span class="health-dot health-@episodes.Worst" aria-hidden="true"></span>
+                        <span>@EpisodesText(episodes)</span>
+                        <button type="button" class="episodes-clear" title="@Text["EpisodesClearTip"]"
+                                @onclick="() => _view.ClearEpisodes(slot.Slot)">@Text["EpisodesClear"]</button>
                     }
                 </td>
                 <td>
@@ -211,6 +221,20 @@
         slot.DriverId is null
             ? "—"
             : SlotLabel.Details(slot.Slot, slot.DisplayName, slot.DriverId, slot.Port, "—");
+
+    // "Red ×2 · last 02:14 · 11 min": the worst colour, how many runs, when the latest began, and the time spent.
+    private string EpisodesText(GS.Mounts.Abstractions.Health.HealthEpisodes episodes)
+    {
+        var began = episodes.LastStartUtc.ToLocalTime();
+        var when = began.Date == DateTime.Now.Date ? began.ToString("HH:mm") : began.ToString("d MMM HH:mm");
+        return Text["EpisodesText", Text[$"Colour{episodes.Worst}"].Value, episodes.Count, when,
+            Span(episodes.AmberTime + episodes.RedTime)].Value;
+    }
+
+    private string Span(TimeSpan time) =>
+        time < TimeSpan.FromMinutes(1) ? Text["EpisodesSeconds", (int)time.TotalSeconds].Value
+        : time < TimeSpan.FromHours(1) ? Text["EpisodesMinutes", (int)time.TotalMinutes].Value
+        : Text["EpisodesHours", (int)time.TotalHours, time.Minutes].Value;
 
     private static string Poll(SlotOverview slot) =>
         slot is { PollAchievedMs: { } achieved, PollTargetMs: { } target }

@@ -1056,6 +1056,13 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ColumnDetails" xml:space="preserve"><value>Monture · pilote · port</value></data>
   <data name="HealthShow" xml:space="preserve"><value>Montrer comment cela a été établi</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>Notifications ouvertes de cette monture</value></data>
+  <data name="EpisodesHeading" xml:space="preserve"><value>Depuis votre dernier regard</value></data>
+  <data name="EpisodesText" xml:space="preserve"><value>{0} ×{1} · dernier {2} · {3}</value></data>
+  <data name="EpisodesSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="EpisodesMinutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="EpisodesHours" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="EpisodesClear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="EpisodesClearTip" xml:space="preserve"><value>Effacer l'historique orange et rouge de cette monture, pour tout le monde</value></data>
   <data name="HealthBecause" xml:space="preserve"><value>{0} car : {1}</value></data>
   <data name="ColourGreen" xml:space="preserve"><value>Vert</value></data>
   <data name="ColourAmber" xml:space="preserve"><value>Orange</value></data>
