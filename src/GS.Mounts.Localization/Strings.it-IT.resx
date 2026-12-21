@@ -704,7 +704,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintAckAll" xml:space="preserve"><value>Conferma tutti gli avvisi</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Rimuovi dall’elenco gli avvisi risolti</value></data>
   <data name="HintAckMount" xml:space="preserve"><value>Conferma gli avvisi di questa montatura</value></data>
-  <data name="HintAck" xml:space="preserve"><value>Conferma questo avviso</value></data>
+  <data name="HintAck" xml:space="preserve"><value>Fai clic per segnare questo avviso come letto</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Sì, procedi</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Chiudi senza fare nulla</value></data>
   <data name="HintLanguage" xml:space="preserve"><value>Mostra le pagine in {0}</value></data>
@@ -2332,7 +2332,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Restringere l’elenco</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>Il primo elenco limita le notifiche al server o a una montatura. Il secondo le limita a una gravità, da Informazione a Critico.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Leggere una notifica</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Ogni notifica indica la gravità, l’ora dell’ultima volta e cosa è successo. «×3» significa che è successa tre volte ed è mostrata una sola volta; «Terminata» significa che il problema è rientrato. Sotto, «Segna come letto» la toglie da Non lette, «Vai a GS Mount 1» apre quella montatura e «Log di quel momento» apre la pagina Log all’istante in cui è successo.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Ogni notifica indica la gravità, l’ora dell’ultima volta e cosa è successo. «×3» significa che è successa tre volte ed è mostrata una sola volta; «Terminata» significa che il problema è rientrato. Un clic su una notifica la toglie da Non lette. Sotto, «Vai a GS Mount 1» apre quella montatura e «Log di quel momento» apre la pagina Log all’istante in cui è successo.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Le notifiche per montatura</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Le notifiche sono raggruppate sotto la montatura a cui appartengono, o sotto il server. «Segna come letto» in cima a un gruppo segna tutte le notifiche di quella montatura.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>

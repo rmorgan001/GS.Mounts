@@ -51,7 +51,11 @@
         <ul class="alert-rows">
             @foreach (var alert in group.Rows)
             {
-                <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved ? "resolved" : "") @(alert.Acknowledged ? "seen" : "")">
+                @* A click on a notice that is unread, or colouring again, marks it read: no button of its own. *@
+                var open = alert.Unread || alert.ColoursAgain;
+                <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved ? "resolved" : "") @(alert.Acknowledged ? "seen" : "") @(open ? "unread" : "")"
+                    title="@(open ? Text["HintAck"].Value : null)" tabindex="@(open ? "0" : null)"
+                    @onclick="() => Read(alert.Id, open)" @onkeydown="e => Key(e, alert.Id, open)">
                     <div class="alert-line">
                         <span class="alert-severity">@Text["Alert" + alert.Severity]</span>
                         <time>@alert.LastUtc.ToLocalTime().ToString(Full ? "yyyy-MM-dd HH:mm:ss" : "HH:mm:ss", CultureInfo.InvariantCulture)</time>
@@ -70,10 +74,6 @@
                         <p class="alert-details">@details</p>
                     }
                     <div class="alert-actions">
-                        @if (alert.Unread || alert.ColoursAgain)
-                        {
-                            <button type="button" class="ack" @onclick="() => Show(() => View.Acknowledge(alert.Id))" title="@Text["HintAck"]">@Text["AlertAcknowledge"]</button>
-                        }
                         @if (alert.Slot is { } slot)
                         {
                             <a class="goto" href="@($"mount/{slot}")" @onclick="Left">@Text["AlertGoTo", AlertsViewModel.Label(slot)]</a>
@@ -100,6 +100,12 @@
 
     [Parameter]
     public EventCallback Changed { get; set; }
+
+    // A click, or Enter or Space on the focused notice.
+    private Task Read(long id, bool open) => open ? Show(() => View.Acknowledge(id)) : Task.CompletedTask;
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e, long id, bool open) =>
+        e.Key is "Enter" or " " ? Read(id, open) : Task.CompletedTask;
 
     private Task Show(Action change)
     {

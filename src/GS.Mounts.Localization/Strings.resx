@@ -704,7 +704,7 @@ Stop the mounts and exit?</value></data>
   <data name="HintAckAll" xml:space="preserve"><value>Acknowledge every notice</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Remove the resolved notices from the list</value></data>
   <data name="HintAckMount" xml:space="preserve"><value>Acknowledge this mount’s notices</value></data>
-  <data name="HintAck" xml:space="preserve"><value>Acknowledge this notice</value></data>
+  <data name="HintAck" xml:space="preserve"><value>Click to mark this notice read</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Yes, do it</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Close without doing anything</value></data>
   <data name="HintLanguage" xml:space="preserve"><value>Show the pages in {0}</value></data>
@@ -2332,7 +2332,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Narrow the list</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>The first list limits the notices to the server or to one mount. The second limits them to one severity, from Information up to Critical.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Reading a notice</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Under it, “Mark read” puts it away from Unread, “Go to GS Mount 1” opens that mount, and “Logs at that time” opens the Logs page at the moment it happened.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Click a notice to put it away from Unread. Under it, “Go to GS Mount 1” opens that mount, and “Logs at that time” opens the Logs page at the moment it happened.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Notices by mount</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Notices are grouped under the mount they belong to, or under the server. “Mark read” at the head of a group marks all of that mount’s notices.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Tidying up</value></data>

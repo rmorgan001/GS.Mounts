@@ -557,6 +557,22 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
+    public async Task A_notice_has_no_mark_read_button_of_its_own_and_an_unread_one_says_a_click_marks_it()
+    {
+        Raise("a", slot: 3, message: "it broke");
+
+        var page = await Page("/notices");
+
+        // The group's button stays; the notice's own goes.
+        page.ShouldNotContain("class=\"ack\"");
+        page.ShouldContain("class=\"ack-group\"");
+        var rows = Regex.Matches(page, "<li[^>]*alert-row[^>]*>").Select(m => m.Value).ToList();
+        rows.Count.ShouldBe(1);
+        rows[0].ShouldContain("unread");
+        rows[0].ShouldContain("Click to mark this notice read");
+    }
+
+    [Fact]
     public async Task The_menu_has_notices_with_the_unread_count_just_above_logs()
     {
         Raise("a");

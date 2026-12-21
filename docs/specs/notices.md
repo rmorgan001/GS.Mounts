@@ -13,7 +13,7 @@ are new and unread.
 
 - One Notices page listing everything that went wrong or needs attention, grouped by mount.
 - A left-menu entry with the unread count.
-- Mark read, one, a mount's, or all; clear what has been read and is over.
+- Mark read, one (by clicking it), a mount's, or all; clear what has been read and is over.
 - Unread notices survive a server restart.
 
 ## Not goals
@@ -91,16 +91,19 @@ Notices                    [Mark all read] [Clear read] [Export]
 [Unread (3)] [All]         Mount: All v    Level: All v
 
 Mount 1                                             [Mark read]
-  Error    22:14  Slew timed out                    [Mark read]
-  Warning  21:50  Position is out of date     x4    [Mark read]
+  Error    22:14  Slew timed out
+  Warning  21:50  Position is out of date     x4
 Server                                              [Mark read]
-  Info     20:02  The computer woke; reconnecting   [Mark read]
+  Info     20:02  The computer woke; reconnecting
 ```
 
 - Route `/notices`; `/alerts` redirects to it.
 - Opens on **Unread**. These two tabs replace the state filter.
 - Groups: mounts by number, then Server; empty groups are hidden. Newest first within a group.
 - Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
+- **A click marks a notice read** (owner, 2026-12-21); a notice has no Mark read button of its own. An unread notice
+  says so when pointed at, and can be marked from the keyboard with Enter or Space. A click on one of its links marks
+  it too. **(call)** The buttons at the head of a group and "Mark all read" stay.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
   unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
 - Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread

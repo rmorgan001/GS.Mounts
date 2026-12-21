@@ -704,7 +704,7 @@
   <data name="HintAckAll" xml:space="preserve"><value>确认所有通知</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>从列表中移除已解决的通知</value></data>
   <data name="HintAckMount" xml:space="preserve"><value>确认该赤道仪的通知</value></data>
-  <data name="HintAck" xml:space="preserve"><value>确认此通知</value></data>
+  <data name="HintAck" xml:space="preserve"><value>点击将此通知标为已读</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>确定执行</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>关闭且不执行任何操作</value></data>
   <data name="HintLanguage" xml:space="preserve"><value>以{0}显示页面</value></data>
@@ -2332,7 +2332,7 @@
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>缩小列表范围</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>第一个列表将通知限定为服务器或某台赤道仪。第二个将其限定为某一严重程度，从“信息”到“严重”。</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。其下，“标为已读”会把它移出“未读”，“转到 GS Mount 1”会打开该赤道仪，“查看当时日志”会在事发时刻打开“日志”页。</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它移出“未读”。其下，“转到 GS Mount 1”会打开该赤道仪，“查看当时日志”会在事发时刻打开“日志”页。</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>按赤道仪分组的通知</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>通知按所属的赤道仪或服务器分组。组首的“标为已读”会把该赤道仪的所有通知标为已读。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>

@@ -1072,6 +1072,8 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .alert-row.error, .alert-row.critical { border-left-color: var(--red); }
 .alert-row.critical .alert-severity { color: var(--red); font-weight: 700; }
 .alert-row.resolved, .alert-row.seen { opacity: .65; }
+.alert-row.unread { cursor: pointer; }
+.alert-row.unread:hover { background: var(--panel-raised); }
 .alert-row p { margin: 2px 0; overflow-wrap: anywhere; }
 .alert-details { color: var(--mare); font-family: var(--font-code); font-size: .8em; }
 .alert-line, .alert-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }

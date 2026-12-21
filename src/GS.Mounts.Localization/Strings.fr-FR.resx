@@ -704,7 +704,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintAckAll" xml:space="preserve"><value>Acquitter tous les avis</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Retirer de la liste les avis résolus</value></data>
   <data name="HintAckMount" xml:space="preserve"><value>Acquitter les avis de cette monture</value></data>
-  <data name="HintAck" xml:space="preserve"><value>Acquitter cet avis</value></data>
+  <data name="HintAck" xml:space="preserve"><value>Cliquer pour marquer cet avis comme lu</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Oui, le faire</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Fermer sans rien faire</value></data>
   <data name="HintLanguage" xml:space="preserve"><value>Afficher les pages en {0}</value></data>
@@ -2332,7 +2332,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Restreindre la liste</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>La première liste limite les notifications au serveur ou à une monture. La seconde les limite à une gravité, de Information à Critique.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Lire une notification</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. En dessous, « Marquer comme lu » la retire de Non lues, « Aller à GS Mount 1 » ouvre cette monture et « Journaux à ce moment » ouvre la page Journaux à l’instant où elle s’est produite.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. Un clic sur une notification la retire de Non lues. En dessous, « Aller à GS Mount 1 » ouvre cette monture et « Journaux à ce moment » ouvre la page Journaux à l’instant où elle s’est produite.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Les notifications par monture</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Les notifications sont regroupées sous la monture à laquelle elles appartiennent, ou sous le serveur. « Marquer comme lu » en tête d’un groupe marque toutes les notifications de cette monture.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Faire le ménage</value></data>
