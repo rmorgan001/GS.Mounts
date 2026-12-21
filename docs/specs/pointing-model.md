@@ -75,6 +75,8 @@ The reviewer did not check the UI, FlipCard, PolarTab or PEC code in detail; tho
 
 **Seventh pass (revision 2.4).** The drift reference’s uncertainty limit is absolute (1′), not relative to the slope, so the small final residual can be used (section 6.5). A frame that never reached Fitted and is Uncertain resolves by an IH/ID-only self-consistency check instead of starting a new frame at every connect (section 7.4). CH and NP have sign definitions (section 5). The clean-exit flag is also set on logoff, shutdown, service stop and update restart (section 10). The CH/NP prior width is a new open decision with a Monte Carlo gate, D9 (section 17).
 
+**Eighth pass (revision 2.5).** An independent review by a second model, checked against the code, found four blockers and a longer list of smaller faults; this revision addresses them. (1) Fitted no longer needs all six terms: a single-target night cannot separate IH, CH and NP, so Fitted needs only the four-term set {IH, ID, MA, ME} and CH and NP stay at their priors (sections 6.2, 6.5). (2) The correlation test no longer applies to IH and ID, and both pier sides are the stated cure for the strong IH–CH and ID–ME correlations (sections 6.3, 6.4). (3) The drift cross-check is made in drift-rate space, with the refraction bias, because the drift card gives no signed result (section 6.5). (4) The connect and power-loss rules now say what the code does today and what must change (section 3.3). Also: prior statistics, the 30′ cap exempting IH and ID, Suspect and Uncertain exits, one χ² test instead of stacked 2σ tests, robust-scale floors, the capture design, refraction routine, Stage 2 transform directions, move-detection direction, clean-flag clearing, and systematic noise. Several figures quoted from the review (condition numbers, correlations, the 3.9′ refraction bias, the TPOINT sign recollection) are from its own scripts and memory, not yet checked here; each has a test or release gate.
+
 ## 1. Purpose and scope
 
 Stage 1 keeps every sync as a measurement and fits a small physical model of the mount’s pointing errors to them, **for display only**.
@@ -115,9 +117,9 @@ Today `MountSync` redefines the axis positions (on Sky-Watcher it rewrites the c
 ### 3.1 Raw coordinates
 
 1. **Unwrapped counts.** For each axis the driver reports the controller count c and the counter modulus M (2²⁴ for Sky-Watcher). The frame keeps an unwrapped count U (`long`): on each read, U ← U + wrap(c − c\_previous), where wrap maps into (−M/2, M/2\]. Rollover therefore never makes a jump.
-2. **Every counter write updates the offset.** Syncs are not the only thing that rewrites the position counters: `SyncToAltAz`, ReSync to home, ReSync to park and auto-home do too. The frame hooks the one place all of them go through, the `redefine` callback of `MountSync` and the ReSync path in `PointingLayer`, not `ToEquatorial`. Each write reports the counts just before and just after it, and the frame adds the change to an accumulated offset O (`long`, steps) for that axis: O ← O + (c\_after − c\_before). Offsets are never kept as degrees. A counter write that doesn’t come through this hook (a driver or controller doing it on its own) sets the integrity to Uncertain.
+2. **Every counter write updates the offset.** Syncs are not the only thing that rewrites the position counters: `SyncToAltAz`, ReSync to home, ReSync to park and auto-home do too. The frame hooks the one place all of them go through, the `redefine` callback of `MountSync` and the ReSync path in `PointingLayer`, not `ToEquatorial`. Each write reports the counts just before and just after it, and the frame adds the change to an accumulated offset O (`long`, steps) for that axis: O ← O + (c\_after − c\_before). Offsets are never kept as degrees. A counter write that doesn’t come through this hook (a driver or controller doing it on its own) sets the integrity to Uncertain. **How the counts are known without extra reads (revision 2.5).** Reading the controller before and after costs serial round-trips inside the sync and would break the 1 ms budget, so c\_before is the `stopped` reading `MountSync.Apply` already holds (for the ReSync and `Start()` paths, the position read as the first step of the write), and c\_after is the value the write sets. **Detecting an unhooked write.** Between two reads the unwrapped count may change by at most the mount’s maximum slew rate × the elapsed time plus a margin; a larger change that no hooked write explains sets Uncertain. Without this test the rule above could never fire. **Modulus.** The driver states each axis’s modulus and count representation and the engine never assumes 2²⁴: Sky-Watcher counts are 24-bit, but in the advanced-positioning mode positions are signed 32-bit values scaled by the resolution. A new driver member provides it.
 3. **Which reading is which.** `MountSync.Apply` reads the position twice: `current` before stopping the axes (when the sync’s sidereal time was taken), and `stopped` after the axes have stopped (up to 5 s later), just before writing. The **measurement** uses `current`, which matches the target’s time. The **offset** uses `stopped` as c\_before, since that is what the write replaces.
-4. **Raw count** = U − O. **Raw angle** = (U − O − R) · 2π / stepsPerRev, where R is the frame’s reference count, fixed when the frame starts.
+4. **Raw count** = U − O. **Raw angle** = (U − O − R) · 2π / stepsPerRev, where R is the frame’s reference count: the count the geometry maps to its zero angle, recorded in the frame when it starts so a later setting change can’t move it silently.
 5. **Meridian flips** are ordinary axis motion: the counts change continuously and the raw frame is never re-based at a flip. The flip appears only in the mechanical mapping (section 2).
 6. Frame id, U, O, R, the last counts read and the integrity state are written together in one atomic write (section 10) after each counter write, at park, and at disconnect.
 
@@ -144,22 +146,24 @@ Today `MountSync` redefines the axis positions (on Sky-Watcher it rewrites the c
 | Two consecutive sync predictions agree (below) while Uncertain | **Valid**; provisional points join the fit |
 | Move detection fires (section 7.4) | **Uncertain**, then **Invalid** if unanswered (section 11) |
 
+**Connect order, and what the code does today (revision 2.5).** `PointingLayer.Start()` writes the position counters at every connect: to the park position when the mount is parked, or to the home position when both counters are within 0.1° of zero, through the same `Redefine` that syncs use. At initialisation the Sky-Watcher driver silently re-energises an axis that has lost power; the “lost power” text exists only in the mid-session line check (`MountLost`), not at connect. So as the code stands the first three rows above have no input, and a power-cycled parked mount would be rewritten to its park position “through the hook” and stay Valid, with wrap(0 − c\_previous) added as if it were motion. Required: (1) the driver reports at initialisation whether an axis was un-initialised or the counters read zero (a new member; “not reported” keeps integrity Uncertain, as D8 says); (2) the connect rules above are evaluated before `Start()` writes anything; (3) `Start()`’s write is then a hooked write like any other and updates the offset, except that when the connect rule gave Invalid or a lost-power Uncertain, the reference is re-established from the written position and no offset is computed from the pre-write counts. A mid-session power loss (the `IOException` from `MountLost`) is handled the same way at the next connect.
+
 **Manual movement while disconnected.** Motor moves (a hand controller, another program) change the counts and are caught by the parked-counts check above. Moving the telescope by hand with clutches released, or clutch slip, changes nothing the controller can report (assumption A2); it is detected only by sync predictions (section 7.4). The Portable / Permanent pier setting is therefore one input among several, never the only test of validity.
 
-**Resolving Uncertain.** The first two included syncs after entering Uncertain are predicted with the last valid fit. If both on-sky prediction errors are under max(3 × prediction RMS, 120″), the state becomes Valid. If both exceed it in directions within 45° of each other, move detection runs (section 7.4). Otherwise one more sync decides.
+**Resolving Uncertain.** The first two syncs after entering Uncertain (kept as `provisional`) are predicted with the last valid fit. If both on-sky prediction errors are under max(3 × prediction RMS, 120″), the state becomes Valid. If both exceed it with their mechanical (Δh, Δδₘ) errors in directions within 45° of each other, move detection runs (section 7.4); the mechanical frame is used because the on-sky eₓ changes sign with the pier side, so a clutch slip seen on opposite sides would point 180° apart. Otherwise the test repeats on the last two syncs, each new sync replacing the older; if no two consecutive syncs agree after 4 provisional syncs, the frame becomes Invalid and a new frame starts.
 
 **Acceptance**: reconnecting a parked, powered mount keeps the frame; a power cycle on a Portable model starts a new one; rollover of the 24-bit counter in the simulator gives continuous raw angles; a meridian flip gives no step in raw counts; frame id, offsets and counts are always consistent after a crash mid-write (section 10).
 
 ## 4. Measurement record for each sync
 
-A measurement is captured inside `MountSync.Apply` for `ToEquatorial` syncs only, after all checks pass. Its raw position is the **`current`** reading taken before the axes stop, which is the same moment as the sync’s sidereal time; the later `stopped` reading is used only for the offset (section 3.1). `SyncToAltAz` and the ReSync paths update the offset but make no measurement. Refused syncs and syncs while the server switch is off make no record. Capturing is a copy of values already in hand; the fit runs later on the engine’s own thread (section 9), so a sync is not slowed.
+A measurement is captured inside `MountSync.Apply` for `ToEquatorial` syncs only, after the write has succeeded. Its raw position is the **`current`** reading taken before the axes stop, which is the same moment as the sync’s sidereal time; the later `stopped` reading is used only for the offset (section 3.1). `SyncToAltAz` and the ReSync paths update the offset but make no measurement. Refused syncs and syncs while the server switch is off make no record. Capturing is a copy of values already in hand; the fit runs later on the engine’s own thread (section 9), so a sync is not slowed. Capture comes after the write, not after the checks: `StopAxes` and the write can both throw and `Apply` rolls back on a partial failure; a rolled-back sync makes no record, and an exception anywhere in it sets integrity Uncertain, since the controller may have been written. `Apply` today holds neither the sidereal time, the topocentric target nor the source and client name, and `PointingLayer.Sync` is not given the client name; they reach the capture through an additive, optional context object that changes no behaviour (section 15.5).
 
 | Field | Type / unit | Value |
 | --- | --- | --- |
 | `id` | GUID | Unique per measurement |
 | `utc` | ISO 8601 | Time of the sync |
 | `frameId` | GUID | Frame it belongs to |
-| `lastRad` | radians | Local apparent sidereal time used by the sync |
+| `siderealRad` | radians | Local apparent sidereal time (the LAST of section 2) used by the sync |
 | `targetClient` | RA hours, Dec degrees | As the client sent them |
 | `targetTopocentric` | radians | α, δ the sync used (`ToTopocentric`) |
 | `rawCounts` | steps (`long`) | U − O for both axes (section 3) |
@@ -168,6 +172,7 @@ A measurement is captured inside `MountSync.Apply` for `ToEquatorial` syncs only
 | `pierSide` | ASCOM value | As reported at the time |
 | `altAz` | degrees | Target altitude and azimuth |
 | `atmosphere` | °C, hPa, %, source | Section 8 |
+| `targetRefracted` | bool | True when the conversion `PointingLayer` actually performed for this sync applied refraction (section 8) |
 | `refraction` | arcsec | Correction applied, and the formula version |
 | `source` | enum + text | `ascom` (with client name if known), `webUi`, `phone`, `mountApi` |
 | `uncertaintyArcsec` | arcsec | From the source default (section 7.1) unless the caller provides one |
@@ -194,7 +199,7 @@ Six terms with TPOINT’s names. Values are small angles: radians in the engine,
 
 ### 5.1 Equations
 
-With h and δ the mechanical coordinates (hₘ, δₘ) and errors defined as in section 2:
+With h and δ the **target’s** mechanical coordinates (hₘ, δₘ), the true position and not the raw reading, and errors defined as in section 2:
 
 ```latex
 \Delta h = IH + CH\sec\delta + NP\tan\delta + (MA\cos h + ME\sin h)\tan\delta
@@ -228,7 +233,7 @@ The polar terms come from tilting the pole by a small vector: ME towards the zen
 - Every value is checked finite before it enters the design matrix; a non-finite row excludes the measurement with reason `invalid` and logs it.
 - Columns are scaled to unit length before solving (section 6), and the scale is undone for reporting.
 - The arcsecond factor is 206264.806247; no single-precision arithmetic anywhere in the engine.
-- **Small-angle validity**: the equations are first order and hold for terms up to a few tens of arcminutes. If any fitted term exceeds 30′, or MA/ME together exceed 30′, the status cannot rise above Fitted and the card says “Polar error over 30′ — figures are approximate; use the pole-star clock or drift alignment first”. A portable mount a degree off the pole will show a growing leftover pattern, which is expected.
+- **Small-angle validity**: the equations are first order and hold for terms up to a few tens of arcminutes. If any fitted CH, NP, MA or ME exceeds 30′, or MA/ME together exceed 30′ (IH and ID are exempt: they are offsets of the raw angles, exact rather than small, and routinely degrees after an eyeballed home position), the status cannot rise above Fitted and the card says “Polar error over 30′ — figures are approximate; use the pole-star clock or drift alignment first”. A portable mount a degree off the pole will show a growing leftover pattern, which is expected.
 
 **Acceptance**: from noise-free synthetic data generated with these equations (any mix of the six terms up to 30′ each, both pier sides, Dec from −30° to +85°), the fit recovers every term within 0.1″. Against the simulator’s exact geometry (section 15) the equations are only first order, so the tolerance scales with what they leave out: (a) with every term up to 2′ and Dec from −30° to +70°, every recovered term is within 1″ of the injected value; (b) for larger terms or Dec up to +85°, the test first computes the model error directly, as the largest difference between the exact geometry and the first-order equations at the test’s own points, and every recovered term must be within 1″ + 2 × that model error. That error is about 16″ for 30′ terms, multiplied by tan δ near the pole, which is also why section 5.3 caps the status above 30′. A test that passes only by widening (b) beyond this formula is a failure.
 
@@ -241,7 +246,7 @@ The polar terms come from tilting the pole by a small vector: ME towards the zen
 - **Method**: singular value decomposition of the scaled design matrix. Normal equations (AᵀA) are never formed. SVD gives the solution, the rank and the condition number in one step. The engine references only the .NET base library, which has no SVD, so the solver is self-written: a one-sided Jacobi (Hestenes) SVD, which is short, numerically robust and fast for six columns and a few hundred rows. No third-party maths package is added. Its results are checked against reference solutions computed offline with LAPACK (NumPy’s numpy.linalg.lstsq and svd), checked into the test project as fixture files together with the script that made them; solutions must match within 1e−9 relative, singular values within 1e−10 relative. A QR solve may be used for speed only if it passes the same fixtures.
 - **Rank**: singular values below max(rows, columns) · machine epsilon · largest singular value count as zero. A rank-deficient term set is never reported as a solution.
 - **Normalised condition number** = largest ÷ smallest singular value of the column-scaled matrix.
-- **Covariance** C = s² VΣ⁻²Vᵀ (unscaled back to arcsec²), with s² the weighted residual variance over degrees of freedom (2n − p). With fewer than 4 degrees of freedom, no uncertainties are reported and no term counts as determined.
+- **Covariance and priors**: s² is the weighted residual variance of the **data rows** over degrees of freedom (2n − p, n included measurements, p fitted terms), found first. The data rows are then rescaled by s (their σ become s·σ) and the fit is solved again with the CH/NP prior rows left in absolute units, so a mount that scatters less than its stated σ does not shrink the priors with it (a true scatter of 2″ against σ = 10″ would otherwise report a 15′ prior as 3′). The covariance of that solve (unscaled back to arcsec²) is the reported one. With fewer than 4 degrees of freedom, no uncertainties are reported and no term counts as determined.
 - **Outputs** for every fit: rank, condition number, values, standard errors, the full covariance and correlation matrices, weighted and unweighted RMS (total, RA, Dec), per-measurement eₓ/eᵧ residuals and robust weights, degrees of freedom.
 
 ### 6.2 Which terms are fitted
@@ -252,12 +257,14 @@ Term sets are tried in order: {IH, ID} → {IH, ID, MA, ME} → all six. **Prior
 
 **Which standard error the determined test uses.** Rank, condition number and the term-set choice come from the data-only solve, as above, and so do the correlation and leave-one-out tests. The *standard-error* test (under 60″) uses the reported, prior-inclusive standard error, the same one the headline shows. When the data can only support four terms, the data-only standard error of MA and ME ignores what CH and NP could be doing; the prior-inclusive one doesn’t, so MA and ME are never called determined on a smaller ± than the user sees. CH and NP themselves count as determined only when they are in the data-only term set and pass all three tests.
 
+**What Fitted needs (revision 2.5).** On the on-sky equations the IH, CH and NP columns are cos δ, 1 and sin δ, which are constants for a single target on one pier side, so six terms are not solvable from one target (a review run gave a condition number of about 1e150), and a second pier side of the same target separates IH but leaves CH and NP degenerate. A portable night on one target is the case Polar Trusted exists for, so Fitted cannot need six terms. Fitted needs only that the term set chosen from the data-only solve include {IH, ID, MA, ME}: full rank, condition number under 1,000, at least 5 included measurements and 4 or more degrees of freedom. Terms outside the set (CH and NP when the data can’t separate them) are not fitted from data: they sit at their priors, are shown as “carried forward” or “not fitted”, and are never determined. Predictions, move detection and Polar Trusted key off this Fitted status. Collecting means even the four-term set is not supported, for example because the hour-angle span is short.
+
 ### 6.3 Three levels, kept apart
 
 | Level | Means | Test |
 | --- | --- | --- |
 | **Solvable** | A unique solution exists | Full rank for the term set; at least 3 included measurements for six terms (zero degrees of freedom, so no uncertainties). Shown as estimates (“≈”), and the status stays Collecting until Fitted |
-| **Term determined** | This one term is pinned down | Status at least Fitted (4 or more degrees of freedom); standard error under 60″; absolute correlation with every other fitted term under 0.95; every leave-one-out refit stays within 2 standard errors; MA and ME also need an hour-angle span of at least 3 h |
+| **Term determined** | This one term is pinned down | Status at least Fitted (4 or more degrees of freedom); the term is in the data-supported set; prior-inclusive standard error under 60″ (section 6.2); for CH, NP, MA and ME, absolute correlation with each other of these under 0.95 (IH and ID are exempt: the standard error already carries their correlation, and a correlation of 0.99 with a good standard error is not a failure; the cure is a point on the other pier side, section 6.4); every leave-one-out refit stays within 2 standard errors; MA and ME also need an hour-angle span of at least 3 h |
 | **Measurement Trusted** | The whole model is fit to report as a measurement | All the conditions in 6.5 |
 
 A solvable system is never shown as trustworthy; three measurements make six terms solvable but not determined.
@@ -266,32 +273,34 @@ A solvable system is never shown as trustworthy; three measurements make six ter
 
 | Pair | When it is strong | Measurement that breaks it |
 | --- | --- | --- |
-| IH – CH | All measurements near the equator (cos δ ≈ 1) | Points above Dec +50° or below −30° |
+| IH – CH | All measurements near the equator (cos δ ≈ 1), or all on one pier side | A point on the other pier side (there cos δₘ is negative while CH’s column is still 1), or Dec above +50° or below −30° |
 | CH – NP | All measurements near the pole (sin δ ≈ 1) | Points near the equator |
 | NP – MA/ME | Narrow hour-angle spread | Points 3 h or more either side of the meridian |
-| ID – ME | Narrow hour-angle spread | As above |
+| ID – ME | Narrow hour-angle spread, or all on one pier side | Points 3 h or more either side of the meridian, or a point on the other pier side (cos hₘ changes sign there) |
 
-The card names the strongest correlation over 0.9 and the measurement that would break it.
+The card names the strongest correlation over 0.9 and the measurement that would break it. A review run found that one pier side alone, even over Dec −30° to +70° and 8 h, can leave IH–CH near −0.99 and ID–ME near −0.94, while the same points split across both sides gave every correlation under about 0.5. So “both pier sides” is the card’s standing advice and a condition of Measurement Trusted (section 6.5); the figures are checked in section 15.1.
 
 ### 6.5 Status levels
 
 | Status | Set when |
 | --- | --- |
-| **Collecting** | The six-term set is not yet solvable |
-| **Fitted** | Six terms solvable with at least 5 included measurements (4 or more degrees of freedom), so the RMS and standard errors mean something; some terms may still be estimates |
-| **Measurement Trusted** | At least 12 included valid measurements; hour-angle span ≥ 4 h; declination span ≥ 40°; all six terms determined; condition number < 100; post-fit RMS < 60″; prediction RMS < 60″ over the last 10 predictions; MA and ME agree with a drift-alignment result for this frame within 2 combined standard errors; and, for a Permanent pier model only, every term agrees across at least two sessions of this frame within 2 combined standard errors. A Portable model starts a new frame at nearly every setup, so it relies on the drift agreement instead and can reach Measurement Trusted within one session |
-| **Suspect** | Two prediction misses in a row over 3× the prediction RMS; or post-fit RMS more than doubled since the previous fit; or integrity Uncertain |
+| **Collecting** | The four-term set {IH, ID, MA, ME} is not yet supported by the data (section 6.2) |
+| **Fitted** | The data-supported term set includes at least {IH, ID, MA, ME}, with at least 5 included measurements (4 or more degrees of freedom), so the RMS and standard errors mean something; CH and NP are fitted only if the data supports them, and some terms may still be estimates |
+| **Measurement Trusted** | At least 12 included valid measurements, with at least 3 on each pier side; hour-angle span ≥ 4 h; declination span ≥ 40°; all six terms determined; condition number < 100; post-fit RMS < 60″; prediction RMS < 60″ over the last 6 predictions (a frame reaches Fitted at 5 measurements, so 12 give 7); MA and ME agree with the drift reference (below); and, for a Permanent pier model only, every determined term agrees across at least two sessions of this frame. Each agreement is **one combined χ² test** per comparison at the 99% level (over MA and ME for the drift reference; over the determined terms across sessions), not a separate 2σ test per term: eight stacked 2σ tests would fail a perfect mount about 30% of the time. A Portable model starts a new frame at nearly every setup, so it relies on the drift agreement instead and can reach Measurement Trusted within one session |
+| **Suspect** | A flag on a Fitted or higher model. Set by: two prediction misses in a row, each over max(3 × prediction RMS, 120″) (the floor keeps periodic error alone from tripping a tight model); or post-fit RMS more than doubled and up by over 30″ since the previous fit, with at least 8 degrees of freedom; or integrity Uncertain. Predictions continue while it is set, because they are how it clears: it is cleared when integrity is Valid, the next 2 predictions are both under that limit and the RMS test no longer holds |
 | **Correction Eligible** | Stage 2 only. The field exists in results and files and is always false in Stage 1 |
 
-**Polar Trusted.** Measurement Trusted needs all six terms from this frame’s data and a 40° declination spread, which a portable night on one target almost never has. So MA and ME have a level of their own, **Polar Trusted**, reached when all of these hold: integrity Valid; MA and ME determined (prior-inclusive standard error under 60″, section 6.2); hour-angle span at least 3 h; at least 8 included data measurements; prediction RMS under 60″ over the last 5 predictions; and agreement with this frame’s drift reference (below) within 2 combined standard errors. Polar Trusted says nothing about CH, NP, IH or ID. Measurement Trusted implies Polar Trusted. Like every threshold, these are settings.
+**Polar Trusted.** Measurement Trusted needs all six terms from this frame’s data and a 40° declination spread, which a portable night on one target almost never has. So MA and ME have a level of their own, **Polar Trusted**, reached when all of these hold: integrity Valid; MA and ME determined (prior-inclusive standard error under 60″, section 6.2); hour-angle span at least 3 h; at least 10 included data measurements (so that 5 predictions exist); prediction RMS under 60″ over the last 5 predictions; and agreement with this frame’s drift reference (below), by the χ² test above. Polar Trusted says nothing about CH, NP, IH or ID. Measurement Trusted implies Polar Trusted. Like every threshold, these are settings.
 
 A session is a run of measurements with no gap over 6 hours. Spans are measured on the circle (hour angle) and as max − min (declination). All thresholds are settings with these defaults, to be confirmed with simulator and real data.
 
-**Drift alignment and pole adjustment.** Drift alignment exists to move the pole, and moving it changes MA and ME. In a normal portable night the user drift-aligns first and then images for hours, so the drift reading taken before the adjustment belongs to a frame with no syncs and can’t be compared with anything. Instead: when the user adjusts the pole (the drift helper’s adjust step is confirmed, or **Pole adjusted** is pressed on the card), a new frame starts with reason `poleAdjusted`, CH and NP carried forward. The drift card’s **final residual**, measured after the last adjustment and before imaging, is stored as that new frame’s drift reference. MA and ME fitted from the night’s syncs in that frame are compared with it within 2 combined standard errors. Only a residual measured after the last adjustment counts; pressing Pole adjusted again discards it until a new residual is measured.
+**Drift alignment and pole adjustment.** Drift alignment exists to move the pole, and moving it changes MA and ME. In a normal portable night the user drift-aligns first and then images for hours, so the drift reading taken before the adjustment belongs to a frame with no syncs and can’t be compared with anything. Instead: when the user adjusts the pole (the drift helper’s adjust step is confirmed, or **Pole adjusted** is pressed on the card), a new frame starts with reason `poleAdjusted`, CH and NP carried forward. The drift card’s **final residual**, measured after the last adjustment and before imaging, is stored as that new frame’s drift reference. MA and ME fitted from the night’s syncs in that frame are compared with it as in the next paragraph. Only a residual measured after the last adjustment counts; pressing Pole adjusted again discards it until a new residual is measured.
 
-**Comparing the drift figure with MA and ME.** The drift card reports the polar axis’s azimuth and altitude error in knob words (“turn east”, “raise”). For the comparison both are converted to signed figures first: azimuth error A, positive when the polar axis points east of the elevated pole, and altitude error E, positive when it points above it. Then MA = A and ME = E in the northern hemisphere, matching section 5’s meaning of MA > 0 (east) and ME > 0 (above). In the southern hemisphere the same words apply relative to the south celestial pole, and the mapping comes from the D2 derivation, not from a guess; the D2 release gate checks it in the simulator.
+**Comparing the drift figure with MA and ME (revised in 2.5).** The drift card’s result is not signed: its polar error in arcminutes is never negative (`PolarError.Arcminutes`), the sign of a drift sample depends on the camera, and direction comes from a nudge test (keep turning, turn the other way). There are no “turn east, raise” figures to convert, and the card’s division by cos Dec does not follow from section 5, where eᵧ = ME cos h − MA sin h has no declination dependence. So the comparison is made in **drift-rate space**, where no sign is needed. From the fitted MA and ME predict the declination drift rate at the drift star’s hour angle and declination, |dδ/dt| = ω |ME sin h + MA cos h| (ω the sidereal rate; the time derivative of eᵧ), plus the refraction-rate term below, and compare it with the measured |slope| ± `SlopeStandardError` of the drift run (`DriftFit` already has it). The two stars of the drift method (altitude and azimuth) are two comparisons, joined in the one χ² test; the star away from the meridian also picks up MA cos h, which the formula includes. A signed comparison needs the Drift alignment card to report the sign, which is a change to be specified with that card; until then the test is sign-blind and cannot tell MA from −MA, and the card says so. In the southern hemisphere the formula comes from the D2 derivation, and the D2 release gate checks it in the simulator.
 
-The drift card must also give an uncertainty. Each drift axis is a straight-line fit of PHD2’s declination drift against time, so the standard error of its slope, converted to arcminutes with the same geometry, is the drift figure’s standard error. If a run is too short or too noisy to give one (fewer than 20 guide steps, or a standard error above 1′; the limit is absolute, a setting, and not a fraction of the slope, because the final residual after adjusting is small by design, so its slope is near zero and a relative test would reject exactly the reading this reference needs), the drift result is shown but can’t be used as a drift reference. The combined standard error is √(model SE² + drift SE²).
+**Refraction in the drift reference.** A nulled drift is nulled on the refracted sky, while MA and ME refer to the true pole. A review estimated the effect at about 3.9′ of equivalent ME at latitude 45° and an hour angle of ±4 h (altitude about 21°), so a “final residual ≈ 0” reference would reject a correct model. The predicted rate therefore includes a refraction-rate term, computed with the routine of section 8 at the star’s altitude, and the reference is the measured rate, not zero. The derivation goes in the derivation note and the size is checked in the simulator with refraction on.
+
+The drift card must also give an uncertainty. Each drift axis is a straight-line fit of PHD2’s declination drift against time, so the standard error of its slope, converted to arcminutes with the same geometry, is the drift figure’s standard error. If a run is too short or too noisy to give one (fewer than 20 guide steps, or a standard error above 1′; the limit is absolute, a setting, and not a fraction of the slope, because the final residual after adjusting is small by design, so its slope is near zero and a relative test would reject exactly the reading this reference needs), the drift result is shown but can’t be used as a drift reference. The predicted rate’s standard error comes from the MA/ME covariance, and the comparison uses √(predicted-rate SE² + drift SE²).
 
 **Measurement Trusted never means the model may change pointing.**
 
@@ -307,22 +316,23 @@ Every measurement is kept forever (until its model or frame is deleted by the us
 | Web UI or phone sync | 60″ | Usually centring by eye |
 | Mount API sync | 10″ | Scripts and tools |
 
-Defaults are settings; a per-client override list (by ASCOM client name) can set, for example, 5″ for a known plate-solving app. No σ below 2″ is used.
+Defaults are settings; a per-client override list (by ASCOM client name) can set, for example, 5″ for a known plate-solving app. No σ below 2″ is used. **Systematic noise.** Periodic error (about ±15″ for a typical worm, correlated over minutes) and declination backlash after GoTos from different directions (up to arcminutes) are the main noise in eₓ and eᵧ and are not independent between syncs, so standard errors from independent σ are optimistic. A **systematic noise floor** (a setting, default 15″, provisional) is added in quadrature to every measurement’s σ. The “within 30% of the scatter” test of section 15.1 applies to independent noise only; a second run with injected periodic error and backlash checks that the floor keeps the reported standard errors from being more than 2× too small.
 
 ### 7.2 Robust fitting
 
 - Iteratively reweighted least squares around the SVD solver of section 6.
 - **Huber** weights by default (tuning constant 1.5); **Tukey biweight** (4.685) as a setting.
-- RA and Dec residuals are standardised **separately**: each divided by the measurement’s σ and by its own robust scale (1.4826 × median absolute deviation of that axis).
-- Until 8 measurements are included, the robust scale is fixed at max(σ, 30″), so a few bad early points can’t set the scale.
+- RA and Dec residuals are standardised **separately**: each is divided by the measurement’s σ to give z, then by that axis’s robust scale s\_r, in σ units: s\_r = max(1.4826 × median absolute deviation of z, 0.5). The floor keeps a noise-free run (simulator, synthetic data) from collapsing the scale to zero and making every weight arbitrary or NaN.
+- Until 8 measurements are included, s\_r is fixed at max(1, 30″ ÷ σ), so a few bad early points can’t set the scale.
+- Huber weight w = min(1, c / |u|) with u = z / s\_r and c = 1.5, or Tukey’s biweight with c = 4.685. The two weight curves differ, so the outlier limit below is stated in scale units, not as a weight.
 - Stop when no weight changes by more than 1e−4, or after 20 iterations (logged if reached).
 
 ### 7.3 Exclusion rules
 
 | Rule | Reason recorded | Undoable by user |
 | --- | --- | --- |
-| Error over max(10′, 6 × robust scale) from the current robust fit with the largest determined term set, the measurement itself left out (needs at least 6 included measurements). With fewer, only errors beyond the sync size limit, or 5° when that limit is off, count as gross. A real polar error of 30′ or more is absorbed by MA and ME in that fit, so it is never mistaken for a gross error | `gross` | Yes |
-| Leave-one-out robust weight under 0.1 in either axis (needs at least 8 included measurements) | `outlier` | Yes |
+| Error over max(10′, 6 × s\_r × σ) from the current robust fit with the largest determined term set, the measurement itself left out (needs at least 6 included measurements). With fewer, only errors beyond the sync size limit, or 5° when that limit is off, count as gross. A real polar error of 30′ or more is absorbed by MA and ME in that fit, so it is never mistaken for a gross error | `gross` | Yes |
+| Leave-one-out standardised residual |z| / s\_r over 4 in either axis, a setting and the same for Huber and Tukey (a weight under 0.1 would mean 15 scale units for Huber but 3.9 for Tukey); needs at least 8 included measurements | `outlier` | Yes |
 | User excludes it | `user` | Yes |
 | Target below the lowest altitude setting | `belowAltitude` | No (change the setting) |
 | Polar distance under 0.5° | `nearPole` | No |
@@ -343,7 +353,7 @@ Defaults are settings; a per-client override list (by ASCOM client name) can set
 | **Isolated bad sync** | One measurement far off; its neighbours fit | Down-weighted and, if needed, excluded as `outlier` |
 | **Systematic model error** | Residuals trend with h or δ (absolute correlation over 0.6 across 10 or more measurements), stable over time | Not outliers. Card shows “Unmodelled pattern — possibly flexure” with the residual plots; nothing excluded |
 | **Mechanical configuration change** | New measurements need different CH/NP while MA/ME fit as before (a refit on the newest 6 differs from the model by over 3 standard errors in CH or NP only) | Card asks “Telescope changed or re-seated?” and offers **Switch model**. Never switches by itself |
-| **Position reference change** | The first 2 syncs after connecting, or 2 in a row at any time, both miss their prediction by over max(3 × prediction RMS, 120″) in directions within 45° of each other. The 120″ floor keeps normal night-to-night jitter on a well-fitted mount from triggering it | Integrity becomes Uncertain and move detection runs: prompt “Looks like the mount was moved or re-aligned”; if unanswered after 2 more disagreeing syncs, a new frame starts (section 11) |
+| **Position reference change** | The first 2 syncs after connecting, or 2 in a row at any time, both miss their prediction by over max(3 × prediction RMS, 120″) in mechanical (Δh, Δδₘ) directions within 45° of each other (not the on-sky eₓ, whose sign flips with the pier side). The 120″ floor keeps normal night-to-night jitter on a well-fitted mount from triggering it | Integrity becomes Uncertain and move detection runs: prompt “Looks like the mount was moved or re-aligned”; if unanswered after 2 more disagreeing syncs, a new frame starts (section 11) |
 
 **When move detection runs.** Move detection compares a sync with the model’s prediction, so it needs a prediction worth trusting. Before the model reaches Fitted there is none (prediction rules, section 13), and a miss can’t be told apart from an unfinished fit.
 
@@ -352,7 +362,7 @@ Defaults are settings; a per-client override list (by ASCOM client name) can set
 | Collecting (any integrity) | Off. Measurements are still recorded. Card and log: “Move detection unavailable: model not yet fitted” |
 | Fitted or Measurement Trusted, integrity Valid | On, using the current fit and its prediction RMS. Until 3 predictions exist the threshold is the 120″ floor alone |
 | Integrity Uncertain, the frame reached Fitted while Valid | Only the Resolving Uncertain check of section 3.3, using the last fit made while integrity was Valid. The model is not treated as reliable: new points are provisional, status cannot rise, and nothing is reported as a measurement until the frame is Valid again |
-| Integrity Uncertain, the frame never reached Fitted | No prediction exists, so the frame resolves by self-consistency instead of starting a new one at once. New syncs stay provisional and the frame stays open. After 2 provisional syncs, an IH/ID-only fit is made to all the frame’s measurements, the earlier valid ones and the provisional ones together. If every leftover is under max(3σ, 180″) the frame becomes Valid and the provisional points join it; a move between sessions shows as a step between the two groups and fails the test. If any leftover is over it, the frame becomes Invalid and a new frame starts, taking the provisional points with it (CH and NP carried forward). The floor is 180″, not the 120″ of section 7.4, because the IH/ID-only fit also leaves a few arcminutes of any real polar error. A permanent-pier user who never parks therefore keeps one frame across sessions instead of starting a new one at every connect |
+| Integrity Uncertain, the frame never reached Fitted | No prediction exists, so the frame resolves by self-consistency instead of starting a new one at once. New syncs stay provisional and the frame stays open. After 2 provisional syncs, an IH/ID-only fit is made to all the frame’s measurements, the earlier valid ones and the provisional ones together. If every leftover is under max(3σ, 180″) the frame becomes Valid and the provisional points join it; a move between sessions shows as a step between the two groups and fails the test. If any leftover is over it, the frame becomes Invalid and a new frame starts, taking the provisional points with it (CH and NP carried forward). The floor is 180″, not the 120″ of section 7.4, because the IH/ID-only fit also leaves a few arcminutes of any real polar error. A permanent-pier user who never parks therefore keeps one frame across sessions instead of starting a new one at every connect. The test can call an unmoved mount “moved” when its cone or polar error is over about 3′ and the two groups sample different parts of the sky; that fails safe, because the cost is a new frame (continuity lost) and never a false Valid, and how often it happens is part of the acceptance |
 | Integrity Invalid | Off |
 
 A change in whether move detection is available is logged once (`PointingModel|MoveDetection|On` or `Off` with the reason) and shown as a line on the card, never as an alert.
@@ -366,7 +376,7 @@ A change in whether move detection is available is logged once (`PointingModel|M
 The sky is refracted; a sync target may or may not be. Uncorrected, refraction looks like a polar elevation error (it lifts everything towards the zenith), and adding it twice does the same in the other direction. So it is handled explicitly and exactly once.
 
 - **Already refracted?** Each measurement records targetRefracted: true when the conversion PointingLayer actually performed for that sync applied refraction (J2000 coordinate system with Refraction on), false otherwise. It is taken from the call that was made, not worked out afterwards from the settings. The model adds refraction only to measurements where targetRefracted is false; where it is true, the correction recorded is 0 and the routine’s own value is stored for reference only. Changing the slot’s Refraction or coordinate-system setting never alters stored measurements.
-- **Same conventions as GS.Mounts**: refraction is computed by the routine GS.Mounts’ own astronomical transforms already use (the same one behind `DoesRefraction`), never a second formula. The routine’s name and version are stored with each measurement.
+- **Same routine as GS.Mounts, run in the host**: refraction is computed in the host (Core or Infrastructure), never in the engine, which references only the base library. The routine is the one `PointingLayer` already uses on the J2000 path (ASCOM’s `Transform` through `AscomCelestialTransform`), not the separate Meeus refraction class the pole-star clock uses, so one formula serves everywhere. The host hands the engine the corrected target with the correction recorded. The routine’s name and version are stored with each measurement.
 - **Recorded per measurement**: temperature (°C), pressure (hPa), relative humidity (%) when known, the source of each (site setting, standard atmosphere, or a future weather device), target altitude, targetRefracted, and the refraction correction the model applied (arcsec, 0 when the target was already refracted).
 - **Defaults**: the site’s temperature and pressure if set; otherwise 10 °C and pressure from site elevation by the standard atmosphere; humidity 0% when unknown. A measurement on defaults is marked `atmosphereEstimated`.
 - **Applied** to the target before the error is computed, as a correction towards the zenith in (h, δ).
@@ -374,7 +384,7 @@ The sky is refracted; a sync target may or may not be. Uncorrected, refraction l
 - **Low altitude**: measurements below the lowest-altitude setting (default 15°) are excluded (`belowAltitude`). Between that and 30° their σ is multiplied by 1/sin(altitude) / 2 (at least 1), so refraction and seeing errors there carry less weight.
 - **Refraction off** setting stays for users whose plate-solving app already corrects for it; changing it requires a refit and is logged.
 
-**Acceptance**: a simulator run with refraction on in the simulator and off in the model shows a spurious ME of the expected size; with both on, ME is recovered within 2″; with J2000 targets and Refraction on in the slot (target already refracted) plus refraction in the simulator, ME is recovered within 2″ and no correction is applied twice; the same run with targetRefracted wrongly forced false shows the spurious ME of the expected size, so the test can tell the two apart; refitting a stored frame after changing the site temperature gives identical results unless Recompute refraction is chosen.
+**Acceptance**: a simulator run with refraction on in the simulator and off in the model shows a spurious ME within 20% of the first-order equivalent the test computes from the simulator’s own refraction (not a pure ME: about k·cot φ near the pole plus a tan z pattern that may raise “Unmodelled pattern”); with both on, ME is recovered within 2″; with J2000 targets and Refraction on in the slot (target already refracted) plus refraction in the simulator, ME is recovered within 2″ and no correction is applied twice; the same run with targetRefracted wrongly forced false shows the spurious ME of the expected size, so the test can tell the two apart; refitting a stored frame after changing the site temperature gives identical results unless Recompute refraction is chosen.
 
 ## 9. Architecture: standalone engine
 
@@ -435,7 +445,7 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 ### 10.3 Integrity rules
 
 - **Atomic writes**: write `{file}.tmp`, flush to disk, then `File.Replace` onto the real file keeping `{file}.bak`. The previous valid file survives any failed write. Points-log appends are flushed per line; on load a torn last line is dropped and logged. All writes happen on the slot’s worker thread after the sync has returned, never inside the counter write, so the 1 ms sync budget is untouched.
-- **What a crash means**: writing ahead of the counter write would break the sync budget, so the spec does not promise that the frame state on disk matches the controller after a crash. Instead frame.json carries a clean-exit flag, cleared synchronously during connect: before connect returns and before any counter write is allowed, so a crash right after the first sync can’t leave a stale “clean” flag on disk. Connect has no 1 ms budget, so this costs nothing that matters. It is set again at park or disconnect, and on every orderly shutdown of the server: the Windows session ending (logoff or shutdown), a service stop and an update restart, after the axes have been stopped and before the process exits (the same path that raises the “process is ending” notice). If the synchronous write fails, connect still succeeds but the frame is Uncertain. If it is not set at the next connect, the frame is Uncertain and is confirmed by the normal two-sync rule (section 3.3), never silently Valid.
+- **What a crash means**: writing ahead of the counter write would break the sync budget, so the spec does not promise that the frame state on disk matches the controller after a crash. Instead frame.json carries a clean-exit flag, cleared synchronously during connect: before connect returns and before any counter write is allowed, so a crash right after the first sync can’t leave a stale “clean” flag on disk. Connect has no 1 ms budget, so this costs nothing that matters. It is set only while the mount is parked or disconnected: at park, at an orderly disconnect and on every orderly shutdown of the server. It is cleared again at unpark and before the next move, so a crash while observing after an earlier park can’t look clean, and a disconnect caused by a lost link or lost power (the `IOException` of the mid-session power check) never sets it. Orderly shutdown means: the Windows session ending (logoff or shutdown), a service stop and an update restart, after the axes have been stopped and before the process exits (the same path that raises the “process is ending” notice). If the synchronous write fails, connect still succeeds but the frame is Uncertain. If it is not set at the next connect, the frame is Uncertain and is confirmed by the normal two-sync rule (section 3.3), never silently Valid.
 - **Write failure**: keep the state in memory, retry with back-off (1, 5, 30 s), raise a warning alert after 3 failures. Never delete or truncate the existing file.
 - **Validation before load**: typed deserialisation, then checks: schema version known, ids unique, every measurement’s frame exists, all numbers finite, offsets consistent with counts. A file that fails is tried from `.bak`; if that fails too, it is moved to `corrupt\` with a timestamp, the model is shown as “could not be read”, and an alert is raised. Nothing is silently discarded.
 - **Migration**: a chain of migrators from each older schema version to the current one. The pre-migration file is kept as `{file}.v{n}.bak`. Files from a newer schema version are opened read-only with a notice.
@@ -446,7 +456,7 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 - **Export** writes one model as `{name}.gspm.json` in the same schema, through the browser download.
 - **Import** validates it as in 10.3, gives it a new model id if one already exists, checks the fingerprint against the slot and opens it read-only on a mismatch.
 
-**Acceptance**: killing the process during a write leaves a loadable file (current or `.bak`); a truncated file loads from `.bak`; a file with a NaN loads from `.bak` or is moved to `corrupt\` with an alert; a version-1 file migrates and its `.v1.bak` remains; export then import reproduces identical fit results; a points log with a torn last line loads with that line dropped and a log entry; killing the process at any moment leaves the frame Uncertain at the next connect, never Valid, while a logoff, a Windows shutdown, a service stop and an update restart each leave the flag set, so a parked mount is Valid at the next connect; over 1,000 simulated syncs on a model with 10,000 logged measurements, the disk written per sync stays under 2 KB.
+**Acceptance**: killing the process during a write leaves a loadable file (current or `.bak`); a truncated file loads from `.bak`; a file with a NaN loads from `.bak` or is moved to `corrupt\` with an alert; a version-1 file migrates and its `.v1.bak` remains; export then import reproduces identical fit results; a points log with a torn last line loads with that line dropped and a log entry; killing the process at any moment leaves the frame Uncertain at the next connect, never Valid, while a logoff, a Windows shutdown, a service stop and an update restart each leave the flag set, so a parked mount is Valid at the next connect; a crash after unpark never finds the flag set; a mid-session power loss leaves it clear; over 1,000 simulated syncs on a model with 10,000 logged measurements, the disk written per sync stays under 2 KB.
 
 ## 11. Models, frames and management
 
@@ -464,7 +474,7 @@ A **model** belongs to a telescope on a mount (“Esprit 100 on EQ6-R”); each 
 
 - **Has**: name, telescope, setup type (Portable or Permanent pier), default site, note, fingerprint, frames.
 - **Active model**: chosen on the card’s back. Changing it moves nothing; it changes where new measurements go and which fit is shown.
-- **Carry-forward**: when a frame starts, CH and NP from the model’s earlier frames (combined by inverse-variance weighting) enter the fit as prior rows with their standard errors (section 6.2). They are labelled “carried forward” until the new frame determines them by itself. The model file keeps a permanent per-model CH/NP summary (value, standard error, frames used), updated after each frame, so deleting old frames or their measurements never loses it.
+- **Carry-forward**: when a frame starts, CH and NP enter the fit as prior rows (section 6.2) with the model’s summary values, their standard errors and the CH–NP covariance (the two are strongly correlated, −0.5 to −1, so two standard errors alone would misstate them). The summary combines **data-only estimates** from earlier frames by inverse-variance weighting: a frame contributes a term only if it was in that frame’s data-supported set and determined, with the prior left out. A frame that returned its prior unchanged adds nothing, so k single-target frames can never shrink 15′ to 15′/√k with no data. They are labelled “carried forward” until the new frame determines them by itself. The model file keeps a permanent per-model CH/NP summary (value, standard error, frames used), updated after each frame, so deleting old frames or their measurements never loses it.
 - **Never switched automatically.** A mechanical change (section 7.4) or a site mismatch only prompts.
 
 ### 11.3 Frames
@@ -492,7 +502,7 @@ The **Pointing model** flip card stays on the Polar tab beside the Pole-star clo
 
 ### 12.1 Card front
 
-- **Status badge**: Collecting, Fitted, Measurement Trusted or Suspect, with the reason. Correction Eligible is never shown in Stage 1.
+- **Status badge**: Collecting, Fitted, Polar Trusted, Measurement Trusted or Suspect, with the reason. Correction Eligible is never shown in Stage 1.
 - **Suitability line**: “Suitable as a measurement” only at Measurement Trusted, and “Polar error suitable as a measurement” at Polar Trusted (shown on the phone line too); otherwise what is missing (“needs 4 more syncs and 20° more declination spread”).
 - **Counts and coverage**: included / excluded measurements, hour-angle span, declination span.
 - **RMS**: pre-fit (IH and ID only, what single syncs leave), post-fit, and prediction RMS.
@@ -517,7 +527,9 @@ The **Pointing model** flip card stays on the Polar tab beside the Pole-star clo
 | Uncertainty by source | 10″ ASCOM, 60″ web/phone, 10″ Mount API; per-client overrides |
 | Add refraction | On |
 | Lowest altitude | 15° |
-| Gross-error limit | 10′ |
+| Gross-error limit | max(10′, 6 × s\_r × σ) |
+| Systematic noise floor | 15″ (section 7.1) |
+| CH/NP prior width | 15′ (open decision D9) |
 | Near-duplicate window | 1°, 10 min |
 | Measurements fitted per frame | Newest 100 |
 | Measurement Trusted thresholds | Section 6.5 values |
@@ -544,7 +556,7 @@ The user must be able to see whether the model **predicts**, not just whether it
 | 1 | **Prediction check** | Card front | Before each new measurement is added, the current fit predicts its error. “Predicted 1.8′, actual 2.0′ — off by 12″”, and a running chart of prediction misses |
 | 2 | **Before / after bar** | Card front | Pre-fit RMS vs post-fit RMS (“4.6′ → 35″”), plus prediction RMS |
 | 3 | **Status badge** | Card, Overview page, phone | Section 6.5 status with its reason |
-| 4 | **Cross-check tick** | Card and Drift alignment card | Green when MA/ME agree with the drift-alignment result within 2 combined standard errors; amber when they disagree; absent with no drift result |
+| 4 | **Cross-check tick** | Card and Drift alignment card | Green when MA/ME pass the drift comparison of section 6.5; amber when they disagree; absent with no drift result |
 | 5 | **Sky plot** | Card front | Leftover-error arrows per measurement; outliers amber, excluded hollow; tap for details and Include/Exclude |
 | 6 | **Leftover vs hour angle and vs declination** | Card, expandable | Flat is healthy; a trend feeds the “Unmodelled pattern” flag (section 7.4) |
 | 7 | **Term history** | History view | Section 12.2 |
@@ -552,7 +564,7 @@ The user must be able to see whether the model **predicts**, not just whether it
 | 9 | **3D view overlay** | 3D mount view, optional | True pole and mount polar axis as two lines, angle labelled; only when MA and ME are determined |
 | 10 | **GoTo landing error** | Stage 2 only | Not built in Stage 1 |
 
-**Prediction rules**: made only when status is at least Fitted, the measurement is not a near duplicate, and integrity is Valid; uses the fit from before the measurement is added; stored with the measurement (section 4). Prediction RMS uses the last 10 predictions in the frame.
+**Prediction rules**: made only when status is at least Fitted, the measurement is not a near duplicate, and integrity is Valid; uses the fit from before the measurement is added; stored with the measurement (section 4). Prediction RMS uses the last 10 predictions in the frame, or all of them when fewer; section 6.5 names how many each status needs.
 
 **Acceptance**: with fixed simulator errors, prediction misses stay under 30″; changing the simulator’s CH mid-session turns the status Suspect within two syncs and raises the “Telescope changed?” prompt; with no drift result the cross-check is absent and Measurement Trusted is not reached (open decision D3).
 
@@ -566,20 +578,21 @@ Stage 2 is **not implemented** in this revision, and nothing in Stage 1 calls an
 | --- | --- | --- | --- |
 | 1 | Client-requested sky coordinates | αc, δc | ASCOM call (JNow topocentric) |
 | 2 | Existing mechanical calculation | hₘ₀, δₘ₀ | Today’s path: `AxisGeometry` from (LAST − αc, δc) and the chosen pier side |
-| 3 | Predicted mechanical pointing error | Δh, Δδ | The model (section 5.1) evaluated at mechanical coordinates |
-| 4 | Corrected mechanical target | hₘ\*, δₘ\* | Inverse solution below |
+| 3 | Predicted mechanical pointing error | Δh, Δδ | The model (section 5.1) evaluated at the target’s mechanical coordinates, the true position |
+| 4 | Corrected mechanical target | hₘ\*, δₘ\* | Direct: target plus Δ (below) |
 | 5 | Actual encoder position | hᵣ, δᵣ | Raw counts through the raw frame (section 3) |
-| 6 | Corrected sky coordinates reported to clients | αₒ, δₒ | Forward solution below |
+| 6 | Corrected sky coordinates reported to clients | αₒ, δₒ | Iterative solution below |
 
 ### 14.2 Transformations
 
-- **Forward** (encoder → sky, for reporting): true mechanical = (hᵣ − Δh(hᵣ, δᵣ), δᵣ − Δδ(hᵣ, δᵣ)), then the existing mechanical-to-sky path. No iteration.
-- **Inverse** (sky target → corrected mechanical target, for GoTo): solve hₘ\* − Δh(hₘ\*, δₘ\*) = hₘ₀ and δₘ\* − Δδ(hₘ\*, δₘ\*) = δₘ₀ by fixed-point iteration from (hₘ₀, δₘ₀). Converged when both changes are under 0.01″; at most 10 iterations. Not converged: refuse the corrected GoTo with an error naming the reason; never send an unconverged target.
-- **Round trip**: forward(inverse(x)) must return x within 0.05″ everywhere the mount can point.
+- **GoTo** (sky target → corrected mechanical target) is **direct**. Δ is a function of the true (target) position, as the fit defines it (section 2: error = raw − target), so (hₘ\*, δₘ\*) = (hₘ₀ + Δh(hₘ₀, δₘ₀), δₘ₀ + Δδ(hₘ₀, δₘ₀)). No iteration.
+- **Reporting** (encoder → sky) needs iteration: the true position t satisfies t + Δ(t) = raw, so iterate t ← raw − Δ(t) from t = raw. Converged when both changes are under 0.01″. The iteration contracts by about NP · sec² δ, so with 30′ terms 10 plain iterations fail within about 10° of the pole: use Newton’s method with the Jacobian of Δ there. Not converged: report the raw position, flagged as uncorrected; never report an unconverged position.
+- Evaluating Δ at the raw position for both (the wording of revision 2.4) would pass the round trip while differing from the fit by (∂Δh/∂δ) · Δδ: about 15″ in h for 5′ terms at δ = 80°, and more with a degree-sized ID.
+- **Round trip**: report(goTo(x)) must return x within 0.05″ everywhere the mount can point.
 
 ### 14.3 Requirements a Stage 2 spec must meet
 
-- Inverse tested for convergence over the whole sky, across the meridian (pier side chosen from the **uncorrected** target, so flip decisions don’t depend on the model), within 1° of the pole (hour-angle correction clamped there), and at every axis limit (limits checked on the corrected raw target).
+- The reporting iteration tested for convergence over the whole sky, across the meridian (pier side chosen from the **uncorrected** target, so flip decisions don’t depend on the model), within 1° of the pole (hour-angle correction clamped there), and at every axis limit (limits checked on the corrected raw target).
 - Corrections change **positions only**: tracking rates, pulse guiding (relative moves) and the hand control’s raw moves are never altered; an automated test compares them with correction on and off.
 - Park, home and axis limits stay in raw mechanical angles.
 - A sync with correction on adds a measurement and refits; it never redefines the axes.
@@ -600,7 +613,12 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 | Same with 5″ noise, 20 well-spread measurements | Every term within 3 standard errors; reported standard errors within 30% of the scatter over 200 random runs |
 | Both pier sides with unequal counts (15 / 3) | Same tolerance as above |
 | Measurements near the pole (polar distance 0.3°, 2°, 4°) | 0.3° excluded `nearPole`; others fitted with finite values, no exceptions |
-| Correlated CH and IH (all δ within ±10°) | Correlation over 0.95 reported; CH and IH not determined; message names a high-declination point |
+| Correlated CH and IH (all δ within ±10°, one pier side) | Correlation over 0.95 reported; CH and IH not determined; message names a high-declination point and a point on the other pier side |
+| Single target, one pier side, 8 to 20 syncs over 3 to 5 h of hour angle | Status Fitted on the four-term set; CH and NP not fitted (at their priors); MA and ME can be determined; no six-term rank is claimed |
+| The same points split across both pier sides | IH–CH and ID–ME correlations under 0.6 |
+| Wide one-sided set (20 points, Dec −30° to +70°, 8 h, one pier side) | IH–CH and ID–ME reported strongly correlated; status stays below Measurement Trusted and the card names a point on the other pier side |
+| True scatter 2″ against a stated σ of 10″ | A 15′ prior is still reported as 15′, not 3′ |
+| Priors carried through k single-target frames | The prior is unchanged, never narrowed |
 | Correlated CH and NP (all δ above +75°) | Same, naming an equatorial point |
 | Poorly distributed points (all within 1 h of hour angle) | MA/ME not determined; status not above Fitted |
 | Different uncertainty levels (5″ and 60″ mixed) | Weighted result closer to truth than unweighted, over 200 runs |
@@ -616,6 +634,10 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 | Disconnect and reconnect, parked, powered | Frame stays Valid |
 | Reconnect after tracking while disconnected | Uncertain; becomes Valid after 2 agreeing syncs |
 | Controller power loss (Portable / Permanent pier) | Invalid / Uncertain, as in section 3.3 |
+| Power-cycled, parked mount reconnects (driver reports un-initialised; `Start()` then writes the park position) | Connect rule evaluated first: Invalid (Portable) or Uncertain (Permanent); wrap(0 − previous) is not added as motion |
+| Unhooked counter write (simulator writes the counters directly) | Caught by the rate test between reads; Uncertain |
+| A sync whose write throws after the axes stopped | No record; integrity Uncertain |
+| Advanced-positioning (signed 32-bit) mode | Raw angle continuous across its own wrap; modulus taken from the driver |
 | Clutch move while disconnected (simulator jump, counts unchanged) | Not detected at connect; move detection fires within 2 syncs |
 | Geometry or steps-per-revolution change | Invalid; new frame; old measurements not fitted |
 | Crash between offset update and file write | After a clean exit, frame id, offsets and counts restored exactly; after a killed process, the frame is Uncertain at the next connect |
@@ -628,7 +650,7 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 | 3 × 20′ bad syncs among 20 good | Terms within tolerance; the 3 marked `gross`/`outlier`; all kept |
 | 2 bad syncs first in a frame | Final fit within 2 standard errors of the fit without them |
 | Flexure-like term | “Unmodelled pattern” flag, no exclusions |
-| Refraction on in simulator, off in model | Spurious ME of the expected size |
+| Refraction on in simulator, off in model | Spurious ME within 20% of the test’s first-order equivalent; a residual pattern is allowed |
 | Refraction changes (site temperature edited) | Stored measurements refit identically unless Recompute refraction |
 
 ### 15.4 Storage and models
@@ -655,7 +677,7 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 
 Each step ends with its tests passing; the feature stays behind the server switch (default off) throughout.
 
-1. Coordinate conventions (section 2) as code constants and the derivation note; raw frame, unwrapping, offsets in steps, the counter-write hook on `redefine` and the ReSync path, and integrity states (section 3); simulator power-loss and clutch-move switches.
+1. Coordinate conventions (section 2) as code constants and the derivation note; raw frame, unwrapping, offsets in steps, the counter-write hook on `redefine` and the ReSync path, and integrity states (section 3); simulator power-loss and clutch-move switches; the additive driver members (un-initialised at initialise, counter modulus and representation) and the capture context (sidereal time, topocentric target, source, client name).
 2. Standalone engine project with models and equations (sections 5, 9) and the architecture test.
 3. SVD solver and residuals; synthetic-data tests.
 4. Covariance, standard errors, correlations, rank, condition number, the three levels and term-set selection (section 6).
@@ -678,12 +700,12 @@ These can’t be settled confidently from the design alone; each needs the evide
 
 | # | Decision | Status | Resolution | Must be shown by |
 | --- | --- | --- | --- | --- |
-| D1 | Do GS.Mounts’ term signs match TPOINT’s for each term? | **Verify** | Keep GS.Mounts’ own signs (section 5). A code review found revision 1’s equations match the standard TPOINT form; revision 2 defines MA > 0 as east, so TPOINT’s MA is probably the negative of GS.Mounts’ MA, with the other five terms unchanged. The mapping table is not final, and export carries no TPOINT names, until it is checked against published data | Release gate: fitting a published TPOINT example dataset (or worked example in TPOINT documentation) gives the published terms after the mapping, within their standard errors |
+| D1 | Do GS.Mounts’ term signs match TPOINT’s for each term? | **Verify** | Keep GS.Mounts’ own signs (section 5). A code review found revision 1’s equations match the standard TPOINT form; revision 2 defines MA > 0 as east, so TPOINT’s MA is probably the negative of GS.Mounts’ MA, with the other five terms unchanged; a second review recalled instead that TPOINT’s ME is the pole **below** the true pole, which would negate ME. Neither is checked: the mapping may negate MA, ME, both or neither. The mapping table is not final, and export carries no TPOINT names, until it is checked against published data | Release gate: fitting a published TPOINT example dataset (or worked example in TPOINT documentation) gives the published terms after the mapping, within their standard errors |
 | D2 | Southern hemisphere handling | **Verify** | Engine takes a hemisphere flag and fits in a pole-normalised frame whose exact mapping (for example δ → −δ with h unchanged) is derived the same way as section 5.2 and written into the derivation note; MA/ME words relative to the elevated (south) pole | Release gate: the geometric simulator (section 15), not the fitter’s equations, at a southern site recovers known terms with the documented signs, and the card’s direction words (east/west, up/down) match the injected error |
 | D3 | Is a drift-alignment result required for Measurement Trusted? | **Agreed** | Yes, at least initially: without an independent check the status stops at Fitted and says why | Revisit after real use: if most users never run drift alignment, consider multi-session stability alone |
 | D4 | Default uncertainties per source | **Agreed** | 10″ ASCOM, 60″ manual (section 7.1), as configurable defaults | Tune from scatter seen on real nights with NINA and manual syncs |
 | D5 | Huber vs Tukey as default | **Agreed** | Huber (more stable with few points) | Simulator comparison with realistic bad-sync rates, as a check |
 | D6 | Measurement Trusted thresholds (12 points, 4 h, 40°, 60″) | **Agreed, provisional** | Use the proposed values; all are settings, not constants | Simulator Monte Carlo (false-Trusted rate under 1% across realistic noise and bad-sync rates), then several real nights |
 | D7 | Whether to add more terms later (tube flexure, Dec flexure) | **Agreed** | Not in Stage 1; the “unmodelled pattern” flag shows when they’d matter | Residual patterns on real mounts, for a later stage |
-| D9 | Default width of the CH and NP prior (15′ for now) | **Open** | Keep 15′ as a setting, provisional | Release gate: a Monte Carlo of typical single-target portable nights (3 to 5 h of hour angle, declination spread under 10°, 8 to 20 syncs, 10″ noise, true CH and NP drawn from 0 to 5′) at prior widths of 3′, 5′, 10′ and 15′. Two figures per width: how often MA and ME pass the determined test, and whether the reported ± covers the true error about 68% of the time. Choose the widest prior that gives honest coverage and a useful pass rate; if no width does both, the headline stays at “estimate” on such nights and the card says what would help |
+| D9 | Default width of the CH and NP prior (15′ for now) | **Open** | Keep 15′ as a setting, provisional. A review simulation found the prior moved the MA and ME standard errors by under 0.5″ in every case it ran, so the prior may matter little for the polar figure; the gate below checks that, and if it holds the “assuming under 15′” caveat can go | Release gate: a Monte Carlo of typical single-target portable nights (3 to 5 h of hour angle, declination spread under 10°, 8 to 20 syncs, 10″ noise, true CH and NP drawn from 0 to 5′) at prior widths of 3′, 5′, 10′ and 15′. Two figures per width: how often MA and ME pass the determined test, and whether the reported ± covers the true error about 68% of the time. Choose the widest prior that gives honest coverage and a useful pass rate; if no width does both, the headline stays at “estimate” on such nights and the card says what would help |
 | D8 | Drivers other than Sky-Watcher (counter modulus, power-loss detection) | **Agreed** | Conservative: integrity is Uncertain at every connect until the driver reports these | Each driver’s spec |
