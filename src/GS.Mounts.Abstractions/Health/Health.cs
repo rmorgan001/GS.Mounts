@@ -93,6 +93,15 @@ public interface IMountHealthService
 /// <param name="Red">Seconds as <see cref="HealthStatus.Error"/>.</param>
 public readonly record struct StatusSeconds(double Amber, double Red);
 
+/// <summary>What a mount's health did since the owner last acknowledged it.</summary>
+/// <param name="Count">Runs of Amber or Red.</param>
+/// <param name="Worst">The worst colour any of them reached.</param>
+/// <param name="LastStartUtc">When the latest run began.</param>
+/// <param name="AmberTime">Time shown Amber.</param>
+/// <param name="RedTime">Time shown Red.</param>
+public sealed record HealthEpisodes(int Count, OverallHealth Worst, DateTime LastStartUtc,
+    TimeSpan AmberTime, TimeSpan RedTime);
+
 /// <summary>What a driver's checks may look at.</summary>
 /// <param name="Slot">The slot.</param>
 /// <param name="Settings">Its settings.</param>
