@@ -1348,7 +1348,7 @@
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容，以及是否保存监视日志。</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和移除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。每台赤道仪和服务器各有一个标签页，其上的红色和琥珀色数字统计未读的错误和警告。未读显示尚未标为已读的通知；全部也显示已读的。点击一条通知即可标为已读：它会变暗并留在列表中，直到您按移除已读。列表可限定为某种严重程度。全部标为已读、移除已读和导出 CSV 都只针对当前标签页。通知的链接会打开当时的会话日志。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
