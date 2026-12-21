@@ -30,8 +30,13 @@ namespace GS.Mounts.Infrastructure.Health;
 /// Told, once for each change of a check's status, <c>slot|check|old->new|value unit|amber|red</c>; null tells nobody.
 /// Called after the service's lock is released, so it may take its time.
 /// </param>
+/// <param name="episodes">
+/// Told the colour that is shown (not the one found), at each change and each evaluation; null tells nobody. It only
+/// records, and is called with the service's lock held so that the order of colours is kept.
+/// </param>
 public sealed class MountHealthService(
-    int slot, Func<HealthInputs> read, TimeProvider time, IHealthText text, Action<string>? log = null)
+    int slot, Func<HealthInputs> read, TimeProvider time, IHealthText text, Action<string>? log = null,
+    HealthEpisodeLog? episodes = null)
     : IMountHealthService, IDisposable
 {
     /// <summary>How long a better colour must hold before it shows.</summary>
@@ -55,6 +60,8 @@ public sealed class MountHealthService(
     private DateTime? _connectedSince;
     private TimeSpan? _baseline;
     private MountHealth? _current;
+    // The colour last told to the episode log.
+    private OverallHealth? _reported;
     // The latest reason found for each colour, without any word of recovering.
     private readonly Dictionary<OverallHealth, string> _reasons = [];
     // Since when what is found has been no worse than green, and than amber; null while it is worse.
@@ -146,6 +153,7 @@ public sealed class MountHealthService(
             var reason = shown == found ? latest : text.Format("HealthRecovering", _reasons[shown]);
             changed = _current is null || _current.Overall != shown || _current.Reason != reason;
             Remember(shown, now);
+            Episode(shown);
             _current = health = new MountHealth(slot, shown, reason, checks, now);
             lines = [.. _changes];
             _changes.Clear();
@@ -164,6 +172,7 @@ public sealed class MountHealthService(
         if (_current?.Reason != text.Format("HealthNotRead"))
             System.Diagnostics.Trace.TraceWarning("Health of slot {0} was not found: {1}", slot, e.Message);
         Remember(OverallHealth.Grey, now);
+        Episode(OverallHealth.Grey);
         (_greenSince, _amberSince) = (null, null);
         // Dated when last good, so that it goes on being replaced while readings fail.
         return _current = new MountHealth(slot, OverallHealth.Grey, text.Format("HealthNotRead"), [],
@@ -304,6 +313,18 @@ public sealed class MountHealthService(
         if (_history.Count == 0 || _history[^1].Overall != shown) _history.Add((now, shown));
         // The one in force when the hour began stays.
         while (_history.Count > 1 && now - _history[1].Utc >= Remembered) _history.RemoveAt(0);
+    }
+
+    // Called with _gate held. Tells the episode log the colour shown, once when it changes and then each look.
+    private void Episode(OverallHealth shown)
+    {
+        if (episodes is null) return;
+        if (_reported != shown)
+        {
+            episodes.Changed(slot, shown);
+            _reported = shown;
+        }
+        episodes.Tick(slot, shown);
     }
 
     private void Tell(MountHealth health)

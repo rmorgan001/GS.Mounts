@@ -173,7 +173,8 @@ acknowledged it.
 Owner's decisions: the record is **not** kept across a server restart, and acknowledging is **per server**, not per
 browser, so one viewer clearing it clears it for all.
 
-- **Episode:** a run of Amber or Red as shown (after the 30 s anti-flicker), from the change away from Green until the
+- **Episode:** a run of Amber or Red as shown (after the 30 s anti-flicker: a worse colour shows at once, so even a short
+  blip is shown, and counted, for the whole wait before it clears), from the change away from Green until the
   change back to Green or to Grey. **(call)** Amber turning to Red inside a run is the same episode, and raises its
   worst colour. A run in progress when the owner acknowledges is not counted again; the next run is a new episode.
 - **Per slot, in memory:** episode count, worst colour reached, start of the latest episode, seconds spent Amber and
@@ -223,7 +224,7 @@ migration from 2. An older server will treat the file as newer than it understan
 - Alerts: server-wide and None ignored; Condition until resolved; 10 minute window; Critical until acknowledged;
   acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
 - Episodes: Green throughout is empty; Amber then Green is one Amber episode; Amber then Red then Green is one Red
-  episode; two runs are two episodes; Grey ends a run; a blip shorter than the 30 s anti-flicker is not counted;
+  episode; two runs are two episodes; Grey ends a run; a flicker that returns inside the 30 s wait is one episode, not two, and a short blip counts for the whole wait;
   seconds Amber and Red are kept apart; a gap with no evaluations adds nothing; acknowledging clears one slot only and
   not a run in progress; a second viewer sees the same record; a new server starts empty; nothing is raised.
 
