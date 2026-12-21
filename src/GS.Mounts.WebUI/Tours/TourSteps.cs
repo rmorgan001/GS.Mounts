@@ -46,6 +46,8 @@ public static partial class TourSteps
     public static IReadOnlyList<TourStep> Overview { get; } =
     [
         new("table.overview", "OverviewTable"),
+        new("table.overview td.health", "OverviewHealth"),
+        new("table.overview td.episodes", "OverviewEpisodes"),
         new(".overview-actions .wizard-button", "OverviewWizard"),
         new(".overview-actions .quick-start", "OverviewQuickStart")
     ];

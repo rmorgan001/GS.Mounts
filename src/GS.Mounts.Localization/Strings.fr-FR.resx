@@ -2147,7 +2147,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aide</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Ouvre le guide complet dans une fenêtre séparée.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Vos montures</value></data>
-  <data name="TourOverviewTableBody" xml:space="preserve"><value>Une ligne par monture : son état, son nom, le pilote et le port, le nombre de programmes connectés et la fréquence d’interrogation. Cliquez sur un nom pour ouvrir cette monture.</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>Une ligne par monture : son état, combien de fois elle est passée à l’orange ou au rouge, son nom, le pilote et le port, le nombre de programmes connectés et la fréquence d’interrogation. Cliquez sur un nom pour ouvrir cette monture.</value></data>
+  <data name="TourOverviewHealthTitle" xml:space="preserve"><value>État</value></data>
+  <data name="TourOverviewHealthBody" xml:space="preserve"><value>La couleur dit comment va la monture : vert, tout va bien ; orange, à surveiller ; rouge, à traiter ; gris, non connectée. Cliquez dessus pour voir pourquoi. Le nombre à côté compte les notifications non lues et ouvre celles de cette monture.</value></data>
+  <data name="TourOverviewEpisodesTitle" xml:space="preserve"><value>Dernière capture</value></data>
+  <data name="TourOverviewEpisodesBody" xml:space="preserve"><value>Combien de fois la monture est passée à l’orange ou au rouge depuis le démarrage du serveur, ou depuis votre dernier Effacer, sous la forme « Rouge ×2 ». Cliquez dessus pour voir chaque fois, quand elle a commencé, combien de temps elle a duré et sa gravité, et pour effacer l’historique. Il n’est conservé que pendant que le serveur tourne.</value></data>
   <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Assistant de configuration</value></data>
   <data name="TourOverviewWizardBody" xml:space="preserve"><value>Commencez ici avec une nouvelle monture. Il demande le pilote, la connexion, votre site et les limites, puis les enregistre. Rien ne se connecte ni ne bouge.</value></data>
   <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Guide de démarrage rapide</value></data>

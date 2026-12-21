@@ -20,6 +20,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Tours;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -81,6 +82,20 @@ public sealed class OverviewHealthTests : IDisposable
 
     private static string[] RowsOf(string table) =>
         [.. Regex.Matches(table, "<tr[ >].*?</tr>", RegexOptions.Singleline).Select(m => m.Value).Skip(1)];
+
+    [Fact]
+    public async Task The_Overview_tour_explains_the_health_and_Last_Captured_cells_and_both_are_on_the_page()
+    {
+        var table = await Page();
+
+        var keys = TourSteps.Overview.Select(x => x.Key).ToArray();
+        keys.Take(3).ShouldBe(["OverviewTable", "OverviewHealth", "OverviewEpisodes"]);
+        // Each cell the tour points at is in the table.
+        table.ShouldContain("<td class=\"health\"");
+        table.ShouldContain("<td class=\"episodes\"");
+        TourSteps.Overview.Single(x => x.Key == "OverviewHealth").Selector.ShouldBe("table.overview td.health");
+        TourSteps.Overview.Single(x => x.Key == "OverviewEpisodes").Selector.ShouldBe("table.overview td.episodes");
+    }
 
     [Fact]
     public async Task It_has_the_six_columns_in_order()

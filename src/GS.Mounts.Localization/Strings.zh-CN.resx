@@ -2147,7 +2147,11 @@
   <data name="TourShellHelpTitle" xml:space="preserve"><value>帮助</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>在单独的窗口中打开完整指南。</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>您的赤道仪</value></data>
-  <data name="TourOverviewTableBody" xml:space="preserve"><value>每台赤道仪一行：状态、名称、驱动和端口、已连接的程序数量以及轮询频率。点击名称即可打开该赤道仪。</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>每台赤道仪一行：状态、变为黄色或红色的次数、名称、驱动和端口、已连接的程序数量以及轮询频率。点击名称即可打开该赤道仪。</value></data>
+  <data name="TourOverviewHealthTitle" xml:space="preserve"><value>状态</value></data>
+  <data name="TourOverviewHealthBody" xml:space="preserve"><value>颜色表示赤道仪的状况：绿色正常，黄色需要留意，红色需要处理，灰色表示未连接。点击可查看原因。旁边的数字统计尚未阅读的通知，并打开该赤道仪的通知。</value></data>
+  <data name="TourOverviewEpisodesTitle" xml:space="preserve"><value>最近捕获</value></data>
+  <data name="TourOverviewEpisodesBody" xml:space="preserve"><value>自服务器启动或您上次按清除以来，赤道仪变为黄色或红色的次数，如“红色 ×2”。点击可查看每一次的开始时间、持续时长和严重程度，并可清除记录。记录仅在服务器运行期间保留。</value></data>
   <data name="TourOverviewWizardTitle" xml:space="preserve"><value>设置向导</value></data>
   <data name="TourOverviewWizardBody" xml:space="preserve"><value>新赤道仪从这里开始。它会询问驱动、连接、观测地点和限位，然后保存。不会连接，也不会移动。</value></data>
   <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>快速入门指南</value></data>

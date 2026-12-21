@@ -2147,7 +2147,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aiuto</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Apre la guida completa in una finestra a parte.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Le tue montature</value></data>
-  <data name="TourOverviewTableBody" xml:space="preserve"><value>Una riga per montatura: stato, nome, driver e porta, quanti programmi sono collegati e ogni quanto viene interrogata. Premi un nome per aprire quella montatura.</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>Una riga per montatura: stato, quante volte è diventata gialla o rossa, nome, driver e porta, quanti programmi sono collegati e ogni quanto viene interrogata. Premi un nome per aprire quella montatura.</value></data>
+  <data name="TourOverviewHealthTitle" xml:space="preserve"><value>Stato</value></data>
+  <data name="TourOverviewHealthBody" xml:space="preserve"><value>Il colore dice come sta la montatura: verde va bene, giallo merita un’occhiata, rosso richiede un intervento, grigio significa non collegata. Premilo per vederne il motivo. Il numero accanto conta le notifiche non lette e apre quelle di questa montatura.</value></data>
+  <data name="TourOverviewEpisodesTitle" xml:space="preserve"><value>Ultima rilevazione</value></data>
+  <data name="TourOverviewEpisodesBody" xml:space="preserve"><value>Quante volte la montatura è diventata gialla o rossa dall’avvio del server, o dall’ultima volta che hai premuto Cancella, come «Rosso ×2». Premilo per vedere ogni volta, quando è iniziata, quanto è durata e quanto era grave, e per cancellare la registrazione. Resta solo finché il server è in esecuzione.</value></data>
   <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Configurazione guidata</value></data>
   <data name="TourOverviewWizardBody" xml:space="preserve"><value>Parti da qui con una montatura nuova. Chiede driver, connessione, sito e limiti, poi li salva. Nulla si collega né si muove.</value></data>
   <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Guida rapida</value></data>

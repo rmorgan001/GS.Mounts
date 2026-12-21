@@ -2147,7 +2147,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Hilfe</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Öffnet die vollständige Anleitung in einem eigenen Fenster.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Ihre Montierungen</value></data>
-  <data name="TourOverviewTableBody" xml:space="preserve"><value>Eine Zeile je Montierung: Zustand, Name, Treiber und Anschluss, wie viele Programme verbunden sind und wie oft abgefragt wird. Klicken Sie auf einen Namen, um diese Montierung zu öffnen.</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>Eine Zeile je Montierung: Zustand, wie oft sie Gelb oder Rot wurde, Name, Treiber und Anschluss, wie viele Programme verbunden sind und wie oft abgefragt wird. Klicken Sie auf einen Namen, um diese Montierung zu öffnen.</value></data>
+  <data name="TourOverviewHealthTitle" xml:space="preserve"><value>Zustand</value></data>
+  <data name="TourOverviewHealthBody" xml:space="preserve"><value>Die Farbe zeigt, wie es der Montierung geht: Grün ist gut, Gelb verdient einen Blick, Rot braucht Handeln, Grau heißt nicht verbunden. Klicken Sie darauf, um den Grund zu sehen. Die Zahl daneben zählt die noch nicht gelesenen Meldungen und öffnet die Meldungen dieser Montierung.</value></data>
+  <data name="TourOverviewEpisodesTitle" xml:space="preserve"><value>Zuletzt erfasst</value></data>
+  <data name="TourOverviewEpisodesBody" xml:space="preserve"><value>Wie oft die Montierung seit dem Start des Servers oder seit Ihrem letzten Löschen Gelb oder Rot wurde, etwa „Rot ×2“. Klicken Sie darauf, um jedes Mal zu sehen, wann es begann, wie lange es dauerte und wie schlimm es wurde, und um die Aufzeichnung zu löschen. Sie bleibt nur erhalten, solange der Server läuft.</value></data>
   <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Einrichtungsassistent</value></data>
   <data name="TourOverviewWizardBody" xml:space="preserve"><value>Beginnen Sie hier mit einer neuen Montierung. Er fragt nach Treiber, Verbindung, Standort und Grenzen und speichert sie. Nichts verbindet sich oder bewegt sich.</value></data>
   <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Schnellstart</value></data>

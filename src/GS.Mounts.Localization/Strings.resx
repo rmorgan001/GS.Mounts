@@ -2147,7 +2147,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
-  <data name="TourOverviewTableBody" xml:space="preserve"><value>One row for each mount: its health, its name, the driver and port, how many programs are connected, and how often it is polled. Press a name to open that mount.</value></data>
+  <data name="TourOverviewTableBody" xml:space="preserve"><value>One row for each mount: its health, how often it went Amber or Red, its name, the driver and port, how many programs are connected, and how often it is polled. Press a name to open that mount.</value></data>
+  <data name="TourOverviewHealthTitle" xml:space="preserve"><value>Health</value></data>
+  <data name="TourOverviewHealthBody" xml:space="preserve"><value>The colour says how the mount is doing: green is well, amber needs a look, red needs action, and grey means it is not connected. Press it to see why. The number beside it counts the notices not yet read, and opens that mount’s notices.</value></data>
+  <data name="TourOverviewEpisodesTitle" xml:space="preserve"><value>Last Captured</value></data>
+  <data name="TourOverviewEpisodesBody" xml:space="preserve"><value>How often the mount went Amber or Red since the server started, or since you last pressed Clear, as “Red ×2”. Press it to see each time, when it began, how long it lasted and how bad it got, and to Clear the record. It is kept only while the server runs.</value></data>
   <data name="TourOverviewWizardTitle" xml:space="preserve"><value>Setup wizard</value></data>
   <data name="TourOverviewWizardBody" xml:space="preserve"><value>Start here with a new mount. It asks for the driver, the connection, your site and the limits, then saves them. Nothing connects or moves.</value></data>
   <data name="TourOverviewQuickStartTitle" xml:space="preserve"><value>Quick start guide</value></data>
