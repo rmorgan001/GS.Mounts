@@ -108,10 +108,11 @@ public static partial class TourSteps
         new("header .alert-centre .alert-badge", "NoticesBadge"),
         new(".notice-slot-tabs", "NoticesGroup", "notices"),
         new(".notice-tabs", "NoticesTabs", "notices"),
-        new(".alert-filters select", "NoticesFilter", "notices"),
+        new(".notice-search", "NoticesFilter", "notices"),
         new("", "NoticesWhat", "notices", Sample: true),
         new(".ack-all", "NoticesTidy", "notices"),
         new(".alerts-page a.export", "NoticesExport", "notices"),
+        new(".notice-log-path", "NoticesLogs", "notices"),
         new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),
         new("", "NoticesTray", "settings", Assets + "images/tray-menu.jpg")
     ];

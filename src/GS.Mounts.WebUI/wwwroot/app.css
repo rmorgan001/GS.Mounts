@@ -1061,10 +1061,6 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .badge.amber { background: var(--yellow); color: var(--sky); }
 .badge.info { background: var(--mare); color: var(--sky); }
 .alert-centre.floating .alert-badge { position: fixed; top: 6px; right: 6px; z-index: 800; }
-.alert-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 850; width: min(30rem, 100%); box-sizing: border-box; overflow: auto; padding: 0 14px 14px; background: var(--panel); border-left: 1px solid var(--line-strong); box-shadow: -16px 0 40px -20px rgba(0, 0, 0, .8); text-align: left; font-size: .85rem; }
-header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 0; padding: 8px 0; background: var(--panel); border: 0; }
-.alert-panel header.alert-panel-head::before { content: none; }
-.alert-panel-head h2 { margin: 0 auto 0 0; font-size: 1.1rem; }
 .alert-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .alert-filters select { width: auto; }
 .alert-rows { margin: 0; padding: 0; list-style: none; }
@@ -1101,11 +1097,18 @@ header .alert-panel header.alert-panel-head, .alert-panel header.alert-panel-hea
 .notice-slot-tab .tab-red, .notice-slot-tab .tab-amber { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; }
 .notice-slot-tab .tab-red { background: #e5534b; color: #fff; }
 .notice-slot-tab .tab-amber { background: #e0a526; color: #1b1b1b; }
-.notice-group-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; }
-.notice-group-head h3 { margin: 0 auto 0 0; font-size: 1rem; }
-.notice-group-head button { padding: .1rem .5rem; }
 .notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
-.alerts-page { max-width: 60rem; }
+.alerts-page { max-width: none; width: 100%; }
+.notice-search { min-width: 12rem; }
+.notice-more { margin: 8px 0; color: var(--mare); font-size: .85rem; }
+.notice-more button { margin-left: 8px; padding: .1rem .6rem; }
+.alert-ago { color: var(--mare); font-size: .8rem; }
+.notice-cap { margin: 0 0 8px; padding: 2px 8px; border-left: 4px solid; font-size: .85rem; }
+.notice-cap-red { border-color: #c62828; }
+.notice-cap-amber { border-color: #f9a825; }
+.copy-path { margin-left: 8px; padding: .05rem .5rem; font-size: .8rem; }
+.notice-slot-tab.empty:not([aria-selected="true"]) { opacity: .6; }
+.notice-log-path { margin: 0 0 8px; color: var(--mare); font-size: .85rem; overflow-wrap: anywhere; }
 
 /* ===== The switches above the Main tab's cards ===== */
 .panel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--mare); font-size: .85rem; }

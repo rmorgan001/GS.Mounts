@@ -2,22 +2,23 @@
 @implements IDisposable
 @inject IStringLocalizer<Strings> Text
 @inject IServiceProvider Services
+@inject NavigationManager Navigation
 @using GS.Mounts.Abstractions.Monitoring
 @using GS.Mounts.WebUI.ViewModels
 
-@* The badge, the panel it opens and the messages in the corner, on every page. A pop-out has no room for the panel:
-   its buttons are script alone, and show the notices in the window that opened it. *@
+@* The badge, which goes to the Notices page, and the messages in the corner, on every page. A pop-out's button is
+   script alone, and shows the notices in the window that opened it. *@
 @if (_view is not null)
 {
     var errors = _view.Errors;
     var warnings = _view.Warnings;
     var infos = _view.Infos;
-    <div class="alert-centre @(Floating ? "floating" : "")" @onkeydown="Key">
+    <div class="alert-centre @(Floating ? "floating" : "")">
         @if (errors + warnings + infos > 0)
         {
-            <button type="button" class="alert-badge" aria-expanded="@(Floating ? null : _open ? "true" : "false")"
+            <button type="button" class="alert-badge"
                     aria-label="@Text["AlertsOpen", errors, warnings, infos]" title="@Text["AlertsOpen", errors, warnings, infos]"
-                    @attributes="Click(Toggle)">
+                    @attributes="Click(GoToNotices)">
                 @if (errors > 0)
                 {
                     <span class="badge red">@errors</span>
@@ -32,19 +33,7 @@
                 }
             </button>
         }
-        @if (_open)
-        {
-            <aside class="alert-panel" role="dialog" aria-label="@Text["Alerts"]">
-                <header class="alert-panel-head">
-                    <h2>@Text["Alerts"]</h2>
-                    <a class="open-all" href="notices" @onclick="Close">@Text["AlertOpenFull"]</a>
-                    <button type="button" class="close" @ref="_closer" aria-label="@Text["Close"]" @onclick="Close" title="@Text["HintCloseNotices"]">✕</button>
-                </header>
-                <AlertList View="_view" Left="Close" Changed="StateHasChanged" />
-            </aside>
-        }
-        @* The panel lists what the messages say, and they would lie over it. *@
-        @if (!_open && _toasts is { Shown.Count: > 0 })
+        @if (_toasts is { Shown.Count: > 0 })
         {
             <div class="toasts" role="status" aria-live="polite">
                 @foreach (var toast in _toasts.Shown)
@@ -63,7 +52,7 @@
                 }
                 @if (_toasts.More > 0)
                 {
-                    <button type="button" class="toast-more" @attributes="Click(Open)" title="@Text["HintOpenNotices"]">@Text["AlertMore", _toasts.More]</button>
+                    <button type="button" class="toast-more" @attributes="Click(GoToNotices)" title="@Text["HintOpenNotices"]">@Text["AlertMore", _toasts.More]</button>
                 }
             </div>
         }
@@ -79,9 +68,6 @@
     private AlertsViewModel? _view;
     private ToastsViewModel? _toasts;
     private string _drawn = "";
-    private bool _open;
-    private bool _focus;
-    private ElementReference _closer;
 
     /// <summary>Over the corner of a window without a header.</summary>
     [Parameter]
@@ -95,14 +81,8 @@
         _toasts = new ToastsViewModel(_alerts);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override void OnAfterRender(bool firstRender)
     {
-        // Into the panel as it opens, where Escape closes it.
-        if (_focus && _open)
-        {
-            _focus = false;
-            await _closer.FocusAsync();
-        }
         if (!firstRender || _alerts is null) return;
         _alerts.Changed += OnChanged;
         _ = KeepCurrent();
@@ -117,8 +97,7 @@
         _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
         _toasts.Refresh();
         var now = $"{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
-                  + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"))
-                  + (_open ? string.Join(',', _view.Shown.Select(a => $"{a.Id}:{a.Count}:{a.Acknowledged}:{a.Resolved}")) : "");
+                  + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"));
         if (now == _drawn) return;
         _drawn = now;
         StateHasChanged();
@@ -143,20 +122,7 @@
         ["onclick"] = Floating ? "gsmOpenNotices()" : EventCallback.Factory.Create(this, here)
     };
 
-    private void Open() => _open = _focus = true;
-
-    private void Toggle()
-    {
-        if (_open) Close();
-        else Open();
-    }
-
-    private void Close() => _open = false;
-
-    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
-    {
-        if (e.Key == "Escape") Close();
-    }
+    private void GoToNotices() => Navigation.NavigateTo("notices");
 
     public void Dispose()
     {

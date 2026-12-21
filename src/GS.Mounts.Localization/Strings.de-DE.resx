@@ -696,14 +696,12 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Pad-up-right" xml:space="preserve"><value>oben rechts</value></data>
   <data name="Pad-down-left" xml:space="preserve"><value>unten links</value></data>
   <data name="Pad-down-right" xml:space="preserve"><value>unten rechts</value></data>
-  <data name="HintCloseNotices" xml:space="preserve"><value>Die Meldungen schließen</value></data>
   <data name="HintDismiss" xml:space="preserve"><value>Diese Meldung ausblenden</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Alle Meldungen öffnen</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Ungelesene Meldungen zeigen</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>Alle Meldungen zeigen</value></data>
   <data name="HintAckAll" xml:space="preserve"><value>Alle Meldungen bestätigen</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Erledigte Meldungen aus der Liste entfernen</value></data>
-  <data name="HintAckMount" xml:space="preserve"><value>Die Meldungen dieser Montierung bestätigen</value></data>
   <data name="HintAck" xml:space="preserve"><value>Anklicken, um diese Meldung als gelesen zu markieren</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Ja, ausführen</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Schließen, ohne etwas zu tun</value></data>
@@ -795,7 +793,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintSupport" xml:space="preserve"><value>Alles für eine Hilfeanfrage zusammenstellen</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Die Art der Serverregistrierung wählen</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Die Meldungen der gewählten Montierung bestätigen</value></data>
-  <data name="HintAckServer" xml:space="preserve"><value>Die Meldungen des Servers bestätigen</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Die Anzeigen in einem eigenen Fenster öffnen</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Einstellungen exportieren</value></data>
@@ -995,16 +992,34 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="AlertError" xml:space="preserve"><value>Fehler</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Kritisch</value></data>
   <data name="AlertResolved" xml:space="preserve"><value>Beendet</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Als gelesen markieren</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Alle als gelesen markieren</value></data>
   <data name="AlertClearResolved" xml:space="preserve"><value>Gelesene entfernen</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Sitzungsprotokoll zu dieser Zeit</value></data>
-  <data name="AlertOpenFull" xml:space="preserve"><value>Ganze Liste öffnen</value></data>
+  <data name="AlertLogFolder" xml:space="preserve"><value>Meldungen werden protokolliert in</value></data>
+  <data name="HintNoticeLogs" xml:space="preserve"><value>Jede Meldung wird einmal auch in das Sitzungsprotokoll in diesem Ordner geschrieben.</value></data>
+  <data name="AlertSearch" xml:space="preserve"><value>Meldungen suchen</value></data>
+  <data name="HintSearch" xml:space="preserve"><value>Nur Meldungen zeigen, deren Text, Kategorie oder Montierungsname alle diese Wörter enthält; Wörter in „Anführungszeichen“ werden zusammen gesucht</value></data>
+  <data name="AlertAgoNow" xml:space="preserve"><value>gerade eben</value></data>
+  <data name="AlertAgoMinutes" xml:space="preserve"><value>vor {0} Min.</value></data>
+  <data name="AlertAgoHours" xml:space="preserve"><value>vor {0} Std.</value></data>
+  <data name="AlertAgoDays" xml:space="preserve"><value>vor {0} Tg.</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>Rote Meldungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>Gelbe Meldungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
+  <data name="AlertCopyPath" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="HintCopyPath" xml:space="preserve"><value>Den Pfad dieses Ordners kopieren</value></data>
+  <data name="AlertOrder" xml:space="preserve"><value>Reihenfolge</value></data>
+  <data name="HintOrder" xml:space="preserve"><value>Die Reihenfolge der Liste wählen: neueste zuerst, älteste zuerst oder die schwersten zuerst</value></data>
+  <data name="AlertOrderNewest" xml:space="preserve"><value>Neueste zuerst</value></data>
+  <data name="AlertOrderOldest" xml:space="preserve"><value>Älteste zuerst</value></data>
+  <data name="AlertOrderWorst" xml:space="preserve"><value>Schwerste zuerst</value></data>
+  <data name="AlertShowMore" xml:space="preserve"><value>Mehr anzeigen ({0} übrig)</value></data>
+  <data name="AlertShowing" xml:space="preserve"><value>{0} von {1} angezeigt</value></data>
+  <data name="HintShowMore" xml:space="preserve"><value>Die nächsten 50 Meldungen zeigen</value></data>
   <data name="AlertNone" xml:space="preserve"><value>Keine Meldungen</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} weitere</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Aktuelle Probleme</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Als CSV exportieren</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Die Meldungen dieses Reiters als Tabellendatei speichern</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Die Meldungen dieses Tabs als Tabellendatei speichern. Nur die noch vorhandenen: je Tab die letzten 99 roten und 99 gelben.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Warnungen als Einblendung zeigen</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows-Benachrichtigung bei Fehlern (kritische immer)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Einträge bis fünf Minuten um {0}</value></data>
@@ -1348,7 +1363,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Den GGA-Satz verwenden; er enthält die Position und die Höhe über dem Meer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Den RMC-Satz verwenden; er enthält Position, Datum und Uhrzeit.</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>Was der Server und seine Montierungen getan haben, eine Zeile je Eintrag. Quelle: die Live-Ansicht oder eine Protokolldatei eines früheren Laufs. Slot, Geräte, Kategorie und Typen schränken die gezeigten Zeilen ein. Neu laden liest eine Datei erneut. Live-Ansicht oben schaltet die Live-Ansicht ein, und Live-Ansicht in Datei schreibt, was sie zeigt, in die Protokolldatei der Live-Ansicht. Monitor legt fest, was aufgezeichnet wird und ob ein Monitorprotokoll geführt wird.</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Jede Montierung und der Server hat einen Reiter, und die roten und gelben Zahlen darauf zählen seine ungelesenen Fehler und Warnungen. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Eine Meldung anklicken markiert sie als gelesen: sie bleibt abgeblendet in der Liste, bis Sie Gelesene entfernen drücken. Die Liste lässt sich auf eine Schwere beschränken. Alle gelesen, Gelesene entfernen und CSV exportieren gelten für den Reiter, auf dem Sie sind. Der Link einer Meldung öffnet das Sitzungsprotokoll zu dieser Zeit.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Probleme und Ereignisse, die der Server bemerkt hat. Jede Montierung und der Server hat einen Reiter, und die roten und gelben Zahlen darauf zählen seine ungelesenen Fehler und Warnungen. Ungelesen zeigt, was Sie noch nicht als gelesen markiert haben; Alle zeigt auch das Übrige. Eine Meldung anklicken markiert sie als gelesen: sie bleibt abgeblendet in der Liste, bis Sie Gelesene entfernen drücken. Die Liste lässt sich auf eine Schwere beschränken. Alle gelesen, Gelesene entfernen und CSV exportieren gelten für den Reiter, auf dem Sie sind. Der Link einer Meldung öffnet das Sitzungsprotokoll zu dieser Zeit. Die Suche begrenzt die Liste auf Meldungen mit Ihren Wörtern. Je Tab bleiben nur die letzten 99 roten und 99 gelben erhalten; die ältesten entfallen, wenn neue kommen.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Alle aufklappen</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Alle zuklappen</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>Ein Name für diesen Standort. Er erscheint in der Liste und dort, wo eine Montierung ihren Standort wählt.</value></data>
@@ -2330,21 +2345,23 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>„Supportpaket erstellen“ (auf der Seite Einstellungen, im Support-Menü des Symbols und in der Hilfe) erzeugt die Zip-Datei neben den Ordnern: eine frische Kopie der Einstellungen und die Protokolle der letzten zwei Tage samt einer Datei, die den Computer beschreibt. Senden Sie sie, wenn Sie um Hilfe bitten. Sie enthält Ihre Standorte.</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>So funktionieren Meldungen</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Das Meldungs-Symbol</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Bemerkt der Server etwas, erscheint in der oberen Leiste ein Zähler für jede Art: rot für Fehler, bernsteinfarben für Warnungen und eine dritte Farbe für Informationen. Ein Klick öffnet die Liste seitlich. Gibt es nichts zu melden, fehlt das Symbol, und dieser Schritt wird übersprungen.</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Bemerkt der Server etwas, erscheint in der oberen Leiste ein Zähler für jede Art: rot für Fehler, bernsteinfarben für Warnungen und eine dritte Farbe für Informationen. Ein Klick führt zur Meldungsseite. Gibt es nichts zu melden, fehlt das Symbol, und dieser Schritt wird übersprungen.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Ungelesen und Alle</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>„Ungelesen“ zeigt die Meldungen dieses Reiters, die Sie noch nicht als gelesen markiert haben, mit ihrer Zahl. „Alle“ zeigt auch die gelesenen. Eine Meldung, die Sie als gelesen markieren, bleibt abgeblendet in „Ungelesen“, bis Sie „Gelesene entfernen“ drücken.</value></data>
-  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Die Liste eingrenzen</value></data>
-  <data name="TourNoticesFilterBody" xml:space="preserve"><value>Die Liste begrenzt die Meldungen auf eine Schwere, von Information bis Kritisch.</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Suchen und die Liste eingrenzen</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>Geben Sie Wörter ein, um nur die Meldungen zu sehen, die alle enthalten, in Text, Kategorie oder Montierungsname. Wörter in „Anführungszeichen“ werden zusammen gesucht. Die Liste daneben begrenzt die Meldungen auf einen Schweregrad, von Information bis Kritisch. Die Reihenfolge-Liste setzt die neuesten, die ältesten oder die schwersten zuerst; eine lange Liste zeigt 50 auf einmal, den Rest mit „Mehr anzeigen“.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Eine Meldung lesen</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Jede Meldung zeigt ihre Schwere, wann sie zuletzt auftrat und was geschah. „×3“ heißt, sie trat dreimal auf und wird einmal gezeigt; „Beendet“ heißt, das Problem ist behoben. Ein Klick auf eine Meldung markiert sie als gelesen; sie bleibt abgeblendet in der Liste, bis Sie „Gelesene entfernen“ drücken. Darunter öffnet „Sitzungsprotokoll zu dieser Zeit“ das Sitzungsprotokoll zum Zeitpunkt des Ereignisses.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Jede Meldung zeigt ihre Schwere, wann sie zuletzt auftrat und was geschah. „×3“ heißt, sie trat dreimal auf und wird einmal gezeigt; „Beendet“ heißt, das Problem ist behoben. Ein Klick auf eine Meldung markiert sie als gelesen; sie bleibt abgeblendet in der Liste, bis Sie „Gelesene entfernen“ drücken. Darunter öffnet „Sitzungsprotokoll zu dieser Zeit“ das Sitzungsprotokoll zum Zeitpunkt des Ereignisses. Neben der Zeit sagt „vor 3 Std.“, wie lange es her ist.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Ein Reiter je Montierung</value></data>
-  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Jede Montierung und der Server hat einen eigenen Reiter. Die roten und gelben Zahlen am Reiter zählen seine ungelesenen Fehler und Warnungen; die Seite öffnet auf dem Reiter mit den meisten. Alles darunter, die Schaltflächen und der Export, gilt für den Reiter, auf dem Sie sind.</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Jede Montierung und der Server hat einen eigenen Reiter. Die roten und gelben Zahlen am Reiter zählen seine ungelesenen Fehler und Warnungen; die Seite öffnet auf dem Reiter mit den meisten. Alles darunter, die Schaltflächen und der Export, gilt für den Reiter, auf dem Sie sind. Ein Reiter ohne Ungelesenes ist abgeblendet.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Aufräumen</value></data>
   <data name="TourNoticesTidyBody" xml:space="preserve"><value>„Alle als gelesen markieren“ markiert jede Meldung dieses Reiters als gelesen. „Gelesene entfernen“ nimmt die gelesenen Meldungen aus „Ungelesen“ und löscht die, die auch beendet sind.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Die Liste speichern</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>„CSV exportieren“ speichert die Meldungen dieses Reiters als Datei, die Sie in einer Tabellenkalkulation öffnen oder mit einer Frage senden können.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>„CSV exportieren“ speichert die Meldungen dieses Reiters als Datei, die Sie in einer Tabellenkalkulation öffnen oder mit einer Frage senden können. Nur die noch behaltenen Meldungen lassen sich speichern: jeder Reiter behält seine letzten 99 roten und 99 gelben, die älteste entfällt, wenn eine neue kommt. Eine Zeile über der Liste sagt, wann eine Farbe voll ist.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Einblendungen und Windows-Benachrichtigungen</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Diese Karte bestimmt, wie Meldungen Sie erreichen, ohne dass Sie die Liste öffnen. Warnungen können zusätzlich kurz als Einblendung auf der Seite erscheinen, und Fehler können zusätzlich eine Windows-Benachrichtigung auslösen. Kritische Meldungen tun das immer.</value></data>
+  <data name="TourNoticesLogsTitle" xml:space="preserve"><value>Wo sie protokolliert werden</value></data>
+  <data name="TourNoticesLogsBody" xml:space="preserve"><value>Jede Meldung wird auch einmal in das Sitzungsprotokoll geschrieben. Diese Zeile zeigt den Ordner der Protokolle dieses Reiters auf diesem Computer; Kopieren legt den Pfad in die Zwischenablage. Die Meldungen des Servers selbst stehen im Ordner ServerLogs.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>Der Infobereich</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine goldene oder rote Markierung am Symbol zeigt eine Warnung oder einen Fehler an.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Beispiel</value></data>

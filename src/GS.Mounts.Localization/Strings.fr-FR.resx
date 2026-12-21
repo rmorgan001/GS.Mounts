@@ -696,14 +696,12 @@ Arrêter les montures et quitter ?</value></data>
   <data name="Pad-up-right" xml:space="preserve"><value>haut et droite</value></data>
   <data name="Pad-down-left" xml:space="preserve"><value>bas et gauche</value></data>
   <data name="Pad-down-right" xml:space="preserve"><value>bas et droite</value></data>
-  <data name="HintCloseNotices" xml:space="preserve"><value>Fermer les avis</value></data>
   <data name="HintDismiss" xml:space="preserve"><value>Masquer cet avis</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Ouvrir tous les avis</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Afficher les avis non lus</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>Afficher tous les avis</value></data>
   <data name="HintAckAll" xml:space="preserve"><value>Acquitter tous les avis</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Retirer de la liste les avis résolus</value></data>
-  <data name="HintAckMount" xml:space="preserve"><value>Acquitter les avis de cette monture</value></data>
   <data name="HintAck" xml:space="preserve"><value>Cliquer pour marquer cet avis comme lu</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Oui, le faire</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Fermer sans rien faire</value></data>
@@ -795,7 +793,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintSupport" xml:space="preserve"><value>Rassembler ce qu’il faut pour demander de l’aide</value></data>
   <data name="HintOpenRegister" xml:space="preserve"><value>Choisir comment inscrire le serveur</value></data>
   <data name="HintAckShown" xml:space="preserve"><value>Acquitter les avis de la monture choisie</value></data>
-  <data name="HintAckServer" xml:space="preserve"><value>Acquitter les avis du serveur</value></data>
   <data name="GaugesOpenWindow" xml:space="preserve"><value>Ouvrir les cadrans dans leur propre fenêtre</value></data>
   <data name="SaveSettings" xml:space="preserve"><value>Enregistrer les réglages</value></data>
   <data name="ExportSettings" xml:space="preserve"><value>Exporter les réglages</value></data>
@@ -995,16 +992,34 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="AlertError" xml:space="preserve"><value>Erreur</value></data>
   <data name="AlertCritical" xml:space="preserve"><value>Critique</value></data>
   <data name="AlertResolved" xml:space="preserve"><value>Terminée</value></data>
-  <data name="AlertAcknowledge" xml:space="preserve"><value>Marquer comme lu</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Tout marquer comme lu</value></data>
   <data name="AlertClearResolved" xml:space="preserve"><value>Retirer les lues</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Journal de session à ce moment</value></data>
-  <data name="AlertOpenFull" xml:space="preserve"><value>Ouvrir la liste complète</value></data>
+  <data name="AlertLogFolder" xml:space="preserve"><value>Les notifications sont journalisées dans</value></data>
+  <data name="HintNoticeLogs" xml:space="preserve"><value>Chaque notification est aussi écrite une fois dans le journal de session de ce dossier.</value></data>
+  <data name="AlertSearch" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="HintSearch" xml:space="preserve"><value>N’afficher que les notifications dont le texte, la catégorie ou le nom de la monture contient tous ces mots ; mettez des mots entre « guillemets » pour les chercher ensemble</value></data>
+  <data name="AlertAgoNow" xml:space="preserve"><value>à l’instant</value></data>
+  <data name="AlertAgoMinutes" xml:space="preserve"><value>il y a {0} min</value></data>
+  <data name="AlertAgoHours" xml:space="preserve"><value>il y a {0} h</value></data>
+  <data name="AlertAgoDays" xml:space="preserve"><value>il y a {0} j</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>Les notifications rouges sont au maximum : les {0} dernières sont conservées, la plus ancienne part quand une nouvelle arrive.</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>Les notifications ambre sont au maximum : les {0} dernières sont conservées, la plus ancienne part quand une nouvelle arrive.</value></data>
+  <data name="AlertCopyPath" xml:space="preserve"><value>Copier</value></data>
+  <data name="HintCopyPath" xml:space="preserve"><value>Copier le chemin de ce dossier</value></data>
+  <data name="AlertOrder" xml:space="preserve"><value>Ordre</value></data>
+  <data name="HintOrder" xml:space="preserve"><value>Choisir l’ordre de la liste : les plus récentes, les plus anciennes ou les plus graves d’abord</value></data>
+  <data name="AlertOrderNewest" xml:space="preserve"><value>Plus récentes d’abord</value></data>
+  <data name="AlertOrderOldest" xml:space="preserve"><value>Plus anciennes d’abord</value></data>
+  <data name="AlertOrderWorst" xml:space="preserve"><value>Plus graves d’abord</value></data>
+  <data name="AlertShowMore" xml:space="preserve"><value>Afficher plus ({0} restantes)</value></data>
+  <data name="AlertShowing" xml:space="preserve"><value>{0} sur {1} affichées</value></data>
+  <data name="HintShowMore" xml:space="preserve"><value>Afficher les 50 notifications suivantes</value></data>
   <data name="AlertNone" xml:space="preserve"><value>Aucune notification</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} de plus</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Problèmes en cours</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Exporter en CSV</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Enregistrer les notifications de cet onglet dans un fichier de tableur</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Enregistrer les notifications de cet onglet dans un fichier de tableur. Seules celles encore conservées : par onglet, les 99 dernières rouges et 99 ambre.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Afficher les avertissements en messages</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifications Windows pour les erreurs (les critiques toujours)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entrées à cinq minutes de {0}</value></data>
@@ -1348,7 +1363,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Utiliser la trame GGA, qui donne la position et l'altitude au-dessus du niveau de la mer.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Utiliser la trame RMC, qui donne la position, la date et l'heure.</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>Ce que le serveur et ses montures ont fait, une ligne par entrée. Source : la vue en direct ou un fichier journal d'une exécution précédente. Emplacement, Périphériques, Catégorie et Types limitent les lignes affichées. Recharger relit un fichier. Vue en direct, en haut, active la vue en direct, et Vue en direct dans un fichier écrit ce qu'elle montre dans le fichier journal de la vue en direct. Moniteur choisit ce qui est enregistré et si un journal du moniteur est tenu.</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>Les problèmes et événements relevés par le serveur. Chaque monture, et le serveur, a un onglet, dont les nombres rouge et ambre comptent les erreurs et avertissements non lus. Non lues montre ce que vous n’avez pas marqué comme lu ; Toutes montre aussi le reste. Cliquez sur une notice pour la marquer comme lue : elle reste dans la liste, estompée, jusqu’à ce que vous appuyiez sur Retirer les lues. La liste se limite à une gravité. Tout marquer comme lu, Retirer les lues et Exporter en CSV concernent l’onglet affiché. Le lien d’une notice ouvre le journal de session de ce moment.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Les problèmes et événements relevés par le serveur. Chaque monture, et le serveur, a un onglet, dont les nombres rouge et ambre comptent les erreurs et avertissements non lus. Non lues montre ce que vous n’avez pas marqué comme lu ; Toutes montre aussi le reste. Cliquez sur une notice pour la marquer comme lue : elle reste dans la liste, estompée, jusqu’à ce que vous appuyiez sur Retirer les lues. La liste se limite à une gravité. Tout marquer comme lu, Retirer les lues et Exporter en CSV concernent l’onglet affiché. Le lien d’une notice ouvre le journal de session de ce moment. La recherche limite la liste aux notifications contenant vos mots. Par onglet, seules les 99 dernières rouges et les 99 dernières ambre sont conservées ; les plus anciennes partent à mesure que de nouvelles arrivent.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Tout développer</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Tout réduire</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>Un nom pour ce site. Il apparaît dans la liste et là où une monture choisit son site.</value></data>
@@ -2330,21 +2345,23 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>« Créer un paquet d’assistance » (dans la page Paramètres, le menu Assistance de l’icône et l’aide) crée le fichier zip à côté des dossiers : une copie récente des paramètres et les journaux des deux derniers jours, avec un fichier décrivant l’ordinateur. Envoyez-le quand vous demandez de l’aide. Il contient l’emplacement de vos sites.</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>Comment fonctionnent les notifications</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Le badge de notifications</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quand le serveur remarque quelque chose, un badge apparaît dans la barre du haut avec un compte pour chaque sorte : rouge pour les erreurs, ambre pour les avertissements et une troisième couleur pour les informations. Cliquez dessus pour faire glisser la liste. Sans rien à signaler, il n’y a pas de badge, et cette étape est passée.</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quand le serveur remarque quelque chose, un badge apparaît dans la barre du haut avec un compte pour chaque sorte : rouge pour les erreurs, ambre pour les avertissements et une troisième couleur pour les informations. Cliquez dessus pour aller à la page des notifications. Sans rien à signaler, il n’y a pas de badge, et cette étape est passée.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Non lues et Toutes</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>« Non lues » montre les notifications de cet onglet que vous n’avez pas marquées comme lues, avec leur nombre. « Toutes » montre aussi celles que vous avez lues. Une notification marquée comme lue reste dans « Non lues », estompée, jusqu’à ce que vous appuyiez sur « Retirer les lues ».</value></data>
-  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Restreindre la liste</value></data>
-  <data name="TourNoticesFilterBody" xml:space="preserve"><value>La liste limite les notifications à une gravité, d’Information à Critique.</value></data>
+  <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Rechercher et réduire la liste</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>Tapez des mots pour ne voir que les notifications qui les contiennent tous, dans le texte, la catégorie ou le nom de la monture. Des mots entre « guillemets » sont cherchés ensemble. La liste à côté limite les notifications à une gravité, de Information à Critique. La liste d’ordre place d’abord les plus récentes, les plus anciennes ou les plus graves ; une longue liste en affiche 50 à la fois, le reste avec « Afficher plus ».</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Lire une notification</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. Un clic sur une notification la marque comme lue ; elle reste listée, estompée, jusqu’à « Retirer les lues ». En dessous, « Journal de session à ce moment » ouvre le journal de session à l’instant où elle s’est produite.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. Un clic sur une notification la marque comme lue ; elle reste listée, estompée, jusqu’à « Retirer les lues ». En dessous, « Journal de session à ce moment » ouvre le journal de session à l’instant où elle s’est produite. À côté de l’heure, « il y a 3 h » dit depuis combien de temps cela a eu lieu.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Un onglet par monture</value></data>
-  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Chaque monture, et le serveur, a son onglet. Les nombres rouge et ambre d’un onglet comptent ses erreurs et avertissements non lus, et la page s’ouvre sur l’onglet qui en a le plus. Tout ce qui est dessous, les boutons et l’export, concerne l’onglet affiché.</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Chaque monture, et le serveur, a son onglet. Les nombres rouge et ambre d’un onglet comptent ses erreurs et avertissements non lus, et la page s’ouvre sur l’onglet qui en a le plus. Tout ce qui est dessous, les boutons et l’export, concerne l’onglet affiché. Un onglet sans non lue est estompé.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Faire le ménage</value></data>
   <data name="TourNoticesTidyBody" xml:space="preserve"><value>« Tout marquer comme lu » marque comme lue chaque notification de cet onglet. « Retirer les lues » retire les notifications lues de Non lues, et supprime celles qui sont aussi terminées.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Enregistrer la liste</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>« Exporter en CSV » enregistre les notifications de cet onglet dans un fichier que vous pouvez ouvrir dans un tableur ou envoyer avec une question.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>« Exporter en CSV » enregistre les notifications de cet onglet dans un fichier que vous pouvez ouvrir dans un tableur ou envoyer avec une question. Seules les notifications encore conservées peuvent être enregistrées : chaque onglet garde ses 99 dernières rouges et 99 ambre, et la plus ancienne part quand une nouvelle arrive. Une ligne au-dessus de la liste dit quand une couleur est pleine.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messages et notifications Windows</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Cette carte choisit comment les notifications vous parviennent sans ouvrir la liste. Les avertissements peuvent aussi apparaître brièvement en message sur la page, et les erreurs peuvent aussi déclencher une notification Windows. Les critiques le font toujours.</value></data>
+  <data name="TourNoticesLogsTitle" xml:space="preserve"><value>Où elles sont journalisées</value></data>
+  <data name="TourNoticesLogsBody" xml:space="preserve"><value>Chaque notification est aussi écrite une fois dans le journal de session. Cette ligne montre le dossier des journaux de cet onglet sur cet ordinateur, et Copier place le chemin dans le presse-papiers. Les notifications du serveur sont dans le dossier ServerLogs.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>La zone de notification</value></data>
   <data name="TourNoticesTrayBody" xml:space="preserve"><value>Le menu de l’icône a une entrée Notifications avec le nombre de celles qui sont ouvertes, ici « Notifications (0) ». Elle ouvre la page Notifications. Une marque dorée ou rouge sur l’icône signale un avertissement ou une erreur à examiner.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Exemple</value></data>

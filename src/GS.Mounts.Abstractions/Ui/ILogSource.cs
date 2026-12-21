@@ -32,4 +32,7 @@ public interface ILogSource
     /// <summary>The entries of one of those files, in the order they were written.</summary>
     /// <exception cref="IOException">There is no such log, or it cannot be read.</exception>
     IReadOnlyList<MonitorEntry> Read(string file);
+
+    /// <summary>The folder a mount's logs are written to (slot 0 is the server's), or null when it is not known.</summary>
+    string? FolderOf(int slot) => null;
 }

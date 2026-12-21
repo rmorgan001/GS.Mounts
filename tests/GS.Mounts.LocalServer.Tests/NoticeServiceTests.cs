@@ -141,13 +141,13 @@ public sealed class NoticeServiceTests : IDisposable
     }
 
     [Fact]
-    public void Trimming_takes_the_read_and_over_first()
+    public void Trimming_takes_the_oldest_of_a_colour_whatever_its_state()
     {
         Raise("unread-ended");
         _alerts.Resolve("unread-ended");
         Later();
         _alerts.Acknowledge(_alerts.Note("read-event", AlertSeverity.Info, null, "Server", "m").Id);
-        for (var i = 0; i < AlertService.Kept - 1; i++)
+        for (var i = 0; i < AlertService.KeptEach; i++)
         {
             Later(0.01);
             Raise($"k{i}");
@@ -155,9 +155,9 @@ public sealed class NoticeServiceTests : IDisposable
 
         var all = _alerts.All();
 
-        all.Count.ShouldBe(AlertService.Kept);
-        all.ShouldContain(a => a.Key == "unread-ended");
-        all.ShouldNotContain(a => a.Key == "read-event");
+        all.ShouldNotContain(a => a.Key == "unread-ended");
+        all.ShouldContain(a => a.Key == "read-event");
+        all.Count(a => a.Key.StartsWith('k')).ShouldBe(AlertService.KeptEach);
     }
 
     [Fact]

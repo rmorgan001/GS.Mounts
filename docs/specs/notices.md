@@ -105,7 +105,8 @@ Server                                              [Mark read]
   mount filter and the groups. A tab shows how many unread errors (red) and warnings (amber) it holds, and the page
   opens on the tab with the most red, then amber, else on Mount 1 (or on the mount the address names). Mark all read,
   Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
-  export file is named for it. The slide-over panel keeps its groups.
+  export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
+  page (owner, 2026-12-21); the slide-over panel is gone.
 - **No "Go to" link, and the logs link opens the session log** (owner, 2026-12-21): a notice no longer links to its
   mount. "Session log at that time" opens the Logs page on the newest session log that holds that time, five minutes
   either side; if no session log does (the session log is off), it opens the live monitor as before.
@@ -122,8 +123,8 @@ Server                                              [Mark read]
 
 ## Saving
 
-- `notices.json` in the data folder, holding the same 500 limit. When trimming, the oldest raised goes first (first in, first out),
-  whatever its state.
+- `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99
+  amber (Warning), and 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its colour goes first (first in, first out), whatever its state.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
 - A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
 - At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.

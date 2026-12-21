@@ -3,10 +3,13 @@
 @implements IDisposable
 @inject IServiceProvider Services
 @inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Browser
 @using System.Globalization
 @using System.Text
+@using Microsoft.JSInterop
 @using GS.Mounts.Abstractions.Monitoring
 @using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 
@@ -23,7 +26,7 @@
             @foreach (var slot in Tabs)
             {
                 var (red, amber) = counts.GetValueOrDefault(slot);
-                <button type="button" role="tab" class="notice-slot-tab" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
+                <button type="button" role="tab" class="notice-slot-tab@(red + amber == 0 ? " empty" : "")" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
                         title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (red + amber == 0 ? "" : $": {Text["ColourRed"]} {red}, {Text["ColourAmber"]} {amber}"))"
                         @onclick="() => _view.Slot = slot">
                     @ShortName(slot)
@@ -39,7 +42,23 @@
             }
         </div>
         <div class="notice-panel">
-        <AlertList View="_view" Full="true" Changed="StateHasChanged">
+        @if (_logs?.FolderOf(_view.Slot ?? 0) is { } folder)
+        {
+            <p class="notice-log-path" title="@Text["HintNoticeLogs"]">@Text["AlertLogFolder"] <code>@folder</code>
+                <button type="button" class="copy-path" title="@Text["HintCopyPath"]" @onclick="() => Copy(folder)">@Text["AlertCopyPath"]</button></p>
+        }
+        @{
+            var held = _view.Held(_view.Slot ?? 0);
+        }
+        @if (held.Red >= AlertLimit.Each)
+        {
+            <p class="notice-cap notice-cap-red">@Text["AlertCapRed", AlertLimit.Each]</p>
+        }
+        @if (held.Amber >= AlertLimit.Each)
+        {
+            <p class="notice-cap notice-cap-amber">@Text["AlertCapAmber", AlertLimit.Each]</p>
+        }
+        <AlertList View="_view" Changed="StateHasChanged">
             <a class="button export" title="@Text["HintExportNotices"]" download="@($"GS.Mounts-Notices-{(_view.Slot == 0 ? "Server" : "Mount" + _view.Slot)}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.csv")"
                href="@("data:text/csv;charset=utf-8;base64," + Convert.ToBase64String([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(_view.Csv())]))">@Text["AlertExport"]</a>
         </AlertList>
@@ -49,6 +68,7 @@
 
 @code {
     private IAlertService? _alerts;
+    private ILogSource? _logs;
     private AlertsViewModel? _view;
 
     /// <summary>The mount whose notices to open on, if the address names one.</summary>
@@ -67,6 +87,7 @@
     protected override void OnInitialized()
     {
         _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
+        _logs = Services.GetService(typeof(ILogSource)) as ILogSource;
         if (_alerts is not null) _view = new AlertsViewModel(_alerts);
     }
 
@@ -85,6 +106,13 @@
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender && _alerts is not null) _alerts.Changed += OnChanged;
+    }
+
+    // The browser's clipboard; where it is refused the path is still there to select.
+    private async Task Copy(string text)
+    {
+        try { await Browser.InvokeVoidAsync("navigator.clipboard.writeText", text); }
+        catch (JSException) { }
     }
 
     private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);

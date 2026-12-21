@@ -19,13 +19,13 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Infrastructure.Alerts;
 
 /// <summary>
-/// Holds the last 500 alerts (the oldest raised goes first), keeps them in a file from one run to the next, and logs each new one raised. Every
+/// Holds, for each mount and the server, the last 99 red and the last 99 amber alerts (and 99 Info), the oldest of a colour going first, keeps them in a file from one run to the next, and logs each new one raised. Every
 /// error logged by anything else becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
 /// </summary>
 public sealed partial class AlertService : IAlertService, IDisposable
 {
-    /// <summary>The alerts kept.</summary>
-    public const int Kept = 500;
+    /// <summary>The alerts kept of each colour: red (Error or worse), amber (Warning) and Info.</summary>
+    public const int KeptEach = AlertLimit.Each;
 
     /// <summary>The method an alert's own log entry carries, so that it does not become an alert again.</summary>
     public const string LogMethod = "Alert";
@@ -367,10 +367,16 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private void DropPageReport(int? slot, string message, DateTime now) => _alerts.RemoveAll(
         a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal) && SameFailure(a, slot, message, now));
 
-    // Called with _gate held. First in, first out: the oldest raised goes, whatever its state.
+    // Called with _gate held. First in, first out within each colour of each mount (and the server): the oldest
+    // raised goes, whatever its state.
     private void Trim()
     {
-        if (_alerts.Count > Kept) _alerts.RemoveRange(0, _alerts.Count - Kept);
+        foreach (var colour in _alerts.GroupBy(a => (a.Slot ?? 0, a.Severity switch { >= AlertSeverity.Error => 2, AlertSeverity.Warning => 1, _ => 0 }))
+                     .Where(g => g.Count() > KeptEach))
+        {
+            var over = colour.Take(colour.Count() - KeptEach).ToHashSet();
+            _alerts.RemoveAll(over.Contains);
+        }
     }
 
     // At once if nothing was told lately; otherwise once the quarter second is up.

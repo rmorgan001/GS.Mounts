@@ -30,4 +30,6 @@ public sealed class LogSource(MountMonitor monitor, string folder) : ILogSource
     public IReadOnlyList<string> Files() => LogFiles.List(folder);
 
     public IReadOnlyList<MonitorEntry> Read(string file) => LogFiles.Read(folder, file);
+
+    public string? FolderOf(int slot) => Path.Combine(folder, LogFiles.FolderOf(slot));
 }

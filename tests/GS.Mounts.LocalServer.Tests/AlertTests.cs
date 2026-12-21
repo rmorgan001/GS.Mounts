@@ -17,6 +17,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Logging;
@@ -147,28 +148,41 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public void The_last_five_hundred_are_kept_and_the_oldest_goes_first_whatever_its_state()
+    public void The_last_ninety_nine_red_and_ninety_nine_amber_are_kept_and_the_oldest_of_each_goes_first()
     {
-        var oldest = Raise("open and old");
-        Later();
-        Raise("cleared");
-        _alerts.Resolve("cleared");
-        Later();
-        Raise("unread but recent");
-        for (var i = 0; i < AlertService.Kept - 2; i++)
+        var oldestRed = Raise("red old", AlertSeverity.Error);
+        var oldestAmber = Raise("amber old", AlertSeverity.Warning);
+        _alerts.Resolve("red old");
+        for (var i = 0; i < AlertService.KeptEach; i++)
         {
             Later(0.01);
-            Raise($"k{i}");
+            Raise($"r{i}", AlertSeverity.Critical);
+            Raise($"a{i}", AlertSeverity.Warning);
         }
-        Raise("one more");
 
         var all = _alerts.All();
 
-        all.Count.ShouldBe(500);
-        all.ShouldNotContain(a => a.Id == oldest.Id);
-        all.ShouldNotContain(a => a.Key == "cleared");
-        all.ShouldContain(a => a.Key == "unread but recent");
-        all[0].Key.ShouldBe("one more");
+        all.Count(a => a.Severity >= AlertSeverity.Error).ShouldBe(99);
+        all.Count(a => a.Severity == AlertSeverity.Warning).ShouldBe(99);
+        all.ShouldNotContain(a => a.Id == oldestRed.Id);
+        all.ShouldNotContain(a => a.Id == oldestAmber.Id);
+        all.ShouldContain(a => a.Key == "r0");
+        all.ShouldContain(a => a.Key == "a0");
+    }
+
+    [Theory]
+    [InlineData(2, "Mount2Logs")]
+    [InlineData(0, "ServerLogs")]
+    public async Task Each_tab_shows_the_folder_of_the_logs_its_notices_are_written_to(int slot, string folder)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "gsm-alert-" + Guid.NewGuid().ToString("N"));
+        using var monitor = new MountMonitor(root, _h.Clock, new MonitorSettings());
+
+        var page = await Page($"/notices?slot={slot}", new LogSource(monitor, root));
+
+        var path = Regex.Match(page, "<[^>]*class=\"notice-log-path\"[^>]*>.*?</p>", RegexOptions.Singleline).Value;
+        path.ShouldContain(Path.Combine(root, folder));
+        page.ShouldContain("class=\"copy-path\"");
     }
 
     [Fact]
@@ -350,6 +364,171 @@ public sealed class AlertTests : IDisposable
             .ShouldNotBe(usual.GetPixel(usual.Width * 3 / 4, usual.Height / 4));
     }
 
+    [Fact]
+    public void Searching_keeps_the_notices_that_hold_every_word_in_any_part_of_them()
+    {
+        Raise("a", message: "Serial port COM3 missing", slot: 1);
+        Raise("b", message: "Site gone", slot: 2);
+        var view = new AlertsViewModel(_alerts) { Search = "com3 SERIAL" };
+
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("a");
+        view.Search = "mount 2";
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        view.Search = "serial site";
+        view.Shown.ShouldBeEmpty();
+        view.Search = "";
+        view.Shown.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_quoted_phrase_is_searched_as_one_and_can_go_with_other_words()
+    {
+        Raise("a", message: "Serial port COM3 missing", slot: 1);
+        Raise("b", message: "Port serial reversed", slot: 1);
+        var view = new AlertsViewModel(_alerts) { Search = "\"serial port\"" };
+
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("a");
+        view.Search = "\"Serial Port\" com3";
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("a");
+        view.Search = "\"port serial\" \"mount 1\"";
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        // A quote left open takes the rest of what is typed as the phrase; empty quotes ask for nothing.
+        view.Search = "\"serial port c";
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("a");
+        view.Search = "\"\"";
+        view.Shown.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void The_list_can_be_newest_first_oldest_first_or_most_serious_first()
+    {
+        Raise("first", AlertSeverity.Warning);
+        Later();
+        Raise("second", AlertSeverity.Critical);
+        Later();
+        Raise("third", AlertSeverity.Error);
+        var view = new AlertsViewModel(_alerts);
+
+        view.Shown.Select(a => a.Key).ShouldBe(["third", "second", "first"]);
+        view.Order = NoticeOrder.Oldest;
+        view.Shown.Select(a => a.Key).ShouldBe(["first", "second", "third"]);
+        view.Order = NoticeOrder.Worst;
+        view.Shown.Select(a => a.Key).ShouldBe(["second", "third", "first"]);
+    }
+
+    [Fact]
+    public void A_long_list_draws_fifty_and_shows_more_fifty_at_a_time_and_starts_again_when_it_changes()
+    {
+        for (var i = 0; i < 120; i++)
+        {
+            Later(0.01);
+            Raise($"n{i}", AlertSeverity.Warning, slot: 1);
+        }
+        var view = new AlertsViewModel(_alerts);
+
+        view.Total.ShouldBe(99);
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(50);
+        view.ShowMore();
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(99);
+        view.Order = NoticeOrder.Oldest;
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(50);
+        view.Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Length.ShouldBe(1 + 99);
+    }
+
+    [Fact]
+    public async Task The_page_has_an_order_list_and_a_show_more_button_when_the_list_is_long()
+    {
+        for (var i = 0; i < 60; i++) Raise($"w{i}", AlertSeverity.Warning, slot: 1);
+
+        var page = await Page("/notices?slot=1");
+
+        page.ShouldContain("class=\"notice-order\"");
+        page.ShouldContain("Showing 50 of 60");
+        page.ShouldContain("class=\"show-more\"");
+        page.ShouldContain("Show more (10 left)");
+    }
+
+    [Theory]
+    [InlineData(30, "AlertAgoNow", 0)]
+    [InlineData(5 * 60, "AlertAgoMinutes", 5)]
+    [InlineData(3 * 3600 + 60, "AlertAgoHours", 3)]
+    [InlineData(2 * 86400 + 3600, "AlertAgoDays", 2)]
+    public void How_long_ago_is_in_minutes_hours_or_days(int seconds, string key, int n) =>
+        AlertsViewModel.Ago(TimeSpan.FromSeconds(seconds)).ShouldBe((key, n));
+
+    [Fact]
+    public async Task The_page_has_a_search_box_and_ago_and_dims_a_tab_with_nothing_unread()
+    {
+        Raise("a", slot: 1);
+        _alerts.AcknowledgeAll(2);
+
+        var page = await Page("/notices?slot=1");
+
+        page.ShouldContain("class=\"notice-search\"");
+        page.ShouldContain("class=\"alert-ago\"");
+        Regex.IsMatch(page, "<button[^>]*notice-slot-tab empty[^>]*data-tab=\"2\"").ShouldBeTrue();
+        Regex.IsMatch(page, "<button[^>]*notice-slot-tab empty[^>]*data-tab=\"1\"").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Each_mount_and_the_server_keeps_its_own_ninety_nine_of_a_colour()
+    {
+        for (var i = 0; i < AlertLimit.Each + 5; i++)
+        {
+            Later(0.01);
+            Raise($"one{i}", AlertSeverity.Error, slot: 1);
+            Raise($"two{i}", AlertSeverity.Error, slot: 2);
+            Raise($"srv{i}", AlertSeverity.Warning, slot: null);
+        }
+
+        var view = new AlertsViewModel(_alerts);
+
+        view.Held(1).ShouldBe((99, 0));
+        view.Held(2).ShouldBe((99, 0));
+        view.Held(0).ShouldBe((0, 99));
+        _alerts.All().ShouldContain(a => a.Key == "one5");
+        _alerts.All().ShouldNotContain(a => a.Key == "one4");
+    }
+
+    [Fact]
+    public async Task A_full_colour_says_so_with_how_many_are_kept()
+    {
+        for (var i = 0; i < AlertLimit.Each; i++) Raise($"r{i}", AlertSeverity.Error);
+        Raise("one amber", AlertSeverity.Warning);
+
+        var page = await Page("/notices?slot=1");
+
+        page.ShouldContain("notice-cap-red");
+        page.ShouldNotContain("notice-cap-amber");
+        new AlertsViewModel(_alerts).Held(1).ShouldBe((99, 1));
+        new AlertsViewModel(_alerts).Held(2).ShouldBe((0, 0));
+    }
+
+    [Theory]
+    [InlineData(16)]
+    [InlineData(32)]
+    [InlineData(48)]
+    public void The_amber_and_red_spots_are_the_same_size_and_in_the_same_place(int pixels)
+    {
+        var size = new System.Drawing.Size(pixels, pixels);
+        using var usual = TrayIcon.AlertPicture(size, TrayLevel.Normal, false).ToBitmap();
+        using var amber = TrayIcon.AlertPicture(size, TrayLevel.Warning, false).ToBitmap();
+        using var red = TrayIcon.AlertPicture(size, TrayLevel.Error, false).ToBitmap();
+
+        // The pixels each spot changed, by how much of the picture it covers.
+        List<(int X, int Y)> Changed(System.Drawing.Bitmap marked) =>
+        [
+            .. from x in Enumerable.Range(0, Math.Min(marked.Width, usual.Width))
+               from y in Enumerable.Range(0, Math.Min(marked.Height, usual.Height))
+               where marked.GetPixel(x, y) != usual.GetPixel(x, y)
+               select (x, y)
+        ];
+
+        var amberAt = Changed(amber);
+        amberAt.ShouldNotBeEmpty();
+        Changed(red).ShouldBe(amberAt);
+    }
+
     [Theory]
     [InlineData(TrayLevel.Warning)]
     [InlineData(TrayLevel.Error)]
@@ -468,12 +647,12 @@ public sealed class AlertTests : IDisposable
 
     // ---- The pages --------------------------------------------------------------------------------------
 
-    private async Task<string> Page(string path)
+    private async Task<string> Page(string path, ILogSource? logs = null)
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
-            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), alerts: _alerts);
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), logs: logs, alerts: _alerts);
         using var client = new HttpClient { BaseAddress = host.Address };
         return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
@@ -511,14 +690,16 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public async Task The_main_window_s_notice_button_still_opens_its_own_panel()
+    public async Task The_main_window_s_notice_button_goes_to_the_notices_page_and_opens_no_panel()
     {
         Raise("e");
 
-        var button = Regex.Match(await Page("/"), "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
+        var page = await Page("/");
+        var button = Regex.Match(page, "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
 
-        button.ShouldContain("aria-expanded=\"false\"");
+        button.ShouldNotContain("aria-expanded");
         button.ShouldNotContain("gsmOpenNotices");
+        page.ShouldNotContain("alert-panel");
     }
 
     [Fact]
@@ -698,7 +879,9 @@ public sealed class AlertTests : IDisposable
     public async Task The_notices_tour_starts_with_the_mount_tabs_and_each_of_its_page_parts_is_on_the_page()
     {
         Raise("a", slot: 3, message: "it broke");
-        var page = await Page("/notices?slot=3");
+        var root = Path.Combine(Path.GetTempPath(), "gsm-tour-" + Guid.NewGuid().ToString("N"));
+        using var monitor = new MountMonitor(root, _h.Clock, new MonitorSettings());
+        var page = await Page("/notices?slot=3", new LogSource(monitor, root));
 
         var steps = WebUI.Tours.TourSteps.Notices;
         steps.Select(x => x.Key).Take(3).ShouldBe(["NoticesBadge", "NoticesGroup", "NoticesTabs"]);

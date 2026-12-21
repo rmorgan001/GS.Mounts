@@ -29,31 +29,78 @@ public enum NoticeTab
     All
 }
 
+/// <summary>The order of the list.</summary>
+public enum NoticeOrder
+{
+    /// <summary>The latest first.</summary>
+    Newest,
+    /// <summary>The earliest first.</summary>
+    Oldest,
+    /// <summary>The most serious first, the latest of those first.</summary>
+    Worst
+}
+
 /// <summary>The notices of one mount, or of the server.</summary>
 /// <param name="Slot">The mount's slot, or null for the server.</param>
 /// <param name="Label">Its name.</param>
 /// <param name="Rows">Its notices, newest first.</param>
 public sealed record NoticeGroup(int? Slot, string Label, IReadOnlyList<Alert> Rows);
 
-/// <summary>The notices, filtered: the slide-over panel and the notices page.</summary>
+/// <summary>The notices, filtered, ordered and paged: the notices page.</summary>
 public sealed class AlertsViewModel(IAlertService alerts)
 {
+    /// <summary>How many notices are drawn at first, and how many more each "Show more" adds.</summary>
+    public const int PageSize = 50;
+
+    private int? _slot;
+    private AlertSeverity? _severity;
+    private NoticeTab _tab;
+    private string _search = "";
+    private NoticeOrder _order;
+
     /// <summary>The slot to show, 0 for the server, or null for all.</summary>
-    public int? Slot { get; set; }
+    public int? Slot { get => _slot; set { _slot = value; Limit = PageSize; } }
 
     /// <summary>The severity to show, or null for all.</summary>
-    public AlertSeverity? Severity { get; set; }
+    public AlertSeverity? Severity { get => _severity; set { _severity = value; Limit = PageSize; } }
 
     /// <summary>Unread, or all.</summary>
-    public NoticeTab Tab { get; set; }
+    public NoticeTab Tab { get => _tab; set { _tab = value; Limit = PageSize; } }
 
-    /// <summary>The notices that pass the filters, newest first.</summary>
-    public IReadOnlyList<Alert> Shown => [.. alerts.All().Where(Passes)];
+    /// <summary>Words the notice must hold, in its message, details, category or mount's name; empty for all.</summary>
+    public string Search { get => _search; set { _search = value; Limit = PageSize; } }
 
-    /// <summary>Those shown, by mount in order and then the server. A mount with none is left out.</summary>
+    /// <summary>The order of the list.</summary>
+    public NoticeOrder Order { get => _order; set { _order = value; Limit = PageSize; } }
+
+    /// <summary>How many of the notices are drawn: more after "Show more", and the first page again when the list changes.</summary>
+    public int Limit { get; private set; } = PageSize;
+
+    /// <summary>The notices that pass the filters, in the order chosen.</summary>
+    public IReadOnlyList<Alert> Shown
+    {
+        get
+        {
+            var passing = alerts.All().Where(Passes);
+            return [.. Order switch
+            {
+                NoticeOrder.Oldest => passing.Reverse(),
+                NoticeOrder.Worst => passing.OrderByDescending(a => a.Severity),
+                _ => passing
+            }];
+        }
+    }
+
+    /// <summary>How many pass the filters, drawn or not.</summary>
+    public int Total => alerts.All().Count(Passes);
+
+    /// <summary>Draws the next page.</summary>
+    public void ShowMore() => Limit += PageSize;
+
+    /// <summary>The first of those shown, up to the limit, by mount in order and then the server. A mount with none is left out.</summary>
     public IReadOnlyList<NoticeGroup> Groups =>
     [
-        .. Shown.GroupBy(a => a.Slot).OrderBy(g => g.Key ?? int.MaxValue)
+        .. Shown.Take(Limit).GroupBy(a => a.Slot).OrderBy(g => g.Key ?? int.MaxValue)
             .Select(g => new NoticeGroup(g.Key, Label(g.Key), [.. g]))
     ];
 
@@ -141,7 +188,58 @@ public sealed class AlertsViewModel(IAlertService alerts)
     private bool Passes(Alert a) =>
         InSlot(a, Slot)
         && (Severity is null || a.Severity == Severity)
-        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain || _kept.Contains(a.Id));
+        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain || _kept.Contains(a.Id))
+        && Matches(a);
+
+    // Every word typed, and every phrase in quotes, is somewhere in the notice, whatever its case.
+    private bool Matches(Alert a)
+    {
+        var terms = Terms(Search);
+        if (terms.Count == 0) return true;
+        var text = $"{a.Message} {a.Details} {a.Category} {Label(a.Slot)}";
+        return terms.All(t => text.Contains(t, StringComparison.CurrentCultureIgnoreCase));
+    }
+
+    /// <summary>
+    /// What to look for: each word, and each run of words in double quotes as one. A quote left open takes the rest
+    /// of the text; empty quotes ask for nothing.
+    /// </summary>
+    public static IReadOnlyList<string> Terms(string search)
+    {
+        var terms = new List<string>();
+        var word = new StringBuilder();
+        var quoted = false;
+        void End()
+        {
+            if (word.ToString().Trim() is { Length: > 0 } term) terms.Add(term);
+            word.Clear();
+        }
+        foreach (var c in search)
+        {
+            if (c == '"')
+            {
+                End();
+                quoted = !quoted;
+            }
+            else if (c == ' ' && !quoted) End();
+            else word.Append(c);
+        }
+        End();
+        return terms;
+    }
+
+    /// <summary>How many red and amber notices are held, read or not, of a mount, or of the server with 0.</summary>
+    public (int Red, int Amber) Held(int slot)
+    {
+        var all = alerts.All().Where(a => (a.Slot ?? 0) == slot).ToList();
+        return (all.Count(a => a.Severity >= AlertSeverity.Error), all.Count(a => a.Severity == AlertSeverity.Warning));
+    }
+
+    /// <summary>How long ago, as the name of its words and the number in them: just now, minutes, hours or days.</summary>
+    public static (string Key, int N) Ago(TimeSpan age) => age < TimeSpan.FromMinutes(1) ? ("AlertAgoNow", 0)
+        : age < TimeSpan.FromHours(1) ? ("AlertAgoMinutes", (int)age.TotalMinutes)
+        : age < TimeSpan.FromDays(1) ? ("AlertAgoHours", (int)age.TotalHours)
+        : ("AlertAgoDays", (int)age.TotalDays);
 
     /// <summary>The alerts shown, as comma separated values.</summary>
     public string Csv()

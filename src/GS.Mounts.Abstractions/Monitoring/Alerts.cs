@@ -15,6 +15,13 @@
  */
 namespace GS.Mounts.Abstractions.Monitoring;
 
+/// <summary>How many notices are held.</summary>
+public static class AlertLimit
+{
+    /// <summary>The most held of each colour for each mount, and for the server: red (Error or Critical), amber (Warning) and Info.</summary>
+    public const int Each = 99;
+}
+
 /// <summary>How serious an alert is (spec section 13.5).</summary>
 public enum AlertSeverity
 {

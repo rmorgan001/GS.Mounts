@@ -5,7 +5,7 @@
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.ViewModels
 
-@* The tabs, filters, actions and rows by mount, in the slide-over panel and on the notices page. *@
+@* The tabs, filters, actions and rows of a mount, or of the server, on the notices page. *@
 <div class="alert-filters">
     <span class="notice-tabs">
         <button type="button" class="tab-unread" aria-pressed="@(View.Tab == NoticeTab.Unread ? "true" : "false")"
@@ -13,17 +13,14 @@
         <button type="button" class="tab-all" aria-pressed="@(View.Tab == NoticeTab.All ? "true" : "false")"
                 @onclick="() => Show(() => View.Tab = NoticeTab.All)" title="@Text["HintAllNotices"]">@Text["AlertTabAll"]</button>
     </span>
-    @if (!Full)
-    {
-        <select aria-label="@Text["Slot"]" @onchange="e => Show(() => View.Slot = int.TryParse(e.Value?.ToString(), out var n) ? n : null)">
-            <option value="" selected="@(View.Slot is null)">@Text["All"]</option>
-            <option value="0" selected="@(View.Slot == 0)">@Text["Server"]</option>
-            @for (var number = 1; number <= SlotSettings.SlotCount; number++)
-            {
-                <option value="@number" selected="@(View.Slot == number)">@AlertsViewModel.Label(number)</option>
-            }
-        </select>
-    }
+    <select class="notice-order" aria-label="@Text["AlertOrder"]" title="@Text["HintOrder"]" @onchange="e => Show(() => View.Order = Enum.TryParse<NoticeOrder>(e.Value?.ToString(), out var o) ? o : NoticeOrder.Newest)">
+        @foreach (var order in Enum.GetValues<NoticeOrder>())
+        {
+            <option value="@order" selected="@(View.Order == order)">@Text["AlertOrder" + order]</option>
+        }
+    </select>
+    <input type="search" class="notice-search" placeholder="@Text["AlertSearch"]" aria-label="@Text["AlertSearch"]" title="@Text["HintSearch"]"
+           value="@View.Search" @oninput="e => Show(() => View.Search = e.Value?.ToString() ?? string.Empty)" />
     <select aria-label="@Text["AlertSeverity"]" @onchange="e => Show(() => View.Severity = Enum.TryParse<AlertSeverity>(e.Value?.ToString(), out var v) ? v : null)">
         <option value="">@Text["All"]</option>
         @foreach (var severity in Enum.GetValues<AlertSeverity>())
@@ -45,17 +42,6 @@
 @foreach (var group in groups)
 {
     <section class="notice-group" @key="group.Slot ?? 0">
-        @* On the page a tab is the mount, so its name and button are the tab's. *@
-        @if (!Full)
-        {
-            <div class="notice-group-head">
-                <h3>@group.Label</h3>
-                @if (group.Rows.Any(a => a.Unread || a.ColoursAgain))
-                {
-                    <button type="button" class="ack-group" @onclick="() => Show(() => View.AcknowledgeSlot(group.Slot))" title="@Text[group.Slot is null ? "HintAckServer" : "HintAckMount"]">@Text["AlertAcknowledge"]</button>
-                }
-            </div>
-        }
         <ul class="alert-rows">
             @foreach (var alert in group.Rows)
             {
@@ -66,7 +52,11 @@
                     @onclick="() => Read(alert.Id, open)" @onkeydown="e => Key(e, alert.Id, open)">
                     <div class="alert-line">
                         <span class="alert-severity">@Text["Alert" + alert.Severity]</span>
-                        <time>@alert.LastUtc.ToLocalTime().ToString(Full ? "yyyy-MM-dd HH:mm:ss" : "HH:mm:ss", CultureInfo.InvariantCulture)</time>
+                        <time>@alert.LastUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)</time>
+                        @{
+                            var ago = AlertsViewModel.Ago(DateTime.UtcNow - alert.LastUtc);
+                        }
+                        <span class="alert-ago">@Text[ago.Key, ago.N]</span>
                         @if (alert.Count > 1)
                         {
                             <span class="alert-count">×@alert.Count</span>
@@ -77,12 +67,12 @@
                         }
                     </div>
                     <p>@alert.Message</p>
-                    @if (Full && alert.Details is { } details)
+                    @if (alert.Details is { } details)
                     {
                         <p class="alert-details">@details</p>
                     }
                     <div class="alert-actions">
-                        <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z&session=1")" @onclick="Left">@Text["AlertGoToLogs"]</a>
+                        <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z&session=1")">@Text["AlertGoToLogs"]</a>
                     </div>
                 </li>
             }
@@ -90,17 +80,20 @@
     </section>
 }
 
+@{
+    var total = View.Total;
+}
+@if (total > View.Limit)
+{
+    <p class="notice-more">
+        @Text["AlertShowing", View.Limit, total]
+        <button type="button" class="show-more" @onclick="() => Show(View.ShowMore)" title="@Text["HintShowMore"]">@Text["AlertShowMore", total - View.Limit]</button>
+    </p>
+}
+
 @code {
     [Parameter, EditorRequired]
     public AlertsViewModel View { get; set; } = default!;
-
-    /// <summary>The whole page, with dates and details.</summary>
-    [Parameter]
-    public bool Full { get; set; }
-
-    /// <summary>A link away has been followed.</summary>
-    [Parameter]
-    public EventCallback Left { get; set; }
 
     [Parameter]
     public EventCallback Changed { get; set; }
