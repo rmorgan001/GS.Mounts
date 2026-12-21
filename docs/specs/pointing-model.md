@@ -194,8 +194,8 @@ Six terms with TPOINT’s names. Values are small angles: radians in the engine,
 | --- | --- | --- |
 | IH | Mechanical | Index error in hour angle; IH > 0: the mount’s h reads more westerly than the sky |
 | ID | Mechanical | Index error in declination; ID > 0: the mount’s δ reads more northerly |
-| CH | Mechanical | Cone (collimation) error: optical axis not square to the Dec axis; CH > 0: in the normal orientation the mount’s h reads CH · sec δ more westerly than the sky (defined by its effect, as IH and ID are; the simulator’s exact-geometry tests tie it to a physical tilt and fix the words the card uses) |
-| NP | Mechanical | RA and Dec axes not square to each other; NP > 0: in the normal orientation the mount’s h reads NP · tan δ more westerly than the sky (defined by its effect, like CH) |
+| CH | Mechanical | Cone (collimation) error: optical axis not square to the Dec axis; CH > 0: in the normal orientation the mount’s h reads CH · sec δ more westerly than the sky (defined by its effect, as IH and ID are. The simulator’s exact geometry ties it to a physical tilt, checked on both pier sides: in the normal orientation CH > 0 is the optical axis tilted towards the east of square to the declination axis) |
+| NP | Mechanical | RA and Dec axes not square to each other; NP > 0: in the normal orientation the mount’s h reads NP · tan δ more westerly than the sky (defined by its effect, like CH. Physically, checked against the simulator’s exact geometry on both pier sides: in the normal orientation NP > 0 is the west end of the declination axis tilted towards the pole) |
 | MA | Sky rotation | Polar axis in azimuth; MA > 0: mount pole east of the true pole |
 | ME | Sky rotation | Polar axis in elevation; ME > 0: mount pole above the true pole |
 

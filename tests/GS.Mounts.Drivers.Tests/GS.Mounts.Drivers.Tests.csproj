@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GS.Mounts.Drivers.Celestron\GS.Mounts.Drivers.Celestron.csproj" />
     <ProjectReference Include="..\..\src\GS.Mounts.Drivers.Simulator\GS.Mounts.Drivers.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\GS.Mounts.PointingModel\GS.Mounts.PointingModel.csproj" />
     <ProjectReference Include="..\..\src\GS.Mounts.Drivers.SkyWatcher\GS.Mounts.Drivers.SkyWatcher.csproj" />
     <ProjectReference Include="..\..\src\GS.Mounts.Infrastructure\GS.Mounts.Infrastructure.csproj" />
   </ItemGroup>

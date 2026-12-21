@@ -72,6 +72,20 @@ internal sealed class VirtualAxis(double sensor, double powerOn)
     public double OffsetRate { get; set; }
 
     public double Position => _position;
+
+    /// <summary>The axis's true angle, which no counter write changes.</summary>
+    public double TrueAngle => _position + _offset;
+
+    /// <summary>Moves the axis by hand with the clutch released: its true angle changes and the counter does not.</summary>
+    public void Slip(double degrees) => _offset += degrees;
+
+    /// <summary>Loses power: everything stops, the counter reads zero where the axis is, and the sensor is forgotten.</summary>
+    public void PowerLoss()
+    {
+        Stop(instant: true, acceleration: 1);
+        Redefine(0);
+        _trip = null;
+    }
     public bool Slewing => _move is not null || MoveRate != 0 || SlewRate != 0;
     public bool Stopped => _move is null && Rate == 0;
     public bool Forward => _forward;

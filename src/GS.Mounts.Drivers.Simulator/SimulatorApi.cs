@@ -21,9 +21,46 @@ namespace GS.Mounts.Drivers.Simulator;
 /// <summary>Changes a simulated mount while it runs. The changes last until the slot's settings change.</summary>
 [ComVisible(true), Guid("2C260DF6-33CE-4AEC-B36D-14DCC711E9F1")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ISimulatorApi))]
-public sealed class SimulatorApi(SimulatorSettings settings) : ISimulatorApi
+public sealed class SimulatorApi(SimulatorSettings settings, VirtualController? controller = null) : ISimulatorApi
 {
     private SimulatorFaults Faults => settings.Faults;
+
+    private SimulatedPointingErrors Errors => settings.PointingErrors;
+
+    /// <inheritdoc />
+    public double IndexHourAngleArcseconds { get => Errors.IndexHourAngleArcseconds; set => Errors.IndexHourAngleArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double IndexDeclinationArcseconds { get => Errors.IndexDeclinationArcseconds; set => Errors.IndexDeclinationArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double ConeArcseconds { get => Errors.ConeArcseconds; set => Errors.ConeArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double NonPerpendicularArcseconds { get => Errors.NonPerpendicularArcseconds; set => Errors.NonPerpendicularArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double PolarAzimuthArcseconds { get => Errors.PolarAzimuthArcseconds; set => Errors.PolarAzimuthArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double PolarElevationArcseconds { get => Errors.PolarElevationArcseconds; set => Errors.PolarElevationArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double FlexureArcseconds { get => Errors.FlexureArcseconds; set => Errors.FlexureArcseconds = Finite(value); }
+
+    /// <inheritdoc />
+    public double RefractionArcseconds { get => Errors.RefractionArcseconds; set => Errors.RefractionArcseconds = NotNegative(value); }
+
+    /// <inheritdoc />
+    public void LosePower() => (controller ?? throw new InvalidOperationException("The simulated mount is not running")).LosePower();
+
+    /// <inheritdoc />
+    public void SlipClutch(int axis, double degrees) =>
+        (controller ?? throw new InvalidOperationException("The simulated mount is not running")).SlipClutch(axis, Finite(degrees));
+
+    private static double Finite(double value) => double.IsFinite(value)
+        ? value
+        : throw new ArgumentOutOfRangeException(nameof(value), value, "The value must be a finite number");
 
     /// <inheritdoc />
     public double MissingTerminatorPercent

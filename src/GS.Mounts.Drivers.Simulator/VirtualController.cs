@@ -33,6 +33,38 @@ public sealed class VirtualController(IMountClock clock, SimulatorSettings setti
     private long _time = clock.GetTimestamp();
     private readonly bool[] _snapPorts = new bool[2];
 
+    /// <summary>Loses power on both axes: they stop and each counter reads zero where its axis is (pointing model spec section 15).</summary>
+    public void LosePower()
+    {
+        lock (_gate)
+        {
+            Advance(clock.GetTimestamp());
+            foreach (var axis in _axes) axis.PowerLoss();
+        }
+    }
+
+    /// <summary>Moves an axis (1 or 2) by hand with the clutch released: its true angle jumps and its counter does not.</summary>
+    public void SlipClutch(int axis, double degrees)
+    {
+        if (axis is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(axis), axis, "The axis is 1 or 2");
+        lock (_gate)
+        {
+            Advance(clock.GetTimestamp());
+            _axes[axis - 1].Slip(degrees);
+        }
+    }
+
+    /// <summary>The true angle of an axis (1 or 2) in degrees: its counter plus whatever redefinitions and slips have moved it from the counter.</summary>
+    public double TrueDegrees(int axis)
+    {
+        if (axis is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(axis), axis, "The axis is 1 or 2");
+        lock (_gate)
+        {
+            Advance(clock.GetTimestamp());
+            return _axes[axis - 1].TrueAngle;
+        }
+    }
+
     /// <summary>Whether snap port 1 or 2 is on.</summary>
     public bool SnapPort(int port)
     {

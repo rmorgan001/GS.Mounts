@@ -120,6 +120,9 @@ public sealed record SimulatorSettings
     /// <summary>Injected faults.</summary>
     public SimulatorFaults Faults { get; init; } = new();
 
+    /// <summary>Pointing errors of the simulated mount, for the pointing model's tests; all zero by default.</summary>
+    public SimulatedPointingErrors PointingErrors { get; init; } = new();
+
     /// <summary>Time a number of bytes takes on the line: ten bits each.</summary>
     public TimeSpan WireTime(int bytes) => TimeSpan.FromSeconds(bytes * 10.0 / BaudRate);
 

@@ -37,5 +37,35 @@ namespace GS.Mounts.Api.Contracts
 
         /// <summary>Degrees per second squared.</summary>
         [DispId(12)] double Acceleration { get; set; }
+
+        /// <summary>Index error in hour angle, arcseconds (pointing model spec section 15).</summary>
+        [DispId(13)] double IndexHourAngleArcseconds { get; set; }
+
+        /// <summary>Index error in declination, arcseconds.</summary>
+        [DispId(14)] double IndexDeclinationArcseconds { get; set; }
+
+        /// <summary>Cone error, arcseconds.</summary>
+        [DispId(15)] double ConeArcseconds { get; set; }
+
+        /// <summary>Non-perpendicularity of the axes, arcseconds.</summary>
+        [DispId(16)] double NonPerpendicularArcseconds { get; set; }
+
+        /// <summary>Polar azimuth error, arcseconds: positive puts the mount's pole east of the true pole.</summary>
+        [DispId(17)] double PolarAzimuthArcseconds { get; set; }
+
+        /// <summary>Polar elevation error, arcseconds: positive puts the mount's pole above the true pole.</summary>
+        [DispId(18)] double PolarElevationArcseconds { get; set; }
+
+        /// <summary>Flexure-like sag, arcseconds at the horizon.</summary>
+        [DispId(19)] double FlexureArcseconds { get; set; }
+
+        /// <summary>Refraction, arcseconds at 45 degrees altitude; 0 is no atmosphere.</summary>
+        [DispId(20)] double RefractionArcseconds { get; set; }
+
+        /// <summary>Loses power: the axes stop and each counter reads zero where its axis is.</summary>
+        [DispId(21)] void LosePower();
+
+        /// <summary>Moves an axis (1 or 2) by hand with its clutch released: the true angle jumps by degrees and the counter does not.</summary>
+        [DispId(22)] void SlipClutch(int axis, double degrees);
     }
 }
