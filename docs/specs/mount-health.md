@@ -1,6 +1,6 @@
 # Mount health
 
-Date: 2026-11-30. Status: approved and built.
+Date: 2026-11-30. Status: approved and built. Addition of 2026-12-20, "Since you last looked", is proposed and not built.
 
 Sources: the owner's text for build specification sections 13.6 (Mount health, with the Overview layout of 13.1) and
 13.5 "Health impact". The specification itself is not in this repository. Where this document says **(call)**, it is
@@ -159,9 +159,37 @@ Replaces the present table. One row per slot, 1 to 6.
 | Mount · driver · port | For example "EQ6-R · Sky-Watcher · COM5"; "—" if not configured |
 | Clients | Connected COM clients, telescope and API; the pages' own is not counted |
 | Poll (actual / target) | "81 / 50 ms", coloured by the poll rate check; "—" when not connected |
+| Since you last looked | **(call, 2026-12-20)** The episode record above, after Health. Clicking acknowledges it |
 
 Link, Fault, Control and Polls/s columns go. `⚠ N` counts open (unread, unresolved) alerts, so it can be non-zero on
 a Green mount.
+
+## Since you last looked
+
+Added 2026-12-20. The Overview shows only the colour now, so a mount that went Red at 2 am and recovered by 3 am looks
+the same as one that never had a problem. Each slot also keeps a short record of what happened since the owner last
+acknowledged it.
+
+Owner's decisions: the record is **not** kept across a server restart, and acknowledging is **per server**, not per
+browser, so one viewer clearing it clears it for all.
+
+- **Episode:** a run of Amber or Red as shown (after the 30 s anti-flicker), from the change away from Green until the
+  change back to Green or to Grey. **(call)** Amber turning to Red inside a run is the same episode, and raises its
+  worst colour. A run in progress when the owner acknowledges is not counted again; the next run is a new episode.
+- **Per slot, in memory:** episode count, worst colour reached, start of the latest episode, seconds spent Amber and
+  seconds spent Red, and when it was last acknowledged. Counting seconds uses the clock the service already has, and a
+  gap with no evaluations is not counted, as in the history.
+- **Cell:** "Red ×2 · last 02:14 · 11 min" (worst colour, episodes, start of the latest, total time Amber or Red).
+  Empty when there were none, so a quiet row means a quiet night. A symbol and the words carry it, not colour alone.
+  **(call)** Time is shown in the server's local time, with the date when not today.
+- **Acknowledge:** clicking the cell clears that slot's record for everyone. **(call)** There is no "clear all".
+- **Not an alert:** it is a record kept from the overall changes. It never raises an alert, a sound or a notice, and
+  it never changes a colour.
+- A server restart clears every record. That includes the evidence of a Red disconnect, which a restart already ends.
+- The per-check seconds and the one-hour timeline of the dialog are unchanged.
+
+Not in this addition: the browser tab badge, and a 12 to 24 hour colour strip. Both were proposed and are left for
+later.
 
 ## Health dialog
 
@@ -194,6 +222,10 @@ migration from 2. An older server will treat the file as newer than it understan
 - Overview: reason text in every state; `⚠` count matches; Poll colour matches its check.
 - Alerts: server-wide and None ignored; Condition until resolved; 10 minute window; Critical until acknowledged;
   acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
+- Episodes: Green throughout is empty; Amber then Green is one Amber episode; Amber then Red then Green is one Red
+  episode; two runs are two episodes; Grey ends a run; a blip shorter than the 30 s anti-flicker is not counted;
+  seconds Amber and Red are kept apart; a gap with no evaluations adds nothing; acknowledging clears one slot only and
+  not a run in progress; a second viewer sees the same record; a new server starts empty; nothing is raised.
 
 ## Order of work
 
@@ -201,6 +233,7 @@ migration from 2. An older server will treat the file as newer than it understan
 2. Measurements: link figures, poll rate, limit distances, configuration, clock, rejected pulses.
 3. Health service, thresholds and settings.
 4. Overview, dialog, Setup, languages, help, `notices.md`, `PROGRESS.md`.
+5. (2026-12-20) Episode record and the Overview cell.
 
 ## Left to the builder
 
