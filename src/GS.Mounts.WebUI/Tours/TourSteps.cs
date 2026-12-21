@@ -107,7 +107,7 @@ public static partial class TourSteps
         new(".notice-tabs", "NoticesTabs", "notices"),
         new(".alert-filters select", "NoticesFilter", "notices"),
         new("", "NoticesWhat", "notices", Sample: true),
-        new(".notice-group", "NoticesGroup", "notices"),
+        new(".notice-slot-tabs", "NoticesGroup", "notices"),
         new(".ack-all", "NoticesTidy", "notices"),
         new(".alerts-page a.export", "NoticesExport", "notices"),
         new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),

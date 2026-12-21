@@ -101,6 +101,14 @@ Server                                              [Mark read]
 - Opens on **Unread**. These two tabs replace the state filter.
 - Groups: mounts by number, then Server; empty groups are hidden. Newest first within a group.
 - Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
+- **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
+  mount filter and the groups. A tab shows how many unread errors (red) and warnings (amber) it holds, and the page
+  opens on the tab with the most red, then amber, else on Mount 1 (or on the mount the address names). Mark all read,
+  Clear read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
+  export file is named for it. The slide-over panel keeps its groups.
+- **No "Go to" link, and the logs link opens the session log** (owner, 2026-12-21): a notice no longer links to its
+  mount. "Session log at that time" opens the Logs page on the newest session log that holds that time, five minutes
+  either side; if no session log does (the session log is off), it opens the live monitor as before.
 - **A click marks a notice read** (owner, 2026-12-21); a notice has no Mark read button of its own. An unread notice
   says so when pointed at, and can be marked from the keyboard with Enter or Space. A click on one of its links marks
   it too. **(call)** The buttons at the head of a group and "Mark all read" stay.

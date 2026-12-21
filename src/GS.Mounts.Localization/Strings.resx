@@ -998,13 +998,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="AlertAcknowledge" xml:space="preserve"><value>Mark read</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Mark all read</value></data>
   <data name="AlertClearResolved" xml:space="preserve"><value>Clear read</value></data>
-  <data name="AlertGoTo" xml:space="preserve"><value>Go to {0}</value></data>
-  <data name="AlertGoToLogs" xml:space="preserve"><value>Logs at that time</value></data>
+  <data name="AlertGoToLogs" xml:space="preserve"><value>Session log at that time</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Open full list</value></data>
   <data name="AlertNone" xml:space="preserve"><value>No notices</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} more</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Current problems</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Save the notices of this tab as a spreadsheet file</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Show warnings as pop-up messages</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows notifications for errors (critical notices always notify)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entries within five minutes of {0}</value></data>
@@ -2330,15 +2330,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Unread and All</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>“Unread” shows the notices you have not marked read, with how many there are. “All” also shows the ones you have.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Narrow the list</value></data>
-  <data name="TourNoticesFilterBody" xml:space="preserve"><value>The first list limits the notices to the server or to one mount. The second limits them to one severity, from Information up to Critical.</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>The list limits the notices to one severity, from Information up to Critical.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Reading a notice</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Click a notice to put it away from Unread. Under it, “Go to GS Mount 1” opens that mount, and “Logs at that time” opens the Logs page at the moment it happened.</value></data>
-  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Notices by mount</value></data>
-  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Notices are grouped under the mount they belong to, or under the server. “Mark read” at the head of a group marks all of that mount’s notices.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Click a notice to put it away from Unread. Under it, “Session log at that time” opens the session log at the moment it happened.</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>A tab for each mount</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Each mount, and the server, has its own tab. The red and amber numbers on a tab count its unread errors and warnings, and the page opens on the tab with the most. Everything below, the buttons and the export, is for the tab you are on.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Tidying up</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“Mark all read” marks every notice shown as read; if a mount or the server is chosen in the first list, only theirs. “Clear read” removes from the list the notices that are read and have ended.</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“Mark all read” marks every notice of this tab as read. “Clear read” removes from this tab the notices that are read and have ended.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Saving the list</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>“Export CSV” saves the notices as a file you can open in a spreadsheet or send with a question.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>“Export CSV” saves this tab’s notices as a file you can open in a spreadsheet or send with a question.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Pop-ups and Windows notifications</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>This card chooses how notices reach you without opening the list. Warnings can also appear briefly as a pop-up message on the page, and errors can also raise a Windows notification. Critical notices always do.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>The tray</value></data>

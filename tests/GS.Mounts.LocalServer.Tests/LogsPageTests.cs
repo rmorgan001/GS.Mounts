@@ -146,6 +146,35 @@ public sealed class LogsPageTests : IDisposable
     }
 
     [Fact]
+    public void Looking_at_a_time_for_the_session_log_opens_the_session_log_even_when_the_live_monitor_holds_it()
+    {
+        Write();
+        var then = _monitor.Recent()[0].Utc;
+        File.WriteAllLines(Path.Combine(_folder, "GSSessionLog2026-01-01-00.txt"),
+            [LogFiles.Line(new MonitorEntry(
+                then, 0, 1, 0, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 1, "M", "in the file"))]);
+        var view = new LogsViewModel(Source);
+
+        view.LookAt(then);
+        view.File.ShouldBeEmpty();
+
+        view.LookAt(then, session: true);
+        view.File.ShouldStartWith("GSSessionLog");
+        view.Entries.Select(e => e.Message).ShouldContain("in the file");
+    }
+
+    [Fact]
+    public void A_time_for_the_session_log_with_no_session_log_for_it_falls_back_to_the_live_monitor()
+    {
+        Write();
+        var view = new LogsViewModel(Source);
+
+        view.LookAt(new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc), session: true);
+
+        view.File.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Coming_back_to_the_page_without_a_time_shows_the_live_monitor_again()
     {
         Write();

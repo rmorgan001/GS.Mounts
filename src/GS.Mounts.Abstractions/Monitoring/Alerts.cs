@@ -113,8 +113,8 @@ public interface IAlertService
     /// <summary>The owner has seen every alert, or every one of a slot.</summary>
     void AcknowledgeAll(int? slot = null);
 
-    /// <summary>Removes those that are read and over.</summary>
-    void ClearRead();
+    /// <summary>Removes those that are read and over: every one's, or those of one slot (0 is the server).</summary>
+    void ClearRead(int? slot = null);
 
     /// <summary>Saves them now, for when the process may not live to do it later.</summary>
     void Save();

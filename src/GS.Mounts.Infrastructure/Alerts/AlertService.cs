@@ -188,11 +188,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
     }
 
     /// <inheritdoc />
-    public void ClearRead()
+    public void ClearRead(int? slot = null)
     {
-        UiLog.Write(monitor, 0, "ClearReadAlerts");
+        UiLog.Write(monitor, slot ?? 0, "ClearReadAlerts");
         int removed;
-        lock (_gate) removed = _alerts.RemoveAll(ReadAndOver);
+        lock (_gate) removed = _alerts.RemoveAll(a => ReadAndOver(a) && (slot is null || (a.Slot ?? 0) == slot));
         if (removed > 0) Announce();
     }
 

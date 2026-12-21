@@ -82,16 +82,20 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Looks at a time: the live monitor if it holds entries from then, else the newest session log that does.
+    /// Looks at a time: the live monitor if it holds entries from then, else the newest session log that does. With
+    /// <paramref name="session"/>, a session log that holds it comes first, and the live monitor only if none does.
     /// </summary>
-    public void LookAt(DateTime utc)
+    public void LookAt(DateTime utc, bool session = false)
     {
         Around = utc;
         File = "";
         bool Holds(IEnumerable<MonitorEntry> entries) => entries.Any(e => (e.Utc - utc).Duration() <= Window);
         try
         {
-            if (!Holds(source.Live()))
+            if (session)
+                File = source.Files().Where(f => f.StartsWith("GSSessionLog", StringComparison.Ordinal))
+                    .FirstOrDefault(f => Holds(source.Read(f))) ?? "";
+            if (File.Length == 0 && !Holds(source.Live()))
                 File = source.Files().OrderBy(f => !f.StartsWith("GSSessionLog", StringComparison.Ordinal))
                     .FirstOrDefault(f => Holds(source.Read(f))) ?? "";
         }
@@ -105,12 +109,12 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     /// <summary>
     /// Looks at the time a link gives, as <see cref="LookAt"/>; without one, goes back to all of the live monitor.
     /// </summary>
-    public void Follow(string? at)
+    public void Follow(string? at, bool session = false)
     {
         if (DateTime.TryParse(at, CultureInfo.InvariantCulture,
                 DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var utc))
         {
-            LookAt(utc);
+            LookAt(utc, session);
             return;
         }
         Around = null;

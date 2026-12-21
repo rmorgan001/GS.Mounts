@@ -998,13 +998,13 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="AlertAcknowledge" xml:space="preserve"><value>Marquer comme lu</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Tout marquer comme lu</value></data>
   <data name="AlertClearResolved" xml:space="preserve"><value>Effacer les lues</value></data>
-  <data name="AlertGoTo" xml:space="preserve"><value>Aller à {0}</value></data>
-  <data name="AlertGoToLogs" xml:space="preserve"><value>Journaux à ce moment</value></data>
+  <data name="AlertGoToLogs" xml:space="preserve"><value>Journal de session à ce moment</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Ouvrir la liste complète</value></data>
   <data name="AlertNone" xml:space="preserve"><value>Aucune notification</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} de plus</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Problèmes en cours</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Exporter en CSV</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Enregistrer les notifications de cet onglet dans un fichier de tableur</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Afficher les avertissements en messages</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifications Windows pour les erreurs (les critiques toujours)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entrées à cinq minutes de {0}</value></data>
@@ -2330,15 +2330,15 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Non lues et Toutes</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>« Non lues » montre les notifications que vous n’avez pas marquées comme lues, avec leur nombre. « Toutes » montre aussi celles que vous avez lues.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Restreindre la liste</value></data>
-  <data name="TourNoticesFilterBody" xml:space="preserve"><value>La première liste limite les notifications au serveur ou à une monture. La seconde les limite à une gravité, de Information à Critique.</value></data>
+  <data name="TourNoticesFilterBody" xml:space="preserve"><value>La liste limite les notifications à une gravité, d’Information à Critique.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Lire une notification</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. Un clic sur une notification la retire de Non lues. En dessous, « Aller à GS Mount 1 » ouvre cette monture et « Journaux à ce moment » ouvre la page Journaux à l’instant où elle s’est produite.</value></data>
-  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Les notifications par monture</value></data>
-  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Les notifications sont regroupées sous la monture à laquelle elles appartiennent, ou sous le serveur. « Marquer comme lu » en tête d’un groupe marque toutes les notifications de cette monture.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Chaque notification indique sa gravité, l’heure de sa dernière occurrence et ce qui s’est passé. « ×3 » signifie qu’elle s’est produite trois fois et qu’elle n’est montrée qu’une fois ; « Terminée » signifie que le problème a disparu. Un clic sur une notification la retire de Non lues. En dessous, « Journal de session à ce moment » ouvre le journal de session à l’instant où elle s’est produite.</value></data>
+  <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Un onglet par monture</value></data>
+  <data name="TourNoticesGroupBody" xml:space="preserve"><value>Chaque monture, et le serveur, a son onglet. Les nombres rouge et ambre d’un onglet comptent ses erreurs et avertissements non lus, et la page s’ouvre sur l’onglet qui en a le plus. Tout ce qui est dessous, les boutons et l’export, concerne l’onglet affiché.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Faire le ménage</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>« Tout marquer comme lu » marque comme lue chaque notification affichée ; si une monture ou le serveur est choisi dans la première liste, seulement les leurs. « Effacer les lues » retire de la liste les notifications lues et terminées.</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>« Tout marquer comme lu » marque comme lue chaque notification de cet onglet. « Effacer les lues » retire de cet onglet les notifications lues et terminées.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Enregistrer la liste</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>« Exporter en CSV » enregistre les notifications dans un fichier que vous pouvez ouvrir dans un tableur ou envoyer avec une question.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>« Exporter en CSV » enregistre les notifications de cet onglet dans un fichier que vous pouvez ouvrir dans un tableur ou envoyer avec une question.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messages et notifications Windows</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Cette carte choisit comment les notifications vous parviennent sans ouvrir la liste. Les avertissements peuvent aussi apparaître brièvement en message sur la page, et les erreurs peuvent aussi déclencher une notification Windows. Les critiques le font toujours.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>La zone de notification</value></data>

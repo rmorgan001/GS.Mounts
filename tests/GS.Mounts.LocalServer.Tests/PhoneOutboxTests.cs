@@ -58,7 +58,7 @@ internal sealed class RefusingAlerts(IAlertService inner) : IAlertService
     public void Resolve(string key) => inner.Resolve(key);
     public void Acknowledge(long id) => inner.Acknowledge(id);
     public void AcknowledgeAll(int? slot = null) => inner.AcknowledgeAll(slot);
-    public void ClearRead() => inner.ClearRead();
+    public void ClearRead(int? slot = null) => inner.ClearRead(slot);
     public void Save() => inner.Save();
     public long LastSaved => inner.LastSaved;
     public IReadOnlyList<Alert> All() => inner.All();

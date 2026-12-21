@@ -548,10 +548,12 @@ public sealed class AlertTests : IDisposable
 
         foreach (var words in new[]
                  {
-                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Mark read", "Clear read",
-                     "Export CSV", "href=\"mount/3\"", "href=\"logs?at=2026-11-28T12:00:00Z\""
+                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Clear read",
+                     "Export CSV"
                  })
             page.ShouldContain(words);
+        // Its logs link opens the session log at that time (the & is written as the page's markup has it).
+        Regex.IsMatch(page, "href=\"logs\\?at=2026-11-28T12:00:00Z(&amp;|&#x26;|&)session=1\"").ShouldBeTrue();
         page.ShouldNotContain("seen already");
         page.ShouldNotContain("Every state");
     }
@@ -563,13 +565,119 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/notices");
 
-        // The group's button stays; the notice's own goes.
+        // The tab's own button stays; the notice's goes.
         page.ShouldNotContain("class=\"ack\"");
-        page.ShouldContain("class=\"ack-group\"");
+        page.ShouldContain("class=\"ack-all\"");
         var rows = Regex.Matches(page, "<li[^>]*alert-row[^>]*>").Select(m => m.Value).ToList();
         rows.Count.ShouldBe(1);
         rows[0].ShouldContain("unread");
         rows[0].ShouldContain("Click to mark this notice read");
+    }
+
+    [Fact]
+    public void A_mount_s_red_and_amber_counts_are_its_unread_errors_and_warnings()
+    {
+        Raise("e1", AlertSeverity.Error, slot: 2);
+        Raise("e2", AlertSeverity.Critical, slot: 2);
+        Raise("w1", AlertSeverity.Warning, slot: 2);
+        _alerts.Acknowledge(Raise("seen", AlertSeverity.Error, slot: 2).Id);
+        Raise("other", AlertSeverity.Error, slot: 3);
+        Raise("srv", AlertSeverity.Warning, slot: null);
+        _alerts.Note("info", AlertSeverity.Info, 2, "Server", "m");
+        var view = new AlertsViewModel(_alerts);
+
+        (view.Red(2), view.Amber(2)).ShouldBe((2, 1));
+        (view.Red(3), view.Amber(3)).ShouldBe((1, 0));
+        (view.Red(0), view.Amber(0)).ShouldBe((0, 1));
+        (view.Red(4), view.Amber(4)).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public void Clearing_read_notices_of_one_mount_leaves_the_others()
+    {
+        Raise("one", slot: 1);
+        Raise("two", slot: 2);
+        Raise("srv", slot: null);
+        _alerts.Resolve("one");
+        _alerts.Resolve("two");
+        _alerts.Resolve("srv");
+        _alerts.AcknowledgeAll(1);
+        _alerts.AcknowledgeAll(2);
+        _alerts.AcknowledgeAll();
+
+        new AlertsViewModel(_alerts) { Slot = 1 }.ClearRead();
+        _alerts.All().Select(a => a.Key).Order().ShouldBe(["srv", "two"]);
+
+        new AlertsViewModel(_alerts) { Slot = 0 }.ClearRead();
+        _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("two");
+    }
+
+    [Fact]
+    public async Task The_notices_page_has_a_tab_for_each_mount_and_the_server_with_red_and_amber_counts()
+    {
+        Raise("a", AlertSeverity.Error, slot: 3, message: "three broke");
+        Raise("b", AlertSeverity.Warning, slot: 3, message: "three careful");
+        Raise("c", AlertSeverity.Warning, slot: 4, message: "four careful");
+        Raise("d", AlertSeverity.Error, slot: 5, message: "five broke");
+
+        var page = await Page("/notices?slot=3");
+
+        for (var slot = 1; slot <= 6; slot++) page.ShouldContain($"data-tab=\"{slot}\"");
+        page.ShouldContain("data-tab=\"0\"");
+        var three = Regex.Match(page, "<button[^>]*data-tab=\"3\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
+        three.ShouldContain("aria-selected=\"true\"");
+        Regex.IsMatch(three, "class=\"tab-red\"[^>]*>\\s*1\\s*<").ShouldBeTrue(three);
+        Regex.IsMatch(three, "class=\"tab-amber\"[^>]*>\\s*1\\s*<").ShouldBeTrue(three);
+        var one = Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
+        one.ShouldNotContain("tab-red");
+        one.ShouldNotContain("tab-amber");
+        // Only this mount's notices, and no mount to pick in a list.
+        page.ShouldContain("three broke");
+        page.ShouldContain("three careful");
+        page.ShouldNotContain("four careful");
+        page.ShouldNotContain("five broke");
+        page.ShouldNotContain("aria-label=\"Mount\"");
+    }
+
+    [Fact]
+    public async Task The_unread_button_counts_the_tab_s_notices_not_every_mount_s()
+    {
+        Raise("a", slot: 3, message: "three broke");
+        Raise("b", slot: 4, message: "four broke");
+        Raise("c", slot: 4, message: "four again");
+
+        (await Page("/notices?slot=3")).ShouldContain("Unread (1)");
+        (await Page("/notices?slot=4")).ShouldContain("Unread (2)");
+        new AlertsViewModel(_alerts).UnreadHere.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task The_notices_page_opens_on_the_mount_with_the_worst_unread_when_none_is_named()
+    {
+        Raise("a", AlertSeverity.Warning, slot: 2, message: "two careful");
+        Raise("b", AlertSeverity.Error, slot: 5, message: "five broke");
+
+        var page = await Page("/notices");
+
+        page.ShouldContain("five broke");
+        page.ShouldNotContain("two careful");
+    }
+
+    [Fact]
+    public async Task A_notice_has_no_go_to_mount_link_and_its_logs_link_is_the_session_log()
+    {
+        Raise("a", slot: 3, message: "it broke");
+
+        foreach (var path in new[] { "/notices", "/" })
+        {
+            var page = await Page(path);
+            page.ShouldNotContain("class=\"goto\"");
+            page.ShouldNotContain("Go to GS Mount 3");
+        }
+
+        var notices = await Page("/notices");
+        notices.ShouldContain("Session log at that time");
+        notices.ShouldNotContain("Logs at that time");
     }
 
     [Fact]

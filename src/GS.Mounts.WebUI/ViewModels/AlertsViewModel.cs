@@ -60,6 +60,9 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>All not yet read: the menu's number.</summary>
     public int Unread => alerts.All().Count(a => a.Unread);
 
+    /// <summary>Those not yet read, of the slot chosen or of all with none: the number on the Unread button.</summary>
+    public int UnreadHere => alerts.All().Count(a => a.Unread && (Slot is null || (a.Slot ?? 0) == Slot));
+
     /// <summary>Unread errors and critical notices: the red badge.</summary>
     public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error);
 
@@ -68,6 +71,12 @@ public sealed class AlertsViewModel(IAlertService alerts)
 
     /// <summary>Unread information: the plain badge.</summary>
     public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info);
+
+    /// <summary>Unread errors and critical notices of a mount, or of the server with 0: the red on its tab.</summary>
+    public int Red(int slot) => alerts.All().Count(a => a.Unread && (a.Slot ?? 0) == slot && a.Severity >= AlertSeverity.Error);
+
+    /// <summary>Unread warnings of a mount, or of the server with 0: the amber on its tab.</summary>
+    public int Amber(int slot) => alerts.All().Count(a => a.Unread && (a.Slot ?? 0) == slot && a.Severity == AlertSeverity.Warning);
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
@@ -92,8 +101,8 @@ public sealed class AlertsViewModel(IAlertService alerts)
                 alerts.Acknowledge(alert.Id);
     }
 
-    /// <summary>Removes those that are read and over.</summary>
-    public void ClearRead() => alerts.ClearRead();
+    /// <summary>Removes those that are read and over: those of the slot chosen, or all with none.</summary>
+    public void ClearRead() => alerts.ClearRead(Slot);
 
     private bool Passes(Alert a) =>
         (Slot is null || (a.Slot ?? 0) == Slot)
