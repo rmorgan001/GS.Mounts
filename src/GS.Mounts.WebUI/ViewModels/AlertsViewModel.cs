@@ -82,19 +82,33 @@ public sealed class AlertsViewModel(IAlertService alerts)
     public AlertSeverity? Worst(int slot) =>
         alerts.All().Where(a => a.Problem && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
 
+    // Read from here, they stay on the Unread tab, as read, until the read ones are removed.
+    private readonly HashSet<long> _kept = [];
+
     /// <summary>Marks one read.</summary>
-    public void Acknowledge(long id) => alerts.Acknowledge(id);
+    public void Acknowledge(long id)
+    {
+        _kept.Add(id);
+        alerts.Acknowledge(id);
+    }
 
     /// <summary>Marks read every notice, or those of the slot chosen.</summary>
     public void AcknowledgeAll()
     {
+        Keep(a => Slot is null || (a.Slot ?? 0) == Slot);
         if (Slot == 0) AcknowledgeSlot(null);
         else alerts.AcknowledgeAll(Slot);
+    }
+
+    private void Keep(Func<Alert, bool> which)
+    {
+        foreach (var a in alerts.All().Where(a => (a.Unread || a.ColoursAgain) && which(a))) _kept.Add(a.Id);
     }
 
     /// <summary>Marks read those of one mount, or with no slot those of the server.</summary>
     public void AcknowledgeSlot(int? slot)
     {
+        Keep(a => a.Slot == slot);
         if (slot is not null) alerts.AcknowledgeAll(slot);
         else
             foreach (var alert in alerts.All().Where(a => a.Slot is null))
@@ -102,12 +116,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
     }
 
     /// <summary>Removes those that are read and over: those of the slot chosen, or all with none.</summary>
-    public void ClearRead() => alerts.ClearRead(Slot);
+    public void ClearRead()
+    {
+        _kept.Clear();
+        alerts.ClearRead(Slot);
+    }
 
     private bool Passes(Alert a) =>
         (Slot is null || (a.Slot ?? 0) == Slot)
         && (Severity is null || a.Severity == Severity)
-        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain);
+        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain || _kept.Contains(a.Id));
 
     /// <summary>The alerts shown, as comma separated values.</summary>
     public string Csv()

@@ -23,7 +23,7 @@
                 <button type="button" role="tab" class="notice-slot-tab" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
                         title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (red + amber == 0 ? "" : $": {Text["ColourRed"]} {red}, {Text["ColourAmber"]} {amber}"))"
                         @onclick="() => _view.Slot = slot">
-                    @AlertsViewModel.Label(slot == 0 ? null : slot)
+                    @ShortName(slot)
                     @if (red > 0)
                     {
                         <span class="tab-red" title="@($"{Text["ColourRed"]} {red}")">@red</span>
@@ -35,10 +35,12 @@
                 </button>
             }
         </div>
+        <div class="notice-panel">
         <AlertList View="_view" Full="true" Changed="StateHasChanged">
             <a class="button export" title="@Text["HintExportNotices"]" download="@($"GS.Mounts-Notices-{(_view.Slot == 0 ? "Server" : "Mount" + _view.Slot)}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.csv")"
                href="@("data:text/csv;charset=utf-8;base64," + Convert.ToBase64String([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(_view.Csv())]))">@Text["AlertExport"]</a>
         </AlertList>
+        </div>
     </div>
 }
 
@@ -53,6 +55,9 @@
     // The mount the address last named: only a new one overrides the tab chosen on the page.
     private int? _named;
     private bool _opened;
+
+    // "Mount 3", or "Server": the tab is small, and its tooltip has the whole name.
+    private static string ShortName(int slot) => slot == 0 ? AlertsViewModel.Label(null) : AlertsViewModel.Label(slot).Replace("GS ", "", StringComparison.Ordinal);
 
     /// <summary>The mounts and then the server: the server is 0.</summary>
     private static IEnumerable<int> Tabs => Enumerable.Range(1, SlotSettings.SlotCount).Append(0);

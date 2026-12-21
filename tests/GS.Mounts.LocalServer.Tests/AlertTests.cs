@@ -548,7 +548,7 @@ public sealed class AlertTests : IDisposable
 
         foreach (var words in new[]
                  {
-                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Clear read",
+                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Remove read",
                      "Export CSV"
                  })
             page.ShouldContain(words);
@@ -572,6 +572,28 @@ public sealed class AlertTests : IDisposable
         rows.Count.ShouldBe(1);
         rows[0].ShouldContain("unread");
         rows[0].ShouldContain("Click to mark this notice read");
+    }
+
+    [Fact]
+    public void A_notice_marked_read_stays_on_the_unread_tab_until_the_read_ones_are_removed()
+    {
+        var a = Raise("a", slot: 1);
+        var b = Raise("b", slot: 1);
+        var c = Raise("c", slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+
+        view.Acknowledge(a.Id);
+        _alerts.Acknowledge(c.Id); // read somewhere else: not kept here
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
+        view.UnreadHere.ShouldBe(1);
+
+        view.AcknowledgeAll();
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
+        view.UnreadHere.ShouldBe(0);
+
+        view.ClearRead();
+        view.Shown.ShouldBeEmpty();
+        b.Key.ShouldBe("b");
     }
 
     [Fact]
@@ -631,12 +653,41 @@ public sealed class AlertTests : IDisposable
         var one = Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
         one.ShouldNotContain("tab-red");
         one.ShouldNotContain("tab-amber");
+        // "Mount 1" without the GS, to keep the tabs small: the tooltip has the whole name.
+        Regex.Replace(one, "title=\"[^\"]*\"", "").ShouldNotContain("GS");
+        Regex.IsMatch(one, ">\\s*Mount 1\\s*<").ShouldBeTrue(one);
+        one.ShouldContain("title=\"GS Mount 1\"");
+        Regex.Match(page, "<button[^>]*data-tab=\"0\"[^>]*>.*?</button>", RegexOptions.Singleline).Value.ShouldContain("Server");
         // Only this mount's notices, and no mount to pick in a list.
         page.ShouldContain("three broke");
         page.ShouldContain("three careful");
         page.ShouldNotContain("four careful");
         page.ShouldNotContain("five broke");
         page.ShouldNotContain("aria-label=\"Mount\"");
+    }
+
+    [Fact]
+    public async Task Only_read_notices_are_dimmed_an_ended_one_that_is_unread_is_not()
+    {
+        Raise("ended", slot: 3, message: "ended unread");
+        _alerts.Resolve("ended");
+        Raise("read", slot: 3, message: "already read");
+        _alerts.Acknowledge(_alerts.All().Single(a => a.Key == "read").Id);
+        Raise("open", slot: 3, message: "open unread");
+        var view = new AlertsViewModel(_alerts) { Slot = 3, Tab = NoticeTab.All };
+        view.UnreadHere.ShouldBe(2);
+
+        var page = await Page("/notices?slot=3");
+
+        string Row(string text) => Regex.Matches(page, "<li[^>]*alert-row[^>]*>.*?</li>", RegexOptions.Singleline)
+            .Select(m => m.Value).Single(r => r.Contains(text)).Split('>')[0];
+        // The classes that dim a row: neither is on one that is still unread, ended or not.
+        foreach (var text in new[] { "ended unread", "open unread" })
+        {
+            Row(text).ShouldNotContain("seen");
+            Row(text).ShouldNotContain("resolved");
+            Row(text).ShouldContain("unread");
+        }
     }
 
     [Fact]
@@ -779,10 +830,13 @@ public sealed class AlertTests : IDisposable
         var view = new AlertsViewModel(_alerts);
 
         view.AcknowledgeSlot(null);
-        view.Groups.Select(g => g.Slot).ShouldBe([1, 2]);
+        view.Unread.ShouldBe(2);
         view.AcknowledgeSlot(2);
 
-        view.Groups.ShouldHaveSingleItem().Slot.ShouldBe(1);
+        // Each stays listed, as read, until the read ones are removed; only the mount left is still unread.
+        view.Groups.Select(g => g.Slot).ShouldBe([1, 2, null]);
+        view.Unread.ShouldBe(1);
+        _alerts.All().Single(x => x.Unread).Slot.ShouldBe(1);
     }
 
     [Fact]

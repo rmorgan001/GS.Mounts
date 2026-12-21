@@ -61,7 +61,7 @@
             {
                 @* A click on a notice that is unread, or colouring again, marks it read: no button of its own. *@
                 var open = alert.Unread || alert.ColoursAgain;
-                <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved ? "resolved" : "") @(alert.Acknowledged ? "seen" : "") @(open ? "unread" : "")"
+                <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved && !open ? "resolved" : "") @(alert.Acknowledged && !open ? "seen" : "") @(open ? "unread" : "")"
                     title="@(open ? Text["HintAck"].Value : null)" tabindex="@(open ? "0" : null)"
                     @onclick="() => Read(alert.Id, open)" @onkeydown="e => Key(e, alert.Id, open)">
                     <div class="alert-line">

@@ -77,7 +77,7 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
   **Mark read**.
 - A repeat of an unread notice counts up. Once a notice is marked read, the same thing happening again is listed
   as a new, unread notice (owner, 2026-12-05).
-- **Clear read** removes notices that are read and over (events, and ended conditions). A read condition still
+- **Remove read** removes notices that are read and over (events, and ended conditions). A read condition still
   present stays.
 - Opening the page marks nothing read.
 
@@ -87,7 +87,7 @@ Menu, just above Logs: `Notices (3)`. No number when nothing is unread. The numb
 serious unread notice: red for Error or Critical, amber for Warning, grey for Info.
 
 ```
-Notices                    [Mark all read] [Clear read] [Export]
+Notices                    [Mark all read] [Remove read] [Export]
 [Unread (3)] [All]         Mount: All v    Level: All v
 
 Mount 1                                             [Mark read]
@@ -104,7 +104,7 @@ Server                                              [Mark read]
 - **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
   mount filter and the groups. A tab shows how many unread errors (red) and warnings (amber) it holds, and the page
   opens on the tab with the most red, then amber, else on Mount 1 (or on the mount the address names). Mark all read,
-  Clear read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
+  Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The slide-over panel keeps its groups.
 - **No "Go to" link, and the logs link opens the session log** (owner, 2026-12-21): a notice no longer links to its
   mount. "Session log at that time" opens the Logs page on the newest session log that holds that time, five minutes

@@ -997,7 +997,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertResolved" xml:space="preserve"><value>Terminata</value></data>
   <data name="AlertAcknowledge" xml:space="preserve"><value>Segna come letto</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>Segna tutto come letto</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>Cancella lette</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>Rimuovi lette</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>Log di sessione di quel momento</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>Apri l’elenco completo</value></data>
   <data name="AlertNone" xml:space="preserve"><value>Nessuna notifica</value></data>
@@ -2336,7 +2336,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Una scheda per montatura</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Ogni montatura, e il server, ha la sua scheda. I numeri rosso e ambra di una scheda contano i suoi errori e avvisi non letti, e la pagina si apre sulla scheda che ne ha di più. Tutto ciò che sta sotto, i pulsanti e l’esportazione, riguarda la scheda aperta.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come letta ogni notifica di questa scheda. «Cancella lette» toglie da questa scheda le notifiche lette e concluse.</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come letta ogni notifica di questa scheda. «Rimuovi lette» toglie da questa scheda le notifiche lette e concluse.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Salvare l’elenco</value></data>
   <data name="TourNoticesExportBody" xml:space="preserve"><value>«Esporta CSV» salva le notifiche di questa scheda in un file che puoi aprire in un foglio di calcolo o inviare con una domanda.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messaggi e notifiche di Windows</value></data>

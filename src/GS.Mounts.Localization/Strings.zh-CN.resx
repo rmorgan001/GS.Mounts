@@ -997,7 +997,7 @@
   <data name="AlertResolved" xml:space="preserve"><value>已结束</value></data>
   <data name="AlertAcknowledge" xml:space="preserve"><value>标为已读</value></data>
   <data name="AlertAcknowledgeAll" xml:space="preserve"><value>全部标为已读</value></data>
-  <data name="AlertClearResolved" xml:space="preserve"><value>清除已读</value></data>
+  <data name="AlertClearResolved" xml:space="preserve"><value>移除已读</value></data>
   <data name="AlertGoToLogs" xml:space="preserve"><value>查看当时的会话日志</value></data>
   <data name="AlertOpenFull" xml:space="preserve"><value>打开完整列表</value></data>
   <data name="AlertNone" xml:space="preserve"><value>没有通知</value></data>
@@ -1348,7 +1348,7 @@
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容，以及是否保存监视日志。</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和清除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。未读显示尚未标为已读的通知;全部也显示其余的。第一个列表把通知限定为服务器或某台赤道仪,第二个限定为某种严重程度。全部标为已读和移除已读用于整理列表;导出 CSV 会把列表保存为文件。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
@@ -2336,7 +2336,7 @@
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>每台赤道仪一个标签页</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>每台赤道仪和服务器各有一个标签页。标签页上的红色和琥珀色数字统计其未读的错误和警告，页面会打开在数量最多的标签页。下面的按钮和导出都只针对当前标签页。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的每条通知标为已读。“清除已读”会从此标签页移除已读且已结束的通知。</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的每条通知标为已读。“移除已读”会从此标签页移除已读且已结束的通知。</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>保存列表</value></data>
   <data name="TourNoticesExportBody" xml:space="preserve"><value>“导出 CSV”会把此标签页的通知保存为文件，可在电子表格中打开，或连同问题一起发送。</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>弹出消息与 Windows 通知</value></data>

@@ -161,6 +161,10 @@ public sealed class AlertHealthTests : IDisposable
         Later(TimeSpan.FromSeconds(1));
         view.Acknowledge(again.Id);
 
+        // Read from the page, it stays listed, as read, until the read ones are removed.
+        view.Shown.ShouldHaveSingleItem().Unread.ShouldBeFalse();
+        view.UnreadHere.ShouldBe(0);
+        view.ClearRead();
         view.Shown.ShouldBeEmpty();
     }
 
