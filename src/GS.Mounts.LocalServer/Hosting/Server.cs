@@ -372,6 +372,7 @@ internal static class Server
                 Drivers = drivers, KeepAwake = new WindowsKeepAwake(), Voice = voice, Alerts = alerts,
                 ClockSync = clockSync, SerialPorts = System.IO.Ports.SerialPort.GetPortNames,
                 HealthText = new Health.HealthText(Language),
+                Episodes = new Infrastructure.Health.HealthEpisodeLog(clock),
                 PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null
             });
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();

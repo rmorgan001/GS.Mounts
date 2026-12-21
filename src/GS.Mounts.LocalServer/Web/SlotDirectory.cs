@@ -56,6 +56,8 @@ public sealed class SlotDirectory(
         return new MountHealthDetail(health.Current, health.History);
     }
 
+    public void AcknowledgeEpisodes(int slot) => slots[slot].AcknowledgeEpisodes();
+
     public void StopAll()
     {
         // Logged first: the stop is not held up by it, and a stop that fails part way is still on record.
@@ -82,6 +84,6 @@ public sealed class SlotDirectory(
             session.Slot, slot.DisplayName, slot.IsConfigured ? slot.DriverId : null, port,
             mount?.Link.State ?? LinkState.Disconnected, session.ClientCount, mount?.State.PollsPerSecond,
             mount?.Layer.Fault, slot.ControlMode, health, session.OpenAlerts, polls?.AchievedMs, polls?.TargetMs,
-            pollStatus, session.ComClientCount);
+            pollStatus, session.ComClientCount, session.Episodes);
     }
 }

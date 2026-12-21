@@ -81,13 +81,20 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                         slot, () => LocalServer.Health.SlotHealthSource.Read(this, services), services.Time,
                         services.HealthText,
                         change => services.Monitor.Log(MonitorDevice.Telescope, MonitorCategory.Server,
-                            MonitorType.Information, slot, change, "Health"));
+                            MonitorType.Information, slot, change, "Health"),
+                        services.Episodes);
                     if (!_disposed) _health.Start();
                 }
                 return _health;
             }
         }
     }
+
+    /// <summary>What the slot's health did since it was last acknowledged, or null if nothing did.</summary>
+    public Abstractions.Health.HealthEpisodes? Episodes => services.Episodes?.Of(slot);
+
+    /// <summary>Clears the record of what the slot's health did, for every viewer.</summary>
+    public void AcknowledgeEpisodes() => services.Episodes?.Acknowledge(slot);
 
     /// <summary>The slot's alerts still open, warnings and worse.</summary>
     public int OpenAlerts => services.Alerts?.All()

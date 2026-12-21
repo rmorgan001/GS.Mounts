@@ -35,11 +35,12 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="PollTargetMs">The time asked for, or null.</param>
 /// <param name="PollStatus">What the poll rate check says.</param>
 /// <param name="ComClients">Connected ASCOM and API clients, the pages' own not counted.</param>
+/// <param name="Episodes">What the slot's health did since it was last acknowledged, or null if nothing did.</param>
 public sealed record SlotOverview(
     int Slot, string DisplayName, string? DriverId, string? Port, LinkState Link, int Clients,
     double? PollsPerSecond, string? Fault, ControlMode ControlMode, MountHealth? Health = null, int OpenAlerts = 0,
     double? PollAchievedMs = null, double? PollTargetMs = null, HealthStatus PollStatus = HealthStatus.Unknown,
-    int ComClients = 0);
+    int ComClients = 0, HealthEpisodes? Episodes = null);
 
 /// <summary>One slot's health with the changes of the last hour.</summary>
 /// <param name="Current">The health now.</param>
@@ -69,6 +70,9 @@ public interface ISlotDirectory
 
     /// <summary>One slot's health, numbered from 1.</summary>
     MountHealthDetail Health(int slot) => throw new NotSupportedException("Health is not known here");
+
+    /// <summary>Clears one slot's record of what its health did, for every viewer. Directories with no record do nothing.</summary>
+    void AcknowledgeEpisodes(int slot) { }
 
     /// <summary>STOP ALL: an emergency stop on every slot.</summary>
     void StopAll();
