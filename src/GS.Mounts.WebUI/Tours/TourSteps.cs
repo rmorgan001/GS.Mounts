@@ -104,10 +104,10 @@ public static partial class TourSteps
     public static IReadOnlyList<TourStep> Notices { get; } =
     [
         new("header .alert-centre .alert-badge", "NoticesBadge"),
+        new(".notice-slot-tabs", "NoticesGroup", "notices"),
         new(".notice-tabs", "NoticesTabs", "notices"),
         new(".alert-filters select", "NoticesFilter", "notices"),
         new("", "NoticesWhat", "notices", Sample: true),
-        new(".notice-slot-tabs", "NoticesGroup", "notices"),
         new(".ack-all", "NoticesTidy", "notices"),
         new(".alerts-page a.export", "NoticesExport", "notices"),
         new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),

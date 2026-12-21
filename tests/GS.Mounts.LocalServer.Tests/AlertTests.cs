@@ -691,6 +691,22 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
+    public async Task The_notices_tour_starts_with_the_mount_tabs_and_each_of_its_page_parts_is_on_the_page()
+    {
+        Raise("a", slot: 3, message: "it broke");
+        var page = await Page("/notices?slot=3");
+
+        var steps = WebUI.Tours.TourSteps.Notices;
+        steps.Select(x => x.Key).Take(3).ShouldBe(["NoticesBadge", "NoticesGroup", "NoticesTabs"]);
+        // Each part the tour points at on this page is there to point at.
+        foreach (var step in steps.Where(x => x.Page == "notices" && x.Selector.Length > 0))
+        {
+            var cls = System.Text.RegularExpressions.Regex.Match(step.Selector, @"\.([a-z-]+)(?!.*\.)").Groups[1].Value;
+            page.ShouldContain(cls, customMessage: step.Key);
+        }
+    }
+
+    [Fact]
     public async Task The_unread_button_counts_the_tab_s_notices_not_every_mount_s()
     {
         Raise("a", slot: 3, message: "three broke");

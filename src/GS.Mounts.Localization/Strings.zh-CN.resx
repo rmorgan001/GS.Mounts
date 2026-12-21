@@ -2328,15 +2328,15 @@
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>通知徽标</value></data>
   <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：红色表示错误，琥珀色表示警告，第三种颜色表示信息。单击它可滑出列表。没有可报告的内容时不会有徽标，此步骤会被跳过。</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>未读与全部</value></data>
-  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示您尚未标为已读的通知及其数量。“全部”也显示您已读过的通知。</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示此标签页中您尚未标为已读的通知及其数量。“全部”也显示您已读过的通知。标为已读的通知会变暗并留在“未读”中，直到您按“移除已读”。</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>缩小列表范围</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>该列表把通知限定为某一严重程度，从“信息”到“严重”。</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它移出“未读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它标为已读；它会变暗并留在列表中，直到按“移除已读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>每台赤道仪一个标签页</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>每台赤道仪和服务器各有一个标签页。标签页上的红色和琥珀色数字统计其未读的错误和警告，页面会打开在数量最多的标签页。下面的按钮和导出都只针对当前标签页。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的每条通知标为已读。“移除已读”会从此标签页移除已读且已结束的通知。</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的每条通知标为已读。“移除已读”会把已读的通知从“未读”中移走，并删除其中同时已结束的通知。</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>保存列表</value></data>
   <data name="TourNoticesExportBody" xml:space="preserve"><value>“导出 CSV”会把此标签页的通知保存为文件，可在电子表格中打开，或连同问题一起发送。</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>弹出消息与 Windows 通知</value></data>
