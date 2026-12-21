@@ -346,6 +346,30 @@ public sealed class AlertTests : IDisposable
             .ShouldNotBe(usual.GetPixel(usual.Width * 3 / 4, usual.Height / 4));
     }
 
+    [Theory]
+    [InlineData(TrayLevel.Warning)]
+    [InlineData(TrayLevel.Error)]
+    public void The_spot_for_notices_is_small_so_the_icon_stays_recognisable(TrayLevel level)
+    {
+        var size = new System.Drawing.Size(32, 32);
+        using var marked = TrayIcon.AlertPicture(size, level, false).ToBitmap();
+
+        // The spot is drawn in plain red or gold; count what is that colour, and where.
+        bool Spot(System.Drawing.Color c) => level == TrayLevel.Error
+            ? c.A > 200 && c.R > 220 && c.G < 40 && c.B < 40
+            : c.A > 200 && c.R > 220 && c.G is > 190 and < 230 && c.B < 40;
+        var spots = new List<(int X, int Y)>();
+        for (var x = 0; x < marked.Width; x++)
+            for (var y = 0; y < marked.Height; y++)
+                if (Spot(marked.GetPixel(x, y)))
+                    spots.Add((x, y));
+
+        // Under an eighth of the picture (a spot of 0.6 of the width fills about 28%), in the top right corner.
+        spots.Count.ShouldBeGreaterThan(0);
+        spots.Count.ShouldBeLessThan(marked.Width * marked.Height / 8);
+        spots.ShouldAllBe(p => p.X > marked.Width / 2 && p.Y < marked.Height / 2);
+    }
+
     // ---- The mounts -------------------------------------------------------------------------------------
 
     private SlotManager WithAlerts() => new(_h.Services with { Alerts = _alerts });

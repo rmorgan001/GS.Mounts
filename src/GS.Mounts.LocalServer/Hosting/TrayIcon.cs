@@ -156,7 +156,8 @@ internal sealed class TrayIcon : IDisposable
         using (var pen = System.Drawing.Graphics.FromImage(drawn))
         {
             pen.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var spot = drawn.Width * 0.6f;
+            // Small, so that the Green Swamp icon stays recognisable beneath it.
+            var spot = drawn.Width * 0.35f;
             pen.FillEllipse(
                 level == TrayLevel.Error ? System.Drawing.Brushes.Red : System.Drawing.Brushes.Gold,
                 drawn.Width - spot, 0, spot - 1, spot - 1);
