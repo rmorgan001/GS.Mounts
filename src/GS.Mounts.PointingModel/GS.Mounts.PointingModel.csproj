@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The pointing model engine references only the .NET base library (docs/specs/pointing-model.md, section 9):
+       no GS.Mounts project, no package. An architecture test in the test project enforces it. -->
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
