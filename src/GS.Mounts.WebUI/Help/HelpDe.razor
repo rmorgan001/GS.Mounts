@@ -439,8 +439,8 @@
         <dl>
             <dt>Übersicht</dt>
             <dd>Eine Zeile je Montierung: Zustand und Begründung, mit <strong>⚠</strong> und der Zahl offener Meldungen; Chooser-Name und ProgId; Name, Treiber und Anschluss; die verbundenen ASCOM- und API-Clients; und die Zeit zwischen den Abfragen, erreicht und verlangt.</dd>
-            <dt>Seit dem letzten Blick</dt>
-            <dd>Schlimmste Farbe, wie oft es Gelb oder Rot wurde, wann das letzte Mal begann und die verbrachte Zeit, zum Beispiel „Rot ×2 · zuletzt 02:14 · 11 min“. Leer, wenn nichts geschah. <strong>Löschen</strong> leert es für diese Montierung, für alle. Es wird nur im Speicher gehalten, ein Neustart des Servers löscht es also auch, und es löst nie eine Meldung aus.</dd>
+            <dt>Zuletzt erfasst</dt>
+            <dd>Eine Schaltfläche wie „Rot ×1“ oder „Gelb ×3“: die schlimmste Farbe und wie oft die Montierung Gelb oder Rot wurde. Ein Druck darauf zeigt jedes Mal mit Beginn, der Zeit in Gelb und Rot und ob es andauert. <strong>Löschen</strong> in dieser Liste leert sie für diese Montierung, für alle. Sie wird nur im Speicher gehalten, ein Neustart des Servers löscht sie also auch, und sie löst nie eine Meldung aus.</dd>
             <dt>Farben</dt>
             <dd><strong>Grün</strong>: verbunden, alle Prüfungen bestanden. <strong>Gelb</strong>: arbeitet, mit einer Warnung. <strong>Rot</strong>: etwas ist fehlgeschlagen, auch eine Trennung durch eine Störung. <strong>Grau</strong>: bewusst nicht verbunden oder nicht eingerichtet. Eine schlechtere Farbe erscheint sofort, eine bessere erst, wenn sie 30 Sekunden angehalten hat.</dd>
             <dt>Zustandsdialog</dt>
@@ -448,7 +448,7 @@
             <dt>Prüfungen</dt>
             <dd>Verbindungsstatus, Datenaktualität, Abfragerate, Antwortzeit, Verbindungsfehler, Pulsverzögerung, Pulsgenauigkeit beim Guiding, Meldungen, Grenzen, Konfiguration, die Uhr des Rechners und was der Treiber hinzufügt. Eine nicht mögliche Prüfung ist unbekannt und zählt nicht.</dd>
             <dt>Meldungen und Farbe</dt>
-            <dd>Nur manche Meldungen färben eine Montierung: ihre eigenen über etwas, das keine andere Prüfung misst. Eine andauernde färbt bis zu ihrem Ende, eine einmalige 10 Minuten lang oder bis sie gelesen ist, und ein Sicherheitsstopp bleibt rot, bis er gelesen ist. Not-Halt und ALLE STOPPEN färben nichts.</dd>
+            <dd>Nur manche Meldungen färben eine Montierung: ihre eigenen über etwas, das keine andere Prüfung misst. Eine andauernde färbt bis zu ihrem Ende, eine einmalige 1 Minute lang oder bis sie gelesen ist, und ein Sicherheitsstopp bleibt rot, bis er gelesen ist. Not-Halt und ALLE STOPPEN färben nichts.</dd>
             <dt>Schwellen</dt>
             <dd>Die <strong>Einrichtung</strong> einer Montierung hat <strong>Zustandsschwellen</strong>: ab wann jeder Wert gelb und rot wird, und <strong>Auf Standard zurücksetzen</strong>. Sie werden mit den übrigen Einstellungen gespeichert.</dd>
         </dl>

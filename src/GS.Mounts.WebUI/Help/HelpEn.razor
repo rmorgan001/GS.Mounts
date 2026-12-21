@@ -417,8 +417,8 @@
         <dl>
             <dt>Overview</dt>
             <dd>One row for each mount: its health and reason, with <strong>⚠</strong> and the number of open notices; its Chooser name and ProgId; its name, driver and port; the connected ASCOM and API clients; and the time between polls, achieved and asked for.</dd>
-            <dt>Since you last looked</dt>
-            <dd>Worst colour, how many times it went Amber or Red, when the latest began and the time spent, for example “Red ×2 · last 02:14 · 11 min”. Empty when nothing happened. <strong>Clear</strong> empties it for that mount, for everyone. It is kept in memory only, so restarting the server also clears it, and it never raises an alert.</dd>
+            <dt>Last Captured</dt>
+            <dd>A button such as “Red ×1” or “Amber ×3”: the worst colour and how many times the mount went Amber or Red. Press it for a list of each time, with when it began, the time spent Amber and Red, and whether it is still going. <strong>Clear</strong> in that list empties it for that mount, for everyone. It is kept in memory only, so restarting the server also clears it, and it never raises an alert.</dd>
             <dt>Colours</dt>
             <dd><strong>Green</strong>: connected and every check passes. <strong>Amber</strong>: working, with a warning. <strong>Red</strong>: something failed, including a disconnection caused by a fault. <strong>Grey</strong>: not connected by choice, or not configured. A worse colour shows at once; a better one only after it has held for 30 seconds.</dd>
             <dt>Health dialog</dt>
@@ -426,7 +426,7 @@
             <dt>Checks</dt>
             <dd>Link state, data freshness, poll rate, round-trip time, link errors, pulse latency, pulse accuracy while guiding, notices, limits, configuration, the computer’s clock, and any the driver adds. A check that cannot be made is unknown and is ignored.</dd>
             <dt>Notices and colour</dt>
-            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 10 minutes or until read, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
+            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 1 minute or until read, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
             <dt>Thresholds</dt>
             <dd>A mount’s <strong>Setup</strong> has <strong>Health thresholds</strong>: where each figure turns amber and red, and <strong>Reset to defaults</strong>. They are saved with the mount’s other settings.</dd>
         </dl>

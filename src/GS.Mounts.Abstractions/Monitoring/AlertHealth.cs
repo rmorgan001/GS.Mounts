@@ -19,7 +19,7 @@ namespace GS.Mounts.Abstractions.Monitoring;
 public static class AlertHealth
 {
     /// <summary>How long an event colours after it last happened.</summary>
-    public static readonly TimeSpan EventLasts = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan EventLasts = TimeSpan.FromMinutes(1);
 
     /// <summary>The alert colours the slot's health. A server-wide alert never does.</summary>
     public static bool Colours(Alert alert, int slot, DateTime utcNow)

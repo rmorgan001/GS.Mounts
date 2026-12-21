@@ -18,9 +18,9 @@ using GS.Mounts.Abstractions.Health;
 namespace GS.Mounts.Infrastructure.Health;
 
 /// <summary>
-/// What each mount's shown colour did since the owner last cleared it: the runs of Amber or Red, the worst colour,
-/// and the time spent in each. Held in memory by the server and shared by every viewer; a restart starts it empty.
-/// It records changes of colour and never raises an alert.
+/// What each mount's shown colour did since the owner last cleared it: the runs of Amber or Red, each with its start,
+/// worst colour and time, and the totals. Held in memory by the server and shared by every viewer; a restart starts it
+/// empty. It records changes of colour and never raises an alert.
 /// </summary>
 /// <param name="time">The clock.</param>
 public sealed class HealthEpisodeLog(TimeProvider time)
@@ -28,8 +28,18 @@ public sealed class HealthEpisodeLog(TimeProvider time)
     /// <summary>A longer gap between ticks than this adds no time: the health was not being evaluated.</summary>
     public static readonly TimeSpan LongestTick = TimeSpan.FromSeconds(5);
 
+    /// <summary>How many runs are listed for a slot; older ones still count in the totals.</summary>
+    public const int MostListed = 100;
+
     private readonly Lock _lock = new();
     private readonly Dictionary<int, SlotRecord> _slots = [];
+
+    private sealed class Run(DateTime start, OverallHealth worst)
+    {
+        public readonly DateTime Start = start;
+        public OverallHealth Worst = worst;
+        public TimeSpan Amber, Red;
+    }
 
     private sealed class SlotRecord
     {
@@ -40,6 +50,8 @@ public sealed class HealthEpisodeLog(TimeProvider time)
         public DateTime LastStartUtc;
         public TimeSpan Amber, Red;
         public DateTime? LastTickUtc;
+        public readonly List<Run> Runs = [];  // oldest first
+        public Run? Current;                  // the run in progress, if it is being counted
     }
 
     private static bool IsRun(OverallHealth colour) => colour is OverallHealth.Amber or OverallHealth.Red;
@@ -57,6 +69,7 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             {
                 record.InRun = false;
                 record.ClearedMidRun = false;
+                record.Current = null;
                 return;
             }
 
@@ -69,11 +82,19 @@ public sealed class HealthEpisodeLog(TimeProvider time)
                 record.Count++;
                 record.LastStartUtc = now;
                 record.Worst = shown;
+                record.Current = new Run(now, shown);
+                record.Runs.Add(record.Current);
+                if (record.Runs.Count > MostListed)
+                    record.Runs.RemoveAt(0);
                 return;
             }
 
             if (!record.ClearedMidRun && shown == OverallHealth.Red)
+            {
                 record.Worst = OverallHealth.Red;
+                if (record.Current is { } run)
+                    run.Worst = OverallHealth.Red;
+            }
         }
     }
 
@@ -91,9 +112,15 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             if (!record.InRun || record.ClearedMidRun || elapsed <= TimeSpan.Zero || elapsed > LongestTick)
                 return;
             if (shown == OverallHealth.Amber)
+            {
                 record.Amber += elapsed;
+                if (record.Current is { } run) run.Amber += elapsed;
+            }
             else if (shown == OverallHealth.Red)
+            {
                 record.Red += elapsed;
+                if (record.Current is { } run) run.Red += elapsed;
+            }
         }
     }
 
@@ -105,7 +132,11 @@ public sealed class HealthEpisodeLog(TimeProvider time)
         {
             if (!_slots.TryGetValue(slot, out var record) || record.Count == 0)
                 return null;
-            return new HealthEpisodes(record.Count, record.Worst, record.LastStartUtc, record.Amber, record.Red);
+            var items = record.Runs
+                .Select(r => new HealthEpisode(r.Start, r.Worst, r.Amber, r.Red, ReferenceEquals(r, record.Current)))
+                .Reverse().ToArray();
+            return new HealthEpisodes(
+                record.Count, record.Worst, record.LastStartUtc, record.Amber, record.Red, items);
         }
     }
 
@@ -123,6 +154,8 @@ public sealed class HealthEpisodeLog(TimeProvider time)
             record.Count = 0;
             record.Worst = OverallHealth.Green;
             record.Amber = record.Red = TimeSpan.Zero;
+            record.Runs.Clear();
+            record.Current = null;
             record.ClearedMidRun = record.InRun;
         }
     }

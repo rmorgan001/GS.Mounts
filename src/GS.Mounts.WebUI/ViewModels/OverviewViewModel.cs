@@ -35,10 +35,20 @@ public sealed partial class OverviewViewModel(ISlotDirectory directory) : Observ
 
     public void Refresh() => Slots = directory.Overview();
 
+    /// <summary>The slot whose Amber and Red runs are being listed, or null.</summary>
+    public int? EpisodesSlot { get; private set; }
+
+    /// <summary>Lists each Amber or Red run of a slot.</summary>
+    public void ShowEpisodes(int slot) => EpisodesSlot = slot;
+
+    /// <summary>Puts the list away.</summary>
+    public void CloseEpisodes() => EpisodesSlot = null;
+
     /// <summary>Clears one slot's record of what its health did, for every viewer, and reads again.</summary>
     public void ClearEpisodes(int slot)
     {
         directory.ClearEpisodes(slot);
+        if (EpisodesSlot == slot) EpisodesSlot = null;
         Refresh();
     }
 

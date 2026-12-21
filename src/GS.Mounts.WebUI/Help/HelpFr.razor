@@ -436,8 +436,8 @@
         <dl>
             <dt>Vue d’ensemble</dt>
             <dd>Une ligne par monture : sa santé et la raison, avec <strong>⚠</strong> et le nombre de notifications ouvertes ; son nom Chooser et son ProgId ; son nom, pilote et port ; les clients ASCOM et API connectés ; et le temps entre interrogations, réel et demandé.</dd>
-            <dt>Depuis votre dernier regard</dt>
-            <dd>Couleur la plus mauvaise, nombre de passages à l’orange ou au rouge, début du dernier et temps passé, par exemple « Rouge ×2 · dernier 02:14 · 11 min ». Vide s’il ne s’est rien passé. <strong>Effacer</strong> le vide pour cette monture, pour tout le monde. Il n’est gardé qu’en mémoire : redémarrer le serveur l’efface aussi, et il ne déclenche jamais de notification.</dd>
+            <dt>Dernière capture</dt>
+            <dd>Un bouton comme « Rouge ×1 » ou « Orange ×3 » : la couleur la plus mauvaise et le nombre de passages de la monture à l’orange ou au rouge. Appuyez dessus pour voir chaque passage, avec son début, le temps passé à l’orange et au rouge et s’il dure encore. <strong>Effacer</strong> dans cette liste la vide pour cette monture, pour tout le monde. Elle n’est gardée qu’en mémoire : redémarrer le serveur l’efface aussi, et elle ne déclenche jamais de notification.</dd>
             <dt>Couleurs</dt>
             <dd><strong>Vert</strong> : connectée et tous les contrôles réussis. <strong>Orange</strong> : fonctionne, avec un avertissement. <strong>Rouge</strong> : un échec, y compris une déconnexion due à un défaut. <strong>Gris</strong> : non connectée par choix, ou non configurée. Une couleur plus mauvaise apparaît aussitôt ; une meilleure seulement après avoir tenu 30 secondes.</dd>
             <dt>Dialogue de santé</dt>
@@ -445,7 +445,7 @@
             <dt>Contrôles</dt>
             <dd>État de la liaison, fraîcheur des données, fréquence d’interrogation, temps de réponse, erreurs de liaison, latence et précision des impulsions pendant le guidage, notifications, limites, configuration, horloge de l’ordinateur et ceux qu’ajoute le pilote. Un contrôle impossible est inconnu et ignoré.</dd>
             <dt>Notifications et couleur</dt>
-            <dd>Seules certaines notifications colorent une monture : les siennes, sur ce qu’aucun autre contrôle ne mesure. Une durable colore jusqu’à sa fin, une ponctuelle 10 minutes ou jusqu’à sa lecture, et un arrêt de sécurité reste rouge jusqu’à sa lecture. L’arrêt d’urgence et STOP ALL ne colorent rien.</dd>
+            <dd>Seules certaines notifications colorent une monture : les siennes, sur ce qu’aucun autre contrôle ne mesure. Une durable colore jusqu’à sa fin, une ponctuelle 1 minute ou jusqu’à sa lecture, et un arrêt de sécurité reste rouge jusqu’à sa lecture. L’arrêt d’urgence et STOP ALL ne colorent rien.</dd>
             <dt>Seuils</dt>
             <dd>La <strong>Configuration</strong> d’une monture a des <strong>Seuils de santé</strong> : où chaque valeur devient orange puis rouge, et <strong>Rétablir les valeurs par défaut</strong>. Ils sont enregistrés avec les autres réglages.</dd>
         </dl>

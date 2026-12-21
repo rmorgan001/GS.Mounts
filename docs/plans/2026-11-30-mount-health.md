@@ -84,14 +84,14 @@ Keys and values: the spec's table. Slot keys `slot{n}.` + `fault.{Limit|Park|Tim
 **Interfaces — Produces:**
 ```csharp
 public static class AlertHealth {
-    public static readonly TimeSpan EventLasts = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan EventLasts = TimeSpan.FromMinutes(1);
     public static bool Colours(Alert alert, int slot, DateTime utcNow);
     public static (HealthImpact Impact, Alert? Worst) Of(IEnumerable<Alert> alerts, int slot, DateTime utcNow);
 }
 ```
 Rule: false if `Slot != slot` or impact None. `read = Acknowledged && (AcknowledgedUtc is null || LastUtc <= AcknowledgedUtc)`. Critical: `!read || (Lasting && !Resolved)`. Condition: `!Resolved`. Event: `!read && (UntilAcknowledged || utcNow - LastUtc < EventLasts)`.
 
-- [ ] Failing tests with `FakeTimeProvider`: server-wide never colours; None ignored; condition until resolved; condition stays when read; event colours at 9:59 and not at 10:00; reading clears an event; a repeat after reading colours again and stays read; critical Red after resolving until read; critical unresolved stays Red when read; site change colours after an hour until read; emergency stop colours nothing; `A_rejected_pulse_is_noted` (key `slot1.pulse.rejected`, Warning, quiet, Amber).
+- [ ] Failing tests with `FakeTimeProvider`: server-wide never colours; None ignored; condition until resolved; condition stays when read; event colours at 0:59 and not at 1:00 (a logged error is an event like the rest); reading clears an event; a repeat after reading colours again and stays read; critical Red after resolving until read; critical unresolved stays Red when read; site change colours after an hour until read; emergency stop colours nothing; `A_rejected_pulse_is_noted` (key `slot1.pulse.rejected`, Warning, quiet, Amber).
 - [ ] Run; expect fail. Implement; raise the rejected pulse in the `worker.Completed` handler with `Note(..., quiet: true)`. Run; expect pass.
 - [ ] Commit: `Alerts: which colour a mount, and a notice for a rejected pulse`
 
@@ -277,9 +277,9 @@ Section `id="health"`, heading "Health thresholds": amber and red boxes per edit
 - [ ] Run the server on the simulator and look at the Overview, dialog and Setup in the dark and night themes.
 - [ ] Commit: `Health: help and progress`
 
-### Task 15: Since you last looked (added 2026-12-20, after the rest is built)
+### Task 15: Last Captured (added 2026-12-20, after the rest is built)
 
-Spec section "Since you last looked". Owner's decisions: nothing is kept across a restart; clearing is per server.
+Spec section "Last Captured". Owner's decisions: nothing is kept across a restart; clearing is per server.
 
 **Files:** Create `Infrastructure/Health/HealthEpisodeLog.cs`; modify `Infrastructure/Health/MountHealthService.cs`, `LocalServer/Sessions/SessionServices.cs`, `Server.cs`, `ISlotDirectory.cs`, `SlotDirectory.cs`, `Pages/Overview.razor`, `OverviewViewModel.cs`, `app.css`, `Localization/Strings*.resx`, `Help/Help{En,De,Fr,It,Zh}.razor`, `docs/PROGRESS.md`, `docs/specs/mount-health.md` (status). Tests: `tests/GS.Mounts.Infrastructure.Tests/HealthEpisodeLogTests.cs`, `tests/GS.Mounts.LocalServer.Tests/OverviewEpisodeTests.cs`.
 
@@ -297,11 +297,11 @@ HealthEpisodes? SlotOverview.Episodes;  void ISlotDirectory.ClearEpisodes(int sl
 ```
 One log per `Server`, shared by every session, so a second viewer sees the same record. Nothing is written to disk. The service reports the colour it **shows** (after anti-flicker), so a flicker that returns inside the 30 s wait is one episode, and a short blip counts for the whole wait. Rules: an episode starts when the shown colour leaves Green for Amber or Red; Amber to Red in the same run keeps one episode and raises `Worst`; Green or Grey ends the run. `Tick` adds a second to Amber or Red time only while shown, and a gap longer than 5 s between ticks adds nothing. `Clear` empties the slot's record; a run in progress stays open but is not counted again, and its later seconds are not added until a new episode starts.
 
-Overview cell, after Health, heading "Since you last looked": "Red ×2 · last 02:14 · 11 min" (symbol and words, never colour alone; the date is added when not today); empty when `Episodes` is null; the cell has a small button, "Clear", that calls `ClearEpisodes`.
+Overview cell, after Health, heading "Last Captured": a button "Red ×2" (worst colour word and count, with a dot; never colour alone) that opens `EpisodesDialog`; empty when `Episodes` is null. The dialog lists each run, newest first, with start (time of day, and the date when not today), worst colour, Amber and Red time and "Still going"; it holds the **Clear** button (`ClearEpisodes`, which also closes it) and Close. `HealthEpisodes.Items` carries one `HealthEpisode(StartUtc, Worst, AmberTime, RedTime, Ongoing)` per run, newest first, the latest `HealthEpisodeLog.MostListed` (100) only; wording in `EpisodeFormat`.
 
-- [ ] Failing tests with `FakeTimeProvider`: Green throughout gives null; Amber then Green is one Amber episode; Amber then Red then Green is one Red episode, with Amber and Red time apart; two runs are two episodes and `LastStartUtc` is the second; Grey ends a run; through the real service: a flicker inside the 30 s wait is one episode, and a short blip is Amber for the whole wait; a 10 s gap between ticks adds nothing; `Clear` empties slot 2 and leaves slot 3; clearing during a run does not start a second episode, and a later run does; two directories over one log see the same record; a new `Server` starts empty; evaluating raises no alert (a throwing alert service is never touched). Page tests: the heading is present; the cell text for Amber ×1 and Red ×2; empty when none; the button says Clear.
+- [ ] Failing tests with `FakeTimeProvider`: Green throughout gives null; Amber then Green is one Amber episode; Amber then Red then Green is one Red episode, with Amber and Red time apart; two runs are two episodes and `LastStartUtc` is the second; Grey ends a run; through the real service: a flicker inside the 30 s wait is one episode, and a short blip is Amber for the whole wait; a 10 s gap between ticks adds nothing; `Clear` empties slot 2 and leaves slot 3; clearing during a run does not start a second episode, and a later run does; two directories over one log see the same record; a new `Server` starts empty; evaluating raises no alert (a throwing alert service is never touched). Log: each run listed with its own start, colour and time; ongoing marked; listed times add up to the totals; only the latest 100 listed though all counted. Page tests: the heading "Last Captured"; the cell text "Amber ×1" and "Red ×2" only; empty when none; no Clear in the cell; opening and closing the list; Clear goes to the directory and closes the list; `EpisodeFormat` words for seconds, minutes, hours and today or another day.
 - [ ] Run `dotnet test GS.Mounts.sln -c Release --filter "FullyQualifiedName~Episode"`; expect compile failure.
 - [ ] Implement. Add the strings in all five languages and the help text. Run the Infrastructure and LocalServer tests; expect all pass.
 - [ ] Run the server on the simulator: force a fault, let it recover, and look at the cell in the dark and night themes; press Clear in a second browser and see it clear in the first.
 - [ ] Update `PROGRESS.md` with the new test count and set the spec's status line to built.
-- [ ] Commit: `Overview: what happened since you last looked`
+- [ ] Commit: `Overview: the Last Captured button and its list`

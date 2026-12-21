@@ -99,8 +99,18 @@ public readonly record struct StatusSeconds(double Amber, double Red);
 /// <param name="LastStartUtc">When the latest run began.</param>
 /// <param name="AmberTime">Time shown Amber.</param>
 /// <param name="RedTime">Time shown Red.</param>
+/// <param name="Items">Each run, newest first; the latest few only, though all are counted.</param>
 public sealed record HealthEpisodes(int Count, OverallHealth Worst, DateTime LastStartUtc,
-    TimeSpan AmberTime, TimeSpan RedTime);
+    TimeSpan AmberTime, TimeSpan RedTime, IReadOnlyList<HealthEpisode>? Items = null);
+
+/// <summary>One run of Amber or Red.</summary>
+/// <param name="StartUtc">When it began.</param>
+/// <param name="Worst">The worst colour it reached.</param>
+/// <param name="AmberTime">Time shown Amber.</param>
+/// <param name="RedTime">Time shown Red.</param>
+/// <param name="Ongoing">It has not ended.</param>
+public sealed record HealthEpisode(
+    DateTime StartUtc, OverallHealth Worst, TimeSpan AmberTime, TimeSpan RedTime, bool Ongoing);
 
 /// <summary>What a driver's checks may look at.</summary>
 /// <param name="Slot">The slot.</param>

@@ -1,0 +1,83 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions
+@using GS.Mounts.Abstractions.Health
+@using GS.Mounts.WebUI.ViewModels
+
+@* Each time a mount went Amber or Red since the list was last cleared, and the button that clears it for everyone. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm health-dialog episodes-dialog" role="dialog" aria-modal="true" aria-label="@Text["EpisodesHeading"]">
+        <h3>@Text["EpisodesHeading"] <small>@SlotLabel.ChooserName(Slot)</small></h3>
+        @if (Episodes is { } episodes)
+        {
+            <p class="health-headline health-@episodes.Worst">
+                <span class="health-dot" aria-hidden="true"></span>
+                <span>@Text["EpisodesButton", Text[$"Colour{episodes.Worst}"].Value, episodes.Count]
+                    · @Said(episodes.AmberTime + episodes.RedTime)</span>
+            </p>
+            <table class="health-checks">
+                <thead>
+                    <tr>
+                        <th>@Text["EpisodesStarted"]</th><th>@Text["EpisodesWorst"]</th>
+                        <th>@Text["ColourAmber"]</th><th>@Text["ColourRed"]</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var run in episodes.Items ?? [])
+                    {
+                        <tr>
+                            <td>@EpisodeFormat.When(run.StartUtc.ToLocalTime(), DateTime.Now)</td>
+                            <td class="health-@run.Worst"><span class="health-dot" aria-hidden="true"></span> @Text[$"Colour{run.Worst}"]</td>
+                            <td>@Said(run.AmberTime)</td>
+                            <td>@Said(run.RedTime)</td>
+                            <td>@(run.Ongoing ? Text["EpisodesOngoing"] : "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (episodes.Count > (episodes.Items?.Count ?? 0))
+            {
+                <p class="health-note">@Text["EpisodesNote", episodes.Items?.Count ?? 0]</p>
+            }
+        }
+        else
+        {
+            <p>@Text["EpisodesNone"]</p>
+        }
+        <div class="row">
+            @if (Episodes is not null)
+            {
+                <button type="button" class="episodes-clear" title="@Text["EpisodesClearTip"]" @onclick="Cleared">@Text["EpisodesClear"]</button>
+            }
+            <button type="button" class="go" @ref="_close" @onclick="Closed" title="@Text["HintClose"]">@Text["Close"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _close;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>What the slot's health did since it was last cleared; null once nothing is left.</summary>
+    [Parameter]
+    public HealthEpisodes? Episodes { get; set; }
+
+    [Parameter]
+    public EventCallback Closed { get; set; }
+
+    [Parameter]
+    public EventCallback Cleared { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _close.FocusAsync();
+    }
+
+    private Task Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e) =>
+        e.Key == "Escape" ? Closed.InvokeAsync() : Task.CompletedTask;
+
+    private string Said(TimeSpan time) =>
+        EpisodeFormat.Span(time, (key, arguments) => Text[key, arguments].Value);
+}

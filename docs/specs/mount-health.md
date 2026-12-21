@@ -1,6 +1,6 @@
 # Mount health
 
-Date: 2026-11-30. Status: approved and built. Addition of 2026-12-20, "Since you last looked", is built (not yet seen on a real mount).
+Date: 2026-11-30. Status: approved and built. Addition of 2026-12-20, "Last Captured", is built (not yet seen on a real mount).
 
 Sources: the owner's text for build specification sections 13.6 (Mount health, with the Overview layout of 13.1) and
 13.5 "Health impact". The specification itself is not in this repository. Where this document says **(call)**, it is
@@ -103,7 +103,7 @@ Rules (owner):
 
 1. Slot alerts only. Server-wide alerts never colour a mount.
 2. Alerts for what another check measures have no impact.
-3. A Condition colours until resolved; an Event for 10 minutes after it last happened; a Critical one stays Red until
+3. A Condition colours until resolved; an Event for 1 minute after it last happened (owner, 2026-12-21; it was 10 minutes); a Critical one stays Red until
    acknowledged, even once resolved.
 4. Acknowledging removes an Event's colour, not an unresolved Condition's.
 
@@ -159,12 +159,12 @@ Replaces the present table. One row per slot, 1 to 6.
 | Mount · driver · port | For example "EQ6-R · Sky-Watcher · COM5"; "—" if not configured |
 | Clients | Connected COM clients, telescope and API; the pages' own is not counted |
 | Poll (actual / target) | "81 / 50 ms", coloured by the poll rate check; "—" when not connected |
-| Since you last looked | **(call, 2026-12-20)** The episode record above, after Health, with a **Clear** button |
+| Last Captured | **(call, 2026-12-20)** A button such as "Red ×1" or "Amber ×3", after Health, that opens the list of each Amber or Red run; empty when there were none |
 
 Link, Fault, Control and Polls/s columns go. `⚠ N` counts open (unread, unresolved) alerts, so it can be non-zero on
 a Green mount.
 
-## Since you last looked
+## Last Captured
 
 Added 2026-12-20. The Overview shows only the colour now, so a mount that went Red at 2 am and recovered by 3 am looks
 the same as one that never had a problem. Each slot also keeps a short record of what happened since the owner last
@@ -177,13 +177,17 @@ browser, so one viewer clearing it clears it for all.
   blip is shown, and counted, for the whole wait before it clears), from the change away from Green until the
   change back to Green or to Grey. **(call)** Amber turning to Red inside a run is the same episode, and raises its
   worst colour. A run in progress when the owner clears is not counted again; the next run is a new episode.
-- **Per slot, in memory:** episode count, worst colour reached, start of the latest episode, seconds spent Amber and
-  seconds spent Red, and when it was last cleared. Counting seconds uses the clock the service already has, and a
-  gap with no evaluations is not counted, as in the history.
-- **Cell:** "Red ×2 · last 02:14 · 11 min" (worst colour, episodes, start of the latest, total time Amber or Red).
-  Empty when there were none, so a quiet row means a quiet night. A symbol and the words carry it, not colour alone.
-  **(call)** Time is shown in the server's local time, with the date when not today.
-- **Clear:** the cell has a small button, "Clear", that empties that slot's record for everyone. **(call)** There is no "Clear all".
+- **Per slot, in memory:** episode count, worst colour reached, seconds spent Amber and seconds spent Red, and one
+  entry for each episode: its start, worst colour, seconds Amber and Red, and whether it is still going. **(call)**
+  The latest 100 episodes are listed; older ones still count in the totals. Counting seconds uses the clock the
+  service already has, and a gap with no evaluations is not counted, as in the history.
+- **Cell:** the column is headed "Last Captured" and holds one button, narrow on purpose: the worst colour and the
+  count, for example "Red ×1" or "Amber ×3". Empty when there were none, so a quiet row means a quiet night. A dot and
+  the word carry it, not colour alone.
+- **Dialog:** the button opens a list, newest first: when each began (the time of day in the server's local time, with
+  the date when not today), its worst colour, the time spent Amber and Red, and "Still going" for one that has not
+  ended. Above it, the totals. The dialog holds the **Clear** button, which empties that slot's record for everyone
+  and closes the dialog. **(call)** There is no "Clear all".
 - **Not an alert:** it is a record kept from the overall changes. It never raises an alert, a sound or a notice, and
   it never changes a colour.
 - A server restart clears every record. That includes the evidence of a Red disconnect, which a restart already ends.
@@ -221,7 +225,7 @@ migration from 2. An older server will treat the file as newer than it understan
 - Driver checks included and sorted worst first.
 - Health never raises alerts.
 - Overview: reason text in every state; `⚠` count matches; Poll colour matches its check.
-- Alerts: server-wide and None ignored; Condition until resolved; 10 minute window; Critical until acknowledged;
+- Alerts: server-wide and None ignored; Condition until resolved; 1 minute window; Critical until acknowledged;
   acknowledging clears an Event, not an unresolved Condition; every raised key is in the catalog.
 - Episodes: Green throughout is empty; Amber then Green is one Amber episode; Amber then Red then Green is one Red
   episode; two runs are two episodes; Grey ends a run; a flicker that returns inside the 30 s wait is one episode, not two, and a short blip counts for the whole wait;

@@ -88,7 +88,7 @@ public sealed class OverviewHealthTests : IDisposable
         var table = await Page();
 
         Regex.Matches(table, "<th[^>]*>(.*?)</th>", RegexOptions.Singleline).Select(m => Text(m.Groups[1].Value))
-            .ShouldBe(["Health", "Since you last looked", "Mount", "Mount \u00b7 driver \u00b7 port", "Clients",
+            .ShouldBe(["Health", "Last Captured", "Mount", "Mount \u00b7 driver \u00b7 port", "Clients",
                 "Poll (actual / target)"]);
         table.ShouldNotContain("an old fault");
         table.ShouldNotContain("12.5");
@@ -159,13 +159,13 @@ public sealed class OverviewHealthTests : IDisposable
     }
 
     [Fact]
-    public async Task The_cell_says_the_worst_colour_how_many_times_when_last_and_for_how_long()
+    public async Task The_cell_is_only_the_worst_colour_and_how_many_times()
     {
         var rows = RowsOf(await Page());
-        var time = Began.ToLocalTime().ToString("HH:mm");
 
-        Text(Episodes(rows[1])).ShouldContain($"Amber \u00d71 \u00b7 last {time} \u00b7 45 s");
-        Text(Episodes(rows[2])).ShouldContain($"Red \u00d72 \u00b7 last {time} \u00b7 11 min");
+        Text(Episodes(rows[1])).ShouldBe("Amber \u00d71");
+        Text(Episodes(rows[2])).ShouldBe("Red \u00d72");
+        Text(Episodes(rows[3])).ShouldBe("Amber \u00d73");
     }
 
     [Fact]
@@ -173,42 +173,45 @@ public sealed class OverviewHealthTests : IDisposable
     {
         var rows = RowsOf(await Page());
 
-        Episodes(rows[2]).ShouldContain("health-dot health-Red");
-        Text(Episodes(rows[2])).ShouldStartWith("Red");
-        Episodes(rows[1]).ShouldContain("health-dot health-Amber");
+        Episodes(rows[2]).ShouldContain("episodes-open health-Red");
+        Episodes(rows[2]).ShouldContain("health-dot");
+        Episodes(rows[1]).ShouldContain("episodes-open health-Amber");
     }
 
     [Fact]
-    public async Task A_run_on_another_day_has_its_date_and_an_hour_is_said_in_hours()
-    {
-        var rows = RowsOf(await Page());
-        var started = Began.AddDays(-2).ToLocalTime();
-
-        var said = Text(Episodes(rows[3]));
-        said.ShouldContain(started.ToString("HH:mm"));
-        said.ShouldContain(started.Day.ToString());
-        said.ShouldContain("1 h 5 min");
-    }
-
-    [Fact]
-    public async Task The_button_says_clear()
+    public async Task The_cell_is_a_button_that_opens_the_details_and_has_no_clear_button_of_its_own()
     {
         var rows = RowsOf(await Page());
 
         var button = Regex.Match(Episodes(rows[2]), "<button[^>]*>.*?</button>", RegexOptions.Singleline).Value;
-        Text(button).ShouldBe("Clear");
+        button.ShouldContain("episodes-open");
         button.ShouldContain("title=\"");
+        Text(Episodes(rows[2])).ShouldNotContain("Clear");
     }
 
     [Fact]
-    public void Clearing_goes_to_the_directory_and_reads_again()
+    public void Opening_the_details_remembers_the_slot_and_closing_forgets_it()
+    {
+        var view = new GS.Mounts.WebUI.ViewModels.OverviewViewModel(new Rows(new SlotDirectory(_h.Slots, _h.Settings), All));
+
+        view.ShowEpisodes(3);
+        view.EpisodesSlot.ShouldBe(3);
+        view.CloseEpisodes();
+
+        view.EpisodesSlot.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Clearing_goes_to_the_directory_reads_again_and_closes_the_details()
     {
         var directory = new Rows(new SlotDirectory(_h.Slots, _h.Settings), All);
         var view = new GS.Mounts.WebUI.ViewModels.OverviewViewModel(directory);
+        view.ShowEpisodes(3);
 
         view.ClearEpisodes(3);
 
         directory.Cleared.ShouldBe([3]);
         view.Slots.Count.ShouldBe(5);
+        view.EpisodesSlot.ShouldBeNull();
     }
 }

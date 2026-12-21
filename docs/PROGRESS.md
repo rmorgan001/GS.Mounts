@@ -7,10 +7,11 @@ Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 Design `docs/specs/mount-health.md`, plan `docs/plans/2026-11-30-mount-health.md`. Settings are schema 3. No driver
 raises the device-error, adapter or voltage alerts yet, and no driver adds health checks. Not yet seen on a real mount.
 
-"Since you last looked" (owner, 2026-12-20): the Overview shows, for each mount, the worst colour, how many runs of Amber or
-Red, when the latest began and the time spent, with a **Clear** button. Kept in memory per server (a restart clears it);
-Clear empties it for every viewer. `HealthEpisodeLog`, fed by `MountHealthService` with the colour it shows. Spec section
-"Since you last looked", plan Task 15.
+"Last Captured" (owner, 2026-12-20): the Overview shows, for each mount, a button such as "Red ×1" or "Amber ×3" (worst
+colour and number of runs of Amber or Red). It opens a list of each run (start, worst colour, time Amber and Red, still
+going) with a **Clear** button that empties it for every viewer. Kept in memory per server (a restart clears it); the
+latest 100 runs are listed. `HealthEpisodeLog`, fed by `MountHealthService` with the colour it shows. Spec section
+"Last Captured", plan Task 15.
 
 ## Section 18 checklist
 

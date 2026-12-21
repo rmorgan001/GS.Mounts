@@ -59,7 +59,7 @@ public sealed class LanguageTests : IDisposable
         // An acronym: the Sites tour's step on the GPS button.
         "TourSitesGpsTitle",
         // Units of time on the Overview ("45 s", "11 min", "1 h 5 min"), written the same in several languages.
-        "EpisodesSeconds", "EpisodesMinutes", "EpisodesHours"
+        "EpisodesSeconds", "EpisodesMinutes", "EpisodesHours", "EpisodesButton"
     ];
 
     [Theory]

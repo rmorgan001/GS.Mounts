@@ -122,10 +122,11 @@
                     @if (slot.Episodes is { } episodes)
                     {
                         @* The colour is said in words as well as shown: the dot is only company for them. *@
-                        <span class="health-dot health-@episodes.Worst" aria-hidden="true"></span>
-                        <span>@EpisodesText(episodes)</span>
-                        <button type="button" class="episodes-clear" title="@Text["EpisodesClearTip"]"
-                                @onclick="() => _view.ClearEpisodes(slot.Slot)">@Text["EpisodesClear"]</button>
+                        <button type="button" class="episodes-open health-@episodes.Worst" title="@Text["EpisodesOpenTip"]"
+                                @onclick="() => _view.ShowEpisodes(slot.Slot)">
+                            <span class="health-dot" aria-hidden="true"></span>
+                            <span>@Text["EpisodesButton", Text[$"Colour{episodes.Worst}"].Value, episodes.Count]</span>
+                        </button>
                     }
                 </td>
                 <td>
@@ -146,6 +147,11 @@
         <h3>@Text["PhoneLinksTitle"]</h3>
         <Notice Role="alert">@Text["PinLockedOut", string.Join(", ", _locked)]</Notice>
     </section>
+}
+@if (_view!.EpisodesSlot is { } listed)
+{
+    <EpisodesDialog @key="listed" Slot="listed" Episodes="@_view.Slots.FirstOrDefault(s => s.Slot == listed)?.Episodes"
+                    Closed="_view.CloseEpisodes" Cleared="() => _view.ClearEpisodes(listed)" />
 }
 @if (_view!.HealthSlot is { } shown)
 {
@@ -221,20 +227,6 @@
         slot.DriverId is null
             ? "—"
             : SlotLabel.Details(slot.Slot, slot.DisplayName, slot.DriverId, slot.Port, "—");
-
-    // "Red ×2 · last 02:14 · 11 min": the worst colour, how many runs, when the latest began, and the time spent.
-    private string EpisodesText(GS.Mounts.Abstractions.Health.HealthEpisodes episodes)
-    {
-        var began = episodes.LastStartUtc.ToLocalTime();
-        var when = began.Date == DateTime.Now.Date ? began.ToString("HH:mm") : began.ToString("d MMM HH:mm");
-        return Text["EpisodesText", Text[$"Colour{episodes.Worst}"].Value, episodes.Count, when,
-            Span(episodes.AmberTime + episodes.RedTime)].Value;
-    }
-
-    private string Span(TimeSpan time) =>
-        time < TimeSpan.FromMinutes(1) ? Text["EpisodesSeconds", (int)time.TotalSeconds].Value
-        : time < TimeSpan.FromHours(1) ? Text["EpisodesMinutes", (int)time.TotalMinutes].Value
-        : Text["EpisodesHours", (int)time.TotalHours, time.Minutes].Value;
 
     private static string Poll(SlotOverview slot) =>
         slot is { PollAchievedMs: { } achieved, PollTargetMs: { } target }

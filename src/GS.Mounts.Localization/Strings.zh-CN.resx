@@ -1056,13 +1056,19 @@
   <data name="ColumnDetails" xml:space="preserve"><value>赤道仪 · 驱动 · 端口</value></data>
   <data name="HealthShow" xml:space="preserve"><value>查看判定依据</value></data>
   <data name="HealthOpenAlerts" xml:space="preserve"><value>此赤道仪的未处理通知</value></data>
-  <data name="EpisodesHeading" xml:space="preserve"><value>自上次查看以来</value></data>
-  <data name="EpisodesText" xml:space="preserve"><value>{0} ×{1} · 最近 {2} · {3}</value></data>
+  <data name="EpisodesHeading" xml:space="preserve"><value>最近捕获</value></data>
   <data name="EpisodesSeconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="EpisodesMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
   <data name="EpisodesHours" xml:space="preserve"><value>{0} 小时 {1} 分钟</value></data>
   <data name="EpisodesClear" xml:space="preserve"><value>清除</value></data>
   <data name="EpisodesClearTip" xml:space="preserve"><value>为所有人清除此赤道仪的黄色和红色记录</value></data>
+  <data name="EpisodesButton" xml:space="preserve"><value>{0} ×{1}</value></data>
+  <data name="EpisodesOpenTip" xml:space="preserve"><value>查看此赤道仪每次变黄或变红的记录</value></data>
+  <data name="EpisodesStarted" xml:space="preserve"><value>开始</value></data>
+  <data name="EpisodesWorst" xml:space="preserve"><value>最差</value></data>
+  <data name="EpisodesOngoing" xml:space="preserve"><value>仍在持续</value></data>
+  <data name="EpisodesNone" xml:space="preserve"><value>没有捕获到任何情况。</value></data>
+  <data name="EpisodesNote" xml:space="preserve"><value>列出最近 {0} 次；上方统计了全部次数。</value></data>
   <data name="HealthBecause" xml:space="preserve"><value>{0}，原因：{1}</value></data>
   <data name="ColourGreen" xml:space="preserve"><value>绿色</value></data>
   <data name="ColourAmber" xml:space="preserve"><value>黄色</value></data>

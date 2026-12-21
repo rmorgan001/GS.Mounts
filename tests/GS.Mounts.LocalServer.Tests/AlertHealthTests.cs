@@ -84,13 +84,39 @@ public sealed class AlertHealthTests : IDisposable
     }
 
     [Fact]
-    public void An_event_colours_for_ten_minutes_after_it_last_happened()
+    public void An_event_colours_for_one_minute_after_it_last_happened()
     {
         Raise(AlertCatalog.Slew(1));
 
-        Later(TimeSpan.FromMinutes(9) + TimeSpan.FromSeconds(59));
+        Later(TimeSpan.FromSeconds(59));
         Impact().ShouldBe(HealthImpact.Amber);
         Later(TimeSpan.FromSeconds(1));
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_logged_error_of_a_mount_is_an_event_like_the_rest_and_colours_for_one_minute()
+    {
+        var error = AlertCatalog.Log(1, "Connect", "Could not find file COM3");
+        _alerts.Raise(error, AlertSeverity.Error, 1, "Connect", "Could not find file COM3");
+
+        Later(TimeSpan.FromSeconds(59));
+        Impact().ShouldBe(HealthImpact.Amber);
+        Later(TimeSpan.FromSeconds(1));
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
+    public void A_logged_error_that_happens_again_colours_for_a_minute_from_the_repeat()
+    {
+        var error = AlertCatalog.Log(1, "Connect", "Could not find file COM3");
+        _alerts.Raise(error, AlertSeverity.Error, 1, "Connect", "Could not find file COM3");
+        Later(TimeSpan.FromSeconds(50));
+        _alerts.Raise(error, AlertSeverity.Error, 1, "Connect", "Could not find file COM3");
+
+        Later(TimeSpan.FromSeconds(50));
+        Impact().ShouldBe(HealthImpact.Amber);
+        Later(TimeSpan.FromSeconds(10));
         Impact().ShouldBe(HealthImpact.None);
     }
 

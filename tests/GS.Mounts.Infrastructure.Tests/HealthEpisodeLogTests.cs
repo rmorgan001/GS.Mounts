@@ -212,4 +212,86 @@ public sealed class HealthEpisodeLogTests
 
         new HealthEpisodeLog(_time).Of(1).ShouldBeNull();
     }
+
+    [Fact]
+    public void Each_run_is_listed_newest_first_with_its_own_start_colour_and_time()
+    {
+        Show(1, OverallHealth.Amber);
+        var first = _time.GetUtcNow().UtcDateTime;
+        Seconds(1, OverallHealth.Amber, 2);
+        Show(1, OverallHealth.Green);
+        Seconds(1, OverallHealth.Green, 60);
+        Show(1, OverallHealth.Amber);
+        var second = _time.GetUtcNow().UtcDateTime;
+        Seconds(1, OverallHealth.Amber, 1);
+        Show(1, OverallHealth.Red);
+        Seconds(1, OverallHealth.Red, 3);
+        Show(1, OverallHealth.Green);
+
+        var items = _log.Of(1)!.Items.ShouldNotBeNull();
+        items.Count.ShouldBe(2);
+        items[0].ShouldBe(new HealthEpisode(second, OverallHealth.Red, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), false));
+        items[1].ShouldBe(new HealthEpisode(first, OverallHealth.Amber, TimeSpan.FromSeconds(2), TimeSpan.Zero, false));
+    }
+
+    [Fact]
+    public void A_run_still_going_is_marked_ongoing_and_an_ended_one_is_not()
+    {
+        Show(1, OverallHealth.Amber);
+        Seconds(1, OverallHealth.Amber, 2);
+        Show(1, OverallHealth.Green);
+        Show(1, OverallHealth.Red);
+        Seconds(1, OverallHealth.Red, 2);
+
+        var items = _log.Of(1)!.Items!;
+        items.Select(i => i.Ongoing).ShouldBe([true, false]);
+    }
+
+    [Fact]
+    public void The_listed_times_add_up_to_the_totals()
+    {
+        Show(1, OverallHealth.Amber);
+        Seconds(1, OverallHealth.Amber, 2);
+        Show(1, OverallHealth.Red);
+        Seconds(1, OverallHealth.Red, 4);
+        Show(1, OverallHealth.Green);
+        Show(1, OverallHealth.Amber);
+        Seconds(1, OverallHealth.Amber, 3);
+
+        var e = _log.Of(1)!;
+        e.Items!.Sum(i => i.AmberTime.TotalSeconds).ShouldBe(e.AmberTime.TotalSeconds);
+        e.Items!.Sum(i => i.RedTime.TotalSeconds).ShouldBe(e.RedTime.TotalSeconds);
+    }
+
+    [Fact]
+    public void Clearing_empties_the_list_and_a_run_in_progress_is_not_listed_again()
+    {
+        Show(1, OverallHealth.Amber);
+        Seconds(1, OverallHealth.Amber, 3);
+
+        _log.Clear(1);
+        Seconds(1, OverallHealth.Amber, 3);
+
+        _log.Of(1).ShouldBeNull();
+        Show(1, OverallHealth.Green);
+        Show(1, OverallHealth.Red);
+        _log.Of(1)!.Items!.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Only_the_latest_hundred_are_listed_but_every_one_is_counted()
+    {
+        for (var i = 0; i < 120; i++)
+        {
+            Show(1, OverallHealth.Amber);
+            Seconds(1, OverallHealth.Amber, 1);
+            Show(1, OverallHealth.Green);
+            Seconds(1, OverallHealth.Green, 1);
+        }
+
+        var e = _log.Of(1)!;
+        e.Count.ShouldBe(120);
+        e.Items!.Count.ShouldBe(HealthEpisodeLog.MostListed);
+        e.Items[0].StartUtc.ShouldBe(e.LastStartUtc);
+    }
 }
