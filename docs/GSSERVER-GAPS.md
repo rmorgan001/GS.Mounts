@@ -24,7 +24,7 @@ which a browser page cannot do); gamepad voice messages.
 
 ## Differences
 
-- Alignment model: left out at the owner's request ("don't work on any alignment model").
+- Alignment model: left out at the owner's request ("don't work on any alignment model"); a measure-only pointing model that never changes pointing is specified in `docs/specs/pointing-model.md` and not built. Update this entry in the change that builds it.
 - Front graphic: not ported; the Main tab's Show switches for the gauges and the 3D model do the same.
 - 3D model axis offsets: the existing RA and Dec adjust boxes stand for GSServer's offsets. Pier height (100 to 1000 mm, usually 500) and pivot arm (0 to 500 mm, usually 130) are added to the 3D options; they shape the pier drawn under models not assembled from parts.
 

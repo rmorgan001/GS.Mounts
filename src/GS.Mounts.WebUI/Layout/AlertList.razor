@@ -28,7 +28,7 @@
             <option value="@severity" selected="@(View.Severity == severity)">@Text["Alert" + severity]</option>
         }
     </select>
-    <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)" title="@Text[View.Slot is null ? "HintAckAll" : "HintAckShown"]">@Text["AlertAcknowledgeAll"]</button>
+    <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)" title="@Text["HintAckShown"]">@Text["AlertAcknowledgeAll"]</button>
     <button type="button" class="clear-read" @onclick="() => Show(View.ClearRead)" title="@Text["HintClearResolved"]">@Text["AlertClearResolved"]</button>
     @ChildContent
 </div>

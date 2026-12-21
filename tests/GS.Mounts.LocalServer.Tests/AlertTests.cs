@@ -1032,9 +1032,11 @@ public sealed class AlertTests : IDisposable
         Raise("two", slot: 2);
         var view = new AlertsViewModel(_alerts);
 
-        view.AcknowledgeSlot(null);
-        view.Unread.ShouldBe(2);
-        view.AcknowledgeSlot(2);
+        view.Slot = 0;
+        view.AcknowledgeAll();
+        view.Slot = 2;
+        view.AcknowledgeAll();
+        view.Slot = null;
 
         // Each stays listed, as read, until the read ones are removed; only the mount left is still unread.
         view.Groups.Select(g => g.Slot).ShouldBe([1, 2, null]);

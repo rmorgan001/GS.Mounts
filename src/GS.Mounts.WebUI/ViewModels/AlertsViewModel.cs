@@ -168,13 +168,6 @@ public sealed class AlertsViewModel(IAlertService alerts)
         foreach (var a in alerts.All().Where(a => (a.Unread || a.ColoursAgain) && which(a))) _kept.Add(a.Id);
     }
 
-    /// <summary>Marks read those of one mount, or with no slot those of the server.</summary>
-    public void AcknowledgeSlot(int? slot)
-    {
-        Keep(a => a.Slot == slot);
-        alerts.AcknowledgeAll(slot ?? 0);
-    }
-
     /// <summary>Removes those that are read and over: those of the slot chosen, or all with none.</summary>
     public void ClearRead()
     {
