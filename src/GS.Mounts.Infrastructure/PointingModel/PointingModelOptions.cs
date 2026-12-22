@@ -48,6 +48,9 @@ public sealed record PointingModelOptions
     /// <summary>Uncertainty of a measurement, arcseconds, when its source gives none (spec 7.1).</summary>
     public double DefaultSigmaArcsec { get; init; } = 10;
 
+    /// <summary>The uncertainty of a sync centred by eye, from the web page or phone, arcseconds.</summary>
+    public double HandSigmaArcsec { get; init; } = 60;
+
     /// <summary>How many provisional syncs may be taken, without two agreeing, before the frame is given up.</summary>
     public int MaxProvisional { get; init; } = 4;
 

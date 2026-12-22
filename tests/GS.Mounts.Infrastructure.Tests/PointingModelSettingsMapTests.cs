@@ -25,6 +25,13 @@ public sealed class PointingModelSettingsMapTests
     public void Huber_is_the_default() => new PointingModelSettings().RobustMethod.ShouldBe(PointingRobustMethod.Huber);
 
     [Fact]
+    public void Syncs_by_hand_have_their_own_uncertainty()
+    {
+        new PointingModelSettings().HandUncertaintyArcsec.ShouldBe(60);
+        PointingModelSettingsMap.Apply(Options, new PointingModelSettings { HandUncertaintyArcsec = 90 }).HandSigmaArcsec.ShouldBe(90);
+    }
+
+    [Fact]
     public void Refraction_is_added_unless_the_card_says_not_to()
     {
         new PointingModelSettings().AddRefraction.ShouldBeTrue();

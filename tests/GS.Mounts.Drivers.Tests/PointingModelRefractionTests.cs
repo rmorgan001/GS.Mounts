@@ -89,6 +89,19 @@ public sealed class PointingModelRefractionTests : IDisposable
         (added.HourAngle, added.Declination, added.AppliedArcsec).ShouldBe((0, 0, 0));
     }
 
+    [Theory]
+    [InlineData(false, 10)]
+    [InlineData(true, 60)]
+    public async Task A_sync_centred_by_hand_is_trusted_less_than_a_clients(bool byHand, double sigma)
+    {
+        var service = Start();
+        _h.Layer.SlewToCoordinates(_h.At(-2, 30));
+        _h.Layer.SyncToCoordinates(_h.At(-2, 30), byHand);
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+
+        (await service.Measurements()).ShouldHaveSingleItem().UncertaintyArcsec.ShouldBe(sigma);
+    }
+
     [Fact]
     public async Task The_fit_takes_it_off_unless_told_not_to()
     {

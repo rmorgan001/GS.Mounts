@@ -730,7 +730,7 @@ public sealed class MountPanel(
     public void Sync(EquatorialCoordinates position)
     {
         Ui("SyncCmd", Invariant($"{position.RightAscensionHours}|{position.DeclinationDegrees}"));
-        Command(layer => layer.SyncToCoordinates(position));
+        Command(layer => layer.SyncToCoordinates(position, byHand: true));
     }
 
     public void MoveAxis(Axis axis, double degreesPerSecond)

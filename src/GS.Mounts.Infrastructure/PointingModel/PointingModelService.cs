@@ -644,6 +644,7 @@ public sealed class PointingModelService : IDisposable
             Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
         var error = MechanicalError.Measure(_options.Geometry, rawMount, capture.Topocentric, capture.SiderealHours);
         var provisional = frame.Integrity != FrameIntegrity.Valid;
+        var sigma = capture.ByHand ? _options.HandSigmaArcsec : _options.DefaultSigmaArcsec;
         var refraction = RefractionAt(capture, rawMount, error);
         var (deltaHourAngle, deltaDeclination) = Delta(error.DeltaHourAngle, error.DeltaDeclination, refraction);
         var prediction = Predict(error.TargetHourAngle, error.TargetDeclination, deltaHourAngle, deltaDeclination);
@@ -663,7 +664,7 @@ public sealed class PointingModelService : IDisposable
             DeltaDeclination = error.DeltaDeclination,
             Flipped = error.Flipped,
             PierSide = (int)error.PierSide,
-            UncertaintyArcsec = _options.DefaultSigmaArcsec,
+            UncertaintyArcsec = sigma,
             Inclusion = provisional ? Inclusion.Provisional : Inclusion.Included,
             PredictionArcsec = prediction?.Error,
             Refraction = refraction,
@@ -672,7 +673,7 @@ public sealed class PointingModelService : IDisposable
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
         if (prediction is { } made)
         {
-            var missed = !Within(made, _options.DefaultSigmaArcsec);
+            var missed = !Within(made, sigma);
             if (!provisional) _suspect.Prediction(missed);
             TrackMove(record, made.Error, missed, provisional);
         }

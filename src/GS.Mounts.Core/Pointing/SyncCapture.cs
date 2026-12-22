@@ -41,4 +41,7 @@ public sealed record SyncCapture(
 {
     /// <summary>The conversion made for this sync had refraction in it, so nothing later may add it again.</summary>
     public bool TargetRefracted { get; init; }
+
+    /// <summary>The person synced from the web page or phone, having centred by eye, and not through a client program.</summary>
+    public bool ByHand { get; init; }
 }

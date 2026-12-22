@@ -16,6 +16,12 @@
                    @onchange="e => Number(e, v => Draft with { UncertaintyArcsec = v })" />
         </label>
     </FieldHelp>
+    <FieldHelp About="@Text["PmSetHandUncertainty"]" Note="@Text["TipPmSetHandUncertainty"]">
+        <label>@Text["PmSetHandUncertainty"]
+            <input type="number" name="pmHandSigma" min="2" max="600" step="1" value="@Figure(Draft.HandUncertaintyArcsec)"
+                   @onchange="e => Number(e, v => Draft with { HandUncertaintyArcsec = v })" />
+        </label>
+    </FieldHelp>
     <FieldHelp About="@Text["PmSetFloor"]" Note="@Text["TipPmSetFloor"]">
         <label>@Text["PmSetFloor"]
             <input type="number" name="pmFloor" min="0" max="120" step="1" value="@Figure(Draft.SystematicFloorArcsec)"

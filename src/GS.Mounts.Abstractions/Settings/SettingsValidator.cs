@@ -101,6 +101,7 @@ public static class SettingsValidator
         var model = polar.PointingModel;
         if (model is null
             || !(model.UncertaintyArcsec >= 2 && model.UncertaintyArcsec <= 600)
+            || !(model.HandUncertaintyArcsec >= 2 && model.HandUncertaintyArcsec <= 600)
             || !(model.SystematicFloorArcsec >= 0 && model.SystematicFloorArcsec <= 120)
             || !(model.PriorWidthArcmin >= 1 && model.PriorWidthArcmin <= 120)
             || !(model.GrossLimitArcmin >= 1 && model.GrossLimitArcmin <= 60)

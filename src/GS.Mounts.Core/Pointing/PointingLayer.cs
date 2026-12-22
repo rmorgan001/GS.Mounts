@@ -202,6 +202,7 @@ public sealed class PointingLayer : IDisposable
         {
             Utc = _time.GetUtcNow(),
             TargetRefracted = _options is { EquatorialSystem: EquatorialSystem.J2000, Refraction: true },
+            ByHand = _syncByHand,
         });
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
@@ -1783,10 +1784,12 @@ public sealed class PointingLayer : IDisposable
     // ---- Sync --------------------------------------------------------------------------------------------
 
     /// <summary>Syncs to equatorial coordinates. Tracking must be on.</summary>
-    public void SyncToCoordinates(EquatorialCoordinates position)
+    /// <param name="position">Where the mount is told it points.</param>
+    /// <param name="byHand">The person centred the target by eye and synced from the web page or phone.</param>
+    public void SyncToCoordinates(EquatorialCoordinates position, bool byHand = false)
     {
         Require(Can.CanSync, nameof(SyncToCoordinates));
-        Sync(position, nameof(SyncToCoordinates));
+        Sync(position, nameof(SyncToCoordinates), byHand);
     }
 
     /// <summary>Syncs to the target. Tracking must be on.</summary>
@@ -1811,7 +1814,10 @@ public sealed class PointingLayer : IDisposable
         Commanded?.Invoke(this, MountAnnouncement.Synced);
     }
 
-    private void Sync(EquatorialCoordinates position, string name)
+    // Set under the command lock for the capture that the sync raises on the same thread.
+    private bool _syncByHand;
+
+    private void Sync(EquatorialCoordinates position, string name, bool byHand = false)
     {
         InRange(position.RightAscensionHours, 0, 24, "RightAscension");
         InRange(position.DeclinationDegrees, -90, 90, "Declination");
@@ -1819,6 +1825,7 @@ public sealed class PointingLayer : IDisposable
         {
             RequireStill(name);
             var wasTracking = _tracking;
+            _syncByHand = byHand;
             try
             {
                 _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours, position);

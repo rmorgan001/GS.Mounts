@@ -720,6 +720,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Refraction built** (section 8; `PointingModelService.RefractionAt`, `SyncCapture.TargetRefracted`). Each measurement keeps what refraction would move its target by, worked out through the host’s `ICelestialTransform`, beside the raw deltas; “Allow for refraction” on the card back applies it or not and refits. **Choices the section leaves open:** pressure is the standard atmosphere at the site’s elevation and temperature is the site’s, as the ASCOM routine uses; syncs recorded before this have no correction. **Not built:** humidity, the atmosphere source and `atmosphereEstimated` marks, the routine’s version, **Recompute refraction**, and the simulator acceptance run.
 
+**Uncertainty by source built** (sections 7.1 and 12.3; `SyncCapture.ByHand`). Syncs from the web page or phone take their own uncertainty (60″), others the client one (10″). **Not built:** a separate Mount API figure and the per-client overrides.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

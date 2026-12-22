@@ -135,6 +135,9 @@ public sealed record PointingModelSettings
     /// <summary>How far a sync is trusted, arcseconds on each axis, 2 to 600.</summary>
     public double UncertaintyArcsec { get; init; } = 10;
 
+    /// <summary>How far a sync from the web page or phone, centred by eye, is trusted, arcseconds on each axis, 2 to 600.</summary>
+    public double HandUncertaintyArcsec { get; init; } = 60;
+
     /// <summary>Noise that the fit's own scatter does not show (periodic error, backlash), added to every uncertainty, arcseconds, 0 to 120.</summary>
     public double SystematicFloorArcsec { get; init; } = 15;
 

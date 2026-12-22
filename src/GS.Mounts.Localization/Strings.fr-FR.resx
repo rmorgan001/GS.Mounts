@@ -2857,4 +2857,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourOverviewPointingBody" xml:space="preserve"><value>Le modèle de pointage de chaque monture : jusqu’où s’y fier, ou ce qui lui manque. Gardez le pointeur dessus pour voir la raison. Le modèle ne fait que mesurer et ne déplace jamais la monture.</value></data>
   <data name="PmSetRefraction" xml:space="preserve"><value>Tenir compte de la réfraction</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Ajoute la réfraction aux cibles synchronisées qui ne l’avaient pas. À désactiver si votre logiciel de résolution astrométrique la corrige déjà</value></data>
+  <data name="PmSetHandUncertainty" xml:space="preserve"><value>Incertitude des synchronisations manuelles, secondes d’arc</value></data>
+  <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Pour les synchronisations faites ici ou sur le téléphone après un centrage à l’œil. Les logiciels clients utilisent l’autre valeur</value></data>
 </root>

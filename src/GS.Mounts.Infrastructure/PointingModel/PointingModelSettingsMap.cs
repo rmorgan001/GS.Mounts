@@ -31,6 +31,7 @@ public static class PointingModelSettingsMap
         RecordMeasurements = settings.RecordMeasurements,
         AddRefraction = settings.AddRefraction,
         DefaultSigmaArcsec = settings.UncertaintyArcsec,
+        HandSigmaArcsec = settings.HandUncertaintyArcsec,
         Fit = options.Fit with
         {
             Robust = settings.RobustMethod == PointingRobustMethod.Tukey ? RobustMethod.Tukey : RobustMethod.Huber,

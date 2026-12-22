@@ -2857,4 +2857,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourOverviewPointingBody" xml:space="preserve"><value>Das Pointing-Modell jeder Montierung: wie weit ihm zu trauen ist oder was ihm noch fehlt. Den Zeiger darüberhalten zeigt den Grund. Das Modell misst nur und bewegt die Montierung nie.</value></data>
   <data name="PmSetRefraction" xml:space="preserve"><value>Refraktion berücksichtigen</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Ergänzt die Refraktion bei synchronisierten Zielen, die sie noch nicht enthielten. Ausschalten, wenn die Plate-Solving-App sie bereits korrigiert</value></data>
+  <data name="PmSetHandUncertainty" xml:space="preserve"><value>Unsicherheit manueller Synchronisierungen, Bogensekunden</value></data>
+  <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Für Synchronisierungen, die hier oder am Telefon nach Zentrieren nach Augenmaß erfolgen. Für Client-Programme gilt der andere Wert</value></data>
 </root>
