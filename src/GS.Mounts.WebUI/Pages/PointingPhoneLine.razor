@@ -1,0 +1,41 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* The pointing model's line under the phone's pole-star clock (spec section 12.4): to read, never to press. The polar headline and the
+   badge when MA and ME are determined, and otherwise the badge and why not. Nothing while the model is off. *@
+@if (State.Enabled)
+{
+    var polar = PointingCardView.Polar(State);
+    <p class="hc-pointing">
+        <span class="pm-status @PointingCardView.StatusClass(State)">@Text[PointingCardView.StatusKey(State)]</span>
+        @if (polar is { } p)
+        {
+            <span class="hc-pointing-polar">@Text["PmPolarHeadline", PointingCardView.Angle(p.East), Text[p.East >= 0 ? "PmEast" : "PmWest"].Value,
+                PointingCardView.Angle(p.High), Text[p.High >= 0 ? "PmHigh" : "PmLow"].Value, PointingCardView.Angle(p.Error)]</span>
+            @if (PointingCardView.AssumesSmallCone(State))
+            {
+                <span class="hc-pointing-why">@Text["PmPolarAssumption"]</span>
+            }
+            @if (State.PolarTrusted)
+            {
+                <span class="hc-pointing-why">@Text["PmPolarSuitable"]</span>
+            }
+        }
+        else
+        {
+            <span class="hc-pointing-why">@Text["PmPolarNone"] · @(State.Fitted ? Text["PmNeedsSpread"] : Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)])</span>
+        }
+        @if (State.Suspect)
+        {
+            <span class="hc-pointing-why">@Text[PointingCardView.SuspectKey(State.SuspectReason)]</span>
+        }
+    </p>
+}
+
+@code {
+    /// <summary>The model as the card reads it.</summary>
+    [Parameter, EditorRequired]
+    public PointingModelState State { get; set; } = PointingModelState.Off;
+}

@@ -10,7 +10,7 @@
 }
 <div class="pointing-model">
     <p class="pm-header">
-        <span class="pm-status @(State.Suspect ? "suspect" : State.MeasurementTrusted ? "measurementtrusted" : State.PolarTrusted ? "polartrusted" : State.Fitted ? "fitted" : "collecting")">@Text[PointingCardView.StatusKey(State)]</span>
+        <span class="pm-status @PointingCardView.StatusClass(State)">@Text[PointingCardView.StatusKey(State)]</span>
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]

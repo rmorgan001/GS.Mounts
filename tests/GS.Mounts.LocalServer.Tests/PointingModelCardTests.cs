@@ -158,6 +158,32 @@ public sealed class PointingModelCardTests : IDisposable
         return System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
     }
 
+    [Theory]
+    [InlineData(false, false, false, false, "collecting")]
+    [InlineData(true, false, false, false, "fitted")]
+    [InlineData(true, true, false, false, "polartrusted")]
+    [InlineData(true, true, true, false, "measurementtrusted")]
+    [InlineData(true, true, true, true, "suspect")]
+    public void The_status_badge_has_one_style_name_for_the_card_and_the_phone(bool fitted, bool polar, bool measurement, bool suspect, string expected) =>
+        PointingCardView.StatusClass(new PointingModelState { Fitted = fitted, PolarTrusted = polar, MeasurementTrusted = measurement, Suspect = suspect }).ShouldBe(expected);
+
+    [Fact]
+    public void The_phones_pole_star_clock_has_the_pointing_line_under_it_and_only_when_the_model_is_on()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var page = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var polar = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
+        polar = polar[..polar.IndexOf("</section>", StringComparison.Ordinal)];
+
+        polar.IndexOf("<PointingPhoneLine", StringComparison.Ordinal).ShouldBeGreaterThan(polar.IndexOf("hc-polar-in-use", StringComparison.Ordinal));
+        polar.ShouldContain("ReadPointingModel()");
+        var line = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingPhoneLine.razor"));
+        line.ShouldContain("State.Enabled");
+        line.ShouldNotContain("@onclick");
+        line.ShouldNotContain("<button");
+    }
+
     [Fact]
     public async Task The_polar_tab_has_no_pointing_model_card_while_the_switch_is_off()
     {

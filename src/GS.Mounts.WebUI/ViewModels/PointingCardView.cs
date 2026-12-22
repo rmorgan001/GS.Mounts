@@ -50,6 +50,10 @@ public static class PointingCardView
         : state.MeasurementTrusted ? "PmStatusMeasurementTrusted"
         : state.PolarTrusted ? "PmStatusPolarTrusted" : state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
 
+    /// <summary>The style name of the status badge, which the card and the phone share.</summary>
+    public static string StatusClass(PointingModelState state) =>
+        state.Suspect ? "suspect" : state.MeasurementTrusted ? "measurementtrusted" : state.PolarTrusted ? "polartrusted" : state.Fitted ? "fitted" : "collecting";
+
     /// <summary>The key of what one missing Polar Trusted condition needs.</summary>
     public static string MissingKey(string condition) => "PmNeeds" + condition;
 

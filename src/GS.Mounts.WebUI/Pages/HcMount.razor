@@ -134,6 +134,7 @@ else
                 </div>
                 <PoleClockFront State="clock" Ask="@(equatorial ? AskRotate : null)" />
                 <p class="hc-polar-in-use">@Text["PoleClockInUse", ConventionName(clock.Settings), OrientationName(clock.Settings)]</p>
+                <PointingPhoneLine State="_panel.ReadPointingModel()" />
             </section>
         }
 

@@ -163,6 +163,11 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
 .hc-polar .pole-ra-home { border-color:var(--warn); }
 .hc-polar .pole-warning { color:var(--warn); }
 .hc-polar .pole-ra-home button { min-height:52px; padding:0 14px; }
+.hc-pointing { margin:6px 0 0; text-align:center; font-size:14px; }
+/* The phone's colours, which turn red at night: the card's green and amber would not. */
+.hc-pointing .pm-status { margin-right:6px; color:var(--fg); }
+.hc-pointing .pm-status.collecting, .hc-pointing .pm-status.suspect { color:var(--warn); }
+.hc-pointing-why { display:block; color:var(--dim); font-size:13px; }
 .hc-polar-in-use { margin:0; text-align:center; color:var(--dim); font-size:13px; }
 @media (orientation:landscape) {
   .hc-page.hc-polar-on { grid-template-areas:"polar polar" "polar polar" "polar polar" "stop stop"; }
