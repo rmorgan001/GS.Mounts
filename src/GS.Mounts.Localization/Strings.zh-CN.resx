@@ -2454,10 +2454,15 @@
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>拟合的残差必须低于此值，范围 10 到 300 角秒 RMS。</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>最近的同步必须预测到这个精度以内，范围 10 到 300 角秒 RMS。</value></data>
   <data name="PmSkyTitle" xml:space="preserve"><value>天空图</value></data>
-  <data name="PmSkyHelp" xml:space="preserve"><value>每个点是一次同步，位置为其时角和赤纬。箭头表示模型没能解释的部分：向右是西，向上是北。空心点不在拟合中；琥珀色的点已被当作可疑搁置。点按某个点可查看详情。</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>每个点是一次同步，位置为其时角和赤纬。箭头表示模型没能解释的部分：向右是西，向上是北。空心点不在拟合中；琥珀色的点已被当作可疑搁置。点按某个点可查看详情。绿色阴影是同步已覆盖的天区；虚线圆环是下一个有用的同步位置。</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>已用于拟合</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>等待基准确认</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>时角（小时）</value></data>
+  <data name="PmNextSpan" xml:space="preserve"><value>下一次有用的同步：在时角上再走远一些，约时角 {0} 小时、赤纬 {1}°。目前同步覆盖的时角太少。</value></data>
+  <data name="PmNextEquator" xml:space="preserve"><value>下一次有用的同步：靠近天赤道，约时角 {0} 小时、赤纬 {1}°。没有这样的同步，CH 与 NP 很难分开。</value></data>
+  <data name="PmNextDeclination" xml:space="preserve"><value>下一次有用的同步：在赤纬上再走远一些，约时角 {0} 小时、赤纬 {1}°。目前同步覆盖的赤纬太少。</value></data>
+  <data name="PmNextGap" xml:space="preserve"><value>下一次有用的同步：最大的空白处，约时角 {0} 小时、赤纬 {1}°。</value></data>
+  <data name="PmNextNone" xml:space="preserve"><value>下一次有用的同步：请先对一颗恒星同步。</value></data>
   <data name="PmPredTitle" xml:space="preserve"><value>预测检验</value></data>
   <data name="PmPredChart" xml:space="preserve"><value>每次近期同步偏离模型预测的程度</value></data>
   <data name="PmPredLast" xml:space="preserve"><value>预测 {0}，实测 {1} — 相差 {2}</value></data>

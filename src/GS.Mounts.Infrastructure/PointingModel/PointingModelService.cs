@@ -698,6 +698,14 @@ public sealed class PointingModelService : IDisposable
                     Math.Sqrt(measured[0] * measured[0] + measured[1] * measured[1]), Math.Sqrt(miss[0] * miss[0] + miss[1] * miss[1]));
             })];
 
+    // Where one more sync would do the most for what Measurement Trusted asks of the coverage.
+    private NextSync? NextSyncPlace() => NextMeasurement.Suggest(
+        [.. InFrame(Inclusion.Included).Select(r =>
+        {
+            var (hourAngle, declination) = SkyPosition(r);
+            return new SyncPlace(hourAngle * 12 / Math.PI, declination * 180 / Math.PI);
+        })], _options.MeasurementTrust);
+
     private void Publish()
     {
         if (_frame is null) return;
@@ -723,7 +731,7 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps);
+            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace());
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

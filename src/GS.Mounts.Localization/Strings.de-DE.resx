@@ -2454,10 +2454,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>Der Rest der Anpassung muss darunter liegen, von 10 bis 300 Bogensekunden RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>Die letzten Synchronisierungen müssen auf diesen Wert genau vorhergesagt werden, von 10 bis 300 Bogensekunden RMS.</value></data>
   <data name="PmSkyTitle" xml:space="preserve"><value>Himmelsdiagramm</value></data>
-  <data name="PmSkyHelp" xml:space="preserve"><value>Jeder Punkt ist eine Synchronisierung bei ihrem Stundenwinkel und ihrer Deklination. Der Pfeil zeigt, was das Modell übrig lässt: rechts ist Westen, oben ist Norden. Hohle Punkte sind nicht in der Anpassung; gelbe wurden als verdächtig beiseitegelegt. Auf einen Punkt tippen für Einzelheiten.</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Jeder Punkt ist eine Synchronisierung bei ihrem Stundenwinkel und ihrer Deklination. Der Pfeil zeigt, was das Modell übrig lässt: rechts ist Westen, oben ist Norden. Hohle Punkte sind nicht in der Anpassung; gelbe wurden als verdächtig beiseitegelegt. Auf einen Punkt tippen für Einzelheiten. Grüne Schattierung zeigt, was Ihre Synchronisierungen abdecken; der gestrichelte Ring ist die nächste sinnvolle Stelle.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>In der Anpassung verwendet</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>Wartet auf die Bestätigung des Bezugs</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>Stundenwinkel (h)</value></data>
+  <data name="PmNextSpan" xml:space="preserve"><value>Nächste sinnvolle Synchronisierung: weiter im Stundenwinkel, etwa bei {0} h und Deklination {1}°. Die Synchronisierungen decken zu wenig Stundenwinkel ab.</value></data>
+  <data name="PmNextEquator" xml:space="preserve"><value>Nächste sinnvolle Synchronisierung: nahe am Äquator, etwa bei Stundenwinkel {0} h und Deklination {1}°. Ohne eine lassen sich CH und NP schlecht trennen.</value></data>
+  <data name="PmNextDeclination" xml:space="preserve"><value>Nächste sinnvolle Synchronisierung: weiter in der Deklination, etwa bei Stundenwinkel {0} h und Deklination {1}°. Die Synchronisierungen decken zu wenig Deklination ab.</value></data>
+  <data name="PmNextGap" xml:space="preserve"><value>Nächste sinnvolle Synchronisierung: die größte Lücke, etwa bei Stundenwinkel {0} h und Deklination {1}°.</value></data>
+  <data name="PmNextNone" xml:space="preserve"><value>Nächste sinnvolle Synchronisierung: zuerst auf einen Stern synchronisieren.</value></data>
   <data name="PmPredTitle" xml:space="preserve"><value>Vorhersageprüfung</value></data>
   <data name="PmPredChart" xml:space="preserve"><value>Wie weit jede jüngste Synchronisierung von der Vorhersage des Modells entfernt lag</value></data>
   <data name="PmPredLast" xml:space="preserve"><value>Vorhergesagt {0}, gefunden {1} — Abweichung {2}</value></data>

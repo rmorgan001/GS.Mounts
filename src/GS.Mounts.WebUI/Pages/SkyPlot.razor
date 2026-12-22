@@ -7,7 +7,7 @@
 @* Where each sync fell on the sky, with an arrow for what the model leaves over. Syncs that are not in the fit are hollow, and the ones
    set aside as suspect are amber. A tap or Enter on one says what it is and offers to use it or set it aside. *@
 @{
-    var plot = SkyPlotView.Of(Points);
+    var plot = SkyPlotView.Of(Points, Next);
     var chosen = plot.Dots.FirstOrDefault(d => d.Id == _selected);
     const double w = SkyPlotView.Width, h = SkyPlotView.Height;
 }
@@ -17,6 +17,10 @@
         <defs>
             <marker id="sky-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" /></marker>
         </defs>
+        @foreach (var area in plot.Covered)
+        {
+            <rect class="covered" x="@F(area.X)" y="@F(area.Y)" width="@F(area.Width)" height="@F(area.Height)" />
+        }
         <rect class="frame" x="0" y="0" width="@F(w)" height="@F(h)" />
         @foreach (var hour in plot.HourAngleTicks())
         {
@@ -45,6 +49,15 @@
             <circle class="dot @dot.Kind @(dot.Id == _selected ? "selected" : null)" cx="@F(dot.X)" cy="@F(dot.Y)" r="3.2" role="button" tabindex="0"
                     aria-label="@Describe(dot)" @onclick="() => Select(id)" @onkeydown="e => Key(e, id)"><title>@Describe(dot)</title></circle>
         }
+        @if (plot.Target is { } target)
+        {
+            <g class="next" role="img" aria-label="@NextText">
+                <circle cx="@F(target.X)" cy="@F(target.Y)" r="7" />
+                <line x1="@F(target.X - 10)" y1="@F(target.Y)" x2="@F(target.X + 10)" y2="@F(target.Y)" />
+                <line x1="@F(target.X)" y1="@F(target.Y - 10)" x2="@F(target.X)" y2="@F(target.Y + 10)" />
+                <title>@NextText</title>
+            </g>
+        }
         @if (plot.HasArrows)
         {
             <line class="scale" x1="0" y1="@F(h + 17)" x2="@F(plot.ScaleBarLength)" y2="@F(h + 17)" />
@@ -52,6 +65,14 @@
         }
     </svg>
     <p class="sky-help">@Text["PmSkyHelp"]</p>
+    @if (Next is not null)
+    {
+        <p class="sky-next">@NextText</p>
+    }
+    else
+    {
+        <p class="sky-next">@Text["PmNextNone"]</p>
+    }
     @if (chosen is not null)
     {
         <p class="sky-detail" role="status">
@@ -74,8 +95,14 @@
     [Parameter, EditorRequired]
     public IReadOnlyList<SkyPointState> Points { get; set; } = [];
 
+    [Parameter]
+    public NextSyncState? Next { get; set; }
+
     [Parameter, EditorRequired]
     public EventCallback<(Guid Id, bool Include)> SetIncluded { get; set; }
+
+    private string NextText => Next is null ? "" : Text["PmNext" + Next.Reason,
+        Next.HourAngleHours.ToString("+0.0;\u22120.0;0.0", CultureInfo.CurrentCulture), Next.DeclinationDegrees.ToString("+0;\u22120;0", CultureInfo.CurrentCulture)].Value;
 
     private void Select(Guid id) => _selected = _selected == id ? null : id;
 

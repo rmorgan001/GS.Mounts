@@ -116,7 +116,7 @@
     }
     @if (State.Sky.Count > 0)
     {
-        <SkyPlot Points="State.Sky" SetIncluded="SetIncluded" />
+        <SkyPlot Points="State.Sky" Next="State.NextSync" SetIncluded="SetIncluded" />
         <LeftoverPlots Points="State.Sky" />
     }
     @if (State.Outliers.Count > 0)

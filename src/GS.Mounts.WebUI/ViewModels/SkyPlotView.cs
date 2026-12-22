@@ -46,6 +46,9 @@ public sealed class SkyPlotView
 {
     private const double LongestArrow = 45, TypicalArrow = 18;
 
+    /// <summary>How far from a sync it counts as covering the sky: hours either side, and degrees either side.</summary>
+    public const double CoverHours = 1, CoverDegrees = 10;
+
     /// <summary>The plot's width and height in plot units.</summary>
     public const double Width = 300, Height = 170;
 
@@ -60,6 +63,12 @@ public sealed class SkyPlotView
 
     /// <summary>The declinations at the bottom and top edges, degrees.</summary>
     public double DeclinationTo { get; private init; }
+
+    /// <summary>The ground each sync in the fit covers, as rectangles on the plot: overlapping ones darken.</summary>
+    public IReadOnlyList<(double X, double Y, double Width, double Height)> Covered { get; private set; } = [];
+
+    /// <summary>Where the next useful sync would be on the plot, or null with none.</summary>
+    public (double X, double Y)? Target { get; private set; }
 
     /// <summary>The syncs.</summary>
     public IReadOnlyList<SkyDot> Dots { get; private set; } = [];
@@ -87,7 +96,8 @@ public sealed class SkyPlotView
 
     /// <summary>Lays out the plot.</summary>
     /// <param name="points">The syncs of the frame.</param>
-    public static SkyPlotView Of(IReadOnlyList<SkyPointState> points)
+    /// <param name="next">The next useful place for a sync, drawn too, or null.</param>
+    public static SkyPlotView Of(IReadOnlyList<SkyPointState> points, NextSyncState? next = null)
     {
         double hourFrom = -6, hourTo = 6, decFrom = -30, decTo = 60;
         if (points.Count > 0)
@@ -96,6 +106,14 @@ public sealed class SkyPlotView
             hourTo = Math.Min(12, Math.Max(6, Math.Ceiling(points.Max(p => p.HourAngleHours) + 0.5)));
             decFrom = Math.Max(-90, Math.Min(-30, Math.Floor(points.Min(p => p.DeclinationDegrees) / 10) * 10 - 10));
             decTo = Math.Min(90, Math.Max(60, Math.Ceiling(points.Max(p => p.DeclinationDegrees) / 10) * 10 + 10));
+        }
+
+        if (next is not null)
+        {
+            hourFrom = Math.Min(hourFrom, Math.Floor(next.HourAngleHours - 0.5));
+            hourTo = Math.Max(hourTo, Math.Ceiling(next.HourAngleHours + 0.5));
+            decFrom = Math.Min(decFrom, Math.Floor(next.DeclinationDegrees / 10) * 10 - 10);
+            decTo = Math.Max(decTo, Math.Ceiling(next.DeclinationDegrees / 10) * 10 + 10);
         }
 
         var sizes = points.Where(p => p.ResidualRaArcsec is not null).Select(p => Math.Sqrt(p.ResidualRaArcsec!.Value * p.ResidualRaArcsec.Value + p.ResidualDecArcsec!.Value * p.ResidualDecArcsec.Value)).Order().ToArray();
@@ -121,6 +139,14 @@ public sealed class SkyPlotView
 
             return new SkyDot(p.Id, p.Kind, view.XOf(p.HourAngleHours), view.YOf(p.DeclinationDegrees), ax, ay, p.HourAngleHours, p.DeclinationDegrees, error);
         })];
+        view.Covered =
+        [.. points.Where(p => p.Kind is "Included" or "Kept").Select(p =>
+        {
+            double left = Math.Max(0, view.XOf(p.HourAngleHours - CoverHours)), right = Math.Min(Width, view.XOf(p.HourAngleHours + CoverHours));
+            double top = Math.Max(0, view.YOf(p.DeclinationDegrees + CoverDegrees)), bottom = Math.Min(Height, view.YOf(p.DeclinationDegrees - CoverDegrees));
+            return (left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
+        })];
+        if (next is not null) view.Target = (view.XOf(next.HourAngleHours), view.YOf(next.DeclinationDegrees));
         return view;
     }
 

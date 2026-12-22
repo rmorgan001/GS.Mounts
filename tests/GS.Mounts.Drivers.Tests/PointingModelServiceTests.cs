@@ -17,6 +17,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.PointingModel.Mathematics;
 using GS.Mounts.PointingModel.Models;
 using Shouldly;
 
@@ -472,6 +473,19 @@ public sealed class PointingModelServiceTests : IDisposable
         var result = await WithOneWildSync();
 
         result.PreFitRms.ShouldNotBeNull().ShouldBeGreaterThan(result.Fit!.RmsArcsec);
+    }
+
+    [Fact]
+    public async Task The_next_useful_sync_follows_the_coverage_of_the_syncs_in_the_fit()
+    {
+        (await Settled()).Next.ShouldBeNull();
+
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var covered = await Settled();
+
+        covered.Next.ShouldNotBeNull();
+        Math.Abs(covered.Next!.HourAngleHours).ShouldBeLessThanOrEqualTo(NextMeasurement.MaxHourAngle);
+        covered.Next.DeclinationDegrees.ShouldBeInRange(-90, 90);
     }
 
     [Fact]

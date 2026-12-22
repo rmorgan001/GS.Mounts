@@ -116,6 +116,45 @@ public sealed class SkyPlotViewTests
         SkyPlotView.Of([Point(0, 0, 1, 1, kind)]).Dots[0].Aside.ShouldBe(aside);
 
     [Fact]
+    public void Each_sync_in_the_fit_covers_ground_around_it_and_those_set_aside_cover_none()
+    {
+        var plot = SkyPlotView.Of([Point(0, 20), Point(1.5, 20, kind: "Kept"), Point(-2, 20, kind: "Gross"), Point(1, 20, kind: "Provisional")]);
+
+        plot.Covered.Count.ShouldBe(2);
+        var (first, second) = (plot.Covered[0], plot.Covered[1]);
+        first.Width.ShouldBe(plot.XOf(1) - plot.XOf(-1), 1e-9);
+        first.Height.ShouldBe(plot.YOf(10) - plot.YOf(30), 1e-9);
+        second.X.ShouldBeGreaterThan(first.X);
+        (first.X + first.Width).ShouldBeGreaterThan(second.X, "neighbouring syncs overlap, which darkens the shading");
+    }
+
+    [Fact]
+    public void Shading_that_would_run_off_the_plot_is_cut_at_its_edge()
+    {
+        var plot = SkyPlotView.Of([Point(-5.9, 55)]);
+
+        var area = plot.Covered.Single();
+
+        area.X.ShouldBeGreaterThanOrEqualTo(0);
+        area.Y.ShouldBeGreaterThanOrEqualTo(0);
+        (area.X + area.Width).ShouldBeLessThanOrEqualTo(SkyPlotView.Width);
+        (area.Y + area.Height).ShouldBeLessThanOrEqualTo(SkyPlotView.Height);
+    }
+
+    [Fact]
+    public void The_next_useful_place_is_marked_and_the_plot_grows_to_hold_it()
+    {
+        var plot = SkyPlotView.Of([Point(0, 20)], new NextSyncState(5, 80, "Declination"));
+
+        plot.Target.ShouldNotBeNull();
+        plot.Target!.Value.X.ShouldBe(plot.XOf(5), 1e-9);
+        plot.Target.Value.Y.ShouldBe(plot.YOf(80), 1e-9);
+        plot.Target.Value.Y.ShouldBeGreaterThanOrEqualTo(0);
+        plot.Target.Value.X.ShouldBeLessThanOrEqualTo(SkyPlotView.Width);
+        SkyPlotView.Of([Point(0, 20)]).Target.ShouldBeNull();
+    }
+
+    [Fact]
     public void The_axes_are_labelled_every_two_hours_and_every_thirty_degrees()
     {
         var plot = SkyPlotView.Of([]);

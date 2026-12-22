@@ -2454,10 +2454,15 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>Le résidu de l’ajustement doit être inférieur, de 10 à 300 secondes d’arc RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>Les dernières synchronisations doivent être prédites à moins de cette valeur, de 10 à 300 secondes d’arc RMS.</value></data>
   <data name="PmSkyTitle" xml:space="preserve"><value>Carte du ciel</value></data>
-  <data name="PmSkyHelp" xml:space="preserve"><value>Chaque point est une synchronisation à son angle horaire et sa déclinaison. La flèche montre ce que le modèle laisse : la droite est l’ouest, le haut est le nord. Les points creux ne sont pas dans l’ajustement ; les points ambre ont été mis de côté comme suspects. Touchez un point pour les détails.</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Chaque point est une synchronisation à son angle horaire et sa déclinaison. La flèche montre ce que le modèle laisse : la droite est l’ouest, le haut est le nord. Les points creux ne sont pas dans l’ajustement ; les points ambre ont été mis de côté comme suspects. Touchez un point pour les détails. L’ombrage vert est la zone couverte par vos synchronisations ; l’anneau en pointillés est le prochain endroit utile.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Utilisée dans l’ajustement</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>En attente de la confirmation de la référence</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>angle horaire (h)</value></data>
+  <data name="PmNextSpan" xml:space="preserve"><value>Prochaine synchronisation utile : plus loin en angle horaire, vers {0} h et une déclinaison de {1}°. Les synchronisations couvrent trop peu d’angle horaire.</value></data>
+  <data name="PmNextEquator" xml:space="preserve"><value>Prochaine synchronisation utile : près de l’équateur, vers l’angle horaire {0} h et la déclinaison {1}°. CH et NP se séparent mal sans elle.</value></data>
+  <data name="PmNextDeclination" xml:space="preserve"><value>Prochaine synchronisation utile : plus loin en déclinaison, vers l’angle horaire {0} h et la déclinaison {1}°. Les synchronisations couvrent trop peu de déclinaison.</value></data>
+  <data name="PmNextGap" xml:space="preserve"><value>Prochaine synchronisation utile : le plus grand vide, vers l’angle horaire {0} h et la déclinaison {1}°.</value></data>
+  <data name="PmNextNone" xml:space="preserve"><value>Prochaine synchronisation utile : synchronisez d’abord sur une étoile.</value></data>
   <data name="PmPredTitle" xml:space="preserve"><value>Contrôle de prédiction</value></data>
   <data name="PmPredChart" xml:space="preserve"><value>Écart de chaque synchronisation récente par rapport à la prédiction du modèle</value></data>
   <data name="PmPredLast" xml:space="preserve"><value>Prédit {0}, mesuré {1} — écart de {2}</value></data>

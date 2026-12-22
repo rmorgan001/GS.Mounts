@@ -2454,10 +2454,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>The fit’s residual must be under this, from 10 to 300 arcseconds RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>The latest syncs must be predicted to within this, from 10 to 300 arcseconds RMS.</value></data>
   <data name="PmSkyTitle" xml:space="preserve"><value>Sky plot</value></data>
-  <data name="PmSkyHelp" xml:space="preserve"><value>Each dot is a sync at its hour angle and declination. The arrow is what the model leaves over: right is west, up is north. Hollow dots are not in the fit; amber ones were set aside as suspect. Tap a dot for details.</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Each dot is a sync at its hour angle and declination. The arrow is what the model leaves over: right is west, up is north. Hollow dots are not in the fit; amber ones were set aside as suspect. Tap a dot for details. Green shading is the ground your syncs cover; the dashed ring is the next useful place for a sync.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Used in the fit</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>Waiting for the reference to be confirmed</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>hour angle (h)</value></data>
+  <data name="PmNextSpan" xml:space="preserve"><value>Next useful sync: further round in hour angle, around {0} h and declination {1}°. The syncs cover too little of the hour angle.</value></data>
+  <data name="PmNextEquator" xml:space="preserve"><value>Next useful sync: near the equator, around hour angle {0} h and declination {1}°. CH and NP separate poorly without one.</value></data>
+  <data name="PmNextDeclination" xml:space="preserve"><value>Next useful sync: further in declination, around hour angle {0} h and declination {1}°. The syncs cover too little of the declination.</value></data>
+  <data name="PmNextGap" xml:space="preserve"><value>Next useful sync: the biggest gap, around hour angle {0} h and declination {1}°.</value></data>
+  <data name="PmNextNone" xml:space="preserve"><value>Next useful sync: sync on a star first.</value></data>
   <data name="PmPredTitle" xml:space="preserve"><value>Prediction check</value></data>
   <data name="PmPredChart" xml:space="preserve"><value>How far each recent sync fell from where the model predicted</value></data>
   <data name="PmPredLast" xml:space="preserve"><value>Predicted {0}, actual {1} — off by {2}</value></data>

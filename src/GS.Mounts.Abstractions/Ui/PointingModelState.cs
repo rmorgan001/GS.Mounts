@@ -42,6 +42,12 @@ public sealed record PointingTermState(string Name, double ValueArcsec, double? 
 /// <param name="Excluded">It is not in the fit.</param>
 public sealed record OutlierState(Guid Id, string Reason, double HourAngleHours, double DeclinationDegrees, double? ErrorArcsec, bool Excluded);
 
+/// <summary>The next useful place for a sync (spec section 13).</summary>
+/// <param name="HourAngleHours">Hour angle, hours.</param>
+/// <param name="DeclinationDegrees">Declination, degrees.</param>
+/// <param name="Reason">Span, Equator, Declination or Gap.</param>
+public sealed record NextSyncState(double HourAngleHours, double DeclinationDegrees, string Reason);
+
 /// <summary>A sync on the sky plot (spec section 13).</summary>
 /// <param name="Id">The measurement.</param>
 /// <param name="Kind">Included, Kept (included against a flag), Gross, Outlier, User (set aside) or Provisional (waiting).</param>
@@ -124,6 +130,9 @@ public sealed record PointingModelState
 
     /// <summary>The syncs that had a prediction, oldest first, for the prediction check.</summary>
     public IReadOnlyList<PredictionPointState> Predictions { get; init; } = [];
+
+    /// <summary>The next useful place for a sync, or null with none in the fit.</summary>
+    public NextSyncState? NextSync { get; init; }
 
     /// <summary>Each frame of the model, oldest first, for the history and compare views.</summary>
     public IReadOnlyList<FrameState> Frames { get; init; } = [];

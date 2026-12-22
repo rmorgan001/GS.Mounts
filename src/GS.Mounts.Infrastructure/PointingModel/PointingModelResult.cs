@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.PointingModel.Mathematics;
 using GS.Mounts.PointingModel.Models;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
@@ -31,6 +32,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="PreFitRms">What is left over with only IH and ID, arcseconds RMS per axis: the baseline for the fit's RMS (spec section 13), or null with fewer than two measurements.</param>
 /// <param name="Frames">Each frame of the model with its fit, oldest first (spec section 12.2).</param>
 /// <param name="Steps">The terms of the current frame as its measurements came in (spec section 12.2).</param>
+/// <param name="Next">The next useful place for a sync, or null with none in the fit (spec section 13).</param>
 /// <param name="Move">Whether move detection can run, and whether it is asking the person whether the mount moved (spec section 7.4).</param>
 /// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
@@ -39,7 +41,7 @@ public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
-    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps);
+    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>

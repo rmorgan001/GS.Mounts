@@ -1428,6 +1428,10 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .sky-plot { margin: 6px 0; }
 .sky-plot figcaption { font-weight: 600; }
 .sky-plot svg { width: 100%; height: auto; max-height: 18rem; }
+.sky-plot .covered { fill: var(--green, #2e7d32); opacity: .12; }
+.sky-plot .next circle { fill: none; stroke: var(--accent, #3b82f6); stroke-width: 1.4; stroke-dasharray: 3 2; }
+.sky-plot .next line { stroke: var(--accent, #3b82f6); stroke-width: 1; }
+.sky-next { margin: 2px 0; font-weight: 600; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
 .sky-plot .grid { stroke: var(--line); stroke-width: .5; }
 .sky-plot .meridian, .sky-plot .equator { stroke: var(--line-strong); stroke-width: .6; stroke-dasharray: 3 3; }

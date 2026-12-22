@@ -2454,10 +2454,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>Il residuo dell’adattamento deve essere sotto, da 10 a 300 secondi d’arco RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>Le ultime sincronizzazioni devono essere previste entro questo valore, da 10 a 300 secondi d’arco RMS.</value></data>
   <data name="PmSkyTitle" xml:space="preserve"><value>Mappa del cielo</value></data>
-  <data name="PmSkyHelp" xml:space="preserve"><value>Ogni punto è una sincronizzazione al suo angolo orario e alla sua declinazione. La freccia mostra ciò che il modello lascia: a destra è ovest, in alto è nord. I punti vuoti non sono nell’adattamento; quelli ambra sono stati messi da parte come sospetti. Tocca un punto per i dettagli.</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Ogni punto è una sincronizzazione al suo angolo orario e alla sua declinazione. La freccia mostra ciò che il modello lascia: a destra è ovest, in alto è nord. I punti vuoti non sono nell’adattamento; quelli ambra sono stati messi da parte come sospetti. Tocca un punto per i dettagli. L’ombreggiatura verde è la zona coperta dalle sincronizzazioni; l’anello tratteggiato è il prossimo punto utile.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Usata nell’adattamento</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>In attesa della conferma del riferimento</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>angolo orario (h)</value></data>
+  <data name="PmNextSpan" xml:space="preserve"><value>Prossima sincronizzazione utile: più avanti in angolo orario, intorno a {0} h e declinazione {1}°. Le sincronizzazioni coprono troppo poco angolo orario.</value></data>
+  <data name="PmNextEquator" xml:space="preserve"><value>Prossima sincronizzazione utile: vicino all’equatore, intorno all’angolo orario {0} h e alla declinazione {1}°. Senza una, CH e NP si separano male.</value></data>
+  <data name="PmNextDeclination" xml:space="preserve"><value>Prossima sincronizzazione utile: più avanti in declinazione, intorno all’angolo orario {0} h e alla declinazione {1}°. Le sincronizzazioni coprono troppa poca declinazione.</value></data>
+  <data name="PmNextGap" xml:space="preserve"><value>Prossima sincronizzazione utile: il vuoto più grande, intorno all’angolo orario {0} h e alla declinazione {1}°.</value></data>
+  <data name="PmNextNone" xml:space="preserve"><value>Prossima sincronizzazione utile: prima sincronizza su una stella.</value></data>
   <data name="PmPredTitle" xml:space="preserve"><value>Verifica della previsione</value></data>
   <data name="PmPredChart" xml:space="preserve"><value>Quanto ogni sincronizzazione recente si è discostata dalla previsione del modello</value></data>
   <data name="PmPredLast" xml:space="preserve"><value>Previsto {0}, trovato {1} — scarto di {2}</value></data>
