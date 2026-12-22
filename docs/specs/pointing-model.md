@@ -726,6 +726,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Diagnostic log built** (section 12.5; `PointingModelService.Detail`). Information lines `PointingModel|measurement|…`, `exclusion|…`, `frame|start|…` and `integrity|old->new|reason=…`, and the six terms with standard errors on the fit line. **Not built:** the `file|…` lines beyond the storage warnings already raised.
 
+**Refraction direction checked** (section 8). With the simulator refracting and refraction allowed, the six simulated errors are recovered within 3″; with it off, ME is out by more than 30″; and the ASCOM routine raises a star by about what the Core formula gives. **Not checked:** the southern hemisphere end to end, the J2000-target and forced-wrong runs of the acceptance list, and the 2″ figure it asks for.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

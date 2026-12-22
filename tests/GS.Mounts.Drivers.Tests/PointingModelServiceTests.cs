@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Drivers.Simulator;
@@ -137,6 +138,47 @@ public sealed class PointingModelServiceTests : IDisposable
         result.Fit.Status.ShouldBe(FitStatus.Fitted);
         double[] truth = [120, -90, 110, 80, 130, -100];
         for (var i = 0; i < 6; i++) result.Fit.Terms[i].ShouldBe(truth[i], 2.0, $"term {i}");
+    }
+
+    // Refraction as the simulator does it, the other way about: a target lifted towards the zenith by k·tan z.
+    private sealed class LiftsTowardsZenith(double arcseconds, double latitude, Func<double> siderealHours) : ICelestialTransform
+    {
+        public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false)
+        {
+            if (!refraction) return j2000;
+            var lst = siderealHours();
+            var seen = CoordinateTransforms.ToHorizontal(lst - j2000.RightAscensionHours, j2000.DeclinationDegrees, latitude);
+            var lift = arcseconds / 3600 * Math.Tan((90 - seen.AltitudeDegrees) * Deg);
+            var (hours, declination) = CoordinateTransforms.ToHourAngle(seen with { AltitudeDegrees = seen.AltitudeDegrees + lift }, latitude);
+            return new(((lst - hours) % 24 + 24) % 24, declination);
+        }
+
+        public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false) =>
+            topocentric;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task With_the_simulator_refracting_the_errors_come_out_only_when_refraction_is_allowed_for(bool allowed)
+    {
+        const double k = 60;
+        Errors.RefractionArcseconds = k;
+        var latitude = _h.Options.Geometry.LatitudeDegrees;
+        _service.Configure(o => o with
+        {
+            Celestial = new LiftsTowardsZenith(k, latitude, () => _h.Layer.SiderealTimeHours),
+            Site = () => new ObservingSite(latitude, 0, 0),
+            AddRefraction = allowed,
+        });
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var fit = (await Settled()).Fit.ShouldNotBeNull();
+
+        double[] truth = [120, -90, 110, 80, 130, -100];
+        var worst = Enumerable.Range(0, 6).Max(i => Math.Abs(fit.Terms[i] - truth[i]));
+        if (allowed) worst.ShouldBeLessThan(3);
+        else Math.Abs(fit.Terms[5] - truth[5]).ShouldBeGreaterThan(30, "refraction left in shows as a polar elevation error");
     }
 
     // The drift a star at this hour angle would show with the simulated polar errors, arcseconds a minute.

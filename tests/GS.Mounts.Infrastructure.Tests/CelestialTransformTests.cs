@@ -72,4 +72,30 @@ public sealed class CelestialTransformTests
 
         results.ShouldAllBe(r => r == expected);
     }
+
+    // The pointing model lifts a target by what this conversion adds: it must go up, by about what the sky does.
+    [Fact]
+    public void Refraction_lifts_a_star_towards_the_zenith()
+    {
+        ICelestialTransform transform = new AscomCelestialTransform();
+        var lst = SiderealTime.LocalApparentHours(JulianDate.FromUtc(Date), Greenwich.LongitudeDegrees);
+        double Altitude(EquatorialCoordinates at) => CoordinateTransforms.ToHorizontal(
+            SiderealTime.HourAngleHours(lst, at.RightAscensionHours), at.DeclinationDegrees, Greenwich.LatitudeDegrees).AltitudeDegrees;
+        var checkedStars = 0;
+
+        // A spread of the sky; under 15 degrees the model takes no syncs, and over 70 there is too little to measure by.
+        for (var hour = 0; hour < 24; hour += 2)
+            foreach (var declination in new[] { -10, 20, 50 })
+            {
+                var plain = transform.J2000ToTopocentric(new(hour, declination), Greenwich, Date);
+                var altitude = Altitude(plain);
+                if (altitude is < 15 or > 70) continue;
+                var lifted = Altitude(transform.J2000ToTopocentric(new(hour, declination), Greenwich, Date, refraction: true)) - altitude;
+                var expected = Refraction.FromTrueAltitude(altitude, 1007, Greenwich.TemperatureC);
+                lifted.ShouldBe(expected, expected * 0.15 + Arcsecond, $"RA {hour} h, declination {declination}");
+                checkedStars++;
+            }
+
+        checkedStars.ShouldBeGreaterThan(8);
+    }
 }
