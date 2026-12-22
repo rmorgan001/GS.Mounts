@@ -293,6 +293,9 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
+        // Both buttons stand beside the plot before any dot is picked, waiting for one.
+        page.ShouldContain("sky-actions");
+        System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*class=\"sky-(include|exclude)\"[^>]*disabled").Count.ShouldBe(2);
         model.Sky.Count.ShouldBe(7);
         page.ShouldContain("prediction-check");
         page.ShouldContain("before-after");

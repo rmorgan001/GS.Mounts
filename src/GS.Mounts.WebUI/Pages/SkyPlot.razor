@@ -13,6 +13,7 @@
 }
 <figure class="sky-plot">
     <figcaption>@Text["PmSkyTitle"]</figcaption>
+    <div class="sky-row">
     <svg viewBox="-30 -8 350 204" role="group" aria-label="@Text["PmSkyTitle"]">
         <defs>
             <marker id="sky-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" /></marker>
@@ -64,6 +65,23 @@
             @((MarkupString)$"<text class=\"tick\" x=\"{F(plot.ScaleBarLength + 3)}\" y=\"{F(h + 20)}\">{F(plot.ScaleBarArcsec)}″</text>")
         }
     </svg>
+    <div class="sky-actions">
+        <p class="sky-detail" role="status">
+            @if (chosen is null)
+            {
+                @Text["PmSkyPick"]
+            }
+            else
+            {
+                @($"{Text[KindKey(chosen.Kind)]}: {Describe(chosen)}")
+            }
+        </p>
+        <button type="button" class="sky-exclude" disabled="@(chosen?.Kind is not ("Included" or "Kept"))"
+                @onclick="() => Choose(chosen, false)" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
+        <button type="button" class="sky-include" disabled="@(chosen?.Kind is not ("Gross" or "Outlier" or "User" or "Duplicate"))"
+                @onclick="() => Choose(chosen, true)" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
+    </div>
+    </div>
     <p class="sky-help">@Text["PmSkyHelp"]</p>
     @if (Next is not null)
     {
@@ -73,24 +91,12 @@
     {
         <p class="sky-next">@Text["PmNextNone"]</p>
     }
-    @if (chosen is not null)
-    {
-        <p class="sky-detail" role="status">
-            @Text[KindKey(chosen.Kind)]: @Describe(chosen)
-            @if (chosen.Kind is "Gross" or "Outlier" or "User" or "Duplicate")
-            {
-                <button type="button" @onclick="() => SetIncluded.InvokeAsync((chosen.Id, true))" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
-            }
-            else if (chosen.Kind is "Included" or "Kept")
-            {
-                <button type="button" @onclick="() => SetIncluded.InvokeAsync((chosen.Id, false))" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
-            }
-        </p>
-    }
 </figure>
 
 @code {
     private Guid? _selected;
+
+    private Task Choose(SkyDot? dot, bool include) => dot is null ? Task.CompletedTask : SetIncluded.InvokeAsync((dot.Id, include));
 
     [Parameter, EditorRequired]
     public IReadOnlyList<SkyPointState> Points { get; set; } = [];

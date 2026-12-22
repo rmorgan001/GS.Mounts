@@ -1436,7 +1436,10 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pred-help { opacity: .8; font-size: .9em; }
 .sky-plot { margin: 6px 0; }
 .sky-plot figcaption { font-weight: 600; }
-.sky-plot svg { width: 100%; height: auto; max-height: 18rem; }
+.sky-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.sky-plot svg { flex: 1 1 18rem; min-width: 0; height: auto; max-height: 18rem; }
+.sky-actions { flex: 0 1 11rem; display: flex; flex-direction: column; gap: 8px; }
+.sky-actions button { min-height: 3rem; font-size: 1.1rem; font-weight: 600; }
 .sky-plot .covered { fill: var(--green, #2e7d32); opacity: .12; }
 .sky-plot .next circle { fill: none; stroke: var(--accent, #3b82f6); stroke-width: 1.4; stroke-dasharray: 3 2; }
 .sky-plot .next line { stroke: var(--accent, #3b82f6); stroke-width: 1; }
@@ -1456,7 +1459,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .sky-plot .dot.selected { stroke: var(--text, currentColor); stroke-width: 2.2; }
 .sky-plot .dot:focus-visible { outline: 2px solid var(--focus, #3b82f6); outline-offset: 2px; }
 .sky-help { margin: 2px 0; opacity: .8; font-size: .9em; }
-.sky-detail { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 2px 0; }
+.sky-detail { margin: 2px 0; }
 .pm-outliers-title { margin: 8px 0 2px; font-size: 1em; }
 .pm-outliers { list-style: none; margin: 0; padding: 0; }
 .pm-outliers li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }

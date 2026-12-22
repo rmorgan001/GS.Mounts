@@ -2884,4 +2884,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Le site par défaut de ce modèle est {0}, mais la monture est réglée ailleurs. S’il s’agit d’une autre installation, choisissez un autre modèle au dos de la carte.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>Nouvelle installation commencée à {0}. Les synchronisations précédentes sont conservées ; synchronisez pour commencer celle-ci.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Réglage polaire noté : nouvelle installation commencée à {0}. Les synchronisations précédentes sont conservées ; synchronisez pour commencer celle-ci.</value></data>
+  <data name="PmSkyPick" xml:space="preserve"><value>Choisissez un point sur le graphique</value></data>
 </root>

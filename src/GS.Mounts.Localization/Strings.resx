@@ -2884,4 +2884,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>This model’s default site is {0}, but the mount is set somewhere else. If this is another setup, choose another model on the back of the card.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>New setup started at {0}. Earlier syncs are kept; sync to begin this one.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Pole adjustment noted: a new setup started at {0}. Earlier syncs are kept; sync to begin this one.</value></data>
+  <data name="PmSkyPick" xml:space="preserve"><value>Pick a dot on the plot</value></data>
 </root>

@@ -2884,4 +2884,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Der Standardstandort dieses Modells ist {0}, die Montierung ist aber woanders eingestellt. Bei einem anderen Aufbau auf der Rückseite der Karte ein anderes Modell wählen.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>Neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Polachsen-Verstellung vermerkt: neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
+  <data name="PmSkyPick" xml:space="preserve"><value>Einen Punkt im Diagramm wählen</value></data>
 </root>
