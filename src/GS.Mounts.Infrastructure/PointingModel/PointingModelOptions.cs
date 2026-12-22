@@ -55,6 +55,9 @@ public sealed record PointingModelOptions
     /// <summary>The thresholds of Polar Trusted.</summary>
     public PolarTrustSettings PolarTrust { get; init; } = new();
 
+    /// <summary>The thresholds of the unmodelled pattern flag.</summary>
+    public PatternSettings Pattern { get; init; } = new();
+
     /// <summary>The thresholds of Measurement Trusted.</summary>
     public MeasurementTrustSettings MeasurementTrust { get; init; } = new();
 

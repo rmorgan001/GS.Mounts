@@ -33,6 +33,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Frames">Each frame of the model with its fit, oldest first (spec section 12.2).</param>
 /// <param name="Steps">The terms of the current frame as its measurements came in (spec section 12.2).</param>
 /// <param name="Next">The next useful place for a sync, or null with none in the fit (spec section 13).</param>
+/// <param name="Pattern">A leftover that trends with hour angle or declination, the same way early and late: what the six terms do not model (spec section 7.4), or null.</param>
 /// <param name="Move">Whether move detection can run, and whether it is asking the person whether the mount moved (spec section 7.4).</param>
 /// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
@@ -41,7 +42,7 @@ public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
-    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next);
+    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>
@@ -57,7 +58,7 @@ public sealed record PredictionCheck(Guid Id, Inclusion Inclusion, double Predic
 /// <param name="Pinned">The person chose to keep it.</param>
 /// <param name="HourAngle">Its hour angle on the sky, radians.</param>
 /// <param name="Declination">Its declination on the sky, radians.</param>
-/// <param name="Residual">The on-sky error the fit leaves over, data minus model (eₓ, eᵧ), arcseconds, or null before there is a fit.</param>
+/// <param name="Residual">The on-sky error the fit leaves over, data minus model (eₓ, eᵧ), arcseconds, as the sky has it (the model's own are turned half way round for a sync taken on the far pier side), or null before there is a fit.</param>
 public sealed record SkyMeasurement(Guid Id, Inclusion Inclusion, bool Pinned, double HourAngle, double Declination, double[]? Residual);
 
 /// <summary>Move detection as the card shows it.</summary>

@@ -53,6 +53,7 @@ public sealed class PointingModelService : IDisposable
     private int _moveDisagreeing;
     private bool? _moveDetectionOn;
     private bool _suspectNoticed;
+    private bool _patternOn;
     private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
     private bool _fitDirty;
@@ -352,6 +353,7 @@ public sealed class PointingModelService : IDisposable
         _drift = [];
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
+        _patternOn = false;
         _lastPrediction = null;
         _movePrompt = false;
         _moveDisagreeing = 0;
@@ -667,8 +669,10 @@ public sealed class PointingModelService : IDisposable
             .Select(r =>
             {
                 var (hourAngle, declination) = SkyPosition(r);
-                return new SkyMeasurement(r.Id, r.Inclusion, r.Pinned, hourAngle, declination,
-                    Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error);
+                // The model's eₓ and eᵧ of a flipped telescope are the sky's turned half way round (the mechanical position is), so
+                // they are turned back: a leftover towards the west is then towards the west whichever pier side the sync was taken on.
+                var error = Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error;
+                return new SkyMeasurement(r.Id, r.Inclusion, r.Pinned, hourAngle, declination, error is null || !r.Flipped ? error : [-error[0], -error[1]]);
             })];
 
     // Where the included measurements lie: pier sides, and declinations on the sky (the mechanical declination is π less when flipped).
@@ -726,12 +730,23 @@ public sealed class PointingModelService : IDisposable
             Raise(moveOn ? "MoveDetection|On" : $"MoveDetection|Off ({(_fit is { Status: FitStatus.Fitted } ? "reference not confirmed" : "model not yet fitted")})");
         }
 
+        var sky = SkyPoints();
+        var pattern = _fit is { Status: FitStatus.Fitted }
+            ? UnmodelledPattern.Find([.. sky.Where(s => s.Inclusion == Inclusion.Included && s.Residual is { Length: 2 })
+                .Select(s => new PatternPoint(s.HourAngle * 12 / Math.PI, s.Declination * 180 / Math.PI, s.Residual![0], s.Residual[1]))], _options.Pattern)
+            : null;
+        if ((pattern is not null) != _patternOn)
+        {
+            _patternOn = pattern is not null;
+            Raise(pattern is null ? "Pattern|Off" : $"Pattern|On ({pattern.Direction} leftover with {pattern.Against}, r {pattern.Correlation:+0.00;-0.00})");
+        }
+
         var isSuspect = suspect != SuspectReason.None;
         var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], _options.PolarTrust, isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace());
+            new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

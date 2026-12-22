@@ -2506,6 +2506,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmLoTrend" xml:space="preserve"><value>tendance r {0}</value></data>
   <data name="PmLoNone" xml:space="preserve"><value>Aucune synchronisation dans l’ajustement pour l’instant.</value></data>
   <data name="PmLoHelp" xml:space="preserve"><value>Ce que l’ajustement laisse à chaque synchronisation utilisée. Une bande plate autour de zéro est saine ; une pente ou une courbe est une erreur que les six termes ne modélisent pas, comme la flexion.</value></data>
+  <data name="PmPattern" xml:space="preserve"><value>Motif non modélisé — peut-être de la flexion.</value></data>
+  <data name="PmPatternDetail" xml:space="preserve"><value>Le résidu {0} suit une tendance avec {1} (r {2}), de la même façon au début et à la fin. Rien n’est exclu ; les six termes n’ont rien pour cela.</value></data>
+  <data name="PmPatternWest" xml:space="preserve"><value>est-ouest</value></data>
+  <data name="PmPatternNorth" xml:space="preserve"><value>nord-sud</value></data>
+  <data name="PmPatternHourAngle" xml:space="preserve"><value>l’angle horaire</value></data>
+  <data name="PmPatternDeclination" xml:space="preserve"><value>la déclinaison</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

@@ -5,7 +5,7 @@
 @using GS.Mounts.WebUI.ViewModels
 
 @* What the fit leaves over at each sync, against hour angle and against declination. Flat is healthy. *@
-<details class="pm-leftover">
+<details class="pm-leftover" open="@Open">
     <summary>@Text["PmLoTitle"]</summary>
     @foreach (var axis in new[] { LeftoverAxis.HourAngle, LeftoverAxis.Declination })
     {
@@ -62,6 +62,10 @@
 @code {
     [Parameter, EditorRequired]
     public IReadOnlyList<SkyPointState> Points { get; set; } = [];
+
+    /// <summary>Shown open, for a pattern the plots show.</summary>
+    [Parameter]
+    public bool Open { get; set; }
 
     private string TrendText(LeftoverTrend? trend) =>
         trend is null ? "" : "· " + Text["PmLoTrend", trend.Correlation.ToString("+0.00;\u22120.00;0.00", CultureInfo.CurrentCulture)].Value;

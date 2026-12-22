@@ -51,6 +51,14 @@
     {
         <p class="pm-suspect">@Text[PointingCardView.SuspectKey(State.SuspectReason)]</p>
     }
+    @if (State.Pattern is { } pattern)
+    {
+        <p class="pm-pattern">
+            @Text["PmPattern"]
+            <span class="pm-pattern-detail">@Text["PmPatternDetail", Text["PmPattern" + pattern.Direction].Value, Text["PmPattern" + pattern.Against].Value,
+                pattern.Correlation.ToString("+0.00;\u22120.00;0.00", CultureInfo.CurrentCulture)]</span>
+        </p>
+    }
     @if (State.MovePrompt)
     {
         <div class="pm-move" role="group" aria-label="@Text["PmMovePrompt"]">
@@ -117,7 +125,7 @@
     @if (State.Sky.Count > 0)
     {
         <SkyPlot Points="State.Sky" Next="State.NextSync" SetIncluded="SetIncluded" />
-        <LeftoverPlots Points="State.Sky" />
+        <LeftoverPlots Points="State.Sky" Open="State.Pattern is not null" />
     }
     @if (State.Outliers.Count > 0)
     {

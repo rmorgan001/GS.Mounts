@@ -2506,6 +2506,12 @@
   <data name="PmLoTrend" xml:space="preserve"><value>趋势 r {0}</value></data>
   <data name="PmLoNone" xml:space="preserve"><value>拟合中还没有可绘制的同步。</value></data>
   <data name="PmLoHelp" xml:space="preserve"><value>拟合在每个所用同步处剩下的误差。零附近的平带是健康的；斜率或弯曲说明有六项没有建模的误差，例如挠曲。</value></data>
+  <data name="PmPattern" xml:space="preserve"><value>未建模的规律 — 可能是挠曲。</value></data>
+  <data name="PmPatternDetail" xml:space="preserve"><value>{0}方向的残差随{1}呈趋势（r {2}），早期与后期一致。没有排除任何同步；六项没有对应的项。</value></data>
+  <data name="PmPatternWest" xml:space="preserve"><value>东西</value></data>
+  <data name="PmPatternNorth" xml:space="preserve"><value>南北</value></data>
+  <data name="PmPatternHourAngle" xml:space="preserve"><value>时角</value></data>
+  <data name="PmPatternDeclination" xml:space="preserve"><value>赤纬</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

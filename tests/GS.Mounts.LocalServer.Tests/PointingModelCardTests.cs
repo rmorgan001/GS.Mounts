@@ -280,7 +280,7 @@ public sealed class PointingModelCardTests : IDisposable
         var folder = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
-        string[] others = ["PmNextSpan", "PmNextEquator", "PmNextDeclination", "PmNextGap", "PmNextNone", "PmLoTitle", "PmLoHourAngle", "PmLoDeclination", "PmLoWest", "PmLoNorth", "PmLoTrend", "PmLoNone", "PmLoHelp", "PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
+        string[] others = ["PmPattern", "PmPatternDetail", "PmPatternWest", "PmPatternNorth", "PmPatternHourAngle", "PmPatternDeclination", "PmNextSpan", "PmNextEquator", "PmNextDeclination", "PmNextGap", "PmNextNone", "PmLoTitle", "PmLoHourAngle", "PmLoDeclination", "PmLoWest", "PmLoNorth", "PmLoTrend", "PmLoNone", "PmLoHelp", "PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
             "PmHistRms", "PmHistCurrent", "PmHistCompare", "PmHistOneFrame", "PmHistFromFrame", "PmHistToFrame", "PmHistDifference", "PmHistSigmas", "PmHistChanged",
             "PmHistChangeHelp", "PmBaTitle", "PmBaHeadline", "PmBaPreFit", "PmBaPostFit", "PmBaPrediction", "PmBaHelp", "PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))

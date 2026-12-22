@@ -2506,6 +2506,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmLoTrend" xml:space="preserve"><value>trend r {0}</value></data>
   <data name="PmLoNone" xml:space="preserve"><value>No syncs in the fit to plot yet.</value></data>
   <data name="PmLoHelp" xml:space="preserve"><value>What the fit leaves at each sync it uses. A flat band around zero is healthy; a slope or a curve is an error the six terms do not model, such as flexure.</value></data>
+  <data name="PmPattern" xml:space="preserve"><value>Unmodelled pattern — possibly flexure.</value></data>
+  <data name="PmPatternDetail" xml:space="preserve"><value>The {0} leftover trends with {1} (r {2}), the same way early and late. Nothing is excluded; the six terms have nothing for it.</value></data>
+  <data name="PmPatternWest" xml:space="preserve"><value>east-west</value></data>
+  <data name="PmPatternNorth" xml:space="preserve"><value>north-south</value></data>
+  <data name="PmPatternHourAngle" xml:space="preserve"><value>hour angle</value></data>
+  <data name="PmPatternDeclination" xml:space="preserve"><value>declination</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

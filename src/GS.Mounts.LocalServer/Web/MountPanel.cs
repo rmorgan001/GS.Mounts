@@ -278,6 +278,7 @@ public sealed class MountPanel(
             Predictions = [.. result.Checks.Select(c => new PredictionPointState(c.Id, c.Predicted, c.Actual, c.Miss, c.Inclusion == GS.Mounts.Infrastructure.PointingModel.Inclusion.Included))],
             PredictionLimitArcsec = result.PredictionLimit,
             PreFitRmsArcsec = result.PreFitRms,
+            Pattern = result.Pattern is { } pattern ? new PatternState(pattern.Direction.ToString(), pattern.Against.ToString(), pattern.Correlation) : null,
             NextSync = result.Next is { } next ? new NextSyncState(next.HourAngleHours, next.DeclinationDegrees, next.Reason.ToString()) : null,
             Frames = [.. result.Frames.Select(f => new FrameState(
                 f.Number, f.Current, f.First, f.Included, f.Fit?.RmsArcsec,

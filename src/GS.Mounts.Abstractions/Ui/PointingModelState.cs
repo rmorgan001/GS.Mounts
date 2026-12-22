@@ -42,6 +42,12 @@ public sealed record PointingTermState(string Name, double ValueArcsec, double? 
 /// <param name="Excluded">It is not in the fit.</param>
 public sealed record OutlierState(Guid Id, string Reason, double HourAngleHours, double DeclinationDegrees, double? ErrorArcsec, bool Excluded);
 
+/// <summary>A leftover that trends with where the telescope points (spec section 7.4).</summary>
+/// <param name="Direction">West or North: which leftover.</param>
+/// <param name="Against">HourAngle or Declination: what it trends with.</param>
+/// <param name="Correlation">Pearson's r.</param>
+public sealed record PatternState(string Direction, string Against, double Correlation);
+
 /// <summary>The next useful place for a sync (spec section 13).</summary>
 /// <param name="HourAngleHours">Hour angle, hours.</param>
 /// <param name="DeclinationDegrees">Declination, degrees.</param>
@@ -139,6 +145,9 @@ public sealed record PointingModelState
 
     /// <summary>The syncs that had a prediction, oldest first, for the prediction check.</summary>
     public IReadOnlyList<PredictionPointState> Predictions { get; init; } = [];
+
+    /// <summary>The unmodelled pattern, or null when the leftovers show none.</summary>
+    public PatternState? Pattern { get; init; }
 
     /// <summary>The next useful place for a sync, or null with none in the fit.</summary>
     public NextSyncState? NextSync { get; init; }

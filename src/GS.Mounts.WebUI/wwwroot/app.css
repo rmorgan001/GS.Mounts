@@ -1366,6 +1366,8 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-terms tr.estimate td { opacity: .65; }
 .pm-move { border-left: 3px solid var(--amber, #b8860b); padding-left: 8px; margin: 6px 0; }
 .pm-nomove { color: var(--mare); }
+.pm-pattern { margin: 4px 0; color: var(--amber, #b8860b); font-weight: 600; }
+.pm-pattern-detail { font-weight: 400; opacity: .9; }
 .pm-leftover { margin: 6px 0; }
 .pm-leftover summary { cursor: pointer; font-weight: 600; }
 .leftover-plot { margin: 4px 0; }

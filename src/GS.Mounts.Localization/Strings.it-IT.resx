@@ -2506,6 +2506,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmLoTrend" xml:space="preserve"><value>tendenza r {0}</value></data>
   <data name="PmLoNone" xml:space="preserve"><value>Ancora nessuna sincronizzazione nell’adattamento.</value></data>
   <data name="PmLoHelp" xml:space="preserve"><value>Ciò che l’adattamento lascia a ogni sincronizzazione usata. Una fascia piatta attorno a zero è sana; una pendenza o una curva è un errore che i sei termini non modellano, come la flessione.</value></data>
+  <data name="PmPattern" xml:space="preserve"><value>Schema non modellato — forse flessione.</value></data>
+  <data name="PmPatternDetail" xml:space="preserve"><value>Il residuo {0} ha un andamento con {1} (r {2}), uguale all’inizio e alla fine. Nulla viene escluso; i sei termini non hanno nulla per questo.</value></data>
+  <data name="PmPatternWest" xml:space="preserve"><value>est-ovest</value></data>
+  <data name="PmPatternNorth" xml:space="preserve"><value>nord-sud</value></data>
+  <data name="PmPatternHourAngle" xml:space="preserve"><value>l’angolo orario</value></data>
+  <data name="PmPatternDeclination" xml:space="preserve"><value>la declinazione</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

@@ -2506,6 +2506,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmLoTrend" xml:space="preserve"><value>Trend r {0}</value></data>
   <data name="PmLoNone" xml:space="preserve"><value>Noch keine Synchronisierungen in der Anpassung.</value></data>
   <data name="PmLoHelp" xml:space="preserve"><value>Was die Anpassung bei jeder verwendeten Synchronisierung übrig lässt. Ein flaches Band um null ist gesund; eine Steigung oder Krümmung ist ein Fehler, den die sechs Terme nicht abbilden, etwa Biegung.</value></data>
+  <data name="PmPattern" xml:space="preserve"><value>Nicht modelliertes Muster — möglicherweise Biegung.</value></data>
+  <data name="PmPatternDetail" xml:space="preserve"><value>Der Restfehler {0} hat einen Trend mit dem {1} (r {2}), früh wie spät gleich. Nichts wird ausgeschlossen; die sechs Terme haben dafür nichts.</value></data>
+  <data name="PmPatternWest" xml:space="preserve"><value>Ost-West</value></data>
+  <data name="PmPatternNorth" xml:space="preserve"><value>Nord-Süd</value></data>
+  <data name="PmPatternHourAngle" xml:space="preserve"><value>Stundenwinkel</value></data>
+  <data name="PmPatternDeclination" xml:space="preserve"><value>Deklination</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

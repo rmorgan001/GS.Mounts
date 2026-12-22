@@ -31,7 +31,7 @@ public sealed class PointingModelServiceTests : IDisposable
 {
     private const double Deg = Math.PI / 180;
 
-    private static readonly SimulatedPointingErrors Errors = new()
+    private readonly SimulatedPointingErrors Errors = new()
     {
         IndexHourAngleArcseconds = 120,
         IndexDeclinationArcseconds = -90,
@@ -465,6 +465,32 @@ public sealed class PointingModelServiceTests : IDisposable
         // On the sky, whichever pier side: the first target is 3 h east of the meridian at 20°.
         result.Sky[0].HourAngle.ShouldBe(-3 * Math.PI / 12, 0.01);
         result.Sky[0].Declination.ShouldBe(20 * Math.PI / 180, 0.01);
+    }
+
+    [Fact]
+    public async Task A_flexure_the_model_has_no_term_for_raises_the_pattern_flag_and_excludes_nothing()
+    {
+        Errors.FlexureArcseconds = 600;
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        result.Pattern.ShouldNotBeNull("flexure lowers the telescope the same way on the sky whichever pier side it is on");
+        Math.Abs(result.Pattern!.Correlation).ShouldBeGreaterThan(0.6);
+        result.Outliers.ShouldBeEmpty("a pattern is not an isolated bad sync");
+        result.Included.ShouldBe(Targets.Length);
+        _notices.ShouldContain(n => n.StartsWith("Pattern|On"));
+    }
+
+    [Fact]
+    public async Task With_only_the_modelled_errors_there_is_no_pattern()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        result.Pattern.ShouldBeNull("the leftovers are a tenth of an arcsecond, which line up by chance");
+        _notices.ShouldNotContain(n => n.StartsWith("Pattern|"));
     }
 
     [Fact]
