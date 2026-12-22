@@ -1312,7 +1312,7 @@
   <data name="PecAboutCapture" xml:space="preserve"><value>您即将开始 {0}，来源：{1}。结束前请勿动赤道仪。</value></data>
   <data name="PecWarnTracking" xml:space="preserve"><value>跟踪已关闭或赤道仪正在转动：在跟踪之前将拒绝捕获。</value></data>
   <data name="PecWarnPlaying" xml:space="preserve"><value>PEC 回放正在进行，将被停止。</value></data>
-  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 未连接：请先在“图表”选项卡中连接。</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 未连接：请先在“曲线图”选项卡中连接。</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC 关</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>回放或停止所选 PEC 曲线。曲线在 PEC 页创建和选择。</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>请先选择一条曲线：在 PEC 选项卡中用 Tonight's PEC 制作，或导入一条。</value></data>
@@ -1346,7 +1346,7 @@
   <data name="PecResyncing" xml:space="preserve"><value>正在重新同步 {0}：{1}%</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>如何重新同步</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>在“曲线列表”中选择要重新同步的曲线，按钮作用于该曲线。</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>以恒星速跟踪一颗星。使用 PHD2 时，在“图表”页连接 PHD2，关闭导星输出循环曝光一颗星；或正常导星并选择“PHD2（导星中）”。使用模拟器时选择“模拟器自带误差”。</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>以恒星速跟踪一颗星。使用 PHD2 时，在“曲线图”页连接 PHD2，关闭导星输出循环曝光一颗星；或正常导星并选择“PHD2（导星中）”。使用模拟器时选择“模拟器自带误差”。</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>在“采集”中选择该来源，重新同步与采集一样使用它。</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>选择半圈（更快）或一圈（更可靠）：曲线基本是单一平滑波形，或半圈结果提示有多个吻合位置时，请用一圈。然后按“重新同步曲线”。</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>完成前不要转动、停止跟踪或触碰赤道仪。进度条显示进度；“停止”会结束且不做任何更改。</value></data>
@@ -2179,7 +2179,7 @@
   <data name="TourMountConnectTitle" xml:space="preserve"><value>连接</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>连接或断开这台赤道仪。数字表示有多少个程序在使用它。</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>标签页</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>主页、图表、快门、3D 模型、PEC、设置和统计。赤道仪连接之前，只能打开设置。</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>主页、曲线图、快门、3D、PEC、设置和统计。赤道仪连接之前，只能打开设置。</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>操作</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>赤道仪的命令：GoTo、停放和解除停放、寻找原点、跟踪、螺旋搜索、重新同步以及停止。当这台赤道仪无法执行时，按钮会变灰。</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>手控器</value></data>
@@ -2267,7 +2267,7 @@
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“注册”会把服务器的驱动程序添加到 Windows，使星图软件等程序能在 ASCOM 选择器中找到它们。它需要管理员批准，并且在赤道仪已连接时不能使用。“检查注册”会在对话框中显示 Windows 为每个驱动程序记录的内容，不会更改任何东西。</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>保存、导入和导出</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“保存设置”保存页面上的所有更改，“放弃更改”恢复已保存的内容。“导入设置”读取设置文件，读取前会先询问；“导出设置”把设置保存为文件。“创建支持包”把设置和最近两天的日志打包成一个 zip 文件，便于附上问题发送。</value></data>
-  <data name="TourTopicChartsTab" xml:space="preserve"><value>“图表”选项卡如何使用</value></data>
+  <data name="TourTopicChartsTab" xml:space="preserve"><value>“曲线图”选项卡如何使用</value></data>
   <data name="TourTopicStatsTab" xml:space="preserve"><value>“统计”选项卡如何使用</value></data>
   <data name="TourChartsKindsTitle" xml:space="preserve"><value>两种图表</value></data>
   <data name="TourChartsKindsBody" xml:space="preserve"><value>“位置图”按轴画出赤道仪在运动时指向的位置。“脉冲图”画出送到赤道仪的导星脉冲及每个脉冲的长度，PHD2 已连接时还画出它的导星数据。</value></data>
@@ -2767,7 +2767,7 @@
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>提示和按键</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：图表、Snap、3D 模型、统计、PEC 和极轴。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC 和极轴。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>为这台赤道仪开启语音播报，可设置每条播报前的前缀、要播报的类型，以及声音和音量。“试听语音”会朗读一个示例。</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>限位</value></data>
@@ -2859,7 +2859,7 @@
   <data name="TipPmSetRefraction" xml:space="preserve"><value>为尚未包含折射的同步目标加上折射。如果解析软件已做修正，请关闭</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>手动同步的不确定度（角秒）</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>用于目视居中后在本页或手机上进行的同步。客户端程序的同步使用另一数值</value></data>
-  <data name="TabChart" xml:space="preserve"><value>图表</value></data>
+  <data name="TabChart" xml:space="preserve"><value>曲线图</value></data>
   <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
   <data name="TabPoints" xml:space="preserve"><value>指向点</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>服务器开启指向模型时显示</value></data>

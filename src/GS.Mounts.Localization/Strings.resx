@@ -1312,7 +1312,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecAboutCapture" xml:space="preserve"><value>You are about to start {0}, from {1}. Leave the mount alone until it ends.</value></data>
   <data name="PecWarnTracking" xml:space="preserve"><value>Tracking is off or the mount is slewing: the capture will be refused until it is tracking.</value></data>
   <data name="PecWarnPlaying" xml:space="preserve"><value>PEC playback is running and will be stopped.</value></data>
-  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 is not connected: connect it on the Charts tab first.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 is not connected: connect it on the Plots tab first.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC off</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Play back the chosen PEC curve, or stop it. Curves are made and chosen on the PEC tab.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Choose a curve first: make one with Tonight's PEC, or import one, on the PEC tab.</value></data>
@@ -1346,7 +1346,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Resyncing {0}: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>How to resync</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Choose the curve to resync under Curves. It is the one the button works on.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Track a star at the sidereal rate. For PHD2, connect it on the Charts tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Track a star at the sidereal rate. For PHD2, connect it on the Plots tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>Under Capture, choose that Source. Resync uses it as a capture does.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Choose half a turn, which is quicker, or one turn, which is surer: use one turn for a curve that is mostly one smooth wave, or when half a turn says it fits in more than one place. Press Resync curve.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Do not slew, stop tracking or touch the mount until it finishes. The progress bar shows how far it has got; Stop ends it with nothing changed.</value></data>
@@ -2179,7 +2179,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connect</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Connects or disconnects this mount. The count shows how many programs are using it.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Tabs</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Main, Charts, Snap, 3D Model, PEC, Setup and Stats. Until the mount is connected, only Setup is open.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Main, Plots, Snap, 3D, PEC, Setup and Stats. Until the mount is connected, only Setup is open.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Actions</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>The mount’s commands: GoTo, Park and Unpark, Find home, tracking, Spiral search, ReSync and stop. A button is greyed out when this mount cannot do it.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Hand control</value></data>
@@ -2267,7 +2267,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“Register” adds the server’s drivers to Windows so that programs such as planetarium software find them in the ASCOM Chooser. It asks for administrator approval, and it cannot be used while a mount is connected. “Check registration” shows, in a dialog, what Windows has recorded for each driver, and changes nothing.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Saving, importing and exporting</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, and “Discard changes” puts back what was saved. “Import settings” reads a settings file, after asking; “Export settings” saves them to a file. “Create support package” gathers the settings and the last two days of logs into one zip file to send with a question.</value></data>
-  <data name="TourTopicChartsTab" xml:space="preserve"><value>How the Charts tab works</value></data>
+  <data name="TourTopicChartsTab" xml:space="preserve"><value>How the Plots tab works</value></data>
   <data name="TourTopicStatsTab" xml:space="preserve"><value>How the Stats tab works</value></data>
   <data name="TourChartsKindsTitle" xml:space="preserve"><value>Two charts</value></data>
   <data name="TourChartsKindsBody" xml:space="preserve"><value>“Plot” draws where the mount points, axis by axis, as the mount moves. “Pulses” draws the guide pulses that reach the mount, with the length of each, and the guiding from PHD2 when it is connected.</value></data>
@@ -2292,7 +2292,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>The bar and the count under it show how many exposures have been taken out of how many were asked for. A fault the port reports is shown beneath.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Snap options</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>This button turns the card over to its settings: for each port the timer, the number of loops, the delay and whether to dither, and how often. Dithering moves the guide star a little between exposures through PHD2, so its address, the size of the move and how long to settle are there too. The same button turns the card back.</value></data>
-  <data name="TourTopicModelTab" xml:space="preserve"><value>How the 3D Model tab works</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>How the 3D tab works</value></data>
   <data name="TourModelViewTitle" xml:space="preserve"><value>The mount in 3D</value></data>
   <data name="TourModelViewBody" xml:space="preserve"><value>The mount drawn as it stands now, and moving as it moves. Drag to turn the view, scroll to zoom, and pan to move it across the window. While the model is loading, a note says so.</value></data>
   <data name="TourModelCoordsTitle" xml:space="preserve"><value>The coordinates</value></data>
@@ -2767,7 +2767,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Prompts and keys</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Whether to ask before parking or finding home, whether to ask about the home position when connecting, whether the direction keys stop working during a go to, and how often the altazimuth position updates.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Visible tabs</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Charts, Snap, 3D Model, Stats, PEC and Polar. The same card lets phones and tablets use this mount.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Plots, Snap, 3D, Stats, PEC and Polar. The same card lets phones and tablets use this mount.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voice</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Turns spoken announcements on for this mount, with the words to say before each one, which kinds of announcement to make, and the voice and its volume. “Test voice” says a sample.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limits</value></data>
@@ -2859,7 +2859,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Adds refraction to synced targets that did not already have it. Turn off if your plate-solving app corrects for it</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Uncertainty of syncs by hand, arcseconds</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>For syncs made here or on the phone after centring by eye. Syncs from client programs use the other figure</value></data>
-  <data name="TabChart" xml:space="preserve"><value>Chart</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Plots</value></data>
   <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Points</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Shown while the server’s pointing model switch is on</value></data>

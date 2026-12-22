@@ -238,7 +238,7 @@
         <dt>Least pulses, tracking offset and go to precision</dt>
         <dd>In the rates card: the shortest guide pulse sent for each axis (a shorter one is left out), a right ascension tracking offset, and how near the target a go to ends. The two that change tracking, the offset and a Sky-Watcher’s custom RA tracking offset in the Advanced card, should be left alone unless a known drift is being corrected.</dd>
             <dt>Visible tabs</dt>
-            <dd>On the setup page, untick Charts, Snap, 3D model or Stats to hide that tab from this mount’s pages. Main and Setup always show.</dd>
+            <dd>On the setup page, untick Plots, Snap, 3D or Stats to hide that tab from this mount’s pages. Main and Setup always show.</dd>
             <dt>Beeps</dt>
             <dd>In the server settings: a beep when any mount’s slew is complete, whether or not its voice is on, with the pitch (37 to 32767 hertz) and length (0 to 5000 milliseconds) of the tone.</dd>
             <dt>Remembered values</dt>
@@ -326,8 +326,8 @@
             <dd>North, south, east or west. Choose one of the mount's pulses by its rate, or <strong>Mount
                 setting</strong> for a 1000 ms pulse at the mount's guide rate. A click sends one pulse; holding a
                 button sends another after each pulse and its interval, until you let go. Tracking must be on.</dd>
-            <dt>Charts</dt>
-            <dd>The <strong>Charts</strong> tab (or its own window, from the card's corner); the card turns over to every option.
+            <dt>Plots</dt>
+            <dd>The <strong>Plots</strong> tab (or its own window, from the card's corner); the card turns over to every option.
                 <strong>Plot</strong> draws the two axis positions in arc seconds, degrees or steps;
                 <strong>Normalise</strong> takes the tracking rate out of axis 1. <strong>Pulses</strong> draws guide
                 pulses and refused pulses, with how far the latest length was from what was asked, and PHD2's guiding
@@ -352,7 +352,7 @@
         <ol>
             <li>Connect the mount and switch <strong>Tracking</strong> on at the sidereal rate. A capture ends, without a curve, if the mount slews, tracking stops, the rate is not sidereal or the mount disconnects.</li>
             <li>Open the <strong>PEC</strong> tab. <strong>Worm</strong>, <strong>Steps a turn</strong> and <strong>Phase</strong> show the worm's period and where it is now. If PEC is not available for this mount, the card says why.</li>
-            <li>Under <strong>Capture</strong>, choose a <strong>Source</strong>. <em>PHD2, guide output off</em> is best for a first curve: connect to PHD2 on the Charts tab and loop or guide on a star with PHD2's guide output switched off, and the drift it sees is the worm's error. <em>PHD2, guiding</em> lets you guide as usual; the server adds back what the mount itself was moved. <em>Simulator's own error</em> is for the Simulator.</li>
+            <li>Under <strong>Capture</strong>, choose a <strong>Source</strong>. <em>PHD2, guide output off</em> is best for a first curve: connect to PHD2 on the Plots tab and loop or guide on a star with PHD2's guide output switched off, and the drift it sees is the worm's error. <em>PHD2, guiding</em> lets you guide as usual; the server adds back what the mount itself was moved. <em>Simulator's own error</em> is for the Simulator.</li>
             <li>Choose the number of <strong>Worm turns</strong>, 1 to 5, and press <strong>Start capture</strong>. Each turn takes one worm period, shown under <strong>Worm</strong>; more turns average out the seeing. The progress bar and chart show each turn as it is gathered, and <strong>Stop</strong> ends the capture without a curve.</li>
             <li>When the last turn is done the curve is fitted, saved under <strong>Curves</strong> and chosen. Under <strong>Curve</strong>, <strong>Peak to peak</strong> is the size of the error and <strong>Left over</strong> is what the fit could not explain. It should be small beside the peak to peak, and the dots should lie on the line. If not, capture again, on a steadier night or with more turns.</li>
             <li>Short of time? <strong>Tonight's PEC</strong> captures one worm turn, saves it as “Tonight” with the date, chooses it and starts playing it at once. It is made for tonight: capture a new one at your next session.</li>
@@ -370,7 +370,7 @@
         <p>If the mount is started without being parked, or moved while this server is not connected, the motor's step count no longer matches the one a curve was made with. The curve is then out of step with the worm, and the card says so. Its shape is still right; only its place along the worm is lost. <strong>Resync</strong>, under the curve, finds that place again from a short look at the error, so a good curve made over several turns can be used again without capturing a new one.</p>
         <ol>
             <li>Choose the curve to resync under Curves. It is the one the button works on.</li>
-            <li>Track a star at the sidereal rate. For PHD2, connect it on the Charts tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</li>
+            <li>Track a star at the sidereal rate. For PHD2, connect it on the Plots tab and loop on a star with its guide output off, or guide and choose PHD2, guiding. On the Simulator, choose Simulator's own error.</li>
             <li>Under Capture, choose that Source. Resync uses it as a capture does.</li>
             <li>Choose half a turn, which is quicker, or one turn, which is surer: use one turn for a curve that is mostly one smooth wave, or when half a turn says it fits in more than one place. Press Resync curve.</li>
             <li>Do not slew, stop tracking or touch the mount until it finishes. The progress bar shows how far it has got; Stop ends it with nothing changed.</li>

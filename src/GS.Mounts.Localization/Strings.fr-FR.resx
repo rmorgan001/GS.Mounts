@@ -1312,7 +1312,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecAboutCapture" xml:space="preserve"><value>Vous allez démarrer {0}, depuis {1}. Ne touchez pas à la monture jusqu'à la fin.</value></data>
   <data name="PecWarnTracking" xml:space="preserve"><value>Le suivi est coupé ou la monture pointe : la capture sera refusée tant qu'elle ne suit pas.</value></data>
   <data name="PecWarnPlaying" xml:space="preserve"><value>La lecture du PEC est en cours et sera arrêtée.</value></data>
-  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 n'est pas connecté : connectez-le d'abord sur l'onglet Graphiques.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 n'est pas connecté : connectez-le d'abord sur l'onglet Tracés.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC arrêté</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Lire la courbe PEC choisie, ou l'arrêter. Les courbes se créent et se choisissent dans l'onglet PEC.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Choisissez d'abord une courbe : créez-en une avec Tonight's PEC, ou importez-en une, sur l'onglet PEC.</value></data>
@@ -1346,7 +1346,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Resynchronisation de {0} : {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>Comment resynchroniser</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Graphiques et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Tracés et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>Sous Enregistrement, choisissez cette source. La resynchronisation l'utilise comme un enregistrement.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Choisissez un demi-tour, plus rapide, ou un tour, plus sûr : un tour pour une courbe qui est surtout une onde régulière, ou quand un demi-tour indique plusieurs positions possibles. Appuyez sur Resynchroniser la courbe.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Ne pointez pas, n'arrêtez pas le suivi et ne touchez pas la monture avant la fin. La barre de progression indique l'avancement ; Arrêt termine sans rien changer.</value></data>
@@ -2179,7 +2179,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connecter</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Connecte ou déconnecte cette monture. Le nombre indique combien de programmes l’utilisent.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Onglets</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Principal, Graphiques, Snap, Modèle 3D, PEC, Configuration et Statistiques. Tant que la monture n’est pas connectée, seul Configuration est ouvert.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Principal, Tracés, Snap, 3D, PEC, Configuration et Statistiques. Tant que la monture n’est pas connectée, seul Configuration est ouvert.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Commandes</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>Les commandes de la monture : GoTo, Parquer et Déparquer, Chercher l’origine, suivi, Recherche en spirale, Resynchroniser et arrêt. Un bouton est grisé quand cette monture ne peut pas le faire.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Raquette de commande</value></data>
@@ -2267,7 +2267,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>« Inscrire » ajoute les pilotes du serveur à Windows pour que des programmes comme un logiciel de planétarium les trouvent dans le sélecteur ASCOM. Cela demande l’accord d’un administrateur et ne peut pas servir tant qu’une monture est connectée. « Vérifier l’inscription » montre, dans une boîte, ce que Windows a enregistré pour chaque pilote, et ne change rien.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Enregistrer, importer et exporter</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>« Enregistrer les réglages » enregistre toutes les modifications de la page, et « Abandonner les modifications » remet ce qui était enregistré. « Importer des réglages » lit un fichier de réglages, après avoir demandé ; « Exporter les réglages » les enregistre dans un fichier. « Créer un paquet d’assistance » réunit les réglages et les journaux des deux derniers jours dans un fichier zip à envoyer avec une question.</value></data>
-  <data name="TourTopicChartsTab" xml:space="preserve"><value>Comment fonctionne l’onglet Graphiques</value></data>
+  <data name="TourTopicChartsTab" xml:space="preserve"><value>Comment fonctionne l’onglet Tracés</value></data>
   <data name="TourTopicStatsTab" xml:space="preserve"><value>Comment fonctionne l’onglet Statistiques</value></data>
   <data name="TourChartsKindsTitle" xml:space="preserve"><value>Deux graphiques</value></data>
   <data name="TourChartsKindsBody" xml:space="preserve"><value>« Positions » dessine où pointe la monture, axe par axe, pendant qu’elle bouge. « Impulsions » dessine les impulsions de guidage qui arrivent à la monture, avec la durée de chacune, et le guidage de PHD2 quand il est connecté.</value></data>
@@ -2292,7 +2292,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>La barre et le nombre dessous montrent combien de prises ont été faites sur le nombre demandé. Une erreur signalée par le port s’affiche en dessous.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Options Snap</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Ce bouton retourne la carte sur ses réglages : pour chaque port la minuterie, les répétitions, le délai, et s’il faut faire du dithering et à quel rythme. Le dithering déplace un peu l’étoile guide entre les prises, via PHD2 ; son adresse, l’amplitude du déplacement et le temps de stabilisation s’y trouvent donc aussi. Le même bouton remet la carte à l’endroit.</value></data>
-  <data name="TourTopicModelTab" xml:space="preserve"><value>Comment fonctionne l’onglet Modèle 3D</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>Comment fonctionne l’onglet 3D</value></data>
   <data name="TourModelViewTitle" xml:space="preserve"><value>La monture en 3D</value></data>
   <data name="TourModelViewBody" xml:space="preserve"><value>La monture dessinée telle qu’elle est maintenant, et qui bouge avec elle. Faites glisser pour tourner la vue, faites défiler pour zoomer et déplacez-la dans la fenêtre. Pendant le chargement du modèle, une note l’indique.</value></data>
   <data name="TourModelCoordsTitle" xml:space="preserve"><value>Les coordonnées</value></data>
@@ -2767,7 +2767,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Confirmations et touches</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>S’il faut demander avant de garer ou de chercher le point d’origine, s’il faut interroger sur la position d’origine à la connexion, si les touches de direction sont désactivées pendant un pointage, et la fréquence de mise à jour de la position alt-az.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Onglets visibles</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Graphiques, Snap, Modèle 3D, Statistiques, PEC et Polaire. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Tracés, Snap, 3D, Statistiques, PEC et Polaire. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voix</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Active les annonces vocales pour cette monture, avec le préfixe de chaque annonce, les types d’annonces à faire, la voix et son volume. « Tester la voix » dit un exemple.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limites</value></data>
@@ -2859,7 +2859,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Ajoute la réfraction aux cibles synchronisées qui ne l’avaient pas. À désactiver si votre logiciel de résolution astrométrique la corrige déjà</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Incertitude des synchronisations manuelles, secondes d’arc</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Pour les synchronisations faites ici ou sur le téléphone après un centrage à l’œil. Les logiciels clients utilisent l’autre valeur</value></data>
-  <data name="TabChart" xml:space="preserve"><value>Graphique</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Tracés</value></data>
   <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Points</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Affiché tant que le modèle de pointage est activé sur le serveur</value></data>

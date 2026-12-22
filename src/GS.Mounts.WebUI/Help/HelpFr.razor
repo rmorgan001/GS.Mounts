@@ -251,7 +251,7 @@
         <dt>Impulsions minimales, décalage de suivi et précision du goto</dt>
         <dd>Dans la carte Vitesses : la plus courte impulsion de guidage envoyée pour chaque axe (une plus courte est omise), un décalage du suivi en AD, et la proximité de la cible où finit un goto. Les deux qui changent le suivi, le décalage et le décalage AD personnalisé d’une Sky-Watcher dans la carte Avancé, ne se modifient que pour corriger une dérive connue.</dd>
             <dt>Onglets visibles</dt>
-            <dd>Dans la configuration, décochez Graphiques, Snap, Modèle 3D ou Statistiques pour masquer cet onglet des pages de la monture. Principal et Configuration restent visibles.</dd>
+            <dd>Dans la configuration, décochez Tracés, Snap, 3D ou Statistiques pour masquer cet onglet des pages de la monture. Principal et Configuration restent visibles.</dd>
             <dt>Bips</dt>
             <dd>Dans les réglages du serveur : un bip quand le pointage d’une monture est terminé, voix active ou non, avec la hauteur (37 à 32767 hertz) et la durée (0 à 5000 millisecondes).</dd>
             <dt>Valeurs conservées</dt>
@@ -346,8 +346,8 @@
                 monture</strong> pour une impulsion de 1000 ms à la vitesse de guidage. Un clic envoie une impulsion ;
                 maintenir le bouton en envoie une autre après chaque impulsion et son intervalle, jusqu’au relâchement.
                 Le suivi doit être actif.</dd>
-            <dt>Graphiques</dt>
-            <dd>L’onglet <strong>Graphiques</strong> (ou une fenêtre à part, depuis le coin de la carte) ; le dos de la carte porte toutes
+            <dt>Tracés</dt>
+            <dd>L’onglet <strong>Tracés</strong> (ou une fenêtre à part, depuis le coin de la carte) ; le dos de la carte porte toutes
                 les options. <strong>Positions</strong> trace les deux axes en secondes d’arc, degrés ou pas ;
                 <strong>Normaliser</strong> retire la vitesse de suivi de l’axe 1. <strong>Impulsions</strong> trace les
                 impulsions de guidage et les refus, l’écart de la dernière durée et, une fois connecté à PHD2, son erreur
@@ -371,7 +371,7 @@
         <ol>
             <li>Connectez la monture et activez le <strong>suivi</strong> à la vitesse sidérale. Un enregistrement s’arrête, sans courbe, si la monture pointe un autre objet, si le suivi s’arrête, si la vitesse n’est pas sidérale ou si la monture se déconnecte.</li>
             <li>Ouvrez l’onglet <strong>PEC</strong>. <strong>Vis sans fin</strong>, <strong>Pas par tour</strong> et <strong>Phase</strong> indiquent la période de la vis et sa position actuelle. Si la PEC n’est pas disponible pour cette monture, la carte en donne la raison.</li>
-            <li>Sous <strong>Enregistrement</strong>, choisissez une <strong>Source</strong>. <em>PHD2, sortie de guidage coupée</em> convient le mieux à une première courbe : connectez-vous à PHD2 dans l’onglet Graphiques, puis bouclez ou guidez sur une étoile avec la sortie de guidage de PHD2 coupée ; la dérive qu’il voit est alors l’erreur de la vis. <em>PHD2, en guidage</em> permet de guider comme d’habitude ; le serveur rajoute ce dont la monture a elle-même bougé. <em>Erreur du simulateur</em> sert pour le simulateur.</li>
+            <li>Sous <strong>Enregistrement</strong>, choisissez une <strong>Source</strong>. <em>PHD2, sortie de guidage coupée</em> convient le mieux à une première courbe : connectez-vous à PHD2 dans l’onglet Tracés, puis bouclez ou guidez sur une étoile avec la sortie de guidage de PHD2 coupée ; la dérive qu’il voit est alors l’erreur de la vis. <em>PHD2, en guidage</em> permet de guider comme d’habitude ; le serveur rajoute ce dont la monture a elle-même bougé. <em>Erreur du simulateur</em> sert pour le simulateur.</li>
             <li>Choisissez le nombre de <strong>tours de vis</strong>, de 1 à 5, puis appuyez sur <strong>Démarrer l’enregistrement</strong>. Chaque tour dure une période de la vis, indiquée sous <strong>Vis sans fin</strong> ; plus de tours moyennent mieux le seeing. La barre de progression et le graphique montrent chaque tour au fur et à mesure, et <strong>Arrêter</strong> met fin à l’enregistrement sans courbe.</li>
             <li>Après le dernier tour, la courbe est ajustée, enregistrée sous <strong>Courbes</strong> et choisie. Sous <strong>Courbe</strong>, <strong>Crête à crête</strong> est l’amplitude de l’erreur et <strong>Résidu</strong> ce que l’ajustement n’a pas expliqué. Le résidu doit être faible devant la crête à crête, et les points doivent suivre la ligne. Sinon, recommencez, par une nuit plus calme ou avec plus de tours.</li>
             <li>Peu de temps ? <strong>PEC de la nuit</strong> enregistre un tour de vis, le sauvegarde sous « Tonight » avec la date, le choisit et le lit aussitôt. Elle est faite pour cette nuit : enregistrez-en une nouvelle à la prochaine session.</li>
@@ -389,7 +389,7 @@
         <p>Si la monture démarre sans être parquée, ou est déplacée quand ce serveur n'est pas connecté, le compteur de pas du moteur ne correspond plus à celui de la courbe. La courbe est alors décalée par rapport à la vis, et la carte l'indique. Sa forme reste juste ; seule sa place sur la vis est perdue. <strong>Resynchroniser</strong>, sous la courbe, retrouve cette place d'après un court relevé de l'erreur : une bonne courbe faite sur plusieurs tours peut ainsi resservir sans nouvel enregistrement.</p>
         <ol>
             <li>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</li>
-            <li>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Graphiques et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</li>
+            <li>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Tracés et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</li>
             <li>Sous Enregistrement, choisissez cette source. La resynchronisation l'utilise comme un enregistrement.</li>
             <li>Choisissez un demi-tour, plus rapide, ou un tour, plus sûr : un tour pour une courbe qui est surtout une onde régulière, ou quand un demi-tour indique plusieurs positions possibles. Appuyez sur Resynchroniser la courbe.</li>
             <li>Ne pointez pas, n'arrêtez pas le suivi et ne touchez pas la monture avant la fin. La barre de progression indique l'avancement ; Arrêt termine sans rien changer.</li>

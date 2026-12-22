@@ -69,14 +69,14 @@ public sealed class ChartsAndSnapPageTests : IDisposable
 
         Regex.IsMatch(bar, "<span class=\"client-badge\"[^>]*aria-label=\"Clients: 1\"[^>]*>1</span>\\s*</span>\\s*<nav").ShouldBeTrue(bar);
         Regex.Matches(bar, "<a [^>]*>([^<]+)</a>").Select(m => m.Groups[1].Value)
-            .ShouldBe(["Main", "Chart", "Snap", "3D", "Polar", "Setup", "Stats"]);
+            .ShouldBe(["Main", "Plots", "Snap", "3D", "Polar", "Setup", "Stats"]);
         bar.ShouldNotContain("Control");
     }
 
     [Theory]
     [InlineData("/mount/1", "Main", true, false, false, false, false)]
     [InlineData("/mount/1?tab=nonsense", "Main", true, false, false, false, false)]
-    [InlineData("/mount/1?tab=charts", "Chart", false, true, false, false, false)]
+    [InlineData("/mount/1?tab=charts", "Plots", false, true, false, false, false)]
     [InlineData("/mount/1?tab=snap", "Snap", false, false, true, false, false)]
     [InlineData("/mount/1?tab=model", "3D", false, false, false, true, false)]
     [InlineData("/mount/1?tab=stats", "Stats", false, false, false, false, true)]

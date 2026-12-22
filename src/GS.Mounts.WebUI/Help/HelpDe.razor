@@ -251,7 +251,7 @@
         <dt>Kürzeste Impulse, Nachführversatz und GoTo-Genauigkeit</dt>
         <dd>In der Karte Raten: der kürzeste gesendete Guide-Impuls je Achse (ein kürzerer wird ausgelassen), ein Nachführversatz in Rektaszension und wie nah am Ziel ein GoTo endet. Die beiden, die die Nachführung ändern, der Versatz und der eigene RA-Nachführversatz einer Sky-Watcher in der Karte Erweitert, sollten nur zum Ausgleich einer bekannten Drift verändert werden.</dd>
             <dt>Sichtbare Reiter</dt>
-            <dd>In der Einrichtung Diagramme, Snap, 3D-Modell oder Statistik abwählen, um den Reiter auf den Seiten dieser Montierung auszublenden. Haupt- und Einrichtungsreiter bleiben immer sichtbar.</dd>
+            <dd>In der Einrichtung Plots, Snap, 3D oder Statistik abwählen, um den Reiter auf den Seiten dieser Montierung auszublenden. Haupt- und Einrichtungsreiter bleiben immer sichtbar.</dd>
             <dt>Signaltöne</dt>
             <dd>In den Servereinstellungen: ein Signalton, wenn der Schwenk einer Montierung beendet ist, auch bei ausgeschalteter Stimme, mit Tonhöhe (37 bis 32767 Hertz) und Dauer (0 bis 5000 Millisekunden).</dd>
             <dt>Gemerkte Werte</dt>
@@ -347,8 +347,8 @@
                 <strong>Einstellung der Montierung</strong> für einen Impuls von 1000 ms mit der Korrekturrate. Ein
                 Klick sendet einen Impuls; gedrückt gehalten folgt nach jedem Impuls und seiner Pause der nächste, bis
                 Sie loslassen. Die Nachführung muss an sein.</dd>
-            <dt>Diagramme</dt>
-            <dd>Die Registerkarte <strong>Diagramme</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
+            <dt>Plots</dt>
+            <dd>Die Registerkarte <strong>Plots</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
                 stehen alle Optionen. <strong>Positionen</strong> zeigt beide Achspositionen in Bogensekunden, Grad oder
                 Schritten; <strong>Normalisieren</strong> rechnet die Nachführrate aus Achse 1 heraus.
                 <strong>Impulse</strong> zeigt gesendete und abgelehnte Korrekturimpulse, die Abweichung der letzten
@@ -374,7 +374,7 @@
         <ol>
             <li>Die Montierung verbinden und die <strong>Nachführung</strong> mit der siderischen Rate einschalten. Eine Aufzeichnung endet ohne Kurve, wenn die Montierung schwenkt, die Nachführung stoppt, die Rate nicht siderisch ist oder die Verbindung getrennt wird.</li>
             <li>Den Reiter <strong>PEC</strong> öffnen. <strong>Schnecke</strong>, <strong>Schritte je Umdrehung</strong> und <strong>Phase</strong> zeigen die Periode der Schnecke und wo sie jetzt steht. Ist PEC für diese Montierung nicht verfügbar, nennt die Karte den Grund.</li>
-            <li>Unter <strong>Aufzeichnung</strong> eine <strong>Quelle</strong> wählen. <em>PHD2, Guiding-Ausgabe aus</em> eignet sich am besten für die erste Kurve: auf dem Reiter Diagramme mit PHD2 verbinden und auf einem Stern loopen oder guiden, mit ausgeschalteter Guiding-Ausgabe von PHD2; die Drift, die PHD2 sieht, ist dann der Fehler der Schnecke. Bei <em>PHD2, guidend</em> wird wie gewohnt geguidet; der Server rechnet hinzu, was die Montierung selbst bewegt wurde. <em>Fehler des Simulators</em> ist für den Simulator.</li>
+            <li>Unter <strong>Aufzeichnung</strong> eine <strong>Quelle</strong> wählen. <em>PHD2, Guiding-Ausgabe aus</em> eignet sich am besten für die erste Kurve: auf dem Reiter Plots mit PHD2 verbinden und auf einem Stern loopen oder guiden, mit ausgeschalteter Guiding-Ausgabe von PHD2; die Drift, die PHD2 sieht, ist dann der Fehler der Schnecke. Bei <em>PHD2, guidend</em> wird wie gewohnt geguidet; der Server rechnet hinzu, was die Montierung selbst bewegt wurde. <em>Fehler des Simulators</em> ist für den Simulator.</li>
             <li>Die Zahl der <strong>Schneckenumdrehungen</strong> wählen, 1 bis 5, und <strong>Aufzeichnung starten</strong> drücken. Jede Umdrehung dauert eine Schneckenperiode, zu sehen unter <strong>Schnecke</strong>; mehr Umdrehungen mitteln das Seeing heraus. Fortschrittsbalken und Diagramm zeigen jede Umdrehung beim Sammeln, und <strong>Stoppen</strong> beendet die Aufzeichnung ohne Kurve.</li>
             <li>Nach der letzten Umdrehung wird die Kurve angepasst, unter <strong>Kurven</strong> gespeichert und gewählt. Unter <strong>Kurve</strong> ist <strong>Spitze-Spitze</strong> die Größe des Fehlers und <strong>Rest</strong> das, was die Anpassung nicht erklären konnte. Der Rest sollte neben Spitze-Spitze klein sein, und die Punkte sollten auf der Linie liegen. Wenn nicht, noch einmal aufzeichnen, in einer ruhigeren Nacht oder mit mehr Umdrehungen.</li>
             <li>Wenig Zeit? <strong>PEC für heute Nacht</strong> zeichnet eine Schneckenumdrehung auf, speichert sie mit dem Datum als „Tonight“, wählt sie und spielt sie sofort ab. Sie ist für heute Nacht gedacht: bei der nächsten Sitzung eine neue aufzeichnen.</li>
@@ -392,7 +392,7 @@
         <p>Wird die Montierung ungeparkt gestartet oder bewegt, während dieser Server nicht verbunden ist, passt der Schrittzähler des Motors nicht mehr zu dem, mit dem eine Kurve erstellt wurde. Die Kurve liegt dann nicht mehr richtig auf der Schnecke, und die Karte meldet das. Ihre Form stimmt noch; nur ihre Lage auf der Schnecke ist verloren. <strong>Neu synchronisieren</strong> unter der Kurve findet diese Lage aus einem kurzen Blick auf den Fehler wieder, sodass eine gute, über mehrere Umdrehungen erstellte Kurve ohne neue Aufzeichnung weiter genutzt werden kann.</p>
         <ol>
             <li>Die zu synchronisierende Kurve unter Kurven wählen. Die Schaltfläche wirkt auf sie.</li>
-            <li>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Diagramme-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</li>
+            <li>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Plots-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</li>
             <li>Unter Aufzeichnung diese Quelle wählen. Die Synchronisierung verwendet sie wie eine Aufzeichnung.</li>
             <li>Eine halbe Umdrehung (schneller) oder eine Umdrehung (sicherer) wählen: eine Umdrehung bei einer Kurve, die fast nur eine glatte Welle ist, oder wenn eine halbe Umdrehung mehrere Lagen meldet. Kurve synchronisieren drücken.</li>
             <li>Bis zum Ende nicht schwenken, die Nachführung nicht stoppen und die Montierung nicht berühren. Der Fortschrittsbalken zeigt den Stand; Stopp beendet ohne Änderung.</li>

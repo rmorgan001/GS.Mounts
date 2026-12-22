@@ -2179,7 +2179,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connetti</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Collega o scollega questa montatura. Il numero indica quanti programmi la usano.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Schede</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Principale, Grafici, Snap, Modello 3D, PEC, Configurazione e Statistiche. Finché la montatura non è collegata, è aperta solo Configurazione.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Principale, Grafici, Snap, 3D, PEC, Configurazione e Statistiche. Finché la montatura non è collegata, è aperta solo Configurazione.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Azioni</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>I comandi della montatura: GoTo, Parcheggia e Togli dal parcheggio, Trova posizione iniziale, inseguimento, Ricerca a spirale, Risincronizza e arresto. Un pulsante è grigio quando questa montatura non può eseguirlo.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Pulsantiera</value></data>
@@ -2292,7 +2292,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>La barra e il numero sotto mostrano quanti scatti sono stati fatti su quelli richiesti. Un errore segnalato dalla porta compare sotto.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Opzioni Snap</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue impostazioni: per ogni porta il timer, le ripetizioni, l’attesa e se fare il dithering e ogni quanto. Il dithering sposta un poco la stella guida tra gli scatti, tramite PHD2; perciò ci sono anche il suo indirizzo, l’entità dello spostamento e il tempo di assestamento. Lo stesso pulsante rigira la scheda.</value></data>
-  <data name="TourTopicModelTab" xml:space="preserve"><value>Come funziona la scheda Modello 3D</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>Come funziona la scheda 3D</value></data>
   <data name="TourModelViewTitle" xml:space="preserve"><value>La montatura in 3D</value></data>
   <data name="TourModelViewBody" xml:space="preserve"><value>La montatura disegnata com’è adesso, che si muove con lei. Trascina per ruotare la vista, scorri per ingrandire e sposta la vista nella finestra. Mentre il modello si carica, una nota lo dice.</value></data>
   <data name="TourModelCoordsTitle" xml:space="preserve"><value>Le coordinate</value></data>
@@ -2767,7 +2767,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Conferme e tasti</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Se chiedere conferma prima di parcheggiare o cercare la posizione iniziale, se chiedere della posizione iniziale al collegamento, se i tasti direzionali si disattivano durante un puntamento, e ogni quanto si aggiorna la posizione altazimutale.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Schede visibili</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, Modello 3D, Statistiche, PEC e Polare. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, 3D, Statistiche, PEC e Polare. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voce</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Attiva gli annunci vocali per questa montatura, con le parole da dire prima di ciascuno, quali tipi di annuncio fare, la voce e il suo volume. «Prova la voce» pronuncia un esempio.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limiti</value></data>
@@ -2859,7 +2859,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Aggiunge la rifrazione agli oggetti sincronizzati che non la includevano. Da disattivare se il programma di plate solving la corregge già</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Incertezza delle sincronizzazioni manuali, secondi d’arco</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Per le sincronizzazioni fatte qui o dal telefono dopo aver centrato a occhio. I programmi client usano l’altro valore</value></data>
-  <data name="TabChart" xml:space="preserve"><value>Grafico</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Grafici</value></data>
   <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Punti</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Visibile mentre il modello di puntamento è attivo sul server</value></data>

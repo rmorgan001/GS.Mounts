@@ -1312,7 +1312,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecAboutCapture" xml:space="preserve"><value>Sie sind dabei, {0} zu starten, von {1}. Lassen Sie die Montierung in Ruhe, bis es endet.</value></data>
   <data name="PecWarnTracking" xml:space="preserve"><value>Die Nachführung ist aus oder die Montierung schwenkt: die Aufnahme wird abgelehnt, bis sie nachführt.</value></data>
   <data name="PecWarnPlaying" xml:space="preserve"><value>Die PEC-Wiedergabe läuft und wird gestoppt.</value></data>
-  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 ist nicht verbunden: zuerst auf dem Reiter Diagramme verbinden.</value></data>
+  <data name="PecWarnPhd" xml:space="preserve"><value>PHD2 ist nicht verbunden: zuerst auf dem Reiter Plots verbinden.</value></data>
   <data name="PecOff" xml:space="preserve"><value>PEC aus</value></data>
   <data name="HintPecButton" xml:space="preserve"><value>Gewählte PEC-Kurve abspielen oder stoppen. Kurven werden im PEC-Reiter erstellt und gewählt.</value></data>
   <data name="HintPecNoCurve" xml:space="preserve"><value>Zuerst eine Kurve wählen: auf dem PEC-Reiter mit Tonight's PEC erstellen oder importieren.</value></data>
@@ -1346,7 +1346,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>{0} wird synchronisiert: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>So wird synchronisiert</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Die zu synchronisierende Kurve unter Kurven wählen. Die Schaltfläche wirkt auf sie.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Diagramme-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Plots-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>Unter Aufzeichnung diese Quelle wählen. Die Synchronisierung verwendet sie wie eine Aufzeichnung.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Eine halbe Umdrehung (schneller) oder eine Umdrehung (sicherer) wählen: eine Umdrehung bei einer Kurve, die fast nur eine glatte Welle ist, oder wenn eine halbe Umdrehung mehrere Lagen meldet. Kurve synchronisieren drücken.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Bis zum Ende nicht schwenken, die Nachführung nicht stoppen und die Montierung nicht berühren. Der Fortschrittsbalken zeigt den Stand; Stopp beendet ohne Änderung.</value></data>
@@ -2179,7 +2179,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Verbinden</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Verbindet diese Montierung oder trennt sie. Die Zahl zeigt, wie viele Programme sie nutzen.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Reiter</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Diagramme, Snap, 3D-Modell, PEC, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Plots, Snap, 3D, PEC, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Aktionen</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>Die Befehle der Montierung: GoTo, Parken und Entparken, Ausgangsposition suchen, Nachführung, Spiralsuche, Neu abgleichen und Stopp. Eine Schaltfläche ist grau, wenn diese Montierung den Befehl nicht ausführen kann.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2267,7 +2267,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>„Registrieren“ trägt die Treiber des Servers in Windows ein, damit Programme wie Planetariumssoftware sie in der ASCOM-Auswahl finden. Es verlangt die Zustimmung eines Administrators und lässt sich nicht benutzen, solange eine Montierung verbunden ist. „Registrierung prüfen“ zeigt in einem Dialog, was Windows für jeden Treiber gespeichert hat, und ändert nichts.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Speichern, Importieren und Exportieren</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>„Einstellungen speichern“ speichert jede Änderung auf der Seite, und „Änderungen verwerfen“ stellt das Gespeicherte wieder her. „Einstellungen importieren“ liest eine Einstellungsdatei, nachdem es gefragt hat; „Einstellungen exportieren“ speichert sie in eine Datei. „Supportpaket erstellen“ fasst die Einstellungen und die Protokolle der letzten zwei Tage in einer Zip-Datei zusammen, die Sie mit einer Frage schicken können.</value></data>
-  <data name="TourTopicChartsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Diagramme</value></data>
+  <data name="TourTopicChartsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Plots</value></data>
   <data name="TourTopicStatsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Statistik</value></data>
   <data name="TourChartsKindsTitle" xml:space="preserve"><value>Zwei Diagramme</value></data>
   <data name="TourChartsKindsBody" xml:space="preserve"><value>„Positionen“ zeichnet, wohin die Montierung zeigt, Achse für Achse, während sie sich bewegt. „Impulse“ zeichnet die Nachführimpulse, die die Montierung erreichen, mit der Länge jedes Impulses, und die Führung von PHD2, wenn es verbunden ist.</value></data>
@@ -2292,7 +2292,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSnapProgressBody" xml:space="preserve"><value>Der Balken und die Zahl darunter zeigen, wie viele Aufnahmen von den gewünschten gemacht sind. Meldet der Anschluss einen Fehler, steht er darunter.</value></data>
   <data name="TourSnapOptionsTitle" xml:space="preserve"><value>Snap-Optionen</value></data>
   <data name="TourSnapOptionsBody" xml:space="preserve"><value>Diese Taste dreht die Karte zu ihren Einstellungen um: für jeden Anschluss die Belichtung, die Wiederholungen, die Pause und ob und wie oft gedithert wird. Dithern bewegt den Leitstern zwischen den Aufnahmen etwas, über PHD2; darum stehen dort auch dessen Adresse, die Größe der Bewegung und die Beruhigungszeit. Dieselbe Taste dreht die Karte zurück.</value></data>
-  <data name="TourTopicModelTab" xml:space="preserve"><value>So funktioniert die Registerkarte 3D-Modell</value></data>
+  <data name="TourTopicModelTab" xml:space="preserve"><value>So funktioniert die Registerkarte 3D</value></data>
   <data name="TourModelViewTitle" xml:space="preserve"><value>Die Montierung in 3D</value></data>
   <data name="TourModelViewBody" xml:space="preserve"><value>Die Montierung, wie sie jetzt steht, und mit ihr bewegt. Ziehen dreht die Ansicht, Scrollen zoomt, und Verschieben bewegt sie im Fenster. Solange das Modell lädt, sagt ein Hinweis das.</value></data>
   <data name="TourModelCoordsTitle" xml:space="preserve"><value>Die Koordinaten</value></data>
@@ -2767,7 +2767,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Rückfragen und Tasten</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Ob vor dem Parken oder der Suche nach Home nachgefragt wird, ob beim Verbinden nach der Home-Position gefragt wird, ob die Richtungstasten während einer Zielfahrt gesperrt sind, und wie oft die Alt-Az-Position aktualisiert wird.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Sichtbare Reiter</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Diagramme, Snap, 3D-Modell, Statistik, PEC und Polar. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC und Polar. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Sprache</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Schaltet gesprochene Ansagen für diese Montierung ein, mit dem Wort vor jeder Ansage, den Arten von Ansagen sowie der Stimme und ihrer Lautstärke. „Stimme testen“ spricht ein Beispiel.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Grenzen</value></data>
@@ -2859,7 +2859,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Ergänzt die Refraktion bei synchronisierten Zielen, die sie noch nicht enthielten. Ausschalten, wenn die Plate-Solving-App sie bereits korrigiert</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Unsicherheit manueller Synchronisierungen, Bogensekunden</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Für Synchronisierungen, die hier oder am Telefon nach Zentrieren nach Augenmaß erfolgen. Für Client-Programme gilt der andere Wert</value></data>
-  <data name="TabChart" xml:space="preserve"><value>Diagramm</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Plots</value></data>
   <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Punkte</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Sichtbar, solange der Pointing-Modell-Schalter des Servers eingeschaltet ist</value></data>
