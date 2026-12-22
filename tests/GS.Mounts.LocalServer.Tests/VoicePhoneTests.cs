@@ -64,7 +64,8 @@ public sealed class VoicePhoneTests : IDisposable
         _slots[3].Connect(MountPanel.PhoneClient);
 
         _slots[3].Announce(MountAnnouncement.Synced);
-        SessionHarness.Until(() => !_speaker.Said.IsEmpty, "the phone's announcement");
+        // Connecting is announced too, and speech is queued: wait for this one, so that nothing is still to come.
+        SessionHarness.Until(() => _speaker.Said.Any(s => s.Contains("synced")), "the phone's announcement");
 
         _speaker.Said.Clear();
         _h.Settings.UpdateSlot(3, s => s with { VoiceWhenPhoneOnly = false });
