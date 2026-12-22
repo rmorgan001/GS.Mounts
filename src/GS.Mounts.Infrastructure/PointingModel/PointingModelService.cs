@@ -857,7 +857,7 @@ public sealed class PointingModelService : IDisposable
         };
         _records.Add(record);
         const double degrees = 180 / Math.PI;
-        Line($"measurement|id={Short(record.Id)}|ha={record.HourAngle * degrees:F3}|dec={record.Declination * degrees:F3}|dh={deltaHourAngle * ArcsecPerRadian:F1}|dd={deltaDeclination * ArcsecPerRadian:F1}|flipped={record.Flipped}|sigma={sigma:F0}|alt={Altitude(record):F1}|refraction={refraction?.AppliedArcsec ?? 0:F1}|miss={(prediction is { } p ? Math.Sqrt(p.Error[0] * p.Error[0] + p.Error[1] * p.Error[1]) : double.NaN):F1}|inclusion={record.Inclusion}");
+        Line($"measurement|id={Short(record.Id)}|ha={record.HourAngle * degrees:F3}|dec={record.Declination * degrees:F3}|dh={deltaHourAngle * ArcsecPerRadian:F1}|dd={deltaDeclination * ArcsecPerRadian:F1}|flipped={record.Flipped}|coast={capture.CoastArcsec:F1}|sigma={sigma:F0}|alt={Altitude(record):F1}|refraction={refraction?.AppliedArcsec ?? 0:F1}|miss={(prediction is { } p ? Math.Sqrt(p.Error[0] * p.Error[0] + p.Error[1] * p.Error[1]) : double.NaN):F1}|inclusion={record.Inclusion}");
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
         if (prediction is { } made)
         {

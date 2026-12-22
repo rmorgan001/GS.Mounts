@@ -87,13 +87,15 @@ public sealed class SyncCaptureTests
         SyncCapture? seen = null;
         h.Layer.SyncCaptured += (_, capture) => seen = capture;
         var target = h.At(1, 30);
+        // As the sync arrives: it goes on to wait for the axes to come to rest.
+        var arrived = h.Lst();
 
         h.Layer.SyncToCoordinates(target);
 
         seen.ShouldNotBeNull();
         seen.Client.ShouldBe(target);
         seen.Topocentric.RightAscensionHours.ShouldBe(target.RightAscensionHours, 1e-9);
-        seen.SiderealHours.ShouldBe(h.Lst(), 1e-6);
+        seen.SiderealHours.ShouldBe(arrived, 1e-6);
         seen.Utc.ShouldBe(h.Clock.Time.GetUtcNow(), TimeSpan.FromSeconds(10));
         var stillThere = h.Geometry.MountToApp(h.Position());
         seen.Raw.Axis1Degrees.ShouldBe(stillThere.Axis1Degrees, 0.1);

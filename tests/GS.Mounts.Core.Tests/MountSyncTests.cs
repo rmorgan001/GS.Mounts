@@ -35,7 +35,21 @@ public sealed class MountSyncTests
         public bool NeverStops { get; set; }
         private bool _setFaulted;
 
+        /// <summary>Reads for which the first axis goes on moving a little.</summary>
+        public int CoastReads { get; set; }
+
         public AxisPosition Position => new(Degrees[0], Degrees[1]);
+
+        public AxisPosition Read()
+        {
+            // The read as the sync arrives, before anything is stopped, is not part of the running down.
+            if (CoastReads > 0 && Calls.Contains("stop Axis1"))
+            {
+                CoastReads--;
+                Degrees[0] += 0.0003;
+            }
+            return Position;
+        }
         public long StepsPerRevolution(Axis axis) => Steps;
         public void Stop(Axis axis, bool instant) => Calls.Add($"stop {axis}");
         public AxisStatus GetAxisStatus(Axis axis) => new(false, !NeverStops, true);
@@ -70,7 +84,7 @@ public sealed class MountSyncTests
         {
             Geometry = new AxisGeometry(new GeometryOptions(mode, latitude));
             Tracking = tracking ?? mode != AlignmentMode.AltAz;
-            Sync = new MountSync(Geometry, Mount, () => Mount.Position,
+            Sync = new MountSync(Geometry, Mount, Mount.Read,
                 operation => { if (Parked) throw new MountParkedException(operation); },
                 () => Tracking,
                 on => { Tracking = on; Mount.Calls.Add(on ? "tracking on" : "tracking off"); },
@@ -139,6 +153,38 @@ public sealed class MountSyncTests
         f.PointAt(-0.1, 20);
 
         Should.NotThrow(() => f.Sync.ToEquatorial(At(0.1, 20), Lst));
+    }
+
+    // A real controller can say it has stopped while the axis that was tracking is still running down.
+    [Fact]
+    public void A_sync_waits_for_an_axis_that_runs_on_after_the_mount_says_it_has_stopped()
+    {
+        var f = new Fixture();
+        f.PointAt(2, 20);
+        var rest = f.Mount.Degrees[0] + 3 * 0.0003;
+        f.Mount.CoastReads = 3;
+        var written = new List<CounterWrite>();
+        f.Sync.Counters.Written = written.Add;
+        SyncCapture? capture = null;
+        f.Sync.Captured = c => capture = c;
+
+        f.Sync.ToEquatorial(At(2, 21), Lst);
+
+        written[0].StepsBefore.ShouldBe(f.Sync.Counters.Steps(Axis.Axis1, rest));
+        // What it ran on by after saying it had stopped, for the log. The first of the reads came before the stop wait.
+        capture!.CoastArcsec.ShouldBe(2 * 0.0003 * 3600, 1e-6);
+    }
+
+    [Fact]
+    public void A_sync_is_refused_if_the_position_never_comes_to_rest()
+    {
+        var f = new Fixture();
+        f.PointAt(2, 20);
+        f.Mount.CoastReads = int.MaxValue;
+
+        Should.Throw<SlewException>(() => f.Sync.ToEquatorial(At(2, 21), Lst));
+
+        f.Mount.Calls.ShouldNotContain("set Axis1");
     }
 
     [Fact]

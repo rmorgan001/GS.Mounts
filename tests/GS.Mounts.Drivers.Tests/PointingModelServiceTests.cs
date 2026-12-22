@@ -1005,6 +1005,7 @@ public sealed class PointingModelServiceTests : IDisposable
         lock (lines) read = [.. lines];
         read.Count(l => l.StartsWith("measurement|")).ShouldBe(2);
         read.First(l => l.StartsWith("measurement|")).ShouldContain("|dh=");
+        read.First(l => l.StartsWith("measurement|")).ShouldContain("|coast=0.0|");
         read.ShouldContain(l => l.StartsWith("exclusion|") && l.Contains("Included->Duplicate"));
         read.ShouldContain(l => l.StartsWith("integrity|Valid->Uncertain|reason="));
         read.ShouldContain(l => l.StartsWith("frame|start|reason=test|"));

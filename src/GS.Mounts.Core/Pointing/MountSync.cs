@@ -57,6 +57,8 @@ public sealed class MountSync(
     public Action<SyncCapture>? Captured { get; set; }
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
+    // Less than an axis moves between two reads at the sidereal rate, and more than a step or two of a stationary one.
+    private const double AtRestDegrees = 0.0001;
     private readonly TimeSpan _stopTimeout = stopTimeout ?? TimeSpan.FromSeconds(5);
 
     /// <summary>Syncs to topocentric equatorial coordinates. Tracking must be on.</summary>
@@ -113,7 +115,7 @@ public sealed class MountSync(
         if (restoreTracking) setTracking(false);
         StopAxes();
         // Read again: the mount may have moved while it was stopping, and this is what an undo returns to.
-        var stopped = position();
+        var stopped = Settled(out var coasted);
         Redefine(() =>
         {
             Counters.Write(Axis.Axis1, target.Axis1Degrees, stopped.Axis1Degrees);
@@ -128,8 +130,29 @@ public sealed class MountSync(
                 throw;
             }
         });
-        if (capture is not null) Captured?.Invoke(capture(current));
+        if (capture is not null) Captured?.Invoke(capture(current) with { CoastArcsec = coasted * 3600 });
         if (restoreTracking) setTracking(true);
+    }
+
+    // A mount may say it has stopped while an axis is still running down, and a position read then is out of date by the
+    // time the counters are written. So the axes are read until two reads agree.
+    private AxisPosition Settled(out double coasted)
+    {
+        var first = position();
+        var last = first;
+        for (var waited = TimeSpan.Zero; ; waited += PollInterval)
+        {
+            if (!pause(PollInterval, CancellationToken.None)) throw new OperationCanceledException();
+            var next = position();
+            if (Apart(next.Axis1Degrees, last.Axis1Degrees) < AtRestDegrees
+                && Apart(next.Axis2Degrees, last.Axis2Degrees) < AtRestDegrees)
+            {
+                coasted = Math.Max(Apart(next.Axis1Degrees, first.Axis1Degrees), Apart(next.Axis2Degrees, first.Axis2Degrees));
+                return next;
+            }
+            if (waited >= _stopTimeout) throw new SlewException(SlewFailure.TimedOut, "The axes did not come to rest for the sync");
+            last = next;
+        }
     }
 
     // A sync corrects where a German mount already is. With the counterweight up, past where a slew would put it, a
