@@ -129,6 +129,19 @@ public sealed class MountStateService : IMountStateService, IDisposable
     /// <inheritdoc />
     public event EventHandler<MountSnapshot>? Changed;
 
+    /// <summary>
+    /// The mount's position jumped further than its rate could have taken it, and enough reads agree it is there now, with no
+    /// counter write that went through the pointing layer to explain it (a write there resets the check): the rate test of the
+    /// pointing model (spec section 3.1). Raised on the polling thread, with the position the mount is at.
+    /// </summary>
+    public event EventHandler<AxisPosition>? PositionJumped;
+
+    /// <summary>
+    /// A good position the mount reported, measured after the last time the counters were redefined: the pointing model unwraps the
+    /// counters across their rollover from these. Raised on the polling thread.
+    /// </summary>
+    public event EventHandler<AxisPosition>? PositionRead;
+
     private PointingLayer Layer => _layer ?? throw new InvalidOperationException("No pointing layer is attached");
 
     /// <summary>
@@ -239,7 +252,12 @@ public sealed class MountStateService : IMountStateService, IDisposable
             }
             try
             {
-                if (sample.Quality == PositionQuality.Good) Layer.Update(sample.Position, sample.SentTicks);
+                if (sample.Quality == PositionQuality.Good)
+                {
+                    Layer.Update(sample.Position, sample.SentTicks);
+                    // One measured before the counters were redefined would be taken for motion by the one who unwraps them.
+                    if (!Layer.RedefiningPositions && sample.SentTicks >= Layer.PositionsChangedTimestamp) PositionRead?.Invoke(this, sample.Position);
+                }
                 else Layer.UpdateWithoutPosition();
             }
             catch (Exception e)
@@ -311,7 +329,17 @@ public sealed class MountStateService : IMountStateService, IDisposable
             if (verdict is null) return sample with { Quality = PositionQuality.Held };
             if (verdict == PositionVerdict.Unconfirmed && read < FreshReads) continue;
             if (verdict == PositionVerdict.ConfirmedJump)
+            {
                 System.Diagnostics.Trace.TraceWarning("The position jumped and stayed: {0}", sample.Position);
+                try
+                {
+                    PositionJumped?.Invoke(this, sample.Position);
+                }
+                catch (Exception e)
+                {
+                    System.Diagnostics.Trace.TraceError("Telling of a jump in the position: {0}", e.Message);
+                }
+            }
             if (verdict == PositionVerdict.Rejected)
                 System.Diagnostics.Trace.TraceWarning("Position rejected: {0}", sample.Position);
             return sample with

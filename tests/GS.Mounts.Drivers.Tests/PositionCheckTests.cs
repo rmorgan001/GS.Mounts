@@ -111,6 +111,57 @@ public sealed class PositionCheckTests : IDisposable
     }
 
     [Fact]
+    public void A_position_that_three_reads_agree_on_is_reported_once_as_a_jump_for_the_rate_test()
+    {
+        var jumps = new List<AxisPosition>();
+        _state.PositionJumped += (_, at) => jumps.Add(at);
+        Poll();
+        _axis1 = 60;
+
+        Poll();
+        Poll();
+        jumps.ShouldBeEmpty("two reads are not yet agreement, and the mount has not been taken at its word");
+        Poll();
+        Poll();
+
+        jumps.Count.ShouldBe(1);
+        jumps[0].Axis1Degrees.ShouldBe(60, 1e-6);
+    }
+
+    [Fact]
+    public void Every_good_read_is_passed_on_to_unwrap_the_counters_and_a_wrong_one_is_not()
+    {
+        var reads = new List<AxisPosition>();
+        _state.PositionRead += (_, at) => reads.Add(at);
+        Poll();
+        _axis1 = 40;
+        Poll();
+        _axis1 = null;
+        Poll();
+
+        reads.Select(r => Math.Round(r.Axis1Degrees)).ShouldBe([90, 90]);
+    }
+
+    [Fact]
+    public void A_single_wrong_read_and_a_sync_are_not_jumps()
+    {
+        var jumps = 0;
+        _state.PositionJumped += (_, _) => jumps++;
+        _h.Layer.Tracking = true;
+        Poll();
+        _axis1 = 40;
+        Poll();
+        _axis1 = null;
+        Poll();
+
+        _h.Layer.SyncToCoordinates(_h.At(-3, 70));
+        Poll();
+        Poll();
+
+        jumps.ShouldBe(0);
+    }
+
+    [Fact]
     public void A_position_asked_for_afresh_is_not_one_wrong_read()
     {
         Poll();

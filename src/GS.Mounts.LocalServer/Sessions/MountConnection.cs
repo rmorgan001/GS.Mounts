@@ -342,6 +342,10 @@ internal sealed class MountConnection : IDisposable
         _mount = mount;
         state.Changed += (_, s) => mount.Speeds.Add(
             s, layer.Options.BaseRates.For(s.TrackingRate), layer.Options.Geometry.Mode == AlignmentMode.AltAz);
+        // The pointing model unwraps the counters across their rollover from every good read, and takes a jump that no counter write
+        // explains as the frame being no longer certain (the rate test, spec section 3.1).
+        state.PositionRead += (_, at) => PointingModel?.Observe(at);
+        state.PositionJumped += (_, at) => PointingModel?.PositionJumped(at);
         if (driver is ISupplyVoltage supply)
         {
             var asking = _services.Time.CreateTimer(

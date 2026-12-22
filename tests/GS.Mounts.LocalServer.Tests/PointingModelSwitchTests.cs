@@ -97,6 +97,25 @@ public sealed class PointingModelSwitchTests : IDisposable
     }
 
     [Fact]
+    public async Task A_counter_write_the_pointing_layer_never_saw_is_caught_by_the_rate_test_and_the_frame_goes_uncertain()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var model = _h.Slots[1].Mount.PointingModel!;
+        await model.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        model.Result!.Integrity.ShouldBe(FrameIntegrity.Valid);
+
+        // The controller loses power: its counters read zero where the axes are, and nothing came through the layer.
+        _h.Simulator.Controller(1).SlipClutch(1, 0); // makes sure the controller is advanced to now
+        _h.Simulator.Controller(1).LosePower();
+        var until = DateTime.UtcNow.AddSeconds(15);
+        while (model.Result!.Integrity == FrameIntegrity.Valid && DateTime.UtcNow < until) await Task.Delay(100);
+
+        model.Result!.Integrity.ShouldBe(FrameIntegrity.Uncertain);
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
     public void Switching_off_again_takes_the_action_away_at_once()
     {
         Switch(true);

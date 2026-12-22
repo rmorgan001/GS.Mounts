@@ -56,6 +56,8 @@ public sealed class PointingModelService : IDisposable
     private bool _patternOn;
     private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
+    private DateTimeOffset _observeSavedAt = DateTimeOffset.MinValue;
+    private static readonly TimeSpan ObserveSaveEvery = TimeSpan.FromSeconds(30);
     private bool _fitDirty;
     private volatile PointingModelResult? _result;
     private int _disposed;
@@ -167,7 +169,31 @@ public sealed class PointingModelService : IDisposable
         var counts = Counts(mount);
         _frame.Observe(0, counts[0]);
         _frame.Observe(1, counts[1]);
+        // Tracking moves the counts all the time: saving them at every read would write a file at the poll rate.
+        var now = _time.GetUtcNow();
+        if (now - _observeSavedAt < ObserveSaveEvery) return;
+        _observeSavedAt = now;
         _frameDirty = true;
+    });
+
+    /// <summary>
+    /// The rate test (spec section 3.1): the mount's position jumped further than its rate could have taken it, and stayed there,
+    /// with no counter write that came through the pointing layer to explain it. Something wrote the controller's counters on its
+    /// own, or the mount was turned by hand, so nothing says the frame's reference holds. The jump is taken as motion, so that the
+    /// reads after it do not jump again, and the frame is Uncertain until resolved.
+    /// </summary>
+    /// <param name="mount">Where the mount is after the jump.</param>
+    public void PositionJumped(AxisPosition mount) => Post(() =>
+    {
+        if (_frame is null) return;
+        var counts = Counts(mount);
+        _frame.Observe(0, counts[0]);
+        _frame.Observe(1, counts[1]);
+        _frameDirty = true;
+        if (_frame.Integrity != FrameIntegrity.Valid) return;
+        _frame.MarkUncertain();
+        Raise("RateTest|The mount's position jumped with no counter write seen; the frame is uncertain");
+        Publish();
     });
 
     /// <summary>The mount has gone: remembers whether it was left in an orderly way (parked, or disconnected in order) for the next connect.</summary>

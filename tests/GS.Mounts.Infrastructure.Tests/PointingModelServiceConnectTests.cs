@@ -195,6 +195,47 @@ public sealed class PointingModelServiceConnectTests : IDisposable
     }
 
     [Fact]
+    public async Task A_jump_in_the_position_that_no_counter_write_explains_makes_the_frame_uncertain_once()
+    {
+        var service = Service();
+        var notices = new List<string>();
+        service.Notice += (_, text) => notices.Add(text);
+        service.Connect(_park, false);
+        service.Observe(new AxisPosition(10.1, 20));
+
+        service.PositionJumped(new AxisPosition(40, 20));
+        service.PositionJumped(new AxisPosition(41, 20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+
+        Integrity(service).ShouldBe(FrameIntegrity.Uncertain);
+        notices.Count(n => n.StartsWith("RateTest|")).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_jump_is_taken_into_the_raw_position_so_that_the_reads_after_it_do_not_jump_again()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+
+        service.PositionJumped(new AxisPosition(40, 20));
+        service.Observe(new AxisPosition(40.01, 20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+
+        service.Result!.Integrity.ShouldBe(FrameIntegrity.Uncertain);
+    }
+
+    [Fact]
+    public async Task A_jump_before_connect_is_ignored()
+    {
+        var service = Service();
+
+        service.PositionJumped(new AxisPosition(40, 20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+
+        service.Result.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Events_before_connect_are_ignored_and_a_dispose_is_safe_twice()
     {
         var service = Service();
