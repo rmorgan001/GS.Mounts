@@ -388,6 +388,7 @@ internal sealed class MountConnection : IDisposable
                     StepsPerRevolution = [actuator.StepsPerRevolution(Axis.Axis1), actuator.StepsPerRevolution(Axis.Axis2)]
                 }, _services.Settings.GetSlot(_slot).Polar.PointingModel), _services.Time);
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
+                service.Detail += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
                 service.ModelChanged += (_, id) => SaveActiveModel(id);
@@ -462,7 +463,15 @@ internal sealed class MountConnection : IDisposable
         return fit is null
             ? $"PointingModel|frame|{result.FrameId}|integrity={result.Integrity}|n={result.Included}"
             : string.Create(CultureInfo.InvariantCulture,
-                $"PointingModel|fit|n={fit.MeasurementCount}|rank={fit.DataRank}|cond={fit.ConditionNumber:F1}|rms={fit.RmsArcsec:F1}|status={fit.Status}|integrity={result.Integrity}");
+                $"PointingModel|fit|n={fit.MeasurementCount}|rank={fit.DataRank}|cond={fit.ConditionNumber:F1}|rms={fit.RmsArcsec:F1}|status={fit.Status}|integrity={result.Integrity}|{Terms(fit)}");
+    }
+
+    // Each term and its standard error in arcseconds; one the data do not determine is marked with a question mark.
+    private static string Terms(GS.Mounts.PointingModel.Models.PointingFitResult fit)
+    {
+        string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+        return string.Join("|", names.Select((name, i) => string.Create(CultureInfo.InvariantCulture,
+            $"{name}={fit.Terms[i]:F1}{(fit.Determined[i] ? "" : "?")}±{fit.StandardErrors[i]:F1}")));
     }
 
     // Each dither has a connection of its own, as GSServer's Snap tab has.

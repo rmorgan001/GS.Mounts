@@ -107,6 +107,9 @@ public sealed class PointingModelService : IDisposable
     /// <summary>Something worth a line in the log: a frame started or given up, a file that could not be read. Raised on the worker thread.</summary>
     public event EventHandler<string>? Notice;
 
+    /// <summary>A line for the log, for working out afterwards what the model did and why (spec section 12.5). Raised on the worker thread.</summary>
+    public event EventHandler<string>? Detail;
+
     /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
     public event EventHandler<string>? StorageWarning;
 
@@ -416,7 +419,7 @@ public sealed class PointingModelService : IDisposable
         _frame.Observe(1, counts[1]);
         _frameDirty = true;
         if (_frame.Integrity != FrameIntegrity.Valid) return;
-        _frame.MarkUncertain();
+        Doubt("positionJumped");
         Raise("RateTest|The mount's position jumped with no counter write seen; the frame is uncertain");
         Publish();
     });
@@ -468,6 +471,7 @@ public sealed class PointingModelService : IDisposable
     public void Retire() => Post(() =>
     {
         if (_frame is null) return;
+        _why = "retired";
         _frame.MarkInvalid();
         _storage.SaveFrame(_frame.Snapshot());
         _frameDirty = false;
@@ -568,13 +572,13 @@ public sealed class PointingModelService : IDisposable
             // The counters were reset: they carry no motion, so the reference stays and the frame is Uncertain.
             _frame.Rebase(0, counts[0]);
             _frame.Rebase(1, counts[1]);
-            _frame.MarkUncertain();
+            Doubt("countersRebased");
         }
         else
         {
             _frame.Observe(0, counts[0]);
             _frame.Observe(1, counts[1]);
-            if (!(saved.CleanExit && lostPower == false && !moved)) _frame.MarkUncertain();
+            if (!(saved.CleanExit && lostPower == false && !moved)) Doubt(moved ? "movedWhileClosed" : lostPower != false ? "powerNotKnown" : "notClosedCleanly");
         }
 
         Refit(); // so that a sync straight after connect is predicted by the model the frame had
@@ -593,6 +597,7 @@ public sealed class PointingModelService : IDisposable
     {
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
+        Line($"frame|start|reason={reason}|frame={Short(_frame.FrameId)}");
         ResetDerived();
         RefreshHistory();
         _drift = [];
@@ -600,6 +605,20 @@ public sealed class PointingModelService : IDisposable
         if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
         Publish();
     }
+
+    // Why the integrity last changed, and what it was when last published.
+    private string _why = "";
+    private (Guid Frame, FrameIntegrity Integrity)? _seen;
+
+    private void Doubt(string why)
+    {
+        _why = why;
+        _frame!.MarkUncertain();
+    }
+
+    private void Line(FormattableString line) => Detail?.Invoke(this, FormattableString.Invariant(line));
+
+    private static string Short(Guid id) => id.ToString("N")[..8];
 
     private void OnWrite(CounterWrite write)
     {
@@ -613,7 +632,7 @@ public sealed class PointingModelService : IDisposable
         // The controller may have been written: nothing says where it points now.
         if (_frame is null) return;
         _frame.ClearWrites();
-        _frame.MarkUncertain();
+        Doubt("counterWriteFailed");
         _frameDirty = true;
         Publish();
     }
@@ -626,7 +645,7 @@ public sealed class PointingModelService : IDisposable
         var frame = _frame;
         if (!frame.TryRawAtSync(Counts(capture.Mount), out var raw))
         {
-            frame.MarkUncertain();
+            Doubt("unseenCounterWrite");
             Raise("A sync was not recorded: its counter writes were not seen");
             Publish();
             return;
@@ -670,6 +689,8 @@ public sealed class PointingModelService : IDisposable
             Refraction = refraction,
         };
         _records.Add(record);
+        const double degrees = 180 / Math.PI;
+        Line($"measurement|id={Short(record.Id)}|ha={record.HourAngle * degrees:F3}|dec={record.Declination * degrees:F3}|dh={deltaHourAngle * ArcsecPerRadian:F1}|dd={deltaDeclination * ArcsecPerRadian:F1}|flipped={record.Flipped}|sigma={sigma:F0}|alt={Altitude(record):F1}|refraction={refraction?.AppliedArcsec ?? 0:F1}|miss={(prediction is { } p ? Math.Sqrt(p.Error[0] * p.Error[0] + p.Error[1] * p.Error[1]) : double.NaN):F1}|inclusion={record.Inclusion}");
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
         if (prediction is { } made)
         {
@@ -734,6 +755,7 @@ public sealed class PointingModelService : IDisposable
         var record = _records[index];
         if (record.Inclusion == inclusion && record.Pinned == pinned) return;
         _records[index] = record with { Inclusion = inclusion, Pinned = pinned };
+        Line($"exclusion|id={Short(record.Id)}|{record.Inclusion}->{inclusion}|pinned={pinned}");
         var change = new MeasurementRecord
         {
             Id = Guid.NewGuid(), Utc = _time.GetUtcNow(), FrameId = record.FrameId, Changes = record.Id, Inclusion = inclusion, Pinned = pinned,
@@ -772,7 +794,7 @@ public sealed class PointingModelService : IDisposable
                 SetInclusion(index, Inclusion.Provisional, pinned: false);
         }
 
-        _frame!.MarkUncertain();
+        Doubt("moveDetected");
         _fitDirty = true;
         AskAboutMove();
     }
@@ -849,6 +871,7 @@ public sealed class PointingModelService : IDisposable
         for (var i = 0; i < _records.Count; i++)
             if (waiting.Contains(_records[i]))
                 SetInclusion(i, Inclusion.Included, _records[i].Pinned);
+        _why = "confirmed";
         _frame!.MarkValid();
         _movePrompt = false;
         _moveDisagreeing = 0;
@@ -1075,6 +1098,9 @@ public sealed class PointingModelService : IDisposable
             NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
         };
         _result = result;
+        if (_seen is { } before && before.Frame == _frame.FrameId && before.Integrity != _frame.Integrity)
+            Line($"integrity|{before.Integrity}->{_frame.Integrity}|reason={_why}|frame={Short(_frame.FrameId)}");
+        _seen = (_frame.FrameId, _frame.Integrity);
         ResultChanged?.Invoke(this, result);
     }
 

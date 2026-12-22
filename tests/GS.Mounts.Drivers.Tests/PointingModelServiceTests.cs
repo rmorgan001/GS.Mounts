@@ -913,6 +913,30 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_log_has_a_line_for_each_sync_each_exclusion_each_new_frame_and_each_change_of_integrity()
+    {
+        var lines = new List<string>();
+        _service.Detail += (_, line) => { lock (lines) lines.Add(line); };
+        Sync(-3.0, 20, false);
+        Sync(-3.0, 20, false);
+        await Settled();
+        _service.Disconnect(orderly: false);
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+        await Settled();
+        _service.NewFrame("test");
+        await Settled();
+
+        string[] read;
+        lock (lines) read = [.. lines];
+        read.Count(l => l.StartsWith("measurement|")).ShouldBe(2);
+        read.First(l => l.StartsWith("measurement|")).ShouldContain("|dh=");
+        read.ShouldContain(l => l.StartsWith("exclusion|") && l.Contains("Included->Duplicate"));
+        read.ShouldContain(l => l.StartsWith("integrity|Valid->Uncertain|reason="));
+        read.ShouldContain(l => l.StartsWith("frame|start|reason=test|"));
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

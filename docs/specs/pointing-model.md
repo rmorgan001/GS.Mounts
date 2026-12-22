@@ -724,6 +724,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Moved to its own tab.** The pointing model card is on the mount’s **Points** tab (`PointsTab`), no longer the Polar tab; the tab shows while the server switch is on and can be hidden in Setup. The drift card’s cross-check stays on Polar.
 
+**Diagnostic log built** (section 12.5; `PointingModelService.Detail`). Information lines `PointingModel|measurement|…`, `exclusion|…`, `frame|start|…` and `integrity|old->new|reason=…`, and the six terms with standard errors on the fit line. **Not built:** the `file|…` lines beyond the storage warnings already raised.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).
