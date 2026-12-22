@@ -2415,6 +2415,12 @@
   <data name="PmExclude" xml:space="preserve"><value>搁置</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>重新将此次同步用于拟合，并且不论之后的检查结果如何都保留</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>让此次同步不参与拟合；它仍保留在记录中</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>连续两次同步在同一方向上偏离了模型。是赤道仪被移动或重新对准了，还是望远镜被更换或重新安装了？</value></data>
+  <data name="PmMoveMoved" xml:space="preserve"><value>已移动或重新对准</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>望远镜已更换</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>从这里开始新的基准：旧的保留，且不会与新的一起拟合</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>从这里开始新的基准：这已不是旧基准所测量的那台望远镜</value></data>
+  <data name="PmMoveUnavailable" xml:space="preserve"><value>移动检测不可用：模型尚未拟合</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

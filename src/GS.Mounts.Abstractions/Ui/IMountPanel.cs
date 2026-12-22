@@ -357,6 +357,9 @@ public interface IMountPanel
     /// <summary>The pole was adjusted by hand: the pointing model starts a new frame, since MA and ME have changed.</summary>
     void PointingPoleAdjusted() { }
 
+    /// <summary>Answers the pointing model's move prompt: the mount moved or was re-aligned, or the telescope changed. Either starts a new frame.</summary>
+    void PointingMoveAnswer(bool telescopeChanged) { }
+
     /// <summary>Includes a measurement the pointing model set aside (it is then kept against every later check), or sets one aside.</summary>
     void PointingSetIncluded(Guid id, bool include) { }
 

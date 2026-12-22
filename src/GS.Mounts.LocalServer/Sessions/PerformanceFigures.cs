@@ -96,6 +96,8 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
                 standardErrorArcsec = double.IsFinite(fit.StandardErrors[i]) ? Math.Round(fit.StandardErrors[i], 2) : (double?)null,
                 determined = fit.Determined[i]
             }).ToArray(),
+            moveDetection = result.Move.On,
+            movePrompt = result.Move.Prompt,
             suspect = result.Suspect != GS.Mounts.PointingModel.Models.SuspectReason.None,
             suspectReason = result.Suspect == GS.Mounts.PointingModel.Models.SuspectReason.None ? null : result.Suspect.ToString(),
             polarTrusted = result.Polar.Reached,

@@ -305,6 +305,141 @@ public sealed class PointingModelServiceTests : IDisposable
         result.Provisional.ShouldBe(0);
     }
 
+    // Twelve good syncs, then the mount slips by half a degree and the next two syncs show it.
+    private async Task<PointingModelResult> AfterAClutchSlip()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(12)) Sync(hours, dec, flipped);
+        await Settled();
+        _hidden[0] = 0.5;
+        foreach (var (hours, dec, flipped) in Targets.Skip(12).Take(2)) Sync(hours, dec, flipped);
+        return await Settled();
+    }
+
+    [Fact]
+    public async Task A_sound_model_never_asks_about_a_move_and_says_move_detection_is_on()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        result.Move.On.ShouldBeTrue();
+        result.Move.Prompt.ShouldBeFalse();
+        _notices.ShouldContain("MoveDetection|On");
+        _notices.ShouldNotContain(n => n.Contains("Move detected"));
+    }
+
+    [Fact]
+    public async Task Two_syncs_that_miss_in_one_direction_make_the_reference_uncertain_and_ask_whether_the_mount_moved()
+    {
+        var result = await AfterAClutchSlip();
+
+        result.Move.Prompt.ShouldBeTrue();
+        result.Integrity.ShouldBe(FrameIntegrity.Uncertain);
+        result.Included.ShouldBe(12, "the two that showed the move wait with the next ones");
+        result.Provisional.ShouldBe(2);
+        result.Move.On.ShouldBeFalse();
+        _notices.Count(n => n.Contains("Move detected")).ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData(false, "(moved)")]
+    [InlineData(true, "(telescopeChanged)")]
+    public async Task Answering_the_prompt_starts_a_new_frame_and_the_old_one_is_kept(bool telescopeChanged, string reason)
+    {
+        var before = await AfterAClutchSlip();
+
+        _service.AnswerMove(telescopeChanged);
+
+        var after = await Settled();
+        after.FrameId.ShouldNotBe(before.FrameId);
+        after.Move.Prompt.ShouldBeFalse();
+        after.Included.ShouldBe(0);
+        _notices.ShouldContain(n => n.Contains(reason));
+        (await _service.Measurements()).Count(r => r.FrameId == before.FrameId).ShouldBe(14);
+    }
+
+    [Fact]
+    public async Task An_unanswered_prompt_starts_a_new_frame_after_two_more_syncs_that_disagree()
+    {
+        var before = await AfterAClutchSlip();
+
+        foreach (var (hours, dec, flipped) in Targets.Skip(14).Take(2)) Sync(hours, dec, flipped);
+
+        var after = await Settled();
+        after.FrameId.ShouldNotBe(before.FrameId);
+        after.Move.Prompt.ShouldBeFalse();
+        _notices.ShouldContain(n => n.Contains("started automatically"));
+    }
+
+    [Fact]
+    public async Task Syncs_that_agree_again_clear_the_prompt_and_keep_the_frame()
+    {
+        var before = await AfterAClutchSlip();
+        _hidden[0] = 0; // the mount went back, or the two syncs were two bad ones
+
+        foreach (var (hours, dec, flipped) in Targets.Skip(14).Take(2)) Sync(hours, dec, flipped);
+
+        var after = await Settled();
+        after.FrameId.ShouldBe(before.FrameId);
+        after.Move.Prompt.ShouldBeFalse();
+        after.Integrity.ShouldBe(FrameIntegrity.Valid);
+        // The two that showed the "move" rejoined, and the outlier check puts them on the list of suspects.
+        (after.Included + after.Outliers.Count(o => !o.Pinned)).ShouldBe(16);
+        after.Included.ShouldBeGreaterThanOrEqualTo(14);
+    }
+
+    [Fact]
+    public async Task While_the_model_is_not_fitted_a_move_raises_no_prompt_and_the_card_can_say_why()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(3)) Sync(hours, dec, flipped);
+        _hidden[0] = 1.0;
+
+        Sync(Targets[3].H, Targets[3].Dec, Targets[3].Flipped);
+
+        var result = await Settled();
+        result.Move.On.ShouldBeFalse();
+        result.Move.Prompt.ShouldBeFalse();
+        _notices.ShouldContain(n => n.StartsWith("MoveDetection|Off") && n.Contains("not yet fitted"));
+        _notices.ShouldNotContain(n => n.Contains("Move detected"));
+    }
+
+    // Five syncs in one band of declination on one pier side, so that the index-only fit leaves little of cone and polar error.
+    private static readonly (double H, double Dec, bool Flipped)[] Band = [(-3, 20, false), (-1, 25, false), (1, 22, false), (2, 24, false), (3, 21, false)];
+
+    [Fact]
+    public async Task A_frame_that_never_fitted_stays_after_a_break_when_two_syncs_agree_with_it()
+    {
+        foreach (var (hours, dec, flipped) in Band.Take(3)) Sync(hours, dec, flipped);
+        var before = (await Settled()).FrameId;
+        _service.Disconnect(orderly: false);
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+
+        foreach (var (hours, dec, flipped) in Band.Skip(3)) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+        result.FrameId.ShouldBe(before);
+        result.Integrity.ShouldBe(FrameIntegrity.Valid);
+        result.Included.ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task A_frame_that_never_fitted_gets_a_new_frame_when_the_syncs_after_the_break_are_stepped_off()
+    {
+        foreach (var (hours, dec, flipped) in Band.Take(3)) Sync(hours, dec, flipped);
+        var before = (await Settled()).FrameId;
+        _service.Disconnect(orderly: false);
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+        _hidden[0] = 0.3;
+
+        foreach (var (hours, dec, flipped) in Band.Skip(3)) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+        result.FrameId.ShouldNotBe(before);
+        _notices.ShouldContain(n => n.Contains("did not agree"));
+    }
+
     // Twelve good syncs, one the telescope was knocked for, and three more good ones.
     private async Task<PointingModelResult> WithOneWildSync()
     {

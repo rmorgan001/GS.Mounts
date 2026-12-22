@@ -49,6 +49,9 @@ public sealed class PointingModelOptions
     /// <summary>The fit's settings.</summary>
     public PointingFitSettings Fit { get; init; } = new();
 
+    /// <summary>The thresholds of move detection.</summary>
+    public MoveDetectionSettings Move { get; init; } = new();
+
     /// <summary>The thresholds of outlier detection.</summary>
     public OutlierSettings Outliers { get; init; } = new();
 

@@ -25,12 +25,18 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Fit">The latest fit of the included measurements, or null when there are none.</param>
 /// <param name="UpdatedUtc">When this snapshot was made.</param>
 /// <param name="Polar">Whether the polar terms may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
+/// <param name="Move">Whether move detection can run, and whether it is asking the person whether the mount moved (spec section 7.4).</param>
 /// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
 /// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
-    PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers);
+    PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move);
+
+/// <summary>Move detection as the card shows it.</summary>
+/// <param name="On">It can run: the model is Fitted and the reference is valid. Before that a miss cannot be told from an unfinished fit.</param>
+/// <param name="Prompt">Two syncs missed in one direction: the person is asked whether the mount moved or the telescope changed.</param>
+public sealed record MoveDetectionState(bool On, bool Prompt);
 
 /// <summary>A measurement that is set aside, or that the person kept against a flag.</summary>
 /// <param name="Id">The measurement.</param>

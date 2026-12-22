@@ -264,6 +264,8 @@ public sealed class MountPanel(
             Integrity = (PointingIntegrity)(int)result.Integrity,
             Included = result.Included,
             Provisional = result.Provisional,
+            MoveDetectionOn = result.Move.On,
+            MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,
             SuspectReason = result.Suspect == PointingModel.Models.SuspectReason.None ? "" : result.Suspect.ToString(),
             PolarTrusted = result.Polar.Reached,
@@ -277,6 +279,12 @@ public sealed class MountPanel(
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
                 name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
         };
+    }
+
+    public void PointingMoveAnswer(bool telescopeChanged)
+    {
+        Ui("PointingMoveAnswer");
+        session.ActiveOrNull?.PointingModel?.AnswerMove(telescopeChanged);
     }
 
     public void PointingSetIncluded(Guid id, bool include)

@@ -84,6 +84,12 @@ public sealed record PointingModelState
     /// <summary>What Measurement Trusted still needs, by name: Integrity, Measurements, PierSides, Span, Declination, Terms, Conditioning, Residual, Predictions, Drift, Suspect or Sessions.</summary>
     public IReadOnlyList<string> MeasurementMissing { get; init; } = [];
 
+    /// <summary>Move detection can run (spec section 7.4). Until the model is fitted a miss cannot be told from an unfinished fit.</summary>
+    public bool MoveDetectionOn { get; init; }
+
+    /// <summary>Two syncs missed in one direction: the person is asked whether the mount moved or the telescope changed.</summary>
+    public bool MovePrompt { get; init; }
+
     /// <summary>The measurements set aside or kept against a flag, oldest first.</summary>
     public IReadOnlyList<OutlierState> Outliers { get; init; } = [];
 

@@ -2415,6 +2415,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Mettre de côté</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Réutiliser cette synchronisation dans l’ajustement et la garder malgré les contrôles suivants</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Laisser cette synchronisation hors de l’ajustement ; elle reste dans l’enregistrement</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Deux synchronisations de suite ont manqué le modèle dans la même direction. La monture a-t-elle bougé ou été réalignée, ou le télescope a-t-il été changé ou remis en place ?</value></data>
+  <data name="PmMoveMoved" xml:space="preserve"><value>Déplacée ou réalignée</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Télescope changé</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Commencer un nouveau cadre ici : l’ancien est conservé et jamais ajusté avec le nouveau</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Commencer un nouveau cadre ici : ce n’est pas le télescope que l’ancien cadre a mesuré</value></data>
+  <data name="PmMoveUnavailable" xml:space="preserve"><value>Détection de déplacement indisponible : modèle pas encore ajusté</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

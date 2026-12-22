@@ -2415,6 +2415,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Metti da parte</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Usare di nuovo questa sincronizzazione nell’adattamento e mantenerla qualunque cosa dicano i controlli successivi</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Lasciare questa sincronizzazione fuori dall’adattamento; resta nella registrazione</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Due sincronizzazioni di fila hanno mancato il modello nella stessa direzione. La montatura si è spostata o è stata riallineata, o il telescopio è stato cambiato o rimontato?</value></data>
+  <data name="PmMoveMoved" xml:space="preserve"><value>Spostata o riallineata</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Telescopio cambiato</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: il vecchio è conservato e mai adattato con il nuovo</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: non è il telescopio misurato dal vecchio riferimento</value></data>
+  <data name="PmMoveUnavailable" xml:space="preserve"><value>Rilevamento degli spostamenti non disponibile: modello non ancora adattato</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

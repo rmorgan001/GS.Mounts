@@ -2415,6 +2415,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Set aside</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Use this sync in the fit again, and keep it whatever later checks say</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Leave this sync out of the fit; it is kept in the record</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Two syncs in a row missed the model in the same direction. Did the mount move or get re-aligned, or was the telescope changed or re-seated?</value></data>
+  <data name="PmMoveMoved" xml:space="preserve"><value>Moved or re-aligned</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Telescope changed</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Start a new frame from here: the old one is kept and never fitted with the new</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Start a new frame from here: the telescope is not the one the old frame measured</value></data>
+  <data name="PmMoveUnavailable" xml:space="preserve"><value>Move detection unavailable: model not yet fitted</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

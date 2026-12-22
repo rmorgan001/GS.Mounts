@@ -277,6 +277,19 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void Every_move_prompt_text_is_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        string[] names = ["PmMovePrompt", "PmMoveMoved", "PmMoveTelescope", "HintPmMoveMoved", "HintPmMoveTelescope", "PmMoveUnavailable"];
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var name in names) text.ShouldContain($"name=\"{name}\"", Case.Sensitive, $"{Path.GetFileName(file)} {name}");
+        }
+    }
+
+    [Fact]
     public void Suspect_outranks_every_other_badge()
     {
         PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true, MeasurementTrusted = true, Suspect = true })

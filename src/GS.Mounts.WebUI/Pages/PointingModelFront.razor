@@ -51,6 +51,20 @@
     {
         <p class="pm-suspect">@Text[PointingCardView.SuspectKey(State.SuspectReason)]</p>
     }
+    @if (State.MovePrompt)
+    {
+        <div class="pm-move" role="group" aria-label="@Text["PmMovePrompt"]">
+            <p>@Text["PmMovePrompt"]</p>
+            <div class="pm-buttons">
+                <button type="button" @onclick="() => MoveAnswer.InvokeAsync(false)" title="@Text["HintPmMoveMoved"]">@Text["PmMoveMoved"]</button>
+                <button type="button" @onclick="() => MoveAnswer.InvokeAsync(true)" title="@Text["HintPmMoveTelescope"]">@Text["PmMoveTelescope"]</button>
+            </div>
+        </div>
+    }
+    else if (!State.Fitted)
+    {
+        <p class="pm-nomove">@Text["PmMoveUnavailable"]</p>
+    }
     @if (State.MeasurementTrusted)
     {
         <p class="pm-suitable">@Text["PmMeasurementSuitable"]</p>
@@ -128,4 +142,7 @@
 
     [Parameter, EditorRequired]
     public EventCallback<(Guid Id, bool Include)> SetIncluded { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<bool> MoveAnswer { get; set; }
 }

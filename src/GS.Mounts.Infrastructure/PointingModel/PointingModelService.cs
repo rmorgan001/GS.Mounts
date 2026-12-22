@@ -45,6 +45,10 @@ public sealed class PointingModelService : IDisposable
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
     private SuspectMonitor _suspect;
+    private (Guid Id, bool Missed, double[] Error, double Declination)? _lastPrediction;
+    private bool _movePrompt;
+    private int _moveDisagreeing;
+    private bool? _moveDetectionOn;
     private bool _suspectNoticed;
     private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
@@ -329,6 +333,9 @@ public sealed class PointingModelService : IDisposable
         _drift = [];
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
+        _lastPrediction = null;
+        _movePrompt = false;
+        _moveDisagreeing = 0;
         _fitDirty = false;
         _frameDirty = true;
         if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
@@ -392,9 +399,19 @@ public sealed class PointingModelService : IDisposable
             Inclusion = provisional ? Inclusion.Provisional : Inclusion.Included,
             PredictionArcsec = prediction?.Error,
         };
-        if (!provisional && prediction is { } made) _suspect.Prediction(!Within(made, _options.DefaultSigmaArcsec));
         _records.Add(record);
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
+        if (prediction is { } made)
+        {
+            var missed = !Within(made, _options.DefaultSigmaArcsec);
+            if (!provisional) _suspect.Prediction(missed);
+            TrackMove(record, made.Error, missed, provisional);
+        }
+        else
+        {
+            _lastPrediction = null;
+        }
+
         _frameDirty = true;
         if (provisional) ResolveProvisional();
         else _fitDirty = true;
@@ -436,21 +453,80 @@ public sealed class PointingModelService : IDisposable
         _fitDirty = true;
     });
 
+    // While the reference is valid and the model is fitted, two syncs in a row that miss their predictions in one mechanical direction
+    // are a move (spec 7.4): the reference becomes uncertain, the two wait with the next ones, and the person is asked.
+    private void TrackMove(MeasurementRecord record, double[] error, bool missed, bool provisional)
+    {
+        var previous = _lastPrediction;
+        _lastPrediction = (record.Id, missed, error, record.Declination);
+        if (provisional || !missed || previous is not { Missed: true } before || _fit is not { Status: FitStatus.Fitted }) return;
+        if (!MoveDetector.SameDirection(before.Error, before.Declination, error, record.Declination, _options.Move.MaxAngleDegrees)) return;
+        foreach (var id in new[] { before.Id, record.Id })
+        {
+            var index = _records.FindIndex(r => r.Id == id);
+            if (index >= 0 && _records[index].Inclusion is Inclusion.Included or Inclusion.Gross or Inclusion.Outlier)
+                SetInclusion(index, Inclusion.Provisional, pinned: false);
+        }
+
+        _frame!.MarkUncertain();
+        _fitDirty = true;
+        AskAboutMove();
+    }
+
+    private void AskAboutMove()
+    {
+        _movePrompt = true;
+        _moveDisagreeing = 0;
+        Raise("Move detected: two syncs missed in the same direction. Mount moved or re-aligned, or telescope changed or re-seated?");
+    }
+
+    /// <summary>The person answers the move prompt: the mount moved or was re-aligned, or the telescope changed. Either starts a new frame.</summary>
+    /// <param name="telescopeChanged">True when the telescope was changed or re-seated.</param>
+    public void AnswerMove(bool telescopeChanged) => Post(() =>
+    {
+        if (!_movePrompt || _frame is null) return;
+        StartFrame(telescopeChanged ? "telescopeChanged" : "moved");
+    });
+
     // The first two syncs after the reference became uncertain are predicted with the last good fit (spec 3.3): if the model
-    // got both right the reference held and they join the fit. If it got both wrong, move detection (not built) would run.
+    // got both right the reference held and they join the fit. If it got both wrong in one direction, the person is asked whether
+    // the mount moved; unanswered, two more disagreeing syncs start a new frame.
     private void ResolveProvisional()
     {
         var waiting = InFrame(Inclusion.Provisional).ToList();
         if (_fit is not { Status: FitStatus.Fitted })
         {
-            // Nothing to predict with, and nothing to contradict: they join. (The spec leaves this case open.)
-            Promote(waiting);
+            // Nothing to predict with: the frame is judged by whether its syncs hold together (spec 7.4).
+            if (waiting.Count < 2) return;
+            if (MoveDetector.Consistent([.. InFrame(Inclusion.Included, Inclusion.Provisional).Select(ToMeasurement)], _options.Move))
+            {
+                Promote(waiting);
+            }
+            else
+            {
+                StartFrame("uncertain");
+                Raise("The syncs after the break did not agree with those before it, so a new frame was started");
+            }
+
             return;
         }
 
         if (waiting.Count >= 2 && waiting[^2..].All(Agrees))
         {
             Promote(waiting);
+            return;
+        }
+
+        if (!_movePrompt)
+        {
+            if (waiting.Count >= 2 && waiting[^2].PredictionArcsec is { } a && waiting[^1].PredictionArcsec is { } b && !Agrees(waiting[^2]) && !Agrees(waiting[^1])
+                && MoveDetector.SameDirection(a, waiting[^2].Declination, b, waiting[^1].Declination, _options.Move.MaxAngleDegrees))
+                AskAboutMove();
+        }
+        else if (!Agrees(waiting[^1]) && ++_moveDisagreeing >= _options.Move.DisagreeingBeforeNewFrame)
+        {
+            StartFrame("moveUnanswered");
+            Raise("The move prompt was not answered and the syncs kept disagreeing, so a new one was started automatically");
             return;
         }
 
@@ -467,6 +543,8 @@ public sealed class PointingModelService : IDisposable
             if (waiting.Contains(_records[i]))
                 SetInclusion(i, Inclusion.Included, _records[i].Pinned);
         _frame!.MarkValid();
+        _movePrompt = false;
+        _moveDisagreeing = 0;
         _suspect.Resolved();
         _fitDirty = true;
     }
@@ -572,11 +650,19 @@ public sealed class PointingModelService : IDisposable
             Raise($"The pointing model is suspect ({suspect})");
         }
 
+        var moveOn = _fit is { Status: FitStatus.Fitted } && valid;
+        if (_moveDetectionOn != moveOn)
+        {
+            _moveDetectionOn = moveOn;
+            Raise(moveOn ? "MoveDetection|On" : $"MoveDetection|Off ({(_fit is { Status: FitStatus.Fitted } ? "reference not confirmed" : "model not yet fitted")})");
+        }
+
         var isSuspect = suspect != SuspectReason.None;
         var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], suspect: isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect, Suspects());
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect, Suspects(),
+            new MoveDetectionState(moveOn, _movePrompt));
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

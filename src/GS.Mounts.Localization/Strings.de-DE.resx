@@ -2415,6 +2415,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Beiseitelegen</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Diese Synchronisierung wieder in die Anpassung aufnehmen und bei späteren Prüfungen behalten</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Diese Synchronisierung aus der Anpassung lassen; sie bleibt in der Aufzeichnung</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Zwei Synchronisierungen in Folge haben das Modell in derselben Richtung verfehlt. Wurde die Montierung bewegt oder neu ausgerichtet, oder wurde das Teleskop gewechselt oder neu aufgesetzt?</value></data>
+  <data name="PmMoveMoved" xml:space="preserve"><value>Bewegt oder neu ausgerichtet</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Teleskop gewechselt</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: der alte bleibt erhalten und wird nie mit dem neuen angepasst</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: es ist nicht das Teleskop, das der alte Rahmen gemessen hat</value></data>
+  <data name="PmMoveUnavailable" xml:space="preserve"><value>Bewegungserkennung nicht verfügbar: Modell noch nicht angepasst</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>
