@@ -323,6 +323,7 @@ public sealed class MountPanel(
             Outliers = [.. result.Outliers.Select(o => new OutlierState(
                 o.Id, o.Pinned ? "Kept" : o.Inclusion.ToString(), o.HourAngle * 12 / Math.PI, o.Declination * 180 / Math.PI, o.ErrorArcsec, !o.Pinned))],
             RmsArcsec = fit?.RmsArcsec,
+            MountDiffers = result.MountDiffers,
             BelowAltitude = result.NotUsed.BelowAltitude,
             NearPole = result.NotUsed.NearPole,
             OverLimit = result.NotUsed.OverLimit,
@@ -380,6 +381,12 @@ public sealed class MountPanel(
         Ui("PointingImportModel");
         if (session.ActiveOrNull?.PointingModel is not { } model) throw new NotSupportedException("The pointing model is not running");
         model.Import(contents).GetAwaiter().GetResult();
+    }
+
+    public void PointingUseWithThisMount()
+    {
+        Ui("PointingUseWithThisMount");
+        session.ActiveOrNull?.PointingModel?.UseWithThisMount();
     }
 
     public void PointingUndoDelete(Guid id)

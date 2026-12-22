@@ -84,6 +84,9 @@ public sealed record PointingModelOptions
     /// <summary>Allow for refraction on syncs whose targets did not already have it.</summary>
     public bool AddRefraction { get; init; } = true;
 
+    /// <summary>The mount's driver, part of what a model remembers of its mount; without it nothing is checked.</summary>
+    public string? DriverId { get; init; }
+
     /// <summary>Which syncs may enter the fit at all.</summary>
     public SelectionSettings Selection { get; init; } = new();
 

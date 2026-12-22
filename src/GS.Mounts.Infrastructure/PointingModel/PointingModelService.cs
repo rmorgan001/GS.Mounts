@@ -170,6 +170,33 @@ public sealed class PointingModelService : IDisposable
         Publish();
     });
 
+    /// <summary>
+    /// The person says the active model is to be used with this mount though it was made on another: a new setup starts, and nothing
+    /// from before is fitted with what follows.
+    /// </summary>
+    public void UseWithThisMount() => Post(() =>
+    {
+        if (_model is null || _frame is null || Differences().Count == 0 || Mount() is not { } mount) return;
+        if (_library.UsedWith(_model.Id, mount) is { } used) _model = used;
+        if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
+        RefreshModels();
+        StartFrame("hardwareChanged");
+    });
+
+    private MountFingerprint? Mount() => _options.DriverId is not { } driver
+        ? null
+        : new(driver, _options.StepsPerRevolution[0], _options.StepsPerRevolution[1], _options.Geometry.Options.Mode.ToString(),
+            _options.Geometry.Options.LatitudeDegrees < 0);
+
+    private IReadOnlyList<string> Differences() =>
+        Mount() is { } mount && _model?.Fingerprint is { } made ? made.Differences(mount) : [];
+
+    // A model not yet on any mount takes this one.
+    private void TakeMount()
+    {
+        if (_model is { Fingerprint: null } && Mount() is { } mount && _library.UsedWith(_model.Id, mount) is { } used) _model = used;
+    }
+
     /// <summary>A model as one file to take away, or null when there is no such model or the mount has not connected.</summary>
     public Task<(string Name, string Contents)?> Export(Guid id) => Ask(() => _model is null ? null : _library.Export(id));
 
@@ -651,6 +678,14 @@ public sealed class PointingModelService : IDisposable
             return;
         }
 
+        TakeMount();
+        if (Differences() is { Count: > 0 } differences)
+        {
+            Line($"measurement|skipped|reason=otherMount|differs={string.Join(",", differences)}");
+            Publish();
+            return;
+        }
+
         // Switched off for this mount: the frame was tracked above, so that turning it back on never meets an untracked write.
         if (!_options.RecordMeasurements)
         {
@@ -1095,6 +1130,7 @@ public sealed class PointingModelService : IDisposable
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
             _model!.Id, _models, _deleted, _records.Count, Carried, _summaries)
         {
+            MountDiffers = Differences(),
             NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
         };
         _result = result;

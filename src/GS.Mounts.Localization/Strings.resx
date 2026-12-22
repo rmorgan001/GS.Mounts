@@ -2864,4 +2864,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Points</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Shown while the server’s pointing model switch is on</value></data>
   <data name="PointsAltAzOnly" xml:space="preserve"><value>The pointing model is for equatorial mounts</value></data>
+  <data name="PmOtherMount" xml:space="preserve"><value>This model was made on a different mount ({0}). New syncs are not added to it.</value></data>
+  <data name="PmDiffersDriver" xml:space="preserve"><value>driver</value></data>
+  <data name="PmDiffersSteps" xml:space="preserve"><value>steps per turn</value></data>
+  <data name="PmDiffersAlignment" xml:space="preserve"><value>alignment mode</value></data>
+  <data name="PmDiffersHemisphere" xml:space="preserve"><value>hemisphere</value></data>
+  <data name="PmUseWithMount" xml:space="preserve"><value>Use with this mount</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Use this model with this mount? A new setup starts, and earlier syncs are kept for reference only.</value></data>
+  <data name="HintPmUseWithMount" xml:space="preserve"><value>Or choose another model on the back of the card</value></data>
 </root>

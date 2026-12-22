@@ -56,6 +56,9 @@ public sealed record PointingModelResult(
 {
     /// <summary>How many syncs of the frame the selection leaves out for reasons nothing on the card can overrule.</summary>
     public NotUsedCounts NotUsed { get; init; }
+
+    /// <summary>How the mount differs from the one the active model was made on; while it does, syncs are not added.</summary>
+    public IReadOnlyList<string> MountDiffers { get; init; } = [];
 }
 
 /// <summary>What one model is compared by.</summary>

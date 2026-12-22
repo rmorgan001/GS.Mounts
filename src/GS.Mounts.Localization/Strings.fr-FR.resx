@@ -2864,4 +2864,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Points</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Affiché tant que le modèle de pointage est activé sur le serveur</value></data>
   <data name="PointsAltAzOnly" xml:space="preserve"><value>Le modèle de pointage concerne les montures équatoriales</value></data>
+  <data name="PmOtherMount" xml:space="preserve"><value>Ce modèle a été créé sur une autre monture ({0}). Les nouvelles synchronisations n’y sont pas ajoutées.</value></data>
+  <data name="PmDiffersDriver" xml:space="preserve"><value>pilote</value></data>
+  <data name="PmDiffersSteps" xml:space="preserve"><value>pas par tour</value></data>
+  <data name="PmDiffersAlignment" xml:space="preserve"><value>mode d’alignement</value></data>
+  <data name="PmDiffersHemisphere" xml:space="preserve"><value>hémisphère</value></data>
+  <data name="PmUseWithMount" xml:space="preserve"><value>Utiliser avec cette monture</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Utiliser ce modèle avec cette monture ? Une nouvelle installation commence et les anciennes synchronisations ne servent plus que de référence.</value></data>
+  <data name="HintPmUseWithMount" xml:space="preserve"><value>Ou choisissez un autre modèle au dos de la carte</value></data>
 </root>

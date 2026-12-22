@@ -2864,4 +2864,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Punkte</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Sichtbar, solange der Pointing-Modell-Schalter des Servers eingeschaltet ist</value></data>
   <data name="PointsAltAzOnly" xml:space="preserve"><value>Das Pointing-Modell gilt für parallaktische Montierungen</value></data>
+  <data name="PmOtherMount" xml:space="preserve"><value>Dieses Modell entstand an einer anderen Montierung ({0}). Neue Synchronisierungen werden nicht hinzugefügt.</value></data>
+  <data name="PmDiffersDriver" xml:space="preserve"><value>Treiber</value></data>
+  <data name="PmDiffersSteps" xml:space="preserve"><value>Schritte pro Umdrehung</value></data>
+  <data name="PmDiffersAlignment" xml:space="preserve"><value>Ausrichtungsart</value></data>
+  <data name="PmDiffersHemisphere" xml:space="preserve"><value>Hemisphäre</value></data>
+  <data name="PmUseWithMount" xml:space="preserve"><value>Mit dieser Montierung verwenden</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden? Ein neuer Aufbau beginnt, frühere Synchronisierungen dienen nur noch als Referenz.</value></data>
+  <data name="HintPmUseWithMount" xml:space="preserve"><value>Oder auf der Rückseite der Karte ein anderes Modell wählen</value></data>
 </root>

@@ -18,9 +18,32 @@ using System.Text.Json;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
 
+/// <summary>What about a mount makes a model's syncs mean something (spec sections 10.2 and 10.3).</summary>
+/// <param name="DriverId">The driver.</param>
+/// <param name="StepsAxis1">Steps to a turn of the first axis.</param>
+/// <param name="StepsAxis2">Steps to a turn of the second.</param>
+/// <param name="Alignment">The alignment mode.</param>
+/// <param name="Southern">The site is south of the equator.</param>
+public sealed record MountFingerprint(string DriverId, long StepsAxis1, long StepsAxis2, string Alignment, bool Southern)
+{
+    /// <summary>The names of what is not the same: Driver, Steps, Alignment, Hemisphere.</summary>
+    public IReadOnlyList<string> Differences(MountFingerprint other)
+    {
+        var names = new List<string>();
+        if (DriverId != other.DriverId) names.Add("Driver");
+        if (StepsAxis1 != other.StepsAxis1 || StepsAxis2 != other.StepsAxis2) names.Add("Steps");
+        if (Alignment != other.Alignment) names.Add("Alignment");
+        if (Southern != other.Southern) names.Add("Hemisphere");
+        return names;
+    }
+}
+
 /// <summary>A model as its file holds it (spec section 10.2): a telescope on a mount. Its measurements are in the points log beside it.</summary>
 public sealed record PointingModelInfo
 {
+    /// <summary>The mount it was made on, or null until it has been on one.</summary>
+    public MountFingerprint? Fingerprint { get; init; }
+
     /// <summary>The schema of the file.</summary>
     public int SchemaVersion { get; init; } = 1;
 
@@ -60,6 +83,7 @@ internal sealed record PointingModelFile
     public bool PermanentPier { get; init; }
     public DateTimeOffset? CarryFromUtc { get; init; }
     public DateTimeOffset CreatedUtc { get; init; }
+    public MountFingerprint? Fingerprint { get; init; }
     public List<MeasurementRecord?> Measurements { get; init; } = [];
 }
 
@@ -147,6 +171,15 @@ public sealed class PointingModelLibrary
         return info;
     }
 
+    /// <summary>Records the mount a model is used with. Null when there is no such model.</summary>
+    public PointingModelInfo? UsedWith(Guid id, MountFingerprint mount)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info with { Fingerprint = mount, ModifiedUtc = _time.GetUtcNow() };
+        Write(entry.Stem, info);
+        return info;
+    }
+
     /// <summary>Stops setups up to this time giving CH or NP to later ones. Null when there is no such model.</summary>
     public PointingModelInfo? CarryNothingBefore(Guid id, DateTimeOffset time)
     {
@@ -164,6 +197,7 @@ public sealed class PointingModelLibrary
         var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
         if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
+        if (entry.Info.Fingerprint is { } mount) UsedWith(copy.Id, mount);
         return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note, entry.Info.PermanentPier);
     }
 
@@ -175,7 +209,7 @@ public sealed class PointingModelLibrary
         var file = new PointingModelFile
         {
             SchemaVersion = 1, Id = info.Id, Name = info.Name, Telescope = info.Telescope, Note = info.Note,
-            PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, CreatedUtc = info.CreatedUtc,
+            PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, CreatedUtc = info.CreatedUtc, Fingerprint = info.Fingerprint,
             Measurements = [.. new PointingModelStorage(_folder) { PointsFile = entry.Stem + PointsSuffix }.LoadPoints([])],
         };
         return (entry.Stem + ".gspm.json", JsonSerializer.Serialize(file, PointingModelStorage.Json));
@@ -210,7 +244,7 @@ public sealed class PointingModelLibrary
         var info = new PointingModelInfo
         {
             Id = taken ? Guid.NewGuid() : file.Id, Name = shown, Telescope = file.Telescope, Note = file.Note,
-            PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, CreatedUtc = file.CreatedUtc, ModifiedUtc = _time.GetUtcNow(),
+            PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, CreatedUtc = file.CreatedUtc, Fingerprint = file.Fingerprint, ModifiedUtc = _time.GetUtcNow(),
         };
         Directory.CreateDirectory(_folder);
         File.WriteAllLines(Path.Combine(_folder, stem + PointsSuffix), records.Select(r => JsonSerializer.Serialize(r, PointingModelStorage.Json)));

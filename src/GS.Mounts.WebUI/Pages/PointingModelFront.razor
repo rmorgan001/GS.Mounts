@@ -14,6 +14,14 @@
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    @if (State.MountDiffers.Count > 0)
+    {
+        <div class="pm-required pm-othermount" role="alert">
+            <p>@Text["PmOtherMount", string.Join(", ", State.MountDiffers.Select(d => Text["PmDiffers" + d].Value))]</p>
+            <ConfirmButton Class="pm-use-mount" Label="@Text["PmUseWithMount"]" Question="@Text["ConfirmPmUseWithMount"]"
+                           Yes="@Text["PmUseWithMount"]" Hint="@Text["HintPmUseWithMount"]" Confirmed="() => UseWithMount.InvokeAsync()" />
+        </div>
+    }
     @if (State.CarriedSetups > 0)
     {
         <p class="pm-carried">@Text["PmCarried", string.Join(", ", State.CarriedTerms), State.CarriedSetups]
@@ -199,4 +207,7 @@
 
     [Parameter, EditorRequired]
     public EventCallback<bool> MoveAnswer { get; set; }
+
+    [Parameter]
+    public EventCallback UseWithMount { get; set; }
 }

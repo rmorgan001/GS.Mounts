@@ -2864,4 +2864,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TabPoints" xml:space="preserve"><value>Punti</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>Visibile mentre il modello di puntamento è attivo sul server</value></data>
   <data name="PointsAltAzOnly" xml:space="preserve"><value>Il modello di puntamento è per le montature equatoriali</value></data>
+  <data name="PmOtherMount" xml:space="preserve"><value>Questo modello è stato creato su un’altra montatura ({0}). Le nuove sincronizzazioni non vengono aggiunte.</value></data>
+  <data name="PmDiffersDriver" xml:space="preserve"><value>driver</value></data>
+  <data name="PmDiffersSteps" xml:space="preserve"><value>passi per giro</value></data>
+  <data name="PmDiffersAlignment" xml:space="preserve"><value>modo di allineamento</value></data>
+  <data name="PmDiffersHemisphere" xml:space="preserve"><value>emisfero</value></data>
+  <data name="PmUseWithMount" xml:space="preserve"><value>Usa con questa montatura</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Usare questo modello con questa montatura? Inizia una nuova installazione e le sincronizzazioni precedenti restano solo come riferimento.</value></data>
+  <data name="HintPmUseWithMount" xml:space="preserve"><value>Oppure scegliere un altro modello sul retro della scheda</value></data>
 </root>

@@ -400,6 +400,9 @@ public interface IMountPanel
     /// <exception cref="InvalidDataException">The file is not a sound model.</exception>
     void PointingImportModel(string contents) => throw new NotSupportedException("This mount has no pointing model");
 
+    /// <summary>Uses the active pointing model with this mount though it was made on another, starting a new setup.</summary>
+    void PointingUseWithThisMount() => throw new NotSupportedException("This mount has no pointing model");
+
     /// <summary>Brings a deleted pointing model back.</summary>
     void PointingUndoDelete(Guid id) { }
 

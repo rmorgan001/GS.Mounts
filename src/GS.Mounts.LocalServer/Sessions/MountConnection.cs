@@ -383,6 +383,7 @@ internal sealed class MountConnection : IDisposable
                     Slot = _slot,
                     Folder = Path.Combine(_services.PointingModelFolder!, "Mount" + _slot.ToString(CultureInfo.InvariantCulture)),
                     Geometry = new AxisGeometry(layer.Options.Geometry),
+                    DriverId = _services.Settings.GetSlot(_slot).DriverId,
                     Celestial = _services.Celestial,
                     Site = () => layer.Options.Site,
                     StepsPerRevolution = [actuator.StepsPerRevolution(Axis.Axis1), actuator.StepsPerRevolution(Axis.Axis2)]

@@ -979,6 +979,28 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_model_made_on_another_mount_takes_no_syncs_until_told_to_be_used_with_this_one()
+    {
+        _service.Configure(o => o with { DriverId = "one" });
+        Sync(-3.0, 20, false);
+        (await Settled()).MountDiffers.ShouldBeEmpty();
+
+        _service.Configure(o => o with { DriverId = "other" });
+        Sync(1.5, -10, false);
+        var refused = await Settled();
+        refused.MountDiffers.ShouldBe(["Driver"]);
+        refused.Included.ShouldBe(1);
+        (await _service.Measurements()).Count.ShouldBe(1);
+
+        _service.UseWithThisMount();
+        var accepted = await Settled();
+        accepted.MountDiffers.ShouldBeEmpty();
+        accepted.FrameId.ShouldNotBe(refused.FrameId);
+        Sync(4.0, 55, false);
+        (await Settled()).Included.ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

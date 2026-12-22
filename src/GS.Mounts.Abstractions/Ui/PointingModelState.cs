@@ -228,6 +228,9 @@ public sealed record PointingModelState
     /// <summary>Left out, the oldest, to keep to the limit.</summary>
     public int OverLimit { get; init; }
 
+    /// <summary>How the mount differs from the one the model was made on (Driver, Steps, Alignment, Hemisphere); empty when it does not.</summary>
+    public IReadOnlyList<string> MountDiffers { get; init; } = [];
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

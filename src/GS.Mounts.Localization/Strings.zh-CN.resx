@@ -2864,4 +2864,12 @@
   <data name="TabPoints" xml:space="preserve"><value>指向点</value></data>
   <data name="TipShowPointsTab" xml:space="preserve"><value>服务器开启指向模型时显示</value></data>
   <data name="PointsAltAzOnly" xml:space="preserve"><value>指向模型仅适用于赤道仪</value></data>
+  <data name="PmOtherMount" xml:space="preserve"><value>此模型是在另一台赤道仪上建立的（{0}）。新的同步不会加入其中。</value></data>
+  <data name="PmDiffersDriver" xml:space="preserve"><value>驱动</value></data>
+  <data name="PmDiffersSteps" xml:space="preserve"><value>每圈步数</value></data>
+  <data name="PmDiffersAlignment" xml:space="preserve"><value>对准模式</value></data>
+  <data name="PmDiffersHemisphere" xml:space="preserve"><value>半球</value></data>
+  <data name="PmUseWithMount" xml:space="preserve"><value>用于这台赤道仪</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>将此模型用于这台赤道仪？将开始一次新的架设，之前的同步仅保留作参考。</value></data>
+  <data name="HintPmUseWithMount" xml:space="preserve"><value>或在卡片背面选择其他模型</value></data>
 </root>
