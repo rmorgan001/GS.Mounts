@@ -1,0 +1,308 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Text.Json;
+
+namespace GS.Mounts.Infrastructure.PointingModel;
+
+/// <summary>A model as its file holds it (spec section 10.2): a telescope on a mount. Its measurements are in the points log beside it.</summary>
+public sealed record PointingModelInfo
+{
+    /// <summary>The schema of the file.</summary>
+    public int SchemaVersion { get; init; } = 1;
+
+    /// <summary>What links the model to the slot's settings; renaming keeps it.</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>The name shown, which the file is named after.</summary>
+    public string Name { get; init; } = "";
+
+    /// <summary>The telescope.</summary>
+    public string Telescope { get; init; } = "";
+
+    /// <summary>The person's note.</summary>
+    public string Note { get; init; } = "";
+
+    /// <summary>When it was made.</summary>
+    public DateTimeOffset CreatedUtc { get; init; }
+
+    /// <summary>When its file last changed.</summary>
+    public DateTimeOffset ModifiedUtc { get; init; }
+}
+
+/// <summary>A model that was deleted and can still be brought back.</summary>
+/// <param name="Model">The model.</param>
+/// <param name="DeletedUtc">When.</param>
+/// <param name="Measurements">The syncs in its log.</param>
+public sealed record DeletedPointingModel(PointingModelInfo Model, DateTimeOffset DeletedUtc, int Measurements);
+
+/// <summary>
+/// The models of one mount (spec sections 10.1, 11.2 and 11.4): {name}.json with {name}.points.jsonl beside it, and deleted\ where a
+/// deleted model waits 30 days for Undo. Not thread safe: the model's worker is the one caller.
+/// </summary>
+public sealed class PointingModelLibrary
+{
+    private const string PointsSuffix = ".points.jsonl";
+    private const string StampFormat = "yyyyMMddHHmmss";
+    private static readonly TimeSpan KeepDeleted = TimeSpan.FromDays(30);
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+    private static readonly HashSet<string> Reserved = new(
+        ["CON", "PRN", "AUX", "NUL", "frame", .. Enumerable.Range(1, 9).SelectMany(n => new[] { $"COM{n}", $"LPT{n}" })],
+        StringComparer.OrdinalIgnoreCase);
+
+    private readonly string _folder;
+    private readonly TimeProvider _time;
+
+    /// <summary>The library in a mount's folder.</summary>
+    public PointingModelLibrary(string folder, TimeProvider time)
+    {
+        _folder = folder;
+        _time = time;
+    }
+
+    private string DeletedFolder => Path.Combine(_folder, PointingModelFolders.DeletedName);
+
+    /// <summary>Every model, oldest first.</summary>
+    /// <param name="problems">What was wrong with a file that could not be read, when wanted.</param>
+    public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null) =>
+        [.. Entries(problems).Select(e => e.Info).OrderBy(m => m.CreatedUtc).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>
+    /// The model with this id, else the oldest. A mount with none gets a first one, which takes over the points log written before
+    /// there were models.
+    /// </summary>
+    public PointingModelInfo Active(Guid? id, List<string>? problems = null)
+    {
+        var models = List(problems);
+        if (models.Count > 0) return models.FirstOrDefault(m => m.Id == id) ?? models[0];
+
+        var first = Create("Model 1", "");
+        var legacy = Path.Combine(_folder, "points.jsonl");
+        var points = Path.Combine(_folder, PointsFile(first.Id));
+        if (File.Exists(legacy) && !File.Exists(points)) File.Move(legacy, points);
+        return first;
+    }
+
+    /// <summary>The name of a model's points log, within the mount's folder.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such model.</exception>
+    public string PointsFile(Guid id) =>
+        Find(id) is { } entry ? entry.Stem + PointsSuffix : throw new KeyNotFoundException("There is no such pointing model");
+
+    /// <summary>Makes a model. A name that another already has gets a number.</summary>
+    public PointingModelInfo Create(string name, string telescope)
+    {
+        var now = _time.GetUtcNow();
+        var (shown, stem) = Free(name, null);
+        var info = new PointingModelInfo { Id = Guid.NewGuid(), Name = shown, Telescope = telescope.Trim(), CreatedUtc = now, ModifiedUtc = now };
+        Write(stem, info);
+        return info;
+    }
+
+    /// <summary>Changes a model's name, telescope and note, renaming its files with it. Null when there is no such model.</summary>
+    public PointingModelInfo? Change(Guid id, string name, string telescope, string note)
+    {
+        if (Find(id) is not { } entry) return null;
+        var (shown, stem) = Free(name, entry.Stem);
+        var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), ModifiedUtc = _time.GetUtcNow() };
+        if (stem != entry.Stem)
+        {
+            Move(_folder, entry.Stem, _folder, stem);
+        }
+
+        Write(stem, info);
+        return info;
+    }
+
+    /// <summary>A new model with another's details and measurements. Null when there is no such model.</summary>
+    public PointingModelInfo? Copy(Guid id, string name)
+    {
+        if (Find(id) is not { } entry) return null;
+        var copy = Create(name, entry.Info.Telescope);
+        var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
+        if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
+        return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note);
+    }
+
+    /// <summary>Moves a model to deleted\, where <see cref="Undo"/> finds it for 30 days.</summary>
+    public bool Delete(Guid id)
+    {
+        if (Find(id) is not { } entry) return false;
+        var stamp = _time.GetUtcNow().UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
+        Move(_folder, entry.Stem, Path.Combine(DeletedFolder, $"{stamp}-{id:N}"), entry.Stem);
+        return true;
+    }
+
+    /// <summary>The models that can still be brought back, the latest deleted first. Older ones are removed here.</summary>
+    public IReadOnlyList<DeletedPointingModel> Deleted() =>
+        [.. DeletedEntries().OrderByDescending(d => d.DeletedUtc).Select(d =>
+        {
+            var points = Path.Combine(d.Folder, d.Stem + PointsSuffix);
+            var count = File.Exists(points) ? File.ReadLines(points).Count(l => l.Length > 0 && !l.Contains("\"Changes\":\"", StringComparison.Ordinal)) : 0;
+            return new DeletedPointingModel(d.Info, d.DeletedUtc, count);
+        })];
+
+    /// <summary>Brings a deleted model back, under a numbered name if its own has been taken since.</summary>
+    public bool Undo(Guid id)
+    {
+        var found = DeletedEntries().FirstOrDefault(d => d.Info.Id == id);
+        if (found.Folder is null) return false;
+        var (shown, stem) = Free(found.Info.Name, null);
+        Move(found.Folder, found.Stem, _folder, stem);
+        if (shown != found.Info.Name) Write(stem, found.Info with { Name = shown, ModifiedUtc = _time.GetUtcNow() });
+        Directory.Delete(found.Folder, recursive: true);
+        return true;
+    }
+
+    private List<(string Folder, string Stem, PointingModelInfo Info, DateTimeOffset DeletedUtc)> DeletedEntries()
+    {
+        var found = new List<(string, string, PointingModelInfo, DateTimeOffset)>();
+        if (!Directory.Exists(DeletedFolder)) return found;
+        foreach (var folder in Directory.GetDirectories(DeletedFolder))
+        {
+            var name = Path.GetFileName(folder);
+            if (name.Length < StampFormat.Length || !DateTimeOffset.TryParseExact(name[..StampFormat.Length], StampFormat, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal, out var when)) continue;
+            // Delete all points keeps whole mount folders under deleted\: those are not this library's to remove.
+            if (name.Length == StampFormat.Length) continue;
+            if (_time.GetUtcNow() - when > KeepDeleted)
+            {
+                Directory.Delete(folder, recursive: true);
+                continue;
+            }
+
+            foreach (var file in Directory.GetFiles(folder, "*.json"))
+                if (Read(file) is { } info)
+                    found.Add((folder, Path.GetFileNameWithoutExtension(file), info, when));
+        }
+
+        return found;
+    }
+
+    private (string Stem, PointingModelInfo Info)? Find(Guid id)
+    {
+        foreach (var entry in Entries(null))
+            if (entry.Info.Id == id)
+                return entry;
+        return null;
+    }
+
+    private List<(string Stem, PointingModelInfo Info)> Entries(List<string>? problems)
+    {
+        var entries = new List<(string, PointingModelInfo)>();
+        if (!Directory.Exists(_folder)) return entries;
+        var stems = Directory.GetFiles(_folder)
+            .Select(Path.GetFileName)
+            .Where(f => f!.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".json.bak", StringComparison.OrdinalIgnoreCase))
+            .Select(f => f![..f!.LastIndexOf(".json", StringComparison.OrdinalIgnoreCase)])
+            .Where(s => !s.Equals("frame", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+        foreach (var stem in stems)
+        {
+            var path = Path.Combine(_folder, stem + ".json");
+            var info = Read(path);
+            if (info is null)
+            {
+                if (File.Exists(path)) Quarantine(path, problems);
+                info = Read(path + ".bak");
+                if (info is not null) Write(stem, info);
+                else if (File.Exists(path + ".bak")) Quarantine(path + ".bak", problems);
+            }
+
+            if (info is not null) entries.Add((stem, info));
+        }
+
+        return entries;
+    }
+
+    private static PointingModelInfo? Read(string path)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            return JsonSerializer.Deserialize<PointingModelInfo>(File.ReadAllText(path), Json) is { SchemaVersion: 1 } info
+                   && info.Id != Guid.Empty && info.Name is { Length: > 0 } && info.Telescope is not null && info.Note is not null
+                ? info
+                : null;
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    // A damaged file is kept, out of the way, and never discarded (spec 10.3).
+    private void Quarantine(string path, List<string>? problems)
+    {
+        var corrupt = Path.Combine(_folder, "corrupt");
+        Directory.CreateDirectory(corrupt);
+        var stamp = _time.GetUtcNow().UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
+        File.Move(path, Path.Combine(corrupt, $"{stamp}-{Path.GetFileName(path)}"), overwrite: true);
+        problems?.Add($"The pointing model file {Path.GetFileName(path)} could not be read and was moved to corrupt");
+    }
+
+    // Written whole to a temporary file, then swapped in, keeping the previous one as the backup.
+    private void Write(string stem, PointingModelInfo info)
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, stem + ".json");
+        var temporary = path + ".tmp";
+        using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(stream, info, Json);
+            stream.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
+        else File.Move(temporary, path);
+    }
+
+    private static void Move(string from, string stem, string to, string toStem)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var suffix in new[] { PointsSuffix, ".json.bak", ".json" })
+        {
+            var source = Path.Combine(from, stem + suffix);
+            if (File.Exists(source)) File.Move(source, Path.Combine(to, toStem + suffix));
+        }
+    }
+
+    // The name to show and the file stem for it, numbered until no other model's files have it. own is the stem being renamed.
+    private (string Shown, string Stem) Free(string name, string? own)
+    {
+        var shown = name.Trim();
+        if (shown.Length == 0) shown = "Model";
+        for (var n = 1; ; n++)
+        {
+            var candidate = n == 1 ? shown : $"{shown} ({n})";
+            var stem = Stem(candidate);
+            var taken = !string.Equals(stem, own, StringComparison.OrdinalIgnoreCase)
+                        && new[] { ".json", ".json.bak", PointsSuffix }.Any(s => File.Exists(Path.Combine(_folder, stem + s)));
+            if (!taken) return (candidate, stem);
+        }
+    }
+
+    private static string Stem(string name)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var safe = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]);
+        if (safe.Length > 64) safe = safe[..64];
+        safe = safe.Trim().TrimEnd('.', ' ');
+        if (safe.Length == 0) safe = "Model";
+        // Windows reserves the device names with any extension after them.
+        return Reserved.Contains(safe.Split('.')[0].TrimEnd()) ? safe + "_" : safe;
+    }
+}
