@@ -635,10 +635,24 @@ public sealed class PointingModelService : IDisposable
             .Select(r =>
             {
                 var error = Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error;
-                // The mechanical position of a flipped telescope is the sky's turned half way round.
-                var hourAngle = r.Flipped ? Normalise((r.HourAngle + Math.PI) * 180 / Math.PI) * Math.PI / 180 : r.HourAngle;
-                var declination = r.Flipped ? Math.PI - r.Declination : r.Declination;
+                var (hourAngle, declination) = SkyPosition(r);
                 return new SuspectedOutlier(r.Id, r.Inclusion, r.Pinned, hourAngle, declination, error is null ? null : Math.Sqrt(error[0] * error[0] + error[1] * error[1]));
+            })];
+
+    // The mechanical position of a flipped telescope is the sky's turned half way round.
+    private static (double HourAngle, double Declination) SkyPosition(MeasurementRecord r) =>
+        (r.Flipped ? Normalise((r.HourAngle + Math.PI) * 180 / Math.PI) * Math.PI / 180 : r.HourAngle, r.Flipped ? Math.PI - r.Declination : r.Declination);
+
+    // Every measurement of the frame, with what the current fit leaves over at it: for those in the fit, its residual; for the others,
+    // how far they fall from a model made without them.
+    private List<SkyMeasurement> SkyPoints() =>
+        [.. _records.Where(r => r.FrameId == _frame!.FrameId && r.Inclusion != Inclusion.Superseded)
+            .OrderBy(r => r.Utc)
+            .Select(r =>
+            {
+                var (hourAngle, declination) = SkyPosition(r);
+                return new SkyMeasurement(r.Id, r.Inclusion, r.Pinned, hourAngle, declination,
+                    Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error);
             })];
 
     // Where the included measurements lie: pier sides, and declinations on the sky (the mechanical declination is π less when flipped).
@@ -681,7 +695,7 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt));
+            new MoveDetectionState(moveOn, _movePrompt), SkyPoints());
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

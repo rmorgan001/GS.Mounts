@@ -452,6 +452,35 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_sky_plot_has_every_sync_with_what_the_model_leaves_over_and_the_wild_one_stands_out()
+    {
+        var result = await WithOneWildSync();
+
+        result.Sky.Count.ShouldBe(16);
+        var wild = result.Sky.Single(s => s.Inclusion == Inclusion.Gross);
+        Math.Sqrt(wild.Residual![0] * wild.Residual[0] + wild.Residual[1] * wild.Residual[1]).ShouldBeGreaterThan(600);
+        foreach (var good in result.Sky.Where(s => s.Inclusion == Inclusion.Included))
+            Math.Sqrt(good.Residual![0] * good.Residual[0] + good.Residual[1] * good.Residual[1]).ShouldBeLessThan(5, "the true errors are in the model");
+        // On the sky, whichever pier side: the first target is 3 h east of the meridian at 20°.
+        result.Sky[0].HourAngle.ShouldBe(-3 * Math.PI / 12, 0.01);
+        result.Sky[0].Declination.ShouldBe(20 * Math.PI / 180, 0.01);
+    }
+
+    [Fact]
+    public async Task A_flipped_sync_is_placed_where_the_telescope_pointed_on_the_sky()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        for (var i = 0; i < Targets.Length; i++)
+        {
+            result.Sky[i].HourAngle.ShouldBe(Targets[i].H * Math.PI / 12, 0.02, $"sync {i}");
+            result.Sky[i].Declination.ShouldBe(Targets[i].Dec * Math.PI / 180, 0.02, $"sync {i}");
+        }
+    }
+
+    [Fact]
     public async Task With_recording_off_syncs_make_no_measurements_but_the_frame_is_still_tracked()
     {
         foreach (var (hours, dec, flipped) in Targets.Take(6)) Sync(hours, dec, flipped);

@@ -2453,6 +2453,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPmSetMtDec" xml:space="preserve"><value>Au moins ce nombre de degrés de déclinaison, de 10 à 120, dont un près de l’équateur.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>Le résidu de l’ajustement doit être inférieur, de 10 à 300 secondes d’arc RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>Les dernières synchronisations doivent être prédites à moins de cette valeur, de 10 à 300 secondes d’arc RMS.</value></data>
+  <data name="PmSkyTitle" xml:space="preserve"><value>Carte du ciel</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Chaque point est une synchronisation à son angle horaire et sa déclinaison. La flèche montre ce que le modèle laisse : la droite est l’ouest, le haut est le nord. Les points creux ne sont pas dans l’ajustement ; les points ambre ont été mis de côté comme suspects. Touchez un point pour les détails.</value></data>
+  <data name="PmSkyUsed" xml:space="preserve"><value>Utilisée dans l’ajustement</value></data>
+  <data name="PmSkyWaiting" xml:space="preserve"><value>En attente de la confirmation de la référence</value></data>
+  <data name="PmSkyAxisHa" xml:space="preserve"><value>angle horaire (h)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

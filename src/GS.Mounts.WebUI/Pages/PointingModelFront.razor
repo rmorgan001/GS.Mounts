@@ -102,6 +102,10 @@
             </tbody>
         </table>
     }
+    @if (State.Sky.Count > 0)
+    {
+        <SkyPlot Points="State.Sky" SetIncluded="SetIncluded" />
+    }
     @if (State.Outliers.Count > 0)
     {
         <h4 class="pm-outliers-title">@Text["PmOutliers"]</h4>

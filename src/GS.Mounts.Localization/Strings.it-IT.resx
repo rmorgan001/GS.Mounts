@@ -2453,6 +2453,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmSetMtDec" xml:space="preserve"><value>Almeno questi gradi di declinazione, da 10 a 120, uno vicino all’equatore.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>Il residuo dell’adattamento deve essere sotto, da 10 a 300 secondi d’arco RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>Le ultime sincronizzazioni devono essere previste entro questo valore, da 10 a 300 secondi d’arco RMS.</value></data>
+  <data name="PmSkyTitle" xml:space="preserve"><value>Mappa del cielo</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Ogni punto è una sincronizzazione al suo angolo orario e alla sua declinazione. La freccia mostra ciò che il modello lascia: a destra è ovest, in alto è nord. I punti vuoti non sono nell’adattamento; quelli ambra sono stati messi da parte come sospetti. Tocca un punto per i dettagli.</value></data>
+  <data name="PmSkyUsed" xml:space="preserve"><value>Usata nell’adattamento</value></data>
+  <data name="PmSkyWaiting" xml:space="preserve"><value>In attesa della conferma del riferimento</value></data>
+  <data name="PmSkyAxisHa" xml:space="preserve"><value>angolo orario (h)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

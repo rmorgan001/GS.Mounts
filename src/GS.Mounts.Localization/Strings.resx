@@ -2453,6 +2453,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmSetMtDec" xml:space="preserve"><value>At least this many degrees of declination, from 10 to 120, with one near the equator.</value></data>
   <data name="TipPmSetMtResidual" xml:space="preserve"><value>The fit’s residual must be under this, from 10 to 300 arcseconds RMS.</value></data>
   <data name="TipPmSetMtPred" xml:space="preserve"><value>The latest syncs must be predicted to within this, from 10 to 300 arcseconds RMS.</value></data>
+  <data name="PmSkyTitle" xml:space="preserve"><value>Sky plot</value></data>
+  <data name="PmSkyHelp" xml:space="preserve"><value>Each dot is a sync at its hour angle and declination. The arrow is what the model leaves over: right is west, up is north. Hollow dots are not in the fit; amber ones were set aside as suspect. Tap a dot for details.</value></data>
+  <data name="PmSkyUsed" xml:space="preserve"><value>Used in the fit</value></data>
+  <data name="PmSkyWaiting" xml:space="preserve"><value>Waiting for the reference to be confirmed</value></data>
+  <data name="PmSkyAxisHa" xml:space="preserve"><value>hour angle (h)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

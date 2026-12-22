@@ -1,0 +1,99 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* Where each sync fell on the sky, with an arrow for what the model leaves over. Syncs that are not in the fit are hollow, and the ones
+   set aside as suspect are amber. A tap or Enter on one says what it is and offers to use it or set it aside. *@
+@{
+    var plot = SkyPlotView.Of(Points);
+    var chosen = plot.Dots.FirstOrDefault(d => d.Id == _selected);
+    const double w = SkyPlotView.Width, h = SkyPlotView.Height;
+}
+<figure class="sky-plot">
+    <figcaption>@Text["PmSkyTitle"]</figcaption>
+    <svg viewBox="-30 -8 350 204" role="group" aria-label="@Text["PmSkyTitle"]">
+        <defs>
+            <marker id="sky-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6 z" /></marker>
+        </defs>
+        <rect class="frame" x="0" y="0" width="@F(w)" height="@F(h)" />
+        @foreach (var hour in plot.HourAngleTicks())
+        {
+            var x = plot.XOf(hour);
+            <line class="@(hour == 0 ? "meridian" : "grid")" x1="@F(x)" y1="0" x2="@F(x)" y2="@F(h)" />
+            @((MarkupString)$"<text class=\"tick\" x=\"{F(x)}\" y=\"{F(h + 11)}\" text-anchor=\"middle\">{hour}</text>")
+        }
+        @foreach (var dec in plot.DeclinationTicks())
+        {
+            var y = plot.YOf(dec);
+            <line class="@(dec == 0 ? "equator" : "grid")" x1="0" y1="@F(y)" x2="@F(w)" y2="@F(y)" />
+            @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(y + 3)}\" text-anchor=\"end\">{dec}</text>")
+        }
+        @((MarkupString)$"<text class=\"tick\" x=\"{F(w)}\" y=\"{F(h + 21)}\" text-anchor=\"end\">{System.Net.WebUtility.HtmlEncode(Text["PmSkyAxisHa"].Value)}</text>")
+        @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"-1\" text-anchor=\"end\">°</text>")
+        @foreach (var dot in plot.Dots)
+        {
+            @if (dot.HasArrow)
+            {
+                <line class="arrow @dot.Kind" x1="@F(dot.X)" y1="@F(dot.Y)" x2="@F(dot.X + dot.ArrowX)" y2="@F(dot.Y + dot.ArrowY)" marker-end="url(#sky-arrow)" />
+            }
+        }
+        @foreach (var dot in plot.Dots)
+        {
+            var id = dot.Id;
+            <circle class="dot @dot.Kind @(dot.Id == _selected ? "selected" : null)" cx="@F(dot.X)" cy="@F(dot.Y)" r="3.2" role="button" tabindex="0"
+                    aria-label="@Describe(dot)" @onclick="() => Select(id)" @onkeydown="e => Key(e, id)"><title>@Describe(dot)</title></circle>
+        }
+        @if (plot.HasArrows)
+        {
+            <line class="scale" x1="0" y1="@F(h + 17)" x2="@F(plot.ScaleBarLength)" y2="@F(h + 17)" />
+            @((MarkupString)$"<text class=\"tick\" x=\"{F(plot.ScaleBarLength + 3)}\" y=\"{F(h + 20)}\">{F(plot.ScaleBarArcsec)}″</text>")
+        }
+    </svg>
+    <p class="sky-help">@Text["PmSkyHelp"]</p>
+    @if (chosen is not null)
+    {
+        <p class="sky-detail" role="status">
+            @Text[KindKey(chosen.Kind)]: @Describe(chosen)
+            @if (chosen.Kind is "Gross" or "Outlier" or "User")
+            {
+                <button type="button" @onclick="() => SetIncluded.InvokeAsync((chosen.Id, true))" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
+            }
+            else if (chosen.Kind is "Included" or "Kept")
+            {
+                <button type="button" @onclick="() => SetIncluded.InvokeAsync((chosen.Id, false))" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
+            }
+        </p>
+    }
+</figure>
+
+@code {
+    private Guid? _selected;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<SkyPointState> Points { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public EventCallback<(Guid Id, bool Include)> SetIncluded { get; set; }
+
+    private void Select(Guid id) => _selected = _selected == id ? null : id;
+
+    private void Key(KeyboardEventArgs e, Guid id)
+    {
+        if (e.Key is "Enter" or " ") Select(id);
+    }
+
+    private static string KindKey(string kind) => kind switch
+    {
+        "Included" => "PmSkyUsed",
+        "Provisional" => "PmSkyWaiting",
+        _ => "PmOutlier" + kind
+    };
+
+    private string Describe(SkyDot dot) =>
+        Text["PmOutlierWhere", dot.HourAngleHours.ToString("+0.0;\u22120.0;0.0", CultureInfo.CurrentCulture), dot.DeclinationDegrees.ToString("+0;\u22120;0", CultureInfo.CurrentCulture)].Value
+        + (dot.ErrorArcsec is { } e ? " · " + PointingCardView.Angle(e) : "");
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

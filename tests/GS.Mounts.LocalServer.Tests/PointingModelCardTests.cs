@@ -212,6 +212,8 @@ public sealed class PointingModelCardTests : IDisposable
         model.Terms.Select(t => t.Name).ShouldBe(["IH", "ID", "CH", "NP", "MA", "ME"]);
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
+        page.ShouldContain("sky-plot");
+        model.Sky.Count.ShouldBe(7);
         foreach (var name in new[] { "IH", "ID", "CH", "NP", "MA", "ME" }) page.ShouldContain($">{name}</th>");
         // The mount is connected through this object: a collected one would disconnect it.
         GC.KeepAlive(telescope);
@@ -267,7 +269,7 @@ public sealed class PointingModelCardTests : IDisposable
         var folder = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
-        string[] others = ["PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
+        string[] others = ["PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);

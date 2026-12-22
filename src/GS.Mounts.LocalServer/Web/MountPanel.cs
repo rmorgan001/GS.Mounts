@@ -264,6 +264,9 @@ public sealed class MountPanel(
             Integrity = (PointingIntegrity)(int)result.Integrity,
             Included = result.Included,
             Provisional = result.Provisional,
+            Sky = [.. result.Sky.Select(s => new SkyPointState(
+                s.Id, s.Pinned ? "Kept" : s.Inclusion.ToString(), s.HourAngle * 12 / Math.PI, s.Declination * 180 / Math.PI,
+                s.Residual?[0], s.Residual?[1]))],
             MoveDetectionOn = result.Move.On,
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,

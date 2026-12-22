@@ -42,6 +42,15 @@ public sealed record PointingTermState(string Name, double ValueArcsec, double? 
 /// <param name="Excluded">It is not in the fit.</param>
 public sealed record OutlierState(Guid Id, string Reason, double HourAngleHours, double DeclinationDegrees, double? ErrorArcsec, bool Excluded);
 
+/// <summary>A sync on the sky plot (spec section 13).</summary>
+/// <param name="Id">The measurement.</param>
+/// <param name="Kind">Included, Kept (included against a flag), Gross, Outlier, User (set aside) or Provisional (waiting).</param>
+/// <param name="HourAngleHours">Where it was on the sky: hour angle, hours.</param>
+/// <param name="DeclinationDegrees">Where it was on the sky: declination.</param>
+/// <param name="ResidualRaArcsec">What the model leaves over towards the west, arcseconds, or null before there is a fit.</param>
+/// <param name="ResidualDecArcsec">What the model leaves over towards the north, arcseconds, or null before there is a fit.</param>
+public sealed record SkyPointState(Guid Id, string Kind, double HourAngleHours, double DeclinationDegrees, double? ResidualRaArcsec, double? ResidualDecArcsec);
+
 /// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
 public sealed record PointingModelState
 {
@@ -89,6 +98,9 @@ public sealed record PointingModelState
 
     /// <summary>Two syncs missed in one direction: the person is asked whether the mount moved or the telescope changed.</summary>
     public bool MovePrompt { get; init; }
+
+    /// <summary>Every sync of the frame for the sky plot, oldest first.</summary>
+    public IReadOnlyList<SkyPointState> Sky { get; init; } = [];
 
     /// <summary>The measurements set aside or kept against a flag, oldest first.</summary>
     public IReadOnlyList<OutlierState> Outliers { get; init; } = [];
