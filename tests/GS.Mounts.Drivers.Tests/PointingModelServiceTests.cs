@@ -1015,6 +1015,30 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Undoing_an_automatic_setup_puts_its_syncs_back_in_the_one_before()
+    {
+        var before = await AfterAClutchSlip();
+        foreach (var (hours, dec, flipped) in Targets.Skip(14).Take(2)) Sync(hours, dec, flipped);
+        var automatic = await Settled();
+        automatic.FrameId.ShouldNotBe(before.FrameId);
+        automatic.CanUndoSetup.ShouldBeTrue();
+        Sync(-1.0, 35, false);
+        await Settled();
+
+        _service.UndoSetup();
+        var merged = await Settled();
+
+        merged.FrameId.ShouldBe(before.FrameId);
+        merged.CanUndoSetup.ShouldBeFalse();
+        merged.Integrity.ShouldBe(FrameIntegrity.Valid);
+        var slipped = (await _service.Measurements())
+            .Where(r => r.FrameId == before.FrameId && r.Inclusion != Inclusion.Superseded).Skip(12).ToList();
+        slipped.Count.ShouldBe(5);
+        // Every one of them shows the half degree the clutch slipped by, and no more: they share one raw zero again.
+        foreach (var r in slipped) (Math.Abs(r.DeltaHourAngle) * 180 / Math.PI).ShouldBe(0.5, 0.15);
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

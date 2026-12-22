@@ -2876,4 +2876,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Utiliser désormais ce modèle</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Garder ce modèle</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>Le même télescope, seulement réinstallé</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>Cette installation a été lancée automatiquement parce que les synchronisations ne concordaient plus.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Annuler la nouvelle installation</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Refusionner cette installation avec la précédente ? Uniquement si la monture et le télescope n’ont pas bougé.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>La monture n’a pas bougé : revenir à l’installation précédente</value></data>
 </root>

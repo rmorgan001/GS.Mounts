@@ -14,6 +14,14 @@
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    @if (State.CanUndoSetup)
+    {
+        <div class="pm-required pm-undo" role="group">
+            <p>@Text["PmAutomaticSetup"]</p>
+            <ConfirmButton Class="pm-undo-setup" Label="@Text["PmUndoSetup"]" Question="@Text["ConfirmPmUndoSetup"]"
+                           Yes="@Text["PmUndoSetup"]" Hint="@Text["HintPmUndoSetup"]" Confirmed="() => UndoSetup.InvokeAsync()" />
+        </div>
+    }
     @if (State.OfferSwitch)
     {
         <div class="pm-required pm-switch" role="group">
@@ -230,4 +238,7 @@
 
     [Parameter]
     public EventCallback KeepModel { get; set; }
+
+    [Parameter]
+    public EventCallback UndoSetup { get; set; }
 }

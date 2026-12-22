@@ -2876,4 +2876,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Usare d’ora in poi questo modello</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Mantieni questo modello</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>Lo stesso telescopio, solo rimontato</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>Questa installazione è iniziata automaticamente perché le sincronizzazioni non concordavano più.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Annulla la nuova installazione</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Riunire questa installazione alla precedente? Solo se montatura e telescopio non sono stati spostati.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>La montatura non si è mossa: torna all’installazione precedente</value></data>
 </root>

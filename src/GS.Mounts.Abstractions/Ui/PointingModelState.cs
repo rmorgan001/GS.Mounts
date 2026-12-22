@@ -234,6 +234,9 @@ public sealed record PointingModelState
     /// <summary>The telescope was said to have changed, and which model goes with it has not been said.</summary>
     public bool OfferSwitch { get; init; }
 
+    /// <summary>The current setup was started automatically and can be merged back.</summary>
+    public bool CanUndoSetup { get; init; }
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

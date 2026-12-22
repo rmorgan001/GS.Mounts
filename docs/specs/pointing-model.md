@@ -732,6 +732,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Switch model offer built** (section 7.4). After **Telescope changed**, the card lists the other models to switch to, or **Keep this model**. It never switches by itself. The offer is not kept across a restart.
 
+**Undo of an automatic setup built** (section 11.3; `PointingModelService.UndoSetup`). After an unanswered move prompt, the card offers **Undo new setup**: the earlier setup’s raw zero is restored and the syncs made since are restated in it, the originals kept as superseded. **Choices:** the offer lasts until another setup starts, another model is chosen or the app restarts; a setup started because the syncs never agreed (“uncertain”) has no undo.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

@@ -2876,4 +2876,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Use this model from now on</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Keep this model</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>The same telescope, only re-seated</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>This setup was started automatically because the syncs stopped agreeing.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Undo new setup</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Merge this setup back into the one before? Only do this if the mount and telescope were not moved.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>The mount did not move: go back to the setup before</value></data>
 </root>

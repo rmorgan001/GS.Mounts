@@ -325,6 +325,7 @@ public sealed class MountPanel(
             RmsArcsec = fit?.RmsArcsec,
             MountDiffers = result.MountDiffers,
             OfferSwitch = result.OfferSwitch,
+            CanUndoSetup = result.CanUndoSetup,
             BelowAltitude = result.NotUsed.BelowAltitude,
             NearPole = result.NotUsed.NearPole,
             OverLimit = result.NotUsed.OverLimit,
@@ -394,6 +395,12 @@ public sealed class MountPanel(
     {
         Ui("PointingKeepModel");
         session.ActiveOrNull?.PointingModel?.KeepModel();
+    }
+
+    public void PointingUndoSetup()
+    {
+        Ui("PointingUndoSetup");
+        session.ActiveOrNull?.PointingModel?.UndoSetup();
     }
 
     public void PointingUndoDelete(Guid id)

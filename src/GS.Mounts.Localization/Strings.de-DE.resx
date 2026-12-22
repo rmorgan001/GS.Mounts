@@ -2876,4 +2876,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Ab jetzt dieses Modell verwenden</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Dieses Modell behalten</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>Dasselbe Teleskop, nur neu aufgesetzt</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>Dieser Aufbau wurde automatisch begonnen, weil die Synchronisierungen nicht mehr übereinstimmten.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Neuen Aufbau zurücknehmen</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diesen Aufbau wieder mit dem vorherigen zusammenführen? Nur, wenn Montierung und Teleskop nicht bewegt wurden.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>Die Montierung wurde nicht bewegt: zum vorherigen Aufbau zurück</value></data>
 </root>

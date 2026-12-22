@@ -62,6 +62,9 @@ public sealed record PointingModelResult(
 
     /// <summary>The telescope was said to have changed: offer the other models.</summary>
     public bool OfferSwitch { get; init; }
+
+    /// <summary>The current setup was started automatically and can be merged back into the one before.</summary>
+    public bool CanUndoSetup { get; init; }
 }
 
 /// <summary>What one model is compared by.</summary>

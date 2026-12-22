@@ -197,6 +197,67 @@ public sealed class PointingModelService : IDisposable
         if (_model is { Fingerprint: null } && Mount() is { } mount && _library.UsedWith(_model.Id, mount) is { } used) _model = used;
     }
 
+    // The setup an automatic one replaced, kept while the automatic one can still be undone.
+    private RawFrame? _beforeAutomatic;
+
+    /// <summary>
+    /// The person says the mount did not move after all: the setup that was started automatically is merged back into the one
+    /// before, its syncs restated from that setup's raw zero (spec 11.3).
+    /// </summary>
+    public void UndoSetup() => Post(() =>
+    {
+        if (_beforeAutomatic is not { } old || _frame is not { } current) return;
+        // Both have seen the same counts and writes since the break, so their raw coordinates differ by a constant.
+        long[] shift = [old.RawCount(0) - old.LastCount(0), old.RawCount(1) - old.LastCount(1)];
+        var now = current.Snapshot();
+        _frame = RawFrame.From(now with
+        {
+            FrameId = old.FrameId, StartReason = old.StartReason, StartedUtc = old.StartedUtc, Integrity = FrameIntegrity.Valid,
+            Raw = [now.Raw[0] + shift[0], now.Raw[1] + shift[1]],
+            Offset = [now.Offset[0] + old.Offset(0), now.Offset[1] + old.Offset(1)],
+        });
+        _beforeAutomatic = null;
+        Line($"frame|undo|frame={Short(current.FrameId)}|into={Short(old.FrameId)}");
+
+        for (int i = 0, count = _records.Count; i < count; i++)
+        {
+            var record = _records[i];
+            if (record.FrameId == old.FrameId && record.Inclusion == Inclusion.Provisional)
+                SetInclusion(i, Inclusion.Included, record.Pinned);
+            if (record.FrameId != current.FrameId || record.Inclusion == Inclusion.Superseded) continue;
+            var moved = Restate(record, old.FrameId, shift);
+            SetInclusion(i, Inclusion.Superseded, record.Pinned);
+            _records.Add(moved);
+            if (!_storage.Append(moved) && _storage.Failures == 3) Warn();
+        }
+
+        ResetDerived();
+        _frameDirty = true;
+        RefreshHistory();
+        Refit();
+        Publish();
+    });
+
+    // A measurement as it would have been taken in a setup whose raw counts are this much further on.
+    private MeasurementRecord Restate(MeasurementRecord record, Guid frame, long[] shift)
+    {
+        long[] raw = [record.RawCounts[0] + shift[0], record.RawCounts[1] + shift[1]];
+        var mount = RawMount(raw);
+        var error = MechanicalError.Measure(_options.Geometry, mount, record.Topocentric, record.SiderealRad * 12 / Math.PI);
+        return record with
+        {
+            Id = Guid.NewGuid(), FrameId = frame, RawCounts = raw, RawDegrees = [mount.Axis1Degrees, mount.Axis2Degrees],
+            HourAngle = error.TargetHourAngle, Declination = error.TargetDeclination,
+            DeltaHourAngle = error.DeltaHourAngle, DeltaDeclination = error.DeltaDeclination,
+            Flipped = error.Flipped, PierSide = (int)error.PierSide, PredictionArcsec = null,
+            Inclusion = record.Inclusion == Inclusion.Provisional ? Inclusion.Included : record.Inclusion,
+        };
+    }
+
+    private AxisPosition RawMount(long[] raw) => new(
+        Normalise(raw[0] * 360.0 / _options.StepsPerRevolution[0]),
+        Normalise(raw[1] * 360.0 / _options.StepsPerRevolution[1]));
+
     /// <summary>A model as one file to take away, or null when there is no such model or the mount has not connected.</summary>
     public Task<(string Name, string Contents)?> Export(Guid id) => Ask(() => _model is null ? null : _library.Export(id));
 
@@ -254,6 +315,7 @@ public sealed class PointingModelService : IDisposable
         if (_frame is { Integrity: not FrameIntegrity.Valid }) StartFrame("modelChanged");
         Load(id);
         _offerSwitch = false;
+        _beforeAutomatic = null;
         ResetDerived();
         Refit();
         ModelChanged?.Invoke(this, _model!.Id);
@@ -625,6 +687,7 @@ public sealed class PointingModelService : IDisposable
     {
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
+        _beforeAutomatic = null;
         Line($"frame|start|reason={reason}|frame={Short(_frame.FrameId)}");
         ResetDerived();
         RefreshHistory();
@@ -694,9 +757,7 @@ public sealed class PointingModelService : IDisposable
             return;
         }
 
-        var rawMount = new AxisPosition(
-            Normalise((raw[0] - 0) * 360.0 / _options.StepsPerRevolution[0]),
-            Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
+        var rawMount = RawMount(raw);
         var error = MechanicalError.Measure(_options.Geometry, rawMount, capture.Topocentric, capture.SiderealHours);
         var provisional = frame.Integrity != FrameIntegrity.Valid;
         var sigma = capture.ByHand ? _options.HandSigmaArcsec : _options.DefaultSigmaArcsec;
@@ -901,7 +962,10 @@ public sealed class PointingModelService : IDisposable
         }
         else if (!Agrees(waiting[^1]) && ++_moveDisagreeing >= _options.Move.DisagreeingBeforeNewFrame)
         {
+            var before = _frame!;
             StartFrame("moveUnanswered");
+            _beforeAutomatic = before;
+            Publish();
             Raise("The move prompt was not answered and the syncs kept disagreeing, so a new one was started automatically");
             return;
         }
@@ -1144,6 +1208,7 @@ public sealed class PointingModelService : IDisposable
         {
             MountDiffers = Differences(),
             OfferSwitch = _offerSwitch,
+            CanUndoSetup = _beforeAutomatic is not null,
             NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
         };
         _result = result;
