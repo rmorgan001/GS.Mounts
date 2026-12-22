@@ -52,10 +52,14 @@ public sealed class PointingModelSwitchTests : IDisposable
 
     private void Switch(bool on) => _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = on });
 
+    // Held for the test: a telescope that is collected disconnects its mount.
+    private readonly List<ITelescopeV4> _held = [];
+
     private ITelescopeV4 Connected()
     {
         var telescope = new Telescope1(_context);
         telescope.Connected = true;
+        _held.Add(telescope);
         return telescope;
     }
 

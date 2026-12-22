@@ -252,6 +252,31 @@ public sealed class MountPanel(
         session.Drift.Stop();
     }
 
+    public PointingModelState ReadPointingModel()
+    {
+        if (session.ActiveOrNull?.PointingModel?.Result is not { } result) return PointingModelState.Off;
+        var fit = result.Fit;
+        string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+        return new PointingModelState
+        {
+            Enabled = true,
+            Fitted = fit?.Status == PointingModel.Models.FitStatus.Fitted,
+            Integrity = (PointingIntegrity)(int)result.Integrity,
+            Included = result.Included,
+            Provisional = result.Provisional,
+            RmsArcsec = fit?.RmsArcsec,
+            HourAngleSpanHours = fit is null ? null : fit.HourAngleSpan * 12 / Math.PI,
+            Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
+                name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
+        };
+    }
+
+    public void NewPointingSetup()
+    {
+        Ui("NewPointingSetup");
+        session.ActiveOrNull?.PointingModel?.NewSetup();
+    }
+
     public void RotateRaToHome()
     {
         Ui("RotateRaToHome");

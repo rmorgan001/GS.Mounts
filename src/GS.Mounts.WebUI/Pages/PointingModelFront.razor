@@ -1,0 +1,81 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* The pointing model: what the mount's own pointing errors are, from the syncs it has taken. It measures only. *@
+@{
+    var polar = PointingCardView.Polar(State);
+}
+<div class="pointing-model">
+    <p class="pm-header">
+        <span class="pm-status @(State.Fitted ? "fitted" : "collecting")">@Text[PointingCardView.StatusKey(State)]</span>
+        <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
+    </p>
+    <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
+        @if (State.HourAngleSpanHours is { } span)
+        {
+            <span> · @Text["PmSpan", span.ToString("0.0", CultureInfo.CurrentCulture)]</span>
+        }
+        @if (State.RmsArcsec is { } rms)
+        {
+            <span> · @Text["PmRms", rms.ToString("0.0", CultureInfo.CurrentCulture)]</span>
+        }
+    </p>
+    @if (polar is { } p)
+    {
+        <p class="pm-polar">@Text["PmPolarHeadline", PointingCardView.Angle(p.East), Text[p.East >= 0 ? "PmEast" : "PmWest"].Value,
+                PointingCardView.Angle(p.High), Text[p.High >= 0 ? "PmHigh" : "PmLow"].Value, PointingCardView.Angle(p.Error)]
+            @if (PointingCardView.AssumesSmallCone(State))
+            {
+                <span class="pm-assumption"> @Text["PmPolarAssumption"]</span>
+            }
+        </p>
+    }
+    else
+    {
+        <p class="pm-polar none">@Text["PmPolarNone"]</p>
+        <p class="pm-needs">
+            @if (!State.Fitted)
+            {
+                @Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)]
+            }
+            else
+            {
+                @Text["PmNeedsSpread"]
+            }
+        </p>
+    }
+    @if (State.Terms.Count > 0)
+    {
+        <table class="pm-terms">
+            <thead>
+                <tr><th scope="col">@Text["PmTerm"]</th><th scope="col">@Text["PmValue"]</th><th scope="col">@Text["PmUncertainty"]</th><th scope="col">@Text["PmKind"]</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var term in State.Terms)
+                {
+                    <tr class="@(term.Determined ? "determined" : "estimate")">
+                        <th scope="row" title="@Text[PointingCardView.TermNameKey(term.Name)]">@term.Name</th>
+                        <td>@(term.ErrorArcsec is null ? "—" : (term.Determined ? "" : "≈ ") + PointingCardView.Signed(term.ValueArcsec))</td>
+                        <td>@(term.ErrorArcsec is { } e ? "± " + PointingCardView.Angle(e) : "—")</td>
+                        <td>@Text[PointingCardView.TermKey(term)]</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
+    <div class="pm-buttons">
+        <button type="button" @onclick="NewSetup" title="@Text["HintPmNewSetup"]">@Text["PmNewSetup"]</button>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public PointingModelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EventCallback NewSetup { get; set; }
+}

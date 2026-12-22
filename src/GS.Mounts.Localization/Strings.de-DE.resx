@@ -2373,6 +2373,40 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PolarDrift" xml:space="preserve"><value>Driftmethode</value></data>
   <data name="PolarSettingsOf" xml:space="preserve"><value>Einstellungen: {0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>Zuerst die Messung anhalten</value></data>
+  <data name="PolarPointingModel" xml:space="preserve"><value>Zeigmodell</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>Sammeln</value></data>
+  <data name="PmStatusFitted" xml:space="preserve"><value>Angepasst</value></data>
+  <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>
+  <data name="PmCounts" xml:space="preserve"><value>{0} Synchronisierungen verwendet, {1} wartend</value></data>
+  <data name="PmSpan" xml:space="preserve"><value>Stundenwinkelbereich {0} h</value></data>
+  <data name="PmRms" xml:space="preserve"><value>Rest {0}″</value></data>
+  <data name="PmPolarHeadline" xml:space="preserve"><value>Polachse {0} {1}, {2} {3} (±{4})</value></data>
+  <data name="PmEast" xml:space="preserve"><value>östlich</value></data>
+  <data name="PmWest" xml:space="preserve"><value>westlich</value></data>
+  <data name="PmHigh" xml:space="preserve"><value>hoch</value></data>
+  <data name="PmLow" xml:space="preserve"><value>tief</value></data>
+  <data name="PmPolarAssumption" xml:space="preserve"><value>Unter der Annahme, dass Konus- und Achsenschiefefehler unter 15′ liegen.</value></data>
+  <data name="PmPolarNone" xml:space="preserve"><value>Polfehler noch nicht bestimmt</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>Es fehlen noch {0} Synchronisierungen, über den Himmel verteilt</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>Es werden Synchronisierungen über mindestens 3 Stunden Stundenwinkel benötigt</value></data>
+  <data name="PmTerm" xml:space="preserve"><value>Größe</value></data>
+  <data name="PmValue" xml:space="preserve"><value>Wert</value></data>
+  <data name="PmUncertainty" xml:space="preserve"><value>Unsicherheit</value></data>
+  <data name="PmKind" xml:space="preserve"><value>Zustand</value></data>
+  <data name="PmTermDetermined" xml:space="preserve"><value>bestimmt</value></data>
+  <data name="PmTermEstimate" xml:space="preserve"><value>Schätzung</value></data>
+  <data name="PmTermNotFitted" xml:space="preserve"><value>nicht angepasst</value></data>
+  <data name="PmTermIH" xml:space="preserve"><value>Indexfehler Stundenwinkel</value></data>
+  <data name="PmTermID" xml:space="preserve"><value>Indexfehler Deklination</value></data>
+  <data name="PmTermCH" xml:space="preserve"><value>Konusfehler</value></data>
+  <data name="PmTermNP" xml:space="preserve"><value>Achsenschiefe</value></data>
+  <data name="PmTermMA" xml:space="preserve"><value>Polfehler Azimut</value></data>
+  <data name="PmTermME" xml:space="preserve"><value>Polfehler Höhe</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Nur Messung — das Zeigen wird nicht korrigiert.</value></data>
+  <data name="PmNewSetup" xml:space="preserve"><value>Neuer Aufbau</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Beginnt einen neuen Aufbau, nachdem die Montierung bewegt oder neu ausgerichtet wurde. Die alten Synchronisierungen bleiben erhalten, werden aber nie mit den neuen angepasst</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Diese Einstellungen behalten und die Karte zurückdrehen</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Änderungen verwerfen und die Karte zurückdrehen</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polarstern</value></data>

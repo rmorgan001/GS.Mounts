@@ -1,0 +1,76 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using GS.Mounts.Abstractions.Ui;
+
+namespace GS.Mounts.WebUI.ViewModels;
+
+/// <summary>What the pointing model card says, worked out from its state (docs/specs/pointing-model.md, section 12.1).</summary>
+public static class PointingCardView
+{
+    private const int Ma = 4;
+    private const int Me = 5;
+
+    /// <summary>An error in arcseconds, in arcminutes from 60 arcseconds up (spec section 2).</summary>
+    public static string Angle(double arcseconds)
+    {
+        var size = Math.Abs(arcseconds);
+        return size >= 60
+            ? (size / 60).ToString("0.0", CultureInfo.CurrentCulture) + "\u2032"
+            : size.ToString("0", CultureInfo.CurrentCulture) + "\u2033";
+    }
+
+    /// <summary>A signed value.</summary>
+    public static string Signed(double arcseconds) =>
+        (arcseconds < 0 ? "\u2212" : arcseconds > 0 ? "+" : "") + Angle(arcseconds);
+
+    /// <summary>The key of the word for how sure the card is of a term: determined, an estimate or not fitted.</summary>
+    public static string TermKey(PointingTermState term) =>
+        term.ErrorArcsec is null ? "PmTermNotFitted" : term.Determined ? "PmTermDetermined" : "PmTermEstimate";
+
+    /// <summary>The key of the full name of a term.</summary>
+    public static string TermNameKey(string name) => "PmTerm" + name;
+
+    /// <summary>The key of the status badge.</summary>
+    public static string StatusKey(PointingModelState state) => state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
+
+    /// <summary>The key of what the integrity means.</summary>
+    public static string IntegrityKey(PointingIntegrity integrity) => integrity switch
+    {
+        PointingIntegrity.Valid => "PmIntegrityValid",
+        PointingIntegrity.Uncertain => "PmIntegrityUncertain",
+        _ => "PmIntegrityInvalid"
+    };
+
+    /// <summary>Whether the polar error is determined: both MA and ME are (spec section 12.1). Nothing precise is said otherwise.</summary>
+    public static bool PolarDetermined(PointingModelState state) =>
+        state.Terms.Count > Me && state.Terms[Ma].Determined && state.Terms[Me].Determined
+        && state.Terms[Ma].ErrorArcsec is not null && state.Terms[Me].ErrorArcsec is not null;
+
+    /// <summary>The polar headline's parts: how far east (negative: west) and how high (negative: low) the mount's pole is, and the uncertainty, all arcseconds.</summary>
+    public static (double East, double High, double Error)? Polar(PointingModelState state) =>
+        PolarDetermined(state)
+            ? (state.Terms[Ma].ValueArcsec, state.Terms[Me].ValueArcsec,
+                Math.Max(state.Terms[Ma].ErrorArcsec!.Value, state.Terms[Me].ErrorArcsec!.Value))
+            : null;
+
+    /// <summary>Whether the headline rests on the default assumption that cone and non-perpendicularity are small, because neither is determined.</summary>
+    public static bool AssumesSmallCone(PointingModelState state) =>
+        state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined;
+
+    /// <summary>Syncs the fit still wants before there is a model at all (spec section 6.2).</summary>
+    public static int SyncsNeeded(PointingModelState state) => Math.Max(0, 5 - state.Included);
+}

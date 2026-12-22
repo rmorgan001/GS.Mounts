@@ -1,0 +1,219 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The pointing model card (docs/specs/pointing-model.md, section 12.1): what it says and when it is there.</summary>
+public sealed class PointingModelCardTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+
+    public void Dispose() => _h.Dispose();
+
+    private void Switch(bool on) => _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = on });
+
+    private MountPanel Panel() => new(_h.Slots[1], _h.Settings, new PulseHistory());
+
+    private static PointingTermState Term(string name, double value, double? error, bool determined) => new(name, value, error, determined);
+
+    private static PointingModelState Model(params PointingTermState[] terms) => new() { Enabled = true, Fitted = true, Included = 8, Terms = terms };
+
+    // ---- What the card says ------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(37.0, "37\u2033")]
+    [InlineData(60.0, "1.0\u2032")]
+    [InlineData(372.0, "6.2\u2032")]
+    [InlineData(-372.0, "6.2\u2032")]
+    [InlineData(0.4, "0\u2033")]
+    public void An_error_is_in_arcseconds_until_it_reaches_a_minute(double arcseconds, string expected) =>
+        PointingCardView.Angle(arcseconds).ShouldBe(expected);
+
+    [Fact]
+    public void A_signed_value_shows_its_sign()
+    {
+        PointingCardView.Signed(-120).ShouldBe("\u22122.0\u2032");
+        PointingCardView.Signed(30).ShouldBe("+30\u2033");
+        PointingCardView.Signed(0).ShouldBe("0\u2033");
+    }
+
+    [Fact]
+    public void A_term_is_determined_an_estimate_or_not_fitted()
+    {
+        PointingCardView.TermKey(Term("MA", 1, 0.5, true)).ShouldBe("PmTermDetermined");
+        PointingCardView.TermKey(Term("CH", 1, 400, false)).ShouldBe("PmTermEstimate");
+        PointingCardView.TermKey(Term("NP", 0, null, false)).ShouldBe("PmTermNotFitted");
+    }
+
+    [Fact]
+    public void The_polar_headline_needs_both_ma_and_me_determined_and_takes_the_larger_error()
+    {
+        var both = Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
+            Term("MA", 372, 20, true), Term("ME", -186, 30, true));
+        var one = Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
+            Term("MA", 372, 20, true), Term("ME", -186, 300, false));
+
+        PointingCardView.Polar(both).ShouldBe((372, -186, 30));
+        PointingCardView.Polar(one).ShouldBeNull();
+        PointingCardView.Polar(Model()).ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_headline_says_it_assumes_a_small_cone_unless_one_is_determined()
+    {
+        PointingCardView.AssumesSmallCone(Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
+            Term("MA", 0, 1, true), Term("ME", 0, 1, true))).ShouldBeTrue();
+        PointingCardView.AssumesSmallCone(Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 2, true), Term("NP", 0, 300, false),
+            Term("MA", 0, 1, true), Term("ME", 0, 1, true))).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_card_says_how_many_more_syncs_the_first_fit_needs()
+    {
+        PointingCardView.SyncsNeeded(new PointingModelState { Included = 2 }).ShouldBe(3);
+        PointingCardView.SyncsNeeded(new PointingModelState { Included = 9 }).ShouldBe(0);
+    }
+
+    // ---- What the server gives it -----------------------------------------------------------------------
+
+    [Fact]
+    public void With_the_switch_off_the_panel_gives_no_model()
+    {
+        _h.Slots[1].Connect(1);
+
+        Panel().ReadPointingModel().Enabled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void With_the_switch_on_a_connected_mount_shows_a_continuous_empty_model()
+    {
+        Switch(true);
+        _h.Slots[1].Connect(1);
+
+        var model = Panel().ReadPointingModel();
+
+        model.Enabled.ShouldBeTrue();
+        model.Fitted.ShouldBeFalse();
+        model.Integrity.ShouldBe(PointingIntegrity.Valid);
+        model.Included.ShouldBe(0);
+        model.Terms.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_new_setup_from_the_card_starts_a_new_frame()
+    {
+        Switch(true);
+        _h.Slots[1].Connect(1);
+        var service = _h.Slots[1].Mount.PointingModel!;
+        var first = service.Result!.FrameId;
+
+        Panel().NewPointingSetup();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        service.Result!.FrameId.ShouldNotBe(first);
+    }
+
+    [Fact]
+    public void A_mount_that_is_not_connected_gives_no_model()
+    {
+        Switch(true);
+
+        Panel().ReadPointingModel().Enabled.ShouldBeFalse();
+        Should.NotThrow(() => Panel().NewPointingSetup());
+    }
+
+    // ---- The page ---------------------------------------------------------------------------------------
+
+    private async Task<string> PolarPage()
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
+            new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
+    }
+
+    [Fact]
+    public async Task The_polar_tab_has_no_pointing_model_card_while_the_switch_is_off()
+    {
+        var page = await PolarPage();
+
+        page.ShouldContain("drift-card");
+        page.ShouldNotContain("pointing-card");
+    }
+
+    [Fact]
+    public async Task The_polar_tab_shows_the_card_while_the_switch_is_on_with_its_notice_and_a_button_that_explains_itself()
+    {
+        Switch(true);
+
+        var page = await PolarPage();
+
+        page.ShouldContain("pointing-card");
+        page.ShouldContain("Pointing model");
+        page.ShouldContain("Collecting");
+        page.ShouldContain("Measuring only");
+        page.ShouldContain("Polar error not yet determined");
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<button[^>]*title=\"[^\"]+\"[^>]*>\\s*New setup").ShouldBeTrue();
+        page.ShouldNotContain("_view.");
+    }
+
+    [Fact]
+    public async Task After_syncs_the_card_lists_the_six_terms_with_how_sure_each_is()
+    {
+        Switch(true);
+        _h.Configure(1);
+        var telescope = new GS.Mounts.LocalServer.Com.Telescope1(new GS.Mounts.LocalServer.Com.ComContext(
+            new GS.Mounts.LocalServer.Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        telescope.Tracking = true;
+        for (var i = 0; i < 7; i++)
+        {
+            // Each a little from where the last left the mount: a sync is refused beyond 30 degrees.
+            telescope.SyncToCoordinates(telescope.RightAscension + 0.4, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 6 : -6), -80, 80));
+        }
+        var service = _h.Slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        var model = Panel().ReadPointingModel();
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
+            new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
+
+        model.Included.ShouldBe(7);
+        model.Terms.Select(t => t.Name).ShouldBe(["IH", "ID", "CH", "NP", "MA", "ME"]);
+        page.ShouldContain("pm-terms");
+        page.ShouldContain("7 syncs used");
+        foreach (var name in new[] { "IH", "ID", "CH", "NP", "MA", "ME" }) page.ShouldContain($">{name}</th>");
+        // The mount is connected through this object: a collected one would disconnect it.
+        GC.KeepAlive(telescope);
+    }
+}

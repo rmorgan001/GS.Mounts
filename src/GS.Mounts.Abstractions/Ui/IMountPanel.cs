@@ -351,6 +351,12 @@ public interface IMountPanel
     /// <summary>Ends the stage, puts PHD2's declination guide mode back and stops any slew it began.</summary>
     void StopDrift() { }
 
+    /// <summary>The pointing model as its card shows it; <see cref="PointingModelState.Off"/> while the server's switch is off.</summary>
+    PointingModelState ReadPointingModel() => PointingModelState.Off;
+
+    /// <summary>Starts a new setup in the pointing model: the old frame is kept and never fitted with the new.</summary>
+    void NewPointingSetup() { }
+
     /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>
     void NoteView(string what, string detail = "") { }
 

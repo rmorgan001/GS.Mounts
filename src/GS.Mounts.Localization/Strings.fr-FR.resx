@@ -2373,6 +2373,40 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PolarDrift" xml:space="preserve"><value>Alignement par dérive</value></data>
   <data name="PolarSettingsOf" xml:space="preserve"><value>Réglages : {0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>Arrêtez d'abord la mesure</value></data>
+  <data name="PolarPointingModel" xml:space="preserve"><value>Modèle de pointage</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>Collecte</value></data>
+  <data name="PmStatusFitted" xml:space="preserve"><value>Ajusté</value></data>
+  <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>
+  <data name="PmCounts" xml:space="preserve"><value>{0} synchronisations utilisées, {1} en attente</value></data>
+  <data name="PmSpan" xml:space="preserve"><value>étendue en angle horaire {0} h</value></data>
+  <data name="PmRms" xml:space="preserve"><value>résidu {0}″</value></data>
+  <data name="PmPolarHeadline" xml:space="preserve"><value>Axe polaire {0} {1}, {2} {3} (±{4})</value></data>
+  <data name="PmEast" xml:space="preserve"><value>à l’est</value></data>
+  <data name="PmWest" xml:space="preserve"><value>à l’ouest</value></data>
+  <data name="PmHigh" xml:space="preserve"><value>trop haut</value></data>
+  <data name="PmLow" xml:space="preserve"><value>trop bas</value></data>
+  <data name="PmPolarAssumption" xml:space="preserve"><value>En supposant que la collimation et la non-perpendicularité sont inférieures à 15′.</value></data>
+  <data name="PmPolarNone" xml:space="preserve"><value>Erreur polaire pas encore déterminée</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>Il faut encore {0} synchronisations, réparties dans le ciel</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>Il faut des synchronisations réparties sur au moins 3 heures d’angle horaire</value></data>
+  <data name="PmTerm" xml:space="preserve"><value>Terme</value></data>
+  <data name="PmValue" xml:space="preserve"><value>Valeur</value></data>
+  <data name="PmUncertainty" xml:space="preserve"><value>Incertitude</value></data>
+  <data name="PmKind" xml:space="preserve"><value>État</value></data>
+  <data name="PmTermDetermined" xml:space="preserve"><value>déterminé</value></data>
+  <data name="PmTermEstimate" xml:space="preserve"><value>estimation</value></data>
+  <data name="PmTermNotFitted" xml:space="preserve"><value>non ajusté</value></data>
+  <data name="PmTermIH" xml:space="preserve"><value>Erreur d’index en angle horaire</value></data>
+  <data name="PmTermID" xml:space="preserve"><value>Erreur d’index en déclinaison</value></data>
+  <data name="PmTermCH" xml:space="preserve"><value>Erreur de collimation</value></data>
+  <data name="PmTermNP" xml:space="preserve"><value>Non-perpendicularité</value></data>
+  <data name="PmTermMA" xml:space="preserve"><value>Erreur polaire en azimut</value></data>
+  <data name="PmTermME" xml:space="preserve"><value>Erreur polaire en hauteur</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Mesure seulement — le pointage n’est pas corrigé.</value></data>
+  <data name="PmNewSetup" xml:space="preserve"><value>Nouvelle installation</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Commence une nouvelle installation après avoir déplacé ou réaligné la monture. Les anciennes synchronisations sont conservées mais jamais ajustées avec les nouvelles</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Garder ces réglages et retourner la carte</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Abandonner les changements et retourner la carte</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polaris</value></data>

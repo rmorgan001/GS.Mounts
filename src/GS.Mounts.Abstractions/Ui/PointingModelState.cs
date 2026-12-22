@@ -1,0 +1,65 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+namespace GS.Mounts.Abstractions.Ui;
+
+/// <summary>Whether the pointing model's position reference is known to be continuous (docs/specs/pointing-model.md, section 3.2).</summary>
+public enum PointingIntegrity
+{
+    /// <summary>Known to be continuous.</summary>
+    Valid,
+    /// <summary>May have changed; new syncs wait until the model confirms it.</summary>
+    Uncertain,
+    /// <summary>Lost.</summary>
+    Invalid
+}
+
+/// <summary>One term of the pointing model as the card shows it.</summary>
+/// <param name="Name">IH, ID, CH, NP, MA or ME.</param>
+/// <param name="ValueArcsec">The fitted value.</param>
+/// <param name="ErrorArcsec">Its standard error, or null when the data cannot give one.</param>
+/// <param name="Determined">The data determine it (spec section 6.3), so it may be quoted as a measurement.</param>
+public sealed record PointingTermState(string Name, double ValueArcsec, double? ErrorArcsec, bool Determined);
+
+/// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
+public sealed record PointingModelState
+{
+    /// <summary>The model is running, so the card is drawn.</summary>
+    public bool Enabled { get; init; }
+
+    /// <summary>The data support a model of at least the four terms IH, ID, MA and ME (spec section 6.5); false is Collecting.</summary>
+    public bool Fitted { get; init; }
+
+    /// <summary>Whether the reference is known to be continuous.</summary>
+    public PointingIntegrity Integrity { get; init; }
+
+    /// <summary>Syncs in the fit.</summary>
+    public int Included { get; init; }
+
+    /// <summary>Syncs waiting for the reference to be confirmed.</summary>
+    public int Provisional { get; init; }
+
+    /// <summary>The residual of the fit on the sky, arcseconds, or null before there is a fit.</summary>
+    public double? RmsArcsec { get; init; }
+
+    /// <summary>The span of hour angle the syncs cover, hours, or null before there is a fit.</summary>
+    public double? HourAngleSpanHours { get; init; }
+
+    /// <summary>The six terms, or empty before there is a fit.</summary>
+    public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
+
+    /// <summary>What the card shows when there is no model.</summary>
+    public static PointingModelState Off { get; } = new();
+}

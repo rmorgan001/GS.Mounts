@@ -2373,6 +2373,40 @@
   <data name="PolarDrift" xml:space="preserve"><value>漂移校准</value></data>
   <data name="PolarSettingsOf" xml:space="preserve"><value>设置：{0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>请先停止测量</value></data>
+  <data name="PolarPointingModel" xml:space="preserve"><value>指向模型</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>采集中</value></data>
+  <data name="PmStatusFitted" xml:space="preserve"><value>已拟合</value></data>
+  <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>
+  <data name="PmCounts" xml:space="preserve"><value>已用 {0} 次同步，{1} 次等待中</value></data>
+  <data name="PmSpan" xml:space="preserve"><value>时角跨度 {0} 小时</value></data>
+  <data name="PmRms" xml:space="preserve"><value>残差 {0}″</value></data>
+  <data name="PmPolarHeadline" xml:space="preserve"><value>极轴{1}{0}，{3}{2}（±{4}）</value></data>
+  <data name="PmEast" xml:space="preserve"><value>偏东</value></data>
+  <data name="PmWest" xml:space="preserve"><value>偏西</value></data>
+  <data name="PmHigh" xml:space="preserve"><value>偏高</value></data>
+  <data name="PmLow" xml:space="preserve"><value>偏低</value></data>
+  <data name="PmPolarAssumption" xml:space="preserve"><value>假定视准差与轴不垂直均小于 15′。</value></data>
+  <data name="PmPolarNone" xml:space="preserve"><value>极轴误差尚未确定</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>还需要 {0} 次同步，并分布在天空各处</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>需要覆盖至少 3 小时时角的同步</value></data>
+  <data name="PmTerm" xml:space="preserve"><value>项</value></data>
+  <data name="PmValue" xml:space="preserve"><value>数值</value></data>
+  <data name="PmUncertainty" xml:space="preserve"><value>不确定度</value></data>
+  <data name="PmKind" xml:space="preserve"><value>状态</value></data>
+  <data name="PmTermDetermined" xml:space="preserve"><value>已确定</value></data>
+  <data name="PmTermEstimate" xml:space="preserve"><value>估计</value></data>
+  <data name="PmTermNotFitted" xml:space="preserve"><value>未拟合</value></data>
+  <data name="PmTermIH" xml:space="preserve"><value>时角指标差</value></data>
+  <data name="PmTermID" xml:space="preserve"><value>赤纬指标差</value></data>
+  <data name="PmTermCH" xml:space="preserve"><value>视准差</value></data>
+  <data name="PmTermNP" xml:space="preserve"><value>轴不垂直</value></data>
+  <data name="PmTermMA" xml:space="preserve"><value>极轴方位误差</value></data>
+  <data name="PmTermME" xml:space="preserve"><value>极轴高度误差</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>仅测量——不会修正指向。</value></data>
+  <data name="PmNewSetup" xml:space="preserve"><value>新的设置</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>在移动或重新校准赤道仪后开始新的设置。旧的同步会保留，但绝不会与新的同步一起拟合</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>保存这些设置并翻回卡片</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>放弃更改并翻回卡片</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>北极星</value></data>
