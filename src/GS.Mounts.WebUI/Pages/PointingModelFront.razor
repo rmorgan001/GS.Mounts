@@ -46,7 +46,7 @@
     else
     {
         <p class="pm-polar none">@Text["PmPolarNone"]</p>
-        <p class="pm-needs">
+        <p class="pm-required pm-needs">
             @if (!State.Fitted)
             {
                 @Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)]
@@ -92,14 +92,28 @@
         <p class="pm-suitable">@Text["PmPolarSuitable"]</p>
         @if (PointingCardView.ShowsMeasurementMissing(State))
         {
-            <p class="pm-missing">@Text["PmMeasurementNeeds"]
-                @string.Join("; ", State.MeasurementMissing.Select(m => Text[PointingCardView.MeasurementMissingKey(m)].Value))</p>
+            <div class="pm-required pm-missing">
+                <p>@Text["PmMeasurementNeeds"]</p>
+                <ul>
+                    @foreach (var missing in State.MeasurementMissing)
+                    {
+                        <li>@Text[PointingCardView.MeasurementMissingKey(missing)]</li>
+                    }
+                </ul>
+            </div>
         }
     }
     else if (PointingCardView.ShowsMissing(State))
     {
-        <p class="pm-missing">@Text["PmPolarNeeds"]
-            @string.Join("; ", State.PolarMissing.Select(m => Text[PointingCardView.MissingKey(m)].Value))</p>
+        <div class="pm-required pm-missing">
+            <p>@Text["PmPolarNeeds"]</p>
+            <ul>
+                @foreach (var missing in State.PolarMissing)
+                {
+                    <li>@Text[PointingCardView.MissingKey(missing)]</li>
+                }
+            </ul>
+        </div>
     }
     @if (State.Terms.Count > 0)
     {

@@ -1356,11 +1356,14 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-status.measurementtrusted { color: var(--green, #2e7d32); }
 .pm-status.suspect, .pm-suspect { color: var(--amber, #b8860b); font-weight: 600; }
 .pm-suitable { color: var(--green, #2e7d32); font-weight: 600; }
-.pm-missing { color: var(--mare); }
+.pm-required { border: 1px solid var(--amber, #b8860b); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.pm-required p { margin: 0; font-weight: 600; }
+.pm-required ul { margin: 4px 0 0; padding-left: 1.2em; }
+.pm-required.pm-needs { font-weight: 600; }
 .pm-integrity.uncertain { color: var(--amber, #b8860b); }
 .pm-integrity.invalid { color: var(--red); }
 .pm-polar { font-size: 1.05em; }
-.pm-polar.none, .pm-needs, .pm-assumption, .pm-stage1 { color: var(--mare); }
+.pm-polar.none, .pm-assumption, .pm-stage1 { color: var(--mare); }
 .pm-terms { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .pm-terms th, .pm-terms td { padding: 2px 8px; text-align: left; }
 .pm-terms tr.estimate td { opacity: .65; }
