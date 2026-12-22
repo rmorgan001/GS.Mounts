@@ -44,14 +44,19 @@ public sealed class PointingModelServiceTests : IDisposable
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "gs-pme-" + Guid.NewGuid().ToString("N"));
     // No limit on how far a sync may move the counters: the test rewrites them by far more than a real sync would.
-    private readonly LayerHarness _h = new(start: false, options: o => o with { SyncLimitDegrees = null });
+    private readonly LayerHarness _h;
     private readonly PointingModelService _service;
     private readonly double[] _offset = [0, 0]; // what every counter write has added, degrees
     private readonly double[] _hidden = [0, 0]; // a move the controller never heard of, degrees
     private readonly List<string> _notices = [];
 
-    public PointingModelServiceTests()
+    public PointingModelServiceTests() : this(51.5)
     {
+    }
+
+    private PointingModelServiceTests(double latitude)
+    {
+        _h = new(latitude: latitude, start: false, options: o => o with { SyncLimitDegrees = null });
         _service = new PointingModelService(new PointingModelOptions
         {
             Slot = 1,
@@ -179,6 +184,33 @@ public sealed class PointingModelServiceTests : IDisposable
         var worst = Enumerable.Range(0, 6).Max(i => Math.Abs(fit.Terms[i] - truth[i]));
         if (allowed) worst.ShouldBeLessThan(3);
         else Math.Abs(fit.Terms[5] - truth[5]).ShouldBeGreaterThan(30, "refraction left in shows as a polar elevation error");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task South_of_the_equator_the_errors_come_out_the_same_way(bool refracting)
+    {
+        using var south = new PointingModelServiceTests(-33.9);
+        if (refracting)
+        {
+            const double k = 60;
+            south.Errors.RefractionArcseconds = k;
+            south._service.Configure(o => o with
+            {
+                Celestial = new LiftsTowardsZenith(k, -33.9, () => south._h.Layer.SiderealTimeHours),
+                Site = () => new ObservingSite(-33.9, 0, 0),
+                AddRefraction = true,
+            });
+        }
+
+        // The same sky turned over: as high above this horizon as the northern stars are above theirs.
+        foreach (var (hours, dec, flipped) in Targets) south.Sync(hours, -dec, flipped);
+
+        var fit = (await south.Settled()).Fit.ShouldNotBeNull();
+
+        double[] truth = [120, -90, 110, 80, 130, -100];
+        for (var i = 0; i < 6; i++) fit.Terms[i].ShouldBe(truth[i], 3, $"term {i}");
     }
 
     // The drift a star at this hour angle would show with the simulated polar errors, arcseconds a minute.
