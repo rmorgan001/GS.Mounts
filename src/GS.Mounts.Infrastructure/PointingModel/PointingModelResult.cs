@@ -37,12 +37,16 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Move">Whether move detection can run, and whether it is asking the person whether the mount moved (spec section 7.4).</param>
 /// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
+/// <param name="ModelId">The active model (spec section 11.2).</param>
+/// <param name="Models">Every model of the mount, oldest first.</param>
+/// <param name="DeletedModels">The deleted ones that can still be brought back.</param>
 /// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
-    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern);
+    IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern,
+    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>

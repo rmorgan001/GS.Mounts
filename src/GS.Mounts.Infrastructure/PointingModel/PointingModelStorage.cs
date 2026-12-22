@@ -33,7 +33,7 @@ public sealed class PointingModelStorage
     };
 
     private readonly string _folder;
-    private readonly List<string> _pendingLines = [];
+    private readonly Dictionary<string, List<string>> _pending = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Opens the folder for a mount, creating it when a write needs it.</summary>
     /// <param name="folder">The mount's folder, normally PointingModels\Mount{N}.</param>
@@ -47,7 +47,10 @@ public sealed class PointingModelStorage
 
     private string FramePath => Path.Combine(_folder, "frame.json");
 
-    private string PointsPath => Path.Combine(_folder, "points.jsonl");
+    /// <summary>The name of the active model's points log. Lines that failed to write still go to the log they were meant for.</summary>
+    public string PointsFile { get; set; } = "points.jsonl";
+
+    private string PointsPath => Path.Combine(_folder, PointsFile);
 
     /// <summary>Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are unusable.</summary>
     /// <param name="problem">What was wrong with a file that could not be read, or null.</param>
@@ -121,16 +124,20 @@ public sealed class PointingModelStorage
             return false;
         }
 
-        _pendingLines.Add(JsonSerializer.Serialize(record, Json));
+        if (!_pending.TryGetValue(PointsPath, out var lines)) _pending[PointsPath] = lines = [];
+        lines.Add(JsonSerializer.Serialize(record, Json));
         return Attempt(() =>
         {
             Directory.CreateDirectory(_folder);
-            using var stream = new FileStream(PointsPath, FileMode.Append, FileAccess.Write, FileShare.Read);
-            using var writer = new StreamWriter(stream);
-            foreach (var line in _pendingLines) writer.WriteLine(line);
-            writer.Flush();
-            stream.Flush(flushToDisk: true);
-            _pendingLines.Clear();
+            foreach (var (path, waiting) in _pending.ToList())
+            {
+                using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
+                using var writer = new StreamWriter(stream);
+                foreach (var line in waiting) writer.WriteLine(line);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+                _pending.Remove(path);
+            }
         });
     }
 

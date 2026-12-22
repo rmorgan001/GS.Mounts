@@ -28,6 +28,9 @@ public sealed record PointingModelOptions
     /// <summary>The mount's folder, normally PointingModels\Mount{N}.</summary>
     public required string Folder { get; init; }
 
+    /// <summary>The model to use at connect, from the mount's settings; the oldest when null or gone.</summary>
+    public Guid? ActiveModel { get; init; }
+
     /// <summary>The axis geometry of the mount, for turning raw angles into mechanical coordinates.</summary>
     public required AxisGeometry Geometry { get; init; }
 

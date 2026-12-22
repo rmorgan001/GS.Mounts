@@ -39,8 +39,12 @@ public sealed class PointingModelService : IDisposable
     private readonly List<TaskCompletionSource> _waiters = [];
 
     private PointingLayer? _layer;
+    private readonly PointingModelLibrary _library;
 
     // Worker only, below.
+    private PointingModelInfo? _model;
+    private IReadOnlyList<PointingModelInfo> _models = [];
+    private IReadOnlyList<DeletedPointingModel> _deleted = [];
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
@@ -71,6 +75,7 @@ public sealed class PointingModelService : IDisposable
         _time = time;
         _suspect = new SuspectMonitor(options.Suspect);
         _storage = new PointingModelStorage(options.Folder);
+        _library = new PointingModelLibrary(options.Folder, time);
         _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
         _worker.Start();
     }
@@ -98,6 +103,111 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
     public event EventHandler<string>? StorageWarning;
+
+    /// <summary>Another model became the active one; the id is for the mount's settings. Raised on the worker thread.</summary>
+    public event EventHandler<Guid>? ModelChanged;
+
+    /// <summary>
+    /// Makes another model the active one (spec section 11.2). Nothing moves: new measurements go to it and its fit is shown. With the
+    /// reference unconfirmed a new frame starts, as the new model's syncs could confirm it for measurements they know nothing of.
+    /// </summary>
+    public void SelectModel(Guid id) => Post(() =>
+    {
+        if (_model is null || _model.Id == id || _library.List().All(m => m.Id != id)) return;
+        Use(id);
+    });
+
+    /// <summary>Makes a model and uses it.</summary>
+    public void CreateModel(string name, string telescope) => Post(() =>
+    {
+        if (_model is null) return;
+        Use(_library.Create(name, telescope).Id);
+    });
+
+    /// <summary>Copies a model, measurements and all, without changing which is active.</summary>
+    public void CopyModel(Guid id, string name) => Post(() =>
+    {
+        if (_model is null || _library.Copy(id, name) is null) return;
+        RefreshModels();
+        Publish();
+    });
+
+    /// <summary>Changes a model's name, telescope and note.</summary>
+    public void ChangeModel(Guid id, string name, string telescope, string note) => Post(() =>
+    {
+        if (_model is null || _library.Change(id, name, telescope, note) is not { } changed) return;
+        if (changed.Id == _model.Id)
+        {
+            _model = changed;
+            _storage.PointsFile = _library.PointsFile(changed.Id);
+        }
+
+        RefreshModels();
+        Publish();
+    });
+
+    /// <summary>Deletes a model; <see cref="UndoDelete"/> brings it back for 30 days. Deleting the active one moves to another.</summary>
+    public void DeleteModel(Guid id) => Post(() =>
+    {
+        if (_model is null || !_library.Delete(id)) return;
+        if (id == _model.Id)
+        {
+            Use(_library.Active(null).Id);
+            return;
+        }
+
+        RefreshModels();
+        Publish();
+    });
+
+    /// <summary>Brings a deleted model back. The active model stays as it is.</summary>
+    public void UndoDelete(Guid id) => Post(() =>
+    {
+        if (_model is null || !_library.Undo(id)) return;
+        RefreshModels();
+        Publish();
+    });
+
+    // Reads the model's log in place of the one before, and starts again everything that was worked out from that one.
+    private void Use(Guid id)
+    {
+        if (_frame is { Integrity: not FrameIntegrity.Valid }) StartFrame("modelChanged");
+        Load(id);
+        ResetDerived();
+        Refit();
+        ModelChanged?.Invoke(this, _model!.Id);
+    }
+
+    private void Load(Guid? id)
+    {
+        var problems = new List<string>();
+        _model = _library.Active(id, problems);
+        _storage.PointsFile = _library.PointsFile(_model.Id);
+        _records.Clear();
+        _records.AddRange(_storage.LoadPoints(problems));
+        foreach (var problem in problems) Raise(problem);
+        RefreshModels();
+    }
+
+    private void RefreshModels()
+    {
+        _models = _library.List();
+        _deleted = _library.Deleted();
+    }
+
+    // What was worked out from the measurements, to be worked out again.
+    private void ResetDerived()
+    {
+        _fit = null;
+        _preFitRms = null;
+        _suspect = new SuspectMonitor(_options.Suspect);
+        _suspectNoticed = false;
+        _patternOn = false;
+        _lastPrediction = null;
+        _movePrompt = false;
+        _moveDisagreeing = 0;
+        _fitDirty = false;
+    }
 
     /// <summary>Every measurement taken, in order, of every frame. Only for tests and the history view: a copy made on the worker.</summary>
     public async Task<IReadOnlyList<MeasurementRecord>> Measurements()
@@ -315,16 +425,13 @@ public sealed class PointingModelService : IDisposable
         var counts = Counts(mount);
         var saved = _storage.LoadFrame(out var problem);
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
-        var notes = new List<string>();
-        var points = _storage.LoadPoints(notes);
-        foreach (var note in notes) Raise(note);
+        Load(_model?.Id ?? _options.ActiveModel);
 
         if (saved is null || saved.Integrity == FrameIntegrity.Invalid
             || !saved.StepsPerRevolution.SequenceEqual(_options.StepsPerRevolution))
         {
             // An Invalid frame was saved when the model was switched off: writes made since went unseen.
             StartFrame(saved is null ? "first" : saved.Integrity == FrameIntegrity.Invalid ? "switchOn" : "geometry", counts);
-            _records.AddRange(points);
             RefreshHistory();
             Publish();
             SaveFrameNow();
@@ -332,8 +439,6 @@ public sealed class PointingModelService : IDisposable
         }
 
         _frame = RawFrame.From(saved);
-        _records.Clear();
-        _records.AddRange(points);
         var moved = Enumerable.Range(0, 2).Any(a =>
             Math.Abs(RawFrame.Wrap(counts[a] - _frame.LastCount(a), Modulus[a])) * 360.0 / _options.StepsPerRevolution[a] > 0.05);
         if (lostPower == true)
@@ -373,17 +478,9 @@ public sealed class PointingModelService : IDisposable
     {
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
-        _fit = null;
-        _preFitRms = null;
+        ResetDerived();
         RefreshHistory();
         _drift = [];
-        _suspect = new SuspectMonitor(_options.Suspect);
-        _suspectNoticed = false;
-        _patternOn = false;
-        _lastPrediction = null;
-        _movePrompt = false;
-        _moveDisagreeing = 0;
-        _fitDirty = false;
         _frameDirty = true;
         if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
         Publish();
@@ -772,7 +869,8 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern);
+            new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
+            _model!.Id, _models, _deleted);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

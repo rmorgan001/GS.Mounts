@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -262,7 +262,7 @@ public sealed class PointingModelServiceTests : IDisposable
         await Settled();
         _service.Detach();
 
-        var back = new PointingModelStorage(_folder).LoadPoints([]);
+        var back = new PointingModelStorage(_folder) { PointsFile = "Model 1.points.jsonl" }.LoadPoints([]);
 
         back.Count.ShouldBe(6);
         back.ShouldAllBe(r => r.Inclusion == Inclusion.Included && r.FrameId == _service.Result!.FrameId);
@@ -642,7 +642,7 @@ public sealed class PointingModelServiceTests : IDisposable
         kept.Outliers.Single().Pinned.ShouldBeTrue("kept against the flag: later checks leave it in");
         aside.Included.ShouldBe(15);
         aside.Outliers.Single().Inclusion.ShouldBe(Inclusion.User);
-        var onDisk = new PointingModelStorage(_folder).LoadPoints([]);
+        var onDisk = new PointingModelStorage(_folder) { PointsFile = "Model 1.points.jsonl" }.LoadPoints([]);
         onDisk.Single(r => r.Id == wild).Inclusion.ShouldBe(Inclusion.User);
     }
 
@@ -707,5 +707,76 @@ public sealed class PointingModelServiceTests : IDisposable
         _notices.ShouldContain(n => n.Contains("new one was started"));
         var all = await _service.Measurements();
         all.Count(r => r.FrameId == before && r.Inclusion == Inclusion.Provisional).ShouldBe(4);
+    }
+
+    [Fact]
+    public async Task A_new_model_starts_empty_in_the_same_frame_and_the_first_keeps_its_measurements()
+    {
+        foreach (var (hours, dec, flipped) in Targets[..4]) Sync(hours, dec, flipped);
+        var first = await Settled();
+
+        _service.CreateModel("Esprit 100", "Esprit");
+        var empty = await Settled();
+        Sync(2.0, 5, false);
+        var second = await Settled();
+        _service.SelectModel(first.ModelId);
+        var back = await Settled();
+
+        empty.ModelId.ShouldNotBe(first.ModelId);
+        empty.FrameId.ShouldBe(first.FrameId);
+        (empty.Included, second.Included, back.Included).ShouldBe((0, 1, 4));
+        back.Models.Select(m => m.Name).ShouldBe(["Model 1", "Esprit 100"]);
+    }
+
+    [Fact]
+    public async Task Changing_model_while_the_reference_is_uncertain_starts_a_new_frame()
+    {
+        Sync(-3.0, 20, false);
+        var first = await Settled();
+        _service.PositionJumped(_h.Position());
+
+        _service.CreateModel("Other", "");
+        var result = await Settled();
+
+        result.FrameId.ShouldNotBe(first.FrameId);
+        result.Integrity.ShouldBe(FrameIntegrity.Valid);
+    }
+
+    [Fact]
+    public async Task Deleting_the_active_model_moves_to_another_and_undo_restores_the_same_fit()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var before = await Settled();
+        var changes = new List<Guid>();
+        _service.ModelChanged += (_, id) => changes.Add(id);
+
+        _service.DeleteModel(before.ModelId);
+        var after = await Settled();
+        _service.UndoDelete(before.ModelId);
+        _service.SelectModel(before.ModelId);
+        var restored = await Settled();
+
+        after.ModelId.ShouldNotBe(before.ModelId);
+        after.Included.ShouldBe(0);
+        after.DeletedModels.ShouldHaveSingleItem().Measurements.ShouldBe(16);
+        restored.Included.ShouldBe(16);
+        restored.Fit!.Terms.ShouldBe(before.Fit!.Terms);
+        changes.ShouldBe([after.ModelId, before.ModelId]);
+    }
+
+    [Fact]
+    public async Task Renaming_the_active_model_keeps_it_recording_under_the_new_name()
+    {
+        Sync(-3.0, 20, false);
+        var before = await Settled();
+
+        _service.ChangeModel(before.ModelId, "Renamed", "Esprit", "");
+        Sync(1.5, -10, false);
+        var after = await Settled();
+
+        after.ModelId.ShouldBe(before.ModelId);
+        after.Included.ShouldBe(2);
+        File.ReadAllLines(Path.Combine(_folder, "Renamed.points.jsonl")).Length.ShouldBeGreaterThanOrEqualTo(2);
+        File.Exists(Path.Combine(_folder, "Model 1.points.jsonl")).ShouldBeFalse();
     }
 }
