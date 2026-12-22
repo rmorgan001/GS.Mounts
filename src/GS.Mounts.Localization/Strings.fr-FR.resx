@@ -2470,6 +2470,25 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmBaPostFit" xml:space="preserve"><value>Le modèle laisse</value></data>
   <data name="PmBaPrediction" xml:space="preserve"><value>Prédit à</value></data>
   <data name="PmBaHelp" xml:space="preserve"><value>L’erreur RMS des synchronisations : ce qui reste avec un simple décalage (IH et ID), ce qui reste avec le modèle complet, et l’écart de ses prédictions sur les nouvelles synchronisations.</value></data>
+  <data name="PmHistTitle" xml:space="preserve"><value>Historique et comparaison</value></data>
+  <data name="PmHistTerms" xml:space="preserve"><value>Les termes au fil des synchronisations</value></data>
+  <data name="PmHistChart" xml:space="preserve"><value>{0}, de {1} à {2} synchronisations</value></data>
+  <data name="PmHistNoSteps" xml:space="preserve"><value>Pas encore assez de synchronisations pour montrer l’évolution des termes.</value></data>
+  <data name="PmHistNote" xml:space="preserve"><value>La bande est une erreur standard. CH et NP doivent se stabiliser et rester plats ; MA et ME ne doivent changer qu’au démarrage d’un nouveau repère.</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Repères</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Repère</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Repère {0}, depuis {1}</value></data>
+  <data name="PmHistCount" xml:space="preserve"><value>Synchros</value></data>
+  <data name="PmHistRms" xml:space="preserve"><value>Résidu</value></data>
+  <data name="PmHistCurrent" xml:space="preserve"><value>actuel</value></data>
+  <data name="PmHistCompare" xml:space="preserve"><value>Comparer les repères</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Un seul repère avec ajustement pour l’instant : rien à comparer.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>Premier</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Deuxième</value></data>
+  <data name="PmHistDifference" xml:space="preserve"><value>Second moins premier</value></data>
+  <data name="PmHistSigmas" xml:space="preserve"><value>écart {0} σ</value></data>
+  <data name="PmHistChanged" xml:space="preserve"><value>modifié</value></data>
+  <data name="PmHistChangeHelp" xml:space="preserve"><value>Un terme est marqué modifié quand les deux repères diffèrent de plus de {0} erreurs standard combinées. Les termes en italique sont des estimations que les données ne déterminent pas.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

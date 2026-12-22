@@ -2470,6 +2470,25 @@
   <data name="PmBaPostFit" xml:space="preserve"><value>模型剩余</value></data>
   <data name="PmBaPrediction" xml:space="preserve"><value>预测误差</value></data>
   <data name="PmBaHelp" xml:space="preserve"><value>同步的均方根误差：仅有同步偏移（IH 和 ID）时剩下的、完整模型之后剩下的，以及模型对新同步的预测偏差。</value></data>
+  <data name="PmHistTitle" xml:space="preserve"><value>历史与对比</value></data>
+  <data name="PmHistTerms" xml:space="preserve"><value>随同步增加各项的变化</value></data>
+  <data name="PmHistChart" xml:space="preserve"><value>{0}，从 {1} 到 {2} 次同步</value></data>
+  <data name="PmHistNoSteps" xml:space="preserve"><value>同步次数尚不足以显示各项的变化过程。</value></data>
+  <data name="PmHistNote" xml:space="preserve"><value>色带为一个标准误差。CH 和 NP 应趋于稳定并保持平坦；MA 和 ME 只应在新建基准时变化。</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>基准</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>基准</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>基准 {0}，始于 {1}</value></data>
+  <data name="PmHistCount" xml:space="preserve"><value>同步数</value></data>
+  <data name="PmHistRms" xml:space="preserve"><value>残差</value></data>
+  <data name="PmHistCurrent" xml:space="preserve"><value>当前</value></data>
+  <data name="PmHistCompare" xml:space="preserve"><value>对比基准</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>目前只有一个有拟合结果的基准，无可对比。</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>前者</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>后者</value></data>
+  <data name="PmHistDifference" xml:space="preserve"><value>后者减前者</value></data>
+  <data name="PmHistSigmas" xml:space="preserve"><value>相差 {0} σ</value></data>
+  <data name="PmHistChanged" xml:space="preserve"><value>已变化</value></data>
+  <data name="PmHistChangeHelp" xml:space="preserve"><value>两个基准相差超过 {0} 个合并标准误差时，该项标记为已变化。斜体项是数据无法确定的估计值。</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

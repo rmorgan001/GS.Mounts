@@ -102,6 +102,10 @@
             </tbody>
         </table>
     }
+    @if (State.Frames.Count > 0)
+    {
+        <PointingHistory Frames="State.Frames" History="State.History" />
+    }
     @if (State.Fitted && State.PreFitRmsArcsec is not null)
     {
         <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.RmsArcsec" Predictions="State.Predictions" />

@@ -51,6 +51,21 @@ public sealed record OutlierState(Guid Id, string Reason, double HourAngleHours,
 /// <param name="ResidualDecArcsec">What the model leaves over towards the north, arcseconds, or null before there is a fit.</param>
 public sealed record SkyPointState(Guid Id, string Kind, double HourAngleHours, double DeclinationDegrees, double? ResidualRaArcsec, double? ResidualDecArcsec);
 
+/// <summary>One frame of the model for the history and compare views (spec section 12.2).</summary>
+/// <param name="Number">1 for the oldest.</param>
+/// <param name="Current">The frame the mount is in now.</param>
+/// <param name="FirstUtc">When its first measurement was taken.</param>
+/// <param name="Included">Measurements in its fit.</param>
+/// <param name="RmsArcsec">What its fit leaves over, or null with no fit.</param>
+/// <param name="Terms">Its six terms, empty with no fit.</param>
+public sealed record FrameState(int Number, bool Current, DateTimeOffset FirstUtc, int Included, double? RmsArcsec, IReadOnlyList<PointingTermState> Terms);
+
+/// <summary>The six terms after the first <paramref name="Count"/> syncs of the current frame (spec section 12.2).</summary>
+/// <param name="Count">How many syncs.</param>
+/// <param name="Values">The six values, arcseconds, in the order IH, ID, CH, NP, MA, ME.</param>
+/// <param name="Errors">Their standard errors, or null when the data cannot give one.</param>
+public sealed record TermStepState(int Count, IReadOnlyList<double> Values, IReadOnlyList<double?> Errors);
+
 /// <summary>A sync on the prediction chart (spec section 13).</summary>
 /// <param name="Id">The measurement.</param>
 /// <param name="PredictedArcsec">The size of the error the model predicted before the sync was added.</param>
@@ -109,6 +124,12 @@ public sealed record PointingModelState
 
     /// <summary>The syncs that had a prediction, oldest first, for the prediction check.</summary>
     public IReadOnlyList<PredictionPointState> Predictions { get; init; } = [];
+
+    /// <summary>Each frame of the model, oldest first, for the history and compare views.</summary>
+    public IReadOnlyList<FrameState> Frames { get; init; } = [];
+
+    /// <summary>The terms of the current frame as its syncs came in, oldest first.</summary>
+    public IReadOnlyList<TermStepState> History { get; init; } = [];
 
     /// <summary>The RMS that IH and ID alone leave, arcseconds: what single syncs leave, before the model.</summary>
     public double? PreFitRmsArcsec { get; init; }

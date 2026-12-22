@@ -2470,6 +2470,25 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmBaPostFit" xml:space="preserve"><value>Il modello lascia</value></data>
   <data name="PmBaPrediction" xml:space="preserve"><value>Prevede entro</value></data>
   <data name="PmBaHelp" xml:space="preserve"><value>L’errore RMS delle sincronizzazioni: cosa resta con il solo scostamento (IH e ID), cosa resta con il modello completo e quanto si sono discostate le sue previsioni sulle nuove sincronizzazioni.</value></data>
+  <data name="PmHistTitle" xml:space="preserve"><value>Storico e confronto</value></data>
+  <data name="PmHistTerms" xml:space="preserve"><value>I termini man mano che arrivano le sincronizzazioni</value></data>
+  <data name="PmHistChart" xml:space="preserve"><value>{0}, da {1} a {2} sincronizzazioni</value></data>
+  <data name="PmHistNoSteps" xml:space="preserve"><value>Ancora troppo poche sincronizzazioni per mostrare l’evoluzione dei termini.</value></data>
+  <data name="PmHistNote" xml:space="preserve"><value>La banda è un errore standard. CH e NP dovrebbero stabilizzarsi e restare piatti; MA e ME dovrebbero cambiare solo con un nuovo riferimento.</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Riferimenti</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Riferimento</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Riferimento {0}, da {1}</value></data>
+  <data name="PmHistCount" xml:space="preserve"><value>Sync</value></data>
+  <data name="PmHistRms" xml:space="preserve"><value>Residuo</value></data>
+  <data name="PmHistCurrent" xml:space="preserve"><value>attuale</value></data>
+  <data name="PmHistCompare" xml:space="preserve"><value>Confronta i riferimenti</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Per ora un solo riferimento con adattamento: niente da confrontare.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>Primo</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Secondo</value></data>
+  <data name="PmHistDifference" xml:space="preserve"><value>Secondo meno primo</value></data>
+  <data name="PmHistSigmas" xml:space="preserve"><value>scarto {0} σ</value></data>
+  <data name="PmHistChanged" xml:space="preserve"><value>cambiato</value></data>
+  <data name="PmHistChangeHelp" xml:space="preserve"><value>Un termine è segnato come cambiato quando i due riferimenti differiscono di più di {0} errori standard combinati. I termini in corsivo sono stime che i dati non determinano.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

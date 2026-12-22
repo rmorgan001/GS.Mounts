@@ -2470,6 +2470,25 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmBaPostFit" xml:space="preserve"><value>Das Modell lässt</value></data>
   <data name="PmBaPrediction" xml:space="preserve"><value>Vorhersage auf</value></data>
   <data name="PmBaHelp" xml:space="preserve"><value>Der RMS-Fehler der Synchronisierungen: was bleibt mit nur einem Versatz (IH und ID), was nach dem vollständigen Modell bleibt und wie weit seine Vorhersagen neuer Synchronisierungen danebenlagen.</value></data>
+  <data name="PmHistTitle" xml:space="preserve"><value>Verlauf und Vergleich</value></data>
+  <data name="PmHistTerms" xml:space="preserve"><value>Die Terme im Verlauf der Synchronisierungen</value></data>
+  <data name="PmHistChart" xml:space="preserve"><value>{0}, von {1} bis {2} Synchronisierungen</value></data>
+  <data name="PmHistNoSteps" xml:space="preserve"><value>Noch zu wenige Synchronisierungen, um den Verlauf der Terme zu zeigen.</value></data>
+  <data name="PmHistNote" xml:space="preserve"><value>Das Band ist ein Standardfehler. CH und NP sollten sich einpendeln und flach bleiben; MA und ME sollten sich nur bei einem neuen Rahmen ändern.</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Rahmen</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Rahmen</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Rahmen {0}, ab {1}</value></data>
+  <data name="PmHistCount" xml:space="preserve"><value>Synchr.</value></data>
+  <data name="PmHistRms" xml:space="preserve"><value>Rest</value></data>
+  <data name="PmHistCurrent" xml:space="preserve"><value>aktuell</value></data>
+  <data name="PmHistCompare" xml:space="preserve"><value>Rahmen vergleichen</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Bisher nur ein Rahmen mit Anpassung, also nichts zu vergleichen.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>Erster</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Zweiter</value></data>
+  <data name="PmHistDifference" xml:space="preserve"><value>Zweiter minus erster</value></data>
+  <data name="PmHistSigmas" xml:space="preserve"><value>{0} σ Abstand</value></data>
+  <data name="PmHistChanged" xml:space="preserve"><value>geändert</value></data>
+  <data name="PmHistChangeHelp" xml:space="preserve"><value>Ein Term gilt als geändert, wenn sich die beiden Rahmen um mehr als {0} kombinierte Standardfehler unterscheiden. Kursive Terme sind Schätzungen, die die Daten nicht bestimmen.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

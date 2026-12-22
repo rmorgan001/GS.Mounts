@@ -2470,6 +2470,25 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmBaPostFit" xml:space="preserve"><value>The model leaves</value></data>
   <data name="PmBaPrediction" xml:space="preserve"><value>Predicts to within</value></data>
   <data name="PmBaHelp" xml:space="preserve"><value>The RMS error of the syncs: what is left with only a sync offset (IH and ID), what is left after the full model, and how far its predictions of new syncs were off.</value></data>
+  <data name="PmHistTitle" xml:space="preserve"><value>History and compare</value></data>
+  <data name="PmHistTerms" xml:space="preserve"><value>The terms as the syncs came in</value></data>
+  <data name="PmHistChart" xml:space="preserve"><value>{0}, from {1} to {2} syncs</value></data>
+  <data name="PmHistNoSteps" xml:space="preserve"><value>Not enough syncs yet to show how the terms came to their values.</value></data>
+  <data name="PmHistNote" xml:space="preserve"><value>The band is one standard error. CH and NP should settle and stay flat; MA and ME should change only when a new frame starts.</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Frames</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Frame</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Frame {0}, from {1}</value></data>
+  <data name="PmHistCount" xml:space="preserve"><value>Syncs</value></data>
+  <data name="PmHistRms" xml:space="preserve"><value>Residual</value></data>
+  <data name="PmHistCurrent" xml:space="preserve"><value>now</value></data>
+  <data name="PmHistCompare" xml:space="preserve"><value>Compare frames</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Only one frame with a fit so far, so there is nothing to compare.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>First</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Second</value></data>
+  <data name="PmHistDifference" xml:space="preserve"><value>Second less first</value></data>
+  <data name="PmHistSigmas" xml:space="preserve"><value>{0} σ apart</value></data>
+  <data name="PmHistChanged" xml:space="preserve"><value>changed</value></data>
+  <data name="PmHistChangeHelp" xml:space="preserve"><value>A term is marked changed when the two frames differ by more than {0} combined standard errors. Terms in italics are estimates the data do not determine.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

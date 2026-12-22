@@ -270,6 +270,12 @@ public sealed class MountPanel(
             Predictions = [.. result.Checks.Select(c => new PredictionPointState(c.Id, c.Predicted, c.Actual, c.Miss, c.Inclusion == GS.Mounts.Infrastructure.PointingModel.Inclusion.Included))],
             PredictionLimitArcsec = result.PredictionLimit,
             PreFitRmsArcsec = result.PreFitRms,
+            Frames = [.. result.Frames.Select(f => new FrameState(
+                f.Number, f.Current, f.First, f.Included, f.Fit?.RmsArcsec,
+                f.Fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
+                    name, f.Fit.Terms[i], double.IsFinite(f.Fit.StandardErrors[i]) ? f.Fit.StandardErrors[i] : null, f.Fit.Determined[i]))]))],
+            History = [.. result.Steps.Select(s => new TermStepState(
+                s.Count, s.Terms, [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],
             MoveDetectionOn = result.Move.On,
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,

@@ -475,6 +475,24 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_new_setup_keeps_the_old_frame_for_the_history_and_starts_a_new_one()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        first.Frames.Select(f => (f.Number, f.Current)).ToArray().ShouldBe([(1, true)]);
+        first.Steps.ShouldNotBeEmpty();
+        first.Steps[^1].Count.ShouldBe(first.Included);
+
+        _service.NewSetup();
+        var fresh = await Settled();
+
+        fresh.Frames.Select(f => (f.Number, f.Current)).ToArray().ShouldBe([(1, false), (2, true)]);
+        fresh.Frames[0].Fit!.Terms.ShouldBe(first.Fit!.Terms, "the old frame keeps its terms");
+        fresh.Frames[1].Fit.ShouldBeNull();
+        fresh.Steps.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task A_new_frame_starts_without_a_pre_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

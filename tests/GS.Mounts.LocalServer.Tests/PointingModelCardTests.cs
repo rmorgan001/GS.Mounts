@@ -216,6 +216,8 @@ public sealed class PointingModelCardTests : IDisposable
         model.Sky.Count.ShouldBe(7);
         page.ShouldContain("prediction-check");
         page.ShouldContain("before-after");
+        page.ShouldContain("pm-history");
+        model.Frames.Single().Current.ShouldBeTrue();
         model.PreFitRmsArcsec.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(model.RmsArcsec!.Value - 1e-9);
         model.PredictionLimitArcsec.ShouldBe(60);
         foreach (var name in new[] { "IH", "ID", "CH", "NP", "MA", "ME" }) page.ShouldContain($">{name}</th>");
@@ -273,7 +275,9 @@ public sealed class PointingModelCardTests : IDisposable
         var folder = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
-        string[] others = ["PmBaTitle", "PmBaHeadline", "PmBaPreFit", "PmBaPostFit", "PmBaPrediction", "PmBaHelp", "PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
+        string[] others = ["PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
+            "PmHistRms", "PmHistCurrent", "PmHistCompare", "PmHistOneFrame", "PmHistFromFrame", "PmHistToFrame", "PmHistDifference", "PmHistSigmas", "PmHistChanged",
+            "PmHistChangeHelp", "PmBaTitle", "PmBaHeadline", "PmBaPreFit", "PmBaPostFit", "PmBaPrediction", "PmBaHelp", "PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);

@@ -1,0 +1,122 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* How the six terms came to their values, and how the frames of the model differ. Read-only. *@
+@{
+    string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+    var withTerms = Frames.Where(f => f.Terms.Count > 0).ToList();
+    var from = withTerms.FirstOrDefault(f => f.Number == _from) ?? (withTerms.Count > 1 ? withTerms[^2] : null);
+    var to = withTerms.FirstOrDefault(f => f.Number == _to) ?? withTerms.LastOrDefault();
+}
+<details class="pm-history">
+    <summary>@Text["PmHistTitle"]</summary>
+    <h4>@Text["PmHistTerms"]</h4>
+    @if (History.Count > 1)
+    {
+        <div class="hist-grid">
+            @for (var t = 0; t < names.Length; t++)
+            {
+                var view = TermHistoryView.Of(History, t);
+                <figure class="hist-term">
+                    <figcaption>@Text[PointingCardView.TermNameKey(names[t])] <span class="hist-last">@PointingCardView.Signed(view.Last)</span></figcaption>
+                    <svg viewBox="-2 -2 @((TermHistoryView.Width + 4).ToString(CultureInfo.InvariantCulture)) @((TermHistoryView.Height + 4).ToString(CultureInfo.InvariantCulture))" role="img"
+                         aria-label="@Text["PmHistChart", Text[PointingCardView.TermNameKey(names[t])].Value, view.FromCount, view.ToCount]">
+                        <polygon class="band" points="@Points(view.Band)" />
+                        <polyline class="line" points="@Points(view.Line)" />
+                    </svg>
+                    <span class="hist-range">@PointingCardView.Signed(view.LowArcsec) … @PointingCardView.Signed(view.HighArcsec) · @view.FromCount–@view.ToCount</span>
+                </figure>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="hist-none">@Text["PmHistNoSteps"]</p>
+    }
+    <p class="hist-help">@Text["PmHistNote"]</p>
+
+    <h4>@Text["PmHistFrames"]</h4>
+    <table class="hist-frames">
+        <thead>
+            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }</tr>
+        </thead>
+        <tbody>
+            @foreach (var frame in Frames)
+            {
+                <tr class="@(frame.Current ? "current" : null)">
+                    <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
+                    <td>@frame.Included</td>
+                    <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
+                    @foreach (var n in names)
+                    {
+                        var term = frame.Terms.FirstOrDefault(x => x.Name == n);
+                        <td class="@(term is { Determined: false } ? "estimate" : null)">@(term is null ? "—" : PointingCardView.Signed(term.ValueArcsec))</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>@Text["PmHistCompare"]</h4>
+    @if (from is null || to is null || from == to)
+    {
+        <p class="hist-none">@Text["PmHistOneFrame"]</p>
+    }
+    else
+    {
+        <div class="hist-pick">
+            <label>@Text["PmHistFromFrame"] <select value="@from.Number" @onchange="e => _from = Number(e)">@Options(withTerms)</select></label>
+            <label>@Text["PmHistToFrame"] <select value="@to.Number" @onchange="e => _to = Number(e)">@Options(withTerms)</select></label>
+        </div>
+        <table class="hist-compare">
+            <thead><tr><th></th><th>@Text["PmHistFrame"] @from.Number</th><th>@Text["PmHistFrame"] @to.Number</th><th>@Text["PmHistDifference"]</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var row in FrameCompareView.Terms(from, to))
+                {
+                    <tr class="@(row.Changed ? "changed" : null)">
+                        <th>@row.Name</th>
+                        <td>@Value(row.From)</td>
+                        <td>@Value(row.To)</td>
+                        <td>@PointingCardView.Signed(row.Difference)</td>
+                        <td>@(row.Sigmas is { } s ? Text["PmHistSigmas", s.ToString("0.0", CultureInfo.CurrentCulture)].Value + (row.Changed ? " · " + Text["PmHistChanged"].Value : "") : "—")</td>
+                    </tr>
+                }
+                <tr><th>@Text["PmHistRms"]</th><td>@(from.RmsArcsec is { } a ? PointingCardView.Angle(a) : "—")</td><td>@(to.RmsArcsec is { } b ? PointingCardView.Angle(b) : "—")</td><td></td><td></td></tr>
+                <tr><th>@Text["PmHistCount"]</th><td>@from.Included</td><td>@to.Included</td><td></td><td></td></tr>
+            </tbody>
+        </table>
+        <p class="hist-help">@Text["PmHistChangeHelp", FrameCompareView.ChangeSigmas.ToString("0", CultureInfo.CurrentCulture)]</p>
+    }
+</details>
+
+@code {
+    private int _from, _to;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FrameState> Frames { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TermStepState> History { get; set; } = [];
+
+    private static string Points(IEnumerable<(double X, double Y)> points) =>
+        string.Join(' ', points.Select(p => p.X.ToString("0.##", CultureInfo.InvariantCulture) + "," + p.Y.ToString("0.##", CultureInfo.InvariantCulture)));
+
+    private static int Number(ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var n) ? n : 0;
+
+    private string Value(PointingTermState term) =>
+        PointingCardView.Signed(term.ValueArcsec) + (term.ErrorArcsec is { } e ? " ± " + PointingCardView.Angle(e) : "");
+
+    private RenderFragment Options(IEnumerable<FrameState> frames) => builder =>
+    {
+        foreach (var frame in frames)
+        {
+            builder.OpenElement(0, "option");
+            builder.AddAttribute(1, "value", frame.Number);
+            builder.AddContent(2, Text["PmHistFrameRow", frame.Number, frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)].Value);
+            builder.CloseElement();
+        }
+    };
+}

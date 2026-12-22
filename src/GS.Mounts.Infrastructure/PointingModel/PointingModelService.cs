@@ -46,6 +46,8 @@ public sealed class PointingModelService : IDisposable
     private PointingFitResult? _fit;
     private SuspectMonitor _suspect;
     private double? _preFitRms;
+    private IReadOnlyList<FrameSummary> _frames = [];
+    private IReadOnlyList<TermStep> _steps = [];
     private (Guid Id, bool Missed, double[] Error, double Declination)? _lastPrediction;
     private bool _movePrompt;
     private int _moveDisagreeing;
@@ -296,6 +298,8 @@ public sealed class PointingModelService : IDisposable
             // An Invalid frame was saved when the model was switched off: writes made since went unseen.
             StartFrame(saved is null ? "first" : saved.Integrity == FrameIntegrity.Invalid ? "switchOn" : "geometry", counts);
             _records.AddRange(points);
+            RefreshHistory();
+            Publish();
             SaveFrameNow();
             return;
         }
@@ -344,6 +348,7 @@ public sealed class PointingModelService : IDisposable
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
         _fit = null;
         _preFitRms = null;
+        RefreshHistory();
         _drift = [];
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
@@ -600,6 +605,13 @@ public sealed class PointingModelService : IDisposable
         return ([measured[0] - Dot(rx), measured[1] - Dot(ry)], [Var(rx), Var(ry)]);
     }
 
+    // The frames of the model and the terms of this one as its measurements came in, for the history and compare views.
+    private void RefreshHistory()
+    {
+        _frames = PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement);
+        _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], _options.Fit);
+    }
+
     private void Refit()
     {
         _fitDirty = false;
@@ -607,6 +619,7 @@ public sealed class PointingModelService : IDisposable
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
         _preFitRms = PreFit.Rms(data);
+        RefreshHistory();
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
     }
@@ -710,7 +723,7 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms);
+            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

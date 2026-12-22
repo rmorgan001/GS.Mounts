@@ -1366,6 +1366,25 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-terms tr.estimate td { opacity: .65; }
 .pm-move { border-left: 3px solid var(--amber, #b8860b); padding-left: 8px; margin: 6px 0; }
 .pm-nomove { color: var(--mare); }
+.pm-history { margin: 6px 0; }
+.pm-history summary { cursor: pointer; font-weight: 600; }
+.pm-history h4 { margin: 8px 0 2px; font-size: 1em; }
+.hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 6px; }
+.hist-term { margin: 0; }
+.hist-term figcaption { font-size: .9em; display: flex; justify-content: space-between; }
+.hist-term svg { width: 100%; height: auto; }
+.hist-term .band { fill: var(--green, #2e7d32); opacity: .25; }
+.hist-term .line { fill: none; stroke: var(--green, #2e7d32); stroke-width: 1.4; }
+.hist-range { font-size: .8em; opacity: .8; }
+.hist-frames, .hist-compare { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hist-frames th, .hist-frames td, .hist-compare th, .hist-compare td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.hist-compare th:first-child, .hist-frames th:first-child, .hist-frames td:first-child { text-align: left; }
+.hist-frames tr.current { font-weight: 600; }
+.hist-frames td.estimate { font-style: italic; opacity: .8; }
+.hist-compare tr.changed td, .hist-compare tr.changed th { color: var(--amber, #b8860b); font-weight: 600; }
+.hist-pick { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0; }
+.hist-none, .hist-help { margin: 2px 0; }
+.hist-help { opacity: .8; font-size: .9em; }
 .before-after { margin: 6px 0; }
 .before-after figcaption { font-weight: 600; }
 .ba-bars { list-style: none; margin: 2px 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
