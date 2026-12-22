@@ -293,6 +293,10 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
+        // How to tell it is going well, closed until asked for.
+        page.ShouldContain("<details class=\"pm-working\"");
+        page.ShouldContain("Is it working?");
+        page.ShouldContain("Turn a polar adjuster");
         // Both buttons stand beside the plot before any dot is picked, waiting for one.
         page.ShouldContain("sky-actions");
         System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*class=\"sky-(include|exclude)\"[^>]*disabled").Count.ShouldBe(2);

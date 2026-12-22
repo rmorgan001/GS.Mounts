@@ -2885,4 +2885,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>Nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Regolazione polare annotata: nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Scegliere un punto nel grafico</value></data>
+  <data name="PmWorkingTitle" xml:space="preserve"><value>Sta funzionando?</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>La sincronizzazione non migliora il puntamento: il modello misura soltanto. Va bene quando:</value></data>
+  <data name="PmWorking1" xml:space="preserve"><value>Verifica della previsione: quando c’è un adattamento, la maggior parte delle barre resta sotto la linea tratteggiata, anche in nuove zone del cielo.</value></data>
+  <data name="PmWorking2" xml:space="preserve"><value>Prima e dopo: ciò che lascia il modello è molto meno di ciò che lasciano le singole sincronizzazioni, e prevede con precisione simile.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>L’errore polare concorda, entro il suo ±, con un allineamento per deriva o un allineamento polare con risoluzione astrometrica.</value></data>
+  <data name="PmWorking4" xml:space="preserve"><value>Ruotare un regolatore polare di una quantità nota, premere “Polo regolato” e sincronizzare di nuovo: l’errore polare cambia circa di altrettanto, nel verso giusto. È la prova migliore.</value></data>
+  <data name="PmWorking5" xml:space="preserve"><value>Un’altra notte, senza spostare nulla, dà circa lo stesso errore polare.</value></data>
+  <data name="PmWorkingNot" xml:space="preserve"><value>Non funziona se resta sospetto, se molte sincronizzazioni vengono scartate o se l’errore polare continua a saltare aggiungendone. In tal caso inviare il registro di sessione.</value></data>
 </root>

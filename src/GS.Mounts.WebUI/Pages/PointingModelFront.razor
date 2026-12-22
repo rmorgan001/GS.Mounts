@@ -211,6 +211,17 @@
             }
         </ul>
     }
+    <details class="pm-working">
+        <summary>@Text["PmWorkingTitle"]</summary>
+        <p>@Text["PmWorkingIntro"]</p>
+        <ul>
+            @for (var i = 1; i <= 5; i++)
+            {
+                <li>@Text["PmWorking" + i]</li>
+            }
+        </ul>
+        <p>@Text["PmWorkingNot"]</p>
+    </details>
     <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
     @if (State.NewSetupUtc is { } began)
     {

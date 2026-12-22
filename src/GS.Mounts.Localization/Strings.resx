@@ -2885,4 +2885,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>New setup started at {0}. Earlier syncs are kept; sync to begin this one.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Pole adjustment noted: a new setup started at {0}. Earlier syncs are kept; sync to begin this one.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Pick a dot on the plot</value></data>
+  <data name="PmWorkingTitle" xml:space="preserve"><value>Is it working?</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>Syncing does not improve pointing: the model only measures. It is going well when:</value></data>
+  <data name="PmWorking1" xml:space="preserve"><value>Prediction check: once there is a fit, most bars stay under the dashed line, also in new parts of the sky.</value></data>
+  <data name="PmWorking2" xml:space="preserve"><value>Before and after: “The model leaves” is well below “Single syncs leave”, and it predicts about as closely.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>The polar error agrees, within its ±, with a drift alignment or a plate-solving polar alignment.</value></data>
+  <data name="PmWorking4" xml:space="preserve"><value>Turn a polar adjuster a known amount, press Pole adjusted and sync again: the polar error changes by about that much, the right way. This is the best test.</value></data>
+  <data name="PmWorking5" xml:space="preserve"><value>Another night, with nothing moved, gives about the same polar error.</value></data>
+  <data name="PmWorkingNot" xml:space="preserve"><value>It is not working if it stays Suspect, many syncs are set aside, or the polar error keeps jumping as you add syncs. Send the session log then.</value></data>
 </root>

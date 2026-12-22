@@ -2885,4 +2885,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>Neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Polachsen-Verstellung vermerkt: neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Einen Punkt im Diagramm wählen</value></data>
+  <data name="PmWorkingTitle" xml:space="preserve"><value>Funktioniert es?</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>Synchronisieren verbessert die Nachführung nicht: Das Modell misst nur. Es läuft gut, wenn:</value></data>
+  <data name="PmWorking1" xml:space="preserve"><value>Vorhersageprüfung: Sobald es eine Anpassung gibt, bleiben die meisten Balken unter der gestrichelten Linie, auch in neuen Himmelsgegenden.</value></data>
+  <data name="PmWorking2" xml:space="preserve"><value>Vorher und nachher: Was das Modell übrig lässt, liegt deutlich unter dem, was einzelne Synchronisierungen übrig lassen, und es sagt etwa ebenso genau voraus.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>Der Polfehler stimmt innerhalb seines ± mit einer Drift-Ausrichtung oder einer Polausrichtung per Plate-Solving überein.</value></data>
+  <data name="PmWorking4" xml:space="preserve"><value>Eine Polverstellung um einen bekannten Betrag drehen, „Pol verstellt“ drücken und neu synchronisieren: Der Polfehler ändert sich etwa um diesen Betrag, in die richtige Richtung. Das ist der beste Test.</value></data>
+  <data name="PmWorking5" xml:space="preserve"><value>In einer anderen Nacht, ohne etwas zu bewegen, ergibt sich etwa derselbe Polfehler.</value></data>
+  <data name="PmWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Status „verdächtig“ bleibt, viele Synchronisierungen aussortiert werden oder der Polfehler beim Hinzufügen ständig springt. Dann das Sitzungsprotokoll senden.</value></data>
 </root>

@@ -2885,4 +2885,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmStartedSetup" xml:space="preserve"><value>Nouvelle installation commencée à {0}. Les synchronisations précédentes sont conservées ; synchronisez pour commencer celle-ci.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Réglage polaire noté : nouvelle installation commencée à {0}. Les synchronisations précédentes sont conservées ; synchronisez pour commencer celle-ci.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Choisissez un point sur le graphique</value></data>
+  <data name="PmWorkingTitle" xml:space="preserve"><value>Est-ce que cela fonctionne ?</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>La synchronisation n’améliore pas le pointage : le modèle ne fait que mesurer. Tout va bien quand :</value></data>
+  <data name="PmWorking1" xml:space="preserve"><value>Contrôle de prédiction : dès qu’il y a un ajustement, la plupart des barres restent sous la ligne en tirets, même dans de nouvelles zones du ciel.</value></data>
+  <data name="PmWorking2" xml:space="preserve"><value>Avant et après : ce que laisse le modèle est bien inférieur à ce que laissent les synchronisations seules, et il prédit à peu près aussi juste.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>L’erreur polaire concorde, à son ± près, avec un alignement par dérive ou un alignement polaire par résolution astrométrique.</value></data>
+  <data name="PmWorking4" xml:space="preserve"><value>Tournez un réglage polaire d’une quantité connue, appuyez sur « Pôle réglé » et synchronisez à nouveau : l’erreur polaire change d’à peu près autant, dans le bon sens. C’est le meilleur test.</value></data>
+  <data name="PmWorking5" xml:space="preserve"><value>Une autre nuit, sans rien déplacer, donne à peu près la même erreur polaire.</value></data>
+  <data name="PmWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si le modèle reste suspect, si beaucoup de synchronisations sont écartées ou si l’erreur polaire saute à chaque ajout. Envoyez alors le journal de session.</value></data>
 </root>

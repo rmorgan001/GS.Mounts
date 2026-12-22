@@ -55,6 +55,8 @@ A sync that doesn't fit the others is listed with **Include** and **Set aside** 
 
 ## How to tell it is working
 
+The **Is it working?** section at the foot of the card lists these checks too.
+
 Syncing does not improve pointing, because the model only measures. Judge it by whether it can **predict** and whether it **agrees with other methods**.
 
 1. **Prediction check.** Before each new sync is added, the model predicts the error it will find. Once it has a fit, most bars should be under the dashed line (60″), and should not grow as you move to new parts of the sky.
