@@ -2405,6 +2405,16 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>La référence n’est pas confirmée : le modèle n’est pas fiable avant que deux synchronisations concordent.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
+  <data name="PmOutliers" xml:space="preserve"><value>Valeurs aberrantes suspectes</value></data>
+  <data name="PmOutlierGross" xml:space="preserve"><value>Très éloignée</value></data>
+  <data name="PmOutlierOutlier" xml:space="preserve"><value>Ne concorde pas avec les autres</value></data>
+  <data name="PmOutlierUser" xml:space="preserve"><value>Mise de côté par vous</value></data>
+  <data name="PmOutlierKept" xml:space="preserve"><value>Conservée par vous malgré le signalement</value></data>
+  <data name="PmOutlierWhere" xml:space="preserve"><value>angle horaire {0} h, déclinaison {1}°</value></data>
+  <data name="PmInclude" xml:space="preserve"><value>Inclure</value></data>
+  <data name="PmExclude" xml:space="preserve"><value>Mettre de côté</value></data>
+  <data name="HintPmInclude" xml:space="preserve"><value>Réutiliser cette synchronisation dans l’ajustement et la garder malgré les contrôles suivants</value></data>
+  <data name="HintPmExclude" xml:space="preserve"><value>Laisser cette synchronisation hors de l’ajustement ; elle reste dans l’enregistrement</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

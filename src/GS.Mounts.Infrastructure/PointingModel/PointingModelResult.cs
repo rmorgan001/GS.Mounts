@@ -25,8 +25,18 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Fit">The latest fit of the included measurements, or null when there are none.</param>
 /// <param name="UpdatedUtc">When this snapshot was made.</param>
 /// <param name="Polar">Whether the polar terms may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
+/// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
 /// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
-    PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect);
+    PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers);
+
+/// <summary>A measurement that is set aside, or that the person kept against a flag.</summary>
+/// <param name="Id">The measurement.</param>
+/// <param name="Inclusion">Why it is set aside: Gross, Outlier or User; Included when it was kept.</param>
+/// <param name="Pinned">The person chose to keep it.</param>
+/// <param name="HourAngle">Its hour angle on the sky, radians.</param>
+/// <param name="Declination">Its declination on the sky, radians.</param>
+/// <param name="ErrorArcsec">How far the fit says it is off on the sky, arcseconds, or null before there is a fit.</param>
+public sealed record SuspectedOutlier(Guid Id, Inclusion Inclusion, bool Pinned, double HourAngle, double Declination, double? ErrorArcsec);

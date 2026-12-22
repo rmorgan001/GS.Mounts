@@ -42,7 +42,7 @@ else if (_view is not null)
             @* Only while the server's pointing model switch is on. Its settings are not built, so it does not turn over. *@
             <section class="pointing-card" aria-labelledby="pointing-card-title">
                 <h3 id="pointing-card-title">@Text["PolarPointingModel"]</h3>
-                <PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" />
+                <PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" />
             </section>
         }
     </div>
@@ -94,6 +94,19 @@ else if (_view is not null)
         {
             _driftFailure = e.Message;
         }
+    }
+
+    private Task PointingSetIncluded((Guid Id, bool Include) choice)
+    {
+        try
+        {
+            Panel.PointingSetIncluded(choice.Id, choice.Include);
+        }
+        catch (Exception e)
+        {
+            _turnError = e.Message;
+        }
+        return Task.CompletedTask;
     }
 
     private Task PointingPoleAdjusted()

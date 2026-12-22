@@ -158,7 +158,28 @@ public sealed class PointingModelStorage
             }
         }
 
-        return records;
+        return Fold(records);
+    }
+
+    // A line that changes an earlier one (spec 10.1) is not a measurement: the later inclusion replaces the earlier.
+    private static List<MeasurementRecord> Fold(List<MeasurementRecord> lines)
+    {
+        var measurements = new List<MeasurementRecord>();
+        var at = new Dictionary<Guid, int>();
+        foreach (var line in lines)
+        {
+            if (line.Changes is not { } id)
+            {
+                at[line.Id] = measurements.Count;
+                measurements.Add(line);
+            }
+            else if (at.TryGetValue(id, out var i))
+            {
+                measurements[i] = measurements[i] with { Inclusion = line.Inclusion, Pinned = line.Pinned };
+            }
+        }
+
+        return measurements;
     }
 
     private static bool Finite(MeasurementRecord r) =>

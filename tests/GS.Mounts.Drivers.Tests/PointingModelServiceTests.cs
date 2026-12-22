@@ -305,6 +305,49 @@ public sealed class PointingModelServiceTests : IDisposable
         result.Provisional.ShouldBe(0);
     }
 
+    // Twelve good syncs, one the telescope was knocked for, and three more good ones.
+    private async Task<PointingModelResult> WithOneWildSync()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(12)) Sync(hours, dec, flipped);
+        _hidden[0] = 0.5;
+        Sync(Targets[12].H, Targets[12].Dec, Targets[12].Flipped);
+        _hidden[0] = 0;
+        foreach (var (hours, dec, flipped) in Targets.Skip(13).Take(3)) Sync(hours, dec, flipped);
+        return await Settled();
+    }
+
+    [Fact]
+    public async Task A_wild_sync_is_set_aside_as_gross_and_the_fit_keeps_the_true_errors()
+    {
+        var result = await WithOneWildSync();
+
+        result.Included.ShouldBe(15);
+        var wild = result.Outliers.ShouldHaveSingleItem();
+        wild.Inclusion.ShouldBe(Inclusion.Gross);
+        wild.ErrorArcsec!.Value.ShouldBeGreaterThan(600);
+        double[] truth = [120, -90, 110, 80, 130, -100];
+        for (var i = 0; i < 6; i++) result.Fit!.Terms[i].ShouldBe(truth[i], 3.0, $"term {i}");
+        (await _service.Measurements()).Count.ShouldBe(16, "it is kept");
+    }
+
+    [Fact]
+    public async Task The_person_can_include_it_and_set_it_aside_again_and_the_choice_is_kept()
+    {
+        var wild = (await WithOneWildSync()).Outliers.Single().Id;
+
+        _service.SetIncluded(wild, true);
+        var kept = await Settled();
+        _service.SetIncluded(wild, false);
+        var aside = await Settled();
+
+        kept.Included.ShouldBe(16);
+        kept.Outliers.Single().Pinned.ShouldBeTrue("kept against the flag: later checks leave it in");
+        aside.Included.ShouldBe(15);
+        aside.Outliers.Single().Inclusion.ShouldBe(Inclusion.User);
+        var onDisk = new PointingModelStorage(_folder).LoadPoints([]);
+        onDisk.Single(r => r.Id == wild).Inclusion.ShouldBe(Inclusion.User);
+    }
+
     [Fact]
     public async Task A_sound_model_is_not_suspect_and_a_move_it_cannot_predict_makes_it_so_within_two_syncs()
     {

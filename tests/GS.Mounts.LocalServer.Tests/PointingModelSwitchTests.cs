@@ -155,12 +155,15 @@ public sealed class PointingModelSwitchTests : IDisposable
         var (ra, dec) = (telescope.RightAscension, telescope.Declination);
 
         // A little way from where the mount points: a sync is refused beyond 30 degrees.
-        telescope.SyncToCoordinates(ra + 0.05, Math.Min(dec + 0.5, 85));
+        telescope.SyncToCoordinates(ra + 0.001, Math.Clamp(dec - 0.02, -89.9, 89.9));
 
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
         (await service.Measurements()).Count.ShouldBe(1);
-        service.Result!.Included.ShouldBe(1);
+        // This mount's counters read 90 degrees from where the telescope says it points, which no real sync does:
+        // with so little to go by, anything over 5 degrees is set aside as gross (spec 7.3), and kept in the record.
+        service.Result!.Included.ShouldBe(0);
+        service.Result.Outliers.Single().Inclusion.ShouldBe(GS.Mounts.Infrastructure.PointingModel.Inclusion.Gross);
     }
 
     [Fact]

@@ -33,6 +33,15 @@ public enum PointingIntegrity
 /// <param name="Determined">The data determine it (spec section 6.3), so it may be quoted as a measurement.</param>
 public sealed record PointingTermState(string Name, double ValueArcsec, double? ErrorArcsec, bool Determined);
 
+/// <summary>A measurement the model has set aside, or that the person kept against a flag (spec section 12.1).</summary>
+/// <param name="Id">The measurement.</param>
+/// <param name="Reason">Gross, Outlier or User when set aside; Kept when the person included it against a flag.</param>
+/// <param name="HourAngleHours">Where it was on the sky, hour angle in hours.</param>
+/// <param name="DeclinationDegrees">Where it was on the sky, declination.</param>
+/// <param name="ErrorArcsec">How far the fit says it is off, or null before there is a fit.</param>
+/// <param name="Excluded">It is not in the fit.</param>
+public sealed record OutlierState(Guid Id, string Reason, double HourAngleHours, double DeclinationDegrees, double? ErrorArcsec, bool Excluded);
+
 /// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
 public sealed record PointingModelState
 {
@@ -74,6 +83,9 @@ public sealed record PointingModelState
 
     /// <summary>What Measurement Trusted still needs, by name: Integrity, Measurements, PierSides, Span, Declination, Terms, Conditioning, Residual, Predictions, Drift, Suspect or Sessions.</summary>
     public IReadOnlyList<string> MeasurementMissing { get; init; } = [];
+
+    /// <summary>The measurements set aside or kept against a flag, oldest first.</summary>
+    public IReadOnlyList<OutlierState> Outliers { get; init; } = [];
 
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];

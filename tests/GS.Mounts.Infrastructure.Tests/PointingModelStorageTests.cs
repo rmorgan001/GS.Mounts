@@ -140,6 +140,27 @@ public sealed class PointingModelStorageTests : IDisposable
     }
 
     [Fact]
+    public void A_later_line_that_changes_an_earlier_one_is_folded_into_it_and_the_last_change_wins()
+    {
+        var storage = new PointingModelStorage(_folder);
+        var frame = Guid.NewGuid();
+        var first = Record(frame, 0.1);
+        var second = Record(frame, 0.2);
+        storage.Append(first);
+        storage.Append(second);
+        storage.Append(new MeasurementRecord { Id = Guid.NewGuid(), FrameId = frame, Changes = first.Id, Inclusion = Inclusion.Gross });
+        storage.Append(new MeasurementRecord { Id = Guid.NewGuid(), FrameId = frame, Changes = first.Id, Inclusion = Inclusion.Included, Pinned = true });
+        storage.Append(new MeasurementRecord { Id = Guid.NewGuid(), FrameId = frame, Changes = Guid.NewGuid(), Inclusion = Inclusion.User });
+
+        var back = new PointingModelStorage(_folder).LoadPoints([]);
+
+        back.Count.ShouldBe(2, "a change is not a measurement, and one for a record that is not there is dropped");
+        back[0].Inclusion.ShouldBe(Inclusion.Included);
+        back[0].Pinned.ShouldBeTrue();
+        back[1].Pinned.ShouldBeFalse();
+    }
+
+    [Fact]
     public void A_last_line_cut_short_by_a_crash_is_dropped_with_a_note()
     {
         var storage = new PointingModelStorage(_folder);

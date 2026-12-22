@@ -88,6 +88,27 @@
             </tbody>
         </table>
     }
+    @if (State.Outliers.Count > 0)
+    {
+        <h4 class="pm-outliers-title">@Text["PmOutliers"]</h4>
+        <ul class="pm-outliers">
+            @foreach (var o in State.Outliers)
+            {
+                var id = o.Id;
+                <li class="@(o.Excluded ? "excluded" : "kept")">
+                    <span>@Text[PointingCardView.OutlierKey(o.Reason)]: @Text["PmOutlierWhere", o.HourAngleHours.ToString("+0.0;\u22120.0"), o.DeclinationDegrees.ToString("+0;\u22120")]@(o.ErrorArcsec is { } e ? " · " + PointingCardView.Angle(e) : "")</span>
+                    @if (o.Excluded)
+                    {
+                        <button type="button" @onclick="() => SetIncluded.InvokeAsync((id, true))" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
+                    }
+                    else
+                    {
+                        <button type="button" @onclick="() => SetIncluded.InvokeAsync((id, false))" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
     <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
     <div class="pm-buttons">
         <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
@@ -104,4 +125,7 @@
 
     [Parameter, EditorRequired]
     public EventCallback PoleAdjusted { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<(Guid Id, bool Include)> SetIncluded { get; set; }
 }

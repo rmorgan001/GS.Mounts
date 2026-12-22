@@ -29,6 +29,12 @@ public enum Inclusion
     /// <summary>The user set it aside.</summary>
     User,
 
+    /// <summary>Far off the model made without it (spec section 7.3): over 10′, or six scale units. Kept, and let back in if the data later agree.</summary>
+    Gross,
+
+    /// <summary>Does not fit its neighbours (spec section 7.3): its leave-one-out residual is over four scale units.</summary>
+    Outlier,
+
     /// <summary>The frame it belongs to was given up: it is kept but never fitted with a newer one.</summary>
     Superseded,
 }
@@ -86,6 +92,9 @@ public sealed record MeasurementRecord
 
     /// <summary>The model's prediction of the on-sky error before this point was added, arcseconds, when there was one: eₓ then eᵧ.</summary>
     public double[]? PredictionArcsec { get; init; }
+
+    /// <summary>The person chose to keep it: outlier detection never sets it aside.</summary>
+    public bool Pinned { get; init; }
 
     /// <summary>A later change to an earlier record (spec 10.1): the id of the record it changes, else null.</summary>
     public Guid? Changes { get; init; }

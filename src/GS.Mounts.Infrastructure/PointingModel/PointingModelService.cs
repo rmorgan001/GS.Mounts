@@ -407,8 +407,34 @@ public sealed class PointingModelService : IDisposable
         return r > 180 ? r - 360 : r <= -180 ? r + 360 : r;
     }
 
-    private IEnumerable<MeasurementRecord> InFrame(Inclusion inclusion) =>
-        _records.Where(r => r.FrameId == _frame!.FrameId && r.Inclusion == inclusion);
+    private IEnumerable<MeasurementRecord> InFrame(params Inclusion[] inclusions) =>
+        _records.Where(r => r.FrameId == _frame!.FrameId && inclusions.Contains(r.Inclusion));
+
+    // Changes whether a measurement is used, and writes the change to the points log as a line that refers to it (spec 10.1).
+    private void SetInclusion(int index, Inclusion inclusion, bool pinned)
+    {
+        var record = _records[index];
+        if (record.Inclusion == inclusion && record.Pinned == pinned) return;
+        _records[index] = record with { Inclusion = inclusion, Pinned = pinned };
+        var change = new MeasurementRecord
+        {
+            Id = Guid.NewGuid(), Utc = _time.GetUtcNow(), FrameId = record.FrameId, Changes = record.Id, Inclusion = inclusion, Pinned = pinned,
+        };
+        if (!_storage.Append(change) && _storage.Failures == 3) Warn();
+    }
+
+    /// <summary>
+    /// The person includes a measurement the model had set aside (it is then kept against every later check), or sets one aside.
+    /// </summary>
+    /// <param name="id">The measurement.</param>
+    /// <param name="include">True to use it, false to set it aside.</param>
+    public void SetIncluded(Guid id, bool include) => Post(() =>
+    {
+        var index = _records.FindIndex(r => r.Id == id && r.FrameId == _frame?.FrameId);
+        if (index < 0 || _records[index].Inclusion == Inclusion.Provisional || _records[index].Inclusion == Inclusion.Superseded) return;
+        SetInclusion(index, include ? Inclusion.Included : Inclusion.User, pinned: include);
+        _fitDirty = true;
+    });
 
     // The first two syncs after the reference became uncertain are predicted with the last good fit (spec 3.3): if the model
     // got both right the reference held and they join the fit. If it got both wrong, move detection (not built) would run.
@@ -439,7 +465,7 @@ public sealed class PointingModelService : IDisposable
     {
         for (var i = 0; i < _records.Count; i++)
             if (waiting.Contains(_records[i]))
-                _records[i] = _records[i] with { Inclusion = Inclusion.Included };
+                SetInclusion(i, Inclusion.Included, _records[i].Pinned);
         _frame!.MarkValid();
         _suspect.Resolved();
         _fitDirty = true;
@@ -478,13 +504,45 @@ public sealed class PointingModelService : IDisposable
     private void Refit()
     {
         _fitDirty = false;
-        var data = InFrame(Inclusion.Included)
-            .Select(r => new PointingMeasurement(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec))
-            .ToList();
+        SortOutSuspects();
+        var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
     }
+
+    private static PointingMeasurement ToMeasurement(MeasurementRecord r) =>
+        new(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec);
+
+    // Judges every measurement in use or set aside by the rules of spec 7.3 and sets aside or lets back in as the verdicts say.
+    // A measurement the person decided about is left as they decided.
+    private void SortOutSuspects()
+    {
+        var candidates = _records.Select((r, i) => (Record: r, Index: i))
+            .Where(c => c.Record.FrameId == _frame!.FrameId && c.Record.Inclusion is Inclusion.Included or Inclusion.Gross or Inclusion.Outlier)
+            .ToList();
+        var findings = OutlierDetector.Find(
+            [.. candidates.Select(c => ToMeasurement(c.Record))], [.. candidates.Select(c => c.Record.Pinned)], _options.Fit, _options.Outliers);
+        for (var k = 0; k < candidates.Count; k++)
+        {
+            var inclusion = findings[k].Kind switch { OutlierKind.Gross => Inclusion.Gross, OutlierKind.Outlier => Inclusion.Outlier, _ => Inclusion.Included };
+            SetInclusion(candidates[k].Index, inclusion, candidates[k].Record.Pinned);
+        }
+    }
+
+    // The measurements set aside or kept against a flag, with what the fit says of each.
+    private List<SuspectedOutlier> Suspects() =>
+        [.. InFrame(Inclusion.Gross, Inclusion.Outlier, Inclusion.User)
+            .Concat(InFrame(Inclusion.Included).Where(r => r.Pinned))
+            .OrderBy(r => r.Utc)
+            .Select(r =>
+            {
+                var error = Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error;
+                // The mechanical position of a flipped telescope is the sky's turned half way round.
+                var hourAngle = r.Flipped ? Normalise((r.HourAngle + Math.PI) * 180 / Math.PI) * Math.PI / 180 : r.HourAngle;
+                var declination = r.Flipped ? Math.PI - r.Declination : r.Declination;
+                return new SuspectedOutlier(r.Id, r.Inclusion, r.Pinned, hourAngle, declination, error is null ? null : Math.Sqrt(error[0] * error[0] + error[1] * error[1]));
+            })];
 
     // Where the included measurements lie: pier sides, and declinations on the sky (the mechanical declination is π less when flipped).
     private MeasurementCoverage Coverage()
@@ -518,7 +576,7 @@ public sealed class PointingModelService : IDisposable
         var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], suspect: isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect);
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect, Suspects());
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

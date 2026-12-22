@@ -194,8 +194,8 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Tracking = true;
         for (var i = 0; i < 7; i++)
         {
-            // Each a little from where the last left the mount: a sync is refused beyond 30 degrees.
-            telescope.SyncToCoordinates(telescope.RightAscension + 0.4, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 6 : -6), -80, 80));
+            // Each a little from where the last left the mount: a sync is refused beyond 30 degrees, and a degree or more would be set aside as a gross error.
+            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
         }
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
@@ -259,6 +259,21 @@ public sealed class PointingModelCardTests : IDisposable
         PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true }).ShouldBe("PmStatusFitted");
         PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true }).ShouldBe("PmStatusPolarTrusted");
         PointingCardView.StatusKey(new PointingModelState { Enabled = true }).ShouldBe("PmStatusCollecting");
+    }
+
+    [Fact]
+    public void Every_outlier_reason_and_button_has_text_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        string[] reasons = ["Gross", "Outlier", "User", "Kept"];
+        string[] others = ["PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var name in reasons.Select(PointingCardView.OutlierKey).Concat(others))
+                text.ShouldContain($"name=\"{name}\"", Case.Sensitive, $"{Path.GetFileName(file)} {name}");
+        }
     }
 
     [Fact]
@@ -346,7 +361,7 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Connected = true;
         telescope.Tracking = true;
         for (var i = 0; i < 12; i++)
-            telescope.SyncToCoordinates(telescope.RightAscension + 0.4, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 6 : -6), -80, 80));
+            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
         await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(10));
 
         var model = Panel().ReadPointingModel();

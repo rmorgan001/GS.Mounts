@@ -270,11 +270,19 @@ public sealed class MountPanel(
             PolarMissing = [.. result.Polar.Missing.Select(m => m.ToString())],
             MeasurementTrusted = result.Measurement.Reached,
             MeasurementMissing = [.. result.Measurement.Missing.Select(m => m.ToString())],
+            Outliers = [.. result.Outliers.Select(o => new OutlierState(
+                o.Id, o.Pinned ? "Kept" : o.Inclusion.ToString(), o.HourAngle * 12 / Math.PI, o.Declination * 180 / Math.PI, o.ErrorArcsec, !o.Pinned))],
             RmsArcsec = fit?.RmsArcsec,
             HourAngleSpanHours = fit is null ? null : fit.HourAngleSpan * 12 / Math.PI,
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
                 name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
         };
+    }
+
+    public void PointingSetIncluded(Guid id, bool include)
+    {
+        Ui("PointingSetIncluded");
+        session.ActiveOrNull?.PointingModel?.SetIncluded(id, include);
     }
 
     public void PointingPoleAdjusted()

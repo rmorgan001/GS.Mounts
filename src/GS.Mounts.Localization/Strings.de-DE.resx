@@ -2405,6 +2405,16 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Der Bezug ist unbestätigt, daher wird dem Modell erst nach zwei übereinstimmenden Synchronisierungen wieder vertraut.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
+  <data name="PmOutliers" xml:space="preserve"><value>Verdächtige Ausreißer</value></data>
+  <data name="PmOutlierGross" xml:space="preserve"><value>Weit daneben</value></data>
+  <data name="PmOutlierOutlier" xml:space="preserve"><value>Passt nicht zu den anderen</value></data>
+  <data name="PmOutlierUser" xml:space="preserve"><value>Von Ihnen beiseitegelegt</value></data>
+  <data name="PmOutlierKept" xml:space="preserve"><value>Von Ihnen trotz Markierung behalten</value></data>
+  <data name="PmOutlierWhere" xml:space="preserve"><value>Stundenwinkel {0} h, Deklination {1}°</value></data>
+  <data name="PmInclude" xml:space="preserve"><value>Einbeziehen</value></data>
+  <data name="PmExclude" xml:space="preserve"><value>Beiseitelegen</value></data>
+  <data name="HintPmInclude" xml:space="preserve"><value>Diese Synchronisierung wieder in die Anpassung aufnehmen und bei späteren Prüfungen behalten</value></data>
+  <data name="HintPmExclude" xml:space="preserve"><value>Diese Synchronisierung aus der Anpassung lassen; sie bleibt in der Aufzeichnung</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

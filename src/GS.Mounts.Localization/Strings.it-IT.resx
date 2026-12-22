@@ -2405,6 +2405,16 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Il riferimento non è confermato: il modello non è affidabile finché due sincronizzazioni non concordano.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
+  <data name="PmOutliers" xml:space="preserve"><value>Valori anomali sospetti</value></data>
+  <data name="PmOutlierGross" xml:space="preserve"><value>Molto lontana</value></data>
+  <data name="PmOutlierOutlier" xml:space="preserve"><value>Non concorda con le altre</value></data>
+  <data name="PmOutlierUser" xml:space="preserve"><value>Messa da parte da te</value></data>
+  <data name="PmOutlierKept" xml:space="preserve"><value>Mantenuta da te nonostante la segnalazione</value></data>
+  <data name="PmOutlierWhere" xml:space="preserve"><value>angolo orario {0} h, declinazione {1}°</value></data>
+  <data name="PmInclude" xml:space="preserve"><value>Includi</value></data>
+  <data name="PmExclude" xml:space="preserve"><value>Metti da parte</value></data>
+  <data name="HintPmInclude" xml:space="preserve"><value>Usare di nuovo questa sincronizzazione nell’adattamento e mantenerla qualunque cosa dicano i controlli successivi</value></data>
+  <data name="HintPmExclude" xml:space="preserve"><value>Lasciare questa sincronizzazione fuori dall’adattamento; resta nella registrazione</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

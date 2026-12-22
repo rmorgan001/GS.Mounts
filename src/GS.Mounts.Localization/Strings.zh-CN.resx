@@ -2405,6 +2405,16 @@
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>基准未确认，在两次同步与之吻合之前模型不可信。</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
+  <data name="PmOutliers" xml:space="preserve"><value>可疑的离群点</value></data>
+  <data name="PmOutlierGross" xml:space="preserve"><value>偏差很大</value></data>
+  <data name="PmOutlierOutlier" xml:space="preserve"><value>与其他点不符</value></data>
+  <data name="PmOutlierUser" xml:space="preserve"><value>已被你搁置</value></data>
+  <data name="PmOutlierKept" xml:space="preserve"><value>你已选择保留（不顾标记）</value></data>
+  <data name="PmOutlierWhere" xml:space="preserve"><value>时角 {0} 小时，赤纬 {1}°</value></data>
+  <data name="PmInclude" xml:space="preserve"><value>纳入</value></data>
+  <data name="PmExclude" xml:space="preserve"><value>搁置</value></data>
+  <data name="HintPmInclude" xml:space="preserve"><value>重新将此次同步用于拟合，并且不论之后的检查结果如何都保留</value></data>
+  <data name="HintPmExclude" xml:space="preserve"><value>让此次同步不参与拟合；它仍保留在记录中</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

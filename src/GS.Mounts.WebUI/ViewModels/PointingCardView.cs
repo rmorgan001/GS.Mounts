@@ -56,6 +56,9 @@ public static class PointingCardView
     /// <summary>The key of what one missing Measurement Trusted condition needs.</summary>
     public static string MeasurementMissingKey(string condition) => "PmMtNeeds" + condition;
 
+    /// <summary>The key of the reason a measurement is set aside.</summary>
+    public static string OutlierKey(string reason) => "PmOutlier" + reason;
+
     /// <summary>The key of the reason the model is Suspect.</summary>
     public static string SuspectKey(string reason) => "PmSuspect" + reason;
 

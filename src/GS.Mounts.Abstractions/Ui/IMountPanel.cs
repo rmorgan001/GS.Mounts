@@ -357,6 +357,9 @@ public interface IMountPanel
     /// <summary>The pole was adjusted by hand: the pointing model starts a new frame, since MA and ME have changed.</summary>
     void PointingPoleAdjusted() { }
 
+    /// <summary>Includes a measurement the pointing model set aside (it is then kept against every later check), or sets one aside.</summary>
+    void PointingSetIncluded(Guid id, bool include) { }
+
     /// <summary>Starts a new setup in the pointing model: the old frame is kept and never fitted with the new.</summary>
     void NewPointingSetup() { }
 

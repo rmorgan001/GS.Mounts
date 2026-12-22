@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.PointingModel.Mathematics;
 using GS.Mounts.PointingModel.Models;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
@@ -47,6 +48,9 @@ public sealed class PointingModelOptions
 
     /// <summary>The fit's settings.</summary>
     public PointingFitSettings Fit { get; init; } = new();
+
+    /// <summary>The thresholds of outlier detection.</summary>
+    public OutlierSettings Outliers { get; init; } = new();
 
     /// <summary>The thresholds of the Suspect flag.</summary>
     public SuspectSettings Suspect { get; init; } = new();
