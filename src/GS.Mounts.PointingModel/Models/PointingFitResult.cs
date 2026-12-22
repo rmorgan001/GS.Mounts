@@ -60,6 +60,12 @@ public sealed record PointingFitResult
     /// <summary>The determined terms from the data alone, for comparing sessions.</summary>
     public DataTerms Data { get; init; } = DataTerms.None;
 
+    /// <summary>The weight the reweighting gave each measurement, 1 for full.</summary>
+    public double[] RobustWeights { get; init; } = [];
+
+    /// <summary>The weights were still changing when the iteration limit was reached.</summary>
+    public bool RobustUnsettled { get; init; }
+
     /// <summary>What this fit can say of the model's status.</summary>
     public required FitStatus Status { get; init; }
 

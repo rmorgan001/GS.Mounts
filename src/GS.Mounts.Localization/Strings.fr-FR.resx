@@ -2839,4 +2839,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintPmModelExport" xml:space="preserve"><value>Télécharger le modèle affiché, avec ses synchronisations, dans un fichier</value></data>
   <data name="PmModelImport" xml:space="preserve"><value>Importer</value></data>
   <data name="HintPmModelImport" xml:space="preserve"><value>Ajouter un modèle depuis un fichier exporté. Le modèle utilisé ne change pas</value></data>
+  <data name="PmSetRobust" xml:space="preserve"><value>Pondération des mauvaises synchronisations</value></data>
+  <data name="TipPmSetRobust" xml:space="preserve"><value>Les synchronisations mal accordées aux autres comptent moins. Huber est plus stable avec peu de points ; Tukey ignore presque les très mauvaises</value></data>
 </root>

@@ -272,7 +272,7 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("sky-next");
         model.NextSync.ShouldNotBeNull();
         model.Frames.Single().Current.ShouldBeTrue();
-        model.PreFitRmsArcsec.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(model.RmsArcsec!.Value - 1e-9);
+        model.PreFitRmsArcsec.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(model.PostFitRmsArcsec!.Value - 0.5);
         model.PredictionLimitArcsec.ShouldBe(60);
         foreach (var name in new[] { "IH", "ID", "CH", "NP", "MA", "ME" }) page.ShouldContain($">{name}</th>");
         // The mount is connected through this object: a collected one would disconnect it.

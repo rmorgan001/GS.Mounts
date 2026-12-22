@@ -860,7 +860,8 @@ public sealed class PointingModelService : IDisposable
         SortOutSuspects();
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
-        _preFitRms = PreFit.Rms(data);
+        if (_fit is { RobustUnsettled: true }) Raise("Fit|The robust weights had not settled at the iteration limit");
+        _preFitRms = PreFit.Rms(data, _fit?.RobustWeights);
         _sessionsAgree = SessionsAgree();
         _summaries = new Dictionary<Guid, ModelSummary>(_summaries) { [_model!.Id] = Summarise(_records) };
         RefreshHistory();

@@ -28,6 +28,16 @@
                    @onchange="e => Number(e, v => Draft with { PriorWidthArcmin = v })" />
         </label>
     </FieldHelp>
+    <FieldHelp About="@Text["PmSetRobust"]" Note="@Text["TipPmSetRobust"]">
+        <label>@Text["PmSetRobust"]
+            <select name="pmRobust" @onchange="e => Change(Draft with { RobustMethod = Enum.TryParse<PointingRobustMethod>(e.Value?.ToString(), out var m) ? m : Draft.RobustMethod })">
+                @foreach (var method in Enum.GetValues<PointingRobustMethod>())
+                {
+                    <option value="@method" selected="@(method == Draft.RobustMethod)">@method</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
     <FieldHelp About="@Text["PmSetGross"]" Note="@Text["TipPmSetGross"]">
         <label>@Text["PmSetGross"]
             <input type="number" name="pmGross" min="1" max="60" step="1" value="@Figure(Draft.GrossLimitArcmin)"

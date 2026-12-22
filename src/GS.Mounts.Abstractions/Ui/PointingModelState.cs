@@ -204,6 +204,9 @@ public sealed record PointingModelState
     /// <summary>The RMS that IH and ID alone leave, arcseconds: what single syncs leave, before the model.</summary>
     public double? PreFitRmsArcsec { get; init; }
 
+    /// <summary>The fit's residual weighted as the fit weighted the syncs, to set beside <see cref="PreFitRmsArcsec"/>.</summary>
+    public double? PostFitRmsArcsec { get; init; }
+
     /// <summary>The limit on the prediction RMS that Polar Trusted asks for, arcseconds.</summary>
     public double PredictionLimitArcsec { get; init; } = 60;
 

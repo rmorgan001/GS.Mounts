@@ -140,7 +140,7 @@
     }
     @if (State.Fitted && State.PreFitRmsArcsec is not null)
     {
-        <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.RmsArcsec" Predictions="State.Predictions" />
+        <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.PostFitRmsArcsec" Predictions="State.Predictions" />
     }
     @if (State.Fitted || State.Predictions.Count > 0)
     {

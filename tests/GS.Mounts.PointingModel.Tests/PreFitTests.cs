@@ -51,7 +51,26 @@ public sealed class PreFitTests
         var rng = new Random(2);
         var data = Synthetic.Spread(10).Select(p => Synthetic.Make([50, 20, 60, 30, 100, -80], p, 10, rng, 15)).ToList();
 
-        PreFit.Rms(data).ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(PointingFitter.Fit(data, Settings).RmsArcsec - 1e-9);
+        var fit = PointingFitter.Fit(data, Settings);
+        PreFit.Rms(data, fit.RobustWeights).ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(fit.WeightedRmsArcsec - 1e-9);
+    }
+
+    // Measured by the same weights, the baseline is never under the fit, though a down-weighted sync may make the plain figures say so.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Weighted_alike_the_pre_fit_stays_over_the_full_fit_with_a_bad_sync(int seed)
+    {
+        var rng = new Random(seed);
+        var data = Synthetic.Spread(4).Select(p => Synthetic.Make([50, 20, 0, 0, 0, 0], p, 10, rng, 15)).ToList();
+        data[2] = data[2] with { DeltaDeclination = data[2].DeltaDeclination + 300 / PointingModelEquations.ArcsecPerRadian };
+
+        var fit = PointingFitter.Fit(data, Settings);
+
+        fit.RobustWeights[2].ShouldBeLessThan(1);
+        PreFit.Rms(data, fit.RobustWeights).ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(fit.WeightedRmsArcsec - 0.5);
     }
 
     [Fact]

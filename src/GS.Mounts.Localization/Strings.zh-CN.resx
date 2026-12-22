@@ -2839,4 +2839,6 @@
   <data name="HintPmModelExport" xml:space="preserve"><value>将当前模型及其同步记录下载为文件</value></data>
   <data name="PmModelImport" xml:space="preserve"><value>导入</value></data>
   <data name="HintPmModelImport" xml:space="preserve"><value>从导出的文件添加模型。正在使用的模型不变</value></data>
+  <data name="PmSetRobust" xml:space="preserve"><value>异常同步的加权方式</value></data>
+  <data name="TipPmSetRobust" xml:space="preserve"><value>与其他结果不符的同步权重会降低。同步较少时 Huber 更稳定；Tukey 几乎忽略严重异常的同步</value></data>
 </root>

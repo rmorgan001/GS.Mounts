@@ -65,7 +65,7 @@ public sealed record OutlierFinding(OutlierKind Kind, double ErrorRaArcsec, doub
 /// Finds the measurements that do not belong (spec section 7.3). Each is judged by its leave-one-out error: its error against a
 /// fit made without it. Judging all of them at once means that excluding one cannot flip others in and out. Flagged points are then
 /// checked once more against a fit made without any flagged point, so that a good point that two bad ones had pulled aside is
-/// let back in. The Huber and Tukey reweighting of spec section 7.2 is not part of this.
+/// let back in. The fits used here are reweighted as spec section 7.2 says, by <see cref="PointingFitter"/>.
 /// </summary>
 public static class OutlierDetector
 {

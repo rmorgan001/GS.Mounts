@@ -15,6 +15,19 @@
  */
 namespace GS.Mounts.PointingModel.Models;
 
+/// <summary>How syncs that sit badly with the rest are weighted down (spec section 7.2).</summary>
+public enum RobustMethod
+{
+    /// <summary>Every sync at full weight.</summary>
+    None,
+
+    /// <summary>Huber weights, tuning constant 1.5.</summary>
+    Huber,
+
+    /// <summary>Tukey's biweight, tuning constant 4.685.</summary>
+    Tukey,
+}
+
 /// <summary>The settings of one fit. Every default is a starting value from the spec, to be checked with simulator and real data.</summary>
 public sealed record PointingFitSettings
 {
@@ -26,6 +39,9 @@ public sealed record PointingFitSettings
 
     /// <summary>Correlation between the CH and NP priors: 0 for the default ones, the carried-forward figure otherwise.</summary>
     public double PriorChNpCorrelation { get; init; }
+
+    /// <summary>The reweighting.</summary>
+    public RobustMethod Robust { get; init; } = RobustMethod.Huber;
 
     /// <summary>Systematic noise floor in arcseconds, added in quadrature after the data are rescaled (spec section 7.1).</summary>
     public double SystematicFloorArcsec { get; init; } = 15;

@@ -107,12 +107,25 @@ public sealed record DriftSettings
     public double PlotWindowMinutes { get; init; }
 }
 
+/// <summary>The pointing model's reweighting.</summary>
+public enum PointingRobustMethod
+{
+    /// <summary>Huber weights: a bad sync counts for less the further off it is.</summary>
+    Huber,
+
+    /// <summary>Tukey's biweight: a very bad sync counts for almost nothing.</summary>
+    Tukey,
+}
+
 /// <summary>
 /// The settings on the back of the pointing model card (spec section 12.3): the ones the model uses today. Each is applied at once to
 /// a running model. Never moves the mount.
 /// </summary>
 public sealed record PointingModelSettings
 {
+    /// <summary>How syncs that sit badly with the rest are weighted down (spec section 7.2).</summary>
+    public PointingRobustMethod RobustMethod { get; init; } = PointingRobustMethod.Huber;
+
     /// <summary>The model new syncs go to (spec section 11.2); the oldest when null. Chosen on the card's back, not saved with its other settings.</summary>
     public Guid? ActiveModel { get; init; }
 

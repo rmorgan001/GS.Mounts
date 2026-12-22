@@ -712,6 +712,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Export and import built** (section 10.4; `PointingModelLibrary.Export` and `Import`, `/export/pointingmodel/{slot}/{id}`, the card back). A file holds the model’s fields and its measurements as folded (inclusion and pinned as they stand). Import refuses a file that is not sound before writing anything, never replaces a model already there, and leaves the active model alone. **Not built:** the fingerprint check and read-only opening.
 
+**Robust fitting built** (section 7.2; `RobustMethod`, `PointingFitter.Fit`). Iteratively reweighted least squares, Huber by default and Tukey on the card back, RA and declination standardised separately with a measurement taking the lower of its two weights. It applies to every fit, the outlier check’s included. **Choices the section leaves open:** σ includes the systematic floor, as in the outlier check; Tukey weights stop at 1e-6 rather than 0; the before/after bar measures both figures with the fit’s robust weights (the plain RMS of a reweighted fit can exceed the plain IH/ID baseline, which would read as the model making things worse), while the card’s residual and the trust limits keep the plain RMS. This replaces the “not built” note on Huber and Tukey above. **Still not built from section 7:** the lowest-altitude, near-pole, near-duplicate and thinning exclusions.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

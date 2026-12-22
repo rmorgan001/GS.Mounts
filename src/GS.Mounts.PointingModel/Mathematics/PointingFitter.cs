@@ -27,8 +27,72 @@ public static class PointingFitter
     private const double Arc = PointingModelEquations.ArcsecPerRadian;
     private static readonly int[][] Ladder = [[0, 1], [0, 1, 4, 5], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5]];
 
+    private const double HuberConstant = 1.5, TukeyConstant = 4.685, WeightSettled = 1e-4, ScaleFloor = 0.5, EarlyScaleArcsec = 30;
+    private const int MaxIterations = 20, MinForScale = 8;
+
     /// <summary>Fits the measurements. Those with a weight of zero or less are ignored.</summary>
     public static PointingFitResult Fit(IReadOnlyList<PointingMeasurement> measurements, PointingFitSettings settings)
+    {
+        var data = measurements.Where(m => m.Weight > 0).ToArray();
+        var weights = Enumerable.Repeat(1.0, data.Length).ToArray();
+        if (settings.Robust == RobustMethod.None || data.Length < 2) return Weighted(data, settings) with { RobustWeights = weights };
+
+        // Iteratively reweighted least squares (spec section 7.2): fit, weigh each by how far it falls, fit again until settled.
+        var quick = settings with { LeaveOneOut = false };
+        var settled = false;
+        for (var iteration = 0; iteration < MaxIterations && !settled; iteration++)
+        {
+            var next = Weights(data, Weighted(Apply(data, weights), quick), settings);
+            settled = next.Zip(weights, (a, b) => Math.Abs(a - b)).Max() <= WeightSettled;
+            weights = next;
+        }
+
+        return Weighted(Apply(data, weights), settings) with { RobustWeights = weights, RobustUnsettled = !settled };
+    }
+
+    private static PointingMeasurement[] Apply(PointingMeasurement[] data, double[] weights) =>
+        [.. data.Select((m, i) => m with { Weight = m.Weight * weights[i] })];
+
+    // RA and declination are standardised separately, each by the measurement's uncertainty and then the axis's own robust scale; the
+    // measurement takes the lower of its two weights.
+    private static double[] Weights(PointingMeasurement[] data, PointingFitResult fit, PointingFitSettings settings)
+    {
+        var sigma = data.Select(m => Math.Sqrt(m.SigmaArcsec * m.SigmaArcsec + settings.SystematicFloorArcsec * settings.SystematicFloorArcsec)).ToArray();
+        var ra = fit.ResidualRaArcsec.Select((r, i) => r / sigma[i]).ToArray();
+        var dec = fit.ResidualDecArcsec.Select((r, i) => r / sigma[i]).ToArray();
+        var early = data.Length < MinForScale;
+        double sRa = early ? 0 : RobustScale(ra), sDec = early ? 0 : RobustScale(dec);
+        return [.. data.Select((_, i) =>
+        {
+            var fixedScale = Math.Max(1, EarlyScaleArcsec / sigma[i]);
+            return Math.Min(Weight(ra[i] / (early ? fixedScale : sRa), settings.Robust), Weight(dec[i] / (early ? fixedScale : sDec), settings.Robust));
+        })];
+    }
+
+    private static double Weight(double u, RobustMethod method)
+    {
+        var size = Math.Abs(u);
+        if (method == RobustMethod.Huber) return size <= HuberConstant ? 1 : HuberConstant / size;
+        var t = size / TukeyConstant;
+        // Never quite nothing: a measurement with no weight would drop out of the residuals.
+        return t >= 1 ? 1e-6 : Math.Max((1 - t * t) * (1 - t * t), 1e-6);
+    }
+
+    // 1.4826 times the median absolute deviation, with a floor so that noise-free data do not collapse it to nothing.
+    private static double RobustScale(double[] z)
+    {
+        static double Median(IEnumerable<double> values)
+        {
+            var sorted = values.Order().ToArray();
+            var mid = sorted.Length / 2;
+            return sorted.Length % 2 == 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        }
+
+        var median = Median(z);
+        return Math.Max(1.4826 * Median(z.Select(v => Math.Abs(v - median))), ScaleFloor);
+    }
+
+    private static PointingFitResult Weighted(PointingMeasurement[] measurements, PointingFitSettings settings)
     {
         var data = measurements.Where(m => m.Weight > 0).ToArray();
         var n = data.Length;
@@ -49,7 +113,7 @@ public static class PointingFitter
         var (a0, b0) = Design(data);
 
         // The data rows alone: which term sets the data can support, and the correlations among them.
-        var weighted = Weighted(a0, core.RowScale);
+        var weighted = ScaleRows(a0, core.RowScale);
         var supported = Array.Empty<int>();
         var condition = double.PositiveInfinity;
         double[,]? setCovariance = null;
@@ -172,9 +236,9 @@ public static class PointingFitter
         // Pass 1 uses the stated uncertainties, no floor, to find s.
         var plain = new double[2 * n];
         for (var i = 0; i < n; i++) plain[2 * i] = plain[2 * i + 1] = Math.Sqrt(data[i].Weight) / (data[i].SigmaArcsec / Arc);
-        var pass1 = WithPriors(Weighted(a0, plain), Scaled(b0, plain), settings);
+        var pass1 = WithPriors(ScaleRows(a0, plain), Scaled(b0, plain), settings);
         var x1 = LeastSquaresSolver.Solve(pass1.A, pass1.B).X;
-        var dataRank = LeastSquaresSolver.Analyse(Weighted(a0, plain)).Rank;
+        var dataRank = LeastSquaresSolver.Analyse(ScaleRows(a0, plain)).Rank;
         var dof = 2 * n - dataRank;
 
         double s = 1;
@@ -193,7 +257,7 @@ public static class PointingFitter
         }
 
         var k2 = dof > 0 ? RowScale(s) : First();
-        var pass2 = WithPriors(Weighted(a0, k2), Scaled(b0, k2), settings);
+        var pass2 = WithPriors(ScaleRows(a0, k2), Scaled(b0, k2), settings);
         var solution = LeastSquaresSolver.Solve(pass2.A, pass2.B);
         return new Core(solution.X, solution.Covariance, s, dof, dataRank, k2);
     }
@@ -270,7 +334,7 @@ public static class PointingFitter
         return (a, b);
     }
 
-    private static double[,] Weighted(double[,] a, double[] k)
+    private static double[,] ScaleRows(double[,] a, double[] k)
     {
         var m = a.GetLength(0);
         var w = new double[m, 6];

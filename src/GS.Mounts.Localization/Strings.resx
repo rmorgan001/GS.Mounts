@@ -2839,4 +2839,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintPmModelExport" xml:space="preserve"><value>Download the model shown, with its syncs, as a file</value></data>
   <data name="PmModelImport" xml:space="preserve"><value>Import</value></data>
   <data name="HintPmModelImport" xml:space="preserve"><value>Add a model from a file that was exported. The model in use does not change</value></data>
+  <data name="PmSetRobust" xml:space="preserve"><value>Weighting of bad syncs</value></data>
+  <data name="TipPmSetRobust" xml:space="preserve"><value>Syncs that sit badly with the rest count for less. Huber is steadier with few syncs; Tukey all but ignores a very bad one</value></data>
 </root>

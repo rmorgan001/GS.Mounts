@@ -32,6 +32,7 @@ public static class PointingModelSettingsMap
         DefaultSigmaArcsec = settings.UncertaintyArcsec,
         Fit = options.Fit with
         {
+            Robust = settings.RobustMethod == PointingRobustMethod.Tukey ? RobustMethod.Tukey : RobustMethod.Huber,
             SystematicFloorArcsec = settings.SystematicFloorArcsec,
             PriorCh = new PointingPrior(0, settings.PriorWidthArcmin * 60),
             PriorNp = new PointingPrior(0, settings.PriorWidthArcmin * 60),
