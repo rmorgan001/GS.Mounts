@@ -67,8 +67,11 @@ public sealed class PointingModelService : IDisposable
     /// <summary>The result changed. Raised on the worker thread.</summary>
     public event EventHandler<PointingModelResult>? ResultChanged;
 
-    /// <summary>Something the user should be told: files that could not be read or written, a frame given up. Raised on the worker thread.</summary>
+    /// <summary>Something worth a line in the log: a frame started or given up, a file that could not be read. Raised on the worker thread.</summary>
     public event EventHandler<string>? Notice;
+
+    /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
+    public event EventHandler<string>? StorageWarning;
 
     /// <summary>Every measurement taken, in order, of every frame. Only for tests and the history view: a copy made on the worker.</summary>
     public async Task<IReadOnlyList<MeasurementRecord>> Measurements()
@@ -152,10 +155,25 @@ public sealed class PointingModelService : IDisposable
     });
 
     /// <summary>The user starts a new setup: the old frame is kept and never fitted with the new.</summary>
-    public void NewSetup() => Post(() => StartFrame("newSetup"));
+    public void NewSetup() => NewFrame("newSetup");
 
     /// <summary>The mount type, steps per revolution, geometry or hemisphere changed: the reference is lost.</summary>
-    public void ConfigurationChanged() => Post(() => StartFrame("geometry"));
+    public void ConfigurationChanged() => NewFrame("geometry");
+
+    /// <summary>The reference is lost for a reason of the caller's: a new frame starts at once from the counts last seen.</summary>
+    public void NewFrame(string reason) => Post(() => StartFrame(reason));
+
+    /// <summary>
+    /// The pointing model is being switched off, so counter writes will go unseen: the saved frame is marked Invalid, and the next
+    /// connect starts a new one. Files stay.
+    /// </summary>
+    public void Retire() => Post(() =>
+    {
+        if (_frame is null) return;
+        _frame.MarkInvalid();
+        _storage.SaveFrame(_frame.Snapshot());
+        _frameDirty = false;
+    });
 
     /// <summary>Completes once everything queued so far has been processed, fitted and saved.</summary>
     public Task Drain()
@@ -203,8 +221,7 @@ public sealed class PointingModelService : IDisposable
             if (_frame is not null && _frameDirty)
             {
                 _frameDirty = false;
-                if (!_storage.SaveFrame(_frame.Snapshot()) && _storage.Failures == 3)
-                    Raise($"The pointing model's files could not be written: {_storage.LastError}");
+                if (!_storage.SaveFrame(_frame.Snapshot()) && _storage.Failures == 3) Warn();
             }
         }
         catch (Exception e)
@@ -218,6 +235,8 @@ public sealed class PointingModelService : IDisposable
 
     private void Raise(string message) => Notice?.Invoke(this, message);
 
+    private void Warn() => StorageWarning?.Invoke(this, $"The pointing model's files could not be written: {_storage.LastError}");
+
     private void DoConnect(AxisPosition mount, bool? lostPower)
     {
         var counts = Counts(mount);
@@ -227,9 +246,11 @@ public sealed class PointingModelService : IDisposable
         var points = _storage.LoadPoints(notes);
         foreach (var note in notes) Raise(note);
 
-        if (saved is null || !saved.StepsPerRevolution.SequenceEqual(_options.StepsPerRevolution))
+        if (saved is null || saved.Integrity == FrameIntegrity.Invalid
+            || !saved.StepsPerRevolution.SequenceEqual(_options.StepsPerRevolution))
         {
-            StartFrame(saved is null ? "first" : "geometry", counts);
+            // An Invalid frame was saved when the model was switched off: writes made since went unseen.
+            StartFrame(saved is null ? "first" : saved.Integrity == FrameIntegrity.Invalid ? "switchOn" : "geometry", counts);
             _records.AddRange(points);
             SaveFrameNow();
             return;
@@ -339,8 +360,7 @@ public sealed class PointingModelService : IDisposable
             PredictionArcsec = Predict(error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination)?.Error,
         };
         _records.Add(record);
-        if (!_storage.Append(record) && _storage.Failures == 3)
-            Raise($"The pointing model's files could not be written: {_storage.LastError}");
+        if (!_storage.Append(record) && _storage.Failures == 3) Warn();
         _frameDirty = true;
         if (provisional) ResolveProvisional();
         else _fitDirty = true;

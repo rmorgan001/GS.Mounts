@@ -2212,6 +2212,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stopp fragt vorher nach. Dann wählen Sie Stopp, das nur diese Montierung anhält, oder Stopp und Nachführung aus. Leertaste und Esc tun dasselbe.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Hilfe im Assistenten</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Zeigt bei jedem Schritt des Einrichtungsassistenten eine kurze Karte, die sagt, was dort zu tun ist. Sie setzt eingeschaltete „Geführte Rundgänge“ voraus</value></data>
+  <data name="PointingModel" xml:space="preserve"><value>Zeigmodell</value></data>
+  <data name="HintPointingModel" xml:space="preserve"><value>Zeichnet jede Synchronisierung jeder verbundenen Montierung auf und bestimmt daraus die eigenen Zeigefehler der Montierung (Polausrichtung, Konus, Achsenschiefe, Indexfehler). Es misst nur: Es bewegt keine Montierung und ändert nicht, wohin sie zeigt. Ausgeschaltet wird nichts aufgezeichnet und kein zusätzlicher Thread läuft</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Verstanden</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Hilfe ausblenden</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Montierung und Verbindung</value></data>

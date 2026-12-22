@@ -45,6 +45,7 @@ public sealed class SlotManager : IDisposable
         _settings = services.Settings;
         _settings.WatchSessions(slot => this[slot].IsRunning);
         _settings.SlotChanged += OnSlotChanged;
+        _settings.ServerChanged += OnServerChanged;
         _sites = services.Sites;
         _sites.Changed += OnSiteChanged;
         // Kept from the start, so that the history is whole when first looked at.
@@ -52,6 +53,12 @@ public sealed class SlotManager : IDisposable
     }
 
     private void OnSlotChanged(object? sender, int slot) => this[slot].ApplySettings();
+
+    // The server's pointing model switch takes effect at once on every connected mount.
+    private void OnServerChanged(object? sender, EventArgs e)
+    {
+        foreach (var session in _sessions.Where(s => s.IsOpen)) session.ApplySettings();
+    }
 
     private void OnSiteChanged(object? sender, SiteChange change)
     {
@@ -144,6 +151,7 @@ public sealed class SlotManager : IDisposable
     public void Dispose()
     {
         _settings.SlotChanged -= OnSlotChanged;
+        _settings.ServerChanged -= OnServerChanged;
         _sites.Changed -= OnSiteChanged;
         Parallel.ForEach(_sessions, session => session.Dispose());
     }

@@ -110,6 +110,13 @@ public sealed record ServerSettings
     /// </summary>
     public bool WizardGuide { get; init; } = true;
 
+    /// <summary>
+    /// The pointing model (docs/specs/pointing-model.md, section 12.4): every connected mount records its syncs and fits the
+    /// mount's own pointing errors. Off, nothing is recorded, no thread runs and the <c>gs.pointingmodel</c> action is not
+    /// listed. It never moves a mount.
+    /// </summary>
+    public bool PointingModel { get; init; }
+
     /// <summary>The name of the installed voice that reads the guided tours aloud, or empty for the computer's usual one.</summary>
     public string TourVoice { get; init; } = "";
 

@@ -2212,6 +2212,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stop asks you to confirm. Then choose Stop, which stops this mount only, or Stop and tracking off. Space and Esc on a keyboard do the same.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Wizard guide</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Shows a short card on each step of the setup wizard saying what to do there. It needs “Guided tours” to be on</value></data>
+  <data name="PointingModel" xml:space="preserve"><value>Pointing model</value></data>
+  <data name="HintPointingModel" xml:space="preserve"><value>Records every sync of every connected mount and fits the mount’s own pointing errors (polar alignment, cone, non-perpendicularity, index). It measures only: it never moves a mount or changes where it points. Off, nothing is recorded and no extra thread runs</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Got it</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Hide guide</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Mount and connection</value></data>

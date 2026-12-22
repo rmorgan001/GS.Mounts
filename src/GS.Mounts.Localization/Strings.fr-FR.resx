@@ -2212,6 +2212,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Arrêt demande confirmation. Choisissez ensuite Arrêt, qui arrête cette monture seule, ou Arrêt et suivi coupé. Espace et Échap au clavier font de même.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guide de l’assistant</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Affiche une courte carte à chaque étape de l’assistant de configuration pour dire quoi y faire. Elle nécessite que « Visites guidées » soit activé</value></data>
+  <data name="PointingModel" xml:space="preserve"><value>Modèle de pointage</value></data>
+  <data name="HintPointingModel" xml:space="preserve"><value>Enregistre chaque synchronisation de chaque monture connectée et en déduit les erreurs de pointage propres à la monture (mise en station, collimation, non-perpendicularité, index). Il ne fait que mesurer : il ne déplace jamais une monture et ne change pas où elle pointe. Désactivé, rien n’est enregistré et aucun fil d’exécution supplémentaire ne tourne</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Compris</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Masquer le guide</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Monture et liaison</value></data>

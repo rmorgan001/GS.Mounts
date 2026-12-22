@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Link;
@@ -23,6 +24,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.Infrastructure.PointingModel;
 using GS.Mounts.Infrastructure.Pointing;
 using GS.Mounts.Infrastructure.Pulse;
 using GS.Mounts.Infrastructure.State;
@@ -51,6 +53,15 @@ public sealed record ActiveMount(
 
     /// <summary>The periodic error correction, or null for a mount without it.</summary>
     public PPecControl? PPec { get; init; }
+
+    private PointingModelService? _pointingModel;
+
+    /// <summary>The pointing model of this mount, or null while the server's switch is off. It follows the switch while connected.</summary>
+    public PointingModelService? PointingModel
+    {
+        get => Volatile.Read(ref _pointingModel);
+        set => Volatile.Write(ref _pointingModel, value);
+    }
 }
 
 /// <summary>
@@ -70,6 +81,10 @@ internal sealed class MountConnection : IDisposable
     // The options last handed to the layer, which may still be waiting for the mount to be at rest.
     private PointingOptions? _requested;
     private volatile bool _closing;
+
+    // The pointing model, while the server's switch is on (spec 12.4). Changed under _pointingGate.
+    private PointingModelService? _pointing;
+    private readonly Lock _pointingGate = new();
 
     private readonly MountRecords _records;
     private volatile bool _serialFault;
@@ -298,6 +313,9 @@ internal sealed class MountConnection : IDisposable
             }));
         };
 
+        // Before the layer writes the position at connect: the connect rules are judged on the counters as they were left.
+        _teardown.Push(ClosePointingModel);
+        FollowPointingSwitch(layer, actuator, state, midSession: false);
         layer.Start();
         if (!state.PollOnce())
             throw new MountException("The mount did not report its position", ReplyStatus.NoReply);
@@ -317,7 +335,10 @@ internal sealed class MountConnection : IDisposable
             // Taken down first: it asks the mount things.
             _teardown.Push(correction.Dispose);
         }
-        var mount = new ActiveMount(driver, link, state, layer) { Snap = snap, PPec = correction, PulseTimings = pulseTimings };
+        var mount = new ActiveMount(driver, link, state, layer)
+        {
+            Snap = snap, PPec = correction, PulseTimings = pulseTimings, PointingModel = PointingModel
+        };
         _mount = mount;
         state.Changed += (_, s) => mount.Speeds.Add(
             s, layer.Options.BaseRates.For(s.TrackingRate), layer.Options.Geometry.Mode == AlignmentMode.AltAz);
@@ -342,6 +363,80 @@ internal sealed class MountConnection : IDisposable
         });
     }
 
+    /// <summary>The pointing model of this mount, or null while the server's switch is off.</summary>
+    public PointingModelService? PointingModel => Volatile.Read(ref _pointing);
+
+    // Starts or stops this mount's pointing model to follow the server's switch (spec 12.4). Never moves the mount.
+    private void FollowPointingSwitch(PointingLayer layer, IAxisActuator actuator, MountStateService state, bool midSession)
+    {
+        lock (_pointingGate)
+        {
+            var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null && !_closing;
+            if (wanted && _pointing is null)
+            {
+                var service = new PointingModelService(new PointingModelOptions
+                {
+                    Slot = _slot,
+                    Folder = Path.Combine(_services.PointingModelFolder!, "Mount" + _slot.ToString(CultureInfo.InvariantCulture)),
+                    Geometry = new AxisGeometry(layer.Options.Geometry),
+                    StepsPerRevolution = [actuator.StepsPerRevolution(Axis.Axis1), actuator.StepsPerRevolution(Axis.Axis2)]
+                }, _services.Time);
+                service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
+                service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
+                try
+                {
+                    service.Connect(state.ReadFreshPosition(), controllerLostPower: null);
+                    // Counter writes made while the switch was off went unseen.
+                    if (midSession) service.NewFrame("switchOn");
+                    service.Attach(layer);
+                }
+                catch (Exception e)
+                {
+                    service.Dispose();
+                    Log(MonitorType.Error, $"The pointing model could not start: {e.Message}");
+                    return;
+                }
+
+                Volatile.Write(ref _pointing, service);
+                if (_mount is { } mount) mount.PointingModel = service;
+            }
+            else if (!wanted && _pointing is not null)
+            {
+                ClosePointingModel(retire: true);
+            }
+        }
+    }
+
+    // Counter writes made from now on go unseen when the model is switched off, so its frame is not to be trusted again.
+    private void ClosePointingModel() => ClosePointingModel(retire: false);
+
+    private void ClosePointingModel(bool retire)
+    {
+        PointingModelService? service;
+        lock (_pointingGate)
+        {
+            service = Interlocked.Exchange(ref _pointing, null);
+            if (_mount is { } mount) mount.PointingModel = null;
+        }
+
+        if (service is null) return;
+        service.Detach();
+        // A lost link or lost power never leaves the frame marked as left in order (spec 10.3).
+        if (retire) service.Retire();
+        else service.Disconnect(orderly: !_serialFault);
+        service.Dispose();
+    }
+
+    private static string PointingModelLine(PointingModelResult result)
+    {
+        var fit = result.Fit;
+        return fit is null
+            ? $"PointingModel|frame|{result.FrameId}|integrity={result.Integrity}|n={result.Included}"
+            : string.Create(CultureInfo.InvariantCulture,
+                $"PointingModel|fit|n={fit.MeasurementCount}|rank={fit.DataRank}|cond={fit.ConditionNumber:F1}|rms={fit.RmsArcsec:F1}|status={fit.Status}|integrity={result.Integrity}");
+    }
+
     // Each dither has a connection of its own, as GSServer's Snap tab has.
     private async Task Dither(SnapSettings snap, CancellationToken cancellationToken)
     {
@@ -360,6 +455,7 @@ internal sealed class MountConnection : IDisposable
     {
         lock (_applying)
         {
+            FollowPointingSwitch(Mount.Layer, (IAxisActuator)Mount.Driver, Mount.State, midSession: true);
             var settings = _services.Settings.GetSlot(_slot);
             Mount.State.SetIntervals(TimeSpan.FromMilliseconds(settings.PollIntervalActiveMs),
                 TimeSpan.FromMilliseconds(settings.PollIntervalIdleMs));

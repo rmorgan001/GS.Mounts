@@ -78,6 +78,9 @@ public sealed record SessionServices
     /// <summary>Where each slot keeps its PEC models, in a folder of its own; null keeps them in memory only.</summary>
     public string? PecFolder { get; init; }
 
+    /// <summary>Where each slot keeps its pointing model, in a folder of its own; null leaves the pointing model off.</summary>
+    public string? PointingModelFolder { get; init; }
+
     /// <summary>Tells whether the program of a COM client is still running (Rule 3 of the watchdog).</summary>
     public IProcessTable Processes { get; init; } = new Com.WindowsProcessTable();
 

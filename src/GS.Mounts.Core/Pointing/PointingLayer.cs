@@ -2321,13 +2321,17 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private void SetPosition(AxisPosition at) => Redefine(() =>
+    private void SetPosition(AxisPosition at)
     {
-        // The counts before are read only for a listener; nothing else changes.
+        // The counts before are read only for a listener, and before the writing starts: while it is under way the state
+        // service takes every read as held.
         var before = _sync.Counters.Watched ? _position() : (AxisPosition?)null;
-        _sync.Counters.Write(Axis.Axis1, at.Axis1Degrees, before?.Axis1Degrees);
-        _sync.Counters.Write(Axis.Axis2, at.Axis2Degrees, before?.Axis2Degrees);
-    });
+        Redefine(() =>
+        {
+            _sync.Counters.Write(Axis.Axis1, at.Axis1Degrees, before?.Axis1Degrees);
+            _sync.Counters.Write(Axis.Axis2, at.Axis2Degrees, before?.Axis2Degrees);
+        });
+    }
 
     // Writes the position counters. They are marked as changed even if the writing fails part of the way, and before
     // they stop counting as being written, so that a reader sees one or the other.

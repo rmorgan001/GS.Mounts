@@ -194,12 +194,12 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
     public short InterfaceVersion => Get(nameof(InterfaceVersion), () => (short)4);
 
     public ArrayList SupportedActions => Get(nameof(SupportedActions),
-        () => (ArrayList)new DispatchArrayList([.. PerformanceFigures.ActionNames]));
+        () => (ArrayList)new DispatchArrayList([.. PerformanceFigures.ActionNamesFor(Context.Settings.Server.PointingModel)]));
 
     // The gs.* actions read figures kept in memory: nothing is sent to the mount.
     public string Action(string ActionName, string ActionParameters) => Call(MemberKind.Method, nameof(Action),
         $"ActionName:{ActionName}, ActionParameters:'{ActionParameters}'", () =>
-            PerformanceFigures.IsAction(ActionName)
+            PerformanceFigures.IsAction(ActionName, Context.Settings.Server.PointingModel)
                 ? Session.Performance.Run(ActionName, Mount)
                 : throw new ActionNotImplementedException(ActionName));
 

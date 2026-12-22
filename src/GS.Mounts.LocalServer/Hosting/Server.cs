@@ -373,7 +373,8 @@ internal static class Server
                 ClockSync = clockSync, SerialPorts = System.IO.Ports.SerialPort.GetPortNames,
                 HealthText = new Health.HealthText(Language),
                 Episodes = new Infrastructure.Health.HealthEpisodeLog(clock),
-                PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null
+                PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null,
+                PointingModelFolder = location.DataFolder is { } pointingFolder ? Path.Combine(pointingFolder, "PointingModels") : null
             });
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.

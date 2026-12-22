@@ -146,6 +146,9 @@
             <FieldHelp About="@(Text["WizardGuide"])" Note="@Text["HintWizardGuide"]">
                 <label class="check"><input type="checkbox" name="WizardGuide" @bind="_view.WizardGuide" /> @Text["WizardGuide"]</label>
             </FieldHelp>
+            <FieldHelp About="@(Text["PointingModel"])" Note="@Text["HintPointingModel"]">
+                <label class="check"><input type="checkbox" name="PointingModel" @bind="_view.PointingModel" /> @Text["PointingModel"]</label>
+            </FieldHelp>
             @if (_voices.Count > 0)
             {
                 <FieldHelp About="@(Text["TourVoice"])" Note="@Text["HintTourVoice"]">

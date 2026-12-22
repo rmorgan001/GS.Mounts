@@ -107,6 +107,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The setup wizard shows what to do on each step.</summary>
     public bool WizardGuide { get; set; } = true;
 
+    /// <summary>The pointing model records and fits every connected mount's syncs (off by default).</summary>
+    public bool PointingModel { get; set; }
+
     /// <summary>The voice that reads the tours aloud; empty is the computer's usual one.</summary>
     public string TourVoice { get; set; } = "";
 
@@ -293,6 +296,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         GuidedTours = saved.GuidedTours;
         TourVoice = saved.TourVoice;
         WizardGuide = saved.WizardGuide;
+        PointingModel = saved.PointingModel;
         AllowBeeps = saved.AllowBeeps;
         BeepFrequency = saved.BeepFrequency.ToString(CultureInfo.CurrentCulture);
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
@@ -366,6 +370,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 GuidedTours = GuidedTours,
                 TourVoice = TourVoice ?? "",
                 WizardGuide = WizardGuide,
+                PointingModel = PointingModel,
                 AllowBeeps = AllowBeeps,
                 BeepFrequency = pitch,
                 BeepDuration = length,

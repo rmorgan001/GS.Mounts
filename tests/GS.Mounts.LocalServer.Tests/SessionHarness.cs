@@ -109,7 +109,8 @@ public sealed class SessionHarness : IDisposable
             Process = Process,
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
-            PecFolder = Path.Combine(_folder, "Pec"), Alerts = Alerts, Processes = Processes
+            PecFolder = Path.Combine(_folder, "Pec"), PointingModelFolder = Path.Combine(_folder, "PointingModels"),
+            Alerts = Alerts, Processes = Processes
         };
         Slots = new SlotManager(Services);
         Configure(1);

@@ -42,9 +42,16 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
     public static IReadOnlyList<string> ActionNames { get; } =
         ["gs.linkstatistics", "gs.pulsetimings", "gs.health", "gs.process", "gs.metrics.reset"];
 
+    /// <summary>The name of the pointing model's action, which exists only while the server's switch is on.</summary>
+    public const string PointingModelAction = "gs.pointingmodel";
+
+    /// <summary>The actions listed now: the five, and the pointing model's while its switch is on. With it off the list is exactly <see cref="ActionNames"/>.</summary>
+    public static IReadOnlyList<string> ActionNamesFor(bool pointingModel) =>
+        pointingModel ? [.. ActionNames, PointingModelAction] : ActionNames;
+
     /// <summary>Whether this is one of the actions (case does not matter).</summary>
-    public static bool IsAction(string name) =>
-        ActionNames.Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
+    public static bool IsAction(string name, bool pointingModel = false) =>
+        ActionNamesFor(pointingModel).Any(a => string.Equals(a, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Does an action for a connected mount.</summary>
     /// <param name="name">One of <see cref="ActionNames"/>, in any case.</param>
@@ -57,8 +64,41 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
         "gs.health" => Health(),
         "gs.process" => Process(),
         "gs.metrics.reset" => Reset(mount),
+        PointingModelAction => PointingModel(mount),
         _ => throw new ArgumentOutOfRangeException(nameof(name), name, "Not a performance action")
     };
+
+    /// <summary>
+    /// The pointing model of the mount: its frame, how many syncs it holds, and the six terms with their standard errors
+    /// (spec 12.5). Stage 1 measures only, so <c>correctionEligible</c> is always false.
+    /// </summary>
+    public string PointingModel(ActiveMount mount)
+    {
+        var result = mount.PointingModel?.Result;
+        if (result is null)
+            return JsonSerializer.Serialize(new { status = "unavailable", correctionEligible = false }, Options);
+        var fit = result.Fit;
+        string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+        return JsonSerializer.Serialize(new
+        {
+            status = fit?.Status.ToString().ToLowerInvariant() ?? "collecting",
+            frameId = result.FrameId,
+            integrity = result.Integrity.ToString().ToLowerInvariant(),
+            included = result.Included,
+            provisional = result.Provisional,
+            rank = fit?.DataRank,
+            conditionNumber = fit is null || !double.IsFinite(fit.ConditionNumber) ? (double?)null : Math.Round(fit.ConditionNumber, 1),
+            rmsArcsec = fit is null ? (double?)null : Math.Round(fit.RmsArcsec, 2),
+            terms = fit is null ? [] : names.Select((name, i) => new
+            {
+                name,
+                valueArcsec = Math.Round(fit.Terms[i], 2),
+                standardErrorArcsec = double.IsFinite(fit.StandardErrors[i]) ? Math.Round(fit.StandardErrors[i], 2) : (double?)null,
+                determined = fit.Determined[i]
+            }).ToArray(),
+            correctionEligible = false
+        }, Options);
+    }
 
     /// <summary>Both lanes of the link, and how well the polling keeps to its interval.</summary>
     public string LinkStatistics(ActiveMount mount)

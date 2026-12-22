@@ -2212,6 +2212,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ferma chiede conferma. Poi scegli Ferma, che ferma solo questa montatura, oppure Ferma e spegni inseguimento. Spazio ed Esc sulla tastiera fanno lo stesso.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guida nella procedura</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Mostra una breve scheda a ogni passaggio della procedura guidata di configurazione che dice cosa fare. Richiede che «Visite guidate» sia attivo</value></data>
+  <data name="PointingModel" xml:space="preserve"><value>Modello di puntamento</value></data>
+  <data name="HintPointingModel" xml:space="preserve"><value>Registra ogni sincronizzazione di ogni montatura collegata e ne ricava gli errori di puntamento propri della montatura (allineamento polare, collimazione, non perpendicolarità, indice). Si limita a misurare: non muove mai una montatura e non cambia dove punta. Se è disattivato non viene registrato nulla e non gira alcun thread aggiuntivo</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Ho capito</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Nascondi la guida</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Montatura e collegamento</value></data>

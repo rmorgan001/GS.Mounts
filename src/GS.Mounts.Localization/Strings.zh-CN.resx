@@ -2212,6 +2212,8 @@
   <data name="TourPhoneHandStopBody" xml:space="preserve"><value>“停止”会先请你确认。然后选择只停止这台赤道仪的“停止”，或“停止并关闭跟踪”。键盘上的空格和 Esc 效果相同。</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>向导指引</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>在设置向导的每一步显示一张简短卡片，说明该步骤要做什么。需要先开启“导览”</value></data>
+  <data name="PointingModel" xml:space="preserve"><value>指向模型</value></data>
+  <data name="HintPointingModel" xml:space="preserve"><value>记录每台已连接赤道仪的每次同步，并据此拟合赤道仪自身的指向误差（极轴对准、视准差、轴不垂直、指标差）。它只做测量：不会移动赤道仪，也不会改变其指向。关闭时不记录任何内容，也不运行额外的线程</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>知道了</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>隐藏指引</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>赤道仪与连接</value></data>

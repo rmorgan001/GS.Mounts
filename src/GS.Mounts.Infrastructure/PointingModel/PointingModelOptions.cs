@@ -21,7 +21,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <summary>What one mount's pointing model needs to be built (spec sections 3, 9 and 10).</summary>
 public sealed class PointingModelOptions
 {
-    /// <summary>The mount's slot, 1 to 5; names the worker thread.</summary>
+    /// <summary>The mount's slot, 1 to 6; names the worker thread.</summary>
     public required int Slot { get; init; }
 
     /// <summary>The mount's folder, normally PointingModels\Mount{N}.</summary>

@@ -1,0 +1,215 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ASCOM;
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The server's pointing model switch (docs/specs/pointing-model.md, section 12.4): off by default, and a service per connected mount when on.</summary>
+public sealed class PointingModelSwitchTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly ServerLifetime _lifetime;
+    private readonly ComContext _context;
+
+    public PointingModelSwitchTests()
+    {
+        _lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        _context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _h.Dispose();
+    }
+
+    private void Switch(bool on) => _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = on });
+
+    private ITelescopeV4 Connected()
+    {
+        var telescope = new Telescope1(_context);
+        telescope.Connected = true;
+        return telescope;
+    }
+
+    private static readonly string[] Five = ["gs.linkstatistics", "gs.pulsetimings", "gs.health", "gs.process", "gs.metrics.reset"];
+
+    [Fact]
+    public void The_switch_is_off_by_default()
+    {
+        new ServerSettings().PointingModel.ShouldBeFalse();
+        _h.Settings.Server.PointingModel.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void With_the_switch_off_the_actions_are_exactly_the_five_and_the_pointing_action_is_not_implemented()
+    {
+        var telescope = Connected();
+
+        telescope.SupportedActions.Cast<string>().ShouldBe(Five);
+        Should.Throw<ActionNotImplementedException>(() => telescope.Action("gs.pointingmodel", ""));
+        PerformanceFigures.ActionNamesFor(false).ShouldBe(PerformanceFigures.ActionNames);
+    }
+
+    [Fact]
+    public void With_the_switch_on_the_pointing_action_is_listed_last_and_answers()
+    {
+        Switch(true);
+        var telescope = Connected();
+
+        telescope.SupportedActions.Cast<string>().ShouldBe([.. Five, "gs.pointingmodel"]);
+        var json = JsonDocument.Parse(telescope.Action("GS.PointingModel", "")).RootElement;
+        json.GetProperty("correctionEligible").GetBoolean().ShouldBeFalse();
+        json.GetProperty("integrity").GetString().ShouldBe("valid");
+        json.GetProperty("included").GetInt32().ShouldBe(0);
+        json.GetProperty("status").GetString().ShouldBe("collecting");
+    }
+
+    [Fact]
+    public void Switching_off_again_takes_the_action_away_at_once()
+    {
+        Switch(true);
+        var telescope = Connected();
+        Switch(false);
+
+        telescope.SupportedActions.Count.ShouldBe(5);
+        Should.Throw<ActionNotImplementedException>(() => telescope.Action("gs.pointingmodel", ""));
+    }
+
+    [Fact]
+    public void A_mount_connected_with_the_switch_off_has_no_model_and_no_files()
+    {
+        Connected();
+
+        _h.Slots[1].Mount.PointingModel.ShouldBeNull();
+        Directory.Exists(Path.Combine(Folder, "PointingModels")).ShouldBeFalse();
+    }
+
+    private string Folder => (string)typeof(SessionHarness).GetField("_folder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(_h)!;
+
+    [Fact]
+    public void A_mount_connected_with_the_switch_on_gets_a_model_in_its_own_folder()
+    {
+        Switch(true);
+        Connected();
+
+        var service = _h.Slots[1].Mount.PointingModel;
+        service.ShouldNotBeNull();
+        service.Result.ShouldNotBeNull();
+        File.Exists(Path.Combine(Folder, "PointingModels", "Mount1", "frame.json")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Switching_on_while_connected_starts_a_model_with_a_new_frame_and_switching_off_stops_it_and_retires_the_frame()
+    {
+        Connected();
+        Switch(true);
+
+        var service = _h.Slots[1].Mount.PointingModel;
+        service.ShouldNotBeNull();
+        var frame = Path.Combine(Folder, "PointingModels", "Mount1", "frame.json");
+
+        Switch(false);
+
+        _h.Slots[1].Mount.PointingModel.ShouldBeNull();
+        File.ReadAllText(frame).ShouldContain("\"Integrity\":\"Invalid\"");
+    }
+
+    [Fact]
+    public async Task A_sync_to_coordinates_makes_a_measurement_while_the_switch_is_on()
+    {
+        Switch(true);
+        var telescope = Connected();
+        telescope.Tracking = true;
+        var (ra, dec) = (telescope.RightAscension, telescope.Declination);
+
+        // A little way from where the mount points: a sync is refused beyond 30 degrees.
+        telescope.SyncToCoordinates(ra + 0.05, Math.Min(dec + 0.5, 85));
+
+        var service = _h.Slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        (await service.Measurements()).Count.ShouldBe(1);
+        service.Result!.Included.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Disconnecting_the_mount_stops_the_service_and_the_frame_is_kept_for_the_next_connect()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var first = _h.Slots[1].Mount.PointingModel!.Result!.FrameId;
+
+        telescope.Connected = false;
+        var again = Connected();
+
+        _h.Slots[1].Mount.PointingModel!.Result!.FrameId.ShouldBe(first);
+        again.Connected.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_settings_view_saves_the_switch()
+    {
+        var view = new ServerSettingsViewModel(new ServerSetup(_h.Settings, _h.Clock, 5050, new Profile(),
+            new RegistrationCheck("server.exe", new Profile(), () => []), () => true));
+        view.PointingModel.ShouldBeFalse();
+
+        view.PointingModel = true;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.Server.PointingModel.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task The_server_settings_page_has_the_switch_unticked()
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            server: new ServerSetup(_h.Settings, _h.Clock, port), settings: _h.Settings);
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
+
+        Regex.IsMatch(page, "<input type=\"checkbox\" name=\"PointingModel\"(?![^>]*checked)").ShouldBeTrue();
+    }
+
+    private sealed class Profile : IAscomProfile
+    {
+        public string? Description(string progId) => null;
+
+        public void Register(string progId, string description)
+        {
+        }
+
+        public void Unregister(string progId)
+        {
+        }
+    }
+}
