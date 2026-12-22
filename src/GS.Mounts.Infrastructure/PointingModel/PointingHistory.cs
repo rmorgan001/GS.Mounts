@@ -46,9 +46,10 @@ public static class PointingHistory
     /// <param name="currentStarted">When it started: its first date until it has a measurement.</param>
     /// <param name="settings">How to fit.</param>
     /// <param name="measure">A record as the fitter takes it.</param>
+    /// <param name="currentSettings">How to fit the frame the mount is in, which has what is carried forward as its priors.</param>
     public static IReadOnlyList<FrameSummary> Frames(
         IEnumerable<MeasurementRecord> records, Guid current, DateTimeOffset currentStarted, PointingFitSettings settings,
-        Func<MeasurementRecord, PointingMeasurement> measure)
+        Func<MeasurementRecord, PointingMeasurement> measure, PointingFitSettings? currentSettings = null)
     {
         var frames = records.Where(r => r.Inclusion != Inclusion.Superseded).GroupBy(r => r.FrameId)
             .Select(g => (Id: g.Key, First: g.Min(r => r.Utc), Last: g.Max(r => r.Utc), Used: g.Where(r => r.Inclusion == Inclusion.Included).ToList()))
@@ -58,7 +59,7 @@ public static class PointingHistory
         frames = [.. frames.OrderBy(f => f.First)];
         return [.. frames.Select((f, i) => new FrameSummary(
             f.Id, i + 1, f.Id == current, f.First, f.Last, f.Used.Count,
-            f.Used.Count == 0 ? null : PointingFitter.Fit([.. f.Used.OrderBy(r => r.Utc).Select(measure)], settings)))];
+            f.Used.Count == 0 ? null : PointingFitter.Fit([.. f.Used.OrderBy(r => r.Utc).Select(measure)], f.Id == current ? currentSettings ?? settings : settings)))];
     }
 
     /// <summary>

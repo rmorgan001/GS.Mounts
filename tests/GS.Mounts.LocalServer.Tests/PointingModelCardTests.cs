@@ -78,6 +78,29 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void Ch_and_np_from_earlier_setups_are_labelled_carried_until_this_one_determines_them()
+    {
+        var state = Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 110, 8, false), Term("NP", 80, 8, true),
+            Term("MA", 0, 1, true), Term("ME", 0, 1, true)) with { CarriedTerms = ["CH", "NP"], CarriedSetups = 2 };
+
+        PointingCardView.TermKey(state.Terms[2], state).ShouldBe("PmTermCarried");
+        PointingCardView.TermKey(state.Terms[3], state).ShouldBe("PmTermDetermined");
+        PointingCardView.TermKey(state.Terms[0], state).ShouldBe("PmTermDetermined");
+    }
+
+    [Fact]
+    public void A_carried_cone_is_not_an_assumption_of_a_small_one()
+    {
+        var state = Model(
+            Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 8, false), Term("NP", 0, 300, false),
+            Term("MA", 0, 1, true), Term("ME", 0, 1, true));
+
+        PointingCardView.AssumesSmallCone(state).ShouldBeTrue();
+        PointingCardView.AssumesSmallCone(state with { CarriedTerms = ["CH"] }).ShouldBeFalse();
+    }
+
+    [Fact]
     public void The_headline_says_it_assumes_a_small_cone_unless_one_is_determined()
     {
         PointingCardView.AssumesSmallCone(Model(

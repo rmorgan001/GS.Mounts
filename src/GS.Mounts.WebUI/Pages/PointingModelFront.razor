@@ -14,6 +14,15 @@
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    @if (State.CarriedSetups > 0)
+    {
+        <p class="pm-carried">@Text["PmCarried", string.Join(", ", State.CarriedTerms), State.CarriedSetups]
+            @if (State.CarriedDisagree)
+            {
+                <span> @Text["PmCarriedDisagree"]</span>
+            }
+        </p>
+    }
     <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
         @if (State.HourAngleSpanHours is { } span)
         {
@@ -105,7 +114,7 @@
                         <th scope="row" title="@Text[PointingCardView.TermNameKey(term.Name)]">@term.Name</th>
                         <td>@(term.ErrorArcsec is null ? "—" : (term.Determined ? "" : "≈ ") + PointingCardView.Signed(term.ValueArcsec))</td>
                         <td>@(term.ErrorArcsec is { } e ? "± " + PointingCardView.Angle(e) : "—")</td>
-                        <td>@Text[PointingCardView.TermKey(term)]</td>
+                        <td>@Text[PointingCardView.TermKey(term, State)]</td>
                     </tr>
                 }
             </tbody>

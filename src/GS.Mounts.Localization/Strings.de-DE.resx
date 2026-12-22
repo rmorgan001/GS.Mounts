@@ -2823,4 +2823,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Dieses Modell wiederherstellen</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modell: {0}</value></data>
+  <data name="PmTermCarried" xml:space="preserve"><value>übernommen</value></data>
+  <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Aufbauten übernommen ({1}).</value></data>
+  <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Aufbauten widersprechen sich, daher wird nur der letzte verwendet.</value></data>
 </root>

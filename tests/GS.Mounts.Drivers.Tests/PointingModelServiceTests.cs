@@ -779,4 +779,46 @@ public sealed class PointingModelServiceTests : IDisposable
         File.ReadAllLines(Path.Combine(_folder, "Renamed.points.jsonl")).Length.ShouldBeGreaterThanOrEqualTo(2);
         File.Exists(Path.Combine(_folder, "Model 1.points.jsonl")).ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task A_new_setup_starts_with_ch_and_np_carried_from_the_one_before()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var before = await Settled();
+
+        _service.NewSetup();
+        var fresh = await Settled();
+        // One pier side: alone, these could not separate the cone from the hour-angle index.
+        foreach (var (hours, dec) in new[] { (-3.0, 20.0), (-1.5, 40), (0.0, -5), (1.5, 30), (3.0, 10) }) Sync(hours, dec, false);
+        var after = await Settled();
+
+        before.Carried.ShouldBeNull();
+        fresh.Carried.ShouldNotBeNull();
+        fresh.Carried.Frames.ShouldBe(1);
+        fresh.Carried.Ch!.Value.ValueArcsec.ShouldBe(110, 3);
+        fresh.Carried.Np!.Value.ValueArcsec.ShouldBe(80, 3);
+        // IH and ID belong to the setup (its zero is where the syncs left the counters), so only the others are compared.
+        after.Fit!.Terms[5].ShouldBe(-100, 5);
+        after.Fit.Terms[4].ShouldBe(130, 5);
+        after.Fit.StandardErrors[2].ShouldBeLessThan(20);
+    }
+
+    [Fact]
+    public async Task A_changed_telescope_takes_no_ch_or_np_from_the_setups_before_it()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+        _hidden[0] = 0.5;
+        Sync(2.2, 22, false);
+        Sync(2.4, 24, false);
+        (await Settled()).Move.Prompt.ShouldBeTrue();
+
+        _service.AnswerMove(telescopeChanged: true);
+        var changed = await Settled();
+        _service.NewSetup();
+        var later = await Settled();
+
+        changed.Carried.ShouldBeNull();
+        later.Carried.ShouldBeNull();
+    }
 }

@@ -45,6 +45,8 @@ public sealed class PointingModelService : IDisposable
     private PointingModelInfo? _model;
     private IReadOnlyList<PointingModelInfo> _models = [];
     private IReadOnlyList<DeletedPointingModel> _deleted = [];
+    private CarriedChNp? _carried;
+    private bool _carryStale = true;
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
@@ -92,6 +94,7 @@ public sealed class PointingModelService : IDisposable
     {
         _options = change(_options);
         _fitDirty = true;
+        _carryStale = true;
         if (_frame is not null) Publish();
     });
 
@@ -186,6 +189,7 @@ public sealed class PointingModelService : IDisposable
         _records.Clear();
         _records.AddRange(_storage.LoadPoints(problems));
         foreach (var problem in problems) Raise(problem);
+        _carryStale = true;
         RefreshModels();
     }
 
@@ -195,11 +199,41 @@ public sealed class PointingModelService : IDisposable
         _deleted = _library.Deleted();
     }
 
+    // CH and NP from the earlier setups of this model (spec section 11.2), worked out again only when the frame, the model or the
+    // settings change: no earlier setup's measurements change otherwise.
+    private CarriedChNp? Carried
+    {
+        get
+        {
+            if (!_carryStale) return _carried;
+            _carryStale = false;
+            var setups = _records.Where(r => r.FrameId != _frame!.FrameId && r.Inclusion == Inclusion.Included)
+                .GroupBy(r => r.FrameId)
+                .Select(g => g.OrderBy(r => r.Utc).ToList())
+                .Where(g => _model?.CarryFromUtc is not { } from || g[0].Utc > from)
+                .OrderBy(g => g[0].Utc)
+                .Select(g => PointingFitter.Fit([.. g.Select(ToMeasurement)], _options.Fit).DataChNp)
+                .ToList();
+            return _carried = CarryForward.Combine(setups);
+        }
+    }
+
+    // How the live frame is fitted: the settings, with what is carried forward as the priors.
+    private PointingFitSettings FitSettings => Carried is not { } carried
+        ? _options.Fit
+        : _options.Fit with
+        {
+            PriorCh = carried.Ch ?? _options.Fit.PriorCh,
+            PriorNp = carried.Np ?? _options.Fit.PriorNp,
+            PriorChNpCorrelation = carried.Correlation,
+        };
+
     // What was worked out from the measurements, to be worked out again.
     private void ResetDerived()
     {
         _fit = null;
         _preFitRms = null;
+        _carryStale = true;
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
         _patternOn = false;
@@ -636,6 +670,9 @@ public sealed class PointingModelService : IDisposable
     public void AnswerMove(bool telescopeChanged) => Post(() =>
     {
         if (!_movePrompt || _frame is null) return;
+        // What was learnt of the old telescope's cone is no use for the new one.
+        if (telescopeChanged && _records.Count > 0 && _library.CarryNothingBefore(_model!.Id, _records.Max(r => r.Utc)) is { } marked)
+            _model = marked;
         StartFrame(telescopeChanged ? "telescopeChanged" : "moved");
     });
 
@@ -733,8 +770,8 @@ public sealed class PointingModelService : IDisposable
     // The frames of the model and the terms of this one as its measurements came in, for the history and compare views.
     private void RefreshHistory()
     {
-        _frames = PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement);
-        _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], _options.Fit);
+        _frames = PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement, FitSettings);
+        _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], FitSettings);
     }
 
     private void Refit()
@@ -742,7 +779,7 @@ public sealed class PointingModelService : IDisposable
         _fitDirty = false;
         SortOutSuspects();
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
-        _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
+        _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
         _preFitRms = PreFit.Rms(data);
         RefreshHistory();
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
@@ -760,7 +797,7 @@ public sealed class PointingModelService : IDisposable
             .Where(c => c.Record.FrameId == _frame!.FrameId && c.Record.Inclusion is Inclusion.Included or Inclusion.Gross or Inclusion.Outlier)
             .ToList();
         var findings = OutlierDetector.Find(
-            [.. candidates.Select(c => ToMeasurement(c.Record))], [.. candidates.Select(c => c.Record.Pinned)], _options.Fit, _options.Outliers);
+            [.. candidates.Select(c => ToMeasurement(c.Record))], [.. candidates.Select(c => c.Record.Pinned)], FitSettings, _options.Outliers);
         for (var k = 0; k < candidates.Count; k++)
         {
             var inclusion = findings[k].Kind switch { OutlierKind.Gross => Inclusion.Gross, OutlierKind.Outlier => Inclusion.Outlier, _ => Inclusion.Included };
@@ -870,7 +907,7 @@ public sealed class PointingModelService : IDisposable
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
-            _model!.Id, _models, _deleted, _records.Count);
+            _model!.Id, _models, _deleted, _records.Count, Carried);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

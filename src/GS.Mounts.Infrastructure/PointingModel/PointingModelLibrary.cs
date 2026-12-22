@@ -39,6 +39,9 @@ public sealed record PointingModelInfo
     /// <summary>When it was made.</summary>
     public DateTimeOffset CreatedUtc { get; init; }
 
+    /// <summary>Setups that began before this give no CH or NP to later ones: set when the telescope was changed.</summary>
+    public DateTimeOffset? CarryFromUtc { get; init; }
+
     /// <summary>When its file last changed.</summary>
     public DateTimeOffset ModifiedUtc { get; init; }
 }
@@ -127,6 +130,15 @@ public sealed class PointingModelLibrary
         return info;
     }
 
+    /// <summary>Stops setups up to this time giving CH or NP to later ones. Null when there is no such model.</summary>
+    public PointingModelInfo? CarryNothingBefore(Guid id, DateTimeOffset time)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info with { CarryFromUtc = time, ModifiedUtc = _time.GetUtcNow() };
+        Write(entry.Stem, info);
+        return info;
+    }
+
     /// <summary>A new model with another's details and measurements. Null when there is no such model.</summary>
     public PointingModelInfo? Copy(Guid id, string name)
     {
@@ -134,6 +146,7 @@ public sealed class PointingModelLibrary
         var copy = Create(name, entry.Info.Telescope);
         var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
+        if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
         return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note);
     }
 

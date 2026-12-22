@@ -2823,4 +2823,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Annuler</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Récupérer ce modèle</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modèle : {0}</value></data>
+  <data name="PmTermCarried" xml:space="preserve"><value>reporté</value></data>
+  <data name="PmCarried" xml:space="preserve"><value>{0} reporté des installations précédentes ({1}).</value></data>
+  <data name="PmCarriedDisagree" xml:space="preserve"><value>Les installations précédentes ne concordent pas : seule la dernière est utilisée.</value></data>
 </root>

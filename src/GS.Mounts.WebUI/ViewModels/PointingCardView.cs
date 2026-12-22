@@ -41,6 +41,10 @@ public static class PointingCardView
     public static string TermKey(PointingTermState term) =>
         term.ErrorArcsec is null ? "PmTermNotFitted" : term.Determined ? "PmTermDetermined" : "PmTermEstimate";
 
+    /// <summary>The same, saying when a term this setup has not determined rests on what earlier setups found.</summary>
+    public static string TermKey(PointingTermState term, PointingModelState state) =>
+        !term.Determined && state.CarriedTerms.Contains(term.Name) ? "PmTermCarried" : TermKey(term);
+
     /// <summary>The key of the full name of a term.</summary>
     public static string TermNameKey(string name) => "PmTerm" + name;
 
@@ -96,7 +100,7 @@ public static class PointingCardView
 
     /// <summary>Whether the headline rests on the default assumption that cone and non-perpendicularity are small, because neither is determined.</summary>
     public static bool AssumesSmallCone(PointingModelState state) =>
-        state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined;
+        state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined && !state.CarriedTerms.Contains("CH");
 
     /// <summary>Whether to say what Polar Trusted still needs: once there is a model, until it is reached.</summary>
     public static bool ShowsMissing(PointingModelState state) => state.Fitted && !state.PolarTrusted && state.PolarMissing.Count > 0;

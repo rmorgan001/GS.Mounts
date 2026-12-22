@@ -54,6 +54,9 @@ public sealed record PointingFitResult
     /// <summary>Whether each term is determined (spec section 6.3).</summary>
     public required bool[] Determined { get; init; }
 
+    /// <summary>CH and NP from the data alone, without the priors, where this data determines them: what a later setup may carry.</summary>
+    public ChNpEstimate DataChNp { get; init; } = ChNpEstimate.None;
+
     /// <summary>What this fit can say of the model's status.</summary>
     public required FitStatus Status { get; init; }
 

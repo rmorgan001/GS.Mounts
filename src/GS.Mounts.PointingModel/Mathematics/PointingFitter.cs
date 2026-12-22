@@ -98,6 +98,8 @@ public static class PointingFitter
             }
         }
 
+        var dataOnly = DataOnly(Columns(weighted, supported), Scaled(b0, core.RowScale), supported, determined, core.DegreesOfFreedom, settings);
+
         var fitted = supported.Contains(4) && supported.Contains(5) && n >= settings.MinMeasurements && core.DegreesOfFreedom >= settings.MinDegreesOfFreedom;
 
         // Residuals of the reported fit, on the sky, in arcseconds.
@@ -129,6 +131,7 @@ public static class PointingFitter
             SupportedTerms = supported.Select(i => (PointingTerm)i).ToArray(),
             ConditionNumber = condition,
             Determined = determined,
+            DataChNp = dataOnly,
             Status = fitted ? FitStatus.Fitted : FitStatus.Collecting,
             RmsArcsec = Math.Sqrt((sumRa + sumDec) / (2 * n)),
             RmsRaArcsec = Math.Sqrt(sumRa / n),
@@ -194,6 +197,23 @@ public static class PointingFitter
         return new Core(solution.X, solution.Covariance, s, dof, dataRank, k2);
     }
 
+    // CH and NP from a solve of the supported set with no prior rows (spec section 11.2).
+    private static ChNpEstimate DataOnly(double[,] a, double[] b, int[] set, bool[] determined, int degreesOfFreedom, PointingFitSettings settings)
+    {
+        int ch = Array.IndexOf(set, 2), np = Array.IndexOf(set, 3);
+        if (!(determined[2] && ch >= 0) && !(determined[3] && np >= 0)) return ChNpEstimate.None;
+        var solution = LeastSquaresSolver.Solve(a, b);
+        if (solution.Covariance is not { } c) return ChNpEstimate.None;
+
+        // A term the data give only loosely by themselves is not passed on, however tight the prior made it look.
+        bool Passed(int term, int at) => at >= 0 && determined[term] && Math.Sqrt(c[at, at]) * Arc < settings.DeterminedSigmaArcsec;
+        var (hasCh, hasNp) = (Passed(2, ch), Passed(3, np));
+        return new ChNpEstimate(
+            hasCh ? solution.X[ch] * Arc : null, hasNp ? solution.X[np] * Arc : null,
+            hasCh ? c[ch, ch] * Arc * Arc : 0, hasNp ? c[np, np] * Arc * Arc : 0,
+            hasCh && hasNp ? c[ch, np] * Arc * Arc : 0, degreesOfFreedom);
+    }
+
     private static (double[,] A, double[] B) WithPriors(double[,] a, double[] b, PointingFitSettings settings)
     {
         var m = a.GetLength(0);
@@ -205,16 +225,22 @@ public static class PointingFitter
             rhs[i] = b[i];
         }
 
-        AddPrior(all, rhs, m, 2, settings.PriorCh);
-        AddPrior(all, rhs, m + 1, 3, settings.PriorNp);
+        AddPriors(all, rhs, m, settings);
         return (all, rhs);
     }
 
-    private static void AddPrior(double[,] a, double[] b, int row, int column, PointingPrior prior)
+    // The two priors as rows whose errors are independent and of unit size: the inverse of the lower-triangular root of their covariance.
+    private static void AddPriors(double[,] a, double[] b, int row, PointingFitSettings settings)
     {
-        var sigma = prior.SigmaArcsec / Arc;
-        a[row, column] = 1 / sigma;
-        b[row] = prior.ValueArcsec / Arc / sigma;
+        double s1 = settings.PriorCh.SigmaArcsec / Arc, s2 = settings.PriorNp.SigmaArcsec / Arc;
+        double v1 = settings.PriorCh.ValueArcsec / Arc, v2 = settings.PriorNp.ValueArcsec / Arc;
+        var r = Math.Clamp(settings.PriorChNpCorrelation, -0.999, 0.999);
+        var root = Math.Sqrt(1 - r * r);
+        a[row, 2] = 1 / s1;
+        b[row] = v1 / s1;
+        a[row + 1, 2] = -r / (s1 * root);
+        a[row + 1, 3] = 1 / (s2 * root);
+        b[row + 1] = a[row + 1, 2] * v1 + a[row + 1, 3] * v2;
     }
 
     private static (double[,] A, double[] B) Design(PointingMeasurement[] data)

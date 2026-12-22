@@ -24,6 +24,9 @@ public sealed record PointingFitSettings
     /// <summary>Prior on NP, used when the model has no carried-forward value: 0 ± 15′.</summary>
     public PointingPrior PriorNp { get; init; } = new(0, 900);
 
+    /// <summary>Correlation between the CH and NP priors: 0 for the default ones, the carried-forward figure otherwise.</summary>
+    public double PriorChNpCorrelation { get; init; }
+
     /// <summary>Systematic noise floor in arcseconds, added in quadrature after the data are rescaled (spec section 7.1).</summary>
     public double SystematicFloorArcsec { get; init; } = 15;
 

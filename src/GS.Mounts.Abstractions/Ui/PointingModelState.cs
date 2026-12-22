@@ -122,6 +122,15 @@ public sealed record PointingModelState
     /// <summary>The deleted models that can still be brought back.</summary>
     public IReadOnlyList<DeletedModelState> DeletedModels { get; init; } = [];
 
+    /// <summary>The terms, of CH and NP, that the fit takes from earlier setups as a starting point.</summary>
+    public IReadOnlyList<string> CarriedTerms { get; init; } = [];
+
+    /// <summary>How many earlier setups they come from; 0 with nothing carried.</summary>
+    public int CarriedSetups { get; init; }
+
+    /// <summary>The earlier setups did not agree, so only the latest is carried.</summary>
+    public bool CarriedDisagree { get; init; }
+
     /// <summary>The data support a model of at least the four terms IH, ID, MA and ME (spec section 6.5); false is Collecting.</summary>
     public bool Fitted { get; init; }
 
