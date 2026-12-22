@@ -138,6 +138,44 @@ public sealed class PointingModelServiceTests : IDisposable
         for (var i = 0; i < 6; i++) result.Fit.Terms[i].ShouldBe(truth[i], 2.0, $"term {i}");
     }
 
+    // The drift a star at this hour angle would show with the simulated polar errors, arcseconds a minute.
+    private static DriftReference Star(double hours, double offset = 0)
+    {
+        var h = hours * Math.PI / 12;
+        return new DriftReference(h, 7.2921159e-5 * 60 * (-100 * Math.Sin(h) + 130 * Math.Cos(h)) + offset, 0.05);
+    }
+
+    [Fact]
+    public async Task Polar_trusted_waits_for_a_drift_reference_then_follows_whether_it_agrees()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var before = await Settled();
+
+        _service.SetDriftReference([Star(-1)]);
+        var agrees = await Settled();
+        _service.SetDriftReference([Star(-1, offset: 4)]);
+        var disagrees = await Settled();
+
+        before.Polar.Missing.ShouldBe([PolarCondition.Drift]);
+        before.Polar.PredictionRmsArcsec!.Value.ShouldBeLessThan(60);
+        agrees.Polar.Reached.ShouldBeTrue();
+        disagrees.Polar.Missing.ShouldBe([PolarCondition.Drift]);
+    }
+
+    [Fact]
+    public async Task A_new_setup_takes_the_drift_reference_with_it()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        _service.SetDriftReference([Star(-1)]);
+        (await Settled()).Polar.Reached.ShouldBeTrue();
+
+        _service.NewSetup();
+
+        var after = await Settled();
+        after.Polar.Reached.ShouldBeFalse();
+        after.Polar.Missing.ShouldContain(PolarCondition.Drift);
+    }
+
     [Fact]
     public async Task A_resync_to_home_in_the_middle_changes_nothing_about_the_fit()
     {

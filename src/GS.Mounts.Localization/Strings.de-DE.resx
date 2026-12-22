@@ -2376,6 +2376,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>Zeigmodell</value></data>
   <data name="PmStatusCollecting" xml:space="preserve"><value>Sammeln</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>Angepasst</value></data>
+  <data name="PmStatusPolarTrusted" xml:space="preserve"><value>Polfehler vertrauenswürdig</value></data>
+  <data name="PmPolarSuitable" xml:space="preserve"><value>Polfehler als Messung geeignet</value></data>
+  <data name="PmPolarNeeds" xml:space="preserve"><value>Dafür fehlt noch:</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>ein Bezug, der nachweislich durchgehend ist</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>festgelegte Polterme (MA und ME)</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>Synchronisierungen über mindestens 3 Stunden Stundenwinkel</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>mindestens 10 Synchronisierungen</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>dass das Modell die letzten 5 Synchronisierungen auf 60″ genau vorhersagt</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>eine Driftausrichtung nach der letzten Polverstellung, die damit übereinstimmt</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

@@ -57,6 +57,12 @@ public sealed record PointingModelState
     /// <summary>The span of hour angle the syncs cover, hours, or null before there is a fit.</summary>
     public double? HourAngleSpanHours { get; init; }
 
+    /// <summary>MA and ME may be quoted as a measurement (spec section 6.5).</summary>
+    public bool PolarTrusted { get; init; }
+
+    /// <summary>What Polar Trusted still needs, by name: Integrity, PolarTerms, Span, Measurements, Predictions or Drift.</summary>
+    public IReadOnlyList<string> PolarMissing { get; init; } = [];
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

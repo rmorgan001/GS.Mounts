@@ -2376,6 +2376,15 @@
   <data name="PolarPointingModel" xml:space="preserve"><value>指向模型</value></data>
   <data name="PmStatusCollecting" xml:space="preserve"><value>采集中</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>已拟合</value></data>
+  <data name="PmStatusPolarTrusted" xml:space="preserve"><value>极轴可信</value></data>
+  <data name="PmPolarSuitable" xml:space="preserve"><value>极轴误差可作为测量值</value></data>
+  <data name="PmPolarNeeds" xml:space="preserve"><value>还需要：</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>确认连续的基准</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>已确定的极轴项（MA 和 ME）</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>覆盖至少 3 小时时角的同步</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>至少 10 次同步</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>模型对最近 5 次同步的预测误差在 60″ 以内</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与之吻合的漂移校准</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

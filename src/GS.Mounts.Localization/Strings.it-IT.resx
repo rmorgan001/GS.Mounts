@@ -2376,6 +2376,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>Modello di puntamento</value></data>
   <data name="PmStatusCollecting" xml:space="preserve"><value>Raccolta</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>Calcolato</value></data>
+  <data name="PmStatusPolarTrusted" xml:space="preserve"><value>Polare affidabile</value></data>
+  <data name="PmPolarSuitable" xml:space="preserve"><value>Errore polare utilizzabile come misura</value></data>
+  <data name="PmPolarNeeds" xml:space="preserve"><value>Servono ancora:</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>un riferimento noto come continuo</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>i termini polari (MA e ME) determinati</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>sincronizzazioni su almeno 3 ore di angolo orario</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>almeno 10 sincronizzazioni</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>che il modello preveda le ultime 5 sincronizzazioni entro 60″</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>un allineamento per deriva fatto dopo l’ultima regolazione del polo e coerente</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

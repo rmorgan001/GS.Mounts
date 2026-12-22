@@ -44,6 +44,7 @@ public sealed class PointingModelService : IDisposable
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
+    private IReadOnlyList<DriftReference> _drift = [];
     private bool _frameDirty;
     private bool _fitDirty;
     private volatile PointingModelResult? _result;
@@ -152,6 +153,16 @@ public sealed class PointingModelService : IDisposable
         if (_frame is null) return;
         _storage.SaveFrame(_frame.Snapshot(orderly));
         _frameDirty = false;
+    });
+
+    /// <summary>
+    /// The drift runs taken after the last pole adjustment, for Polar Trusted to compare MA and ME with (spec section 6.5); empty to take
+    /// them away. They belong to the live frame, are not saved with it, and go when it ends.
+    /// </summary>
+    public void SetDriftReference(IReadOnlyList<DriftReference> stars) => Post(() =>
+    {
+        _drift = [.. stars];
+        Publish();
     });
 
     /// <summary>The user starts a new setup: the old frame is kept and never fitted with the new.</summary>
@@ -299,6 +310,7 @@ public sealed class PointingModelService : IDisposable
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
         _fit = null;
+        _drift = [];
         _fitDirty = false;
         _frameDirty = true;
         if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
@@ -325,6 +337,8 @@ public sealed class PointingModelService : IDisposable
     private void OnCapture(SyncCapture capture)
     {
         if (_frame is null) return;
+        // Syncs in a burst arrive before the idle refit: predict each with a model that has all the ones before it.
+        if (_fitDirty) Refit();
         var frame = _frame;
         if (!frame.TryRawAtSync(Counts(capture.Mount), out var raw))
         {
@@ -449,12 +463,16 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
+    // The prediction errors of the included measurements in the order taken, for Polar Trusted.
+    private List<double[]> PredictionErrors() =>
+        [.. InFrame(Inclusion.Included).Where(r => r.PredictionArcsec is not null).OrderBy(r => r.Utc).Select(r => r.PredictionArcsec!)];
+
     private void Publish()
     {
         if (_frame is null) return;
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(),
-            _fit, _time.GetUtcNow());
+            _fit, _time.GetUtcNow(), PolarTrust.Evaluate(_fit, _frame.Integrity == FrameIntegrity.Valid, PredictionErrors(), _drift));
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

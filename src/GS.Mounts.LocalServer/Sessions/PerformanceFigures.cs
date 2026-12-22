@@ -96,6 +96,8 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
                 standardErrorArcsec = double.IsFinite(fit.StandardErrors[i]) ? Math.Round(fit.StandardErrors[i], 2) : (double?)null,
                 determined = fit.Determined[i]
             }).ToArray(),
+            polarTrusted = result.Polar.Reached,
+            polarMissing = result.Polar.Missing.Select(m => m.ToString()).ToArray(),
             correctionEligible = false
         }, Options);
     }

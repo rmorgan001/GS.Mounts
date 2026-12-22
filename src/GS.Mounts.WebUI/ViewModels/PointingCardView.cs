@@ -45,7 +45,11 @@ public static class PointingCardView
     public static string TermNameKey(string name) => "PmTerm" + name;
 
     /// <summary>The key of the status badge.</summary>
-    public static string StatusKey(PointingModelState state) => state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
+    public static string StatusKey(PointingModelState state) =>
+        state.PolarTrusted ? "PmStatusPolarTrusted" : state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
+
+    /// <summary>The key of what one missing Polar Trusted condition needs.</summary>
+    public static string MissingKey(string condition) => "PmNeeds" + condition;
 
     /// <summary>The key of what the integrity means.</summary>
     public static string IntegrityKey(PointingIntegrity integrity) => integrity switch
@@ -70,6 +74,9 @@ public static class PointingCardView
     /// <summary>Whether the headline rests on the default assumption that cone and non-perpendicularity are small, because neither is determined.</summary>
     public static bool AssumesSmallCone(PointingModelState state) =>
         state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined;
+
+    /// <summary>Whether to say what Polar Trusted still needs: once there is a model, until it is reached.</summary>
+    public static bool ShowsMissing(PointingModelState state) => state.Fitted && !state.PolarTrusted && state.PolarMissing.Count > 0;
 
     /// <summary>Syncs the fit still wants before there is a model at all (spec section 6.2).</summary>
     public static int SyncsNeeded(PointingModelState state) => Math.Max(0, 5 - state.Included);

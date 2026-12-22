@@ -2376,6 +2376,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>Pointing model</value></data>
   <data name="PmStatusCollecting" xml:space="preserve"><value>Collecting</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>Fitted</value></data>
+  <data name="PmStatusPolarTrusted" xml:space="preserve"><value>Polar Trusted</value></data>
+  <data name="PmPolarSuitable" xml:space="preserve"><value>Polar error suitable as a measurement</value></data>
+  <data name="PmPolarNeeds" xml:space="preserve"><value>Polar Trusted needs:</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>a reference that is known to be continuous</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>the polar terms (MA and ME) pinned down</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>syncs over at least 3 hours of hour angle</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>at least 10 syncs</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>the model to predict the last 5 syncs within 60″</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>a drift alignment taken after the last pole adjustment that agrees with them</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

@@ -216,4 +216,58 @@ public sealed class PointingModelCardTests : IDisposable
         // The mount is connected through this object: a collected one would disconnect it.
         GC.KeepAlive(telescope);
     }
+
+    // ---- Polar Trusted -----------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_badge_says_polar_trusted_only_once_it_is_reached()
+    {
+        PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true }).ShouldBe("PmStatusFitted");
+        PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true }).ShouldBe("PmStatusPolarTrusted");
+        PointingCardView.StatusKey(new PointingModelState { Enabled = true }).ShouldBe("PmStatusCollecting");
+    }
+
+    [Fact]
+    public void What_is_missing_is_said_once_there_is_a_model_and_until_it_is_reached()
+    {
+        string[] missing = ["Drift"];
+
+        PointingCardView.ShowsMissing(new PointingModelState { Fitted = true, PolarMissing = missing }).ShouldBeTrue();
+        PointingCardView.ShowsMissing(new PointingModelState { Fitted = false, PolarMissing = missing }).ShouldBeFalse();
+        PointingCardView.ShowsMissing(new PointingModelState { Fitted = true, PolarTrusted = true }).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Every_condition_has_words_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var name in Enum.GetNames<GS.Mounts.PointingModel.Models.PolarCondition>())
+                text.ShouldContain($"name=\"{PointingCardView.MissingKey(name)}\"", Case.Sensitive, $"{Path.GetFileName(file)} {name}");
+        }
+    }
+
+    [Fact]
+    public async Task After_a_burst_of_syncs_the_card_says_a_drift_alignment_is_what_polar_trusted_still_needs()
+    {
+        Switch(true);
+        _h.Configure(1);
+        var telescope = new GS.Mounts.LocalServer.Com.Telescope1(new GS.Mounts.LocalServer.Com.ComContext(
+            new GS.Mounts.LocalServer.Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        telescope.Tracking = true;
+        for (var i = 0; i < 12; i++)
+            telescope.SyncToCoordinates(telescope.RightAscension + 0.4, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 6 : -6), -80, 80));
+        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        var model = Panel().ReadPointingModel();
+
+        model.PolarTrusted.ShouldBeFalse();
+        model.PolarMissing.ShouldContain("Drift");
+        GC.KeepAlive(telescope);
+    }
 }
