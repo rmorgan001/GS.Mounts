@@ -2415,6 +2415,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Errore polare in altezza</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Solo misura — il puntamento non viene corretto.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Nuova configurazione</value></data>
+  <data name="PmPoleAdjusted" xml:space="preserve"><value>Polo regolato</value></data>
+  <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indica al modello di puntamento che l’asse polare è stato spostato a mano. Inizia una nuova serie di sincronizzazioni, perché gli errori polari sono cambiati</value></data>
   <data name="HintPmNewSetup" xml:space="preserve"><value>Avvia una nuova configurazione dopo aver spostato o riallineato la montatura. Le vecchie sincronizzazioni restano ma non vengono mai calcolate insieme alle nuove</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Tieni queste impostazioni e gira la scheda</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Scarta le modifiche e gira la scheda</value></data>

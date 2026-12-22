@@ -45,6 +45,19 @@ public interface IDriftMount
     double HorizonAltitude(double azimuthDegrees);
 }
 
+/// <summary>
+/// A finished stage's drift, for the pointing model to compare MA and ME with (docs/specs/pointing-model.md, section 6.5).
+/// </summary>
+/// <param name="Stage">The stage, which is also the star: one reading of each is kept.</param>
+/// <param name="HourAngleRadians">The star's hour angle in the middle of the run.</param>
+/// <param name="Declination">The star's declination, degrees.</param>
+/// <param name="SlopeArcsecondsPerMinute">The drift rate. Its sign depends on the camera.</param>
+/// <param name="SlopeStandardError">Its standard error, arcseconds a minute.</param>
+/// <param name="RefractionRateArcsecondsPerMinute">The rate at which refraction moves the star in declination there.</param>
+public sealed record DriftReading(
+    DriftStage Stage, double HourAngleRadians, double Declination, double SlopeArcsecondsPerMinute, double SlopeStandardError,
+    double RefractionRateArcsecondsPerMinute);
+
 /// <summary>The times the drift alignment waits for. Tests make them short.</summary>
 public sealed record DriftOptions
 {
@@ -65,6 +78,12 @@ public sealed record DriftOptions
 
     /// <summary>How long putting PHD2 back as it was may take when the server closes.</summary>
     public TimeSpan RestoreTimeout { get; init; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>A finished stage is a reference for the pointing model only with at least this many guide steps (spec section 6.5).</summary>
+    public int MinReferenceSamples { get; init; } = 20;
+
+    /// <summary>And only with a slope standard error no larger than this, arcseconds a minute (about 1 arcminute of polar error).</summary>
+    public double MaxReferenceSlopeError { get; init; } = 0.26;
 }
 
 /// <summary>
@@ -137,6 +156,12 @@ public sealed class DriftAlignService : IDisposable
         get { lock (_gate) return _run ?? Task.CompletedTask; }
     }
 
+    /// <summary>A stage finished with a drift good enough to be a reference. Raised on the stage's own thread.</summary>
+    public event Action<DriftReading>? ReferenceMeasured;
+
+    /// <summary>The person turned a knob and asked to measure again, so the pole has moved. Raised on the caller's thread.</summary>
+    public event Action? PoleAdjusted;
+
     /// <summary>What the card shows.</summary>
     public DriftState Read()
     {
@@ -181,8 +206,14 @@ public sealed class DriftAlignService : IDisposable
     /// <summary>The person has turned a knob and wants the stage measured again.</summary>
     public void MeasureAgain()
     {
+        bool adjusted;
         lock (_gate)
-            if (_phase == DriftPhase.Adjusting) _again?.TrySetResult();
+        {
+            adjusted = _phase == DriftPhase.Adjusting && _again is { Task.IsCompleted: false };
+            if (adjusted) _again!.TrySetResult();
+        }
+        // Outside the lock: the listener may take its own.
+        if (adjusted) PoleAdjusted?.Invoke();
     }
 
     /// <summary>
@@ -243,7 +274,7 @@ public sealed class DriftAlignService : IDisposable
             if (settings.ConfirmEachSlew && !await Confirmed(token).ConfigureAwait(false)) return;
             await Slew(plan.Coordinates, token).ConfigureAwait(false);
             await Acquire(client, settings, token).ConfigureAwait(false);
-            await MeasureUntilDone(stage, settings, plan.Target.Target.DeclinationDegrees, token).ConfigureAwait(false);
+            await MeasureUntilDone(stage, settings, plan.Target.Target, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -414,7 +445,7 @@ public sealed class DriftAlignService : IDisposable
     }
 
     // Measures, reports, and goes round again for as long as the error is above the target.
-    private async Task MeasureUntilDone(DriftStage stage, DriftSettings settings, double declination, CancellationToken token)
+    private async Task MeasureUntilDone(DriftStage stage, DriftSettings settings, DriftTarget star, CancellationToken token)
     {
         while (true)
         {
@@ -428,13 +459,36 @@ public sealed class DriftAlignService : IDisposable
             }
             await using (token.Register(() => measured.TrySetCanceled(token)))
                 await measured.Task.ConfigureAwait(false);
-            if (Report(stage, settings, declination)) return;
+            if (Report(stage, settings, star.DeclinationDegrees))
+            {
+                Offer(stage, star);
+                return;
+            }
+            // Made with the phase in Report, so that a press the moment it shows Adjusting is not lost.
             TaskCompletionSource again;
-            lock (_gate) again = _again = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (_gate) again = _again!;
             await using (token.Register(() => again.TrySetCanceled(token)))
                 await again.Task.ConfigureAwait(false);
             Log($"Drift {stage}: measuring again after the knob was turned");
         }
+    }
+
+    // The finished stage's drift goes to whoever keeps the pointing model, when it is good enough to compare with (spec section 6.5):
+    // taken after the last adjustment, because each adjustment has started a new frame.
+    private void Offer(DriftStage stage, DriftTarget star)
+    {
+        DriftFit? fit;
+        lock (_gate) fit = _fit;
+        if (fit is null || fit.Count < _options.MinReferenceSamples || fit.SlopeStandardError > _options.MaxReferenceSlopeError) return;
+        if (_mount.Info() is not { } info) return;
+        // The middle of the run, in sidereal time.
+        var sidereal = info.SiderealHours - fit.SpanMinutes / 2 / 60 * 1.0027379;
+        var hours = (sidereal - star.RightAscensionHours) % 24;
+        hours = hours > 12 ? hours - 24 : hours < -12 ? hours + 24 : hours;
+        var h = hours * Math.PI / 12;
+        ReferenceMeasured?.Invoke(new DriftReading(
+            stage, h, star.DeclinationDegrees, fit.SlopeArcsecondsPerMinute, fit.SlopeStandardError,
+            DriftRefraction.DeclinationRateArcsecondsPerMinute(info.LatitudeDegrees, h, star.DeclinationDegrees)));
     }
 
     // True when the stage is done.
@@ -460,6 +514,7 @@ public sealed class DriftAlignService : IDisposable
             _note = fit.Noisy && !done ? DriftNote.Noisy
                 : error > PolarError.LargeArcminutes ? DriftNote.LargeError : DriftNote.None;
             _phase = done ? DriftPhase.Done : DriftPhase.Adjusting;
+            if (!done) _again = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             Set(stage, new DriftStageState(done ? DriftStatus.Done : DriftStatus.Adjusting, error));
         }
         Log(FormattableString.Invariant(

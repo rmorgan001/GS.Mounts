@@ -2415,6 +2415,8 @@
   <data name="PmTermME" xml:space="preserve"><value>极轴高度误差</value></data>
   <data name="PmStage1" xml:space="preserve"><value>仅测量——不会修正指向。</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>新的设置</value></data>
+  <data name="PmPoleAdjusted" xml:space="preserve"><value>已调整极轴</value></data>
+  <data name="HintPmPoleAdjusted" xml:space="preserve"><value>告知指向模型已手动移动极轴。由于极轴误差已改变，将开始一组新的同步</value></data>
   <data name="HintPmNewSetup" xml:space="preserve"><value>在移动或重新校准赤道仪后开始新的设置。旧的同步会保留，但绝不会与新的同步一起拟合</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>保存这些设置并翻回卡片</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>放弃更改并翻回卡片</value></data>

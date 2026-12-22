@@ -44,7 +44,7 @@ public sealed class PointingModelService : IDisposable
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
-    private IReadOnlyList<DriftReference> _drift = [];
+    private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
     private bool _fitDirty;
     private volatile PointingModelResult? _result;
@@ -161,9 +161,22 @@ public sealed class PointingModelService : IDisposable
     /// </summary>
     public void SetDriftReference(IReadOnlyList<DriftReference> stars) => Post(() =>
     {
-        _drift = [.. stars];
+        _drift = stars.Select((star, i) => (Key: i.ToString(System.Globalization.CultureInfo.InvariantCulture), Star: star)).ToDictionary(s => s.Key, s => s.Star);
         Publish();
     });
+
+    /// <summary>One star's drift run, taken after the last pole adjustment: it replaces the one before under the same key (the stage).</summary>
+    public void SetDriftReference(string key, DriftReference star) => Post(() =>
+    {
+        _drift[key] = star;
+        Publish();
+    });
+
+    /// <summary>
+    /// The pole was adjusted, by the drift helper's knob or by hand: MA and ME have changed, so a new frame starts and the old
+    /// syncs and drift runs are no use for them (spec section 6.5).
+    /// </summary>
+    public void PoleAdjusted() => NewFrame("poleAdjusted");
 
     /// <summary>The user starts a new setup: the old frame is kept and never fitted with the new.</summary>
     public void NewSetup() => NewFrame("newSetup");
@@ -472,7 +485,7 @@ public sealed class PointingModelService : IDisposable
         if (_frame is null) return;
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(),
-            _fit, _time.GetUtcNow(), PolarTrust.Evaluate(_fit, _frame.Integrity == FrameIntegrity.Valid, PredictionErrors(), _drift));
+            _fit, _time.GetUtcNow(), PolarTrust.Evaluate(_fit, _frame.Integrity == FrameIntegrity.Valid, PredictionErrors(), [.. _drift.Values]));
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

@@ -128,13 +128,26 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             lock (_gate)
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
-                return _drift ??= new DriftAlignService(
+                if (_drift is not null) return _drift;
+                _drift = new DriftAlignService(
                     slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(
                         this, az => services.Sites.HorizonAltitude(services.Settings.GetSlot(slot).Site, az)),
                     ConnectPhd2, services.Monitor, services.Time);
+                // What the drift alignment learns goes to the pointing model, while there is one (spec section 6.5).
+                _drift.ReferenceMeasured += DriftMeasured;
+                _drift.PoleAdjusted += PoleAdjusted;
+                return _drift;
             }
         }
     }
+
+    internal void DriftMeasured(DriftReading reading) => ActiveOrNull?.PointingModel?.SetDriftReference(
+        reading.Stage.ToString(),
+        new PointingModel.Models.DriftReference(
+            reading.HourAngleRadians, reading.SlopeArcsecondsPerMinute, reading.SlopeStandardError,
+            reading.RefractionRateArcsecondsPerMinute));
+
+    internal void PoleAdjusted() => ActiveOrNull?.PointingModel?.PoleAdjusted();
 
     // PHD2's event server for the instance, which listens on 4400 + instance - 1.
     private static async Task<Infrastructure.Phd.IPhdGuide> ConnectPhd2(

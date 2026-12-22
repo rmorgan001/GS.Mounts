@@ -745,4 +745,73 @@ public sealed class DriftAlignTests : IDisposable
         lines.ShouldContain(l => l.StartsWith("Drift Azimuth: target RA 6.5000 h, Dec 10.0"));
         lines.ShouldContain(l => l.Contains("19 samples") && l.Contains("slope 1.000 arcsec/min") && l.Contains("error 3.9 arcmin"));
     }
+
+    // ---- What the pointing model is given (spec section 6.5) ----------------------------------------------
+
+    [Fact]
+    public void A_finished_stage_with_a_good_drift_is_offered_to_the_pointing_model_with_its_hour_angle_and_refraction()
+    {
+        _settings = _settings with { MeasurementMinutes = 4 };
+        var readings = new List<DriftReading>();
+        Service.ReferenceMeasured += readings.Add;
+        Measuring();
+
+        Feed(0.3, minutes: 4);
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        var reading = readings.ShouldHaveSingleItem();
+        reading.Stage.ShouldBe(DriftStage.Azimuth);
+        reading.SlopeArcsecondsPerMinute.ShouldBe(0.3, 1e-6);
+        // The star stands at the sidereal time, and the middle of a four minute run was two minutes ago.
+        reading.HourAngleRadians.ShouldBe(-2.0 / 60 * 1.0027379 * Math.PI / 12, 1e-6);
+        reading.Declination.ShouldBe(10);
+        reading.RefractionRateArcsecondsPerMinute.ShouldBe(
+            DriftRefraction.DeclinationRateArcsecondsPerMinute(51.5, reading.HourAngleRadians, 10), 1e-9);
+    }
+
+    [Fact]
+    public void A_stage_with_under_twenty_guide_steps_is_not_offered()
+    {
+        var readings = new List<DriftReading>();
+        Service.ReferenceMeasured += readings.Add;
+        Measuring();
+
+        Feed(0.3); // three minutes at one step in ten seconds is 19 steps
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        readings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_stage_that_still_needs_adjusting_is_not_offered()
+    {
+        _settings = _settings with { MeasurementMinutes = 4 };
+        var readings = new List<DriftReading>();
+        Service.ReferenceMeasured += readings.Add;
+        Measuring();
+
+        Feed(1, minutes: 4);
+        WaitFor(DriftPhase.Adjusting);
+
+        readings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Measuring_again_after_the_knob_says_the_pole_has_moved_once_and_only_while_adjusting()
+    {
+        var moved = 0;
+        Service.PoleAdjusted += () => moved++;
+        Service.MeasureAgain(); // nothing is running
+        Measuring();
+        Service.MeasureAgain(); // still measuring
+        Feed(1);
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.MeasureAgain();
+        Service.MeasureAgain(); // the second finds it already measuring again
+
+        moved.ShouldBe(1);
+    }
 }

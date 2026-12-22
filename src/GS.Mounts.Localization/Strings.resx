@@ -2415,6 +2415,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Polar elevation error</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Measuring only — pointing is not corrected.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>New setup</value></data>
+  <data name="PmPoleAdjusted" xml:space="preserve"><value>Pole adjusted</value></data>
+  <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Tell the pointing model that you have moved the polar axis by hand. It starts a new set of syncs, because the polar errors have changed</value></data>
   <data name="HintPmNewSetup" xml:space="preserve"><value>Start a new setup after moving or re-aligning the mount. The old syncs are kept but never fitted with the new ones</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Keep these settings and turn the card back</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Drop the changes and turn the card back</value></data>

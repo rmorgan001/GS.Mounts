@@ -77,6 +77,7 @@
     }
     <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
     <div class="pm-buttons">
+        <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
         <button type="button" @onclick="NewSetup" title="@Text["HintPmNewSetup"]">@Text["PmNewSetup"]</button>
     </div>
 </div>
@@ -87,4 +88,7 @@
 
     [Parameter, EditorRequired]
     public EventCallback NewSetup { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback PoleAdjusted { get; set; }
 }

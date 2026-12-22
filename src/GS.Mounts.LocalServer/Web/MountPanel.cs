@@ -273,6 +273,12 @@ public sealed class MountPanel(
         };
     }
 
+    public void PointingPoleAdjusted()
+    {
+        Ui("PointingPoleAdjusted");
+        session.ActiveOrNull?.PointingModel?.PoleAdjusted();
+    }
+
     public void NewPointingSetup()
     {
         Ui("NewPointingSetup");

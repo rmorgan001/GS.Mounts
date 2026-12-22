@@ -2415,6 +2415,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Polfehler Höhe</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Nur Messung — das Zeigen wird nicht korrigiert.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Neuer Aufbau</value></data>
+  <data name="PmPoleAdjusted" xml:space="preserve"><value>Pol verstellt</value></data>
+  <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Teilt dem Zeigmodell mit, dass die Polachse von Hand verstellt wurde. Es beginnt eine neue Reihe von Synchronisierungen, weil sich die Polfehler geändert haben</value></data>
   <data name="HintPmNewSetup" xml:space="preserve"><value>Beginnt einen neuen Aufbau, nachdem die Montierung bewegt oder neu ausgerichtet wurde. Die alten Synchronisierungen bleiben erhalten, werden aber nie mit den neuen angepasst</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Diese Einstellungen behalten und die Karte zurückdrehen</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Änderungen verwerfen und die Karte zurückdrehen</value></data>

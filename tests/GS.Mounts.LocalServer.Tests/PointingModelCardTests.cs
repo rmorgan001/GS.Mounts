@@ -220,6 +220,40 @@ public sealed class PointingModelCardTests : IDisposable
     // ---- Polar Trusted -----------------------------------------------------------------------------------
 
     [Fact]
+    public async Task The_pole_adjusted_button_and_the_drift_helper_both_start_a_new_frame()
+    {
+        Switch(true);
+        _h.Slots[1].Connect(1);
+        var service = _h.Slots[1].Mount.PointingModel!;
+        var first = service.Result!.FrameId;
+
+        Panel().PointingPoleAdjusted();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var second = service.Result!.FrameId;
+        _h.Slots[1].PoleAdjusted();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        second.ShouldNotBe(first);
+        service.Result!.FrameId.ShouldNotBe(second);
+    }
+
+    [Fact]
+    public async Task A_drift_reading_reaches_the_pointing_model_and_is_ignored_when_there_is_none()
+    {
+        var reading = new GS.Mounts.LocalServer.Sessions.DriftReading(GS.Mounts.Abstractions.Ui.DriftStage.Azimuth, 0.1, 10, 0.3, 0.05, 0);
+        _h.Slots[1].Connect(1);
+        Should.NotThrow(() => _h.Slots[1].DriftMeasured(reading)); // the switch is off: no service
+        Should.NotThrow(() => _h.Slots[1].PoleAdjusted());
+
+        Switch(true); // followed mid-session
+        _h.Slots[1].DriftMeasured(reading);
+        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        // No fit yet, so the comparison cannot be made, but the run is held for when there is.
+        _h.Slots[1].Mount.PointingModel!.Result!.Polar.Missing.ShouldContain(GS.Mounts.PointingModel.Models.PolarCondition.Drift);
+    }
+
+    [Fact]
     public void The_badge_says_polar_trusted_only_once_it_is_reached()
     {
         PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true }).ShouldBe("PmStatusFitted");

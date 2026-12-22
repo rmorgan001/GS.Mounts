@@ -2415,6 +2415,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Erreur polaire en hauteur</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Mesure seulement — le pointage n’est pas corrigé.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Nouvelle installation</value></data>
+  <data name="PmPoleAdjusted" xml:space="preserve"><value>Pôle réglé</value></data>
+  <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indique au modèle de pointage que l’axe polaire a été déplacé à la main. Il commence une nouvelle série de synchronisations, car les erreurs polaires ont changé</value></data>
   <data name="HintPmNewSetup" xml:space="preserve"><value>Commence une nouvelle installation après avoir déplacé ou réaligné la monture. Les anciennes synchronisations sont conservées mais jamais ajustées avec les nouvelles</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Garder ces réglages et retourner la carte</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Abandonner les changements et retourner la carte</value></data>

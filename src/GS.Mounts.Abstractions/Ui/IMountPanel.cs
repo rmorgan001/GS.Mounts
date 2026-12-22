@@ -354,6 +354,9 @@ public interface IMountPanel
     /// <summary>The pointing model as its card shows it; <see cref="PointingModelState.Off"/> while the server's switch is off.</summary>
     PointingModelState ReadPointingModel() => PointingModelState.Off;
 
+    /// <summary>The pole was adjusted by hand: the pointing model starts a new frame, since MA and ME have changed.</summary>
+    void PointingPoleAdjusted() { }
+
     /// <summary>Starts a new setup in the pointing model: the old frame is kept and never fitted with the new.</summary>
     void NewPointingSetup() { }
 

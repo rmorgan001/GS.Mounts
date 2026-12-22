@@ -163,6 +163,36 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_star_measured_again_replaces_its_reference_and_a_second_star_joins_it()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        _service.SetDriftReference("Azimuth", Star(-1, offset: 4));
+        _service.SetDriftReference("Azimuth", Star(-1));
+        (await Settled()).Polar.Reached.ShouldBeTrue("the later run of the same star replaced the bad one");
+
+        _service.SetDriftReference("Altitude", Star(2));
+
+        (await Settled()).Polar.Reached.ShouldBeTrue("two agreeing stars are one combined test");
+    }
+
+    [Fact]
+    public async Task Moving_the_pole_starts_a_new_frame_without_the_old_syncs_or_drift_runs()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        _service.SetDriftReference("Azimuth", Star(-1));
+        var before = await Settled();
+
+        _service.PoleAdjusted();
+
+        var after = await Settled();
+        after.FrameId.ShouldNotBe(before.FrameId);
+        after.Included.ShouldBe(0);
+        after.Polar.Reached.ShouldBeFalse();
+        after.Polar.DriftStatistic.ShouldBeNull();
+        _notices.ShouldContain(n => n.Contains("poleAdjusted"));
+    }
+
+    [Fact]
     public async Task A_new_setup_takes_the_drift_reference_with_it()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

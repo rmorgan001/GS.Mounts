@@ -16,7 +16,7 @@
 namespace GS.Mounts.PointingModel.Models;
 
 /// <summary>A drift run of one star, kept as the reference that MA and ME must agree with (spec section 6.5).</summary>
-/// <param name="HourAngle">The star's mechanical hour angle during the run, radians.</param>
+/// <param name="HourAngle">The star's hour angle on the sky in the middle of the run, radians: the drift of a star on the sky does not depend on the pier side.</param>
 /// <param name="MeasuredSlopeArcsecPerMinute">The drift rate of the run, arcseconds a minute. Its sign depends on the camera, so only its size is compared.</param>
 /// <param name="SlopeStandardError">The standard error of that slope, arcseconds a minute.</param>
 /// <param name="RefractionRateArcsecPerMinute">The signed rate at which refraction moves the star in declination at its altitude, added to the predicted rate before its size is taken.</param>
