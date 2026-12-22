@@ -51,7 +51,7 @@ Further down are the sky plot, the prediction check (how far each new sync fell 
 
 ### Suspected outliers
 
-A sync that doesn't fit the others is listed with **Include** and **Set aside** buttons. Nothing is deleted.
+A sync that doesn't fit the others is listed with **Include** and **Set aside** buttons. Nothing is deleted. To set aside or bring back any other sync, click or tap its dot on the sky plot; its details appear under the plot with the same buttons.
 
 ## How to tell it is working
 
