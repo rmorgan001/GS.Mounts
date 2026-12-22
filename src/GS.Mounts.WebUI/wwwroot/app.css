@@ -1366,6 +1366,17 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-terms tr.estimate td { opacity: .65; }
 .pm-move { border-left: 3px solid var(--amber, #b8860b); padding-left: 8px; margin: 6px 0; }
 .pm-nomove { color: var(--mare); }
+.prediction-check { margin: 6px 0; }
+.prediction-check figcaption { font-weight: 600; }
+.prediction-check svg { width: 100%; height: auto; max-height: 9rem; }
+.prediction-check .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
+.prediction-check .limit { stroke: var(--moon); stroke-width: .8; stroke-dasharray: 3 3; }
+.prediction-check .tick { fill: var(--moon); font-size: 8px; opacity: .8; }
+.prediction-check .bar.used { fill: var(--green, #2e7d32); }
+.prediction-check .bar.aside { fill: none; stroke: var(--moon); stroke-width: 1; }
+.prediction-check .bar.over.used { fill: var(--amber, #b8860b); }
+.pred-last, .pred-rms, .pred-none, .pred-help { margin: 2px 0; }
+.pred-help { opacity: .8; font-size: .9em; }
 .sky-plot { margin: 6px 0; }
 .sky-plot figcaption { font-weight: 600; }
 .sky-plot svg { width: 100%; height: auto; max-height: 18rem; }

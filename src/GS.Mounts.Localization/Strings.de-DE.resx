@@ -2458,6 +2458,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>In der Anpassung verwendet</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>Wartet auf die Bestätigung des Bezugs</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>Stundenwinkel (h)</value></data>
+  <data name="PmPredTitle" xml:space="preserve"><value>Vorhersageprüfung</value></data>
+  <data name="PmPredChart" xml:space="preserve"><value>Wie weit jede jüngste Synchronisierung von der Vorhersage des Modells entfernt lag</value></data>
+  <data name="PmPredLast" xml:space="preserve"><value>Vorhergesagt {0}, gefunden {1} — Abweichung {2}</value></data>
+  <data name="PmPredRms" xml:space="preserve"><value>Vorhersage-RMS {0} über {1} Synchronisierungen</value></data>
+  <data name="PmPredNone" xml:space="preserve"><value>Noch keine Vorhersage: Für die ersten Synchronisierungen gibt es kein angepasstes Modell.</value></data>
+  <data name="PmPredHelp" xml:space="preserve"><value>Vor dem Hinzufügen jeder Synchronisierung sagt das Modell den Fehler voraus. Die Balken zeigen die Abweichung bei den letzten Synchronisierungen; die gestrichelte Linie ist die Grenze für „Polfehler vertrauenswürdig“.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

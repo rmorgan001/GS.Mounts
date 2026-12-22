@@ -1,0 +1,50 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* Before each sync is added the model predicts what it will find. This says how well it did on the latest, and charts how far off it
+   was on each recent one against the limit Polar Trusted asks for. *@
+@{
+    var chart = PredictionChartView.Of(Points, Limit);
+    const double w = PredictionChartView.Width, h = PredictionChartView.Height;
+    var used = Points.Where(p => p.Used).ToList();
+}
+<figure class="prediction-check">
+    <figcaption>@Text["PmPredTitle"]</figcaption>
+    @if (chart.Last is { } last)
+    {
+        <p class="pred-last">@Text["PmPredLast", PointingCardView.Angle(last.PredictedArcsec), PointingCardView.Angle(last.ActualArcsec), PointingCardView.Angle(last.MissArcsec)]</p>
+        <svg viewBox="-30 -4 340 92" role="img" aria-label="@Text["PmPredChart"]">
+            <rect class="frame" x="0" y="0" width="@F(w)" height="@F(h)" />
+            <line class="limit" x1="0" y1="@F(h - chart.LimitHeight)" x2="@F(w)" y2="@F(h - chart.LimitHeight)" />
+            @foreach (var bar in chart.Bars)
+            {
+                <rect class="bar @(bar.Used ? "used" : "aside") @(bar.OverLimit ? "over" : null)" x="@F(bar.X - 3.5)" y="@F(h - bar.Height)" width="7" height="@F(bar.Height)" />
+            }
+            @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"6\" text-anchor=\"end\">{PointingCardView.Angle(chart.TopArcsec)}</text>")
+            @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(h - chart.LimitHeight + 3)}\" text-anchor=\"end\">{PointingCardView.Angle(Limit)}</text>")
+            @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(h)}\" text-anchor=\"end\">0</text>")
+        </svg>
+        @if (used.Count > 0)
+        {
+            <p class="pred-rms">@Text["PmPredRms", PointingCardView.Angle(Math.Sqrt(used.Average(p => p.MissArcsec * p.MissArcsec))), used.Count]</p>
+        }
+    }
+    else
+    {
+        <p class="pred-none">@Text["PmPredNone"]</p>
+    }
+    <p class="pred-help">@Text["PmPredHelp"]</p>
+</figure>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PredictionPointState> Points { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public double Limit { get; set; } = 60;
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

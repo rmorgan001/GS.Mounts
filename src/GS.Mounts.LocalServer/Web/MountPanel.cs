@@ -267,6 +267,8 @@ public sealed class MountPanel(
             Sky = [.. result.Sky.Select(s => new SkyPointState(
                 s.Id, s.Pinned ? "Kept" : s.Inclusion.ToString(), s.HourAngle * 12 / Math.PI, s.Declination * 180 / Math.PI,
                 s.Residual?[0], s.Residual?[1]))],
+            Predictions = [.. result.Checks.Select(c => new PredictionPointState(c.Id, c.Predicted, c.Actual, c.Miss, c.Inclusion == GS.Mounts.Infrastructure.PointingModel.Inclusion.Included))],
+            PredictionLimitArcsec = result.PredictionLimit,
             MoveDetectionOn = result.Move.On,
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,

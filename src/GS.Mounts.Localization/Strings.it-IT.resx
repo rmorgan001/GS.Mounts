@@ -2458,6 +2458,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Usata nell’adattamento</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>In attesa della conferma del riferimento</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>angolo orario (h)</value></data>
+  <data name="PmPredTitle" xml:space="preserve"><value>Verifica della previsione</value></data>
+  <data name="PmPredChart" xml:space="preserve"><value>Quanto ogni sincronizzazione recente si è discostata dalla previsione del modello</value></data>
+  <data name="PmPredLast" xml:space="preserve"><value>Previsto {0}, trovato {1} — scarto di {2}</value></data>
+  <data name="PmPredRms" xml:space="preserve"><value>RMS della previsione {0} su {1} sincronizzazioni</value></data>
+  <data name="PmPredNone" xml:space="preserve"><value>Ancora nessuna previsione: le prime sincronizzazioni non hanno un modello adattato.</value></data>
+  <data name="PmPredHelp" xml:space="preserve"><value>Prima di ogni sincronizzazione il modello prevede l’errore che troverà. Le barre mostrano lo scarto sulle sincronizzazioni recenti; la linea tratteggiata è il limite richiesto per «Polare affidabile».</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

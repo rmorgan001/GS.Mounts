@@ -467,6 +467,25 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_prediction_check_says_what_was_predicted_what_was_found_and_how_far_off()
+    {
+        var result = await WithOneWildSync();
+
+        result.Checks.ShouldNotBeEmpty();
+        result.Checks.Count.ShouldBeLessThan(16, "the first syncs had no fitted model to predict from");
+        foreach (var check in result.Checks.Where(c => c.Inclusion == Inclusion.Included))
+        {
+            check.Miss.ShouldBeLessThan(30, "the simulator's errors are fixed, so a fitted model predicts well");
+            Math.Abs(check.Predicted - check.Actual).ShouldBeLessThanOrEqualTo(check.Miss + 1e-6, "the miss is the distance between the two vectors");
+        }
+
+        var wild = result.Checks.Single(c => c.Inclusion == Inclusion.Gross);
+        wild.Miss.ShouldBeGreaterThan(600);
+        wild.Actual.ShouldBeGreaterThan(wild.Predicted + 500, "the wild one was found far from where the model said");
+        result.PredictionLimit.ShouldBe(60);
+    }
+
+    [Fact]
     public async Task A_flipped_sync_is_placed_where_the_telescope_pointed_on_the_sky()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

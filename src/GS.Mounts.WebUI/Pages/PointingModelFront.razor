@@ -102,6 +102,10 @@
             </tbody>
         </table>
     }
+    @if (State.Fitted || State.Predictions.Count > 0)
+    {
+        <PredictionCheck Points="State.Predictions" Limit="State.PredictionLimitArcsec" />
+    }
     @if (State.Sky.Count > 0)
     {
         <SkyPlot Points="State.Sky" SetIncluded="SetIncluded" />

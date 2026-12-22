@@ -670,6 +670,18 @@ public sealed class PointingModelService : IDisposable
     private List<double[]> PredictionErrors() =>
         [.. InFrame(Inclusion.Included).Where(r => r.PredictionArcsec is not null).OrderBy(r => r.Utc).Select(r => r.PredictionArcsec!)];
 
+    // What the fit before each sync predicted, from the miss it stored: predicted = measured − miss.
+    private List<PredictionCheck> PredictionChecks() =>
+        [.. _records.Where(r => r.FrameId == _frame!.FrameId && r.Inclusion != Inclusion.Superseded && r.PredictionArcsec is { Length: 2 })
+            .OrderBy(r => r.Utc)
+            .Select(r =>
+            {
+                var miss = r.PredictionArcsec!;
+                var measured = new[] { r.DeltaHourAngle * Math.Cos(r.Declination) * ArcsecPerRadian, r.DeltaDeclination * ArcsecPerRadian };
+                return new PredictionCheck(r.Id, r.Inclusion, Math.Sqrt(Math.Pow(measured[0] - miss[0], 2) + Math.Pow(measured[1] - miss[1], 2)),
+                    Math.Sqrt(measured[0] * measured[0] + measured[1] * measured[1]), Math.Sqrt(miss[0] * miss[0] + miss[1] * miss[1]));
+            })];
+
     private void Publish()
     {
         if (_frame is null) return;
@@ -695,7 +707,7 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), SkyPoints());
+            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

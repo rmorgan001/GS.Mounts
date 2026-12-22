@@ -2458,6 +2458,12 @@
   <data name="PmSkyUsed" xml:space="preserve"><value>已用于拟合</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>等待基准确认</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>时角（小时）</value></data>
+  <data name="PmPredTitle" xml:space="preserve"><value>预测检验</value></data>
+  <data name="PmPredChart" xml:space="preserve"><value>每次近期同步偏离模型预测的程度</value></data>
+  <data name="PmPredLast" xml:space="preserve"><value>预测 {0}，实测 {1} — 相差 {2}</value></data>
+  <data name="PmPredRms" xml:space="preserve"><value>预测均方根 {0}（{1} 次同步）</value></data>
+  <data name="PmPredNone" xml:space="preserve"><value>尚无预测：最初几次同步还没有拟合好的模型。</value></data>
+  <data name="PmPredHelp" xml:space="preserve"><value>每次同步加入之前，模型会预测将发现的误差。柱形显示近期每次同步的偏差；虚线是“极轴可信”所要求的限值。</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

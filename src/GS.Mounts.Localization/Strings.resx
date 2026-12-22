@@ -2458,6 +2458,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Used in the fit</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>Waiting for the reference to be confirmed</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>hour angle (h)</value></data>
+  <data name="PmPredTitle" xml:space="preserve"><value>Prediction check</value></data>
+  <data name="PmPredChart" xml:space="preserve"><value>How far each recent sync fell from where the model predicted</value></data>
+  <data name="PmPredLast" xml:space="preserve"><value>Predicted {0}, actual {1} — off by {2}</value></data>
+  <data name="PmPredRms" xml:space="preserve"><value>Prediction RMS {0} over {1} syncs</value></data>
+  <data name="PmPredNone" xml:space="preserve"><value>No prediction yet: the first syncs have no fitted model to predict from.</value></data>
+  <data name="PmPredHelp" xml:space="preserve"><value>Before each sync is added the model predicts the error it will find. The bars show how far off it was on each recent sync; the dashed line is the limit Polar Trusted asks for.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

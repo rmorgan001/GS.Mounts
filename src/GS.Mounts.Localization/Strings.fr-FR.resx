@@ -2458,6 +2458,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSkyUsed" xml:space="preserve"><value>Utilisée dans l’ajustement</value></data>
   <data name="PmSkyWaiting" xml:space="preserve"><value>En attente de la confirmation de la référence</value></data>
   <data name="PmSkyAxisHa" xml:space="preserve"><value>angle horaire (h)</value></data>
+  <data name="PmPredTitle" xml:space="preserve"><value>Contrôle de prédiction</value></data>
+  <data name="PmPredChart" xml:space="preserve"><value>Écart de chaque synchronisation récente par rapport à la prédiction du modèle</value></data>
+  <data name="PmPredLast" xml:space="preserve"><value>Prédit {0}, mesuré {1} — écart de {2}</value></data>
+  <data name="PmPredRms" xml:space="preserve"><value>RMS de prédiction {0} sur {1} synchronisations</value></data>
+  <data name="PmPredNone" xml:space="preserve"><value>Pas encore de prédiction : les premières synchronisations n’ont pas de modèle ajusté.</value></data>
+  <data name="PmPredHelp" xml:space="preserve"><value>Avant chaque synchronisation, le modèle prédit l’erreur attendue. Les barres montrent l’écart sur chaque synchronisation récente ; la ligne en pointillés est la limite exigée pour « Pôle fiable ».</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>
