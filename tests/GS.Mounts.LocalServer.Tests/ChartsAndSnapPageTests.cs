@@ -67,18 +67,18 @@ public sealed class ChartsAndSnapPageTests : IDisposable
 
         var bar = Bar(await Page("/mount/1"));
 
-        Regex.IsMatch(bar, "</button>\\s*<span class=\"chip[^\"]*\">Clients: 1</span>\\s*<nav").ShouldBeTrue(bar);
+        Regex.IsMatch(bar, "<span class=\"client-badge\"[^>]*aria-label=\"Clients: 1\"[^>]*>1</span>\\s*</span>\\s*<nav").ShouldBeTrue(bar);
         Regex.Matches(bar, "<a [^>]*>([^<]+)</a>").Select(m => m.Groups[1].Value)
-            .ShouldBe(["Main", "Charts", "Snap", "3D Model", "Polar", "Setup", "Stats"]);
+            .ShouldBe(["Main", "Chart", "Snap", "3D", "Polar", "Setup", "Stats"]);
         bar.ShouldNotContain("Control");
     }
 
     [Theory]
     [InlineData("/mount/1", "Main", true, false, false, false, false)]
     [InlineData("/mount/1?tab=nonsense", "Main", true, false, false, false, false)]
-    [InlineData("/mount/1?tab=charts", "Charts", false, true, false, false, false)]
+    [InlineData("/mount/1?tab=charts", "Chart", false, true, false, false, false)]
     [InlineData("/mount/1?tab=snap", "Snap", false, false, true, false, false)]
-    [InlineData("/mount/1?tab=model", "3D Model", false, false, false, true, false)]
+    [InlineData("/mount/1?tab=model", "3D", false, false, false, true, false)]
     [InlineData("/mount/1?tab=stats", "Stats", false, false, false, false, true)]
     public async Task Each_tab_shows_its_own_cards(
         string path, string name, bool main, bool charts, bool snap, bool model, bool stats)

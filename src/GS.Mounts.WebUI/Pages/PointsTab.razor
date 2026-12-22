@@ -1,0 +1,112 @@
+﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@implements IDisposable
+@inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.ViewModels
+
+@* The mount's pointing model, turning over to its models and settings. Only while the server's switch is on. *@
+@if (State.Mode == AlignmentMode.AltAz)
+{
+    <section class="polar-tab-note wide" role="note">
+        <p>@Text["PointsAltAzOnly"]</p>
+    </section>
+}
+else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } model)
+{
+    <div class="polar-tab">
+        @if (_failure is { } failure)
+        {
+            <Notice Role="alert" Dismissed="@(() => _failure = null)" About="@failure">@failure</Notice>
+        }
+        <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="_view.OpenPointing"
+                  Save="_view.SavePointing" Cancel="_view.CancelPointing" Error="@_view.PointingError">
+            <Front><PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
+            <Back>
+                <PointingModelList State="model" Panel="Panel" Slot="Slot" />
+                <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
+            </Back>
+        </FlipCard>
+    </div>
+}
+
+@code {
+    private PolarTabViewModel? _view;
+    private string? _failure;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    [Parameter, EditorRequired]
+    public MountPanelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    private Timer? _second;
+
+    // The model changes as syncs come in, from clients as well as from here.
+    protected override void OnInitialized() =>
+        _second = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    public void Dispose() => _second?.Dispose();
+
+    private Task PointingMoveAnswer(bool telescopeChanged)
+    {
+        try
+        {
+            Panel.PointingMoveAnswer(telescopeChanged);
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
+        return Task.CompletedTask;
+    }
+
+    private Task PointingSetIncluded((Guid Id, bool Include) choice)
+    {
+        try
+        {
+            Panel.PointingSetIncluded(choice.Id, choice.Include);
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
+        return Task.CompletedTask;
+    }
+
+    private Task PointingPoleAdjusted()
+    {
+        try
+        {
+            Panel.PointingPoleAdjusted();
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
+        return Task.CompletedTask;
+    }
+
+    private Task NewPointingSetup()
+    {
+        try
+        {
+            Panel.NewPointingSetup();
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
+        return Task.CompletedTask;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (_view is null && Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup)
+            _view = new PolarTabViewModel(setup, Slot);
+    }
+}

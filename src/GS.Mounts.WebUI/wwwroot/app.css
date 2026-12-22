@@ -841,6 +841,8 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 .toolbar > button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 .chip { padding: .15rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--mare); font-size: .85rem; }
 .chip.live { border-color: var(--green); color: var(--green); }
+.connect-clients { position: relative; display: inline-flex; }
+.client-badge { position: absolute; top: -.55rem; right: -.55rem; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 999px; background: var(--green, #2e7d32); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1.15rem; text-align: center; pointer-events: auto; }
 .target { margin-bottom: 10px; }
 .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .cards dl { gap: 0; }

@@ -2859,4 +2859,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Ergänzt die Refraktion bei synchronisierten Zielen, die sie noch nicht enthielten. Ausschalten, wenn die Plate-Solving-App sie bereits korrigiert</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Unsicherheit manueller Synchronisierungen, Bogensekunden</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Für Synchronisierungen, die hier oder am Telefon nach Zentrieren nach Augenmaß erfolgen. Für Client-Programme gilt der andere Wert</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Diagramm</value></data>
+  <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
+  <data name="TabPoints" xml:space="preserve"><value>Punkte</value></data>
+  <data name="TipShowPointsTab" xml:space="preserve"><value>Sichtbar, solange der Pointing-Modell-Schalter des Servers eingeschaltet ist</value></data>
+  <data name="PointsAltAzOnly" xml:space="preserve"><value>Das Pointing-Modell gilt für parallaktische Montierungen</value></data>
 </root>

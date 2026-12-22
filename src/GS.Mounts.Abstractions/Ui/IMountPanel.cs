@@ -101,10 +101,12 @@ public sealed record WatchdogClient(string? Name, int SecondsAgo);
 /// <param name="ParkedOnReturn">The mount was left parked and will be taken to be at its park position.</param>
 /// <param name="ShowPolarTab">The Polar tab is shown.</param>
 /// <param name="ShowPecTab">The PEC tab, and the PEC button on the Actions card, are shown.</param>
+/// <param name="ShowPointsTab">The Points tab is shown.</param>
+/// <param name="PointingOn">The mount's pointing model is running, so there is something for the Points tab to show.</param>
 public sealed record PanelChoices(
     bool ConfirmPark, bool ConfirmFindHome, bool HomeWarning, bool DisableKeysOnGoTo, bool ShowChartsTab = true,
     bool ShowSnapTab = true, bool ShowModelTab = true, bool ShowStatsTab = true, bool ParkedOnReturn = false,
-    bool ShowPecTab = false, bool ShowPolarTab = true);
+    bool ShowPecTab = false, bool ShowPolarTab = true, bool ShowPointsTab = true, bool PointingOn = false);
 
 /// <summary>A mount's periodic error correction.</summary>
 /// <param name="On">The correction is on.</param>

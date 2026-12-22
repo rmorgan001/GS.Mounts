@@ -180,7 +180,8 @@ public sealed class PointingModelCardTests : IDisposable
 
     // ---- The page ---------------------------------------------------------------------------------------
 
-    private async Task<string> PolarPage()
+    // The pointing model has a tab of its own; the Polar tab is asked for by name.
+    private async Task<string> PolarPage(string tab = "points")
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
@@ -189,7 +190,7 @@ public sealed class PointingModelCardTests : IDisposable
             port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
             new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
         using var client = new HttpClient { BaseAddress = host.Address };
-        return System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
+        return System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=" + tab));
     }
 
     [Theory]
@@ -221,10 +222,11 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public async Task The_polar_tab_has_no_pointing_model_card_while_the_switch_is_off()
     {
-        var page = await PolarPage();
+        var page = await PolarPage("polar");
 
         page.ShouldContain("drift-card");
         page.ShouldNotContain("pointing-card");
+        page.ShouldNotContain("tab=points");
     }
 
     [Fact]
@@ -269,7 +271,7 @@ public sealed class PointingModelCardTests : IDisposable
             port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
             new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
         using var client = new HttpClient { BaseAddress = host.Address };
-        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=points"));
 
         model.Included.ShouldBe(7);
         Panel().ReadPolarError().ShouldBeNull("seven syncs from one patch of sky do not determine MA and ME");

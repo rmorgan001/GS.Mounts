@@ -93,7 +93,8 @@ public sealed class MountPanel(
             mount?.Options.EquatorialSystem, mount?.PPec?.Read(), slot.Optics,
             new PanelChoices(slot.ConfirmPark, slot.ConfirmFindHome, slot.HomeWarning, slot.DisableKeysOnGoTo,
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
-                slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab),
+                slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab,
+                slot.ShowPointsTab, mount?.PointingModel?.Result is not null),
             slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition,
             stale ? null : mount?.Speeds.Latest.Axis1, stale ? null : mount?.Speeds.Latest.Axis2,
             mount is null || snapshot is null

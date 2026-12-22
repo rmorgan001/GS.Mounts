@@ -66,6 +66,7 @@ public sealed class VisibleTabsTests : IDisposable
     public void The_polar_tab_is_on_until_it_is_switched_off_in_setup()
     {
         new SlotSettings { Slot = 1 }.ShowPolarTab.ShouldBeTrue();
+        new SlotSettings { Slot = 1 }.ShowPointsTab.ShouldBeTrue();
         new MountDashboardViewModel(Directory.Panel(1)).TabShown("polar").ShouldBeTrue();
 
         var view = Setup();

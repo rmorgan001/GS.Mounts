@@ -2859,4 +2859,9 @@
   <data name="TipPmSetRefraction" xml:space="preserve"><value>为尚未包含折射的同步目标加上折射。如果解析软件已做修正，请关闭</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>手动同步的不确定度（角秒）</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>用于目视居中后在本页或手机上进行的同步。客户端程序的同步使用另一数值</value></data>
+  <data name="TabChart" xml:space="preserve"><value>图表</value></data>
+  <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
+  <data name="TabPoints" xml:space="preserve"><value>指向点</value></data>
+  <data name="TipShowPointsTab" xml:space="preserve"><value>服务器开启指向模型时显示</value></data>
+  <data name="PointsAltAzOnly" xml:space="preserve"><value>指向模型仅适用于赤道仪</value></data>
 </root>

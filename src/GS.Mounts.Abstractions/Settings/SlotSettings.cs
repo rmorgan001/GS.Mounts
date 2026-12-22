@@ -308,6 +308,9 @@ public sealed record SlotSettings
     /// <summary>The Polar tab is shown on the mount's pages (an equatorial mount's; an alt-az mount has none).</summary>
     public bool ShowPolarTab { get; init; } = true;
 
+    /// <summary>The Points tab, the pointing model, is shown on the mount's pages while the server's pointing model switch is on.</summary>
+    public bool ShowPointsTab { get; init; } = true;
+
     /// <summary>The spiral search's steps and limits.</summary>
     public SpiralSettings Spiral { get; init; } = new();
 

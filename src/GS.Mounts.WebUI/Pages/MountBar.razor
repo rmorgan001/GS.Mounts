@@ -4,17 +4,24 @@
 
 @* The connect bar of a mount's pages: connecting, who else is connected, and the pages' tabs. *@
 <div class="bar toolbar">
-    @if (View.State.ConnectedHere)
-    {
-        <ActionButton Label="@Text["Disconnect"]" Question="@Text["ConfirmDisconnect"]" Ask="true" Hint="@Text["HintDisconnect"]"
-                      Act="() => Off(() => View.DisconnectCommand.Execute(null))" />
-    }
-    else
-    {
-        <ActionButton Label="@Text["Connect"]" Question="@Text[ConnectQuestion.Key(View.State.Choices)]" Ask="true" Hint="@Text["HintConnect"]"
-                          Act="() => Off(() => View.ConnectCommand.Execute(null))" />
-    }
-    <span class="chip @(View.State.Clients > 0 ? "live" : "")">@Text["Clients"]: @View.State.Clients</span>
+    @* How many are connected sits on the button's corner; with none there is no badge. *@
+    <span class="connect-clients">
+        @if (View.State.ConnectedHere)
+        {
+            <ActionButton Label="@Text["Disconnect"]" Question="@Text["ConfirmDisconnect"]" Ask="true" Hint="@Text["HintDisconnect"]"
+                          Act="() => Off(() => View.DisconnectCommand.Execute(null))" />
+        }
+        else
+        {
+            <ActionButton Label="@Text["Connect"]" Question="@Text[ConnectQuestion.Key(View.State.Choices)]" Ask="true" Hint="@Text["HintConnect"]"
+                              Act="() => Off(() => View.ConnectCommand.Execute(null))" />
+        }
+        @if (View.State.Clients > 0)
+        {
+            var clients = $"{Text["Clients"]}: {View.State.Clients}";
+            <span class="client-badge" role="status" title="@clients" aria-label="@clients">@View.State.Clients</span>
+        }
+    </span>
     <nav class="mount-tabs" aria-label="@Text["Mount", Slot]">
         @* Until the mount is connected there is only its setup to see. *@
         @foreach (var (tab, key) in Tabs.Where(t => View.TabShown(t.Tab) && (t.Tab == Setup || View.State.Connected)))
@@ -37,13 +44,15 @@
     public const string Model = "model";
     public const string Pec = "pec";
     public const string Polar = "polar";
+    public const string Points = "points";
     public const string Setup = "setup";
     public const string Stats = "stats";
 
     // Each tab's address word and name, in the order shown.
     private static readonly (string Tab, string Key)[] Tabs =
     [
-        (Main, "TabMain"), (Charts, "Charts"), (Snap, "Snap"), (Model, "Model3D"), (Pec, "TabPec"), (Polar, "TabPolar"),
+        (Main, "TabMain"), (Charts, "TabChart"), (Snap, "Snap"), (Model, "TabModel3D"), (Pec, "TabPec"), (Polar, "TabPolar"),
+        (Points, "TabPoints"),
         (Setup, "Setup"),
         (Stats, "TabStats")
     ];

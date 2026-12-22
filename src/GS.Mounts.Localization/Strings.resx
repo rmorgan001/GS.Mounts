@@ -2859,4 +2859,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Adds refraction to synced targets that did not already have it. Turn off if your plate-solving app corrects for it</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Uncertainty of syncs by hand, arcseconds</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>For syncs made here or on the phone after centring by eye. Syncs from client programs use the other figure</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Chart</value></data>
+  <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
+  <data name="TabPoints" xml:space="preserve"><value>Points</value></data>
+  <data name="TipShowPointsTab" xml:space="preserve"><value>Shown while the server’s pointing model switch is on</value></data>
+  <data name="PointsAltAzOnly" xml:space="preserve"><value>The pointing model is for equatorial mounts</value></data>
 </root>

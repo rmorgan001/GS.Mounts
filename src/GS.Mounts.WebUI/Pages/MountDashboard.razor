@@ -124,6 +124,11 @@ else
                 <PolarTab Slot="Slot" State="state" Panel="_panel!" />
             }
 
+            @if (Shown == MountBar.Points)
+            {
+                <PointsTab Slot="Slot" State="state" Panel="_panel!" />
+            }
+
             @if (Shown == MountBar.Stats)
             {
                 <section class="wide statistics">
@@ -209,7 +214,7 @@ else
     // The tab asked for, or Main for none, one there is not, or while the mount is not connected.
     private string Shown => _view?.State.Connected == true
                             && Tab is MountBar.Charts or MountBar.Snap or MountBar.Model or MountBar.Pec
-                                   or MountBar.Polar or MountBar.Stats
+                                   or MountBar.Polar or MountBar.Points or MountBar.Stats
                             && _view.TabShown(Tab)
         ? Tab
         : MountBar.Main;

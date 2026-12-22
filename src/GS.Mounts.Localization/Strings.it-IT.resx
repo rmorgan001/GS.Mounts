@@ -2859,4 +2859,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmSetRefraction" xml:space="preserve"><value>Aggiunge la rifrazione agli oggetti sincronizzati che non la includevano. Da disattivare se il programma di plate solving la corregge già</value></data>
   <data name="PmSetHandUncertainty" xml:space="preserve"><value>Incertezza delle sincronizzazioni manuali, secondi d’arco</value></data>
   <data name="TipPmSetHandUncertainty" xml:space="preserve"><value>Per le sincronizzazioni fatte qui o dal telefono dopo aver centrato a occhio. I programmi client usano l’altro valore</value></data>
+  <data name="TabChart" xml:space="preserve"><value>Grafico</value></data>
+  <data name="TabModel3D" xml:space="preserve"><value>3D</value></data>
+  <data name="TabPoints" xml:space="preserve"><value>Punti</value></data>
+  <data name="TipShowPointsTab" xml:space="preserve"><value>Visibile mentre il modello di puntamento è attivo sul server</value></data>
+  <data name="PointsAltAzOnly" xml:space="preserve"><value>Il modello di puntamento è per le montature equatoriali</value></data>
 </root>

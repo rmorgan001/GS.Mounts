@@ -722,6 +722,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Uncertainty by source built** (sections 7.1 and 12.3; `SyncCapture.ByHand`). Syncs from the web page or phone take their own uncertainty (60″), others the client one (10″). **Not built:** a separate Mount API figure and the per-client overrides.
 
+**Moved to its own tab.** The pointing model card is on the mount’s **Points** tab (`PointsTab`), no longer the Polar tab; the tab shows while the server switch is on and can be hidden in Setup. The drift card’s cross-check stays on Polar.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

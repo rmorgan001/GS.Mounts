@@ -362,6 +362,8 @@ public sealed class SlotSetupViewModel : ObservableObject
     public bool ShowPecTab { get; set; }
     public bool ShowPolarTab { get; set; } = true;
 
+    public bool ShowPointsTab { get; set; } = true;
+
     // Guiding and go to figures.
     public string MinPulseRa { get; set; } = "";
     public string MinPulseDec { get; set; } = "";
@@ -712,6 +714,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         (ConfirmPark, ConfirmFindHome, HomeWarning, DisableKeysOnGoTo) = (s.ConfirmPark, s.ConfirmFindHome, s.HomeWarning, s.DisableKeysOnGoTo);
         (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
         (ShowPecTab, ShowPolarTab) = (s.ShowPecTab, s.ShowPolarTab);
+        ShowPointsTab = s.ShowPointsTab;
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
         // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
         if (s.DriverSettings["capabilities"] is JsonObject old)
@@ -932,6 +935,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowStatsTab = ShowStatsTab,
             ShowPecTab = ShowPecTab,
             ShowPolarTab = ShowPolarTab,
+            ShowPointsTab = ShowPointsTab,
             AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
             MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),
             MinPulseDecMs = Whole(MinPulseDec, "Least declination pulse"),
