@@ -2893,4 +2893,5 @@
   <data name="PmWorking4" xml:space="preserve"><value>将极轴调节旋钮转动已知的量，按“已调整极轴”后重新同步：极轴误差应按大致相同的量、朝正确方向变化。这是最好的测试。</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的架设吗？以前的同步会保留，但不会与新的同步一起拟合。仅在赤道仪或三脚架移动过时执行。</value></data>
 </root>

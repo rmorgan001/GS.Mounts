@@ -2893,4 +2893,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Eine Polverstellung um einen bekannten Betrag drehen, „Pol verstellt“ drücken und neu synchronisieren: Der Polfehler ändert sich etwa um diesen Betrag, in die richtige Richtung. Das ist der beste Test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>In einer anderen Nacht, ohne etwas zu bewegen, ergibt sich etwa derselbe Polfehler.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Status „verdächtig“ bleibt, viele Synchronisierungen aussortiert werden oder der Polfehler beim Hinzufügen ständig springt. Dann das Sitzungsprotokoll senden.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Aufstellung beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Nur nötig, wenn Montierung oder Stativ bewegt wurden.</value></data>
 </root>

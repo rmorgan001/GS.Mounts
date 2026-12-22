@@ -2893,4 +2893,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Ruotare un regolatore polare di una quantità nota, premere “Polo regolato” e sincronizzare di nuovo: l’errore polare cambia circa di altrettanto, nel verso giusto. È la prova migliore.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Un’altra notte, senza spostare nulla, dà circa lo stesso errore polare.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Non funziona se resta sospetto, se molte sincronizzazioni vengono scartate o se l’errore polare continua a saltare aggiungendone. In tal caso inviare il registro di sessione.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova installazione? Le sincronizzazioni precedenti vengono conservate, ma non sono adattate con le nuove. Da fare se la montatura o il treppiede sono stati spostati.</value></data>
 </root>

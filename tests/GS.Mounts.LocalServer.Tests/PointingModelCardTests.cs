@@ -293,6 +293,8 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
+        // A new setup sets the earlier syncs aside for good, so it asks first.
+        page.ShouldContain("class=\"pm-new-setup\"");
         // How to tell it is going well, closed until asked for.
         page.ShouldContain("<details class=\"pm-working\"");
         page.ShouldContain("Is it working?");

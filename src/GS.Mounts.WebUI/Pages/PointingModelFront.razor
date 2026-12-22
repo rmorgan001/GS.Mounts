@@ -229,7 +229,8 @@
     }
     <div class="pm-buttons">
         <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
-        <button type="button" @onclick="NewSetup" title="@Text["HintPmNewSetup"]">@Text["PmNewSetup"]</button>
+        <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
+                       Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
     </div>
 </div>
 

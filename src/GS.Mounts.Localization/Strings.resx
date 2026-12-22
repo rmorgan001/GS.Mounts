@@ -2893,4 +2893,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Turn a polar adjuster a known amount, press Pole adjusted and sync again: the polar error changes by about that much, the right way. This is the best test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Another night, with nothing moved, gives about the same polar error.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>It is not working if it stays Suspect, many syncs are set aside, or the polar error keeps jumping as you add syncs. Send the session log then.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new setup? Your earlier syncs are kept, but are not fitted with new ones. Do this if the mount or tripod has been moved.</value></data>
 </root>

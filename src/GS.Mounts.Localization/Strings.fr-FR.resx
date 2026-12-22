@@ -2893,4 +2893,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Tournez un réglage polaire d’une quantité connue, appuyez sur « Pôle réglé » et synchronisez à nouveau : l’erreur polaire change d’à peu près autant, dans le bon sens. C’est le meilleur test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Une autre nuit, sans rien déplacer, donne à peu près la même erreur polaire.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si le modèle reste suspect, si beaucoup de synchronisations sont écartées ou si l’erreur polaire saute à chaque ajout. Envoyez alors le journal de session.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Commencer une nouvelle installation ? Les synchronisations précédentes sont conservées, mais ne sont pas ajustées avec les nouvelles. À faire si la monture ou le trépied a été déplacé.</value></data>
 </root>
