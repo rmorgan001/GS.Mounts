@@ -2880,4 +2880,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>Undo new setup</value></data>
   <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Merge this setup back into the one before? Only do this if the mount and telescope were not moved.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>The mount did not move: go back to the setup before</value></data>
+  <data name="PmModelSite" xml:space="preserve"><value>Default site</value></data>
+  <data name="PmOtherSite" xml:space="preserve"><value>This model’s default site is {0}, but the mount is set somewhere else. If this is another setup, choose another model on the back of the card.</value></data>
 </root>

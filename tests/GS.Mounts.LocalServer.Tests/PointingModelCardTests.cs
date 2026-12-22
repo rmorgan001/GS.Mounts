@@ -27,6 +27,20 @@ public sealed class PointingModelCardTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
+    [Theory]
+    [InlineData(51.50, -0.12, false)]
+    [InlineData(51.55, -0.12, false)]
+    [InlineData(52.50, -0.12, true)]
+    [InlineData(51.50, 1.40, true)]
+    public void A_mount_set_somewhere_else_than_the_models_default_site_is_told_apart(double latitude, double longitude, bool elsewhere)
+    {
+        var home = new GS.Mounts.Core.Domain.Site(1, "Home", 51.50, -0.12, 0, DateTime.UnixEpoch, DateTime.UnixEpoch);
+
+        MountPanel.OtherSite(home, new(latitude, longitude, 0)).ShouldBe(elsewhere ? "Home" : null);
+        MountPanel.OtherSite(null, new(latitude, longitude, 0)).ShouldBeNull();
+        MountPanel.OtherSite(home, null).ShouldBeNull();
+    }
+
     private void Switch(bool on) => _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = on });
 
     private MountPanel Panel() => new(_h.Slots[1], _h.Settings, new PulseHistory());

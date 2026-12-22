@@ -22,6 +22,19 @@
     </FieldHelp>
     <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="_name" /></label>
     <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="_telescope" /></label>
+    @if (State.Sites.Count > 0)
+    {
+        var chosen = State.Models.FirstOrDefault(m => m.Id == State.ModelId)?.DefaultSiteId;
+        <label>@Text["PmModelSite"]
+            <select name="pmModelSite" @onchange="ChooseSite">
+                <option value="" selected="@(chosen is null)">—</option>
+                @foreach (var site in State.Sites)
+                {
+                    <option value="@site.Id" selected="@(site.Id == chosen)">@site.Name</option>
+                }
+            </select>
+        </label>
+    }
     <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="_note" /></label>
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
         <label class="check"><input type="checkbox" name="pmModelPier" @bind="_pier" /> @Text["PmModelPier"]</label>
@@ -124,6 +137,9 @@
     {
         if (Guid.TryParse(e.Value?.ToString(), out var id)) Panel.PointingSelectModel(id);
     }
+
+    private void ChooseSite(ChangeEventArgs e) =>
+        Panel.PointingSetModelSite(State.ModelId, int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var id) ? id : null);
 
     private void Rename() => Panel.PointingChangeModel(State.ModelId, _name, _telescope, _note, _pier);
 

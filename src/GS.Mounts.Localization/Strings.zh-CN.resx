@@ -2880,4 +2880,6 @@
   <data name="PmUndoSetup" xml:space="preserve"><value>撤销新架设</value></data>
   <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>将这次架设并回之前的架设吗？仅在赤道仪和望远镜没有移动过时使用。</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>赤道仪没有移动过：回到之前的架设</value></data>
+  <data name="PmModelSite" xml:space="preserve"><value>默认观测地点</value></data>
+  <data name="PmOtherSite" xml:space="preserve"><value>此模型的默认观测地点是 {0}，但赤道仪设置在别处。如果这是另一套架设，请在卡片背面选择其他模型。</value></data>
 </root>

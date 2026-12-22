@@ -2880,4 +2880,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>Neuen Aufbau zurücknehmen</value></data>
   <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diesen Aufbau wieder mit dem vorherigen zusammenführen? Nur, wenn Montierung und Teleskop nicht bewegt wurden.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>Die Montierung wurde nicht bewegt: zum vorherigen Aufbau zurück</value></data>
+  <data name="PmModelSite" xml:space="preserve"><value>Standardstandort</value></data>
+  <data name="PmOtherSite" xml:space="preserve"><value>Der Standardstandort dieses Modells ist {0}, die Montierung ist aber woanders eingestellt. Bei einem anderen Aufbau auf der Rückseite der Karte ein anderes Modell wählen.</value></data>
 </root>

@@ -1039,6 +1039,21 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_model_keeps_the_default_site_given_to_it_and_lets_it_be_taken_away()
+    {
+        var model = (await Settled()).ModelId;
+
+        _service.SetModelSite(model, 3);
+        (await Settled()).Models.Single().DefaultSiteId.ShouldBe(3);
+
+        _service.ChangeModel(model, "Renamed", "", "");
+        (await Settled()).Models.Single().DefaultSiteId.ShouldBe(3);
+
+        _service.SetModelSite(model, null);
+        (await Settled()).Models.Single().DefaultSiteId.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

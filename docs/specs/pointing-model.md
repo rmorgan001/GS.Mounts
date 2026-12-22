@@ -734,6 +734,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Undo of an automatic setup built** (section 11.3; `PointingModelService.UndoSetup`). After an unanswered move prompt, the card offers **Undo new setup**: the earlier setup’s raw zero is restored and the syncs made since are restated in it, the originals kept as superseded. **Choices:** the offer lasts until another setup starts, another model is chosen or the app restarts; a setup started because the syncs never agreed (“uncertain”) has no undo.
 
+**Default site built** (section 11.2). A saved site can be chosen for each model on the card back; while the mount is set more than about 0.1° from it, the card says so. It never changes the mount’s site or the active model. **Choices:** the site is a number in this computer’s sites manager, so export leaves it out; a deleted site gives no notice.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

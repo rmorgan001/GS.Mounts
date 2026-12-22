@@ -14,6 +14,10 @@
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    @if (State.OtherSite.Length > 0)
+    {
+        <p class="pm-required pm-othersite" role="alert">@Text["PmOtherSite", State.OtherSite]</p>
+    }
     @if (State.CanUndoSetup)
     {
         <div class="pm-required pm-undo" role="group">

@@ -156,6 +156,15 @@ public sealed class PointingModelService : IDisposable
         Publish();
     });
 
+    /// <summary>Sets or clears the saved site a model is meant for. Nothing about the mount's own site changes.</summary>
+    public void SetModelSite(Guid id, int? siteId) => Post(() =>
+    {
+        if (_model is null || _library.AtSite(id, siteId) is not { } changed) return;
+        if (changed.Id == _model.Id) _model = changed;
+        RefreshModels();
+        Publish();
+    });
+
     /// <summary>Deletes a model; <see cref="UndoDelete"/> brings it back for 30 days. Deleting the active one moves to another.</summary>
     public void DeleteModel(Guid id) => Post(() =>
     {

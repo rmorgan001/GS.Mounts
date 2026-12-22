@@ -409,6 +409,9 @@ public interface IMountPanel
     /// <summary>Merges an automatically started pointing setup back into the one before.</summary>
     void PointingUndoSetup() => throw new NotSupportedException("This mount has no pointing model");
 
+    /// <summary>Sets or clears a pointing model's default site; the mount's site does not change.</summary>
+    void PointingSetModelSite(Guid id, int? siteId) => throw new NotSupportedException("This mount has no pointing model");
+
     /// <summary>Brings a deleted pointing model back.</summary>
     void PointingUndoDelete(Guid id) { }
 

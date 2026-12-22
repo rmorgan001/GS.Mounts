@@ -267,6 +267,7 @@ public sealed class MountPanel(
         var fit = summary?.Fit;
         return new PointingModelEntry(model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier)
         {
+            DefaultSiteId = model.DefaultSiteId,
             Syncs = summary?.Syncs ?? 0,
             Latest = fit is null ? null : new FrameState(1, false, summary!.FirstUtc!.Value, summary.Included, fit.RmsArcsec,
                 [.. names.Select((name, i) => new PointingTermState(
@@ -275,6 +276,22 @@ public sealed class MountPanel(
             DeclinationSpanDegrees = summary?.DeclinationSpanDegrees ?? 0,
         };
     }
+
+    /// <summary>
+    /// The model's default site's name when the mount is set more than about ten kilometres from it, otherwise null; near enough
+    /// is the same sky, and a satellite fix wanders.
+    /// </summary>
+    public static string? OtherSite(Site? model, ObservingSite? current)
+    {
+        const double near = 0.1;
+        if (model is null || current is not { } here) return null;
+        var east = Math.IEEERemainder(here.LongitudeDegrees - model.LongitudeDeg, 360);
+        return Math.Abs(here.LatitudeDegrees - model.LatitudeDeg) > near || Math.Abs(east) > near ? model.Name : null;
+    }
+
+    private string SiteElsewhere(int? defaultSiteId) => defaultSiteId is { } id
+        ? OtherSite(sites?.Get(id), session.ActiveOrNull?.Options.Site) ?? ""
+        : "";
 
     public PointingModelState ReadPointingModel()
     {
@@ -326,6 +343,8 @@ public sealed class MountPanel(
             MountDiffers = result.MountDiffers,
             OfferSwitch = result.OfferSwitch,
             CanUndoSetup = result.CanUndoSetup,
+            Sites = [.. (sites?.GetAll() ?? []).Select(s => new PointingSiteChoice(s.Id, s.Name))],
+            OtherSite = SiteElsewhere(result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.DefaultSiteId),
             BelowAltitude = result.NotUsed.BelowAltitude,
             NearPole = result.NotUsed.NearPole,
             OverLimit = result.NotUsed.OverLimit,
@@ -401,6 +420,12 @@ public sealed class MountPanel(
     {
         Ui("PointingUndoSetup");
         session.ActiveOrNull?.PointingModel?.UndoSetup();
+    }
+
+    public void PointingSetModelSite(Guid id, int? siteId)
+    {
+        Ui("PointingSetModelSite");
+        session.ActiveOrNull?.PointingModel?.SetModelSite(id, siteId);
     }
 
     public void PointingUndoDelete(Guid id)

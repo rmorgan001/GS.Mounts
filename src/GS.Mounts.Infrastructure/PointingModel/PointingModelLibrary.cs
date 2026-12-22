@@ -44,6 +44,9 @@ public sealed record PointingModelInfo
     /// <summary>The mount it was made on, or null until it has been on one.</summary>
     public MountFingerprint? Fingerprint { get; init; }
 
+    /// <summary>The saved site it is meant for, or null. Only this computer's sites manager knows the number.</summary>
+    public int? DefaultSiteId { get; init; }
+
     /// <summary>The schema of the file.</summary>
     public int SchemaVersion { get; init; } = 1;
 
@@ -171,6 +174,15 @@ public sealed class PointingModelLibrary
         return info;
     }
 
+    /// <summary>Sets or clears a model's default site. Null when there is no such model.</summary>
+    public PointingModelInfo? AtSite(Guid id, int? siteId)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info with { DefaultSiteId = siteId, ModifiedUtc = _time.GetUtcNow() };
+        Write(entry.Stem, info);
+        return info;
+    }
+
     /// <summary>Records the mount a model is used with. Null when there is no such model.</summary>
     public PointingModelInfo? UsedWith(Guid id, MountFingerprint mount)
     {
@@ -198,6 +210,7 @@ public sealed class PointingModelLibrary
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
         if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
         if (entry.Info.Fingerprint is { } mount) UsedWith(copy.Id, mount);
+        if (entry.Info.DefaultSiteId is { } site) AtSite(copy.Id, site);
         return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note, entry.Info.PermanentPier);
     }
 

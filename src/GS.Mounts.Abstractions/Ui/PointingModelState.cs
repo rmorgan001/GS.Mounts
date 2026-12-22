@@ -95,9 +95,15 @@ public sealed record TermStepState(int Count, IReadOnlyList<double> Values, IRea
 /// <param name="Used">The sync is in the fit.</param>
 public sealed record PredictionPointState(Guid Id, double PredictedArcsec, double ActualArcsec, double MissArcsec, bool Used);
 
+/// <summary>A saved site, to choose as a model's default.</summary>
+public sealed record PointingSiteChoice(int Id, string Name);
+
 /// <summary>A model of the mount (spec section 11.2): a telescope on it.</summary>
 public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, string Note, bool PermanentPier = false)
 {
+    /// <summary>The saved site it is meant for, or null.</summary>
+    public int? DefaultSiteId { get; init; }
+
     /// <summary>Every sync in the model.</summary>
     public int Syncs { get; init; }
 
@@ -236,6 +242,12 @@ public sealed record PointingModelState
 
     /// <summary>The current setup was started automatically and can be merged back.</summary>
     public bool CanUndoSetup { get; init; }
+
+    /// <summary>The saved sites a model can be given as its default.</summary>
+    public IReadOnlyList<PointingSiteChoice> Sites { get; init; } = [];
+
+    /// <summary>The active model's default site when the mount is set somewhere else, or empty.</summary>
+    public string OtherSite { get; init; } = "";
 
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
