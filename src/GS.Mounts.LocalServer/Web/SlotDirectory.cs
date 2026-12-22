@@ -58,6 +58,12 @@ public sealed class SlotDirectory(
 
     public void ClearEpisodes(int slot) => slots[slot].ClearEpisodes();
 
+    public int DeletePointingModels()
+    {
+        UiLog.Write(monitor, 0, "DeleteAllPoints");
+        return slots.DeletePointingModels();
+    }
+
     public void StopAll()
     {
         // Logged first: the stop is not held up by it, and a stop that fails part way is still on record.

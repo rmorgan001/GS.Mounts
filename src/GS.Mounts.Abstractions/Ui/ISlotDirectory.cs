@@ -74,6 +74,12 @@ public interface ISlotDirectory
     /// <summary>Clears one slot's record of what its health did, for every viewer. Directories with no record do nothing.</summary>
     void ClearEpisodes(int slot) { }
 
+    /// <summary>
+    /// Delete all points: moves every slot's pointing model files aside, and returns how many mounts' files were moved. Directories
+    /// with no pointing model move none.
+    /// </summary>
+    int DeletePointingModels() => 0;
+
     /// <summary>STOP ALL: an emergency stop on every slot.</summary>
     void StopAll();
 }

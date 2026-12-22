@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 
 using GS.Mounts.Abstractions.Sites;
+using GS.Mounts.Infrastructure.PointingModel;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -66,6 +67,31 @@ public sealed class SlotManager : IDisposable
     }
 
     public IReadOnlyList<MountSession> Sessions => _sessions;
+
+    /// <summary>
+    /// Delete all points (pointing model spec section 11.4): moves every slot's model files to deleted\. A model that runs is stopped
+    /// first and starts again, from nothing, afterwards.
+    /// </summary>
+    /// <returns>How many mounts' files were moved.</returns>
+    /// <exception cref="IOException">Files could not be moved.</exception>
+    public int DeletePointingModels()
+    {
+        if (_services.PointingModelFolder is not { } folder) return 0;
+        lock (_pointingDeleting)
+        {
+            foreach (var session in _sessions) session.StopPointingModel();
+            try
+            {
+                return PointingModelFolders.DeleteAll(folder, DateTimeOffset.Now);
+            }
+            finally
+            {
+                foreach (var session in _sessions) session.RestartPointingModel();
+            }
+        }
+    }
+
+    private readonly object _pointingDeleting = new();
 
     /// <summary>The serial port a connection with these settings would use now.</summary>
     public string? SerialPortOf(Abstractions.Settings.TransportSettings transport) => _services.SerialPortOf(transport);

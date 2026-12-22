@@ -418,6 +418,9 @@ internal sealed class MountConnection : IDisposable
         }
     }
 
+    /// <summary>Stops the model, if one runs, so that its files can be moved; it starts again with <see cref="Apply"/>.</summary>
+    internal void StopPointingModel() => ClosePointingModel(retire: true);
+
     // Counter writes made from now on go unseen when the model is switched off, so its frame is not to be trusted again.
     private void ClosePointingModel() => ClosePointingModel(retire: false);
 

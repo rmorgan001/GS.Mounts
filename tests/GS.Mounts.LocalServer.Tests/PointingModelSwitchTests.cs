@@ -116,6 +116,39 @@ public sealed class PointingModelSwitchTests : IDisposable
     }
 
     [Fact]
+    public async Task Delete_all_points_moves_the_files_aside_and_the_running_model_starts_again_from_nothing()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var before = _h.Slots[1].Mount.PointingModel!;
+        await before.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var mountFolder = Path.Combine(Folder, "PointingModels", "Mount1");
+        File.Exists(Path.Combine(mountFolder, "frame.json")).ShouldBeTrue();
+        var oldFrame = before.Result!.FrameId;
+        var directory = new SlotDirectory(_h.Slots, _h.Settings);
+
+        directory.DeletePointingModels().ShouldBe(1);
+
+        var kept = Directory.GetDirectories(Path.Combine(Folder, "PointingModels", "deleted")).ShouldHaveSingleItem();
+        File.Exists(Path.Combine(kept, "Mount1", "frame.json")).ShouldBeTrue();
+        var after = _h.Slots[1].Mount.PointingModel;
+        after.ShouldNotBeNull();
+        after.ShouldNotBeSameAs(before);
+        await after.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        after.Result!.FrameId.ShouldNotBe(oldFrame);
+        File.Exists(Path.Combine(mountFolder, "frame.json")).ShouldBeTrue("the new model saves its own frame");
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public void Delete_all_points_with_nothing_saved_moves_nothing()
+    {
+        var directory = new SlotDirectory(_h.Slots, _h.Settings);
+
+        directory.DeletePointingModels().ShouldBe(0);
+    }
+
+    [Fact]
     public void Switching_off_again_takes_the_action_away_at_once()
     {
         Switch(true);
