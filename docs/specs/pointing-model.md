@@ -736,6 +736,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Default site built** (section 11.2). A saved site can be chosen for each model on the card back; while the mount is set more than about 0.1° from it, the card says so. It never changes the mount’s site or the active model. **Choices:** the site is a number in this computer’s sites manager, so export leaves it out; a deleted site gives no notice.
 
+**More diagnostic lines** (section 12.5): `model|use|…` when a model is loaded; `action|…` for each thing pressed, with the model or answer; `connect|…` and `settings|…` at connect, the latter again when a setting changes; `trust|…` with what is still missing, when it changes; `measurement|skipped|reason=recordingOff`.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

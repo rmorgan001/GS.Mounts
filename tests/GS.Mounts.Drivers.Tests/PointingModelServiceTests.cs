@@ -1085,6 +1085,98 @@ public sealed class PointingModelServiceTests : IDisposable
         (await Settled()).Models.Single().DefaultSiteId.ShouldBeNull();
     }
 
+    private List<string> Lines()
+    {
+        var lines = new List<string>();
+        _service.Detail += (_, line) => { lock (lines) lines.Add(line); };
+        return lines;
+    }
+
+    [Fact]
+    public async Task The_log_names_the_model_in_use()
+    {
+        var lines = Lines();
+        _service.CreateModel("Esprit|100", "Refractor");
+        await Settled();
+
+        lines.ShouldContain(l => l.StartsWith("model|use|name=Esprit/100|id=") && l.EndsWith("|telescope=Refractor|syncs=0"));
+    }
+
+    [Fact]
+    public async Task The_log_says_what_was_pressed_and_on_what()
+    {
+        var first = (await Settled()).ModelId;
+        var lines = Lines();
+        _service.CreateModel("Second", "");
+        _service.SelectModel(first);
+        _service.SetModelSite(first, 3);
+        _service.ResetModel();
+        _service.KeepModel();
+        _service.AnswerMove(true);
+        await Settled();
+
+        lines.ShouldContain("action|new|model=Second");
+        lines.ShouldContain("action|select|model=Model 1");
+        lines.ShouldContain("action|site|model=Model 1|site=3");
+        lines.ShouldContain("action|reset|model=Model 1");
+        lines.ShouldContain("action|keepModel|model=Model 1");
+        lines.ShouldNotContain(l => l.StartsWith("action|moveAnswer"), "nothing was asked, so nothing was answered");
+    }
+
+    [Fact]
+    public async Task The_log_gives_the_answer_to_the_move_question()
+    {
+        var lines = Lines();
+        await AfterAClutchSlip();
+        _service.AnswerMove(false);
+        await Settled();
+
+        lines.ShouldContain("action|moveAnswer|answer=moved");
+    }
+
+    [Fact]
+    public async Task The_log_records_the_conditions_at_connect_and_each_change_of_settings()
+    {
+        var lines = Lines();
+        _service.Connect(_h.Position(), controllerLostPower: false);
+        await Settled();
+
+        lines.ShouldContain(l => l.StartsWith("connect|steps=") && l.Contains("|alignment=GermanPolar|latitude=51.500|"));
+        lines.ShouldContain(l => l.StartsWith("settings|sigma=10|hand=60|") && l.Contains("|record=True"));
+
+        _service.Configure(o => o with { HandSigmaArcsec = 90 });
+        _service.Configure(o => o with { });
+        await Settled();
+
+        lines.Count(l => l.StartsWith("settings|")).ShouldBe(2);
+        lines.Last(l => l.StartsWith("settings|")).ShouldContain("|hand=90|");
+    }
+
+    [Fact]
+    public async Task The_log_says_why_the_model_is_not_trusted_each_time_that_changes()
+    {
+        var lines = Lines();
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+
+        var trust = lines.Where(l => l.StartsWith("trust|")).ToList();
+        trust.Count.ShouldBeGreaterThan(1);
+        trust.ShouldBeUnique();
+        trust[^1].ShouldContain("|polarNeeds=Drift");
+        trust[^1].ShouldContain("|measurementNeeds=");
+    }
+
+    [Fact]
+    public async Task The_log_has_a_line_for_a_sync_that_is_not_recorded()
+    {
+        var lines = Lines();
+        _service.Configure(o => o with { RecordMeasurements = false });
+        Sync(-3.0, 20, false);
+        await Settled();
+
+        lines.ShouldContain("measurement|skipped|reason=recordingOff");
+    }
+
     [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {

@@ -97,6 +97,7 @@ public sealed class PointingModelService : IDisposable
     public void Configure(Func<PointingModelOptions, PointingModelOptions> change) => Post(() =>
     {
         _options = change(_options);
+        if (_frame is not null) LogSettings();
         _fitDirty = true;
         _carryStale = true;
         if (_frame is not null) Publish();
@@ -124,6 +125,7 @@ public sealed class PointingModelService : IDisposable
     public void SelectModel(Guid id) => Post(() =>
     {
         if (_model is null || _model.Id == id || _library.List().All(m => m.Id != id)) return;
+        Action("select", id);
         Use(id);
     });
 
@@ -131,13 +133,16 @@ public sealed class PointingModelService : IDisposable
     public void CreateModel(string name, string telescope) => Post(() =>
     {
         if (_model is null) return;
-        Use(_library.Create(name, telescope).Id);
+        var made = _library.Create(name, telescope).Id;
+        Action("new", made);
+        Use(made);
     });
 
     /// <summary>Copies a model, measurements and all, without changing which is active.</summary>
     public void CopyModel(Guid id, string name) => Post(() =>
     {
-        if (_model is null || _library.Copy(id, name) is null) return;
+        if (_model is null || _library.Copy(id, name) is not { } copy) return;
+        Line($"action|copy|model={Named(id)}|to={Plain(copy.Name)}");
         RefreshModels();
         Publish();
     });
@@ -146,6 +151,7 @@ public sealed class PointingModelService : IDisposable
     public void ChangeModel(Guid id, string name, string telescope, string note, bool? permanentPier = null) => Post(() =>
     {
         if (_model is null || _library.Change(id, name, telescope, note, permanentPier) is not { } changed) return;
+        Line($"action|save|model={Plain(changed.Name)}|telescope={Plain(changed.Telescope)}|permanentPier={changed.PermanentPier}");
         if (changed.Id == _model.Id)
         {
             _model = changed;
@@ -161,6 +167,7 @@ public sealed class PointingModelService : IDisposable
     public void SetModelSite(Guid id, int? siteId) => Post(() =>
     {
         if (_model is null || _library.AtSite(id, siteId) is not { } changed) return;
+        Line($"action|site|model={Plain(changed.Name)}|site={siteId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none"}");
         if (changed.Id == _model.Id) _model = changed;
         RefreshModels();
         Publish();
@@ -169,7 +176,10 @@ public sealed class PointingModelService : IDisposable
     /// <summary>Deletes a model; <see cref="UndoDelete"/> brings it back for 30 days. Deleting the active one moves to another.</summary>
     public void DeleteModel(Guid id) => Post(() =>
     {
-        if (_model is null || !_library.Delete(id)) return;
+        if (_model is null) return;
+        var deleted = Named(id);
+        if (!_library.Delete(id)) return;
+        Line($"action|delete|model={deleted}");
         if (id == _model.Id)
         {
             Use(_library.Active(null).Id);
@@ -187,6 +197,7 @@ public sealed class PointingModelService : IDisposable
     public void UseWithThisMount() => Post(() =>
     {
         if (_model is null || _frame is null || Differences().Count == 0 || Mount() is not { } mount) return;
+        Action("useWithThisMount", _model.Id);
         if (_library.UsedWith(_model.Id, mount) is { } used) _model = used;
         if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
         RefreshModels();
@@ -276,7 +287,7 @@ public sealed class PointingModelService : IDisposable
     public Task Import(string contents) => Ask(() =>
     {
         if (_model is null) return false;
-        _library.Import(contents);
+        Line($"action|import|model={Plain(_library.Import(contents).Name)}");
         RefreshModels();
         Publish();
         return true;
@@ -304,6 +315,7 @@ public sealed class PointingModelService : IDisposable
     public void UndoDelete(Guid id) => Post(() =>
     {
         if (_model is null || !_library.Undo(id)) return;
+        Action("undoDelete", id);
         RefreshModels();
         Publish();
     });
@@ -315,6 +327,7 @@ public sealed class PointingModelService : IDisposable
     public void ResetModel() => Post(() =>
     {
         if (_model is null || _frame is null) return;
+        Action("reset", _model.Id);
         if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
         StartFrame("reset");
     });
@@ -341,6 +354,7 @@ public sealed class PointingModelService : IDisposable
         foreach (var problem in problems) Raise(problem);
         _carryStale = true;
         RefreshModels();
+        Line($"model|use|name={Plain(_model.Name)}|id={Short(_model.Id)}|telescope={Plain(_model.Telescope)}|syncs={_records.Count}");
     }
 
     private void RefreshModels()
@@ -637,6 +651,28 @@ public sealed class PointingModelService : IDisposable
 
     private void Raise(string message) => Notice?.Invoke(this, message);
 
+    // What the mount and its site were at this connect, for reading the lines that follow.
+    private void LogConditions()
+    {
+        var site = _options.Site?.Invoke();
+        Line($"connect|steps={_options.StepsPerRevolution[0]},{_options.StepsPerRevolution[1]}|alignment={_options.Geometry.Options.Mode}|latitude={site?.LatitudeDegrees ?? _options.Geometry.Options.LatitudeDegrees:F3}|longitude={site?.LongitudeDegrees:F3}|elevation={site?.ElevationMetres:F0}|temperature={site?.TemperatureC:F1}|driver={_options.DriverId}");
+        _settingsLine = "";
+        LogSettings();
+    }
+
+    private string _settingsLine = "";
+
+    // Only when something in it differs from the last one written.
+    private void LogSettings()
+    {
+        var o = _options;
+        var line = FormattableString.Invariant(
+            $"settings|sigma={o.DefaultSigmaArcsec}|hand={o.HandSigmaArcsec}|floor={o.Fit.SystematicFloorArcsec}|prior={o.Fit.PriorCh.SigmaArcsec:F0}|robust={o.Fit.Robust}|refraction={o.AddRefraction}|lowestAltitude={o.Selection.LowestAltitudeDegrees}|fittedLimit={o.Selection.PointLimit}|grossArcsec={o.Outliers.GrossArcsec:F0}|outlierScales={o.Outliers.OutlierScales}|record={o.RecordMeasurements}|permanentPier={PermanentPier}");
+        if (line == _settingsLine) return;
+        _settingsLine = line;
+        Detail?.Invoke(this, line);
+    }
+
     private void Warn() => StorageWarning?.Invoke(this, $"The pointing model's files could not be written: {_storage.LastError}");
 
     private void DoConnect(AxisPosition mount, bool? lostPower)
@@ -645,6 +681,7 @@ public sealed class PointingModelService : IDisposable
         var saved = _storage.LoadFrame(out var problem);
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
         Load(_model?.Id ?? _options.ActiveModel);
+        LogConditions();
 
         if (saved is null || saved.Integrity == FrameIntegrity.Invalid
             || !saved.StepsPerRevolution.SequenceEqual(_options.StepsPerRevolution))
@@ -707,6 +744,8 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
+    private string _trustLine = "";
+
     // Why the integrity last changed, and what it was when last published.
     private string _why = "";
     private (Guid Frame, FrameIntegrity Integrity)? _seen;
@@ -720,6 +759,13 @@ public sealed class PointingModelService : IDisposable
     private void Line(FormattableString line) => Detail?.Invoke(this, FormattableString.Invariant(line));
 
     private static string Short(Guid id) => id.ToString("N")[..8];
+
+    // What a person typed, kept from breaking the line's fields.
+    private static string Plain(string text) => text.Replace('|', '/').Replace('\r', ' ').Replace('\n', ' ');
+
+    private string Named(Guid id) => Plain(_library.List().FirstOrDefault(m => m.Id == id)?.Name ?? Short(id));
+
+    private void Action(string what, Guid model) => Line($"action|{what}|model={Named(model)}");
 
     private void OnWrite(CounterWrite write)
     {
@@ -763,6 +809,7 @@ public sealed class PointingModelService : IDisposable
         // Switched off for this mount: the frame was tracked above, so that turning it back on never meets an untracked write.
         if (!_options.RecordMeasurements)
         {
+            Line($"measurement|skipped|reason=recordingOff");
             Publish();
             return;
         }
@@ -918,6 +965,7 @@ public sealed class PointingModelService : IDisposable
     public void AnswerMove(bool telescopeChanged) => Post(() =>
     {
         if (!_movePrompt || _frame is null) return;
+        Line($"action|moveAnswer|answer={(telescopeChanged ? "telescopeChanged" : "moved")}");
         // What was learnt of the old telescope's cone is no use for the new one.
         if (telescopeChanged && _records.Count > 0 && _library.CarryNothingBefore(_model!.Id, _records.Max(r => r.Utc)) is { } marked)
             _model = marked;
@@ -932,6 +980,7 @@ public sealed class PointingModelService : IDisposable
     public void KeepModel() => Post(() =>
     {
         _offerSwitch = false;
+        if (_model is not null) Action("keepModel", _model.Id);
         if (_frame is not null) Publish();
     });
 
@@ -1210,9 +1259,17 @@ public sealed class PointingModelService : IDisposable
 
         var isSuspect = suspect != SuspectReason.None;
         var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], _options.PolarTrust, isSuspect);
+        var measurement = MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, PermanentPier, _options.MeasurementTrust, isSuspect, _sessionsAgree);
+        var trust = $"trust|status={(measurement.Reached ? "MeasurementTrusted" : polar.Reached ? "PolarTrusted" : _fit?.Status.ToString() ?? "NoFit")}|polarNeeds={string.Join(",", polar.Missing)}|measurementNeeds={string.Join(",", measurement.Missing)}";
+        if (trust != _trustLine)
+        {
+            _trustLine = trust;
+            Detail?.Invoke(this, trust);
+        }
+
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, PermanentPier, _options.MeasurementTrust, isSuspect, _sessionsAgree), suspect, Suspects(),
+            polar, measurement, suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
             _model!.Id, _models, _deleted, _records.Count, Carried, _summaries)
         {
