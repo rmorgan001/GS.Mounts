@@ -2385,6 +2385,20 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmNeedsMeasurements" xml:space="preserve"><value>mindestens 10 Synchronisierungen</value></data>
   <data name="PmNeedsPredictions" xml:space="preserve"><value>dass das Modell die letzten 5 Synchronisierungen auf 60″ genau vorhersagt</value></data>
   <data name="PmNeedsDrift" xml:space="preserve"><value>eine Driftausrichtung nach der letzten Polverstellung, die damit übereinstimmt</value></data>
+  <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>Messung vertrauenswürdig</value></data>
+  <data name="PmMeasurementSuitable" xml:space="preserve"><value>Als Messung geeignet</value></data>
+  <data name="PmMeasurementNeeds" xml:space="preserve"><value>Dafür fehlt noch:</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>ein Bezug, der nachweislich durchgehend ist</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>mindestens 12 Synchronisierungen</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>mindestens 3 Synchronisierungen auf jeder Pierseite</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>Synchronisierungen über mindestens 4 Stunden Stundenwinkel</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>Synchronisierungen über mindestens 40° Deklination, eine davon höchstens 20° vom Äquator</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>alle sechs Terme festgelegt</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>Synchronisierungen, die die Terme besser trennen (die Daten sind schlecht konditioniert)</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>ein kleinerer Rest (unter 60″)</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>ein Modell, das die letzten Synchronisierungen auf 60″ genau vorhersagt</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>eine Driftausrichtung nach der letzten Polverstellung, die mit MA und ME übereinstimmt</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>Übereinstimmung zweier Sitzungen (noch nicht geprüft, daher erreicht ein Modell für feste Säule diese Stufe nicht)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

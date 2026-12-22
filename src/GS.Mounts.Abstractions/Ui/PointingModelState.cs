@@ -63,6 +63,12 @@ public sealed record PointingModelState
     /// <summary>What Polar Trusted still needs, by name: Integrity, PolarTerms, Span, Measurements, Predictions or Drift.</summary>
     public IReadOnlyList<string> PolarMissing { get; init; } = [];
 
+    /// <summary>The whole model may be reported as a measurement (spec section 6.5).</summary>
+    public bool MeasurementTrusted { get; init; }
+
+    /// <summary>What Measurement Trusted still needs, by name: Integrity, Measurements, PierSides, Span, Declination, Terms, Conditioning, Residual, Predictions, Drift or Sessions.</summary>
+    public IReadOnlyList<string> MeasurementMissing { get; init; } = [];
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

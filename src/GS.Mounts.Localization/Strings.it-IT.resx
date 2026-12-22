@@ -2385,6 +2385,20 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmNeedsMeasurements" xml:space="preserve"><value>almeno 10 sincronizzazioni</value></data>
   <data name="PmNeedsPredictions" xml:space="preserve"><value>che il modello preveda le ultime 5 sincronizzazioni entro 60″</value></data>
   <data name="PmNeedsDrift" xml:space="preserve"><value>un allineamento per deriva fatto dopo l’ultima regolazione del polo e coerente</value></data>
+  <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>Misura affidabile</value></data>
+  <data name="PmMeasurementSuitable" xml:space="preserve"><value>Utilizzabile come misura</value></data>
+  <data name="PmMeasurementNeeds" xml:space="preserve"><value>Servono ancora:</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>un riferimento noto come continuo</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>almeno 12 sincronizzazioni</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>almeno 3 sincronizzazioni su ciascun lato del pilastro</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>sincronizzazioni distribuite su almeno 4 ore di angolo orario</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>sincronizzazioni distribuite su almeno 40° di declinazione, una entro 20° dall’equatore</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>tutti e sei i termini determinati</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>sincronizzazioni che separino meglio i termini (dati mal condizionati)</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>un residuo minore (sotto 60″)</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modello che preveda le ultime sincronizzazioni entro 60″</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>un allineamento per deriva fatto dopo l’ultima regolazione del polo e coerente con MA e ME</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordanza di due sessioni (non ancora verificata, quindi un modello per pilastro permanente non può raggiungere questo livello)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

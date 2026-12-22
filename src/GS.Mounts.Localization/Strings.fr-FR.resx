@@ -2385,6 +2385,20 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmNeedsMeasurements" xml:space="preserve"><value>au moins 10 synchronisations</value></data>
   <data name="PmNeedsPredictions" xml:space="preserve"><value>que le modèle prédise les 5 dernières synchronisations à 60″ près</value></data>
   <data name="PmNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde</value></data>
+  <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>Mesure fiable</value></data>
+  <data name="PmMeasurementSuitable" xml:space="preserve"><value>Utilisable comme mesure</value></data>
+  <data name="PmMeasurementNeeds" xml:space="preserve"><value>Il faut encore :</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>une référence connue comme continue</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>au moins 12 synchronisations</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>au moins 3 synchronisations de chaque côté du pilier</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>des synchronisations réparties sur au moins 4 heures d’angle horaire</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>des synchronisations réparties sur au moins 40° de déclinaison, dont une à moins de 20° de l’équateur</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>les six termes déterminés</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>des synchronisations qui séparent mieux les termes (données mal conditionnées)</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>un résidu plus faible (moins de 60″)</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modèle qui prédit les dernières synchronisations à 60″ près</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde avec MA et ME</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordance de deux sessions (pas encore vérifiée : un modèle de pilier permanent ne peut donc pas atteindre ce niveau)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

@@ -55,6 +55,14 @@ public static class PolarTrust
         return (rate, variance);
     }
 
+    /// <summary>The RMS over both axes of the last <paramref name="count"/> prediction errors, or null when there are fewer.</summary>
+    public static double? PredictionRms(IReadOnlyList<double[]> predictionErrors, int count)
+    {
+        if (predictionErrors.Count < count || count <= 0) return null;
+        var last = predictionErrors.Skip(predictionErrors.Count - count).ToList();
+        return Math.Sqrt(last.Sum(e => e[0] * e[0] + e[1] * e[1]) / (2 * last.Count));
+    }
+
     /// <summary>
     /// Whether the polar terms may be quoted.
     /// </summary>
@@ -75,13 +83,7 @@ public static class PolarTrust
         if (fit is null || fit.HourAngleSpan < settings.MinHourAngleSpan) missing.Add(PolarCondition.Span);
         if (fit is null || fit.MeasurementCount < settings.MinMeasurements) missing.Add(PolarCondition.Measurements);
 
-        double? rms = null;
-        if (predictionErrors.Count >= settings.PredictionCount)
-        {
-            var last = predictionErrors.Skip(predictionErrors.Count - settings.PredictionCount).ToList();
-            rms = Math.Sqrt(last.Sum(e => e[0] * e[0] + e[1] * e[1]) / (2 * last.Count));
-        }
-
+        var rms = PredictionRms(predictionErrors, settings.PredictionCount);
         if (rms is not { } r || r >= settings.MaxPredictionRmsArcsec) missing.Add(PolarCondition.Predictions);
 
         double? statistic = null, limit = null;

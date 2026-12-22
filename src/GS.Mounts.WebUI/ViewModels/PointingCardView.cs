@@ -46,10 +46,14 @@ public static class PointingCardView
 
     /// <summary>The key of the status badge.</summary>
     public static string StatusKey(PointingModelState state) =>
-        state.PolarTrusted ? "PmStatusPolarTrusted" : state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
+        state.MeasurementTrusted ? "PmStatusMeasurementTrusted"
+        : state.PolarTrusted ? "PmStatusPolarTrusted" : state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
 
     /// <summary>The key of what one missing Polar Trusted condition needs.</summary>
     public static string MissingKey(string condition) => "PmNeeds" + condition;
+
+    /// <summary>The key of what one missing Measurement Trusted condition needs.</summary>
+    public static string MeasurementMissingKey(string condition) => "PmMtNeeds" + condition;
 
     /// <summary>The key of what the integrity means.</summary>
     public static string IntegrityKey(PointingIntegrity integrity) => integrity switch
@@ -77,6 +81,10 @@ public static class PointingCardView
 
     /// <summary>Whether to say what Polar Trusted still needs: once there is a model, until it is reached.</summary>
     public static bool ShowsMissing(PointingModelState state) => state.Fitted && !state.PolarTrusted && state.PolarMissing.Count > 0;
+
+    /// <summary>Whether to say what Measurement Trusted still needs: once the polar terms are trusted, until it is reached.</summary>
+    public static bool ShowsMeasurementMissing(PointingModelState state) =>
+        state.PolarTrusted && !state.MeasurementTrusted && state.MeasurementMissing.Count > 0;
 
     /// <summary>Syncs the fit still wants before there is a model at all (spec section 6.2).</summary>
     public static int SyncsNeeded(PointingModelState state) => Math.Max(0, 5 - state.Included);

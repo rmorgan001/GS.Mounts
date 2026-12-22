@@ -476,6 +476,17 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
+    // Where the included measurements lie: pier sides, and declinations on the sky (the mechanical declination is π less when flipped).
+    private MeasurementCoverage Coverage()
+    {
+        var included = InFrame(Inclusion.Included).ToList();
+        if (included.Count == 0) return MeasurementCoverage.Empty;
+        var dec = included.Select(r => (r.Flipped ? Math.PI - r.Declination : r.Declination) * 180 / Math.PI).ToList();
+        return new MeasurementCoverage(
+            included.Count(r => r.PierSide == (int)PierSide.East), included.Count(r => r.PierSide == (int)PierSide.West),
+            dec.Min(), dec.Max(), dec.Min(Math.Abs));
+    }
+
     // The prediction errors of the included measurements in the order taken, for Polar Trusted.
     private List<double[]> PredictionErrors() =>
         [.. InFrame(Inclusion.Included).Where(r => r.PredictionArcsec is not null).OrderBy(r => r.Utc).Select(r => r.PredictionArcsec!)];
@@ -483,9 +494,12 @@ public sealed class PointingModelService : IDisposable
     private void Publish()
     {
         if (_frame is null) return;
+        var valid = _frame.Integrity == FrameIntegrity.Valid;
+        var errors = PredictionErrors();
+        var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values]);
         var result = new PointingModelResult(
-            _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(),
-            _fit, _time.GetUtcNow(), PolarTrust.Evaluate(_fit, _frame.Integrity == FrameIntegrity.Valid, PredictionErrors(), [.. _drift.Values]));
+            _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier));
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

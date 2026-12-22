@@ -262,6 +262,36 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void Measurement_trusted_outranks_polar_trusted_on_the_badge()
+    {
+        PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true, MeasurementTrusted = true })
+            .ShouldBe("PmStatusMeasurementTrusted");
+    }
+
+    [Fact]
+    public void What_measurement_trusted_needs_is_said_only_once_the_polar_terms_are_trusted()
+    {
+        string[] missing = ["PierSides"];
+
+        PointingCardView.ShowsMeasurementMissing(new PointingModelState { PolarTrusted = true, MeasurementMissing = missing }).ShouldBeTrue();
+        PointingCardView.ShowsMeasurementMissing(new PointingModelState { PolarTrusted = false, MeasurementMissing = missing }).ShouldBeFalse();
+        PointingCardView.ShowsMeasurementMissing(new PointingModelState { PolarTrusted = true, MeasurementTrusted = true, MeasurementMissing = missing }).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Every_measurement_trusted_condition_has_words_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var name in Enum.GetNames<GS.Mounts.PointingModel.Models.MeasurementCondition>())
+                text.ShouldContain($"name=\"{PointingCardView.MeasurementMissingKey(name)}\"", Case.Sensitive, $"{Path.GetFileName(file)} {name}");
+        }
+    }
+
+    [Fact]
     public void What_is_missing_is_said_once_there_is_a_model_and_until_it_is_reached()
     {
         string[] missing = ["Drift"];

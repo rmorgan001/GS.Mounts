@@ -163,6 +163,36 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Measurement_trusted_needs_only_the_drift_run_once_sixteen_syncs_cover_both_sides_and_the_sky()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var before = await Settled();
+        _service.SetDriftReference([Star(-1)]);
+        var agrees = await Settled();
+        _service.SetDriftReference([Star(-1, offset: 4)]);
+        var disagrees = await Settled();
+
+        before.Measurement.Missing.ShouldBe([MeasurementCondition.Drift]);
+        before.Measurement.PredictionRmsArcsec!.Value.ShouldBeLessThan(60);
+        agrees.Measurement.Reached.ShouldBeTrue();
+        agrees.Polar.Reached.ShouldBeTrue("Measurement Trusted implies Polar Trusted");
+        disagrees.Measurement.Missing.ShouldBe([MeasurementCondition.Drift]);
+    }
+
+    [Fact]
+    public async Task Syncs_on_one_pier_side_only_never_reach_measurement_trusted_and_the_card_can_say_why()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Where(t => !t.Flipped)) Sync(hours, dec, flipped);
+        _service.SetDriftReference([Star(-1)]);
+
+        var result = await Settled();
+
+        result.Measurement.Reached.ShouldBeFalse();
+        result.Measurement.Missing.ShouldContain(MeasurementCondition.PierSides);
+    }
+
+    [Fact]
     public async Task A_star_measured_again_replaces_its_reference_and_a_second_star_joins_it()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

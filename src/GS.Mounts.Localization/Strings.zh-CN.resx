@@ -2385,6 +2385,20 @@
   <data name="PmNeedsMeasurements" xml:space="preserve"><value>至少 10 次同步</value></data>
   <data name="PmNeedsPredictions" xml:space="preserve"><value>模型对最近 5 次同步的预测误差在 60″ 以内</value></data>
   <data name="PmNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与之吻合的漂移校准</value></data>
+  <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>测量可信</value></data>
+  <data name="PmMeasurementSuitable" xml:space="preserve"><value>可作为测量值</value></data>
+  <data name="PmMeasurementNeeds" xml:space="preserve"><value>还需要：</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>确认连续的基准</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>至少 12 次同步</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>每个支架侧至少 3 次同步</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>覆盖至少 4 小时时角的同步</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>覆盖至少 40° 赤纬的同步，其中一次在赤道 20° 以内</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>六项全部确定</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>能更好区分各项的同步（数据条件不佳）</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>更小的残差（低于 60″）</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>模型对最近的同步预测在 60″ 以内</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与 MA 和 ME 吻合的漂移校准</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>两次观测会话相互吻合（尚未检查，因此固定墩模型无法达到此级别）</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

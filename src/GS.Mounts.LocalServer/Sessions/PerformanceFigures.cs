@@ -98,6 +98,8 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
             }).ToArray(),
             polarTrusted = result.Polar.Reached,
             polarMissing = result.Polar.Missing.Select(m => m.ToString()).ToArray(),
+            measurementTrusted = result.Measurement.Reached,
+            measurementMissing = result.Measurement.Missing.Select(m => m.ToString()).ToArray(),
             correctionEligible = false
         }, Options);
     }

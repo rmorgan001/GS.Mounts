@@ -1352,6 +1352,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-status.collecting { color: var(--amber, #b8860b); }
 .pm-status.fitted { color: var(--green, #2e7d32); }
 .pm-status.polartrusted { color: var(--green, #2e7d32); }
+.pm-status.measurementtrusted { color: var(--green, #2e7d32); }
 .pm-suitable { color: var(--green, #2e7d32); font-weight: 600; }
 .pm-missing { color: var(--mare); }
 .pm-integrity.uncertain { color: var(--amber, #b8860b); }

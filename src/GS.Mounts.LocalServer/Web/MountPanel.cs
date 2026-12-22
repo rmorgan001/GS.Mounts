@@ -266,6 +266,8 @@ public sealed class MountPanel(
             Provisional = result.Provisional,
             PolarTrusted = result.Polar.Reached,
             PolarMissing = [.. result.Polar.Missing.Select(m => m.ToString())],
+            MeasurementTrusted = result.Measurement.Reached,
+            MeasurementMissing = [.. result.Measurement.Missing.Select(m => m.ToString())],
             RmsArcsec = fit?.RmsArcsec,
             HourAngleSpanHours = fit is null ? null : fit.HourAngleSpan * 12 / Math.PI,
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(

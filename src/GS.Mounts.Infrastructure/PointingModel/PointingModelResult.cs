@@ -25,6 +25,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Fit">The latest fit of the included measurements, or null when there are none.</param>
 /// <param name="UpdatedUtc">When this snapshot was made.</param>
 /// <param name="Polar">Whether the polar terms may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
+/// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
-    PolarTrustResult Polar);
+    PolarTrustResult Polar, MeasurementTrustResult Measurement);
