@@ -2850,4 +2850,9 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPmSetAltitude" xml:space="preserve"><value>Les synchronisations sur des cibles plus basses ne sont pas utilisées</value></data>
   <data name="PmSetLimit" xml:space="preserve"><value>Synchronisations utilisées au plus</value></data>
   <data name="TipPmSetLimit" xml:space="preserve"><value>Au-delà, les plus anciennes sont écartées, sauf celles qui assurent la couverture du ciel</value></data>
+  <data name="PmCrossCheckAgrees" xml:space="preserve"><value>Concorde avec l’alignement par dérive</value></data>
+  <data name="PmCrossCheckDisagrees" xml:space="preserve"><value>Ne concorde pas avec l’alignement par dérive</value></data>
+  <data name="PmDriftModel" xml:space="preserve"><value>Modèle de pointage :</value></data>
+  <data name="TourOverviewPointingTitle" xml:space="preserve"><value>Modèle de pointage</value></data>
+  <data name="TourOverviewPointingBody" xml:space="preserve"><value>Le modèle de pointage de chaque monture : jusqu’où s’y fier, ou ce qui lui manque. Gardez le pointeur dessus pour voir la raison. Le modèle ne fait que mesurer et ne déplace jamais la monture.</value></data>
 </root>

@@ -2850,4 +2850,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmSetAltitude" xml:space="preserve"><value>Syncs on lower targets are not fitted</value></data>
   <data name="PmSetLimit" xml:space="preserve"><value>Most syncs fitted</value></data>
   <data name="TipPmSetLimit" xml:space="preserve"><value>Over this, the oldest are left out, but not those that give the sky coverage</value></data>
+  <data name="PmCrossCheckAgrees" xml:space="preserve"><value>Agrees with the drift alignment</value></data>
+  <data name="PmCrossCheckDisagrees" xml:space="preserve"><value>Disagrees with the drift alignment</value></data>
+  <data name="PmDriftModel" xml:space="preserve"><value>Pointing model:</value></data>
+  <data name="TourOverviewPointingTitle" xml:space="preserve"><value>Pointing Model</value></data>
+  <data name="TourOverviewPointingBody" xml:space="preserve"><value>Each mount’s pointing model: how far it can be trusted, or what it still needs. Hold the pointer over it for the reason. The model only measures and never moves the mount.</value></data>
 </root>

@@ -2850,4 +2850,9 @@
   <data name="TipPmSetAltitude" xml:space="preserve"><value>目标低于此高度的同步不参与拟合</value></data>
   <data name="PmSetLimit" xml:space="preserve"><value>参与拟合的最多同步数</value></data>
   <data name="TipPmSetLimit" xml:space="preserve"><value>超出时舍去最早的，但保留决定天区覆盖范围的同步</value></data>
+  <data name="PmCrossCheckAgrees" xml:space="preserve"><value>与漂移对准一致</value></data>
+  <data name="PmCrossCheckDisagrees" xml:space="preserve"><value>与漂移对准不一致</value></data>
+  <data name="PmDriftModel" xml:space="preserve"><value>指向模型：</value></data>
+  <data name="TourOverviewPointingTitle" xml:space="preserve"><value>指向模型</value></data>
+  <data name="TourOverviewPointingBody" xml:space="preserve"><value>每台赤道仪的指向模型：可信到什么程度，或还缺什么。将指针停在上面可查看原因。模型只做测量，绝不移动赤道仪。</value></data>
 </root>

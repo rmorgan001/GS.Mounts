@@ -716,6 +716,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Automatic exclusions built** (sections 5.3, 7.3 and 9; `MeasurementSelection`). Near the pole, below the lowest altitude (σ also raised under 30°), a newer sync within 1° and 10 minutes, and thinning over the limit; lowest altitude and limit are on the card back. They are worked out again at each fit, so changing a setting lets syncs back in. **Choices the section leaves open:** “within 1°” is judged in mechanical coordinates on the same pier side; a sync the outlier check flags never replaces an older one; pinned syncs are neither replaced nor aged out, though the altitude and pole rules still apply to them. This replaces the “still not built from section 7” note above.
 
+**Tour step and drift cross-check built** (sections 12.5 and 13, part 4; `PointingCrossCheck`). The Overview tour names the pointing column; the drift card shows the model’s polar error when MA and ME are determined, and both cards show the tick (green agrees, amber disagrees, nothing without a drift run). This replaces the “not built” note on the tour step and drift card above.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

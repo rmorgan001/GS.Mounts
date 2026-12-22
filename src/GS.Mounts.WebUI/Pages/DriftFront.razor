@@ -69,6 +69,12 @@
             </div>
         </div>
     }
+    @if (Model is { Enabled: true } model && PointingCardView.Polar(model) is { } p)
+    {
+        <p class="drift-model">@Text["PmDriftModel"] @Text["PmPolarHeadline", PointingCardView.Angle(p.East), Text[p.East >= 0 ? "PmEast" : "PmWest"].Value,
+                PointingCardView.Angle(p.High), Text[p.High >= 0 ? "PmHigh" : "PmLow"].Value, PointingCardView.Angle(p.Error)]</p>
+        <PointingCrossCheck State="model" />
+    }
     <div class="drift-plot-wrap">
         <DriftPlot State="State" Settings="Settings" />
         @if (State.Fit is { } fit)
@@ -100,6 +106,9 @@
 
     [Parameter, EditorRequired]
     public DriftSettings Settings { get; set; } = new();
+
+    [Parameter]
+    public PointingModelState? Model { get; set; }
 
     [Parameter]
     public Action<DriftStage> Start { get; set; } = _ => { };

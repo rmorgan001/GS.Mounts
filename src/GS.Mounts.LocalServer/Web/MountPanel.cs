@@ -314,6 +314,7 @@ public sealed class MountPanel(
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,
             SuspectReason = result.Suspect == PointingModel.Models.SuspectReason.None ? "" : result.Suspect.ToString(),
+            DriftAgrees = result.Polar.DriftStatistic is { } statistic ? statistic <= result.Polar.DriftLimit : null,
             PolarTrusted = result.Polar.Reached,
             PolarMissing = [.. result.Polar.Missing.Select(m => m.ToString())],
             MeasurementTrusted = result.Measurement.Reached,

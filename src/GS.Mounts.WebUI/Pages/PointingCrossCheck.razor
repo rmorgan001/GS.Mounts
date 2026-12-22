@@ -1,0 +1,15 @@
+﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* Whether the pointing model's polar terms and the drift alignment agree: nothing until there is a drift run to compare. *@
+@if (PointingCardView.CrossCheckKey(State) is { } key)
+{
+    <p class="pm-crosscheck @(State.DriftAgrees == true ? "agrees" : "disagrees")" role="note">@(State.DriftAgrees == true ? "\u2713" : "!") @Text[key]</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public PointingModelState State { get; set; } = null!;
+}

@@ -109,6 +109,10 @@ public static class PointingCardView
     public static bool ShowsMeasurementMissing(PointingModelState state) =>
         state.PolarTrusted && !state.MeasurementTrusted && state.MeasurementMissing.Count > 0;
 
+    /// <summary>The words of the cross-check against drift alignment (spec section 13, part 4), or null when there is no drift run.</summary>
+    public static string? CrossCheckKey(PointingModelState state) =>
+        state.DriftAgrees is { } agrees ? agrees ? "PmCrossCheckAgrees" : "PmCrossCheckDisagrees" : null;
+
     /// <summary>Syncs the fit still wants before there is a model at all (spec section 6.2).</summary>
     public static int SyncsNeeded(PointingModelState state) => Math.Max(0, 5 - state.Included);
 }

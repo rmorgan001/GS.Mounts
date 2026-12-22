@@ -2850,4 +2850,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmSetAltitude" xml:space="preserve"><value>Le sincronizzazioni su oggetti più bassi non vengono usate</value></data>
   <data name="PmSetLimit" xml:space="preserve"><value>Numero massimo di sincronizzazioni</value></data>
   <data name="TipPmSetLimit" xml:space="preserve"><value>Oltre questo numero le più vecchie sono escluse, tranne quelle che danno la copertura del cielo</value></data>
+  <data name="PmCrossCheckAgrees" xml:space="preserve"><value>Concorda con l’allineamento alla deriva</value></data>
+  <data name="PmCrossCheckDisagrees" xml:space="preserve"><value>Non concorda con l’allineamento alla deriva</value></data>
+  <data name="PmDriftModel" xml:space="preserve"><value>Modello di puntamento:</value></data>
+  <data name="TourOverviewPointingTitle" xml:space="preserve"><value>Modello di puntamento</value></data>
+  <data name="TourOverviewPointingBody" xml:space="preserve"><value>Il modello di puntamento di ogni montatura: quanto è affidabile, o che cosa gli manca. Tenendo il puntatore sopra si vede il motivo. Il modello misura soltanto e non muove mai la montatura.</value></data>
 </root>

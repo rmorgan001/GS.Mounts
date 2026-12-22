@@ -34,7 +34,7 @@ else if (_view is not null)
         }
         <FlipCard Title="@Text["PolarDrift"]" CanFlip="@(!drift.Running)" BlockedTip="@Text["PolarStopFirst"]" Class="drift-card" Opened="_view.OpenDrift"
                   Save="_view.SaveDrift" Cancel="_view.CancelDrift" Error="@_view.DriftError">
-            <Front><DriftFront State="drift" Settings="_view.Drift" Start="StartDrift" Confirm="ConfirmDrift" Again="MeasureDriftAgain" Stop="StopDrift" /></Front>
+            <Front><DriftFront State="drift" Model="model" Settings="_view.Drift" Start="StartDrift" Confirm="ConfirmDrift" Again="MeasureDriftAgain" Stop="StopDrift" /></Front>
             <Back><DriftBack Draft="_view.DriftDraft ?? _view.Drift" Changed="d => _view.DriftDraft = d" /></Back>
         </FlipCard>
         @if (model.Enabled)

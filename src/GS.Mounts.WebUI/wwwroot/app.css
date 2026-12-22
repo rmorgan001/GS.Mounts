@@ -1356,6 +1356,8 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-status.measurementtrusted { color: var(--green, #2e7d32); }
 .pm-status.suspect, .pm-suspect { color: var(--amber, #b8860b); font-weight: 600; }
 .pm-suitable { color: var(--green, #2e7d32); font-weight: 600; }
+.pm-crosscheck.agrees { color: var(--green, #2e7d32); }
+.pm-crosscheck.disagrees { color: #b26a00; }
 .pm-required { border: 1px solid var(--amber, #b8860b); border-left-width: 5px; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
 .pm-required p { margin: 0; font-weight: 600; }
 .pm-required ul { margin: 4px 0 0; padding-left: 1.2em; }

@@ -35,6 +35,17 @@ public sealed class PointingModelCardTests : IDisposable
 
     private static PointingModelState Model(params PointingTermState[] terms) => new() { Enabled = true, Fitted = true, Included = 8, Terms = terms };
 
+    [Theory]
+    [InlineData(true, "PmCrossCheckAgrees")]
+    [InlineData(false, "PmCrossCheckDisagrees")]
+    [InlineData(null, null)]
+    public void The_cross_check_says_whether_the_drift_run_agrees_and_nothing_without_one(bool? agrees, string? key) =>
+        PointingCardView.CrossCheckKey(Model() with { DriftAgrees = agrees }).ShouldBe(key);
+
+    [Fact]
+    public void The_Overview_tour_shows_the_pointing_model_column() =>
+        GS.Mounts.WebUI.Tours.TourSteps.Overview.ShouldContain(s => s.Selector == "table.overview td.overview-pointing");
+
     // ---- What the card says ------------------------------------------------------------------------------
 
     [Theory]

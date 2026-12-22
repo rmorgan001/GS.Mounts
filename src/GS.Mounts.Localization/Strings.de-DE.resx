@@ -2850,4 +2850,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPmSetAltitude" xml:space="preserve"><value>Synchronisierungen auf tiefere Ziele werden nicht verwendet</value></data>
   <data name="PmSetLimit" xml:space="preserve"><value>Höchstzahl verwendeter Synchronisierungen</value></data>
   <data name="TipPmSetLimit" xml:space="preserve"><value>Darüber werden die ältesten weggelassen, außer denen, die die Himmelsabdeckung liefern</value></data>
+  <data name="PmCrossCheckAgrees" xml:space="preserve"><value>Stimmt mit der Drift-Ausrichtung überein</value></data>
+  <data name="PmCrossCheckDisagrees" xml:space="preserve"><value>Weicht von der Drift-Ausrichtung ab</value></data>
+  <data name="PmDriftModel" xml:space="preserve"><value>Pointing-Modell:</value></data>
+  <data name="TourOverviewPointingTitle" xml:space="preserve"><value>Pointing-Modell</value></data>
+  <data name="TourOverviewPointingBody" xml:space="preserve"><value>Das Pointing-Modell jeder Montierung: wie weit ihm zu trauen ist oder was ihm noch fehlt. Den Zeiger darüberhalten zeigt den Grund. Das Modell misst nur und bewegt die Montierung nie.</value></data>
 </root>

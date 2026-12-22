@@ -207,6 +207,9 @@ public sealed record PointingModelState
     /// <summary>The fit's residual weighted as the fit weighted the syncs, to set beside <see cref="PreFitRmsArcsec"/>.</summary>
     public double? PostFitRmsArcsec { get; init; }
 
+    /// <summary>Whether MA and ME agree with the drift runs of this setup; null with no drift run to compare.</summary>
+    public bool? DriftAgrees { get; init; }
+
     /// <summary>The limit on the prediction RMS that Polar Trusted asks for, arcseconds.</summary>
     public double PredictionLimitArcsec { get; init; } = 60;
 

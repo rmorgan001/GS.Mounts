@@ -48,6 +48,7 @@ public static partial class TourSteps
         new("table.overview", "OverviewTable"),
         new("table.overview td.health", "OverviewHealth"),
         new("table.overview td.episodes", "OverviewEpisodes"),
+        new("table.overview td.overview-pointing", "OverviewPointing"),
         new(".overview-actions .wizard-button", "OverviewWizard"),
         new(".overview-actions .quick-start", "OverviewQuickStart")
     ];
