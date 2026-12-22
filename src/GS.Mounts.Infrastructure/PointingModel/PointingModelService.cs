@@ -80,6 +80,7 @@ public sealed class PointingModelService : IDisposable
         _time = time;
         _suspect = new SuspectMonitor(options.Suspect);
         _storage = new PointingModelStorage(options.Folder);
+        _storage.Report += line => Detail?.Invoke(this, line);
         _library = new PointingModelLibrary(options.Folder, time);
         _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
         _worker.Start();

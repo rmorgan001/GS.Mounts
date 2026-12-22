@@ -724,7 +724,7 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Moved to its own tab.** The pointing model card is on the mount’s **Points** tab (`PointsTab`), no longer the Polar tab; the tab shows while the server switch is on and can be hidden in Setup. The drift card’s cross-check stays on Polar.
 
-**Diagnostic log built** (section 12.5; `PointingModelService.Detail`). Information lines `PointingModel|measurement|…`, `exclusion|…`, `frame|start|…` and `integrity|old->new|reason=…`, and the six terms with standard errors on the fit line. **Not built:** the `file|…` lines beyond the storage warnings already raised.
+**Diagnostic log built** (section 12.5; `PointingModelService.Detail`). Information lines `PointingModel|measurement|…`, `exclusion|…`, `frame|start|…` and `integrity|old->new|reason=…`, and the six terms with standard errors on the fit line. `file|write|failed|error=…` once for a run of failed writes of the frame or points log, and `file|write|recovered|after=…` when they succeed again. **Not built:** the same for the model files themselves.
 
 **Refraction direction checked** (section 8). With the simulator refracting and refraction allowed, the six simulated errors are recovered within 3″; with it off, ME is out by more than 30″; and the ASCOM routine raises a star by about what the Core formula gives. **Not checked:** the southern hemisphere end to end, the J2000-target and forced-wrong runs of the acceptance list, and the 2″ figure it asks for.
 

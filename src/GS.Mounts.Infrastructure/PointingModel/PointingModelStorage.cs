@@ -45,6 +45,9 @@ public sealed class PointingModelStorage
     /// <summary>The last write's error, or null.</summary>
     public string? LastError { get; private set; }
 
+    /// <summary>A log line: the first failed write of a run of them, and the write that ends the run.</summary>
+    public event Action<string>? Report;
+
     private string FramePath => Path.Combine(_folder, "frame.json");
 
     /// <summary>The name of the active model's points log. Lines that failed to write still go to the log they were meant for.</summary>
@@ -204,6 +207,7 @@ public sealed class PointingModelStorage
         try
         {
             write();
+            if (Failures > 0) Report?.Invoke($"file|write|recovered|after={Failures}");
             Failures = 0;
             LastError = null;
             return true;
@@ -212,6 +216,7 @@ public sealed class PointingModelStorage
         {
             Failures++;
             LastError = e.Message;
+            if (Failures == 1) Report?.Invoke($"file|write|failed|error={e.Message}");
             return false;
         }
     }
