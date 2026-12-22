@@ -271,7 +271,7 @@ public sealed class MountPanel(
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,
-            Models = [.. result.Models.Select(m => new PointingModelEntry(m.Id, m.Name, m.Telescope, m.Note))],
+            Models = [.. result.Models.Select(m => new PointingModelEntry(m.Id, m.Name, m.Telescope, m.Note, m.PermanentPier))],
             DeletedModels = [.. result.DeletedModels.Select(d => new DeletedModelState(d.Model.Id, d.Model.Name, d.DeletedUtc, d.Measurements))],
             CarriedTerms = result.Carried is { } carried ? [.. new[] { carried.Ch is null ? null : "CH", carried.Np is null ? null : "NP" }.OfType<string>()] : [],
             CarriedSetups = result.Carried?.Frames ?? 0,
@@ -323,10 +323,10 @@ public sealed class MountPanel(
         session.ActiveOrNull?.PointingModel?.CreateModel(name, telescope);
     }
 
-    public void PointingChangeModel(Guid id, string name, string telescope, string note)
+    public void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier)
     {
         Ui("PointingChangeModel");
-        session.ActiveOrNull?.PointingModel?.ChangeModel(id, name, telescope, note);
+        session.ActiveOrNull?.PointingModel?.ChangeModel(id, name, telescope, note, permanentPier);
     }
 
     public void PointingCopyModel(Guid id, string name)

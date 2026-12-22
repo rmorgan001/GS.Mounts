@@ -2408,7 +2408,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmMtNeedsResidual" xml:space="preserve"><value>a smaller residual (under 60″)</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>the model predicting the latest syncs to within 60″</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>a drift alignment taken after the last pole adjustment that agrees with MA and ME</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>agreement between two sessions (not yet checked, so a Permanent pier model cannot reach this level)</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>agreement between two sessions (syncs more than 6 hours apart)</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Suspect</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the telescope changed?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>The fit’s residual has more than doubled since the model was last sound.</value></data>
@@ -2826,4 +2826,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>carried forward</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} carried forward from earlier setups ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>The earlier setups disagree, so only the latest is used.</value></data>
+  <data name="PmModelPier" xml:space="preserve"><value>Permanent pier</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save details to apply</value></data>
 </root>

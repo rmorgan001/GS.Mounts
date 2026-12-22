@@ -42,6 +42,9 @@ public sealed class MeasurementTrustSettings
     /// <summary>How many of the latest predictions are judged (a frame reaches Fitted at 5, so 12 syncs give 7).</summary>
     public int PredictionCount { get; init; } = 6;
 
+    /// <summary>A permanent pier's session ends at a gap between syncs longer than this.</summary>
+    public TimeSpan SessionGap { get; init; } = TimeSpan.FromHours(6);
+
     /// <summary>Their RMS must be under this, arcseconds.</summary>
     public double MaxPredictionRmsArcsec { get; init; } = 60;
 }
@@ -95,7 +98,7 @@ public enum MeasurementCondition
     /// <summary>The model is not flagged Suspect.</summary>
     Suspect,
 
-    /// <summary>A Permanent pier model's terms agree across two sessions. Not yet evaluated, so such a model cannot reach the level.</summary>
+    /// <summary>A Permanent pier model's terms agree across two sessions.</summary>
     Sessions,
 }
 
@@ -123,9 +126,11 @@ public static class MeasurementTrust
     /// <param name="permanentPier">The model is a Permanent pier model, which also needs two agreeing sessions.</param>
     /// <param name="settings">The thresholds.</param>
     /// <param name="suspect">The model is flagged Suspect, which withholds the level.</param>
+    /// <param name="sessionsAgree">A Permanent pier's sessions were compared and agree (<see cref="Mathematics.SessionAgreement"/>).</param>
     public static MeasurementTrustResult Evaluate(
         PointingFitResult? fit, bool integrityValid, MeasurementCoverage coverage, IReadOnlyList<double[]> predictionErrors,
-        PolarTrustResult polar, bool permanentPier, MeasurementTrustSettings? settings = null, bool suspect = false)
+        PolarTrustResult polar, bool permanentPier, MeasurementTrustSettings? settings = null, bool suspect = false,
+        bool sessionsAgree = false)
     {
         settings ??= new MeasurementTrustSettings();
         var missing = new List<MeasurementCondition>();
@@ -147,7 +152,7 @@ public static class MeasurementTrust
             missing.Add(MeasurementCondition.Predictions);
         if (polar.Missing.Contains(PolarCondition.Drift)) missing.Add(MeasurementCondition.Drift);
         if (suspect) missing.Add(MeasurementCondition.Suspect);
-        if (permanentPier) missing.Add(MeasurementCondition.Sessions);
+        if (permanentPier && !sessionsAgree) missing.Add(MeasurementCondition.Sessions);
 
         return new MeasurementTrustResult(missing.Count == 0 && polar.Reached, missing, rms);
     }

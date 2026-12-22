@@ -15,6 +15,17 @@
  */
 namespace GS.Mounts.PointingModel.Models;
 
+/// <summary>The determined terms from a fit's data alone, without priors.</summary>
+/// <param name="Terms">Which terms, by their number (0 is IH).</param>
+/// <param name="Values">Their values, arcseconds.</param>
+/// <param name="Covariance">Their covariance, arcseconds squared, in the same order.</param>
+/// <param name="DegreesOfFreedom">Of the fit.</param>
+public sealed record DataTerms(int[] Terms, double[] Values, double[,] Covariance, int DegreesOfFreedom)
+{
+    /// <summary>None determined.</summary>
+    public static DataTerms None { get; } = new([], [], new double[0, 0], 0);
+}
+
 /// <summary>What one setup's data alone, without priors, said of CH and NP: null for a term it did not determine.</summary>
 /// <param name="Ch">CH, arcseconds.</param>
 /// <param name="Np">NP, arcseconds.</param>

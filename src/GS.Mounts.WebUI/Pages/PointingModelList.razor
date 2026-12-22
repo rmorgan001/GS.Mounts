@@ -21,6 +21,9 @@
     <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="_name" /></label>
     <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="_telescope" /></label>
     <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="_note" /></label>
+    <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
+        <label class="check"><input type="checkbox" name="pmModelPier" @bind="_pier" /> @Text["PmModelPier"]</label>
+    </FieldHelp>
     <div class="pm-buttons">
         <button type="button" @onclick="Rename" title="@Text["HintPmModelRename"]">@Text["PmModelRename"]</button>
         <button type="button" @onclick="New" title="@Text["HintPmModelNew"]">@Text["PmModelNew"]</button>
@@ -45,6 +48,7 @@
 @code {
     private Guid _shown;
     private string _name = "", _telescope = "", _note = "";
+    private bool _pier;
 
     [Parameter, EditorRequired]
     public PointingModelState State { get; set; } = default!;
@@ -56,7 +60,7 @@
     protected override void OnParametersSet()
     {
         if (State.ModelId == _shown || State.Models.FirstOrDefault(m => m.Id == State.ModelId) is not { } model) return;
-        (_shown, _name, _telescope, _note) = (model.Id, model.Name, model.Telescope, model.Note);
+        (_shown, _name, _telescope, _note, _pier) = (model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier);
     }
 
     private void Choose(ChangeEventArgs e)
@@ -64,7 +68,7 @@
         if (Guid.TryParse(e.Value?.ToString(), out var id)) Panel.PointingSelectModel(id);
     }
 
-    private void Rename() => Panel.PointingChangeModel(State.ModelId, _name, _telescope, _note);
+    private void Rename() => Panel.PointingChangeModel(State.ModelId, _name, _telescope, _note, _pier);
 
     // A name still that of the model showing is numbered by the server.
     private void New() => Panel.PointingNewModel(_name, _telescope);

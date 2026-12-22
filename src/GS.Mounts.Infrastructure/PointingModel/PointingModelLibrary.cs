@@ -39,6 +39,9 @@ public sealed record PointingModelInfo
     /// <summary>When it was made.</summary>
     public DateTimeOffset CreatedUtc { get; init; }
 
+    /// <summary>The telescope stays on a fixed pier (spec section 11.2): the model survives a power loss, and needs two agreeing sessions.</summary>
+    public bool PermanentPier { get; init; }
+
     /// <summary>Setups that began before this give no CH or NP to later ones: set when the telescope was changed.</summary>
     public DateTimeOffset? CarryFromUtc { get; init; }
 
@@ -116,11 +119,11 @@ public sealed class PointingModelLibrary
     }
 
     /// <summary>Changes a model's name, telescope and note, renaming its files with it. Null when there is no such model.</summary>
-    public PointingModelInfo? Change(Guid id, string name, string telescope, string note)
+    public PointingModelInfo? Change(Guid id, string name, string telescope, string note, bool? permanentPier = null)
     {
         if (Find(id) is not { } entry) return null;
         var (shown, stem) = Free(name, entry.Stem);
-        var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), ModifiedUtc = _time.GetUtcNow() };
+        var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), PermanentPier = permanentPier ?? entry.Info.PermanentPier, ModifiedUtc = _time.GetUtcNow() };
         if (stem != entry.Stem)
         {
             Move(_folder, entry.Stem, _folder, stem);
@@ -147,7 +150,7 @@ public sealed class PointingModelLibrary
         var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
         if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
-        return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note);
+        return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note, entry.Info.PermanentPier);
     }
 
     /// <summary>Moves a model to deleted\, where <see cref="Undo"/> finds it for 30 days.</summary>

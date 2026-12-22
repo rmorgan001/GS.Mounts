@@ -706,6 +706,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **CH/NP carry-forward built** (sections 6.2 and 11.2; `CarryForward`, `PointingFitResult.DataChNp`, `PointingModelService`). A setup passes on CH and NP only where its own data determine them without the priors; setups that agree (one F test at 99%) are pooled by their covariances, otherwise the latest is carried alone and the card says so. They enter the live frame’s fit, outlier check and term history as a correlated prior. After **Telescope changed** nothing from before is carried. **Differences from this section:** the summary is worked out from the model’s log each time and is not also stored in the model file (nothing yet deletes a setup’s measurements); older frames in History and Compare are fitted with the default priors.
 
+**Setup type and the two-session rule built** (sections 6.5 and 11.2; `PointingModelInfo.PermanentPier`, `SessionAgreement`, `PointingFitResult.Data`). A model can be marked Permanent pier on the card back; it then keeps its frame as Uncertain through a power loss, and reaches Measurement Trusted only when at least one pair of sessions (split at gaps over 6 h) could be compared and every comparable pair agrees by the F test. This replaces the “not built” note on the two-session rule above.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

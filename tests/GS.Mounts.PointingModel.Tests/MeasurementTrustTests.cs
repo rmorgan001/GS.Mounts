@@ -125,7 +125,7 @@ public sealed class MeasurementTrustTests
     }
 
     [Fact]
-    public void A_permanent_pier_model_waits_for_the_session_check_which_is_not_built()
+    public void A_permanent_pier_model_waits_for_two_sessions_to_agree()
     {
         var result = Evaluate(Fit(), Wide, Predictions(20), [Star(-1)], permanent: true);
 

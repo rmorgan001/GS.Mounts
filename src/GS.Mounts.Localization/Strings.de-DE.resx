@@ -2408,7 +2408,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmMtNeedsResidual" xml:space="preserve"><value>ein kleinerer Rest (unter 60″)</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>ein Modell, das die letzten Synchronisierungen auf 60″ genau vorhersagt</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>eine Driftausrichtung nach der letzten Polverstellung, die mit MA und ME übereinstimmt</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>Übereinstimmung zweier Sitzungen (noch nicht geprüft, daher erreicht ein Modell für feste Säule diese Stufe nicht)</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>Übereinstimmung zweier Sitzungen (Synchronisierungen mit mehr als 6 Stunden Abstand)</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Verdächtig</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Das Modell hat die letzten zwei Synchronisierungen über seiner Grenze verfehlt: hat sich die Montierung bewegt oder wurde das Teleskop verändert?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Der Rest der Anpassung hat sich seit dem letzten einwandfreien Stand mehr als verdoppelt.</value></data>
@@ -2826,4 +2826,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>übernommen</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Aufbauten übernommen ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Aufbauten widersprechen sich, daher wird nur der letzte verwendet.</value></data>
+  <data name="PmModelPier" xml:space="preserve"><value>Feste Säule</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Das Teleskop bleibt aufgebaut. Das Modell bleibt bei Stromausfall erhalten und gilt erst als Messung, wenn Synchronisierungen mit mehr als 6 Stunden Abstand übereinstimmen. Mit „Angaben speichern“ übernehmen</value></data>
 </root>

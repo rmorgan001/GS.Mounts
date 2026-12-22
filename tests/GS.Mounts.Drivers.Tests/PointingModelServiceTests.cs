@@ -821,4 +821,23 @@ public sealed class PointingModelServiceTests : IDisposable
         changed.Carried.ShouldBeNull();
         later.Carried.ShouldBeNull();
     }
+
+    [Fact]
+    public async Task A_permanent_pier_model_needs_two_sessions_that_agree()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var portable = await Settled();
+        _service.ChangeModel(portable.ModelId, "Pier", "", "", permanentPier: true);
+        var one = await Settled();
+
+        _h.Clock.Advance(7 * 3600);
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var two = await Settled();
+
+        portable.Measurement.Missing.ShouldNotContain(MeasurementCondition.Sessions);
+        one.Models.ShouldHaveSingleItem().PermanentPier.ShouldBeTrue();
+        one.Measurement.Missing.ShouldContain(MeasurementCondition.Sessions);
+        two.FrameId.ShouldBe(one.FrameId);
+        two.Measurement.Missing.ShouldNotContain(MeasurementCondition.Sessions);
+    }
 }

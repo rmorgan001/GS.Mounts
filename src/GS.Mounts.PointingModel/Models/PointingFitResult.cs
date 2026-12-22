@@ -57,6 +57,9 @@ public sealed record PointingFitResult
     /// <summary>CH and NP from the data alone, without the priors, where this data determines them: what a later setup may carry.</summary>
     public ChNpEstimate DataChNp { get; init; } = ChNpEstimate.None;
 
+    /// <summary>The determined terms from the data alone, for comparing sessions.</summary>
+    public DataTerms Data { get; init; } = DataTerms.None;
+
     /// <summary>What this fit can say of the model's status.</summary>
     public required FitStatus Status { get; init; }
 

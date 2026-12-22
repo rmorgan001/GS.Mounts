@@ -200,7 +200,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         var first = await State();
         panel.PointingNewModel("Esprit 100", "Esprit");
         var made = await State();
-        panel.PointingChangeModel(made.ModelId, "Esprit on EQ6", "Esprit", "with flattener");
+        panel.PointingChangeModel(made.ModelId, "Esprit on EQ6", "Esprit", "with flattener", permanentPier: true);
         panel.PointingCopyModel(made.ModelId, "Spare");
         var changed = await State();
 
@@ -208,6 +208,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         changed.ModelName.ShouldBe("Esprit on EQ6");
         changed.Models.Select(m => m.Name).ShouldBe(["Model 1", "Esprit on EQ6", "Spare"], ignoreOrder: true);
         changed.Models.Single(m => m.Id == changed.ModelId).Note.ShouldBe("with flattener");
+        changed.Models.Single(m => m.Name == "Spare").PermanentPier.ShouldBeTrue();
         _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(changed.ModelId);
 
         // Saving the card's other settings from a copy taken earlier keeps the model chosen since.

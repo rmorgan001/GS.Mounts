@@ -378,8 +378,8 @@ public interface IMountPanel
     /// <summary>Makes a pointing model and uses it.</summary>
     void PointingNewModel(string name, string telescope) { }
 
-    /// <summary>Changes a pointing model's name, telescope and note.</summary>
-    void PointingChangeModel(Guid id, string name, string telescope, string note) { }
+    /// <summary>Changes a pointing model's name, telescope, note and whether it is on a permanent pier.</summary>
+    void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier) { }
 
     /// <summary>Copies a pointing model with its measurements.</summary>
     void PointingCopyModel(Guid id, string name) { }

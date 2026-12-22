@@ -2408,7 +2408,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmMtNeedsResidual" xml:space="preserve"><value>un residuo minore (sotto 60″)</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modello che preveda le ultime sincronizzazioni entro 60″</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>un allineamento per deriva fatto dopo l’ultima regolazione del polo e coerente con MA e ME</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordanza di due sessioni (non ancora verificata, quindi un modello per pilastro permanente non può raggiungere questo livello)</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>accordo tra due sessioni (sincronizzazioni distanti più di 6 ore)</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Sospetto</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Il modello ha mancato le ultime due sincronizzazioni oltre il suo limite: la montatura si è mossa, o il telescopio è cambiato?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Il residuo dell’adattamento è più che raddoppiato dall’ultima volta che il modello era sano.</value></data>
@@ -2826,4 +2826,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>riportato</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} riportato dalle configurazioni precedenti ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Le configurazioni precedenti non concordano, quindi si usa solo l’ultima.</value></data>
+  <data name="PmModelPier" xml:space="preserve"><value>Colonna fissa</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Il telescopio resta montato. Il modello si conserva dopo un’interruzione di corrente ed è considerato una misura solo quando sincronizzazioni distanti più di 6 ore concordano. Premi «Salva i dettagli» per applicare</value></data>
 </root>

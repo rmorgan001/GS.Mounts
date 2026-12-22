@@ -131,7 +131,8 @@ public static class PointingFitter
             SupportedTerms = supported.Select(i => (PointingTerm)i).ToArray(),
             ConditionNumber = condition,
             Determined = determined,
-            DataChNp = dataOnly,
+            DataChNp = dataOnly.ChNp,
+            Data = dataOnly.All,
             Status = fitted ? FitStatus.Fitted : FitStatus.Collecting,
             RmsArcsec = Math.Sqrt((sumRa + sumDec) / (2 * n)),
             RmsRaArcsec = Math.Sqrt(sumRa / n),
@@ -197,21 +198,27 @@ public static class PointingFitter
         return new Core(solution.X, solution.Covariance, s, dof, dataRank, k2);
     }
 
-    // CH and NP from a solve of the supported set with no prior rows (spec section 11.2).
-    private static ChNpEstimate DataOnly(double[,] a, double[] b, int[] set, bool[] determined, int degreesOfFreedom, PointingFitSettings settings)
+    // The determined terms from a solve of the supported set with no prior rows, for sessions (spec 6.5) and carry-forward (11.2).
+    private static (DataTerms All, ChNpEstimate ChNp) DataOnly(
+        double[,] a, double[] b, int[] set, bool[] determined, int degreesOfFreedom, PointingFitSettings settings)
     {
-        int ch = Array.IndexOf(set, 2), np = Array.IndexOf(set, 3);
-        if (!(determined[2] && ch >= 0) && !(determined[3] && np >= 0)) return ChNpEstimate.None;
+        var found = Enumerable.Range(0, set.Length).Where(i => determined[set[i]]).ToArray();
+        if (found.Length == 0) return (DataTerms.None, ChNpEstimate.None);
         var solution = LeastSquaresSolver.Solve(a, b);
-        if (solution.Covariance is not { } c) return ChNpEstimate.None;
+        if (solution.Covariance is not { } c) return (DataTerms.None, ChNpEstimate.None);
+        var covariance = new double[found.Length, found.Length];
+        for (var i = 0; i < found.Length; i++)
+            for (var j = 0; j < found.Length; j++) covariance[i, j] = c[found[i], found[j]] * Arc * Arc;
+        var all = new DataTerms([.. found.Select(i => set[i])], [.. found.Select(i => solution.X[i] * Arc)], covariance, degreesOfFreedom);
+        int ch = Array.IndexOf(set, 2), np = Array.IndexOf(set, 3);
 
         // A term the data give only loosely by themselves is not passed on, however tight the prior made it look.
         bool Passed(int term, int at) => at >= 0 && determined[term] && Math.Sqrt(c[at, at]) * Arc < settings.DeterminedSigmaArcsec;
         var (hasCh, hasNp) = (Passed(2, ch), Passed(3, np));
-        return new ChNpEstimate(
+        return (all, !hasCh && !hasNp ? ChNpEstimate.None : new ChNpEstimate(
             hasCh ? solution.X[ch] * Arc : null, hasNp ? solution.X[np] * Arc : null,
             hasCh ? c[ch, ch] * Arc * Arc : 0, hasNp ? c[np, np] * Arc * Arc : 0,
-            hasCh && hasNp ? c[ch, np] * Arc * Arc : 0, degreesOfFreedom);
+            hasCh && hasNp ? c[ch, np] * Arc * Arc : 0, degreesOfFreedom));
     }
 
     private static (double[,] A, double[] B) WithPriors(double[,] a, double[] b, PointingFitSettings settings)

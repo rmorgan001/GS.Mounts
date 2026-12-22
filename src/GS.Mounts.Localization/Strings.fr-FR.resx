@@ -2408,7 +2408,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmMtNeedsResidual" xml:space="preserve"><value>un résidu plus faible (moins de 60″)</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modèle qui prédit les dernières synchronisations à 60″ près</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde avec MA et ME</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordance de deux sessions (pas encore vérifiée : un modèle de pilier permanent ne peut donc pas atteindre ce niveau)</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>concordance entre deux séances (synchronisations espacées de plus de 6 heures)</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Douteux</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Le modèle a manqué les deux dernières synchronisations au-delà de sa limite : la monture a-t-elle bougé, ou le télescope a-t-il changé ?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Le résidu de l’ajustement a plus que doublé depuis le dernier état sain du modèle.</value></data>
@@ -2826,4 +2826,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>reporté</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} reporté des installations précédentes ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Les installations précédentes ne concordent pas : seule la dernière est utilisée.</value></data>
+  <data name="PmModelPier" xml:space="preserve"><value>Pilier fixe</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer les détails » pour appliquer</value></data>
 </root>

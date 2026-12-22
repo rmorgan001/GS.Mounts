@@ -47,6 +47,7 @@ public sealed class PointingModelService : IDisposable
     private IReadOnlyList<DeletedPointingModel> _deleted = [];
     private CarriedChNp? _carried;
     private bool _carryStale = true;
+    private bool _sessionsAgree;
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
@@ -135,14 +136,15 @@ public sealed class PointingModelService : IDisposable
         Publish();
     });
 
-    /// <summary>Changes a model's name, telescope and note.</summary>
-    public void ChangeModel(Guid id, string name, string telescope, string note) => Post(() =>
+    /// <summary>Changes a model's name, telescope, note and, when given, whether it is on a permanent pier.</summary>
+    public void ChangeModel(Guid id, string name, string telescope, string note, bool? permanentPier = null) => Post(() =>
     {
-        if (_model is null || _library.Change(id, name, telescope, note) is not { } changed) return;
+        if (_model is null || _library.Change(id, name, telescope, note, permanentPier) is not { } changed) return;
         if (changed.Id == _model.Id)
         {
             _model = changed;
             _storage.PointsFile = _library.PointsFile(changed.Id);
+            _fitDirty = true;
         }
 
         RefreshModels();
@@ -228,11 +230,29 @@ public sealed class PointingModelService : IDisposable
             PriorChNpCorrelation = carried.Correlation,
         };
 
+    private bool PermanentPier => _options.PermanentPier || _model is { PermanentPier: true };
+
+    // A permanent pier's included syncs of this frame, split where more than the gap passed, each fitted on its own data.
+    private bool SessionsAgree()
+    {
+        if (!PermanentPier) return false;
+        var sessions = new List<List<MeasurementRecord>>();
+        foreach (var record in InFrame(Inclusion.Included).OrderBy(r => r.Utc))
+        {
+            if (sessions.Count == 0 || record.Utc - sessions[^1][^1].Utc > _options.MeasurementTrust.SessionGap) sessions.Add([]);
+            sessions[^1].Add(record);
+        }
+
+        return sessions.Count > 1
+               && SessionAgreement.Agree([.. sessions.Select(s => PointingFitter.Fit([.. s.Select(ToMeasurement)], _options.Fit).Data)]);
+    }
+
     // What was worked out from the measurements, to be worked out again.
     private void ResetDerived()
     {
         _fit = null;
         _preFitRms = null;
+        _sessionsAgree = false;
         _carryStale = true;
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
@@ -477,7 +497,7 @@ public sealed class PointingModelService : IDisposable
             Math.Abs(RawFrame.Wrap(counts[a] - _frame.LastCount(a), Modulus[a])) * 360.0 / _options.StepsPerRevolution[a] > 0.05);
         if (lostPower == true)
         {
-            if (!_options.PermanentPier)
+            if (!PermanentPier)
             {
                 StartFrame("powerLoss", counts);
                 SaveFrameNow();
@@ -781,6 +801,7 @@ public sealed class PointingModelService : IDisposable
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
         _preFitRms = PreFit.Rms(data);
+        _sessionsAgree = SessionsAgree();
         RefreshHistory();
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
@@ -905,7 +926,7 @@ public sealed class PointingModelService : IDisposable
         var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], _options.PolarTrust, isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, PermanentPier, _options.MeasurementTrust, isSuspect, _sessionsAgree), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
             _model!.Id, _models, _deleted, _records.Count, Carried);
         _result = result;
