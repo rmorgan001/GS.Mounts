@@ -212,6 +212,10 @@
         </ul>
     }
     <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
+    @if (State.NewSetupUtc is { } began)
+    {
+        <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
+    }
     <div class="pm-buttons">
         <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
         <button type="button" @onclick="NewSetup" title="@Text["HintPmNewSetup"]">@Text["PmNewSetup"]</button>

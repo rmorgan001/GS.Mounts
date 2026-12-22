@@ -21,6 +21,9 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <summary>Syncs not in the fit because of where they were taken or how many there are.</summary>
 public readonly record struct NotUsedCounts(int BelowAltitude, int NearPole, int OverLimit);
 
+/// <summary>A setup started by a button: newSetup, poleAdjusted or reset, and when.</summary>
+public sealed record AskedSetup(string Reason, DateTimeOffset Utc);
+
 /// <summary>What one mount's pointing model says now: an immutable snapshot, swapped in whole (spec section 9).</summary>
 /// <param name="FrameId">The live frame.</param>
 /// <param name="Integrity">Whether its reference is known to be continuous.</param>
@@ -65,6 +68,9 @@ public sealed record PointingModelResult(
 
     /// <summary>The current setup was started automatically and can be merged back into the one before.</summary>
     public bool CanUndoSetup { get; init; }
+
+    /// <summary>The setup the person asked for, while it has no sync yet; so that the press is seen to have done something.</summary>
+    public AskedSetup? Asked { get; init; }
 }
 
 /// <summary>What one model is compared by.</summary>

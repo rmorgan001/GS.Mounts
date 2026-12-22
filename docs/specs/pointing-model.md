@@ -738,6 +738,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **More diagnostic lines** (section 12.5): `model|use|…` when a model is loaded; `action|…` for each thing pressed, with the model or answer; `connect|…` and `settings|…` at connect, the latter again when a setting changes; `trust|…` with what is still missing, when it changes; `measurement|skipped|reason=recordingOff`.
 
+**A mount just switched on** (section 3.3). No driver reports lost power at connect, so both counters reading zero is taken as it (equatorial modes); the new setup takes its raw zero from the position then written. A setup started by a button says so on the card until its first sync.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

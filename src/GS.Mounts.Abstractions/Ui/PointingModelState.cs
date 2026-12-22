@@ -243,6 +243,12 @@ public sealed record PointingModelState
     /// <summary>The current setup was started automatically and can be merged back.</summary>
     public bool CanUndoSetup { get; init; }
 
+    /// <summary>When a setup the person asked for began, while it has no sync yet.</summary>
+    public DateTimeOffset? NewSetupUtc { get; init; }
+
+    /// <summary>That setup was asked for with Pole adjusted.</summary>
+    public bool NewSetupForPole { get; init; }
+
     /// <summary>The saved sites a model can be given as its default.</summary>
     public IReadOnlyList<PointingSiteChoice> Sites { get; init; } = [];
 

@@ -1177,6 +1177,51 @@ public sealed class PointingModelServiceTests : IDisposable
         lines.ShouldContain("measurement|skipped|reason=recordingOff");
     }
 
+    // The app does not know whether power was lost: it says null, and the counters have to say it.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public async Task A_mount_just_switched_on_starts_a_new_setup_whose_raw_zero_is_true_to_the_sky(bool? reported)
+    {
+        var before = await Settled();
+        // As a controller wakes: both counters at zero, whatever the mount will then be told it is at.
+        _service.Disconnect(orderly: true);
+        await Settled();
+        _h.Driver.SetAxisPosition(Axis.Axis1, 0);
+        _h.Driver.SetAxisPosition(Axis.Axis2, 0);
+        // The mount itself has not moved from home: what it reads is now that far from where it is.
+        _offset[0] = -_h.Options.HomePosition.Axis1Degrees;
+        _offset[1] = -_h.Options.HomePosition.Axis2Degrees;
+        _service.Connect(_h.Position(), controllerLostPower: reported);
+        // What the layer does next, at connect.
+        _h.Layer.Start();
+
+        Sync(-3.0, 20, false);
+        var after = await Settled();
+        after.FrameId.ShouldNotBe(before.FrameId);
+        var record = (await _service.Measurements()).Single();
+
+        (Math.Abs(record.DeltaHourAngle) * 180 / Math.PI).ShouldBeLessThan(1);
+        (Math.Abs(record.DeltaDeclination) * 180 / Math.PI).ShouldBeLessThan(1);
+    }
+
+    [Theory]
+    [InlineData(false, "newSetup")]
+    [InlineData(true, "poleAdjusted")]
+    public async Task A_setup_the_person_started_says_so_until_its_first_sync(bool pole, string reason)
+    {
+        (await Settled()).Asked.ShouldBeNull();
+
+        if (pole) _service.PoleAdjusted();
+        else _service.NewSetup();
+        var started = (await Settled()).Asked.ShouldNotBeNull();
+        started.Reason.ShouldBe(reason);
+        started.Utc.ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(-1));
+
+        Sync(-3.0, 20, false);
+        (await Settled()).Asked.ShouldBeNull();
+    }
+
     [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {

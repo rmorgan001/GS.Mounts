@@ -678,6 +678,11 @@ public sealed class PointingModelService : IDisposable
     private void DoConnect(AxisPosition mount, bool? lostPower)
     {
         var counts = Counts(mount);
+        // Both counters at zero are those of a mount just switched on, whatever it was or was not reported to be.
+        var switchedOn = _options.Geometry.Options.Mode != AlignmentMode.AltAz
+            && Enumerable.Range(0, 2).All(a => Math.Abs(RawFrame.Wrap(counts[a], Modulus[a])) * 360.0 / _options.StepsPerRevolution[a] <= 0.1);
+        if (switchedOn) lostPower = true;
+        _declare[0] = _declare[1] = false;
         var saved = _storage.LoadFrame(out var problem);
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
         Load(_model?.Id ?? _options.ActiveModel);
@@ -688,6 +693,7 @@ public sealed class PointingModelService : IDisposable
         {
             // An Invalid frame was saved when the model was switched off: writes made since went unseen.
             StartFrame(saved is null ? "first" : saved.Integrity == FrameIntegrity.Invalid ? "switchOn" : "geometry", counts);
+            _declare[0] = _declare[1] = switchedOn;
             RefreshHistory();
             Publish();
             SaveFrameNow();
@@ -702,6 +708,7 @@ public sealed class PointingModelService : IDisposable
             if (!PermanentPier)
             {
                 StartFrame("powerLoss", counts);
+                _declare[0] = _declare[1] = switchedOn;
                 SaveFrameNow();
                 return;
             }
@@ -767,10 +774,16 @@ public sealed class PointingModelService : IDisposable
 
     private void Action(string what, Guid model) => Line($"action|{what}|model={Named(model)}");
 
+    // The axes whose next write is the one that tells a mount just switched on where it is.
+    private readonly bool[] _declare = [false, false];
+
     private void OnWrite(CounterWrite write)
     {
         if (_frame is null) return;
-        _frame.Write(write);
+        var axis = (int)write.Axis;
+        if (_declare[axis]) _frame.Declare(write);
+        else _frame.Write(write);
+        _declare[axis] = false;
         _frameDirty = true;
     }
 
@@ -1276,6 +1289,9 @@ public sealed class PointingModelService : IDisposable
             MountDiffers = Differences(),
             OfferSwitch = _offerSwitch,
             CanUndoSetup = _beforeAutomatic is not null,
+            Asked = _frame.StartReason is "newSetup" or "poleAdjusted" or "reset" && !InFrame(Inclusion.Included, Inclusion.Provisional).Any()
+                ? new(_frame.StartReason, _frame.StartedUtc)
+                : null,
             NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
         };
         _result = result;

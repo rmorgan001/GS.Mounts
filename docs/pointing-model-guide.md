@@ -74,6 +74,8 @@ A **setup** (also called a frame) is the run of syncs taken without the mount or
 | Adjusted the polar axis by hand | **Pole adjusted** |
 | Moved the mount, re-aligned, or re-clamped the telescope | **New setup** |
 
+The card then says when the new setup started, until its first sync.
+
 ## Questions and warnings
 
 **"Did the mount move or get re-aligned, or was the telescope changed or re-seated?"**

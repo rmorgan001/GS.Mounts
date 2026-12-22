@@ -2882,4 +2882,6 @@
   <data name="HintPmUndoSetup" xml:space="preserve"><value>赤道仪没有移动过：回到之前的架设</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>默认观测地点</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>此模型的默认观测地点是 {0}，但赤道仪设置在别处。如果这是另一套架设，请在卡片背面选择其他模型。</value></data>
+  <data name="PmStartedSetup" xml:space="preserve"><value>已于 {0} 开始新的架设。之前的同步已保留；请进行同步以开始本次架设。</value></data>
+  <data name="PmStartedPole" xml:space="preserve"><value>已记录极轴调整：已于 {0} 开始新的架设。之前的同步已保留；请进行同步以开始本次架设。</value></data>
 </root>

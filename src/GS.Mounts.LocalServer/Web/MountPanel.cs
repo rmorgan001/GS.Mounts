@@ -343,6 +343,8 @@ public sealed class MountPanel(
             MountDiffers = result.MountDiffers,
             OfferSwitch = result.OfferSwitch,
             CanUndoSetup = result.CanUndoSetup,
+            NewSetupUtc = result.Asked?.Utc,
+            NewSetupForPole = result.Asked?.Reason == "poleAdjusted",
             Sites = [.. (sites?.GetAll() ?? []).Select(s => new PointingSiteChoice(s.Id, s.Name))],
             OtherSite = SiteElsewhere(result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.DefaultSiteId),
             BelowAltitude = result.NotUsed.BelowAltitude,

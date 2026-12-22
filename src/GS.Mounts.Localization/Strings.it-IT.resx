@@ -2882,4 +2882,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>La montatura non si è mossa: torna all’installazione precedente</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Sito predefinito</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Il sito predefinito di questo modello è {0}, ma la montatura è impostata altrove. Se si tratta di un’altra installazione, scegliere un altro modello sul retro della scheda.</value></data>
+  <data name="PmStartedSetup" xml:space="preserve"><value>Nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
+  <data name="PmStartedPole" xml:space="preserve"><value>Regolazione polare annotata: nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
 </root>

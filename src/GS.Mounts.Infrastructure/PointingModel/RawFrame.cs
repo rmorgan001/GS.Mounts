@@ -144,6 +144,18 @@ public sealed class RawFrame
     /// writes: the raw count at the arrival is the raw count at the write plus whatever the axes moved between the two reads.
     /// </summary>
     /// <returns>False when the sync's writes were not both seen, which the frame can't recover from.</returns>
+    /// <summary>
+    /// A write that says where a mount just switched on already is: the raw coordinates take it, as there was nothing true in
+    /// the counters to keep them by.
+    /// </summary>
+    public void Declare(CounterWrite write)
+    {
+        var axis = (int)write.Axis;
+        Observe(axis, write.StepsBefore);
+        _raw[axis] += Wrap(write.StepsAfter - write.StepsBefore, _modulus[axis]);
+        _last[axis] = write.StepsAfter;
+    }
+
     public bool TryRawAtSync(IReadOnlyList<long> arrival, out long[] raw)
     {
         raw = [0, 0];
