@@ -2828,4 +2828,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Les installations précédentes ne concordent pas : seule la dernière est utilisée.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Pilier fixe</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer les détails » pour appliquer</value></data>
+  <data name="PmModelReset" xml:space="preserve"><value>Réinitialiser le modèle</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Repartir de zéro avec ce modèle. Son nom, ses réglages et ses installations précédentes restent, mais rien n’en est reporté</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Réinitialiser le modèle « {0} » ? Une nouvelle installation commence et rien n’est reporté des précédentes. Elles sont conservées pour référence.</value></data>
+  <data name="PmModelCompare" xml:space="preserve"><value>Comparer avec</value></data>
+  <data name="PmModelSyncs" xml:space="preserve"><value>Synchronisations au total</value></data>
+  <data name="PmModelCoverage" xml:space="preserve"><value>Couverture</value></data>
+  <data name="PmModelCovers" xml:space="preserve"><value>{0} h d’angle horaire, {1}° de déclinaison</value></data>
 </root>

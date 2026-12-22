@@ -3,6 +3,7 @@
 @using System.Globalization
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
 
 @* The mount's pointing models, one for each telescope. What is pressed here is done at once, apart from the card's Save and Cancel;
    none of it can move the mount. *@
@@ -28,9 +29,49 @@
         <button type="button" @onclick="Rename" title="@Text["HintPmModelRename"]">@Text["PmModelRename"]</button>
         <button type="button" @onclick="New" title="@Text["HintPmModelNew"]">@Text["PmModelNew"]</button>
         <button type="button" @onclick="Copy" title="@Text["HintPmModelCopy"]">@Text["PmModelCopy"]</button>
+        <ConfirmButton Label="@Text["PmModelReset"]" Yes="@Text["PmModelReset"]" Hint="@Text["HintPmModelReset"]"
+                       Question="@Text["ConfirmPmModelReset", State.ModelName]" Confirmed="Reset" />
         <ConfirmButton Label="@Text["PmModelDelete"]" Yes="@Text["PmModelDelete"]" Hint="@Text["HintPmModelDelete"]"
                        Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
     </div>
+    @if (State.Models.Count > 1 && State.Models.FirstOrDefault(m => m.Id == State.ModelId) is { } active)
+    {
+        var other = State.Models.FirstOrDefault(m => m.Id == _other && m.Id != State.ModelId);
+        <label>@Text["PmModelCompare"]
+            <select name="pmModelCompare" @onchange="e => _other = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
+                <option value="" selected="@(other is null)">—</option>
+                @foreach (var model in State.Models.Where(m => m.Id != State.ModelId))
+                {
+                    <option value="@model.Id" selected="@(model.Id == other?.Id)">@model.Name</option>
+                }
+            </select>
+        </label>
+        @if (other is not null)
+        {
+            <table class="hist-compare">
+                <thead><tr><th></th><th>@active.Name</th><th>@other.Name</th><th>@Text["PmHistDifference"]</th><th></th></tr></thead>
+                <tbody>
+                    @if (active.Latest is { } from && other.Latest is { } to)
+                    {
+                        @foreach (var row in FrameCompareView.Terms(from, to))
+                        {
+                            <tr class="@(row.Changed ? "changed" : null)">
+                                <th>@row.Name</th>
+                                <td>@Value(row.From)</td>
+                                <td>@Value(row.To)</td>
+                                <td>@PointingCardView.Signed(row.Difference)</td>
+                                <td>@(row.Sigmas is { } s ? Text["PmHistSigmas", s.ToString("0.0", CultureInfo.CurrentCulture)].Value + (row.Changed ? " · " + Text["PmHistChanged"].Value : "") : "—")</td>
+                            </tr>
+                        }
+                    }
+                    <tr><th>@Text["PmHistRms"]</th><td>@Rms(active)</td><td>@Rms(other)</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmModelSyncs"]</th><td>@active.Syncs</td><td>@other.Syncs</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmHistCount"]</th><td>@(active.Latest?.Included ?? 0)</td><td>@(other.Latest?.Included ?? 0)</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmModelCoverage"]</th><td>@Coverage(active)</td><td>@Coverage(other)</td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        }
+    }
     @if (State.DeletedModels.Count > 0)
     {
         <ul class="pm-deleted">
@@ -46,7 +87,7 @@
 </div>
 
 @code {
-    private Guid _shown;
+    private Guid _shown, _other;
     private string _name = "", _telescope = "", _note = "";
     private bool _pier;
 
@@ -74,6 +115,22 @@
     private void New() => Panel.PointingNewModel(_name, _telescope);
 
     private void Copy() => Panel.PointingCopyModel(State.ModelId, _name);
+
+    private Task Reset()
+    {
+        Panel.PointingResetModel();
+        return Task.CompletedTask;
+    }
+
+    private static string Value(PointingTermState term) =>
+        PointingCardView.Signed(term.ValueArcsec) + (term.ErrorArcsec is { } e ? " ± " + PointingCardView.Angle(e) : "");
+
+    private static string Rms(PointingModelEntry model) => model.Latest?.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—";
+
+    private string Coverage(PointingModelEntry model) => model.Latest is null
+        ? "—"
+        : Text["PmModelCovers", model.HourAngleSpanHours.ToString("0.0", CultureInfo.CurrentCulture),
+            model.DeclinationSpanDegrees.ToString("0", CultureInfo.CurrentCulture)].Value;
 
     private Task Delete()
     {

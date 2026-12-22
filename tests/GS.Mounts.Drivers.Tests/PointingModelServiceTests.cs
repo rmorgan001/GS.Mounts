@@ -840,4 +840,41 @@ public sealed class PointingModelServiceTests : IDisposable
         two.FrameId.ShouldBe(one.FrameId);
         two.Measurement.Missing.ShouldNotContain(MeasurementCondition.Sessions);
     }
+
+    [Fact]
+    public async Task Resetting_a_model_keeps_its_setups_for_reference_but_carries_nothing_from_them()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var before = await Settled();
+
+        _service.ResetModel();
+        var reset = await Settled();
+        Sync(-3.0, 20, false);
+        _service.NewSetup();
+        var later = await Settled();
+
+        reset.FrameId.ShouldNotBe(before.FrameId);
+        reset.ModelId.ShouldBe(before.ModelId);
+        (reset.Included, reset.Frames.Count, reset.Measurements).ShouldBe((0, 2, 16));
+        reset.Carried.ShouldBeNull();
+        later.Carried.ShouldBeNull("one sync after the reset determines nothing, and what was before it counts no more");
+    }
+
+    [Fact]
+    public async Task Every_model_has_figures_to_compare_and_a_copy_has_the_same()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.CopyModel(first.ModelId, "Copy");
+        _service.CreateModel("Empty", "");
+        var result = await Settled();
+
+        var copy = result.Models.Single(m => m.Name == "Copy").Id;
+        var empty = result.Models.Single(m => m.Name == "Empty").Id;
+        var (a, b) = (result.Summaries[first.ModelId], result.Summaries[copy]);
+        b.Fit!.Terms.ShouldBe(a.Fit!.Terms);
+        (b.Syncs, b.Included).ShouldBe((16, 16));
+        b.DeclinationSpanDegrees.ShouldBe(75, 0.5);
+        result.Summaries[empty].Fit.ShouldBeNull();
+    }
 }

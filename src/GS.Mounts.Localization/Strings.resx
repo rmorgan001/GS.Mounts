@@ -2828,4 +2828,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>The earlier setups disagree, so only the latest is used.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Permanent pier</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save details to apply</value></data>
+  <data name="PmModelReset" xml:space="preserve"><value>Reset model</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Start this model afresh. Its name, settings and earlier setups stay, but nothing is carried from them</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reset the model “{0}”? A new setup starts and nothing is carried from the ones before. They stay for reference.</value></data>
+  <data name="PmModelCompare" xml:space="preserve"><value>Compare with</value></data>
+  <data name="PmModelSyncs" xml:space="preserve"><value>Syncs in all</value></data>
+  <data name="PmModelCoverage" xml:space="preserve"><value>Coverage</value></data>
+  <data name="PmModelCovers" xml:space="preserve"><value>{0} h of hour angle, {1}° of declination</value></data>
 </root>

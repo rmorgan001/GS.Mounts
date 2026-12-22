@@ -2828,4 +2828,11 @@
   <data name="PmCarriedDisagree" xml:space="preserve"><value>之前的设置结果不一致，因此只使用最近一次。</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>固定墩</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>望远镜保持架设状态。断电后模型仍保留，且只有当间隔超过 6 小时的同步结果一致时，才可作为测量值。按“保存详细信息”生效</value></data>
+  <data name="PmModelReset" xml:space="preserve"><value>重置模型</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>让此模型重新开始。名称、设置和以前的设置记录会保留，但不会从中沿用任何值</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>重置模型“{0}”？将开始一个新的设置，且不沿用以前的任何值。以前的记录保留备查。</value></data>
+  <data name="PmModelCompare" xml:space="preserve"><value>与之比较</value></data>
+  <data name="PmModelSyncs" xml:space="preserve"><value>同步总数</value></data>
+  <data name="PmModelCoverage" xml:space="preserve"><value>覆盖范围</value></data>
+  <data name="PmModelCovers" xml:space="preserve"><value>时角 {0} 小时，赤纬 {1}°</value></data>
 </root>

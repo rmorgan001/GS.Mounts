@@ -2828,4 +2828,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Le configurazioni precedenti non concordano, quindi si usa solo l’ultima.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Colonna fissa</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>Il telescopio resta montato. Il modello si conserva dopo un’interruzione di corrente ed è considerato una misura solo quando sincronizzazioni distanti più di 6 ore concordano. Premi «Salva i dettagli» per applicare</value></data>
+  <data name="PmModelReset" xml:space="preserve"><value>Reimposta modello</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Ricomincia questo modello. Nome, impostazioni e configurazioni precedenti restano, ma non se ne riporta nulla</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reimpostare il modello «{0}»? Inizia una nuova configurazione e nulla viene riportato dalle precedenti, che restano consultabili.</value></data>
+  <data name="PmModelCompare" xml:space="preserve"><value>Confronta con</value></data>
+  <data name="PmModelSyncs" xml:space="preserve"><value>Sincronizzazioni totali</value></data>
+  <data name="PmModelCoverage" xml:space="preserve"><value>Copertura</value></data>
+  <data name="PmModelCovers" xml:space="preserve"><value>{0} h di angolo orario, {1}° di declinazione</value></data>
 </root>

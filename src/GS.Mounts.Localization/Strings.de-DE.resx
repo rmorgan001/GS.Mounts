@@ -2828,4 +2828,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Aufbauten widersprechen sich, daher wird nur der letzte verwendet.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Feste Säule</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>Das Teleskop bleibt aufgebaut. Das Modell bleibt bei Stromausfall erhalten und gilt erst als Messung, wenn Synchronisierungen mit mehr als 6 Stunden Abstand übereinstimmen. Mit „Angaben speichern“ übernehmen</value></data>
+  <data name="PmModelReset" xml:space="preserve"><value>Modell zurücksetzen</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Dieses Modell neu beginnen. Name, Einstellungen und frühere Aufbauten bleiben, aber nichts wird daraus übernommen</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Modell „{0}“ zurücksetzen? Ein neuer Aufbau beginnt und nichts wird aus den früheren übernommen. Sie bleiben zum Nachsehen erhalten.</value></data>
+  <data name="PmModelCompare" xml:space="preserve"><value>Vergleichen mit</value></data>
+  <data name="PmModelSyncs" xml:space="preserve"><value>Synchronisierungen insgesamt</value></data>
+  <data name="PmModelCoverage" xml:space="preserve"><value>Abdeckung</value></data>
+  <data name="PmModelCovers" xml:space="preserve"><value>{0} h Stundenwinkel, {1}° Deklination</value></data>
 </root>

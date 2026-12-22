@@ -708,6 +708,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Setup type and the two-session rule built** (sections 6.5 and 11.2; `PointingModelInfo.PermanentPier`, `SessionAgreement`, `PointingFitResult.Data`). A model can be marked Permanent pier on the card back; it then keeps its frame as Uncertain through a power loss, and reaches Measurement Trusted only when at least one pair of sessions (split at gaps over 6 h) could be compared and every comparable pair agrees by the F test. This replaces the “not built” note on the two-session rule above.
 
+**Reset model and compare models built** (section 11.4; `PointingModelService.ResetModel`, `ModelSummary`, the card back). Reset starts a new frame and stops everything before it giving CH or NP; the old setups stay in History. Compare puts the active model beside another: each model’s latest setup with syncs in use, fitted with the default priors, with terms, differences in standard errors, RMS, sync counts and coverage.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

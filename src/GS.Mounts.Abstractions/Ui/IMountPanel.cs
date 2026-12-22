@@ -387,6 +387,9 @@ public interface IMountPanel
     /// <summary>Deletes a pointing model; <see cref="PointingUndoDelete"/> brings it back for 30 days.</summary>
     void PointingDeleteModel(Guid id) { }
 
+    /// <summary>Resets the active pointing model: a new setup starts and nothing is carried from the ones before.</summary>
+    void PointingResetModel() { }
+
     /// <summary>Brings a deleted pointing model back.</summary>
     void PointingUndoDelete(Guid id) { }
 

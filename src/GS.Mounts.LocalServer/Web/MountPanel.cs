@@ -260,6 +260,21 @@ public sealed class MountPanel(
         return new PolarErrorState(fit.Terms[4], fit.Terms[5]);
     }
 
+    private static PointingModelEntry Entry(
+        GS.Mounts.Infrastructure.PointingModel.PointingModelInfo model, GS.Mounts.Infrastructure.PointingModel.ModelSummary? summary, string[] names)
+    {
+        var fit = summary?.Fit;
+        return new PointingModelEntry(model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier)
+        {
+            Syncs = summary?.Syncs ?? 0,
+            Latest = fit is null ? null : new FrameState(1, false, summary!.FirstUtc!.Value, summary.Included, fit.RmsArcsec,
+                [.. names.Select((name, i) => new PointingTermState(
+                    name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]),
+            HourAngleSpanHours = fit is null ? 0 : fit.HourAngleSpan * 12 / Math.PI,
+            DeclinationSpanDegrees = summary?.DeclinationSpanDegrees ?? 0,
+        };
+    }
+
     public PointingModelState ReadPointingModel()
     {
         if (session.ActiveOrNull?.PointingModel?.Result is not { } result) return PointingModelState.Off;
@@ -271,7 +286,7 @@ public sealed class MountPanel(
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,
-            Models = [.. result.Models.Select(m => new PointingModelEntry(m.Id, m.Name, m.Telescope, m.Note, m.PermanentPier))],
+            Models = [.. result.Models.Select(m => Entry(m, result.Summaries.GetValueOrDefault(m.Id), names))],
             DeletedModels = [.. result.DeletedModels.Select(d => new DeletedModelState(d.Model.Id, d.Model.Name, d.DeletedUtc, d.Measurements))],
             CarriedTerms = result.Carried is { } carried ? [.. new[] { carried.Ch is null ? null : "CH", carried.Np is null ? null : "NP" }.OfType<string>()] : [],
             CarriedSetups = result.Carried?.Frames ?? 0,
@@ -339,6 +354,12 @@ public sealed class MountPanel(
     {
         Ui("PointingDeleteModel");
         session.ActiveOrNull?.PointingModel?.DeleteModel(id);
+    }
+
+    public void PointingResetModel()
+    {
+        Ui("PointingResetModel");
+        session.ActiveOrNull?.PointingModel?.ResetModel();
     }
 
     public void PointingUndoDelete(Guid id)

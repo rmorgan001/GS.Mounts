@@ -46,6 +46,7 @@ public sealed class PointingModelService : IDisposable
     private IReadOnlyList<PointingModelInfo> _models = [];
     private IReadOnlyList<DeletedPointingModel> _deleted = [];
     private CarriedChNp? _carried;
+    private IReadOnlyDictionary<Guid, ModelSummary> _summaries = new Dictionary<Guid, ModelSummary>();
     private bool _carryStale = true;
     private bool _sessionsAgree;
     private RawFrame? _frame;
@@ -173,6 +174,17 @@ public sealed class PointingModelService : IDisposable
         Publish();
     });
 
+    /// <summary>
+    /// Resets the active model (spec section 11.4): a new frame starts, and no setup before now gives it CH or NP. The model's name,
+    /// settings and earlier setups stay, the setups for reference.
+    /// </summary>
+    public void ResetModel() => Post(() =>
+    {
+        if (_model is null || _frame is null) return;
+        if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
+        StartFrame("reset");
+    });
+
     // Reads the model's log in place of the one before, and starts again everything that was worked out from that one.
     private void Use(Guid id)
     {
@@ -199,6 +211,22 @@ public sealed class PointingModelService : IDisposable
     {
         _models = _library.List();
         _deleted = _library.Deleted();
+        _summaries = _models.ToDictionary(m => m.Id, m => Summarise(m.Id == _model?.Id
+            ? _records
+            : new PointingModelStorage(_options.Folder) { PointsFile = _library.PointsFile(m.Id) }.LoadPoints([])));
+    }
+
+    // A model as it is compared with another (spec section 11.4): its latest setup that has syncs in use, fitted with the default
+    // priors so that no model is helped by what it carries.
+    private ModelSummary Summarise(IReadOnlyList<MeasurementRecord> records)
+    {
+        var used = records.Where(r => r.Inclusion == Inclusion.Included).GroupBy(r => r.FrameId)
+            .OrderBy(g => g.Min(r => r.Utc)).LastOrDefault()?.OrderBy(r => r.Utc).ToList();
+        if (used is null) return new ModelSummary(records.Count, 0, null, null, 0);
+        var declinations = used.Select(r => SkyPosition(r).Declination * 180 / Math.PI).ToList();
+        return new ModelSummary(records.Count, used.Count,
+            PointingFitter.Fit([.. used.Select(ToMeasurement)], _options.Fit with { LeaveOneOut = false }),
+            used[0].Utc, declinations.Max() - declinations.Min());
     }
 
     // CH and NP from the earlier setups of this model (spec section 11.2), worked out again only when the frame, the model or the
@@ -802,6 +830,7 @@ public sealed class PointingModelService : IDisposable
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
         _preFitRms = PreFit.Rms(data);
         _sessionsAgree = SessionsAgree();
+        _summaries = new Dictionary<Guid, ModelSummary>(_summaries) { [_model!.Id] = Summarise(_records) };
         RefreshHistory();
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
@@ -928,7 +957,7 @@ public sealed class PointingModelService : IDisposable
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, PermanentPier, _options.MeasurementTrust, isSuspect, _sessionsAgree), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
-            _model!.Id, _models, _deleted, _records.Count, Carried);
+            _model!.Id, _models, _deleted, _records.Count, Carried, _summaries);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

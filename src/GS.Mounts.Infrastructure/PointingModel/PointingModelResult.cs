@@ -42,13 +42,22 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="DeletedModels">The deleted ones that can still be brought back.</param>
 /// <param name="Measurements">Every sync in the active model's log, of every frame.</param>
 /// <param name="Carried">CH and NP taken from earlier setups as the fit's priors (spec section 11.2), or null.</param>
+/// <param name="Summaries">What each model is compared by, by its id.</param>
 /// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
     IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern,
-    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels, int Measurements, CarriedChNp? Carried);
+    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels, int Measurements, CarriedChNp? Carried, IReadOnlyDictionary<Guid, ModelSummary> Summaries);
+
+/// <summary>What one model is compared by.</summary>
+/// <param name="Syncs">Every sync in its log.</param>
+/// <param name="Included">Those in the fit of its latest setup.</param>
+/// <param name="Fit">That fit, or null with no sync in use.</param>
+/// <param name="FirstUtc">When that setup's first sync was taken.</param>
+/// <param name="DeclinationSpanDegrees">The span of declination on the sky its syncs cover.</param>
+public sealed record ModelSummary(int Syncs, int Included, PointingFitResult? Fit, DateTimeOffset? FirstUtc, double DeclinationSpanDegrees);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>
