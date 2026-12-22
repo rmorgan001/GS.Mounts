@@ -49,7 +49,7 @@ public sealed class SolutionLayoutTests
     {
         ["Core.Tests"] = ["Core"],
         ["Infrastructure.Tests"] = ["Infrastructure"],
-        ["Drivers.Tests"] = ["Drivers.Celestron", "Drivers.Simulator", "Drivers.SkyWatcher", "Infrastructure"],
+        ["Drivers.Tests"] = ["Drivers.Celestron", "Drivers.Simulator", "Drivers.SkyWatcher", "Infrastructure", "PointingModel"],
         // Added to the spec's three (decided 2026-11-27).
         ["LocalServer.Tests"] = ["LocalServer"]
     };

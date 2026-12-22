@@ -265,6 +265,48 @@ public sealed class MountSyncTests
         f.Tracking.ShouldBeFalse();
     }
 
+    [Fact]
+    public void A_half_done_sync_reports_the_rollback_so_the_writes_net_to_nothing_and_the_failure()
+    {
+        var f = new Fixture();
+        f.PointAt(2, 20);
+        var writes = new List<CounterWrite>();
+        var failed = new List<Axis>();
+        var captures = 0;
+        f.Sync.Counters.Written = writes.Add;
+        f.Sync.Counters.Failed = failed.Add;
+        f.Sync.Captured = _ => captures++;
+        f.Mount.SetFault = Axis.Axis2;
+
+        Should.Throw<IOException>(() => f.Sync.ToEquatorial(At(2.2, 22), Lst));
+
+        writes.Select(w => w.Axis).ShouldBe([Axis.Axis1, Axis.Axis1]);
+        (writes[0].StepsAfter - writes[0].StepsBefore + writes[1].StepsAfter - writes[1].StepsBefore).ShouldBe(0);
+        failed.ShouldBe([Axis.Axis2]);
+        captures.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_sync_reports_what_it_measured_once_the_counters_are_written()
+    {
+        var f = new Fixture();
+        f.PointAt(2, 20);
+        SyncCapture? seen = null;
+        f.Sync.Captured = c => seen = c;
+        var client = new EquatorialCoordinates(7, 21);
+
+        f.Sync.ToEquatorial(At(2.2, 22), Lst, client);
+
+        seen.ShouldNotBeNull();
+        seen.Client.ShouldBe(client);
+        seen.Topocentric.ShouldBe(At(2.2, 22));
+        seen.SiderealHours.ShouldBe(Lst);
+        seen.Flipped.ShouldBeFalse();
+        // The mount pointed at hour angle 2 h, declination 20; the target is at 2.2 h, 22.
+        seen.DeltaHourAngle.ShouldBe(-0.2 * 15 * Math.PI / 180, 1e-6);
+        seen.DeltaDeclination.ShouldBe(-2 * Math.PI / 180, 1e-6);
+    }
+
     // Mount angles (200, 150) and (-20, 150) are beyond the flip limits with the counterweight up.
     [Theory]
     [InlineData(51.5, 200, 30.0)]

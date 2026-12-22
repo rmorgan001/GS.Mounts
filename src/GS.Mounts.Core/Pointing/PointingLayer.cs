@@ -197,6 +197,8 @@ public sealed class PointingLayer : IDisposable
         _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
             options.SyncLimitDegrees, redefine: Redefine) { NoSyncPastMeridian = options.NoSyncPastMeridian };
+        _sync.Counters.Failed = axis => CounterWriteFailed?.Invoke(this, axis);
+        _sync.Captured = capture => SyncCaptured?.Invoke(this, capture with { Utc = _time.GetUtcNow() });
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
@@ -207,6 +209,33 @@ public sealed class PointingLayer : IDisposable
     /// must only queue it.
     /// </summary>
     public event EventHandler<LayerNote>? Noted;
+
+    /// <summary>
+    /// A position counter was written (sync, ReSync, auto home, the position set at connect), with the counts before and
+    /// after; for the pointing model's raw frame. Raised from the writing thread, which may hold a lock.
+    /// </summary>
+    public event EventHandler<CounterWrite>? CounterWritten
+    {
+        add
+        {
+            _counterWritten += value;
+            _sync.Counters.Written = write => _counterWritten?.Invoke(this, write);
+        }
+        remove
+        {
+            _counterWritten -= value;
+            // With nobody listening the writer need not read the counts before a write.
+            if (_counterWritten is null) _sync.Counters.Written = null;
+        }
+    }
+
+    private EventHandler<CounterWrite>? _counterWritten;
+
+    /// <summary>Writing a position counter threw, so the controller may have been written. Raised from the writing thread.</summary>
+    public event EventHandler<Axis>? CounterWriteFailed;
+
+    /// <summary>A sync to coordinates wrote the counters: what it measured. Raised from the syncing thread, which holds a lock.</summary>
+    public event EventHandler<SyncCapture>? SyncCaptured;
 
     /// <summary>The mount parked or unparked; the owner saves the state.</summary>
     public event EventHandler<bool>? ParkedChanged;
@@ -1788,7 +1817,7 @@ public sealed class PointingLayer : IDisposable
             var wasTracking = _tracking;
             try
             {
-                _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours);
+                _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours, position);
             }
             catch (Exception e) when (wasTracking && !_tracking)
             {
@@ -2294,8 +2323,10 @@ public sealed class PointingLayer : IDisposable
 
     private void SetPosition(AxisPosition at) => Redefine(() =>
     {
-        _mount.SetAxisPosition(Axis.Axis1, Steps(Axis.Axis1, at.Axis1Degrees));
-        _mount.SetAxisPosition(Axis.Axis2, Steps(Axis.Axis2, at.Axis2Degrees));
+        // The counts before are read only for a listener; nothing else changes.
+        var before = _sync.Counters.Watched ? _position() : (AxisPosition?)null;
+        _sync.Counters.Write(Axis.Axis1, at.Axis1Degrees, before?.Axis1Degrees);
+        _sync.Counters.Write(Axis.Axis2, at.Axis2Degrees, before?.Axis2Degrees);
     });
 
     // Writes the position counters. They are marked as changed even if the writing fails part of the way, and before
@@ -2318,9 +2349,6 @@ public sealed class PointingLayer : IDisposable
     {
         lock (_apply) Interlocked.Exchange(ref _positionsChangedAt, _time.GetTimestamp());
     }
-
-    private long Steps(Axis axis, double degrees) =>
-        (long)Math.Round(degrees / 360 * _mount.StepsPerRevolution(axis));
 
     // ---- Rules and conversions ---------------------------------------------------------------------------
 

@@ -687,7 +687,7 @@ Each step ends with its tests passing; the feature stays behind the server switc
 3. SVD solver and residuals; synthetic-data tests.
 4. Covariance, standard errors, correlations, rank, condition number, the three levels and term-set selection (section 6).
 5. Simulator pointing errors as real geometry (section 15), flexure-like term and refraction; synthetic datasets shared with GS.TestHarness.
-6. Capture in `MountSync.Apply` (the `current` reading), measurement records, per-slot worker and storage with versioning, atomic writes, validation and migration (sections 4, 10).
+6. Capture in `MountSync.Apply` (the `current` reading) — **hook built**: `PointingLayer.CounterWritten`, `CounterWriteFailed` and `SyncCaptured` events, the `CounterWriter` every counter write goes through, and `AxisGeometry.IsThroughPole`; measurement records, per-slot worker and storage with versioning, atomic writes, validation and migration (sections 4, 10).
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

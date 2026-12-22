@@ -50,11 +50,20 @@ public sealed class MountSync(
     // Further than a sync is expected to move either axis: GSServer's usual sync limit.
     private const double NearbyDegrees = 30;
 
+    /// <summary>Every write of an axis's position counter goes through this, so that the pointing model hears of it.</summary>
+    public CounterWriter Counters { get; } = new(mount);
+
+    /// <summary>A sync to coordinates wrote the counters: what it measured. Runs on the syncing thread, which may hold a lock.</summary>
+    public Action<SyncCapture>? Captured { get; set; }
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
     private readonly TimeSpan _stopTimeout = stopTimeout ?? TimeSpan.FromSeconds(5);
 
     /// <summary>Syncs to topocentric equatorial coordinates. Tracking must be on.</summary>
-    public void ToEquatorial(EquatorialCoordinates target, double localSiderealHours)
+    /// <param name="target">Where the mount is told it points.</param>
+    /// <param name="localSiderealHours">Local apparent sidereal time.</param>
+    /// <param name="client">The target as the client sent it, for <see cref="Captured"/>; the target itself if not given.</param>
+    public void ToEquatorial(EquatorialCoordinates target, double localSiderealHours, EquatorialCoordinates? client = null)
     {
         Require(target.RightAscensionHours, 0, 24, "Right ascension");
         Require(target.DeclinationDegrees, -90, 90, "Declination");
@@ -70,7 +79,10 @@ public sealed class MountSync(
             if (hourAngle < 0 != nowAngle < 0)
                 throw new SyncRefusedException("The position is on the other side of the meridian from where the mount points");
         }
-        Apply(geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), restoreTracking: true);
+        var capture = Captured is null
+            ? (Func<AxisPosition, SyncCapture>?)null
+            : current => Capture(current, target, client ?? target, localSiderealHours);
+        Apply(geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), restoreTracking: true, capture);
     }
 
     /// <summary>Syncs to horizontal coordinates. Tracking must be off.</summary>
@@ -84,7 +96,7 @@ public sealed class MountSync(
         Apply(geometry.PrimaryFromHorizontal(target), restoreTracking: false);
     }
 
-    private void Apply(AxisPosition primary, bool restoreTracking)
+    private void Apply(AxisPosition primary, bool restoreTracking, Func<AxisPosition, SyncCapture>? capture = null)
     {
         var current = position();
         var target = Nearby(primary, current)
@@ -104,18 +116,19 @@ public sealed class MountSync(
         var stopped = position();
         Redefine(() =>
         {
-            Set(Axis.Axis1, target.Axis1Degrees);
+            Counters.Write(Axis.Axis1, target.Axis1Degrees, stopped.Axis1Degrees);
             try
             {
-                Set(Axis.Axis2, target.Axis2Degrees);
+                Counters.Write(Axis.Axis2, target.Axis2Degrees, stopped.Axis2Degrees);
             }
             catch
             {
                 // One axis redefined and the other not would point nowhere real.
-                Set(Axis.Axis1, stopped.Axis1Degrees);
+                Counters.Write(Axis.Axis1, stopped.Axis1Degrees, target.Axis1Degrees);
                 throw;
             }
         });
+        if (capture is not null) Captured?.Invoke(capture(current));
         if (restoreTracking) setTracking(true);
     }
 
@@ -150,8 +163,25 @@ public sealed class MountSync(
         else redefine(write);
     }
 
-    private void Set(Axis axis, double degrees) =>
-        mount.SetAxisPosition(axis, (long)Math.Round(degrees / 360 * mount.StepsPerRevolution(axis)));
+    // The reading taken as the sync arrived against the target, in mechanical coordinates (spec section 2).
+    private SyncCapture Capture(
+        AxisPosition current, EquatorialCoordinates target, EquatorialCoordinates client, double localSiderealHours)
+    {
+        var app = geometry.MountToApp(current);
+        var flipped = geometry.IsThroughPole(app);
+        var reading = geometry.ToEquatorial(app, localSiderealHours);
+        const double Radians = Math.PI / 180;
+        var targetHour = SiderealTime.HourAngleHours(localSiderealHours, target.RightAscensionHours) * 15 * Radians;
+        var readingHour = SiderealTime.HourAngleHours(localSiderealHours, reading.RightAscensionHours) * 15 * Radians;
+        var targetDec = target.DeclinationDegrees * Radians;
+        var readingDec = reading.DeclinationDegrees * Radians;
+        var deltaHour = Math.Atan2(Math.Sin(readingHour - targetHour), Math.Cos(readingHour - targetHour));
+        return new SyncCapture(
+            default, localSiderealHours, client, target, app, geometry.SideOfPier(app), flipped,
+            flipped ? Math.Atan2(Math.Sin(targetHour + Math.PI), Math.Cos(targetHour + Math.PI)) : targetHour,
+            flipped ? Math.PI - targetDec : targetDec,
+            deltaHour, flipped ? targetDec - readingDec : readingDec - targetDec);
+    }
 
     private static double Apart(double a, double b) => Math.Abs(Angles.Normalize360(a - b + 180) - 180);
 

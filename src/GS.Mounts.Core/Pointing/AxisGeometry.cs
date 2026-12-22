@@ -138,6 +138,13 @@ public sealed class AxisGeometry(GeometryOptions options)
         return beforePole != flipped ? PierSide.East : PierSide.West;
     }
 
+    /// <summary>
+    /// True when the telescope points through the pole: an equatorial mount whose declination axis is beyond 90°. The
+    /// pointing model's flipped orientation. Never true for an altazimuth mount.
+    /// </summary>
+    public bool IsThroughPole(AxisPosition app) =>
+        options.Mode != AlignmentMode.AltAz && Math.Abs(Range180(app.Axis2Degrees)) > PoleEdge;
+
     /// <summary>True when mount angles lie where the mount may take either solution.</summary>
     public bool IsWithinFlipLimits(AxisPosition mount)
     {
