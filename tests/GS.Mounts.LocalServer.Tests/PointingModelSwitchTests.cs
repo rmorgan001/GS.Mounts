@@ -141,6 +141,22 @@ public sealed class PointingModelSwitchTests : IDisposable
     }
 
     [Fact]
+    public void The_overview_row_carries_the_pointing_model_only_while_there_is_one()
+    {
+        var directory = new SlotDirectory(_h.Slots, _h.Settings);
+        var telescope = Connected();
+        directory.Overview()[0].Pointing.ShouldBeNull();
+        telescope.Connected = false;
+
+        Switch(true);
+        var again = Connected();
+
+        directory.Overview()[0].Pointing.ShouldNotBeNull().Enabled.ShouldBeTrue();
+        directory.Overview()[1].Pointing.ShouldBeNull("a slot with no mount connected has no model");
+        GC.KeepAlive(again);
+    }
+
+    [Fact]
     public void Delete_all_points_with_nothing_saved_moves_nothing()
     {
         var directory = new SlotDirectory(_h.Slots, _h.Settings);

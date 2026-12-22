@@ -54,6 +54,14 @@ public static class PointingCardView
     public static string StatusClass(PointingModelState state) =>
         state.Suspect ? "suspect" : state.MeasurementTrusted ? "measurementtrusted" : state.PolarTrusted ? "polartrusted" : state.Fitted ? "fitted" : "collecting";
 
+    /// <summary>The words, as a key and its arguments, that say why the status is what it is: what to read beside the badge.</summary>
+    public static (string Key, object[] Args) ReasonKey(PointingModelState state) =>
+        state.Suspect ? (SuspectKey(state.SuspectReason), [])
+        : state.MeasurementTrusted ? ("PmMeasurementSuitable", [])
+        : state.PolarTrusted ? ("PmPolarSuitable", [])
+        : state.Fitted ? ("PmPolarNone", [])
+        : ("PmNeedsSyncs", [SyncsNeeded(state)]);
+
     /// <summary>The key of what one missing Polar Trusted condition needs.</summary>
     public static string MissingKey(string condition) => "PmNeeds" + condition;
 

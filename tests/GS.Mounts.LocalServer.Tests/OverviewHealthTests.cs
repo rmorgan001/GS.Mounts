@@ -67,11 +67,11 @@ public sealed class OverviewHealthTests : IDisposable
         Row(5, OverallHealth.Grey, "Not configured", driver: null)
     ];
 
-    private async Task<string> Page()
+    private async Task<string> Page(IReadOnlyList<SlotOverview>? rows = null)
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
-            port, new Rows(new SlotDirectory(_h.Slots, _h.Settings), All), _h.Monitor, new CircuitTracker(_h.Clock));
+            port, new Rows(new SlotDirectory(_h.Slots, _h.Settings), rows ?? All), _h.Monitor, new CircuitTracker(_h.Clock));
         using var client = new HttpClient { BaseAddress = host.Address };
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
         return Regex.Match(page, "<table class=\"overview\".*?</table>", RegexOptions.Singleline).Value;
@@ -82,6 +82,39 @@ public sealed class OverviewHealthTests : IDisposable
 
     private static string[] RowsOf(string table) =>
         [.. Regex.Matches(table, "<tr[ >].*?</tr>", RegexOptions.Singleline).Select(m => m.Value).Skip(1)];
+
+    [Fact]
+    public async Task With_no_pointing_model_running_the_table_has_no_pointing_column()
+    {
+        var table = await Page();
+
+        table.ShouldNotContain("overview-pointing");
+    }
+
+    [Fact]
+    public async Task A_mount_with_a_pointing_model_shows_its_status_badge_with_the_reason_to_hand_and_the_others_show_nothing()
+    {
+        var rows = new[]
+        {
+            All[0] with { Pointing = new PointingModelState { Enabled = true, Included = 2 } },
+            All[1] with { Pointing = new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true, MeasurementTrusted = true } },
+            All[2] with { Pointing = new PointingModelState { Enabled = true, Fitted = true, Suspect = true, SuspectReason = "Moved" } },
+            All[3]
+        };
+
+        var table = await Page(rows);
+
+        var cells = Regex.Matches(table, "<td class=\"overview-pointing\"[^>]*>.*?</td>", RegexOptions.Singleline).Select(m => m.Value).ToList();
+        cells.Count.ShouldBe(4);
+        Text(cells[0]).ShouldBe("Collecting");
+        cells[0].ShouldContain("pm-status collecting");
+        cells[0].ShouldContain("title=\"Needs 3 more syncs");
+        Text(cells[1]).ShouldBe("Measurement Trusted");
+        cells[1].ShouldContain("title=\"Suitable as a measurement");
+        Text(cells[2]).ShouldBe("Suspect");
+        cells[2].ShouldContain("pm-status suspect");
+        Text(cells[3]).ShouldBe("");
+    }
 
     [Fact]
     public async Task The_Overview_tour_explains_the_health_and_Last_Captured_cells_and_both_are_on_the_page()

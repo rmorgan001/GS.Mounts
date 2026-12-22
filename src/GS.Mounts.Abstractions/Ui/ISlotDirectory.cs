@@ -36,11 +36,12 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="PollStatus">What the poll rate check says.</param>
 /// <param name="ComClients">Connected ASCOM and API clients, the pages' own not counted.</param>
 /// <param name="Episodes">What the slot's health did since it was last cleared, or null if nothing did.</param>
+/// <param name="Pointing">The slot's pointing model as the card reads it, or null while there is none running.</param>
 public sealed record SlotOverview(
     int Slot, string DisplayName, string? DriverId, string? Port, LinkState Link, int Clients,
     double? PollsPerSecond, string? Fault, ControlMode ControlMode, MountHealth? Health = null, int OpenAlerts = 0,
     double? PollAchievedMs = null, double? PollTargetMs = null, HealthStatus PollStatus = HealthStatus.Unknown,
-    int ComClients = 0, HealthEpisodes? Episodes = null);
+    int ComClients = 0, HealthEpisodes? Episodes = null, PointingModelState? Pointing = null);
 
 /// <summary>One slot's health with the changes of the last hour.</summary>
 /// <param name="Current">The health now.</param>

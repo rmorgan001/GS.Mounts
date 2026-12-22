@@ -84,11 +84,18 @@
         </div>
     </div>
 }
+@{
+    var pointing = _view!.Slots.Any(s => s.Pointing is { Enabled: true });
+}
 <table class="overview">
     <thead>
         <tr>
             <th>@Text["Health"]</th><th>@Text["EpisodesHeading"]</th><th>@Text["ColumnMount"]</th><th>@Text["ColumnDetails"]</th>
             <th>@Text["Clients"]</th><th>@Text["PollRate"]</th>
+            @if (pointing)
+            {
+                <th>@Text["PointingModel"]</th>
+            }
         </tr>
     </thead>
     <tbody>
@@ -136,6 +143,16 @@
                 <td>@Details(slot)</td>
                 <td>@slot.ComClients</td>
                 <td class="poll poll-@slot.PollStatus">@Poll(slot)</td>
+                @if (pointing)
+                {
+                    @* The model's status with the reason to hand, for a mount that has a model running; nothing for the rest. *@
+                    <td class="overview-pointing" title="@(slot.Pointing is { Enabled: true } p ? ReasonText(p) : null)">
+                        @if (slot.Pointing is { Enabled: true } model)
+                        {
+                            <span class="pm-status @PointingCardView.StatusClass(model)">@Text[PointingCardView.StatusKey(model)]</span>
+                        }
+                    </td>
+                }
             </tr>
         }
     </tbody>
@@ -169,6 +186,12 @@
     private GS.Mounts.Abstractions.Ui.ISupport? _support;
     private bool _checking, _popover, _packing;
     private string? _packageMade, _packageError;
+
+    private string ReasonText(GS.Mounts.Abstractions.Ui.PointingModelState state)
+    {
+        var (key, args) = PointingCardView.ReasonKey(state);
+        return Text[key, args];
+    }
 
     // The release's page on GitHub; anything else the network might have sent is not made a link.
     private static string? ReleasePage(GS.Mounts.Abstractions.Updates.UpdateRelease release) =>

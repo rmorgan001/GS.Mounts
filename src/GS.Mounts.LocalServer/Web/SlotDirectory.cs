@@ -90,6 +90,8 @@ public sealed class SlotDirectory(
             session.Slot, slot.DisplayName, slot.IsConfigured ? slot.DriverId : null, port,
             mount?.Link.State ?? LinkState.Disconnected, session.ClientCount, mount?.State.PollsPerSecond,
             mount?.Layer.Fault, slot.ControlMode, health, session.OpenAlerts, polls?.AchievedMs, polls?.TargetMs,
-            pollStatus, session.ComClientCount, session.Episodes);
+            pollStatus, session.ComClientCount, session.Episodes,
+            // Only while a model runs: reading it builds the whole card's state.
+            mount?.PointingModel is null ? null : Panel(session.Slot).ReadPointingModel());
     }
 }
