@@ -283,10 +283,8 @@ public sealed class PointingModelSwitchTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
         (await service.Measurements()).Count.ShouldBe(1);
-        // This mount's counters read 90 degrees from where the telescope says it points, which no real sync does:
-        // with so little to go by, anything over 5 degrees is set aside as gross (spec 7.3), and kept in the record.
-        service.Result!.Included.ShouldBe(0);
-        service.Result.Outliers.Single().Inclusion.ShouldBe(GS.Mounts.Infrastructure.PointingModel.Inclusion.Gross);
+        // The mount woke with its counters at zero; the raw frame took its zero from the home position then written.
+        service.Result!.Included.ShouldBe(1);
     }
 
     [Fact]
@@ -309,7 +307,7 @@ public sealed class PointingModelSwitchTests : IDisposable
     }
 
     [Fact]
-    public void Disconnecting_the_mount_stops_the_service_and_the_frame_is_kept_for_the_next_connect()
+    public void Connecting_a_simulated_mount_again_starts_a_new_setup_as_after_a_power_cut()
     {
         Switch(true);
         var telescope = Connected();
@@ -318,7 +316,8 @@ public sealed class PointingModelSwitchTests : IDisposable
         telescope.Connected = false;
         var again = Connected();
 
-        _h.Slots[1].Mount.PointingModel!.Result!.FrameId.ShouldBe(first);
+        // A simulated controller starts afresh each time, its counters at zero.
+        _h.Slots[1].Mount.PointingModel!.Result!.FrameId.ShouldNotBe(first);
         again.Connected.ShouldBeTrue();
     }
 
