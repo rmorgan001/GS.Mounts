@@ -187,6 +187,11 @@ const CARDINALS = [
     { letter: 'W', bearing: 270, role: 'text' }
 ];
 
+// The polar error overlay: the two lines run this far (scene units) from where the polar axis crosses the Dec axis, as thick as this.
+const POLAR_LINE_LENGTH = 9;
+const POLAR_LINE_RADIUS = 0.05;
+const POLAR_LABEL_WIDTH = 6;
+
 // Highest pixel density drawn at: sharp on high-DPI screens (Retina, 150% Windows scaling) without
 // paying for 3x or 4x phone screens.
 const MAX_PIXEL_RATIO = 2;
@@ -446,6 +451,7 @@ class TelescopeViewer {
         this.hemi.groundColor = window.BABYLON.Color3.FromHexString(hexOf(this.palette.raised));
         this.paintGrid(this.groundSolid);
         this.paintCardinals();
+        this.drawPolarError();
         this.setHemisphere(this.northern);
         const spec = this.backgroundSpec;
         const panorama = spec && !(typeof spec === 'object' && (spec.flat || spec.generated));
@@ -728,6 +734,8 @@ class TelescopeViewer {
         const centre = B.Vector3.TransformCoordinates(helix, this.root.getWorldMatrix());
         this.mountCentre = centre;
         this.centreOtaBottom = otaBottom;
+        this.lastMount = mount;
+        this.drawPolarError();
         // Only a view still looking where it was last aimed: one the user has panned, or has saved (setCamera or
         // getCamera), keeps its own target.
         const c = this.camera, moved = this.lastAim && B.Vector3.Distance(c.target, this.lastAim) > 1e-6;
@@ -1029,6 +1037,95 @@ class TelescopeViewer {
     setCardinalSize(key) {
         this.cardinalSize = CARDINAL_SIZES[key] ?? CARDINAL_SIZES.large;
         this.placeCardinals();
+    }
+
+    /**
+     * Draws, or clears, the two lines of the polar error (spec 13, part 9): the true pole and the mount's polar axis, which is
+     * tilted from it by the error and so is the line to turn towards the true one. The error is a few arcminutes, which no one
+     * could see, so the tilt drawn is `scale` times larger; the labels say so.
+     * data: { east, high (arcseconds: the mount's pole east of, and above, the true pole), scale, poleLabel, axisLabel } or null for none.
+     */
+    setPolarError(data) {
+        this.polarData = data || null;
+        this.drawPolarError();
+    }
+
+    drawPolarError() {
+        const B = window.BABYLON;
+        for (const node of this.polarNodes || []) node.dispose(false, true);
+        this.polarNodes = [];
+        const data = this.polarData, mount = this.lastMount;
+        if (!data || !mount || (mount.mode ?? 2) === 0 || !this.root) {
+            this.requestRender();
+            return;
+        }
+
+        // The compass puts the pole the polar axis points to along scene +Z, and east along -X (+X in the south).
+        const lat = rad(Math.abs(mount.latitude ?? 0));
+        const pole = new B.Vector3(0, Math.sin(lat), Math.cos(lat));
+        const east = new B.Vector3(this.northern ? -1 : 1, 0, 0);
+        const zenith = new B.Vector3(0, Math.cos(lat), -Math.sin(lat));
+        const arc = rad(1 / 3600);
+        const tilt = east.scale(data.east * arc * data.scale).add(zenith.scale(data.high * arc * data.scale));
+        const axis = pole.add(tilt).normalize();
+
+        let helix;
+        if (this.assembly) helix = new B.Vector3(0, 0, this.assemblyAt.top + this.assemblyAt.hinge).scale(ASSEMBLY_SCALE);
+        else helix = new B.Vector3(0, (mount.mode ?? 2) === 2 ? -102 : 0, ROTATION_CENTRE_Z);
+        this.root.computeWorldMatrix(true);
+        const origin = B.Vector3.TransformCoordinates(helix, this.root.getWorldMatrix());
+
+        this.polarNodes.push(...this.polarLine('PolarTruePole', origin, pole, this.palette.accent, data.poleLabel, 1));
+        this.polarNodes.push(...this.polarLine('PolarMountAxis', origin, axis, this.palette.red, data.axisLabel, -1));
+        this.requestRender();
+    }
+
+    /** One line from the origin along a direction, with its label above (1) or below (-1) its tip. */
+    polarLine(name, origin, direction, colour, label, side) {
+        const B = window.BABYLON;
+        const scene = this.scene;
+        const tube = B.MeshBuilder.CreateCylinder(name, { height: POLAR_LINE_LENGTH, diameter: POLAR_LINE_RADIUS * 2, tessellation: 8 }, scene);
+        const up = B.Vector3.Up();
+        const about = B.Vector3.Cross(up, direction);
+        tube.rotationQuaternion = about.length() < 1e-9
+            ? B.Quaternion.Identity()
+            : B.Quaternion.RotationAxis(about.normalize(), Math.acos(Math.min(1, Math.max(-1, B.Vector3.Dot(up, direction)))));
+        tube.position = origin.add(direction.scale(POLAR_LINE_LENGTH / 2));
+        const material = new B.StandardMaterial(name, scene);
+        material.disableLighting = true;
+        material.emissiveColor = B.Color3.FromHexString(hexOf(colour));
+        tube.material = material;
+        tube.isPickable = false;
+
+        const px = { width: 768, height: 128 };
+        const texture = new B.DynamicTexture(name + 'Label', px, scene, true);
+        const ctx = texture.getContext();
+        ctx.clearRect(0, 0, px.width, px.height);
+        ctx.font = `600 ${Math.round(px.height * 0.5)}px Barlow, "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = px.height * 0.1;
+        ctx.strokeStyle = rgba(this.palette.sky, 0.85);
+        ctx.strokeText(label || '', px.width / 2, px.height / 2);
+        ctx.fillStyle = rgba(colour);
+        ctx.fillText(label || '', px.width / 2, px.height / 2);
+        texture.hasAlpha = true;
+        texture.update();
+        const labelMaterial = new B.StandardMaterial(name + 'Label', scene);
+        labelMaterial.diffuseTexture = texture;
+        labelMaterial.useAlphaFromDiffuseTexture = true;
+        labelMaterial.disableLighting = true;
+        labelMaterial.emissiveColor = new B.Color3(1, 1, 1);
+        labelMaterial.specularColor = new B.Color3(0, 0, 0);
+        labelMaterial.backFaceCulling = false;
+        const plane = B.MeshBuilder.CreateGround(name + 'Label', { width: POLAR_LABEL_WIDTH, height: POLAR_LABEL_WIDTH * px.height / px.width }, scene);
+        plane.rotation.x = -Math.PI / 2;
+        plane.bakeCurrentTransformIntoVertices();
+        plane.material = labelMaterial;
+        plane.billboardMode = B.TransformNode.BILLBOARDMODE_ALL;
+        plane.isPickable = false;
+        plane.position = origin.add(direction.scale(POLAR_LINE_LENGTH + 0.4)).add(new B.Vector3(0, side * 0.9, 0));
+        return [tube, plane];
     }
 
     /** Shows or hides the distant N E S W letters. */
@@ -2355,6 +2452,11 @@ export function setBackground(viewer, url) {
 
 export function setGrid(viewer, visible) {
     viewer.setGrid(visible);
+}
+
+/** data: as for the viewer's setPolarError, or null to clear the overlay. */
+export function setPolarError(viewer, data) {
+    viewer.setPolarError(data);
 }
 
 export function setCardinals(viewer, visible) {

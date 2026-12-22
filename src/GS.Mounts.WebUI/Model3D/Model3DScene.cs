@@ -14,10 +14,19 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.Model3D;
+
+/// <summary>The polar error overlay as the viewer is told it (spec section 13, part 9).</summary>
+/// <param name="East">How far east of the true pole the mount's pole is, arcseconds.</param>
+/// <param name="High">How far above it, arcseconds.</param>
+/// <param name="Scale">How many times larger the tilt is drawn than it is.</param>
+/// <param name="PoleLabel">The true pole's label.</param>
+/// <param name="AxisLabel">The mount's polar axis's label.</param>
+public sealed record Model3DPolar(double East, double High, double Scale, string PoleLabel, string AxisLabel);
 
 /// <summary>A background of the 3D view.</summary>
 /// <param name="Key">Its saved key, one of <see cref="Model3DSettings.Backgrounds"/>.</param>
@@ -30,6 +39,30 @@ public sealed record Model3DBackground(string Key, string? File);
 /// </summary>
 public static class Model3DScene
 {
+    /// <summary>The most the polar error is magnified when drawn: one arcminute is drawn as one degree.</summary>
+    public const double PolarMagnification = 60;
+
+    /// <summary>The widest angle the tilt is drawn at, degrees, whatever the error.</summary>
+    public const double PolarMaxDrawnDegrees = 25;
+
+    /// <summary>How many times larger than it is the polar error is drawn: 60 times, less when that would be a wide angle.</summary>
+    public static double PolarScale(PolarErrorState error) =>
+        error.TotalArcsec <= 0 ? PolarMagnification : Math.Min(PolarMagnification, PolarMaxDrawnDegrees * 3600 / error.TotalArcsec);
+
+    /// <summary>What the viewer is told of the polar error, or null when none is to be drawn (not asked for, not determined or an Alt-Az mount, which has no polar axis).</summary>
+    /// <param name="error">The mount's polar error, or null when not determined.</param>
+    /// <param name="settings">The choices.</param>
+    /// <param name="mode">The mount's arrangement.</param>
+    /// <param name="poleLabel">The true pole's label.</param>
+    /// <param name="axisLabel">The label of the mount's axis, from the size of the error and how much larger it is drawn.</param>
+    public static Model3DPolar? Polar(
+        PolarErrorState? error, Model3DSettings settings, AlignmentMode mode, string poleLabel, Func<PolarErrorState, double, string> axisLabel)
+    {
+        if (error is null || !settings.ShowPolarError || mode == AlignmentMode.AltAz) return null;
+        var scale = PolarScale(error);
+        return new Model3DPolar(error.EastArcsec, error.HighArcsec, scale, poleLabel, axisLabel(error, scale));
+    }
+
     /// <summary>Where the viewer's files are served from.</summary>
     public const string Folder = "/_content/GS.Mounts.WebUI/model3d/";
 

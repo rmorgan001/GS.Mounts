@@ -182,6 +182,9 @@ public sealed record Model3DSettings
     /// <summary>Show large N E S W letters far out.</summary>
     public bool Cardinals { get; init; }
 
+    /// <summary>Draw the true pole and the mount's polar axis as two lines, once the pointing model has determined the polar error.</summary>
+    public bool ShowPolarError { get; init; } = true;
+
     /// <summary>The size of those letters.</summary>
     public LetterSize LetterSize { get; init; } = LetterSize.Large;
 

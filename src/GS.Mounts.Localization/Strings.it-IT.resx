@@ -375,6 +375,10 @@ Fermare le montature e uscire?</value></data>
   <data name="Model3DHeading" xml:space="preserve"><value>Direzione bussola</value></data>
   <data name="Model3DHeadingTip" xml:space="preserve"><value>Dove è rivolta la fotocamera (rilevamento bussola); la punta rossa indica il nord. Fai clic per ruotare la vista verso nord (verso sud nell'emisfero sud).</value></data>
   <data name="Model3DCardinals" xml:space="preserve"><value>N E S O in lontananza</value></data>
+  <data name="Model3DPolarError" xml:space="preserve"><value>Linee dell’errore polare</value></data>
+  <data name="TipModel3DPolarError" xml:space="preserve"><value>Quando il modello di puntamento ha misurato quanto l’asse polare della montatura dista dal vero polo, i due vengono disegnati come linee. L’inclinazione è disegnata molto più grande di quanto sia, per vederla; l’etichetta dice di quanto.</value></data>
+  <data name="Model3DPolarPole" xml:space="preserve"><value>Vero polo</value></data>
+  <data name="Model3DPolarAxis" xml:space="preserve"><value>Asse della montatura, scarto di {0} (disegnato {1}× più grande)</value></data>
   <data name="Model3DLetterSize" xml:space="preserve"><value>Dimensione delle lettere N E S O in lontananza</value></data>
   <data name="Model3DLettersSmall" xml:space="preserve"><value>Piccole</value></data>
   <data name="Model3DLettersMedium" xml:space="preserve"><value>Medie</value></data>

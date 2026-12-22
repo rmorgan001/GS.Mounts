@@ -354,6 +354,12 @@ public interface IMountPanel
     /// <summary>The pointing model as its card shows it; <see cref="PointingModelState.Off"/> while the server's switch is off.</summary>
     PointingModelState ReadPointingModel() => PointingModelState.Off;
 
+    /// <summary>
+    /// The mount's polar error as the pointing model has it, for the 3D view: null unless MA and ME are both determined. A light read, since
+    /// the 3D view asks each time it draws.
+    /// </summary>
+    PolarErrorState? ReadPolarError() => null;
+
     /// <summary>The pole was adjusted by hand: the pointing model starts a new frame, since MA and ME have changed.</summary>
     void PointingPoleAdjusted() { }
 

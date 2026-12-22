@@ -375,6 +375,10 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DHeading" xml:space="preserve"><value>Compass heading</value></data>
   <data name="Model3DHeadingTip" xml:space="preserve"><value>Which way the camera is facing (compass bearing); the red tip points north. Click to turn the view to face north (south in the southern hemisphere).</value></data>
   <data name="Model3DCardinals" xml:space="preserve"><value>Distant N E S W</value></data>
+  <data name="Model3DPolarError" xml:space="preserve"><value>Polar error lines</value></data>
+  <data name="TipModel3DPolarError" xml:space="preserve"><value>Once the pointing model has measured how far the mount’s polar axis is from the true pole, draw both as lines. The tilt is drawn much larger than it is, so that it can be seen; the label says by how much.</value></data>
+  <data name="Model3DPolarPole" xml:space="preserve"><value>True pole</value></data>
+  <data name="Model3DPolarAxis" xml:space="preserve"><value>Mount axis, {0} off (drawn {1}× larger)</value></data>
   <data name="Model3DLetterSize" xml:space="preserve"><value>Size of the distant N E S W letters</value></data>
   <data name="Model3DLettersSmall" xml:space="preserve"><value>Small</value></data>
   <data name="Model3DLettersMedium" xml:space="preserve"><value>Medium</value></data>

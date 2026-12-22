@@ -375,6 +375,10 @@ Arrêter les montures et quitter ?</value></data>
   <data name="Model3DHeading" xml:space="preserve"><value>Cap de la boussole</value></data>
   <data name="Model3DHeadingTip" xml:space="preserve"><value>Direction de la caméra (cap de la boussole) ; la pointe rouge indique le nord. Cliquez pour tourner la vue vers le nord (vers le sud dans l'hémisphère sud).</value></data>
   <data name="Model3DCardinals" xml:space="preserve"><value>N E S O au loin</value></data>
+  <data name="Model3DPolarError" xml:space="preserve"><value>Lignes de l’erreur polaire</value></data>
+  <data name="TipModel3DPolarError" xml:space="preserve"><value>Une fois que le modèle de pointage a mesuré l’écart entre l’axe polaire de la monture et le vrai pôle, les deux sont tracés en lignes. L’inclinaison est dessinée bien plus grande qu’elle n’est, pour être visible ; l’étiquette dit de combien.</value></data>
+  <data name="Model3DPolarPole" xml:space="preserve"><value>Vrai pôle</value></data>
+  <data name="Model3DPolarAxis" xml:space="preserve"><value>Axe de la monture, écart de {0} (dessiné {1}× plus grand)</value></data>
   <data name="Model3DLetterSize" xml:space="preserve"><value>Taille des lettres N E S O au loin</value></data>
   <data name="Model3DLettersSmall" xml:space="preserve"><value>Petite</value></data>
   <data name="Model3DLettersMedium" xml:space="preserve"><value>Moyenne</value></data>

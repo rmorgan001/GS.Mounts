@@ -291,7 +291,9 @@
                     ? (new AxisPosition(now.Axis1.Degrees, now.Axis2.Degrees), now.SideOfPier)
                     : null,
                 _home, _heading, _panel,
-                State.NorthernDeclinationMirrored);
+                State.NorthernDeclinationMirrored,
+                Model3DScene.Polar(View.PolarError, Settings, Mode, Text["Model3DPolarPole"].Value,
+                    (error, scale) => Text["Model3DPolarAxis", PointingCardView.Angle(error.TotalArcsec), scale.ToString("0", System.Globalization.CultureInfo.CurrentCulture)].Value));
         }
         catch (JSDisconnectedException)
         {

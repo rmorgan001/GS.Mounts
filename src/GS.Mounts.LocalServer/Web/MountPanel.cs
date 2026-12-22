@@ -252,6 +252,14 @@ public sealed class MountPanel(
         session.Drift.Stop();
     }
 
+    public PolarErrorState? ReadPolarError()
+    {
+        if (session.ActiveOrNull?.PointingModel?.Result?.Fit is not { } fit || fit.Status != PointingModel.Models.FitStatus.Fitted) return null;
+        // MA and ME, both determined with an error to quote (the card's rule for saying the polar error at all).
+        if (!fit.Determined[4] || !fit.Determined[5] || !double.IsFinite(fit.StandardErrors[4]) || !double.IsFinite(fit.StandardErrors[5])) return null;
+        return new PolarErrorState(fit.Terms[4], fit.Terms[5]);
+    }
+
     public PointingModelState ReadPointingModel()
     {
         if (session.ActiveOrNull?.PointingModel?.Result is not { } result) return PointingModelState.Off;

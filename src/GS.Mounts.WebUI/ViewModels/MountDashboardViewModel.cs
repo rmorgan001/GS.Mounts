@@ -73,6 +73,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         _state = panel.Read();
     }
 
+    /// <summary>The mount's polar error from the pointing model, or null when it is not determined; asked for each time the 3D view draws.</summary>
+    public PolarErrorState? PolarError => _panel.ReadPolarError();
+
     public MountPanelState State
     {
         get => _state;

@@ -375,6 +375,10 @@
   <data name="Model3DHeading" xml:space="preserve"><value>罗盘方位</value></data>
   <data name="Model3DHeadingTip" xml:space="preserve"><value>相机朝向（罗盘方位角）；红色指针尖指向北方。点击可将视图转向北方（南半球则转向南方）。</value></data>
   <data name="Model3DCardinals" xml:space="preserve"><value>远处的东南西北</value></data>
+  <data name="Model3DPolarError" xml:space="preserve"><value>极轴误差线</value></data>
+  <data name="TipModel3DPolarError" xml:space="preserve"><value>指向模型测出赤道仪极轴与真极点的偏差后，把两者画成线。倾斜会被画得比实际大很多以便看见，标签会注明放大倍数。</value></data>
+  <data name="Model3DPolarPole" xml:space="preserve"><value>真极点</value></data>
+  <data name="Model3DPolarAxis" xml:space="preserve"><value>赤道仪轴，偏差 {0}（放大 {1} 倍绘制）</value></data>
   <data name="Model3DLetterSize" xml:space="preserve"><value>远处东南西北字母的大小</value></data>
   <data name="Model3DLettersSmall" xml:space="preserve"><value>小</value></data>
   <data name="Model3DLettersMedium" xml:space="preserve"><value>中</value></data>

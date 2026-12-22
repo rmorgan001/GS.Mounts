@@ -89,6 +89,9 @@
     <FieldHelp About="@(Text["Model3DCardinals"])" Note="@Text["TipModel3DCardinals"]">
         <label class="check"><input type="checkbox" checked="@Settings.Cardinals" @onchange="e => Change(s => s with { Cardinals = e.Value is true })" /> @Text["Model3DCardinals"]</label>
     </FieldHelp>
+    <FieldHelp About="@(Text["Model3DPolarError"])" Note="@Text["TipModel3DPolarError"]">
+        <label class="check"><input type="checkbox" checked="@Settings.ShowPolarError" @onchange="e => Change(s => s with { ShowPolarError = e.Value is true })" /> @Text["Model3DPolarError"]</label>
+    </FieldHelp>
     <FieldHelp About="@(Text["Model3DLetterSize"])" Note="@Text["TipModel3DLetterSize"]">
         <label>@Text["Model3DLetterSize"]
             <select value="@Settings.LetterSize" disabled="@(!Settings.Cardinals)"

@@ -55,6 +55,7 @@ public sealed class Model3DSync(
     private double _latitude = latitude;
     private string? _loadedKey;
     private (double X, double Y, double Z, double YCentre)? _pose;
+    private Model3DPolar? _polar;
     // What was last asked for and did not work, so that it is not asked again at once.
     private (Model3DSettings Settings, AlignmentMode Mode, double Latitude) _asked;
     private DateTime? _failedAt;
@@ -79,10 +80,11 @@ public sealed class Model3DSync(
     /// <param name="heading">The compass element, as the viewer takes it.</param>
     /// <param name="panel">The coordinates panel's element, used when the choices put one there.</param>
     /// <param name="northernDeclinationMirrored">The mount counts its declination axis the other way.</param>
+    /// <param name="polar">The polar error overlay to draw, or null for none.</param>
     public async Task Apply(
         Model3DSettings chosen, AlignmentMode arrangement, double at, (AxisPosition Axes, PierSide Side)? position,
         AxisPosition? home, object? heading, object? panel = null,
-        bool northernDeclinationMirrored = false)
+        bool northernDeclinationMirrored = false, Model3DPolar? polar = null)
     {
         var asking = (chosen, arrangement, at);
         if (_failedAt is { } failed && asking == _asked && now() - failed < RetryAfter) return;
@@ -145,6 +147,13 @@ public sealed class Model3DSync(
             await viewer.Pose(pose.X, pose.Y, pose.Z, pose.YCentre);
             _pose = pose;
         }
+        // After the model is placed: the viewer works the lines out from where its polar axis is.
+        if (polar != _polar)
+        {
+            await viewer.Call("setPolarError", polar);
+            _polar = polar;
+        }
+
         (Failure, _failedAt, Loaded) = (null, null, true);
     }
 

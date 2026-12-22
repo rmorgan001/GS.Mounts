@@ -103,6 +103,7 @@ public sealed class PointingModelCardTests : IDisposable
         _h.Slots[1].Connect(1);
 
         Panel().ReadPointingModel().Enabled.ShouldBeFalse();
+        Panel().ReadPolarError().ShouldBeNull("with the model off there is no polar error to draw");
     }
 
     [Fact]
@@ -209,6 +210,7 @@ public sealed class PointingModelCardTests : IDisposable
         var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=polar"));
 
         model.Included.ShouldBe(7);
+        Panel().ReadPolarError().ShouldBeNull("seven syncs from one patch of sky do not determine MA and ME");
         model.Terms.Select(t => t.Name).ShouldBe(["IH", "ID", "CH", "NP", "MA", "ME"]);
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");

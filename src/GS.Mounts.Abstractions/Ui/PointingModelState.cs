@@ -57,6 +57,15 @@ public sealed record NextSyncState(double HourAngleHours, double DeclinationDegr
 /// <param name="ResidualDecArcsec">What the model leaves over towards the north, arcseconds, or null before there is a fit.</param>
 public sealed record SkyPointState(Guid Id, string Kind, double HourAngleHours, double DeclinationDegrees, double? ResidualRaArcsec, double? ResidualDecArcsec);
 
+/// <summary>The mount's polar error: where its pole is against the true pole (spec section 2).</summary>
+/// <param name="EastArcsec">How far east of the true pole (negative: west), arcseconds.</param>
+/// <param name="HighArcsec">How far above it (negative: below), arcseconds.</param>
+public sealed record PolarErrorState(double EastArcsec, double HighArcsec)
+{
+    /// <summary>The angle between the two poles, arcseconds.</summary>
+    public double TotalArcsec => Math.Sqrt(EastArcsec * EastArcsec + HighArcsec * HighArcsec);
+}
+
 /// <summary>One frame of the model for the history and compare views (spec section 12.2).</summary>
 /// <param name="Number">1 for the oldest.</param>
 /// <param name="Current">The frame the mount is in now.</param>
