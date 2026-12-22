@@ -2179,7 +2179,7 @@
   <data name="TourMountConnectTitle" xml:space="preserve"><value>连接</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>连接或断开这台赤道仪。数字表示有多少个程序在使用它。</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>标签页</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>主页、曲线图、快门、3D、PEC、设置和统计。赤道仪连接之前，只能打开设置。</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>主页、曲线图、快门、3D、PEC、极轴、指向点、设置和统计。赤道仪连接之前，只能打开设置。</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>操作</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>赤道仪的命令：GoTo、停放和解除停放、寻找原点、跟踪、螺旋搜索、重新同步以及停止。当这台赤道仪无法执行时，按钮会变灰。</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>手控器</value></data>
@@ -2767,7 +2767,7 @@
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>提示和按键</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC 和极轴。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>为这台赤道仪开启语音播报，可设置每条播报前的前缀、要播报的类型，以及声音和音量。“试听语音”会朗读一个示例。</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>限位</value></data>

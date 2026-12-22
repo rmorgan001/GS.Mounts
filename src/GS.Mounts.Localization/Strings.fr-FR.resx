@@ -2179,7 +2179,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connecter</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Connecte ou déconnecte cette monture. Le nombre indique combien de programmes l’utilisent.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Onglets</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Principal, Tracés, Snap, 3D, PEC, Configuration et Statistiques. Tant que la monture n’est pas connectée, seul Configuration est ouvert.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Principal, Tracés, Snap, 3D, PEC, Polaire, Points, Configuration et Statistiques. Tant que la monture n’est pas connectée, seul Configuration est ouvert.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Commandes</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>Les commandes de la monture : GoTo, Parquer et Déparquer, Chercher l’origine, suivi, Recherche en spirale, Resynchroniser et arrêt. Un bouton est grisé quand cette monture ne peut pas le faire.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Raquette de commande</value></data>
@@ -2767,7 +2767,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Confirmations et touches</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>S’il faut demander avant de garer ou de chercher le point d’origine, s’il faut interroger sur la position d’origine à la connexion, si les touches de direction sont désactivées pendant un pointage, et la fréquence de mise à jour de la position alt-az.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Onglets visibles</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Tracés, Snap, 3D, Statistiques, PEC et Polaire. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Tracés, Snap, 3D, Statistiques, PEC, Polaire et Points. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voix</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Active les annonces vocales pour cette monture, avec le préfixe de chaque annonce, les types d’annonces à faire, la voix et son volume. « Tester la voix » dit un exemple.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limites</value></data>

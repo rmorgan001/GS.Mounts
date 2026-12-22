@@ -2179,7 +2179,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connetti</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Collega o scollega questa montatura. Il numero indica quanti programmi la usano.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Schede</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Principale, Grafici, Snap, 3D, PEC, Configurazione e Statistiche. Finché la montatura non è collegata, è aperta solo Configurazione.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Principale, Grafici, Snap, 3D, PEC, Polare, Punti, Configurazione e Statistiche. Finché la montatura non è collegata, è aperta solo Configurazione.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Azioni</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>I comandi della montatura: GoTo, Parcheggia e Togli dal parcheggio, Trova posizione iniziale, inseguimento, Ricerca a spirale, Risincronizza e arresto. Un pulsante è grigio quando questa montatura non può eseguirlo.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Pulsantiera</value></data>
@@ -2767,7 +2767,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Conferme e tasti</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Se chiedere conferma prima di parcheggiare o cercare la posizione iniziale, se chiedere della posizione iniziale al collegamento, se i tasti direzionali si disattivano durante un puntamento, e ogni quanto si aggiorna la posizione altazimutale.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Schede visibili</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, 3D, Statistiche, PEC e Polare. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, 3D, Statistiche, PEC, Polare e Punti. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voce</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Attiva gli annunci vocali per questa montatura, con le parole da dire prima di ciascuno, quali tipi di annuncio fare, la voce e il suo volume. «Prova la voce» pronuncia un esempio.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limiti</value></data>

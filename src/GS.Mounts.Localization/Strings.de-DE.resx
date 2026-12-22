@@ -2179,7 +2179,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Verbinden</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Verbindet diese Montierung oder trennt sie. Die Zahl zeigt, wie viele Programme sie nutzen.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Reiter</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Plots, Snap, 3D, PEC, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Übersicht, Plots, Snap, 3D, PEC, Polar, Punkte, Einrichtung und Statistik. Solange die Montierung nicht verbunden ist, steht nur Einrichtung offen.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Aktionen</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>Die Befehle der Montierung: GoTo, Parken und Entparken, Ausgangsposition suchen, Nachführung, Spiralsuche, Neu abgleichen und Stopp. Eine Schaltfläche ist grau, wenn diese Montierung den Befehl nicht ausführen kann.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2767,7 +2767,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Rückfragen und Tasten</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Ob vor dem Parken oder der Suche nach Home nachgefragt wird, ob beim Verbinden nach der Home-Position gefragt wird, ob die Richtungstasten während einer Zielfahrt gesperrt sind, und wie oft die Alt-Az-Position aktualisiert wird.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Sichtbare Reiter</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC und Polar. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC, Polar und Punkte. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Sprache</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Schaltet gesprochene Ansagen für diese Montierung ein, mit dem Wort vor jeder Ansage, den Arten von Ansagen sowie der Stimme und ihrer Lautstärke. „Stimme testen“ spricht ein Beispiel.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Grenzen</value></data>

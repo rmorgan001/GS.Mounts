@@ -2179,7 +2179,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourMountConnectTitle" xml:space="preserve"><value>Connect</value></data>
   <data name="TourMountConnectBody" xml:space="preserve"><value>Connects or disconnects this mount. The count shows how many programs are using it.</value></data>
   <data name="TourMountTabsTitle" xml:space="preserve"><value>Tabs</value></data>
-  <data name="TourMountTabsBody" xml:space="preserve"><value>Main, Plots, Snap, 3D, PEC, Setup and Stats. Until the mount is connected, only Setup is open.</value></data>
+  <data name="TourMountTabsBody" xml:space="preserve"><value>Main, Plots, Snap, 3D, PEC, Polar, Points, Setup and Stats. Until the mount is connected, only Setup is open.</value></data>
   <data name="TourMountActionsTitle" xml:space="preserve"><value>Actions</value></data>
   <data name="TourMountActionsBody" xml:space="preserve"><value>The mount’s commands: GoTo, Park and Unpark, Find home, tracking, Spiral search, ReSync and stop. A button is greyed out when this mount cannot do it.</value></data>
   <data name="TourMountHandTitle" xml:space="preserve"><value>Hand control</value></data>
@@ -2767,7 +2767,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupPromptsTitle" xml:space="preserve"><value>Prompts and keys</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Whether to ask before parking or finding home, whether to ask about the home position when connecting, whether the direction keys stop working during a go to, and how often the altazimuth position updates.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Visible tabs</value></data>
-  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Plots, Snap, 3D, Stats, PEC and Polar. The same card lets phones and tablets use this mount.</value></data>
+  <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Plots, Snap, 3D, Stats, PEC, Polar and Points. The same card lets phones and tablets use this mount.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voice</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Turns spoken announcements on for this mount, with the words to say before each one, which kinds of announcement to make, and the voice and its volume. “Test voice” says a sample.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limits</value></data>
