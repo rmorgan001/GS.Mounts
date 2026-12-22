@@ -4,6 +4,7 @@
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
+@using Microsoft.AspNetCore.Components.Forms
 
 @* The mount's pointing models, one for each telescope. What is pressed here is done at once, apart from the card's Save and Cancel;
    none of it can move the mount. *@
@@ -34,6 +35,14 @@
         <ConfirmButton Label="@Text["PmModelDelete"]" Yes="@Text["PmModelDelete"]" Hint="@Text["HintPmModelDelete"]"
                        Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
     </div>
+    <div class="pm-buttons">
+        <a class="button" href="export/pointingmodel/@Slot/@State.ModelId" download title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
+        <label class="button file" title="@Text["HintPmModelImport"]">@Text["PmModelImport"]<InputFile @key="_imports" OnChange="Import" accept=".json" /></label>
+    </div>
+    @if (_refused is not null)
+    {
+        <p class="error" role="alert">@_refused</p>
+    }
     @if (State.Models.Count > 1 && State.Models.FirstOrDefault(m => m.Id == State.ModelId) is { } active)
     {
         var other = State.Models.FirstOrDefault(m => m.Id == _other && m.Id != State.ModelId);
@@ -88,11 +97,18 @@
 
 @code {
     private Guid _shown, _other;
+    private int _imports;
+    private string? _refused;
+    // Room for some tens of thousands of syncs.
+    private const long LargestFile = 32 * 1024 * 1024;
     private string _name = "", _telescope = "", _note = "";
     private bool _pier;
 
     [Parameter, EditorRequired]
     public PointingModelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
 
     [Parameter, EditorRequired]
     public IMountPanel Panel { get; set; } = default!;
@@ -115,6 +131,23 @@
     private void New() => Panel.PointingNewModel(_name, _telescope);
 
     private void Copy() => Panel.PointingCopyModel(State.ModelId, _name);
+
+    private async Task Import(InputFileChangeEventArgs chosen)
+    {
+        try
+        {
+            using var reader = new StreamReader(chosen.File.OpenReadStream(LargestFile));
+            var contents = await reader.ReadToEndAsync();
+            await Task.Run(() => Panel.PointingImportModel(contents));
+            _refused = null;
+        }
+        catch (Exception e)
+        {
+            _refused = e.Message;
+        }
+        // A new box, so that choosing the same file again is noticed.
+        _imports++;
+    }
 
     private Task Reset()
     {

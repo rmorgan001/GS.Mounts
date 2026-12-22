@@ -390,6 +390,14 @@ public interface IMountPanel
     /// <summary>Resets the active pointing model: a new setup starts and nothing is carried from the ones before.</summary>
     void PointingResetModel() { }
 
+    /// <summary>A pointing model as a file to download: its name and contents.</summary>
+    /// <exception cref="KeyNotFoundException">There is no such model, or the mount's model is not running.</exception>
+    (string Name, string Contents) PointingExportModel(Guid id) => throw new KeyNotFoundException("There is no pointing model");
+
+    /// <summary>Adds a pointing model from an exported file.</summary>
+    /// <exception cref="InvalidDataException">The file is not a sound model.</exception>
+    void PointingImportModel(string contents) => throw new NotSupportedException("This mount has no pointing model");
+
     /// <summary>Brings a deleted pointing model back.</summary>
     void PointingUndoDelete(Guid id) { }
 

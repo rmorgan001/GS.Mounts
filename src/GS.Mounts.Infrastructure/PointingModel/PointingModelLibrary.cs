@@ -49,6 +49,20 @@ public sealed record PointingModelInfo
     public DateTimeOffset ModifiedUtc { get; init; }
 }
 
+// A model in one file, for export: the model's own fields and every measurement (spec section 10.4).
+internal sealed record PointingModelFile
+{
+    public int SchemaVersion { get; init; }
+    public Guid Id { get; init; }
+    public string Name { get; init; } = "";
+    public string Telescope { get; init; } = "";
+    public string Note { get; init; } = "";
+    public bool PermanentPier { get; init; }
+    public DateTimeOffset? CarryFromUtc { get; init; }
+    public DateTimeOffset CreatedUtc { get; init; }
+    public List<MeasurementRecord?> Measurements { get; init; } = [];
+}
+
 /// <summary>A model that was deleted and can still be brought back.</summary>
 /// <param name="Model">The model.</param>
 /// <param name="DeletedUtc">When.</param>
@@ -151,6 +165,57 @@ public sealed class PointingModelLibrary
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
         if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
         return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note, entry.Info.PermanentPier);
+    }
+
+    /// <summary>A model as one file to take away, or null when there is no such model.</summary>
+    public (string Name, string Contents)? Export(Guid id)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info;
+        var file = new PointingModelFile
+        {
+            SchemaVersion = 1, Id = info.Id, Name = info.Name, Telescope = info.Telescope, Note = info.Note,
+            PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, CreatedUtc = info.CreatedUtc,
+            Measurements = [.. new PointingModelStorage(_folder) { PointsFile = entry.Stem + PointsSuffix }.LoadPoints([])],
+        };
+        return (entry.Stem + ".gspm.json", JsonSerializer.Serialize(file, PointingModelStorage.Json));
+    }
+
+    /// <summary>
+    /// Adds a model from an exported file, checked first. One already here is not replaced: the new one gets its own id and a numbered name.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The file is not a sound model; nothing was written.</exception>
+    public PointingModelInfo Import(string contents)
+    {
+        PointingModelFile? file;
+        try
+        {
+            file = JsonSerializer.Deserialize<PointingModelFile>(contents, PointingModelStorage.Json);
+        }
+        catch (JsonException e)
+        {
+            throw new InvalidDataException($"The file is not a pointing model: {e.Message}");
+        }
+
+        if (file is not { SchemaVersion: 1 } || file.Id == Guid.Empty || string.IsNullOrWhiteSpace(file.Name)
+            || file.Telescope is null || file.Note is null || file.Measurements is null)
+            throw new InvalidDataException("The file is not a pointing model this version can read");
+        var records = file.Measurements.OfType<MeasurementRecord>().ToList();
+        if (records.Count != file.Measurements.Count || records.Any(r => !PointingModelStorage.Sound(r))
+            || records.Select(r => r.Id).Distinct().Count() != records.Count)
+            throw new InvalidDataException("The file has a measurement that is not sound");
+
+        var taken = List().Any(m => m.Id == file.Id);
+        var (shown, stem) = Free(file.Name, null);
+        var info = new PointingModelInfo
+        {
+            Id = taken ? Guid.NewGuid() : file.Id, Name = shown, Telescope = file.Telescope, Note = file.Note,
+            PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, CreatedUtc = file.CreatedUtc, ModifiedUtc = _time.GetUtcNow(),
+        };
+        Directory.CreateDirectory(_folder);
+        File.WriteAllLines(Path.Combine(_folder, stem + PointsSuffix), records.Select(r => JsonSerializer.Serialize(r, PointingModelStorage.Json)));
+        Write(stem, info);
+        return info;
     }
 
     /// <summary>Moves a model to deleted\, where <see cref="Undo"/> finds it for 30 days.</summary>

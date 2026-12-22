@@ -2835,4 +2835,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmModelSyncs" xml:space="preserve"><value>Synchronisations au total</value></data>
   <data name="PmModelCoverage" xml:space="preserve"><value>Couverture</value></data>
   <data name="PmModelCovers" xml:space="preserve"><value>{0} h d’angle horaire, {1}° de déclinaison</value></data>
+  <data name="PmModelExport" xml:space="preserve"><value>Exporter</value></data>
+  <data name="HintPmModelExport" xml:space="preserve"><value>Télécharger le modèle affiché, avec ses synchronisations, dans un fichier</value></data>
+  <data name="PmModelImport" xml:space="preserve"><value>Importer</value></data>
+  <data name="HintPmModelImport" xml:space="preserve"><value>Ajouter un modèle depuis un fichier exporté. Le modèle utilisé ne change pas</value></data>
 </root>

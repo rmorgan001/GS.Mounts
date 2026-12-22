@@ -2835,4 +2835,8 @@
   <data name="PmModelSyncs" xml:space="preserve"><value>同步总数</value></data>
   <data name="PmModelCoverage" xml:space="preserve"><value>覆盖范围</value></data>
   <data name="PmModelCovers" xml:space="preserve"><value>时角 {0} 小时，赤纬 {1}°</value></data>
+  <data name="PmModelExport" xml:space="preserve"><value>导出</value></data>
+  <data name="HintPmModelExport" xml:space="preserve"><value>将当前模型及其同步记录下载为文件</value></data>
+  <data name="PmModelImport" xml:space="preserve"><value>导入</value></data>
+  <data name="HintPmModelImport" xml:space="preserve"><value>从导出的文件添加模型。正在使用的模型不变</value></data>
 </root>

@@ -710,6 +710,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Reset model and compare models built** (section 11.4; `PointingModelService.ResetModel`, `ModelSummary`, the card back). Reset starts a new frame and stops everything before it giving CH or NP; the old setups stay in History. Compare puts the active model beside another: each model’s latest setup with syncs in use, fitted with the default priors, with terms, differences in standard errors, RMS, sync counts and coverage.
 
+**Export and import built** (section 10.4; `PointingModelLibrary.Export` and `Import`, `/export/pointingmodel/{slot}/{id}`, the card back). A file holds the model’s fields and its measurements as folded (inclusion and pinned as they stand). Import refuses a file that is not sound before writing anything, never replaces a model already there, and leaves the active model alone. **Not built:** the fingerprint check and read-only opening.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

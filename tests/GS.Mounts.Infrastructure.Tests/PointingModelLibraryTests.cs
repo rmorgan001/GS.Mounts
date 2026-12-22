@@ -193,4 +193,59 @@ public sealed class PointingModelLibraryTests : IDisposable
         problems.ShouldNotBeEmpty();
         Directory.GetFiles(In("corrupt")).ShouldHaveSingleItem();
     }
+
+    private static MeasurementRecord Record(double hourAngle = 0.5) => new()
+    {
+        Id = Guid.NewGuid(), FrameId = Guid.NewGuid(), Utc = new DateTimeOffset(2026, 12, 1, 22, 0, 0, TimeSpan.Zero),
+        HourAngle = hourAngle, Declination = 0.3, DeltaHourAngle = 0.001, DeltaDeclination = -0.002, UncertaintyArcsec = 10,
+    };
+
+    [Fact]
+    public void An_exported_model_imports_with_its_details_and_measurements()
+    {
+        var library = Library();
+        var model = library.Create("Esprit", "Esprit 100");
+        library.Change(model.Id, "Esprit", "Esprit 100", "flat", permanentPier: true);
+        var storage = new PointingModelStorage(_folder) { PointsFile = library.PointsFile(model.Id) };
+        var records = new[] { Record(), Record(1.0) };
+        foreach (var record in records) storage.Append(record);
+
+        var file = library.Export(model.Id)!.Value;
+        var elsewhere = new PointingModelLibrary(Path.Combine(_folder, "other"), _clock);
+        var imported = elsewhere.Import(file.Contents);
+
+        file.Name.ShouldBe("Esprit.gspm.json");
+        (imported.Id, imported.Name, imported.Telescope, imported.Note, imported.PermanentPier).ShouldBe((model.Id, "Esprit", "Esprit 100", "flat", true));
+        var read = new PointingModelStorage(Path.Combine(_folder, "other")) { PointsFile = elsewhere.PointsFile(imported.Id) }.LoadPoints([]);
+        read.Select(r => (r.Id, r.FrameId, r.HourAngle, r.DeltaDeclination)).ShouldBe(records.Select(r => (r.Id, r.FrameId, r.HourAngle, r.DeltaDeclination)));
+    }
+
+    [Fact]
+    public void Importing_a_model_that_is_already_here_makes_a_second_one()
+    {
+        var library = Library();
+        var model = library.Create("A", "");
+        var file = library.Export(model.Id)!.Value;
+
+        var second = library.Import(file.Contents);
+
+        second.Id.ShouldNotBe(model.Id);
+        second.Name.ShouldBe("A (2)");
+        library.List().Count.ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("{}")]
+    [InlineData("{\"SchemaVersion\":2,\"Id\":\"3f2a8c1e-0000-0000-0000-000000000001\",\"Name\":\"A\",\"Measurements\":[]}")]
+    [InlineData("{\"SchemaVersion\":1,\"Id\":\"3f2a8c1e-0000-0000-0000-000000000001\",\"Name\":\"A\",\"Measurements\":[null]}")]
+    [InlineData("{\"SchemaVersion\":1,\"Id\":\"3f2a8c1e-0000-0000-0000-000000000001\",\"Name\":\"A\",\"Measurements\":[{\"HourAngle\":1}]}")]
+    public void A_file_that_is_not_a_sound_model_is_refused_and_nothing_is_written(string contents)
+    {
+        var library = Library();
+
+        Should.Throw<InvalidDataException>(() => library.Import(contents));
+
+        library.List().ShouldBeEmpty();
+    }
 }

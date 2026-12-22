@@ -24,7 +24,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// </summary>
 public sealed class PointingModelStorage
 {
-    private static readonly JsonSerializerOptions Json = new()
+    internal static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = false,
         Converters = { new JsonStringEnumConverter() },
@@ -188,6 +188,11 @@ public sealed class PointingModelStorage
 
         return measurements;
     }
+
+    // Whether a measurement from outside can be taken in: the numbers finite, a frame and an id, and its arrays there.
+    internal static bool Sound(MeasurementRecord r) =>
+        Finite(r) && r.Id != Guid.Empty && r.RawCounts is { Length: 2 } && r.RawDegrees is { Length: 2 }
+        && r.RawDegrees.All(double.IsFinite) && r.PredictionArcsec is null or { Length: 2 } && r.Changes is null;
 
     private static bool Finite(MeasurementRecord r) =>
         double.IsFinite(r.HourAngle) && double.IsFinite(r.Declination) && double.IsFinite(r.DeltaHourAngle)

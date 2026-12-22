@@ -362,6 +362,20 @@ public sealed class MountPanel(
         session.ActiveOrNull?.PointingModel?.ResetModel();
     }
 
+    public (string Name, string Contents) PointingExportModel(Guid id)
+    {
+        Ui("PointingExportModel");
+        return session.ActiveOrNull?.PointingModel?.Export(id).GetAwaiter().GetResult()
+               ?? throw new KeyNotFoundException("There is no such pointing model");
+    }
+
+    public void PointingImportModel(string contents)
+    {
+        Ui("PointingImportModel");
+        if (session.ActiveOrNull?.PointingModel is not { } model) throw new NotSupportedException("The pointing model is not running");
+        model.Import(contents).GetAwaiter().GetResult();
+    }
+
     public void PointingUndoDelete(Guid id)
     {
         Ui("PointingUndoDelete");

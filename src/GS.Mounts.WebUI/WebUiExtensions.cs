@@ -72,6 +72,21 @@ public static class WebUiExtensions
             services.GetService<ISettingsFiles>() is { } files && slot is >= 1 and <= SlotSettings.SlotCount
                 ? Download(files.ExportSlot(slot), $"gs-mount-{slot}-settings.json")
                 : Results.NotFound());
+        // One of a mount's pointing models, to keep or take to another computer.
+        app.MapGet("/export/pointingmodel/{slot:int}/{id:guid}", (int slot, Guid id, IServiceProvider services) =>
+        {
+            if (services.GetService<ISlotDirectory>() is not { } slots || slot is < 1 or > SlotSettings.SlotCount)
+                return Results.NotFound();
+            try
+            {
+                var (file, contents) = slots.Panel(slot).PointingExportModel(id);
+                return Results.File(System.Text.Encoding.UTF8.GetBytes(contents), "application/json", file);
+            }
+            catch (Exception e) when (e is KeyNotFoundException or TimeoutException)
+            {
+                return Results.NotFound();
+            }
+        });
         // A mount's PEC model, as this server's JSON or as the EQMOD PEC file PEMPro reads.
         app.MapGet("/export/pec/{slot:int}/{name}", (int slot, string name, string? format, IServiceProvider services) =>
         {

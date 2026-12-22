@@ -877,4 +877,20 @@ public sealed class PointingModelServiceTests : IDisposable
         b.DeclinationSpanDegrees.ShouldBe(75, 0.5);
         result.Summaries[empty].Fit.ShouldBeNull();
     }
+
+    [Fact]
+    public async Task Export_then_import_gives_the_same_fit()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var before = await Settled();
+
+        var file = await _service.Export(before.ModelId);
+        await _service.Import(file!.Value.Contents);
+        var after = await Settled();
+
+        var copy = after.Models.Single(m => m.Id != before.ModelId).Id;
+        after.ModelId.ShouldBe(before.ModelId, "importing does not change the active model");
+        after.Summaries[copy].Fit!.Terms.ShouldBe(after.Summaries[before.ModelId].Fit!.Terms);
+        await Should.ThrowAsync<InvalidDataException>(() => _service.Import("nonsense"));
+    }
 }

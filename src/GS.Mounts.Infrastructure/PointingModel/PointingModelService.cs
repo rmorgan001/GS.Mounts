@@ -166,6 +166,38 @@ public sealed class PointingModelService : IDisposable
         Publish();
     });
 
+    /// <summary>A model as one file to take away, or null when there is no such model or the mount has not connected.</summary>
+    public Task<(string Name, string Contents)?> Export(Guid id) => Ask(() => _model is null ? null : _library.Export(id));
+
+    /// <summary>Adds a model from an exported file; which model is active does not change.</summary>
+    /// <exception cref="InvalidDataException">The file is not a sound model.</exception>
+    public Task Import(string contents) => Ask(() =>
+    {
+        if (_model is null) return false;
+        _library.Import(contents);
+        RefreshModels();
+        Publish();
+        return true;
+    });
+
+    // Run on the worker, with the answer or the failure handed back.
+    private async Task<T> Ask<T>(Func<T> work)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Post(() =>
+        {
+            try
+            {
+                done.SetResult(work());
+            }
+            catch (Exception e)
+            {
+                done.SetException(e);
+            }
+        });
+        return await done.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+    }
+
     /// <summary>Brings a deleted model back. The active model stays as it is.</summary>
     public void UndoDelete(Guid id) => Post(() =>
     {

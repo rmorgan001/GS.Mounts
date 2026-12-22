@@ -2835,4 +2835,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmModelSyncs" xml:space="preserve"><value>Syncs in all</value></data>
   <data name="PmModelCoverage" xml:space="preserve"><value>Coverage</value></data>
   <data name="PmModelCovers" xml:space="preserve"><value>{0} h of hour angle, {1}° of declination</value></data>
+  <data name="PmModelExport" xml:space="preserve"><value>Export</value></data>
+  <data name="HintPmModelExport" xml:space="preserve"><value>Download the model shown, with its syncs, as a file</value></data>
+  <data name="PmModelImport" xml:space="preserve"><value>Import</value></data>
+  <data name="HintPmModelImport" xml:space="preserve"><value>Add a model from a file that was exported. The model in use does not change</value></data>
 </root>
