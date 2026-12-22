@@ -2421,6 +2421,38 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Commencer un nouveau cadre ici : l’ancien est conservé et jamais ajusté avec le nouveau</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Commencer un nouveau cadre ici : ce n’est pas le télescope que l’ancien cadre a mesuré</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Détection de déplacement indisponible : modèle pas encore ajusté</value></data>
+  <data name="PmSetRecord" xml:space="preserve"><value>Enregistrer des mesures à partir des synchronisations</value></data>
+  <data name="PmSetSigma" xml:space="preserve"><value>Incertitude d’une synchronisation (″)</value></data>
+  <data name="PmSetFloor" xml:space="preserve"><value>Plancher de bruit systématique (″)</value></data>
+  <data name="PmSetPrior" xml:space="preserve"><value>A priori sur le cône et la non-perpendicularité (′)</value></data>
+  <data name="PmSetGross" xml:space="preserve"><value>Limite d’erreur grossière (′)</value></data>
+  <data name="PmSetOutlier" xml:space="preserve"><value>Limite de valeur aberrante (unités d’échelle)</value></data>
+  <data name="PmSetPolarHeading" xml:space="preserve"><value>Pôle fiable demande</value></data>
+  <data name="PmSetPolarCount" xml:space="preserve"><value>Synchronisations dans l’ajustement (au moins)</value></data>
+  <data name="PmSetPolarSpan" xml:space="preserve"><value>Angle horaire couvert (heures, au moins)</value></data>
+  <data name="PmSetPolarPred" xml:space="preserve"><value>Prédictions à moins de (″ RMS)</value></data>
+  <data name="PmSetMtHeading" xml:space="preserve"><value>Mesure fiable demande</value></data>
+  <data name="PmSetMtCount" xml:space="preserve"><value>Synchronisations dans l’ajustement (au moins)</value></data>
+  <data name="PmSetMtSide" xml:space="preserve"><value>Synchronisations de chaque côté du pilier (au moins)</value></data>
+  <data name="PmSetMtSpan" xml:space="preserve"><value>Angle horaire couvert (heures, au moins)</value></data>
+  <data name="PmSetMtDec" xml:space="preserve"><value>Déclinaison couverte (°, au moins)</value></data>
+  <data name="PmSetMtResidual" xml:space="preserve"><value>Résidu inférieur à (″ RMS)</value></data>
+  <data name="PmSetMtPred" xml:space="preserve"><value>Prédictions à moins de (″ RMS)</value></data>
+  <data name="TipPmSetRecord" xml:space="preserve"><value>Désactivez pour que les nouvelles synchronisations ne deviennent plus des mesures. La monture reste suivie : rien n’est perdu à la réactivation.</value></data>
+  <data name="TipPmSetSigma" xml:space="preserve"><value>Confiance accordée à une synchronisation sur chaque axe : environ 10″ pour une résolution d’image, 60″ pour un centrage à l’œil. De 2 à 600.</value></data>
+  <data name="TipPmSetFloor" xml:space="preserve"><value>Bruit que la dispersion de l’ajustement ne montre pas, comme l’erreur périodique et le jeu, ajouté à chaque incertitude. De 0 à 120.</value></data>
+  <data name="TipPmSetPrior" xml:space="preserve"><value>De combien le cône et la non-perpendicularité peuvent s’écarter avant toute donnée. De 1 à 120 minutes d’arc. Un a priori plus large laisse parler les données et demande plus de synchronisations concordantes.</value></data>
+  <data name="TipPmSetGross" xml:space="preserve"><value>Une synchronisation aussi éloignée du modèle fait sans elle est mise de côté comme grossière. De 1 à 60 minutes d’arc.</value></data>
+  <data name="TipPmSetOutlier" xml:space="preserve"><value>Une synchronisation éloignée de ses voisines de tant d’unités d’échelle robustes est mise de côté comme aberrante. De 2 à 10 ; plus bas en écarte davantage.</value></data>
+  <data name="TipPmSetPolarCount" xml:space="preserve"><value>Au moins ce nombre de synchronisations dans l’ajustement, de 6 à 100, avant que l’erreur polaire soit jugée fiable.</value></data>
+  <data name="TipPmSetPolarSpan" xml:space="preserve"><value>Au moins ce nombre d’heures d’angle horaire, de 1 à 12, avant que l’erreur polaire soit jugée fiable.</value></data>
+  <data name="TipPmSetPolarPred" xml:space="preserve"><value>Les dernières synchronisations doivent être prédites à moins de cette valeur, de 10 à 300 secondes d’arc RMS.</value></data>
+  <data name="TipPmSetMtCount" xml:space="preserve"><value>Au moins ce nombre de synchronisations dans l’ajustement, de 6 à 100, avant que tout le modèle soit jugé fiable.</value></data>
+  <data name="TipPmSetMtSide" xml:space="preserve"><value>Au moins ce nombre de synchronisations de chaque côté du pilier, de 1 à 50.</value></data>
+  <data name="TipPmSetMtSpan" xml:space="preserve"><value>Au moins ce nombre d’heures d’angle horaire, de 1 à 12.</value></data>
+  <data name="TipPmSetMtDec" xml:space="preserve"><value>Au moins ce nombre de degrés de déclinaison, de 10 à 120, dont un près de l’équateur.</value></data>
+  <data name="TipPmSetMtResidual" xml:space="preserve"><value>Le résidu de l’ajustement doit être inférieur, de 10 à 300 secondes d’arc RMS.</value></data>
+  <data name="TipPmSetMtPred" xml:space="preserve"><value>Les dernières synchronisations doivent être prédites à moins de cette valeur, de 10 à 300 secondes d’arc RMS.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

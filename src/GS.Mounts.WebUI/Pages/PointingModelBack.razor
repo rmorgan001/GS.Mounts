@@ -1,0 +1,123 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
+
+@* Every setting the pointing model uses today. It changes a copy, which the card's Save writes and its Cancel drops; a saved change
+   reaches the running model at once and refits. None of it can move the mount. *@
+<div class="card-options pm-options">
+    <FieldHelp About="@Text["PmSetRecord"]" Note="@Text["TipPmSetRecord"]">
+        <label class="check"><input type="checkbox" name="pmRecord" checked="@Draft.RecordMeasurements"
+                                    @onchange="e => Change(Draft with { RecordMeasurements = e.Value is true })" /> @Text["PmSetRecord"]</label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetSigma"]" Note="@Text["TipPmSetSigma"]">
+        <label>@Text["PmSetSigma"]
+            <input type="number" name="pmSigma" min="2" max="600" step="1" value="@Figure(Draft.UncertaintyArcsec)"
+                   @onchange="e => Number(e, v => Draft with { UncertaintyArcsec = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetFloor"]" Note="@Text["TipPmSetFloor"]">
+        <label>@Text["PmSetFloor"]
+            <input type="number" name="pmFloor" min="0" max="120" step="1" value="@Figure(Draft.SystematicFloorArcsec)"
+                   @onchange="e => Number(e, v => Draft with { SystematicFloorArcsec = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetPrior"]" Note="@Text["TipPmSetPrior"]">
+        <label>@Text["PmSetPrior"]
+            <input type="number" name="pmPrior" min="1" max="120" step="1" value="@Figure(Draft.PriorWidthArcmin)"
+                   @onchange="e => Number(e, v => Draft with { PriorWidthArcmin = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetGross"]" Note="@Text["TipPmSetGross"]">
+        <label>@Text["PmSetGross"]
+            <input type="number" name="pmGross" min="1" max="60" step="1" value="@Figure(Draft.GrossLimitArcmin)"
+                   @onchange="e => Number(e, v => Draft with { GrossLimitArcmin = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetOutlier"]" Note="@Text["TipPmSetOutlier"]">
+        <label>@Text["PmSetOutlier"]
+            <input type="number" name="pmOutlier" min="2" max="10" step="0.5" value="@Figure(Draft.OutlierScales)"
+                   @onchange="e => Number(e, v => Draft with { OutlierScales = v })" />
+        </label>
+    </FieldHelp>
+    <h4>@Text["PmSetPolarHeading"]</h4>
+    <FieldHelp About="@Text["PmSetPolarCount"]" Note="@Text["TipPmSetPolarCount"]">
+        <label>@Text["PmSetPolarCount"]
+            <input type="number" name="pmPolarCount" min="6" max="100" step="1" value="@Draft.PolarMeasurements"
+                   @onchange="e => Whole(e, v => Draft with { PolarMeasurements = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetPolarSpan"]" Note="@Text["TipPmSetPolarSpan"]">
+        <label>@Text["PmSetPolarSpan"]
+            <input type="number" name="pmPolarSpan" min="1" max="12" step="0.5" value="@Figure(Draft.PolarHourAngleHours)"
+                   @onchange="e => Number(e, v => Draft with { PolarHourAngleHours = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetPolarPred"]" Note="@Text["TipPmSetPolarPred"]">
+        <label>@Text["PmSetPolarPred"]
+            <input type="number" name="pmPolarPred" min="10" max="300" step="5" value="@Figure(Draft.PolarPredictionArcsec)"
+                   @onchange="e => Number(e, v => Draft with { PolarPredictionArcsec = v })" />
+        </label>
+    </FieldHelp>
+    <h4>@Text["PmSetMtHeading"]</h4>
+    <FieldHelp About="@Text["PmSetMtCount"]" Note="@Text["TipPmSetMtCount"]">
+        <label>@Text["PmSetMtCount"]
+            <input type="number" name="pmMtCount" min="6" max="100" step="1" value="@Draft.MeasurementCount"
+                   @onchange="e => Whole(e, v => Draft with { MeasurementCount = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetMtSide"]" Note="@Text["TipPmSetMtSide"]">
+        <label>@Text["PmSetMtSide"]
+            <input type="number" name="pmMtSide" min="1" max="50" step="1" value="@Draft.MeasurementPerSide"
+                   @onchange="e => Whole(e, v => Draft with { MeasurementPerSide = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetMtSpan"]" Note="@Text["TipPmSetMtSpan"]">
+        <label>@Text["PmSetMtSpan"]
+            <input type="number" name="pmMtSpan" min="1" max="12" step="0.5" value="@Figure(Draft.MeasurementHourAngleHours)"
+                   @onchange="e => Number(e, v => Draft with { MeasurementHourAngleHours = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetMtDec"]" Note="@Text["TipPmSetMtDec"]">
+        <label>@Text["PmSetMtDec"]
+            <input type="number" name="pmMtDec" min="10" max="120" step="5" value="@Figure(Draft.MeasurementDeclinationDegrees)"
+                   @onchange="e => Number(e, v => Draft with { MeasurementDeclinationDegrees = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetMtResidual"]" Note="@Text["TipPmSetMtResidual"]">
+        <label>@Text["PmSetMtResidual"]
+            <input type="number" name="pmMtResidual" min="10" max="300" step="5" value="@Figure(Draft.MeasurementResidualArcsec)"
+                   @onchange="e => Number(e, v => Draft with { MeasurementResidualArcsec = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetMtPred"]" Note="@Text["TipPmSetMtPred"]">
+        <label>@Text["PmSetMtPred"]
+            <input type="number" name="pmMtPred" min="10" max="300" step="5" value="@Figure(Draft.MeasurementPredictionArcsec)"
+                   @onchange="e => Number(e, v => Draft with { MeasurementPredictionArcsec = v })" />
+        </label>
+    </FieldHelp>
+</div>
+
+@code {
+    /// <summary>The copy being changed.</summary>
+    [Parameter, EditorRequired]
+    public PointingModelSettings Draft { get; set; } = new();
+
+    /// <summary>The copy was changed.</summary>
+    [Parameter, EditorRequired]
+    public Action<PointingModelSettings> Changed { get; set; } = _ => { };
+
+    private void Change(PointingModelSettings next) => Changed(next);
+
+    // A box that is not a number is left for the save to refuse with its reason, rather than keeping the old figure
+    // while it shows nothing.
+    private void Number(ChangeEventArgs e, Func<double, PointingModelSettings> next) =>
+        Change(next(double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value : double.NaN));
+
+    private void Whole(ChangeEventArgs e, Func<int, PointingModelSettings> next) =>
+        Change(next(int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+            ? value : int.MinValue));
+
+    private static string Figure(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

@@ -167,6 +167,25 @@ public sealed class PointingModelSwitchTests : IDisposable
     }
 
     [Fact]
+    public async Task Saving_the_cards_back_reaches_the_running_model_at_once()
+    {
+        Switch(true);
+        var telescope = Connected();
+        telescope.Tracking = true;
+        var service = _h.Slots[1].Mount.PointingModel!;
+
+        _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings { RecordMeasurements = false } } });
+        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        (await service.Measurements()).Count.ShouldBe(0, "recording is off for this mount");
+
+        _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings() } });
+        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        (await service.Measurements()).Count.ShouldBe(1);
+    }
+
+    [Fact]
     public void Disconnecting_the_mount_stops_the_service_and_the_frame_is_kept_for_the_next_connect()
     {
         Switch(true);

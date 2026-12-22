@@ -374,13 +374,13 @@ internal sealed class MountConnection : IDisposable
             var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null && !_closing;
             if (wanted && _pointing is null)
             {
-                var service = new PointingModelService(new PointingModelOptions
+                var service = new PointingModelService(PointingModelSettingsMap.Apply(new PointingModelOptions
                 {
                     Slot = _slot,
                     Folder = Path.Combine(_services.PointingModelFolder!, "Mount" + _slot.ToString(CultureInfo.InvariantCulture)),
                     Geometry = new AxisGeometry(layer.Options.Geometry),
                     StepsPerRevolution = [actuator.StepsPerRevolution(Axis.Axis1), actuator.StepsPerRevolution(Axis.Axis2)]
-                }, _services.Time);
+                }, _services.Settings.GetSlot(_slot).Polar.PointingModel), _services.Time);
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
@@ -404,6 +404,12 @@ internal sealed class MountConnection : IDisposable
             else if (!wanted && _pointing is not null)
             {
                 ClosePointingModel(retire: true);
+            }
+            else if (_pointing is { } running)
+            {
+                // The card's back was saved: the thresholds and the recording switch take effect at once.
+                var saved = _services.Settings.GetSlot(_slot).Polar.PointingModel;
+                running.Configure(options => PointingModelSettingsMap.Apply(options, saved));
             }
         }
     }

@@ -936,7 +936,8 @@ main > .mount-page > .cards.dash > section { align-self: stretch; }
 .card-window.hand-window { display: flex; flex-direction: column; align-items: stretch; box-sizing: border-box; width: auto; height: calc(100vh / .75); padding: 8px; }
 .card-window .cards.dash { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
 .card-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 0 18px; align-content: start; }
-.card-options > p, .card-options > .row { grid-column: 1 / -1; }
+.card-options > p, .card-options > .row, .card-options > h4 { grid-column: 1 / -1; }
+.card-options > h4 { margin: 8px 0 0; font-size: 1em; }
 .card-options fieldset { margin: 0 0 12px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .card-options legend { padding: 0 4px; color: var(--mare); font-size: .85rem; }
 .cards .card-options label:not(.check) > input, .cards .card-options label:not(.check) > select { width: 9.5rem; flex: 0 1 9.5rem; }

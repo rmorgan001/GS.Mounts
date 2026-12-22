@@ -2421,6 +2421,38 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Start a new frame from here: the old one is kept and never fitted with the new</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Start a new frame from here: the telescope is not the one the old frame measured</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Move detection unavailable: model not yet fitted</value></data>
+  <data name="PmSetRecord" xml:space="preserve"><value>Record measurements from syncs</value></data>
+  <data name="PmSetSigma" xml:space="preserve"><value>Uncertainty of a sync (″)</value></data>
+  <data name="PmSetFloor" xml:space="preserve"><value>Systematic noise floor (″)</value></data>
+  <data name="PmSetPrior" xml:space="preserve"><value>Cone and non-perpendicularity prior (′)</value></data>
+  <data name="PmSetGross" xml:space="preserve"><value>Gross-error limit (′)</value></data>
+  <data name="PmSetOutlier" xml:space="preserve"><value>Outlier limit (scale units)</value></data>
+  <data name="PmSetPolarHeading" xml:space="preserve"><value>Polar Trusted needs</value></data>
+  <data name="PmSetPolarCount" xml:space="preserve"><value>Syncs in the fit (at least)</value></data>
+  <data name="PmSetPolarSpan" xml:space="preserve"><value>Hour angle covered (hours, at least)</value></data>
+  <data name="PmSetPolarPred" xml:space="preserve"><value>Predictions within (″ RMS)</value></data>
+  <data name="PmSetMtHeading" xml:space="preserve"><value>Measurement Trusted needs</value></data>
+  <data name="PmSetMtCount" xml:space="preserve"><value>Syncs in the fit (at least)</value></data>
+  <data name="PmSetMtSide" xml:space="preserve"><value>Syncs on each pier side (at least)</value></data>
+  <data name="PmSetMtSpan" xml:space="preserve"><value>Hour angle covered (hours, at least)</value></data>
+  <data name="PmSetMtDec" xml:space="preserve"><value>Declination covered (°, at least)</value></data>
+  <data name="PmSetMtResidual" xml:space="preserve"><value>Residual under (″ RMS)</value></data>
+  <data name="PmSetMtPred" xml:space="preserve"><value>Predictions within (″ RMS)</value></data>
+  <data name="TipPmSetRecord" xml:space="preserve"><value>Turn this off to stop new syncs becoming measurements. The mount is still tracked, so turning it back on loses nothing.</value></data>
+  <data name="TipPmSetSigma" xml:space="preserve"><value>How far a sync is trusted on each axis: about 10″ for a plate-solved sync, 60″ for one centred by eye. From 2 to 600.</value></data>
+  <data name="TipPmSetFloor" xml:space="preserve"><value>Noise the fit’s own scatter does not show, such as periodic error and backlash, added to every uncertainty. From 0 to 120.</value></data>
+  <data name="TipPmSetPrior" xml:space="preserve"><value>How far off the cone and non-perpendicularity may be before any data are seen. From 1 to 120 arcminutes. A wider prior lets the data say more and needs more syncs to agree.</value></data>
+  <data name="TipPmSetGross" xml:space="preserve"><value>A sync this far off the model made without it is set aside as gross. From 1 to 60 arcminutes.</value></data>
+  <data name="TipPmSetOutlier" xml:space="preserve"><value>A sync this many robust scale units off its neighbours is set aside as an outlier. From 2 to 10; lower sets more aside.</value></data>
+  <data name="TipPmSetPolarCount" xml:space="preserve"><value>At least this many syncs in the fit, from 6 to 100, before the polar error is called trusted.</value></data>
+  <data name="TipPmSetPolarSpan" xml:space="preserve"><value>At least this many hours of hour angle, from 1 to 12, before the polar error is called trusted.</value></data>
+  <data name="TipPmSetPolarPred" xml:space="preserve"><value>The latest syncs must be predicted to within this, from 10 to 300 arcseconds RMS.</value></data>
+  <data name="TipPmSetMtCount" xml:space="preserve"><value>At least this many syncs in the fit, from 6 to 100, before the whole model is called trusted.</value></data>
+  <data name="TipPmSetMtSide" xml:space="preserve"><value>At least this many syncs on each side of the pier, from 1 to 50.</value></data>
+  <data name="TipPmSetMtSpan" xml:space="preserve"><value>At least this many hours of hour angle, from 1 to 12.</value></data>
+  <data name="TipPmSetMtDec" xml:space="preserve"><value>At least this many degrees of declination, from 10 to 120, with one near the equator.</value></data>
+  <data name="TipPmSetMtResidual" xml:space="preserve"><value>The fit’s residual must be under this, from 10 to 300 arcseconds RMS.</value></data>
+  <data name="TipPmSetMtPred" xml:space="preserve"><value>The latest syncs must be predicted to within this, from 10 to 300 arcseconds RMS.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

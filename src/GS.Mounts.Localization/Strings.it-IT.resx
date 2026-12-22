@@ -2421,6 +2421,38 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: il vecchio è conservato e mai adattato con il nuovo</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: non è il telescopio misurato dal vecchio riferimento</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Rilevamento degli spostamenti non disponibile: modello non ancora adattato</value></data>
+  <data name="PmSetRecord" xml:space="preserve"><value>Registra misure dalle sincronizzazioni</value></data>
+  <data name="PmSetSigma" xml:space="preserve"><value>Incertezza di una sincronizzazione (″)</value></data>
+  <data name="PmSetFloor" xml:space="preserve"><value>Soglia di rumore sistematico (″)</value></data>
+  <data name="PmSetPrior" xml:space="preserve"><value>A priori su cono e non perpendicolarità (′)</value></data>
+  <data name="PmSetGross" xml:space="preserve"><value>Limite di errore grossolano (′)</value></data>
+  <data name="PmSetOutlier" xml:space="preserve"><value>Limite di valore anomalo (unità di scala)</value></data>
+  <data name="PmSetPolarHeading" xml:space="preserve"><value>Polare affidabile richiede</value></data>
+  <data name="PmSetPolarCount" xml:space="preserve"><value>Sincronizzazioni nell’adattamento (almeno)</value></data>
+  <data name="PmSetPolarSpan" xml:space="preserve"><value>Angolo orario coperto (ore, almeno)</value></data>
+  <data name="PmSetPolarPred" xml:space="preserve"><value>Previsioni entro (″ RMS)</value></data>
+  <data name="PmSetMtHeading" xml:space="preserve"><value>Misura affidabile richiede</value></data>
+  <data name="PmSetMtCount" xml:space="preserve"><value>Sincronizzazioni nell’adattamento (almeno)</value></data>
+  <data name="PmSetMtSide" xml:space="preserve"><value>Sincronizzazioni per lato del pilastro (almeno)</value></data>
+  <data name="PmSetMtSpan" xml:space="preserve"><value>Angolo orario coperto (ore, almeno)</value></data>
+  <data name="PmSetMtDec" xml:space="preserve"><value>Declinazione coperta (°, almeno)</value></data>
+  <data name="PmSetMtResidual" xml:space="preserve"><value>Residuo sotto (″ RMS)</value></data>
+  <data name="PmSetMtPred" xml:space="preserve"><value>Previsioni entro (″ RMS)</value></data>
+  <data name="TipPmSetRecord" xml:space="preserve"><value>Disattiva per non trasformare più le nuove sincronizzazioni in misure. La montatura resta seguita: riattivando non si perde nulla.</value></data>
+  <data name="TipPmSetSigma" xml:space="preserve"><value>Quanto si fida di una sincronizzazione su ogni asse: circa 10″ se risolta con una foto, 60″ se centrata a occhio. Da 2 a 600.</value></data>
+  <data name="TipPmSetFloor" xml:space="preserve"><value>Rumore che la dispersione dell’adattamento non mostra, come errore periodico e gioco, aggiunto a ogni incertezza. Da 0 a 120.</value></data>
+  <data name="TipPmSetPrior" xml:space="preserve"><value>Quanto possono essere fuori cono e non perpendicolarità prima di ogni dato. Da 1 a 120 primi d’arco. Un a priori più largo lascia parlare i dati e richiede più sincronizzazioni concordi.</value></data>
+  <data name="TipPmSetGross" xml:space="preserve"><value>Una sincronizzazione così lontana dal modello fatto senza di essa viene messa da parte come grossolana. Da 1 a 60 primi d’arco.</value></data>
+  <data name="TipPmSetOutlier" xml:space="preserve"><value>Una sincronizzazione lontana dalle vicine di tante unità di scala robuste viene messa da parte come anomala. Da 2 a 10; più basso ne scarta di più.</value></data>
+  <data name="TipPmSetPolarCount" xml:space="preserve"><value>Almeno questo numero di sincronizzazioni nell’adattamento, da 6 a 100, prima che l’errore polare sia ritenuto affidabile.</value></data>
+  <data name="TipPmSetPolarSpan" xml:space="preserve"><value>Almeno queste ore di angolo orario, da 1 a 12, prima che l’errore polare sia ritenuto affidabile.</value></data>
+  <data name="TipPmSetPolarPred" xml:space="preserve"><value>Le ultime sincronizzazioni devono essere previste entro questo valore, da 10 a 300 secondi d’arco RMS.</value></data>
+  <data name="TipPmSetMtCount" xml:space="preserve"><value>Almeno questo numero di sincronizzazioni nell’adattamento, da 6 a 100, prima che tutto il modello sia ritenuto affidabile.</value></data>
+  <data name="TipPmSetMtSide" xml:space="preserve"><value>Almeno questo numero di sincronizzazioni su ciascun lato del pilastro, da 1 a 50.</value></data>
+  <data name="TipPmSetMtSpan" xml:space="preserve"><value>Almeno queste ore di angolo orario, da 1 a 12.</value></data>
+  <data name="TipPmSetMtDec" xml:space="preserve"><value>Almeno questi gradi di declinazione, da 10 a 120, uno vicino all’equatore.</value></data>
+  <data name="TipPmSetMtResidual" xml:space="preserve"><value>Il residuo dell’adattamento deve essere sotto, da 10 a 300 secondi d’arco RMS.</value></data>
+  <data name="TipPmSetMtPred" xml:space="preserve"><value>Le ultime sincronizzazioni devono essere previste entro questo valore, da 10 a 300 secondi d’arco RMS.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

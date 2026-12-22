@@ -20,7 +20,7 @@ using GS.Mounts.PointingModel.Models;
 namespace GS.Mounts.Infrastructure.PointingModel;
 
 /// <summary>What one mount's pointing model needs to be built (spec sections 3, 9 and 10).</summary>
-public sealed class PointingModelOptions
+public sealed record PointingModelOptions
 {
     /// <summary>The mount's slot, 1 to 6; names the worker thread.</summary>
     public required int Slot { get; init; }
@@ -48,6 +48,15 @@ public sealed class PointingModelOptions
 
     /// <summary>The fit's settings.</summary>
     public PointingFitSettings Fit { get; init; } = new();
+
+    /// <summary>Whether syncs are recorded. Frame tracking runs either way (spec 12.4).</summary>
+    public bool RecordMeasurements { get; init; } = true;
+
+    /// <summary>The thresholds of Polar Trusted.</summary>
+    public PolarTrustSettings PolarTrust { get; init; } = new();
+
+    /// <summary>The thresholds of Measurement Trusted.</summary>
+    public MeasurementTrustSettings MeasurementTrust { get; init; } = new();
 
     /// <summary>The thresholds of move detection.</summary>
     public MoveDetectionSettings Move { get; init; } = new();

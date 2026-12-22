@@ -31,7 +31,7 @@ public sealed class PointingModelService : IDisposable
 {
     private const double ArcsecPerRadian = 206264.806247;
 
-    private readonly PointingModelOptions _options;
+    private PointingModelOptions _options;
     private readonly TimeProvider _time;
     private readonly PointingModelStorage _storage;
     private readonly BlockingCollection<Action> _queue = [];
@@ -71,6 +71,18 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>The latest result, or null before the first connect. Read without any lock.</summary>
     public PointingModelResult? Result => _result;
+
+    /// <summary>
+    /// Changes the thresholds and switches the service uses, taking effect at once and refitting (spec 12.3). What the mount is made of
+    /// (slot, folder, geometry, steps per revolution) is not for this to change.
+    /// </summary>
+    /// <param name="change">Makes the new options from the current ones.</param>
+    public void Configure(Func<PointingModelOptions, PointingModelOptions> change) => Post(() =>
+    {
+        _options = change(_options);
+        _fitDirty = true;
+        if (_frame is not null) Publish();
+    });
 
     /// <summary>The result changed. Raised on the worker thread.</summary>
     public event EventHandler<PointingModelResult>? ResultChanged;
@@ -373,6 +385,13 @@ public sealed class PointingModelService : IDisposable
             return;
         }
 
+        // Switched off for this mount: the frame was tracked above, so that turning it back on never meets an untracked write.
+        if (!_options.RecordMeasurements)
+        {
+            Publish();
+            return;
+        }
+
         var rawMount = new AxisPosition(
             Normalise((raw[0] - 0) * 360.0 / _options.StepsPerRevolution[0]),
             Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
@@ -658,10 +677,10 @@ public sealed class PointingModelService : IDisposable
         }
 
         var isSuspect = suspect != SuspectReason.None;
-        var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], suspect: isSuspect);
+        var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], _options.PolarTrust, isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect, Suspects(),
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt));
         _result = result;
         ResultChanged?.Invoke(this, result);

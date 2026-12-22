@@ -140,6 +140,34 @@ public sealed class PointingModelStorageTests : IDisposable
     }
 
     [Fact]
+    public void The_settings_on_the_cards_back_become_the_options_the_service_runs_on()
+    {
+        var options = PointingModelSettingsMap.Apply(
+            new PointingModelOptions { Slot = 1, Folder = _folder, Geometry = null!, StepsPerRevolution = [1, 1] },
+            new GS.Mounts.Abstractions.Settings.PointingModelSettings
+            {
+                RecordMeasurements = false, UncertaintyArcsec = 25, SystematicFloorArcsec = 30, PriorWidthArcmin = 20, GrossLimitArcmin = 5, OutlierScales = 3,
+                PolarMeasurements = 8, PolarHourAngleHours = 2, PolarPredictionArcsec = 90,
+                MeasurementCount = 15, MeasurementPerSide = 4, MeasurementHourAngleHours = 5, MeasurementDeclinationDegrees = 50,
+                MeasurementResidualArcsec = 80, MeasurementPredictionArcsec = 70,
+            });
+
+        options.RecordMeasurements.ShouldBeFalse();
+        options.DefaultSigmaArcsec.ShouldBe(25);
+        options.Fit.SystematicFloorArcsec.ShouldBe(30);
+        options.Fit.PriorCh.SigmaArcsec.ShouldBe(1200);
+        options.Fit.PriorNp.SigmaArcsec.ShouldBe(1200);
+        options.Outliers.GrossArcsec.ShouldBe(300);
+        options.Outliers.OutlierScales.ShouldBe(3);
+        (options.PolarTrust.MinMeasurements, options.PolarTrust.MinHourAngleSpan, options.PolarTrust.MaxPredictionRmsArcsec)
+            .ShouldBe((8, 2 * Math.PI / 12, 90));
+        (options.MeasurementTrust.MinMeasurements, options.MeasurementTrust.MinPerPierSide, options.MeasurementTrust.MinDeclinationSpan)
+            .ShouldBe((15, 4, 50));
+        (options.MeasurementTrust.MinHourAngleSpan, options.MeasurementTrust.MaxRmsArcsec, options.MeasurementTrust.MaxPredictionRmsArcsec)
+            .ShouldBe((5 * Math.PI / 12, 80, 70));
+    }
+
+    [Fact]
     public void A_later_line_that_changes_an_earlier_one_is_folded_into_it_and_the_last_change_wins()
     {
         var storage = new PointingModelStorage(_folder);

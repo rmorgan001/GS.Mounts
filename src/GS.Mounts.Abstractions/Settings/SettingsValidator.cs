@@ -98,6 +98,22 @@ public static class SettingsValidator
             || !(drift.PlotWindowMinutes >= 0 && drift.PlotWindowMinutes <= DriftSettings.MostMinutes))
             yield return new("polar.drift",
                 "The drift alignment needs a PHD2 host and an instance of 1 to 100, a measurement of 1 to 10 minutes, a target accuracy above 0 and up to 10 arcminutes, an altitude of 5 to 60 degrees, and settle figures within PHD2's limits");
+        var model = polar.PointingModel;
+        if (model is null
+            || !(model.UncertaintyArcsec >= 2 && model.UncertaintyArcsec <= 600)
+            || !(model.SystematicFloorArcsec >= 0 && model.SystematicFloorArcsec <= 120)
+            || !(model.PriorWidthArcmin >= 1 && model.PriorWidthArcmin <= 120)
+            || !(model.GrossLimitArcmin >= 1 && model.GrossLimitArcmin <= 60)
+            || !(model.OutlierScales >= 2 && model.OutlierScales <= 10)
+            || model.PolarMeasurements is < 6 or > 100 || model.MeasurementCount is < 6 or > 100 || model.MeasurementPerSide is < 1 or > 50
+            || !(model.PolarHourAngleHours >= 1 && model.PolarHourAngleHours <= 12)
+            || !(model.MeasurementHourAngleHours >= 1 && model.MeasurementHourAngleHours <= 12)
+            || !(model.MeasurementDeclinationDegrees >= 10 && model.MeasurementDeclinationDegrees <= 120)
+            || !(model.PolarPredictionArcsec >= 10 && model.PolarPredictionArcsec <= 300)
+            || !(model.MeasurementResidualArcsec >= 10 && model.MeasurementResidualArcsec <= 300)
+            || !(model.MeasurementPredictionArcsec >= 10 && model.MeasurementPredictionArcsec <= 300))
+            yield return new("polar.pointingModel",
+                "The pointing model needs an uncertainty of 2 to 600 arcseconds, a noise floor of 0 to 120, a prior width of 1 to 120 arcminutes, a gross limit of 1 to 60 arcminutes, an outlier limit of 2 to 10, and trust thresholds within their ranges");
     }
 
     private static bool CanRun(SnapPortSettings? port) =>

@@ -51,6 +51,59 @@ public sealed class PolarTabTests : IDisposable
     }
 
     [Fact]
+    public void The_pointing_model_starts_with_the_specified_settings()
+    {
+        var model = new SlotSettings { Slot = 1 }.Polar.PointingModel;
+
+        (model.RecordMeasurements, model.UncertaintyArcsec, model.SystematicFloorArcsec, model.PriorWidthArcmin).ShouldBe((true, 10, 15, 15));
+        (model.GrossLimitArcmin, model.OutlierScales).ShouldBe((10, 4));
+        (model.PolarMeasurements, model.PolarHourAngleHours, model.PolarPredictionArcsec).ShouldBe((10, 3, 60));
+        (model.MeasurementCount, model.MeasurementPerSide, model.MeasurementHourAngleHours).ShouldBe((12, 3, 4));
+        (model.MeasurementDeclinationDegrees, model.MeasurementResidualArcsec, model.MeasurementPredictionArcsec).ShouldBe((40, 60, 60));
+    }
+
+    [Fact]
+    public void The_pointing_model_saves_only_its_own_part_and_a_refused_copy_says_why()
+    {
+        var view = View();
+        view.OpenDrift();
+        view.DriftDraft = view.DriftDraft! with { MeasurementMinutes = 5 };
+        view.SaveDrift().ShouldBeTrue(view.DriftError);
+
+        view.OpenPointing();
+        view.PointingDraft = view.PointingDraft! with { RecordMeasurements = false, MeasurementCount = 20 };
+        view.SavePointing().ShouldBeTrue(view.PointingError);
+
+        View().PointingModel.ShouldBe(new PointingModelSettings { RecordMeasurements = false, MeasurementCount = 20 });
+        View().Drift.MeasurementMinutes.ShouldBe(5);
+
+        view.OpenPointing();
+        view.PointingDraft = view.PointingDraft! with { UncertaintyArcsec = 1 };
+        view.SavePointing().ShouldBeFalse();
+        view.PointingError.ShouldNotBeNull().ShouldContain("pointing model");
+        view.PointingDraft.ShouldNotBeNull("the copy is kept so that the box can be corrected");
+        View().PointingModel.UncertaintyArcsec.ShouldBe(10);
+    }
+
+    [Fact]
+    public void A_pointing_model_copy_with_a_figure_that_is_not_a_number_or_out_of_range_is_refused()
+    {
+        var view = View();
+        foreach (var bad in new Func<PointingModelSettings, PointingModelSettings>[]
+        {
+            s => s with { UncertaintyArcsec = double.NaN }, s => s with { SystematicFloorArcsec = 500 }, s => s with { PriorWidthArcmin = 0 },
+            s => s with { GrossLimitArcmin = 100 }, s => s with { OutlierScales = 1 }, s => s with { MeasurementCount = int.MinValue },
+            s => s with { MeasurementPerSide = 0 }, s => s with { PolarHourAngleHours = 20 }, s => s with { MeasurementResidualArcsec = 5 },
+        })
+        {
+            view.OpenPointing();
+            view.PointingDraft = bad(view.PointingDraft!);
+            view.SavePointing().ShouldBeFalse();
+            view.CancelPointing();
+        }
+    }
+
+    [Fact]
     public void Save_writes_the_copy_and_it_is_kept()
     {
         var view = View();

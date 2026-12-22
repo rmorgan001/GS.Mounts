@@ -2421,6 +2421,38 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: der alte bleibt erhalten und wird nie mit dem neuen angepasst</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: es ist nicht das Teleskop, das der alte Rahmen gemessen hat</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Bewegungserkennung nicht verfügbar: Modell noch nicht angepasst</value></data>
+  <data name="PmSetRecord" xml:space="preserve"><value>Messungen aus Synchronisierungen aufzeichnen</value></data>
+  <data name="PmSetSigma" xml:space="preserve"><value>Unsicherheit einer Synchronisierung (″)</value></data>
+  <data name="PmSetFloor" xml:space="preserve"><value>Systematische Rauschgrenze (″)</value></data>
+  <data name="PmSetPrior" xml:space="preserve"><value>Vorgabe für Konus- und Nichtrechtwinkligkeit (′)</value></data>
+  <data name="PmSetGross" xml:space="preserve"><value>Grenze für grobe Fehler (′)</value></data>
+  <data name="PmSetOutlier" xml:space="preserve"><value>Ausreißergrenze (Skaleneinheiten)</value></data>
+  <data name="PmSetPolarHeading" xml:space="preserve"><value>Polfehler vertrauenswürdig braucht</value></data>
+  <data name="PmSetPolarCount" xml:space="preserve"><value>Synchronisierungen in der Anpassung (mindestens)</value></data>
+  <data name="PmSetPolarSpan" xml:space="preserve"><value>Abgedeckter Stundenwinkel (Stunden, mindestens)</value></data>
+  <data name="PmSetPolarPred" xml:space="preserve"><value>Vorhersagen innerhalb (″ RMS)</value></data>
+  <data name="PmSetMtHeading" xml:space="preserve"><value>Messung vertrauenswürdig braucht</value></data>
+  <data name="PmSetMtCount" xml:space="preserve"><value>Synchronisierungen in der Anpassung (mindestens)</value></data>
+  <data name="PmSetMtSide" xml:space="preserve"><value>Synchronisierungen je Pierseite (mindestens)</value></data>
+  <data name="PmSetMtSpan" xml:space="preserve"><value>Abgedeckter Stundenwinkel (Stunden, mindestens)</value></data>
+  <data name="PmSetMtDec" xml:space="preserve"><value>Abgedeckte Deklination (°, mindestens)</value></data>
+  <data name="PmSetMtResidual" xml:space="preserve"><value>Rest unter (″ RMS)</value></data>
+  <data name="PmSetMtPred" xml:space="preserve"><value>Vorhersagen innerhalb (″ RMS)</value></data>
+  <data name="TipPmSetRecord" xml:space="preserve"><value>Ausschalten, damit neue Synchronisierungen keine Messungen mehr werden. Die Montierung wird weiter verfolgt, sodass beim Wiedereinschalten nichts verloren geht.</value></data>
+  <data name="TipPmSetSigma" xml:space="preserve"><value>Wie sehr eine Synchronisierung je Achse vertraut wird: etwa 10″ bei einer per Plate-Solving, 60″ bei einer nach Augenmaß. Von 2 bis 600.</value></data>
+  <data name="TipPmSetFloor" xml:space="preserve"><value>Rauschen, das die Streuung der Anpassung nicht zeigt, etwa periodischer Fehler und Umkehrspiel; wird jeder Unsicherheit hinzugefügt. Von 0 bis 120.</value></data>
+  <data name="TipPmSetPrior" xml:space="preserve"><value>Wie weit Konus- und Nichtrechtwinkligkeitsfehler sein dürfen, bevor Daten vorliegen. Von 1 bis 120 Bogenminuten. Eine weitere Vorgabe lässt die Daten mehr sagen und braucht mehr übereinstimmende Synchronisierungen.</value></data>
+  <data name="TipPmSetGross" xml:space="preserve"><value>Eine Synchronisierung, die so weit vom ohne sie erstellten Modell abweicht, wird als grob beiseitegelegt. Von 1 bis 60 Bogenminuten.</value></data>
+  <data name="TipPmSetOutlier" xml:space="preserve"><value>Eine Synchronisierung, die so viele robuste Skaleneinheiten von ihren Nachbarn abweicht, wird als Ausreißer beiseitegelegt. Von 2 bis 10; niedriger legt mehr beiseite.</value></data>
+  <data name="TipPmSetPolarCount" xml:space="preserve"><value>Mindestens so viele Synchronisierungen in der Anpassung, von 6 bis 100, bevor der Polfehler als vertrauenswürdig gilt.</value></data>
+  <data name="TipPmSetPolarSpan" xml:space="preserve"><value>Mindestens so viele Stunden Stundenwinkel, von 1 bis 12, bevor der Polfehler als vertrauenswürdig gilt.</value></data>
+  <data name="TipPmSetPolarPred" xml:space="preserve"><value>Die letzten Synchronisierungen müssen auf diesen Wert genau vorhergesagt werden, von 10 bis 300 Bogensekunden RMS.</value></data>
+  <data name="TipPmSetMtCount" xml:space="preserve"><value>Mindestens so viele Synchronisierungen in der Anpassung, von 6 bis 100, bevor das ganze Modell als vertrauenswürdig gilt.</value></data>
+  <data name="TipPmSetMtSide" xml:space="preserve"><value>Mindestens so viele Synchronisierungen auf jeder Seite der Säule, von 1 bis 50.</value></data>
+  <data name="TipPmSetMtSpan" xml:space="preserve"><value>Mindestens so viele Stunden Stundenwinkel, von 1 bis 12.</value></data>
+  <data name="TipPmSetMtDec" xml:space="preserve"><value>Mindestens so viele Grad Deklination, von 10 bis 120, einer davon nahe dem Äquator.</value></data>
+  <data name="TipPmSetMtResidual" xml:space="preserve"><value>Der Rest der Anpassung muss darunter liegen, von 10 bis 300 Bogensekunden RMS.</value></data>
+  <data name="TipPmSetMtPred" xml:space="preserve"><value>Die letzten Synchronisierungen müssen auf diesen Wert genau vorhergesagt werden, von 10 bis 300 Bogensekunden RMS.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

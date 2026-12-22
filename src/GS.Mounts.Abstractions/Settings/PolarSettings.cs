@@ -107,7 +107,59 @@ public sealed record DriftSettings
     public double PlotWindowMinutes { get; init; }
 }
 
-/// <summary>A slot's Polar tab: the settings on the backs of its two cards.</summary>
+/// <summary>
+/// The settings on the back of the pointing model card (spec section 12.3): the ones the model uses today. Each is applied at once to
+/// a running model. Never moves the mount.
+/// </summary>
+public sealed record PointingModelSettings
+{
+    /// <summary>Whether syncs are recorded as measurements. Frame tracking runs either way, so turning it back on never meets an untracked write.</summary>
+    public bool RecordMeasurements { get; init; } = true;
+
+    /// <summary>How far a sync is trusted, arcseconds on each axis, 2 to 600.</summary>
+    public double UncertaintyArcsec { get; init; } = 10;
+
+    /// <summary>Noise that the fit's own scatter does not show (periodic error, backlash), added to every uncertainty, arcseconds, 0 to 120.</summary>
+    public double SystematicFloorArcsec { get; init; } = 15;
+
+    /// <summary>How far off the cone and non-perpendicularity may be before any data are seen, arcminutes, 1 to 120.</summary>
+    public double PriorWidthArcmin { get; init; } = 15;
+
+    /// <summary>A sync off the model made without it by more than this is set aside as gross, arcminutes, 1 to 60.</summary>
+    public double GrossLimitArcmin { get; init; } = 10;
+
+    /// <summary>A sync this many robust scale units off its neighbours is set aside as an outlier, 2 to 10.</summary>
+    public double OutlierScales { get; init; } = 4;
+
+    /// <summary>Polar Trusted: at least this many syncs in the fit, 6 to 100.</summary>
+    public int PolarMeasurements { get; init; } = 10;
+
+    /// <summary>Polar Trusted: at least this many hours of hour angle, 1 to 12.</summary>
+    public double PolarHourAngleHours { get; init; } = 3;
+
+    /// <summary>Polar Trusted: the last predictions must be within this, arcseconds RMS, 10 to 300.</summary>
+    public double PolarPredictionArcsec { get; init; } = 60;
+
+    /// <summary>Measurement Trusted: at least this many syncs in the fit, 6 to 100.</summary>
+    public int MeasurementCount { get; init; } = 12;
+
+    /// <summary>Measurement Trusted: at least this many on each pier side, 1 to 50.</summary>
+    public int MeasurementPerSide { get; init; } = 3;
+
+    /// <summary>Measurement Trusted: at least this many hours of hour angle, 1 to 12.</summary>
+    public double MeasurementHourAngleHours { get; init; } = 4;
+
+    /// <summary>Measurement Trusted: at least this many degrees of declination, 10 to 120.</summary>
+    public double MeasurementDeclinationDegrees { get; init; } = 40;
+
+    /// <summary>Measurement Trusted: the fit's residual must be under this, arcseconds RMS, 10 to 300.</summary>
+    public double MeasurementResidualArcsec { get; init; } = 60;
+
+    /// <summary>Measurement Trusted: the last predictions must be within this, arcseconds RMS, 10 to 300.</summary>
+    public double MeasurementPredictionArcsec { get; init; } = 60;
+}
+
+/// <summary>A slot's Polar tab: the settings on the backs of its cards.</summary>
 public sealed record PolarSettings
 {
     /// <summary>The pole-star clock.</summary>
@@ -115,4 +167,7 @@ public sealed record PolarSettings
 
     /// <summary>The drift alignment.</summary>
     public DriftSettings Drift { get; init; } = new();
+
+    /// <summary>The pointing model.</summary>
+    public PointingModelSettings PointingModel { get; init; } = new();
 }

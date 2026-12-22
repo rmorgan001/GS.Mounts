@@ -2421,6 +2421,38 @@
   <data name="HintPmMoveMoved" xml:space="preserve"><value>从这里开始新的基准：旧的保留，且不会与新的一起拟合</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>从这里开始新的基准：这已不是旧基准所测量的那台望远镜</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>移动检测不可用：模型尚未拟合</value></data>
+  <data name="PmSetRecord" xml:space="preserve"><value>记录同步产生的测量</value></data>
+  <data name="PmSetSigma" xml:space="preserve"><value>同步的不确定度（″）</value></data>
+  <data name="PmSetFloor" xml:space="preserve"><value>系统噪声下限（″）</value></data>
+  <data name="PmSetPrior" xml:space="preserve"><value>圆锥差与非垂直度先验（′）</value></data>
+  <data name="PmSetGross" xml:space="preserve"><value>粗差限值（′）</value></data>
+  <data name="PmSetOutlier" xml:space="preserve"><value>离群点限值（尺度单位）</value></data>
+  <data name="PmSetPolarHeading" xml:space="preserve"><value>极轴可信需要</value></data>
+  <data name="PmSetPolarCount" xml:space="preserve"><value>拟合中的同步数（至少）</value></data>
+  <data name="PmSetPolarSpan" xml:space="preserve"><value>覆盖的时角（小时，至少）</value></data>
+  <data name="PmSetPolarPred" xml:space="preserve"><value>预测误差在（″ RMS）以内</value></data>
+  <data name="PmSetMtHeading" xml:space="preserve"><value>测量可信需要</value></data>
+  <data name="PmSetMtCount" xml:space="preserve"><value>拟合中的同步数（至少）</value></data>
+  <data name="PmSetMtSide" xml:space="preserve"><value>每个支架侧的同步数（至少）</value></data>
+  <data name="PmSetMtSpan" xml:space="preserve"><value>覆盖的时角（小时，至少）</value></data>
+  <data name="PmSetMtDec" xml:space="preserve"><value>覆盖的赤纬（°，至少）</value></data>
+  <data name="PmSetMtResidual" xml:space="preserve"><value>残差低于（″ RMS）</value></data>
+  <data name="PmSetMtPred" xml:space="preserve"><value>预测误差在（″ RMS）以内</value></data>
+  <data name="TipPmSetRecord" xml:space="preserve"><value>关闭后，新的同步不再成为测量。赤道仪仍被跟踪，所以重新打开时不会丢失任何东西。</value></data>
+  <data name="TipPmSetSigma" xml:space="preserve"><value>对每个轴上一次同步的信任程度：板解算的同步约 10″，目测居中的约 60″。范围 2 到 600。</value></data>
+  <data name="TipPmSetFloor" xml:space="preserve"><value>拟合自身的离散看不出来的噪声（如周期误差和回差），加到每个不确定度上。范围 0 到 120。</value></data>
+  <data name="TipPmSetPrior" xml:space="preserve"><value>在看到任何数据之前，圆锥差和非垂直度可以偏多少。范围 1 到 120 角分。先验越宽，越让数据说话，也需要更多相互吻合的同步。</value></data>
+  <data name="TipPmSetGross" xml:space="preserve"><value>与不含它所建模型相差这么多的同步会被当作粗差搁置。范围 1 到 60 角分。</value></data>
+  <data name="TipPmSetOutlier" xml:space="preserve"><value>与邻近同步相差这么多个稳健尺度单位的同步会被当作离群点搁置。范围 2 到 10；越低搁置越多。</value></data>
+  <data name="TipPmSetPolarCount" xml:space="preserve"><value>拟合中至少有这么多同步（6 到 100），极轴误差才被视为可信。</value></data>
+  <data name="TipPmSetPolarSpan" xml:space="preserve"><value>至少覆盖这么多小时的时角（1 到 12），极轴误差才被视为可信。</value></data>
+  <data name="TipPmSetPolarPred" xml:space="preserve"><value>最近的同步必须预测到这个精度以内，范围 10 到 300 角秒 RMS。</value></data>
+  <data name="TipPmSetMtCount" xml:space="preserve"><value>拟合中至少有这么多同步（6 到 100），整个模型才被视为可信。</value></data>
+  <data name="TipPmSetMtSide" xml:space="preserve"><value>支架每一侧至少有这么多同步，范围 1 到 50。</value></data>
+  <data name="TipPmSetMtSpan" xml:space="preserve"><value>至少覆盖这么多小时的时角，范围 1 到 12。</value></data>
+  <data name="TipPmSetMtDec" xml:space="preserve"><value>至少覆盖这么多度的赤纬（10 到 120），其中一个靠近赤道。</value></data>
+  <data name="TipPmSetMtResidual" xml:space="preserve"><value>拟合的残差必须低于此值，范围 10 到 300 角秒 RMS。</value></data>
+  <data name="TipPmSetMtPred" xml:space="preserve"><value>最近的同步必须预测到这个精度以内，范围 10 到 300 角秒 RMS。</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

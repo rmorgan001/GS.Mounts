@@ -277,6 +277,27 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void Every_setting_on_the_back_of_the_card_has_a_label_and_a_tip_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        string[] labels =
+        [
+            "PmSetRecord", "PmSetSigma", "PmSetFloor", "PmSetPrior", "PmSetGross", "PmSetOutlier", "PmSetPolarHeading", "PmSetPolarCount", "PmSetPolarSpan",
+            "PmSetPolarPred", "PmSetMtHeading", "PmSetMtCount", "PmSetMtSide", "PmSetMtSpan", "PmSetMtDec", "PmSetMtResidual", "PmSetMtPred",
+        ];
+        var page = File.ReadAllText(Path.Combine(folder, "src", "GS.Mounts.WebUI", "Pages", "PointingModelBack.razor"));
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var name in labels.Concat(labels.Where(l => !l.EndsWith("Heading")).Select(l => "Tip" + l)))
+                text.ShouldContain($"name=\"{name}\"", Case.Sensitive, $"{Path.GetFileName(file)} {name}");
+        }
+
+        foreach (var name in labels.Where(l => !l.EndsWith("Heading"))) page.ShouldContain($"Text[\"{name}\"]");
+    }
+
+    [Fact]
     public void Every_move_prompt_text_is_in_every_language()
     {
         var folder = AppContext.BaseDirectory;

@@ -39,11 +39,12 @@ else if (_view is not null)
         </FlipCard>
         @if (model.Enabled)
         {
-            @* Only while the server's pointing model switch is on. Its settings are not built, so it does not turn over. *@
-            <section class="pointing-card" aria-labelledby="pointing-card-title">
-                <h3 id="pointing-card-title">@Text["PolarPointingModel"]</h3>
-                <PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" />
-            </section>
+            @* Only while the server's pointing model switch is on. *@
+            <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="_view.OpenPointing"
+                      Save="_view.SavePointing" Cancel="_view.CancelPointing" Error="@_view.PointingError">
+                <Front><PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
+                <Back><PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" /></Back>
+            </FlipCard>
         }
     </div>
 }

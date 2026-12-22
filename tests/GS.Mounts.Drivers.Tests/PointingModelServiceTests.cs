@@ -452,6 +452,45 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task With_recording_off_syncs_make_no_measurements_but_the_frame_is_still_tracked()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(6)) Sync(hours, dec, flipped);
+        await Settled();
+        _service.Configure(o => o with { RecordMeasurements = false });
+        foreach (var (hours, dec, flipped) in Targets.Skip(6).Take(4)) Sync(hours, dec, flipped);
+        var off = await Settled();
+
+        _service.Configure(o => o with { RecordMeasurements = true });
+        foreach (var (hours, dec, flipped) in Targets.Skip(10).Take(3)) Sync(hours, dec, flipped);
+        var on = await Settled();
+
+        (await _service.Measurements()).Count.ShouldBe(9);
+        off.Included.ShouldBe(6);
+        on.Integrity.ShouldBe(FrameIntegrity.Valid, "the counter writes of the unrecorded syncs were tracked");
+        on.Included.ShouldBe(9);
+        on.Outliers.ShouldBeEmpty("no later sync is thrown by the ones that were not recorded");
+    }
+
+    [Fact]
+    public async Task New_thresholds_take_effect_at_once_and_the_status_follows()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        _service.SetDriftReference([Star(-1)]);
+        var trusted = await Settled();
+
+        _service.Configure(o => o with { MeasurementTrust = new MeasurementTrustSettings { MinMeasurements = 30 } });
+        var stricter = await Settled();
+        _service.Configure(o => o with { PolarTrust = new PolarTrustSettings { MinMeasurements = 50 } });
+        var stricterStill = await Settled();
+
+        trusted.Measurement.Reached.ShouldBeTrue();
+        stricter.Measurement.Missing.ShouldBe([MeasurementCondition.Measurements]);
+        stricter.Polar.Reached.ShouldBeTrue();
+        stricterStill.Polar.Missing.ShouldContain(PolarCondition.Measurements);
+        stricterStill.Measurement.Reached.ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task A_wild_sync_is_set_aside_as_gross_and_the_fit_keeps_the_true_errors()
     {
         var result = await WithOneWildSync();

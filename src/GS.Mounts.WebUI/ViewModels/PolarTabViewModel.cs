@@ -30,6 +30,26 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     /// <summary>The saved settings of the drift alignment.</summary>
     public DriftSettings Drift => setup.Get(slot).Polar.Drift;
 
+    /// <summary>The saved settings of the pointing model.</summary>
+    public PointingModelSettings PointingModel => setup.Get(slot).Polar.PointingModel;
+
+    /// <summary>The pointing model's settings as they are being changed; null when its back is not showing.</summary>
+    public PointingModelSettings? PointingDraft { get; set; }
+
+    /// <summary>Why the pointing model's last save was refused, fit to show; null when it was not.</summary>
+    public string? PointingError { get; private set; }
+
+    /// <summary>The back of the pointing model is being shown: take a copy of what is saved.</summary>
+    public void OpenPointing() => PointingDraft = PointingModel;
+
+    /// <summary>Saves the pointing model's copy, if it is being changed.</summary>
+    public bool SavePointing() =>
+        PointingDraft is { } draft
+        && Write(s => s with { Polar = s.Polar with { PointingModel = draft } }, e => PointingError = e, () => PointingDraft = null);
+
+    /// <summary>Drops the pointing model's copy.</summary>
+    public void CancelPointing() => (PointingDraft, PointingError) = (null, null);
+
     /// <summary>The pole-star clock's settings as they are being changed; null when its back is not showing.</summary>
     public PoleClockSettings? PoleClockDraft { get; set; }
 
