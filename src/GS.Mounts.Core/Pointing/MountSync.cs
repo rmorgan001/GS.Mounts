@@ -167,20 +167,10 @@ public sealed class MountSync(
     private SyncCapture Capture(
         AxisPosition current, EquatorialCoordinates target, EquatorialCoordinates client, double localSiderealHours)
     {
-        var app = geometry.MountToApp(current);
-        var flipped = geometry.IsThroughPole(app);
-        var reading = geometry.ToEquatorial(app, localSiderealHours);
-        const double Radians = Math.PI / 180;
-        var targetHour = SiderealTime.HourAngleHours(localSiderealHours, target.RightAscensionHours) * 15 * Radians;
-        var readingHour = SiderealTime.HourAngleHours(localSiderealHours, reading.RightAscensionHours) * 15 * Radians;
-        var targetDec = target.DeclinationDegrees * Radians;
-        var readingDec = reading.DeclinationDegrees * Radians;
-        var deltaHour = Math.Atan2(Math.Sin(readingHour - targetHour), Math.Cos(readingHour - targetHour));
+        var error = MechanicalError.Measure(geometry, current, target, localSiderealHours);
         return new SyncCapture(
-            default, localSiderealHours, client, target, app, geometry.SideOfPier(app), flipped,
-            flipped ? Math.Atan2(Math.Sin(targetHour + Math.PI), Math.Cos(targetHour + Math.PI)) : targetHour,
-            flipped ? Math.PI - targetDec : targetDec,
-            deltaHour, flipped ? targetDec - readingDec : readingDec - targetDec);
+            default, localSiderealHours, client, target, current, error.App, error.PierSide, error.Flipped,
+            error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination);
     }
 
     private static double Apart(double a, double b) => Math.Abs(Angles.Normalize360(a - b + 180) - 180);

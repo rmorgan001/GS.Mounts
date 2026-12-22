@@ -1,0 +1,184 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace GS.Mounts.Infrastructure.PointingModel;
+
+/// <summary>
+/// The files of one mount's pointing model (spec section 10): frame.json, rewritten atomically, and an append-only points log of
+/// one JSON line per measurement. A failed write keeps its content for the next try and never touches what is on disk.
+/// </summary>
+public sealed class PointingModelStorage
+{
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        WriteIndented = false,
+        Converters = { new JsonStringEnumConverter() },
+        IncludeFields = false,
+        NumberHandling = JsonNumberHandling.Strict,
+    };
+
+    private readonly string _folder;
+    private readonly List<string> _pendingLines = [];
+
+    /// <summary>Opens the folder for a mount, creating it when a write needs it.</summary>
+    /// <param name="folder">The mount's folder, normally PointingModels\Mount{N}.</param>
+    public PointingModelStorage(string folder) => _folder = folder;
+
+    /// <summary>Consecutive writes that failed; 0 after one succeeds.</summary>
+    public int Failures { get; private set; }
+
+    /// <summary>The last write's error, or null.</summary>
+    public string? LastError { get; private set; }
+
+    private string FramePath => Path.Combine(_folder, "frame.json");
+
+    private string PointsPath => Path.Combine(_folder, "points.jsonl");
+
+    /// <summary>Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are unusable.</summary>
+    /// <param name="problem">What was wrong with a file that could not be read, or null.</param>
+    public FrameState? LoadFrame(out string? problem)
+    {
+        problem = null;
+        foreach (var path in new[] { FramePath, FramePath + ".bak" })
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                var state = JsonSerializer.Deserialize<FrameState>(File.ReadAllText(path), Json);
+                if (Valid(state)) return state;
+                problem = $"{Path.GetFileName(path)} is not a valid frame";
+            }
+            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+            {
+                problem = $"{Path.GetFileName(path)} could not be read: {e.Message}";
+            }
+
+            Quarantine(path);
+        }
+
+        return null;
+    }
+
+    // A damaged file is kept, out of the way, and never discarded (spec 10.3).
+    private void Quarantine(string path)
+    {
+        try
+        {
+            var corrupt = Path.Combine(_folder, "corrupt");
+            Directory.CreateDirectory(corrupt);
+            File.Move(path, Path.Combine(corrupt, $"{DateTime.UtcNow:yyyyMMddHHmmss}-{Path.GetFileName(path)}"), overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Left where it is: the next write replaces it, keeping the backup.
+        }
+    }
+
+    private static bool Valid(FrameState? s) =>
+        s is { SchemaVersion: 1 } && s.FrameId != Guid.Empty
+        && new[] { s.Raw, s.Offset, s.LastCount, s.Reference, s.StepsPerRevolution, s.Modulus }.All(a => a is { Length: 2 })
+        && s.StepsPerRevolution.All(x => x > 0) && s.Modulus.All(x => x > 0);
+
+    /// <summary>Writes the frame state atomically: a temporary file, then a replace that keeps the previous file as a backup.</summary>
+    /// <returns>Whether it was written.</returns>
+    public bool SaveFrame(FrameState state) => Attempt(() =>
+    {
+        Directory.CreateDirectory(_folder);
+        var temporary = FramePath + ".tmp";
+        using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(stream, state, Json);
+            stream.Flush(flushToDisk: true);
+        }
+
+        if (File.Exists(FramePath)) File.Replace(temporary, FramePath, FramePath + ".bak");
+        else File.Move(temporary, FramePath);
+    });
+
+    /// <summary>Appends a record to the points log, flushed. If it fails the line is kept and goes out with the next append.</summary>
+    /// <returns>Whether everything pending was written.</returns>
+    public bool Append(MeasurementRecord record)
+    {
+        if (!Finite(record))
+        {
+            // Never written: a number that is not finite could not be read back.
+            LastError = "The measurement has a number that is not finite";
+            return false;
+        }
+
+        _pendingLines.Add(JsonSerializer.Serialize(record, Json));
+        return Attempt(() =>
+        {
+            Directory.CreateDirectory(_folder);
+            using var stream = new FileStream(PointsPath, FileMode.Append, FileAccess.Write, FileShare.Read);
+            using var writer = new StreamWriter(stream);
+            foreach (var line in _pendingLines) writer.WriteLine(line);
+            writer.Flush();
+            stream.Flush(flushToDisk: true);
+            _pendingLines.Clear();
+        });
+    }
+
+    /// <summary>Reads the points log. A last line cut short by a crash is dropped, with a note; any other bad line is skipped with one.</summary>
+    /// <param name="notes">What was dropped.</param>
+    public List<MeasurementRecord> LoadPoints(List<string> notes)
+    {
+        var records = new List<MeasurementRecord>();
+        if (!File.Exists(PointsPath)) return records;
+        var lines = File.ReadAllLines(PointsPath);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (string.IsNullOrWhiteSpace(lines[i])) continue;
+            try
+            {
+                var record = JsonSerializer.Deserialize<MeasurementRecord>(lines[i], Json);
+                if (record is not null && Finite(record)) records.Add(record);
+                else notes.Add($"Line {i + 1} of the points log is not a valid measurement and was dropped");
+            }
+            catch (JsonException)
+            {
+                notes.Add(i == lines.Length - 1
+                    ? "The last line of the points log was cut short and was dropped"
+                    : $"Line {i + 1} of the points log could not be read and was dropped");
+            }
+        }
+
+        return records;
+    }
+
+    private static bool Finite(MeasurementRecord r) =>
+        double.IsFinite(r.HourAngle) && double.IsFinite(r.Declination) && double.IsFinite(r.DeltaHourAngle)
+        && double.IsFinite(r.DeltaDeclination) && double.IsFinite(r.UncertaintyArcsec) && r.FrameId != Guid.Empty;
+
+    private bool Attempt(Action write)
+    {
+        try
+        {
+            write();
+            Failures = 0;
+            LastError = null;
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Failures++;
+            LastError = e.Message;
+            return false;
+        }
+    }
+}

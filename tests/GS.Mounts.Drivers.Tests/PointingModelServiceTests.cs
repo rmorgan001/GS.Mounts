@@ -1,0 +1,231 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.PointingModel.Models;
+using Shouldly;
+
+namespace GS.Mounts.Drivers.Tests;
+
+/// <summary>
+/// The pointing model's service over a real pointing layer and the simulator, with the simulated mount's exact-geometry errors
+/// (spec sections 3, 4 and 15): each sync rewrites the counters, and the fit must still find the errors.
+/// </summary>
+public sealed class PointingModelServiceTests : IDisposable
+{
+    private const double Deg = Math.PI / 180;
+
+    private static readonly SimulatedPointingErrors Errors = new()
+    {
+        IndexHourAngleArcseconds = 120,
+        IndexDeclinationArcseconds = -90,
+        ConeArcseconds = 110,
+        NonPerpendicularArcseconds = 80,
+        PolarAzimuthArcseconds = 130,
+        PolarElevationArcseconds = -100,
+    };
+
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gs-pme-" + Guid.NewGuid().ToString("N"));
+    // No limit on how far a sync may move the counters: the test rewrites them by far more than a real sync would.
+    private readonly LayerHarness _h = new(start: false, options: o => o with { SyncLimitDegrees = null });
+    private readonly PointingModelService _service;
+    private readonly double[] _offset = [0, 0]; // what every counter write has added, degrees
+    private readonly double[] _hidden = [0, 0]; // a move the controller never heard of, degrees
+    private readonly List<string> _notices = [];
+
+    public PointingModelServiceTests()
+    {
+        _service = new PointingModelService(new PointingModelOptions
+        {
+            Slot = 1,
+            Folder = _folder,
+            Geometry = _h.Geometry,
+            StepsPerRevolution = [_h.Driver.StepsPerRevolution(Axis.Axis1), _h.Driver.StepsPerRevolution(Axis.Axis2)],
+            Fit = new PointingFitSettings { PriorCh = new(0, 1e9), PriorNp = new(0, 1e9), SystematicFloorArcsec = 1, LeaveOneOut = false },
+        }, TimeProvider.System);
+        _service.Notice += (_, text) => _notices.Add(text);
+        _h.Layer.CounterWritten += (_, w) =>
+            _offset[(int)w.Axis] += (w.StepsAfter - w.StepsBefore) * 360.0 / _h.Driver.StepsPerRevolution(w.Axis);
+        // A mount left at home: its counters already say so, so that connecting writes nothing and the raw frame's zero is the sky's.
+        var home = _h.Options.HomePosition;
+        _h.Driver.SetAxisPosition(Axis.Axis1, (long)Math.Round(home.Axis1Degrees / 360 * _h.Driver.StepsPerRevolution(Axis.Axis1)));
+        _h.Driver.SetAxisPosition(Axis.Axis2, (long)Math.Round(home.Axis2Degrees / 360 * _h.Driver.StepsPerRevolution(Axis.Axis2)));
+        _service.Connect(_h.Position(), controllerLostPower: false);
+        _service.Attach(_h.Layer);
+        _h.Layer.Start();
+        _h.Layer.Tracking = true;
+    }
+
+    public void Dispose()
+    {
+        _service.Dispose();
+        _h.Dispose();
+        try
+        {
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    // The mount slews to a place where its telescope really points at (hours, degrees): its counters then read what the
+    // simulated mount reads there, less everything the syncs have rewritten, and the state poll sees them.
+    private void SlewTo(double hours, double declination, bool flipped)
+    {
+        var (hRead, dRead) = SimulatedPointing.Reading(Errors, _h.Options.Geometry.LatitudeDegrees * Deg, hours * 15 * Deg, declination * Deg, flipped);
+        var skyHours = (flipped ? hRead - Math.PI : hRead) / Deg / 15;
+        var skyDec = (flipped ? Math.PI - dRead : dRead) / Deg;
+        var mount = _h.Geometry.PrimaryFromHourAngle(skyHours, skyDec);
+        if (_h.Geometry.IsThroughPole(_h.Geometry.MountToApp(mount)) != flipped) mount = _h.Geometry.Alternate(mount);
+        foreach (var axis in new[] { Axis.Axis1, Axis.Axis2 })
+        {
+            var i = (int)axis;
+            var degrees = (i == 0 ? mount.Axis1Degrees : mount.Axis2Degrees) + _offset[i] + _hidden[i];
+            _h.Driver.SetAxisPosition(axis, (long)Math.Round(degrees / 360 * _h.Driver.StepsPerRevolution(axis)));
+        }
+
+        _service.Observe(_h.Position());
+    }
+
+    private void Sync(double hours, double declination, bool flipped)
+    {
+        SlewTo(hours, declination, flipped);
+        _h.Layer.SyncToCoordinates(_h.At(hours, declination));
+    }
+
+    private static readonly (double H, double Dec, bool Flipped)[] Targets =
+    [
+        (-3.0, 20, false), (1.5, -10, false), (4.0, 55, false), (-0.5, 35, false),
+        (-2.0, 15, true), (2.5, -5, true), (0.5, 40, true), (4.5, 25, true),
+        (-3.5, 45, false), (2.0, 5, false), (-1.0, 60, false), (3.0, 30, false),
+        (-4.0, 10, true), (1.0, 50, true), (-2.5, -15, true), (3.5, 35, true),
+    ];
+
+    private async Task<PointingModelResult> Settled()
+    {
+        await _service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+        return _service.Result!;
+    }
+
+    [Fact]
+    public async Task Sixteen_syncs_on_both_pier_sides_with_every_counter_rewritten_recover_the_simulated_errors()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        result.Integrity.ShouldBe(FrameIntegrity.Valid);
+        result.Included.ShouldBe(16);
+        result.Fit.ShouldNotBeNull();
+        result.Fit.Status.ShouldBe(FitStatus.Fitted);
+        double[] truth = [120, -90, 110, 80, 130, -100];
+        for (var i = 0; i < 6; i++) result.Fit.Terms[i].ShouldBe(truth[i], 2.0, $"term {i}");
+    }
+
+    [Fact]
+    public async Task A_resync_to_home_in_the_middle_changes_nothing_about_the_fit()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(8)) Sync(hours, dec, flipped);
+        _h.Layer.Tracking = false;
+        _h.Layer.ReSyncToHome();
+        _h.Layer.Tracking = true;
+        foreach (var (hours, dec, flipped) in Targets.Skip(8)) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+
+        result.Included.ShouldBe(16);
+        double[] truth = [120, -90, 110, 80, 130, -100];
+        for (var i = 0; i < 6; i++) result.Fit!.Terms[i].ShouldBe(truth[i], 2.0, $"term {i}");
+    }
+
+    [Fact]
+    public async Task Each_sync_is_logged_with_its_raw_angles_and_the_log_survives_a_restart()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(6)) Sync(hours, dec, flipped);
+        await Settled();
+        _service.Disconnect(orderly: true);
+        await Settled();
+        _service.Detach();
+
+        var back = new PointingModelStorage(_folder).LoadPoints([]);
+
+        back.Count.ShouldBe(6);
+        back.ShouldAllBe(r => r.Inclusion == Inclusion.Included && r.FrameId == _service.Result!.FrameId);
+        back.ShouldAllBe(r => r.RawDegrees.Length == 2 && double.IsFinite(r.RawDegrees[0]));
+    }
+
+    [Fact]
+    public async Task A_sync_whose_second_write_fails_makes_no_record_and_leaves_the_frame_uncertain()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(6)) Sync(hours, dec, flipped);
+        await Settled();
+        SlewTo(2.2, 22, flipped: false);
+        _h.Link.Alter = command => command.StartsWith("setdegrees|2", StringComparison.Ordinal) ? "nosuchcommand" : command;
+
+        Should.Throw<Exception>(() => _h.Layer.SyncToCoordinates(_h.At(2.2, 22)));
+        _h.Link.Alter = null;
+
+        var result = await Settled();
+        result.Integrity.ShouldBe(FrameIntegrity.Uncertain);
+        result.Included.ShouldBe(6);
+        result.Provisional.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task After_an_uncertain_reconnect_two_syncs_the_model_predicts_make_the_frame_valid_again()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(8)) Sync(hours, dec, flipped);
+        await Settled();
+        _service.Disconnect(orderly: false); // as a killed process leaves it
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+        (await Settled()).Integrity.ShouldBe(FrameIntegrity.Uncertain);
+
+        Sync(-1.0, 60, false);
+        (await Settled()).Provisional.ShouldBe(1);
+        Sync(3.0, 30, false);
+
+        var result = await Settled();
+        result.Integrity.ShouldBe(FrameIntegrity.Valid);
+        result.Included.ShouldBe(10);
+        result.Provisional.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task After_an_uncertain_reconnect_syncs_the_model_cannot_predict_start_a_new_frame_after_four()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(8)) Sync(hours, dec, flipped);
+        var before = (await Settled()).FrameId;
+        _service.Disconnect(orderly: false);
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+        await Settled();
+        _hidden[0] = 1.0; // the telescope was moved by hand: a degree on the hour-angle axis
+
+        foreach (var (hours, dec, flipped) in Targets.Skip(8).Take(4)) Sync(hours, dec, flipped);
+
+        var result = await Settled();
+        result.FrameId.ShouldNotBe(before);
+        result.Integrity.ShouldBe(FrameIntegrity.Valid);
+        result.Included.ShouldBe(0);
+        _notices.ShouldContain(n => n.Contains("new one was started"));
+        var all = await _service.Measurements();
+        all.Count(r => r.FrameId == before && r.Inclusion == Inclusion.Provisional).ShouldBe(4);
+    }
+}

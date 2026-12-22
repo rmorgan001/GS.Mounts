@@ -1,0 +1,50 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.PointingModel.Models;
+
+namespace GS.Mounts.Infrastructure.PointingModel;
+
+/// <summary>What one mount's pointing model needs to be built (spec sections 3, 9 and 10).</summary>
+public sealed class PointingModelOptions
+{
+    /// <summary>The mount's slot, 1 to 5; names the worker thread.</summary>
+    public required int Slot { get; init; }
+
+    /// <summary>The mount's folder, normally PointingModels\Mount{N}.</summary>
+    public required string Folder { get; init; }
+
+    /// <summary>The axis geometry of the mount, for turning raw angles into mechanical coordinates.</summary>
+    public required AxisGeometry Geometry { get; init; }
+
+    /// <summary>Steps per revolution of axis 1 and axis 2.</summary>
+    public required long[] StepsPerRevolution { get; init; }
+
+    /// <summary>The counter modulus of each axis, or null to unwrap at one revolution, which is right when only angles are read.</summary>
+    public long[]? Modulus { get; init; }
+
+    /// <summary>A permanent pier keeps its model through a power loss, as Uncertain; a portable setup starts a new frame (spec 3.3).</summary>
+    public bool PermanentPier { get; init; }
+
+    /// <summary>Uncertainty of a measurement, arcseconds, when its source gives none (spec 7.1).</summary>
+    public double DefaultSigmaArcsec { get; init; } = 10;
+
+    /// <summary>How many provisional syncs may be taken, without two agreeing, before the frame is given up.</summary>
+    public int MaxProvisional { get; init; } = 4;
+
+    /// <summary>The fit's settings.</summary>
+    public PointingFitSettings Fit { get; init; } = new();
+}

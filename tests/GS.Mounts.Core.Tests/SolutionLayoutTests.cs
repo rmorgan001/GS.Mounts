@@ -29,7 +29,7 @@ public sealed class SolutionLayoutTests
     {
         ["Core"] = [],
         ["Abstractions"] = ["Core"],
-        ["Infrastructure"] = ["Abstractions", "Core"],
+        ["Infrastructure"] = ["Abstractions", "Core", "PointingModel"],
         ["Localization"] = [],
         ["Drivers.Simulator"] = DriverReferences,
         ["Drivers.SkyWatcher"] = DriverReferences,

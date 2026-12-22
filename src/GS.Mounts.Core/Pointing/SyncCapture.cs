@@ -26,7 +26,8 @@ namespace GS.Mounts.Core.Pointing;
 /// <param name="SiderealHours">Local apparent sidereal time the sync used.</param>
 /// <param name="Client">The target as the client sent it.</param>
 /// <param name="Topocentric">The target as the sync used it.</param>
-/// <param name="Raw">The mount's application angles when the sync arrived, before the axes stopped.</param>
+/// <param name="Mount">The mount angles when the sync arrived, before the axes stopped.</param>
+/// <param name="Raw">The same reading as application angles.</param>
 /// <param name="PierSide">The pier side at that reading.</param>
 /// <param name="Flipped">The reading is the telescope through the pole (declination axis beyond 90°). Never for an altazimuth mount.</param>
 /// <param name="TargetHourAngle">Mechanical hour angle hₘ of the target (radians, west positive): the hour angle, plus π when flipped.</param>
@@ -35,5 +36,5 @@ namespace GS.Mounts.Core.Pointing;
 /// <param name="DeltaDeclination">Δδ = δₘ(reading) − δₘ(target) (radians).</param>
 public sealed record SyncCapture(
     DateTimeOffset Utc, double SiderealHours, EquatorialCoordinates Client, EquatorialCoordinates Topocentric,
-    AxisPosition Raw, PierSide PierSide, bool Flipped, double TargetHourAngle, double TargetDeclination,
+    AxisPosition Mount, AxisPosition Raw, PierSide PierSide, bool Flipped, double TargetHourAngle, double TargetDeclination,
     double DeltaHourAngle, double DeltaDeclination);

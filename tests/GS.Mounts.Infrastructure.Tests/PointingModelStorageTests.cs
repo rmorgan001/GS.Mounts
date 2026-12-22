@@ -1,0 +1,208 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.PointingModel;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>The files of the pointing model (spec section 10): atomic frame state and an append-only points log.</summary>
+public sealed class PointingModelStorageTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gs-pm-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        try
+        {
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+            else if (File.Exists(_folder)) File.Delete(_folder);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private static FrameState State(long raw = 5) => new()
+    {
+        FrameId = Guid.NewGuid(),
+        Raw = [raw, 6],
+        LastCount = [7, 8],
+        StepsPerRevolution = [9_000_000, 9_000_000],
+        Modulus = [1 << 24, 1 << 24],
+        StartedUtc = DateTimeOffset.UnixEpoch,
+    };
+
+    private static MeasurementRecord Record(Guid frame, double h = 0.5) => new()
+    {
+        Id = Guid.NewGuid(),
+        FrameId = frame,
+        Utc = DateTimeOffset.UnixEpoch,
+        HourAngle = h,
+        Declination = 0.3,
+        DeltaHourAngle = 1e-5,
+        DeltaDeclination = -2e-5,
+        UncertaintyArcsec = 10,
+        Client = new EquatorialCoordinates(5, 20),
+        Topocentric = new EquatorialCoordinates(5.1, 20.1),
+    };
+
+    [Fact]
+    public void A_frame_saved_is_loaded_the_same()
+    {
+        var storage = new PointingModelStorage(_folder);
+        var state = State();
+
+        storage.SaveFrame(state).ShouldBeTrue();
+
+        var loaded = new PointingModelStorage(_folder).LoadFrame(out var problem);
+        problem.ShouldBeNull();
+        loaded.ShouldNotBeNull();
+        loaded.FrameId.ShouldBe(state.FrameId);
+        loaded.Raw.ShouldBe([5, 6]);
+    }
+
+    [Fact]
+    public void A_second_save_keeps_the_first_as_a_backup()
+    {
+        var storage = new PointingModelStorage(_folder);
+        storage.SaveFrame(State(1));
+        storage.SaveFrame(State(2));
+
+        File.Exists(Path.Combine(_folder, "frame.json.bak")).ShouldBeTrue();
+        File.Exists(Path.Combine(_folder, "frame.json.tmp")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_truncated_frame_file_loads_from_the_backup_and_the_damaged_one_is_kept()
+    {
+        var storage = new PointingModelStorage(_folder);
+        var first = State(1);
+        storage.SaveFrame(first);
+        storage.SaveFrame(State(2));
+        File.WriteAllText(Path.Combine(_folder, "frame.json"), "{\"SchemaVersion\":1,\"FrameId\":\"abc");
+
+        var loaded = new PointingModelStorage(_folder).LoadFrame(out var problem);
+
+        loaded.ShouldNotBeNull();
+        loaded.FrameId.ShouldBe(first.FrameId);
+        problem.ShouldNotBeNull();
+        Directory.GetFiles(Path.Combine(_folder, "corrupt")).Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_frame_file_that_is_not_a_valid_frame_is_moved_aside_and_nothing_loads()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "frame.json"), "{\"SchemaVersion\":7,\"Raw\":[1]}");
+
+        var loaded = new PointingModelStorage(_folder).LoadFrame(out var problem);
+
+        loaded.ShouldBeNull();
+        problem.ShouldNotBeNull();
+        File.Exists(Path.Combine(_folder, "frame.json")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void No_files_is_no_frame_and_no_problem()
+    {
+        new PointingModelStorage(_folder).LoadFrame(out var problem).ShouldBeNull();
+        problem.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Appended_measurements_are_read_back_in_order()
+    {
+        var storage = new PointingModelStorage(_folder);
+        var frame = Guid.NewGuid();
+        storage.Append(Record(frame, 0.1));
+        storage.Append(Record(frame, 0.2));
+
+        var notes = new List<string>();
+        var back = new PointingModelStorage(_folder).LoadPoints(notes);
+
+        back.Select(r => r.HourAngle).ShouldBe([0.1, 0.2]);
+        back[0].Topocentric.ShouldBe(new EquatorialCoordinates(5.1, 20.1));
+        notes.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_last_line_cut_short_by_a_crash_is_dropped_with_a_note()
+    {
+        var storage = new PointingModelStorage(_folder);
+        storage.Append(Record(Guid.NewGuid()));
+        File.AppendAllText(Path.Combine(_folder, "points.jsonl"), "{\"Id\":\"3f2a");
+
+        var notes = new List<string>();
+        var back = new PointingModelStorage(_folder).LoadPoints(notes);
+
+        back.Count.ShouldBe(1);
+        notes.ShouldHaveSingleItem().ShouldContain("last line");
+    }
+
+    [Fact]
+    public void A_record_with_a_number_that_is_not_finite_is_dropped()
+    {
+        var storage = new PointingModelStorage(_folder);
+        storage.Append(Record(Guid.NewGuid()));
+        storage.Append(Record(Guid.NewGuid(), double.NaN)).ShouldBeFalse();
+        File.AppendAllText(Path.Combine(_folder, "points.jsonl"), "{\"Id\":\"3f2a8c1e-0000-0000-0000-000000000001\",\"HourAngle\":\"NaN\"}\n");
+
+        var notes = new List<string>();
+        var back = new PointingModelStorage(_folder).LoadPoints(notes);
+
+        back.Count.ShouldBe(1);
+        notes.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_write_that_fails_keeps_its_line_for_the_next_append_and_counts_the_failures()
+    {
+        File.WriteAllText(_folder, "in the way"); // the folder cannot be created over a file
+        var storage = new PointingModelStorage(_folder);
+        var frame = Guid.NewGuid();
+
+        storage.Append(Record(frame, 0.1)).ShouldBeFalse();
+        storage.Append(Record(frame, 0.2)).ShouldBeFalse();
+        storage.Failures.ShouldBe(2);
+        storage.LastError.ShouldNotBeNull();
+
+        File.Delete(_folder);
+        storage.Append(Record(frame, 0.3)).ShouldBeTrue();
+
+        storage.Failures.ShouldBe(0);
+        new PointingModelStorage(_folder).LoadPoints([]).Select(r => r.HourAngle).ShouldBe([0.1, 0.2, 0.3]);
+    }
+
+    [Fact]
+    public void A_failed_frame_save_leaves_the_previous_file_alone()
+    {
+        var storage = new PointingModelStorage(_folder);
+        var first = State(1);
+        storage.SaveFrame(first);
+        File.SetAttributes(Path.Combine(_folder, "frame.json"), FileAttributes.ReadOnly);
+        try
+        {
+            storage.SaveFrame(State(2)).ShouldBeFalse();
+
+            new PointingModelStorage(_folder).LoadFrame(out _)!.FrameId.ShouldBe(first.FrameId);
+        }
+        finally
+        {
+            File.SetAttributes(Path.Combine(_folder, "frame.json"), FileAttributes.Normal);
+        }
+    }
+}

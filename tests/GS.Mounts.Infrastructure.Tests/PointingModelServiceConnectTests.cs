@@ -1,0 +1,208 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.PointingModel;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>The connect rules of the pointing model's service (spec section 3.3) and the worker around them.</summary>
+public sealed class PointingModelServiceConnectTests : IDisposable
+{
+    private const long Steps = 9_000_000;
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gs-pms-" + Guid.NewGuid().ToString("N"));
+    private readonly List<PointingModelService> _services = [];
+    private readonly AxisPosition _park = new(10, 20);
+
+    public void Dispose()
+    {
+        foreach (var service in _services) service.Dispose();
+        try
+        {
+            if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    private PointingModelService Service(bool permanent = false, long steps = Steps)
+    {
+        var service = new PointingModelService(new PointingModelOptions
+        {
+            Slot = 1,
+            Folder = _folder,
+            Geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, 51.5)),
+            StepsPerRevolution = [steps, steps],
+            PermanentPier = permanent,
+        }, TimeProvider.System);
+        _services.Add(service);
+        return service;
+    }
+
+    private static FrameIntegrity Integrity(PointingModelService service) => service.Result!.Integrity;
+
+    private string SavedFlag() => System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, "frame.json")))
+        .RootElement.GetProperty("CleanExit").GetBoolean().ToString();
+
+    [Fact]
+    public void The_first_connect_starts_a_valid_frame_and_saves_it_with_the_clean_exit_flag_clear()
+    {
+        var service = Service();
+
+        service.Connect(_park, controllerLostPower: false);
+
+        service.Result.ShouldNotBeNull();
+        Integrity(service).ShouldBe(FrameIntegrity.Valid);
+        SavedFlag().ShouldBe("False");
+    }
+
+    [Fact]
+    public void A_parked_powered_mount_reconnects_to_the_same_valid_frame()
+    {
+        var first = Service();
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(orderly: true);
+        first.Dispose();
+
+        var second = Service();
+        second.Connect(_park, controllerLostPower: false);
+
+        second.Result!.FrameId.ShouldBe(id);
+        Integrity(second).ShouldBe(FrameIntegrity.Valid);
+        SavedFlag().ShouldBe("False"); // cleared again before connect returned
+    }
+
+    [Theory]
+    [InlineData(true, null, 0.0)]   // the driver does not say whether power was lost
+    [InlineData(false, false, 0.0)] // the process was killed or the mount not left in order
+    [InlineData(true, false, 1.0)]  // the counts moved while disconnected
+    public void A_reconnect_that_cannot_be_shown_to_continue_is_uncertain(bool orderly, bool? lostPower, double movedDegrees)
+    {
+        var first = Service();
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(orderly);
+        first.Dispose();
+
+        var second = Service();
+        second.Connect(new AxisPosition(_park.Axis1Degrees + movedDegrees, _park.Axis2Degrees), lostPower);
+
+        second.Result!.FrameId.ShouldBe(id);
+        Integrity(second).ShouldBe(FrameIntegrity.Uncertain);
+    }
+
+    [Fact]
+    public void Power_lost_on_a_portable_setup_starts_a_new_frame()
+    {
+        var first = Service();
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(true);
+        first.Dispose();
+
+        var second = Service();
+        var notices = new List<string>();
+        second.Notice += (_, text) => notices.Add(text);
+        second.Connect(new AxisPosition(0, 0), controllerLostPower: true);
+
+        second.Result!.FrameId.ShouldNotBe(id);
+        Integrity(second).ShouldBe(FrameIntegrity.Valid);
+        notices.ShouldContain(n => n.Contains("powerLoss"));
+    }
+
+    [Fact]
+    public void Power_lost_on_a_permanent_pier_keeps_the_frame_but_uncertain_and_adds_no_motion()
+    {
+        var first = Service(permanent: true);
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(true);
+        first.Dispose();
+
+        var second = Service(permanent: true);
+        second.Connect(new AxisPosition(0, 0), controllerLostPower: true);
+
+        second.Result!.FrameId.ShouldBe(id);
+        Integrity(second).ShouldBe(FrameIntegrity.Uncertain);
+        new PointingModelStorage(_folder).LoadFrame(out _)!.Raw.ShouldBe([(long)(10.0 / 360 * Steps), (long)(20.0 / 360 * Steps)]);
+    }
+
+    [Fact]
+    public void A_change_of_steps_per_revolution_starts_a_new_frame()
+    {
+        var first = Service();
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(true);
+        first.Dispose();
+
+        var second = Service(steps: Steps * 2);
+        second.Connect(_park, false);
+
+        second.Result!.FrameId.ShouldNotBe(id);
+    }
+
+    [Fact]
+    public async Task A_new_setup_starts_a_new_frame_and_a_configuration_change_does_too()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        var first = service.Result!.FrameId;
+
+        service.NewSetup();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        var second = service.Result!.FrameId;
+        service.ConfigurationChanged();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+
+        second.ShouldNotBe(first);
+        service.Result!.FrameId.ShouldNotBe(second);
+    }
+
+    [Fact]
+    public void The_worker_runs_below_normal_priority_on_its_own_named_thread()
+    {
+        var service = Service();
+        string? name = null;
+        ThreadPriority? priority = null;
+        service.Notice += (_, _) => { };
+        service.ResultChanged += (_, _) =>
+        {
+            name = Thread.CurrentThread.Name;
+            priority = Thread.CurrentThread.Priority;
+        };
+
+        service.Connect(_park, false);
+
+        name.ShouldBe("PointingModel-1");
+        priority.ShouldBe(ThreadPriority.BelowNormal);
+    }
+
+    [Fact]
+    public async Task Events_before_connect_are_ignored_and_a_dispose_is_safe_twice()
+    {
+        var service = Service();
+        service.Observe(_park);
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+
+        service.Result.ShouldBeNull();
+        service.Dispose();
+        service.Dispose();
+    }
+}

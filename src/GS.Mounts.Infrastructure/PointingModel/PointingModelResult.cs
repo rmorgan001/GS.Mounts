@@ -1,0 +1,28 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.PointingModel.Models;
+
+namespace GS.Mounts.Infrastructure.PointingModel;
+
+/// <summary>What one mount's pointing model says now: an immutable snapshot, swapped in whole (spec section 9).</summary>
+/// <param name="FrameId">The live frame.</param>
+/// <param name="Integrity">Whether its reference is known to be continuous.</param>
+/// <param name="Included">Measurements in the fit.</param>
+/// <param name="Provisional">Measurements waiting for the frame's reference to be resolved.</param>
+/// <param name="Fit">The latest fit of the included measurements, or null when there are none.</param>
+/// <param name="UpdatedUtc">When this snapshot was made.</param>
+public sealed record PointingModelResult(
+    Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc);

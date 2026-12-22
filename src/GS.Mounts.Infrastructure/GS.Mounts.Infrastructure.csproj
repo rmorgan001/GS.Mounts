@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GS.Mounts.Abstractions\GS.Mounts.Abstractions.csproj" />
     <ProjectReference Include="..\GS.Mounts.Core\GS.Mounts.Core.csproj" />
+    <ProjectReference Include="..\GS.Mounts.PointingModel\GS.Mounts.PointingModel.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ASCOM.AstrometryTools" />

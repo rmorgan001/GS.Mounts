@@ -1,0 +1,451 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections.Concurrent;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.PointingModel.Mathematics;
+using GS.Mounts.PointingModel.Models;
+
+namespace GS.Mounts.Infrastructure.PointingModel;
+
+/// <summary>
+/// The pointing model of one mount (spec sections 3, 4, 9 and 10): hears of every counter write and sync from the pointing layer,
+/// keeps the raw frame, records each sync's measurement, and fits on a worker thread. The events only copy values and queue them;
+/// the frame, the files and the fit are touched by the worker alone, so a sync is not slowed. Not yet attached to a mount: the
+/// server switch (spec 12.4) is the step that creates one per slot.
+/// </summary>
+public sealed class PointingModelService : IDisposable
+{
+    private const double ArcsecPerRadian = 206264.806247;
+
+    private readonly PointingModelOptions _options;
+    private readonly TimeProvider _time;
+    private readonly PointingModelStorage _storage;
+    private readonly BlockingCollection<Action> _queue = [];
+    private readonly Thread _worker;
+    private readonly List<TaskCompletionSource> _waiters = [];
+
+    private PointingLayer? _layer;
+
+    // Worker only, below.
+    private RawFrame? _frame;
+    private readonly List<MeasurementRecord> _records = [];
+    private PointingFitResult? _fit;
+    private bool _frameDirty;
+    private bool _fitDirty;
+    private volatile PointingModelResult? _result;
+    private int _disposed;
+
+    /// <summary>Creates the service and starts its worker.</summary>
+    /// <param name="options">The mount.</param>
+    /// <param name="time">Clock.</param>
+    public PointingModelService(PointingModelOptions options, TimeProvider time)
+    {
+        _options = options;
+        _time = time;
+        _storage = new PointingModelStorage(options.Folder);
+        _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
+        _worker.Start();
+    }
+
+    /// <summary>The latest result, or null before the first connect. Read without any lock.</summary>
+    public PointingModelResult? Result => _result;
+
+    /// <summary>The result changed. Raised on the worker thread.</summary>
+    public event EventHandler<PointingModelResult>? ResultChanged;
+
+    /// <summary>Something the user should be told: files that could not be read or written, a frame given up. Raised on the worker thread.</summary>
+    public event EventHandler<string>? Notice;
+
+    /// <summary>Every measurement taken, in order, of every frame. Only for tests and the history view: a copy made on the worker.</summary>
+    public async Task<IReadOnlyList<MeasurementRecord>> Measurements()
+    {
+        var done = new TaskCompletionSource<IReadOnlyList<MeasurementRecord>>();
+        Post(() => done.SetResult([.. _records]));
+        return await done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>Listens to a pointing layer. Connect first, then <see cref="PointingLayer.Start"/>: the layer's own writes at connect are hooked ones.</summary>
+    public void Attach(PointingLayer layer)
+    {
+        Detach();
+        _layer = layer;
+        layer.CounterWritten += OnCounterWritten;
+        layer.CounterWriteFailed += OnCounterWriteFailed;
+        layer.SyncCaptured += OnSyncCaptured;
+    }
+
+    /// <summary>Stops listening.</summary>
+    public void Detach()
+    {
+        if (_layer is not { } layer) return;
+        layer.CounterWritten -= OnCounterWritten;
+        layer.CounterWriteFailed -= OnCounterWriteFailed;
+        layer.SyncCaptured -= OnSyncCaptured;
+        _layer = null;
+    }
+
+    // Raised on the thread doing the write, which may hold the layer's lock: copy and queue, nothing more.
+    private void OnCounterWritten(object? sender, CounterWrite write) => Post(() => OnWrite(write));
+
+    private void OnCounterWriteFailed(object? sender, Axis axis) => Post(() => OnWriteFailed());
+
+    private void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture));
+
+    private void Post(Action work)
+    {
+        if (!_queue.IsAddingCompleted) _queue.Add(work);
+    }
+
+    /// <summary>
+    /// Evaluates the connect rules (spec 3.3) before the layer writes anything, and clears the clean-exit flag on disk before it returns.
+    /// </summary>
+    /// <param name="mount">The mount angles as read at connect.</param>
+    /// <param name="controllerLostPower">True when the controller reports it was un-initialised, false when it reports it was not, null when the driver does not say.</param>
+    public void Connect(AxisPosition mount, bool? controllerLostPower)
+    {
+        var done = new TaskCompletionSource();
+        Post(() =>
+        {
+            try
+            {
+                DoConnect(mount, controllerLostPower);
+                done.SetResult();
+            }
+            catch (Exception e)
+            {
+                done.SetException(e);
+            }
+        });
+        done.Task.Wait(TimeSpan.FromSeconds(30));
+    }
+
+    /// <summary>Takes a read of the mount's position, as the state poll makes it, so that a long run of tracking is unwrapped in steps small enough to be sure of.</summary>
+    public void Observe(AxisPosition mount) => Post(() =>
+    {
+        if (_frame is null) return;
+        var counts = Counts(mount);
+        _frame.Observe(0, counts[0]);
+        _frame.Observe(1, counts[1]);
+        _frameDirty = true;
+    });
+
+    /// <summary>The mount has gone: remembers whether it was left in an orderly way (parked, or disconnected in order) for the next connect.</summary>
+    public void Disconnect(bool orderly) => Post(() =>
+    {
+        if (_frame is null) return;
+        _storage.SaveFrame(_frame.Snapshot(orderly));
+        _frameDirty = false;
+    });
+
+    /// <summary>The user starts a new setup: the old frame is kept and never fitted with the new.</summary>
+    public void NewSetup() => Post(() => StartFrame("newSetup"));
+
+    /// <summary>The mount type, steps per revolution, geometry or hemisphere changed: the reference is lost.</summary>
+    public void ConfigurationChanged() => Post(() => StartFrame("geometry"));
+
+    /// <summary>Completes once everything queued so far has been processed, fitted and saved.</summary>
+    public Task Drain()
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Post(() => _waiters.Add(done));
+        return done.Task;
+    }
+
+    private long[] Counts(AxisPosition p) =>
+    [
+        (long)Math.Round(p.Axis1Degrees / 360 * _options.StepsPerRevolution[0]),
+        (long)Math.Round(p.Axis2Degrees / 360 * _options.StepsPerRevolution[1]),
+    ];
+
+    private long[] Modulus => _options.Modulus ?? _options.StepsPerRevolution;
+
+    // ---- Worker ------------------------------------------------------------------------------------------
+
+    private void Run()
+    {
+        foreach (var work in _queue.GetConsumingEnumerable())
+        {
+            try
+            {
+                work();
+            }
+            catch (Exception e)
+            {
+                Raise($"The pointing model failed on one event and went on: {e.Message}");
+            }
+
+            if (_queue.Count == 0) Idle();
+        }
+
+        Idle();
+    }
+
+    // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
+    private void Idle()
+    {
+        try
+        {
+            if (_fitDirty) Refit();
+            if (_frame is not null && _frameDirty)
+            {
+                _frameDirty = false;
+                if (!_storage.SaveFrame(_frame.Snapshot()) && _storage.Failures == 3)
+                    Raise($"The pointing model's files could not be written: {_storage.LastError}");
+            }
+        }
+        catch (Exception e)
+        {
+            Raise($"The pointing model failed to fit: {e.Message}");
+        }
+
+        foreach (var waiter in _waiters) waiter.TrySetResult();
+        _waiters.Clear();
+    }
+
+    private void Raise(string message) => Notice?.Invoke(this, message);
+
+    private void DoConnect(AxisPosition mount, bool? lostPower)
+    {
+        var counts = Counts(mount);
+        var saved = _storage.LoadFrame(out var problem);
+        if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
+        var notes = new List<string>();
+        var points = _storage.LoadPoints(notes);
+        foreach (var note in notes) Raise(note);
+
+        if (saved is null || !saved.StepsPerRevolution.SequenceEqual(_options.StepsPerRevolution))
+        {
+            StartFrame(saved is null ? "first" : "geometry", counts);
+            _records.AddRange(points);
+            SaveFrameNow();
+            return;
+        }
+
+        _frame = RawFrame.From(saved);
+        _records.Clear();
+        _records.AddRange(points);
+        var moved = Enumerable.Range(0, 2).Any(a =>
+            Math.Abs(RawFrame.Wrap(counts[a] - _frame.LastCount(a), Modulus[a])) * 360.0 / _options.StepsPerRevolution[a] > 0.05);
+        if (lostPower == true)
+        {
+            if (!_options.PermanentPier)
+            {
+                StartFrame("powerLoss", counts);
+                SaveFrameNow();
+                return;
+            }
+
+            // The counters were reset: they carry no motion, so the reference stays and the frame is Uncertain.
+            _frame.Rebase(0, counts[0]);
+            _frame.Rebase(1, counts[1]);
+            _frame.MarkUncertain();
+        }
+        else
+        {
+            _frame.Observe(0, counts[0]);
+            _frame.Observe(1, counts[1]);
+            if (!(saved.CleanExit && lostPower == false && !moved)) _frame.MarkUncertain();
+        }
+
+        Refit(); // so that a sync straight after connect is predicted by the model the frame had
+        SaveFrameNow();
+    }
+
+    // The flag on disk is cleared before connect returns (spec 10.3).
+    private void SaveFrameNow()
+    {
+        _storage.SaveFrame(_frame!.Snapshot());
+        _frameDirty = false;
+        Publish();
+    }
+
+    private void StartFrame(string reason, long[]? counts = null)
+    {
+        counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
+        _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
+        _fit = null;
+        _fitDirty = false;
+        _frameDirty = true;
+        if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
+        Publish();
+    }
+
+    private void OnWrite(CounterWrite write)
+    {
+        if (_frame is null) return;
+        _frame.Write(write);
+        _frameDirty = true;
+    }
+
+    private void OnWriteFailed()
+    {
+        // The controller may have been written: nothing says where it points now.
+        if (_frame is null) return;
+        _frame.ClearWrites();
+        _frame.MarkUncertain();
+        _frameDirty = true;
+        Publish();
+    }
+
+    private void OnCapture(SyncCapture capture)
+    {
+        if (_frame is null) return;
+        var frame = _frame;
+        if (!frame.TryRawAtSync(Counts(capture.Mount), out var raw))
+        {
+            frame.MarkUncertain();
+            Raise("A sync was not recorded: its counter writes were not seen");
+            Publish();
+            return;
+        }
+
+        var rawMount = new AxisPosition(
+            Normalise((raw[0] - 0) * 360.0 / _options.StepsPerRevolution[0]),
+            Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
+        var error = MechanicalError.Measure(_options.Geometry, rawMount, capture.Topocentric, capture.SiderealHours);
+        var provisional = frame.Integrity != FrameIntegrity.Valid;
+        var record = new MeasurementRecord
+        {
+            Id = Guid.NewGuid(),
+            Utc = capture.Utc,
+            FrameId = frame.FrameId,
+            SiderealRad = capture.SiderealHours * 15 * Math.PI / 180,
+            Client = capture.Client,
+            Topocentric = capture.Topocentric,
+            RawCounts = raw,
+            RawDegrees = [rawMount.Axis1Degrees, rawMount.Axis2Degrees],
+            HourAngle = error.TargetHourAngle,
+            Declination = error.TargetDeclination,
+            DeltaHourAngle = error.DeltaHourAngle,
+            DeltaDeclination = error.DeltaDeclination,
+            Flipped = error.Flipped,
+            PierSide = (int)error.PierSide,
+            UncertaintyArcsec = _options.DefaultSigmaArcsec,
+            Inclusion = provisional ? Inclusion.Provisional : Inclusion.Included,
+            PredictionArcsec = Predict(error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination)?.Error,
+        };
+        _records.Add(record);
+        if (!_storage.Append(record) && _storage.Failures == 3)
+            Raise($"The pointing model's files could not be written: {_storage.LastError}");
+        _frameDirty = true;
+        if (provisional) ResolveProvisional();
+        else _fitDirty = true;
+        Publish();
+    }
+
+    private static double Normalise(double degrees)
+    {
+        var r = degrees % 360;
+        return r > 180 ? r - 360 : r <= -180 ? r + 360 : r;
+    }
+
+    private IEnumerable<MeasurementRecord> InFrame(Inclusion inclusion) =>
+        _records.Where(r => r.FrameId == _frame!.FrameId && r.Inclusion == inclusion);
+
+    // The first two syncs after the reference became uncertain are predicted with the last good fit (spec 3.3): if the model
+    // got both right the reference held and they join the fit. If it got both wrong, move detection (not built) would run.
+    private void ResolveProvisional()
+    {
+        var waiting = InFrame(Inclusion.Provisional).ToList();
+        if (_fit is not { Status: FitStatus.Fitted })
+        {
+            // Nothing to predict with, and nothing to contradict: they join. (The spec leaves this case open.)
+            Promote(waiting);
+            return;
+        }
+
+        if (waiting.Count >= 2 && waiting[^2..].All(Agrees))
+        {
+            Promote(waiting);
+            return;
+        }
+
+        if (waiting.Count >= _options.MaxProvisional)
+        {
+            StartFrame("uncertain");
+            Raise("The pointing frame could not be confirmed after several syncs, so a new one was started");
+        }
+    }
+
+    private void Promote(List<MeasurementRecord> waiting)
+    {
+        for (var i = 0; i < _records.Count; i++)
+            if (waiting.Contains(_records[i]))
+                _records[i] = _records[i] with { Inclusion = Inclusion.Included };
+        _frame!.MarkValid();
+        _fitDirty = true;
+    }
+
+    // The prediction error is under the miss limit on both axes (spec 13): the larger of three predicted standard deviations and 120".
+    private bool Agrees(MeasurementRecord r) =>
+        Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination) is { } p
+        && Math.Abs(p.Error[0]) <= Limit(p.Variance[0], r.UncertaintyArcsec)
+        && Math.Abs(p.Error[1]) <= Limit(p.Variance[1], r.UncertaintyArcsec);
+
+    private static double Limit(double predictedVariance, double sigma) =>
+        Math.Max(3 * Math.Sqrt(predictedVariance + sigma * sigma), 120);
+
+    // The model's on-sky error at a target, the measured one, and the model's variance of its prediction, all in arcseconds.
+    private (double[] Error, double[] Variance)? Predict(double hourAngle, double declination, double dh, double dd)
+    {
+        if (_fit is not { Status: FitStatus.Fitted } fit) return null;
+        var (rx, ry) = PointingModelEquations.Rows(hourAngle, declination);
+        double Dot(double[] row) => Enumerable.Range(0, 6).Sum(i => row[i] * fit.Terms[i]);
+        double Var(double[] row)
+        {
+            if (fit.Covariance is not { } c) return 0;
+            double v = 0;
+            for (var i = 0; i < 6; i++)
+                for (var j = 0; j < 6; j++)
+                    v += row[i] * c[i, j] * row[j];
+            return v;
+        }
+
+        var measured = new[] { dh * Math.Cos(declination) * ArcsecPerRadian, dd * ArcsecPerRadian };
+        return ([measured[0] - Dot(rx), measured[1] - Dot(ry)], [Var(rx), Var(ry)]);
+    }
+
+    private void Refit()
+    {
+        _fitDirty = false;
+        var data = InFrame(Inclusion.Included)
+            .Select(r => new PointingMeasurement(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec))
+            .ToList();
+        _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
+        Publish();
+    }
+
+    private void Publish()
+    {
+        if (_frame is null) return;
+        var result = new PointingModelResult(
+            _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(),
+            _fit, _time.GetUtcNow());
+        _result = result;
+        ResultChanged?.Invoke(this, result);
+    }
+
+    /// <summary>Stops the worker after it has finished what is queued, saving the frame.</summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        Detach();
+        _queue.CompleteAdding();
+        _worker.Join(TimeSpan.FromSeconds(10));
+        _queue.Dispose();
+    }
+}
