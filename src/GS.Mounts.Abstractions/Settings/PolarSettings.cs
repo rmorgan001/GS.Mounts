@@ -141,6 +141,9 @@ public sealed record PointingModelSettings
     /// <summary>How far off the cone and non-perpendicularity may be before any data are seen, arcminutes, 1 to 120.</summary>
     public double PriorWidthArcmin { get; init; } = 15;
 
+    /// <summary>Allow for refraction on syncs whose targets did not already have it (spec section 8). Off where the client corrects for it.</summary>
+    public bool AddRefraction { get; init; } = true;
+
     /// <summary>Syncs on targets under this altitude are not fitted, degrees, 0 to 45.</summary>
     public double LowestAltitudeDegrees { get; init; } = 15;
 

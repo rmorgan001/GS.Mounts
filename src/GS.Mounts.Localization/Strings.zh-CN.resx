@@ -2855,4 +2855,6 @@
   <data name="PmDriftModel" xml:space="preserve"><value>指向模型：</value></data>
   <data name="TourOverviewPointingTitle" xml:space="preserve"><value>指向模型</value></data>
   <data name="TourOverviewPointingBody" xml:space="preserve"><value>每台赤道仪的指向模型：可信到什么程度，或还缺什么。将指针停在上面可查看原因。模型只做测量，绝不移动赤道仪。</value></data>
+  <data name="PmSetRefraction" xml:space="preserve"><value>计入大气折射</value></data>
+  <data name="TipPmSetRefraction" xml:space="preserve"><value>为尚未包含折射的同步目标加上折射。如果解析软件已做修正，请关闭</value></data>
 </root>

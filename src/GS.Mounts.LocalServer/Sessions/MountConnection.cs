@@ -383,6 +383,8 @@ internal sealed class MountConnection : IDisposable
                     Slot = _slot,
                     Folder = Path.Combine(_services.PointingModelFolder!, "Mount" + _slot.ToString(CultureInfo.InvariantCulture)),
                     Geometry = new AxisGeometry(layer.Options.Geometry),
+                    Celestial = _services.Celestial,
+                    Site = () => layer.Options.Site,
                     StepsPerRevolution = [actuator.StepsPerRevolution(Axis.Axis1), actuator.StepsPerRevolution(Axis.Axis2)]
                 }, _services.Settings.GetSlot(_slot).Polar.PointingModel), _services.Time);
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");

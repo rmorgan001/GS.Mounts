@@ -23,4 +23,11 @@ public sealed class PointingModelSettingsMapTests
 
     [Fact]
     public void Huber_is_the_default() => new PointingModelSettings().RobustMethod.ShouldBe(PointingRobustMethod.Huber);
+
+    [Fact]
+    public void Refraction_is_added_unless_the_card_says_not_to()
+    {
+        new PointingModelSettings().AddRefraction.ShouldBeTrue();
+        PointingModelSettingsMap.Apply(Options, new PointingModelSettings { AddRefraction = false }).AddRefraction.ShouldBeFalse();
+    }
 }

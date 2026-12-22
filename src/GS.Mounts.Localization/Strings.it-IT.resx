@@ -2855,4 +2855,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmDriftModel" xml:space="preserve"><value>Modello di puntamento:</value></data>
   <data name="TourOverviewPointingTitle" xml:space="preserve"><value>Modello di puntamento</value></data>
   <data name="TourOverviewPointingBody" xml:space="preserve"><value>Il modello di puntamento di ogni montatura: quanto è affidabile, o che cosa gli manca. Tenendo il puntatore sopra si vede il motivo. Il modello misura soltanto e non muove mai la montatura.</value></data>
+  <data name="PmSetRefraction" xml:space="preserve"><value>Considera la rifrazione</value></data>
+  <data name="TipPmSetRefraction" xml:space="preserve"><value>Aggiunge la rifrazione agli oggetti sincronizzati che non la includevano. Da disattivare se il programma di plate solving la corregge già</value></data>
 </root>

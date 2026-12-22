@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.PointingModel.Mathematics;
 using GS.Mounts.PointingModel.Models;
@@ -69,6 +71,15 @@ public sealed record PointingModelOptions
 
     /// <summary>The thresholds of outlier detection.</summary>
     public OutlierSettings Outliers { get; init; } = new();
+
+    /// <summary>What refracts a target, the same as the pointing layer uses; without it none is worked out.</summary>
+    public ICelestialTransform? Celestial { get; init; }
+
+    /// <summary>The site as it is now, for the refraction.</summary>
+    public Func<ObservingSite>? Site { get; init; }
+
+    /// <summary>Allow for refraction on syncs whose targets did not already have it.</summary>
+    public bool AddRefraction { get; init; } = true;
 
     /// <summary>Which syncs may enter the fit at all.</summary>
     public SelectionSettings Selection { get; init; } = new();

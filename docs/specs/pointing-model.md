@@ -718,6 +718,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Tour step and drift cross-check built** (sections 12.5 and 13, part 4; `PointingCrossCheck`). The Overview tour names the pointing column; the drift card shows the model’s polar error when MA and ME are determined, and both cards show the tick (green agrees, amber disagrees, nothing without a drift run). This replaces the “not built” note on the tour step and drift card above.
 
+**Refraction built** (section 8; `PointingModelService.RefractionAt`, `SyncCapture.TargetRefracted`). Each measurement keeps what refraction would move its target by, worked out through the host’s `ICelestialTransform`, beside the raw deltas; “Allow for refraction” on the card back applies it or not and refits. **Choices the section leaves open:** pressure is the standard atmosphere at the site’s elevation and temperature is the site’s, as the ASCOM routine uses; syncs recorded before this have no correction. **Not built:** humidity, the atmosphere source and `atmosphereEstimated` marks, the routine’s version, **Recompute refraction**, and the simulator acceptance run.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

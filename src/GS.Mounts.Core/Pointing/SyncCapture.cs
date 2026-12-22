@@ -37,4 +37,8 @@ namespace GS.Mounts.Core.Pointing;
 public sealed record SyncCapture(
     DateTimeOffset Utc, double SiderealHours, EquatorialCoordinates Client, EquatorialCoordinates Topocentric,
     AxisPosition Mount, AxisPosition Raw, PierSide PierSide, bool Flipped, double TargetHourAngle, double TargetDeclination,
-    double DeltaHourAngle, double DeltaDeclination);
+    double DeltaHourAngle, double DeltaDeclination)
+{
+    /// <summary>The conversion made for this sync had refraction in it, so nothing later may add it again.</summary>
+    public bool TargetRefracted { get; init; }
+}

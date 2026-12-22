@@ -198,7 +198,11 @@ public sealed class PointingLayer : IDisposable
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
             options.SyncLimitDegrees, redefine: Redefine) { NoSyncPastMeridian = options.NoSyncPastMeridian };
         _sync.Counters.Failed = axis => CounterWriteFailed?.Invoke(this, axis);
-        _sync.Captured = capture => SyncCaptured?.Invoke(this, capture with { Utc = _time.GetUtcNow() });
+        _sync.Captured = capture => SyncCaptured?.Invoke(this, capture with
+        {
+            Utc = _time.GetUtcNow(),
+            TargetRefracted = _options is { EquatorialSystem: EquatorialSystem.J2000, Refraction: true },
+        });
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;

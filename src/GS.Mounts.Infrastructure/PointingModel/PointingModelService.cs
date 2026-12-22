@@ -644,7 +644,9 @@ public sealed class PointingModelService : IDisposable
             Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
         var error = MechanicalError.Measure(_options.Geometry, rawMount, capture.Topocentric, capture.SiderealHours);
         var provisional = frame.Integrity != FrameIntegrity.Valid;
-        var prediction = Predict(error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination);
+        var refraction = RefractionAt(capture, rawMount, error);
+        var (deltaHourAngle, deltaDeclination) = Delta(error.DeltaHourAngle, error.DeltaDeclination, refraction);
+        var prediction = Predict(error.TargetHourAngle, error.TargetDeclination, deltaHourAngle, deltaDeclination);
         var record = new MeasurementRecord
         {
             Id = Guid.NewGuid(),
@@ -664,6 +666,7 @@ public sealed class PointingModelService : IDisposable
             UncertaintyArcsec = _options.DefaultSigmaArcsec,
             Inclusion = provisional ? Inclusion.Provisional : Inclusion.Included,
             PredictionArcsec = prediction?.Error,
+            Refraction = refraction,
         };
         _records.Add(record);
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
@@ -683,6 +686,37 @@ public sealed class PointingModelService : IDisposable
         else _fitDirty = true;
         Publish();
     }
+
+    // The refraction of a sync's target, as the move it makes in mechanical coordinates: the same measurement made against the
+    // refracted target, so that the pier side and the hemisphere are dealt with as everywhere else.
+    private RefractionRecord? RefractionAt(SyncCapture capture, AxisPosition rawMount, MechanicalError error)
+    {
+        if (_options.Celestial is not { } celestial || _options.Site?.Invoke() is not { } site) return null;
+        const string routine = "ASCOM Transform";
+        var pressure = 1013.25 * Math.Pow(1 - 2.25577e-5 * site.ElevationMetres, 5.25588);
+        if (capture.TargetRefracted) return new(true, 0, 0, 0, site.TemperatureC, pressure, routine);
+        try
+        {
+            var utc = capture.Utc.UtcDateTime;
+            var lifted = celestial.J2000ToTopocentric(
+                celestial.TopocentricToJ2000(capture.Topocentric, site, utc), site, utc, refraction: true);
+            var refracted = MechanicalError.Measure(_options.Geometry, rawMount, lifted, capture.SiderealHours);
+            var hourAngle = Math.IEEERemainder(error.DeltaHourAngle - refracted.DeltaHourAngle, 2 * Math.PI);
+            var declination = error.DeltaDeclination - refracted.DeltaDeclination;
+            var across = hourAngle * Math.Cos(error.TargetDeclination);
+            return new(false, hourAngle, declination, Math.Sqrt(across * across + declination * declination) * ArcsecPerRadian,
+                site.TemperatureC, pressure, routine);
+        }
+        catch (Exception e)
+        {
+            Raise($"Refraction could not be worked out for a sync: {e.Message}");
+            return null;
+        }
+    }
+
+    // What the model is fitted to: the reading against the target as the sky showed it.
+    private (double HourAngle, double Declination) Delta(double hourAngle, double declination, RefractionRecord? refraction) =>
+        _options.AddRefraction && refraction is { } r ? (hourAngle - r.HourAngle, declination - r.Declination) : (hourAngle, declination);
 
     private static double Normalise(double degrees)
     {
@@ -823,7 +857,7 @@ public sealed class PointingModelService : IDisposable
 
     // The prediction error is under the miss limit on both axes (spec 13): the larger of three predicted standard deviations and 120".
     private bool Agrees(MeasurementRecord r) =>
-        Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination) is { } p && Within(p, r.UncertaintyArcsec);
+        Predict(r.HourAngle, r.Declination, Delta(r).HourAngle, Delta(r).Declination) is { } p && Within(p, r.UncertaintyArcsec);
 
     private static bool Within((double[] Error, double[] Variance) p, double sigma) =>
         Math.Abs(p.Error[0]) <= Limit(p.Variance[0], sigma) && Math.Abs(p.Error[1]) <= Limit(p.Variance[1], sigma);
@@ -873,8 +907,10 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
+    private (double HourAngle, double Declination) Delta(MeasurementRecord r) => Delta(r.DeltaHourAngle, r.DeltaDeclination, r.Refraction);
+
     private PointingMeasurement ToMeasurement(MeasurementRecord r) =>
-        new(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec * MeasurementSelection.SigmaFactor(Altitude(r)));
+        new(r.HourAngle, r.Declination, Delta(r).HourAngle, Delta(r).Declination, r.UncertaintyArcsec * MeasurementSelection.SigmaFactor(Altitude(r)));
 
     // Judges every measurement in use or set aside by the rules of spec 7.3 and sets aside or lets back in as the verdicts say.
     // A measurement the person decided about is left as they decided.
@@ -937,7 +973,7 @@ public sealed class PointingModelService : IDisposable
             .OrderBy(r => r.Utc)
             .Select(r =>
             {
-                var error = Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error;
+                var error = Predict(r.HourAngle, r.Declination, Delta(r).HourAngle, Delta(r).Declination)?.Error;
                 var (hourAngle, declination) = SkyPosition(r);
                 return new SuspectedOutlier(r.Id, r.Inclusion, r.Pinned, hourAngle, declination, error is null ? null : Math.Sqrt(error[0] * error[0] + error[1] * error[1]));
             })];
@@ -956,7 +992,7 @@ public sealed class PointingModelService : IDisposable
                 var (hourAngle, declination) = SkyPosition(r);
                 // The model's eₓ and eᵧ of a flipped telescope are the sky's turned half way round (the mechanical position is), so
                 // they are turned back: a leftover towards the west is then towards the west whichever pier side the sync was taken on.
-                var error = Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination)?.Error;
+                var error = Predict(r.HourAngle, r.Declination, Delta(r).HourAngle, Delta(r).Declination)?.Error;
                 return new SkyMeasurement(r.Id, r.Inclusion, r.Pinned, hourAngle, declination, error is null || !r.Flipped ? error : [-error[0], -error[1]]);
             })];
 
@@ -982,7 +1018,8 @@ public sealed class PointingModelService : IDisposable
             .Select(r =>
             {
                 var miss = r.PredictionArcsec!;
-                var measured = new[] { r.DeltaHourAngle * Math.Cos(r.Declination) * ArcsecPerRadian, r.DeltaDeclination * ArcsecPerRadian };
+                var (dh, dd) = Delta(r);
+                var measured = new[] { dh * Math.Cos(r.Declination) * ArcsecPerRadian, dd * ArcsecPerRadian };
                 return new PredictionCheck(r.Id, r.Inclusion, Math.Sqrt(Math.Pow(measured[0] - miss[0], 2) + Math.Pow(measured[1] - miss[1], 2)),
                     Math.Sqrt(measured[0] * measured[0] + measured[1] * measured[1]), Math.Sqrt(miss[0] * miss[0] + miss[1] * miss[1]));
             })];

@@ -38,6 +38,13 @@
             </select>
         </label>
     </FieldHelp>
+    <FieldHelp About="@Text["PmSetRefraction"]" Note="@Text["TipPmSetRefraction"]">
+        <label>
+            <input type="checkbox" name="pmRefraction" checked="@Draft.AddRefraction"
+                   @onchange="e => Change(Draft with { AddRefraction = e.Value is true })" />
+            @Text["PmSetRefraction"]
+        </label>
+    </FieldHelp>
     <FieldHelp About="@Text["PmSetAltitude"]" Note="@Text["TipPmSetAltitude"]">
         <label>@Text["PmSetAltitude"]
             <input type="number" name="pmAltitude" min="0" max="45" step="1" value="@Figure(Draft.LowestAltitudeDegrees)"

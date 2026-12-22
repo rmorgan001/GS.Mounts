@@ -51,6 +51,17 @@ public enum Inclusion
     AgedOut,
 }
 
+/// <summary>What refraction was at a sync, and what it asks of the target (spec section 8).</summary>
+/// <param name="TargetRefracted">The target already had it, so none is added.</param>
+/// <param name="HourAngle">How far it moves the mechanical hour angle of the target, radians.</param>
+/// <param name="Declination">How far it moves the mechanical declination of the target, radians.</param>
+/// <param name="AppliedArcsec">The size of the move on the sky, arcseconds.</param>
+/// <param name="TemperatureC">The site's temperature then.</param>
+/// <param name="PressureHPa">The pressure of the standard atmosphere at the site's elevation.</param>
+/// <param name="Routine">What worked it out.</param>
+public sealed record RefractionRecord(
+    bool TargetRefracted, double HourAngle, double Declination, double AppliedArcsec, double TemperatureC, double PressureHPa, string Routine);
+
 /// <summary>One sync as the service keeps it: a line of the points log (spec section 4).</summary>
 public sealed record MeasurementRecord
 {
@@ -104,6 +115,9 @@ public sealed record MeasurementRecord
 
     /// <summary>The model's prediction of the on-sky error before this point was added, arcseconds, when there was one: eₓ then eᵧ.</summary>
     public double[]? PredictionArcsec { get; init; }
+
+    /// <summary>Refraction at the sync, or null when nothing was there to work it out.</summary>
+    public RefractionRecord? Refraction { get; init; }
 
     /// <summary>The person chose to keep it: outlier detection never sets it aside.</summary>
     public bool Pinned { get; init; }

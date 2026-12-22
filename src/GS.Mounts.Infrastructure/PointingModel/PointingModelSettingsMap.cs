@@ -29,6 +29,7 @@ public static class PointingModelSettingsMap
     {
         ActiveModel = settings.ActiveModel,
         RecordMeasurements = settings.RecordMeasurements,
+        AddRefraction = settings.AddRefraction,
         DefaultSigmaArcsec = settings.UncertaintyArcsec,
         Fit = options.Fit with
         {
