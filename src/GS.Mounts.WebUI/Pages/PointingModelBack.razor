@@ -38,6 +38,18 @@
             </select>
         </label>
     </FieldHelp>
+    <FieldHelp About="@Text["PmSetAltitude"]" Note="@Text["TipPmSetAltitude"]">
+        <label>@Text["PmSetAltitude"]
+            <input type="number" name="pmAltitude" min="0" max="45" step="1" value="@Figure(Draft.LowestAltitudeDegrees)"
+                   @onchange="e => Number(e, v => Draft with { LowestAltitudeDegrees = v })" />
+        </label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmSetLimit"]" Note="@Text["TipPmSetLimit"]">
+        <label>@Text["PmSetLimit"]
+            <input type="number" name="pmLimit" min="20" max="500" step="10" value="@Figure(Draft.FittedLimit)"
+                   @onchange="e => Number(e, v => Draft with { FittedLimit = (int)v })" />
+        </label>
+    </FieldHelp>
     <FieldHelp About="@Text["PmSetGross"]" Note="@Text["TipPmSetGross"]">
         <label>@Text["PmSetGross"]
             <input type="number" name="pmGross" min="1" max="60" step="1" value="@Figure(Draft.GrossLimitArcmin)"

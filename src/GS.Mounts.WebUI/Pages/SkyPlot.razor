@@ -77,7 +77,7 @@
     {
         <p class="sky-detail" role="status">
             @Text[KindKey(chosen.Kind)]: @Describe(chosen)
-            @if (chosen.Kind is "Gross" or "Outlier" or "User")
+            @if (chosen.Kind is "Gross" or "Outlier" or "User" or "Duplicate")
             {
                 <button type="button" @onclick="() => SetIncluded.InvokeAsync((chosen.Id, true))" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
             }

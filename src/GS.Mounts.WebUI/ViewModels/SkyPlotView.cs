@@ -31,7 +31,7 @@ public sealed record SkyDot(
     Guid Id, string Kind, double X, double Y, double ArrowX, double ArrowY, double HourAngleHours, double DeclinationDegrees, double? ErrorArcsec)
 {
     /// <summary>The sync is not in the fit.</summary>
-    public bool Aside => Kind is "Gross" or "Outlier" or "User" or "Provisional";
+    public bool Aside => Kind is "Gross" or "Outlier" or "User" or "Provisional" or "BelowAltitude" or "NearPole" or "Duplicate" or "AgedOut";
 
     /// <summary>The arrow is long enough to be seen.</summary>
     public bool HasArrow => Math.Abs(ArrowX) + Math.Abs(ArrowY) >= 0.5;

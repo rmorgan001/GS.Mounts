@@ -273,6 +273,8 @@ public sealed class PointingModelSwitchTests : IDisposable
         Switch(true);
         var telescope = Connected();
         telescope.Tracking = true;
+        // Away from the pole, where the mount starts and a sync is not fitted whatever it says.
+        telescope.SlewToCoordinates((telescope.SiderealTime + 22) % 24, 40);
         var (ra, dec) = (telescope.RightAscension, telescope.Declination);
 
         // A little way from where the mount points: a sync is refused beyond 30 degrees.

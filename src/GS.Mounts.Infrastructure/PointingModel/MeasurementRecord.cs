@@ -37,6 +37,18 @@ public enum Inclusion
 
     /// <summary>The frame it belongs to was given up: it is kept but never fitted with a newer one.</summary>
     Superseded,
+
+    /// <summary>The target was under the lowest altitude setting.</summary>
+    BelowAltitude,
+
+    /// <summary>The target was within half a degree of the pole.</summary>
+    NearPole,
+
+    /// <summary>A newer sync was taken close by, soon after.</summary>
+    Duplicate,
+
+    /// <summary>Over the fitted-measurement limit.</summary>
+    AgedOut,
 }
 
 /// <summary>One sync as the service keeps it: a line of the points log (spec section 4).</summary>

@@ -2841,4 +2841,13 @@
   <data name="HintPmModelImport" xml:space="preserve"><value>从导出的文件添加模型。正在使用的模型不变</value></data>
   <data name="PmSetRobust" xml:space="preserve"><value>异常同步的加权方式</value></data>
   <data name="TipPmSetRobust" xml:space="preserve"><value>与其他结果不符的同步权重会降低。同步较少时 Huber 更稳定；Tukey 几乎忽略严重异常的同步</value></data>
+  <data name="PmNotUsed" xml:space="preserve"><value>未参与拟合：{0} 个低于最低高度，{1} 个位于天极，{2} 个超出数量上限</value></data>
+  <data name="PmOutlierDuplicate" xml:space="preserve"><value>已被更新的同步取代</value></data>
+  <data name="PmOutlierBelowAltitude" xml:space="preserve"><value>低于最低高度</value></data>
+  <data name="PmOutlierNearPole" xml:space="preserve"><value>位于天极</value></data>
+  <data name="PmOutlierAgedOut" xml:space="preserve"><value>超出数量上限</value></data>
+  <data name="PmSetAltitude" xml:space="preserve"><value>最低高度（度）</value></data>
+  <data name="TipPmSetAltitude" xml:space="preserve"><value>目标低于此高度的同步不参与拟合</value></data>
+  <data name="PmSetLimit" xml:space="preserve"><value>参与拟合的最多同步数</value></data>
+  <data name="TipPmSetLimit" xml:space="preserve"><value>超出时舍去最早的，但保留决定天区覆盖范围的同步</value></data>
 </root>

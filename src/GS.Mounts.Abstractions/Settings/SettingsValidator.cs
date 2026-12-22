@@ -105,6 +105,7 @@ public static class SettingsValidator
             || !(model.PriorWidthArcmin >= 1 && model.PriorWidthArcmin <= 120)
             || !(model.GrossLimitArcmin >= 1 && model.GrossLimitArcmin <= 60)
             || !(model.OutlierScales >= 2 && model.OutlierScales <= 10)
+            || !(model.LowestAltitudeDegrees >= 0 && model.LowestAltitudeDegrees <= 45) || model.FittedLimit is < 20 or > 500
             || model.PolarMeasurements is < 6 or > 100 || model.MeasurementCount is < 6 or > 100 || model.MeasurementPerSide is < 1 or > 50
             || !(model.PolarHourAngleHours >= 1 && model.PolarHourAngleHours <= 12)
             || !(model.MeasurementHourAngleHours >= 1 && model.MeasurementHourAngleHours <= 12)

@@ -244,8 +244,10 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Tracking = true;
         for (var i = 0; i < 7; i++)
         {
-            // Each a little from where the last left the mount: a sync is refused beyond 30 degrees, and a degree or more would be set aside as a gross error.
-            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
+            // Away from the pole, where a sync is not fitted, and each over a degree from the last, or it would replace it.
+            telescope.SlewToCoordinates((telescope.SiderealTime + 22 + i * 0.15) % 24, 40);
+            // A little off where the mount says it is: a degree or more would be set aside as a gross error.
+            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05));
         }
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));

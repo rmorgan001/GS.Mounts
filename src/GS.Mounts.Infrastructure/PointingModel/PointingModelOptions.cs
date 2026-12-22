@@ -70,6 +70,9 @@ public sealed record PointingModelOptions
     /// <summary>The thresholds of outlier detection.</summary>
     public OutlierSettings Outliers { get; init; } = new();
 
+    /// <summary>Which syncs may enter the fit at all.</summary>
+    public SelectionSettings Selection { get; init; } = new();
+
     /// <summary>The thresholds of the Suspect flag.</summary>
     public SuspectSettings Suspect { get; init; } = new();
 }

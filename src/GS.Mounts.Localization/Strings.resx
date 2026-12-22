@@ -2841,4 +2841,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintPmModelImport" xml:space="preserve"><value>Add a model from a file that was exported. The model in use does not change</value></data>
   <data name="PmSetRobust" xml:space="preserve"><value>Weighting of bad syncs</value></data>
   <data name="TipPmSetRobust" xml:space="preserve"><value>Syncs that sit badly with the rest count for less. Huber is steadier with few syncs; Tukey all but ignores a very bad one</value></data>
+  <data name="PmNotUsed" xml:space="preserve"><value>Not fitted: {0} below the lowest altitude, {1} on the pole, {2} older than the limit</value></data>
+  <data name="PmOutlierDuplicate" xml:space="preserve"><value>Replaced by a newer sync</value></data>
+  <data name="PmOutlierBelowAltitude" xml:space="preserve"><value>Below the lowest altitude</value></data>
+  <data name="PmOutlierNearPole" xml:space="preserve"><value>On the pole</value></data>
+  <data name="PmOutlierAgedOut" xml:space="preserve"><value>Older than the limit</value></data>
+  <data name="PmSetAltitude" xml:space="preserve"><value>Lowest altitude, degrees</value></data>
+  <data name="TipPmSetAltitude" xml:space="preserve"><value>Syncs on lower targets are not fitted</value></data>
+  <data name="PmSetLimit" xml:space="preserve"><value>Most syncs fitted</value></data>
+  <data name="TipPmSetLimit" xml:space="preserve"><value>Over this, the oldest are left out, but not those that give the sky coverage</value></data>
 </root>

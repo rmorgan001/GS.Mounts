@@ -18,6 +18,9 @@ using GS.Mounts.PointingModel.Models;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
 
+/// <summary>Syncs not in the fit because of where they were taken or how many there are.</summary>
+public readonly record struct NotUsedCounts(int BelowAltitude, int NearPole, int OverLimit);
+
 /// <summary>What one mount's pointing model says now: an immutable snapshot, swapped in whole (spec section 9).</summary>
 /// <param name="FrameId">The live frame.</param>
 /// <param name="Integrity">Whether its reference is known to be continuous.</param>
@@ -49,7 +52,11 @@ public sealed record PointingModelResult(
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
     IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern,
-    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels, int Measurements, CarriedChNp? Carried, IReadOnlyDictionary<Guid, ModelSummary> Summaries);
+    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels, int Measurements, CarriedChNp? Carried, IReadOnlyDictionary<Guid, ModelSummary> Summaries)
+{
+    /// <summary>How many syncs of the frame the selection leaves out for reasons nothing on the card can overrule.</summary>
+    public NotUsedCounts NotUsed { get; init; }
+}
 
 /// <summary>What one model is compared by.</summary>
 /// <param name="Syncs">Every sync in its log.</param>

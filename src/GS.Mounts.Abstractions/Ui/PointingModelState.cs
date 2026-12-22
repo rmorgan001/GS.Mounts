@@ -216,6 +216,15 @@ public sealed record PointingModelState
     /// <summary>The measurements set aside or kept against a flag, oldest first.</summary>
     public IReadOnlyList<OutlierState> Outliers { get; init; } = [];
 
+    /// <summary>Syncs left out for being under the lowest altitude, on the pole, or over the limit.</summary>
+    public int BelowAltitude { get; init; }
+
+    /// <summary>Left out for being on the pole.</summary>
+    public int NearPole { get; init; }
+
+    /// <summary>Left out, the oldest, to keep to the limit.</summary>
+    public int OverLimit { get; init; }
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

@@ -141,6 +141,12 @@ public sealed record PointingModelSettings
     /// <summary>How far off the cone and non-perpendicularity may be before any data are seen, arcminutes, 1 to 120.</summary>
     public double PriorWidthArcmin { get; init; } = 15;
 
+    /// <summary>Syncs on targets under this altitude are not fitted, degrees, 0 to 45.</summary>
+    public double LowestAltitudeDegrees { get; init; } = 15;
+
+    /// <summary>The most syncs a fit takes, the oldest left out first, 20 to 500.</summary>
+    public int FittedLimit { get; init; } = 100;
+
     /// <summary>A sync off the model made without it by more than this is set aside as gross, arcminutes, 1 to 60.</summary>
     public double GrossLimitArcmin { get; init; } = 10;
 

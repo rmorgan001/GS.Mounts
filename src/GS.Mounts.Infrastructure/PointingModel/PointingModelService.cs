@@ -15,6 +15,7 @@
  */
 using System.Collections.Concurrent;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.PointingModel.Mathematics;
 using GS.Mounts.PointingModel.Models;
@@ -713,7 +714,10 @@ public sealed class PointingModelService : IDisposable
     public void SetIncluded(Guid id, bool include) => Post(() =>
     {
         var index = _records.FindIndex(r => r.Id == id && r.FrameId == _frame?.FrameId);
-        if (index < 0 || _records[index].Inclusion == Inclusion.Provisional || _records[index].Inclusion == Inclusion.Superseded) return;
+        // Those left out by where or when they were taken come back by changing the setting, if at all.
+        if (index < 0 || _records[index].Inclusion is Inclusion.Provisional or Inclusion.Superseded
+                or Inclusion.BelowAltitude or Inclusion.NearPole or Inclusion.AgedOut)
+            return;
         SetInclusion(index, include ? Inclusion.Included : Inclusion.User, pinned: include);
         _fitDirty = true;
     });
@@ -869,28 +873,66 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
-    private static PointingMeasurement ToMeasurement(MeasurementRecord r) =>
-        new(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec);
+    private PointingMeasurement ToMeasurement(MeasurementRecord r) =>
+        new(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec * MeasurementSelection.SigmaFactor(Altitude(r)));
 
     // Judges every measurement in use or set aside by the rules of spec 7.3 and sets aside or lets back in as the verdicts say.
     // A measurement the person decided about is left as they decided.
     private void SortOutSuspects()
     {
-        var candidates = _records.Select((r, i) => (Record: r, Index: i))
-            .Where(c => c.Record.FrameId == _frame!.FrameId && c.Record.Inclusion is Inclusion.Included or Inclusion.Gross or Inclusion.Outlier)
+        var indices = Enumerable.Range(0, _records.Count)
+            .Where(i => _records[i].FrameId == _frame!.FrameId && _records[i].Inclusion
+                is Inclusion.Included or Inclusion.Gross or Inclusion.Outlier
+                or Inclusion.BelowAltitude or Inclusion.NearPole or Inclusion.Duplicate or Inclusion.AgedOut)
             .ToList();
-        var findings = OutlierDetector.Find(
-            [.. candidates.Select(c => ToMeasurement(c.Record))], [.. candidates.Select(c => c.Record.Pinned)], FitSettings, _options.Outliers);
-        for (var k = 0; k < candidates.Count; k++)
+        var candidates = indices.Select(i => ToCandidate(_records[i])).ToList();
+        var maySupersede = indices.Select(i => _records[i].Inclusion is not (Inclusion.Gross or Inclusion.Outlier)).ToArray();
+        var verdicts = new Inclusion[indices.Count];
+        // A second pass when the outlier check changes its mind about a sync that stands in for an older one.
+        for (var pass = 0; pass < 2; pass++)
         {
-            var inclusion = findings[k].Kind switch { OutlierKind.Gross => Inclusion.Gross, OutlierKind.Outlier => Inclusion.Outlier, _ => Inclusion.Included };
-            SetInclusion(candidates[k].Index, inclusion, candidates[k].Record.Pinned);
+            var kinds = MeasurementSelection.Judge(candidates, maySupersede, _options.Selection);
+            var usable = Enumerable.Range(0, indices.Count).Where(k => kinds[k] == SelectionKind.Use).ToList();
+            var aged = MeasurementSelection.OverLimit(candidates, [.. usable.Where(k => maySupersede[k])], _options.Selection);
+            var judged = usable.Where(k => !aged.Contains(k)).ToList();
+            var findings = OutlierDetector.Find(
+                [.. judged.Select(k => ToMeasurement(_records[indices[k]]))], [.. judged.Select(k => _records[indices[k]].Pinned)],
+                FitSettings, _options.Outliers);
+
+            for (var k = 0; k < indices.Count; k++)
+                verdicts[k] = kinds[k] switch
+                {
+                    SelectionKind.NearPole => Inclusion.NearPole,
+                    SelectionKind.BelowAltitude => Inclusion.BelowAltitude,
+                    SelectionKind.Duplicate => Inclusion.Duplicate,
+                    _ => Inclusion.AgedOut,
+                };
+            var changed = false;
+            for (var j = 0; j < judged.Count; j++)
+            {
+                var k = judged[j];
+                verdicts[k] = findings[j].Kind switch { OutlierKind.Gross => Inclusion.Gross, OutlierKind.Outlier => Inclusion.Outlier, _ => Inclusion.Included };
+                changed |= maySupersede[k] != (findings[j].Kind == OutlierKind.None);
+                maySupersede[k] = findings[j].Kind == OutlierKind.None;
+            }
+
+            if (!changed) break;
         }
+
+        for (var k = 0; k < indices.Count; k++)
+            SetInclusion(indices[k], verdicts[k], _records[indices[k]].Pinned);
     }
+
+    private SelectionCandidate ToCandidate(MeasurementRecord r) =>
+        new(r.HourAngle, r.Declination, r.Flipped, r.Utc, Altitude(r), r.Pinned);
+
+    private double Altitude(MeasurementRecord r) => CoordinateTransforms.ToHorizontal(
+        r.SiderealRad * 12 / Math.PI - r.Topocentric.RightAscensionHours, r.Topocentric.DeclinationDegrees,
+        _options.Geometry.Options.LatitudeDegrees).AltitudeDegrees;
 
     // The measurements set aside or kept against a flag, with what the fit says of each.
     private List<SuspectedOutlier> Suspects() =>
-        [.. InFrame(Inclusion.Gross, Inclusion.Outlier, Inclusion.User)
+        [.. InFrame(Inclusion.Gross, Inclusion.Outlier, Inclusion.User, Inclusion.Duplicate)
             .Concat(InFrame(Inclusion.Included).Where(r => r.Pinned))
             .OrderBy(r => r.Utc)
             .Select(r =>
@@ -990,7 +1032,10 @@ public sealed class PointingModelService : IDisposable
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, PermanentPier, _options.MeasurementTrust, isSuspect, _sessionsAgree), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
-            _model!.Id, _models, _deleted, _records.Count, Carried, _summaries);
+            _model!.Id, _models, _deleted, _records.Count, Carried, _summaries)
+        {
+            NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
+        };
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

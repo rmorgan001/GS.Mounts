@@ -2841,4 +2841,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmModelImport" xml:space="preserve"><value>Aggiunge un modello da un file esportato. Il modello in uso non cambia</value></data>
   <data name="PmSetRobust" xml:space="preserve"><value>Pesatura delle sincronizzazioni errate</value></data>
   <data name="TipPmSetRobust" xml:space="preserve"><value>Le sincronizzazioni che si accordano male con le altre contano meno. Huber è più stabile con pochi punti; Tukey ignora quasi del tutto quelle molto errate</value></data>
+  <data name="PmNotUsed" xml:space="preserve"><value>Non usate: {0} sotto l’altezza minima, {1} al polo, {2} oltre il limite</value></data>
+  <data name="PmOutlierDuplicate" xml:space="preserve"><value>Sostituita da una più recente</value></data>
+  <data name="PmOutlierBelowAltitude" xml:space="preserve"><value>Sotto l’altezza minima</value></data>
+  <data name="PmOutlierNearPole" xml:space="preserve"><value>Al polo</value></data>
+  <data name="PmOutlierAgedOut" xml:space="preserve"><value>Oltre il limite</value></data>
+  <data name="PmSetAltitude" xml:space="preserve"><value>Altezza minima, gradi</value></data>
+  <data name="TipPmSetAltitude" xml:space="preserve"><value>Le sincronizzazioni su oggetti più bassi non vengono usate</value></data>
+  <data name="PmSetLimit" xml:space="preserve"><value>Numero massimo di sincronizzazioni</value></data>
+  <data name="TipPmSetLimit" xml:space="preserve"><value>Oltre questo numero le più vecchie sono escluse, tranne quelle che danno la copertura del cielo</value></data>
 </root>

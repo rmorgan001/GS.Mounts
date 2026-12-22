@@ -37,6 +37,7 @@ public static class PointingModelSettingsMap
             PriorCh = new PointingPrior(0, settings.PriorWidthArcmin * 60),
             PriorNp = new PointingPrior(0, settings.PriorWidthArcmin * 60),
         },
+        Selection = new SelectionSettings { LowestAltitudeDegrees = settings.LowestAltitudeDegrees, PointLimit = settings.FittedLimit },
         Outliers = new OutlierSettings { GrossArcsec = settings.GrossLimitArcmin * 60, OutlierScales = settings.OutlierScales },
         PolarTrust = new PolarTrustSettings
         {

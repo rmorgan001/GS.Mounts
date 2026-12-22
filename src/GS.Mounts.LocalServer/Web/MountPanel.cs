@@ -321,6 +321,9 @@ public sealed class MountPanel(
             Outliers = [.. result.Outliers.Select(o => new OutlierState(
                 o.Id, o.Pinned ? "Kept" : o.Inclusion.ToString(), o.HourAngle * 12 / Math.PI, o.Declination * 180 / Math.PI, o.ErrorArcsec, !o.Pinned))],
             RmsArcsec = fit?.RmsArcsec,
+            BelowAltitude = result.NotUsed.BelowAltitude,
+            NearPole = result.NotUsed.NearPole,
+            OverLimit = result.NotUsed.OverLimit,
             HourAngleSpanHours = fit is null ? null : fit.HourAngleSpan * 12 / Math.PI,
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
                 name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]

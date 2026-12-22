@@ -23,6 +23,10 @@
             }
         </p>
     }
+    @if (State.BelowAltitude + State.NearPole + State.OverLimit > 0)
+    {
+        <p class="note">@Text["PmNotUsed", State.BelowAltitude, State.NearPole, State.OverLimit]</p>
+    }
     <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
         @if (State.HourAngleSpanHours is { } span)
         {

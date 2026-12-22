@@ -879,6 +879,40 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Syncing_the_same_place_again_replaces_the_earlier_sync()
+    {
+        Sync(-3.0, 20, false);
+        Sync(1.5, -10, false);
+        Sync(-3.0, 20, false);
+
+        var result = await Settled();
+
+        result.Included.ShouldBe(2);
+        var old = result.Outliers.ShouldHaveSingleItem();
+        old.Inclusion.ShouldBe(Inclusion.Duplicate);
+
+        _service.SetIncluded(old.Id, true);
+        (await Settled()).Included.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task Low_targets_and_syncs_over_the_limit_are_left_out_and_come_back_when_the_setting_changes()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var all = await Settled();
+
+        _service.Configure(o => o with { Selection = new SelectionSettings { LowestAltitudeDegrees = 45, PointLimit = 20 } });
+        var high = await Settled();
+        _service.Configure(o => o with { Selection = new SelectionSettings { LowestAltitudeDegrees = 0, PointLimit = 20 } });
+        var back = await Settled();
+
+        high.NotUsed.BelowAltitude.ShouldBeGreaterThan(0);
+        high.Included.ShouldBe(all.Included - high.NotUsed.BelowAltitude);
+        back.Included.ShouldBe(all.Included);
+        back.NotUsed.ShouldBe(default);
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
