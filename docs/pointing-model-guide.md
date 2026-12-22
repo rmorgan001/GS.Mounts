@@ -1,0 +1,116 @@
+# Pointing model: user guide
+
+The pointing model learns your mount's own pointing errors from the syncs you make: polar alignment, cone, non-perpendicularity and the two index errors.
+
+**It only measures.** It never moves the mount and never changes where it points.
+
+## Before you start
+
+1. In **Server Settings**, turn on **Pointing model**. It is off by default.
+2. The mount needs an equatorial alignment mode. Alt-az is not supported.
+3. Connect the mount and open the **Points** tab. If you don't see it, tick **Points** under **Visible tabs** on the mount's Setup tab.
+4. Check the site. The sky calculations depend on it.
+
+## Taking syncs
+
+Slew to a star or field, centre it, and sync. Each sync is recorded by itself; there is nothing extra to press.
+
+- **Plate solving** (NINA and similar) is the best source.
+- **Centring by eye** works too. A sync from the web page or phone is trusted less (60″) than one from an ASCOM program (10″). If you centre by eye and sync from a planetarium program, raise **Uncertainty of a sync** on the back of the card.
+
+For a good model, spread the syncs out:
+
+- on **both sides of the pier**,
+- over at least **4 hours of hour angle**,
+- over at least **40° of declination**, with one within 20° of the celestial equator,
+- and **15° or more above the horizon**. Lower syncs are not fitted.
+
+The dashed ring on the sky plot marks a useful place for the next sync.
+
+## Reading the card
+
+**Status**, at the top:
+
+| Status | Meaning |
+| --- | --- |
+| Collecting | Not enough syncs for a fit yet. The card says how many more it needs. |
+| Fitted | There is a fit. The card lists what is missing before it can be trusted. |
+| Polar Trusted | The polar error is good enough to use as a measurement. |
+| Measurement Trusted | The whole model is good enough to use as a measurement. |
+| Suspect | Something no longer fits. The card says why. |
+
+The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a fit and the syncs span about 3 hours of hour angle.
+
+**Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
+
+**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card lists exactly what is still missing.
+
+In the table of terms, **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier setup.
+
+Further down are the sky plot, the prediction check (how far each new sync fell from where the model expected it), before and after, leftover plots and the history of frames.
+
+### Suspected outliers
+
+A sync that doesn't fit the others is listed with **Include** and **Set aside** buttons. Nothing is deleted.
+
+## How to tell it is working
+
+Syncing does not improve pointing, because the model only measures. Judge it by whether it can **predict** and whether it **agrees with other methods**.
+
+1. **Prediction check.** Before each new sync is added, the model predicts the error it will find. Once it has a fit, most bars should be under the dashed line (60″), and should not grow as you move to new parts of the sky.
+2. **Before and after.** "The model leaves" should be clearly smaller than "Single syncs leave", and **Predicts to within** should be of a similar size to "The model leaves". If the model leaves very little but predicts badly, it is following the noise: take more syncs, further apart.
+3. **Another way of measuring polar alignment.** Compare the card's polar error with a drift alignment (the card says whether they agree) or a plate-solving polar alignment routine. They should agree within the ± shown.
+4. **Turn a screw.** Move the polar adjuster a known amount, press **Pole adjusted**, take a new set of syncs, and see whether the polar error changed by about that much in the right direction. This is the most convincing test.
+5. **Do it again another night** without moving anything. The polar error should come out about the same.
+
+It is **not** working if the card stays **Suspect**, the residual stays in the hundreds of arcseconds, many syncs are set aside, or the polar error jumps about as you add syncs. Send the session log if so.
+
+## When you move something
+
+A **setup** (also called a frame) is the run of syncs taken without the mount or telescope being disturbed. Old setups are kept but never mixed with new ones.
+
+| What you did | Press |
+| --- | --- |
+| Adjusted the polar axis by hand | **Pole adjusted** |
+| Moved the mount, re-aligned, or re-clamped the telescope | **New setup** |
+
+## Questions and warnings
+
+**"Did the mount move or get re-aligned, or was the telescope changed or re-seated?"**
+Two syncs in a row missed the model the same way. Answer **Moved or re-aligned** or **Telescope changed**. After **Telescope changed** you can choose another model or **Keep this model**.
+
+**"This setup was started automatically…"**
+You didn't answer the question and the syncs kept disagreeing, so a new setup was started. If nothing actually moved, press **Undo new setup**. The offer disappears if you choose another model, start another setup or restart the app.
+
+**"Reference unconfirmed: new syncs wait"**
+The software can't be sure the mount hasn't moved, for example after reconnecting. Carry on syncing; the waiting syncs are used once they agree with the model.
+
+**"This model was made on a different mount"**
+The driver, steps per turn, alignment mode or hemisphere differ. Choose another model, or press **Use with this mount** to start a new setup in this one.
+
+**"This model's default site is …"**
+The mount is set more than about 10 km from the site chosen for this model. It is only a reminder.
+
+**"Unmodelled pattern — possibly flexure"**
+What is left over follows a trend the six terms can't explain. Look for something loose or bending.
+
+## Models and settings (back of the card)
+
+Make one model for each telescope you use on the mount.
+
+- **New model**, **Copy**, **Save details** (name, telescope, note) and **Compare with**.
+- **Default site**: the saved site this model is meant for.
+- **Permanent pier**: the model is kept through a power loss, and needs two sessions that agree before it is Measurement Trusted.
+- **Reset model**: start afresh, keeping the name and settings.
+- **Delete model**: can be undone for 30 days.
+- **Export** and **Import**: take a model to a file and back.
+
+The settings below the models control how syncs are weighted and set aside, refraction, and what "trusted" requires. Each has a hint. The defaults are a sensible start.
+
+**Delete all points**, in Server Settings, moves every mount's model files to a `deleted` folder so that all models start again.
+
+## If something looks wrong
+
+Send the mount's session log for that night, from `Documents\GS.Mounts\Mount1Logs` (the number is the mount's). Lines containing `PointingModel|` record each sync, each exclusion, each fit and each new setup.
+
+The model files are in `C:\ProgramData\GreenSwampMounts\PointingModels`.
