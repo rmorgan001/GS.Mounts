@@ -1,0 +1,79 @@
+﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Layout
+
+@* The mount's pointing models, one for each telescope. What is pressed here is done at once, apart from the card's Save and Cancel;
+   none of it can move the mount. *@
+<div class="pm-models">
+    <h4>@Text["PmModels"]</h4>
+    <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
+        <label>@Text["PmModel"]
+            <select name="pmModel" @onchange="Choose">
+                @foreach (var model in State.Models)
+                {
+                    <option value="@model.Id" selected="@(model.Id == State.ModelId)">@model.Name</option>
+                }
+            </select>
+        </label>
+    </FieldHelp>
+    <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="_name" /></label>
+    <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="_telescope" /></label>
+    <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="_note" /></label>
+    <div class="pm-buttons">
+        <button type="button" @onclick="Rename" title="@Text["HintPmModelRename"]">@Text["PmModelRename"]</button>
+        <button type="button" @onclick="New" title="@Text["HintPmModelNew"]">@Text["PmModelNew"]</button>
+        <button type="button" @onclick="Copy" title="@Text["HintPmModelCopy"]">@Text["PmModelCopy"]</button>
+        <ConfirmButton Label="@Text["PmModelDelete"]" Yes="@Text["PmModelDelete"]" Hint="@Text["HintPmModelDelete"]"
+                       Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
+    </div>
+    @if (State.DeletedModels.Count > 0)
+    {
+        <ul class="pm-deleted">
+            @foreach (var deleted in State.DeletedModels)
+            {
+                <li @key="deleted.Id">
+                    <span>@Text["PmModelDeleted", deleted.Name, deleted.Measurements, deleted.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</span>
+                    <button type="button" @onclick="() => Panel.PointingUndoDelete(deleted.Id)" title="@Text["HintPmModelUndo"]">@Text["PmModelUndo"]</button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private Guid _shown;
+    private string _name = "", _telescope = "", _note = "";
+
+    [Parameter, EditorRequired]
+    public PointingModelState State { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IMountPanel Panel { get; set; } = default!;
+
+    // The boxes are filled when another model becomes the active one, and otherwise left as they are being typed.
+    protected override void OnParametersSet()
+    {
+        if (State.ModelId == _shown || State.Models.FirstOrDefault(m => m.Id == State.ModelId) is not { } model) return;
+        (_shown, _name, _telescope, _note) = (model.Id, model.Name, model.Telescope, model.Note);
+    }
+
+    private void Choose(ChangeEventArgs e)
+    {
+        if (Guid.TryParse(e.Value?.ToString(), out var id)) Panel.PointingSelectModel(id);
+    }
+
+    private void Rename() => Panel.PointingChangeModel(State.ModelId, _name, _telescope, _note);
+
+    // A name still that of the model showing is numbered by the server.
+    private void New() => Panel.PointingNewModel(_name, _telescope);
+
+    private void Copy() => Panel.PointingCopyModel(State.ModelId, _name);
+
+    private Task Delete()
+    {
+        Panel.PointingDeleteModel(State.ModelId);
+        return Task.CompletedTask;
+    }
+}

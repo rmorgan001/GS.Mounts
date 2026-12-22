@@ -2804,4 +2804,23 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSitesImportBody" xml:space="preserve"><value>“Import file” reads a horizon file (.hrz, .txt or .csv), and “Export file” saves the points to a file.</value></data>
   <data name="TourSitesSaveTitle" xml:space="preserve"><value>Saving</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Save keeps the site, and Cancel closes the form without it.</value></data>
+  <data name="PmModels" xml:space="preserve"><value>Models</value></data>
+  <data name="PmModel" xml:space="preserve"><value>Model</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>One model for each telescope on this mount. New syncs go to the one chosen, and the card shows its fit</value></data>
+  <data name="PmModelName" xml:space="preserve"><value>Name</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Telescope</value></data>
+  <data name="PmModelNote" xml:space="preserve"><value>Note</value></data>
+  <data name="PmModelRename" xml:space="preserve"><value>Save details</value></data>
+  <data name="HintPmModelRename" xml:space="preserve"><value>Save the name, telescope and note of this model</value></data>
+  <data name="PmModelNew" xml:space="preserve"><value>New model</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Make a model with the name and telescope above, and use it</value></data>
+  <data name="PmModelCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Make another model with this one’s details and syncs, under the name above</value></data>
+  <data name="PmModelDelete" xml:space="preserve"><value>Delete model</value></data>
+  <data name="HintPmModelDelete" xml:space="preserve"><value>Delete this model. It can be brought back for 30 days</value></data>
+  <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Delete the model “{0}” and its {1} syncs? It can be brought back for 30 days.</value></data>
+  <data name="PmModelDeleted" xml:space="preserve"><value>“{0}”, {1} syncs, deleted {2}</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Bring this model back</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Model: {0}</value></data>
 </root>

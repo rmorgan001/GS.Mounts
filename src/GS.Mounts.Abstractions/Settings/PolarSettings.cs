@@ -113,6 +113,9 @@ public sealed record DriftSettings
 /// </summary>
 public sealed record PointingModelSettings
 {
+    /// <summary>The model new syncs go to (spec section 11.2); the oldest when null. Chosen on the card's back, not saved with its other settings.</summary>
+    public Guid? ActiveModel { get; init; }
+
     /// <summary>Whether syncs are recorded as measurements. Frame tracking runs either way, so turning it back on never meets an untracked write.</summary>
     public bool RecordMeasurements { get; init; } = true;
 

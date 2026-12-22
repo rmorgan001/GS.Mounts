@@ -2804,4 +2804,23 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSitesImportBody" xml:space="preserve"><value>„Datei importieren“ liest eine Horizontdatei (.hrz, .txt oder .csv), und „Datei exportieren“ speichert die Punkte in einer Datei.</value></data>
   <data name="TourSitesSaveTitle" xml:space="preserve"><value>Speichern</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Speichern behält den Standort, Abbrechen schließt das Formular ohne ihn.</value></data>
+  <data name="PmModels" xml:space="preserve"><value>Modelle</value></data>
+  <data name="PmModel" xml:space="preserve"><value>Modell</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>Ein Modell für jedes Teleskop an dieser Montierung. Neue Synchronisierungen gehen an das gewählte, und die Karte zeigt dessen Anpassung</value></data>
+  <data name="PmModelName" xml:space="preserve"><value>Bezeichnung</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Teleskop</value></data>
+  <data name="PmModelNote" xml:space="preserve"><value>Notiz</value></data>
+  <data name="PmModelRename" xml:space="preserve"><value>Angaben speichern</value></data>
+  <data name="HintPmModelRename" xml:space="preserve"><value>Name, Teleskop und Notiz dieses Modells speichern</value></data>
+  <data name="PmModelNew" xml:space="preserve"><value>Neues Modell</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Ein Modell mit dem obigen Namen und Teleskop anlegen und verwenden</value></data>
+  <data name="PmModelCopy" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Ein weiteres Modell mit den Angaben und Synchronisierungen dieses Modells unter dem obigen Namen anlegen</value></data>
+  <data name="PmModelDelete" xml:space="preserve"><value>Modell löschen</value></data>
+  <data name="HintPmModelDelete" xml:space="preserve"><value>Dieses Modell löschen. Es kann 30 Tage lang wiederhergestellt werden</value></data>
+  <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Modell „{0}“ und seine {1} Synchronisierungen löschen? Es kann 30 Tage lang wiederhergestellt werden.</value></data>
+  <data name="PmModelDeleted" xml:space="preserve"><value>„{0}“, {1} Synchronisierungen, gelöscht am {2}</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Rückgängig</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Dieses Modell wiederherstellen</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Modell: {0}</value></data>
 </root>

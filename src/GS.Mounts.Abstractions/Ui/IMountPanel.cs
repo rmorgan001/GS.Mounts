@@ -372,6 +372,24 @@ public interface IMountPanel
     /// <summary>Starts a new setup in the pointing model: the old frame is kept and never fitted with the new.</summary>
     void NewPointingSetup() { }
 
+    /// <summary>Makes another pointing model the active one.</summary>
+    void PointingSelectModel(Guid id) { }
+
+    /// <summary>Makes a pointing model and uses it.</summary>
+    void PointingNewModel(string name, string telescope) { }
+
+    /// <summary>Changes a pointing model's name, telescope and note.</summary>
+    void PointingChangeModel(Guid id, string name, string telescope, string note) { }
+
+    /// <summary>Copies a pointing model with its measurements.</summary>
+    void PointingCopyModel(Guid id, string name) { }
+
+    /// <summary>Deletes a pointing model; <see cref="PointingUndoDelete"/> brings it back for 30 days.</summary>
+    void PointingDeleteModel(Guid id) { }
+
+    /// <summary>Brings a deleted pointing model back.</summary>
+    void PointingUndoDelete(Guid id) { }
+
     /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>
     void NoteView(string what, string detail = "") { }
 

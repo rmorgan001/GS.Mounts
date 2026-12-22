@@ -45,7 +45,7 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     /// <summary>Saves the pointing model's copy, if it is being changed.</summary>
     public bool SavePointing() =>
         PointingDraft is { } draft
-        && Write(s => s with { Polar = s.Polar with { PointingModel = draft } }, e => PointingError = e, () => PointingDraft = null);
+        && Write(s => s with { Polar = s.Polar with { PointingModel = draft with { ActiveModel = s.Polar.PointingModel.ActiveModel } } }, e => PointingError = e, () => PointingDraft = null);
 
     /// <summary>Drops the pointing model's copy.</summary>
     public void CancelPointing() => (PointingDraft, PointingError) = (null, null);

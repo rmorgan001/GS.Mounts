@@ -95,11 +95,32 @@ public sealed record TermStepState(int Count, IReadOnlyList<double> Values, IRea
 /// <param name="Used">The sync is in the fit.</param>
 public sealed record PredictionPointState(Guid Id, double PredictedArcsec, double ActualArcsec, double MissArcsec, bool Used);
 
+/// <summary>A model of the mount (spec section 11.2): a telescope on it.</summary>
+public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, string Note);
+
+/// <summary>A deleted model that can still be brought back.</summary>
+public sealed record DeletedModelState(Guid Id, string Name, DateTimeOffset DeletedUtc, int Measurements);
+
 /// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
 public sealed record PointingModelState
 {
     /// <summary>The model is running, so the card is drawn.</summary>
     public bool Enabled { get; init; }
+
+    /// <summary>The active model.</summary>
+    public Guid ModelId { get; init; }
+
+    /// <summary>The active model's name.</summary>
+    public string ModelName { get; init; } = "";
+
+    /// <summary>Every sync in the active model, of every setup.</summary>
+    public int ModelMeasurements { get; init; }
+
+    /// <summary>Every model of the mount, oldest first.</summary>
+    public IReadOnlyList<PointingModelEntry> Models { get; init; } = [];
+
+    /// <summary>The deleted models that can still be brought back.</summary>
+    public IReadOnlyList<DeletedModelState> DeletedModels { get; init; } = [];
 
     /// <summary>The data support a model of at least the four terms IH, ID, MA and ME (spec section 6.5); false is Collecting.</summary>
     public bool Fitted { get; init; }

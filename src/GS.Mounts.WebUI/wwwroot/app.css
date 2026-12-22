@@ -1454,7 +1454,10 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-outliers { list-style: none; margin: 0; padding: 0; }
 .pm-outliers li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
 .pm-outliers li.excluded span { color: var(--amber, #b8860b); }
-.pm-buttons { display: flex; gap: 8px; margin-top: 6px; }
+.pm-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pm-models { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.pm-deleted { list-style: none; margin: 6px 0 0; padding: 0; }
+.pm-deleted li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 /* The pole-star clock card. */
 .pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

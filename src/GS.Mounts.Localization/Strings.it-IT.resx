@@ -2804,4 +2804,23 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSitesImportBody" xml:space="preserve"><value>«Importa file» legge un file d’orizzonte (.hrz, .txt o .csv), ed «Esporta file» salva i punti in un file.</value></data>
   <data name="TourSitesSaveTitle" xml:space="preserve"><value>Salvataggio</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Salva conserva il sito, e Annulla chiude il modulo senza di esso.</value></data>
+  <data name="PmModels" xml:space="preserve"><value>Modelli</value></data>
+  <data name="PmModel" xml:space="preserve"><value>Modello</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>Un modello per ogni telescopio su questa montatura. Le nuove sincronizzazioni vanno a quello scelto e la scheda ne mostra l’adattamento</value></data>
+  <data name="PmModelName" xml:space="preserve"><value>Nome</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Telescopio</value></data>
+  <data name="PmModelNote" xml:space="preserve"><value>Nota</value></data>
+  <data name="PmModelRename" xml:space="preserve"><value>Salva i dettagli</value></data>
+  <data name="HintPmModelRename" xml:space="preserve"><value>Salva nome, telescopio e nota di questo modello</value></data>
+  <data name="PmModelNew" xml:space="preserve"><value>Nuovo modello</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Crea un modello con il nome e il telescopio qui sopra e usalo</value></data>
+  <data name="PmModelCopy" xml:space="preserve"><value>Copia</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Crea un altro modello con i dettagli e le sincronizzazioni di questo, con il nome qui sopra</value></data>
+  <data name="PmModelDelete" xml:space="preserve"><value>Elimina modello</value></data>
+  <data name="HintPmModelDelete" xml:space="preserve"><value>Elimina questo modello. Si può recuperare per 30 giorni</value></data>
+  <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Eliminare il modello «{0}» e le sue {1} sincronizzazioni? Si può recuperare per 30 giorni.</value></data>
+  <data name="PmModelDeleted" xml:space="preserve"><value>«{0}», {1} sincronizzazioni, eliminato il {2}</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Annulla</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Recupera questo modello</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Modello: {0}</value></data>
 </root>

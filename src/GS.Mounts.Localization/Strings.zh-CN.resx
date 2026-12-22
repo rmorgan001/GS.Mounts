@@ -2804,4 +2804,23 @@
   <data name="TourSitesImportBody" xml:space="preserve"><value>“导入文件”读取地平线文件（.hrz、.txt 或 .csv），“导出文件”把这些点保存到文件。</value></data>
   <data name="TourSitesSaveTitle" xml:space="preserve"><value>保存</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>“保存”会保留该地点，“取消”会关闭表单而不保留。</value></data>
+  <data name="PmModels" xml:space="preserve"><value>模型</value></data>
+  <data name="PmModel" xml:space="preserve"><value>模型</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>本赤道仪上每个望远镜对应一个模型。新的同步会记入所选模型，卡片显示其拟合结果</value></data>
+  <data name="PmModelName" xml:space="preserve"><value>名称</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>望远镜</value></data>
+  <data name="PmModelNote" xml:space="preserve"><value>备注</value></data>
+  <data name="PmModelRename" xml:space="preserve"><value>保存详细信息</value></data>
+  <data name="HintPmModelRename" xml:space="preserve"><value>保存此模型的名称、望远镜和备注</value></data>
+  <data name="PmModelNew" xml:space="preserve"><value>新建模型</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>用上面的名称和望远镜新建一个模型并使用它</value></data>
+  <data name="PmModelCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>以上面的名称另建一个模型，包含此模型的详细信息和同步</value></data>
+  <data name="PmModelDelete" xml:space="preserve"><value>删除模型</value></data>
+  <data name="HintPmModelDelete" xml:space="preserve"><value>删除此模型。30 天内可以恢复</value></data>
+  <data name="ConfirmPmModelDelete" xml:space="preserve"><value>删除模型“{0}”及其 {1} 次同步？30 天内可以恢复。</value></data>
+  <data name="PmModelDeleted" xml:space="preserve"><value>“{0}”，{1} 次同步，删除于 {2}</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>撤销</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>恢复此模型</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>模型：{0}</value></data>
 </root>

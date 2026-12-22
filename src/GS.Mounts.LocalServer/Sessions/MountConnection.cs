@@ -388,6 +388,7 @@ internal sealed class MountConnection : IDisposable
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
+                service.ModelChanged += (_, id) => SaveActiveModel(id);
                 try
                 {
                     service.Connect(state.ReadFreshPosition(), controllerLostPower: null);
@@ -415,6 +416,18 @@ internal sealed class MountConnection : IDisposable
                 var saved = _services.Settings.GetSlot(_slot).Polar.PointingModel;
                 running.Configure(options => PointingModelSettingsMap.Apply(options, saved));
             }
+        }
+    }
+
+    private void SaveActiveModel(Guid id)
+    {
+        try
+        {
+            _services.Settings.UpdateSlot(_slot, s => s with { Polar = s.Polar with { PointingModel = s.Polar.PointingModel with { ActiveModel = id } } });
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Error, $"PointingModel|The active model could not be saved: {e.Message}");
         }
     }
 

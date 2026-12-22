@@ -43,7 +43,10 @@ else if (_view is not null)
             <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="_view.OpenPointing"
                       Save="_view.SavePointing" Cancel="_view.CancelPointing" Error="@_view.PointingError">
                 <Front><PointingModelFront State="model" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
-                <Back><PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" /></Back>
+                <Back>
+                    <PointingModelList State="model" Panel="Panel" />
+                    <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
+                </Back>
             </FlipCard>
         }
     </div>

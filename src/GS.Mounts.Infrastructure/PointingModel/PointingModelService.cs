@@ -870,7 +870,7 @@ public sealed class PointingModelService : IDisposable
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
-            _model!.Id, _models, _deleted);
+            _model!.Id, _models, _deleted, _records.Count);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

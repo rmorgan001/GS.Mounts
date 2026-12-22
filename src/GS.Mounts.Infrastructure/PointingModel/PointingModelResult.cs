@@ -40,13 +40,14 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="ModelId">The active model (spec section 11.2).</param>
 /// <param name="Models">Every model of the mount, oldest first.</param>
 /// <param name="DeletedModels">The deleted ones that can still be brought back.</param>
+/// <param name="Measurements">Every sync in the active model's log, of every frame.</param>
 /// <param name="Measurement">Whether the whole model may be quoted as a measurement, and what is missing if not (spec section 6.5).</param>
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
     IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms,
     IReadOnlyList<FrameSummary> Frames, IReadOnlyList<TermStep> Steps, NextSync? Next, PatternFinding? Pattern,
-    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels);
+    Guid ModelId, IReadOnlyList<PointingModelInfo> Models, IReadOnlyList<DeletedPointingModel> DeletedModels, int Measurements);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>

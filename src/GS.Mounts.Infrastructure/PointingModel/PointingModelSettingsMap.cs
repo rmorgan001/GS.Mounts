@@ -27,6 +27,7 @@ public static class PointingModelSettingsMap
     /// <param name="settings">The saved settings.</param>
     public static PointingModelOptions Apply(PointingModelOptions options, PointingModelSettings settings) => options with
     {
+        ActiveModel = settings.ActiveModel,
         RecordMeasurements = settings.RecordMeasurements,
         DefaultSigmaArcsec = settings.UncertaintyArcsec,
         Fit = options.Fit with

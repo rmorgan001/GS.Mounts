@@ -268,6 +268,11 @@ public sealed class MountPanel(
         return new PointingModelState
         {
             Enabled = true,
+            ModelId = result.ModelId,
+            ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
+            ModelMeasurements = result.Measurements,
+            Models = [.. result.Models.Select(m => new PointingModelEntry(m.Id, m.Name, m.Telescope, m.Note))],
+            DeletedModels = [.. result.DeletedModels.Select(d => new DeletedModelState(d.Model.Id, d.Model.Name, d.DeletedUtc, d.Measurements))],
             Fitted = fit?.Status == PointingModel.Models.FitStatus.Fitted,
             Integrity = (PointingIntegrity)(int)result.Integrity,
             Included = result.Included,
@@ -301,6 +306,42 @@ public sealed class MountPanel(
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
                 name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
         };
+    }
+
+    public void PointingSelectModel(Guid id)
+    {
+        Ui("PointingSelectModel");
+        session.ActiveOrNull?.PointingModel?.SelectModel(id);
+    }
+
+    public void PointingNewModel(string name, string telescope)
+    {
+        Ui("PointingNewModel");
+        session.ActiveOrNull?.PointingModel?.CreateModel(name, telescope);
+    }
+
+    public void PointingChangeModel(Guid id, string name, string telescope, string note)
+    {
+        Ui("PointingChangeModel");
+        session.ActiveOrNull?.PointingModel?.ChangeModel(id, name, telescope, note);
+    }
+
+    public void PointingCopyModel(Guid id, string name)
+    {
+        Ui("PointingCopyModel");
+        session.ActiveOrNull?.PointingModel?.CopyModel(id, name);
+    }
+
+    public void PointingDeleteModel(Guid id)
+    {
+        Ui("PointingDeleteModel");
+        session.ActiveOrNull?.PointingModel?.DeleteModel(id);
+    }
+
+    public void PointingUndoDelete(Guid id)
+    {
+        Ui("PointingUndoDelete");
+        session.ActiveOrNull?.PointingModel?.UndoDelete(id);
     }
 
     public void PointingMoveAnswer(bool telescopeChanged)

@@ -184,6 +184,58 @@ public sealed class PointingModelSwitchTests : IDisposable
         Directory.Exists(Path.Combine(Folder, "PointingModels")).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task The_models_are_managed_from_the_panel_and_the_chosen_one_is_kept_in_the_mounts_settings()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
+        var service = _h.Slots[1].Mount.PointingModel!;
+        async Task<PointingModelState> State()
+        {
+            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+            return panel.ReadPointingModel();
+        }
+
+        var first = await State();
+        panel.PointingNewModel("Esprit 100", "Esprit");
+        var made = await State();
+        panel.PointingChangeModel(made.ModelId, "Esprit on EQ6", "Esprit", "with flattener");
+        panel.PointingCopyModel(made.ModelId, "Spare");
+        var changed = await State();
+
+        first.ModelName.ShouldBe("Model 1");
+        changed.ModelName.ShouldBe("Esprit on EQ6");
+        changed.Models.Select(m => m.Name).ShouldBe(["Model 1", "Esprit on EQ6", "Spare"], ignoreOrder: true);
+        changed.Models.Single(m => m.Id == changed.ModelId).Note.ShouldBe("with flattener");
+        _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(changed.ModelId);
+
+        // Saving the card's other settings from a copy taken earlier keeps the model chosen since.
+        var view = new PolarTabViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
+        view.OpenPointing();
+        panel.PointingSelectModel(first.ModelId);
+        await State();
+        view.SavePointing().ShouldBeTrue();
+        _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(first.ModelId);
+
+        panel.PointingSelectModel(changed.ModelId);
+        await State();
+        telescope.Connected = false;
+        telescope.Connected = true;
+        service = _h.Slots[1].Mount.PointingModel!;
+        (await State()).ModelName.ShouldBe("Esprit on EQ6");
+
+        panel.PointingDeleteModel(changed.ModelId);
+        var deleted = await State();
+        panel.PointingUndoDelete(changed.ModelId);
+        var back = await State();
+
+        deleted.ModelId.ShouldNotBe(changed.ModelId);
+        deleted.DeletedModels.ShouldHaveSingleItem().Name.ShouldBe("Esprit on EQ6");
+        back.Models.Count.ShouldBe(3);
+        back.DeletedModels.ShouldBeEmpty();
+    }
+
     private string Folder => (string)typeof(SessionHarness).GetField("_folder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(_h)!;
 
     [Fact]
