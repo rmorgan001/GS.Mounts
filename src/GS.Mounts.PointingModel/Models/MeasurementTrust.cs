@@ -92,6 +92,9 @@ public enum MeasurementCondition
     /// <summary>MA and ME agree with a drift reference of this frame.</summary>
     Drift,
 
+    /// <summary>The model is not flagged Suspect.</summary>
+    Suspect,
+
     /// <summary>A Permanent pier model's terms agree across two sessions. Not yet evaluated, so such a model cannot reach the level.</summary>
     Sessions,
 }
@@ -119,9 +122,10 @@ public static class MeasurementTrust
     /// <param name="polar">The Polar Trusted result for the same data, whose drift comparison is reused.</param>
     /// <param name="permanentPier">The model is a Permanent pier model, which also needs two agreeing sessions.</param>
     /// <param name="settings">The thresholds.</param>
+    /// <param name="suspect">The model is flagged Suspect, which withholds the level.</param>
     public static MeasurementTrustResult Evaluate(
         PointingFitResult? fit, bool integrityValid, MeasurementCoverage coverage, IReadOnlyList<double[]> predictionErrors,
-        PolarTrustResult polar, bool permanentPier, MeasurementTrustSettings? settings = null)
+        PolarTrustResult polar, bool permanentPier, MeasurementTrustSettings? settings = null, bool suspect = false)
     {
         settings ??= new MeasurementTrustSettings();
         var missing = new List<MeasurementCondition>();
@@ -142,6 +146,7 @@ public static class MeasurementTrust
         if (rms is not { } r || r >= settings.MaxPredictionRmsArcsec || polar.Missing.Contains(PolarCondition.Predictions))
             missing.Add(MeasurementCondition.Predictions);
         if (polar.Missing.Contains(PolarCondition.Drift)) missing.Add(MeasurementCondition.Drift);
+        if (suspect) missing.Add(MeasurementCondition.Suspect);
         if (permanentPier) missing.Add(MeasurementCondition.Sessions);
 
         return new MeasurementTrustResult(missing.Count == 0 && polar.Reached, missing, rms);

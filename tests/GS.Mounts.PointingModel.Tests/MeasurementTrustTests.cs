@@ -139,6 +139,6 @@ public sealed class MeasurementTrustTests
         var result = Evaluate(null, MeasurementCoverage.Empty, [], []);
 
         result.Reached.ShouldBeFalse();
-        result.Missing.ShouldBe(Enum.GetValues<MeasurementCondition>().Except([MeasurementCondition.Integrity, MeasurementCondition.Sessions]));
+        result.Missing.ShouldBe(Enum.GetValues<MeasurementCondition>().Except([MeasurementCondition.Integrity, MeasurementCondition.Suspect, MeasurementCondition.Sessions]));
     }
 }

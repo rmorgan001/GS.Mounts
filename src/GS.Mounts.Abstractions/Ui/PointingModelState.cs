@@ -60,13 +60,19 @@ public sealed record PointingModelState
     /// <summary>MA and ME may be quoted as a measurement (spec section 6.5).</summary>
     public bool PolarTrusted { get; init; }
 
-    /// <summary>What Polar Trusted still needs, by name: Integrity, PolarTerms, Span, Measurements, Predictions or Drift.</summary>
+    /// <summary>What Polar Trusted still needs, by name: Integrity, PolarTerms, Span, Measurements, Predictions, Drift or Suspect.</summary>
     public IReadOnlyList<string> PolarMissing { get; init; } = [];
+
+    /// <summary>The model is flagged Suspect (spec section 6.5): it missed predictions, its residual grew, or its reference is unconfirmed.</summary>
+    public bool Suspect { get; init; }
+
+    /// <summary>Why: Predictions, Residual or Integrity; empty when it is not.</summary>
+    public string SuspectReason { get; init; } = "";
 
     /// <summary>The whole model may be reported as a measurement (spec section 6.5).</summary>
     public bool MeasurementTrusted { get; init; }
 
-    /// <summary>What Measurement Trusted still needs, by name: Integrity, Measurements, PierSides, Span, Declination, Terms, Conditioning, Residual, Predictions, Drift or Sessions.</summary>
+    /// <summary>What Measurement Trusted still needs, by name: Integrity, Measurements, PierSides, Span, Declination, Terms, Conditioning, Residual, Predictions, Drift, Suspect or Sessions.</summary>
     public IReadOnlyList<string> MeasurementMissing { get; init; } = [];
 
     /// <summary>The six terms, or empty before there is a fit.</summary>

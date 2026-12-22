@@ -262,6 +262,27 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void Suspect_outranks_every_other_badge()
+    {
+        PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true, MeasurementTrusted = true, Suspect = true })
+            .ShouldBe("PmStatusSuspect");
+    }
+
+    [Fact]
+    public void Every_suspect_reason_and_the_word_have_text_in_every_language()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
+        {
+            var text = File.ReadAllText(file);
+            text.ShouldContain("name=\"PmStatusSuspect\"", Case.Sensitive, Path.GetFileName(file));
+            foreach (var reason in Enum.GetNames<GS.Mounts.PointingModel.Models.SuspectReason>().Where(r => r != "None"))
+                text.ShouldContain($"name=\"{PointingCardView.SuspectKey(reason)}\"", Case.Sensitive, $"{Path.GetFileName(file)} {reason}");
+        }
+    }
+
+    [Fact]
     public void Measurement_trusted_outranks_polar_trusted_on_the_badge()
     {
         PointingCardView.StatusKey(new PointingModelState { Enabled = true, Fitted = true, PolarTrusted = true, MeasurementTrusted = true })

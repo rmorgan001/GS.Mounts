@@ -2399,6 +2399,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>the model predicting the latest syncs to within 60″</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>a drift alignment taken after the last pole adjustment that agrees with MA and ME</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>agreement between two sessions (not yet checked, so a Permanent pier model cannot reach this level)</value></data>
+  <data name="PmStatusSuspect" xml:space="preserve"><value>Suspect</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the telescope changed?</value></data>
+  <data name="PmSuspectResidual" xml:space="preserve"><value>The fit’s residual has more than doubled since the model was last sound.</value></data>
+  <data name="PmSuspectIntegrity" xml:space="preserve"><value>The reference is unconfirmed, so the model is not trusted until two syncs agree with it.</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

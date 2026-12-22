@@ -2399,6 +2399,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modello che preveda le ultime sincronizzazioni entro 60″</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>un allineamento per deriva fatto dopo l’ultima regolazione del polo e coerente con MA e ME</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordanza di due sessioni (non ancora verificata, quindi un modello per pilastro permanente non può raggiungere questo livello)</value></data>
+  <data name="PmStatusSuspect" xml:space="preserve"><value>Sospetto</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>Il modello ha mancato le ultime due sincronizzazioni oltre il suo limite: la montatura si è mossa, o il telescopio è cambiato?</value></data>
+  <data name="PmSuspectResidual" xml:space="preserve"><value>Il residuo dell’adattamento è più che raddoppiato dall’ultima volta che il modello era sano.</value></data>
+  <data name="PmSuspectIntegrity" xml:space="preserve"><value>Il riferimento non è confermato: il modello non è affidabile finché due sincronizzazioni non concordano.</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

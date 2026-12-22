@@ -71,9 +71,10 @@ public static class PolarTrust
     /// <param name="predictionErrors">The on-sky prediction errors (eₓ, eᵧ) of the included measurements in the order taken; the last few are judged.</param>
     /// <param name="drift">The frame's drift references, or none.</param>
     /// <param name="settings">The thresholds.</param>
+    /// <param name="suspect">The model is flagged Suspect, which withholds the level.</param>
     public static PolarTrustResult Evaluate(
         PointingFitResult? fit, bool integrityValid, IReadOnlyList<double[]> predictionErrors, IReadOnlyList<DriftReference> drift,
-        PolarTrustSettings? settings = null)
+        PolarTrustSettings? settings = null, bool suspect = false)
     {
         settings ??= new PolarTrustSettings();
         var missing = new List<PolarCondition>();
@@ -107,6 +108,8 @@ public static class PolarTrust
             limit = FDistribution.Quantile(settings.DriftConfidence, drift.Count, fit.DegreesOfFreedom);
             if (!(statistic <= limit)) missing.Add(PolarCondition.Drift);
         }
+
+        if (suspect) missing.Add(PolarCondition.Suspect);
 
         // The list is in the order of PolarCondition, which the code above already follows.
         return new PolarTrustResult(missing.Count == 0, missing, rms, statistic, limit);

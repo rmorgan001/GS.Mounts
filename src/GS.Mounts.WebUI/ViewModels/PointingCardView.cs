@@ -46,7 +46,8 @@ public static class PointingCardView
 
     /// <summary>The key of the status badge.</summary>
     public static string StatusKey(PointingModelState state) =>
-        state.MeasurementTrusted ? "PmStatusMeasurementTrusted"
+        state.Suspect ? "PmStatusSuspect"
+        : state.MeasurementTrusted ? "PmStatusMeasurementTrusted"
         : state.PolarTrusted ? "PmStatusPolarTrusted" : state.Fitted ? "PmStatusFitted" : "PmStatusCollecting";
 
     /// <summary>The key of what one missing Polar Trusted condition needs.</summary>
@@ -54,6 +55,9 @@ public static class PointingCardView
 
     /// <summary>The key of what one missing Measurement Trusted condition needs.</summary>
     public static string MeasurementMissingKey(string condition) => "PmMtNeeds" + condition;
+
+    /// <summary>The key of the reason the model is Suspect.</summary>
+    public static string SuspectKey(string reason) => "PmSuspect" + reason;
 
     /// <summary>The key of what the integrity means.</summary>
     public static string IntegrityKey(PointingIntegrity integrity) => integrity switch

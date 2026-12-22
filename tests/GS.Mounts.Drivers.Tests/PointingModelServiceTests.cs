@@ -306,6 +306,47 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_sound_model_is_not_suspect_and_a_move_it_cannot_predict_makes_it_so_within_two_syncs()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(12)) Sync(hours, dec, flipped);
+        _service.SetDriftReference([Star(-1)]);
+        var sound = await Settled();
+        _hidden[0] = 0.5; // the mount was knocked: half a degree on the hour-angle axis, which nothing reported
+
+        Sync(Targets[12].H, Targets[12].Dec, Targets[12].Flipped);
+        Sync(Targets[13].H, Targets[13].Dec, Targets[13].Flipped);
+        var two = await Settled();
+
+        sound.Suspect.ShouldBe(SuspectReason.None);
+        sound.Polar.Reached.ShouldBeTrue();
+        // Which trigger fires first depends on the data: a very tight model's residual doubles at the first bad point.
+        two.Suspect.ShouldNotBe(SuspectReason.None);
+        two.Polar.Missing.ShouldContain(PolarCondition.Suspect);
+        two.Polar.Reached.ShouldBeFalse();
+        two.Measurement.Missing.ShouldContain(MeasurementCondition.Suspect);
+        _notices.Count(n => n.Contains("suspect")).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task An_unconfirmed_reference_makes_it_suspect_until_two_syncs_agree_with_the_model()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(8)) Sync(hours, dec, flipped);
+        await Settled();
+        _service.Disconnect(orderly: false);
+        await Settled();
+        _service.Connect(_h.Position(), controllerLostPower: null);
+
+        var uncertain = await Settled();
+        foreach (var (hours, dec, flipped) in Targets.Skip(8).Take(2)) Sync(hours, dec, flipped);
+        var confirmed = await Settled();
+
+        uncertain.Integrity.ShouldBe(FrameIntegrity.Uncertain);
+        uncertain.Suspect.ShouldBe(SuspectReason.Integrity);
+        confirmed.Integrity.ShouldBe(FrameIntegrity.Valid);
+        confirmed.Suspect.ShouldBe(SuspectReason.None);
+    }
+
+    [Fact]
     public async Task After_an_uncertain_reconnect_syncs_the_model_cannot_predict_start_a_new_frame_after_four()
     {
         foreach (var (hours, dec, flipped) in Targets.Take(8)) Sync(hours, dec, flipped);

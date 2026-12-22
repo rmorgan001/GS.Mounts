@@ -2399,6 +2399,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>ein Modell, das die letzten Synchronisierungen auf 60″ genau vorhersagt</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>eine Driftausrichtung nach der letzten Polverstellung, die mit MA und ME übereinstimmt</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>Übereinstimmung zweier Sitzungen (noch nicht geprüft, daher erreicht ein Modell für feste Säule diese Stufe nicht)</value></data>
+  <data name="PmStatusSuspect" xml:space="preserve"><value>Verdächtig</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>Das Modell hat die letzten zwei Synchronisierungen über seiner Grenze verfehlt: hat sich die Montierung bewegt oder wurde das Teleskop verändert?</value></data>
+  <data name="PmSuspectResidual" xml:space="preserve"><value>Der Rest der Anpassung hat sich seit dem letzten einwandfreien Stand mehr als verdoppelt.</value></data>
+  <data name="PmSuspectIntegrity" xml:space="preserve"><value>Der Bezug ist unbestätigt, daher wird dem Modell erst nach zwei übereinstimmenden Synchronisierungen wieder vertraut.</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

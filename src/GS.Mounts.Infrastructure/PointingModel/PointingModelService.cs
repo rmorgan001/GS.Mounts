@@ -44,6 +44,8 @@ public sealed class PointingModelService : IDisposable
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
+    private SuspectMonitor _suspect;
+    private bool _suspectNoticed;
     private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
     private bool _fitDirty;
@@ -57,6 +59,7 @@ public sealed class PointingModelService : IDisposable
     {
         _options = options;
         _time = time;
+        _suspect = new SuspectMonitor(options.Suspect);
         _storage = new PointingModelStorage(options.Folder);
         _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
         _worker.Start();
@@ -324,6 +327,8 @@ public sealed class PointingModelService : IDisposable
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
         _fit = null;
         _drift = [];
+        _suspect = new SuspectMonitor(_options.Suspect);
+        _suspectNoticed = false;
         _fitDirty = false;
         _frameDirty = true;
         if (reason is not "first") Raise($"A new pointing frame was started ({reason})");
@@ -366,6 +371,7 @@ public sealed class PointingModelService : IDisposable
             Normalise((raw[1] - 0) * 360.0 / _options.StepsPerRevolution[1]));
         var error = MechanicalError.Measure(_options.Geometry, rawMount, capture.Topocentric, capture.SiderealHours);
         var provisional = frame.Integrity != FrameIntegrity.Valid;
+        var prediction = Predict(error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination);
         var record = new MeasurementRecord
         {
             Id = Guid.NewGuid(),
@@ -384,8 +390,9 @@ public sealed class PointingModelService : IDisposable
             PierSide = (int)error.PierSide,
             UncertaintyArcsec = _options.DefaultSigmaArcsec,
             Inclusion = provisional ? Inclusion.Provisional : Inclusion.Included,
-            PredictionArcsec = Predict(error.TargetHourAngle, error.TargetDeclination, error.DeltaHourAngle, error.DeltaDeclination)?.Error,
+            PredictionArcsec = prediction?.Error,
         };
+        if (!provisional && prediction is { } made) _suspect.Prediction(!Within(made, _options.DefaultSigmaArcsec));
         _records.Add(record);
         if (!_storage.Append(record) && _storage.Failures == 3) Warn();
         _frameDirty = true;
@@ -434,14 +441,16 @@ public sealed class PointingModelService : IDisposable
             if (waiting.Contains(_records[i]))
                 _records[i] = _records[i] with { Inclusion = Inclusion.Included };
         _frame!.MarkValid();
+        _suspect.Resolved();
         _fitDirty = true;
     }
 
     // The prediction error is under the miss limit on both axes (spec 13): the larger of three predicted standard deviations and 120".
     private bool Agrees(MeasurementRecord r) =>
-        Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination) is { } p
-        && Math.Abs(p.Error[0]) <= Limit(p.Variance[0], r.UncertaintyArcsec)
-        && Math.Abs(p.Error[1]) <= Limit(p.Variance[1], r.UncertaintyArcsec);
+        Predict(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination) is { } p && Within(p, r.UncertaintyArcsec);
+
+    private static bool Within((double[] Error, double[] Variance) p, double sigma) =>
+        Math.Abs(p.Error[0]) <= Limit(p.Variance[0], sigma) && Math.Abs(p.Error[1]) <= Limit(p.Variance[1], sigma);
 
     private static double Limit(double predictedVariance, double sigma) =>
         Math.Max(3 * Math.Sqrt(predictedVariance + sigma * sigma), 120);
@@ -473,6 +482,7 @@ public sealed class PointingModelService : IDisposable
             .Select(r => new PointingMeasurement(r.HourAngle, r.Declination, r.DeltaHourAngle, r.DeltaDeclination, r.UncertaintyArcsec))
             .ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
+        if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
     }
 
@@ -496,10 +506,19 @@ public sealed class PointingModelService : IDisposable
         if (_frame is null) return;
         var valid = _frame.Integrity == FrameIntegrity.Valid;
         var errors = PredictionErrors();
-        var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values]);
+        _suspect.Integrity(valid);
+        var suspect = _fit is { Status: FitStatus.Fitted } ? _suspect.Reason : SuspectReason.None;
+        if (suspect != SuspectReason.None && !_suspectNoticed)
+        {
+            _suspectNoticed = true;
+            Raise($"The pointing model is suspect ({suspect})");
+        }
+
+        var isSuspect = suspect != SuspectReason.None;
+        var polar = PolarTrust.Evaluate(_fit, valid, errors, [.. _drift.Values], suspect: isSuspect);
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
-            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier));
+            polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, suspect: isSuspect), suspect);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

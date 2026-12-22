@@ -2399,6 +2399,12 @@
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>模型对最近的同步预测在 60″ 以内</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与 MA 和 ME 吻合的漂移校准</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>两次观测会话相互吻合（尚未检查，因此固定墩模型无法达到此级别）</value></data>
+  <data name="PmStatusSuspect" xml:space="preserve"><value>存疑</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>模型连续两次同步的预测偏差超过其限值：赤道仪是否移动过，或望远镜是否有变化？</value></data>
+  <data name="PmSuspectResidual" xml:space="preserve"><value>拟合残差已超过模型上次正常时的两倍。</value></data>
+  <data name="PmSuspectIntegrity" xml:space="preserve"><value>基准未确认，在两次同步与之吻合之前模型不可信。</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

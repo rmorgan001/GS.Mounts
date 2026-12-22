@@ -43,6 +43,9 @@ public enum PolarCondition
 
     /// <summary>MA and ME agree with a drift reference of this frame.</summary>
     Drift,
+
+    /// <summary>The model is not flagged Suspect.</summary>
+    Suspect,
 }
 
 /// <summary>Whether the polar terms may be quoted as a measurement, and what is missing if not.</summary>

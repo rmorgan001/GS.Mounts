@@ -2399,6 +2399,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modèle qui prédit les dernières synchronisations à 60″ près</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde avec MA et ME</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>la concordance de deux sessions (pas encore vérifiée : un modèle de pilier permanent ne peut donc pas atteindre ce niveau)</value></data>
+  <data name="PmStatusSuspect" xml:space="preserve"><value>Douteux</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>Le modèle a manqué les deux dernières synchronisations au-delà de sa limite : la monture a-t-elle bougé, ou le télescope a-t-il changé ?</value></data>
+  <data name="PmSuspectResidual" xml:space="preserve"><value>Le résidu de l’ajustement a plus que doublé depuis le dernier état sain du modèle.</value></data>
+  <data name="PmSuspectIntegrity" xml:space="preserve"><value>La référence n’est pas confirmée : le modèle n’est pas fiable avant que deux synchronisations concordent.</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

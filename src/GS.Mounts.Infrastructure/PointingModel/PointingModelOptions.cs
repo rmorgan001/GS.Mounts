@@ -47,4 +47,7 @@ public sealed class PointingModelOptions
 
     /// <summary>The fit's settings.</summary>
     public PointingFitSettings Fit { get; init; } = new();
+
+    /// <summary>The thresholds of the Suspect flag.</summary>
+    public SuspectSettings Suspect { get; init; } = new();
 }

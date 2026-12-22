@@ -264,6 +264,8 @@ public sealed class MountPanel(
             Integrity = (PointingIntegrity)(int)result.Integrity,
             Included = result.Included,
             Provisional = result.Provisional,
+            Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,
+            SuspectReason = result.Suspect == PointingModel.Models.SuspectReason.None ? "" : result.Suspect.ToString(),
             PolarTrusted = result.Polar.Reached,
             PolarMissing = [.. result.Polar.Missing.Select(m => m.ToString())],
             MeasurementTrusted = result.Measurement.Reached,
