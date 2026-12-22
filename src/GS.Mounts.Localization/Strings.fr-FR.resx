@@ -2489,6 +2489,14 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>écart {0} σ</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>modifié</value></data>
   <data name="PmHistChangeHelp" xml:space="preserve"><value>Un terme est marqué modifié quand les deux repères diffèrent de plus de {0} erreurs standard combinées. Les termes en italique sont des estimations que les données ne déterminent pas.</value></data>
+  <data name="PmLoTitle" xml:space="preserve"><value>Graphiques des résidus</value></data>
+  <data name="PmLoHourAngle" xml:space="preserve"><value>Résidu selon l’angle horaire (h)</value></data>
+  <data name="PmLoDeclination" xml:space="preserve"><value>Résidu selon la déclinaison (°)</value></data>
+  <data name="PmLoWest" xml:space="preserve"><value>vers l’ouest</value></data>
+  <data name="PmLoNorth" xml:space="preserve"><value>vers le nord</value></data>
+  <data name="PmLoTrend" xml:space="preserve"><value>tendance r {0}</value></data>
+  <data name="PmLoNone" xml:space="preserve"><value>Aucune synchronisation dans l’ajustement pour l’instant.</value></data>
+  <data name="PmLoHelp" xml:space="preserve"><value>Ce que l’ajustement laisse à chaque synchronisation utilisée. Une bande plate autour de zéro est saine ; une pente ou une courbe est une erreur que les six termes ne modélisent pas, comme la flexion.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

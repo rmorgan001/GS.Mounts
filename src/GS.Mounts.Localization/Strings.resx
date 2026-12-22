@@ -2489,6 +2489,14 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>{0} σ apart</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>changed</value></data>
   <data name="PmHistChangeHelp" xml:space="preserve"><value>A term is marked changed when the two frames differ by more than {0} combined standard errors. Terms in italics are estimates the data do not determine.</value></data>
+  <data name="PmLoTitle" xml:space="preserve"><value>Leftover plots</value></data>
+  <data name="PmLoHourAngle" xml:space="preserve"><value>Leftover against hour angle (h)</value></data>
+  <data name="PmLoDeclination" xml:space="preserve"><value>Leftover against declination (°)</value></data>
+  <data name="PmLoWest" xml:space="preserve"><value>towards west</value></data>
+  <data name="PmLoNorth" xml:space="preserve"><value>towards north</value></data>
+  <data name="PmLoTrend" xml:space="preserve"><value>trend r {0}</value></data>
+  <data name="PmLoNone" xml:space="preserve"><value>No syncs in the fit to plot yet.</value></data>
+  <data name="PmLoHelp" xml:space="preserve"><value>What the fit leaves at each sync it uses. A flat band around zero is healthy; a slope or a curve is an error the six terms do not model, such as flexure.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>

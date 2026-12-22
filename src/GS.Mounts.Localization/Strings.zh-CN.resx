@@ -2489,6 +2489,14 @@
   <data name="PmHistSigmas" xml:space="preserve"><value>相差 {0} σ</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>已变化</value></data>
   <data name="PmHistChangeHelp" xml:space="preserve"><value>两个基准相差超过 {0} 个合并标准误差时，该项标记为已变化。斜体项是数据无法确定的估计值。</value></data>
+  <data name="PmLoTitle" xml:space="preserve"><value>残差图</value></data>
+  <data name="PmLoHourAngle" xml:space="preserve"><value>残差与时角（小时）</value></data>
+  <data name="PmLoDeclination" xml:space="preserve"><value>残差与赤纬（°）</value></data>
+  <data name="PmLoWest" xml:space="preserve"><value>朝西</value></data>
+  <data name="PmLoNorth" xml:space="preserve"><value>朝北</value></data>
+  <data name="PmLoTrend" xml:space="preserve"><value>趋势 r {0}</value></data>
+  <data name="PmLoNone" xml:space="preserve"><value>拟合中还没有可绘制的同步。</value></data>
+  <data name="PmLoHelp" xml:space="preserve"><value>拟合在每个所用同步处剩下的误差。零附近的平带是健康的；斜率或弯曲说明有六项没有建模的误差，例如挠曲。</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

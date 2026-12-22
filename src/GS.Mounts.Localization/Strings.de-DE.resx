@@ -2489,6 +2489,14 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>{0} σ Abstand</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>geändert</value></data>
   <data name="PmHistChangeHelp" xml:space="preserve"><value>Ein Term gilt als geändert, wenn sich die beiden Rahmen um mehr als {0} kombinierte Standardfehler unterscheiden. Kursive Terme sind Schätzungen, die die Daten nicht bestimmen.</value></data>
+  <data name="PmLoTitle" xml:space="preserve"><value>Restfehler-Diagramme</value></data>
+  <data name="PmLoHourAngle" xml:space="preserve"><value>Restfehler über dem Stundenwinkel (h)</value></data>
+  <data name="PmLoDeclination" xml:space="preserve"><value>Restfehler über der Deklination (°)</value></data>
+  <data name="PmLoWest" xml:space="preserve"><value>nach Westen</value></data>
+  <data name="PmLoNorth" xml:space="preserve"><value>nach Norden</value></data>
+  <data name="PmLoTrend" xml:space="preserve"><value>Trend r {0}</value></data>
+  <data name="PmLoNone" xml:space="preserve"><value>Noch keine Synchronisierungen in der Anpassung.</value></data>
+  <data name="PmLoHelp" xml:space="preserve"><value>Was die Anpassung bei jeder verwendeten Synchronisierung übrig lässt. Ein flaches Band um null ist gesund; eine Steigung oder Krümmung ist ein Fehler, den die sechs Terme nicht abbilden, etwa Biegung.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

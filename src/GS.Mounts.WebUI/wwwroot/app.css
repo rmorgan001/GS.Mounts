@@ -1366,6 +1366,24 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-terms tr.estimate td { opacity: .65; }
 .pm-move { border-left: 3px solid var(--amber, #b8860b); padding-left: 8px; margin: 6px 0; }
 .pm-nomove { color: var(--mare); }
+.pm-leftover { margin: 6px 0; }
+.pm-leftover summary { cursor: pointer; font-weight: 600; }
+.leftover-plot { margin: 4px 0; }
+.leftover-plot figcaption { font-size: .9em; }
+.leftover-plot svg { width: 100%; height: auto; max-height: 11rem; }
+.leftover-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
+.leftover-plot .zero { stroke: var(--line-strong); stroke-width: .6; stroke-dasharray: 3 3; }
+.leftover-plot .grid { stroke: var(--line); stroke-width: .5; }
+.leftover-plot .tick { fill: var(--moon); font-size: 8px; opacity: .8; }
+.leftover-plot .dot.west { fill: var(--green, #2e7d32); }
+.leftover-plot .dot.north { fill: var(--accent, #3b82f6); }
+.leftover-plot .trend { stroke-width: 1; stroke-dasharray: 4 2; }
+.leftover-plot .trend.west { stroke: var(--green, #2e7d32); }
+.leftover-plot .trend.north { stroke: var(--accent, #3b82f6); }
+.lo-legend { display: flex; gap: 12px; flex-wrap: wrap; margin: 0; font-size: .85em; }
+.lo-legend .west { color: var(--green, #2e7d32); }
+.lo-legend .north { color: var(--accent, #3b82f6); }
+.lo-help, .lo-none { margin: 2px 0; font-size: .9em; opacity: .8; }
 .pm-history { margin: 6px 0; }
 .pm-history summary { cursor: pointer; font-weight: 600; }
 .pm-history h4 { margin: 8px 0 2px; font-size: 1em; }

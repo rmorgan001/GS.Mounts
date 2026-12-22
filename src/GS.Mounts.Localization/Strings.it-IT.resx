@@ -2489,6 +2489,14 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>scarto {0} σ</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>cambiato</value></data>
   <data name="PmHistChangeHelp" xml:space="preserve"><value>Un termine è segnato come cambiato quando i due riferimenti differiscono di più di {0} errori standard combinati. I termini in corsivo sono stime che i dati non determinano.</value></data>
+  <data name="PmLoTitle" xml:space="preserve"><value>Grafici dei residui</value></data>
+  <data name="PmLoHourAngle" xml:space="preserve"><value>Residuo rispetto all’angolo orario (h)</value></data>
+  <data name="PmLoDeclination" xml:space="preserve"><value>Residuo rispetto alla declinazione (°)</value></data>
+  <data name="PmLoWest" xml:space="preserve"><value>verso ovest</value></data>
+  <data name="PmLoNorth" xml:space="preserve"><value>verso nord</value></data>
+  <data name="PmLoTrend" xml:space="preserve"><value>tendenza r {0}</value></data>
+  <data name="PmLoNone" xml:space="preserve"><value>Ancora nessuna sincronizzazione nell’adattamento.</value></data>
+  <data name="PmLoHelp" xml:space="preserve"><value>Ciò che l’adattamento lascia a ogni sincronizzazione usata. Una fascia piatta attorno a zero è sana; una pendenza o una curva è un errore che i sei termini non modellano, come la flessione.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Riferimento continuo</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Riferimento non confermato: le nuove sincronizzazioni attendono</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Riferimento perso</value></data>

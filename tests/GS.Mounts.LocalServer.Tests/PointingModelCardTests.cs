@@ -217,6 +217,7 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("prediction-check");
         page.ShouldContain("before-after");
         page.ShouldContain("pm-history");
+        page.ShouldContain("pm-leftover");
         model.Frames.Single().Current.ShouldBeTrue();
         model.PreFitRmsArcsec.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(model.RmsArcsec!.Value - 1e-9);
         model.PredictionLimitArcsec.ShouldBe(60);
@@ -275,7 +276,7 @@ public sealed class PointingModelCardTests : IDisposable
         var folder = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
-        string[] others = ["PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
+        string[] others = ["PmLoTitle", "PmLoHourAngle", "PmLoDeclination", "PmLoWest", "PmLoNorth", "PmLoTrend", "PmLoNone", "PmLoHelp", "PmHistTitle", "PmHistTerms", "PmHistChart", "PmHistNoSteps", "PmHistNote", "PmHistFrames", "PmHistFrame", "PmHistFrameRow", "PmHistCount",
             "PmHistRms", "PmHistCurrent", "PmHistCompare", "PmHistOneFrame", "PmHistFromFrame", "PmHistToFrame", "PmHistDifference", "PmHistSigmas", "PmHistChanged",
             "PmHistChangeHelp", "PmBaTitle", "PmBaHeadline", "PmBaPreFit", "PmBaPostFit", "PmBaPrediction", "PmBaHelp", "PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))

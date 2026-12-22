@@ -1,0 +1,70 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* What the fit leaves over at each sync, against hour angle and against declination. Flat is healthy. *@
+<details class="pm-leftover">
+    <summary>@Text["PmLoTitle"]</summary>
+    @foreach (var axis in new[] { LeftoverAxis.HourAngle, LeftoverAxis.Declination })
+    {
+        var plot = LeftoverPlotView.Of(Points, axis);
+        var title = Text[axis == LeftoverAxis.HourAngle ? "PmLoHourAngle" : "PmLoDeclination"].Value;
+        const double w = LeftoverPlotView.Width, h = LeftoverPlotView.Height;
+        <figure class="leftover-plot">
+            <figcaption>@title</figcaption>
+            @if (plot.Any)
+            {
+                <svg viewBox="-34 -6 348 114" role="img" aria-label="@title">
+                    <rect class="frame" x="0" y="0" width="@F(w)" height="@F(h)" />
+                    <line class="zero" x1="0" y1="@F(h / 2)" x2="@F(w)" y2="@F(h / 2)" />
+                    @foreach (var tick in plot.Ticks(axis))
+                    {
+                        var x = plot.XOf(tick);
+                        <line class="grid" x1="@F(x)" y1="0" x2="@F(x)" y2="@F(h)" />
+                        @((MarkupString)$"<text class=\"tick\" x=\"{F(x)}\" y=\"{F(h + 11)}\" text-anchor=\"middle\">{tick}</text>")
+                    }
+                    @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"6\" text-anchor=\"end\">+{PointingCardView.Angle(plot.RangeArcsec)}</text>")
+                    @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(h / 2 + 3)}\" text-anchor=\"end\">0</text>")
+                    @((MarkupString)$"<text class=\"tick\" x=\"-3\" y=\"{F(h)}\" text-anchor=\"end\">\u2212{PointingCardView.Angle(plot.RangeArcsec)}</text>")
+                    @if (plot.WestTrend is { } wt)
+                    {
+                        <line class="trend west" x1="@F(wt.X1)" y1="@F(wt.Y1)" x2="@F(wt.X2)" y2="@F(wt.Y2)" />
+                    }
+                    @if (plot.NorthTrend is { } nt)
+                    {
+                        <line class="trend north" x1="@F(nt.X1)" y1="@F(nt.Y1)" x2="@F(nt.X2)" y2="@F(nt.Y2)" />
+                    }
+                    @foreach (var (x, y) in plot.West)
+                    {
+                        <circle class="dot west" cx="@F(x)" cy="@F(y)" r="2.2" />
+                    }
+                    @foreach (var (x, y) in plot.North)
+                    {
+                        <rect class="dot north" x="@F(x - 2)" y="@F(y - 2)" width="4" height="4" />
+                    }
+                </svg>
+                <p class="lo-legend">
+                    <span class="west">● @Text["PmLoWest"] @TrendText(plot.WestTrend)</span>
+                    <span class="north">■ @Text["PmLoNorth"] @TrendText(plot.NorthTrend)</span>
+                </p>
+            }
+            else
+            {
+                <p class="lo-none">@Text["PmLoNone"]</p>
+            }
+        </figure>
+    }
+    <p class="lo-help">@Text["PmLoHelp"]</p>
+</details>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<SkyPointState> Points { get; set; } = [];
+
+    private string TrendText(LeftoverTrend? trend) =>
+        trend is null ? "" : "· " + Text["PmLoTrend", trend.Correlation.ToString("+0.00;\u22120.00;0.00", CultureInfo.CurrentCulture)].Value;
+
+    private static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
