@@ -2464,6 +2464,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmPredRms" xml:space="preserve"><value>Vorhersage-RMS {0} über {1} Synchronisierungen</value></data>
   <data name="PmPredNone" xml:space="preserve"><value>Noch keine Vorhersage: Für die ersten Synchronisierungen gibt es kein angepasstes Modell.</value></data>
   <data name="PmPredHelp" xml:space="preserve"><value>Vor dem Hinzufügen jeder Synchronisierung sagt das Modell den Fehler voraus. Die Balken zeigen die Abweichung bei den letzten Synchronisierungen; die gestrichelte Linie ist die Grenze für „Polfehler vertrauenswürdig“.</value></data>
+  <data name="PmBaTitle" xml:space="preserve"><value>Vorher und nachher</value></data>
+  <data name="PmBaHeadline" xml:space="preserve"><value>{0} vorher → {1} nachher</value></data>
+  <data name="PmBaPreFit" xml:space="preserve"><value>Einzelne Syncs lassen</value></data>
+  <data name="PmBaPostFit" xml:space="preserve"><value>Das Modell lässt</value></data>
+  <data name="PmBaPrediction" xml:space="preserve"><value>Vorhersage auf</value></data>
+  <data name="PmBaHelp" xml:space="preserve"><value>Der RMS-Fehler der Synchronisierungen: was bleibt mit nur einem Versatz (IH und ID), was nach dem vollständigen Modell bleibt und wie weit seine Vorhersagen neuer Synchronisierungen danebenlagen.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Bezug durchgehend</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Bezug unbestätigt: neue Synchronisierungen warten</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Bezug verloren</value></data>

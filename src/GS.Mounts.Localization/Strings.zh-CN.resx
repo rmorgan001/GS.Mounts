@@ -2464,6 +2464,12 @@
   <data name="PmPredRms" xml:space="preserve"><value>预测均方根 {0}（{1} 次同步）</value></data>
   <data name="PmPredNone" xml:space="preserve"><value>尚无预测：最初几次同步还没有拟合好的模型。</value></data>
   <data name="PmPredHelp" xml:space="preserve"><value>每次同步加入之前，模型会预测将发现的误差。柱形显示近期每次同步的偏差；虚线是“极轴可信”所要求的限值。</value></data>
+  <data name="PmBaTitle" xml:space="preserve"><value>前后对比</value></data>
+  <data name="PmBaHeadline" xml:space="preserve"><value>前 {0} → 后 {1}</value></data>
+  <data name="PmBaPreFit" xml:space="preserve"><value>仅同步剩余</value></data>
+  <data name="PmBaPostFit" xml:space="preserve"><value>模型剩余</value></data>
+  <data name="PmBaPrediction" xml:space="preserve"><value>预测误差</value></data>
+  <data name="PmBaHelp" xml:space="preserve"><value>同步的均方根误差：仅有同步偏移（IH 和 ID）时剩下的、完整模型之后剩下的，以及模型对新同步的预测偏差。</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>

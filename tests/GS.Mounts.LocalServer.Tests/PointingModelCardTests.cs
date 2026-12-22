@@ -215,6 +215,8 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("sky-plot");
         model.Sky.Count.ShouldBe(7);
         page.ShouldContain("prediction-check");
+        page.ShouldContain("before-after");
+        model.PreFitRmsArcsec.ShouldNotBeNull().ShouldBeGreaterThanOrEqualTo(model.RmsArcsec!.Value - 1e-9);
         model.PredictionLimitArcsec.ShouldBe(60);
         foreach (var name in new[] { "IH", "ID", "CH", "NP", "MA", "ME" }) page.ShouldContain($">{name}</th>");
         // The mount is connected through this object: a collected one would disconnect it.
@@ -271,7 +273,7 @@ public sealed class PointingModelCardTests : IDisposable
         var folder = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
         string[] reasons = ["Gross", "Outlier", "User", "Kept"];
-        string[] others = ["PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
+        string[] others = ["PmBaTitle", "PmBaHeadline", "PmBaPreFit", "PmBaPostFit", "PmBaPrediction", "PmBaHelp", "PmPredTitle", "PmPredChart", "PmPredLast", "PmPredRms", "PmPredNone", "PmPredHelp", "PmSkyTitle", "PmSkyHelp", "PmSkyUsed", "PmSkyWaiting", "PmSkyAxisHa", "PmOutliers", "PmOutlierWhere", "PmInclude", "PmExclude", "HintPmInclude", "HintPmExclude"];
         foreach (var file in Directory.GetFiles(Path.Combine(folder, "src", "GS.Mounts.Localization"), "Strings*.resx"))
         {
             var text = File.ReadAllText(file);

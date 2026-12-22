@@ -110,6 +110,9 @@ public sealed record PointingModelState
     /// <summary>The syncs that had a prediction, oldest first, for the prediction check.</summary>
     public IReadOnlyList<PredictionPointState> Predictions { get; init; } = [];
 
+    /// <summary>The RMS that IH and ID alone leave, arcseconds: what single syncs leave, before the model.</summary>
+    public double? PreFitRmsArcsec { get; init; }
+
     /// <summary>The limit on the prediction RMS that Polar Trusted asks for, arcseconds.</summary>
     public double PredictionLimitArcsec { get; init; } = 60;
 

@@ -1,0 +1,39 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.ViewModels
+
+@* What single syncs leave, what the model leaves and how well it predicts, as bars on one scale. *@
+@{
+    var bars = BeforeAfterView.Bars(PreFit, PostFit, Predictions);
+}
+<figure class="before-after">
+    <figcaption>@Text["PmBaTitle"]</figcaption>
+    @if (PreFit is { } before && PostFit is { } after)
+    {
+        <p class="ba-headline">@Text["PmBaHeadline", PointingCardView.Angle(before), PointingCardView.Angle(after)]</p>
+    }
+    <ul class="ba-bars">
+        @foreach (var bar in bars)
+        {
+            <li class="ba-bar @bar.Key.ToLowerInvariant()">
+                <span class="ba-name">@Text["PmBa" + bar.Key]</span>
+                <span class="ba-track" role="img" aria-label="@PointingCardView.Angle(bar.Arcsec)"><span class="ba-fill" style="width: @((Math.Max(bar.Fraction, 0.01) * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span></span>
+                <span class="ba-value">@PointingCardView.Angle(bar.Arcsec)</span>
+            </li>
+        }
+    </ul>
+    <p class="ba-help">@Text["PmBaHelp"]</p>
+</figure>
+
+@code {
+    [Parameter, EditorRequired]
+    public double? PreFit { get; set; }
+
+    [Parameter, EditorRequired]
+    public double? PostFit { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PredictionPointState> Predictions { get; set; } = [];
+}

@@ -29,7 +29,7 @@
         </svg>
         @if (used.Count > 0)
         {
-            <p class="pred-rms">@Text["PmPredRms", PointingCardView.Angle(Math.Sqrt(used.Average(p => p.MissArcsec * p.MissArcsec))), used.Count]</p>
+            <p class="pred-rms">@Text["PmPredRms", PointingCardView.Angle(PredictionChartView.Rms(used)), used.Count]</p>
         }
     }
     else

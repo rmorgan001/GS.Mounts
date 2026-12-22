@@ -2464,6 +2464,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmPredRms" xml:space="preserve"><value>RMS de prédiction {0} sur {1} synchronisations</value></data>
   <data name="PmPredNone" xml:space="preserve"><value>Pas encore de prédiction : les premières synchronisations n’ont pas de modèle ajusté.</value></data>
   <data name="PmPredHelp" xml:space="preserve"><value>Avant chaque synchronisation, le modèle prédit l’erreur attendue. Les barres montrent l’écart sur chaque synchronisation récente ; la ligne en pointillés est la limite exigée pour « Pôle fiable ».</value></data>
+  <data name="PmBaTitle" xml:space="preserve"><value>Avant et après</value></data>
+  <data name="PmBaHeadline" xml:space="preserve"><value>{0} avant → {1} après</value></data>
+  <data name="PmBaPreFit" xml:space="preserve"><value>Les synchros seules laissent</value></data>
+  <data name="PmBaPostFit" xml:space="preserve"><value>Le modèle laisse</value></data>
+  <data name="PmBaPrediction" xml:space="preserve"><value>Prédit à</value></data>
+  <data name="PmBaHelp" xml:space="preserve"><value>L’erreur RMS des synchronisations : ce qui reste avec un simple décalage (IH et ID), ce qui reste avec le modèle complet, et l’écart de ses prédictions sur les nouvelles synchronisations.</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
   <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
   <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>

@@ -269,6 +269,7 @@ public sealed class MountPanel(
                 s.Residual?[0], s.Residual?[1]))],
             Predictions = [.. result.Checks.Select(c => new PredictionPointState(c.Id, c.Predicted, c.Actual, c.Miss, c.Inclusion == GS.Mounts.Infrastructure.PointingModel.Inclusion.Included))],
             PredictionLimitArcsec = result.PredictionLimit,
+            PreFitRmsArcsec = result.PreFitRms,
             MoveDetectionOn = result.Move.On,
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,

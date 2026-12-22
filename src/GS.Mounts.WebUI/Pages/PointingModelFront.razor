@@ -102,6 +102,10 @@
             </tbody>
         </table>
     }
+    @if (State.Fitted && State.PreFitRmsArcsec is not null)
+    {
+        <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.RmsArcsec" Predictions="State.Predictions" />
+    }
     @if (State.Fitted || State.Predictions.Count > 0)
     {
         <PredictionCheck Points="State.Predictions" Limit="State.PredictionLimitArcsec" />

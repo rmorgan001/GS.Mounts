@@ -49,6 +49,10 @@ public sealed class PredictionChartView
     /// <summary>The newest sync with a prediction, if any.</summary>
     public PredictionPointState? Last { get; private init; }
 
+    /// <summary>The RMS of the misses, arcseconds.</summary>
+    /// <param name="points">The syncs, at least one.</param>
+    public static double Rms(IReadOnlyList<PredictionPointState> points) => Math.Sqrt(points.Average(p => p.MissArcsec * p.MissArcsec));
+
     /// <summary>Lays out the chart.</summary>
     /// <param name="points">The syncs that had a prediction, oldest first.</param>
     /// <param name="limitArcsec">The limit the status asks of the prediction RMS.</param>

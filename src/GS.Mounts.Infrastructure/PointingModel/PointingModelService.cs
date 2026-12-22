@@ -45,6 +45,7 @@ public sealed class PointingModelService : IDisposable
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
     private SuspectMonitor _suspect;
+    private double? _preFitRms;
     private (Guid Id, bool Missed, double[] Error, double Declination)? _lastPrediction;
     private bool _movePrompt;
     private int _moveDisagreeing;
@@ -342,6 +343,7 @@ public sealed class PointingModelService : IDisposable
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
         _fit = null;
+        _preFitRms = null;
         _drift = [];
         _suspect = new SuspectMonitor(_options.Suspect);
         _suspectNoticed = false;
@@ -604,6 +606,7 @@ public sealed class PointingModelService : IDisposable
         SortOutSuspects();
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, _options.Fit);
+        _preFitRms = PreFit.Rms(data);
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
     }
@@ -707,7 +710,7 @@ public sealed class PointingModelService : IDisposable
         var result = new PointingModelResult(
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, MeasurementTrust.Evaluate(_fit, valid, Coverage(), errors, polar, _options.PermanentPier, _options.MeasurementTrust, isSuspect), suspect, Suspects(),
-            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec);
+            new MoveDetectionState(moveOn, _movePrompt), SkyPoints(), PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms);
         _result = result;
         ResultChanged?.Invoke(this, result);
     }

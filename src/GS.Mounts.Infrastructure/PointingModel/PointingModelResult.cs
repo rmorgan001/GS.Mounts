@@ -28,6 +28,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Sky">Every measurement of the frame that is not superseded, with where it was on the sky and what the fit leaves over (spec section 13).</param>
 /// <param name="Checks">The measurements that had a prediction, oldest first: what the fit before each one predicted, what was found and how far off it was (spec section 13).</param>
 /// <param name="PredictionLimit">The limit on the prediction RMS that Polar Trusted asks for, arcseconds.</param>
+/// <param name="PreFitRms">What is left over with only IH and ID, arcseconds RMS per axis: the baseline for the fit's RMS (spec section 13), or null with fewer than two measurements.</param>
 /// <param name="Move">Whether move detection can run, and whether it is asking the person whether the mount moved (spec section 7.4).</param>
 /// <param name="Outliers">The measurements of the frame that are set aside or were kept against a flag, with the error each makes against the fit (spec section 12.1).</param>
 /// <param name="Suspect">Why the model is Suspect (spec section 6.5), or None. Only a fitted model is.</param>
@@ -35,7 +36,7 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 public sealed record PointingModelResult(
     Guid FrameId, FrameIntegrity Integrity, int Included, int Provisional, PointingFitResult? Fit, DateTimeOffset UpdatedUtc,
     PolarTrustResult Polar, MeasurementTrustResult Measurement, SuspectReason Suspect, IReadOnlyList<SuspectedOutlier> Outliers, MoveDetectionState Move, IReadOnlyList<SkyMeasurement> Sky,
-    IReadOnlyList<PredictionCheck> Checks, double PredictionLimit);
+    IReadOnlyList<PredictionCheck> Checks, double PredictionLimit, double? PreFitRms);
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>

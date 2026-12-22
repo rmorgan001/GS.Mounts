@@ -467,6 +467,24 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_pre_fit_rms_is_what_the_index_alone_leaves_and_is_never_less_than_the_fit()
+    {
+        var result = await WithOneWildSync();
+
+        result.PreFitRms.ShouldNotBeNull().ShouldBeGreaterThan(result.Fit!.RmsArcsec);
+    }
+
+    [Fact]
+    public async Task A_new_frame_starts_without_a_pre_fit()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        (await Settled()).PreFitRms.ShouldNotBeNull();
+
+        _service.NewSetup();
+        (await Settled()).PreFitRms.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task The_prediction_check_says_what_was_predicted_what_was_found_and_how_far_off()
     {
         var result = await WithOneWildSync();
