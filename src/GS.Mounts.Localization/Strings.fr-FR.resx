@@ -2872,4 +2872,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Utiliser avec cette monture</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Utiliser ce modèle avec cette monture ? Une nouvelle installation commence et les anciennes synchronisations ne servent plus que de référence.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Ou choisissez un autre modèle au dos de la carte</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>Un autre télescope ? Choisissez son modèle ou créez-en un au dos de la carte.</value></data>
+  <data name="HintPmSwitchTo" xml:space="preserve"><value>Utiliser désormais ce modèle</value></data>
+  <data name="PmKeepModel" xml:space="preserve"><value>Garder ce modèle</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>Le même télescope, seulement réinstallé</value></data>
 </root>

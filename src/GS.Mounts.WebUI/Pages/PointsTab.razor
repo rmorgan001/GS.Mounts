@@ -22,7 +22,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         }
         <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="_view.OpenPointing"
                   Save="_view.SavePointing" Cancel="_view.CancelPointing" Error="@_view.PointingError">
-            <Front><PointingModelFront State="model" UseWithMount="PointingUseWithMount" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
+            <Front><PointingModelFront State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" KeepModel="PointingKeepModel" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
             <Back>
                 <PointingModelList State="model" Panel="Panel" Slot="Slot" />
                 <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
@@ -76,6 +76,22 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
             _failure = e.Message;
         }
         return Task.CompletedTask;
+    }
+
+    private void PointingSwitchModel(Guid id) => Try(() => Panel.PointingSelectModel(id));
+
+    private void PointingKeepModel() => Try(Panel.PointingKeepModel);
+
+    private void Try(Action call)
+    {
+        try
+        {
+            call();
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
     }
 
     private void PointingUseWithMount()

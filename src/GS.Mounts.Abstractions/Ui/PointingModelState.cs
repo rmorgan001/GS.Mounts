@@ -231,6 +231,9 @@ public sealed record PointingModelState
     /// <summary>How the mount differs from the one the model was made on (Driver, Steps, Alignment, Hemisphere); empty when it does not.</summary>
     public IReadOnlyList<string> MountDiffers { get; init; } = [];
 
+    /// <summary>The telescope was said to have changed, and which model goes with it has not been said.</summary>
+    public bool OfferSwitch { get; init; }
+
     /// <summary>The six terms, or empty before there is a fit.</summary>
     public IReadOnlyList<PointingTermState> Terms { get; init; } = [];
 

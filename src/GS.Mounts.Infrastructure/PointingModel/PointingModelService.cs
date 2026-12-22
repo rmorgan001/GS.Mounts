@@ -253,6 +253,7 @@ public sealed class PointingModelService : IDisposable
     {
         if (_frame is { Integrity: not FrameIntegrity.Valid }) StartFrame("modelChanged");
         Load(id);
+        _offerSwitch = false;
         ResetDerived();
         Refit();
         ModelChanged?.Invoke(this, _model!.Id);
@@ -849,7 +850,18 @@ public sealed class PointingModelService : IDisposable
         // What was learnt of the old telescope's cone is no use for the new one.
         if (telescopeChanged && _records.Count > 0 && _library.CarryNothingBefore(_model!.Id, _records.Max(r => r.Utc)) is { } marked)
             _model = marked;
+        _offerSwitch = telescopeChanged;
         StartFrame(telescopeChanged ? "telescopeChanged" : "moved");
+    });
+
+    // The person said the telescope changed and has not yet said which model goes with it.
+    private bool _offerSwitch;
+
+    /// <summary>The person keeps the active model after saying the telescope changed.</summary>
+    public void KeepModel() => Post(() =>
+    {
+        _offerSwitch = false;
+        if (_frame is not null) Publish();
     });
 
     // The first two syncs after the reference became uncertain are predicted with the last good fit (spec 3.3): if the model
@@ -1131,6 +1143,7 @@ public sealed class PointingModelService : IDisposable
             _model!.Id, _models, _deleted, _records.Count, Carried, _summaries)
         {
             MountDiffers = Differences(),
+            OfferSwitch = _offerSwitch,
             NotUsed = new(InFrame(Inclusion.BelowAltitude).Count(), InFrame(Inclusion.NearPole).Count(), InFrame(Inclusion.AgedOut).Count()),
         };
         _result = result;

@@ -2872,4 +2872,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Mit dieser Montierung verwenden</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden? Ein neuer Aufbau beginnt, frühere Synchronisierungen dienen nur noch als Referenz.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oder auf der Rückseite der Karte ein anderes Modell wählen</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>Ein anderes Teleskop? Sein Modell wählen oder auf der Rückseite der Karte ein neues anlegen.</value></data>
+  <data name="HintPmSwitchTo" xml:space="preserve"><value>Ab jetzt dieses Modell verwenden</value></data>
+  <data name="PmKeepModel" xml:space="preserve"><value>Dieses Modell behalten</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>Dasselbe Teleskop, nur neu aufgesetzt</value></data>
 </root>

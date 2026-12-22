@@ -1000,6 +1000,20 @@ public sealed class PointingModelServiceTests : IDisposable
         (await Settled()).Included.ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public async Task Saying_the_telescope_changed_offers_another_model_until_it_is_answered(bool telescope, bool offered)
+    {
+        await AfterAClutchSlip();
+
+        _service.AnswerMove(telescope);
+        (await Settled()).OfferSwitch.ShouldBe(offered);
+
+        _service.KeepModel();
+        (await Settled()).OfferSwitch.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {

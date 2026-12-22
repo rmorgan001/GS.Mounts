@@ -403,6 +403,9 @@ public interface IMountPanel
     /// <summary>Uses the active pointing model with this mount though it was made on another, starting a new setup.</summary>
     void PointingUseWithThisMount() => throw new NotSupportedException("This mount has no pointing model");
 
+    /// <summary>Keeps the active pointing model after the telescope was said to have changed.</summary>
+    void PointingKeepModel() => throw new NotSupportedException("This mount has no pointing model");
+
     /// <summary>Brings a deleted pointing model back.</summary>
     void PointingUndoDelete(Guid id) { }
 

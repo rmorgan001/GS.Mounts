@@ -2872,4 +2872,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Usa con questa montatura</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Usare questo modello con questa montatura? Inizia una nuova installazione e le sincronizzazioni precedenti restano solo come riferimento.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oppure scegliere un altro modello sul retro della scheda</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>Un altro telescopio? Scegliere il suo modello o crearne uno sul retro della scheda.</value></data>
+  <data name="HintPmSwitchTo" xml:space="preserve"><value>Usare d’ora in poi questo modello</value></data>
+  <data name="PmKeepModel" xml:space="preserve"><value>Mantieni questo modello</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>Lo stesso telescopio, solo rimontato</value></data>
 </root>

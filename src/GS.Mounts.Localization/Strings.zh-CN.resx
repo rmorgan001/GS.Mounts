@@ -2872,4 +2872,8 @@
   <data name="PmUseWithMount" xml:space="preserve"><value>用于这台赤道仪</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>将此模型用于这台赤道仪？将开始一次新的架设，之前的同步仅保留作参考。</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>或在卡片背面选择其他模型</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>换了另一支望远镜？请选择它的模型，或在卡片背面新建一个。</value></data>
+  <data name="HintPmSwitchTo" xml:space="preserve"><value>从现在起使用此模型</value></data>
+  <data name="PmKeepModel" xml:space="preserve"><value>保留此模型</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>同一支望远镜，只是重新安装</value></data>
 </root>

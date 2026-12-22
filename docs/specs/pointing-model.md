@@ -730,6 +730,8 @@ Each step ends with its tests passing; the feature stays behind the server switc
 
 **Mount fingerprint built** (sections 10.2 and 10.3; `MountFingerprint`, `PointingModelService.UseWithThisMount`). A model remembers driver, steps per turn, alignment mode and hemisphere, taking them at its first sync; on a mount that differs it takes no syncs until **Use with this mount** starts a new frame. Export and import carry it. **Choices:** firmware version is left out, so an update does not lock a model; counter modulus and geometry version are not kept. This replaces the “not built” note above.
 
+**Switch model offer built** (section 7.4). After **Telescope changed**, the card lists the other models to switch to, or **Keep this model**. It never switches by itself. The offer is not kept across a restart.
+
 7. Robust fitting, stable exclusion rules, coverage-keeping thinning and the four-way anomaly classification (section 7); refraction records (section 8).
 8. Multiple models, frames, carry-forward with the permanent CH/NP summary, and the move-detection flow (section 11).
 9. Prediction validation and status levels (sections 6.5, 13).

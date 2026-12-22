@@ -2872,4 +2872,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Use with this mount</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Use this model with this mount? A new setup starts, and earlier syncs are kept for reference only.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Or choose another model on the back of the card</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>A different telescope? Choose its model, or make a new one on the back of the card.</value></data>
+  <data name="HintPmSwitchTo" xml:space="preserve"><value>Use this model from now on</value></data>
+  <data name="PmKeepModel" xml:space="preserve"><value>Keep this model</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>The same telescope, only re-seated</value></data>
 </root>

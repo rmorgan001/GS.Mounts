@@ -324,6 +324,7 @@ public sealed class MountPanel(
                 o.Id, o.Pinned ? "Kept" : o.Inclusion.ToString(), o.HourAngle * 12 / Math.PI, o.Declination * 180 / Math.PI, o.ErrorArcsec, !o.Pinned))],
             RmsArcsec = fit?.RmsArcsec,
             MountDiffers = result.MountDiffers,
+            OfferSwitch = result.OfferSwitch,
             BelowAltitude = result.NotUsed.BelowAltitude,
             NearPole = result.NotUsed.NearPole,
             OverLimit = result.NotUsed.OverLimit,
@@ -387,6 +388,12 @@ public sealed class MountPanel(
     {
         Ui("PointingUseWithThisMount");
         session.ActiveOrNull?.PointingModel?.UseWithThisMount();
+    }
+
+    public void PointingKeepModel()
+    {
+        Ui("PointingKeepModel");
+        session.ActiveOrNull?.PointingModel?.KeepModel();
     }
 
     public void PointingUndoDelete(Guid id)

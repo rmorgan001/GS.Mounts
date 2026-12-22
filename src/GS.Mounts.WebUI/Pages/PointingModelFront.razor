@@ -14,6 +14,20 @@
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
     </p>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    @if (State.OfferSwitch)
+    {
+        <div class="pm-required pm-switch" role="group">
+            <p>@Text["PmSwitchOffer"]</p>
+            <div class="pm-buttons">
+                @foreach (var other in State.Models.Where(m => m.Id != State.ModelId))
+                {
+                    var id = other.Id;
+                    <button type="button" @onclick="() => SwitchModel.InvokeAsync(id)" title="@Text["HintPmSwitchTo"]">@other.Name</button>
+                }
+                <button type="button" @onclick="() => KeepModel.InvokeAsync()" title="@Text["HintPmKeepModel"]">@Text["PmKeepModel"]</button>
+            </div>
+        </div>
+    }
     @if (State.MountDiffers.Count > 0)
     {
         <div class="pm-required pm-othermount" role="alert">
@@ -210,4 +224,10 @@
 
     [Parameter]
     public EventCallback UseWithMount { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> SwitchModel { get; set; }
+
+    [Parameter]
+    public EventCallback KeepModel { get; set; }
 }

@@ -59,6 +59,9 @@ public sealed record PointingModelResult(
 
     /// <summary>How the mount differs from the one the active model was made on; while it does, syncs are not added.</summary>
     public IReadOnlyList<string> MountDiffers { get; init; } = [];
+
+    /// <summary>The telescope was said to have changed: offer the other models.</summary>
+    public bool OfferSwitch { get; init; }
 }
 
 /// <summary>What one model is compared by.</summary>
