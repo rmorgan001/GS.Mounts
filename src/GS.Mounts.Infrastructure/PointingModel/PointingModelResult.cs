@@ -27,6 +27,15 @@ public sealed record AskedSetup(string Reason, DateTimeOffset Utc);
 /// <summary>Why the current sync series began, and when.</summary>
 public sealed record SeriesStart(string Reason, DateTimeOffset Utc);
 
+/// <summary>A series being copied forward, waiting for new syncs that agree with it (spec section 11.5).</summary>
+/// <param name="Source">The series being copied.</param>
+/// <param name="FirstUtc">When its first sync was taken.</param>
+/// <param name="Syncs">The syncs it will bring.</param>
+/// <param name="Have">New syncs in use in the series they will join.</param>
+/// <param name="Needed">New syncs asked for before the old ones are brought in.</param>
+/// <param name="Disagrees">There are enough, and they do not agree with the old ones.</param>
+public sealed record CopyState(Guid Source, DateTimeOffset FirstUtc, int Syncs, int Have, int Needed, bool Disagrees);
+
 /// <summary>What one mount's pointing model says now: an immutable snapshot, swapped in whole (spec section 9).</summary>
 /// <param name="FrameId">The live frame.</param>
 /// <param name="Integrity">Whether its reference is known to be continuous.</param>
@@ -71,6 +80,9 @@ public sealed record PointingModelResult(
 
     /// <summary>The current setup was started automatically and can be merged back into the one before.</summary>
     public bool CanUndoSetup { get; init; }
+
+    /// <summary>The series being copied forward into the current one, or null.</summary>
+    public CopyState? Copying { get; init; }
 
     /// <summary>The setup the person asked for, while it has no sync yet; so that the press is seen to have done something.</summary>
     public AskedSetup? Asked { get; init; }

@@ -30,6 +30,9 @@ public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTi
 {
     /// <summary>Every measurement of the frame, in the fit or not.</summary>
     public int Syncs { get; init; }
+
+    /// <summary>The series can be copied forward into a new one.</summary>
+    public bool CanCopy { get; init; }
 }
 
 /// <summary>The six terms after the first <paramref name="Count"/> measurements of the current frame.</summary>
@@ -44,6 +47,14 @@ public static class PointingHistory
     /// <summary>The most steps drawn for the term history.</summary>
     public const int MaxSteps = 40;
 
+    /// <summary>When a series began: its own first sync, as syncs copied into it keep the time they were taken.</summary>
+    public static DateTimeOffset Began(IEnumerable<MeasurementRecord> series)
+    {
+        var all = series.ToList();
+        var own = all.Where(r => r.CopiedFrom is null).ToList();
+        return (own.Count > 0 ? own : all).Min(r => r.Utc);
+    }
+
     /// <summary>Each frame of the model with the fit of its included measurements, oldest first.</summary>
     /// <param name="records">Every measurement of the model.</param>
     /// <param name="current">The frame the mount is in.</param>
@@ -56,7 +67,7 @@ public static class PointingHistory
         Func<MeasurementRecord, PointingMeasurement> measure, PointingFitSettings? currentSettings = null)
     {
         var frames = records.Where(r => r.Inclusion != Inclusion.Superseded).GroupBy(r => r.FrameId)
-            .Select(g => (Id: g.Key, First: g.Min(r => r.Utc), Last: g.Max(r => r.Utc), Used: g.Where(r => r.Inclusion == Inclusion.Included).ToList(), All: g.Count()))
+            .Select(g => (Id: g.Key, First: Began(g), Last: g.Max(r => r.Utc), Used: g.Where(r => r.Inclusion == Inclusion.Included).ToList(), All: g.Count()))
             .ToList();
         if (frames.All(f => f.Id != current)) frames.Add((current, currentStarted, currentStarted, [], 0));
         frames = [.. frames.OrderBy(f => f.First)];

@@ -1,0 +1,137 @@
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Globalization;
+using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.WebUI.Pages;
+using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+using Shouldly;
+using Xunit;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>Copy forward on the Points card: the button, its rules, and what the card says while a copy waits (spec section 11.5).</summary>
+public sealed class PointingModelCopyTests
+{
+    private static readonly DateTimeOffset Old = new(2026, 12, 20, 20, 0, 0, TimeSpan.Zero);
+
+    private static string When => Old.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+    private static FrameState Series(int number, bool current, bool canCopy) =>
+        new(number, current, Old, 12, 20, []) { Id = Guid.NewGuid(), CanCopy = canCopy };
+
+    private static PointingModelState State(PointingCopyState? copying = null) => new()
+    {
+        Enabled = true, ModelName = "Refractor", Coordinates = "Topocentric", Copying = copying, Included = copying?.Have ?? 0,
+        Frames = [Series(1, false, true), Series(2, false, false), Series(3, true, false)],
+    };
+
+    [Fact]
+    public async Task The_history_offers_copy_forward_on_the_series_that_can_be_with_its_help()
+    {
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 });
+
+        var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
+        table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
+        Regex.Matches(table, "class=\"pm-copy-forward\"").Count.ShouldBe(1);
+        Regex.IsMatch(table, "<button[^>]*class=\"pm-copy-forward\"[^>]*>(?:(?!</button>)[\\s\\S])*</button>\\s*<details class=\"help-tip\">").ShouldBeTrue(table);
+    }
+
+    [Fact]
+    public async Task The_dialog_gives_the_rules_and_what_to_do_to_use_the_new_series()
+    {
+        var rules = await Drawn<PointingCopyRules>([]);
+
+        string[] said =
+        [
+            "Only if, since that series:", "the tripod and polar adjusters have not moved", "the tube assembly has not been changed or re-seated",
+            "Switching the mount off is fine.", "To use the new series:", "Sync at least 3 times, well apart across the sky.",
+            "Keep syncing to raise the rating.", "The old series is kept.",
+        ];
+        var at = said.Select(s => rules.IndexOf(s, StringComparison.Ordinal)).ToArray();
+        at.ShouldAllBe(i => i >= 0, rules);
+        at.ShouldBe(at.Order());
+        GetSource("PointingHistory.razor").ShouldContain("<PointingCopyRules");
+    }
+
+    [Fact]
+    public async Task While_a_copy_waits_the_card_says_what_is_still_needed_and_how_to_give_it_up()
+    {
+        var state = State(new(Old, 15, 1, 3, false));
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        page.ShouldContain($"Copying the series of {When}: 1 of 3 new syncs so far. Its 15 syncs are added once 3 new ones agree with them.");
+        Regex.IsMatch(page, "<button[^>]*class=\"pm-cancel-copy\"[^>]*>(?:(?!</button>)[\\s\\S])*</button>[\\s\\S]{0,40}<details class=\"help-tip\">").ShouldBeTrue(page);
+        PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopySyncs"]);
+        page.ShouldContain("Sync 2 more times, well apart, to bring the old series forward");
+        (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-cancel-copy");
+    }
+
+    [Fact]
+    public async Task Syncs_that_do_not_agree_are_said_with_what_to_do_about_them()
+    {
+        var state = State(new(Old, 15, 3, 3, true));
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        page.ShouldContain($"The new syncs do not agree with the series of {When}, so its syncs are left out.");
+        PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopyAgree"]);
+    }
+
+    [Theory]
+    [InlineData("En", "Copy forward")]
+    [InlineData("De", "Übernehmen")]
+    [InlineData("Fr", "Reprendre")]
+    [InlineData("It", "Riprendi")]
+    [InlineData("Zh", "沿用")]
+    public void The_help_page_of_each_language_says_how_to_add_to_an_earlier_series(string language, string button)
+    {
+        var page = GetSource(Path.Combine("..", "Help", $"Help{language}.razor"));
+        var from = page.IndexOf("<section id=\"pointing\">", StringComparison.Ordinal);
+        page[from..page.IndexOf("</section>", from, StringComparison.Ordinal)].ShouldContain($"<strong>{button}</strong>");
+    }
+
+    private static string GetSource(string file)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
+        return File.ReadAllText(Path.Combine(folder!.FullName, "src", "GS.Mounts.WebUI", "Pages", file));
+    }
+
+    private static async Task<string> Drawn<T>(Dictionary<string, object?> with) where T : IComponent
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        services.AddSingleton<IJSRuntime>(new NoScript());
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        return System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<T>(ParameterView.FromDictionary(with))).ToHtmlString()));
+    }
+
+    private sealed class NoScript : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+    }
+}

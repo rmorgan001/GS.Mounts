@@ -2892,7 +2892,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Tournez un réglage polaire d’une quantité connue, appuyez sur « Pôle réglé » et synchronisez à nouveau : l’erreur polaire change d’à peu près autant, dans le bon sens. C’est le meilleur test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Une autre nuit, sans rien déplacer, donne à peu près la même erreur polaire.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si le modèle reste suspect, si beaucoup de synchronisations sont écartées ou si l’erreur polaire saute à chaque ajout. Envoyez alors le journal de session.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Commencer une nouvelle série de synchros ? Les synchronisations précédentes sont conservées, mais ne sont pas utilisées dans la nouvelle série. À faire si la monture ou le trépied a été physiquement déplacé.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Commencer une nouvelle série de synchros ? Les synchronisations précédentes sont conservées, mais ne sont pas utilisées dans la nouvelle série. À faire si la monture ou le trépied a été physiquement déplacé. Pour améliorer la note, ajoutez plutôt des synchros à cette série.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Collecte des synchros : pas encore assez de synchronisations pour un ajustement. Ajusté : il y a un ajustement, et la carte indique ce qui manque pour s’y fier. Pôle fiable : utilisable comme mesure. Mesure fiable : tout le modèle l’est. Douteux : quelque chose ne concorde plus, et la carte dit pourquoi. Visez au moins 12 synchronisations, des deux côtés du pilier, sur 4 heures d’angle horaire et 40° de déclinaison.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH et ID : erreurs de zéro des deux axes. CH : erreur de cône. NP : les axes ne sont pas tout à fait perpendiculaires. MA et ME : erreur de l’axe polaire, latérale et en hauteur. Déterminé : les synchronisations fixent la valeur. Estimation : pas encore. Reporté : repris d’une série précédente.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Nouvelle série de synchros : si la monture a été déplacée ou dérangée (trépied heurté, tube optique remis en place, débrayage qui a glissé), les synchronisations de la série en cours ne lui correspondent plus ; commencez-en une nouvelle. Cela commence une nouvelle série dans ce modèle ; les synchronisations précédentes sont conservées mais pas utilisées dans la nouvelle série. Pour un autre tube optique, créez un modèle au dos de la carte.</value></data>
@@ -3048,4 +3048,24 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} à faire</value>
   </data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="HintPmCopyForward" xml:space="preserve"><value>Commencer une nouvelle série avec les synchros de celle-ci</value></data>
+  <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Reprendre la série {0} ({1}) dans une nouvelle série ?</value></data>
+  <data name="PmCopyOnlyIf" xml:space="preserve"><value>Seulement si, depuis cette série :</value></data>
+  <data name="PmCopyRuleNotMoved" xml:space="preserve"><value>le trépied et les vis de réglage polaire n’ont pas bougé</value></data>
+  <data name="PmCopyRuleTube" xml:space="preserve"><value>le tube optique n’a été ni changé ni repositionné</value></data>
+  <data name="PmCopyPowerOk" xml:space="preserve"><value>Avoir éteint la monture ne pose pas de problème.</value></data>
+  <data name="PmCopyToUse" xml:space="preserve"><value>Pour utiliser la nouvelle série :</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>Synchronisez au moins 3 fois, en des points bien écartés du ciel. Les anciennes synchros sont ajoutées dès que les nouvelles concordent avec elles.</value></data>
+  <data name="PmCopyStepMore" xml:space="preserve"><value>Continuez à synchroniser pour améliorer la note.</value></data>
+  <data name="PmCopyKept" xml:space="preserve"><value>L’ancienne série est conservée. La série en cours est close et conservée dans l’historique.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>« Reprendre » commence une nouvelle série avec les synchros d’une série précédente, pour que vous puissiez en ajouter. Seuls les zéros des axes peuvent différer : ils sont déduits de vos nouvelles synchros, et les anciennes sont ajoutées dès que 3 nouvelles concordent avec elles, à environ 2′. Sinon, les anciennes restent à l’écart : écartez une nouvelle synchro médiocre ou annulez la reprise. Seule une série précédente du même tube optique, avec au moins 5 synchros, peut être reprise. L’application ne peut pas voir si la monture a bougé ; des synchros rapprochées peuvent manquer un petit choc.</value></data>
+  <data name="PmCopyWaiting" xml:space="preserve"><value>Reprise de la série du {0} : {1} nouvelles synchros sur {2} pour l’instant. Ses {3} synchros sont ajoutées dès que {2} nouvelles concordent avec elles.</value></data>
+  <data name="PmCopyDisagrees" xml:space="preserve"><value>Les nouvelles synchros ne concordent pas avec la série du {0}, dont les synchros restent à l’écart. Si une nouvelle synchro était médiocre, écartez-la. Si la monture ou les vis ont bougé, annulez la reprise.</value></data>
+  <data name="PmCancelCopy" xml:space="preserve"><value>Annuler la reprise</value></data>
+  <data name="HintPmCancelCopy" xml:space="preserve"><value>Garder la nouvelle série sans les anciennes synchros</value></data>
+  <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Annuler la reprise ? La nouvelle série garde vos nouvelles synchros. L’ancienne série reste telle quelle.</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Synchronisez encore {0} fois, en des points écartés, pour reprendre l’ancienne série</value></data>
+  <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Écartez la synchro médiocre ou annulez la reprise</value></data>
+  <data name="PmSincecopyForward" xml:space="preserve"><value>une série précédente a été reprise</value></data>
 </root>

@@ -84,6 +84,9 @@ public sealed record FrameState(int Number, bool Current, DateTimeOffset FirstUt
     /// <summary>The frame, to delete it by.</summary>
     public Guid Id { get; init; }
 
+    /// <summary>The series can be copied forward into a new one.</summary>
+    public bool CanCopy { get; init; }
+
     /// <summary>Every sync it holds, in its fit or not.</summary>
     public int Syncs { get; init; }
 }
@@ -113,6 +116,14 @@ public sealed record PointingSiteChoice(int Id, string Name);
 /// <param name="FromEarlierSeries">For the model in use: the score is of a series before the one it is taking syncs in.</param>
 public sealed record ModelScoreState(int Score, string Reason, double? RmsArcsec, double Coverage, bool FromEarlierSeries = false);
 
+/// <summary>An earlier series being copied forward, waiting for new syncs that agree with it.</summary>
+/// <param name="FirstUtc">When the series copied from began.</param>
+/// <param name="Syncs">The syncs it will bring.</param>
+/// <param name="Have">New syncs in use so far.</param>
+/// <param name="Needed">New syncs asked for before the old ones are brought in.</param>
+/// <param name="Disagrees">There are enough, and they do not agree with the old ones.</param>
+public sealed record PointingCopyState(DateTimeOffset FirstUtc, int Syncs, int Have, int Needed, bool Disagrees);
+
 /// <summary>A model of the mount (spec section 11.2): a telescope on it.</summary>
 public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, string Note, bool PermanentPier = false)
 {
@@ -141,6 +152,9 @@ public sealed record DeletedModelState(Guid Id, string Name, DateTimeOffset Dele
 /// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
 public sealed record PointingModelState
 {
+    /// <summary>The earlier series being copied forward into the current one, or null.</summary>
+    public PointingCopyState? Copying { get; init; }
+
     /// <summary>The model is running, so the card is drawn.</summary>
     public bool Enabled { get; init; }
 

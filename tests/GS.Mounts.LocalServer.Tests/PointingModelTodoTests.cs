@@ -252,9 +252,9 @@ public sealed class PointingModelTodoTests
         Source("wwwroot", "app.css").ShouldContain(".pm-working-start, .pm-working-start h3 { color: var(--yellow); }");
     }
 
-    // The model's section is one bordered whole, with the status headed like the to-do list.
+    // The model's section folds like the others, so it has no box of its own; the status is headed like the to-do list.
     [Fact]
-    public async Task The_status_is_headed_and_the_border_is_the_sections_not_the_to_do_lists()
+    public async Task The_status_is_headed_and_neither_the_section_nor_the_to_do_list_is_boxed()
     {
         var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor" });
 
@@ -262,7 +262,7 @@ public sealed class PointingModelTodoTests
         System.Text.RegularExpressions.Regex.IsMatch(page, "<div class=\"pm-todo\">\\s*<p class=\"pm-heading\">").ShouldBeTrue(page);
         var css = Source("wwwroot", "app.css");
         // Named with its card and its element: the dashboard's rule for every section would otherwise win.
-        css.ShouldContain(".pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }");
+        css.ShouldContain(".pointing-card section.pm-result { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }");
         css.ShouldContain(".pm-todo { color: var(--yellow); }");
         // The card's words are in the normal colour: nothing greyed that is there to be read.
         css.ShouldContain(".pointing-card :is(h4, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }");

@@ -93,6 +93,10 @@ A **sync series** is the run of syncs taken without the mount or tube assembly b
 
 The card then says when the new series started, until its first sync.
 
+### Adding to an earlier series
+
+A new series starts almost from nothing, so to raise a rating keep adding syncs to the one you have. To go back to an earlier one, press **Copy forward** at the end of its row under **Sync series**. A new series starts, and once 3 new syncs agree with the old series (to about 2′, after allowing for where the axes now read zero) the old syncs are added to it. Only do this if the tripod and polar adjusters have not moved and the tube assembly has not been changed or re-seated; switching the mount off is fine. If the new syncs do not agree, the old ones are left out: set aside a poor sync, or press **Cancel copy**. The old series is kept either way.
+
 ## Questions and warnings
 
 **"These syncs fit far better as the other kind of coordinates"**

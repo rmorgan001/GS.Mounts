@@ -94,6 +94,19 @@
             {
                 <span class="pm-todo-mark">@Text["PmTodoCount", todo.Count]</span>
             }</summary>
+        @if (State.Copying is { } copying)
+        {
+            var from = copying.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+            <div class="pm-copying" role="status">
+                <p>@(copying.Disagrees ? Text["PmCopyDisagrees", from] : Text["PmCopyWaiting", from, copying.Have, copying.Needed, copying.Syncs])</p>
+                <div class="pm-buttons pm-model-buttons">
+                    <FieldHelp About="@Text["PmCancelCopy"]" Note="@Text["PmHelpCopyForward"]">
+                        <ConfirmButton Class="pm-cancel-copy" Label="@Text["PmCancelCopy"]" Yes="@Text["PmCancelCopy"]" Hint="@Text["HintPmCancelCopy"]"
+                                       Question="@Text["ConfirmPmCancelCopy"]" Confirmed="() => CancelCopy.InvokeAsync()" />
+                    </FieldHelp>
+                </div>
+            </div>
+        }
         <p class="pm-heading">@Text["PmKind"]</p>
         <ul class="pm-state">
             @* Before there is a fit the lines here say all there is to say; a fit's standing is a word worth having.
@@ -312,7 +325,7 @@
     }
     @if (State.Frames.Count > 0)
     {
-        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" DeleteSeries="DeleteSeries" />
+        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" DeleteSeries="DeleteSeries" CopyForward="CopyForward" />
     }
 </div>
 
@@ -349,4 +362,10 @@
 
     [Parameter]
     public EventCallback<Guid> DeleteSeries { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> CopyForward { get; set; }
+
+    [Parameter]
+    public EventCallback CancelCopy { get; set; }
 }

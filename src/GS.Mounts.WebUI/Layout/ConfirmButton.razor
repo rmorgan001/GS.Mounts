@@ -17,6 +17,10 @@
     <div class="confirm-backdrop" @onkeydown="Key" @onkeydown:stopPropagation="true">
         <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Question">
             <p>@Question</p>
+            @if (Details is not null)
+            {
+                <div class="confirm-details">@Details</div>
+            }
             <div class="row">
                 <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync" title="@Text["HintConfirmYes"]">@(Yes ?? Text["Abort"])</button>
                 <button type="button" @onclick="_view.Cancel" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
@@ -54,6 +58,10 @@
     /// <summary>The word for yes, if not Stop.</summary>
     [Parameter]
     public string? Yes { get; set; }
+
+    /// <summary>More to read before answering, under the question.</summary>
+    [Parameter]
+    public RenderFragment? Details { get; set; }
 
     /// <summary>What yes does.</summary>
     [Parameter, EditorRequired]

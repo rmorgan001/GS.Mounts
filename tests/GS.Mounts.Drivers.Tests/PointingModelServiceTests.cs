@@ -1015,6 +1015,124 @@ public sealed class PointingModelServiceTests : IDisposable
         lines.ShouldContain($"action|deleteSeries|model=Model 1a|series={first.FrameId.ToString("N")[..8]}|syncs=16");
     }
 
+    // Sixteen syncs, then a new series with the axes' zeros somewhere else, as after the mount is switched off and on.
+    private async Task<PointingModelResult> ASeriesThenNewZeros()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        _hidden[0] = 0.7;
+        _hidden[1] = -0.4;
+        await Settled();
+        return first;
+    }
+
+    [Fact]
+    public async Task A_series_copied_forward_waits_for_three_new_syncs_and_then_brings_its_own()
+    {
+        var lines = Lines();
+        var first = await ASeriesThenNewZeros();
+        _service.CopyForward(first.FrameId);
+        var begun = await Settled();
+        Sync(-3.0, 40, false);
+        Sync(2.0, 10, false);
+        var two = await Settled();
+        Sync(1.0, 30, true);
+        var three = await Settled();
+
+        begun.FrameId.ShouldNotBe(first.FrameId);
+        begun.Series.Reason.ShouldBe("copyForward");
+        (two.Included, two.Copying.ShouldNotBeNull().Have, two.Copying!.Needed, two.Copying.Syncs, two.Copying.Disagrees).ShouldBe((2, 2, 3, 16, false));
+        two.Copying.Source.ShouldBe(first.FrameId);
+        three.Copying.ShouldBeNull();
+        three.Included.ShouldBe(19);
+        // The zeros were found: the old syncs sit with the new, and the rest of the model is as it was.
+        var fit = three.Fit.ShouldNotBeNull();
+        fit.RmsArcsec.ShouldBeLessThan(30);
+        Math.Abs(fit.Terms[0] - first.Fit!.Terms[0]).ShouldBe(0.7 * 3600, 300);
+        Math.Abs(fit.Terms[1] - first.Fit.Terms[1]).ShouldBe(0.4 * 3600, 300);
+        fit.Terms[2].ShouldBe(first.Fit.Terms[2], 30);
+        fit.Terms[4].ShouldBe(first.Fit.Terms[4], 30);
+        fit.Terms[5].ShouldBe(first.Fit.Terms[5], 30);
+        // The series copied from is left as it was, and is not also counted as a prior for its own copy.
+        three.Frames.Single(f => f.FrameId == first.FrameId).Included.ShouldBe(16);
+        three.Carried.ShouldBeNull();
+        var summary = three.Summaries[three.ModelId];
+        (summary.ScoredSeries, summary.Score.Score, summary.Included).ShouldBe((three.FrameId, 100, 19));
+        three.Frames[^1].FrameId.ShouldBe(three.FrameId);
+        lines.ShouldContain($"action|copyForward|model=Model 1a|from={first.FrameId.ToString("N")[..8]}|into={three.FrameId.ToString("N")[..8]}|syncs=16");
+        lines.ShouldContain(l => l.StartsWith("copy|done|") && l.Contains("syncs=16"));
+    }
+
+    [Fact]
+    public async Task New_syncs_that_do_not_agree_leave_the_old_ones_out_until_they_do()
+    {
+        var lines = Lines();
+        var first = await ASeriesThenNewZeros();
+        _service.CopyForward(first.FrameId);
+        Sync(-3.0, 40, false);
+        Sync(2.0, 10, false);
+        _hidden[0] += 0.3;   // the third is not in step with the other two
+        Sync(1.0, 30, true);
+        var refused = await Settled();
+        _hidden[0] -= 0.3;
+        var bad = (await _service.Measurements()).Where(r => r.FrameId == refused.FrameId).MaxBy(r => r.Utc)!;
+        _service.SetIncluded(bad.Id, false);
+        var waiting = await Settled();
+        Sync(3.2, 15, false);
+        var after = await Settled();
+
+        refused.Copying.ShouldNotBeNull().Disagrees.ShouldBeTrue();
+        refused.Included.ShouldBe(3);
+        (waiting.Copying!.Have, waiting.Copying.Disagrees).ShouldBe((2, false));
+        after.Copying.ShouldBeNull();
+        after.Included.ShouldBe(19);
+        lines.ShouldContain(l => l.StartsWith("copy|disagrees|"));
+    }
+
+    [Fact]
+    public async Task Only_an_earlier_series_with_a_fit_of_the_same_tube_can_be_copied_forward()
+    {
+        var first = await ASeriesThenNewZeros();
+        Sync(-3.0, 40, false);
+        var second = await Settled();
+        _service.NewSetup();
+        var third = await Settled();
+
+        third.Frames.Single(f => f.FrameId == first.FrameId).CanCopy.ShouldBeTrue();
+        third.Frames.Single(f => f.FrameId == second.FrameId).CanCopy.ShouldBeFalse();   // one sync: no fit
+        third.Frames.Single(f => f.Current).CanCopy.ShouldBeFalse();
+        _service.CopyForward(second.FrameId);
+        (await Settled()).FrameId.ShouldBe(third.FrameId);
+        _service.ResetModel();
+        var reset = await Settled();
+        _service.CopyForward(first.FrameId);
+        var refused = await Settled();
+
+        reset.Frames.ShouldAllBe(f => !f.CanCopy);
+        (refused.FrameId, refused.Copying).ShouldBe((reset.FrameId, (CopyState?)null));
+    }
+
+    [Fact]
+    public async Task A_copy_waiting_is_kept_with_the_model_and_given_up_by_a_new_series_or_on_asking()
+    {
+        var first = await ASeriesThenNewZeros();
+        _service.CopyForward(first.FrameId);
+        await Settled();
+        var kept = new PointingModelLibrary(_folder, TimeProvider.System).List().Single().CopyFrom;
+        _service.NewSetup();
+        var dropped = await Settled();
+        _service.CopyForward(first.FrameId);
+        await Settled();
+        _service.CancelCopyForward();
+        var cancelled = await Settled();
+
+        kept.ShouldBe(first.FrameId);
+        dropped.Copying.ShouldBeNull();
+        (cancelled.Copying, cancelled.Series.Reason).ShouldBe(((CopyState?)null, "copyForward"));
+        new PointingModelLibrary(_folder, TimeProvider.System).List().Single().CopyFrom.ShouldBeNull();
+    }
+
     [Fact]
     public async Task A_new_setup_starts_with_ch_and_np_carried_from_the_one_before()
     {

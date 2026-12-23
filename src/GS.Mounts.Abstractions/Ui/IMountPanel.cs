@@ -452,6 +452,12 @@ public interface IMountPanel
     /// <summary>Deletes one earlier series of the active model. It cannot be undone from the app.</summary>
     void PointingDeleteSeries(Guid series) => throw new NotSupportedException("This mount has no pointing model");
 
+    /// <summary>Starts a new series that an earlier one's syncs join once new syncs agree with them.</summary>
+    void PointingCopyForward(Guid series) => throw new NotSupportedException("This mount has no pointing model");
+
+    /// <summary>Gives up the copy that is waiting; the new series stays.</summary>
+    void PointingCancelCopyForward() => throw new NotSupportedException("This mount has no pointing model");
+
     /// <summary>A pointing model as a file to download: its name and contents.</summary>
     /// <exception cref="KeyNotFoundException">There is no such model, or the mount's model is not running.</exception>
     (string Name, string Contents) PointingExportModel(Guid id) => throw new KeyNotFoundException("There is no pointing model");

@@ -326,6 +326,9 @@ public sealed class MountPanel(
             SystematicFloorArcsec = settings.GetSlot(session.Slot).Polar.PointingModel.SystematicFloorArcsec,
             Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
+            Copying = result.Copying is { } copying
+                ? new PointingCopyState(copying.FirstUtc, copying.Syncs, copying.Have, copying.Needed, copying.Disagrees)
+                : null,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,
             // Another model is told as of the hemisphere it was last used in.
@@ -354,6 +357,7 @@ public sealed class MountPanel(
             {
                 Id = f.FrameId,
                 Syncs = f.Syncs,
+                CanCopy = f.CanCopy,
             })],
             History = [.. result.Steps.Select(s => new TermStepState(
                 s.Count, RaisedPoleTerms(s.Terms, southern), [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],
@@ -429,6 +433,18 @@ public sealed class MountPanel(
         Ui("PointingExportModel");
         return session.ActiveOrNull?.PointingModel?.Export(id).GetAwaiter().GetResult()
                ?? throw new KeyNotFoundException("There is no such pointing model");
+    }
+
+    public void PointingCopyForward(Guid series)
+    {
+        Ui("PointingCopyForward");
+        session.ActiveOrNull?.PointingModel?.CopyForward(series);
+    }
+
+    public void PointingCancelCopyForward()
+    {
+        Ui("PointingCancelCopyForward");
+        session.ActiveOrNull?.PointingModel?.CancelCopyForward();
     }
 
     public void PointingImportModel(string contents)

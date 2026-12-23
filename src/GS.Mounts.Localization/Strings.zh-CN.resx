@@ -2892,7 +2892,7 @@
   <data name="PmWorking4" xml:space="preserve"><value>将极轴调节旋钮转动已知的量，按“已调整极轴”后重新同步：极轴误差应按大致相同的量、朝正确方向变化。这是最好的测试。</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。要提高评分，请改为在当前系列中添加同步。</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>正在收集同步：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的同步系列。</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、镜筒重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。这会在本模型中开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支镜筒，请在卡片背面新建模型。</value></data>
@@ -3048,4 +3048,24 @@
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} 项待办</value>
   </data>
+  <data name="PmCopyForward" xml:space="preserve"><value>沿用</value></data>
+  <data name="HintPmCopyForward" xml:space="preserve"><value>用此系列的同步开始一个新系列</value></data>
+  <data name="ConfirmPmCopyForward" xml:space="preserve"><value>把系列 {0}（{1}）沿用到一个新系列吗？</value></data>
+  <data name="PmCopyOnlyIf" xml:space="preserve"><value>仅当自那个系列以来：</value></data>
+  <data name="PmCopyRuleNotMoved" xml:space="preserve"><value>三脚架和极轴调节螺丝没有动过</value></data>
+  <data name="PmCopyRuleTube" xml:space="preserve"><value>镜筒没有更换，也没有重新安装</value></data>
+  <data name="PmCopyPowerOk" xml:space="preserve"><value>赤道仪断过电没有关系。</value></data>
+  <data name="PmCopyToUse" xml:space="preserve"><value>要使用新系列：</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>至少同步 3 次，位置要在天空中分散开。新的同步与旧的一致后，旧的同步会加入。</value></data>
+  <data name="PmCopyStepMore" xml:space="preserve"><value>继续同步以提高评分。</value></data>
+  <data name="PmCopyKept" xml:space="preserve"><value>旧系列会保留。当前接收同步的系列将结束并保留在历史中。</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>“沿用”会用早先系列的同步开始一个新系列，让你可以继续添加。只允许各轴零点不同：零点由新的同步推算，当 3 次新同步与旧数据在约 2′ 内一致时，旧同步才会加入。否则旧同步不使用：请搁置不好的新同步，或取消沿用。只能沿用同一镜筒、至少有 5 次同步的早先系列。程序无法看出赤道仪是否被移动过；彼此靠近的同步可能发现不了轻微碰动。</value></data>
+  <data name="PmCopyWaiting" xml:space="preserve"><value>正在沿用 {0} 的系列：目前 {1}/{2} 次新同步。当 {2} 次新同步与之一致时，它的 {3} 次同步会加入。</value></data>
+  <data name="PmCopyDisagrees" xml:space="preserve"><value>新的同步与 {0} 的系列不一致，因此未使用它的同步。如果某次新同步不好，请搁置它。如果赤道仪或调节螺丝动过，请取消沿用。</value></data>
+  <data name="PmCancelCopy" xml:space="preserve"><value>取消沿用</value></data>
+  <data name="HintPmCancelCopy" xml:space="preserve"><value>保留新系列，不加入旧的同步</value></data>
+  <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>要取消沿用吗？新系列保留你的新同步。旧系列保持原样。</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>再在分散的位置同步 {0} 次，以沿用旧系列</value></data>
+  <data name="PmNeedsCopyAgree" xml:space="preserve"><value>搁置不好的同步，或取消沿用</value></data>
+  <data name="PmSincecopyForward" xml:space="preserve"><value>沿用了早先的系列</value></data>
 </root>

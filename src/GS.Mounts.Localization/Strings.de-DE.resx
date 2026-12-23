@@ -2892,7 +2892,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Eine Polverstellung um einen bekannten Betrag drehen, „Pol verstellt“ drücken und neu synchronisieren: Der Polfehler ändert sich etwa um diesen Betrag, in die richtige Richtung. Das ist der beste Test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>In einer anderen Nacht, ohne etwas zu bewegen, ergibt sich etwa derselbe Polfehler.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Status „verdächtig“ bleibt, viele Synchronisierungen aussortiert werden oder der Polfehler beim Hinzufügen ständig springt. Dann das Sitzungsprotokoll senden.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Nur nötig, wenn Montierung oder Stativ tatsächlich bewegt wurden.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Nur nötig, wenn Montierung oder Stativ tatsächlich bewegt wurden. Um die Bewertung zu verbessern, fügen Sie stattdessen dieser Reihe Syncs hinzu.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Sammelt Syncs: noch zu wenige Synchronisierungen für eine Anpassung. Angepasst: Es gibt eine Anpassung; die Karte zeigt, was zum Vertrauen noch fehlt. Polfehler vertrauenswürdig: Er taugt als Messung. Messung vertrauenswürdig: Das ganze Modell taugt. Verdächtig: Etwas passt nicht mehr; die Karte nennt den Grund. Anzustreben sind mindestens 12 Synchronisierungen auf beiden Seiten der Säule, über 4 Stunden Stundenwinkel und 40° Deklination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH und ID: Nullpunktfehler der beiden Achsen. CH: Kegelfehler. NP: Die Achsen stehen nicht genau rechtwinklig. MA und ME: Fehler der Polachse, seitlich und in der Höhe. Bestimmt: Die Synchronisierungen legen den Wert fest. Schätzung: noch nicht. Übernommen: aus einer früheren Sync-Reihe.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Neue Sync-Reihe: Wurde die Montierung bewegt oder gestört (Stativ angestoßen, Tubus neu eingesetzt, Kupplung gerutscht), passen die Synchronisierungen der laufenden Reihe nicht mehr; beginnen Sie eine neue. Damit beginnt in diesem Modell eine neue Sync-Reihe; frühere Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Für einen anderen Tubus auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
@@ -3048,4 +3048,24 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} zu erledigen</value>
   </data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="HintPmCopyForward" xml:space="preserve"><value>Eine neue Reihe mit den Syncs dieser Reihe beginnen</value></data>
+  <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Reihe {0} ({1}) in eine neue Reihe übernehmen?</value></data>
+  <data name="PmCopyOnlyIf" xml:space="preserve"><value>Nur wenn seit dieser Reihe:</value></data>
+  <data name="PmCopyRuleNotMoved" xml:space="preserve"><value>Stativ und Polhöhen-/Azimutschrauben nicht bewegt wurden</value></data>
+  <data name="PmCopyRuleTube" xml:space="preserve"><value>der Tubus weder gewechselt noch neu aufgesetzt wurde</value></data>
+  <data name="PmCopyPowerOk" xml:space="preserve"><value>Die Montierung auszuschalten ist unbedenklich.</value></data>
+  <data name="PmCopyToUse" xml:space="preserve"><value>So wird die neue Reihe nutzbar:</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>Mindestens 3-mal synchronisieren, weit über den Himmel verteilt. Die alten Syncs kommen hinzu, sobald die neuen zu ihnen passen.</value></data>
+  <data name="PmCopyStepMore" xml:space="preserve"><value>Weiter synchronisieren, um die Bewertung zu verbessern.</value></data>
+  <data name="PmCopyKept" xml:space="preserve"><value>Die alte Reihe bleibt erhalten. Die laufende Reihe wird beendet und im Verlauf behalten.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>„Übernehmen“ beginnt eine neue Reihe mit den Syncs einer früheren, damit Sie weitere hinzufügen können. Nur die Nullpunkte der Achsen dürfen abweichen: Sie werden aus Ihren neuen Syncs bestimmt, und die alten kommen hinzu, sobald 3 neue auf etwa 2′ dazu passen. Passen sie nicht, bleiben die alten außen vor: Legen Sie einen schlechten neuen Sync beiseite oder brechen Sie die Übernahme ab. Übernehmen lässt sich nur eine frühere Reihe desselben Tubus mit mindestens 5 Syncs. Die App kann nicht sehen, ob die Montierung bewegt wurde; nah beieinander liegende Syncs können einen kleinen Stoß übersehen.</value></data>
+  <data name="PmCopyWaiting" xml:space="preserve"><value>Die Reihe vom {0} wird übernommen: bisher {1} von {2} neuen Syncs. Ihre {3} Syncs kommen hinzu, sobald {2} neue zu ihnen passen.</value></data>
+  <data name="PmCopyDisagrees" xml:space="preserve"><value>Die neuen Syncs passen nicht zur Reihe vom {0}, deren Syncs bleiben daher außen vor. War ein neuer Sync schlecht, legen Sie ihn beiseite. Wurden Montierung oder Schrauben bewegt, brechen Sie die Übernahme ab.</value></data>
+  <data name="PmCancelCopy" xml:space="preserve"><value>Übernahme abbrechen</value></data>
+  <data name="HintPmCancelCopy" xml:space="preserve"><value>Die neue Reihe ohne die alten Syncs behalten</value></data>
+  <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Übernahme abbrechen? Die neue Reihe behält Ihre neuen Syncs. Die alte Reihe bleibt, wie sie ist.</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Noch {0}-mal weit auseinander synchronisieren, um die alte Reihe zu übernehmen</value></data>
+  <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Den schlechten Sync beiseitelegen oder die Übernahme abbrechen</value></data>
+  <data name="PmSincecopyForward" xml:space="preserve"><value>eine frühere Reihe wurde übernommen</value></data>
 </root>

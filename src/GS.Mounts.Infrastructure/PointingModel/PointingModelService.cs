@@ -133,6 +133,108 @@ public sealed class PointingModelService : IDisposable
         Use(id);
     });
 
+    // The new syncs a series being copied forward waits for.
+    private const int CopyNeeds = 3;
+
+    private string _copyLine = "";
+
+    /// <summary>
+    /// Starts a new series that an earlier one's syncs will join once new ones agree with them (spec section 11.5). The earlier
+    /// series is kept as it is.
+    /// </summary>
+    public void CopyForward(Guid series) => Post(() =>
+    {
+        if (_model is null || _frame is null) return;
+        if (_fitDirty) Refit();
+        if (_frames.FirstOrDefault(f => f.FrameId == series) is not { CanCopy: true }) return;
+        var model = _model.Id;
+        StartFrame("copyForward");
+        if (_library.Copying(model, series, _frame.FrameId) is not { } marked) return;
+        _model = marked;
+        _copyLine = "";
+        Line($"action|copyForward|model={Named(model)}|from={Short(series)}|into={Short(_frame.FrameId)}|syncs={_records.Count(r => r.FrameId == series && r.Inclusion == Inclusion.Included)}");
+        Publish();
+    });
+
+    /// <summary>Gives up bringing the earlier series forward; the new series stays.</summary>
+    public void CancelCopyForward() => Post(() =>
+    {
+        if (_model?.CopyFrom is null) return;
+        DropCopy("cancelled");
+        Publish();
+    });
+
+    private void DropCopy(string reason)
+    {
+        if (_model?.CopyFrom is not { } from || _library.Copying(_model.Id, null, null) is not { } cleared) return;
+        _model = cleared;
+        Line($"copy|dropped|from={Short(from)}|reason={reason}");
+    }
+
+    private sealed record CopyCheck(CopyState State, List<MeasurementRecord> Old, bool Ready, double HourAngle, double Declination);
+
+    // The copy waiting on this series: how far it has got, and what the old syncs' errors need added to sit with the new ones.
+    private CopyCheck? CopyWaiting()
+    {
+        if (_model?.CopyFrom is not { } from || _model.CopyInto != _frame!.FrameId) return null;
+        var old = _records.Where(r => r.FrameId == from && r.Inclusion == Inclusion.Included).OrderBy(r => r.Utc).ToList();
+        if (old.Count == 0) return null;
+        var own = InFrame(Inclusion.Included).ToList();
+        var state = new CopyState(from, PointingHistory.Began(old), old.Count, own.Count, CopyNeeds, false);
+        if (own.Count < CopyNeeds || _frame.Integrity != FrameIntegrity.Valid) return new(state, old, false, 0, 0);
+        var fit = PointingFitter.Fit([.. old.Select(ToMeasurement)], _options.Fit);
+        if (fit.Status != FitStatus.Fitted) return new(state, old, false, 0, 0);
+        var misses = own.Select(r => (Record: r, Miss: Predict(fit, r.HourAngle, r.Declination, Delta(r).HourAngle, Delta(r).Declination)!.Value)).ToList();
+        // Only where the axes read zero should differ: one offset in hour angle and one in declination, on sky arcseconds.
+        var hourAngle = misses.Sum(m => m.Miss.Error[0] * Math.Cos(m.Record.Declination)) / misses.Sum(m => Math.Pow(Math.Cos(m.Record.Declination), 2));
+        var declination = misses.Average(m => m.Miss.Error[1]);
+        var agrees = misses.All(m => Within(
+            ([m.Miss.Error[0] - hourAngle * Math.Cos(m.Record.Declination), m.Miss.Error[1] - declination], m.Miss.Variance), m.Record.UncertaintyArcsec));
+        return new(state with { Disagrees = !agrees }, old, agrees, hourAngle / ArcsecPerRadian, declination / ArcsecPerRadian);
+    }
+
+    // Puts copies of the old syncs into the series once its own agree with them. True when it did.
+    private bool BringForward()
+    {
+        if (CopyWaiting() is not { } check) return false;
+        var state = check.State;
+        if (!check.Ready)
+        {
+            var line = $"copy|{(state.Disagrees ? "disagrees" : "waiting")}|from={Short(state.Source)}|have={state.Have}|needs={state.Needed}";
+            if (line != _copyLine)
+            {
+                _copyLine = line;
+                Detail?.Invoke(this, line);
+            }
+
+            return false;
+        }
+
+        long[] shift = [CountsFor(check.Old[0], 0, check.HourAngle), CountsFor(check.Old[0], 1, check.Declination)];
+        foreach (var record in check.Old)
+        {
+            // What was predicted of it when it was taken still stands, and is what the series is rated by until it has its own.
+            var copy = Restate(record, _frame!.FrameId, shift) with { CopiedFrom = record.FrameId, PredictionArcsec = record.PredictionArcsec };
+            _records.Add(copy);
+            if (!_storage.Append(copy) && _storage.Failures == 3) Warn();
+        }
+
+        Line($"copy|done|from={Short(state.Source)}|into={Short(_frame!.FrameId)}|syncs={check.Old.Count}|zeroHourAngle={check.HourAngle * ArcsecPerRadian:F0}|zeroDeclination={check.Declination * ArcsecPerRadian:F0}");
+        if (_library.Copying(_model!.Id, null, null) is { } cleared) _model = cleared;
+        _carryStale = true;
+        return true;
+    }
+
+    // The counts on an axis that move a sync's error by this much, found by moving one a degree.
+    private long CountsFor(MeasurementRecord record, int axis, double radians)
+    {
+        var degree = (long)Math.Round(_options.StepsPerRevolution[axis] / 360.0);
+        var still = Restate(record, record.FrameId, [0, 0]);
+        var moved = Restate(record, record.FrameId, axis == 0 ? [degree, 0] : [0, degree]);
+        var change = axis == 0 ? moved.DeltaHourAngle - still.DeltaHourAngle : moved.DeltaDeclination - still.DeltaDeclination;
+        return (long)Math.Round(radians / Math.IEEERemainder(change, 2 * Math.PI) * degree);
+    }
+
     /// <summary>Makes a model and uses it.</summary>
     public void CreateModel(string name, string telescope) => Post(() =>
     {
@@ -362,6 +464,7 @@ public sealed class PointingModelService : IDisposable
         }
 
         _records.RemoveAll(r => r.FrameId == series);
+        if (_model.CopyFrom == series) DropCopy("sourceDeleted");
         // A series started automatically can no longer be merged back into one that is gone.
         if (_beforeAutomatic?.FrameId == series) _beforeAutomatic = null;
         _carryStale = true;
@@ -411,7 +514,7 @@ public sealed class PointingModelService : IDisposable
     private ModelSummary Summarise(IReadOnlyList<MeasurementRecord> records)
     {
         var series = records.Where(r => r.Inclusion == Inclusion.Included).GroupBy(r => r.FrameId)
-            .OrderBy(g => g.Min(r => r.Utc)).Select(g => g.OrderBy(r => r.Utc).ToList()).ToList();
+            .OrderBy(PointingHistory.Began).Select(g => g.OrderBy(r => r.Utc).ToList()).ToList();
         var used = series.LastOrDefault();
         if (used is null) return new ModelSummary(records.Count, 0, null, null, 0);
         var declinations = used.Select(r => SkyPosition(r).Declination * 180 / Math.PI).ToList();
@@ -453,7 +556,8 @@ public sealed class PointingModelService : IDisposable
         {
             if (!_carryStale) return _carried;
             _carryStale = false;
-            var setups = _records.Where(r => r.FrameId != _frame!.FrameId && r.Inclusion == Inclusion.Included)
+            var copied = _records.Where(r => r.CopiedFrom is not null).Select(r => r.CopiedFrom!.Value).ToHashSet();
+            var setups = _records.Where(r => r.FrameId != _frame!.FrameId && !copied.Contains(r.FrameId) && r.Inclusion == Inclusion.Included)
                 .GroupBy(r => r.FrameId)
                 .Select(g => g.OrderBy(r => r.Utc).ToList())
                 .Where(g => _model?.CarryFromUtc is not { } from || g[0].Utc > from)
@@ -809,6 +913,8 @@ public sealed class PointingModelService : IDisposable
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
         _beforeAutomatic = null;
         Line($"frame|start|reason={reason}|frame={Short(_frame.FrameId)}");
+        // Switching models starts a series for the model being left, whose waiting copy stands.
+        if (reason != "modelChanged") DropCopy(reason);
         ResetDerived();
         RefreshHistory();
         _drift = [];
@@ -1139,9 +1245,12 @@ public sealed class PointingModelService : IDisposable
         Math.Max(3 * Math.Sqrt(predictedVariance + sigma * sigma), 120);
 
     // The model's on-sky error at a target, the measured one, and the model's variance of its prediction, all in arcseconds.
-    private (double[] Error, double[] Variance)? Predict(double hourAngle, double declination, double dh, double dd)
+    private (double[] Error, double[] Variance)? Predict(double hourAngle, double declination, double dh, double dd) =>
+        Predict(_fit, hourAngle, declination, dh, dd);
+
+    private static (double[] Error, double[] Variance)? Predict(PointingFitResult? from, double hourAngle, double declination, double dh, double dd)
     {
-        if (_fit is not { Status: FitStatus.Fitted } fit) return null;
+        if (from is not { Status: FitStatus.Fitted } fit) return null;
         var (rx, ry) = PointingModelEquations.Rows(hourAngle, declination);
         double Dot(double[] row) => Enumerable.Range(0, 6).Sum(i => row[i] * fit.Terms[i]);
         double Var(double[] row)
@@ -1161,7 +1270,9 @@ public sealed class PointingModelService : IDisposable
     // The frames of the model and the terms of this one as its measurements came in, for the history and compare views.
     private void RefreshHistory()
     {
-        _frames = PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement, FitSettings);
+        // A series with a fit of its own, of the tube assembly as it is now, can be copied forward.
+        _frames = [.. PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement, FitSettings)
+            .Select(f => f with { CanCopy = !f.Current && f.Fit is { Status: FitStatus.Fitted } && (_model?.CarryFromUtc is not { } from || f.First > from) })];
         _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], FitSettings);
     }
 
@@ -1169,6 +1280,7 @@ public sealed class PointingModelService : IDisposable
     {
         _fitDirty = false;
         SortOutSuspects();
+        if (BringForward()) SortOutSuspects();
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
         _otherCoordinates = OtherCoordinatesFit();
@@ -1401,6 +1513,7 @@ public sealed class PointingModelService : IDisposable
             MountDiffers = Differences(),
             OfferSwitch = _offerSwitch,
             CanUndoSetup = _beforeAutomatic is not null,
+            Copying = CopyWaiting()?.State,
             Series = new(_frame.StartReason, _frame.StartedUtc),
             EarlierSyncs = _records.Count(r => r.FrameId != _frame.FrameId && r.Inclusion != Inclusion.Superseded),
             Asked = _frame.StartReason is "newSetup" or "poleAdjusted" or "reset" && !InFrame(Inclusion.Included, Inclusion.Provisional).Any()

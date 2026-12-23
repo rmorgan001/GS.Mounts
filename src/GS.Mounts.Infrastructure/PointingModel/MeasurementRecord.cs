@@ -65,6 +65,9 @@ public sealed record RefractionRecord(
 /// <summary>One sync as the service keeps it: a line of the points log (spec section 4).</summary>
 public sealed record MeasurementRecord
 {
+    /// <summary>The series a copy brought this sync from, or null for one taken in its own series.</summary>
+    public Guid? CopiedFrom { get; init; }
+
     /// <summary>Unique per measurement.</summary>
     public Guid Id { get; init; }
 

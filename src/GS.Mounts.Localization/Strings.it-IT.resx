@@ -2892,7 +2892,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Ruotare un regolatore polare di una quantità nota, premere “Polo regolato” e sincronizzare di nuovo: l’errore polare cambia circa di altrettanto, nel verso giusto. È la prova migliore.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Un’altra notte, senza spostare nulla, dà circa lo stesso errore polare.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Non funziona se resta sospetto, se molte sincronizzazioni vengono scartate o se l’errore polare continua a saltare aggiungendone. In tal caso inviare il registro di sessione.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova serie di sync? Le sincronizzazioni precedenti vengono conservate, ma non sono usate nella nuova serie. Da fare se la montatura o il treppiede sono stati spostati fisicamente.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova serie di sync? Le sincronizzazioni precedenti vengono conservate, ma non sono usate nella nuova serie. Da fare se la montatura o il treppiede sono stati spostati fisicamente. Per migliorare il voto, aggiungere invece sync a questa serie.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Raccolta dei sync: sincronizzazioni non ancora sufficienti per un adattamento. Calcolato: l’adattamento c’è, e la scheda elenca ciò che manca per fidarsi. Polare affidabile: utilizzabile come misura. Misura affidabile: lo è tutto il modello. Sospetto: qualcosa non torna più, e la scheda dice perché. Puntate ad almeno 12 sincronizzazioni, su entrambi i lati del pilastro, su 4 ore di angolo orario e 40° di declinazione.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH e ID: errori di zero dei due assi. CH: errore di cono. NP: assi non perfettamente perpendicolari. MA e ME: errore dell’asse polare, laterale e in altezza. Determinato: le sincronizzazioni fissano il valore. Stima: non ancora. Riportato: preso da una serie precedente.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Nuova serie di sync: se la montatura è stata spostata o disturbata (treppiede urtato, tubo ottico rimontato, frizione slittata), le sincronizzazioni della serie attuale non le corrispondono più: iniziarne una nuova. Così inizia una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono usate nella nuova serie. Per un altro tubo ottico, creare un modello sul retro della scheda.</value></data>
@@ -3048,4 +3048,24 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} da fare</value>
   </data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="HintPmCopyForward" xml:space="preserve"><value>Iniziare una nuova serie con i sync di questa</value></data>
+  <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Riprendere la serie {0} ({1}) in una nuova serie?</value></data>
+  <data name="PmCopyOnlyIf" xml:space="preserve"><value>Solo se, da quella serie:</value></data>
+  <data name="PmCopyRuleNotMoved" xml:space="preserve"><value>il treppiede e le viti di regolazione polare non si sono mossi</value></data>
+  <data name="PmCopyRuleTube" xml:space="preserve"><value>il tubo ottico non è stato cambiato né rimontato</value></data>
+  <data name="PmCopyPowerOk" xml:space="preserve"><value>Aver spento la montatura non è un problema.</value></data>
+  <data name="PmCopyToUse" xml:space="preserve"><value>Per usare la nuova serie:</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>Sincronizzare almeno 3 volte, in punti ben distanti del cielo. I vecchi sync si aggiungono quando i nuovi concordano con essi.</value></data>
+  <data name="PmCopyStepMore" xml:space="preserve"><value>Continuare a sincronizzare per migliorare il voto.</value></data>
+  <data name="PmCopyKept" xml:space="preserve"><value>La vecchia serie è conservata. La serie in corso viene chiusa e conservata nella cronologia.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>«Riprendi» inizia una nuova serie con i sync di una serie precedente, per poterne aggiungere. Possono differire solo gli zeri degli assi: si ricavano dai nuovi sync, e i vecchi si aggiungono quando 3 nuovi concordano con essi, entro circa 2′. Altrimenti i vecchi restano fuori: mettere da parte un nuovo sync scadente o annullare la ripresa. Si può riprendere solo una serie precedente dello stesso tubo ottico con almeno 5 sync. L’app non può vedere se la montatura è stata spostata; sync vicini tra loro possono non rilevare un piccolo urto.</value></data>
+  <data name="PmCopyWaiting" xml:space="preserve"><value>Ripresa della serie del {0}: finora {1} nuovi sync su {2}. I suoi {3} sync si aggiungono quando {2} nuovi concordano con essi.</value></data>
+  <data name="PmCopyDisagrees" xml:space="preserve"><value>I nuovi sync non concordano con la serie del {0}, i cui sync restano fuori. Se un nuovo sync era scadente, metterlo da parte. Se la montatura o le viti si sono mosse, annullare la ripresa.</value></data>
+  <data name="PmCancelCopy" xml:space="preserve"><value>Annulla ripresa</value></data>
+  <data name="HintPmCancelCopy" xml:space="preserve"><value>Tenere la nuova serie senza i vecchi sync</value></data>
+  <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Annullare la ripresa? La nuova serie tiene i nuovi sync. La vecchia serie resta com’è.</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sincronizzare ancora {0} volte, in punti distanti, per riprendere la vecchia serie</value></data>
+  <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Mettere da parte il sync scadente o annullare la ripresa</value></data>
+  <data name="PmSincecopyForward" xml:space="preserve"><value>è stata ripresa una serie precedente</value></data>
 </root>

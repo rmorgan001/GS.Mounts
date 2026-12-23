@@ -237,6 +237,55 @@ public sealed class PointingModelSwitchTests : IDisposable
         back.DeletedModels.ShouldBeEmpty();
     }
 
+    // A model file holding one series: twelve syncs spread over both pier sides.
+    private static string ModelFile(Guid id, Guid series)
+    {
+        var records = Enumerable.Range(0, 12).Select(i =>
+        {
+            var flipped = i % 2 == 1;
+            var declination = (-20 + i * 7) * Math.PI / 180;
+            var at = new EquatorialCoordinates(12, 0);
+            return new MeasurementRecord
+            {
+                Id = Guid.NewGuid(), Utc = new DateTimeOffset(2026, 12, 1, 20, i, 0, TimeSpan.Zero), FrameId = series,
+                Client = at, Topocentric = at, HourAngle = (-4 + i * 0.75) * Math.PI / 12 + (flipped ? Math.PI : 0),
+                Declination = flipped ? Math.PI - declination : declination, Flipped = flipped, PierSide = flipped ? 1 : 0,
+                UncertaintyArcsec = 10, Inclusion = Inclusion.Included, PredictionArcsec = [10, 10],
+            };
+        }).ToList();
+        return JsonSerializer.Serialize(new { SchemaVersion = 1, Id = id, Name = "Imported", Telescope = "", Note = "", Measurements = records });
+    }
+
+    [Fact]
+    public async Task A_series_is_copied_forward_and_the_copy_given_up_from_the_panel()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
+        var service = _h.Slots[1].Mount.PointingModel!;
+        async Task<PointingModelState> State()
+        {
+            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+            return panel.ReadPointingModel();
+        }
+
+        await State();
+        var (model, series) = (Guid.NewGuid(), Guid.NewGuid());
+        panel.PointingImportModel(ModelFile(model, series));
+        panel.PointingSelectModel(model);
+        var before = await State();
+        panel.PointingCopyForward(series);
+        var copying = await State();
+        panel.PointingCancelCopyForward();
+        var cancelled = await State();
+
+        before.Frames.Single(f => f.Id == series).CanCopy.ShouldBeTrue();
+        copying.Copying.ShouldNotBeNull().ShouldSatisfyAllConditions(c => c.Syncs.ShouldBe(12), c => c.Have.ShouldBe(0), c => c.Needed.ShouldBe(3));
+        copying.SeriesReason.ShouldBe("copyForward");
+        cancelled.Copying.ShouldBeNull();
+        GC.KeepAlive(telescope);
+    }
+
     private string Folder => (string)typeof(SessionHarness).GetField("_folder", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(_h)!;
 
     [Fact]

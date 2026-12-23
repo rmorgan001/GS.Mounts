@@ -1352,11 +1352,13 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-model p { margin: .25rem 0; }
 .pm-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 /* Where you stand, then what to press; the detail waits to be asked for. */
-.pm-result { margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--radius); }
-/* Named with its card and its element, so that the dashboard's rule for every section does not win. */
-.pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }
+/* It folds like the other sections, so no box: named with its card and its element, so that the dashboard's rule for every section does not win. */
+.pointing-card section.pm-result { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .pm-todo { color: var(--yellow); }
 .pm-todo-mark { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--yellow); border-radius: 999px; color: var(--yellow); font-weight: 700; vertical-align: middle; }
+.pm-copying p { color: var(--yellow); }
+.confirm-details { text-align: left; }
+.confirm-details ul, .confirm-details ol { margin: .3rem 0 .8rem; padding-left: 1.4rem; }
 .pointing-card :is(h4, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }
 .pm-result > p { margin: 4px 0; }
 .pm-actions { margin-bottom: 8px; }

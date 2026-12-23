@@ -85,6 +85,13 @@ public static class PointingCardView
         var noFigure = Polar(state) is null && !wrong;
         if (!state.PolarTrusted && state.Coordinates.Length > 0 && !wrong)
             todo.Add(new("PmCoordinates" + state.Coordinates, "PmHelpNeedsCoordinates"));
+        if (state.Copying is { } copying)
+        {
+            todo.Add(copying.Disagrees
+                ? new("PmNeedsCopyAgree", "PmHelpCopyForward")
+                : new("PmNeedsCopySyncs", "PmHelpCopyForward", Math.Max(0, copying.Needed - copying.Have)));
+            return todo;
+        }
         if (noFigure && !state.Fitted) todo.Add(new("PmNeedsSyncs", "PmHelpNeedsSyncs", SyncsNeeded(state)));
         else if (ShowsMissing(state)) todo.AddRange(state.PolarMissing.Select(c => new PointingTodo(MissingKey(c), "PmHelpNeeds" + c)));
         else if (noFigure && !state.PolarTrusted) todo.Add(new("PmNeedsSpread", "PmHelpNeedsSpan"));

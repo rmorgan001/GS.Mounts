@@ -23,7 +23,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         <FlipCard Title="@Text["PolarPointingModel"]" TitleNote="@Text["PmStage1"]" Class="pointing-card" Opened="OpenBack"
                   SaveLabel="@Text["PmSaveSettings"]" SaveHelp="@Text["PmHelpSaveSettings"]" Save="SaveBack" Cancel="CancelBack"
                   Error="@(_unsaved ? Text["PmModelNotSaved"] : _view.PointingError)">
-            <Front><PointingModelFront Slot="Slot" State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" KeepModel="PointingKeepModel" UndoSetup="PointingUndoSetup" DeleteSeries="PointingDeleteSeries" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
+            <Front><PointingModelFront Slot="Slot" State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" CopyForward="PointingCopyForward" CancelCopy="PointingCancelCopy" KeepModel="PointingKeepModel" UndoSetup="PointingUndoSetup" DeleteSeries="PointingDeleteSeries" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
             <Back>
                 <PointingModelList State="model" Panel="Panel" Slot="Slot" Details="_details" Saved="SaveModel" />
                 <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
@@ -125,6 +125,10 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
     private void PointingUndoSetup() => Try(Panel.PointingUndoSetup);
 
     private void PointingDeleteSeries(Guid id) => Try(() => Panel.PointingDeleteSeries(id));
+
+    private void PointingCopyForward(Guid id) => Try(() => Panel.PointingCopyForward(id));
+
+    private void PointingCancelCopy() => Try(Panel.PointingCancelCopyForward);
 
     private void PointingKeepModel() => Try(Panel.PointingKeepModel);
 

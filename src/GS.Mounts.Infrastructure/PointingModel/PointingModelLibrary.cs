@@ -72,6 +72,12 @@ public sealed record PointingModelInfo
     /// <summary>Setups that began before this give no CH or NP to later ones: set when the telescope was changed.</summary>
     public DateTimeOffset? CarryFromUtc { get; init; }
 
+    /// <summary>A series being copied forward, until new syncs agree with it.</summary>
+    public Guid? CopyFrom { get; init; }
+
+    /// <summary>The series it will be copied into.</summary>
+    public Guid? CopyInto { get; init; }
+
     /// <summary>When its file last changed.</summary>
     public DateTimeOffset ModifiedUtc { get; init; }
 }
@@ -220,6 +226,15 @@ public sealed class PointingModelLibrary
     {
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { CarryFromUtc = time, ModifiedUtc = _time.GetUtcNow() };
+        Write(entry.Stem, info);
+        return info;
+    }
+
+    /// <summary>Keeps the series being copied forward and the one it goes into, or neither.</summary>
+    public PointingModelInfo? Copying(Guid id, Guid? from, Guid? into)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info with { CopyFrom = from, CopyInto = into, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
         return info;
     }
