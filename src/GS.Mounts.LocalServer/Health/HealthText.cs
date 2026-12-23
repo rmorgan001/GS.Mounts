@@ -57,6 +57,7 @@ public sealed class HealthText(Func<string> language) : IHealthText
         "HealthAlertsNone",
         "HealthLimits",
         "HealthLimitsReached",
+        "HealthLimitsReachedNoStop",
         "HealthLimitsNone",
         "HealthConfigurationNone",
         "HealthConfigurationResetToDefault",

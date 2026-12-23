@@ -67,7 +67,10 @@ internal static class SlotHealthSource
                 : mount!.Layer.LimitMargin(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
             Configuration(slot, settings, services), services.ClockSync?.SourceKnown,
             new SlotContext(slot, settings, snapshot, statistics),
-            mount?.Driver is IHealthCheckProvider provider ? [provider] : []);
+            mount?.Driver is IHealthCheckProvider provider ? [provider] : [],
+            snapshot is null
+            || mount!.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees))
+                is not { Degrees: <= 0, Acts: false });
     }
 
     // The worst of what is wrong.

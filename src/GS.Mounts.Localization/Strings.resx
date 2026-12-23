@@ -1059,6 +1059,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>no active alerts</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° from a limit</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>limit reached</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limit reached, nothing will stop the mount</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>no limit applies</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>set up completely</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>a setting was reset to its default</value></data>

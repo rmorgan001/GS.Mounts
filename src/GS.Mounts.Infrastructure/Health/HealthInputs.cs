@@ -59,9 +59,10 @@ public enum ConfigurationFault
 /// <param name="ClockKnown">The computer's clock has a source of time.</param>
 /// <param name="Context">What a driver's checks look at.</param>
 /// <param name="Providers">The driver's checks.</param>
+/// <param name="LimitStops">The nearest limit has something done at it: false with its action Nothing.</param>
 public sealed record HealthInputs(
     int Slot, SlotSettings Settings, bool Configured, bool Connected, bool LostToFault, bool Held, int Clients,
     DateTime? ConnectedSinceUtc, LinkState Link, TimeSpan? SampleAge, TimeSpan PollInterval, TimeSpan StaleLimit,
     PollTiming? Polls, LinkWindow? Window, IReadOnlyList<PulseEntry> Pulses, IReadOnlyList<Alert> Alerts,
     double? LimitMargin, ConfigurationFault Configuration, bool? ClockKnown, SlotContext Context,
-    IReadOnlyList<IHealthCheckProvider> Providers);
+    IReadOnlyList<IHealthCheckProvider> Providers, bool LimitStops = true);

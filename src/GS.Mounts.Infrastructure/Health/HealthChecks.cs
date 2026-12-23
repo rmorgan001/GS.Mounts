@@ -142,7 +142,7 @@ public static class HealthChecks
         checks.Add(Alerts(inputs, utcNow, make));
 
         checks.Add(make.Judged(HealthCheckNames.Limits, inputs.LimitMargin, "deg", health.LimitAmberDegrees, 0,
-            inputs.LimitMargin <= 0 ? "HealthLimitsReached" : "HealthLimits",
+            inputs.LimitMargin > 0 ? "HealthLimits" : inputs.LimitStops ? "HealthLimitsReached" : "HealthLimitsReachedNoStop",
             value => value <= 0 ? HealthStatus.Error
                 : value <= health.LimitAmberDegrees ? HealthStatus.Warning : HealthStatus.Ok));
 

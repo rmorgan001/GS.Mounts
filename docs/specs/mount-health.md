@@ -86,7 +86,7 @@ How the figures are taken **(call)** unless stated:
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.
 - **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
-- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is
+- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is A limit reached that has its action set to Nothing is said as "limit reached, nothing will stop the mount".
   parked.
 - **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
   against its slot from loading until that slot is next saved. Invalid settings are Red.

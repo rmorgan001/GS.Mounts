@@ -210,6 +210,20 @@ public sealed class HealthChecksTests
         Check(Healthy() with { Alerts = [alert] }, HealthCheckNames.Alerts).Status.ShouldBe(status);
     }
 
+    // With the action Nothing the mount is not stopped there, and the words say so.
+    [Theory]
+    [InlineData(0, true, "HealthLimitsReached")]
+    [InlineData(0, false, "HealthLimitsReachedNoStop")]
+    [InlineData(-2, false, "HealthLimitsReachedNoStop")]
+    public void A_limit_reached_says_when_nothing_will_stop_the_mount(double margin, bool stops, string words)
+    {
+        var check = Check(Healthy() with { LimitMargin = margin, LimitStops = stops }, HealthCheckNames.Limits);
+
+        check.Status.ShouldBe(HealthStatus.Error);
+        check.Explanation.ShouldStartWith(words);
+        check.Explanation.Split('|')[0].ShouldBe(words);
+    }
+
     [Fact]
     public void Figures_not_to_be_had_are_unknown()
     {
