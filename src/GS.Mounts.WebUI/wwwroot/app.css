@@ -1478,6 +1478,20 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .hist-frames tr.current td, .hist-compare tr.changed td, .hist-compare tr.changed th,
 .pm-numbers .note, .pm-carried span { color: var(--yellow); }
 .pm-working-start, .pm-working-start h3 { color: var(--yellow); }
+/* The folded sections, headed and marked as the Setup page's cards are. */
+.pointing-card summary:has(> h3) { list-style: none; cursor: pointer; }
+.pointing-card summary:has(> h3)::-webkit-details-marker { display: none; }
+.pointing-card summary > h3 { display: inline-block; margin: 6px 0; }
+.pointing-card summary > h3::after { content: " \25B8"; opacity: .6; }
+.pointing-card details[open] > summary > h3::after { content: " \25BE"; }
+/* Of the two icons, the one that would do something: collapse all while a section is open, expand all once none is. */
+.pointing-card .face:has(details[open] > summary > h3) .pm-fold-all .setting-help:has(.expand-all),
+.pointing-card .face:not(:has(details[open] > summary > h3)) .pm-fold-all .setting-help:has(.collapse-all) { display: none; }
+.pm-fold-all.cards-all.setup-all { position: relative; margin: 4px 0; }
+.pm-fold-all .setting-help { position: static; gap: 4px; }
+.pm-fold-all .setting-help > :first-child { flex: none; }
+.pm-fold-all .setting-help > details.help-tip { margin: 0; }
+.pm-fold-all .setting-help > details.help-tip > p { left: auto; right: 0; width: min(20rem, 80vw); }
 /* A drop-down is as wide as what is in it. */
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
@@ -1505,7 +1519,6 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 /* The back's two halves, each folding away under its heading. The models' help sits in the corner, outside the fold. */
 .pm-section { position: relative; padding: 6px 12px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .pm-section > details > summary { cursor: pointer; }
-.pm-section > details > summary h4 { display: inline; margin: 0; }
 .pm-section > .page-help { position: absolute; top: 4px; right: 10px; margin: 0; }
 .pm-section > .page-help > details.help-tip > p { left: auto; right: 0; }
 .pm-section-body { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }

@@ -1,0 +1,16 @@
+﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+@* The Setup page's two icons, for the folded sections on one side of the Points card. Only the one that would do
+   something shows. *@
+<div class="cards-all setup-all pm-fold-all">
+    <FieldHelp About="@Text["ExpandAll"]" Note="@Text["PmHelpExpandAll"]">
+        <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]"
+                onclick="this.closest('.face').querySelectorAll('details > summary > h3').forEach(h => h.closest('details').open = true)"><MenuIcon Name="expand-all" /></button>
+    </FieldHelp>
+    <FieldHelp About="@Text["CollapseAll"]" Note="@Text["PmHelpCollapseAll"]">
+        <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]"
+                onclick="this.closest('.face').querySelectorAll('details > summary > h3').forEach(h => h.closest('details').open = false)"><MenuIcon Name="collapse-all" /></button>
+    </FieldHelp>
+</div>

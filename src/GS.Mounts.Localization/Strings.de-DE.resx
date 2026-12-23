@@ -2962,4 +2962,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>die Position der Montierung ließ sich nicht bestätigen</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden: Eine neue Sync-Reihe beginnt; frühere Syncs bleiben erhalten, werden darin aber nicht verwendet. Oder wählen Sie auf der Rückseite der Karte ein anderes Modell.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Übernimmt die Änderungen unter den Einstellungen für alle Modelle und dreht die Karte zurück. Name und Angaben eines Modells werden mit der Schaltfläche zum Speichern des Modells gesichert.</value></data>
+  <data name="PmHelpExpandAll" xml:space="preserve"><value>Öffnet alle eingeklappten Abschnitte auf dieser Kartenseite.</value></data>
+  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Klappt alle Abschnitte auf dieser Kartenseite auf ihre Überschrift ein.</value></data>
 </root>

@@ -12,10 +12,11 @@
     // The model to be brought back: the one chosen, or the latest deleted.
     var deleted = State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault();
 }
+<PointingFoldAll />
 <div class="pm-models pm-section">
     <PageHelp About="@(Text["PmModels"])" Note="@Text["PmHelpBack"]" />
     <details open>
-    <summary><h4>@Text["PmModels"]</h4></summary>
+    <summary><h3>@Text["PmModels"]</h3></summary>
     <div class="pm-section-body">
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
         <label>@Text["PmModel"]

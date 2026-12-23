@@ -2962,4 +2962,6 @@
   <data name="PmSinceuncertain" xml:space="preserve"><value>无法确认赤道仪的位置</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>将本模型用于此赤道仪：开始新的同步系列；早先的同步结果会保留，但不在新系列中使用。也可在卡片背面选择其他模型。</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>保存“所有模型的设置”中的更改并将卡片翻回。模型自身的名称和详细信息用“保存模型”保存。</value></data>
+  <data name="PmHelpExpandAll" xml:space="preserve"><value>展开卡片这一面的所有折叠部分。</value></data>
+  <data name="PmHelpCollapseAll" xml:space="preserve"><value>将卡片这一面的所有部分折叠为标题。</value></data>
 </root>

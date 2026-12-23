@@ -2962,4 +2962,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>the mount’s position could not be confirmed</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Use this model with this mount: a new sync series starts, and earlier syncs are kept but not used in it. Or choose another model on the back of the card.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Keeps the changes under “Settings for every model” and turns the card back. A model’s own name and details are saved with Save model.</value></data>
+  <data name="PmHelpExpandAll" xml:space="preserve"><value>Opens every folded section on this side of the card.</value></data>
+  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Folds every section on this side of the card to its heading.</value></data>
 </root>

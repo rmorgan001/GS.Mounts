@@ -2962,4 +2962,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>la position de la monture n’a pas pu être confirmée</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Utiliser ce modèle avec cette monture : une nouvelle série de synchros commence ; les précédentes sont conservées mais n’y sont pas utilisées. Ou choisissez un autre modèle au dos de la carte.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Conserve les modifications des réglages communs à tous les modèles et retourne la carte. Le nom et les détails d’un modèle s’enregistrent avec le bouton d’enregistrement du modèle.</value></data>
+  <data name="PmHelpExpandAll" xml:space="preserve"><value>Ouvre toutes les sections repliées de cette face de la carte.</value></data>
+  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Replie toutes les sections de cette face de la carte sur leur titre.</value></data>
 </root>

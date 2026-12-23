@@ -146,10 +146,10 @@ public sealed class PointingModelTodoTests
 
         var buttons = System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*>|<a class=\"button[^>]*>").Count;
         var helped = System.Text.RegularExpressions.Regex.Matches(page,
-            "(<button[^>]*>[^<]*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
+            "(<button[^>]*>(?:(?!</button>)[\\s\\S])*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
         // Undo, the other model, keep, use with this mount, the two answers, pole adjusted, new series, getting started,
-        // include and exclude in the list, and the two beside the sky plot.
-        buttons.ShouldBe(13, page);
+        // include and exclude in the list, the two beside the sky plot, and expand all and collapse all.
+        buttons.ShouldBe(15, page);
         helped.ShouldBe(buttons, page);
     }
 
@@ -215,6 +215,28 @@ public sealed class PointingModelTodoTests
         help.ShouldStartWith("New sync series: if the mount has been physically moved");
         help.ShouldNotContain("Pole adjusted");
         help.ShouldContain("It starts a new series in this model");
+    }
+
+    // The folded sections look and behave as the Setup page's cards do: its heading, its marks, its two icons.
+    [Fact]
+    public async Task The_sections_have_the_setup_pages_headings_and_expand_and_collapse_icons()
+    {
+        var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true });
+
+        page.ShouldContain("<summary><h3>The numbers</h3></summary>");
+        page.ShouldContain("<summary><h3>Checks</h3></summary>");
+        var pair = page.IndexOf("class=\"cards-all setup-all pm-fold-all\"", StringComparison.Ordinal);
+        pair.ShouldBeGreaterThan(0, page);
+        pair.ShouldBeLessThan(page.IndexOf("class=\"pm-numbers\"", StringComparison.Ordinal));
+        var buttons = page[pair..page.IndexOf("class=\"pm-numbers\"", StringComparison.Ordinal)];
+        buttons.ShouldContain("aria-label=\"Expand all\"");
+        buttons.ShouldContain("aria-label=\"Collapse all\"");
+
+        Source("Pages", "PointingHistory.razor").ShouldContain("<summary><h3>@Text[\"PmHistTitle\"]</h3></summary>");
+        Source("Pages", "PointingModelList.razor").ShouldContain("<PointingFoldAll />");
+        var css = Source("wwwroot", "app.css");
+        css.ShouldContain(".pointing-card summary > h3::after { content: \" \\25B8\"; opacity: .6; }");
+        css.ShouldContain(".pointing-card details[open] > summary > h3::after { content: \" \\25BE\"; }");
     }
 
     [Fact]

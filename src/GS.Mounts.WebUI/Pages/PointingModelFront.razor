@@ -209,8 +209,9 @@
             }
         </ul>
     }
+    <PointingFoldAll />
     <details class="pm-numbers">
-        <summary>@Text["PmNumbersTitle"]</summary>
+        <summary><h3>@Text["PmNumbersTitle"]</h3></summary>
         @{
             var figures = new[]
             {
@@ -260,7 +261,7 @@
     @if (State.Fitted || State.Predictions.Count > 0 || State.Sky.Count > 0)
     {
         <details class="pm-checks" open="@(State.Pattern is not null)">
-            <summary>@Text["PmChecksTitle"]</summary>
+            <summary><h3>@Text["PmChecksTitle"]</h3></summary>
             @if (State.Fitted || State.Predictions.Count > 0)
             {
                 <PredictionCheck Points="State.Predictions" Limit="State.PredictionLimitArcsec" />

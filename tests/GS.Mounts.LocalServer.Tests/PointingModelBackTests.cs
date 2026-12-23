@@ -153,11 +153,11 @@ public sealed class PointingModelBackTests
     {
         var page = await Drawn(State(Refractor));
         page.ShouldContain("pm-section");
-        System.Text.RegularExpressions.Regex.IsMatch(page, "<details open[^>]*>\\s*<summary[^>]*>\\s*<h4[^>]*>Models</h4>").ShouldBeTrue(page);
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<details open[^>]*>\\s*<summary[^>]*>\\s*<h3[^>]*>Models</h3>").ShouldBeTrue(page);
         page.IndexOf("class=\"page-help\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("<details open", StringComparison.Ordinal));
 
         var settings = Source("PointingModelBack.razor");
-        System.Text.RegularExpressions.Regex.IsMatch(settings, "<details open>\\s*<summary><h4>@Text\\[\"PmSettingsHeading\"\\]</h4></summary>").ShouldBeTrue();
+        System.Text.RegularExpressions.Regex.IsMatch(settings, "<details open>\\s*<summary><h3>@Text\\[\"PmSettingsHeading\"\\]</h3></summary>").ShouldBeTrue();
     }
 
     private static string Source(string page)
