@@ -2821,7 +2821,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>« {0} », {1} synchronisations, supprimé le {2}</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Annuler la suppression</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Récupérer le modèle supprimé choisi ci-dessus. Les modèles supprimés sont conservés 30 jours. Il ne devient pas le modèle utilisé</value></data>
-  <data name="PmModelIs" xml:space="preserve"><value>Modèle : {0}</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Modèle sélectionné : {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>reporté</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} reporté des séries précédentes ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Les séries précédentes ne concordent pas : seule la dernière est utilisée.</value></data>

@@ -2821,7 +2821,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>“{0}”, {1} syncs, deleted {2}</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Undo delete</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Bring back the deleted model chosen above. Deleted models are kept for 30 days. It does not become the one in use</value></data>
-  <data name="PmModelIs" xml:space="preserve"><value>Model: {0}</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Model selected: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>carried forward</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} carried forward from earlier sync series ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>The earlier sync series disagree, so only the latest is used.</value></data>

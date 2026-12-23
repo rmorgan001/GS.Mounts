@@ -90,10 +90,10 @@ public sealed class PointingModelTodoTests
     {
         var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor" });
 
-        System.Text.RegularExpressions.Regex.IsMatch(page, "pm-result\">\\s*<h4[^>]*>Model: Refractor</h4>").ShouldBeTrue(page);
+        System.Text.RegularExpressions.Regex.IsMatch(page, "pm-result\">\\s*<h4[^>]*>Model selected: Refractor</h4>").ShouldBeTrue(page);
 
         var done = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true, MeasurementTrusted = true });
-        System.Text.RegularExpressions.Regex.IsMatch(done, "pm-result\">\\s*<h4[^>]*>Model: Refractor</h4>").ShouldBeTrue(done);
+        System.Text.RegularExpressions.Regex.IsMatch(done, "pm-result\">\\s*<h4[^>]*>Model selected: Refractor</h4>").ShouldBeTrue(done);
     }
 
     // Under the model's name: how it stands, in bullets, and then what to do, numbered.
@@ -107,7 +107,7 @@ public sealed class PointingModelTodoTests
         });
 
         var from = page.IndexOf("class=\"pm-state\"", StringComparison.Ordinal);
-        from.ShouldBeGreaterThan(page.IndexOf("Model: Refractor", StringComparison.Ordinal), page);
+        from.ShouldBeGreaterThan(page.IndexOf("Model selected: Refractor", StringComparison.Ordinal), page);
         var list = page[from..page.IndexOf("</ul>", from, StringComparison.Ordinal)];
         string[] lines = ["Polar error not yet determined", "0 syncs used, 0 waiting",
             $"Sync series since {began.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture)}: the mount was switched off. Earlier syncs kept: 30."];
@@ -197,7 +197,11 @@ public sealed class PointingModelTodoTests
         System.Text.RegularExpressions.Regex.IsMatch(page, "<p class=\"pm-heading\">Status</p>\\s*<ul class=\"pm-state\">").ShouldBeTrue(page);
         System.Text.RegularExpressions.Regex.IsMatch(page, "<div class=\"pm-todo\">\\s*<p class=\"pm-heading\">").ShouldBeTrue(page);
         var css = Source("wwwroot", "app.css");
-        css.ShouldContain(".pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--yellow);");
+        // Named with its card and its element: the dashboard's rule for every section would otherwise win.
+        css.ShouldContain(".pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }");
+        css.ShouldContain(".pm-todo { color: var(--yellow); }");
+        // The card's words are in the normal colour: nothing greyed that is there to be read.
+        css.ShouldContain(".pointing-card :is(h4, th, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }");
         css.ShouldContain(".pm-result :is(h4, p, li, span) { font-family: var(--font); font-size: 1rem;");
     }
 

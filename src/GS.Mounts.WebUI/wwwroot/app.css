@@ -1352,7 +1352,11 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-model p { margin: .25rem 0; }
 .pm-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 /* Where you stand, then what to press; the detail waits to be asked for. */
-.pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--yellow); border-left-width: 5px; border-radius: var(--radius); }
+.pm-result { margin: 10px 0 4px; padding: 10px 12px; border-radius: var(--radius); }
+/* Named with its card and its element, so that the dashboard's rule for every section does not win. */
+.pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }
+.pm-todo { color: var(--yellow); }
+.pointing-card :is(h4, th, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }
 .pm-result > p { margin: 4px 0; }
 .pm-actions { margin-bottom: 8px; }
 .pm-actions button { min-height: 2.75rem; }

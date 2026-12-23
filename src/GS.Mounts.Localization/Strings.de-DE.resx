@@ -2821,7 +2821,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>„{0}“, {1} Synchronisierungen, gelöscht am {2}</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Löschen rückgängig</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Das oben gewählte gelöschte Modell zurückholen. Gelöschte Modelle werden 30 Tage aufbewahrt. Es wird nicht zum verwendeten Modell</value></data>
-  <data name="PmModelIs" xml:space="preserve"><value>Modell: {0}</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Ausgewähltes Modell: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>übernommen</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Sync-Reihen übernommen ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Sync-Reihen widersprechen sich, daher wird nur die letzte verwendet.</value></data>

@@ -2821,7 +2821,7 @@
   <data name="PmModelDeleted" xml:space="preserve"><value>“{0}”，{1} 次同步，删除于 {2}</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>撤销删除</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>恢复上方所选的已删除模型。已删除的模型保留 30 天。恢复后不会自动启用</value></data>
-  <data name="PmModelIs" xml:space="preserve"><value>模型：{0}</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>所选模型：{0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>沿用</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} 沿用自之前的同步系列（{1} 个）。</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>之前的同步系列结果不一致，因此只使用最近一个。</value></data>

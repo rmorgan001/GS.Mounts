@@ -2821,7 +2821,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>«{0}», {1} sincronizzazioni, eliminato il {2}</value></data>
   <data name="PmModelUndo" xml:space="preserve"><value>Annulla eliminazione</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Recuperare il modello eliminato scelto qui sopra. I modelli eliminati si conservano 30 giorni. Non diventa quello in uso</value></data>
-  <data name="PmModelIs" xml:space="preserve"><value>Modello: {0}</value></data>
+  <data name="PmModelIs" xml:space="preserve"><value>Modello selezionato: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>riportato</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} riportato da serie precedenti ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Le serie precedenti non concordano, quindi si usa solo l’ultima.</value></data>
