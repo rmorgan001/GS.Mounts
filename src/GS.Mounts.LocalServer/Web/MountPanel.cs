@@ -430,6 +430,12 @@ public sealed class MountPanel(
         session.ActiveOrNull?.PointingModel?.KeepModel();
     }
 
+    public void PointingDeleteOlderSeries()
+    {
+        Ui("PointingDeleteOlderSeries");
+        session.ActiveOrNull?.PointingModel?.DeleteOlderSeries();
+    }
+
     public void PointingUndoSetup()
     {
         Ui("PointingUndoSetup");

@@ -126,6 +126,22 @@ public sealed class PointingModelLibraryTests : IDisposable
     }
 
     [Fact]
+    public void The_log_kept_from_before_older_series_were_deleted_goes_with_its_model()
+    {
+        var library = Library();
+        var model = library.Create("A", "Esprit");
+        var points = library.PointsFile(model.Id);
+        File.WriteAllText(In(points), "one\n");
+        File.WriteAllText(In(points + ".bak"), "one\ntwo\n");
+
+        library.Delete(model.Id).ShouldBeTrue();
+
+        File.Exists(In(points + ".bak")).ShouldBeFalse();
+        library.Undo(model.Id).ShouldBeTrue();
+        File.ReadAllText(In(points + ".bak")).ShouldBe("one\ntwo\n");
+    }
+
+    [Fact]
     public void A_deleted_model_can_be_brought_back()
     {
         var library = Library();

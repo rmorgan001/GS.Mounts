@@ -923,6 +923,31 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Deleting_the_older_series_leaves_the_current_one_and_carries_nothing_from_them()
+    {
+        var lines = Lines();
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        Sync(-3.0, 20, false);
+        Sync(-1.5, 40, false);
+        var before = await Settled();
+
+        _service.DeleteOlderSeries();
+        var after = await Settled();
+
+        (before.EarlierSyncs, before.Carried is null).ShouldBe((16, false));
+        (after.EarlierSyncs, after.Measurements, after.FrameId, after.Carried is null).ShouldBe((0, 2, before.FrameId, true));
+        after.Frames.ShouldHaveSingleItem();
+        (await _service.Measurements()).ShouldAllBe(r => r.FrameId == before.FrameId);
+        // Gone from the log too, so a restart does not bring them back. The log as it was is kept beside it.
+        var log = Path.Combine(_folder, "Model 1.points.jsonl");
+        File.ReadAllLines(log).ShouldAllBe(l => !l.Contains(first.FrameId.ToString()));
+        File.ReadAllText(log + ".bak").ShouldContain(first.FrameId.ToString());
+        lines.ShouldContain("action|deleteOlderSeries|model=Model 1|syncs=16");
+    }
+
+    [Fact]
     public async Task A_new_setup_starts_with_ch_and_np_carried_from_the_one_before()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

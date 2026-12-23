@@ -335,6 +335,33 @@ public sealed class PointingModelService : IDisposable
         StartFrame("reset");
     });
 
+    /// <summary>
+    /// Deletes the active model's syncs from series before the current one: they leave the log, the history and what is
+    /// carried forward. The current series stays.
+    /// </summary>
+    public void DeleteOlderSeries() => Post(() =>
+    {
+        if (_model is null || _frame is null) return;
+        var current = _frame.FrameId;
+        var older = _records.Count(r => r.FrameId != current);
+        if (older == 0) return;
+        if (!_storage.KeepOnly(current))
+        {
+            Warn();
+            return;
+        }
+
+        _records.RemoveAll(r => r.FrameId != current);
+        // A series started automatically can no longer be merged back into one that is gone.
+        _beforeAutomatic = null;
+        _carryStale = true;
+        Line($"action|deleteOlderSeries|model={Named(_model.Id)}|syncs={older}");
+        RefreshHistory();
+        Refit();
+        RefreshModels();
+        Publish();
+    });
+
     // Reads the model's log in place of the one before, and starts again everything that was worked out from that one.
     private void Use(Guid id)
     {

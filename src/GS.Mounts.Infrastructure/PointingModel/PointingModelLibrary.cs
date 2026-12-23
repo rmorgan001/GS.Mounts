@@ -401,7 +401,7 @@ public sealed class PointingModelLibrary
     private static void Move(string from, string stem, string to, string toStem)
     {
         Directory.CreateDirectory(to);
-        foreach (var suffix in new[] { PointsSuffix, ".json.bak", ".json" })
+        foreach (var suffix in new[] { PointsSuffix, PointsSuffix + ".bak", ".json.bak", ".json" })
         {
             var source = Path.Combine(from, stem + suffix);
             if (File.Exists(source)) File.Move(source, Path.Combine(to, toStem + suffix));

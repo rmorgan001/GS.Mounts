@@ -1,7 +1,16 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
 
-<button type="button" class="@Class" disabled="@Disabled" @onclick="Ask" title="@Hint">@Label</button>
+<button type="button" class="@Class" disabled="@Disabled" @onclick="Ask" title="@Hint" aria-label="@(Icon is null ? null : Label)">
+    @if (Icon is null)
+    {
+        @Label
+    }
+    else
+    {
+        <MenuIcon Name="@Icon" />
+    }
+</button>
 @if (_view.Asking)
 {
     @* Drawn by the page, not the browser, so that it keeps the night theme. *@
@@ -29,6 +38,10 @@
 
     [Parameter]
     public string Class { get; set; } = "stop";
+
+    /// <summary>A picture in place of the words, which then name the button for a screen reader.</summary>
+    [Parameter]
+    public string? Icon { get; set; }
 
     /// <summary>What the button does, shown when pointed at.</summary>
     [Parameter]

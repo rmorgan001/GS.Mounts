@@ -494,6 +494,7 @@ A frame starts when: the integrity state becomes Invalid (section 3); the user p
 | **Compare frames** | Same, for two frames of one model, plus which terms changed significantly (over 3 combined standard errors) | Read-only |
 | **Reset frame** | Same as New setup: closes the current frame, starts a new one; the old frame stays | Confirm dialog |
 | **Reset model** | Closes every frame and starts a fresh one; keeps the model’s name, settings and old frames for reference; CH/NP carry-forward is not used after a reset | Confirm dialog |
+| **Delete older series** | The trash can on the status line that counts them: the active model’s records from every frame but the current one leave the points log, history and carry-forward. The log as it was is kept beside it as `.bak` | Confirm dialog naming the model and the count; no undo in the app |
 | **Delete model** | Moves the file to `deleted\` with a timestamp; **Undo** on the card for 30 days | Confirm dialog naming the model and its measurement count |
 | **Delete all points** (server settings) | Moves every slot’s model files to `deleted\` | Confirm dialog |
 

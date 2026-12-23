@@ -275,6 +275,27 @@ public sealed class PointingModelTodoTests
     }
 
     [Fact]
+    public async Task The_series_line_ends_with_a_trash_can_that_deletes_the_older_series()
+    {
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, ModelName = "Refractor", SeriesReason = "first", SeriesUtc = DateTimeOffset.UtcNow, EarlierSyncs = 3,
+        });
+
+        var line = System.Text.RegularExpressions.Regex.Match(page, "<li class=\"pm-series\">((?!</li>)[\\s\\S])*</li>").Value;
+        line.ShouldContain("Earlier syncs kept: 3.");
+        System.Text.RegularExpressions.Regex.IsMatch(line,
+            "<button[^>]*class=\"pm-delete-older\"[^>]*aria-label=\"Delete older series\"[^>]*>\\s*<svg[^>]*>\\s*<path").ShouldBeTrue(line);
+        line.ShouldContain("help-tip");
+
+        // It asks first, saying how many and from which model, and only yes reaches the mount's model.
+        var front = Source("Pages", "PointingModelFront.razor");
+        front.ShouldContain("Text[\"ConfirmPmDeleteOlder\", State.ModelName, State.EarlierSyncs]");
+        front.ShouldContain("Confirmed=\"() => DeleteOlder.InvokeAsync()\"");
+        Source("Pages", "PointsTab.razor").ShouldContain("Try(Panel.PointingDeleteOlderSeries)");
+    }
+
+    [Fact]
     public async Task Every_way_a_series_begins_has_words()
     {
         await using var provider = Services();

@@ -144,6 +144,46 @@ public sealed class PointingModelStorage
         });
     }
 
+    /// <summary>
+    /// Rewrites the points log with only one frame's lines, keeping the log as it was beside it as .bak. A line that cannot
+    /// be read is kept: whose it was is not known.
+    /// </summary>
+    /// <returns>Whether it was written; when not, the log is as before.</returns>
+    public bool KeepOnly(Guid frame)
+    {
+        var path = PointsPath;
+        bool Wanted(string line)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<MeasurementRecord>(line, Json) is not { } record || record.FrameId == frame;
+            }
+            catch (JsonException)
+            {
+                return true;
+            }
+        }
+
+        return Attempt(() =>
+        {
+            var waiting = _pending.TryGetValue(path, out var lines) ? lines : [];
+            var all = (File.Exists(path) ? File.ReadAllLines(path) : []).Concat(waiting).Where(l => !string.IsNullOrWhiteSpace(l));
+            var temporary = path + ".tmp";
+            Directory.CreateDirectory(_folder);
+            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                using var writer = new StreamWriter(stream);
+                foreach (var line in all.Where(Wanted)) writer.WriteLine(line);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+
+            if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
+            else File.Move(temporary, path);
+            _pending.Remove(path);
+        });
+    }
+
     /// <summary>Reads the points log. A last line cut short by a crash is dropped, with a note; any other bad line is skipped with one.</summary>
     /// <param name="notes">What was dropped.</param>
     public List<MeasurementRecord> LoadPoints(List<string> notes)

@@ -2968,4 +2968,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Quello che vuoi ricordare di questo modello. Non cambia nulla nel calcolo. Salva il modello per applicarlo.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Il modello eliminato che l’annullamento dell’eliminazione riporta indietro. I modelli eliminati si conservano 30 giorni.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Mostra i valori di un altro modello accanto a quelli del modello in uso. Non cambia nulla.</value></data>
+  <data name="PmDeleteOlder" xml:space="preserve"><value>Elimina le serie precedenti</value></data>
+  <data name="HintPmDeleteOlder" xml:space="preserve"><value>Elimina le sync delle serie precedenti, con la loro cronologia e quanto ne viene ripreso. La serie attuale resta.</value></data>
+  <data name="ConfirmPmDeleteOlder" xml:space="preserve"><value>Eliminare le sync delle serie precedenti in “{0}” ({1})? Si perdono anche la cronologia e le stime riprese. La serie attuale resta. L’operazione non si può annullare.</value></data>
 </root>
