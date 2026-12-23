@@ -114,6 +114,17 @@ public sealed class PoleClockSiteTests : IDisposable
         _h.Settings.GetSlot(1).Site.ShouldBe(own);
     }
 
+    // A site's name is as long as it is: the box is as wide as what it offers.
+    [Fact]
+    public void The_dropdowns_on_the_polar_cards_fit_what_they_offer()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+
+        File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css")).ShouldContain(
+            ".cards .polar-flip .card-options label:not(.check) > select { width: auto; flex: 0 1 auto; max-width: 100%; }");
+    }
+
     private static async Task<string> Drawn<T>(Dictionary<string, object?> with) where T : IComponent
     {
         var services = new ServiceCollection();

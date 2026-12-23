@@ -1578,6 +1578,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pole-clock .pole-ra-home { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--amber, #e0a030); border-radius: var(--radius-sm); }
 .pole-clock .pole-warning { margin: 0; color: var(--amber, #e0a030); font-weight: 700; }
 .pole-options { display: flex; flex-direction: column; gap: 8px; }
+.cards .polar-flip .card-options label:not(.check) > select { width: auto; flex: 0 1 auto; max-width: 100%; }
 
 /* The horizon profile on the sites page. */
 .horizon-plot { width: min(100%, 16rem); height: auto; display: block; margin: .4rem 0; }
