@@ -2908,4 +2908,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>I numeri</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Verifiche</value></data>
   <data name="PmAim" xml:space="preserve"><value>Puntate ad almeno {0} sincronizzazioni</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Iniziare una nuova serie di sincronizzazioni dopo aver regolato il polo? Le sincronizzazioni precedenti sono conservate, ma non vengono elaborate insieme alle nuove. Solo se avete girato un registro polare.</value></data>
 </root>

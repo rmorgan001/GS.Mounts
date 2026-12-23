@@ -2908,4 +2908,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
   <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not fitted with new ones. Do this only if you have turned a polar adjuster.</value></data>
 </root>

@@ -2908,4 +2908,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>Die Zahlen</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Prüfungen</value></data>
   <data name="PmAim" xml:space="preserve"><value>Anzustreben sind mindestens {0} Synchronisierungen</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Nach dem Justieren des Pols eine neue Synchronisierungsreihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden aber nicht mit neuen zusammen angepasst. Nur, wenn Sie an einer Polachsen-Einstellschraube gedreht haben.</value></data>
 </root>

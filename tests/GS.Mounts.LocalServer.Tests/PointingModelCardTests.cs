@@ -310,6 +310,7 @@ public sealed class PointingModelCardTests : IDisposable
             page.ShouldContain($"aria-label=\"Help: {about}\"");
         // A new setup sets the earlier syncs aside for good, so it asks first.
         page.ShouldContain("class=\"pm-new-setup\"");
+        page.ShouldContain("class=\"pm-pole-adjusted\"");
         // How to tell it is going well, closed until asked for.
         page.ShouldContain("<details class=\"pm-working\"");
         page.ShouldContain("Is it working?");

@@ -2908,4 +2908,5 @@
   <data name="PmNumbersTitle" xml:space="preserve"><value>数值</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
   <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会与新的同步一起拟合。仅在您转动过极轴调节螺丝后执行。</value></data>
 </root>

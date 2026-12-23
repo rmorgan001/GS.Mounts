@@ -145,7 +145,8 @@
             <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
         }
         <div class="pm-buttons">
-            <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
+            <ConfirmButton Class="pm-pole-adjusted" Label="@Text["PmPoleAdjusted"]" Question="@Text["ConfirmPmPoleAdjusted"]"
+                           Yes="@Text["PmPoleAdjusted"]" Hint="@Text["HintPmPoleAdjusted"]" Confirmed="() => PoleAdjusted.InvokeAsync()" />
             <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
                            Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
             <PageHelp About="@(Text["PmNewSetup"])" Note="@Text["PmHelpButtons"]" />

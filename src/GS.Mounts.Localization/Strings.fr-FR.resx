@@ -2908,4 +2908,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>Les chiffres</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
   <data name="PmAim" xml:space="preserve"><value>Visez au moins {0} synchronisations</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Commencer une nouvelle série de synchronisations après un réglage du pôle ? Les synchronisations précédentes sont conservées, mais ne sont pas ajustées avec les nouvelles. À faire seulement si vous avez tourné une vis de réglage polaire.</value></data>
 </root>
