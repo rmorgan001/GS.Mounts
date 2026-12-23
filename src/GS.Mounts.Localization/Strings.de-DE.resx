@@ -1895,7 +1895,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>O/W umkehren</value>
   </data>
   <data name="HcLost" xml:space="preserve">
-    <value>Getrennt — Montierung gestoppt</value>
+    <value>Getrennt. Bewegungen von Hand stoppen; Schwenk, Parken oder Nachführung laufen weiter.</value>
   </data>
   <data name="HcSlewingStop" xml:space="preserve">
     <value>Schwenkt — Stop zum Abbrechen</value>

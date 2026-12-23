@@ -1895,7 +1895,7 @@
     <value>反转 E/W</value>
   </data>
   <data name="HcLost" xml:space="preserve">
-    <value>已断开 — 赤道仪已停止</value>
+    <value>连接已断开。手动移动会停止；转动、停放或跟踪会继续。</value>
   </data>
   <data name="HcSlewingStop" xml:space="preserve">
     <value>正在转向 — 按停止中止</value>

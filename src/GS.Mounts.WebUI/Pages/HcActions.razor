@@ -68,6 +68,12 @@ else
 
         <HcStatusBar View="_view" />
 
+        @* A sheet or a question covers the page: Stop stays on top of it. *@
+        @if (_view.GoToOpen || _spiral || _view.AutoHomeOpen || _view.ReSyncOpen || _view.MountInfo is not null || _question is not null)
+        {
+            <button type="button" title="@Text["HintHcStop"]" class="hc-stop hc-stop-over" @onclick="StopNow">@Text["Stop"]</button>
+        }
+
         @if (_view.GoToOpen && can is not null)
         {
             <div class="hc-sheet hc-form hc-goto" role="dialog" aria-label="@Text["GoTo"]">
@@ -219,6 +225,7 @@ else
 @code {
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(250);
     private readonly CancellationTokenSource _closed = new();
+    private DotNetObjectReference<HcActions>? _self;
     private MountDashboardViewModel? _view;
     private IMountPanel? _panel;
     private bool _spiral;
@@ -244,13 +251,28 @@ else
     }
 
     // A phone may use a mount only while its setup says so, which is looked at again each time.
-    private bool Allowed() => PhoneAccess.MountAllowed(
+    private bool Allowed() => !Origin.Revoked && PhoneAccess.MountAllowed(
         Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender && _view is not null) _ = KeepCurrent(_closed.Token);
+        if (!firstRender || _view is null) return;
+        _ = KeepCurrent(_closed.Token);
+        try
+        {
+            // Says on the page when the server can no longer be reached.
+            _self = DotNetObjectReference.Create(this);
+            await Page.InvokeVoidAsync("gsmHc.watch", _self);
+        }
+        catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
+        {
+            // The page has gone, or is only being drawn.
+        }
     }
+
+    /// <summary>False when this phone may no longer use the mount.</summary>
+    [JSInvokable]
+    public bool Ping() => Allowed();
 
     private async Task KeepCurrent(CancellationToken closed)
     {
@@ -432,6 +454,7 @@ else
     public ValueTask DisposeAsync()
     {
         _closed.Cancel();
+        _self?.Dispose();
         _view?.Dispose();
         return ValueTask.CompletedTask;
     }

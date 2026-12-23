@@ -54,7 +54,7 @@ else
     }
 
     // A phone may use a mount only while its setup says so, which is looked at again each time.
-    private bool Allowed() => PhoneAccess.MountAllowed(
+    private bool Allowed() => !Origin.Revoked && PhoneAccess.MountAllowed(
         Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

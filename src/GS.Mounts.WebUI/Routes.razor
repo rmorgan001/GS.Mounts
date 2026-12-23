@@ -4,6 +4,7 @@
 @inject CircuitOrigin Origin
 @inject NavigationManager Navigation
 @inject PersistentComponentState Persisted
+@inject IServiceProvider Services
 <Router AppAssembly="typeof(Routes).Assembly">
     <Found Context="routeData">
         @* A phone's page makes no request when it moves to another, so the guard on requests cannot see it: it is kept here. *@
@@ -28,22 +29,25 @@
 
     protected override void OnInitialized()
     {
+        Origin.Pin = Services.GetService(typeof(IPinStamp)) as IPinStamp;
         if (Persisted.TryTakeFromJson<OriginInfo>(Key, out var info) && info is not null)
         {
             Origin.FromNetwork = info.FromNetwork;
             Origin.Address = info.Address;
             Origin.Device = info.Device;
+            Origin.PinStamp = info.PinStamp;
         }
         else if (Request is not null)
         {
             var address = Request.Connection.RemoteIpAddress;
-            Origin.FromNetwork = PhoneAccess.FromAddress(address);
+            Origin.FromNetwork = PhoneAccess.FromRequest(address, Request.Request.Host.Host);
+            Origin.PinStamp = Origin.Pin?.Stamp;
             Origin.Address = address is null ? null : (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address).ToString();
             Origin.Device = PhoneAccess.DeviceOf(Request.Request.Headers.UserAgent.ToString());
         }
         _persisting = Persisted.RegisterOnPersisting(() =>
         {
-            if (Origin.FromNetwork is not null) Persisted.PersistAsJson(Key, new OriginInfo(Origin.FromNetwork, Origin.Address, Origin.Device));
+            if (Origin.FromNetwork is not null) Persisted.PersistAsJson(Key, new OriginInfo(Origin.FromNetwork, Origin.Address, Origin.Device, Origin.PinStamp));
             return Task.CompletedTask;
         });
     }

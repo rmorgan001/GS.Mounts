@@ -95,6 +95,7 @@ public sealed class WebUiHost : IAsyncDisposable
                     }));
         });
         if (access is not null) builder.Services.AddSingleton(access);
+        if (access is not null) builder.Services.AddSingleton<GS.Mounts.WebUI.IPinStamp>(access);
         builder.Services.AddSingleton(monitor);
         builder.Services.AddSingleton(slots);
         // A host without them serves everything but the setup pages.

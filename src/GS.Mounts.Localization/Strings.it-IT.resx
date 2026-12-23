@@ -1895,7 +1895,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Inverti E/O</value>
   </data>
   <data name="HcLost" xml:space="preserve">
-    <value>Disconnesso — montatura ferma</value>
+    <value>Disconnesso. I movimenti a mano si fermano; puntamento, parcheggio o inseguimento continuano.</value>
   </data>
   <data name="HcSlewingStop" xml:space="preserve">
     <value>In puntamento — Stop per annullare</value>

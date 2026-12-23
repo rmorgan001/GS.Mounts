@@ -19,6 +19,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   changes, so every phone is asked again. Five wrong PINs from one address shut it out for 5 minutes; every wrong PIN
   is logged with its address (never the PIN). **Ruling:** fifty wrong PINs from all addresses together within five
   minutes shut the whole network out for five minutes, so that rotating addresses cannot walk through all 1000 PINs.
+  Since 2026-12-23 a hundred wrong PINs within a
+  day, however slowly, stop any PIN being taken for a day or until it is changed; guessing is slowed to days, not ruled
+  out. A changed PIN also sends a page already open back to the keypad within a second. A request from this computer
+  under a name that is not its own (another site's, pointed here) is treated as from the network.
   `ServerSettings.AccessCodeHash` is kept as the marker the validator asks for (a hash of the PIN typed); the PIN
   itself lives in the secret store.
 - **Pages.** `/hc` lists the configured mounts (one mount redirects to it; the last mount used is reopened;
@@ -31,8 +35,8 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **Safety.** `handcontrol.js` owns the pointer events and sends a heartbeat every 100 ms for each held axis.
   `HandControlSession` lets go of an axis that has been quiet for 300 ms and logs "HandControlHeartbeatLost". Page
   hidden, blur, pagehide, `pointercancel` and lost capture release in the browser; a dropped circuit releases on the
-  server (`ConnectionWatch.Lost`) and the page shows a red "Disconnected, mount stopped" banner, found by a one-second
-  ping and by any failed call. Stop acts on pointer down, not on release.
+  server (`ConnectionWatch.Lost`) and the page shows a red banner saying that moves by hand stop but a slew, park or tracking
+  carries on, found by a one-second ping (unanswered for 3 s counts) and by any failed call. The Actions page shows it too. Stop acts on pointer down, not on release.
 - **Rulings.**
   - The park picker's choice sets the mount's chosen park position (`ChoosePark`) before parking, because the panel has
     no "park at this position once". The spec wanted it remembered per device only.

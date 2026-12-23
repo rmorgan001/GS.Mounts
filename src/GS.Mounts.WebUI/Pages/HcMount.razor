@@ -29,7 +29,11 @@ else
     var parked = snap is { AtPark: true };
     var parking = snap is { Slew: SlewState.Park };
     var stale = state.Stale;
-    var padBlocked = !connected || slewing || parked;
+    var padBlocked = !_ready || !connected || slewing || parked;
+    // Reversed, on the page or in the mount's setup, the other button is the one that goes further past the limit.
+    var turned = _reverseEw ^ _view.FlipEastWest;
+    var westGreyed = turned ? HandStatus.EastBlocked(state.Headroom) : HandStatus.WestBlocked(state.Headroom);
+    var eastGreyed = turned ? HandStatus.WestBlocked(state.Headroom) : HandStatus.EastBlocked(state.Headroom);
     var guiding = HandStatus.Guiding(state.Guiding);
     // The pole-star clock is on show whether or not a mount is connected; turning the mount to its home is for an equatorial one that is.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
@@ -151,9 +155,9 @@ else
         <div class="hc-pad-side">
             <div class="hc-pad" role="group" aria-label="@Text["Move"]">
                 <button type="button" title="N" class="n" data-axis="2" data-sign="1" disabled="@(padBlocked)">N</button>
-                <button type="button" title="W" class="w@(HandStatus.WestBlocked(state.Headroom) ? " hc-blocked" : "")" data-axis="1" data-sign="1" disabled="@(padBlocked || HandStatus.WestBlocked(state.Headroom))">W</button>
+                <button type="button" title="W" class="w@(westGreyed ? " hc-blocked" : "")" data-axis="1" data-sign="1" disabled="@(padBlocked || westGreyed)">W</button>
                 <div class="centre">@((MarkupString)(slewing ? Text["HcSlewingStop"].Value : ""))</div>
-                <button type="button" title="E" class="e@(HandStatus.EastBlocked(state.Headroom) ? " hc-blocked" : "")" data-axis="1" data-sign="-1" disabled="@(padBlocked || HandStatus.EastBlocked(state.Headroom))">E</button>
+                <button type="button" title="E" class="e@(eastGreyed ? " hc-blocked" : "")" data-axis="1" data-sign="-1" disabled="@(padBlocked || eastGreyed)">E</button>
                 <button type="button" title="S" class="s" data-axis="2" data-sign="-1" disabled="@(padBlocked)">S</button>
             </div>
             <div class="hc-bar" style="justify-content:center;margin-top:8px">
@@ -177,8 +181,7 @@ else
         </div>
 
         @* Stops as it is touched; tracking off too is offered afterwards. *@
-        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow"
-                disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow">@Text["Stop"]</button>
 
         @* Phone and desktop status and the mount's messages, at the bottom of every page of the phone. *@
         <HcStatusBar View="_view" Emergency="@(_session?.Emergency == true)" Extra="@_rotateError" ExtraCleared="() => _rotateError = null" />
@@ -279,6 +282,7 @@ else
     private bool _polar, _askRotate, _model, _slotMenu;
     private enum PhoneAction { None, Connect, Disconnect, Park, Unpark, TrackingOn, TrackingOff, SwitchMount }
     private PhoneAction _confirm;
+    private bool _ready;
     private int _switchTo;
     private string? _notice;
     private string? _rotateError;
@@ -304,7 +308,7 @@ else
     }
 
     // A phone may use a mount only while its setup says so, which is looked at again each time.
-    private bool Allowed() => PhoneAccess.MountAllowed(
+    private bool Allowed() => !Origin.Revoked && PhoneAccess.MountAllowed(
         Origin.FromNetwork, Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService, Slot);
 
     // The circuit has dropped: nothing this phone holds is left moving.
@@ -330,6 +334,8 @@ else
             _reverseEw = await Page.InvokeAsync<string?>("gsmHc.get", "gs-hc-rev-ew", "0") == "1";
             _hidden = HcShownItems.Hidden(await Page.InvokeAsync<string?>("gsmHc.get", HcShownItems.StorageKey, ""));
             SetRate();
+            // Only now can a press move at the rate shown.
+            _ready = true;
             // Opened from the View menu of another page of the phone: ?view=model or ?view=polar.
             switch (Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query).GetValueOrDefault("view").ToString())
             {

@@ -29,6 +29,25 @@ public static class PhoneAccess
     public static bool? FromAddress(IPAddress? address) =>
         address is null ? null : !IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 
+    /// <summary>
+    /// <see cref="FromAddress"/> with the name asked for: a browser on this computer can be pointed here by a page of
+    /// another site under that site's own name (DNS rebinding), and is then no more trusted than the network.
+    /// </summary>
+    public static bool? FromRequest(IPAddress? address, string? host) =>
+        FromAddress(address) switch { false when !IsOwnName(host) => true, var from => from };
+
+    /// <summary>A name no other site can give itself: an address, localhost, or this computer's own.</summary>
+    public static bool IsOwnName(string? host)
+    {
+        var name = (host ?? "").Trim('[', ']').TrimEnd('.');
+        return name.Length == 0 || IPAddress.TryParse(name, out _)
+            || name.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            || name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase)
+            || name.Equals(Environment.MachineName + ".local", StringComparison.OrdinalIgnoreCase)
+            || name.Equals(Dns.GetHostName(), StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>A short name for the device that made a request, from its user agent, for the log.</summary>
     public static string DeviceOf(string? userAgent)
     {
@@ -71,9 +90,25 @@ public sealed class CircuitOrigin
     /// <summary>A short name for the device, for the log.</summary>
     public string? Device { get; set; }
 
+    /// <summary>The PIN in force, or null where there is none to ask for.</summary>
+    public IPinStamp? Pin { get; set; }
+
+    /// <summary>The PIN in force when the first page came.</summary>
+    public string? PinStamp { get; set; }
+
+    /// <summary>A phone that was let in by a PIN that has since been changed.</summary>
+    public bool Revoked => PhoneAccess.IsPhone(FromNetwork) && Pin is not null && PinStamp is not null && Pin.Stamp != PinStamp;
+
     /// <summary>The device and address, as the log says who did something.</summary>
     public string Who => $"{Device ?? "device"} {Address ?? "unknown"}";
 }
 
 /// <summary>What is carried from the page as it was drawn on the server to the circuit that keeps it.</summary>
-public sealed record OriginInfo(bool? FromNetwork, string? Address, string? Device);
+public sealed record OriginInfo(bool? FromNetwork, string? Address, string? Device, string? PinStamp = null);
+
+/// <summary>Tells one PIN from the next, without saying what either is.</summary>
+public interface IPinStamp
+{
+    /// <summary>Changes whenever the PIN does.</summary>
+    string Stamp { get; }
+}

@@ -38,13 +38,19 @@ public enum PinResult
 /// are not strong security. A right PIN is answered with a cookie that is good for 30 days, signed with a key that is
 /// made again whenever the PIN changes, so every phone is then asked again.
 /// </summary>
-public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<string>? log = null)
+public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<string>? log = null) : GS.Mounts.WebUI.IPinStamp
 {
     /// <summary>Wrong PINs from one address before it is shut out.</summary>
     public const int Attempts = 5;
 
     /// <summary>Wrong PINs from all addresses together, within one lockout time, before every address is shut out.</summary>
     public const int NetworkAttempts = 50;
+
+    /// <summary>
+    /// Wrong PINs from all addresses together within a day before no PIN is taken for a day, or until the PIN is
+    /// changed: the guess too slow for the five-minute count. Phones already let in are not affected.
+    /// </summary>
+    public const int DayAttempts = 100;
 
     /// <summary>How long an address is shut out.</summary>
     public static readonly TimeSpan LockOut = TimeSpan.FromMinutes(5);
@@ -59,6 +65,11 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
     private readonly Dictionary<string, (int Wrong, DateTimeOffset? Until)> _tries = [];
     private readonly Queue<DateTimeOffset> _wrongs = [];
     private DateTimeOffset? _networkUntil;
+    private readonly Queue<DateTimeOffset> _today = [];
+    private DateTimeOffset? _dayUntil;
+
+    /// <inheritdoc />
+    public string Stamp => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(secrets.Get(SecretNames.AccessKey) ?? "")))[..16];
 
     /// <summary>Whether a PIN has been set.</summary>
     public bool IsSet => !string.IsNullOrEmpty(secrets.Get(SecretNames.AccessPin));
@@ -87,6 +98,8 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
             _tries.Clear();
             _wrongs.Clear();
             _networkUntil = null;
+            _today.Clear();
+            _dayUntil = null;
         }
     }
 
@@ -96,7 +109,7 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
         var now = time.GetUtcNow();
         lock (_gate)
         {
-            if (_networkUntil > now) return PinResult.LockedOut;
+            if (_networkUntil > now || _dayUntil > now) return PinResult.LockedOut;
             var (wrong, until) = _tries.GetValueOrDefault(address);
             if (until > now) return PinResult.LockedOut;
             if (until is not null) wrong = 0;
@@ -110,6 +123,15 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
             wrong++;
             _tries[address] = (wrong, wrong >= Attempts ? now + LockOut : null);
             _wrongs.Enqueue(now);
+            _today.Enqueue(now);
+            while (_today.Count > 0 && now - _today.Peek() > TimeSpan.FromDays(1)) _today.Dequeue();
+            if (_today.Count >= DayAttempts)
+            {
+                _dayUntil = now + TimeSpan.FromDays(1);
+                _today.Clear();
+                log?.Invoke($"Hand control: {DayAttempts} wrong PINs within a day; no PIN is taken for a day, or until it is changed");
+                return PinResult.LockedOut;
+            }
             while (_wrongs.Count > 0 && now - _wrongs.Peek() > LockOut) _wrongs.Dequeue();
             if (_wrongs.Count >= NetworkAttempts)
             {

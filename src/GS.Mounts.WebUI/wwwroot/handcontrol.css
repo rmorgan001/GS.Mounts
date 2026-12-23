@@ -187,6 +187,8 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
 .hc-actions-list button { min-height:72px; font-size:18px; min-width:0; overflow-wrap:anywhere; }
 .hc-actions-list [aria-pressed=true] { background:var(--lit); }
 .hc-actions .hc-stop { flex:none; min-height:62px; }
+.hc-stop.hc-stop-over { position:fixed; top:8px; right:8px; z-index:75; min-height:44px; min-width:96px; font-size:18px; }
+.hc-form-head { padding-right:120px; }
 .hc-form { max-height:calc(100dvh - 24px); overflow-y:auto; touch-action:pan-y; }
 .hc-form label { display:flex; flex-direction:column; gap:4px; color:var(--dim); font-size:14px; }
 .hc-form input, .hc-form select { font:inherit; font-size:20px; padding:10px; color:var(--fg); background:var(--key); border:1px solid var(--edge); border-radius:10px;

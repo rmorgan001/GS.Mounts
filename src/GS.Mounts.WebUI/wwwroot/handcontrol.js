@@ -185,6 +185,28 @@
         if (lock) lock.release().catch(function () { });
     }
 
+    // The server is asked after once a second, so that a connection that has gone is seen when nothing is held. A ping
+    // with no answer is as good as a failed one: a Wi-Fi that has silently gone fails nothing for half a minute.
+    var asked = 0;
+    function startPing() {
+        clearInterval(ping);
+        asked = 0;
+        ping = setInterval(function () {
+            if (!dotnet) return;
+            if (asked) {
+                if (Date.now() - asked > 3000) failed();
+                return;
+            }
+            asked = Date.now();
+            dotnet.invokeMethodAsync('Ping').then(function (ok) {
+                asked = 0;
+                // The mount has been switched off for phones, or the PIN changed: back to the list.
+                if (ok === false) { releaseAll(false); location.replace('/hc?choose'); return; }
+                if (lost) { lost = false; banner(false); }
+            }).catch(function () { asked = 0; failed(); });
+        }, 1000);
+    }
+
     // Before the page is drawn, so that it never flashes: the red mode this device chose.
     if (setting('gs-hc-red', '0') === '1') document.documentElement.classList.add('hc-red');
 
@@ -220,15 +242,15 @@
                     call('StopNow');
                 }
             });
-            // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.
-            ping = setInterval(function () {
-                if (!dotnet) return;
-                dotnet.invokeMethodAsync('Ping').then(function (ok) {
-                    // The mount has been switched off for phones: back to the list, which no longer shows it.
-                    if (ok === false) { releaseAll(false); location.replace('/hc?choose'); return; }
-                    if (lost) { lost = false; banner(false); }
-                }).catch(failed);
-            }, 1000);
+            startPing();
+        },
+        // For a page that moves the mount by buttons of its own: only the watch on the server.
+        watch: function (reference) {
+            dotnet = reference;
+            lost = false;
+            banner(false);
+            window.addEventListener('offline', failed);
+            startPing();
         },
         dispose: function () {
             letSleep();

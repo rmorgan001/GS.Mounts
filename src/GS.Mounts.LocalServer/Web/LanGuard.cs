@@ -41,7 +41,8 @@ public sealed class LanGuard(
     /// <summary>Lets a request through, answers it, or turns it away.</summary>
     public async Task Check(HttpContext context, Func<Task> next)
     {
-        if (IsThisComputer(context.Connection.RemoteIpAddress))
+        // This computer, asking by a name of its own: a page of another site pointed here is treated as the network.
+        if (IsThisComputer(context.Connection.RemoteIpAddress) && GS.Mounts.WebUI.PhoneAccess.IsOwnName(context.Request.Host.Host))
         {
             await next().ConfigureAwait(false);
             return;

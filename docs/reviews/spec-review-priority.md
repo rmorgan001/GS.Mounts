@@ -87,11 +87,11 @@ From the review of 2026-12-23, by reading the code, some with a test against the
 1. *Fixed 2026-12-23.* **Stop** asked before stopping, and the question cancelled itself after 10 s. It stops on touch again, then offers tracking off.
 2. *Fixed 2026-12-23.* A direction pressed just as another program started a GoTo could lose the 300 ms cut-off.
 3. *Fixed 2026-12-23.* A direction button that greyed out under the finger could miss the lift. Not yet tried on a phone.
-4. "Disconnected, mount stopped" shows even while the mount slews, parks or tracks. The Actions page never shows it.
+4. *Fixed 2026-12-23.* The banner said "mount stopped" while the mount could be slewing or tracking; the Actions page never showed it.
 5. *Fixed 2026-12-23.* Confirming "tracking off" could turn tracking on if it had changed meanwhile. PEC and PPEC the same.
-6. **Stop** is greyed until the phone has pressed Connect, and the Actions page's full-screen sheets cover it.
-7. With network access on, a hostile web page open on the server computer may reach the full interface without a PIN.
-8. Changing the PIN does not disconnect a phone that already has the page open.
-9. All 1000 PINs can be tried in about 1 h 40 min from many addresses. The spec says this cannot be done.
-10. Just after opening, the first press can move at about 1°/s instead of the speed shown.
-11. At an east or west limit with Reverse E/W on, the wrong button is greyed.
+6. *Fixed 2026-12-23.* **Stop** was greyed until the phone had pressed Connect, and the Actions page’s sheets covered it.
+7. *Fixed 2026-12-23.* With network access on, a hostile web page open on the server computer might reach the full interface without a PIN.
+8. *Fixed 2026-12-23.* Changing the PIN did not disconnect a phone that already had the page open.
+9. *Slowed 2026-12-23.* 100 wrong PINs in a day now stop PIN entry for a day. Three digits are still only three digits.
+10. *Fixed 2026-12-23.* Just after opening, the first press could move at about 1°/s instead of the speed shown.
+11. *Fixed 2026-12-23.* At an east or west limit with Reverse E/W on, the wrong button was greyed.

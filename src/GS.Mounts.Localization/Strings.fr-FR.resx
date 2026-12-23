@@ -1895,7 +1895,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>Inverser E/O</value>
   </data>
   <data name="HcLost" xml:space="preserve">
-    <value>Déconnecté — monture arrêtée</value>
+    <value>Déconnecté. Les mouvements à la main s’arrêtent ; un pointage, un parcage ou le suivi continuent.</value>
   </data>
   <data name="HcSlewingStop" xml:space="preserve">
     <value>Pointage — Stop pour annuler</value>
