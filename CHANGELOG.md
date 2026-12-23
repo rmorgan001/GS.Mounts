@@ -7,3 +7,43 @@ What changed in each release of GreenSwamp Mounts. Downloads are on the [Release
 Keep **Unreleased** up to date as you go: one entry per change, each saying what it means for the user.
 
 ## [Unreleased]
+
+### New
+
+- **Points tab (pointing model):** records each sync and measures your mount’s pointing errors, including polar alignment. This version measures only; it does not correct pointing. Turn it on with **Pointing model** in Server Settings.
+- **Polar tab:** a pole-star clock (also on the phone) and a drift alignment run through PHD2.
+- **Guided tours:** a **Tour** button on the pages and tabs, which can read aloud. Turn them off in Server Settings.
+- **Phone hand control:** new Actions, Settings and Gauges pages, a View menu and a status bar.
+- **Health history:** **Last Captured** on the Overview lists each time a mount’s health went amber or red since you last looked.
+- **Several mounts on one port:** you can now set them up; only one of them can connect at a time.
+- **Reconnect attempts:** a setting on Setup, with help for when the connection drops.
+- **Desktop window:** if it cannot reach the server, it says so and lets you change the address.
+- **Support** link in the menu.
+
+### Changed
+
+- The **Charts** tab is now **Plots**, and the **3D Model** tab is now **3D**.
+- **Notices** has a tab for each mount, search and ordering. A click marks a notice read; read notices stay until you remove them.
+- **Logs** page: tick-box filters, and a **Live view to file** separate from the Monitor log.
+- **Setup wizard:** asks which mount first, and warns before starting over on one that is already set up.
+- **Phone:** Unpark, tracking, connect, disconnect and switching mounts ask first. **Stop** still acts on touch, then offers to turn tracking off.
+- **Watchdog:** always warns before acting, shows what it is waiting for, and a phone page left open no longer holds it off for ever.
+- **Phone alerts:** an alert that is still open is tried until it gets through, and a late one says when it happened.
+- **Phone alerts:** if you change the ntfy server, type the access token again. Support packages hold no ntfy topic.
+- Connected mounts stand out on the Overview and in the menu, and the number of connected programs is shown on the Connect button.
+- Closing the server closes its desktop window, and the server now closes properly when another program asks it to.
+
+### Fixed
+
+- **Settings:** an out-of-date “parked” flag is no longer trusted; a missing settings file is recovered from its backup; saving from one browser tab no longer undoes changes made in another.
+- **GS Server import:** park positions could be mirrored; **Park at horizon** and custom gearing were lost; installs in some folders were not found.
+- **Mount import:** park positions are turned to suit the mount they are imported to, the preview shows everything that changes, and an import can be undone.
+- **Setup wizard:** alignment, custom gearing, guide rates, park positions and the home position are now handled correctly for more mounts.
+- **PEC:** a sync no longer moves the curve, PHD2’s data is read the right way round, and the mount’s PPEC can no longer correct at the same time.
+- **Sync:** the position is written once the axes have come to rest.
+- **Watchdog:** **Keep going** always works, and stopping a watchdog park is no longer reported as a failed park.
+- **Mount health:** a moving axis that should be still, low voltage and the aftermath of a serial fault now show amber.
+- **Phone:** **Park** works again after **Unpark**, and several faults in the direction buttons are fixed.
+- **Phone access security:** changing the PIN now signs out open phones, repeated wrong PINs stop PIN entry for a day, and another web page on the server computer can no longer get in without the PIN.
+- **Phone alerts:** a redirect is no longer counted as delivered, “cleared” can no longer arrive before its alert, and a server with every mount simulated, or running on a support package, sends nothing.
+- **Update check:** release numbers are read more reliably, one bad release no longer hides the others, and a change to its settings applies at once.
