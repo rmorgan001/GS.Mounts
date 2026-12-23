@@ -2888,7 +2888,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>Dans cette version, le modèle ne fait que mesurer. Tout va bien quand :</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Contrôle de prédiction : dès qu’il y a un ajustement, la plupart des barres restent sous la ligne en tirets, même dans de nouvelles zones du ciel.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Avant et après : ce que laisse le modèle est bien inférieur à ce que laissent les synchronisations seules, et il prédit à peu près aussi juste.</value></data>
-  <data name="PmWorking3" xml:space="preserve"><value>L’erreur polaire concorde, à son ± près, avec un alignement par dérive ou un alignement polaire par résolution astrométrique.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>L’erreur polaire concorde avec un alignement par dérive ou un alignement polaire par résolution astrométrique dans la limite de son ±, ou à environ 1′ près si l’autre outil vise le pôle réfracté.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Tournez un réglage polaire d’une quantité connue, appuyez sur « Pôle réglé » et synchronisez à nouveau : l’erreur polaire change d’à peu près autant, dans le bon sens. C’est le meilleur test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Une autre nuit, sans rien déplacer, donne à peu près la même erreur polaire.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si le modèle reste suspect, si beaucoup de synchronisations sont écartées ou si l’erreur polaire saute à chaque ajout. Envoyez alors le journal de session.</value></data>
@@ -2998,4 +2998,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ConfirmPmUseModel"><value>Utiliser « {0} » désormais ? Les nouvelles synchronisations y iront. Les autres modèles sont conservés.</value></data>
   <data name="PmScoreEarlier"><value>Elle vient d’une série de synchronisations antérieure.</value></data>
   <data name="PmTopNone"><value>Aucun modèle n’est encore prêt. Un modèle apparaît dès qu’il a une note de 1 ou plus.</value></data>
+  <data name="PmPolarWithheld"><value>L’erreur polaire n’est pas affichée tant que le modèle est suspect ou que sa position n’est pas confirmée.</value></data>
+  <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai.</value></data>
 </root>

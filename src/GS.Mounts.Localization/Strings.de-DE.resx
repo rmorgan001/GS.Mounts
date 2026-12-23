@@ -2888,7 +2888,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>In dieser Version misst das Modell nur. Es läuft gut, wenn:</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Vorhersageprüfung: Sobald es eine Anpassung gibt, bleiben die meisten Balken unter der gestrichelten Linie, auch in neuen Himmelsgegenden.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Vorher und nachher: Was das Modell übrig lässt, liegt deutlich unter dem, was einzelne Synchronisierungen übrig lassen, und es sagt etwa ebenso genau voraus.</value></data>
-  <data name="PmWorking3" xml:space="preserve"><value>Der Polfehler stimmt innerhalb seines ± mit einer Drift-Ausrichtung oder einer Polausrichtung per Plate-Solving überein.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>Der Polfehler stimmt mit einer Scheiner-Ausrichtung oder einer Polausrichtung per Plate-Solving innerhalb seines ± überein, oder auf etwa 1′, wenn das andere Werkzeug auf den refraktierten Pol zielt.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Eine Polverstellung um einen bekannten Betrag drehen, „Pol verstellt“ drücken und neu synchronisieren: Der Polfehler ändert sich etwa um diesen Betrag, in die richtige Richtung. Das ist der beste Test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>In einer anderen Nacht, ohne etwas zu bewegen, ergibt sich etwa derselbe Polfehler.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Status „verdächtig“ bleibt, viele Synchronisierungen aussortiert werden oder der Polfehler beim Hinzufügen ständig springt. Dann das Sitzungsprotokoll senden.</value></data>
@@ -2998,4 +2998,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ConfirmPmUseModel"><value>„{0}“ ab jetzt verwenden? Neue Synchronisierungen gehen dort hinein. Die anderen Modelle bleiben erhalten.</value></data>
   <data name="PmScoreEarlier"><value>Sie stammt aus einer früheren Synchronisierungsreihe.</value></data>
   <data name="PmTopNone"><value>Noch kein Modell ist bereit. Ein Modell erscheint, sobald seine Bewertung 1 oder höher ist.</value></data>
+  <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
+  <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus.</value></data>
 </root>

@@ -100,11 +100,38 @@ public sealed class PointingModelCardTests : IDisposable
     [Fact]
     public void No_polar_figure_is_given_for_syncs_in_the_wrong_coordinates()
     {
-        var suspect = Polar(372, -186) with { Suspect = true };
+        var suspect = Polar(372, -186) with { Suspect = true, SuspectReason = "Coordinates" };
 
-        // Suspect for another reason, the figures still show; these ones are made of precession.
-        PointingCardView.Polar(suspect with { SuspectReason = "Residual" }).ShouldNotBeNull();
-        PointingCardView.Polar(suspect with { SuspectReason = "Coordinates" }).ShouldBeNull();
+        PointingCardView.Polar(suspect).ShouldBeNull();
+        // The reason has a line of its own, about precession, so no second line says the figure is held back.
+        PointingCardView.PolarWithheld(suspect).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("Predictions", PointingIntegrity.Valid)]
+    [InlineData("Residual", PointingIntegrity.Valid)]
+    [InlineData("Integrity", PointingIntegrity.Uncertain)]
+    [InlineData("", PointingIntegrity.Uncertain)]
+    public void No_polar_figure_is_given_while_the_model_is_suspect_or_its_position_unconfirmed(string reason, PointingIntegrity integrity)
+    {
+        var doubtful = Polar(372, -186) with { Suspect = reason.Length > 0, SuspectReason = reason, Integrity = integrity };
+
+        PointingCardView.Polar(doubtful).ShouldBeNull();
+        PointingCardView.Turn(doubtful).ShouldBeNull();
+        PointingCardView.PolarWithheld(doubtful).ShouldBeTrue();
+        // With no figure to hold back, nothing says one is held back.
+        PointingCardView.PolarWithheld(Model() with { Suspect = true, SuspectReason = "Residual" }).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_polar_figures_uncertainty_is_twice_the_standard_error_and_allows_for_what_does_not_average_out()
+    {
+        // Standard errors of 30": with the 15" that more syncs do not remove, twice the two together.
+        PointingCardView.Polar(Polar(372, -186)).ShouldNotBeNull().Error.ShouldBe(2 * Math.Sqrt(30 * 30 + 15 * 15), 1e-9);
+        PointingCardView.Polar(Polar(372, -186) with { SystematicFloorArcsec = 0 }).ShouldNotBeNull().Error.ShouldBe(60, 1e-9);
+        PointingCardView.Polar(Polar(372, -186) with { SystematicFloorArcsec = 40 }).ShouldNotBeNull().Error.ShouldBe(100, 1e-9);
+        // So a figure inside that range is not one to turn a screw for.
+        PointingCardView.Turn(Polar(65, 186)).ShouldBe((null, "PmTurnDown"));
     }
 
     private static PointingModelState Polar(double ma, double me) => Model(
@@ -129,7 +156,8 @@ public sealed class PointingModelCardTests : IDisposable
             Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
             Term("MA", 372, 20, true), Term("ME", -186, 300, false));
 
-        PointingCardView.Polar(both).ShouldBe((372, -186, 30));
+        PointingCardView.Polar(both).ShouldNotBeNull().East.ShouldBe(372);
+        PointingCardView.Polar(both).ShouldNotBeNull().High.ShouldBe(-186);
         PointingCardView.Polar(one).ShouldBeNull();
         PointingCardView.Polar(Model()).ShouldBeNull();
     }

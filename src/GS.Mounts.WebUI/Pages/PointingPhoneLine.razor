@@ -23,6 +23,10 @@
                 <span class="hc-pointing-why">@Text["PmPolarSuitable"]</span>
             }
         }
+        else if (PointingCardView.PolarWithheld(State))
+        {
+            <span class="hc-pointing-why">@Text["PmPolarWithheld"]</span>
+        }
         else if (!PointingCardView.WrongCoordinates(State))
         {
             <span class="hc-pointing-why">@Text["PmPolarNone"] · @(State.Fitted ? Text["PmNeedsSpread"] : Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)])</span>

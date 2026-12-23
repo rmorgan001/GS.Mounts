@@ -2888,7 +2888,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>In this version the model only measures. It is going well when:</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Prediction check: once there is a fit, most bars stay under the dashed line, also in new parts of the sky.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Before and after: “The model leaves” is well below “Single syncs leave”, and it predicts about as closely.</value></data>
-  <data name="PmWorking3" xml:space="preserve"><value>The polar error agrees, within its ±, with a drift alignment or a plate-solving polar alignment.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>The polar error agrees with a drift alignment or a plate-solving polar alignment to within its ±, or about 1′ if the other tool aims at the refracted pole.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Turn a polar adjuster a known amount, press Pole adjusted and sync again: the polar error changes by about that much, the right way. This is the best test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Another night, with nothing moved, gives about the same polar error.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>It is not working if it stays Suspect, many syncs are set aside, or the polar error keeps jumping as you add syncs. Send the session log then.</value></data>
@@ -2998,4 +2998,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPmUseModel"><value>Use “{0}” from now on? New syncs go into it. The other models are kept.</value></data>
   <data name="PmScoreEarlier"><value>This is from an earlier sync series.</value></data>
   <data name="PmTopNone"><value>No model is ready yet. A model is listed once it scores 1 or more.</value></data>
+  <data name="PmPolarWithheld"><value>Polar error not shown while the model is suspect or its position is not confirmed.</value></data>
+  <data name="PmHelpPolarError"><value>The ± is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the Systematic floor setting). The figure is very likely within it. It is measured from the true pole.</value></data>
 </root>

@@ -17,6 +17,7 @@ using System.Text.Json;
 using ASCOM.DeviceInterface;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.PointingModel;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
@@ -121,6 +122,13 @@ public sealed class PointingPoleDirectionTests : IDisposable
         var told = JsonDocument.Parse(telescope.Action("gs.pointingmodel", "")).RootElement.GetProperty("terms");
         told[4].GetProperty("valueArcsec").GetDouble().ShouldBe(East, Within);
         told[5].GetProperty("valueArcsec").GetDouble().ShouldBe(High, Within);
+
+        // The controller loses power: the position is no longer known to be what the syncs were measured from, and no figure is given.
+        _h.Simulator.Controller(1).SlipClutch(1, 0); // makes sure the controller is advanced to now
+        _h.Simulator.Controller(1).LosePower();
+        SessionHarness.Until(() => service.Result!.Integrity != FrameIntegrity.Valid, "the reference is doubted", 15);
+        panel.ReadPolarError().ShouldBeNull();
+        PointingCardView.Polar(panel.ReadPointingModel()).ShouldBeNull();
         GC.KeepAlive(telescope);
     }
 }

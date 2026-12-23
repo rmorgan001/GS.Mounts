@@ -115,20 +115,29 @@ public static class PointingCardView
     /// <summary>The syncs look like the other kind of coordinates, so that the polar figures are mostly precession.</summary>
     public static bool WrongCoordinates(PointingModelState state) => state.Suspect && state.SuspectReason == "Coordinates";
 
-    /// <summary>The polar headline's parts: how far east (negative: west) and how high (negative: low) the mount's pole is, and the uncertainty, all arcseconds.</summary>
+    /// <summary>
+    /// The polar headline's parts: how far east (negative: west) and how high (negative: low) the mount's pole is, and the uncertainty, all
+    /// arcseconds. The uncertainty is twice the standard error, with the errors that more syncs do not average out allowed for in full.
+    /// Null while the model is Suspect or its reference is in doubt, when nothing is reported as a measurement (spec section 7.4).
+    /// </summary>
     public static (double East, double High, double Error)? Polar(PointingModelState state) =>
-        PolarDetermined(state) && !WrongCoordinates(state)
+        PolarDetermined(state) && !Doubted(state)
             ? (state.Terms[Ma].ValueArcsec, state.Terms[Me].ValueArcsec,
-                Math.Max(state.Terms[Ma].ErrorArcsec!.Value, state.Terms[Me].ErrorArcsec!.Value))
+                2 * double.Hypot(Math.Max(state.Terms[Ma].ErrorArcsec!.Value, state.Terms[Me].ErrorArcsec!.Value), state.SystematicFloorArcsec))
             : null;
+
+    private static bool Doubted(PointingModelState state) => state.Suspect || state.Integrity != PointingIntegrity.Valid;
+
+    /// <summary>There are polar figures and they are being held back; wrong coordinates have words of their own.</summary>
+    public static bool PolarWithheld(PointingModelState state) => PolarDetermined(state) && Doubted(state) && !WrongCoordinates(state);
 
     /// <summary>
     /// Which way to turn the polar axis to correct it, as the keys of the words: against the error, and only where the error is more than its
-    /// uncertainty. Null when nothing should be acted on: no figures, a Suspect model or an unconfirmed reference. The figures are of the
-    /// raised pole, so the directions are the same in either hemisphere.
+    /// uncertainty. Null when nothing should be acted on. The figures are of the raised pole, so the directions are the same in either
+    /// hemisphere.
     /// </summary>
     public static (string? Azimuth, string? Altitude)? Turn(PointingModelState state) =>
-        Polar(state) is { } p && !state.Suspect && state.Integrity == PointingIntegrity.Valid
+        Polar(state) is { } p
             ? (Math.Abs(p.East) > p.Error ? p.East > 0 ? "PmTurnWest" : "PmTurnEast" : null,
                 Math.Abs(p.High) > p.Error ? p.High > 0 ? "PmTurnDown" : "PmTurnUp" : null)
             : null;

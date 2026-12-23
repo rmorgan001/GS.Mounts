@@ -111,6 +111,7 @@
                     {
                         <span class="pm-assumption"> @Text["PmPolarAssumption"]</span>
                     }
+                    <PageHelp About="@Text["PmUncertainty"]" Note="@Text["PmHelpPolarError"]" />
                 </li>
                 @if (PointingCardView.Turn(State) is { } turn)
                 {
@@ -122,7 +123,7 @@
             }
             else if (!PointingCardView.WrongCoordinates(State))
             {
-                <li class="pm-polar none">@Text["PmPolarNone"]</li>
+                <li class="pm-polar none">@Text[PointingCardView.PolarWithheld(State) ? "PmPolarWithheld" : "PmPolarNone"]</li>
             }
             @if (State.Score is { } score)
             {

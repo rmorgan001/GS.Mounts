@@ -2888,7 +2888,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>In questa versione il modello misura soltanto. Va bene quando:</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Verifica della previsione: quando c’è un adattamento, la maggior parte delle barre resta sotto la linea tratteggiata, anche in nuove zone del cielo.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Prima e dopo: ciò che lascia il modello è molto meno di ciò che lasciano le singole sincronizzazioni, e prevede con precisione simile.</value></data>
-  <data name="PmWorking3" xml:space="preserve"><value>L’errore polare concorda, entro il suo ±, con un allineamento per deriva o un allineamento polare con risoluzione astrometrica.</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>L’errore polare concorda con un allineamento per deriva o un allineamento polare con plate solving entro il suo ±, o entro circa 1′ se l’altro strumento punta al polo rifratto.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Ruotare un regolatore polare di una quantità nota, premere “Polo regolato” e sincronizzare di nuovo: l’errore polare cambia circa di altrettanto, nel verso giusto. È la prova migliore.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Un’altra notte, senza spostare nulla, dà circa lo stesso errore polare.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Non funziona se resta sospetto, se molte sincronizzazioni vengono scartate o se l’errore polare continua a saltare aggiungendone. In tal caso inviare il registro di sessione.</value></data>
@@ -2998,4 +2998,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ConfirmPmUseModel"><value>Usare «{0}» d’ora in poi? Le nuove sincronizzazioni andranno lì. Gli altri modelli restano.</value></data>
   <data name="PmScoreEarlier"><value>Viene da una serie di sincronizzazioni precedente.</value></data>
   <data name="PmTopNone"><value>Nessun modello è ancora pronto. Un modello compare quando ha un punteggio di almeno 1.</value></data>
+  <data name="PmPolarWithheld"><value>L’errore polare non è mostrato finché il modello è sospetto o la sua posizione non è confermata.</value></data>
+  <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero.</value></data>
 </root>

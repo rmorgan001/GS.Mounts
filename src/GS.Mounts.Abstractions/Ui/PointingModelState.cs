@@ -144,6 +144,9 @@ public sealed record PointingModelState
     /// <summary>The model is running, so the card is drawn.</summary>
     public bool Enabled { get; init; }
 
+    /// <summary>The errors of a sync that more syncs do not average out, arcseconds, as the model's settings have it.</summary>
+    public double SystematicFloorArcsec { get; init; } = 15;
+
     /// <summary>The syncs Measurement Trusted asks for, as the model's settings have it.</summary>
     public int SyncsWanted { get; init; } = 12;
 

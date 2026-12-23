@@ -178,6 +178,21 @@ public sealed class PointingModelTodoTests
     }
 
     [Fact]
+    public async Task The_card_says_the_polar_figure_is_held_back_while_the_model_is_suspect()
+    {
+        PointingTermState Term(string name, double value) => new(name, value, 30, true);
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, Fitted = true, Included = 12, ModelName = "Refractor", Suspect = true, SuspectReason = "Residual",
+            Terms = [Term("IH", 0), Term("ID", 0), Term("CH", 0), Term("NP", 0), Term("MA", 372), Term("ME", -186)],
+        });
+
+        page.ShouldContain("Polar error not shown while the model is suspect or its position is not confirmed.");
+        page.ShouldNotContain("Polar error not yet determined");
+        page.ShouldNotContain("Polar axis 6");
+    }
+
+    [Fact]
     public async Task The_cards_save_and_cancel_have_help_when_it_is_given()
     {
         await using var provider = Services();

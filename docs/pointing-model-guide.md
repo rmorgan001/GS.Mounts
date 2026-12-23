@@ -42,7 +42,7 @@ The dashed ring on the sky plot marks a useful place for the next sync.
 | Measurement Trusted | The whole model is good enough to use as a measurement. |
 | Suspect | Something no longer fits. The card says why. |
 
-The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a fit and the syncs span about 3 hours of hour angle. Under it the card says which way to move the polar axis. That line is left out while the model is Suspect or its reference is unconfirmed. "East" and "high" are of the pole your mount points at, north or south, so the directions work in both hemispheres.
+The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a fit and the syncs span about 3 hours of hour angle. Under it the card says which way to move the polar axis. The **±** is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the **Systematic floor** setting); the table of terms gives single standard errors. **The polar error is not shown while the model is Suspect or its reference is unconfirmed.** "East" and "high" are of the pole your mount points at, north or south, so the directions work in both hemispheres.
 
 **Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
 
@@ -66,7 +66,7 @@ In this version the model only measures. Judge it by whether it can **predict** 
 
 1. **Prediction check.** Before each new sync is added, the model predicts the error it will find. Once it has a fit, most bars should be under the dashed line (60″), and should not grow as you move to new parts of the sky.
 2. **Before and after.** "The model leaves" should be clearly smaller than "Single syncs leave", and **Predicts to within** should be of a similar size to "The model leaves". If the model leaves very little but predicts badly, it is following the noise: take more syncs, further apart.
-3. **Another way of measuring polar alignment.** Compare the card's polar error with a drift alignment (the card says whether they agree) or a plate-solving polar alignment routine. They should agree within the ± shown.
+3. **Another way of measuring polar alignment.** Compare the card's polar error with a drift alignment (the card says whether they agree) or a plate-solving polar alignment routine. They should agree within the ± shown, or within about 1′ if the other tool aims at the refracted pole (the card measures from the true pole).
 4. **Turn a screw.** Move the polar adjuster a known amount, press **Pole adjusted**, take a new set of syncs, and see whether the polar error changed by about that much in the right direction. This is the most convincing test.
 5. **Do it again another night** without moving anything. The polar error should come out about the same.
 

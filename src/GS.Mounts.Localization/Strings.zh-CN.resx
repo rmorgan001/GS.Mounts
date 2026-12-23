@@ -2888,7 +2888,7 @@
   <data name="PmWorkingIntro" xml:space="preserve"><value>本版本中模型只做测量。以下情况说明进展良好：</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>预测检验：有了拟合之后，大多数条形都在虚线以下，在新的天区也是如此。</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>前后对比：模型拟合后的残差明显小于仅靠单次同步的残差，预测精度也大致相当。</value></data>
-  <data name="PmWorking3" xml:space="preserve"><value>极轴误差与漂移对极轴或解析对极轴的结果在 ± 范围内一致。</value></data>
+  <data name="PmWorking3" xml:space="preserve"><value>极轴误差与漂移对极轴或解析对极轴的结果在其 ± 范围内一致；如果另一工具对准的是折射后的天极，则相差约 1′ 以内。</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>将极轴调节旋钮转动已知的量，按“已调整极轴”后重新同步：极轴误差应按大致相同的量、朝正确方向变化。这是最好的测试。</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
@@ -2998,4 +2998,6 @@
   <data name="ConfirmPmUseModel"><value>从现在起使用“{0}”吗？新的同步会记录到该模型，其他模型会保留。</value></data>
   <data name="PmScoreEarlier"><value>该评分来自较早的同步系列。</value></data>
   <data name="PmTopNone"><value>还没有可用的模型。评分达到 1 分及以上的模型才会列出。</value></data>
+  <data name="PmPolarWithheld"><value>模型可疑或位置未确认时不显示极轴误差。</value></data>
+  <data name="PmHelpPolarError"><value>± 是两倍标准误差，并计入增加同步次数也无法平均掉的误差，如周期误差和回差（系统误差下限设置）。数值很可能在此范围内。它以真天极为基准。</value></data>
 </root>

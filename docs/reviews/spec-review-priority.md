@@ -68,12 +68,12 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 1. *Fixed 2026-12-23* for syncs spread over time: the model goes Suspect and hides the polar figure. Syncs taken close together still cannot be told apart, so the card and guide state the requirement.
 2. *Fixed 2026-12-23.* South of the equator, east/west and high/low were both reversed. MA and ME are now turned to the raised pole wherever they are shown or reported, and checked against the geometry with the simulator. Not tried on a southern mount.
 3. *Fixed 2026-12-22.* The hour-angle span counted both pier sides as 12 hours apart, so the 3 h and 4 h conditions passed by themselves.
-4. The ± is too tight, and the guide says other methods should agree within it.
-5. The polar figure still shows while Suspect or the reference is unconfirmed.
+4. *Fixed 2026-12-23.* The ± was one standard error and averaged the 15″ floor away. The polar figure’s ± is now twice the root of the standard error squared plus the floor squared; the terms table still gives standard errors. The floor’s size and the factor of 2 are a judgement, not measured on a mount.
+5. *Fixed 2026-12-23.* The polar figure still showed while Suspect or the reference was unconfirmed: card, phone, drift card and 3D view now hold it back and the card says so.
 6. The drift check compares sizes only, and can pass on one axis.
 7. "Turn a screw": an azimuth turn shows as turn × cos(latitude), which the guide does not say.
 8. *Fixed 2026-12-22* on the Points card (not yet on the phone). The card said where the pole is, not which way to turn.
-9. It measures from the true pole; tools aiming at the refracted pole differ by about 1′.
+9. It measures from the true pole; tools aiming at the refracted pole differ by about 1′. *Said in the guide, the card’s help and “Is it working?” 2026-12-23.*
 10. *Fixed 2026-12-22.* **Pole adjusted** acted on one click. It now asks first; there is still no undo.
 11. The 30′ "figures are approximate" limit (spec 5.3) is not built.
 12. A refraction failure reaches only the log.

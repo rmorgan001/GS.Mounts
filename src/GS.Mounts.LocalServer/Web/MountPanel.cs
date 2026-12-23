@@ -261,7 +261,8 @@ public sealed class MountPanel(
     {
         var result = session.ActiveOrNull?.PointingModel?.Result;
         if (result?.Fit is not { } fit || fit.Status != PointingModel.Models.FitStatus.Fitted) return null;
-        if (result.Suspect == PointingModel.Models.SuspectReason.Coordinates) return null;
+        // Nothing is drawn as a measurement while the model is Suspect or its reference is in doubt (spec section 7.4).
+        if (result.Suspect != PointingModel.Models.SuspectReason.None || result.Integrity != GS.Mounts.Infrastructure.PointingModel.FrameIntegrity.Valid) return null;
         // MA and ME, both determined with an error to quote (the card's rule for saying the polar error at all).
         if (!fit.Determined[4] || !fit.Determined[5] || !double.IsFinite(fit.StandardErrors[4]) || !double.IsFinite(fit.StandardErrors[5])) return null;
         var told = RaisedPoleTerms(fit.Terms, Southern(session.ActiveOrNull));
@@ -321,6 +322,7 @@ public sealed class MountPanel(
         {
             Enabled = true,
             SyncsWanted = settings.GetSlot(session.Slot).Polar.PointingModel.MeasurementCount,
+            SystematicFloorArcsec = settings.GetSlot(session.Slot).Polar.PointingModel.SystematicFloorArcsec,
             Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
