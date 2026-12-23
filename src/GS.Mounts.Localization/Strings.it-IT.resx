@@ -3068,4 +3068,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sincronizzare ancora {0} volte, in punti distanti, per riprendere la vecchia serie</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Mettere da parte il sync scadente o annullare la ripresa</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>è stata ripresa una serie precedente</value></data>
+  <data name="PmCopyBeforeReset" xml:space="preserve"><value>Questa serie è precedente a un azzeramento del modello o a un cambio del tubo ottico. Riprenderla solo se sulla montatura c’è il tubo di allora, montato allo stesso modo.</value></data>
 </root>

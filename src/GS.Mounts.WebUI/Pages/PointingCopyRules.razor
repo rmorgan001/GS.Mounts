@@ -2,6 +2,10 @@
 @inject IStringLocalizer<Strings> Text
 
 @* What has to be true to copy a series forward, and what to do to use the new one (spec section 11.5). *@
+@if (Earlier)
+{
+    <p class="pm-copy-earlier">@Text["PmCopyBeforeReset"]</p>
+}
 <p>@Text["PmCopyOnlyIf"]</p>
 <ul>
     <li>@Text["PmCopyRuleNotMoved"]</li>
@@ -14,3 +18,9 @@
     <li>@Text["PmCopyStepMore"]</li>
 </ol>
 <p>@Text["PmCopyKept"]</p>
+
+@code {
+    /// <summary>The series began before the last reset or change of tube assembly.</summary>
+    [Parameter]
+    public bool Earlier { get; set; }
+}

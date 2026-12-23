@@ -504,7 +504,7 @@ A frame starts when: the integrity state becomes Invalid (section 3); the user p
 
 An earlier series can be reopened as a new one and added to. The new series holds nothing until **3 new syncs agree** with the old: the old series is fitted on its own (default priors), and one offset in hour angle and one in declination are solved from what the new syncs miss by, being the only things a change of the axes' zeros alters. They agree when what is left of each is within the move limit (3 predicted standard deviations or 120″). The old syncs are then restated with that shift of the raw counts and added, marked with the series they came from; their predictions stand. Until they agree nothing is added, and the card says why.
 
-- Offered for an earlier series with a fit (5 or more syncs) begun after the last reset or change of tube assembly.
+- Offered for every earlier series with a fit (5 or more syncs). One begun before the last reset or change of tube assembly is warned about in the dialog. One taken on another mount (**Use with this mount**) is not offered.
 - Only right if the mount and polar adjusters have not moved; the dialog says so. The check cannot see a move that the new syncs do not sample.
 - The series copied from is kept. A series with a copy is no longer also used for carried CH and NP, and a series is dated by its own syncs, not its copied ones.
 - A new series, **Cancel copy** or deleting the source gives the waiting copy up.

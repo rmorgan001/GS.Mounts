@@ -64,7 +64,7 @@
                             <FieldHelp About="@Text["PmCopyForward"]" Note="@Text["PmHelpCopyForward"]">
                                 <ConfirmButton Class="pm-copy-forward" Label="@Text["PmCopyForward"]" Yes="@Text["PmCopyForward"]" Hint="@Text["HintPmCopyForward"]"
                                                Question="@Text["ConfirmPmCopyForward", frame.Number, began]" Confirmed="() => CopyForward.InvokeAsync(copy)">
-                                    <Details><PointingCopyRules /></Details>
+                                    <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
                                 </ConfirmButton>
                             </FieldHelp>
                         }

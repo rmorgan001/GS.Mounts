@@ -358,6 +358,7 @@ public sealed class MountPanel(
                 Id = f.FrameId,
                 Syncs = f.Syncs,
                 CanCopy = f.CanCopy,
+                BeforeReset = f.BeforeReset,
             })],
             History = [.. result.Steps.Select(s => new TermStepState(
                 s.Count, RaisedPoleTerms(s.Terms, southern), [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],

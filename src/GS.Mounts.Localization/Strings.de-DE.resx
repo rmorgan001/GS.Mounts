@@ -3068,4 +3068,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Noch {0}-mal weit auseinander synchronisieren, um die alte Reihe zu übernehmen</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Den schlechten Sync beiseitelegen oder die Übernahme abbrechen</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>eine frühere Reihe wurde übernommen</value></data>
+  <data name="PmCopyBeforeReset" xml:space="preserve"><value>Diese Reihe stammt aus der Zeit vor einem Zurücksetzen des Modells oder einem Tubuswechsel. Übernehmen Sie sie nur, wenn derselbe Tubus wie damals auf der Montierung sitzt, genauso aufgesetzt.</value></data>
 </root>

@@ -73,6 +73,16 @@ public sealed class PointingModelCopyTests
     }
 
     [Fact]
+    public async Task A_series_from_before_a_reset_is_warned_about_in_the_dialog()
+    {
+        const string warning = "This series is from before a reset of the model or a change of tube assembly.";
+
+        (await Drawn<PointingCopyRules>(new() { ["Earlier"] = true })).ShouldContain(warning);
+        (await Drawn<PointingCopyRules>([])).ShouldNotContain(warning);
+        GetSource("PointingHistory.razor").ShouldContain("<PointingCopyRules Earlier=\"frame.BeforeReset\" />");
+    }
+
+    [Fact]
     public async Task While_a_copy_waits_the_card_says_what_is_still_needed_and_how_to_give_it_up()
     {
         var state = State(new(Old, 15, 1, 3, false));

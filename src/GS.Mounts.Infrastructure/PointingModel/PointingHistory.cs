@@ -33,6 +33,9 @@ public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTi
 
     /// <summary>The series can be copied forward into a new one.</summary>
     public bool CanCopy { get; init; }
+
+    /// <summary>The series began before the last reset of the model or change of tube assembly.</summary>
+    public bool BeforeReset { get; init; }
 }
 
 /// <summary>The six terms after the first <paramref name="Count"/> measurements of the current frame.</summary>

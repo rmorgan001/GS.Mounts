@@ -3068,4 +3068,5 @@
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>再在分散的位置同步 {0} 次，以沿用旧系列</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>搁置不好的同步，或取消沿用</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>沿用了早先的系列</value></data>
+  <data name="PmCopyBeforeReset" xml:space="preserve"><value>此系列早于一次模型重置或镜筒更换。仅当赤道仪上的镜筒就是当时那支、且安装方式相同时才沿用。</value></data>
 </root>

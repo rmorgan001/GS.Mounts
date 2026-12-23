@@ -3068,4 +3068,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Synchronisez encore {0} fois, en des points écartés, pour reprendre l’ancienne série</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Écartez la synchro médiocre ou annulez la reprise</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>une série précédente a été reprise</value></data>
+  <data name="PmCopyBeforeReset" xml:space="preserve"><value>Cette série date d’avant une réinitialisation du modèle ou un changement de tube optique. Ne la reprenez que si le tube sur la monture est celui d’alors, positionné de la même façon.</value></data>
 </root>

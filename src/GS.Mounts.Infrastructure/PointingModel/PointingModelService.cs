@@ -316,6 +316,7 @@ public sealed class PointingModelService : IDisposable
         Action("useWithThisMount", _model.Id);
         if (_library.UsedWith(_model.Id, mount) is { } used) _model = used;
         if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
+        if (_records.Count > 0 && _library.TakenElsewhereBefore(_model.Id, _records.Max(r => r.Utc)) is { } elsewhere) _model = elsewhere;
         RefreshModels();
         StartFrame("hardwareChanged");
     });
@@ -1270,9 +1271,13 @@ public sealed class PointingModelService : IDisposable
     // The frames of the model and the terms of this one as its measurements came in, for the history and compare views.
     private void RefreshHistory()
     {
-        // A series with a fit of its own, of the tube assembly as it is now, can be copied forward.
+        // A series with a fit of its own can be copied forward; one from before a reset or a change of tube assembly says so.
         _frames = [.. PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement, FitSettings)
-            .Select(f => f with { CanCopy = !f.Current && f.Fit is { Status: FitStatus.Fitted } && (_model?.CarryFromUtc is not { } from || f.First > from) })];
+            .Select(f => f with
+            {
+                CanCopy = !f.Current && f.Fit is { Status: FitStatus.Fitted } && (_model?.OtherMountUtc is not { } other || f.First > other),
+                BeforeReset = _model?.CarryFromUtc is { } from && f.First <= from,
+            })];
         _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], FitSettings);
     }
 

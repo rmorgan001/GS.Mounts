@@ -1357,6 +1357,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-todo { color: var(--yellow); }
 .pm-todo-mark { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--yellow); border-radius: 999px; color: var(--yellow); font-weight: 700; vertical-align: middle; }
 .pm-copying p { color: var(--yellow); }
+.confirm-details .pm-copy-earlier { color: var(--yellow); font-weight: 700; }
 .confirm-details { text-align: left; }
 .confirm-details ul, .confirm-details ol { margin: .3rem 0 .8rem; padding-left: 1.4rem; }
 .pointing-card :is(h4, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }

@@ -1091,7 +1091,7 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Only_an_earlier_series_with_a_fit_of_the_same_tube_can_be_copied_forward()
+    public async Task Any_earlier_series_with_a_fit_can_be_copied_forward_and_one_from_before_a_reset_says_so()
     {
         var first = await ASeriesThenNewZeros();
         Sync(-3.0, 40, false);
@@ -1104,13 +1104,29 @@ public sealed class PointingModelServiceTests : IDisposable
         third.Frames.Single(f => f.Current).CanCopy.ShouldBeFalse();
         _service.CopyForward(second.FrameId);
         (await Settled()).FrameId.ShouldBe(third.FrameId);
+        third.Frames.Single(f => f.FrameId == first.FrameId).BeforeReset.ShouldBeFalse();
         _service.ResetModel();
         var reset = await Settled();
         _service.CopyForward(first.FrameId);
-        var refused = await Settled();
+        var copying = await Settled();
 
-        reset.Frames.ShouldAllBe(f => !f.CanCopy);
-        (refused.FrameId, refused.Copying).ShouldBe((reset.FrameId, (CopyState?)null));
+        var old = reset.Frames.Single(f => f.FrameId == first.FrameId);
+        (old.CanCopy, old.BeforeReset).ShouldBe((true, true));
+        copying.Copying.ShouldNotBeNull().Source.ShouldBe(first.FrameId);
+    }
+
+    [Fact]
+    public async Task A_series_taken_on_another_mount_cannot_be_copied_forward()
+    {
+        _service.Configure(o => o with { DriverId = "one" });
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+
+        _service.Configure(o => o with { DriverId = "other" });
+        _service.UseWithThisMount();
+        var moved = await Settled();
+
+        moved.Frames.Single(f => f.FrameId == first.FrameId).CanCopy.ShouldBeFalse();
     }
 
     [Fact]

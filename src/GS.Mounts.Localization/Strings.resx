@@ -3068,4 +3068,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sync {0} more times, well apart, to bring the old series forward</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Set aside the poor sync, or cancel the copy</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied forward</value></data>
+  <data name="PmCopyBeforeReset" xml:space="preserve"><value>This series is from before a reset of the model or a change of tube assembly. Copy it only if the tube assembly on the mount is the one it was made with, seated the same way.</value></data>
 </root>
