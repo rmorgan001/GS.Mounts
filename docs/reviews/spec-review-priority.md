@@ -7,11 +7,11 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 
 | # | Spec (`docs/specs/`) | Why it sits here | Status |
 | --- | --- | --- | --- |
-| – | `pec.md` | Changes the tracking rate | Reviewed 2026-12-22. Findings 1–4 fixed; rest open, see below |
-| 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Findings open; see below |
-| 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Findings open; see below |
-| 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Findings open; see below |
-| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings open; see below |
+| – | `pec.md` | Changes the tracking rate | Reviewed 2026-12-22. Fixed but for English-only engine errors; see below |
+| 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Dealt with; a hung program and a server crash not covered |
+| 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Dealt with 2026-12-23; see below |
+| 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
+| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings 3, 5 and 8 open; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Not started |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
 | 7 | `settings.md` | Every other feature reads them | Not started |
@@ -67,7 +67,7 @@ mount.
   capture is shown beside it.
 - *Partly fixed.* Misleading messages: the three wrong ones are put right. Engine errors are still English only.
 
-## Client watchdog findings, open
+## Client watchdog findings
 
 From the review of 2026-12-22, by reading the code. Not yet confirmed one by one.
 
@@ -84,7 +84,7 @@ From the review of 2026-12-22, by reading the code. Not yet confirmed one by one
 11. *Fixed 2026-12-23.* A repeated stop could halt a slew, park or move started just after the first. Confirmed by test.
 12. *Fixed 2026-12-23.* A running drift alignment now holds it off. A spiral search is stepped by hand and needs no guard; shutdown stops the mount itself. **Still open:** a server that crashes is not covered.
 
-## Pointing model findings, open
+## Pointing model findings
 
 From the review of 2026-12-22, by reading the code and fitting made-up syncs. Not yet confirmed one by one.
 
@@ -103,7 +103,7 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 
 The review judged that the raw frame does stay true through a sync write. That is from the code, not from a mount.
 
-## Hand control findings, open
+## Hand control findings
 
 From the review of 2026-12-23, by reading the code, some with a test against the simulator. Not tried on a phone.
 
