@@ -1793,7 +1793,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Die Benutzung der Webseiten gilt als Anwesenheit</value>
   </data>
   <data name="TipWatchdogUi" xml:space="preserve">
-    <value>Ein Befehl von diesen Seiten oder Weiter so startet das Warten neu. Eine nur geöffnete Seite zählt nicht.</value>
+    <value>Ein Befehl von diesen Seiten oder Weiter so startet das Warten neu. Eine nur geöffnete Seite zählt nicht. „Weiter so“ zählt auch, wenn dies ausgeschaltet ist.</value>
   </data>
   <data name="WatchdogClients" xml:space="preserve">
     <value>Clients: {0}</value>

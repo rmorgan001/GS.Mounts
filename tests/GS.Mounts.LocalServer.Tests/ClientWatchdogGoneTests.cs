@@ -175,6 +175,56 @@ public sealed class ClientWatchdogGoneTests : IDisposable
         _r.Target.Busy = false;
         _r.Pass(1);
 
+        _r.Target.Calls.ShouldBeEmpty("the whole warning comes first");
+        Warning.ShouldBeTrue();
+        _r.Dog.Status().ActingIn.ShouldNotBeNull().TotalSeconds.ShouldBe(5 * Minute, 2);
+        _r.Pass(4 * Minute);
+        _r.Target.Calls.ShouldBeEmpty();
+        _r.Pass(1 * Minute + 2);
+        _r.Target.Calls.ShouldBe(["park"]);
+    }
+
+    [Fact]
+    public void Shortening_the_gone_time_still_gives_the_whole_warning_first()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneMinutes = 240 };
+        _r.Pass(60 * Minute);
+
+        _r.Settings = new WatchdogSettings { On = true, GoneMinutes = 30 };
+        _r.Pass(1);
+
+        _r.Target.Calls.ShouldBeEmpty();
+        Warning.ShouldBeTrue();
+        _r.Dog.Status().ActingIn.ShouldNotBeNull().TotalSeconds.ShouldBe(5 * Minute, 2);
+        _r.Pass(5 * Minute + 2);
+        _r.Target.Calls.ShouldBe(["park"]);
+    }
+
+    [Fact]
+    public void Turning_the_watchdog_off_drops_its_warning()
+    {
+        _r.Pass(26 * Minute);
+
+        _r.Settings = new WatchdogSettings { On = false };
+        _r.Pass(1);
+
+        Warning.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Keep_going_counts_even_when_using_the_web_pages_does_not()
+    {
+        _r.Settings = new WatchdogSettings { On = true, UiCountsAsPresence = false };
+        _r.Pass(26 * Minute);
+        _r.Open(AlertCatalog.WatchdogWarn(1)).Single().Message.ShouldContain("Keep going");
+
+        _r.Dog.KeepGoing();
+        _r.Pass(1);
+
+        Warning.ShouldBeFalse();
+        _r.Pass(25 * Minute);
+        _r.Target.Calls.ShouldBeEmpty();
+        _r.Pass(5 * Minute);
         _r.Target.Calls.ShouldBe(["park"]);
     }
 

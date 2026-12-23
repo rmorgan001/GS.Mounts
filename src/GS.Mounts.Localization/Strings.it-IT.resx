@@ -1793,7 +1793,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>L'uso delle pagine web conta come presenza</value>
   </data>
   <data name="TipWatchdogUi" xml:space="preserve">
-    <value>Un comando da queste pagine, o Continua, fa ripartire l'attesa. Una pagina solo aperta non conta.</value>
+    <value>Un comando da queste pagine, o Continua, fa ripartire l'attesa. Una pagina solo aperta non conta. « Continua » vale anche quando questa opzione è disattivata.</value>
   </data>
   <data name="WatchdogClients" xml:space="preserve">
     <value>Client: {0}</value>

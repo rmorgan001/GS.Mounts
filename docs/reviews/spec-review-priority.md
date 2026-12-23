@@ -49,9 +49,9 @@ From the review of 2026-12-22. Not yet confirmed one by one.
 From the review of 2026-12-22, by reading the code. Not yet confirmed one by one.
 
 1. **High:** one program that keeps calling hides another that has crashed, so the mount is never parked.
-2. **High:** it can park with no warning, after a long PEC capture or when the time is shortened in Setup.
-3. **High:** **Keep going** does nothing when "Using the web pages counts" is unticked.
-4. **High:** a hand control page left open holds off the park, though the help says it does not.
+2. *Fixed 2026-12-22.* It could park with no warning, after a long PEC capture or when the time was shortened in Setup.
+3. *Fixed 2026-12-22.* **Keep going** did nothing when "Using the web pages counts" was unticked.
+4. *Fixed 2026-12-22.* A hand control page left open held off the park. It now shows the warning with **Keep going** instead.
 5. Medium: stopping a watchdog park is reported as a failed park, with tracking turned off.
 6. Medium: closing NINA normally stops the mount without parking it; the spec expects a park.
 7. Medium: a lost last client can close the mount during a PEC capture or auto home.

@@ -12,6 +12,14 @@
 }
 <section class="hc-statusbar" aria-label="@Text["Status"]">
     <div class="@StateClass(trouble, state.Stale)" role="status">@word</div>
+    @* The client watchdog is about to act: the phone says so, and only a press here holds it off. *@
+    @if (state.Watchdog is { ActingInSeconds: { } left } watching)
+    {
+        <div class="hc-message bad hc-watchdog" role="status">
+            <span>@Text["WatchdogActing" + watching.Action, $"{left / 60}:{left % 60:00}"]</span>
+            <button type="button" class="watchdog-keep" title="@Text["HintWatchdogKeepGoing"]" @onclick="View.KeepGoing">@Text["WatchdogKeepGoing"]</button>
+        </div>
+    }
     @if (messages.Count > 0)
     {
         @foreach (var (text, bad, clear) in messages)

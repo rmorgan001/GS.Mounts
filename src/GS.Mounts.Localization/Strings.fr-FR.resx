@@ -1793,7 +1793,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
     <value>L'usage des pages web compte comme une présence</value>
   </data>
   <data name="TipWatchdogUi" xml:space="preserve">
-    <value>Une commande de ces pages, ou Continuer, relance l'attente. Une page simplement ouverte ne compte pas.</value>
+    <value>Une commande de ces pages, ou Continuer, relance l'attente. Une page simplement ouverte ne compte pas. « Continuer » compte même si ceci est désactivé.</value>
   </data>
   <data name="WatchdogClients" xml:space="preserve">
     <value>Clients : {0}</value>

@@ -55,6 +55,8 @@ public sealed class ClientWatchdog : IDisposable
     // Rule 2: the clock timestamps of the last use of the web pages, the last unpark and the last wake; and the
     // moment it last acted was for, so that it acts once until something newer happens.
     private long _ui;
+    private long _kept; // Keep going, which counts whether or not the web pages do
+    private long _warnedAt;
     private long _unparked;
     private long _restarted;
     private long _actedFor = -1; // read and written with Volatile: the continuations run off the timer thread
@@ -166,6 +168,12 @@ public sealed class ClientWatchdog : IDisposable
         if (_settings().On) Volatile.Write(ref _ui, _ticks());
     }
 
+    /// <summary>Keep going was pressed: someone says they are there, whether or not using the web pages counts.</summary>
+    public void KeepGoing()
+    {
+        if (_settings().On) Volatile.Write(ref _kept, _ticks());
+    }
+
     /// <summary>The clock timestamp of the last use of the web pages, or 0.</summary>
     public long LastUiTouch => Volatile.Read(ref _ui);
 
@@ -209,9 +217,10 @@ public sealed class ClientWatchdog : IDisposable
                 c.Identity?.Name, c.InCall ? 0 : (int)Math.Max(0, (now - c.LastCallTicks) / _perSecond)))
         ];
         TimeSpan? acting = null;
-        if (Armed(settings) && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor) && settings.GoneMinutes is { } gone)
+        if (Volatile.Read(ref _warned) && Armed(settings) && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor)
+            && settings.GoneMinutes is not null)
         {
-            var left = gone * 60.0 - (now - reference) / (double)_perSecond;
+            var left = (DueAt(settings, reference) - now) / (double)_perSecond;
             if (left > 0 && left <= Math.Max(settings.WarnMinutes, 0) * 60.0) acting = TimeSpan.FromSeconds(left);
         }
         return new WatchdogStatus(ago, acting, settings.GoneAction);
@@ -239,6 +248,7 @@ public sealed class ClientWatchdog : IDisposable
             if (!settings.On)
             {
                 lock (_gate) Array.Clear(_owners);
+                ClearWarning();
                 return;
             }
             var now = _ticks();
@@ -364,6 +374,7 @@ public sealed class ClientWatchdog : IDisposable
         // A call that is still running is a client there, however long it takes.
         if (_clients.AnyInCall) return _ticks();
         var newest = Math.Max(_clients.NewestCall ?? 0, Math.Max(Volatile.Read(ref _unparked), Volatile.Read(ref _restarted)));
+        newest = Math.Max(newest, Volatile.Read(ref _kept));
         if (settings.UiCountsAsPresence) newest = Math.Max(newest, Volatile.Read(ref _ui));
         return newest > 0 ? newest : null;
     }
@@ -383,22 +394,25 @@ public sealed class ClientWatchdog : IDisposable
         }
         var gone = settings.GoneMinutes!.Value;
         var elapsed = (now - reference) / (double)_perSecond;
-        if (elapsed >= gone * 60.0)
-        {
-            Act(settings, reference, elapsed);
-            return;
-        }
-        if (settings.WarnMinutes > 0 && elapsed >= (gone - settings.WarnMinutes) * 60.0)
-        {
-            var left = (int)Math.Ceiling((gone * 60.0 - elapsed) / 60.0);
-            Warn($"{_slotName()} will {Verb(settings.GoneAction)} in {left} min: no client has called for " +
-                 $"{(int)(elapsed / 60)} min. Use the web pages, or a client, to keep it going");
-        }
-        else
+        if (elapsed < (gone - Math.Max(settings.WarnMinutes, 0)) * 60.0)
         {
             ClearWarning();
+            return;
         }
+        if (settings.WarnMinutes > 0)
+        {
+            // The whole warning comes before anything is done, however long it has been: a PEC capture or auto home
+            // may have just ended, or the time been shortened.
+            Warn(settings, reference, elapsed, now);
+            if (now < DueAt(settings, reference)) return;
+        }
+        Act(settings, reference, elapsed);
     }
+
+    // When the mount is acted on: the gone-time after the last sign of anyone, but never before the warning has run.
+    private long DueAt(WatchdogSettings settings, long reference) =>
+        Math.Max(reference + (long)(settings.GoneMinutes!.Value * 60.0 * _perSecond),
+            Volatile.Read(ref _warnedAt) + (long)(Math.Max(settings.WarnMinutes, 0) * 60.0 * _perSecond));
 
     private static string Verb(GoneAction action) => action switch
     {
@@ -407,13 +421,19 @@ public sealed class ClientWatchdog : IDisposable
         _ => "raise an alert"
     };
 
-    private void Warn(string message)
+    // Raised once, and again only after it has been cleared.
+    private void Warn(WatchdogSettings settings, long reference, double elapsed, long now)
     {
         lock (_gate)
         {
             if (_warned) return;
-            _warned = true;
+            Volatile.Write(ref _warnedAt, now);
+            Volatile.Write(ref _warned, true);
         }
+        var left = (int)Math.Ceiling((DueAt(settings, reference) - now) / (double)_perSecond / 60.0);
+        var how = settings.UiCountsAsPresence ? "Use the web pages, or a client," : "Press Keep going, or use a client,";
+        var message = $"{_slotName()} will {Verb(settings.GoneAction)} in {left} min: no client has called for " +
+                      $"{(int)(elapsed / 60)} min. {how} to keep it going";
         try
         {
             _alerts?.Raise(AlertCatalog.WatchdogWarn(_slot), AlertSeverity.Warning, _slot, "Watchdog", message);

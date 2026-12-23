@@ -1793,7 +1793,7 @@
     <value>使用网页视为有人在场</value>
   </data>
   <data name="TipWatchdogUi" xml:space="preserve">
-    <value>这些页面上的命令或「继续」会重新开始等待。仅仅打开的页面不算。</value>
+    <value>这些页面上的命令或「继续」会重新开始等待。仅仅打开的页面不算。即使关闭此项,「继续」也始终有效。</value>
   </data>
   <data name="WatchdogClients" xml:space="preserve">
     <value>客户端:{0}</value>

@@ -420,8 +420,6 @@ else
             _ = _session?.ReleaseAll();
             return false;
         }
-        // Someone is here: the client watchdog starts its wait again.
-        _view?.KeepGoing();
         return true;
     }
 

@@ -240,6 +240,8 @@ html.hc-red .hc-form-foot { background:#080000; }
 .hc-link { display:inline-flex; align-items:center; white-space:nowrap; }
 .hc-message { color:var(--warn); line-height:1.25; overflow-wrap:anywhere; }
 .hc-message.bad { color:var(--bad); font-weight:600; }
+.hc-watchdog { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hc-watchdog button { min-height:40px; padding:0 14px; flex:none; }
 @media (orientation:landscape) {
   .hc-page { grid-template-rows:auto auto 1fr auto auto; grid-template-areas:"pad status" "pad rates" "pad row" "stop stop" "bar bar"; }
   .hc-statusbar { grid-area:bar; flex-direction:row; flex-wrap:wrap; align-items:center; gap:2px 18px; }

@@ -1793,7 +1793,7 @@ A change takes effect when the server restarts.</value></data>
     <value>Using the web pages counts as being there</value>
   </data>
   <data name="TipWatchdogUi" xml:space="preserve">
-    <value>A command from these pages, or Keep going, starts the wait again. A page that is only open does not count.</value>
+    <value>A command from these pages, or Keep going, starts the wait again. A page that is only open does not count. Keep going counts even when this is off.</value>
   </data>
   <data name="WatchdogClients" xml:space="preserve">
     <value>Clients: {0}</value>

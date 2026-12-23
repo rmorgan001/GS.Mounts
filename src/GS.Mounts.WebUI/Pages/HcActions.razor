@@ -255,7 +255,6 @@ else
     private async Task KeepCurrent(CancellationToken closed)
     {
         using var timer = new PeriodicTimer(Every);
-        var ticks = 0;
         try
         {
             while (await timer.WaitForNextTickAsync(closed))
@@ -269,8 +268,6 @@ else
                         return;
                     }
                     _view?.Refresh();
-                    // Someone is here: the client watchdog starts its wait again, about once a second.
-                    if (++ticks % 4 == 0) _view?.KeepGoing();
                     StateHasChanged();
                 });
             }

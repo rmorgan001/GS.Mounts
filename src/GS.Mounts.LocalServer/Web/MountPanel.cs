@@ -116,7 +116,11 @@ public sealed class MountPanel(
                 status.ActingIn is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null, status.Action);
 
     /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
-    public void KeepGoing() => Ui("KeepGoing");
+    public void KeepGoing()
+    {
+        session.Watchdog?.KeepGoing();
+        Ui("KeepGoing");
+    }
 
     private static LinkHealth? Health(ActiveMount? mount, MountSnapshot? snapshot, bool stale)
     {

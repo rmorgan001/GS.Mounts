@@ -14,10 +14,18 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Net;
+using System.Reflection;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
+using SlotSetup = GS.Mounts.LocalServer.Web.SlotSetup;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -164,6 +172,55 @@ public sealed class WatchdogPageTests : IDisposable
     {
         var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
         panel.Read().Watchdog.ShouldBeNull();
+    }
+
+    // A page that renews the wait by itself would hold off a park for as long as it was left open.
+    [Theory]
+    [InlineData("HcActions.razor")]
+    [InlineData("HcMount.razor")]
+    public void A_phone_page_left_open_does_not_keep_the_mount_going(string page)
+    {
+        var source = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", page));
+
+        source.ShouldNotContain("KeepGoing");
+    }
+
+    [Theory]
+    [InlineData(252, true)]
+    [InlineData(null, false)]
+    public async Task The_phone_shows_the_countdown_with_Keep_going(int? actingIn, bool shown)
+    {
+        var panel = DispatchProxy.Create<IMountPanel, Warned>();
+        ((Warned)(object)panel).State = new SlotDirectory(_h.Slots, _h.Settings).Panel(1).Read()
+            with { Watchdog = new WatchdogLine([], actingIn, GoneAction.Park) };
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+
+        var drawn = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<HcStatusBar>(
+            ParameterView.FromDictionary(new Dictionary<string, object?> { ["View"] = new MountDashboardViewModel(panel) }))).ToHtmlString());
+
+        drawn.Contains("class=\"watchdog-keep\"", StringComparison.Ordinal).ShouldBe(shown);
+        drawn.Contains("Parking in 4:12", StringComparison.Ordinal).ShouldBe(shown);
+    }
+
+    /// <summary>A panel that reads as it is told to and does nothing else.</summary>
+    public class Warned : DispatchProxy
+    {
+        public MountPanelState State { get; set; } = default!;
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
+            method?.Name == nameof(IMountPanel.Read) ? State
+            : method?.ReturnType is { IsValueType: true } type && type != typeof(void) ? Activator.CreateInstance(type) : null;
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "GS.Mounts.sln"))) dir = dir.Parent;
+        return dir.ShouldNotBeNull().FullName;
     }
 
     [Fact]
