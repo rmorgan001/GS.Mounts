@@ -9,7 +9,7 @@
     var bars = BeforeAfterView.Bars(PreFit, PostFit, Predictions);
 }
 <figure class="before-after">
-    <figcaption>@Text["PmBaTitle"]</figcaption>
+    <figcaption>@Text["PmBaTitle"] <PageHelp About="@(Text["PmBaTitle"])" Note="@Text["PmBaHelp"]" /></figcaption>
     @if (PreFit is { } before && PostFit is { } after)
     {
         <p class="ba-headline">@Text["PmBaHeadline", PointingCardView.Angle(before), PointingCardView.Angle(after)]</p>
@@ -24,7 +24,6 @@
             </li>
         }
     </ul>
-    <p class="ba-help">@Text["PmBaHelp"]</p>
 </figure>
 
 @code {

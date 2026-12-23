@@ -12,7 +12,7 @@
     const double w = SkyPlotView.Width, h = SkyPlotView.Height;
 }
 <figure class="sky-plot">
-    <figcaption>@Text["PmSkyTitle"]</figcaption>
+    <figcaption>@Text["PmSkyTitle"] <PageHelp About="@(Text["PmSkyTitle"])" Note="@Text["PmSkyHelp"]" /></figcaption>
     <div class="sky-row">
     <svg viewBox="-30 -8 350 204" role="group" aria-label="@Text["PmSkyTitle"]">
         <defs>
@@ -82,7 +82,6 @@
                 @onclick="() => Choose(chosen, true)" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
     </div>
     </div>
-    <p class="sky-help">@Text["PmSkyHelp"]</p>
     @if (Next is not null)
     {
         <p class="sky-next">@NextText</p>

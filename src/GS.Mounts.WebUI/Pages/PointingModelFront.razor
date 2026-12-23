@@ -9,10 +9,11 @@
     var polar = PointingCardView.Polar(State);
 }
 <div class="pointing-model">
-    <p class="pm-header">
+    <div class="pm-header">
         <span class="pm-status @PointingCardView.StatusClass(State)">@Text[PointingCardView.StatusKey(State)]</span>
         <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
-    </p>
+        <PageHelp About="@(Text["PmKind"])" Note="@Text["PmHelpStatus"]" />
+    </div>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
     @if (State.OtherSite.Length > 0)
     {
@@ -157,6 +158,7 @@
     @if (State.Terms.Count > 0)
     {
         <table class="pm-terms">
+            <caption><PageHelp About="@(Text["PmTerm"])" Note="@Text["PmHelpTerms"]" /></caption>
             <thead>
                 <tr><th scope="col">@Text["PmTerm"]</th><th scope="col">@Text["PmValue"]</th><th scope="col">@Text["PmUncertainty"]</th><th scope="col">@Text["PmKind"]</th></tr>
             </thead>
@@ -231,6 +233,7 @@
         <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
         <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
                        Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
+        <PageHelp About="@(Text["PmNewSetup"])" Note="@Text["PmHelpButtons"]" />
     </div>
 </div>
 

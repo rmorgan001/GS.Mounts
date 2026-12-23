@@ -2894,4 +2894,7 @@
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
   <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的架设吗？以前的同步会保留，但不会与新的同步一起拟合。仅在赤道仪或三脚架移动过时执行。</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>采集中：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。</value></data>
+  <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的架设。</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>已调整极轴：您手动调过极轴。新的设置：赤道仪或三脚架移动过，或望远镜重新安装过。两者都会在本模型中开始一组新的同步；以前的同步会保留，但不与新的一起拟合。若换用另一支望远镜，请在卡片背面新建模型。</value></data>
 </root>

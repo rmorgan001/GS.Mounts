@@ -1445,6 +1445,10 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .sky-plot .next line { stroke: var(--accent, #3b82f6); stroke-width: 1; }
 .sky-next { margin: 2px 0; font-weight: 600; }
 .pm-working summary { cursor: pointer; font-weight: 600; }
+/* The card's help buttons sit on the line with what they explain, wherever the card is shown. */
+.pointing-model .page-help { display: inline-block; margin: 0 0 0 8px; }
+.pointing-model .page-help > details.help-tip > p { width: min(22rem, 80vw); }
+.pm-terms caption { text-align: left; }
 .pm-working ul { margin: 4px 0; padding-left: 1.2rem; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
 .sky-plot .grid { stroke: var(--line); stroke-width: .5; }

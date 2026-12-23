@@ -12,7 +12,7 @@
     var used = Points.Where(p => p.Used).ToList();
 }
 <figure class="prediction-check">
-    <figcaption>@Text["PmPredTitle"]</figcaption>
+    <figcaption>@Text["PmPredTitle"] <PageHelp About="@(Text["PmPredTitle"])" Note="@Text["PmPredHelp"]" /></figcaption>
     @if (chart.Last is { } last)
     {
         <p class="pred-last">@Text["PmPredLast", PointingCardView.Angle(last.PredictedArcsec), PointingCardView.Angle(last.ActualArcsec), PointingCardView.Angle(last.MissArcsec)]</p>
@@ -36,7 +36,6 @@
     {
         <p class="pred-none">@Text["PmPredNone"]</p>
     }
-    <p class="pred-help">@Text["PmPredHelp"]</p>
 </figure>
 
 @code {
