@@ -126,6 +126,9 @@ public sealed record PointingModelState
     /// <summary>The model is running, so the card is drawn.</summary>
     public bool Enabled { get; init; }
 
+    /// <summary>The syncs Measurement Trusted asks for, as the model's settings have it.</summary>
+    public int SyncsWanted { get; init; } = 12;
+
     /// <summary>The active model.</summary>
     public Guid ModelId { get; init; }
 

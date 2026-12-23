@@ -47,9 +47,11 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card lists exactly what is still missing.
 
-In the table of terms, **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier series.
+The card reads from the top: anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed), the **Pole adjusted** and **New sync series** buttons, and the sky plot. Below that, **The numbers**, **Checks** and **History and compare** open when you click them.
 
-Further down are the sky plot, the prediction check (how far each new sync fell from where the model expected it), before and after, leftover plots and the history of sync series.
+In the table of terms (under **The numbers**), **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier series.
+
+**Checks** holds the prediction check (how far each new sync fell from where the model expected it), before and after, and the leftover plots. It opens by itself when there is an unmodelled pattern.
 
 ### Suspected outliers
 

@@ -2905,4 +2905,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Ripetere in varie parti del cielo: entrambi i lati del pilastro, in alto e in basso, ma ad almeno 15° sopra l’orizzonte.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Puntare ad almeno 12 sincronizzazioni su 4 ore di angolo orario e 40° di declinazione. L’anello tratteggiato nella mappa del cielo indica un prossimo punto utile.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Se la montatura viene spostata o disturbata, premere «Nuova serie di sync». Se si gira un regolatore polare, premere «Polo regolato».</value></data>
+  <data name="PmNumbersTitle" xml:space="preserve"><value>I numeri</value></data>
+  <data name="PmChecksTitle" xml:space="preserve"><value>Verifiche</value></data>
+  <data name="PmAim" xml:space="preserve"><value>Puntate ad almeno {0} sincronizzazioni</value></data>
 </root>

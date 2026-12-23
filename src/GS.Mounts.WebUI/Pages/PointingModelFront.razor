@@ -17,6 +17,7 @@
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
     <a class="action-button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
        onclick="window.open(this.href, this.target, 'popup,width=480,height=640'); return false;">@Text["PmStartTitle"]</a>
+    <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
     @if (State.OtherSite.Length > 0)
     {
         <p class="pm-required pm-othersite" role="alert">@Text["PmOtherSite", State.OtherSite]</p>
@@ -51,54 +52,6 @@
                            Yes="@Text["PmUseWithMount"]" Hint="@Text["HintPmUseWithMount"]" Confirmed="() => UseWithMount.InvokeAsync()" />
         </div>
     }
-    @if (State.CarriedSetups > 0)
-    {
-        <p class="pm-carried">@Text["PmCarried", string.Join(", ", State.CarriedTerms), State.CarriedSetups]
-            @if (State.CarriedDisagree)
-            {
-                <span> @Text["PmCarriedDisagree"]</span>
-            }
-        </p>
-    }
-    @if (State.BelowAltitude + State.NearPole + State.OverLimit > 0)
-    {
-        <p class="note">@Text["PmNotUsed", State.BelowAltitude, State.NearPole, State.OverLimit]</p>
-    }
-    <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
-        @if (State.HourAngleSpanHours is { } span)
-        {
-            <span> · @Text["PmSpan", span.ToString("0.0", CultureInfo.CurrentCulture)]</span>
-        }
-        @if (State.RmsArcsec is { } rms)
-        {
-            <span> · @Text["PmRms", rms.ToString("0.0", CultureInfo.CurrentCulture)]</span>
-        }
-    </p>
-    @if (polar is { } p)
-    {
-        <p class="pm-polar">@Text["PmPolarHeadline", PointingCardView.Angle(p.East), Text[p.East >= 0 ? "PmEast" : "PmWest"].Value,
-                PointingCardView.Angle(p.High), Text[p.High >= 0 ? "PmHigh" : "PmLow"].Value, PointingCardView.Angle(p.Error)]
-            @if (PointingCardView.AssumesSmallCone(State))
-            {
-                <span class="pm-assumption"> @Text["PmPolarAssumption"]</span>
-            }
-        </p>
-        <PointingCrossCheck State="State" />
-    }
-    else
-    {
-        <p class="pm-polar none">@Text["PmPolarNone"]</p>
-        <p class="pm-required pm-needs">
-            @if (!State.Fitted)
-            {
-                @Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)]
-            }
-            else
-            {
-                @Text["PmNeedsSpread"]
-            }
-        </p>
-    }
     @if (State.Suspect)
     {
         <p class="pm-suspect">@Text[PointingCardView.SuspectKey(State.SuspectReason)]</p>
@@ -121,78 +74,86 @@
             </div>
         </div>
     }
-    else if (!State.Fitted)
-    {
-        <p class="pm-nomove">@Text["PmMoveUnavailable"]</p>
-    }
-    @if (State.MeasurementTrusted)
-    {
-        <p class="pm-suitable">@Text["PmMeasurementSuitable"]</p>
-    }
-    else if (State.PolarTrusted)
-    {
-        <p class="pm-suitable">@Text["PmPolarSuitable"]</p>
-        @if (PointingCardView.ShowsMeasurementMissing(State))
+    <section class="pm-result">
+        @if (polar is { } p)
+        {
+            <p class="pm-polar">@Text["PmPolarHeadline", PointingCardView.Angle(p.East), Text[p.East >= 0 ? "PmEast" : "PmWest"].Value,
+                    PointingCardView.Angle(p.High), Text[p.High >= 0 ? "PmHigh" : "PmLow"].Value, PointingCardView.Angle(p.Error)]
+                @if (PointingCardView.AssumesSmallCone(State))
+                {
+                    <span class="pm-assumption"> @Text["PmPolarAssumption"]</span>
+                }
+            </p>
+            <PointingCrossCheck State="State" />
+        }
+        else
+        {
+            <p class="pm-polar none">@Text["PmPolarNone"]</p>
+            <p class="pm-required pm-needs">
+                @if (!State.Fitted)
+                {
+                    @Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)]
+                }
+                else
+                {
+                    @Text["PmNeedsSpread"]
+                }
+            </p>
+        }
+        <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
+            @if (State.Included < State.SyncsWanted)
+            {
+                <span> · @Text["PmAim", State.SyncsWanted]</span>
+            }
+        </p>
+        @if (State.MeasurementTrusted)
+        {
+            <p class="pm-suitable">@Text["PmMeasurementSuitable"]</p>
+        }
+        else if (State.PolarTrusted)
+        {
+            <p class="pm-suitable">@Text["PmPolarSuitable"]</p>
+            @if (PointingCardView.ShowsMeasurementMissing(State))
+            {
+                <div class="pm-required pm-missing">
+                    <p>@Text["PmMeasurementNeeds"]</p>
+                    <ul>
+                        @foreach (var missing in State.MeasurementMissing)
+                        {
+                            <li>@Text[PointingCardView.MeasurementMissingKey(missing)]</li>
+                        }
+                    </ul>
+                </div>
+            }
+        }
+        else if (PointingCardView.ShowsMissing(State))
         {
             <div class="pm-required pm-missing">
-                <p>@Text["PmMeasurementNeeds"]</p>
+                <p>@Text["PmPolarNeeds"]</p>
                 <ul>
-                    @foreach (var missing in State.MeasurementMissing)
+                    @foreach (var missing in State.PolarMissing)
                     {
-                        <li>@Text[PointingCardView.MeasurementMissingKey(missing)]</li>
+                        <li>@Text[PointingCardView.MissingKey(missing)]</li>
                     }
                 </ul>
             </div>
         }
-    }
-    else if (PointingCardView.ShowsMissing(State))
-    {
-        <div class="pm-required pm-missing">
-            <p>@Text["PmPolarNeeds"]</p>
-            <ul>
-                @foreach (var missing in State.PolarMissing)
-                {
-                    <li>@Text[PointingCardView.MissingKey(missing)]</li>
-                }
-            </ul>
+    </section>
+    <div class="pm-actions">
+        @if (State.NewSetupUtc is { } began)
+        {
+            <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
+        }
+        <div class="pm-buttons">
+            <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
+            <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
+                           Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
+            <PageHelp About="@(Text["PmNewSetup"])" Note="@Text["PmHelpButtons"]" />
         </div>
-    }
-    @if (State.Terms.Count > 0)
-    {
-        <table class="pm-terms">
-            <caption><PageHelp About="@(Text["PmTerm"])" Note="@Text["PmHelpTerms"]" /></caption>
-            <thead>
-                <tr><th scope="col">@Text["PmTerm"]</th><th scope="col">@Text["PmValue"]</th><th scope="col">@Text["PmUncertainty"]</th><th scope="col">@Text["PmKind"]</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var term in State.Terms)
-                {
-                    <tr class="@(term.Determined ? "determined" : "estimate")">
-                        <th scope="row" title="@Text[PointingCardView.TermNameKey(term.Name)]">@term.Name</th>
-                        <td>@(term.ErrorArcsec is null ? "—" : (term.Determined ? "" : "≈ ") + PointingCardView.Signed(term.ValueArcsec))</td>
-                        <td>@(term.ErrorArcsec is { } e ? "± " + PointingCardView.Angle(e) : "—")</td>
-                        <td>@Text[PointingCardView.TermKey(term, State)]</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    @if (State.Frames.Count > 0)
-    {
-        <PointingHistory Frames="State.Frames" History="State.History" />
-    }
-    @if (State.Fitted && State.PreFitRmsArcsec is not null)
-    {
-        <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.PostFitRmsArcsec" Predictions="State.Predictions" />
-    }
-    @if (State.Fitted || State.Predictions.Count > 0)
-    {
-        <PredictionCheck Points="State.Predictions" Limit="State.PredictionLimitArcsec" />
-    }
+    </div>
     @if (State.Sky.Count > 0)
     {
         <SkyPlot Points="State.Sky" Next="State.NextSync" SetIncluded="SetIncluded" />
-        <LeftoverPlots Points="State.Sky" Open="State.Pattern is not null" />
     }
     @if (State.Outliers.Count > 0)
     {
@@ -215,6 +176,78 @@
             }
         </ul>
     }
+    <details class="pm-numbers">
+        <summary>@Text["PmNumbersTitle"]</summary>
+        <p class="pm-figures">
+            @if (State.HourAngleSpanHours is { } span)
+            {
+                <span> · @Text["PmSpan", span.ToString("0.0", CultureInfo.CurrentCulture)]</span>
+            }
+            @if (State.RmsArcsec is { } rms)
+            {
+                <span> · @Text["PmRms", rms.ToString("0.0", CultureInfo.CurrentCulture)]</span>
+            }
+        </p>
+        @if (State.BelowAltitude + State.NearPole + State.OverLimit > 0)
+        {
+            <p class="note">@Text["PmNotUsed", State.BelowAltitude, State.NearPole, State.OverLimit]</p>
+        }
+        @if (State.CarriedSetups > 0)
+        {
+            <p class="pm-carried">@Text["PmCarried", string.Join(", ", State.CarriedTerms), State.CarriedSetups]
+                @if (State.CarriedDisagree)
+                {
+                    <span> @Text["PmCarriedDisagree"]</span>
+                }
+            </p>
+        }
+        @if (!State.MovePrompt && !State.Fitted)
+        {
+            <p class="pm-nomove">@Text["PmMoveUnavailable"]</p>
+        }
+        @if (State.Terms.Count > 0)
+        {
+            <table class="pm-terms">
+                <caption><PageHelp About="@(Text["PmTerm"])" Note="@Text["PmHelpTerms"]" /></caption>
+                <thead>
+                    <tr><th scope="col">@Text["PmTerm"]</th><th scope="col">@Text["PmValue"]</th><th scope="col">@Text["PmUncertainty"]</th><th scope="col">@Text["PmKind"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var term in State.Terms)
+                    {
+                        <tr class="@(term.Determined ? "determined" : "estimate")">
+                            <th scope="row" title="@Text[PointingCardView.TermNameKey(term.Name)]">@term.Name</th>
+                            <td>@(term.ErrorArcsec is null ? "—" : (term.Determined ? "" : "≈ ") + PointingCardView.Signed(term.ValueArcsec))</td>
+                            <td>@(term.ErrorArcsec is { } e ? "± " + PointingCardView.Angle(e) : "—")</td>
+                            <td>@Text[PointingCardView.TermKey(term, State)]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </details>
+    @if (State.Fitted || State.Predictions.Count > 0 || State.Sky.Count > 0)
+    {
+        <details class="pm-checks" open="@(State.Pattern is not null)">
+            <summary>@Text["PmChecksTitle"]</summary>
+            @if (State.Fitted || State.Predictions.Count > 0)
+            {
+                <PredictionCheck Points="State.Predictions" Limit="State.PredictionLimitArcsec" />
+            }
+            @if (State.Fitted && State.PreFitRmsArcsec is not null)
+            {
+                <BeforeAfter PreFit="State.PreFitRmsArcsec" PostFit="State.PostFitRmsArcsec" Predictions="State.Predictions" />
+            }
+            @if (State.Sky.Count > 0)
+            {
+                <LeftoverPlots Points="State.Sky" Open="State.Pattern is not null" />
+            }
+        </details>
+    }
+    @if (State.Frames.Count > 0)
+    {
+        <PointingHistory Frames="State.Frames" History="State.History" />
+    }
     <details class="pm-working">
         <summary>@Text["PmWorkingTitle"]</summary>
         <p>@Text["PmWorkingIntro"]</p>
@@ -226,17 +259,6 @@
         </ul>
         <p>@Text["PmWorkingNot"]</p>
     </details>
-    <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
-    @if (State.NewSetupUtc is { } began)
-    {
-        <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
-    }
-    <div class="pm-buttons">
-        <button type="button" @onclick="PoleAdjusted" title="@Text["HintPmPoleAdjusted"]">@Text["PmPoleAdjusted"]</button>
-        <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
-                       Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
-        <PageHelp About="@(Text["PmNewSetup"])" Note="@Text["PmHelpButtons"]" />
-    </div>
 </div>
 
 @code {

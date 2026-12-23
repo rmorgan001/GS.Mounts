@@ -1351,6 +1351,15 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-card h3 { margin: 0 0 4px; }
 .pointing-model p { margin: .25rem 0; }
 .pm-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+/* Where you stand, then what to press; the detail waits to be asked for. */
+.pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.pm-result > p { margin: 4px 0; }
+.pm-result .pm-polar { font-size: 1.35rem; font-weight: 600; }
+.pm-result .pm-polar.none { font-size: 1.1rem; }
+.pm-actions { margin-bottom: 8px; }
+.pm-actions button { min-height: 2.75rem; }
+.pm-numbers, .pm-checks { margin: 6px 0; }
+.pm-numbers > summary, .pm-checks > summary { cursor: pointer; font-weight: 600; }
 .pm-status { font-weight: 600; }
 .pm-status.collecting { color: var(--amber, #b8860b); }
 .pm-status.fitted { color: var(--green, #2e7d32); }

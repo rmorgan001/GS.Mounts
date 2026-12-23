@@ -2905,4 +2905,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Recommencez à travers le ciel : des deux côtés du pilier, haut et bas, mais à 15° ou plus au-dessus de l’horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Visez au moins 12 synchronisations sur 4 heures d’angle horaire et 40° de déclinaison. L’anneau en tirets de la carte du ciel montre un prochain endroit utile.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Si la monture est déplacée ou dérangée, appuyez sur « Nouvelle série de synchros ». Si vous tournez un réglage polaire, appuyez sur « Pôle réglé ».</value></data>
+  <data name="PmNumbersTitle" xml:space="preserve"><value>Les chiffres</value></data>
+  <data name="PmChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
+  <data name="PmAim" xml:space="preserve"><value>Visez au moins {0} synchronisations</value></data>
 </root>

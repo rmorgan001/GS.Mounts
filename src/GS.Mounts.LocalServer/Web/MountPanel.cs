@@ -301,6 +301,7 @@ public sealed class MountPanel(
         return new PointingModelState
         {
             Enabled = true,
+            SyncsWanted = settings.GetSlot(session.Slot).Polar.PointingModel.MeasurementCount,
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,

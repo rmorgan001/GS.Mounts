@@ -2905,4 +2905,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Repeat across the sky: both sides of the pier, high and low, but 15° or more above the horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Aim for at least 12 syncs over 4 hours of hour angle and 40° of declination. The sky plot’s dashed ring shows a useful next place.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>If the mount is moved or disturbed, press New sync series. If you turn a polar adjuster, press Pole adjusted.</value></data>
+  <data name="PmNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
+  <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
+  <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
 </root>

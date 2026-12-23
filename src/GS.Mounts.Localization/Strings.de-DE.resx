@@ -2905,4 +2905,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Über den Himmel verteilt wiederholen: beide Seiten der Säule, hoch und tief, aber mindestens 15° über dem Horizont.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Anzustreben sind mindestens 12 Synchronisierungen über 4 Stunden Stundenwinkel und 40° Deklination. Der gestrichelte Ring im Himmelsdiagramm zeigt eine nützliche nächste Stelle.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Wird die Montierung bewegt oder gestört, „Neue Sync-Reihe“ drücken. Nach dem Verstellen der Polachse „Pol verstellt“ drücken.</value></data>
+  <data name="PmNumbersTitle" xml:space="preserve"><value>Die Zahlen</value></data>
+  <data name="PmChecksTitle" xml:space="preserve"><value>Prüfungen</value></data>
+  <data name="PmAim" xml:space="preserve"><value>Anzustreben sind mindestens {0} Synchronisierungen</value></data>
 </root>

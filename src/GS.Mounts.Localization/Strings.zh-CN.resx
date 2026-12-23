@@ -2905,4 +2905,7 @@
   <data name="PmStart4" xml:space="preserve"><value>在全天各处重复：支柱两侧、高处和低处，但需高于地平线 15° 以上。</value></data>
   <data name="PmStart5" xml:space="preserve"><value>目标是至少 12 次同步，时角跨度 4 小时以上，赤纬跨度 40° 以上。天空图中的虚线圆圈指示下一个有用的位置。</value></data>
   <data name="PmStart6" xml:space="preserve"><value>如果赤道仪被移动或扰动，按“新同步系列”。如果调过极轴，按“已调整极轴”。</value></data>
+  <data name="PmNumbersTitle" xml:space="preserve"><value>数值</value></data>
+  <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
+  <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
 </root>

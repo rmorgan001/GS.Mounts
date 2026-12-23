@@ -293,6 +293,13 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
+        // Top to bottom: where you stand, what to press, the sky, then the detail, closed until asked for.
+        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"", "class=\"pm-working\"" }
+            .Select(x => page.IndexOf(x, StringComparison.Ordinal)).ToArray();
+        places.ShouldAllBe(i => i >= 0);
+        places.ShouldBe([.. places.Order()]);
+        page.ShouldNotContain("<details class=\"pm-numbers\" open");
+        page.ShouldContain("Aim for at least 12 syncs");
         // The steps open in a window of their own, to keep beside the card while syncing.
         page.ShouldContain("href=\"mount/1/points-start\"");
         var steps = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/points-start"));
