@@ -95,7 +95,15 @@ public enum DriftNote
     /// <summary>The error is above 10 arc minutes: use the pole-star clock first.</summary>
     LargeError,
     /// <summary>The fit is poor: measure longer.</summary>
-    Noisy
+    Noisy,
+    /// <summary>A star that high is too near the meridian at this latitude to show the altitude error.</summary>
+    TooNearMeridian,
+    /// <summary>The mount slewed, flipped, moved or stopped tracking while the stage ran.</summary>
+    MountChanged,
+    /// <summary>PHD2 has sent no frames for a while.</summary>
+    NoFrames,
+    /// <summary>The target has moved on with the sky since it was worked out, so there is a fresh one.</summary>
+    TargetMoved
 }
 
 /// <summary>A stage's standing, as the two panels show it.</summary>
@@ -180,6 +188,18 @@ public sealed record DriftState
 
     /// <summary>Seconds a measurement lasts.</summary>
     public double MeasureSeconds { get; init; }
+
+    /// <summary>
+    /// For the altitude stage, the altitude error that refraction alone reads as at this star, arc minutes. Which way it
+    /// acts depends on the camera, so the figure can be out by this much. Null for the azimuth stage.
+    /// </summary>
+    public double? RefractionArcminutes { get; init; }
+
+    /// <summary>For the azimuth stage, how far the mount's base is to be turned for the error, arc minutes.</summary>
+    public double? BaseTurnArcminutes { get; init; }
+
+    /// <summary>The declination guide mode PHD2 is still to be put back to, or null when nothing is owed.</summary>
+    public string? DecModeOwed { get; init; }
 
     /// <summary>PHD2 as the header shows it.</summary>
     public DriftPhdLink Phd { get; init; }

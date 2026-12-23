@@ -24,7 +24,25 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="LatitudeDegrees">The site's latitude.</param>
 /// <param name="SiderealHours">Local sidereal time.</param>
 /// <param name="Tracking">Tracking is on.</param>
-public sealed record DriftMountInfo(bool Equatorial, double LatitudeDegrees, double SiderealHours, bool Tracking);
+/// <param name="Slewing">The mount is moving by command.</param>
+/// <param name="Side">The pier side, when known.</param>
+/// <param name="Pointing">Where it says it points, when known.</param>
+public sealed record DriftMountInfo(
+    bool Equatorial, double LatitudeDegrees, double SiderealHours, bool Tracking, bool Slewing = false,
+    PierSide Side = PierSide.Unknown, EquatorialCoordinates? Pointing = null);
+
+/// <summary>
+/// Where the guide mode PHD2 is to be put back to is written down before it is turned off, so that a run that ends
+/// without putting it back does not lose it.
+/// </summary>
+public interface IDecModeNote
+{
+    /// <summary>The mode owed, or null.</summary>
+    string? Read();
+
+    /// <summary>Notes the mode owed; null when nothing is.</summary>
+    void Write(string? mode);
+}
 
 /// <summary>What the drift alignment asks of the mount: the session's, or a stand-in for it.</summary>
 public interface IDriftMount
@@ -84,6 +102,21 @@ public sealed record DriftOptions
 
     /// <summary>And only with a slope standard error no larger than this, arcseconds a minute (about 1 arcminute of polar error).</summary>
     public double MaxReferenceSlopeError { get; init; } = 0.26;
+
+    /// <summary>How often the mount is looked at while a stage runs.</summary>
+    public TimeSpan MountCheck { get; init; } = TimeSpan.FromSeconds(2);
+
+    /// <summary>A measurement pauses when PHD2 has sent nothing for this long.</summary>
+    public TimeSpan NoFramesLimit { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>The mount has moved when it says it points this far from where the measurement began, degrees.</summary>
+    public double MovedDegrees { get; init; } = 1;
+
+    /// <summary>A target the sky has carried this far while the question waited is worked out again, degrees.</summary>
+    public double StaleQuestionDegrees { get; init; } = 2;
+
+    /// <summary>A star this far from where it was taken is left for a fresh one before measuring again, degrees.</summary>
+    public double StaleStarDegrees { get; init; } = 10;
 }
 
 /// <summary>
@@ -124,7 +157,12 @@ public sealed class DriftAlignService : IDisposable
     private CancellationTokenSource? _cts;
     private TaskCompletionSource<bool>? _confirm;
     private TaskCompletionSource? _measured, _again;
-    private ITimer? _lostTimer;
+    private ITimer? _lostTimer, _watch;
+    private DriftMountInfo? _baseline;
+    private long _lastFrame;
+    private double? _refraction, _baseTurn;
+    private readonly IDecModeNote? _noted;
+    private string? _owed;
     private Task? _run;
     private bool _stopping, _disposed;
 
@@ -136,10 +174,11 @@ public sealed class DriftAlignService : IDisposable
     /// <param name="monitor">The log, or null.</param>
     /// <param name="time">The clock.</param>
     /// <param name="options">The waits.</param>
+    /// <param name="note">Where an owed guide mode is written down, or null to keep it in memory only.</param>
     public DriftAlignService(
         int slot, Func<DriftSettings> settings, IDriftMount mount,
         Func<DriftSettings, CancellationToken, Task<IPhdGuide>> connect, IMonitor? monitor = null,
-        TimeProvider? time = null, DriftOptions? options = null)
+        TimeProvider? time = null, DriftOptions? options = null, IDecModeNote? note = null)
     {
         _slot = slot;
         _settings = settings;
@@ -148,6 +187,8 @@ public sealed class DriftAlignService : IDisposable
         _monitor = monitor;
         _time = time ?? TimeProvider.System;
         _options = options ?? new DriftOptions();
+        _noted = note;
+        _owed = ReadNote();
     }
 
     /// <summary>Ends when the running stage has, and puts PHD2 back as it was.</summary>
@@ -171,8 +212,47 @@ public sealed class DriftAlignService : IDisposable
                 Stage = _stage, Phase = _phase, Note = _note, Detail = _detail, PhdMessage = _alert, Target = _target,
                 Samples = [.. _samples], Fit = _fit, ErrorArcminutes = _error, Advice = _advice,
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
-                Phd = _link, Azimuth = _azimuth, Altitude = _altitude
+                Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
+                RefractionArcminutes = _refraction, BaseTurnArcminutes = _baseTurn,
+                DecModeOwed = Running ? null : _owed
             };
+    }
+
+    // Called with _gate held.
+    private bool Running => _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
+                            || _run is { IsCompleted: false };
+
+    /// <summary>
+    /// Tries again to put PHD2's declination guide mode back where an earlier run could not. A mode the owner has set
+    /// since is left alone.
+    /// </summary>
+    public async Task RestoreDecGuiding()
+    {
+        string? owed;
+        lock (_gate)
+        {
+            if (_disposed || Running) return;
+            owed = _owed;
+        }
+        if (owed is null) return;
+        using var limit = new CancellationTokenSource(_options.RestoreTimeout);
+        IPhdGuide? client = null;
+        try
+        {
+            client = await _connect(_settings(), limit.Token).ConfigureAwait(false);
+            if (await client.GetDecGuideModeAsync(limit.Token).ConfigureAwait(false) == "Off")
+                await client.SetDecGuideModeAsync(owed, limit.Token).ConfigureAwait(false);
+            Owe(null);
+            Log($"Drift: PHD2's declination guide mode put back to {owed}");
+        }
+        catch (Exception e) when (e is PhdException or OperationCanceledException)
+        {
+            Log($"Drift: PHD2's declination guide mode could not be put back to {owed}: {e.Message}");
+        }
+        finally
+        {
+            client?.Dispose();
+        }
     }
 
     /// <summary>Starts a stage: it checks PHD2 and the mount, works out the target, and asks to slew. False if one is running.</summary>
@@ -186,6 +266,7 @@ public sealed class DriftAlignService : IDisposable
             _stage = stage;
             (_phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
             (_target, _fit, _previous, _error, _advice, _start) = (null, null, null, null, null, null);
+            (_refraction, _baseTurn, _baseline) = (null, null, null);
             _samples.Clear();
             _running = _settings();
             _goalSeconds = _running.MeasurementMinutes * 60;
@@ -265,16 +346,17 @@ public sealed class DriftAlignService : IDisposable
             if (Prepare(stage, settings) is not { } plan) return;
             var client = await ConnectAsync(settings, token).ConfigureAwait(false);
             if (!await CheckPhd(client, token).ConfigureAwait(false)) return;
-            _saved ??= await client.GetDecGuideModeAsync(token).ConfigureAwait(false);
+            var mode = await client.GetDecGuideModeAsync(token).ConfigureAwait(false);
+            // Off, with a mode still owed, is what an earlier run left behind: not the owner's own choice.
+            lock (_gate) _saved = mode == "Off" && _owed is { } owed ? owed : mode;
             var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
             lock (_gate) _scale = scale;
             Log(FormattableString.Invariant(
                 $"Drift {stage}: target RA {plan.Target.Target.RightAscensionHours:0.0000} h, Dec {plan.Target.Target.DeclinationDegrees:0.0}, altitude {plan.Target.Target.AltitudeDegrees:0.0}")
                 + (plan.Target.Side is { } side ? FormattableString.Invariant($", {side} side, horizon {plan.Target.HorizonDegrees:0.#}") : ""));
-            if (settings.ConfirmEachSlew && !await Confirmed(token).ConfigureAwait(false)) return;
-            await Slew(plan.Coordinates, token).ConfigureAwait(false);
-            await Acquire(client, settings, token).ConfigureAwait(false);
-            await MeasureUntilDone(stage, settings, plan.Target.Target, token).ConfigureAwait(false);
+            if (await PointAt(stage, settings, plan, DriftNote.None, token).ConfigureAwait(false) is not { } there) return;
+            await Acquire(settings, token).ConfigureAwait(false);
+            await MeasureUntilDone(stage, settings, there, token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -309,8 +391,12 @@ public sealed class DriftAlignService : IDisposable
         if (!info.Tracking) return Failed<Plan>(DriftNote.TrackingOff);
         DriftTargetState state;
         if (stage == DriftStage.Azimuth)
-            state = new DriftTargetState(
-                DriftTargets.Azimuth(info.LatitudeDegrees, info.SiderealHours, settings.AzimuthDecToleranceDegrees), null, null);
+        {
+            var star = DriftTargets.Azimuth(info.LatitudeDegrees, info.SiderealHours, settings.AzimuthDecToleranceDegrees);
+            if (_mount.HorizonAltitude(star.AzimuthDegrees) >= star.AltitudeDegrees)
+                return Failed<Plan>(DriftNote.TargetRefused, "The site's horizon profile hides the star there");
+            state = new DriftTargetState(star, null, null);
+        }
         else
         {
             var east = _mount.HorizonAltitude(90);
@@ -337,6 +423,7 @@ public sealed class DriftAlignService : IDisposable
                     return Failed<Plan>(DriftNote.NoTarget);
                 target = nearer;
             }
+            if (PolarError.Shows(true, target.HourAngleHours) < PolarError.LeastShown) return Failed<Plan>(DriftNote.TooNearMeridian);
             state = new DriftTargetState(target, chosen, horizon);
         }
         var coordinates = new EquatorialCoordinates(state.Target.RightAscensionHours, state.Target.DeclinationDegrees);
@@ -383,13 +470,60 @@ public sealed class DriftAlignService : IDisposable
         return true;
     }
 
-    private async Task<bool> Confirmed(CancellationToken token)
+    // How far the sky has carried the target since it was worked out, degrees.
+    private double Carried(DriftTarget star)
+    {
+        if (_mount.Info() is not { } info) return 0;
+        var hours = Between(info.SiderealHours - star.RightAscensionHours - star.HourAngleHours);
+        return Math.Abs(hours) * 15;
+    }
+
+    // Hours brought between -12 and 12.
+    private static double Between(double hours)
+    {
+        hours %= 24;
+        return hours > 12 ? hours - 24 : hours < -12 ? hours + 24 : hours;
+    }
+
+    // Asks, stops PHD2 and slews. A question left waiting long asks again with a fresh target. Null when the stage ends.
+    private async Task<DriftTarget?> PointAt(
+        DriftStage stage, DriftSettings settings, Plan plan, DriftNote why, CancellationToken token)
+    {
+        while (settings.ConfirmEachSlew)
+        {
+            if (!await Confirmed(why, token).ConfigureAwait(false)) return null;
+            if (Carried(plan.Target.Target) <= _options.StaleQuestionDegrees) break;
+            lock (_gate) _phase = DriftPhase.Preparing;
+            if (Prepare(stage, settings) is not { } fresh) return null;
+            (plan, why) = (fresh, DriftNote.TargetMoved);
+        }
+        // PHD2 left guiding would send pulses through the slew.
+        try
+        {
+            await Client.StopCaptureAsync(token).ConfigureAwait(false);
+        }
+        catch (PhdException)
+        {
+            // It was not capturing.
+        }
+        lock (_gate) _baseline = null;
+        await Slew(plan.Coordinates, token).ConfigureAwait(false);
+        return plan.Target.Target;
+    }
+
+    // The connection in use now: a reconnection replaces it.
+    private IPhdGuide Client
+    {
+        get { lock (_gate) return _client ?? throw new PhdException("PHD2 is not connected"); }
+    }
+
+    private async Task<bool> Confirmed(DriftNote why, CancellationToken token)
     {
         TaskCompletionSource<bool> confirm;
         lock (_gate)
         {
             confirm = _confirm = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            _phase = DriftPhase.AwaitingConfirm;
+            (_phase, _note) = (DriftPhase.AwaitingConfirm, why);
         }
         await using (token.Register(() => confirm.TrySetCanceled(token)))
             return await confirm.Task.ConfigureAwait(false);
@@ -397,7 +531,7 @@ public sealed class DriftAlignService : IDisposable
 
     private async Task Slew(EquatorialCoordinates target, CancellationToken token)
     {
-        lock (_gate) _phase = DriftPhase.Slewing;
+        lock (_gate) (_phase, _note) = (DriftPhase.Slewing, DriftNote.None);
         token.ThrowIfCancellationRequested();
         try
         {
@@ -414,9 +548,18 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    private async Task Acquire(IPhdGuide client, DriftSettings settings, CancellationToken token)
+    private async Task Acquire(DriftSettings settings, CancellationToken token)
     {
-        lock (_gate) _phase = DriftPhase.Acquiring;
+        var client = Client;
+        string? saved;
+        lock (_gate)
+        {
+            _phase = DriftPhase.Acquiring;
+            saved = _saved;
+        }
+        Watch();
+        // Written down before it is changed.
+        if (saved is not null) Owe(saved);
         // Declination is not guided, so its drift builds up; right ascension still is.
         await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
         await client.LoopAsync(token).ConfigureAwait(false);
@@ -444,36 +587,51 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    // Measures, reports, and goes round again for as long as the error is above the target.
+    // Measures, reports, and goes round again for as long as the stage is not done.
     private async Task MeasureUntilDone(DriftStage stage, DriftSettings settings, DriftTarget star, CancellationToken token)
     {
         while (true)
         {
             TaskCompletionSource measured;
+            var here = _mount.Info();
             lock (_gate)
             {
                 measured = _measured = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _samples.Clear();
+                _baseline ??= here;
+                _lastFrame = _time.GetTimestamp();
                 (_start, _fit, _phase) = (null, null, DriftPhase.Measuring);
                 _note = DriftNote.None;
             }
             await using (token.Register(() => measured.TrySetCanceled(token)))
                 await measured.Task.ConfigureAwait(false);
-            if (Report(stage, settings, star.DeclinationDegrees))
-            {
-                Offer(stage, star);
-                return;
-            }
+            var (done, reference) = Report(stage, settings, star);
+            if (reference) Offer(stage, star);
+            if (done) return;
             // Made with the phase in Report, so that a press the moment it shows Adjusting is not lost.
             TaskCompletionSource again;
             lock (_gate) again = _again!;
             await using (token.Register(() => again.TrySetCanceled(token)))
                 await again.Task.ConfigureAwait(false);
             Log($"Drift {stage}: measuring again after the knob was turned");
+            // The sky has moved on: from far enough, a fresh star is slewed to first.
+            if (Carried(star) > _options.StaleStarDegrees)
+            {
+                lock (_gate) _phase = DriftPhase.Preparing;
+                if (Prepare(stage, settings) is not { } plan) return;
+                if (await PointAt(stage, settings, plan, DriftNote.TargetMoved, token).ConfigureAwait(false) is not { } there) return;
+                star = there;
+            }
+            // Turning a knob throws the star out of PHD2's box, so it is found afresh.
+            await Acquire(settings, token).ConfigureAwait(false);
         }
     }
 
-    // The finished stage's drift goes to whoever keeps the pointing model, when it is good enough to compare with (spec section 6.5):
+    // The star's hour angle in the middle of the run, hours.
+    private static double Middle(DriftMountInfo info, DriftTarget star, DriftFit fit) =>
+        Between(info.SiderealHours - fit.SpanMinutes / 2 / 60 * 1.0027379 - star.RightAscensionHours);
+
+    // A stage's drift goes to whoever keeps the pointing model, when it is good enough to compare with (spec section 6.5):
     // taken after the last adjustment, because each adjustment has started a new frame.
     private void Offer(DriftStage stage, DriftTarget star)
     {
@@ -481,18 +639,14 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate) fit = _fit;
         if (fit is null || fit.Count < _options.MinReferenceSamples || fit.SlopeStandardError > _options.MaxReferenceSlopeError) return;
         if (_mount.Info() is not { } info) return;
-        // The middle of the run, in sidereal time.
-        var sidereal = info.SiderealHours - fit.SpanMinutes / 2 / 60 * 1.0027379;
-        var hours = (sidereal - star.RightAscensionHours) % 24;
-        hours = hours > 12 ? hours - 24 : hours < -12 ? hours + 24 : hours;
-        var h = hours * Math.PI / 12;
+        var h = Middle(info, star, fit) * Math.PI / 12;
         ReferenceMeasured?.Invoke(new DriftReading(
             stage, h, star.DeclinationDegrees, fit.SlopeArcsecondsPerMinute, fit.SlopeStandardError,
             DriftRefraction.DeclinationRateArcsecondsPerMinute(info.LatitudeDegrees, h, star.DeclinationDegrees)));
     }
 
-    // True when the stage is done.
-    private bool Report(DriftStage stage, DriftSettings settings, double declination)
+    // Whether the stage is done, and whether its drift is as near as this way of measuring gets, for the pointing model.
+    private (bool Done, bool Reference) Report(DriftStage stage, DriftSettings settings, DriftTarget star)
     {
         DriftFit? fit;
         lock (_gate)
@@ -501,26 +655,111 @@ public sealed class DriftAlignService : IDisposable
             fit = DriftFit.Of(_samples);
         }
         if (fit is null) throw new DriftStopException(DriftNote.TooFewSamples, "");
-        var error = PolarError.Arcminutes(fit.SlopeArcsecondsPerMinute, declination);
-        // A line through scatter with no trend says little, but a mount that is aligned has none: it counts as done
-        // when even a slope as steep as the noise allows would be under the target.
-        var upper = PolarError.Arcminutes(Math.Abs(fit.SlopeArcsecondsPerMinute) + 2 * fit.SlopeStandardError, declination);
-        var done = error < settings.TargetAccuracyArcminutes && (!fit.Noisy || upper < settings.TargetAccuracyArcminutes);
+        if (_mount.Info() is not { } info) throw new DriftStopException(DriftNote.NoMount, "");
+        var altitude = stage == DriftStage.Altitude;
+        var hours = Middle(info, star, fit);
+        var shows = PolarError.Shows(altitude, hours);
+        var error = PolarError.FromDrift(fit.SlopeArcsecondsPerMinute, shows);
+        // A line through scatter with no trend says little, but a mount that is aligned has none: it counts as under a
+        // limit when even a slope as steep as the noise allows would be.
+        var upper = PolarError.FromDrift(Math.Abs(fit.SlopeArcsecondsPerMinute) + 2 * fit.SlopeStandardError, shows);
+        // Refraction drifts the altitude star too, and which way depends on the camera.
+        var refraction = altitude
+            ? PolarError.FromDrift(
+                DriftRefraction.DeclinationRateArcsecondsPerMinute(
+                    info.LatitudeDegrees, hours * Math.PI / 12, star.DeclinationDegrees), shows)
+            : 0;
+        bool Under(double limit, double against) =>
+            error + against < limit && (!fit.Noisy || upper + against < limit);
+        var done = Under(settings.TargetAccuracyArcminutes, refraction);
+        var reference = Under(Math.Max(settings.TargetAccuracyArcminutes, refraction), 0);
+        var latitude = Math.Cos(info.LatitudeDegrees * Math.PI / 180);
         NudgeAdvice? advice;
         lock (_gate)
         {
             advice = _previous is { } before ? PolarError.Compare(before, fit) : null;
             (_fit, _error, _advice, _previous) = (fit, error, advice, fit);
-            _note = fit.Noisy && !done ? DriftNote.Noisy
+            _refraction = altitude ? refraction : null;
+            _baseTurn = !altitude && latitude > 0.05 ? error / latitude : null;
+            _note = fit.Noisy && !reference ? DriftNote.Noisy
                 : error > PolarError.LargeArcminutes ? DriftNote.LargeError : DriftNote.None;
             _phase = done ? DriftPhase.Done : DriftPhase.Adjusting;
             if (!done) _again = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             Set(stage, new DriftStageState(done ? DriftStatus.Done : DriftStatus.Adjusting, error));
         }
         Log(FormattableString.Invariant(
-            $"Drift {stage}: {fit.Count} samples over {fit.SpanMinutes:0.0} min, slope {fit.SlopeArcsecondsPerMinute:0.000} arcsec/min, R2 {fit.RSquared:0.00}, error {error:0.0} arcmin")
+            $"Drift {stage}: {fit.Count} samples over {fit.SpanMinutes:0.0} min, slope {fit.SlopeArcsecondsPerMinute:0.000} arcsec/min, R2 {fit.RSquared:0.00}, hour angle {hours:0.00} h, error {error:0.0} arcmin")
+            + (altitude ? FormattableString.Invariant($", refraction up to {refraction:0.0} arcmin") : "")
             + (advice is { } a ? $", {a}" : "") + (done ? ", done" : ""));
-        return done;
+        return (done, reference);
+    }
+
+    // ---- Watching the mount ------------------------------------------------------------------------------
+
+    private void Watch()
+    {
+        lock (_gate)
+            _watch ??= _time.CreateTimer(_ => Check(), null, _options.MountCheck, _options.MountCheck);
+    }
+
+    // The mount may be moved by anything while a stage runs: what is measured would then be of somewhere else.
+    private void Check()
+    {
+        var info = _mount.Info();
+        CancellationTokenSource? cts;
+        DriftNote? problem = null;
+        lock (_gate)
+        {
+            if (_stopping || _disposed || _phase is not (DriftPhase.Acquiring or DriftPhase.Settling or DriftPhase.Measuring
+                    or DriftPhase.Reporting or DriftPhase.Adjusting or DriftPhase.Paused))
+                return;
+            if (info is null) problem = DriftNote.NoMount;
+            else if (!info.Tracking || info.Slewing || (_baseline is { } was && Changed(was, info)))
+                problem = DriftNote.MountChanged;
+            else if (_phase == DriftPhase.Measuring && _time.GetElapsedTime(_lastFrame) > _options.NoFramesLimit)
+                Pause(DriftNote.NoFrames);
+            cts = _cts;
+            if (problem is { } found) Fail(found, null);
+        }
+        if (problem is not null) cts?.Cancel();
+    }
+
+    private bool Changed(DriftMountInfo was, DriftMountInfo now)
+    {
+        if (was.Side != PierSide.Unknown && now.Side != PierSide.Unknown && was.Side != now.Side) return true;
+        if (was.Pointing is not { } from || now.Pointing is not { } to) return false;
+        var east = Between(to.RightAscensionHours - from.RightAscensionHours) * 15
+                   * Math.Cos(from.DeclinationDegrees * Math.PI / 180);
+        var north = to.DeclinationDegrees - from.DeclinationDegrees;
+        return Math.Sqrt(east * east + north * north) > _options.MovedDegrees;
+    }
+
+    // ---- The note of what is owed ------------------------------------------------------------------------
+
+    private string? ReadNote()
+    {
+        try
+        {
+            return _noted?.Read();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log($"Drift: the note of PHD2's guide mode could not be read: {e.Message}");
+            return null;
+        }
+    }
+
+    private void Owe(string? mode)
+    {
+        lock (_gate) _owed = mode;
+        try
+        {
+            _noted?.Write(mode);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log($"Drift: the note of PHD2's guide mode could not be written: {e.Message}");
+        }
     }
 
     // Puts PHD2 back as it was, whatever ended the stage.
@@ -533,33 +772,41 @@ public sealed class DriftAlignService : IDisposable
             (client, saved) = (_client, _saved);
             _lostTimer?.Dispose();
             _lostTimer = null;
+            _watch?.Dispose();
+            _watch = null;
         }
-        using var limit = new CancellationTokenSource(_options.RestoreTimeout);
         if (client is not null)
         {
-            if (client.Closed.IsCompleted && saved is not null) client = await Reconnect(limit.Token).ConfigureAwait(false);
+            if (client.Closed.IsCompleted && saved is not null)
+            {
+                using var reconnecting = new CancellationTokenSource(_options.RestoreTimeout);
+                client = await Reconnect(reconnecting.Token).ConfigureAwait(false);
+            }
             if (client is not null)
             {
-                try
-                {
-                    await client.StopCaptureAsync(limit.Token).ConfigureAwait(false);
-                }
-                catch (Exception e) when (e is PhdException or OperationCanceledException)
-                {
-                    // It was not guiding, or has gone; the mode is still put back.
-                }
+                // The mode first: a PHD2 slow to stop must not leave declination unguided.
                 if (saved is not null)
                 {
+                    using var restoring = new CancellationTokenSource(_options.RestoreTimeout);
                     try
                     {
-                        await client.SetDecGuideModeAsync(saved, limit.Token).ConfigureAwait(false);
-                        lock (_gate) _saved = null;
+                        await client.SetDecGuideModeAsync(saved, restoring.Token).ConfigureAwait(false);
+                        Owe(null);
                         Log($"Drift: PHD2's declination guide mode put back to {saved}");
                     }
                     catch (Exception e) when (e is PhdException or OperationCanceledException)
                     {
                         Log($"Drift: PHD2's declination guide mode could not be put back to {saved}: {e.Message}");
                     }
+                }
+                using var stopping = new CancellationTokenSource(_options.RestoreTimeout);
+                try
+                {
+                    await client.StopCaptureAsync(stopping.Token).ConfigureAwait(false);
+                }
+                catch (Exception e) when (e is PhdException or OperationCanceledException)
+                {
+                    // It was not guiding, or has gone.
                 }
                 client.Notice -= Noticed;
                 client.Sample -= Sampled;
@@ -568,7 +815,7 @@ public sealed class DriftAlignService : IDisposable
         }
         lock (_gate)
         {
-            _client = null;
+            (_client, _saved) = (null, null);
             _link = DriftPhdLink.Off;
             if (_phase is not (DriftPhase.Done or DriftPhase.Failed))
             {
@@ -605,7 +852,9 @@ public sealed class DriftAlignService : IDisposable
             _lostTimer?.Dispose();
             _lostTimer = null;
             _link = DriftPhdLink.Guiding;
-            if (_phase == DriftPhase.Paused && _note is DriftNote.StarLost or DriftNote.GuidingStopped) Resume();
+            _lastFrame = _time.GetTimestamp();
+            if (_phase == DriftPhase.Paused && _note is DriftNote.StarLost or DriftNote.GuidingStopped or DriftNote.NoFrames)
+                Resume();
             if (_phase != DriftPhase.Measuring) return;
             var at = double.IsNaN(sample.Timestamp) ? _time.GetTimestamp() / (double)_time.TimestampFrequency : sample.Timestamp;
             _start ??= at;
@@ -623,13 +872,13 @@ public sealed class DriftAlignService : IDisposable
             {
                 case PhdEventKind.StarLost or PhdEventKind.LockPositionLost:
                     _link = DriftPhdLink.StarLost;
-                    if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting && _lostTimer is null)
+                    if (_phase == DriftPhase.Measuring && _lostTimer is null)
                         _lostTimer = _time.CreateTimer(_ => StarLostFor(), null, _options.StarLostLimit, Timeout.InfiniteTimeSpan);
                     break;
                 case PhdEventKind.GuidingStopped:
                     _link = DriftPhdLink.Connected;
                     // Stopped by hand, not by the end of the stage.
-                    if (!_stopping && _phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.GuidingStopped);
+                    if (!_stopping && _phase == DriftPhase.Measuring) Pause(DriftNote.GuidingStopped);
                     break;
                 case PhdEventKind.AppState:
                     _link = notice.Message switch
@@ -652,7 +901,7 @@ public sealed class DriftAlignService : IDisposable
         {
             _lostTimer?.Dispose();
             _lostTimer = null;
-            if (_link == DriftPhdLink.StarLost && _phase is DriftPhase.Measuring or DriftPhase.Adjusting)
+            if (_link == DriftPhdLink.StarLost && _phase == DriftPhase.Measuring)
                 Pause(DriftNote.StarLost);
         }
     }
@@ -669,6 +918,7 @@ public sealed class DriftAlignService : IDisposable
     private void Resume()
     {
         _note = DriftNote.None;
+        _lastFrame = _time.GetTimestamp();
         if (_resumeTo == DriftPhase.Measuring)
         {
             // The gap would bend the line, so the measurement starts again.
@@ -703,19 +953,10 @@ public sealed class DriftAlignService : IDisposable
             {
                 await Task.Delay(wait, _time, token).ConfigureAwait(false);
                 wait = TimeSpan.FromTicks(Math.Min(wait.Ticks * 2, _options.ReconnectLongest.Ticks));
+                IPhdGuide? client = null;
                 try
                 {
-                    var client = await _connect(_running, token).ConfigureAwait(false);
-                    lock (_gate)
-                    {
-                        if (_stopping || _disposed)
-                        {
-                            client.Dispose();
-                            return;
-                        }
-                    }
-                    gone.Dispose();
-                    Attach(client);
+                    client = await _connect(_running, token).ConfigureAwait(false);
                     // Whoever restarted PHD2 may have left it anywhere: ask again and guide on.
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
                     if (await client.GetAppStateAsync(token).ConfigureAwait(false) != "Guiding")
@@ -727,6 +968,11 @@ public sealed class DriftAlignService : IDisposable
                             .ConfigureAwait(false);
                     }
                     lock (_gate)
+                        if (_stopping || _disposed) return;
+                    gone.Dispose();
+                    Attach(client);
+                    client = null; // the one in use now
+                    lock (_gate)
                     {
                         _link = DriftPhdLink.Guiding;
                         if (_phase == DriftPhase.Paused && _note == DriftNote.ConnectionLost) Resume();
@@ -736,6 +982,11 @@ public sealed class DriftAlignService : IDisposable
                 catch (PhdException)
                 {
                     // Still gone, or not yet ready: try again, after longer.
+                }
+                finally
+                {
+                    // A try that got no further is closed: left open, it would go on being listened to.
+                    client?.Dispose();
                 }
             }
         }

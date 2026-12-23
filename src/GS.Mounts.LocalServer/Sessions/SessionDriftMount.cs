@@ -21,9 +21,12 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
     public DriftMountInfo? Info()
     {
         if (session.ActiveOrNull is not { } mount) return null;
+        // The last position polled: the mount is asked nothing.
+        var at = mount.State.Current;
         return new DriftMountInfo(
             mount.Options.Geometry.Mode != AlignmentMode.AltAz, mount.Options.Site.LatitudeDegrees,
-            mount.Layer.SiderealTimeHours, mount.Layer.Tracking);
+            mount.Layer.SiderealTimeHours, mount.Layer.Tracking, mount.Layer.Slewing,
+            at?.SideOfPier ?? PierSide.Unknown, at?.RaDec);
     }
 
     /// <inheritdoc />

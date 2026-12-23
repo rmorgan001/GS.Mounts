@@ -85,18 +85,26 @@ public sealed class DriftMathTests
     }
 
     [Theory]
-    [InlineData(1, 0, 3.81)]
-    [InlineData(-1, 0, 3.81)]
-    [InlineData(1, 60, 7.62)]
-    [InlineData(0, 10, 0)]
-    public void The_error_follows_the_drift_and_the_declination(double drift, double dec, double arcminutes) =>
-        PolarError.Arcminutes(drift, dec).ShouldBe(arcminutes, 1e-9);
+    [InlineData(1, 1, 3.81)]
+    [InlineData(-2, 1, 7.62)]
+    [InlineData(1, 0.5, 7.62)]
+    [InlineData(0, 1, 0)]
+    public void The_error_is_3_81_times_the_drift_over_how_much_of_it_the_star_shows(double drift, double shows, double arcminutes) =>
+        PolarError.FromDrift(drift, shows).ShouldBe(arcminutes, 1e-9);
 
     [Fact]
-    public void At_a_pole_there_is_no_telling()
-    {
-        double.IsPositiveInfinity(PolarError.Arcminutes(1, 90)).ShouldBeTrue();
-    }
+    public void A_star_that_shows_none_of_an_error_gives_no_figure() =>
+        double.IsPositiveInfinity(PolarError.FromDrift(1, 0)).ShouldBeTrue();
+
+    // Declination drift is the altitude error times sin H plus the azimuth error times cos H.
+    [Theory]
+    [InlineData(false, 0, 1)]
+    [InlineData(false, 1, 0.9659258)]
+    [InlineData(true, 6, 1)]
+    [InlineData(true, -3.7781981, 0.835548)]
+    [InlineData(true, 2, 0.5)]
+    public void Each_error_shows_by_the_hour_angle(bool altitude, double hourAngle, double shows) =>
+        PolarError.Shows(altitude, hourAngle).ShouldBe(shows, 1e-5);
 
     private static DriftFit Slope(double slope, double standardError) => new(20, slope, 0, 0.9, standardError, 3);
 
@@ -105,7 +113,22 @@ public sealed class DriftMathTests
     {
         PolarError.Compare(Slope(2, 0.05), Slope(1, 0.05)).ShouldBe(NudgeAdvice.KeepTurning);
         PolarError.Compare(Slope(-2, 0.05), Slope(-0.5, 0.05)).ShouldBe(NudgeAdvice.KeepTurning);
-        PolarError.Compare(Slope(2, 0.05), Slope(-1, 0.05)).ShouldBe(NudgeAdvice.KeepTurning, "past zero, but smaller");
+    }
+
+    // The drift changing sign means the knob has gone past the pole: smaller or not, the way on is back.
+    [Theory]
+    [InlineData(2, -1)]
+    [InlineData(2, -2)]
+    [InlineData(2, -3)]
+    [InlineData(-1.5, 0.6)]
+    public void A_drift_that_changed_sign_says_the_knob_has_gone_past(double before, double after) =>
+        PolarError.Compare(Slope(before, 0.05), Slope(after, 0.05)).ShouldBe(NudgeAdvice.Overshot);
+
+    [Fact]
+    public void A_sign_inside_the_noise_is_not_a_change_of_sign()
+    {
+        PolarError.Compare(Slope(2, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.KeepTurning);
+        PolarError.Compare(Slope(0.1, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.Unclear);
     }
 
     [Fact]

@@ -77,6 +77,8 @@ public enum NudgeAdvice
     KeepTurning,
     /// <summary>The drift got larger: the knob is being turned the wrong way.</summary>
     TurnOtherWay,
+    /// <summary>The drift changed sign: the knob has gone past, and is to be turned back a little.</summary>
+    Overshot,
     /// <summary>The change is too small to tell from the noise.</summary>
     Unclear
 }
@@ -93,22 +95,44 @@ public static class PolarError
     /// <summary>Above this the error is too large for drift alignment to be the way: use the pole-star clock first.</summary>
     public const double LargeArcminutes = 10;
 
-    /// <summary>The error in arc minutes, which is never negative.</summary>
-    public static double Arcminutes(double driftArcsecondsPerMinute, double declinationDegrees)
+    /// <summary>
+    /// The least of an error that a star may show for its drift to be measured: below this the other error swamps it.
+    /// </summary>
+    public const double LeastShown = 0.5;
+
+    /// <summary>
+    /// How much of an error shows in a star's declination drift, 0 to 1: the drift is the altitude error times sin H
+    /// and the azimuth error times cos H.
+    /// </summary>
+    /// <param name="altitude">The altitude error; else the azimuth error.</param>
+    /// <param name="hourAngleHours">The star's hour angle.</param>
+    public static double Shows(bool altitude, double hourAngleHours)
     {
-        var cos = Math.Cos(declinationDegrees * Math.PI / 180);
-        return cos <= 1e-6 ? double.PositiveInfinity : ArcminutesPerDrift * Math.Abs(driftArcsecondsPerMinute) / cos;
+        var h = hourAngleHours * Math.PI / 12;
+        return Math.Abs(altitude ? Math.Sin(h) : Math.Cos(h));
     }
 
     /// <summary>
+    /// The error in arc minutes, which is never negative. The drift of declination does not depend on the star's
+    /// declination, only on how much of the error its hour angle lets it show.
+    /// </summary>
+    /// <param name="driftArcsecondsPerMinute">The drift rate.</param>
+    /// <param name="shows">What <see cref="Shows"/> gives for the star.</param>
+    public static double FromDrift(double driftArcsecondsPerMinute, double shows = 1) =>
+        shows <= 1e-6 ? double.PositiveInfinity : ArcminutesPerDrift * Math.Abs(driftArcsecondsPerMinute) / shows;
+
+    /// <summary>
     /// Compares a measurement with the one before a knob was turned. A change inside twice the two slopes' combined
-    /// standard error is too small to tell.
+    /// standard error is too small to tell. A drift that has changed sign, by more than its own noise, has gone past.
     /// </summary>
     public static NudgeAdvice Compare(DriftFit before, DriftFit after)
     {
-        var change = Math.Abs(after.SlopeArcsecondsPerMinute) - Math.Abs(before.SlopeArcsecondsPerMinute);
+        var (was, now) = (before.SlopeArcsecondsPerMinute, after.SlopeArcsecondsPerMinute);
         var noise = 2 * Math.Sqrt(before.SlopeStandardError * before.SlopeStandardError
                                   + after.SlopeStandardError * after.SlopeStandardError);
+        if (was * now < 0 && Math.Abs(now) > 2 * after.SlopeStandardError && Math.Abs(now - was) > noise)
+            return NudgeAdvice.Overshot;
+        var change = Math.Abs(now) - Math.Abs(was);
         return Math.Abs(change) <= noise ? NudgeAdvice.Unclear
             : change < 0 ? NudgeAdvice.KeepTurning : NudgeAdvice.TurnOtherWay;
     }

@@ -375,7 +375,8 @@ internal static class Server
                 HealthText = new Health.HealthText(Language),
                 Episodes = new Infrastructure.Health.HealthEpisodeLog(clock),
                 PecFolder = location.DataFolder is { } dataFolder ? Path.Combine(dataFolder, "Pec") : null,
-                PointingModelFolder = location.DataFolder is { } pointingFolder ? Path.Combine(pointingFolder, "PointingModels") : null
+                PointingModelFolder = location.DataFolder is { } pointingFolder ? Path.Combine(pointingFolder, "PointingModels") : null,
+                DriftFolder = location.DataFolder is { } driftFolder ? Path.Combine(driftFolder, "Drift") : null
             });
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.

@@ -81,6 +81,9 @@ public sealed record SessionServices
     /// <summary>Where each slot keeps its pointing model, in a folder of its own; null leaves the pointing model off.</summary>
     public string? PointingModelFolder { get; init; }
 
+    /// <summary>Where each slot's drift alignment notes what it is to put back in PHD2; null keeps it in memory only.</summary>
+    public string? DriftFolder { get; init; }
+
     /// <summary>Tells whether the program of a COM client is still running (Rule 3 of the watchdog).</summary>
     public IProcessTable Processes { get; init; } = new Com.WindowsProcessTable();
 

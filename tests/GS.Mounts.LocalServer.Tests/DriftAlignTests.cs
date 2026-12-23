@@ -34,6 +34,8 @@ public sealed class DriftAlignTests : IDisposable
         public readonly List<FakeGuide> Guides = [];
         public int ConnectAttempts;
         public bool Refuse;
+        public bool RefuseRestore, SlowStop;
+        public int FailFinds;
 
         public void Call(string what)
         {
@@ -82,6 +84,7 @@ public sealed class DriftAlignTests : IDisposable
         public Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default)
         {
             _world.Call($"set_dec:{mode}");
+            if (_world.RefuseRestore && mode != "Off") throw new PhdException("refused");
             _world.DecMode = mode;
             return Task.CompletedTask;
         }
@@ -96,6 +99,7 @@ public sealed class DriftAlignTests : IDisposable
         public Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default)
         {
             _world.Call("find_star");
+            if (_world.FailFinds-- > 0) throw new PhdException("no star");
             return Task.FromResult((100.0, 100.0));
         }
 
@@ -106,12 +110,12 @@ public sealed class DriftAlignTests : IDisposable
             return Task.CompletedTask;
         }
 
-        public Task StopCaptureAsync(CancellationToken cancellationToken = default)
+        public async Task StopCaptureAsync(CancellationToken cancellationToken = default)
         {
             _world.Call("stop_capture");
+            if (_world.SlowStop) await Task.Delay(Timeout.Infinite, cancellationToken);
             _world.AppState = "Stopped";
             Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
-            return Task.CompletedTask;
         }
 
         public void Dispose() => Disposed = true;
@@ -158,23 +162,31 @@ public sealed class DriftAlignTests : IDisposable
         public void Pulse(PulseEntry pulse) { }
     }
 
+    private sealed class Owed : IDecModeNote
+    {
+        public string? Mode;
+        public string? Read() => Mode;
+        public void Write(string? mode) => Mode = mode;
+    }
+
+    private readonly Owed _owed = new();
     private readonly World _world = new();
     private readonly FakeMount _mount = new();
     private readonly Recorder _log = new();
     private DriftSettings _settings = new();
     private double _clock = 1_000_000;
 
-    private readonly DriftOptions _fast = new()
+    private DriftOptions _fast = new()
     {
         StarLostLimit = TimeSpan.FromMilliseconds(250), FindStarAttempts = 3, FindStarRetryDelay = TimeSpan.FromMilliseconds(10),
         ReconnectDelay = TimeSpan.FromMilliseconds(20), ReconnectLongest = TimeSpan.FromMilliseconds(80),
-        RestoreTimeout = TimeSpan.FromSeconds(3)
+        RestoreTimeout = TimeSpan.FromSeconds(3), MountCheck = TimeSpan.FromMilliseconds(20)
     };
 
     private DriftAlignService? _service;
 
     private DriftAlignService Service => _service ??= new DriftAlignService(
-        1, () => _settings, _mount, Connect, _log, options: _fast);
+        1, () => _settings, _mount, Connect, _log, options: _fast, note: _owed);
 
     public void Dispose() => _service?.Dispose();
 
@@ -238,7 +250,7 @@ public sealed class DriftAlignTests : IDisposable
         Measuring();
 
         _mount.Slews.ShouldBe([new EquatorialCoordinates(6.5, 10)]);
-        _world.Made().ShouldBe(["get_dec", "set_dec:Off", "loop", "find_star", "guide:1.2:8:40"]);
+        _world.Made().ShouldBe(["get_dec", "stop_capture", "set_dec:Off", "loop", "find_star", "guide:1.2:8:40"]);
         _world.DecMode.ShouldBe("Off");
         Service.Read().Phd.ShouldBe(DriftPhdLink.Guiding);
     }
@@ -264,7 +276,7 @@ public sealed class DriftAlignTests : IDisposable
 
         var state = Service.Read();
         state.Fit!.SlopeArcsecondsPerMinute.ShouldBe(1, 1e-6);
-        state.ErrorArcminutes!.Value.ShouldBe(PolarError.Arcminutes(1, 10), 1e-9);
+        state.ErrorArcminutes!.Value.ShouldBe(PolarError.FromDrift(1, PolarError.Shows(false, -1.5 / 60)), 1e-6);
         state.Note.ShouldBe(DriftNote.None);
         state.Azimuth.Status.ShouldBe(DriftStatus.Adjusting);
         state.Azimuth.ErrorArcminutes.ShouldNotBeNull().ShouldBe(state.ErrorArcminutes!.Value, 1e-9);
@@ -298,7 +310,7 @@ public sealed class DriftAlignTests : IDisposable
         state.Azimuth.Status.ShouldBe(DriftStatus.Done);
         _world.DecMode.ShouldBe("Auto");
         _world.Made().ShouldContain("stop_capture");
-        _world.Made().Last().ShouldBe("set_dec:Auto");
+        _world.Made().TakeLast(2).ShouldBe(["set_dec:Auto", "stop_capture"], "the mode is put back first");
         Guide.Disposed.ShouldBeTrue();
         state.Phd.ShouldBe(DriftPhdLink.Off);
         _mount.Aborts.ShouldBe(0, "tracking is left where it is and nothing is parked");
@@ -382,31 +394,31 @@ public sealed class DriftAlignTests : IDisposable
     public void The_altitude_star_is_taken_at_the_height_on_the_chosen_side()
     {
         _settings = _settings with { Side = AltitudeSide.West, AltitudeTargetDegrees = 20 };
-        _mount.Horizon = 14;
+        _mount.Horizon = 6;
 
         Service.Start(DriftStage.Altitude);
         WaitFor(DriftPhase.AwaitingConfirm);
 
         var target = Service.Read().Target!;
-        var expected = DriftTargets.Altitude(51.5, 6.5, HorizonSide.West, 14, 20)!.Value;
+        var expected = DriftTargets.Altitude(51.5, 6.5, HorizonSide.West, 6, 20)!.Value;
         target.Target.ShouldBe(expected);
-        (target.Side, target.HorizonDegrees).ShouldBe((HorizonSide.West, 14.0));
-        target.Target.AltitudeDegrees.ShouldBe(34);
+        (target.Side, target.HorizonDegrees).ShouldBe((HorizonSide.West, 6.0));
+        target.Target.AltitudeDegrees.ShouldBe(26);
     }
 
     [Fact]
     public void The_height_is_taken_above_the_horizon_where_the_star_really_stands()
     {
-        // 10 degrees up due east, but 18 where the star is, a little south of it.
+        // 5 degrees up due east, but 8 where the star is, a little south of it.
         _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
-        _mount.HorizonAt = az => Math.Abs(az - 90) < 1e-9 ? 10 : 18;
+        _mount.HorizonAt = az => Math.Abs(az - 90) < 1e-9 ? 5 : 8;
 
         Service.Start(DriftStage.Altitude);
         WaitFor(DriftPhase.AwaitingConfirm);
 
         var target = Service.Read().Target!;
-        target.HorizonDegrees.ShouldBe(18);
-        target.Target.AltitudeDegrees.ShouldBe(38, 1e-6);
+        target.HorizonDegrees.ShouldBe(8);
+        target.Target.AltitudeDegrees.ShouldBe(28, 1e-6);
     }
 
     [Fact]
@@ -680,7 +692,7 @@ public sealed class DriftAlignTests : IDisposable
         Until(() => Service.Read().Phase == DriftPhase.Measuring, "the reconnect");
         _world.Guides.Count.ShouldBe(2);
         first.Disposed.ShouldBeTrue();
-        _world.Made().Skip(5).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+        _world.Made().Skip(6).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
     }
 
     [Fact]
@@ -743,7 +755,7 @@ public sealed class DriftAlignTests : IDisposable
         var lines = Lines();
 
         lines.ShouldContain(l => l.StartsWith("Drift Azimuth: target RA 6.5000 h, Dec 10.0"));
-        lines.ShouldContain(l => l.Contains("19 samples") && l.Contains("slope 1.000 arcsec/min") && l.Contains("error 3.9 arcmin"));
+        lines.ShouldContain(l => l.Contains("19 samples") && l.Contains("slope 1.000 arcsec/min") && l.Contains("error 3.8 arcmin"));
     }
 
     // ---- What the pointing model is given (spec section 6.5) ----------------------------------------------
@@ -813,5 +825,297 @@ public sealed class DriftAlignTests : IDisposable
         Service.MeasureAgain(); // the second finds it already measuring again
 
         moved.ShouldBe(1);
+    }
+
+    // ---- From the review of 2026-12-23 --------------------------------------------------------------------
+
+    private void MeasuringAltitude()
+    {
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+    }
+
+    // The star's hour angle in the middle of a run of these minutes, hours.
+    private double Middle(double minutes) => Service.Read().Target!.Target.HourAngleHours - minutes / 2 / 60 * 1.0027379;
+
+    [Fact]
+    public void The_altitude_error_is_worked_out_by_how_much_of_it_the_star_shows()
+    {
+        MeasuringAltitude();
+
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.Read().ErrorArcminutes!.Value.ShouldBe(PolarError.FromDrift(2, PolarError.Shows(true, Middle(3))), 1e-6);
+    }
+
+    [Fact]
+    public void A_star_too_near_the_meridian_to_show_the_altitude_error_is_refused()
+    {
+        _mount.Mount = new DriftMountInfo(true, 55, 6.5, true);
+        _mount.Horizon = 10;
+        _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
+
+        Service.Start(DriftStage.Altitude);
+        WaitFor(DriftPhase.Failed);
+
+        Service.Read().Note.ShouldBe(DriftNote.TooNearMeridian);
+        _world.ConnectAttempts.ShouldBe(0);
+    }
+
+    [Fact]
+    public void An_azimuth_star_behind_the_horizon_profile_is_refused()
+    {
+        _mount.Horizon = 50; // it stands at 48.5
+
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+
+        Service.Read().Note.ShouldBe(DriftNote.TargetRefused);
+        Service.Read().Detail!.ShouldContain("horizon");
+    }
+
+    // Refraction moves the star in declination too, and which way cannot be told until the camera's sense is known.
+    [Fact]
+    public void Refraction_is_said_beside_the_altitude_figure_and_keeps_the_stage_from_being_done()
+    {
+        _settings = _settings with { MeasurementMinutes = 4 };
+        var readings = new List<DriftReading>();
+        Service.ReferenceMeasured += readings.Add;
+        MeasuringAltitude();
+
+        Feed(0.1, minutes: 4);
+        WaitFor(DriftPhase.Adjusting);
+        Until(() => readings.Count == 1, "the reading for the pointing model: it is as near as can be measured");
+
+        var h = Middle(4);
+        var expected = PolarError.FromDrift(
+            DriftRefraction.DeclinationRateArcsecondsPerMinute(51.5, h * Math.PI / 12, 0), PolarError.Shows(true, h));
+        expected.ShouldBeGreaterThan(2);
+        Service.Read().RefractionArcminutes!.Value.ShouldBe(expected, 1e-3);
+        Service.Read().Altitude.Status.ShouldBe(DriftStatus.Adjusting);
+    }
+
+    [Fact]
+    public void The_altitude_stage_is_done_when_refraction_against_it_still_leaves_it_under_the_target()
+    {
+        _settings = _settings with { TargetAccuracyArcminutes = 6 };
+        MeasuringAltitude();
+
+        Feed(0.1);
+        WaitFor(DriftPhase.Done);
+
+        Service.Read().Altitude.Status.ShouldBe(DriftStatus.Done);
+    }
+
+    [Fact]
+    public void The_azimuth_figure_is_given_as_the_turn_at_the_base_too()
+    {
+        Measuring();
+
+        Feed(1);
+        WaitFor(DriftPhase.Adjusting);
+
+        var state = Service.Read();
+        state.BaseTurnArcminutes!.Value.ShouldBe(state.ErrorArcminutes!.Value / Math.Cos(51.5 * Math.PI / 180), 1e-9);
+        state.RefractionArcminutes.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Losing_the_star_while_a_knob_is_turned_does_not_pause_and_measure_again_finds_a_new_one()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        var made = _world.Made().Length;
+
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        Thread.Sleep(400); // past the limit
+        Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+        Service.Read().Phase.ShouldBe(DriftPhase.Adjusting);
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        _world.Made().Skip(made).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+    }
+
+    [Fact]
+    public void The_guide_mode_is_noted_before_it_is_turned_off_and_the_note_goes_when_it_is_back()
+    {
+        Measuring();
+        _owed.Mode.ShouldBe("Auto");
+        Service.Read().DecModeOwed.ShouldBeNull("the stage is still running");
+
+        Service.Stop();
+        Ended();
+
+        (_owed.Mode, _world.DecMode, Service.Read().DecModeOwed).ShouldBe((null, "Auto", null));
+    }
+
+    [Theory]
+    [InlineData("Off", "North")]  // left Off by a run that ended without putting it back
+    [InlineData("Auto", "Auto")]  // the owner has since set it themselves
+    public void A_note_from_an_earlier_run_is_used_only_while_the_mode_is_still_off(string now, string restored)
+    {
+        _owed.Mode = "North";
+        _world.DecMode = now;
+        Measuring();
+
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe(restored);
+        _owed.Mode.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_guide_mode_that_could_not_be_put_back_is_said_and_can_be_tried_again()
+    {
+        Measuring();
+        _world.RefuseRestore = true;
+        Service.Stop();
+        Ended();
+        Service.Read().DecModeOwed.ShouldBe("Auto");
+        _world.DecMode.ShouldBe("Off");
+
+        _world.RefuseRestore = false;
+        await Service.RestoreDecGuiding();
+
+        (_world.DecMode, _owed.Mode, Service.Read().DecModeOwed).ShouldBe(("Auto", null, null));
+    }
+
+    [Fact]
+    public void A_stop_that_PHD2_dawdles_over_does_not_keep_the_guide_mode_off()
+    {
+        Measuring();
+        _world.SlowStop = true;
+
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe("Auto");
+    }
+
+    private static readonly DriftMountInfo Pointing =
+        new(true, 51.5, 6.5, true, false, PierSide.East, new EquatorialCoordinates(6.5, 10));
+
+    [Theory]
+    [InlineData("gone", DriftNote.NoMount)]
+    [InlineData("tracking", DriftNote.MountChanged)]
+    [InlineData("slewing", DriftNote.MountChanged)]
+    [InlineData("flipped", DriftNote.MountChanged)]
+    [InlineData("moved", DriftNote.MountChanged)]
+    public void A_mount_that_is_moved_or_stops_ends_the_stage(string what, DriftNote note)
+    {
+        _mount.Mount = Pointing;
+        Measuring();
+
+        _mount.Mount = what switch
+        {
+            "gone" => null,
+            "tracking" => Pointing with { Tracking = false },
+            "slewing" => Pointing with { Slewing = true },
+            "flipped" => Pointing with { Side = PierSide.West },
+            _ => Pointing with { Pointing = new EquatorialCoordinates(6.5, 12) }
+        };
+
+        WaitFor(DriftPhase.Failed);
+        Service.Read().Note.ShouldBe(note);
+        Ended();
+        _world.DecMode.ShouldBe("Auto");
+    }
+
+    [Fact]
+    public void A_mount_that_stops_tracking_while_a_knob_is_turned_ends_the_stage()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+
+        _mount.Mount = _mount.Mount! with { Tracking = false };
+
+        WaitFor(DriftPhase.Failed);
+        Ended();
+    }
+
+    [Fact]
+    public void A_question_left_waiting_asks_again_with_a_fresh_target()
+    {
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        _mount.Mount = _mount.Mount! with { SiderealHours = 7.5 };
+
+        Service.Confirm();
+        Until(() => Service.Read() is { Phase: DriftPhase.AwaitingConfirm, Note: DriftNote.TargetMoved }, "the second question");
+        Service.Read().Target!.Target.RightAscensionHours.ShouldBe(7.5);
+        _mount.Slews.ShouldBeEmpty();
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        _mount.Slews.ShouldBe([new EquatorialCoordinates(7.5, 10)]);
+    }
+
+    [Fact]
+    public void Measuring_again_long_after_slews_to_a_fresh_star_first()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        _mount.Mount = _mount.Mount! with { SiderealHours = 7.5 };
+
+        Service.MeasureAgain();
+        Until(() => Service.Read() is { Phase: DriftPhase.AwaitingConfirm, Note: DriftNote.TargetMoved }, "the question");
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        _mount.Slews.Count.ShouldBe(2);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+    }
+
+    [Fact]
+    public void PHD2_is_stopped_before_the_mount_slews()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        _world.Made().ShouldContain("stop_capture");
+    }
+
+    [Fact]
+    public void PHD2_sending_no_frames_pauses_the_stage_until_they_come()
+    {
+        _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(150) };
+        Measuring();
+
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(DriftNote.NoFrames);
+
+        _fast = _fast with { NoFramesLimit = TimeSpan.FromSeconds(30) };
+        Guide.Emit(new PhdSample(_clock, 0, 0));
+        Until(() => Service.Read().Samples.Count > 0 || Service.Read().Note == DriftNote.NoFrames, "the resume");
+    }
+
+    [Fact]
+    public void A_reconnection_that_fails_half_way_leaves_nothing_listening()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        _world.AppState = "Stopped";
+        _world.FailFinds = 3; // every try of the first reconnection
+
+        Guide.Drop();
+        WaitFor(DriftPhase.Paused);
+        Until(() => Service.Read().Phase == DriftPhase.Measuring, "the second reconnection");
+
+        _world.Guides.Count.ShouldBeGreaterThanOrEqualTo(3);
+        _world.Guides.SkipLast(1).ShouldAllBe(g => g.Disposed);
     }
 }
