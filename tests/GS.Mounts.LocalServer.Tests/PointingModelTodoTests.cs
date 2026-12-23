@@ -201,8 +201,20 @@ public sealed class PointingModelTodoTests
         css.ShouldContain(".pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }");
         css.ShouldContain(".pm-todo { color: var(--yellow); }");
         // The card's words are in the normal colour: nothing greyed that is there to be read.
-        css.ShouldContain(".pointing-card :is(h4, th, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }");
+        css.ShouldContain(".pointing-card :is(h4, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }");
         css.ShouldContain(".pm-result :is(h4, p, li, span) { font-family: var(--font); font-size: 1rem;");
+    }
+
+    // Each button's help is about that button: Pole adjusted has its own.
+    [Fact]
+    public async Task The_new_sync_series_help_does_not_explain_pole_adjusted()
+    {
+        await using var provider = Services();
+        var help = provider.GetRequiredService<IStringLocalizer<Strings>>()["PmHelpButtons"].Value;
+
+        help.ShouldStartWith("New sync series: if the mount has been physically moved");
+        help.ShouldNotContain("Pole adjusted");
+        help.ShouldContain("It starts a new series in this model");
     }
 
     [Fact]

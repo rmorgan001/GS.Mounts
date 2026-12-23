@@ -1356,7 +1356,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 /* Named with its card and its element, so that the dashboard's rule for every section does not win. */
 .pointing-card section.pm-result { border: 1px solid var(--yellow); border-left-width: 5px; }
 .pm-todo { color: var(--yellow); }
-.pointing-card :is(h4, th, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }
+.pointing-card :is(h4, .pm-polar.none, .pm-assumption, .pm-nomove, .pm-saved, .hist-help, .hist-range) { color: var(--moon); opacity: 1; }
 .pm-result > p { margin: 4px 0; }
 .pm-actions { margin-bottom: 8px; }
 .pm-actions button { min-height: 2.75rem; }
