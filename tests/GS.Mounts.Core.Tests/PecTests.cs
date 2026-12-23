@@ -186,6 +186,89 @@ public sealed class PecTests
         playback.State.Active.ShouldBeFalse();
     }
 
+    // A playback on a fake mount that keeps what it reports for the session log.
+    private static (PecPlaybackController Playback, FakeMount Mount, List<(string Message, bool Warning)> Said, Action<int> Looks) Reporting()
+    {
+        var model = PecCurveFitter.ToModel(PecCurveFitter.Fit(Captured(2)), "t", DateTime.UtcNow, "Test", Period,
+            51_200, 0, 1, 2);
+        var time = new FakeTimeProvider();
+        var mount = new FakeMount { Steps = 12_800 };
+        var said = new List<(string, bool)>();
+        var playback = new PecPlaybackController(mount, model, time) { Report = (message, warning) => said.Add((message, warning)) };
+        return (playback, mount, said, count =>
+        {
+            for (var i = 0; i < count; i++)
+            {
+                time.Advance(TimeSpan.FromSeconds(0.25));
+                // On along the worm, so that the correction changes and is sent.
+                mount.Steps += 500;
+                playback.Step();
+            }
+        });
+    }
+
+    [Fact]
+    public void A_failing_look_is_reported_once_and_so_is_its_recovery()
+    {
+        var (playback, mount, said, looks) = Reporting();
+        looks(40);
+        said.ShouldBeEmpty();
+
+        mount.Limit = 0;
+        looks(40);
+        said.Count.ShouldBe(1, string.Join(" | ", said));
+        said[0].Warning.ShouldBeTrue();
+        said[0].Message.ShouldStartWith("PEC playback cannot correct: ");
+
+        // One good look among bad ones is not a recovery.
+        mount.Limit = double.MaxValue;
+        looks(1);
+        mount.Limit = 0;
+        looks(4);
+        said.Count.ShouldBe(1, string.Join(" | ", said));
+
+        mount.Limit = double.MaxValue;
+        looks(PecPlaybackController.GoodLooksToRecover);
+        said.Count.ShouldBe(2, string.Join(" | ", said));
+        said[1].Warning.ShouldBeFalse();
+        said[1].Message.ShouldStartWith("PEC playback correcting again after ");
+        playback.Summary.FailedLooks.ShouldBeGreaterThan(30);
+    }
+
+    [Fact]
+    public void Standing_aside_is_reported_with_why_and_so_is_coming_back()
+    {
+        var (playback, mount, said, looks) = Reporting();
+        looks(40);
+
+        mount.Slewing = true;
+        looks(10);
+        said.Select(s => s.Message).ShouldBe(["PEC playback paused: the mount is slewing"]);
+        mount.Slewing = false;
+        looks(10);
+
+        said.Select(s => s.Message).ShouldBe(["PEC playback paused: the mount is slewing", "PEC playback correcting again"]);
+        playback.Summary.Pauses.ShouldBe(1);
+    }
+
+    [Fact]
+    public void What_was_played_is_summed_up()
+    {
+        var (playback, mount, _, looks) = Reporting();
+        for (var turn = 0; turn < 3 * 4; turn++)
+        {
+            mount.Steps = turn * 12_800;
+            looks(4);
+        }
+
+        var summary = playback.Summary;
+        summary.Turns.ShouldBe(playback.State.Cycles);
+        summary.Turns.ShouldBeGreaterThan(1);
+        summary.LargestCorrection.ShouldBeGreaterThan(0);
+        summary.Pauses.ShouldBe(0);
+        summary.FailedLooks.ShouldBe(0);
+    }
+
     [Fact]
     public void Gain_and_shift_are_kept_in_range()
     {
@@ -377,7 +460,7 @@ public sealed class PecTests
         public bool Slewing { get; set; }
         public long GetRaMotorSteps() => Steps;
         /// <summary>The most a mount takes, as the pointing layer's; refused above it, as it does.</summary>
-        public double Limit { get; init; } = double.MaxValue;
+        public double Limit { get; set; } = double.MaxValue;
         public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec) =>
             Rate = Math.Abs(arcsecPerSec) > Limit ? throw new ArgumentOutOfRangeException(nameof(arcsecPerSec)) : arcsecPerSec;
         public bool IsTracking => true;

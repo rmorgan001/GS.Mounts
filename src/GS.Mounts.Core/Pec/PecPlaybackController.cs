@@ -25,6 +25,14 @@ namespace GS.Mounts.Core.Pec;
 public readonly record struct PecPlaybackState(
     bool Running, bool Active, double? Phase, double CorrectionArcsecondsPerSecond, long Cycles, string? Problem);
 
+/// <summary>What a playback did, for the session log.</summary>
+/// <param name="Ran">How long since it started.</param>
+/// <param name="Turns">Whole worm turns played.</param>
+/// <param name="LargestCorrection">The most added to or taken from tracking, arcseconds a second.</param>
+/// <param name="Pauses">Times it stood aside for a slew or stopped tracking.</param>
+/// <param name="FailedLooks">Looks on which it could not read the mount or send the correction.</param>
+public readonly record struct PecPlaybackSummary(TimeSpan Ran, long Turns, double LargestCorrection, int Pauses, long FailedLooks);
+
 /// <summary>
 /// Plays a periodic error curve back: every few hundred milliseconds it finds the worm phase from the motor steps,
 /// works out dE/dt there, and asks the mount to track that much slower, so that the error is taken out as it comes.
@@ -41,6 +49,9 @@ public sealed class PecPlaybackController : IAsyncDisposable
     /// <summary>Seconds over which the correction is brought back after a slew or a pause in tracking.</summary>
     public const double RampSeconds = 5;
 
+    /// <summary>Good looks in a row before a failure is called over, so that one that comes and goes is reported once.</summary>
+    public const int GoodLooksToRecover = 20;
+
     private readonly IPecMount _mount;
     private readonly TimeProvider _time;
     private readonly Lock _gate = new();
@@ -55,6 +66,20 @@ public sealed class PecPlaybackController : IAsyncDisposable
     private double? _lastPhase;
     private long _cycles;
     private long _startTimestamp;
+    // What is reported, on changes only. Touched by the looks alone.
+    private bool _troubled;
+    private int _good, _pauses;
+    private long _failed, _failedBefore;
+    private double _largest;
+    private string? _standing;
+
+    /// <summary>
+    /// Told when a failure starts and ends, and when playback stands aside and comes back: the words, and whether they warn.
+    /// </summary>
+    public Action<string, bool>? Report { get; init; }
+
+    /// <summary>What it has done since it started.</summary>
+    public PecPlaybackSummary Summary => new(_time.GetElapsedTime(_startTimestamp), _cycles, _largest, _pauses, _failed);
 
     /// <summary>Plays a model on a mount.</summary>
     public PecPlaybackController(IPecMount mount, PecModel model, TimeProvider? time = null)
@@ -112,6 +137,7 @@ public sealed class PecPlaybackController : IAsyncDisposable
             if (_stop is not null) return;
             _stop = new CancellationTokenSource();
             (_cycles, _lastPhase, _resumedAt, _sent) = (0, null, null, 0);
+            (_troubled, _good, _pauses, _failed, _failedBefore, _largest, _standing) = (false, 0, 0, 0, 0, 0, null);
             _startTimestamp = _time.GetTimestamp();
             _state = new PecPlaybackState(true, false, null, 0, 0, null);
             var token = _stop.Token;
@@ -162,7 +188,10 @@ public sealed class PecPlaybackController : IAsyncDisposable
             {
                 _resumedAt = null;
                 // A slew sets its own rates; nothing is sent while it runs, and none is owed afterwards.
+                var why = _mount.IsSlewing ? "the mount is slewing" : "the mount is not tracking";
                 if (_sent != 0) Send(0);
+                Worked();
+                Stand(why);
                 Publish(false, phase, null);
                 return;
             }
@@ -175,12 +204,48 @@ public sealed class PecPlaybackController : IAsyncDisposable
             var correction = Math.Clamp(-gain * ramp * model.Rate(phase + lead + shift / 360),
                 -Pointing.PointingLayer.MaximumPecRate, Pointing.PointingLayer.MaximumPecRate);
             if (Math.Abs(correction - _sent) >= MinimumChange || (correction == 0 && _sent != 0)) Send(correction);
+            _largest = Math.Max(_largest, Math.Abs(_sent));
+            Worked();
+            Stand(null);
             Publish(true, phase, null);
         }
         catch (Exception e)
         {
             Publish(false, null, e.Message);
+            Failed(e.Message);
         }
+    }
+
+    // A failure is reported when it starts, not on every look that finds it still there.
+    private void Failed(string why)
+    {
+        _good = 0;
+        _failed++;
+        if (_troubled) return;
+        (_troubled, _failedBefore) = (true, _failed - 1);
+        Report?.Invoke($"PEC playback cannot correct: {why}", true);
+    }
+
+    private void Worked()
+    {
+        if (!_troubled || ++_good < GoodLooksToRecover) return;
+        _troubled = false;
+        Report?.Invoke($"PEC playback correcting again after {_failed - _failedBefore} failed looks", false);
+    }
+
+    // Why it stands aside, or null while it corrects.
+    private void Stand(string? why)
+    {
+        if (why is not null && _standing is null)
+        {
+            _pauses++;
+            Report?.Invoke($"PEC playback paused: {why}", false);
+        }
+        else if (why is null && _standing is not null)
+        {
+            Report?.Invoke("PEC playback correcting again", false);
+        }
+        _standing = why;
     }
 
     private void CountCycles(double phase, int direction)

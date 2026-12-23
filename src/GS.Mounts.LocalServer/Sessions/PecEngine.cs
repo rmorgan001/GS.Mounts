@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Text.Json;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
@@ -229,6 +230,7 @@ public sealed class PecEngine : IDisposable
         var mount = _session.Mount;
         _session.RequireNotHeld();
         StopPlayback();
+        string about;
         lock (_gate)
         {
             if (_capture is not null) throw new InvalidOperationException("A capture is already under way");
@@ -260,10 +262,12 @@ public sealed class PecEngine : IDisposable
                 TargetTurns = turns, ResyncOf = resyncOf
             };
             if (!tonight && resyncOf is null) Settle(s => s with { CaptureCycles = cycles });
+            about = string.Create(CultureInfo.InvariantCulture,
+                $"worm {worm.StepsPerCycle:0} steps, {worm.Period:0.0} s (from the {(_wormSource == PecWormSource.Setting ? "worm period setting" : "mount")}); declination {snapshot.RaDec.DeclinationDegrees:0.0}°");
         }
         Log(resyncOf is not null
-            ? $"PEC resync of {resyncOf} started: {turns:0.#} worm turn from {source}"
-            : $"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}");
+            ? $"PEC resync of {resyncOf} started: {turns:0.#} worm turn from {source}; {about}"
+            : $"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}; {about}");
     }
 
     /// <summary>A capture or resync is gathering now.</summary>
@@ -461,15 +465,17 @@ public sealed class PecEngine : IDisposable
             _playback = new PecPlaybackController(
                 new SessionMount(_session, mount, () => Settings.StepOffset), model, _services.Time)
             {
-                Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees
+                Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees,
+                Report = (message, warning) => Log(warning ? MonitorType.Warning : MonitorType.Information, message)
             };
+            // Said before it starts, so that nothing it reports comes first.
+            Log(string.Create(CultureInfo.InvariantCulture,
+                $"PEC playback started{(evenIfOutOfSync ? ", though the curve may be out of step: the owner chose to" : "")}: curve {model.Name}, gain {pec.Gain:0.00}, phase shift {pec.PhaseShiftDegrees:+0.0;-0.0;0.0}°, worm {model.StepsPerWormCycle:0} steps, step offset {pec.StepOffset}"));
             _playback.Start();
             _playingOn = mount;
             ResetTrace();
         }
         Reissue(mount);
-        Log(evenIfOutOfSync ? "PEC playback started, though the curve may be out of step: the owner chose to"
-            : "PEC playback started");
     }
 
     /// <summary>How much of the curve playback corrects.</summary>
@@ -517,7 +523,9 @@ public sealed class PecEngine : IDisposable
         if (playback is null) return;
         // Waits for the loop, which takes the correction away as it ends.
         playback.StopAsync().Wait(TimeSpan.FromSeconds(5));
-        Log("PEC playback stopped");
+        var did = playback.Summary;
+        Log(string.Create(CultureInfo.InvariantCulture,
+            $"PEC playback stopped after {did.Ran.TotalMinutes:0.0} min: {did.Turns} worm turns, largest correction {did.LargestCorrection:0.000}″/s, paused {did.Pauses} times, {did.FailedLooks} failed looks"));
         // A playback stopped because its mount has gone leaves nothing to send to.
         if (reissue && mount is not null && ReferenceEquals(mount, _session.ActiveOrNull)) Reissue(mount);
     }
@@ -778,6 +786,13 @@ public sealed class PecEngine : IDisposable
 
     private void End(PecCaptureStage stage, string? message, string? model)
     {
+        // However it ended, how far it got.
+        if (_capture is { } ended)
+        {
+            var turned = ended.Positions.Count > 0 ? Math.Abs(ended.Positions[^1].Cycles - ended.Base.Cycles) : 0;
+            Log(string.Create(CultureInfo.InvariantCulture,
+                $"PEC {(ended.ResyncOf is null ? "capture" : "resync")} summary: {message ?? "curve made"}; {ended.Samples.Count} samples, {turned:0.00} of {ended.Turns:0.#} turns, {_services.Time.GetElapsedTime(ended.Started).TotalSeconds:0} s"));
+        }
         _captureState = _captureState with { Stage = stage, Message = message, ModelName = model };
         _capture = null;
     }

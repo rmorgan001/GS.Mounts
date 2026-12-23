@@ -15,6 +15,7 @@
  */
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
@@ -167,6 +168,38 @@ public sealed class PecResyncEngineTests : IDisposable
         session.Command(layer => layer.ReSyncToHome());
         Wait(() => pec.Read().OutOfSync, "the ReSync to be seen");
         pec.Read().Selected!.Name.ShouldBe(name);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void The_session_log_says_what_was_captured_and_what_is_playing_and_what_it_did()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Capture(pec);
+        Quiet(pec);
+        pec.SetPlayback(true);
+        Wait(() => pec.Read().Playback.Active, "playback to correct");
+        Quiet(pec);
+
+        var said = _h.Monitor.Entries.Select(e => e.Message).Where(m => m.StartsWith("PEC")).ToList();
+        var log = string.Join(Environment.NewLine, said);
+        said.ShouldContain(m => Regex.IsMatch(m, @"^PEC capture started: 1 worm turns from Simulator; worm \d+ steps, [\d.]+ s \(from the (mount|worm period setting)\); declination -?[\d.]+°$"), log);
+        said.ShouldContain(m => Regex.IsMatch(m, @"^PEC capture summary: curve made; \d+ samples, [\d.]+ of 1 turns, \d+ s$"), log);
+        said.ShouldContain(m => Regex.IsMatch(m, $@"^PEC playback started: curve {Regex.Escape(name)}, gain [\d.]+, phase shift [+-]?[\d.]+°, worm \d+ steps, step offset -?\d+$"), log);
+        said.ShouldContain(m => Regex.IsMatch(m, @"^PEC playback stopped after [\d.]+ min: \d+ worm turns, largest correction [\d.]+″/s, paused \d+ times, \d+ failed looks$"), log);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_capture_that_ends_without_a_curve_says_how_far_it_got()
+    {
+        var pec = ConnectAndTrack(out _);
+        pec.StartCapture(PecSource.Simulator, 1);
+        Thread.Sleep(2000);
+        pec.StopCapture();
+
+        _h.Monitor.Entries.Select(e => e.Message)
+            .ShouldContain(m => Regex.IsMatch(m, @"^PEC capture summary: Stopped; \d+ samples, [\d.]+ of 1 turns, \d+ s$"));
     }
 
     [Fact]
