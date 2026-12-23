@@ -21,6 +21,7 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 - If it owned a moving axis, that axis is stopped at once, as when an owner disconnects, raising `slot{n}.watchdog.moveaxis` (Critical) worded "NINA exited".
 - Its entry is dropped, so its last call, and any call that was in progress when it died, no longer count as activity.
 - An Info alert `slot{n}.watchdog.exited` names the program.
+- If the mount is left tracking or moving (not parked), a Warning `slot{n}.watchdog.exitedtracking` also says so, in the **Faults** phone group (the owner's choice, Dec 22). Rule 2 counts any client's call, so another program that keeps calling would hide this one; nothing is done to the mount, since that program may be at work.
 - It is **not** a disconnect: the mount stays connected and tracking, and Rule 2 still parks it after the gone-time. Closing the mount belongs to a client's own disconnect, and a crash is not one.
 
 **Identifying the program.** The first call from a client instance reads the caller's process id once and stores it on the entry, with the process's name and start time (read through a limited-query handle). Later calls only read the stored value, so the call path gains no system call. The start time guards against a reused process id. A process id that cannot be read (the caller is not on this computer, or Windows does not say) or a process that cannot be opened (an elevated client under a non-elevated server) is logged once for that instance and left unwatched; Rules 1 and 2 still cover it. Several instances in one program share one id and go together.
@@ -76,6 +77,7 @@ The validator checks the ranges. **Park** is offered only when the slot has a pa
 | `slot{n}.watchdog.gone` | Critical | Event | Rule 2 parked, stopped tracking, or found every client gone (Alert only) |
 | `slot{n}.watchdog.failed` | Critical | Event | A watchdog park or stop did not complete |
 | `slot{n}.watchdog.exited` | Info | Event | Rule 3: a client's program exited (names it, and whether an axis was stopped) |
+| `slot{n}.watchdog.exitedtracking` | Warning | Event | Rule 3: a client's program exited and the mount is still tracking or moving |
 
 The first four are in the phone alerts' **Faults** group (my call), so they reach the phone with the owner's channels; Critical goes to every channel that is on. `exited` is in no phone group: a program closing normally would be noise on the phone, and a stopped axis already raises `moveaxis`. Messages name the client and the time: "GS Mount 1 · MoveAxis stopped: NINA made no call for 10 s (axis 1 at 2.0°/s)". A client whose program is not known (process lookup off or failed) is named "A client" with its instance number.
 

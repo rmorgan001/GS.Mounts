@@ -74,6 +74,7 @@ public static class AlertCatalog
         new("slot{n}.watchdog.gone", AlertSeverity.Critical, Event, None),
         new("slot{n}.watchdog.failed", AlertSeverity.Critical, Event, None),
         new("slot{n}.watchdog.exited", AlertSeverity.Info, Event, None),
+        new("slot{n}.watchdog.exitedtracking", AlertSeverity.Warning, Event, None),
         new("slot{n}.slew", AlertSeverity.Error, Event, Amber),
         new("slot{n}.pulse.rejected", AlertSeverity.Warning, Event, Amber),
         new("slot{n}.device.errors", AlertSeverity.Warning, Event, Amber),
@@ -197,6 +198,8 @@ public static class AlertCatalog
     public static string WatchdogFailed(int slot) => $"slot{slot}.watchdog.failed";
     /// <summary>The key: a client's program has exited.</summary>
     public static string WatchdogExited(int slot) => $"slot{slot}.watchdog.exited";
+    /// <summary>The key: a client's program exited and left the mount tracking or moving.</summary>
+    public static string WatchdogExitedTracking(int slot) => $"slot{slot}.watchdog.exitedtracking";
     /// <summary>A phone alert channel cannot send, or is near its allowance.</summary>
     public static string Phone(string name) => $"server.phone.{name}";
 

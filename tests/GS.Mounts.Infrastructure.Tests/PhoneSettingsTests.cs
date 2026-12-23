@@ -28,6 +28,7 @@ public sealed class PhoneSettingsTests : IDisposable
     [InlineData("slot2.watchdog.gone", AlertGroup.Faults)]
     [InlineData("slot2.watchdog.failed", AlertGroup.Faults)]
     [InlineData("slot2.watchdog.exited", null)]
+    [InlineData("slot2.watchdog.exitedtracking", AlertGroup.Faults)]
     [InlineData("slot2.link", AlertGroup.LinkLost)]
     [InlineData("slot2.fault.Link", AlertGroup.LinkLost)]
     [InlineData("slot2.connect", AlertGroup.LinkLost)]

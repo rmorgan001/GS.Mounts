@@ -37,6 +37,7 @@ public static class AlertGroups
         (AlertGroup.Faults, "slot{n}.slew"),
         (AlertGroup.Faults, "slot{n}.watchdog.moveaxis"), (AlertGroup.Faults, "slot{n}.watchdog.warn"),
         (AlertGroup.Faults, "slot{n}.watchdog.gone"), (AlertGroup.Faults, "slot{n}.watchdog.failed"),
+        (AlertGroup.Faults, "slot{n}.watchdog.exitedtracking"),
         (AlertGroup.LinkLost, "slot{n}.link"), (AlertGroup.LinkLost, "slot{n}.fault.Link"),
         (AlertGroup.LinkLost, "slot{n}.connect"),
         (AlertGroup.ParkDone, "slot{n}.park.done"),

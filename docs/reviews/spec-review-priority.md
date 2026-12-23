@@ -48,7 +48,7 @@ From the review of 2026-12-22. Not yet confirmed one by one.
 
 From the review of 2026-12-22, by reading the code. Not yet confirmed one by one.
 
-1. **High:** one program that keeps calling hides another that has crashed, so the mount is never parked.
+1. *Told, 2026-12-22.* One program that keeps calling hides another that has crashed, so the mount is never parked. The owner chose a phone warning, not a park: a crashed program now raises one while the mount is left going. A program that hangs without exiting is still not caught.
 2. *Fixed 2026-12-22.* It could park with no warning, after a long PEC capture or when the time was shortened in Setup.
 3. *Fixed 2026-12-22.* **Keep going** did nothing when "Using the web pages counts" was unticked.
 4. *Fixed 2026-12-22.* A hand control page left open held off the park. It now shows the warning with **Keep going** instead.

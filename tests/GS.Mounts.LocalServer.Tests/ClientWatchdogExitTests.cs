@@ -119,6 +119,54 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Target.Calls.ShouldNotContain("stop tracking");
     }
 
+    // The one case Rule 2 cannot see: the program that was doing the work is gone and another goes on calling.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void A_program_that_exits_while_the_mount_is_left_going_is_a_warning_for_the_phone(bool tracking, bool moving)
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = tracking;
+        _r.Target.Moving = moving;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+
+        var warning = _r.Open(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
+        warning.Severity.ShouldBe(AlertSeverity.Warning);
+        warning.Count.ShouldBe(1);
+        warning.Message.ShouldContain("NINA exited");
+        warning.Message.ShouldContain("not parked while another program keeps calling");
+        _r.Target.Calls.ShouldBeEmpty("it only tells: the other program may be at work");
+    }
+
+    [Fact]
+    public void With_no_other_program_left_the_warning_does_not_speak_of_one()
+    {
+        Client(7);
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Open(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem().Message.ShouldNotContain("another program");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_exit_that_leaves_the_mount_parked_or_still_is_not_for_the_phone(bool parked)
+    {
+        Client(7);
+        _r.Target.Parked = parked;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        _r.Open(AlertCatalog.WatchdogExitedTracking(1)).ShouldBeEmpty();
+    }
+
     [Fact]
     public void A_reused_process_id_is_the_exit_of_the_program_that_had_it()
     {

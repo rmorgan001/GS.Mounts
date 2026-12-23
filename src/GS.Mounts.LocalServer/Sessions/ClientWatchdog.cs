@@ -306,6 +306,20 @@ public sealed class ClientWatchdog : IDisposable
         Raise(AlertCatalog.WatchdogExited(_slot),
             $"{_slotName()} · {Names(exited.Distinct().ToList())} exited"
             + (stopping ? "; the axis it was moving is being stopped" : ""), AlertSeverity.Info);
+        TellIfLeftGoing(Names(exited.Distinct().ToList()), stopping);
+    }
+
+    // The program doing the work may be the one that has gone, and another that goes on calling keeps Rule 2 from ever
+    // acting. Nothing is done to the mount, since the other may be at work: the owner is told, on the phone too.
+    private void TellIfLeftGoing(string names, bool stopping)
+    {
+        // A move that is being stopped is not the mount left moving.
+        var tracking = _target.Tracking;
+        if (_target.Parked || !(tracking || (_target.Moving && !stopping))) return;
+        var others = _clients.Snapshot().Any(c => _clients.Contains(c.Client));
+        Raise(AlertCatalog.WatchdogExitedTracking(_slot),
+            $"{_slotName()} · {names} exited and the mount is still {(tracking ? "tracking" : "moving")}"
+            + (others ? "; it is not parked while another program keeps calling" : ""), AlertSeverity.Warning);
     }
 
     // "NINA", "NINA and PHD2", "NINA, PHD2 and SGP".
