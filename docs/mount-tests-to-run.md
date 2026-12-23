@@ -1,0 +1,33 @@
+# Tests to run on the mount
+
+Saved 2026-12-22 to do later. These need the real mount; the automatic tests cannot cover them.
+
+## Points: a sync run
+
+1. Check that NINA, or whatever you sync from, sends the same kind of coordinates as the mount's setting
+   (Topocentric). The card cannot tell, and a mismatch can show a false polar error of about 9′.
+2. Press **New sync series**.
+3. Take 12 syncs: both sides of the pier, at least 4 hours of sky, at least 40° of declination, with one
+   within 20° of the celestial equator.
+4. After the first 4 or more, ask Claude to read the session log. Each `measurement` line should show
+   `coast=` of a few arcseconds, and the RA error should no longer grow by about 5″ a sync.
+
+## Points: the direction to move
+
+- When the card says which way to move the polar axis, turn that way, press **Pole adjusted** and sync again.
+  The polar error should be smaller. The east–west figure is measured on the sky, so at 28° latitude the
+  adjuster has to turn about 14% more than the figure.
+
+## PEC with PHD2
+
+- Untick **Reverse PHD2's right ascension** if it is ticked, and capture a new curve. With it playing, the RA
+  error should get smaller, not larger. The direction has not been checked on a mount.
+
+## Client watchdog
+
+1. Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
+2. Start a move from NINA and suspend its process: the axis stops at the timeout.
+3. Leave the mount tracking with NINA connected but idle: a warning at 25 minutes, a park at 30.
+4. The same, but press **Keep going** at 27 minutes: no park.
+
+Closing NINA normally stops the mount without parking it. That is a known, open finding.
