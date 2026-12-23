@@ -523,6 +523,33 @@ public sealed class MonitorTests : IDisposable
         entry.Message.ShouldContain("boom");
     }
 
+    // Blazor does not end its pages when the web server stops: one that redraws afterwards and wants a service fails.
+    [Fact]
+    public void A_page_that_cannot_redraw_once_the_server_is_closing_is_a_note_not_an_error()
+    {
+        var monitor = Open(Everything);
+        var provider = new MonitorLoggerProvider(monitor);
+        using (var factory = LoggerFactory.Create(b => b.AddProvider(provider)))
+        {
+            var log = factory.CreateLogger("Microsoft.AspNetCore.Components.Server.Circuits.CircuitHost");
+            var gone = new ObjectDisposedException("IServiceProvider");
+            log.LogError(gone, "while serving");
+            provider.Closing();
+            log.LogWarning(gone, "rendering");
+            log.LogError(gone, "in circuit");
+            log.LogError(new ObjectDisposedException("Telescope"), "something else gone");
+            log.LogError(new InvalidOperationException("boom"), "something else wrong");
+        }
+
+        monitor.Dispose();
+
+        var entries = monitor.Recent().ToList();
+        entries.Select(e => e.Type).ShouldBe(
+            [MonitorType.Error, MonitorType.Information, MonitorType.Information, MonitorType.Error, MonitorType.Error]);
+        entries[2].Message.ShouldBe("A page could not redraw while the server was closing");
+        entries[2].Method.ShouldBe("CircuitHost");
+    }
+
     [Fact]
     public void The_log_names_the_program_and_its_version_as_GSServer_s_does()
     {

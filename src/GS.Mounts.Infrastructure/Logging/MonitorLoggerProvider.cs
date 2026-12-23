@@ -21,8 +21,16 @@ namespace GS.Mounts.Infrastructure.Logging;
 /// <summary>Brings standard .NET log messages, including the web server's, into the monitor.</summary>
 public sealed class MonitorLoggerProvider(IMonitor monitor) : ILoggerProvider
 {
+    private volatile bool _closing;
+
     /// <inheritdoc />
-    public ILogger CreateLogger(string categoryName) => new Logger(monitor, categoryName);
+    public ILogger CreateLogger(string categoryName) => new Logger(this, monitor, categoryName);
+
+    /// <summary>
+    /// Told as the web server stops. Blazor does not end its pages then, so one may still redraw for a moment and fail for
+    /// want of the server's services. Nothing is wrong: from now that failure is written as a note.
+    /// </summary>
+    public void Closing() => _closing = true;
 
     /// <inheritdoc />
     public void Dispose()
@@ -30,7 +38,7 @@ public sealed class MonitorLoggerProvider(IMonitor monitor) : ILoggerProvider
         // The monitor belongs to its creator.
     }
 
-    private sealed class Logger(IMonitor monitor, string category) : ILogger
+    private sealed class Logger(MonitorLoggerProvider provider, IMonitor monitor, string category) : ILogger
     {
         private readonly MonitorDevice _device =
             category.StartsWith("GS.Mounts.WebUI", StringComparison.Ordinal) ? MonitorDevice.Ui : MonitorDevice.Server;
@@ -45,6 +53,13 @@ public sealed class MonitorLoggerProvider(IMonitor monitor) : ILoggerProvider
             Func<TState, Exception?, string> formatter)
         {
             if (!IsEnabled(logLevel)) return;
+            if (provider._closing && exception is ObjectDisposedException { ObjectName: nameof(IServiceProvider) })
+            {
+                monitor.Log(_device, MonitorCategory.Server, MonitorType.Information, 0,
+                    "A page could not redraw while the server was closing", _source);
+                return;
+            }
+
             var message = formatter(state, exception);
             if (exception is not null) message += " " + exception;
             monitor.Log(_device, MonitorCategory.Server, TypeOf(logLevel), 0, message, _source);

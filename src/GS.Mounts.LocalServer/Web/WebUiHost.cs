@@ -37,10 +37,12 @@ public sealed class WebUiHost : IAsyncDisposable
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(3);
 
     private readonly WebApplication _app;
+    private readonly MonitorLoggerProvider _log;
 
-    private WebUiHost(WebApplication app, Uri address, Uri? httpsAddress)
+    private WebUiHost(WebApplication app, MonitorLoggerProvider log, Uri address, Uri? httpsAddress)
     {
         _app = app;
+        _log = log;
         Address = address;
         HttpsAddress = httpsAddress;
     }
@@ -71,7 +73,8 @@ public sealed class WebUiHost : IAsyncDisposable
         // A build that has not been published finds the pages' files through a manifest.
         StaticWebAssetsLoader.UseStaticWebAssets(builder.Environment, builder.Configuration);
         builder.Logging.ClearProviders();
-        builder.Logging.AddProvider(new MonitorLoggerProvider(monitor));
+        var log = new MonitorLoggerProvider(monitor);
+        builder.Logging.AddProvider(log);
         // Otherwise every file a page asks for is logged.
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         // Listening on this computer is not enough: a page elsewhere can give its own name this address.
@@ -164,7 +167,7 @@ public sealed class WebUiHost : IAsyncDisposable
             return uri.Uri;
         }
         var secureAddress = addresses.FirstOrDefault(a => a.StartsWith("https:", StringComparison.OrdinalIgnoreCase));
-        return new WebUiHost(app, Own(addresses.First(a => !a.StartsWith("https:", StringComparison.OrdinalIgnoreCase))),
+        return new WebUiHost(app, log, Own(addresses.First(a => !a.StartsWith("https:", StringComparison.OrdinalIgnoreCase))),
             secureAddress is null ? null : Own(secureAddress));
     }
 
@@ -172,6 +175,7 @@ public sealed class WebUiHost : IAsyncDisposable
     {
         // An open browser must not hold up the server's exit.
         using var timeout = new CancellationTokenSource(StopTimeout);
+        _log.Closing();
         await _app.StopAsync(timeout.Token).ConfigureAwait(false);
         await _app.DisposeAsync().ConfigureAwait(false);
     }

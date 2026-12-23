@@ -29,6 +29,18 @@ public sealed class SectionContentTests
     /// stopped was logged as an error. (The title's section is given the same content each time, and is kept.)
     /// </summary>
     [Fact]
+    public void The_web_server_says_it_is_closing_before_it_stops()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var host = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.LocalServer", "Web", "WebUiHost.cs"));
+
+        var closing = host.IndexOf("_log.Closing();", StringComparison.Ordinal);
+        closing.ShouldBeGreaterThan(0);
+        closing.ShouldBeLessThan(host.IndexOf("await _app.StopAsync(timeout.Token)", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Nothing_placed_in_a_section_asks_for_a_service()
     {
         var root = AppContext.BaseDirectory;
