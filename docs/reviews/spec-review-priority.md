@@ -14,9 +14,9 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings fixed, not yet run on a mount; see below |
-| 7 | `settings.md` | Every other feature reads them | Not started |
-| 8 | `mount-import.md` | Can overwrite a mount's settings | Not started |
-| 9 | `gsserver-import.md` | Brings in settings from another program | Not started |
+| 7 | `settings.md` | Every other feature reads them | Reviewed 2026-12-23. Findings open; see below |
+| 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed 2026-12-23. Findings open; see below |
+| 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed 2026-12-23. Findings open; see below |
 | 10 | `update-check.md` | Fetches from outside | Not started |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Not started |
@@ -26,6 +26,71 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 16 | `mount-gauges.md` | Display | Not started |
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
+
+## Settings findings, open
+
+From the review of 2026-12-23, by a higher model, run on a scratch copy with the simulator. Nothing on a mount.
+
+High:
+
+1. A stale "parked" flag makes the next connection write the park position into the axis counters. It goes stale when
+   the save on unpark fails (settings.json held by another program), when the driver is changed in Setup, when the
+   settings are read-only, and after recovery from the one-save-older `.bak`. The connection or mount type likewise, by
+   reading.
+2. settings.json missing with `.bak` present is read as a new install, with no warning; two saves later the good `.bak`
+   is gone. The spec allows it, so it changes too.
+3. A second browser tab's Save puts back every box as that tab loaded it, live on a connected mount: horizon limit,
+   flip angles, solar rate.
+
+Medium: park and home positions are not range-checked (a park of 450° turned a simulator most of a turn); one driver
+value of the wrong type drops all the driver's settings, mount type included; server settings lose updates between
+tabs; a file briefly unreadable at start gives defaults and read-only for the session, and Setup still says it saved;
+several values saved while connected wait for the next connection and nothing says so.
+
+Low: settings wait for a slew to end; a negative driver version puts every slot on defaults; the PEC step offset and a
+last Documents snapshot can be lost at shutdown; baud is only checked to be above zero.
+
+## Mount import findings, open
+
+From the review of 2026-12-23, by a higher model, at the service level. Until fixed, do not import Park or Limits onto a
+real mount.
+
+High:
+
+1. Park positions are copied as raw axis angles: between drivers or hemispheres the mount can park elsewhere.
+2. The Limits group changes settings its preview and log never show: tracking limit, horizon limits on slews, park at
+   the meridian and horizon limits.
+3. Importing Park deletes the mount's other park positions without saying, and can leave a selected name that is gone.
+4. What is blocked is decided at preview and not checked again at Apply (two tabs).
+
+Medium: a file naming a saved site that matches one here offers no Site group; values missing from a file are imported
+as defaults and ticked; different capitals in `MountType` get round the kind-of-mount block; values not set in the
+source are left as they were, without a note; a change of USB adapter is hidden; another open Setup tab can undo an
+import.
+
+Low: the spec still blocks a shared port, which the code allows on purpose, and gives no "also used by" warning; newer
+driver settings are accepted; Apply with nothing ticked says "Imported."; duplicate park names are accepted; there is
+no undo.
+
+## GS Server import findings, open
+
+From the review of 2026-12-23, by a higher model, on a scratch copy. Until fixed, do not import from GS Server onto a
+real mount. All fixes are in GS.Mounts.
+
+High:
+
+1. Park positions are mirrored if the driver is chosen or changed after the import or its preview.
+2. "Park at horizon" (`HzLimitPark`) comes in as no horizon limit.
+3. Custom gearing is dropped.
+4. A fork in "Left" polar mode imports with no warning; GS.Mounts has no Left mode, so its declination is reversed.
+5. The automatic search looks for `GS.Server.exe_Url_*`; the folder is `_StrongName_*`. The spec says the same.
+
+Medium: the wizard's Finish can undo settings changed elsewhere; it reports guide rates as imported and saves its own;
+it hides rejected values and notes; importing the connection drops the USB adapter unseen; existing park positions are
+deleted unseen; damaged park positions are accepted; factory defaults come in as the user's values.
+
+Low: several fields the app now has are not mapped (pulse minimums, Dec backlash, PPEC); one rejected value takes good
+ones with it; a missing baud becomes 115200, not 9600; an unusable newest version hides older ones.
 
 ## Rate fault test findings, fixed 2026-12-23
 
