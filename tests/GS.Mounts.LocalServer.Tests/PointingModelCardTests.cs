@@ -268,6 +268,19 @@ public sealed class PointingModelCardTests : IDisposable
     }
 
     [Fact]
+    public void The_back_of_the_points_card_has_a_help_button_of_its_own()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var models = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelList.razor"));
+        models.ShouldContain("<PageHelp About=\"@(Text[\"PmModels\"])\" Note=\"@Text[\"PmHelpBack\"]\" />");
+
+        foreach (var language in new[] { "", ".de-DE", ".fr-FR", ".it-IT", ".zh-CN" })
+            File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.Localization", $"Strings{language}.resx"))
+                .ShouldContain("name=\"PmHelpBack\"", Case.Sensitive, language);
+    }
+
+    [Fact]
     public async Task The_polar_tab_has_no_pointing_model_card_while_the_switch_is_off()
     {
         var page = await PolarPage("polar");

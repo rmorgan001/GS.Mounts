@@ -9,7 +9,7 @@
 @* The mount's pointing models, one for each telescope. What is pressed here is done at once, apart from the card's Save and Cancel;
    none of it can move the mount. *@
 <div class="pm-models">
-    <h4>@Text["PmModels"]</h4>
+    <h4>@Text["PmModels"] <PageHelp About="@(Text["PmModels"])" Note="@Text["PmHelpBack"]" /></h4>
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
         <label>@Text["PmModel"]
             <select name="pmModel" @onchange="Choose">
