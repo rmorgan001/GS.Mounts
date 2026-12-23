@@ -1390,8 +1390,6 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-state li { margin: 3px 0; }
 .pm-todo ol { margin: 6px 0 0; padding-left: 1.6em; }
 .pm-todo li { position: relative; margin: 4px 0; }
-.pm-todo li .page-help, .pm-todo li .page-help > details.help-tip { position: static; }
-.pm-todo li .page-help > details.help-tip > p { left: 0; right: 0; width: auto; }
 .pm-required ul { margin: 4px 0 0; padding-left: 1.2em; }
 .pm-required.pm-needs { font-weight: 600; }
 .pm-integrity.uncertain { color: var(--amber, #b8860b); }
@@ -1481,7 +1479,6 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .sky-next { margin: 2px 0; font-weight: 600; }
 /* The card's help buttons sit on the line with what they explain, wherever the card is shown. */
 .pointing-model .page-help { display: inline-block; margin: 0 0 0 8px; }
-.pointing-model .page-help > details.help-tip > p { width: min(22rem, 80vw); }
 .pm-terms caption { text-align: left; }
 .pm-actions a.pm-start { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
 /* The folded sections of figures: one typeface and size throughout, and what is to be noticed is yellow. */
@@ -1531,20 +1528,25 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 /* The back's two halves, each folding away under its heading. The models' help sits in the corner, outside the fold. */
 .pm-section { position: relative; padding: 6px 12px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .pm-section > details > summary { cursor: pointer; }
-.pm-section > .page-help { position: absolute; top: 4px; right: 10px; margin: 0; }
-.pm-section > .page-help > details.help-tip > p { left: auto; right: 0; }
 .pm-section-body { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .pm-model-save .pm-saved { color: var(--mare); font-size: .85rem; }
-/* The models' buttons on one line, each with its help; a help's text opens across the row, so that none runs off the card. */
-.pm-model-buttons, .pm-outliers li, .sky-actions, .pointing-card .face-buttons { position: relative; }
+/* The models' buttons on one line, each with its help. */
 .pm-model-buttons { gap: 8px 14px; align-items: center; }
-.pm-model-buttons .setting-help, .pm-outliers .setting-help, .pointing-card .face-buttons .setting-help { position: static; gap: 4px; }
+.pm-model-buttons .setting-help, .pm-outliers .setting-help, .pointing-card .face-buttons .setting-help { gap: 4px; }
 .pm-model-buttons .setting-help > :first-child, .pm-outliers .setting-help > :first-child, .pointing-card .face-buttons .setting-help > :first-child { flex: none; }
 .pm-model-buttons .setting-help > details.help-tip, .pm-outliers .setting-help > details.help-tip, .sky-actions .setting-help > details.help-tip,
 .pointing-card .face-buttons .setting-help > details.help-tip { margin: 0; }
-.pm-model-buttons .setting-help > details.help-tip > p, .pm-outliers .setting-help > details.help-tip > p, .pointing-card .face-buttons .setting-help > details.help-tip > p { left: 0; right: 0; width: auto; }
-.sky-actions .setting-help { position: static; gap: 4px; }
-.sky-actions .setting-help > details.help-tip > p { left: auto; right: 0; width: min(20rem, 80vw); }
+.sky-actions .setting-help { gap: 4px; }
+/* Every help on the Points card opens the same way: a box just under its ?, of one readable width, inside the card.
+   Nothing between it and the card's face is positioned, so that no row or scrolling table can cut it off; the one at
+   the right-hand edge opens leftwards. */
+.flip-card.polar-flip.pointing-card .face.front { overflow: visible; }
+.pointing-card .face :is(.setting-help, .page-help, .pm-todo li, .pm-section, details.help-tip) { position: static; }
+.pointing-card .face details.help-tip > p { top: auto; bottom: auto; left: 0; right: auto; width: min(34rem, 100%); margin-top: 4px; box-sizing: border-box; }
+.pointing-card .face .pm-section > .page-help details.help-tip > p { left: auto; right: 0; }
+.pointing-card .pm-history h4 details.help-tip > p { white-space: pre-line; }
+.pointing-card .face .pm-section > .page-help { float: right; margin: 0; }
+.pointing-card .hist-scroll { overflow-x: auto; }
 
 /* The pole-star clock card. */
 .pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

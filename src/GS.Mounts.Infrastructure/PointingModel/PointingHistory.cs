@@ -31,10 +31,10 @@ public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTi
     /// <summary>Every measurement of the frame, in the fit or not.</summary>
     public int Syncs { get; init; }
 
-    /// <summary>The series can be copied forward into a new one.</summary>
     /// <summary>The series rated on its own, or null with no syncs in use.</summary>
     public ModelScore? Score { get; init; }
 
+    /// <summary>The series can be copied forward into a new one.</summary>
     public bool CanCopy { get; init; }
 
     /// <summary>The series began before the last reset of the model or change of tube assembly.</summary>

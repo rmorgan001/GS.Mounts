@@ -305,6 +305,18 @@ public sealed class PointingModelTodoTests
         css.ShouldContain(".pointing-card details[open] > summary > h3::after { content: \" \\25BE\"; }");
     }
 
+    // One way for every help on the card: under its ?, one width, and nothing between it and the face that could cut it off.
+    [Fact]
+    public void Every_help_on_the_points_card_opens_the_same_way_and_is_not_cut_off()
+    {
+        var css = Source("wwwroot", "app.css");
+        css.ShouldContain(".pointing-card .face details.help-tip > p { top: auto; bottom: auto; left: 0; right: auto; width: min(34rem, 100%);");
+        css.ShouldContain(".flip-card.polar-flip.pointing-card .face.front { overflow: visible; }");
+        css.ShouldContain(".pointing-card .hist-scroll { overflow-x: auto; }");
+        // Both of the history's wide tables scroll in a box of their own, not the card.
+        System.Text.RegularExpressions.Regex.Matches(Source("Pages", "PointingHistory.razor"), "<div class=\"hist-scroll\">\\s*<table class=\"hist-(frames|compare)\">").Count.ShouldBe(2);
+    }
+
     // The gear that turns a card over turns it back, as Cancel does: Save and Cancel can be a long way down.
     [Fact]
     public async Task The_cards_gear_turns_it_back_and_drops_the_changes()

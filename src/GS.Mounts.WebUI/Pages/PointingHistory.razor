@@ -39,45 +39,47 @@
     }
     <p class="hist-help">@Text["PmHistNote"]</p>
 
-    <h4>@Text["PmHistFrames"] <PageHelp About="@Text["PmHistFrames"]" Note="@Text["HintPmDeleteSeries"]" /></h4>
-    <table class="hist-frames">
-        <thead>
-            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"] <PageHelp About="@Text["PmScoreColumn"]" Note="@Text["PmHelpSeriesScore"]" /></th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th><PageHelp About="@Text["PmCopyForward"]" Note="@Text["PmHelpCopyForward"]" /></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var frame in Frames)
-            {
-                <tr @key="frame.Id" class="@(frame.Current ? "current" : null)">
-                    <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
-                    <td>@frame.Included</td>
-                    <td class="hist-score">@(frame.Score?.ToString(CultureInfo.CurrentCulture) ?? "—")</td>
-                    <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
-                    @foreach (var n in names)
-                    {
-                        var term = frame.Terms.FirstOrDefault(x => x.Name == n);
-                        <td class="@(term is { Determined: false } ? "estimate" : null)">@(term is null ? "—" : PointingCardView.Signed(term.ValueArcsec))</td>
-                    }
-                    <td>
-                        @if (frame.CanCopy)
+    <h4>@Text["PmHistFrames"] <PageHelp About="@Text["PmHistFrames"]" Note="@SeriesHelp" /></h4>
+    <div class="hist-scroll">
+        <table class="hist-frames">
+            <thead>
+                <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var frame in Frames)
+                {
+                    <tr @key="frame.Id" class="@(frame.Current ? "current" : null)">
+                        <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
+                        <td>@frame.Included</td>
+                        <td class="hist-score">@(frame.Score?.ToString(CultureInfo.CurrentCulture) ?? "—")</td>
+                        <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
+                        @foreach (var n in names)
                         {
-                            var copy = frame.Id;
-                            var began = frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-                            <ConfirmButton Class="pm-copy-forward" Label="@Text["PmCopyForward"]" Yes="@Text["PmCopyForward"]" Hint="@Text["HintPmCopyForward"]"
-                                           Question="@Text["ConfirmPmCopyForward", frame.Number, began]" Confirmed="() => CopyForward.InvokeAsync(copy)">
-                                <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
-                            </ConfirmButton>
+                            var term = frame.Terms.FirstOrDefault(x => x.Name == n);
+                            <td class="@(term is { Determined: false } ? "estimate" : null)">@(term is null ? "—" : PointingCardView.Signed(term.ValueArcsec))</td>
                         }
-                        @if (!frame.Current)
-                        {
-                            <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@Text["PmDeleteSeriesNumber", frame.Number]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmDeleteSeriesNumber", frame.Number]"
-                                           Question="@Text["ConfirmPmDeleteSeries", frame.Number, ModelName, frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), frame.Syncs]"
-                                           Confirmed="() => DeleteSeries.InvokeAsync(frame.Id)" />
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                        <td>
+                            @if (frame.CanCopy)
+                            {
+                                var copy = frame.Id;
+                                var began = frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+                                <ConfirmButton Class="pm-copy-forward" Label="@Text["PmCopyForward"]" Yes="@Text["PmCopyForward"]" Hint="@Text["HintPmCopyForward"]"
+                                               Question="@Text["ConfirmPmCopyForward", frame.Number, began]" Confirmed="() => CopyForward.InvokeAsync(copy)">
+                                    <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
+                                </ConfirmButton>
+                            }
+                            @if (!frame.Current)
+                            {
+                                <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@Text["PmDeleteSeriesNumber", frame.Number]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmDeleteSeriesNumber", frame.Number]"
+                                               Question="@Text["ConfirmPmDeleteSeries", frame.Number, ModelName, frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), frame.Syncs]"
+                                               Confirmed="() => DeleteSeries.InvokeAsync(frame.Id)" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 
     <h4>@Text["PmHistCompare"]</h4>
     @if (from is null || to is null || from == to)
@@ -90,28 +92,33 @@
             <label>@Text["PmHistFromFrame"] <select value="@from.Number" @onchange="e => _from = Number(e)">@Options(withTerms)</select></label>
             <label>@Text["PmHistToFrame"] <select value="@to.Number" @onchange="e => _to = Number(e)">@Options(withTerms)</select></label>
         </div>
-        <table class="hist-compare">
-            <thead><tr><th></th><th>@Text["PmHistFrame"] @from.Number</th><th>@Text["PmHistFrame"] @to.Number</th><th>@Text["PmHistDifference"]</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var row in FrameCompareView.Terms(from, to))
-                {
-                    <tr class="@(row.Changed ? "changed" : null)">
-                        <th>@row.Name</th>
-                        <td>@Value(row.From)</td>
-                        <td>@Value(row.To)</td>
-                        <td>@PointingCardView.Signed(row.Difference)</td>
-                        <td>@(row.Sigmas is { } s ? Text["PmHistSigmas", s.ToString("0.0", CultureInfo.CurrentCulture)].Value + (row.Changed ? " · " + Text["PmHistChanged"].Value : "") : "—")</td>
-                    </tr>
-                }
-                <tr><th>@Text["PmHistRms"]</th><td>@(from.RmsArcsec is { } a ? PointingCardView.Angle(a) : "—")</td><td>@(to.RmsArcsec is { } b ? PointingCardView.Angle(b) : "—")</td><td></td><td></td></tr>
-                <tr><th>@Text["PmHistCount"]</th><td>@from.Included</td><td>@to.Included</td><td></td><td></td></tr>
-            </tbody>
-        </table>
+        <div class="hist-scroll">
+            <table class="hist-compare">
+                <thead><tr><th></th><th>@Text["PmHistFrame"] @from.Number</th><th>@Text["PmHistFrame"] @to.Number</th><th>@Text["PmHistDifference"]</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var row in FrameCompareView.Terms(from, to))
+                    {
+                        <tr class="@(row.Changed ? "changed" : null)">
+                            <th>@row.Name</th>
+                            <td>@Value(row.From)</td>
+                            <td>@Value(row.To)</td>
+                            <td>@PointingCardView.Signed(row.Difference)</td>
+                            <td>@(row.Sigmas is { } s ? Text["PmHistSigmas", s.ToString("0.0", CultureInfo.CurrentCulture)].Value + (row.Changed ? " · " + Text["PmHistChanged"].Value : "") : "—")</td>
+                        </tr>
+                    }
+                    <tr><th>@Text["PmHistRms"]</th><td>@(from.RmsArcsec is { } a ? PointingCardView.Angle(a) : "—")</td><td>@(to.RmsArcsec is { } b ? PointingCardView.Angle(b) : "—")</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmHistCount"]</th><td>@from.Included</td><td>@to.Included</td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
         <p class="hist-help">@Text["PmHistChangeHelp", FrameCompareView.ChangeSigmas.ToString("0", CultureInfo.CurrentCulture)]</p>
     }
 </details>
 
 @code {
+    // Everything about the table in one place: its score, and what the buttons on a row do.
+    private string SeriesHelp => string.Join("\n\n", Text["PmHelpSeriesScore"].Value, Text["PmHelpCopyForward"].Value, Text["HintPmDeleteSeries"].Value);
+
     private int _from, _to;
 
     [Parameter, EditorRequired]

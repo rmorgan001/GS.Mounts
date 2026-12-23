@@ -45,7 +45,7 @@ public sealed class PointingModelCopyTests
     };
 
     [Fact]
-    public async Task The_history_offers_a_compact_copy_to_new_button_with_its_help_over_the_column()
+    public async Task The_history_offers_a_compact_copy_to_new_button()
     {
         var page = await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 });
 
@@ -53,14 +53,11 @@ public sealed class PointingModelCopyTests
         table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
         Regex.Matches(table, "class=\"pm-copy-forward\"").Count.ShouldBe(1);
         Regex.IsMatch(table, "<button[^>]*class=\"pm-copy-forward\"[^>]*>\\s*Copy to New\\s*</button>").ShouldBeTrue(table);
-        // One help, over the column, so that each row is only as wide as its buttons.
-        table[..table.IndexOf("</thead>", StringComparison.Ordinal)].ShouldContain("aria-label=\"Help: Copy to New\"");
-        table[table.IndexOf("<tbody>", StringComparison.Ordinal)..].ShouldNotContain("help-tip");
         GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames button.pm-copy-forward { padding: .1rem .5rem; min-height: 0; font-size: .85rem; white-space: nowrap; }");
     }
 
     [Fact]
-    public async Task The_sync_series_table_shows_each_series_score_with_its_help()
+    public async Task The_sync_series_table_shows_each_series_score_and_one_help_heads_it()
     {
         var state = State() with { Frames = [Series(1, false, true) with { Score = 87 }, Series(2, false, false) with { Score = 0 }, Series(3, true, false)] };
 
@@ -68,7 +65,13 @@ public sealed class PointingModelCopyTests
 
         var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
         table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
-        Regex.IsMatch(table, "<th>Score\\s*<span class=\"page-help\"><details class=\"help-tip\">").ShouldBeTrue(table);
+        // Nothing to press in the column headings: the one help, by the table's title, says what the columns and buttons do.
+        table.ShouldContain("<th>Score</th>");
+        table.ShouldNotContain("help-tip");
+        var help = Regex.Match(page, "<h4>Sync series\\s*<span class=\"page-help\">[\\s\\S]*?<p>([\\s\\S]*?)</p>").Groups[1].Value;
+        help.ShouldContain("Each series rated on its own, 1 to 100");
+        help.ShouldContain("Copy to New starts a new series");
+        help.ShouldContain("The trash can deletes that series");
         Regex.Matches(table, "<td class=\"hist-score\">([^<]*)</td>").Select(m => m.Groups[1].Value).ShouldBe(["87", "0", "—"]);
     }
 
