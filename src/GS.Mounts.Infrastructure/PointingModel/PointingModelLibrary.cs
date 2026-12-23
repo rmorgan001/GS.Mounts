@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
 
@@ -137,7 +138,7 @@ public sealed class PointingModelLibrary
         var models = List(problems);
         if (models.Count > 0) return models.FirstOrDefault(m => m.Id == id) ?? models[0];
 
-        var first = Create("Model 1", "");
+        var first = Create(NextName(), "");
         var legacy = Path.Combine(_folder, "points.jsonl");
         var points = Path.Combine(_folder, PointsFile(first.Id));
         if (File.Exists(legacy) && !File.Exists(points)) File.Move(legacy, points);
@@ -148,6 +149,28 @@ public sealed class PointingModelLibrary
     /// <exception cref="KeyNotFoundException">There is no such model.</exception>
     public string PointsFile(Guid id) =>
         Find(id) is { } entry ? entry.Stem + PointsSuffix : throw new KeyNotFoundException("There is no such pointing model");
+
+    /// <summary>
+    /// The name for a model that is given none: Model 1a, then 1b to 1z, then Model 2a. The first one free, counting the
+    /// deleted models that can still be brought back. The same words in every language.
+    /// </summary>
+    public string NextName()
+    {
+        var used = List().Select(m => m.Name).Concat(Deleted().Select(d => d.Model.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var number = 1; ; number++)
+        {
+            for (var letter = 'a'; letter <= 'z'; letter++)
+            {
+                var name = string.Create(CultureInfo.InvariantCulture, $"Model {number}{letter}");
+                if (!used.Contains(name)) return name;
+            }
+        }
+    }
+
+    /// <summary>Whether a name is one of those given by default, now or before the letters: Model 1a, Model 1, Model 1 (2).</summary>
+    public static bool IsDefaultName(string name) => DefaultName.IsMatch(name.Trim());
+
+    private static readonly Regex DefaultName = new(@"^Model \d+[a-z]?( \(\d+\))?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>Makes a model. A name that another already has gets a number.</summary>
     public PointingModelInfo Create(string name, string telescope)

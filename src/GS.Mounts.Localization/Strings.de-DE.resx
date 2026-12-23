@@ -2812,9 +2812,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Teleskop</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Notiz</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Neues Modell</value></data>
-  <data name="HintPmModelNew" xml:space="preserve"><value>Ein Modell mit dem obigen Namen und Teleskop anlegen und verwenden</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Ein Modell anlegen und verwenden. Es erhält den oben eingegebenen Namen; ist der leer oder der verwendete, bekommt es den nächsten Buchstaben (Model 1a, 1b …)</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Kopieren</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Ein weiteres Modell mit den Angaben und Syncs dieses Modells anlegen, unter dem Namen oben. Das verwendete Modell ändert sich nicht</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Ein weiteres Modell mit den Angaben und Syncs dieses Modells anlegen, unter dem Namen oben (ein Standardname rückt zum nächsten Buchstaben). Das verwendete Modell ändert sich nicht</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Modell löschen</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Dieses Modell löschen. Es kann 30 Tage lang wiederhergestellt werden</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Modell „{0}“ und seine {1} Synchronisierungen löschen? Es kann 30 Tage lang wiederhergestellt werden.</value></data>
@@ -2917,7 +2917,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>Zur Korrektur die Polachse {0} und {1} bewegen, dann {2} drücken.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>Keine Verstellung nötig: Beide Werte liegen innerhalb des ±.</value></data>
   <data name="PmModelDeletedChoice" xml:space="preserve"><value>Gelöschtes Modell</value></data>
-  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Ein neues Modell anlegen und verwenden? Es beginnt ohne Syncs, unter dem oben eingegebenen Namen, nummeriert, falls dieser vergeben ist.</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Ein neues Modell anlegen und verwenden? Es beginnt ohne Syncs unter dem oben eingegebenen Namen, oder mit dem nächsten Buchstaben, wenn der leer oder der verwendete ist.</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Das Modell „{0}“ mit seinen Syncs kopieren? Das verwendete Modell ändert sich nicht.</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Das gelöschte Modell „{0}“ mit {1} Syncs zurückholen?</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Die Einstellungen unter den Modellen auf die Vorgaben zurücksetzen. Die Modelle, ihre Namen und Syncs bleiben unberührt; um ein Modell neu zu beginnen, „Modell zurücksetzen“ verwenden. „Einstellungen speichern“ behält die Änderung, „Abbrechen“ verwirft sie</value></data>

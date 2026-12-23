@@ -116,7 +116,7 @@ The back of the card has two halves, **Models** and **Settings for every model**
 
 - **Default site**: the saved site this model is meant for.
 - **Permanent pier**: the model is kept through a power loss, and needs two sessions that agree before it is Measurement Trusted.
-- **New model**: made under the name typed above, and used. **Copy**: a second model with the same syncs; the one in use does not change.
+- **New model**: made and used. It takes the name typed above; if the box is empty or still holds the name in use, it gets the next letter: **Model 1a**, then **1b** to **1z**, then **2a**. These default names are the same in every language. **Copy**: a second model with the same syncs; the one in use does not change. A copy of a model that still has its default name also takes the next letter.
 - **Reset model**: start afresh, keeping the name and settings.
 - **Delete model**, and **Undo delete** to bring back the one chosen under **Deleted model**, for 30 days.
 - **Export** and **Import**: take a model to a file and back.

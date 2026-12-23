@@ -2812,9 +2812,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Telescopio</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Nota</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Nuovo modello</value></data>
-  <data name="HintPmModelNew" xml:space="preserve"><value>Crea un modello con il nome e il telescopio qui sopra e usalo</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Crea un modello e usalo. Prende il nome scritto sopra; se è vuoto o è quello in uso, riceve la lettera successiva (Model 1a, 1b …)</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Copia</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Creare un altro modello con i dati e i sync di questo, con il nome qui sopra. Il modello in uso non cambia</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Creare un altro modello con i dati e i sync di questo, con il nome qui sopra (un nome predefinito passa alla lettera successiva). Il modello in uso non cambia</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Elimina modello</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Elimina questo modello. Si può recuperare per 30 giorni</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Eliminare il modello «{0}» e le sue {1} sincronizzazioni? Si può recuperare per 30 giorni.</value></data>
@@ -2917,7 +2917,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>Per correggere, spostate l’asse polare {0} e {1}, poi premete {2}.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>Non serve alcuna regolazione: entrambi i valori sono entro il ±.</value></data>
   <data name="PmModelDeletedChoice" xml:space="preserve"><value>Modello eliminato</value></data>
-  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Creare un nuovo modello e usarlo? Parte senza sync, con il nome scritto qui sopra, numerato se il nome è già usato.</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Creare un nuovo modello e usarlo? Inizia senza sync, con il nome scritto sopra, o con la lettera successiva se quel nome è vuoto o è quello in uso.</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copiare il modello “{0}” con i suoi sync? Il modello in uso non cambia.</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Recuperare il modello eliminato “{0}” con i suoi {1} sync?</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Riportare ai valori predefiniti le impostazioni sotto i modelli. I modelli, i loro nomi e sync non cambiano; per ricominciare un modello usa Azzera modello. Salva impostazioni conserva la modifica, Annulla la scarta</value></data>

@@ -404,7 +404,7 @@ public sealed class PointingModelServiceTests : IDisposable
         await Settled();
         _service.Detach();
 
-        var back = new PointingModelStorage(_folder) { PointsFile = "Model 1.points.jsonl" }.LoadPoints([]);
+        var back = new PointingModelStorage(_folder) { PointsFile = "Model 1a.points.jsonl" }.LoadPoints([]);
 
         back.Count.ShouldBe(6);
         back.ShouldAllBe(r => r.Inclusion == Inclusion.Included && r.FrameId == _service.Result!.FrameId);
@@ -784,7 +784,7 @@ public sealed class PointingModelServiceTests : IDisposable
         kept.Outliers.Single().Pinned.ShouldBeTrue("kept against the flag: later checks leave it in");
         aside.Included.ShouldBe(15);
         aside.Outliers.Single().Inclusion.ShouldBe(Inclusion.User);
-        var onDisk = new PointingModelStorage(_folder) { PointsFile = "Model 1.points.jsonl" }.LoadPoints([]);
+        var onDisk = new PointingModelStorage(_folder) { PointsFile = "Model 1a.points.jsonl" }.LoadPoints([]);
         onDisk.Single(r => r.Id == wild).Inclusion.ShouldBe(Inclusion.User);
     }
 
@@ -867,7 +867,7 @@ public sealed class PointingModelServiceTests : IDisposable
         empty.ModelId.ShouldNotBe(first.ModelId);
         empty.FrameId.ShouldBe(first.FrameId);
         (empty.Included, second.Included, back.Included).ShouldBe((0, 1, 4));
-        back.Models.Select(m => m.Name).ShouldBe(["Model 1", "Esprit 100"]);
+        back.Models.Select(m => m.Name).ShouldBe(["Model 1a", "Esprit 100"]);
     }
 
     [Fact]
@@ -919,7 +919,27 @@ public sealed class PointingModelServiceTests : IDisposable
         after.ModelId.ShouldBe(before.ModelId);
         after.Included.ShouldBe(2);
         File.ReadAllLines(Path.Combine(_folder, "Renamed.points.jsonl")).Length.ShouldBeGreaterThanOrEqualTo(2);
-        File.Exists(Path.Combine(_folder, "Model 1.points.jsonl")).ShouldBeFalse();
+        File.Exists(Path.Combine(_folder, "Model 1a.points.jsonl")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_new_model_or_a_copy_left_with_a_name_in_use_gets_the_next_letter()
+    {
+        string Active(PointingModelResult r) => r.Models.Single(m => m.Id == r.ModelId).Name;
+
+        var first = await Settled();
+        _service.CreateModel(Active(first), "");   // the box as it stands
+        var second = await Settled();
+        _service.CreateModel(" ", "");
+        var third = await Settled();
+        _service.CreateModel("Esprit", "");        // a name typed in is taken as it is
+        var named = await Settled();
+        _service.CopyModel(third.ModelId, Active(third));
+        _service.CopyModel(named.ModelId, "Esprit");
+        var copied = await Settled();
+
+        (Active(first), Active(second), Active(third), Active(named)).ShouldBe(("Model 1a", "Model 1b", "Model 1c", "Esprit"));
+        copied.Models.Select(m => m.Name).ShouldBe(["Model 1a", "Model 1b", "Model 1c", "Esprit", "Model 1d", "Esprit (2)"], ignoreOrder: true);
     }
 
     [Fact]
@@ -941,10 +961,10 @@ public sealed class PointingModelServiceTests : IDisposable
         after.Frames.ShouldHaveSingleItem();
         (await _service.Measurements()).ShouldAllBe(r => r.FrameId == before.FrameId);
         // Gone from the log too, so a restart does not bring them back. The log as it was is kept beside it.
-        var log = Path.Combine(_folder, "Model 1.points.jsonl");
+        var log = Path.Combine(_folder, "Model 1a.points.jsonl");
         File.ReadAllLines(log).ShouldAllBe(l => !l.Contains(first.FrameId.ToString()));
         File.ReadAllText(log + ".bak").ShouldContain(first.FrameId.ToString());
-        lines.ShouldContain("action|deleteOlderSeries|model=Model 1|syncs=16");
+        lines.ShouldContain("action|deleteOlderSeries|model=Model 1a|syncs=16");
     }
 
     [Fact]
@@ -1210,10 +1230,10 @@ public sealed class PointingModelServiceTests : IDisposable
         await Settled();
 
         lines.ShouldContain("action|new|model=Second");
-        lines.ShouldContain("action|select|model=Model 1");
-        lines.ShouldContain("action|site|model=Model 1|site=3");
-        lines.ShouldContain("action|reset|model=Model 1");
-        lines.ShouldContain("action|keepModel|model=Model 1");
+        lines.ShouldContain("action|select|model=Model 1a");
+        lines.ShouldContain("action|site|model=Model 1a|site=3");
+        lines.ShouldContain("action|reset|model=Model 1a");
+        lines.ShouldContain("action|keepModel|model=Model 1a");
         lines.ShouldNotContain(l => l.StartsWith("action|moveAnswer"), "nothing was asked, so nothing was answered");
     }
 

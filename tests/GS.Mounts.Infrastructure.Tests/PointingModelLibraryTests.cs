@@ -31,13 +31,35 @@ public sealed class PointingModelLibraryTests : IDisposable
     private string In(string file) => Path.Combine(_folder, file);
 
     [Fact]
+    public void Default_names_are_lettered_and_a_deleted_models_letter_is_left_for_its_return()
+    {
+        var library = Library();
+        library.Active(null).Name.ShouldBe("Model 1a");
+        var second = library.Create(library.NextName(), "");
+        second.Name.ShouldBe("Model 1b");
+
+        library.Delete(second.Id);
+
+        library.NextName().ShouldBe("Model 1c");
+    }
+
+    [Fact]
+    public void After_model_1z_comes_2a()
+    {
+        var library = Library();
+        for (var letter = 'a'; letter <= 'z'; letter++) library.Create($"Model 1{letter}", "");
+
+        library.NextName().ShouldBe("Model 2a");
+    }
+
+    [Fact]
     public void A_mount_with_no_model_gets_a_first_one()
     {
         var model = Library().Active(null);
 
-        model.Name.ShouldBe("Model 1");
+        model.Name.ShouldBe("Model 1a");
         Library().List().ShouldHaveSingleItem().Id.ShouldBe(model.Id);
-        File.Exists(In("Model 1.json")).ShouldBeTrue();
+        File.Exists(In("Model 1a.json")).ShouldBeTrue();
     }
 
     [Fact]

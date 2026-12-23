@@ -2812,9 +2812,9 @@
   <data name="PmModelTelescope" xml:space="preserve"><value>望远镜</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>备注</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>新建模型</value></data>
-  <data name="HintPmModelNew" xml:space="preserve"><value>用上面的名称和望远镜新建一个模型并使用它</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>新建模型并使用。采用上方输入的名称；若名称为空或仍是当前模型的名称，则使用下一个字母（Model 1a、1b……）</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>复制</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>用本模型的信息和同步点另建一个模型，名称取上方所填。当前使用的模型不变</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>用本模型的信息和同步点另建一个模型，名称取上方所填（默认名称则顺延到下一个字母）。当前使用的模型不变</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>删除模型</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>删除此模型。30 天内可以恢复</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>删除模型“{0}”及其 {1} 次同步？30 天内可以恢复。</value></data>
@@ -2917,7 +2917,7 @@
   <data name="PmTurnTwo" xml:space="preserve"><value>要校正,请将极轴{0}、{1}移动,然后按“{2}”。</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>无需调整:两个数值都在 ± 范围内。</value></data>
   <data name="PmModelDeletedChoice" xml:space="preserve"><value>已删除的模型</value></data>
-  <data name="ConfirmPmModelNew" xml:space="preserve"><value>新建一个模型并使用它吗？它从零个同步点开始，名称取上方所填；若重名则自动编号。</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>新建模型并使用？它从没有同步点开始，采用上方输入的名称；若名称为空或仍是当前模型的名称，则使用下一个字母。</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>复制模型“{0}”及其同步点吗？当前使用的模型不变。</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>恢复已删除的模型“{0}”及其 {1} 个同步点吗？</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>将模型下方的设置恢复为默认值。模型、名称和同步点不受影响；若要让某个模型重新开始，请使用“重置模型”。“保存设置”保留更改，“取消”放弃更改</value></data>

@@ -2812,9 +2812,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Telescope</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Note</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>New model</value></data>
-  <data name="HintPmModelNew" xml:space="preserve"><value>Make a model with the name and telescope above, and use it</value></data>
+  <data name="HintPmModelNew" xml:space="preserve"><value>Make a model and use it. It takes the name typed above; if that is empty or the one in use, it gets the next letter (Model 1a, 1b …)</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Copy</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Make another model with this one’s details and syncs, under the name above. The model in use does not change</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Make another model with this one’s details and syncs, under the name above (a default name moves on to the next letter). The model in use does not change</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Delete model</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Delete this model. It can be brought back for 30 days</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Delete the model “{0}” and its {1} syncs? It can be brought back for 30 days.</value></data>
@@ -2917,7 +2917,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}, then press {2}.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>No adjustment is called for: both figures are within the ±.</value></data>
   <data name="PmModelDeletedChoice" xml:space="preserve"><value>Deleted model</value></data>
-  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Make a new model and use it? It starts with no syncs, under the name typed above, numbered if that name is taken.</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Make a new model and use it? It starts with no syncs, under the name typed above, or with the next letter if that name is empty or the one in use.</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copy the model “{0}” with its syncs? The model in use does not change.</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Bring back the deleted model “{0}” with its {1} syncs?</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Put the settings below the models back to their defaults. The models, their names and syncs are not touched; to start a model afresh use Reset model. Save settings keeps the change and Cancel drops it</value></data>

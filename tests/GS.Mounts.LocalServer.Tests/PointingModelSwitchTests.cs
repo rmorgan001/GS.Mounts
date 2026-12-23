@@ -204,9 +204,9 @@ public sealed class PointingModelSwitchTests : IDisposable
         panel.PointingCopyModel(made.ModelId, "Spare");
         var changed = await State();
 
-        first.ModelName.ShouldBe("Model 1");
+        first.ModelName.ShouldBe("Model 1a");
         changed.ModelName.ShouldBe("Esprit on EQ6");
-        changed.Models.Select(m => m.Name).ShouldBe(["Model 1", "Esprit on EQ6", "Spare"], ignoreOrder: true);
+        changed.Models.Select(m => m.Name).ShouldBe(["Model 1a", "Esprit on EQ6", "Spare"], ignoreOrder: true);
         changed.Models.Single(m => m.Id == changed.ModelId).Note.ShouldBe("with flattener");
         changed.Models.Single(m => m.Name == "Spare").PermanentPier.ShouldBeTrue();
         _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(changed.ModelId);

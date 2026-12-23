@@ -136,7 +136,10 @@ public sealed class PointingModelService : IDisposable
     public void CreateModel(string name, string telescope) => Post(() =>
     {
         if (_model is null) return;
-        var made = _library.Create(name, telescope).Id;
+        // The name box holds the name of the model in use until something else is typed: that is no name for a new one.
+        var typed = name.Trim();
+        if (typed.Length == 0 || string.Equals(typed, _model.Name, StringComparison.OrdinalIgnoreCase)) typed = _library.NextName();
+        var made = _library.Create(typed, telescope).Id;
         Action("new", made);
         Use(made);
     });
@@ -144,7 +147,14 @@ public sealed class PointingModelService : IDisposable
     /// <summary>Copies a model, measurements and all, without changing which is active.</summary>
     public void CopyModel(Guid id, string name) => Post(() =>
     {
-        if (_model is null || _library.Copy(id, name) is not { } copy) return;
+        if (_model is null) return;
+        // A copy of a model still under its default name, with no other typed, takes the next letter. A name of the person's
+        // own is kept, numbered.
+        var typed = name.Trim();
+        var source = _library.List().FirstOrDefault(m => m.Id == id)?.Name ?? "";
+        if (typed.Length == 0 || (string.Equals(typed, source, StringComparison.OrdinalIgnoreCase) && PointingModelLibrary.IsDefaultName(source)))
+            typed = _library.NextName();
+        if (_library.Copy(id, typed) is not { } copy) return;
         Line($"action|copy|model={Named(id)}|to={Plain(copy.Name)}");
         RefreshModels();
         Publish();
