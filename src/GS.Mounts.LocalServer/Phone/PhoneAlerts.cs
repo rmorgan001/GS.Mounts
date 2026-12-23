@@ -44,6 +44,12 @@ public sealed class PhoneAlerts : IDisposable
     public PhoneStatus Status(ChannelSet channel) =>
         _outboxes.TryGetValue(channel, out var outbox) ? outbox.Status : new PhoneStatus(null, null);
 
+    /// <summary>The channel has just got a message through: a wait asked for earlier is over.</summary>
+    public void Unblock(ChannelSet channel)
+    {
+        if (_outboxes.TryGetValue(channel, out var outbox)) outbox.Unblock();
+    }
+
     /// <summary>For a process about to end: sends a Critical alert, waiting at most so long.</summary>
     public void SendNow(Alert alert, TimeSpan wait)
     {
@@ -91,6 +97,10 @@ public sealed class PhoneAlerts : IDisposable
                 foreach (var alert in alerts.Where(a => !a.Open))
                 foreach (var outbox in _outboxes.Values)
                     outbox.Over(alert.Id);
+                var on = _rules.ChannelsOn();
+                foreach (var (channel, outbox) in _outboxes)
+                    if (!on.HasFlag(channel))
+                        outbox.Drop();
                 foreach (var (to, message) in _rules.Pass(alerts, _time.GetUtcNow().UtcDateTime))
                 foreach (var (channel, outbox) in _outboxes)
                     if (to.HasFlag(channel))

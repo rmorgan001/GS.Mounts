@@ -41,6 +41,8 @@ public sealed class PhoneAlertsViewModel : ObservableObject
     private readonly HashSet<string> _removed = [];
     private readonly Dictionary<AlertGroup, ChannelSet> _groups = [];
     private string? _error;
+    // What a save would have written when the page was last filled.
+    private PhoneAlertSettings _shown = new();
 
     /// <summary>The page's view of the settings.</summary>
     public PhoneAlertsViewModel(IPhoneSetup setup)
@@ -183,7 +185,25 @@ public sealed class PhoneAlertsViewModel : ObservableObject
         Headers.AddRange(saved.Webhook.HeaderNames.Select(name => new PhoneHeader { Name = name }));
         ClearTyped();
         ErrorMessage = null;
+        _shown = Shown(saved.Pushover.RetrySeconds, saved.Pushover.ExpireSeconds, saved.CooldownMinutes);
     }
+
+    // The settings as the page now shows them.
+    private PhoneAlertSettings Shown(int retry, int expire, int cooldown) => new()
+    {
+        On = On,
+        Ntfy = new NtfyChannel(NtfyOn, NtfyServer.Trim(), NtfyTopic.Trim()),
+        Pushover = new PushoverChannel(
+            PushoverOn, Device.Trim() is { Length: > 0 } device ? device : null, Emergency, retry, expire),
+        Webhook = new WebhookChannel
+        {
+            On = WebhookOn, Format = Format,
+            HeaderNames = [.. Headers.Select(h => h.Name.Trim()).Where(n => n.Length > 0).Distinct()]
+        },
+        Groups = new Dictionary<AlertGroup, ChannelSet>(_groups),
+        CooldownMinutes = cooldown,
+        SendCleared = SendCleared
+    };
 
     /// <summary>Saves. False, with a message, if refused.</summary>
     public bool Save()
@@ -204,25 +224,13 @@ public sealed class PhoneAlertsViewModel : ObservableObject
         Typed(SecretNames.PushoverUser, PushoverUser);
         Typed(SecretNames.WebhookUrl, WebhookUrl);
         Typed(SecretNames.WebhookSecret, WebhookSecret);
-        var headers = Headers.Where(h => h.Name.Trim().Length > 0).ToList();
-        foreach (var header in headers) Typed(SecretNames.Header(header.Name.Trim()), header.Value);
+        foreach (var header in Headers.Where(h => h.Name.Trim().Length > 0))
+            Typed(SecretNames.Header(header.Name.Trim()), header.Value);
 
-        var settings = new PhoneAlertSettings
-        {
-            On = On,
-            Ntfy = new NtfyChannel(NtfyOn, NtfyServer.Trim(), NtfyTopic.Trim()),
-            Pushover = new PushoverChannel(
-                PushoverOn, Device.Trim() is { Length: > 0 } device ? device : null, Emergency, retry, expire),
-            Webhook = new WebhookChannel
-            {
-                On = WebhookOn, Format = Format, HeaderNames = [.. headers.Select(h => h.Name.Trim()).Distinct()]
-            },
-            Groups = new Dictionary<AlertGroup, ChannelSet>(_groups),
-            CooldownMinutes = cooldown,
-            SendCleared = SendCleared
-        };
         try
         {
+            // Only what was changed here: another tab may have saved since this one was filled.
+            var settings = ThreeWay.Merge(_shown, Shown(retry, expire, cooldown), _setup.Get());
             _setup.Save(settings, typed);
         }
         catch (Exception e) when (e is SettingsException or IOException or UnauthorizedAccessException

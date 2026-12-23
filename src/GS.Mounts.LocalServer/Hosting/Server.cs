@@ -369,6 +369,26 @@ internal static class Server
             using var clockSync = new Health.WindowsClockSync();
             using var speech = new Voice.WindowsSpeech();
             var voice = new Voice.VoiceAnnouncer(settings, speech, monitor, Language, alerts, new Voice.ConsoleBeeper());
+            // Listening before anything can be commanded.
+            using var events = new WindowsEvents();
+            // Ends after the mounts, so that what closing them raises is still sent. With the mounts all simulated
+            // nothing is written, the secrets included.
+            var secrets = new DpapiSecretStore(location.SimulateAll ? null : location.DataFolder);
+            // A run that stages someone's mounts, or all simulated ones, tells no phone of them.
+            var staged = location.SimulateAll || location.SupportPath is not null;
+            PhoneAlertSettings PhoneSettings() => Phone.PhoneRules.Staged(settings.Server.PhoneAlerts, staged);
+            using var phoneHttp = HttpSender.NewClient();
+            Abstractions.Monitoring.IAlertSender[] senders =
+            [
+                new NtfySender(phoneHttp, PhoneSettings, secrets), new PushoverSender(phoneHttp, PhoneSettings, secrets),
+                new WebhookSender(phoneHttp, PhoneSettings, secrets)
+            ];
+            SlotManager? mounts = null;
+            using var phone = new Phone.PhoneAlerts(
+                alerts,
+                new Phone.PhoneRules(PhoneSettings, slot => mounts?[slot].IsRunning == true, Phone.PhoneText.Group,
+                    alerts.LastSaved),
+                senders, TimeProvider.System, events);
             using var slots = new SlotManager(new SessionServices
             {
                 Pulses = pulses, Process = processSampler,
@@ -383,6 +403,7 @@ internal static class Server
                 PointingModelFolder = location.DataFolder is { } pointingFolder ? Path.Combine(pointingFolder, "PointingModels") : null,
                 DriftFolder = location.DataFolder is { } driftFolder ? Path.Combine(driftFolder, "Drift") : null
             });
+            mounts = slots;
             using var watching = new AlertWatcher(slots, settings, sites, alerts, clockSync).Start();
             // Ends before the mounts it looks at are closed.
             using var announcing = voice.Start(slots);
@@ -395,23 +416,7 @@ internal static class Server
                 // A mount kept for the watchdog after its client was lost is not closed by the server ending.
                 () => slots.AnyOpen);
 
-            // Listening before anything can be commanded.
-            using var events = new WindowsEvents();
-            // Ends before the mounts it asks about and the alerts it listens to. With the mounts all simulated
-            // nothing is written, the secrets included.
-            var secrets = new DpapiSecretStore(location.SimulateAll ? null : location.DataFolder);
             using var http = new HttpClient();
-            PhoneAlertSettings PhoneSettings() => settings.Server.PhoneAlerts;
-            Abstractions.Monitoring.IAlertSender[] senders =
-            [
-                new NtfySender(http, PhoneSettings, secrets), new PushoverSender(http, PhoneSettings, secrets),
-                new WebhookSender(http, PhoneSettings, secrets)
-            ];
-            using var phone = new Phone.PhoneAlerts(
-                alerts,
-                new Phone.PhoneRules(PhoneSettings, slot => slots[slot].IsRunning, Phone.PhoneText.Group,
-                    alerts.LastSaved),
-                senders, TimeProvider.System, events);
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor, alerts,
                 alert => phone.SendNow(alert, TimeSpan.FromSeconds(3)));
             events.Start();
@@ -452,7 +457,8 @@ internal static class Server
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status, monitor), access, https, updates);
+                new PhoneSetup(settings, secrets, senders, phone.Status, monitor, phone.Unblock, staged ? null : alerts),
+                access, https, updates);
             address = ui?.Address;
             // Off the thread that saved: a change of the update settings is followed at once.
             settings.ServerChanged += (_, _) => _ = Task.Run(updates.SettingsChangedAsync);

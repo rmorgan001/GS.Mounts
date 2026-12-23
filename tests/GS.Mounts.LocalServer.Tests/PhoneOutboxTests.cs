@@ -40,10 +40,12 @@ internal sealed class FakeSender(ChannelSet channel = ChannelSet.Ntfy) : IAlertS
         return Answer(alert);
     }
 
-    public Task CancelAsync(string receipt, CancellationToken token)
+    public Func<string, SendResult> Cancels = _ => new SendResult(SendOutcome.Sent);
+
+    public Task<SendResult> CancelAsync(string receipt, CancellationToken token)
     {
         Cancelled.Add(receipt);
-        return Task.CompletedTask;
+        return Task.FromResult(Cancels(receipt));
     }
 }
 
@@ -168,8 +170,10 @@ public sealed class PhoneOutboxTests
 
         _sender.Sent.Count.ShouldBe(4);
         ChannelAlertOpen.ShouldBeTrue();
+        box.Over(1);
         await Pass(box, Seconds(600));
-        _sender.Sent.Count.ShouldBe(4, "a warning is then dropped");
+        await Pass(box, Seconds(600));
+        _sender.Sent.Count.ShouldBe(5, "a warning that is over is then dropped");
     }
 
     [Fact]
@@ -178,6 +182,7 @@ public sealed class PhoneOutboxTests
         var box = Box();
         _sender.Answer = _ => Says(SendOutcome.Retry);
         box.Post(Message(severity: AlertSeverity.Critical));
+        box.Over(1);
         for (var i = 0; i < 100; i++) await Pass(box, Seconds(120));
         var tried = _sender.Sent.Count;
 

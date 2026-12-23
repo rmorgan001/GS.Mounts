@@ -23,11 +23,54 @@ using GS.Mounts.Localization;
 namespace GS.Mounts.LocalServer.Web;
 
 /// <summary>The phone alerts' settings and secrets, for the settings page.</summary>
-public sealed class PhoneSetup(
-    ISettingsService settings, ISecretStore secrets, IReadOnlyList<IAlertSender> senders,
-    Func<ChannelSet, PhoneStatus> status, IMonitor? monitor = null) : IPhoneSetup
+public sealed class PhoneSetup : IPhoneSetup
 {
     private static readonly ResourceManager Words = new(typeof(Strings));
+
+    private readonly ISettingsService settings;
+    private readonly ISecretStore secrets;
+    private readonly IReadOnlyList<IAlertSender> senders;
+    private readonly Func<ChannelSet, PhoneStatus> status;
+    private readonly IMonitor? monitor;
+    private readonly Action<ChannelSet>? works;
+    private readonly IAlertService? alerts;
+    // While a save is half done, a secret may look to be missing.
+    private bool _saving;
+
+    /// <param name="settings">The settings.</param>
+    /// <param name="secrets">The secrets.</param>
+    /// <param name="senders">A sender for each channel.</param>
+    /// <param name="status">The last of a channel's sends.</param>
+    /// <param name="monitor">Takes a line for each change.</param>
+    /// <param name="works">Told of a channel whose test message got through.</param>
+    /// <param name="alerts">Told of a channel that is on and cannot send; null tells nothing.</param>
+    public PhoneSetup(
+        ISettingsService settings, ISecretStore secrets, IReadOnlyList<IAlertSender> senders,
+        Func<ChannelSet, PhoneStatus> status, IMonitor? monitor = null, Action<ChannelSet>? works = null,
+        IAlertService? alerts = null)
+    {
+        (this.settings, this.secrets, this.senders, this.status) = (settings, secrets, senders, status);
+        (this.monitor, this.works, this.alerts) = (monitor, works, alerts);
+        // An import, too, can leave a channel on without its secret.
+        settings.ServerChanged += (_, _) =>
+        {
+            if (!_saving) Tell();
+        };
+        Tell();
+    }
+
+    // Said at once, not when the first alert is lost.
+    private void Tell()
+    {
+        if (alerts is null || !settings.Server.PhoneAlerts.On) return;
+        foreach (var channel in Lacking())
+        {
+            var key = AlertCatalog.Phone(channel.ToString().ToLowerInvariant());
+            if (alerts.All().Any(a => a.Key == key && !a.Resolved)) continue;
+            alerts.Raise(key, AlertSeverity.Warning, null, "Phone", $"Phone alerts by {channel} cannot be sent",
+                "A saved secret it needs is missing: type it again in Server Settings");
+        }
+    }
 
     /// <inheritdoc />
     public PhoneAlertSettings Get() => settings.Server.PhoneAlerts;
@@ -37,14 +80,23 @@ public sealed class PhoneSetup(
 
     /// <inheritdoc />
     // Told only while something that is on lacks what it needs.
-    public string? SecretsProblem => secrets.Problem is { } problem && Lacking() ? problem : null;
+    public string? SecretsProblem =>
+        Lacking() is { Count: > 0 } lacking
+            ? secrets.Problem
+              ?? $"Nothing can be sent by {string.Join(" or ", lacking)}: a saved secret it needs is missing. Type it again."
+            : null;
 
-    private bool Lacking()
+    private List<ChannelSet> Lacking()
     {
         var phone = settings.Server.PhoneAlerts;
         bool Has(string name) => secrets.Names.Contains(name);
-        return (phone.Pushover.On && !(Has(SecretNames.PushoverApp) && Has(SecretNames.PushoverUser)))
-               || (phone.Webhook.On && !Has(SecretNames.WebhookUrl));
+        List<ChannelSet> lacking = [];
+        if (phone.Pushover.On && !(Has(SecretNames.PushoverApp) && Has(SecretNames.PushoverUser)))
+            lacking.Add(ChannelSet.Pushover);
+        if (phone.Webhook.On
+            && !(Has(SecretNames.WebhookUrl) && phone.Webhook.HeaderNames.All(n => Has(SecretNames.Header(n)))))
+            lacking.Add(ChannelSet.Webhook);
+        return lacking;
     }
 
     /// <inheritdoc />
@@ -74,10 +126,28 @@ public sealed class PhoneSetup(
 
         var oldPhone = settings.Server.PhoneAlerts;
         var before = oldPhone.Webhook.HeaderNames;
-        // Checked and saved first: a refused setting leaves the secrets as they were.
-        settings.UpdateServer(s => s with { PhoneAlerts = phone });
-        foreach (var (name, value) in typed) secrets.Set(name, value);
-        foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
+        // A token is for the server it was made on, and is not to be given to another.
+        static string Server(PhoneAlertSettings of) => of.Ntfy.Server.Trim().TrimEnd('/');
+        if (secrets.Names.Contains(SecretNames.NtfyToken) && !typed.ContainsKey(SecretNames.NtfyToken)
+            && !Server(oldPhone).Equals(Server(phone), StringComparison.OrdinalIgnoreCase))
+            throw new SettingsException(
+                "The ntfy server has changed: type the access token for it, or remove the saved one");
+
+        var lacked = Lacking();
+        _saving = true;
+        try
+        {
+            // Checked and saved first: a refused setting leaves the secrets as they were.
+            settings.UpdateServer(s => s with { PhoneAlerts = phone });
+            foreach (var (name, value) in typed) secrets.Set(name, value);
+            foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
+        }
+        finally
+        {
+            _saving = false;
+        }
+        foreach (var channel in lacked.Except(Lacking()))
+            alerts?.Resolve(AlertCatalog.Phone(channel.ToString().ToLowerInvariant()));
         // The settings and which secrets were typed, by name: a secret's value is never logged.
         var changed = UiLog.Changed(oldPhone, phone);
         var typedNames = string.Join(',', typed.Keys.Order());
@@ -94,7 +164,9 @@ public sealed class PhoneSetup(
         var result = await senders.Single(s => s.Channel == channel).SendAsync(
             new OutgoingAlert(PhoneEvent.Test, null, AlertCatalog.Phone("test"), AlertSeverity.Info, null, null,
                 "GS.Mounts", words, null, 1, now, now, 0), token).ConfigureAwait(false);
-        return result.Outcome == SendOutcome.Sent ? null : result.Problem ?? result.Outcome.ToString();
+        if (result.Outcome != SendOutcome.Sent) return result.Problem ?? result.Outcome.ToString();
+        works?.Invoke(channel);
+        return null;
     }
 
     /// <inheritdoc />

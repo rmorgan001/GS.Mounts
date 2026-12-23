@@ -545,7 +545,7 @@
             <dt>What to send</dt>
             <dd>Choose the groups for each channel. A limit reached is sent on every channel until you untick it (a warning shows while it is off), and any other Critical alert goes to every channel that is on. A repeat is held for the chosen minutes and then sent once with its count. <strong>Send test</strong> saves and tries one channel.</dd>
         </dl>
-        <p>Passwords, tokens and the webhook’s address are kept encrypted for your Windows account, and are not in exported settings or support packages; type them again after moving to another computer. Messages waiting to go are lost if the server is restarted. A channel that cannot send shows a warning under Notices.</p>
+        <p>Passwords, tokens and the webhook’s address are kept encrypted for your Windows account, and are not in exported settings or support packages; type them again after moving to another computer. Messages waiting to go are lost if the server is restarted. A channel that cannot send shows a warning under Notices. While the network is down, an alert that is still open is tried until it gets through, and says when it happened. The ntfy topic is in exported settings, but not in support packages or the log.</p>
     </section>
 
     <section id="notices">

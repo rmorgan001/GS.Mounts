@@ -50,11 +50,11 @@ public sealed class PushoverSender(
     }
 
     /// <inheritdoc />
-    public override Task CancelAsync(string receipt, CancellationToken token) =>
+    public override Task<SendResult> CancelAsync(string receipt, CancellationToken token) =>
         Secrets.Get(SecretNames.PushoverApp) is { } app
             ? Post(() => Request($"receipts/{Uri.EscapeDataString(receipt)}/cancel.json",
                 new Dictionary<string, string> { ["token"] = app }), Who, token)
-            : Task.CompletedTask;
+            : Task.FromResult(new SendResult(SendOutcome.Refused, "The Pushover application token is missing"));
 
     private static HttpRequestMessage Request(string path, Dictionary<string, string> form) =>
         new(HttpMethod.Post, Api + path) { Content = new FormUrlEncodedContent(form) };

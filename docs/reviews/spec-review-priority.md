@@ -17,8 +17,8 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 7 | `settings.md` | Every other feature reads them | Reviewed and findings fixed 2026-12-23 |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed and findings fixed 2026-12-23 |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
-| 10 | `update-check.md` | Fetches from outside | Reviewed 2026-12-23. Findings open; see below |
-| 11 | `phone-alerts.md` | Sends alerts off the machine | Reviewed 2026-12-23. Findings open; see below |
+| 10 | `update-check.md` | Fetches from outside | Reviewed and findings fixed 2026-12-23 |
+| 11 | `phone-alerts.md` | Sends alerts off the machine | Reviewed and findings fixed 2026-12-23 |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
@@ -27,53 +27,29 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
 
-## Phone alerts findings, open
+## Phone alerts findings, fixed 2026-12-23
 
-From the review of 2026-12-23, by a higher model, with fakes and a local listener; nothing sent to a real service.
+From the review of 2026-12-23, by a higher model. Tested with fakes and local listeners; nothing sent to a real
+service, and no phone tried.
 
-High:
+High, all fixed: an alert still open is tried until it gets through; the card saves only what was changed on it; a
+redirect is not followed and is not a delivery.
 
-1. After an outage an alert still open is never sent: it is dropped (Warning after about 2.5 min, others after 1 h)
-   but counted as sent, and the next good send clears the failure notice. The spec says to drop it, so it changes too.
-2. Saving Server Settings from a tab left open turns phone alerts back to what that tab loaded, and deletes header
-   secrets added since.
-3. A redirect counts as delivered: a 301 turns the POST into a GET with no message.
+Medium, all fixed: **Send test** lifts a rate limit; support packages and staged runs send nothing; the topic is not
+logged; a token does not follow a changed server; answers are limited; "cleared" cannot overtake its alert and late
+messages say when; `park.notsaved` is in Faults; a clock set back holds nothing; a missing secret is said at once.
 
-Medium:
+Low, all fixed or written into the spec.
 
-- A rate limit outlives its fix (a new token), for up to weeks, while **Send test** succeeds.
-- A support snapshot keeps the topic and "on", so running it sends to that user's phone. Simulate-all sends too.
-- The ntfy topic, which works as a password, is logged and exported in clear.
-- The ntfy token follows a changed server address; a redirect forwards the webhook header and message.
-- The size of a response is not limited.
-- "Cleared" can arrive before the alert it clears, and ntfy, Discord and Slack messages carry no time.
-- `park.notsaved` is in no alert group, so it is never sent.
-- Setting the PC clock back holds alerts for as long as it was set back.
-- A channel on with its secret missing says nothing until an alert is lost.
+Not fixed: emergency receipts are lost at a restart; the topic is still in exported settings, which must restore it.
+That an alert raised while the server closes is now sent is from reading the code, not tested.
 
-Low: queued alerts are still sent after alerts are turned off; an emergency cancel is tried once; an alert raised while
-closing is not sent; a fourth Critical in a cooldown is held (not in the spec); the ntfy test goes at low priority; the
-quota notice never clears; a crash message can carry a file path.
+## Update check findings, fixed 2026-12-23
 
-## Update check findings, open
+From the review of 2026-12-23, by a higher model. Tested with a fake server and clock; the real GitHub was not asked.
 
-From the review of 2026-12-23, by a higher model, with a fake server and clock.
-
-High:
-
-1. Releases numbered as the release rule says (patch of two digits, 0.1.04) are not versions to the check: 0.1.3 says
-   "Up to date", and a 0.1.04 build calls itself a developer build and never checks.
-
-Medium:
-
-- A cache file with wrong content, or `"updates": null` in the settings, stops the server starting.
-- Only the newest 10 releases are read, so a full release behind 10 pre-releases is not seen.
-- Changing the update settings does nothing until the next check, and turned off, the button stays.
-- The size of a response is not limited.
-
-Low: a clock once ahead stops the daily check; a check can be 48 h late; failed checks repeat at every start; one odd
-release discards the answer; skipping a beta hides older full releases; long release text is not shortened; an
-unexpected fault ends the daily check without a log line.
+All fixed, one high, four medium and seven low. Releases are numbered without leading zeros from 0.1.4: version 0.1.3
+reads versions strictly, so it would never be told of a 0.1.04.
 
 ## Settings findings, fixed 2026-12-23
 

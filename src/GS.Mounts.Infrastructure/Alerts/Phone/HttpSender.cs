@@ -14,6 +14,10 @@ public abstract class HttpSender(
     HttpClient http, Func<PhoneAlertSettings> settings, ISecretStore secrets, TimeProvider? time) : IAlertSender
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    // The longest a service's own "wait this long" is taken for.
+    private static readonly TimeSpan LongestWait = TimeSpan.FromHours(1);
+    // No answer that is read needs more.
+    private const int MostAnswer = 64 * 1024;
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
@@ -30,7 +34,11 @@ public abstract class HttpSender(
     public abstract Task<SendResult> SendAsync(OutgoingAlert alert, CancellationToken token);
 
     /// <inheritdoc />
-    public virtual Task CancelAsync(string receipt, CancellationToken token) => Task.CompletedTask;
+    public virtual Task<SendResult> CancelAsync(string receipt, CancellationToken token) =>
+        Task.FromResult(new SendResult(SendOutcome.Sent));
+
+    /// <summary>The client the channels send with. It follows no redirect, which would lose the message.</summary>
+    public static HttpClient NewClient() => new(new SocketsHttpHandler { AllowAutoRedirect = false });
 
     /// <summary>A refusal for a setting or secret that is missing.</summary>
     protected static SendResult Missing(string what) => new(SendOutcome.Refused, $"The {what} is missing");
@@ -46,10 +54,19 @@ public abstract class HttpSender(
         try
         {
             using var request = make();
-            using var answer = await http.SendAsync(request, limit.Token).ConfigureAwait(false);
+            using var answer = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token)
+                .ConfigureAwait(false);
             if (answer.IsSuccessStatusCode)
-                return sent is null ? new(SendOutcome.Sent) : await sent(answer, limit.Token).ConfigureAwait(false);
-            var said = why is null ? null : await why(answer, limit.Token).ConfigureAwait(false);
+                return sent is null || !await Readable(answer, limit.Token).ConfigureAwait(false)
+                    ? new(SendOutcome.Sent)
+                    : await sent(answer, limit.Token).ConfigureAwait(false);
+            // Following would turn the message into an empty request, or take its secrets elsewhere.
+            if ((int)answer.StatusCode is >= 300 and < 400)
+                return new(SendOutcome.Refused,
+                    $"{who} redirects to another address: give the address that it redirects to");
+            var said = why is null || !await Readable(answer, limit.Token).ConfigureAwait(false)
+                ? null
+                : await why(answer, limit.Token).ConfigureAwait(false);
             var problem = $"{who} says: {said ?? "HTTP " + (int)answer.StatusCode}";
             return answer.StatusCode switch
             {
@@ -72,6 +89,20 @@ public abstract class HttpSender(
         }
     }
 
+    // Takes in the answer's body, unless it is more than any service has to say.
+    private static async Task<bool> Readable(HttpResponseMessage answer, CancellationToken token)
+    {
+        try
+        {
+            await answer.Content.LoadIntoBufferAsync(MostAnswer, token).ConfigureAwait(false);
+            return true;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+    }
+
     // Pushover names the second its allowance comes back; others may say how long to wait.
     private DateTime Reset(HttpResponseMessage answer)
     {
@@ -79,7 +110,8 @@ public abstract class HttpSender(
         if (answer.Headers.TryGetValues("X-Limit-App-Reset", out var values)
             && long.TryParse(values.First(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var second))
             return DateTimeOffset.FromUnixTimeSeconds(second).UtcDateTime;
-        return now + (answer.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(10));
+        var wait = answer.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(10);
+        return now + (wait < LongestWait ? wait : LongestWait);
     }
 
     /// <summary>The message with its details, the text of both.</summary>

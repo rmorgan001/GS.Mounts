@@ -35,7 +35,7 @@ group by one line. Keys in no group are never sent.
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
 | Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
-| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew` | Critical / Error | On |
+| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved` | Critical / Error | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |
 | Low voltage | `slot{n}.voltage` | Warning | On |
@@ -53,7 +53,8 @@ missed or unreachable.
 1. **News.** A new alert, one whose severity has risen, or one whose `Count` has risen (the alert service merges a
    repeat into the first alert). Quiet alerts are skipped, except Park done.
 2. **Cooldown**, per key: 10 minutes after a key is sent (setting, 1–120).
-   - Critical ignores it for a new alert (a new id): a limit hit again, or a link lost again, goes at once.
+   - Critical ignores it for a new alert (a new id): a limit hit again, or a link lost again, goes at once; after
+     three in a cooldown, a fourth is held.
    - Otherwise the news is held, and when the cooldown ends one message goes if the alert is still open: the alert
      itself, or "still happening, 14 times since 02:14" if it has already been sent. An event that repeated is sent the
      same way. Park done is sent as an ordinary Park done. What was held and resolved in the meantime is dropped.
@@ -171,17 +172,26 @@ behind `ISecretStore` so tests use memory. The file is not part of settings expo
 
 Validation: URLs, the topic's characters, retry ≥ 30, expire ≤ 10,800. Saving the card with a channel on and a needed
 secret missing is refused, naming the field. A missing or unreadable `secrets.dat`, or an imported settings file, never
-stops the settings loading: the channel is left unable to send and says so.
+stops the settings loading: the channel is left unable to send and says so, on the card and as a notice.
+
+The card saves only what was changed on it. A saved ntfy token is not sent to a changed server: it is typed again. The
+topic is left out of the log and of support packages, in which the alerts are also switched off; a run with every mount
+simulated, or on a support package, sends no alert but the test. File paths in an alert's text are not sent.
 
 ## Failure handling and safety
 
 No mount, poll, pulse-guide or command thread ever waits on the network.
 
 - A bounded queue (500, oldest Info dropped first) and one sender per channel, so a slow server holds up only itself.
-- Network errors, timeouts and HTTP 5xx retry after 5 s, 30 s and 2 min. After the third, Critical and Error messages
-  go on being tried every 2 min for up to 1 h from the alert, and are sent with their original times; others are
-  dropped. Nothing queued survives a restart. 4xx is not retried. Pushover 429 stops Pushover sends until its reset
-  time.
+- Network errors, timeouts and HTTP 5xx retry after 5 s, 30 s and 2 min. After the third, a message whose alert is
+  still open (Warning or worse) is tried every 2 min for the first hour and every 10 min after it, until it gets
+  through; once the alert is over, Critical and Error messages are given up an hour after it, others at once, and no
+  "cleared" goes for a message never sent. One that is late says when it happened, and a "cleared" never goes before
+  the message it clears. A message that gets through releases those waiting. Nothing queued survives a restart. 4xx
+  and redirects are not retried or followed. A 429 stops that channel until its reset time (a Retry-After counts for
+  an hour at most) or until **Send test** gets through; more than three messages held this way go as one.
+- A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
+- A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
   never sent to the phone.
 - On shutdown, up to 3 s for queued Critical messages. Sending pauses through Windows sleep; on waking, alerts older

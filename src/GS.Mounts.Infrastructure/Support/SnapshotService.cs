@@ -287,6 +287,17 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
+    // Switched off, and without the ntfy topic, which works as a password.
+    private static void Quieten(JsonObject phone)
+    {
+        foreach (var name in phone.Select(p => p.Key).ToList())
+            if (name.Equals("on", StringComparison.OrdinalIgnoreCase)) phone[name] = false;
+            else if (name.Equals("ntfy", StringComparison.OrdinalIgnoreCase) && phone[name] is JsonObject ntfy)
+                foreach (var key in ntfy.Select(p => p.Key)
+                             .Where(k => k.Equals("topic", StringComparison.OrdinalIgnoreCase)).ToList())
+                    ntfy[key] = "";
+    }
+
     // Wherever it is, and however its name is typed.
     private static void Strip(JsonNode? node)
     {
@@ -296,6 +307,10 @@ public sealed partial class SnapshotService : IDisposable
                 foreach (var name in o.Select(p => p.Key)
                              .Where(k => k.Equals("accessCodeHash", StringComparison.OrdinalIgnoreCase)).ToList())
                     o.Remove(name);
+                // Run from a copy, the alerts would go to the phone of the person it was copied from.
+                foreach (var phone in o.Where(p => p.Key.Equals("phoneAlerts", StringComparison.OrdinalIgnoreCase))
+                             .Select(p => p.Value).OfType<JsonObject>().ToList())
+                    Quieten(phone);
                 foreach (var property in o) Strip(property.Value);
                 break;
             case JsonArray a:

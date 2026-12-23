@@ -74,5 +74,6 @@ public interface IAlertSender
     Task<SendResult> SendAsync(OutgoingAlert alert, CancellationToken token);
 
     /// <summary>Stops a repeating message.</summary>
-    Task CancelAsync(string receipt, CancellationToken token) => Task.CompletedTask;
+    Task<SendResult> CancelAsync(string receipt, CancellationToken token) =>
+        Task.FromResult(new SendResult(SendOutcome.Sent));
 }

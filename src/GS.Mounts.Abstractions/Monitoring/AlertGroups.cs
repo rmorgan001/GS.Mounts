@@ -34,7 +34,7 @@ public static class AlertGroups
         (AlertGroup.LimitHit, "slot{n}.stop.unconfirmed"),
         (AlertGroup.Faults, "slot{n}.fault.TimedOut"), (AlertGroup.Faults, "slot{n}.fault.Pulse"),
         (AlertGroup.Faults, "slot{n}.fault.Other"), (AlertGroup.Faults, "slot{n}.motion"),
-        (AlertGroup.Faults, "slot{n}.slew"),
+        (AlertGroup.Faults, "slot{n}.slew"), (AlertGroup.Faults, "slot{n}.park.notsaved"),
         (AlertGroup.Faults, "slot{n}.watchdog.moveaxis"), (AlertGroup.Faults, "slot{n}.watchdog.warn"),
         (AlertGroup.Faults, "slot{n}.watchdog.gone"), (AlertGroup.Faults, "slot{n}.watchdog.failed"),
         (AlertGroup.Faults, "slot{n}.watchdog.exitedtracking"),

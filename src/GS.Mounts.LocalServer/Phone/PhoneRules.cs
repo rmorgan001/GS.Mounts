@@ -1,5 +1,6 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Globalization;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -40,11 +41,31 @@ public sealed class PhoneRules(
     // Sent at once, whatever the cooldown, no more than this often per cooldown.
     private const int Immediate = 3;
 
+    // The latest time seen, to notice the clock being set back.
+    private DateTime _seen;
+
+    // Where a file is, with the names of the folders, which may hold spaces; in quotes or not.
+    private static readonly Regex Paths = new(
+        """(?<q>['"])(?:[A-Za-z]:\\|\\\\)[^'"]*\k<q>|(?:\b[A-Za-z]:|\\)(?:\\[^\\'"\r\n:]*(?=\\))*\\[^\s\\'"]*""",
+        RegexOptions.CultureInvariant);
+
+    /// <summary>The settings in a run that only stages a mount's doings, which sends no alert.</summary>
+    public static PhoneAlertSettings Staged(PhoneAlertSettings settings, bool staged) =>
+        staged ? settings with { On = false } : settings;
+
+    /// <summary>The channels anything may be sent on now.</summary>
+    public ChannelSet ChannelsOn()
+    {
+        var now = settings();
+        return now.On ? now.ChannelsOn() : ChannelSet.None;
+    }
+
     /// <summary>What is to be sent now. Called on every change and as time passes.</summary>
     public IReadOnlyList<PhoneSend> Pass(IReadOnlyList<Alert> alerts, DateTime nowUtc)
     {
         var now = settings();
         var sends = new List<PhoneSend>();
+        SetBack(nowUtc);
         foreach (var alert in alerts.OrderBy(a => a.Id))
         {
             if (alert.Id <= after || AlertGroups.Of(alert.Key) is not { } group) continue;
@@ -89,6 +110,20 @@ public sealed class PhoneRules(
         var held = alerts.Select(a => a.Id).ToHashSet();
         foreach (var id in _alerts.Keys.Where(id => !held.Contains(id)).ToList()) _alerts.Remove(id);
         return sends;
+    }
+
+    // A clock set back would leave the cooldowns running for as long as it was set back.
+    private void SetBack(DateTime nowUtc)
+    {
+        if (_seen - nowUtc > TimeSpan.FromSeconds(1))
+        {
+            var back = _seen - nowUtc;
+            foreach (var key in _sent.Keys.ToList()) _sent[key] -= back;
+            foreach (var times in _immediate.Values)
+                for (var i = 0; i < times.Count; i++)
+                    times[i] -= back;
+        }
+        _seen = nowUtc;
     }
 
     // How many times the key has been sent at once within the cooldown.
@@ -140,7 +175,8 @@ public sealed class PhoneRules(
         var mount = alert.Slot is { } slot ? SlotLabel.ChooserName(slot) : null;
         return new OutgoingAlert(
             what, group, alert.Key, alert.Severity, alert.Slot, mount,
-            mount is null ? groupTitle(group) : $"{mount} · {groupTitle(group)}", message, alert.Details,
+            mount is null ? groupTitle(group) : $"{mount} · {groupTitle(group)}", Paths.Replace(message, "…"),
+            alert.Details is null ? null : Paths.Replace(alert.Details, "…"),
             alert.Count, alert.FirstUtc, alert.LastUtc, alert.Id);
     }
 }

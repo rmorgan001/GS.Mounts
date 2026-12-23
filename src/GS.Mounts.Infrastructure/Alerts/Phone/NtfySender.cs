@@ -32,7 +32,9 @@ public sealed class NtfySender(
             request.Headers.Add("Title", Ascii(alert.Title)
                 ? alert.Title
                 : $"=?UTF-8?B?{Convert.ToBase64String(Encoding.UTF8.GetBytes(alert.Title))}?=");
-            var (priority, tag) = alert.Event == PhoneEvent.Cleared ? ("2", "white_check_mark")
+            // A test at normal priority is heard as a real message would be.
+            var (priority, tag) = alert.Event == PhoneEvent.Test ? ("3", "")
+                : alert.Event == PhoneEvent.Cleared ? ("2", "white_check_mark")
                 : alert.Group == AlertGroup.ParkDone ? ("2", "white_check_mark")
                 : alert.Severity switch
                 {
