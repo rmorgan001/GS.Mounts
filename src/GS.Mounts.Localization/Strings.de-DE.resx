@@ -2413,6 +2413,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Das Modell hat die letzten zwei Synchronisierungen über seiner Grenze verfehlt: hat sich die Montierung bewegt oder wurde das Teleskop verändert?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Der Rest der Anpassung hat sich seit dem letzten einwandfreien Stand mehr als verdoppelt.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Der Bezug ist unbestätigt, daher wird dem Modell erst nach zwei übereinstimmenden Synchronisierungen wieder vertraut.</value></data>
+  <data name="PmSuspectCoordinates" xml:space="preserve"><value>Diese Syncs passen viel besser, wenn man sie als die andere Art von Koordinaten liest, daher wird der Polfehler ausgeblendet. Vergleichen Sie Ihr Sync-Programm mit der Koordinateneinstellung der Montierung (J2000 oder topozentrisch) und drücken Sie dann „Neue Sync-Reihe“.</value></data>
+  <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Ihr Sync-Programm muss heutige (topozentrische) Koordinaten senden, so wie die Montierung eingestellt ist. J2000 würde den Polfehler um etwa 9′ verfälschen.</value></data>
+  <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Ihr Sync-Programm muss J2000-Koordinaten senden, so wie die Montierung eingestellt ist. Heutige (topozentrische) würden den Polfehler um etwa 9′ verfälschen.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>ein wieder einwandfreies Modell (zwei vorhergesagte Synchronisierungen und ein normaler Rest)</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Verdächtige Ausreißer</value></data>
@@ -2901,7 +2904,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Zeigt in einem eigenen Fenster, wie man ein Modell anlegt und Synchronisierungen hinzufügt</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In den Servereinstellungen Zeigmodell einschalten. Montierung verbinden und den Reiter Punkte öffnen.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>Ein erstes Modell wird automatisch angelegt. Für ein anderes Teleskop die Karte umdrehen und „Neues Modell“ drücken.</value></data>
-  <data name="PmStart3" xml:space="preserve"><value>Nachführung einschalten, einen Stern anfahren, zentrieren und synchronisieren. Plate-Solving ist am besten. Jede Synchronisierung wird von selbst erfasst.</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>Nachführung einschalten, einen Stern anfahren, zentrieren und synchronisieren. Plate-Solving ist am besten. Jede Synchronisierung wird von selbst erfasst. Ihr Programm muss die an der Montierung eingestellten Koordinaten senden: heutige (topozentrische) oder J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Über den Himmel verteilt wiederholen: beide Seiten der Säule, hoch und tief, aber mindestens 15° über dem Horizont.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Anzustreben sind mindestens 12 Synchronisierungen über 4 Stunden Stundenwinkel und 40° Deklination. Der gestrichelte Ring im Himmelsdiagramm zeigt eine nützliche nächste Stelle.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Wird die Montierung bewegt oder gestört, „Neue Sync-Reihe“ drücken. Nach dem Verstellen der Polachse „Pol verstellt“ drücken.</value></data>

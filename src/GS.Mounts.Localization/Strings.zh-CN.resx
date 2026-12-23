@@ -2413,6 +2413,9 @@
   <data name="PmSuspectPredictions" xml:space="preserve"><value>模型连续两次同步的预测偏差超过其限值：赤道仪是否移动过，或望远镜是否有变化？</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>拟合残差已超过模型上次正常时的两倍。</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>基准未确认，在两次同步与之吻合之前模型不可信。</value></data>
+  <data name="PmSuspectCoordinates" xml:space="preserve"><value>这些同步点按另一种坐标解读时拟合得好得多，因此已隐藏极轴误差。请核对同步程序与赤道仪的坐标设置（J2000 或站心坐标），然后按“新同步系列”。</value></data>
+  <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>同步程序必须发送当前历元（站心）坐标，与本赤道仪的设置一致。若发送 J2000，极轴误差会偏差约 9′。</value></data>
+  <data name="PmCoordinatesJ2000" xml:space="preserve"><value>同步程序必须发送 J2000 坐标，与本赤道仪的设置一致。若发送当前历元（站心）坐标，极轴误差会偏差约 9′。</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>可疑的离群点</value></data>
@@ -2901,7 +2904,7 @@
   <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
   <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。</value></data>
   <data name="PmStart2" xml:space="preserve"><value>系统会自动建立第一个模型。若换用另一支望远镜，将卡片翻到背面，按“新建模型”。</value></data>
-  <data name="PmStart3" xml:space="preserve"><value>开启跟踪，指向一颗恒星，将其居中后同步。解析定位效果最好。每次同步都会自动记录。</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>开启跟踪，指向一颗恒星，将其居中后同步。解析定位效果最好。每次同步都会自动记录。您的程序必须发送赤道仪所设置的坐标：当前历元（站心）或 J2000。</value></data>
   <data name="PmStart4" xml:space="preserve"><value>在全天各处重复：支柱两侧、高处和低处，但需高于地平线 15° 以上。</value></data>
   <data name="PmStart5" xml:space="preserve"><value>目标是至少 12 次同步，时角跨度 4 小时以上，赤纬跨度 40° 以上。天空图中的虚线圆圈指示下一个有用的位置。</value></data>
   <data name="PmStart6" xml:space="preserve"><value>如果赤道仪被移动或扰动，按“新同步系列”。如果调过极轴，按“已调整极轴”。</value></data>

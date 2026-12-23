@@ -53,6 +53,9 @@ public sealed class PointingModelService : IDisposable
     private RawFrame? _frame;
     private readonly List<MeasurementRecord> _records = [];
     private PointingFitResult? _fit;
+    private bool _otherCoordinates;
+    // Each sync's target read the other way, so that the conversion is made once.
+    private readonly Dictionary<Guid, EquatorialCoordinates> _otherTargets = [];
     private SuspectMonitor _suspect;
     private double? _preFitRms;
     private IReadOnlyList<FrameSummary> _frames = [];
@@ -1105,6 +1108,7 @@ public sealed class PointingModelService : IDisposable
         SortOutSuspects();
         var data = InFrame(Inclusion.Included).Select(ToMeasurement).ToList();
         _fit = data.Count == 0 ? null : PointingFitter.Fit(data, FitSettings);
+        _otherCoordinates = OtherCoordinatesFit();
         if (_fit is { RobustUnsettled: true }) Raise("Fit|The robust weights had not settled at the iteration limit");
         _preFitRms = PreFit.Rms(data, _fit?.RobustWeights);
         _sessionsAgree = SessionsAgree();
@@ -1112,6 +1116,46 @@ public sealed class PointingModelService : IDisposable
         RefreshHistory();
         if (_fit is { Status: FitStatus.Fitted } fitted) _suspect.Fit(fitted.RmsArcsec, fitted.DegreesOfFreedom);
         Publish();
+    }
+
+    // Precession can pass for a polar error of some 9′ when a program sends J2000 to a mount set to today's coordinates, or the
+    // reverse. The syncs set aside as outliers are asked too: a wrong reading is what may have set them aside.
+    private bool OtherCoordinatesFit()
+    {
+        var records = InFrame(Inclusion.Included, Inclusion.Outlier).ToList();
+        var other = records.Select(AsOtherCoordinates).ToList();
+        return other.All(m => m is not null)
+               && CoordinateCheck.OtherReadingFits([.. records.Select(ToMeasurement)], [.. other.Select(m => m!)], FitSettings);
+    }
+
+    // The sync as it would read had the mount been set to the other kind of coordinates, or null when that cannot be worked out.
+    private PointingMeasurement? AsOtherCoordinates(MeasurementRecord r)
+    {
+        if (!_otherTargets.TryGetValue(r.Id, out var target))
+        {
+            if (_options.Celestial is not { } celestial || _options.Site?.Invoke() is not { } site) return null;
+            var utc = r.Utc.UtcDateTime;
+            try
+            {
+                // A target the sync used as sent came from a mount set to today's coordinates.
+                if (r.Client == r.Topocentric) target = celestial.J2000ToTopocentric(r.Client, site, utc);
+                else if (r.Refraction is { TargetRefracted: true })
+                    target = celestial.J2000ToTopocentric(celestial.TopocentricToJ2000(r.Client, site, utc), site, utc, refraction: true);
+                else target = r.Client;
+            }
+            catch (Exception e)
+            {
+                Line($"coordinates|unchecked|reason={e.Message}");
+                return null;
+            }
+
+            _otherTargets[r.Id] = target;
+        }
+
+        var error = MechanicalError.Measure(
+            _options.Geometry, new AxisPosition(r.RawDegrees[0], r.RawDegrees[1]), target, r.SiderealRad * 12 / Math.PI);
+        var (hourAngle, declination) = Delta(error.DeltaHourAngle, error.DeltaDeclination, r.Refraction);
+        return new(error.TargetHourAngle, error.TargetDeclination, hourAngle, declination, ToMeasurement(r).SigmaArcsec);
     }
 
     private (double HourAngle, double Declination) Delta(MeasurementRecord r) => Delta(r.DeltaHourAngle, r.DeltaDeclination, r.Refraction);
@@ -1245,7 +1289,9 @@ public sealed class PointingModelService : IDisposable
         var valid = _frame.Integrity == FrameIntegrity.Valid;
         var errors = PredictionErrors();
         _suspect.Integrity(valid);
-        var suspect = _fit is { Status: FitStatus.Fitted } ? _suspect.Reason : SuspectReason.None;
+        // The wrong coordinates outrank whatever else they have set off.
+        var suspect = _fit is not { Status: FitStatus.Fitted } ? SuspectReason.None
+            : _otherCoordinates ? SuspectReason.Coordinates : _suspect.Reason;
         if (suspect != SuspectReason.None && !_suspectNoticed)
         {
             _suspectNoticed = true;

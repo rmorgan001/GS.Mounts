@@ -2413,6 +2413,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the telescope changed?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>The fit’s residual has more than doubled since the model was last sound.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>The reference is unconfirmed, so the model is not trusted until two syncs agree with it.</value></data>
+  <data name="PmSuspectCoordinates" xml:space="preserve"><value>These syncs fit far better as the other kind of coordinates, so the polar error is hidden. Check your sync program against the mount’s coordinate setting (J2000 or Topocentric), then press New sync series.</value></data>
+  <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Your sync program must send today’s (topocentric) coordinates, as this mount is set. J2000 would make the polar error wrong by about 9′.</value></data>
+  <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Your sync program must send J2000 coordinates, as this mount is set. Today’s (topocentric) would make the polar error wrong by about 9′.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Suspected outliers</value></data>
@@ -2901,7 +2904,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>A first model is made for you. For another telescope, turn the card over and press New model.</value></data>
-  <data name="PmStart3" xml:space="preserve"><value>Turn tracking on, slew to a star, center it and sync. Plate solving is best. Each sync is recorded by itself.</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>Turn tracking on, slew to a star, center it and sync. Plate solving is best. Each sync is recorded by itself. Your program must send the coordinates set on the mount: today’s (topocentric) or J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Repeat across the sky: both sides of the pier, high and low, but 15° or more above the horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Aim for at least 12 syncs over 4 hours of hour angle and 40° of declination. The sky plot’s dashed ring shows a useful next place.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>If the mount is moved or disturbed, press New sync series. If you turn a polar adjuster, press Pole adjusted.</value></data>

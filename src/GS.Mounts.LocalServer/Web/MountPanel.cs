@@ -259,7 +259,9 @@ public sealed class MountPanel(
 
     public PolarErrorState? ReadPolarError()
     {
-        if (session.ActiveOrNull?.PointingModel?.Result?.Fit is not { } fit || fit.Status != PointingModel.Models.FitStatus.Fitted) return null;
+        var result = session.ActiveOrNull?.PointingModel?.Result;
+        if (result?.Fit is not { } fit || fit.Status != PointingModel.Models.FitStatus.Fitted) return null;
+        if (result.Suspect == PointingModel.Models.SuspectReason.Coordinates) return null;
         // MA and ME, both determined with an error to quote (the card's rule for saying the polar error at all).
         if (!fit.Determined[4] || !fit.Determined[5] || !double.IsFinite(fit.StandardErrors[4]) || !double.IsFinite(fit.StandardErrors[5])) return null;
         return new PolarErrorState(fit.Terms[4], fit.Terms[5]);
@@ -307,6 +309,7 @@ public sealed class MountPanel(
             Enabled = true,
             SyncsWanted = settings.GetSlot(session.Slot).Polar.PointingModel.MeasurementCount,
             NorthernSite = session.ActiveOrNull.Options.Geometry.LatitudeDegrees >= 0,
+            Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,

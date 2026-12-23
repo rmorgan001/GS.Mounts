@@ -5,7 +5,8 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 ## Points: a sync run
 
 1. Check that NINA, or whatever you sync from, sends the same kind of coordinates as the mount's setting
-   (Topocentric). The card cannot tell, and a mismatch can show a false polar error of about 9′.
+   (Topocentric). A mismatch shows a false polar error of about 9′. The card catches it only when the syncs are spread
+   over time.
 2. Press **New sync series**.
 3. Take 12 syncs: both sides of the pier, at least 4 hours of sky, at least 40° of declination, with one
    within 20° of the celestial equator.
@@ -36,4 +37,4 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 7. With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
    phone before it parks.
 
-Closing NINA normally stops the mount without parking it. That is a known, open finding.
+Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).

@@ -93,7 +93,7 @@
             }
             <PointingCrossCheck State="State" />
         }
-        else
+        else if (!PointingCardView.WrongCoordinates(State))
         {
             <p class="pm-polar none">@Text["PmPolarNone"]</p>
             <p class="pm-required pm-needs">
@@ -106,6 +106,12 @@
                     @Text["PmNeedsSpread"]
                 }
             </p>
+        }
+        @if (!State.PolarTrusted && State.Coordinates.Length > 0 && !PointingCardView.WrongCoordinates(State))
+        {
+            <div class="pm-required pm-coordinates">
+                <p>@Text["PmCoordinates" + State.Coordinates]</p>
+            </div>
         }
         <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
             @if (State.Included < State.SyncsWanted)

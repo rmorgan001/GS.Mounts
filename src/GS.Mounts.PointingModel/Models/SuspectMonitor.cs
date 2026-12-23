@@ -48,6 +48,9 @@ public enum SuspectReason
 
     /// <summary>The reference is no longer known to be continuous.</summary>
     Integrity,
+
+    /// <summary>The syncs fit far better as the other kind of coordinates (J2000 or today's) than as the mount is set to.</summary>
+    Coordinates,
 }
 
 /// <summary>

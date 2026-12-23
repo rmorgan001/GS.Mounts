@@ -2413,6 +2413,9 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Le modèle a manqué les deux dernières synchronisations au-delà de sa limite : la monture a-t-elle bougé, ou le télescope a-t-il changé ?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Le résidu de l’ajustement a plus que doublé depuis le dernier état sain du modèle.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>La référence n’est pas confirmée : le modèle n’est pas fiable avant que deux synchronisations concordent.</value></data>
+  <data name="PmSuspectCoordinates" xml:space="preserve"><value>Ces synchronisations s’ajustent bien mieux comme l’autre type de coordonnées ; l’erreur polaire est donc masquée. Vérifiez que votre programme correspond au réglage de coordonnées de la monture (J2000 ou topocentrique), puis appuyez sur Nouvelle série de synchros.</value></data>
+  <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Votre programme doit envoyer les coordonnées du jour (topocentriques), comme la monture est réglée. En J2000, l’erreur polaire serait fausse d’environ 9′.</value></data>
+  <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Votre programme doit envoyer des coordonnées J2000, comme la monture est réglée. Avec les coordonnées du jour (topocentriques), l’erreur polaire serait fausse d’environ 9′.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Valeurs aberrantes suspectes</value></data>
@@ -2901,7 +2904,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Montre dans une fenêtre à part comment créer un modèle et ajouter des synchronisations</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Dans les paramètres du serveur, activez Modèle de pointage. Connectez la monture et ouvrez l’onglet Points.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>Un premier modèle est créé pour vous. Pour un autre télescope, retournez la carte et appuyez sur « Nouveau modèle ».</value></data>
-  <data name="PmStart3" xml:space="preserve"><value>Activez le suivi, pointez une étoile, centrez-la et synchronisez. La résolution astrométrique est idéale. Chaque synchronisation est enregistrée d’elle-même.</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>Activez le suivi, pointez une étoile, centrez-la et synchronisez. La résolution astrométrique est idéale. Chaque synchronisation est enregistrée d’elle-même. Votre programme doit envoyer les coordonnées réglées sur la monture : du jour (topocentriques) ou J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Recommencez à travers le ciel : des deux côtés du pilier, haut et bas, mais à 15° ou plus au-dessus de l’horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Visez au moins 12 synchronisations sur 4 heures d’angle horaire et 40° de déclinaison. L’anneau en tirets de la carte du ciel montre un prochain endroit utile.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Si la monture est déplacée ou dérangée, appuyez sur « Nouvelle série de synchros ». Si vous tournez un réglage polaire, appuyez sur « Pôle réglé ».</value></data>

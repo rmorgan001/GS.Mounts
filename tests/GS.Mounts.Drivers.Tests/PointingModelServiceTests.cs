@@ -54,9 +54,10 @@ public sealed class PointingModelServiceTests : IDisposable
     {
     }
 
-    private PointingModelServiceTests(double latitude)
+    private PointingModelServiceTests(double latitude, EquatorialSystem system = EquatorialSystem.Topocentric)
     {
-        _h = new(latitude: latitude, start: false, options: o => o with { SyncLimitDegrees = null });
+        _h = new(latitude: latitude, start: false, options: o => o with { SyncLimitDegrees = null, EquatorialSystem = system },
+            celestial: new Precesses());
         _service = new PointingModelService(new PointingModelOptions
         {
             Slot = 1,
@@ -211,6 +212,73 @@ public sealed class PointingModelServiceTests : IDisposable
 
         double[] truth = [120, -90, 110, 80, 130, -100];
         for (var i = 0; i < 6; i++) fit.Terms[i].ShouldBe(truth[i], 3, $"term {i}");
+    }
+
+    // J2000 as it stood on 23 December 2026: precession alone, which is all but 20″ of the difference.
+    private sealed class Precesses : ICelestialTransform
+    {
+        private const double Jd = 2461397.6;
+
+        public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false) =>
+            Precession.FromJ2000(j2000, Jd);
+
+        public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false) =>
+            Precession.ToJ2000(topocentric, Jd);
+    }
+
+    // The same syncs, spread over the given minutes, each sent in the coordinates the test names whatever the mount is set to.
+    private async Task<PointingModelResult> SyncedAs(EquatorialSystem sent, double minutes)
+    {
+        var precesses = new Precesses();
+        var latitude = _h.Options.Geometry.LatitudeDegrees;
+        _service.Configure(o => o with { Celestial = precesses, Site = () => new ObservingSite(latitude, 0, 0), AddRefraction = false });
+        foreach (var (hours, dec, flipped) in Targets)
+        {
+            _h.Clock.Advance(minutes * 60 / Targets.Length);
+            SlewTo(hours, dec, flipped);
+            var today = _h.At(hours, dec);
+            _h.Layer.SyncToCoordinates(sent == EquatorialSystem.J2000
+                ? precesses.TopocentricToJ2000(today, _h.Options.Site, default) : today);
+        }
+
+        return await Settled();
+    }
+
+    [Theory]
+    [InlineData(EquatorialSystem.Topocentric, EquatorialSystem.J2000)]
+    [InlineData(EquatorialSystem.J2000, EquatorialSystem.Topocentric)]
+    public async Task Syncs_in_the_other_kind_of_coordinates_make_the_model_suspect(EquatorialSystem mount, EquatorialSystem sent)
+    {
+        using var test = new PointingModelServiceTests(51.5, mount);
+
+        var result = await test.SyncedAs(sent, minutes: 120);
+
+        // The harm: precession passes for a polar error of some 9′, far from the 130″ and 100″ put into the mount.
+        var fit = result.Fit.ShouldNotBeNull();
+        Math.Sqrt(Math.Pow(fit.Terms[4] - 130, 2) + Math.Pow(fit.Terms[5] + 100, 2)).ShouldBeGreaterThan(300);
+        result.Suspect.ShouldBe(SuspectReason.Coordinates);
+        result.Polar.Missing.ShouldContain(PolarCondition.Suspect);
+    }
+
+    [Theory]
+    [InlineData(EquatorialSystem.Topocentric)]
+    [InlineData(EquatorialSystem.J2000)]
+    public async Task Syncs_in_the_coordinates_the_mount_is_set_to_are_not_suspected(EquatorialSystem system)
+    {
+        using var test = new PointingModelServiceTests(51.5, system);
+
+        var result = await test.SyncedAs(system, minutes: 120);
+
+        result.Suspect.ShouldBe(SuspectReason.None);
+        result.Fit.ShouldNotBeNull().Terms[4].ShouldBe(130, 30);
+    }
+
+    [Fact]
+    public async Task Syncs_taken_close_together_cannot_show_which_coordinates_they_are()
+    {
+        var result = await SyncedAs(EquatorialSystem.J2000, minutes: 2);
+
+        result.Suspect.ShouldBe(SuspectReason.None);
     }
 
     // The drift a star at this hour angle would show with the simulated polar errors, arcseconds a minute.

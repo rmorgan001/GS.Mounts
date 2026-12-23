@@ -10,6 +10,7 @@ The pointing model learns your mount's own pointing errors from the syncs you ma
 2. The mount needs an equatorial alignment mode. Alt-az is not supported.
 3. Connect the mount and open the **Points** tab. If you don't see it, tick **Points** under **Visible tabs** on the mount's Setup tab.
 4. Check the site. The sky calculations depend on it.
+5. **Check the coordinates.** Your sync program must send the kind the mount is set to (**Topocentric**, meaning today's, or **J2000**). If they differ, the polar error comes out wrong by about 9′ and can look convincing. NINA reads the mount's setting; other programs, such as a planetarium, may have a setting of their own.
 
 The **Getting started** button on the card opens these steps in a window of their own.
 
@@ -83,6 +84,9 @@ A **sync series** is the run of syncs taken without the mount or telescope being
 The card then says when the new series started, until its first sync.
 
 ## Questions and warnings
+
+**"These syncs fit far better as the other kind of coordinates"**
+Your program is sending J2000 to a mount set to Topocentric, or the reverse. The polar error is hidden. Correct one of the two settings, then press **New sync series**. The check needs at least 8 syncs spread over time: plate-solved syncs over half an hour are usually enough, rough ones may need hours, and syncs taken close together cannot be checked. So check the setting yourself before you start.
 
 **"Did the mount move or get re-aligned, or was the telescope changed or re-seated?"**
 Two syncs in a row missed the model the same way. Answer **Moved or re-aligned** or **Telescope changed**. After **Telescope changed** you can choose another model or **Keep this model**.

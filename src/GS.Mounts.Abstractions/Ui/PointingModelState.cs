@@ -183,8 +183,11 @@ public sealed record PointingModelState
     /// <summary>The model is flagged Suspect (spec section 6.5): it missed predictions, its residual grew, or its reference is unconfirmed.</summary>
     public bool Suspect { get; init; }
 
-    /// <summary>Why: Predictions, Residual or Integrity; empty when it is not.</summary>
+    /// <summary>Why: Predictions, Residual, Integrity or Coordinates; empty when it is not.</summary>
     public string SuspectReason { get; init; } = "";
+
+    /// <summary>The coordinates the mount is set to read a sync as, "Topocentric" or "J2000".</summary>
+    public string Coordinates { get; init; } = "";
 
     /// <summary>The whole model may be reported as a measurement (spec section 6.5).</summary>
     public bool MeasurementTrusted { get; init; }

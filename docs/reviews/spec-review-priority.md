@@ -53,7 +53,7 @@ From the review of 2026-12-22, by reading the code. Not yet confirmed one by one
 3. *Fixed 2026-12-22.* **Keep going** did nothing when "Using the web pages counts" was unticked.
 4. *Fixed 2026-12-22.* A hand control page left open held off the park. It now shows the warning with **Keep going** instead.
 5. *Fixed 2026-12-22.* Stopping a watchdog park was reported as a failed park, with tracking turned off.
-6. Medium: closing NINA normally stops the mount without parking it; the spec expects a park.
+6. *Decided 2026-12-23: no park.* Closing NINA normally stops the mount without parking it. The spec now says so.
 7. Medium: a lost last client can close the mount during a PEC capture or auto home.
 8. Medium: nothing shows whether the watchdog is armed, held off or has acted.
 9. Medium: its alerts, including "could not park", do not colour the mount's health.
@@ -65,7 +65,7 @@ From the review of 2026-12-22, by reading the code. Not yet confirmed one by one
 
 From the review of 2026-12-22, by reading the code and fitting made-up syncs. Not yet confirmed one by one.
 
-1. A client sending J2000 coordinates to a Topocentric mount gives a false polar error (about 9′) that looks good.
+1. *Fixed 2026-12-23* for syncs spread over time: the model goes Suspect and hides the polar figure. Syncs taken close together still cannot be told apart, so the card and guide state the requirement.
 2. South of the equator, east/west and high/low are both reversed.
 3. *Fixed 2026-12-22.* The hour-angle span counted both pier sides as 12 hours apart, so the 3 h and 4 h conditions passed by themselves.
 4. The ± is too tight, and the guide says other methods should agree within it.

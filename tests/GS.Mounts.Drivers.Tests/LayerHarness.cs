@@ -151,7 +151,7 @@ public sealed class LayerHarness : IDisposable
     public LayerHarness(
         AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5,
         Func<SlotSettings, SlotSettings>? slot = null, Func<PointingOptions, PointingOptions>? options = null,
-        SimulatorSettings? simulator = null, bool start = true, Action<LayerHarness>? beforeStart = null)
+        SimulatorSettings? simulator = null, bool start = true, Action<LayerHarness>? beforeStart = null, ICelestialTransform? celestial = null)
     {
         var settings = new SlotSettings
         {
@@ -167,7 +167,7 @@ public sealed class LayerHarness : IDisposable
         var built = PointingOptionsFactory.From(settings, mode, sim.Capabilities);
         Options = options?.Invoke(built) ?? built;
         Geometry = new AxisGeometry(Options.Geometry);
-        Layer = new PointingLayer(Options, Driver, Position, Clock.Time, Pause, Pulses, new ShiftingTransform(), Driver);
+        Layer = new PointingLayer(Options, Driver, Position, Clock.Time, Pause, Pulses, celestial ?? new ShiftingTransform(), Driver);
         Layer.Faulted += (_, message) => Faults.Add(message);
         Layer.ParkedChanged += (_, value) => ParkChanges.Add(value);
         beforeStart?.Invoke(this);

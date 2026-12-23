@@ -99,6 +99,16 @@ public sealed class PointingModelCardTests : IDisposable
         PointingCardView.Turn(Polar(372, -186) with { NorthernSite = false }).ShouldBeNull();
     }
 
+    [Fact]
+    public void No_polar_figure_is_given_for_syncs_in_the_wrong_coordinates()
+    {
+        var suspect = Polar(372, -186) with { Suspect = true };
+
+        // Suspect for another reason, the figures still show; these ones are made of precession.
+        PointingCardView.Polar(suspect with { SuspectReason = "Residual" }).ShouldNotBeNull();
+        PointingCardView.Polar(suspect with { SuspectReason = "Coordinates" }).ShouldBeNull();
+    }
+
     private static PointingModelState Polar(double ma, double me) => Model(
         Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
         Term("MA", ma, 30, true), Term("ME", me, 30, true));

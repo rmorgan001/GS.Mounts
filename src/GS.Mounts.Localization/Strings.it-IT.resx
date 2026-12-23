@@ -2413,6 +2413,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Il modello ha mancato le ultime due sincronizzazioni oltre il suo limite: la montatura si è mossa, o il telescopio è cambiato?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Il residuo dell’adattamento è più che raddoppiato dall’ultima volta che il modello era sano.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Il riferimento non è confermato: il modello non è affidabile finché due sincronizzazioni non concordano.</value></data>
+  <data name="PmSuspectCoordinates" xml:space="preserve"><value>Questi sync si adattano molto meglio se letti come l’altro tipo di coordinate, quindi l’errore polare è nascosto. Confronta il programma con l’impostazione delle coordinate della montatura (J2000 o topocentriche), poi premi Nuova serie di sync.</value></data>
+  <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Il programma deve inviare coordinate di oggi (topocentriche), come è impostata la montatura. Con J2000 l’errore polare sarebbe sbagliato di circa 9′.</value></data>
+  <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Il programma deve inviare coordinate J2000, come è impostata la montatura. Con le coordinate di oggi (topocentriche) l’errore polare sarebbe sbagliato di circa 9′.</value></data>
   <data name="PmNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
   <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modello di nuovo sano (due sincronizzazioni previste e un residuo tornato normale)</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Valori anomali sospetti</value></data>
@@ -2901,7 +2904,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Mostra in una finestra a parte come creare un modello e aggiungere sincronizzazioni</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Nelle impostazioni del server attivare Modello di puntamento. Collegare la montatura e aprire la scheda Punti.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>Un primo modello viene creato automaticamente. Per un altro telescopio, girare la scheda e premere «Nuovo modello».</value></data>
-  <data name="PmStart3" xml:space="preserve"><value>Attivare l’inseguimento, puntare una stella, centrarla e sincronizzare. Il plate solving è il metodo migliore. Ogni sincronizzazione è registrata da sé.</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>Attivare l’inseguimento, puntare una stella, centrarla e sincronizzare. Il plate solving è il metodo migliore. Ogni sincronizzazione è registrata da sé. Il programma deve inviare le coordinate impostate sulla montatura: di oggi (topocentriche) o J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Ripetere in varie parti del cielo: entrambi i lati del pilastro, in alto e in basso, ma ad almeno 15° sopra l’orizzonte.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Puntare ad almeno 12 sincronizzazioni su 4 ore di angolo orario e 40° di declinazione. L’anello tratteggiato nella mappa del cielo indica un prossimo punto utile.</value></data>
   <data name="PmStart6" xml:space="preserve"><value>Se la montatura viene spostata o disturbata, premere «Nuova serie di sync». Se si gira un regolatore polare, premere «Polo regolato».</value></data>

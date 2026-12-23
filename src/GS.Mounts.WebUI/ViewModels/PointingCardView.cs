@@ -91,9 +91,12 @@ public static class PointingCardView
         state.Terms.Count > Me && state.Terms[Ma].Determined && state.Terms[Me].Determined
         && state.Terms[Ma].ErrorArcsec is not null && state.Terms[Me].ErrorArcsec is not null;
 
+    /// <summary>The syncs look like the other kind of coordinates, so that the polar figures are mostly precession.</summary>
+    public static bool WrongCoordinates(PointingModelState state) => state.Suspect && state.SuspectReason == "Coordinates";
+
     /// <summary>The polar headline's parts: how far east (negative: west) and how high (negative: low) the mount's pole is, and the uncertainty, all arcseconds.</summary>
     public static (double East, double High, double Error)? Polar(PointingModelState state) =>
-        PolarDetermined(state)
+        PolarDetermined(state) && !WrongCoordinates(state)
             ? (state.Terms[Ma].ValueArcsec, state.Terms[Me].ValueArcsec,
                 Math.Max(state.Terms[Ma].ErrorArcsec!.Value, state.Terms[Me].ErrorArcsec!.Value))
             : null;
