@@ -513,7 +513,7 @@ The **Pointing model** flip card stays on the Polar tab beside the Pole-star clo
 - **Terms table**: each term with value and ±, marked **determined**, **estimate** (≈, greyed, wide ±), **carried forward**, or **not fitted**. The strongest correlation over 0.9 is named with the measurement that would break it.
 - **Suspected outliers**: a list with reason and an Include / Exclude toggle.
 - **Sky plot**, prediction check and before/after bar (section 13).
-- **Stage 1 notice**, always visible: “Measuring only — pointing is not corrected.”
+- **Stage 1 notice**, always visible: “Measuring only — pointing is not corrected in this version.”
 - **New setup** button.
 
 ### 12.2 History and compare views

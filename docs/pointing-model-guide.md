@@ -12,7 +12,7 @@ The pointing model learns your mount's own pointing errors from the syncs you ma
 4. Check the site. The sky calculations depend on it.
 5. **Check the coordinates.** Your sync program must send the kind the mount is set to (**Topocentric**, meaning today's, or **J2000**). If they differ, the polar error comes out wrong by about 9′ and can look convincing. NINA reads the mount's setting; other programs, such as a planetarium, may have a setting of their own.
 
-The **Getting started** button on the card opens these steps in a window of their own.
+The **Getting started** button on the card opens these steps in a window of their own, with **Is it working?** below them.
 
 ## Taking syncs
 
@@ -32,11 +32,11 @@ The dashed ring on the sky plot marks a useful place for the next sync.
 
 ## Reading the card
 
-**Status**, at the top:
+**Status**, the first line under the model’s name once there is a fit:
 
 | Status | Meaning |
 | --- | --- |
-| Collecting syncs | Not enough syncs for a fit yet. The to-do list says how many more to take. |
+| (no word) | Not enough syncs for a fit yet. The to-do list says how many more to take. |
 | Fitted | There is a fit. The to-do list says what to do before it can be trusted. |
 | Polar Trusted | The polar error is good enough to use as a measurement. |
 | Measurement Trusted | The whole model is good enough to use as a measurement. |
@@ -46,7 +46,7 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
 
-**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card’s numbered to-do list, headed with the model in use, says exactly what is still to be done; each entry has a **?**.
+**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card is headed with the model in use: its status in bullets, then a numbered to-do list of what is still to be done, each entry with a **?**. When the model has syncs from before, the status says when the current series began and why.
 
 The card reads from the top: anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed), the **Pole adjusted** and **New sync series** buttons, and the sky plot. Below that, **The numbers**, **Checks** and **History and compare** open when you click them.
 

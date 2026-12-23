@@ -7,7 +7,7 @@
 <PageTitle>@Text["PmStartTitle"] - @Text["Mount", Slot]</PageTitle>
 
 @* How to make a model and feed it, in a window of its own to keep beside the card while syncing. *@
-<div data-popout-size="480 640" hidden></div>
+<div data-popout-size="480 820" hidden></div>
 <main class="quick-start-window">
     <h2>@Text["PmStartTitle"]</h2>
     <ol>
@@ -17,6 +17,17 @@
         }
     </ol>
     <p>@Text["PmStage1"]</p>
+    <section class="pm-working-start">
+        <h3>@Text["PmWorkingTitle"]</h3>
+        <p>@Text["PmWorkingIntro"]</p>
+        <ul>
+            @for (var i = 1; i <= 5; i++)
+            {
+                <li>@Text["PmWorking" + i]</li>
+            }
+        </ul>
+        <p>@Text["PmWorkingNot"]</p>
+    </section>
 </main>
 
 @code {

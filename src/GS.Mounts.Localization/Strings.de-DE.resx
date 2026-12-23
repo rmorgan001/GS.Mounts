@@ -2547,7 +2547,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTermNP" xml:space="preserve"><value>Achsenschiefe</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Polfehler Azimut</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Polfehler Höhe</value></data>
-  <data name="PmStage1" xml:space="preserve"><value>Nur Messung — das Zeigen wird nicht korrigiert.</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Nur Messung — das Zeigen wird in dieser Version nicht korrigiert.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pol verstellt</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Teilt dem Zeigmodell mit, dass die Polachse von Hand verstellt wurde. Es beginnt eine neue Reihe von Synchronisierungen, weil sich die Polfehler geändert haben</value></data>
@@ -2946,4 +2946,20 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>Zu erledigen</value></data>
   <data name="PmTodoPolar" xml:space="preserve"><value>Zu erledigen für „Polar vertrauenswürdig“</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>Zu erledigen für „Messung vertrauenswürdig“</value></data>
+  <data name="PmSeries" xml:space="preserve"><value>Sync-Reihe seit {0}: {1}. Frühere Syncs erhalten: {2}.</value></data>
+  <data name="PmSeriesPlain" xml:space="preserve"><value>Sync-Reihe seit {0}. Frühere Syncs erhalten: {2}.</value></data>
+  <data name="PmSinceswitchOn" xml:space="preserve"><value>das Ausrichtungsmodell wurde wieder eingeschaltet</value></data>
+  <data name="PmSincegeometry" xml:space="preserve"><value>die Getriebeeinstellungen der Montierung wurden geändert</value></data>
+  <data name="PmSincepowerLoss" xml:space="preserve"><value>die Montierung wurde ausgeschaltet</value></data>
+  <data name="PmSincehardwareChanged" xml:space="preserve"><value>dieses Modell wurde mit einer geänderten Montierung in Gebrauch genommen</value></data>
+  <data name="PmSincereset" xml:space="preserve"><value>das Modell wurde zurückgesetzt</value></data>
+  <data name="PmSincemodelChanged" xml:space="preserve"><value>das Modell wurde gewechselt, während die Position der Montierung unsicher war</value></data>
+  <data name="PmSincenewSetup" xml:space="preserve"><value>Sie haben eine neue Reihe begonnen</value></data>
+  <data name="PmSincepoleAdjusted" xml:space="preserve"><value>die Polachse wurde justiert</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>das Teleskop wurde gewechselt</value></data>
+  <data name="PmSincemoved" xml:space="preserve"><value>die Montierung wurde bewegt</value></data>
+  <data name="PmSincemoveUnanswered" xml:space="preserve"><value>die Syncs stimmten nicht mehr überein</value></data>
+  <data name="PmSinceuncertain" xml:space="preserve"><value>die Position der Montierung ließ sich nicht bestätigen</value></data>
+  <data name="PmHelpUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden: Eine neue Sync-Reihe beginnt; frühere Syncs bleiben erhalten, werden darin aber nicht verwendet. Oder wählen Sie auf der Rückseite der Karte ein anderes Modell.</value></data>
+  <data name="PmHelpSaveSettings" xml:space="preserve"><value>Übernimmt die Änderungen unter den Einstellungen für alle Modelle und dreht die Karte zurück. Name und Angaben eines Modells werden mit der Schaltfläche zum Speichern des Modells gesichert.</value></data>
 </root>

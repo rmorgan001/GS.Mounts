@@ -76,10 +76,14 @@
                 @($"{Text[KindKey(chosen.Kind)]}: {Describe(chosen)}")
             }
         </p>
-        <button type="button" class="sky-exclude" disabled="@(chosen?.Kind is not ("Included" or "Kept"))"
-                @onclick="() => Choose(chosen, false)" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
-        <button type="button" class="sky-include" disabled="@(chosen?.Kind is not ("Gross" or "Outlier" or "User" or "Duplicate"))"
-                @onclick="() => Choose(chosen, true)" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
+        <FieldHelp About="@Text["PmExclude"]" Note="@Text["HintPmExclude"]">
+            <button type="button" class="sky-exclude" disabled="@(chosen?.Kind is not ("Included" or "Kept"))"
+                    @onclick="() => Choose(chosen, false)" title="@Text["HintPmExclude"]">@Text["PmExclude"]</button>
+        </FieldHelp>
+        <FieldHelp About="@Text["PmInclude"]" Note="@Text["HintPmInclude"]">
+            <button type="button" class="sky-include" disabled="@(chosen?.Kind is not ("Gross" or "Outlier" or "User" or "Duplicate"))"
+                    @onclick="() => Choose(chosen, true)" title="@Text["HintPmInclude"]">@Text["PmInclude"]</button>
+        </FieldHelp>
     </div>
     </div>
     @if (Next is not null)

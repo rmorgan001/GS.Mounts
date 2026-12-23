@@ -2547,7 +2547,7 @@
   <data name="PmTermNP" xml:space="preserve"><value>轴不垂直</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>极轴方位误差</value></data>
   <data name="PmTermME" xml:space="preserve"><value>极轴高度误差</value></data>
-  <data name="PmStage1" xml:space="preserve"><value>仅测量——不会修正指向。</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>仅测量——本版本不会修正指向。</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>新同步系列</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>已调整极轴</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>告知指向模型已手动移动极轴。由于极轴误差已改变，将开始一组新的同步</value></data>
@@ -2946,4 +2946,20 @@
   <data name="PmTodo" xml:space="preserve"><value>待办事项</value></data>
   <data name="PmTodoPolar" xml:space="preserve"><value>达到“极轴可信”的待办事项</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>达到“测量可信”的待办事项</value></data>
+  <data name="PmSeries" xml:space="preserve"><value>本同步系列始于 {0}：{1}。保留的早先同步：{2}。</value></data>
+  <data name="PmSeriesPlain" xml:space="preserve"><value>本同步系列始于 {0}。保留的早先同步：{2}。</value></data>
+  <data name="PmSinceswitchOn" xml:space="preserve"><value>指向模型重新开启</value></data>
+  <data name="PmSincegeometry" xml:space="preserve"><value>赤道仪的传动设置已更改</value></data>
+  <data name="PmSincepowerLoss" xml:space="preserve"><value>赤道仪曾关机</value></data>
+  <data name="PmSincehardwareChanged" xml:space="preserve"><value>本模型改用于已变更的赤道仪</value></data>
+  <data name="PmSincereset" xml:space="preserve"><value>模型已重置</value></data>
+  <data name="PmSincemodelChanged" xml:space="preserve"><value>在赤道仪位置存疑时更换了模型</value></data>
+  <data name="PmSincenewSetup" xml:space="preserve"><value>您开始了新系列</value></data>
+  <data name="PmSincepoleAdjusted" xml:space="preserve"><value>极轴已调整</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>望远镜已更换</value></data>
+  <data name="PmSincemoved" xml:space="preserve"><value>赤道仪被移动过</value></data>
+  <data name="PmSincemoveUnanswered" xml:space="preserve"><value>同步结果不再一致</value></data>
+  <data name="PmSinceuncertain" xml:space="preserve"><value>无法确认赤道仪的位置</value></data>
+  <data name="PmHelpUseWithMount" xml:space="preserve"><value>将本模型用于此赤道仪：开始新的同步系列；早先的同步结果会保留，但不在新系列中使用。也可在卡片背面选择其他模型。</value></data>
+  <data name="PmHelpSaveSettings" xml:space="preserve"><value>保存“所有模型的设置”中的更改并将卡片翻回。模型自身的名称和详细信息用“保存模型”保存。</value></data>
 </root>

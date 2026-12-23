@@ -299,7 +299,7 @@ public sealed class PointingModelCardTests : IDisposable
 
         page.ShouldContain("pointing-card");
         page.ShouldContain("Pointing model");
-        page.ShouldContain("Collecting");
+        page.ShouldNotContain("Collecting");
         page.ShouldContain("Measuring only");
         page.ShouldContain("Polar error not yet determined");
         System.Text.RegularExpressions.Regex.IsMatch(page, "<button[^>]*title=\"[^\"]+\"[^>]*>\\s*New sync series").ShouldBeTrue();

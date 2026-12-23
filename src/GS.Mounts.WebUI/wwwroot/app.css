@@ -1374,7 +1374,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-required p { margin: 0; font-weight: 600; }
 .card-note { margin-left: 10px; color: var(--red); font-family: var(--font-body, inherit); font-size: .85rem; font-weight: 600; letter-spacing: normal; text-transform: none; }
 /* The numbered things still to do; an entry's help opens across the whole line. */
-.pm-todo h4 { margin: 0 0 2px; }
+.pm-name { margin: 0 0 4px; }
+.pm-state { margin: 0; padding-left: 1.4em; }
+.pm-state li { margin: 3px 0; }
 .pm-todo ol { margin: 6px 0 0; padding-left: 1.6em; }
 .pm-todo li { position: relative; margin: 4px 0; }
 .pm-todo li .page-help, .pm-todo li .page-help > details.help-tip { position: static; }
@@ -1413,7 +1415,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-history { margin: 6px 0; }
 .pm-history summary { cursor: pointer; font-weight: 600; }
 .pm-history h4 { margin: 8px 0 2px; font-size: 1em; }
-.hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 6px; }
+.hist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 10px; }
 .hist-term { margin: 0; }
 .hist-term figcaption { font-size: .9em; display: flex; justify-content: space-between; }
 .hist-term svg { width: 100%; height: auto; }
@@ -1425,7 +1427,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .hist-compare th:first-child, .hist-frames th:first-child, .hist-frames td:first-child { text-align: left; }
 .hist-frames tr.current { font-weight: 600; }
 .hist-frames td.estimate { font-style: italic; opacity: .8; }
-.hist-compare tr.changed td, .hist-compare tr.changed th { color: var(--amber, #b8860b); font-weight: 600; }
+.hist-compare tr.changed td, .hist-compare tr.changed th { font-weight: 600; }
 .hist-pick { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0; }
 .hist-none, .hist-help { margin: 2px 0; }
 .hist-help { opacity: .8; font-size: .9em; }
@@ -1468,6 +1470,15 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-terms caption { text-align: left; }
 .pm-actions a.pm-start { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
 .pm-working ul { margin: 4px 0; padding-left: 1.2rem; }
+/* The folded sections of figures: one typeface and size throughout, and what is to be noticed is yellow. */
+.pm-history :is(summary, h4, th, td, caption, figcaption, label, select, p, .hist-range, .hist-help),
+.pm-numbers :is(summary, th, td, caption, p, span),
+.pm-working :is(summary, p, li) { font-family: var(--font); font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.hist-frames tr.current td, .hist-compare tr.changed td, .hist-compare tr.changed th,
+.pm-numbers .note, .pm-carried span, .pm-working-not { color: var(--yellow); }
+.pm-working-start, .pm-working-start h3 { color: var(--yellow); }
+/* A drop-down is as wide as what is in it. */
+.pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
 .sky-plot .grid { stroke: var(--line); stroke-width: .5; }
 .sky-plot .meridian, .sky-plot .equator { stroke: var(--line-strong); stroke-width: .6; stroke-dasharray: 3 3; }
@@ -1499,11 +1510,15 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-section-body { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .pm-model-save .pm-saved { color: var(--mare); font-size: .85rem; }
 /* The models' buttons on one line, each with its help; a help's text opens across the row, so that none runs off the card. */
-.pm-model-buttons { position: relative; gap: 8px 14px; align-items: center; }
-.pm-model-buttons .setting-help { position: static; gap: 4px; }
-.pm-model-buttons .setting-help > :first-child { flex: none; }
-.pm-model-buttons .setting-help > details.help-tip { margin: 0; }
-.pm-model-buttons .setting-help > details.help-tip > p { left: 0; right: 0; width: auto; }
+.pm-model-buttons, .pm-outliers li, .sky-actions, .pointing-card .face-buttons { position: relative; }
+.pm-model-buttons { gap: 8px 14px; align-items: center; }
+.pm-model-buttons .setting-help, .pm-outliers .setting-help, .pointing-card .face-buttons .setting-help { position: static; gap: 4px; }
+.pm-model-buttons .setting-help > :first-child, .pm-outliers .setting-help > :first-child, .pointing-card .face-buttons .setting-help > :first-child { flex: none; }
+.pm-model-buttons .setting-help > details.help-tip, .pm-outliers .setting-help > details.help-tip, .sky-actions .setting-help > details.help-tip,
+.pointing-card .face-buttons .setting-help > details.help-tip { margin: 0; }
+.pm-model-buttons .setting-help > details.help-tip > p, .pm-outliers .setting-help > details.help-tip > p, .pointing-card .face-buttons .setting-help > details.help-tip > p { left: 0; right: 0; width: auto; }
+.sky-actions .setting-help { position: static; gap: 4px; }
+.sky-actions .setting-help > details.help-tip > p { left: auto; right: 0; width: min(20rem, 80vw); }
 
 /* The pole-star clock card. */
 .pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

@@ -23,8 +23,16 @@
                 <p class="polar-error" role="alert">@error</p>
             }
             <div class="face-buttons">
-                <button type="button" class="go" @onclick="Saved" title="@Text["PolarSaveHint"]">@(SaveLabel ?? Text["Save"])</button>
-                <button type="button" @onclick="Cancelled" title="@Text["PolarCancelHint"]">@Text["Cancel"]</button>
+                @if (SaveHelp is { } help)
+                {
+                    <FieldHelp About="@(SaveLabel ?? Text["Save"])" Note="@help">@SaveButton</FieldHelp>
+                    <FieldHelp About="@Text["Cancel"]" Note="@Text["PolarCancelHint"]">@CancelButton</FieldHelp>
+                }
+                else
+                {
+                    @SaveButton
+                    @CancelButton
+                }
             </div>
         </div>
     </div>
@@ -73,6 +81,10 @@
     [Parameter]
     public string? SaveLabel { get; set; }
 
+    /// <summary>What Save does, where each button is to have help beside it.</summary>
+    [Parameter]
+    public string? SaveHelp { get; set; }
+
     /// <summary>Save was pressed; true if the settings were saved, false if they were refused (the card stays turned).</summary>
     [Parameter]
     public Func<bool>? Save { get; set; }
@@ -84,6 +96,10 @@
     /// <summary>Why the last save was refused, shown above the buttons.</summary>
     [Parameter]
     public string? Error { get; set; }
+
+    private RenderFragment SaveButton => @<button type="button" class="go" @onclick="Saved" title="@Text["PolarSaveHint"]">@(SaveLabel ?? Text["Save"])</button>;
+
+    private RenderFragment CancelButton => @<button type="button" @onclick="Cancelled" title="@Text["PolarCancelHint"]">@Text["Cancel"]</button>;
 
     private async Task Turn()
     {

@@ -1292,6 +1292,24 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_current_series_says_why_it_began_and_how_many_earlier_syncs_are_kept()
+    {
+        (await Settled()).EarlierSyncs.ShouldBe(0);
+        Sync(-3.0, 20, false);
+        Sync(1.5, -10, false);
+
+        _service.NewSetup();
+        var started = await Settled();
+        started.Series.Reason.ShouldBe("newSetup");
+        started.Series.Utc.ShouldBeGreaterThan(DateTimeOffset.UtcNow.AddMinutes(-1));
+        started.EarlierSyncs.ShouldBe(2);
+
+        Sync(4.0, 55, false);
+        var after = await Settled();
+        (after.Series, after.EarlierSyncs).ShouldBe((started.Series, 2));
+    }
+
+    [Fact]
     public async Task Export_then_import_gives_the_same_fit()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

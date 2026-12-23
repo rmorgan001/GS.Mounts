@@ -1335,6 +1335,8 @@ public sealed class PointingModelService : IDisposable
             MountDiffers = Differences(),
             OfferSwitch = _offerSwitch,
             CanUndoSetup = _beforeAutomatic is not null,
+            Series = new(_frame.StartReason, _frame.StartedUtc),
+            EarlierSyncs = _records.Count(r => r.FrameId != _frame.FrameId),
             Asked = _frame.StartReason is "newSetup" or "poleAdjusted" or "reset" && !InFrame(Inclusion.Included, Inclusion.Provisional).Any()
                 ? new(_frame.StartReason, _frame.StartedUtc)
                 : null,

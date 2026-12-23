@@ -252,6 +252,15 @@ public sealed record PointingModelState
     /// <summary>The current setup was started automatically and can be merged back.</summary>
     public bool CanUndoSetup { get; init; }
 
+    /// <summary>Why the current sync series began, or empty.</summary>
+    public string SeriesReason { get; init; } = "";
+
+    /// <summary>When the current sync series began.</summary>
+    public DateTimeOffset? SeriesUtc { get; init; }
+
+    /// <summary>The model's syncs from earlier series, which are kept.</summary>
+    public int EarlierSyncs { get; init; }
+
     /// <summary>When a setup the person asked for began, while it has no sync yet.</summary>
     public DateTimeOffset? NewSetupUtc { get; init; }
 

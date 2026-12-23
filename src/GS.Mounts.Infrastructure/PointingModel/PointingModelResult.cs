@@ -24,6 +24,9 @@ public readonly record struct NotUsedCounts(int BelowAltitude, int NearPole, int
 /// <summary>A setup started by a button: newSetup, poleAdjusted or reset, and when.</summary>
 public sealed record AskedSetup(string Reason, DateTimeOffset Utc);
 
+/// <summary>Why the current sync series began, and when.</summary>
+public sealed record SeriesStart(string Reason, DateTimeOffset Utc);
+
 /// <summary>What one mount's pointing model says now: an immutable snapshot, swapped in whole (spec section 9).</summary>
 /// <param name="FrameId">The live frame.</param>
 /// <param name="Integrity">Whether its reference is known to be continuous.</param>
@@ -71,6 +74,11 @@ public sealed record PointingModelResult(
 
     /// <summary>The setup the person asked for, while it has no sync yet; so that the press is seen to have done something.</summary>
     public AskedSetup? Asked { get; init; }
+
+    public SeriesStart Series { get; init; } = new("", default);
+
+    /// <summary>The model's syncs from earlier series, which are kept and not fitted with this one's.</summary>
+    public int EarlierSyncs { get; init; }
 }
 
 /// <summary>What one model is compared by.</summary>

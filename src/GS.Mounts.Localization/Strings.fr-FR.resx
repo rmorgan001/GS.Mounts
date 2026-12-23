@@ -2547,7 +2547,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTermNP" xml:space="preserve"><value>Non-perpendicularité</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Erreur polaire en azimut</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Erreur polaire en hauteur</value></data>
-  <data name="PmStage1" xml:space="preserve"><value>Mesure seulement — le pointage n’est pas corrigé.</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Mesure seulement — le pointage n’est pas corrigé dans cette version.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Nouvelle série de synchros</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pôle réglé</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indique au modèle de pointage que l’axe polaire a été déplacé à la main. Il commence une nouvelle série de synchronisations, car les erreurs polaires ont changé</value></data>
@@ -2946,4 +2946,20 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>À faire</value></data>
   <data name="PmTodoPolar" xml:space="preserve"><value>À faire pour « Polaire fiable »</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>À faire pour « Mesure fiable »</value></data>
+  <data name="PmSeries" xml:space="preserve"><value>Série de synchros depuis {0} : {1}. Synchros précédentes conservées : {2}.</value></data>
+  <data name="PmSeriesPlain" xml:space="preserve"><value>Série de synchros depuis {0}. Synchros précédentes conservées : {2}.</value></data>
+  <data name="PmSinceswitchOn" xml:space="preserve"><value>le modèle de pointage a été réactivé</value></data>
+  <data name="PmSincegeometry" xml:space="preserve"><value>les réglages de transmission de la monture ont changé</value></data>
+  <data name="PmSincepowerLoss" xml:space="preserve"><value>la monture a été éteinte</value></data>
+  <data name="PmSincehardwareChanged" xml:space="preserve"><value>ce modèle a été utilisé avec une monture modifiée</value></data>
+  <data name="PmSincereset" xml:space="preserve"><value>le modèle a été réinitialisé</value></data>
+  <data name="PmSincemodelChanged" xml:space="preserve"><value>le modèle a été changé alors que la position de la monture était incertaine</value></data>
+  <data name="PmSincenewSetup" xml:space="preserve"><value>vous avez commencé une nouvelle série</value></data>
+  <data name="PmSincepoleAdjusted" xml:space="preserve"><value>l’axe polaire a été réglé</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>le télescope a été changé</value></data>
+  <data name="PmSincemoved" xml:space="preserve"><value>la monture a été déplacée</value></data>
+  <data name="PmSincemoveUnanswered" xml:space="preserve"><value>les synchros ne concordaient plus</value></data>
+  <data name="PmSinceuncertain" xml:space="preserve"><value>la position de la monture n’a pas pu être confirmée</value></data>
+  <data name="PmHelpUseWithMount" xml:space="preserve"><value>Utiliser ce modèle avec cette monture : une nouvelle série de synchros commence ; les précédentes sont conservées mais n’y sont pas utilisées. Ou choisissez un autre modèle au dos de la carte.</value></data>
+  <data name="PmHelpSaveSettings" xml:space="preserve"><value>Conserve les modifications des réglages communs à tous les modèles et retourne la carte. Le nom et les détails d’un modèle s’enregistrent avec le bouton d’enregistrement du modèle.</value></data>
 </root>

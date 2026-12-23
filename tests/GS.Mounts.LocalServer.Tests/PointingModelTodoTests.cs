@@ -65,7 +65,7 @@ public sealed class PointingModelTodoTests
     }
 
     [Fact]
-    public async Task The_card_numbers_them_each_with_its_help_and_says_nothing_of_a_sound_position()
+    public async Task The_card_numbers_them_each_with_its_help_and_says_nothing_of_a_sound_position_or_a_status_word()
     {
         var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Coordinates = "J2000" });
 
@@ -75,7 +75,9 @@ public sealed class PointingModelTodoTests
         (list.Split("<li").Length - 1).ShouldBe(2);
         (list.Split("class=\"help-button\"").Length - 1).ShouldBe(2);
         list.ShouldContain("Take 5 more syncs");
-        page.ShouldContain("Collecting syncs");
+        page.ShouldNotContain("Collecting syncs");
+        page.ShouldNotContain("pm-status");
+        page.ShouldNotContain("aria-label=\"Help: Status");
         page.ShouldNotContain("pm-integrity");
 
         var doubtful = await Drawn(new PointingModelState { Enabled = true, Integrity = PointingIntegrity.Uncertain });
@@ -88,11 +90,122 @@ public sealed class PointingModelTodoTests
     {
         var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor" });
 
-        System.Text.RegularExpressions.Regex.IsMatch(page, "pm-todo\">\\s*<h4[^>]*>Model: Refractor</h4>").ShouldBeTrue(page);
-        page.ShouldNotContain("class=\"pm-model\"");
+        System.Text.RegularExpressions.Regex.IsMatch(page, "pm-result\">\\s*<h4[^>]*>Model: Refractor</h4>").ShouldBeTrue(page);
 
         var done = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true, MeasurementTrusted = true });
-        done.ShouldContain("<p class=\"pm-model\">Model: Refractor</p>");
+        System.Text.RegularExpressions.Regex.IsMatch(done, "pm-result\">\\s*<h4[^>]*>Model: Refractor</h4>").ShouldBeTrue(done);
+    }
+
+    // Under the model's name: how it stands, in bullets, and then what to do, numbered.
+    [Fact]
+    public async Task The_status_is_a_list_under_the_model_before_what_is_to_be_done()
+    {
+        var began = DateTimeOffset.UtcNow;
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, ModelName = "Refractor", SeriesReason = "powerLoss", SeriesUtc = began, EarlierSyncs = 30,
+        });
+
+        var from = page.IndexOf("class=\"pm-state\"", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(page.IndexOf("Model: Refractor", StringComparison.Ordinal), page);
+        var list = page[from..page.IndexOf("</ul>", from, StringComparison.Ordinal)];
+        string[] lines = ["Polar error not yet determined", "0 syncs used, 0 waiting",
+            $"Sync series since {began.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture)}: the mount was switched off. Earlier syncs kept: 30."];
+        var at = lines.Select(line => list.IndexOf(line, StringComparison.Ordinal)).ToArray();
+        at.ShouldAllBe(i => i > 0, list);
+        at.ShouldBe(at.Order());
+        page.IndexOf("<ol", StringComparison.Ordinal).ShouldBeGreaterThan(from);
+        page.ShouldNotContain("class=\"pm-header\"");
+    }
+
+    // A fit has a standing to name; only a model still collecting has none.
+    [Fact]
+    public async Task A_fitted_models_standing_heads_the_list_with_its_help()
+    {
+        var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true });
+
+        var from = page.IndexOf("class=\"pm-state\"", StringComparison.Ordinal);
+        var list = page[from..page.IndexOf("</ul>", from, StringComparison.Ordinal)];
+        list.ShouldContain("Polar Trusted");
+        list.ShouldContain("aria-label=\"Help: Status");
+    }
+
+    // Every button on the card, whenever it shows, has its own help beside it.
+    [Fact]
+    public async Task Each_button_on_the_card_has_its_own_help()
+    {
+        var active = Guid.NewGuid();
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, ModelId = active, ModelName = "Refractor",
+            Models = [new(active, "Refractor", "", ""), new(Guid.NewGuid(), "Newtonian", "", "")],
+            CanUndoSetup = true, OfferSwitch = true, MountDiffers = ["Driver"], MovePrompt = true,
+            Outliers = [new(Guid.NewGuid(), "Gross", 1, 20, 90, true), new(Guid.NewGuid(), "User", 2, 30, 90, false)],
+            Sky = [new(Guid.NewGuid(), "Included", 1, 20, null, null)],
+        });
+
+        var buttons = System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*>|<a class=\"button[^>]*>").Count;
+        var helped = System.Text.RegularExpressions.Regex.Matches(page,
+            "(<button[^>]*>[^<]*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
+        // Undo, the other model, keep, use with this mount, the two answers, pole adjusted, new series, getting started,
+        // include and exclude in the list, and the two beside the sky plot.
+        buttons.ShouldBe(13, page);
+        helped.ShouldBe(buttons, page);
+    }
+
+    [Fact]
+    public async Task The_cards_save_and_cancel_have_help_when_it_is_given()
+    {
+        await using var provider = Services();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var page = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<FlipCard>(
+            ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["Title"] = "Points", ["SaveHelp"] = "Keeps them", ["Front"] = (RenderFragment)(_ => { }), ["Back"] = (RenderFragment)(_ => { }),
+            }))).ToHtmlString());
+
+        System.Text.RegularExpressions.Regex.Matches(page, "(class=\"go\"[^>]*>[^<]*|title=\"Drop[^>]*>[^<]*)</button>\\s*<details class=\"help-tip\">")
+            .Count.ShouldBe(2, page);
+        Source("Pages", "PointsTab.razor").ShouldContain("SaveHelp=");
+    }
+
+    // The window kept beside the card while syncing also says how to tell that it is going well.
+    [Fact]
+    public async Task The_getting_started_window_ends_with_is_it_working_marked_out()
+    {
+        await using var provider = Services();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var page = System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<PointsStart>(ParameterView.FromDictionary(new Dictionary<string, object?> { ["Slot"] = 1 }))).ToHtmlString()));
+
+        var from = page.IndexOf("<section class=\"pm-working-start\"", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(page.IndexOf("</ol>", StringComparison.Ordinal), page);
+        var section = page[from..page.IndexOf("</section>", from, StringComparison.Ordinal)];
+        section.ShouldContain("Is it working?");
+        System.Text.RegularExpressions.Regex.Matches(section, "<li").Count.ShouldBe(5);
+        section.ShouldContain("It is not working if it stays Suspect");
+        Source("wwwroot", "app.css").ShouldContain(".pm-working-start, .pm-working-start h3 { color: var(--yellow); }");
+    }
+
+    [Fact]
+    public async Task With_no_earlier_syncs_nothing_is_said_of_the_series_and_a_reason_without_words_is_left_out()
+    {
+        (await Drawn(new PointingModelState { Enabled = true, SeriesReason = "powerLoss", SeriesUtc = DateTimeOffset.UtcNow }))
+            .ShouldNotContain("Sync series since");
+
+        var page = await Drawn(new PointingModelState { Enabled = true, SeriesReason = "first", SeriesUtc = DateTimeOffset.UtcNow, EarlierSyncs = 3 });
+        System.Text.RegularExpressions.Regex.IsMatch(page, "Sync series since [^:<]*\\d[^<]*\\. Earlier syncs kept: 3\\.").ShouldBeTrue(page);
+    }
+
+    [Fact]
+    public async Task Every_way_a_series_begins_has_words()
+    {
+        await using var provider = Services();
+        var text = provider.GetRequiredService<IStringLocalizer<Strings>>();
+        string[] reasons = ["switchOn", "geometry", "powerLoss", "hardwareChanged", "reset", "modelChanged", "newSetup", "poleAdjusted",
+            "telescopeChanged", "moved", "moveUnanswered", "uncertain"];
+
+        reasons.Where(r => text["PmSince" + r].ResourceNotFound).ShouldBeEmpty();
     }
 
     [Fact]

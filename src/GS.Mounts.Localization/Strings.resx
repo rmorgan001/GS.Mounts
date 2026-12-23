@@ -2547,7 +2547,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTermNP" xml:space="preserve"><value>Non-perpendicularity</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Polar azimuth error</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Polar elevation error</value></data>
-  <data name="PmStage1" xml:space="preserve"><value>Measuring only — pointing is not corrected.</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Measuring only — pointing is not corrected in this version.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>New sync series</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pole adjusted</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Tell the pointing model that you have moved the polar axis by hand. It starts a new set of syncs, because the polar errors have changed</value></data>
@@ -2946,4 +2946,20 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>To do</value></data>
   <data name="PmTodoPolar" xml:space="preserve"><value>To do for Polar Trusted</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>To do for Measurement Trusted</value></data>
+  <data name="PmSeries" xml:space="preserve"><value>Sync series since {0}: {1}. Earlier syncs kept: {2}.</value></data>
+  <data name="PmSeriesPlain" xml:space="preserve"><value>Sync series since {0}. Earlier syncs kept: {2}.</value></data>
+  <data name="PmSinceswitchOn" xml:space="preserve"><value>the pointing model was switched on again</value></data>
+  <data name="PmSincegeometry" xml:space="preserve"><value>the mount’s gearing settings changed</value></data>
+  <data name="PmSincepowerLoss" xml:space="preserve"><value>the mount was switched off</value></data>
+  <data name="PmSincehardwareChanged" xml:space="preserve"><value>this model was taken into use with a changed mount</value></data>
+  <data name="PmSincereset" xml:space="preserve"><value>the model was reset</value></data>
+  <data name="PmSincemodelChanged" xml:space="preserve"><value>the model was changed while the mount’s position was in doubt</value></data>
+  <data name="PmSincenewSetup" xml:space="preserve"><value>you started a new series</value></data>
+  <data name="PmSincepoleAdjusted" xml:space="preserve"><value>the polar axis was adjusted</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>the telescope was changed</value></data>
+  <data name="PmSincemoved" xml:space="preserve"><value>the mount was moved</value></data>
+  <data name="PmSincemoveUnanswered" xml:space="preserve"><value>the syncs stopped agreeing</value></data>
+  <data name="PmSinceuncertain" xml:space="preserve"><value>the mount’s position could not be confirmed</value></data>
+  <data name="PmHelpUseWithMount" xml:space="preserve"><value>Use this model with this mount: a new sync series starts, and earlier syncs are kept but not used in it. Or choose another model on the back of the card.</value></data>
+  <data name="PmHelpSaveSettings" xml:space="preserve"><value>Keeps the changes under “Settings for every model” and turns the card back. A model’s own name and details are saved with Save model.</value></data>
 </root>

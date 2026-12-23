@@ -21,7 +21,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
             <Notice Role="alert" Dismissed="@(() => _failure = null)" About="@failure">@failure</Notice>
         }
         <FlipCard Title="@Text["PolarPointingModel"]" TitleNote="@Text["PmStage1"]" Class="pointing-card" Opened="OpenBack"
-                  SaveLabel="@Text["PmSaveSettings"]" Save="SaveBack" Cancel="CancelBack"
+                  SaveLabel="@Text["PmSaveSettings"]" SaveHelp="@Text["PmHelpSaveSettings"]" Save="SaveBack" Cancel="CancelBack"
                   Error="@(_unsaved ? Text["PmModelNotSaved"] : _view.PointingError)">
             <Front><PointingModelFront Slot="Slot" State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" KeepModel="PointingKeepModel" UndoSetup="PointingUndoSetup" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
             <Back>

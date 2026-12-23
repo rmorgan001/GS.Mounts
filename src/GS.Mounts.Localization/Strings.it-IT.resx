@@ -2547,7 +2547,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTermNP" xml:space="preserve"><value>Non perpendicolarità</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Errore polare in azimut</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Errore polare in altezza</value></data>
-  <data name="PmStage1" xml:space="preserve"><value>Solo misura — il puntamento non viene corretto.</value></data>
+  <data name="PmStage1" xml:space="preserve"><value>Solo misura — il puntamento non viene corretto in questa versione.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Nuova serie di sync</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Polo regolato</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indica al modello di puntamento che l’asse polare è stato spostato a mano. Inizia una nuova serie di sincronizzazioni, perché gli errori polari sono cambiati</value></data>
@@ -2946,4 +2946,20 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTodo" xml:space="preserve"><value>Da fare</value></data>
   <data name="PmTodoPolar" xml:space="preserve"><value>Da fare per «Polare affidabile»</value></data>
   <data name="PmTodoMeasurement" xml:space="preserve"><value>Da fare per «Misura affidabile»</value></data>
+  <data name="PmSeries" xml:space="preserve"><value>Serie di sync dalle {0}: {1}. Sync precedenti conservati: {2}.</value></data>
+  <data name="PmSeriesPlain" xml:space="preserve"><value>Serie di sync dalle {0}. Sync precedenti conservati: {2}.</value></data>
+  <data name="PmSinceswitchOn" xml:space="preserve"><value>il modello di puntamento è stato riattivato</value></data>
+  <data name="PmSincegeometry" xml:space="preserve"><value>le impostazioni degli ingranaggi della montatura sono cambiate</value></data>
+  <data name="PmSincepowerLoss" xml:space="preserve"><value>la montatura è stata spenta</value></data>
+  <data name="PmSincehardwareChanged" xml:space="preserve"><value>questo modello è stato usato con una montatura modificata</value></data>
+  <data name="PmSincereset" xml:space="preserve"><value>il modello è stato azzerato</value></data>
+  <data name="PmSincemodelChanged" xml:space="preserve"><value>il modello è stato cambiato mentre la posizione della montatura era incerta</value></data>
+  <data name="PmSincenewSetup" xml:space="preserve"><value>hai iniziato una nuova serie</value></data>
+  <data name="PmSincepoleAdjusted" xml:space="preserve"><value>l’asse polare è stato regolato</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>il telescopio è stato cambiato</value></data>
+  <data name="PmSincemoved" xml:space="preserve"><value>la montatura è stata spostata</value></data>
+  <data name="PmSincemoveUnanswered" xml:space="preserve"><value>i sync non concordavano più</value></data>
+  <data name="PmSinceuncertain" xml:space="preserve"><value>non è stato possibile confermare la posizione della montatura</value></data>
+  <data name="PmHelpUseWithMount" xml:space="preserve"><value>Usa questo modello con questa montatura: inizia una nuova serie di sync; quelli precedenti sono conservati ma non vi sono usati. Oppure scegli un altro modello sul retro della scheda.</value></data>
+  <data name="PmHelpSaveSettings" xml:space="preserve"><value>Mantiene le modifiche alle impostazioni valide per tutti i modelli e rigira la scheda. Nome e dettagli di un modello si salvano con il pulsante di salvataggio del modello.</value></data>
 </root>
