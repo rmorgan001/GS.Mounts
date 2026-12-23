@@ -21,6 +21,18 @@ function New-StandIn {
         NeverStops  = $false
         RefuseK     = $false
         Echo        = $false
+        # :L is acknowledged and does nothing.
+        IgnoresL    = $false
+        # Commands up to this many get no reply: a line that goes quiet and comes back.
+        SilentUntil = 0
+        # A reply to a command matching this pattern loses its last character.
+        Clip        = $null
+        # A rate is taken and the axis does not move.
+        Frozen      = $false
+        LowVoltage  = $false
+        RefuseQ     = $false
+        # How long, in the controller's seconds, a GoTo takes to show as running.
+        GoToLag     = 0.0
         # A command matching this pattern gets no reply.
         Silent      = $null
         # Every command is unanswered once this many have been.
@@ -32,6 +44,7 @@ function New-StandIn {
         param([string] $command)
         $state.Received.Add($command)
         if ($state.Received.Count -gt $state.DiesAfter) { return $null }
+        if ($state.Received.Count -le $state.SilentUntil) { return $null }
         if ($state.Silent -and $command -match $state.Silent) { return $null }
 
         $now = $state.Clock.Elapsed.TotalSeconds * $state.TimeScale
@@ -51,11 +64,14 @@ function New-StandIn {
             'a' { '=00B289' }
             'b' { '=0024F4' }
             'g' { '=01' }
-            'q' { "=$($state.Capabilities)" }
+            'q' { $state.RefuseQ ? '!0' : "=$($state.Capabilities)" }
             'K' { if ($state.RefuseK) { '!2' } else { if (-not $state.NeverStops) { $axis.Running = $false; $axis.Speed = 0.0; $axis.GoToEnd = $null }; '=' } }
-            'L' { $axis.Running = $false; $axis.Speed = 0.0; $axis.GoToEnd = $null; '=' }
+            'L' { if (-not $state.IgnoresL) { $axis.Running = $false; $axis.Speed = 0.0; $axis.GoToEnd = $null }; '=' }
             'X' {
-                if ($data -eq '0001') { '={0:X8}' -f (($axis.Energised ? 0x40 : 0) -bor ($axis.Running ? 1 : 0)) }
+                if ($data -eq '0001') {
+                    $shows = $axis.Running -and -not ($axis.ShowsAt -and $now -lt $axis.ShowsAt)
+                    '={0:X8}' -f (($axis.Energised ? 0x40 : 0) -bor ($shows ? 1 : 0) -bor ($state.LowVoltage ? 0x400 : 0))
+                }
                 elseif ($data -eq '0002') { '=0226C800' }
                 elseif ($data -eq '0505') { $axis.Energised = $true; '=' }
                 elseif ($data -like '0F*') {
@@ -67,16 +83,18 @@ function New-StandIn {
                 elseif ($data -like '02*') {
                     $speed = [Convert]::ToInt64($data.Substring(2), 16) / 1024.0
                     $speed *= $axis.Running ? $state.FaultFactor : $state.StartFactor
-                    $axis.Speed = $speed; $axis.Running = $true; $axis.GoToEnd = $null; '='
+                    $axis.Speed = $state.Frozen ? 0.0 : $speed; $axis.Running = $true; $axis.GoToEnd = $null; '='
                 }
                 elseif ($data -like '04*') {
                     $axis.Target = [Convert]::ToInt32($data.Substring(2, 8), 16)
-                    $axis.GoToEnd = $now + 0.3; $axis.Running = $true; $axis.Speed = 0.0; '='
+                    $axis.ShowsAt = $now + $state.GoToLag
+                    $axis.GoToEnd = $now + $state.GoToLag + 0.3; $axis.Running = $true; $axis.Speed = 0.0; '='
                 }
                 else { '!0' }
             }
             default { '!0' }
         }
+        if ($state.Clip -and $command -match $state.Clip) { $reply = $reply.Substring(0, $reply.Length - 1) }
         if ($state.Echo) { "$command`r$reply`r" } else { "$reply`r" }
     }.GetNewClosure()
 

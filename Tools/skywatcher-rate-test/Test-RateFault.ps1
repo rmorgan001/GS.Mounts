@@ -17,12 +17,14 @@ param(
     [ValidateRange(1, 1000)] [int] $Repeats = 10,
     # Adds the conditions that start with a short GoTo.
     [switch] $IncludeGoTo,
-    [ValidateRange(0.5, 600)] [double] $MeasureSeconds = 10,
+    [ValidateRange(0.5, 100)] [double] $MeasureSeconds = 10,
     # Fixes the order of the trials; one is chosen and recorded otherwise.
     [int] $Seed,
     [string] $OutDir,
     # A stand-in for the serial port, for trying the script without a mount.
     [scriptblock] $Transceive,
+    # How the question before anything moves is put.
+    [scriptblock] $Ask = { param($question) Read-Host $question },
     # Shortens the waits, for trying the script against a stand-in.
     [ValidateRange(0.01, 1)] [double] $Pace = 1,
     # Defines the functions and does nothing else.
@@ -49,7 +51,20 @@ $HomeWithinDegrees = 0.05
 # A mount: how a frame is exchanged, and what has been learnt of it. The transceive scriptblock takes a command
 # without its carriage return and gives back what was received, or nothing when the controller is silent.
 function New-Mount([scriptblock] $transceive) {
-    [pscustomobject]@{ Transceive = $transceive; Trace = $null; Identity = $null; Origin = $null }
+    [pscustomobject]@{ Transceive = $transceive; Trace = $null; Identity = $null; Origin = $null; LowVoltage = $false }
+}
+
+# How many digits the reply to a command has, or nothing where that is not fixed. As GS Mounts' driver has it.
+function Get-ReplyLength([string] $body) {
+    switch -CaseSensitive ($body[0]) {
+        { $_ -cin 'a', 'b', 'e', 'q' } { return 6 }
+        { $_ -cin 'K', 'L' } { return 0 }
+        'X' {
+            $data = $body.Substring(2)
+            if ($data -cmatch '^00..$') { return 8 }
+            if ($data -clike '0F*') { return 32 }
+        }
+    }
 }
 
 # Sends a command (letter, axis, data) and gives the reply's data.
@@ -58,16 +73,29 @@ function Send-Mount($mount, [string] $body) {
     if ($body[0] -ceq 'Q') { throw 'The bootloader command is never sent.' }
     $isRead = 'eabgq'.Contains($body[0]) -or ($body[0] -ceq 'X' -and $body.Substring(2) -match '^(00|0F)')
     $command = ":$body"
+    $length = Get-ReplyLength $body
+    $broken = $null
     for ($try = 1; $try -le ($isRead ? 3 : 1); $try++) {
         $received = & $mount.Transceive $command
         # A cable that echoes puts the command itself first.
-        $reply = "$received" -split "`r" | Where-Object { $_ -match '^[=!]' } | Select-Object -First 1
-        if ($mount.Trace) { $mount.Trace.WriteLine("$(Get-Date -Format 'HH:mm:ss.fff') $command $($reply ?? '(no reply)')") }
-        if ($reply) {
+        $lines = @("$received" -split "`r" | Where-Object { $_ })
+        $reply = $lines | Where-Object { $_ -match '^[=!]' } | Select-Object -First 1
+        # A reply cut short, or the late answer to an earlier command, is not this command's.
+        $whole = $reply -and ($reply.StartsWith('!') -or
+            ($reply -match '^=[0-9A-Fa-f]*$' -and ($null -eq $length -or $reply.Length - 1 -eq $length)))
+        if ($mount.Trace) {
+            $others = @($lines | Where-Object { $_ -cne $reply -and $_ -cne $command })
+            $mount.Trace.WriteLine("$(Get-Date -Format 'HH:mm:ss.fff') $command $($reply ?? '(no reply)')" +
+                ($reply -and -not $whole ? ' (not a whole reply)' : '') +
+                ($others ? "  also received: $($others -join ' | ')" : ''))
+        }
+        if ($whole) {
             if ($reply.StartsWith('!')) { throw "The mount refused $command with $reply" }
             return $reply.Substring(1)
         }
+        if ($reply) { $broken = $reply }
     }
+    if ($broken) { throw "The mount's reply to $command was not a whole one: '$broken'" }
     throw "The mount gave no reply to $command"
 }
 
@@ -87,16 +115,27 @@ function Get-Identity($mount) {
     # The firmware has the advanced commands after 3.34.00, except where Sky-Watcher says not to use them.
     $advanced = -not ($model -eq 165 -and ($major -lt 3 -or ($major -eq 3 -and $minor -lt 40))) `
         -and $number -ne 0x038207 -and $number -gt 0x032200
+    $steps = @(foreach ($axis in 1, 2) { Read-Number (Send-Mount $mount "a$axis") })
     $counts = $null
     if ($advanced) {
-        $counts = @(foreach ($axis in 1, 2) { [long][Convert]::ToInt32((Send-Mount $mount "X${axis}0002"), 16) })
+        # Every speed and the travel bound are worked out from this, so it must read the same twice.
+        $counts = @(foreach ($axis in 1, 2) {
+                $first = [long][Convert]::ToInt32((Send-Mount $mount "X${axis}0002"), 16)
+                $second = [long][Convert]::ToInt32((Send-Mount $mount "X${axis}0002"), 16)
+                if ($first -ne $second -or $first -lt $steps[$axis - 1] -or $first -le 0) {
+                    throw "Axis $axis's counts a revolution cannot be relied on: it read $first, then $second."
+                }
+                $first
+            })
     }
-    $capabilities = try { Send-Mount $mount 'q1010000' } catch { $null }
+    # A mount without the question refuses it. Silence or a broken reply leaves pPEC unknown, which stops the run.
+    $capabilities = try { Send-Mount $mount 'q1010000' }
+    catch { if ("$_" -notmatch 'refused') { throw } $null }
     [pscustomobject]@{
         Version      = $version
         Firmware     = '{0}.{1:D2}' -f $major, $minor
         Model        = $model
-        StepsPerRev  = @(foreach ($axis in 1, 2) { Read-Number (Send-Mount $mount "a$axis") })
+        StepsPerRev  = $steps
         TimerHz      = Read-Number (Send-Mount $mount 'b1')
         CountsPerRev = $counts
         Advanced     = $advanced
@@ -131,13 +170,19 @@ function Measure-Speed($mount, [int] $axis, [double] $seconds) {
     $times = [Collections.Generic.List[double]]::new()
     $counts = [Collections.Generic.List[double]]::new()
     $firstMicros = $null; $lastMicros = $null; $elapsed = 0.0
+    $clockBad = $false
     do {
         $sample = Read-Sample $mount
         $micros = [double] $sample.Micros
         if ($null -eq $firstMicros) { $firstMicros = $micros } else {
             $step = $micros - $lastMicros
-            # A 32-bit clock starts again from nothing.
-            if ($step -lt 0) { $step += 4294967296 }
+            # A 32-bit clock starts again from nothing: only from near the top to near the bottom.
+            if ($step -lt 0 -and $lastMicros -gt 4294967296 - 1e8 -and $micros -lt 1e8) { $step += 4294967296 }
+            # Samples are a fraction of a second apart. Anything else is a damaged reading or a restarted controller.
+            if ($step -lt 0 -or $step -gt 3e7) {
+                $clockBad = $true
+                if ($mount.Trace) { $mount.Trace.WriteLine("# the controller's clock went from $lastMicros to $micros us: this speed is not fitted") }
+            }
             $elapsed += $step / 1e6
         }
         $lastMicros = $micros
@@ -147,7 +192,7 @@ function Measure-Speed($mount, [int] $axis, [double] $seconds) {
     } while ($watch.Elapsed.TotalSeconds -lt $seconds)
 
     $speed = $null; $standardError = $null
-    if ($times.Count -ge 6) {
+    if ($times.Count -ge 6 -and -not $clockBad) {
         $meanT = [Linq.Enumerable]::Average($times)
         $meanC = [Linq.Enumerable]::Average($counts)
         $top = 0.0; $bottom = 0.0
@@ -188,7 +233,14 @@ function Assert-InBounds($mount, $sample) {
 # An axis's sidereal speed in counts a second.
 function Get-Sidereal($mount, [int] $axis) { $mount.Identity.CountsPerRev[$axis - 1] / $SiderealDaySeconds }
 
-function Get-Running($mount, [int] $axis) { ([Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16) -band 1) -ne 0 }
+# The status bits: 0x01 running, 0x40 energised, 0x400 a low supply, which is noted whenever it is seen.
+function Get-Status($mount, [int] $axis) {
+    $bits = [Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16)
+    if ($bits -band 0x400) { $mount.LowVoltage = $true }
+    $bits
+}
+
+function Get-Running($mount, [int] $axis) { ((Get-Status $mount $axis) -band 1) -ne 0 }
 
 function Start-Axis($mount, [int] $axis, [double] $countsPerSecond) {
     [void](Send-Mount $mount "X${axis}02$(Format-Rate $countsPerSecond)")
@@ -204,26 +256,64 @@ function Stop-Axis($mount, [int] $axis, [double] $Timeout = 10) {
     }
 }
 
-# Tells both axes to stop, by whatever works. Never throws: it is what is done when something else has.
-function Stop-All($mount) {
-    foreach ($axis in 1, 2) {
-        try { [void](Send-Mount $mount "K$axis") }
-        catch {
-            try { [void](Send-Mount $mount "L$axis") }
-            catch { Write-Warning "AXIS $axis MAY STILL BE MOVING: $_ Switch the mount off if it is." }
+# Stops both axes, and does not take the mount's word for it: it goes on until each axis says it is still, over a line
+# that may go quiet and come back. Never throws: it is what is done when something else has. Gives whether both said so.
+function Stop-All($mount, [double] $Timeout = 60, [double] $Grace = 3) {
+    $left = [Collections.Generic.List[int]]::new([int[]](1, 2))
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $atOnce = $false
+    while ($true) {
+        foreach ($axis in $left) {
+            $refused = $false
+            try { [void](Send-Mount $mount "K$axis") } catch { $refused = $true }
+            # :L stops without slowing down: for a mount that did not take :K, or took it and went on.
+            if ($refused -or $atOnce) { try { [void](Send-Mount $mount "L$axis") } catch { } }
         }
+        $round = [Diagnostics.Stopwatch]::StartNew()
+        do {
+            foreach ($axis in @($left)) {
+                try { if (-not (Get-Running $mount $axis)) { [void] $left.Remove($axis) } } catch { }
+            }
+            if (-not $left.Count) { return $true }
+            Start-Sleep -Milliseconds 100
+        } while ($round.Elapsed.TotalSeconds -lt $Grace)
+        if ($watch.Elapsed.TotalSeconds -ge $Timeout) { break }
+        if (-not $atOnce) {
+            Write-Warning 'The mount has not said that it stopped. Still trying: if it is moving, switch it off now.'
+        }
+        $atOnce = $true
     }
+    foreach ($axis in $left) {
+        Write-Warning "AXIS $axis MAY STILL BE MOVING: the mount has not said it stopped. Switch the mount off."
+    }
+    $false
+}
+
+# How far out an axis may be before it is brought back: less when long measurements could carry it to the limit. A
+# wrong trial measures twice, and the waits add some seconds more.
+function Get-ReturnBeyond([double] $measureSeconds) {
+    $trialDegrees = (2 * $measureSeconds + 15) * $FastestMultiple * 360 / $SiderealDaySeconds
+    [Math]::Min($TravelReturnDegrees, $TravelLimitDegrees - 1 - $trialDegrees)
 }
 
 # Brings back an axis that has gone further out than asked, until it passes where it started.
-function Reset-Travel($mount, [double] $Beyond = $TravelReturnDegrees) {
+function Reset-Travel($mount, [double] $Beyond = $TravelReturnDegrees, [double] $StallSeconds = 10) {
     foreach ($axis in 1, 2) {
         $offset = Get-Offset $mount (Read-Sample $mount) $axis
         if ([Math]::Abs($offset) -le $Beyond) { continue }
         Write-Host ('Bringing axis {0} back {1:F1} degrees at {2} times sidereal.' -f $axis, [Math]::Abs($offset), $FastestMultiple)
         $direction = -[Math]::Sign($offset)
         Start-Axis $mount $axis ($direction * $FastestMultiple * (Get-Sidereal $mount $axis))
-        while ((Get-Offset $mount (Read-Sample $mount) $axis) * $direction -lt 0) { Start-Sleep -Milliseconds 50 }
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        $last = $offset
+        while (($now = Get-Offset $mount (Read-Sample $mount) $axis) * $direction -lt 0) {
+            if ($watch.Elapsed.TotalSeconds -ge $StallSeconds) {
+                if ([Math]::Abs($now - $last) -lt 0.01) { throw "Axis $axis is not coming back: it has not moved in $StallSeconds seconds." }
+                $last = $now
+                $watch.Restart()
+            }
+            Start-Sleep -Milliseconds 50
+        }
         Stop-Axis $mount $axis
     }
 }
@@ -235,7 +325,7 @@ function Get-Whereabouts($mount) {
         $mount.Origin = $null
         $sample = Read-Sample $mount
         $mount.Origin = $origin
-        'axis 1 {0:+0.00;-0.00} degrees, axis 2 {1:+0.00;-0.00} degrees from where the run started' -f
+        'axis 1 {0:+0.00;-0.00;+0.00} degrees, axis 2 {1:+0.00;-0.00;+0.00} degrees from where the run started' -f
             (Get-Offset $mount $sample 1), (Get-Offset $mount $sample 2)
     }
     catch { 'unknown, the mount could not be read' }
@@ -254,7 +344,7 @@ function Initialize-Mount($mount) {
         ([Convert]::ToInt32($bits.Substring(0, 1), 16) -band 3)) {
         throw 'pPEC (the periodic error correction kept in the mount) is on or training, and changes the speed by design. Turn it off in your mount software or hand controller, close that, then run this again.'
     }
-    $status = @(foreach ($axis in 1, 2) { [Convert]::ToInt32((Send-Mount $mount "X${axis}0001"), 16) })
+    $status = @(foreach ($axis in 1, 2) { Get-Status $mount $axis })
     if (($status[0] -band 1) -or ($status[1] -band 1)) {
         throw 'An axis is already moving. Stop the mount (and close any other software using it), then run this again.'
     }
@@ -265,12 +355,26 @@ function Initialize-Mount($mount) {
     $mount.Origin = Read-Sample $mount
 }
 
+# What is asked before anything moves. The counters read nothing when the mount is switched on, so figures far from
+# zero show a mount that has been moved since, by this program or another.
+function Get-StartQuestion($mount) {
+    $degrees = foreach ($axis in 1, 2) {
+        $counts = $axis -eq 1 ? $mount.Origin.Axis1 : $mount.Origin.Axis2
+        $counts * 360.0 / $mount.Identity.CountsPerRev[$axis - 1]
+    }
+    Write-Host ("The mount's counters read axis 1 {0:+0.00;-0.00;+0.00} degrees, axis 2 {1:+0.00;-0.00;+0.00} degrees." -f $degrees)
+    Write-Host 'Both read 0.00 just after switching on. Other figures mean it has moved since, or other software set them.'
+    ('Counters: axis 1 {0:+0.00;-0.00;+0.00} degrees, axis 2 {1:+0.00;-0.00;+0.00} degrees. Is the mount at home, with both axes free to turn {2} degrees each way? Type yes to start' -f $degrees[0], $degrees[1], $TravelLimitDegrees)
+}
+
 # ---- Conditions and trials ------------------------------------------------------------------------------------
 
 # A rate is given as a multiple of sidereal; below zero is the other way. Each trial starts an axis from a stop at
 # Start, waits At seconds, takes the Action's steps, and expects the axis then to run at Expect.
-function New-Condition($name, $group, $action = @(), [double] $start = 1, [double] $expect = $start, [double] $at = 3.5,
+function New-Condition($name, $group, $action = @(), [double] $start = 1, [double] $expect = $start, [double] $at = 0,
     [int] $axis = 1, [double] $goTo = 0) {
+    # At half sidereal there are so few counts that the speed before the action needs a longer look.
+    if (-not $at) { $at = [Math]::Abs($start) -lt 1 ? 10 : 3.5 }
     [pscustomobject]@{ Name = $name; Group = $group; Axis = $axis; Start = $start; At = $at; Action = @($action); Expect = $expect; GoTo = $goTo }
 }
 
@@ -309,12 +413,15 @@ function Invoke-GoTo($mount, [double] $degrees) {
     $towards = (Get-Offset $mount $sample 1) -gt 0 ? -1 : 1
     $target = [int]($sample.Axis1 + $towards * $degrees * $mount.Identity.CountsPerRev[0] / 360)
     [void](Send-Mount $mount ('X104{0:X8}{1}' -f $target, ('0' * 16)))
+    $near = 0.1 * $mount.Identity.CountsPerRev[0] / 360
     $watch = [Diagnostics.Stopwatch]::StartNew()
     do {
         Start-Sleep -Milliseconds 200
-        [void](Read-Sample $mount)
+        # A mount may not show a GoTo as running at once, so it must also have arrived.
+        $running = Get-Running $mount 1
+        $short = [Math]::Abs((Read-Sample $mount).Axis1 - $target) -gt $near
         if ($watch.Elapsed.TotalSeconds -gt 120) { throw 'The GoTo did not finish in two minutes.' }
-    } while (Get-Running $mount 1)
+    } while ($running -or $short)
 }
 
 # A measured speed against what was commanded: its error and uncertainty in percent, and what that makes it.
@@ -400,6 +507,12 @@ function Invoke-Trial($mount, $condition, [double] $MeasureSeconds = 10, [double
 # ---- Results --------------------------------------------------------------------------------------------------
 
 function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDictionary] $settings, [string] $outcome, [string] $leftAt) {
+    $wrongBefore = {
+        param($of)
+        $judged = @($of | Where-Object BeforeResult -In 'ok', 'WRONG')
+        if (-not $judged.Count) { return 'not measured' }
+        '{0} of {1}' -f @($judged | Where-Object BeforeResult -EQ 'WRONG').Count, $judged.Count
+    }
     $id = $mount.Identity
     $lines = [Collections.Generic.List[string]]::new()
     $lines.Add('# Rate fault test'); $lines.Add('')
@@ -409,7 +522,8 @@ function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDic
     if ($id) {
         $lines.Add("- Firmware $($id.Firmware), model code $($id.Model) (reply to :e1 $($id.Version))")
         $lines.Add("- Steps a revolution $($id.StepsPerRev -join ', '); advanced counts a revolution $($id.CountsPerRev -join ', ')")
-        $lines.Add("- Timer $($id.TimerHz) Hz; capabilities $($id.Capabilities)")
+        $lines.Add("- Timer $($id.TimerHz) Hz; capabilities $($id.Capabilities ?? 'not given by this mount')")
+        $lines.Add("- Mount reported low voltage during the run: $($mount.LowVoltage ? 'yes' : 'no')")
     }
     $lines.Add(''); $lines.Add('## Settings'); $lines.Add('')
     foreach ($key in $settings.Keys) { $lines.Add("- ${key}: $($settings[$key])") }
@@ -417,7 +531,7 @@ function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDic
     $lines.Add("Wrong is a speed more than $WrongBeyondPercent % from the commanded one, fitted with a standard error of no more than $MostUncertainPercent %;")
     $lines.Add('a looser fit is unmeasured. A trial already wrong before its action cannot be put down to the action. Fast and')
     $lines.Add('slow give how many of the wrong ran that way and the range of their errors. Repaired is right again after a stop')
-    $lines.Add('and a start.')
+    $lines.Add('and a start. Wrong before the action is out of the trials whose speed could be judged then.')
     $lines.Add('')
     $lines.Add('| Condition | Tried | Wrong | Wrong before the action | Fast, % | Slow, % | Unmeasured | Repaired |')
     $lines.Add('|---|---|---|---|---|---|---|---|')
@@ -431,7 +545,7 @@ function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDic
     foreach ($group in $trials | Group-Object Condition | Sort-Object { $order.IndexOf($_.Name) }) {
         $wrong = @($group.Group | Where-Object Result -EQ 'WRONG')
         $lines.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} |' -f $group.Name, $group.Count, $wrong.Count,
-                @($group.Group | Where-Object BeforeResult -EQ 'WRONG').Count,
+                (& $wrongBefore $group.Group),
                 (& $spread @($wrong | Where-Object ErrorPercent -GT 0 | ForEach-Object ErrorPercent)),
                 (& $spread @($wrong | Where-Object ErrorPercent -LT 0 | ForEach-Object ErrorPercent)),
                 @($group.Group | Where-Object Result -EQ 'unmeasured').Count,
@@ -460,14 +574,17 @@ function Open-Serial([string] $name, [int] $baud) {
 function Get-SerialTransceive($serial) {
     {
         param([string] $command)
-        $serial.DiscardInBuffer()
+        # Everything received is handed on, so that the trace shows it; only a line starting = or ! is a reply.
+        $seen = [Collections.Generic.List[string]]::new()
+        $stale = $serial.ReadExisting()
+        if ($stale) { $seen.Add("(left over) $($stale -replace "`r", ' ')") }
         $serial.Write("$command`r")
         try {
-            # Past an echo, and past anything left over.
-            do { $line = $serial.ReadLine() } until ($line -match '^[=!]')
-            "$line`r"
+            # Past an echo and the like, but not for ever past a port that keeps talking.
+            do { $line = $serial.ReadLine(); $seen.Add($line) } until ($line -match '^[=!]' -or $seen.Count -ge 20)
         }
-        catch [TimeoutException] { $null }
+        catch [TimeoutException] { }
+        $seen.Count ? (($seen -join "`r") + "`r") : $null
     }.GetNewClosure()
 }
 
@@ -488,6 +605,9 @@ foreach ($group in $asked) {
 if ($IncludeGoTo -and 'goto' -notin $asked) { $asked += 'goto' }
 if (-not $Transceive -and -not $Port) { throw "Give the serial port with -Port. Ports on this computer: $([IO.Ports.SerialPort]::GetPortNames() -join ', ')" }
 if (-not $Seed) { $Seed = Get-Random -Minimum 1 -Maximum 100000 }
+if ($OutDir -and ('trials.csv', 'summary.md', 'trace.log' | Where-Object { Test-Path (Join-Path $OutDir $_) })) {
+    throw "$OutDir already holds a run's results. Give another folder, or leave -OutDir out."
+}
 
 # Every condition the asked number of times, shuffled so that none is tied to a time of the run.
 $plan = @(foreach ($i in 1..$Repeats) { Get-Conditions | Where-Object Group -In $asked })
@@ -520,12 +640,15 @@ $outcome = 'stopped early (Ctrl+C)'
 try {
     Initialize-Mount $mount
     Write-Host "Firmware $($mount.Identity.Firmware). $($plan.Count) trials; Ctrl+C stops the mount. Results in $OutDir"
+    if ("$(& $Ask (Get-StartQuestion $mount))".Trim() -ne 'yes') { throw 'Not confirmed: nothing was moved.' }
     $moving = $true
     $number = 0
     foreach ($condition in $plan) {
         $number++
-        Reset-Travel $mount
-        $trial = Invoke-Trial $mount $condition -MeasureSeconds $MeasureSeconds -Pace $Pace
+        $trace.WriteLine("# $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') trial $number of $($plan.Count): $($condition.Name)")
+        Reset-Travel $mount -Beyond (Get-ReturnBeyond $MeasureSeconds)
+        $trial = Invoke-Trial $mount $condition -MeasureSeconds $MeasureSeconds -Pace $Pace |
+            Select-Object @{ Name = 'Trial'; Expression = { $number } }, *
         $trials.Add($trial)
         $trial | Export-Csv -Path (Join-Path $OutDir 'trials.csv') -Append -NoTypeInformation
         Write-Host ('{0} {1,4}/{2} {3,-18} error {4,8} %  {5}{6}' -f $trial.Time, $number, $plan.Count, $trial.Condition,
@@ -542,8 +665,10 @@ finally {
     # First of all, and only for a mount this run has set moving.
     $leftAt = $null
     if ($moving) {
-        Stop-All $mount
+        $trace.WriteLine("# $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') stopping both axes")
+        $still = Stop-All $mount -Timeout (60 * $Pace) -Grace (3 * $Pace)
         $leftAt = Get-Whereabouts $mount
+        if (-not $still) { $leftAt += '. THE MOUNT DID NOT SAY IT STOPPED: an axis may still be moving' }
         Write-Host "Left at: $leftAt"
     }
     Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome $leftAt

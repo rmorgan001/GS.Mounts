@@ -1,6 +1,7 @@
 # A standalone test of the advanced command set's tracking rate fault
 
-Design, 2026-12-04. Status: approved by the owner, 2026-12-04.
+Design, 2026-12-04. Status: approved by the owner, 2026-12-04. Safety and evidence points from the review of
+2026-12-23 approved by the owner that day.
 
 ## Intent
 
@@ -66,11 +67,16 @@ appears.
 
 ## Safety
 
-- It moves a mount. It says so, and does nothing without a switch confirming the mount is clear and watched.
+- It moves a mount. It says so, and does nothing without a switch confirming the mount is clear and watched. Before
+  the first motion it shows where the mount's counters are (zero just after switching on) and waits for `yes`.
 - It starts from wherever the mount is, which the README asks to be the home position. Neither axis is taken more
   than 20 degrees from there; trials alternate direction or return to hold to that, and a run that cannot stops.
 - Without the GoTo group nothing moves faster than 8 times sidereal.
 - Ctrl+C, an error reply, a silent mount or an axis outside its bound stops both axes.
+- A stop counts only when the axis says it is still. Until then it is repeated, with the stop-at-once command too, for
+  up to a minute, and the program says that the mount may still be moving.
+- A reply that is not whole is not taken. A long measurement makes an axis come back sooner, and one that does not
+  come back ends the run. It refuses while pPEC is on or cannot be read.
 - It refuses a mount that does not report the advanced command set.
 
 ## What it writes
@@ -79,6 +85,7 @@ A folder for the run:
 
 - every command and reply, with times;
 - one row per trial (condition, commanded and measured speeds, wrong or not, the repair's result);
+  a speed is not fitted when the controller's clock jumps, and a folder that holds a run is not written over;
 - a summary: wrong out of tried for each condition, the mount's identity replies, and the settings of the run.
 
 ## The report

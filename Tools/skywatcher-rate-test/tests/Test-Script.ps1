@@ -1,5 +1,7 @@
 #Requires -Version 7
 # Tries Test-RateFault.ps1 against a stand-in mount. Run: pwsh -NoProfile -File Test-Script.ps1
+# -Only runs the tests whose names match.
+param([string] $Only = '.')
 $ErrorActionPreference = 'Stop'
 $script = Join-Path $PSScriptRoot '..\Test-RateFault.ps1'
 . $script -LoadOnly
@@ -8,6 +10,7 @@ $script = Join-Path $PSScriptRoot '..\Test-RateFault.ps1'
 $failures = [Collections.Generic.List[string]]::new()
 $passes = 0
 function Test([string] $name, [scriptblock] $body) {
+    if ($name -notmatch $Only) { return }
     try { & $body; $script:passes++ }
     catch { $script:failures.Add("$name : $($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))") }
 }
@@ -199,11 +202,14 @@ Test 'an axis near enough is left where it is' {
 
 Test 'stopping everything falls back to stopping at once, and never throws' {
     $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.Received.Clear()
     $s.State.RefuseK = $true
-    Stop-All $mount
+    Assert-Equal (Stop-All $mount) $true
     Assert-Equal ((Get-Motion $s) -join ' ') ':K1 :L1 :K2 :L2'
+    Assert-Equal $s.State.Axes['1'].Running $false
     $s.State.Silent = '.'
-    Stop-All $mount
+    Assert-Equal (Stop-All $mount -Timeout 1 -Grace 0.2 3> $null) $false
 }
 
 # ---- Task 3: conditions, trials and what is written
@@ -212,7 +218,7 @@ $out = Join-Path ([IO.Path]::GetTempPath()) "rate-test-$([guid]::NewGuid().ToStr
 function Invoke-Run($s, [string] $name, [hashtable] $with = @{}) {
     $s.State.TimeScale = 20
     $folder = Join-Path $out $name
-    $arguments = @{ MountIsClear = $true; Transceive = $s.Transceive; OutDir = $folder; Pace = 0.2; MeasureSeconds = 1; Repeats = 1; Seed = 7 }
+    $arguments = @{ MountIsClear = $true; Transceive = $s.Transceive; OutDir = $folder; Pace = 0.2; MeasureSeconds = 1; Repeats = 1; Seed = 7; Ask = { 'yes' } }
     foreach ($k in $with.Keys) { $arguments[$k] = $with[$k] }
     & $script @arguments 6> $null
     $folder
@@ -236,7 +242,7 @@ Test 'a fault given to a running axis is found, sized, and repaired by stopping 
         Assert-Equal $t.Result 'ok'
     }
     $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
-    foreach ($want in '3\.47', 'completed', '\| resend-3\.5 \| 2 \| 2 \| 0 \| 2 \(\+0\.1[67]\d* to \+0\.1[67]\d*\) \| 0 \| 0 \| 2 \|', '\| control \| 2 \| 0 \|') {
+    foreach ($want in '3\.47', 'completed', '\| resend-3\.5 \| 2 \| 2 \| 0 of 2 \| 2 \(\+0\.1[67]\d* to \+0\.1[67]\d*\) \| 0 \| 0 \| 2 \|', '\| control \| 2 \| 0 \|') {
         if ($summary -notmatch $want) { throw "summary lacks $want" }
     }
     if (-not (Select-String -Path (Join-Path $folder 'trace.log') -Pattern ':X10F00000000 =' -Quiet)) { throw 'no trace' }
@@ -345,12 +351,13 @@ Test 'an axis already wrong before the action is shown as such, fast and slow ap
     $folder = Invoke-Run $s 'startslow' @{ Groups = 'same' }
     $t = Get-Trials $folder | Where-Object Condition -EQ 'resend-3.5'
     Assert-Equal $t.BeforeResult 'WRONG'
-    Assert-Near ([double]$t.BeforeErrorPercent) -0.29 0.01
+    # The short look before the action is judged with up to 0.025 % of doubt, so no closer than that can be asked.
+    Assert-Near ([double]$t.BeforeErrorPercent) -0.29 0.03
     $s = New-StandIn
     $s.State.StartFactor = 0.99710
     $folder = Invoke-Run $s 'startslow2' @{ Groups = 'control'; Repeats = 2 }
     $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
-    $want = '\| control \| 2 \| 2 \| 2 \| 0 \| 2 \(-0\.(28|29)\d* to -0\.(28|29)\d*\) \| 0 \|'
+    $want = '\| control \| 2 \| 2 \| 2 of 2 \| 0 \| 2 \(-0\.(28|29)\d* to -0\.(28|29)\d*\) \| 0 \|'
     if ($summary -notmatch $want) { throw "summary: $summary" }
 }
 
@@ -393,6 +400,159 @@ Test 'a run that stops early says it does not know where the mount was left when
     $folder = Join-Path $out 'lost'
     Assert-Throws { Invoke-Run $s 'lost' @{ Groups = 'control' } 3> $null } 'no reply'
     if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'Left at: unknown') { throw 'not said' }
+}
+
+# ---- what the second review found
+
+Test 'a stop the mount only says it took is followed by a stop at once' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.NeverStops = $true
+    Assert-Equal (Stop-All $mount -Timeout 3 -Grace 0.3 3> $null) $true
+    Assert-Equal $s.State.Axes['1'].Running $false
+}
+
+Test 'an axis that will not stop at all is warned of' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.NeverStops = $true
+    $s.State.IgnoresL = $true
+    $said = @(Stop-All $mount -Timeout 1 -Grace 0.2 3>&1)
+    Assert-Equal $said[-1] $false
+    if (($said -join ' ') -notmatch 'AXIS 1 MAY STILL BE MOVING') { throw "said $said" }
+    if (($said -join ' ') -match 'AXIS 2 MAY') { throw 'axis 2 is still' }
+}
+
+Test 'stopping is kept up until a quiet line comes back' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.SilentUntil = $s.State.Received.Count + 12
+    Assert-Equal (Stop-All $mount -Timeout 30 -Grace 0.2 3> $null) $true
+    Assert-Equal $s.State.Axes['1'].Running $false
+}
+
+Test 'a reply cut short or out of turn is not taken' {
+    $s, $mount = New-Ready
+    Start-Axis $mount 1 $sidereal
+    $s.State.Clip = '^:X10001'
+    Assert-Throws { Get-Running $mount 1 } 'whole'
+    $late = New-Mount { param($c) "=00000041`r" }
+    Assert-Throws { Send-Mount $late 'K1' } 'whole'
+}
+
+Test 'counts a revolution that do not read the same twice are refused' {
+    $s, $mount = New-Pair
+    $script:asked = 0
+    $glitch = New-Mount {
+        param($c)
+        if ($c -eq ':X10002' -and ($script:asked++) -eq 0) { return "=0226C900`r" }
+        & $s.Transceive $c
+    }.GetNewClosure()
+    Assert-Throws { Initialize-Mount $glitch } 'revolution'
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'a run shows where it starts and moves nothing unless the answer is yes' {
+    $s = New-StandIn
+    $heard = @{}
+    # Made here: a closure takes only the variables of the scope it is made in.
+    $no = { param($q) $heard.Question = $q; 'no' }.GetNewClosure()
+    Assert-Throws { Invoke-Run $s 'declined' @{ Groups = 'control'; Ask = $no } } 'Not confirmed'
+    if ("$($heard.Question)" -notmatch 'axis 1 \+90\.00 degrees, axis 2 \+90\.00 degrees') { throw "asked: $($heard.Question)" }
+    Assert-Equal (Get-Motion $s).Count 0
+}
+
+Test 'an axis that does not come back is given up on' {
+    $s, $mount = New-Ready
+    $s.State.Frozen = $true
+    $s.State.Axes['1'].Position += 16 * $degree
+    Assert-Throws { Reset-Travel $mount -StallSeconds 1 } 'not coming back'
+}
+
+Test 'a long measurement brings an axis back sooner' {
+    Assert-Equal (Get-ReturnBeyond 10) 15
+    $beyond = Get-ReturnBeyond 100
+    # Two windows of 100 s at eight times sidereal are 6.7 degrees.
+    if ($beyond -gt 20 - 6.9) { throw "returns only beyond $beyond" }
+}
+
+Test 'a speed before the action that was never judged is not shown as none wrong' {
+    $folder = Invoke-Run (New-StandIn) 'unjudged' @{ Groups = 'same' }
+    $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
+    if ($summary -notmatch '\| resend-1 \| 1 \| 0 \| not measured \|') { throw "summary: $summary" }
+    if ($summary -notmatch '\| resend-3\.5 \| 1 \| 0 \| 0 of 1 \|') { throw "summary: $summary" }
+}
+
+Test 'half sidereal is watched long enough before the action to be judged' {
+    foreach ($condition in Get-Conditions | Where-Object Name -Like '*-0.5x') { if ($condition.At -lt 10) { throw "$($condition.Name) $($condition.At)" } }
+}
+
+Test 'one bad clock reading makes a speed unmeasured, not wrong' {
+    foreach ($bad in -1000000, 100000000) {
+        $state = @{ n = 0 }
+        $mount = New-Mount {
+            param($c)
+            $state.n++
+            $micros = 5000000 + $state.n * 100000 + ($state.n -eq 5 ? $bad : 0)
+            "={0:X8}{1:X8}{2:X16}`r" -f (1000 + $state.n * 40), 0, [uint64] $micros
+        }.GetNewClosure()
+        Assert-Equal (Measure-Speed $mount 1 1).Speed $null
+    }
+}
+
+Test 'a low supply voltage is reported' {
+    $s = New-StandIn
+    $s.State.LowVoltage = $true
+    $summary = Get-Content (Join-Path (Invoke-Run $s 'volts' @{ Groups = 'control' }) 'summary.md') -Raw
+    if ($summary -notmatch 'low voltage during the run: yes') { throw "summary: $summary" }
+    $summary = Get-Content (Join-Path (Invoke-Run (New-StandIn) 'volts-ok' @{ Groups = 'control' }) 'summary.md') -Raw
+    if ($summary -notmatch 'low voltage during the run: no') { throw "summary: $summary" }
+}
+
+Test 'pPEC that cannot be read stops the run, unless the mount has no such question' {
+    $s = New-StandIn
+    $s.State.Silent = '^:q'
+    Assert-Throws { Invoke-Run $s 'noq' @{ Groups = 'control' } } 'no reply'
+    Assert-Equal (Get-Motion $s).Count 0
+    $s = New-StandIn
+    $s.State.RefuseQ = $true
+    $summary = Get-Content (Join-Path (Invoke-Run $s 'refq' @{ Groups = 'control' }) 'summary.md') -Raw
+    if ($summary -notmatch 'capabilities not given by this mount') { throw "summary: $summary" }
+}
+
+Test 'trials are marked in the trace and a folder with results is not written over' {
+    $folder = Invoke-Run (New-StandIn) 'marked' @{ Groups = 'control'; Repeats = 2 }
+    if (-not (Select-String -Path (Join-Path $folder 'trace.log') -Pattern '^# \d{4}-\d\d-\d\d .* trial 2 of 2: control' -Quiet)) { throw 'no marker' }
+    Assert-Equal ((Get-Trials $folder | ForEach-Object Trial) -join ',') '1,2'
+    $s = New-StandIn
+    Assert-Throws { Invoke-Run $s 'marked' @{ Groups = 'control' } } 'already'
+    Assert-Equal $s.State.Received.Count 0
+}
+
+Test 'what else the port sent is handed on to be traced' {
+    $port = [pscustomobject]@{ Lines = [Collections.Generic.Queue[string]]::new() }
+    $port.Lines.Enqueue(':e1'); $port.Lines.Enqueue('=032F24')
+    $port | Add-Member ScriptMethod ReadExisting { "=00`r" }
+    $port | Add-Member ScriptMethod Write { param($text) }
+    $port | Add-Member ScriptMethod ReadLine { $this.Lines.Dequeue() }
+    $mount = New-Mount (Get-SerialTransceive $port)
+    $written = [IO.StringWriter]::new()
+    $mount.Trace = $written
+    Assert-Equal (Send-Mount $mount 'e1') '032F24'
+    if ("$written" -notmatch '=032F24.*left over.*=00') { throw "traced: $written" }
+}
+
+Test 'a GoTo is not taken as finished before the mount gets there' {
+    $s, $mount = New-Ready
+    $s.State.GoToLag = 0.6
+    Invoke-GoTo $mount 2
+    Assert-Near (($s.State.Axes['1'].Position - $mount.Origin.Axis1) / $degree) 2 0.1
+}
+
+Test 'an axis a hair behind its start is not shown with two signs' {
+    $s, $mount = New-Ready
+    $s.State.Axes['1'].Position -= 1
+    Assert-Equal (Get-Whereabouts $mount) 'axis 1 +0.00 degrees, axis 2 +0.00 degrees from where the run started'
 }
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue

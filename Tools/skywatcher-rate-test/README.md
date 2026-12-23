@@ -22,16 +22,18 @@ motor controller over the serial port.
 - **Nothing else using the port.** Close or disconnect GS Mounts, GSServer, EQMOD, the SynScan app and so on.
 - **Nothing else driving the motors.** Unplug the hand controller, any ST4 guide cable and any Wi-Fi dongle.
 - **pPEC off.** The mount's own periodic error correction changes the speed by design; the program refuses to run while
-  it is on or training. It stays on in the mount until software or the hand controller turns it off.
+  it is on or training, or if it cannot tell. It stays on in the mount until software or the hand controller turns it off.
 
 ## Before every run: this moves the mount
 
-- Put the mount in its **home position** and switch it on there.
+- Put the mount in its **home position** and switch it on there. The program shows where the mount's counters are
+  (both read 0.00 just after switching on) and moves nothing until you type `yes`.
 - Both axes must be free to turn **20 degrees either way**, with cables and counterweights. The program goes no further:
   it brings an axis back (at 8 times sidereal, which takes some minutes) once it is 15 degrees out, and stops
   everything at 20.
 - Nothing moves faster than 8 times sidereal, except the short GoTos of the optional `goto` group.
-- **Stay with the mount. Ctrl+C stops both axes.** If the program says an axis may still be moving, or the cable comes
+- **Stay with the mount. Ctrl+C stops both axes.** The program keeps telling the mount to stop, for up to a minute,
+  until the mount says it has. If it says it is still trying or that an axis may still be moving, or the cable comes
   out, switch the mount off.
 - **The mount does not stop by itself.** If the window is closed, the program disappears, or the computer sleeps or
   restarts, an axis can keep turning: switch the mount off. Do not close the window to stop a run, and stop the computer
@@ -64,16 +66,18 @@ Run these in order, and look at each summary before the next.
 Optional: add `-IncludeGoTo` to include trials that begin with a 2 degree GoTo of the right ascension axis.
 
 Other settings: `-Repeats` (default 10), `-MeasureSeconds` (default 10), `-Seed` (repeats an earlier order of trials),
-`-OutDir`.
+`-OutDir` (a folder with no earlier run in it).
 
 A trial is **unmeasured** when its speed could not be fitted closely enough to judge (a slow connection, or a mount with
-fewer counts a revolution). If many are, run again with `-MeasureSeconds 30`; do not go above 100.
+fewer counts a revolution). If many are, run again with `-MeasureSeconds 30`; 100 is the most it takes.
 
 ## The conditions
 
-Each trial starts an axis from a stop, waits 3.5 s (or as named), does something, and measures the speed afterwards.
+Each trial starts an axis from a stop, waits 3.5 s (10 s at half sidereal, or as named), does something, and measures
+the speed afterwards.
 Wrong means more than 0.05 % from the commanded speed, from a fit whose standard error is no more than 0.01 %. The speed
-before the action is judged too, where there is time to measure it, so that an axis wrong from the start shows as such.
+before the action is judged too, where there is time to measure it, so that an axis wrong from the start shows as such:
+the summary gives it as so many wrong of so many judged, or `not measured`.
 A wrong axis is then stopped, started again and measured.
 
 | Group | Conditions | What is done to the running axis |
@@ -95,8 +99,9 @@ A wrong axis is then stopped, started again and measured.
 
 The whole folder the run made, `rate-test-<date and time>`, zipped:
 
-- `summary.md`: the mount's identity, the settings, and for each condition how many were wrong, fast and slow;
+- `summary.md`: the mount's identity, whether it reported low voltage, the settings, and for each condition how many
+  were wrong, fast and slow;
 - `trials.csv`: every trial, with commanded and measured speeds in counts a second and how closely they were fitted;
-- `trace.log`: every command sent and every reply, with this computer's time.
+- `trace.log`: every command sent and everything received, with this computer's time and a line at each trial.
 
 Please also say which mount it is and how it was connected.

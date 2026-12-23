@@ -13,13 +13,13 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
-| 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings open; see below |
+| 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings fixed, not yet run on a mount; see below |
 | 7 | `settings.md` | Every other feature reads them | Not started |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Not started |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Not started |
 | 10 | `update-check.md` | Fetches from outside | Not started |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
-| 12 | `setup-wizard.md` | Marked "not yet built": spec only | Not started |
+| 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Not started |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
 | 15 | `sites.md` | Saved places | Not started |
@@ -27,11 +27,12 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
 
-## Rate fault test findings, open
+## Rate fault test findings, fixed 2026-12-23
 
 From the review of 2026-12-23, by a higher model, of `Tools/skywatcher-rate-test/` as committed. The wire commands,
 units and byte order match the driver, and Ctrl+C stops both axes. "Stand-in" means the reviewer made it happen there;
-nothing was run on a mount. The script's tests passed (40).
+nothing was run on a mount. All ten points below are fixed in the script, against the stand-in only. The 20 degree
+bound is still from where a run starts; the script now shows where that is and asks first. `stash@{1}` is left as it is.
 
 Can leave an axis turning; fix before anyone else runs it:
 
