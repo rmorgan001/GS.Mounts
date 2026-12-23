@@ -64,6 +64,27 @@ public sealed class MotionEndLimitTests
         h.Layer.Slewing.ShouldBeFalse();
     }
 
+    // What the stuck motion does when it comes back must not reach the mount: it had been stopping both axes, under a
+    // mount that was tracking again.
+    [Fact]
+    public async Task A_motion_let_go_does_not_stop_the_mount_when_it_comes_back()
+    {
+        using var hang = new ManualResetEventSlim();
+        using var stuck = new ManualResetEventSlim();
+        using var h = Hung(hang, stuck, TimeSpan.FromMilliseconds(300));
+        h.Layer.Tracking = true;
+        var slew = h.Layer.SlewToCoordinatesAsync(h.At(3, 20));
+        stuck.Wait(Patience).ShouldBeTrue("the slew never began");
+        await Task.Run(h.Layer.AbortSlew).WaitAsync(Patience);
+        h.OnPause = null;
+        h.Driver.GetAxisStatus(Core.Domain.Axis.Axis1).FullStop.ShouldBeFalse("the mount is not tracking again");
+
+        hang.Set();
+        await Should.ThrowAsync<OperationCanceledException>(async () => await slew.WaitAsync(Patience));
+
+        h.Driver.GetAxisStatus(Core.Domain.Axis.Axis1).FullStop.ShouldBeFalse();
+    }
+
     private sealed record PointingOptionsFor
     {
         public TimeSpan Limit { get; } = new LayerHarness().Options.MotionEndLimit;

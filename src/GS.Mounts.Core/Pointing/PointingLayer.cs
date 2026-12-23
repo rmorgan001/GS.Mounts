@@ -73,6 +73,28 @@ public sealed class PointingLayer : IDisposable
         public bool IsAutoHome => Progress is not null;
         public bool IsFlip { get; init; }
         public Task Task { get; set; } = Task.CompletedTask;
+        // It did not end when asked, and was let go of: nothing it says from then on reaches the mount.
+        public volatile bool LetGo;
+    }
+
+    // The motion the running code is carrying out; it goes with the motion's thread and whatever that starts.
+    private static readonly AsyncLocal<Motion?> Carrying = new();
+
+    // The mount as a motion sees it. A thread stuck in a driver can come back long after it was let go, under a mount
+    // that is tracking or slewing again: its stops and moves must not reach it.
+    private sealed class OwnMotionOnly(IAxisActuator mount) : IAxisActuator
+    {
+        private static bool Gone => Carrying.Value is { LetGo: true };
+
+        public long StepsPerRevolution(Axis axis) => mount.StepsPerRevolution(axis);
+        public AxisStatus GetAxisStatus(Axis axis) => mount.GetAxisStatus(axis);
+        public void SetAxisRate(Axis axis, double degreesPerSecond) { if (!Gone) mount.SetAxisRate(axis, degreesPerSecond); }
+        public void MoveSteps(Axis axis, long steps) { if (!Gone) mount.MoveSteps(axis, steps); }
+        public void GoToSteps(Axis axis, long target) { if (!Gone) mount.GoToSteps(axis, target); }
+        public void SetAxisPosition(Axis axis, long steps) { if (!Gone) mount.SetAxisPosition(axis, steps); }
+        public void Stop(Axis axis, bool instant) { if (!Gone) mount.Stop(axis, instant); }
+        // Stopping everything is never refused.
+        public void EmergencyStopAll() => mount.EmergencyStopAll();
     }
 
     private volatile PointingOptions _options;
@@ -191,7 +213,7 @@ public sealed class PointingLayer : IDisposable
         _celestial = celestial;
         _homeSensor = homeSensor;
         _geometry = new AxisGeometry(options.Geometry);
-        _planner = new SlewPlanner(mount, position, time, pause, options.Slew);
+        _planner = new SlewPlanner(new OwnMotionOnly(mount), position, time, pause, options.Slew);
         _parking = new MountParking(_geometry, position, (goal, token) => _planner.Run(goal, token),
             () => ApplyTracking(false), options.AtPark);
         _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
@@ -1692,7 +1714,7 @@ public sealed class PointingLayer : IDisposable
                 // Each axis has half of the bar.
                 var end = 50 * ((int)axis + 1);
                 motion.Progress = end - 50;
-                var search = new AutoHomeSearch(_mount, sensor, _position, Move,
+                var search = new AutoHomeSearch(new OwnMotionOnly(_mount), sensor, _position, Move,
                     steps => motion.Progress = Math.Min(end - 1, (motion.Progress ?? 0) + steps),
                     reset => Note("ResetHomeSensor", $"True|{reset}"));
                 var home = _geometry.MountToApp(_options.HomePosition);
@@ -2076,6 +2098,7 @@ public sealed class PointingLayer : IDisposable
         // A motion blocks its thread for as long as it lasts, so it gets one of its own.
         var run = Task.Factory.StartNew(() =>
             {
+                Carrying.Value = motion;
                 NoteSlew(motion);
                 body(motion.Cancel.Token);
             }, CancellationToken.None,
@@ -2164,6 +2187,7 @@ public sealed class PointingLayer : IDisposable
         {
             if (!motion.Task.Wait(_options.MotionEndLimit))
             {
+                motion.LetGo = true;
                 System.Diagnostics.Trace.TraceError("A motion did not end within {0}; let go of", _options.MotionEndLimit);
                 NoteWords("EndMotion", $"The motion did not end within {_options.MotionEndLimit.TotalSeconds:0.#} s; let go of",
                     NoteLevel.Warning);
