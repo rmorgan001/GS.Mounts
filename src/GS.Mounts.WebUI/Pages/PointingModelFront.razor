@@ -84,6 +84,7 @@
     @* The model in use: how it stands, in bullets, then what is still to be done, numbered. *@
     <section class="pm-result">
         <h4 class="pm-name">@Text["PmModelIs", State.ModelName]</h4>
+        <p class="pm-heading">@Text["PmKind"]</p>
         <ul class="pm-state">
             @* Before there is a fit the lines here say all there is to say; a fit's standing is a word worth having.
                A position in doubt is said, a sound one is not. *@
@@ -147,8 +148,8 @@
         }
         @if (PointingCardView.Todo(State) is { Count: > 0 } todo)
         {
-            <div class="pm-required pm-todo">
-                <p>@Text[PointingCardView.ShowsMeasurementMissing(State) ? "PmTodoMeasurement" : PointingCardView.ShowsMissing(State) ? "PmTodoPolar" : "PmTodo"]</p>
+            <div class="pm-todo">
+                <p class="pm-heading">@Text[PointingCardView.ShowsMeasurementMissing(State) ? "PmTodoMeasurement" : PointingCardView.ShowsMissing(State) ? "PmTodoPolar" : "PmTodo"]</p>
                 <ol>
                     @foreach (var item in todo)
                     {

@@ -187,6 +187,19 @@ public sealed class PointingModelTodoTests
         Source("wwwroot", "app.css").ShouldContain(".pm-working-start, .pm-working-start h3 { color: var(--yellow); }");
     }
 
+    // The model's section is one bordered whole, with the status headed like the to-do list.
+    [Fact]
+    public async Task The_status_is_headed_and_the_border_is_the_sections_not_the_to_do_lists()
+    {
+        var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor" });
+
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<p class=\"pm-heading\">Status</p>\\s*<ul class=\"pm-state\">").ShouldBeTrue(page);
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<div class=\"pm-todo\">\\s*<p class=\"pm-heading\">").ShouldBeTrue(page);
+        var css = Source("wwwroot", "app.css");
+        css.ShouldContain(".pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--yellow);");
+        css.ShouldContain(".pm-result :is(h4, p, li, span) { font-family: var(--font); font-size: 1rem;");
+    }
+
     [Fact]
     public async Task With_no_earlier_syncs_nothing_is_said_of_the_series_and_a_reason_without_words_is_left_out()
     {

@@ -1352,11 +1352,8 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-model p { margin: .25rem 0; }
 .pm-header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 /* Where you stand, then what to press; the detail waits to be asked for. */
-.pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.pm-result { margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--yellow); border-left-width: 5px; border-radius: var(--radius); }
 .pm-result > p { margin: 4px 0; }
-.pm-result .pm-polar { font-size: 1.35rem; font-weight: 600; }
-.pm-result .pm-polar.none { font-size: 1.1rem; }
-.pm-turn { font-weight: 600; }
 .pm-actions { margin-bottom: 8px; }
 .pm-actions button { min-height: 2.75rem; }
 .pm-numbers, .pm-checks { margin: 6px 0; }
@@ -1374,6 +1371,10 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-required p { margin: 0; font-weight: 600; }
 .card-note { margin-left: 10px; color: var(--red); font-family: var(--font-body, inherit); font-size: .85rem; font-weight: 600; letter-spacing: normal; text-transform: none; }
 /* The numbered things still to do; an entry's help opens across the whole line. */
+/* The model's section: one typeface and size; only its name and the two headings are bold. */
+.pm-result :is(h4, p, li, span) { font-family: var(--font); font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.pm-result :is(.pm-status, .pm-suitable, .pm-suspect) { font-weight: 400; }
+.pm-result .pm-heading { margin: 8px 0 0; font-weight: 700; }
 .pm-name { margin: 0 0 4px; }
 .pm-state { margin: 0; padding-left: 1.4em; }
 .pm-state li { margin: 3px 0; }
@@ -1385,7 +1386,6 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-required.pm-needs { font-weight: 600; }
 .pm-integrity.uncertain { color: var(--amber, #b8860b); }
 .pm-integrity.invalid { color: var(--red); }
-.pm-polar { font-size: 1.05em; }
 .pm-polar.none, .pm-assumption, .pm-stage1 { color: var(--mare); }
 .pm-terms { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .pm-terms th, .pm-terms td { padding: 2px 8px; text-align: left; }
