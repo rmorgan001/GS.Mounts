@@ -3045,4 +3045,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Échec de la surveillance il y a {0} min : vérifiez la monture</value>
   </data>
+  <data name="PmTodoCount" xml:space="preserve">
+    <value>{0} à faire</value>
+  </data>
 </root>

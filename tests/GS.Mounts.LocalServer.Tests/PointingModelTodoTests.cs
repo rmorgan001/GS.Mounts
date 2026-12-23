@@ -90,10 +90,33 @@ public sealed class PointingModelTodoTests
     {
         var page = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor" });
 
-        System.Text.RegularExpressions.Regex.IsMatch(page, "pm-result\">\\s*<h4[^>]*>Model selected: Refractor</h4>").ShouldBeTrue(page);
+        System.Text.RegularExpressions.Regex.IsMatch(page, Heading).ShouldBeTrue(page);
 
         var done = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true, MeasurementTrusted = true });
-        System.Text.RegularExpressions.Regex.IsMatch(done, "pm-result\">\\s*<h4[^>]*>Model selected: Refractor</h4>").ShouldBeTrue(done);
+        System.Text.RegularExpressions.Regex.IsMatch(done, Heading).ShouldBeTrue(done);
+    }
+
+    private const string Heading =
+        "pm-result\">\\s*<details class=\"pm-history pm-selected\" open[^>]*>\\s*<summary[^>]*><h3[^>]*>Model selected: Refractor</h3>";
+
+    // Closed or open, the heading says whether there is something to do, and how much.
+    [Fact]
+    public async Task The_selected_models_heading_marks_what_is_to_be_done()
+    {
+        var state = new PointingModelState { Enabled = true, ModelName = "Refractor", Coordinates = "Topocentric" };
+        var count = PointingCardView.Todo(state).Count;
+        count.ShouldBeGreaterThan(1);
+
+        var page = await Drawn(state);
+
+        System.Text.RegularExpressions.Regex.IsMatch(page,
+            $"<h3[^>]*>Model selected: Refractor</h3>\\s*<span class=\"pm-todo-mark\">{count} to do</span></summary>").ShouldBeTrue(page);
+        // What is to be done is inside the section, not left out when it is folded.
+        page.IndexOf("class=\"pm-todo\"", StringComparison.Ordinal)
+            .ShouldBeLessThan(page.IndexOf("</details>", page.IndexOf("pm-selected", StringComparison.Ordinal), StringComparison.Ordinal));
+
+        var done = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true, MeasurementTrusted = true });
+        done.ShouldNotContain("pm-todo-mark");
     }
 
     // Under the model's name: how it stands, in bullets, and then what to do, numbered.

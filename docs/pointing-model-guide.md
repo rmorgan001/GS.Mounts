@@ -46,7 +46,7 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
 
-**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card is headed with the model in use: its status in bullets, then a numbered to-do list of what is still to be done, each entry with a **?**. When the model has syncs from before, the status says when the current series began and why.
+**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card is headed with the model in use: its status in bullets, then a numbered to-do list of what is still to be done, each entry with a **?**. When the model has syncs from before, the status says when the current series began and why. That part of the card is the **Model selected** section: it folds away like the others, and its heading says how many things are left to do.
 
 The card reads from the top: anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed), the **Pole adjusted** and **New sync series** buttons, and the sky plot. Below that, **The numbers**, **Checks** and **History and compare** open when you click them.
 

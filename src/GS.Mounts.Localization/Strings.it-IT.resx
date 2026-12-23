@@ -3045,4 +3045,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Sorveglianza fallita {0} min fa: controllare la montatura</value>
   </data>
+  <data name="PmTodoCount" xml:space="preserve">
+    <value>{0} da fare</value>
+  </data>
 </root>

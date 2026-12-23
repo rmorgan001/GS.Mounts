@@ -3045,4 +3045,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Watchdog failed {0} min ago: check the mount</value>
   </data>
+  <data name="PmTodoCount" xml:space="preserve">
+    <value>{0} to do</value>
+  </data>
 </root>
