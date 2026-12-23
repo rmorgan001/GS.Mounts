@@ -67,14 +67,14 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 
 1. A client sending J2000 coordinates to a Topocentric mount gives a false polar error (about 9′) that looks good.
 2. South of the equator, east/west and high/low are both reversed.
-3. The hour-angle span counts both pier sides as 12 hours apart, so the 3 h and 4 h conditions pass by themselves.
+3. *Fixed 2026-12-22.* The hour-angle span counted both pier sides as 12 hours apart, so the 3 h and 4 h conditions passed by themselves.
 4. The ± is too tight, and the guide says other methods should agree within it.
 5. The polar figure still shows while Suspect or the reference is unconfirmed.
 6. The drift check compares sizes only, and can pass on one axis.
 7. "Turn a screw": an azimuth turn shows as turn × cos(latitude), which the guide does not say.
-8. The card says where the pole is, not which way to turn.
+8. *Fixed 2026-12-22* on the Points card (northern sites; not yet on the phone). The card said where the pole is, not which way to turn.
 9. It measures from the true pole; tools aiming at the refracted pole differ by about 1′.
-10. **Pole adjusted** acts on one click, with no confirmation or undo.
+10. *Fixed 2026-12-22.* **Pole adjusted** acted on one click. It now asks first; there is still no undo.
 11. The 30′ "figures are approximate" limit (spec 5.3) is not built.
 12. A refraction failure reaches only the log.
 
